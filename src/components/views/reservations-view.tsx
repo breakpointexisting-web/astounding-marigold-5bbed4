@@ -1,0 +1,991 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
+import {
+  CalendarCheck,
+  Plus,
+  Search,
+  X,
+  Pencil,
+  Trash2,
+  User,
+  Car,
+  Calendar,
+  Wallet,
+  Percent,
+  ChevronRight,
+  Clock,
+  FileText,
+  CheckCircle2,
+  XCircle,
+  Download,
+  Printer,
+  ClipboardCheck,
+  Receipt,
+  ShieldCheck,
+  PenLine,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { formatMAD, formatNumber, formatDate, formatDateTime, daysBetween } from "@/lib/format";
+import { RESERVATION_STATUS, PAYMENT_STATUS, PAYMENT_METHOD, VEHICLE_STATUS, getBrandGradient } from "@/lib/constants";
+import { ReservationStatusBadge, PaymentStatusBadge, PaymentMethodBadge } from "@/components/shared/badges";
+import { toast } from "@/lib/sonner-util";
+import { InspectionFormDialog } from "@/components/views/inspection-form";
+import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
+
+interface Reservation {
+  id: string;
+  reference: string;
+  vehicleId: string;
+  clientId: string;
+  startDate: string;
+  endDate: string;
+  actualStartDate?: string | null;
+  actualEndDate?: string | null;
+  dailyPriceHT: number;
+  days: number;
+  subtotalHT: number;
+  tvaRate: number;
+  tvaAmount: number;
+  totalTTC: number;
+  depositAmount: number;
+  startMileage?: number | null;
+  endMileage?: number | null;
+  mileageLimit?: number | null;
+  status: string;
+  paymentMethod?: string | null;
+  paymentStatus: string;
+  paidAmount: number;
+  checkoutNotes?: string | null;
+  checkinNotes?: string | null;
+  options?: string | null;
+  clientSignature?: string | null;
+  signedAt?: string | null;
+  ownerSignature?: string | null;
+  ownerSignedAt?: string | null;
+  createdAt: string;
+  vehicle: { id: string; brand: string; model: string; plate: string; year: number; mileage: number; fuelType: string; category: { name: string; basePriceDay: number } };
+  client: { id: string; firstName: string; lastName: string; companyName?: string | null; phone: string; cin?: string | null; email?: string | null };
+}
+
+export function ReservationsView() {
+  const [reservations, setReservations] = useState<Reservation[]>([]);
+  const [vehicles, setVehicles] = useState<any[]>([]);
+  const [clients, setClients] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<Reservation | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Reservation | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (statusFilter !== "all") params.set("status", statusFilter);
+
+    try {
+      const [resRes, vehRes, cliRes] = await Promise.all([
+        fetch(`/api/reservations?${params.toString()}`),
+        fetch("/api/vehicles"),
+        fetch("/api/clients"),
+      ]);
+      if (resRes.ok) {
+        let data: Reservation[] = await resRes.json();
+        if (search) {
+          const s = search.toLowerCase();
+          data = data.filter(r =>
+            r.reference.toLowerCase().includes(s) ||
+            r.vehicle.plate.toLowerCase().includes(s) ||
+            r.vehicle.brand.toLowerCase().includes(s) ||
+            r.vehicle.model.toLowerCase().includes(s) ||
+            r.client.firstName.toLowerCase().includes(s) ||
+            r.client.lastName.toLowerCase().includes(s) ||
+            r.client.companyName?.toLowerCase().includes(s)
+          );
+        }
+        setReservations(data);
+      }
+      if (vehRes.ok) setVehicles(await vehRes.json());
+      if (cliRes.ok) setClients(await cliRes.json());
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, search]);
+
+  useEffect(() => {
+    const t = setTimeout(loadData, 200);
+    return () => clearTimeout(t);
+  }, [loadData]);
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Supprimer cette réservation ?")) return;
+    const res = await fetch(`/api/reservations/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      toast.success("Réservation supprimée");
+      setSelected(null);
+      loadData();
+    }
+  };
+
+  const handleStatusChange = async (r: Reservation, newStatus: string) => {
+    const res = await fetch(`/api/reservations/${r.id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: newStatus }),
+    });
+    if (res.ok) {
+      toast.success("Statut mis à jour");
+      const updated = await res.json();
+      setSelected(updated);
+      loadData();
+    } else {
+      const err = await res.json();
+      toast.error(err.error || "Erreur");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* En-tête */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Réservations</h1>
+          <p className="text-sm text-muted-foreground">
+            {reservations.length} réservation(s) · TVA 20% appliquée automatiquement
+          </p>
+        </div>
+        <Button
+          onClick={() => { setEditing(null); setShowForm(true); }}
+          className="gap-2 bg-gradient-primary shadow-md shadow-primary/25"
+        >
+          <Plus className="h-4 w-4" /> Nouvelle réservation
+        </Button>
+      </div>
+
+      {/* Filtres */}
+      <Card className="p-4">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Rechercher (référence, véhicule, client)..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="pl-9"
+            />
+          </div>
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full md:w-52">
+              <SelectValue placeholder="Statut" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les statuts</SelectItem>
+              {Object.entries(RESERVATION_STATUS).map(([k, v]) => (
+                <SelectItem key={k} value={k}>{v.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </Card>
+
+      {/* Liste */}
+      {loading ? (
+        <div className="space-y-3">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i} className="h-24 animate-pulse bg-muted/40" />
+          ))}
+        </div>
+      ) : reservations.length === 0 ? (
+        <Card className="p-12 text-center">
+          <CalendarCheck className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <p className="text-sm font-medium">Aucune réservation</p>
+          <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle réservation pour commencer</p>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {reservations.map((r) => (
+            <ReservationRow key={r.id} reservation={r} onClick={() => setSelected(r)} />
+          ))}
+        </div>
+      )}
+
+      {/* Modales */}
+      {showForm && (
+        <ReservationFormDialog
+          reservation={editing}
+          vehicles={vehicles}
+          clients={clients}
+          onClose={() => setShowForm(false)}
+          onSaved={() => { setShowForm(false); loadData(); }}
+        />
+      )}
+
+      {selected && (
+        <ReservationDetailDialog
+          reservation={selected}
+          onClose={() => setSelected(null)}
+          onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
+          onDelete={() => handleDelete(selected.id)}
+          onStatusChange={(s) => handleStatusChange(selected, s)}
+          onUpdated={() => {
+            // Recharger la réservation sélectionnée pour refléter les changements
+            (async () => {
+              const res = await fetch(`/api/reservations/${selected.id}`);
+              if (res.ok) setSelected(await res.json());
+            })();
+            loadData();
+          }}
+        />
+      )}
+    </div>
+  );
+}
+
+function ReservationRow({ reservation: r, onClick }: { reservation: Reservation; onClick: () => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 5 }}
+      animate={{ opacity: 1, y: 0 }}
+    >
+      <Card className="cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5 hover:border-primary/30" onClick={onClick}>
+        <CardContent className="flex items-center gap-4 p-4">
+          {/* Véhicule avatar */}
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-white font-bold" style={{ background: getBrandGradient(r.vehicle.brand) }}>
+            {r.vehicle.brand.charAt(0)}{r.vehicle.model.charAt(0)}
+          </div>
+
+          {/* Infos */}
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <span className="font-mono text-sm font-semibold">{r.reference}</span>
+              <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
+              <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
+              {r.clientSignature && (
+                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                  <CheckCircle2 className="h-2.5 w-2.5" /> Signé
+                </span>
+              )}
+            </div>
+            <p className="mt-0.5 truncate text-sm">
+              <span className="font-medium">{r.vehicle.brand} {r.vehicle.model}</span>
+              <span className="text-muted-foreground"> · {r.vehicle.plate}</span>
+            </p>
+            <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
+              <User className="h-3 w-3" />
+              {r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
+              <span>·</span>
+              <Calendar className="h-3 w-3" />
+              {formatDate(r.startDate)} → {formatDate(r.endDate)} ({r.days}j)
+            </p>
+          </div>
+
+          {/* Montant */}
+          <div className="hidden shrink-0 text-right sm:block">
+            <p className="text-lg font-bold text-primary">{formatMAD(r.totalTTC)}</p>
+            <p className="text-[11px] text-muted-foreground">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+          </div>
+          {/* Contrat PDF quick access */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-primary hover:bg-primary/5"
+            onClick={(e) => {
+              e.stopPropagation();
+              window.open(`/api/reservations/${r.id}/contract`, "_blank");
+            }}
+            title="Télécharger le contrat PDF"
+          >
+            <FileText className="h-4 w-4" />
+          </Button>
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
+function ReservationDetailDialog({
+  reservation: initialReservation,
+  onClose,
+  onEdit,
+  onDelete,
+  onStatusChange,
+  onUpdated,
+}: {
+  reservation: Reservation;
+  onClose: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+  onStatusChange: (status: string) => void;
+  onUpdated?: () => void;
+}) {
+  const [r, setR] = useState<Reservation>(initialReservation);
+  const [inspections, setInspections] = useState<any[]>([]);
+  const [showInspectionForm, setShowInspectionForm] = useState<null | "checkout" | "checkin">(null);
+  const [showSignDialog, setShowSignDialog] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
+
+  // Recharger la réservation depuis l'API
+  const refreshReservation = async () => {
+    try {
+      const res = await fetch(`/api/reservations/${initialReservation.id}`);
+      if (res.ok) {
+        const updated = await res.json();
+        setR(updated);
+        onUpdated?.();
+      }
+    } catch {}
+  };
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch(`/api/reservations/${initialReservation.id}/inspection`);
+        if (res.ok) setInspections(await res.json());
+      } catch {}
+    })();
+  }, [initialReservation.id, reloadKey]);
+
+  const checkout = inspections.find((i) => i.type === "checkout");
+  const checkin = inspections.find((i) => i.type === "checkin");
+
+  // Détermine quels états des lieux sont possibles
+  const canCheckout = !checkout && ["confirmed", "active"].includes(r.status);
+  const canCheckin = !checkin && r.status === "active";
+
+  const handleInspectionSaved = () => {
+    setShowInspectionForm(null);
+    setReloadKey((k) => k + 1);
+    // Recharger la réservation (statut peut avoir changé)
+    refreshReservation();
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-3xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+        <DialogHeader>
+          <div className="flex items-start justify-between">
+            <div>
+              <DialogTitle className="font-mono text-xl">{r.reference}</DialogTitle>
+              <DialogDescription className="flex flex-wrap items-center gap-2 mt-1">
+                <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
+                <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
+                <PaymentMethodBadge method={r.paymentMethod as keyof typeof PAYMENT_METHOD} />
+                <span>· Créée le {formatDate(r.createdAt)}</span>
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+
+        {/* Client + Véhicule */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <Card className="p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <Car className="h-3.5 w-3.5" /> Véhicule
+            </div>
+            <div className="mt-2 flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg text-white font-bold" style={{ background: getBrandGradient(r.vehicle.brand) }}>
+                {r.vehicle.brand.charAt(0)}{r.vehicle.model.charAt(0)}
+              </div>
+              <div>
+                <p className="text-sm font-medium">{r.vehicle.brand} {r.vehicle.model}</p>
+                <p className="text-xs text-muted-foreground">{r.vehicle.plate} · {r.vehicle.category.name}</p>
+              </div>
+            </div>
+          </Card>
+          <Card className="p-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <User className="h-3.5 w-3.5" /> Client
+            </div>
+            <div className="mt-2">
+              <p className="text-sm font-medium">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
+              <p className="text-xs text-muted-foreground">{r.client.phone}</p>
+              {r.client.cin && <p className="text-xs text-muted-foreground">CIN : {r.client.cin}</p>}
+            </div>
+          </Card>
+        </div>
+
+        {/* Période */}
+        <Card className="p-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Départ</p>
+              <p className="mt-1 text-sm font-medium">{formatDateTime(r.startDate)}</p>
+            </div>
+            <div className="flex-1 mx-4 h-px bg-border" />
+            <div className="text-center">
+              <p className="text-2xl font-bold text-primary">{r.days}</p>
+              <p className="text-xs text-muted-foreground">jours</p>
+            </div>
+            <div className="flex-1 mx-4 h-px bg-border" />
+            <div className="text-right">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Retour</p>
+              <p className="mt-1 text-sm font-medium">{formatDateTime(r.endDate)}</p>
+            </div>
+          </div>
+        </Card>
+
+        {/* Pricing */}
+        <Card className="bg-gradient-primary-soft dark:bg-accent/30">
+          <CardContent className="space-y-2 p-4">
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Tarif journalier HT</span>
+              <span className="font-medium">{formatMAD(r.dailyPriceHT)}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="text-muted-foreground">Sous-total HT ({r.days} jours)</span>
+              <span className="font-medium">{formatMAD(r.subtotalHT)}</span>
+            </div>
+            <div className="flex justify-between text-sm">
+              <span className="flex items-center gap-1 text-muted-foreground">
+                <Percent className="h-3 w-3" /> TVA (20%)
+              </span>
+              <span className="font-medium">{formatMAD(r.tvaAmount)}</span>
+            </div>
+            <div className="border-t border-border pt-2 flex justify-between">
+              <span className="font-semibold">Total TTC</span>
+              <span className="text-xl font-bold text-primary">{formatMAD(r.totalTTC)}</span>
+            </div>
+            <div className="flex justify-between text-xs text-muted-foreground">
+              <span>Caution</span>
+              <span>{formatMAD(r.depositAmount)}</span>
+            </div>
+            {r.paidAmount > 0 && r.paidAmount < r.totalTTC && (
+              <div className="flex justify-between text-xs text-amber-600 dark:text-amber-400">
+                <span>Reste à payer</span>
+                <span className="font-medium">{formatMAD(r.totalTTC - r.paidAmount)}</span>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Notes */}
+        {(r.checkoutNotes || r.checkinNotes || r.options) && (
+          <div className="space-y-2">
+            {r.options && (
+              <div className="rounded-lg border border-border p-3">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <FileText className="h-3.5 w-3.5" /> Options
+                </p>
+                <p className="mt-1 text-sm">{r.options}</p>
+              </div>
+            )}
+            {r.checkoutNotes && (
+              <div className="rounded-lg border border-border p-3">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <FileText className="h-3.5 w-3.5" /> État des lieux de départ
+                </p>
+                <p className="mt-1 text-sm">{r.checkoutNotes}</p>
+              </div>
+            )}
+            {r.checkinNotes && (
+              <div className="rounded-lg border border-border p-3">
+                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <FileText className="h-3.5 w-3.5" /> État des lieux de retour
+                </p>
+                <p className="mt-1 text-sm">{r.checkinNotes}</p>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Section États des lieux */}
+        <div className="rounded-lg border border-border p-4 bg-muted/20">
+          <div className="mb-3 flex items-center justify-between">
+            <h3 className="flex items-center gap-2 text-sm font-semibold">
+              <ClipboardCheck className="h-4 w-4 text-primary" /> États des lieux
+            </h3>
+            <span className="text-xs text-muted-foreground">
+              {inspections.length}/2 complétés
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {/* État des lieux de départ */}
+            <div className={cn(
+              "rounded-md border p-3",
+              checkout ? "border-emerald-300 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20" : "border-dashed"
+            )}>
+              <div className="flex items-center justify-between">
+                <p className="flex items-center gap-1.5 text-xs font-semibold">
+                  <FileText className="h-3.5 w-3.5" /> Départ (retrait)
+                </p>
+                {checkout ? (
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                ) : (
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                )}
+              </div>
+              {checkout ? (
+                <div className="mt-2 space-y-1 text-xs">
+                  <p className="text-muted-foreground">
+                    {formatDate(checkout.inspectedAt)} · {checkout.inspectedBy}
+                  </p>
+                  <p>Kilométrage : <span className="font-medium">{formatNumber(checkout.mileage)} km</span></p>
+                  <p>Carburant : <span className="font-medium">{checkout.fuelLevel}/8</span></p>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 gap-1 text-[11px]"
+                      onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkout.id}`, "_blank")}
+                    >
+                      <FileText className="h-3 w-3" /> PV PDF
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-2">
+                  <Button
+                    size="sm"
+                    variant={canCheckout ? "default" : "ghost"}
+                    disabled={!canCheckout}
+                    className="gap-1.5 w-full text-xs"
+                    onClick={() => setShowInspectionForm("checkout")}
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Faire l'état des lieux de départ
+                  </Button>
+                  {!canCheckout && (
+                    <p className="mt-1 text-[10px] text-muted-foreground">Disponible après confirmation</p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* État des lieux de retour */}
+            <div className={cn(
+              "rounded-md border p-3",
+              checkin ? "border-emerald-300 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20" : "border-dashed"
+            )}>
+              <div className="flex items-center justify-between">
+                <p className="flex items-center gap-1.5 text-xs font-semibold">
+                  <FileText className="h-3.5 w-3.5" /> Retour (restitution)
+                </p>
+                {checkin ? (
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                ) : (
+                  <Clock className="h-4 w-4 text-muted-foreground" />
+                )}
+              </div>
+              {checkin ? (
+                <div className="mt-2 space-y-1 text-xs">
+                  <p className="text-muted-foreground">
+                    {formatDate(checkin.inspectedAt)} · {checkin.inspectedBy}
+                  </p>
+                  <p>Kilométrage : <span className="font-medium">{formatNumber(checkin.mileage)} km</span></p>
+                  <p>Carburant : <span className="font-medium">{checkin.fuelLevel}/8</span></p>
+                  <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-7 gap-1 text-[11px]"
+                      onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkin.id}`, "_blank")}
+                    >
+                      <FileText className="h-3 w-3" /> PV PDF
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-2">
+                  <Button
+                    size="sm"
+                    variant={canCheckin ? "default" : "ghost"}
+                    disabled={!canCheckin}
+                    className="gap-1.5 w-full text-xs"
+                    onClick={() => setShowInspectionForm("checkin")}
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Faire l'état des lieux de retour
+                  </Button>
+                  {!canCheckin && (
+                    <p className="mt-1 text-[10px] text-muted-foreground">Disponible quand la location est active</p>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Actions selon statut */}
+        <div className="flex flex-wrap gap-2">
+          {r.status === "pending" && (
+            <Button size="sm" className="gap-1.5 bg-gradient-primary" onClick={() => onStatusChange("confirmed")}>
+              <CheckCircle2 className="h-3.5 w-3.5" /> Confirmer
+            </Button>
+          )}
+          {r.status === "confirmed" && (
+            <Button size="sm" className="gap-1.5 bg-gradient-primary" onClick={() => onStatusChange("active")}>
+              <CheckCircle2 className="h-3.5 w-3.5" /> Démarrer la location
+            </Button>
+          )}
+          {r.status === "active" && (
+            <Button size="sm" className="gap-1.5 bg-emerald-600 hover:bg-emerald-700" onClick={() => onStatusChange("completed")}>
+              <CheckCircle2 className="h-3.5 w-3.5" /> Clôturer la location
+            </Button>
+          )}
+          {["pending", "confirmed"].includes(r.status) && (
+            <Button size="sm" variant="outline" className="gap-1.5 text-red-600 hover:bg-red-50" onClick={() => onStatusChange("cancelled")}>
+              <XCircle className="h-3.5 w-3.5" /> Annuler
+            </Button>
+          )}
+          {/* Contrat PDF */}
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+            onClick={() => window.open(`/api/reservations/${r.id}/contract`, "_blank")}
+          >
+            <FileText className="h-3.5 w-3.5" /> Contrat PDF
+          </Button>
+          {/* Signature électronique du contrat */}
+          <Button
+            size="sm"
+            variant={r.clientSignature ? "outline" : "default"}
+            className={cn(
+              "gap-1.5",
+              r.clientSignature
+                ? "border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400"
+                : "bg-gradient-primary"
+            )}
+            onClick={() => setShowSignDialog(true)}
+          >
+            {r.clientSignature ? (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5" /> Signé
+              </>
+            ) : (
+              <>
+                <PenLine className="h-3.5 w-3.5" /> Faire signer
+              </>
+            )}
+          </Button>
+          {/* Générer facture */}
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5 border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
+            onClick={async () => {
+              const res = await fetch("/api/invoices/from-reservation", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ reservationId: r.id }),
+              });
+              if (res.ok) {
+                const invoice = await res.json();
+                toast.success(`Facture ${invoice.number} créée`);
+                window.open(`/api/invoices/${invoice.id}/pdf`, "_blank");
+              } else {
+                toast.error("Erreur lors de la création de la facture");
+              }
+            }}
+          >
+            <Receipt className="h-3.5 w-3.5" /> Générer facture
+          </Button>
+          {/* Reçu de caution (prise) */}
+          {r.depositAmount > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5 border-amber-500/30 text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30"
+              onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (prise)
+            </Button>
+          )}
+          {/* Reçu de caution (restitution) */}
+          {r.depositAmount > 0 && (r.status === "completed" || r.status === "active") && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1.5 border-cyan-500/30 text-cyan-600 hover:bg-cyan-50 dark:text-cyan-400 dark:hover:bg-cyan-950/30"
+              onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (retour)
+            </Button>
+          )}
+        </div>
+
+        <DialogFooter className="gap-2">
+          <Button variant="destructive" size="sm" className="gap-1.5" onClick={onDelete}>
+            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+          </Button>
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
+            <Pencil className="h-3.5 w-3.5" /> Modifier
+          </Button>
+          <Button size="sm" onClick={onClose}>Fermer</Button>
+        </DialogFooter>
+      </DialogContent>
+
+      {/* Formulaire d'état des lieux */}
+      {showInspectionForm && (
+        <InspectionFormDialog
+          reservationId={r.id}
+          type={showInspectionForm}
+          vehicle={{
+            brand: r.vehicle.brand,
+            model: r.vehicle.model,
+            plate: r.vehicle.plate,
+            mileage: r.vehicle.mileage,
+            fuelType: r.vehicle.fuelType,
+          }}
+          clientName={r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
+          defaultMileage={showInspectionForm === "checkout" ? (r.vehicle.mileage || 0) : (r.startMileage || r.vehicle.mileage || 0)}
+          onClose={() => setShowInspectionForm(null)}
+          onSaved={handleInspectionSaved}
+        />
+      )}
+
+      {/* Dialog de signature du contrat */}
+      {showSignDialog && (
+        <ContractSignDialog
+          reservationId={r.id}
+          reservationRef={r.reference}
+          clientName={r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
+          existingClientSignature={r.clientSignature}
+          signedAt={r.signedAt}
+          existingOwnerSignature={r.ownerSignature}
+          ownerSignedAt={r.ownerSignedAt}
+          onClose={() => setShowSignDialog(false)}
+          onSigned={() => {
+            setShowSignDialog(false);
+            // Recharger la réservation au lieu de la page entière
+            refreshReservation();
+          }}
+        />
+      )}
+    </Dialog>
+  );
+}
+
+function ReservationFormDialog({
+  reservation,
+  vehicles,
+  clients,
+  onClose,
+  onSaved,
+}: {
+  reservation: Reservation | null;
+  vehicles: any[];
+  clients: any[];
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || "");
+  const [startDate, setStartDate] = useState(
+    reservation ? new Date(reservation.startDate).toISOString().slice(0, 16) : ""
+  );
+  const [endDate, setEndDate] = useState(
+    reservation ? new Date(reservation.endDate).toISOString().slice(0, 16) : ""
+  );
+  const isEdit = !!reservation;
+
+  const preview = (() => {
+    if (!vehicleId || !startDate || !endDate) return null;
+    const s = new Date(startDate);
+    const e = new Date(endDate);
+    if (isNaN(s.getTime()) || isNaN(e.getTime()) || e <= s) return null;
+    const days = Math.max(1, Math.ceil((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)));
+    const vehicle = vehicles.find((v) => v.id === vehicleId);
+    if (!vehicle) return null;
+    const cat = vehicle.category;
+    let dailyPriceHT = cat.basePriceDay;
+    if (days >= 7 && cat.price7plusDays) dailyPriceHT = cat.price7plusDays;
+    else if (days >= 3 && cat.price3to6Days) dailyPriceHT = cat.price3to6Days;
+    const subtotalHT = dailyPriceHT * days;
+    const tvaAmount = Math.round(subtotalHT * 0.20);
+    const totalTTC = subtotalHT + tvaAmount;
+    const depositAmount = Math.round(dailyPriceHT * 2);
+    return { dailyPriceHT, days, subtotalHT, tvaAmount, totalTTC, depositAmount };
+  })();
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSaving(true);
+    const formData = new FormData(e.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+      const url = isEdit ? `/api/reservations/${reservation!.id}` : "/api/reservations";
+      const method = isEdit ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (res.ok) {
+        toast.success(isEdit ? "Réservation modifiée" : "Réservation créée");
+        onSaved();
+      } else {
+        const err = await res.json();
+        toast.error(err.error || "Erreur lors de l'enregistrement");
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? "Modifier la réservation" : "Nouvelle réservation"}</DialogTitle>
+          <DialogDescription>
+            La TVA Maroc 20% et le tarif dégressif sont calculés automatiquement
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={onSubmit} className="space-y-4">
+          {/* Véhicule + Client */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="vehicleId">Véhicule *</Label>
+              <Select name="vehicleId" value={vehicleId} onValueChange={setVehicleId}>
+                <SelectTrigger><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectContent>
+                  {vehicles.map((v) => (
+                    <SelectItem key={v.id} value={v.id}>
+                      {v.brand} {v.model} · {v.plate} ({v.category.name})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="clientId">Client *</Label>
+              <Select name="clientId" defaultValue={reservation?.clientId || ""}>
+                <SelectTrigger><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectContent>
+                  {clients.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>
+                      {c.companyName || `${c.firstName} ${c.lastName}`} {c.cin ? `· CIN ${c.cin}` : ""}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Dates */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="startDate">Date de départ *</Label>
+              <Input
+                id="startDate"
+                name="startDate"
+                type="datetime-local"
+                required
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="endDate">Date de retour *</Label>
+              <Input
+                id="endDate"
+                name="endDate"
+                type="datetime-local"
+                required
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Statut + Paiement */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="status">Statut</Label>
+              <Select name="status" defaultValue={reservation?.status || "confirmed"}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(RESERVATION_STATUS).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="paymentStatus">Paiement</Label>
+              <Select name="paymentStatus" defaultValue={reservation?.paymentStatus || "unpaid"}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(PAYMENT_STATUS).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="paymentMethod">Méthode</Label>
+              <Select name="paymentMethod" defaultValue={reservation?.paymentMethod || ""}>
+                <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(PAYMENT_METHOD).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>{v}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          {/* Aperçu pricing */}
+          {preview && (
+            <Card className="bg-gradient-primary-soft dark:bg-accent/30">
+              <CardContent className="p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Wallet className="h-3.5 w-3.5" /> Aperçu tarification (calculé)
+                </div>
+                <div className="mt-2 space-y-1.5 text-sm">
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Tarif/jour ht ({preview.days} jour(s))</span>
+                    <span className="font-medium">{formatMAD(preview.dailyPriceHT)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-muted-foreground">Sous-total HT</span>
+                    <span className="font-medium">{formatMAD(preview.subtotalHT)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="flex items-center gap-1 text-muted-foreground">
+                      <Percent className="h-3 w-3" /> TVA 20%
+                    </span>
+                    <span className="font-medium">{formatMAD(preview.tvaAmount)}</span>
+                  </div>
+                  <div className="border-t border-border pt-1.5 flex justify-between">
+                    <span className="font-semibold">Total TTC</span>
+                    <span className="text-lg font-bold text-primary">{formatMAD(preview.totalTTC)}</span>
+                  </div>
+                  <div className="flex justify-between text-xs text-muted-foreground">
+                    <span>Caution suggérée</span>
+                    <span>{formatMAD(preview.depositAmount)}</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          <div className="space-y-1.5">
+            <Label htmlFor="options">Options (siège bébé, GPS, etc.)</Label>
+            <Input id="options" name="options" defaultValue={reservation?.options || ""} placeholder="Siège bébé, GPS..." />
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
+            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+              {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Créer la réservation"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

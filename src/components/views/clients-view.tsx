@@ -1,0 +1,563 @@
+"use client";
+
+import { useState, useEffect, useCallback } from "react";
+import { motion } from "framer-motion";
+import {
+  Users,
+  Plus,
+  Search,
+  X,
+  Pencil,
+  Trash2,
+  Phone,
+  Mail,
+  MapPin,
+  Globe,
+  CreditCard,
+  Calendar,
+  ShieldCheck,
+  Building2,
+  User,
+  Ban,
+  CheckCircle2,
+} from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
+import { CLIENT_KYC_STATUS, RESERVATION_STATUS } from "@/lib/constants";
+import { ReservationStatusBadge } from "@/components/shared/badges";
+import { toast } from "@/lib/sonner-util";
+
+interface Client {
+  id: string;
+  type: string;
+  firstName: string;
+  lastName: string;
+  companyName?: string | null;
+  cin?: string | null;
+  passportNumber?: string | null;
+  licenseNumber?: string | null;
+  licenseIssueDate?: Date | string | null;
+  licenseExpiryDate?: Date | string | null;
+  licenseCountry?: string | null;
+  phone: string;
+  email?: string | null;
+  address?: string | null;
+  city?: string | null;
+  kycStatus: string;
+  blacklisted: boolean;
+  blacklistReason?: string | null;
+  notes?: string | null;
+  createdAt: string;
+  _count?: { reservations: number };
+  reservations?: any[];
+}
+
+export function ClientsView() {
+  const [clients, setClients] = useState<Client[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [selected, setSelected] = useState<Client | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [editing, setEditing] = useState<Client | null>(null);
+
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    const params = new URLSearchParams();
+    if (search) params.set("search", search);
+
+    try {
+      const res = await fetch(`/api/clients?${params.toString()}`);
+      if (res.ok) setClients(await res.json());
+    } finally {
+      setLoading(false);
+    }
+  }, [search]);
+
+  useEffect(() => {
+    const t = setTimeout(loadData, 250);
+    return () => clearTimeout(t);
+  }, [loadData]);
+
+  const handleView = async (client: Client) => {
+    // Charger les réservations du client
+    const res = await fetch(`/api/reservations?clientId=${client.id}`);
+    if (res.ok) {
+      const reservations = await res.json();
+      setSelected({ ...client, reservations });
+    } else {
+      setSelected(client);
+    }
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("Supprimer ce client ?")) return;
+    const res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      toast.success("Client supprimé");
+      setSelected(null);
+      loadData();
+    } else {
+      toast.error("Impossible de supprimer (réservations liées)");
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* En-tête */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Clients</h1>
+          <p className="text-sm text-muted-foreground">
+            {clients.length} client(s) · Base de données KYC conforme au droit marocain
+          </p>
+        </div>
+        <Button
+          onClick={() => { setEditing(null); setShowForm(true); }}
+          className="gap-2 bg-gradient-primary shadow-md shadow-primary/25"
+        >
+          <Plus className="h-4 w-4" /> Ajouter un client
+        </Button>
+      </div>
+
+      {/* Recherche */}
+      <Card className="p-4">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Rechercher (nom, CIN, téléphone, email)..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9"
+          />
+        </div>
+      </Card>
+
+      {/* Liste */}
+      {loading ? (
+        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {Array.from({ length: 6 }).map((_, i) => (
+            <Card key={i} className="h-40 animate-pulse bg-muted/40" />
+          ))}
+        </div>
+      ) : clients.length === 0 ? (
+        <Card className="p-12 text-center">
+          <Users className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <p className="text-sm font-medium">Aucun client trouvé</p>
+        </Card>
+      ) : (
+        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {clients.map((c) => (
+            <ClientCard key={c.id} client={c} onClick={() => handleView(c)} />
+          ))}
+        </div>
+      )}
+
+      {/* Modales */}
+      {showForm && (
+        <ClientFormDialog
+          client={editing}
+          onClose={() => setShowForm(false)}
+          onSaved={() => { setShowForm(false); loadData(); }}
+        />
+      )}
+
+      {selected && (
+        <ClientDetailDialog
+          client={selected}
+          onClose={() => setSelected(null)}
+          onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
+          onDelete={() => handleDelete(selected.id)}
+        />
+      )}
+    </div>
+  );
+}
+
+function ClientCard({ client: c, onClick }: { client: Client; onClick: () => void }) {
+  const kyc = CLIENT_KYC_STATUS[c.kycStatus as keyof typeof CLIENT_KYC_STATUS];
+  const isCompany = c.type === "company";
+  const name = isCompany ? c.companyName : `${c.firstName} ${c.lastName}`;
+  const initials = isCompany
+    ? (c.companyName || "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()
+    : `${c.firstName[0]}${c.lastName[0]}`.toUpperCase();
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
+      <Card
+        className={cn(
+          "cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5 hover:border-primary/30",
+          c.blacklisted && "border-red-300 dark:border-red-900"
+        )}
+        onClick={onClick}
+      >
+        <CardContent className="p-5">
+          <div className="flex items-start gap-3">
+            <div className={cn(
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white",
+              c.blacklisted ? "bg-red-500" : "bg-gradient-primary"
+            )}>
+              {initials}
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5">
+                {isCompany ? <Building2 className="h-3.5 w-3.5 text-muted-foreground" /> : <User className="h-3.5 w-3.5 text-muted-foreground" />}
+                <p className="truncate text-sm font-semibold">{name}</p>
+              </div>
+              <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                <Phone className="h-3 w-3" /> {c.phone}
+              </p>
+              {c.city && (
+                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
+                  <MapPin className="h-3 w-3" /> {c.city}
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-3 flex flex-wrap items-center gap-1.5">
+            {kyc && (
+              <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", kyc.color)}>
+                KYC {kyc.label}
+              </span>
+            )}
+            {c.cin && (
+              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
+                CIN: {c.cin}
+              </span>
+            )}
+            {c.blacklisted && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                <Ban className="h-2.5 w-2.5" /> Blacklisté
+              </span>
+            )}
+          </div>
+
+          {c._count && (
+            <p className="mt-3 border-t border-border/60 pt-2 text-xs text-muted-foreground">
+              {c._count.reservations} réservation(s)
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
+function ClientDetailDialog({
+  client: c,
+  onClose,
+  onEdit,
+  onDelete,
+}: {
+  client: Client;
+  onClose: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  const kyc = CLIENT_KYC_STATUS[c.kycStatus as keyof typeof CLIENT_KYC_STATUS];
+  const isCompany = c.type === "company";
+  const name = isCompany ? c.companyName : `${c.firstName} ${c.lastName}`;
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+        <DialogHeader>
+          <div className="flex items-start gap-3">
+            <div className={cn(
+              "flex h-12 w-12 items-center justify-center rounded-full text-base font-bold text-white",
+              c.blacklisted ? "bg-red-500" : "bg-gradient-primary"
+            )}>
+              {isCompany
+                ? (c.companyName || "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()
+                : `${c.firstName[0]}${c.lastName[0]}`.toUpperCase()}
+            </div>
+            <div>
+              <DialogTitle className="text-xl">{name}</DialogTitle>
+              <DialogDescription className="flex flex-wrap items-center gap-2 mt-1">
+                {isCompany && <Badge variant="secondary">Entreprise</Badge>}
+                {kyc && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", kyc.color)}>KYC {kyc.label}</span>}
+                {c.blacklisted && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                    <Ban className="h-3 w-3" /> Blacklisté
+                  </span>
+                )}
+                <span>· Client depuis {formatDate(c.createdAt)}</span>
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+
+        {/* Coordonnées */}
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <InfoRow icon={Phone} label="Téléphone" value={c.phone} />
+          {c.email && <InfoRow icon={Mail} label="Email" value={c.email} />}
+          {c.address && <InfoRow icon={MapPin} label="Adresse" value={`${c.address}${c.city ? `, ${c.city}` : ""}`} />}
+          <InfoRow icon={Globe} label="Nationalité" value={c.nationality || "—"} />
+          {c.cin && <InfoRow icon={CreditCard} label="CIN" value={c.cin} />}
+          {c.passportNumber && <InfoRow icon={CreditCard} label="Passeport" value={c.passportNumber} />}
+          {c.licenseNumber && <InfoRow icon={CreditCard} label="Permis" value={c.licenseNumber} />}
+          {c.licenseIssueDate && <InfoRow icon={Calendar} label="Permis délivré le" value={formatDate(c.licenseIssueDate)} />}
+          {c.licenseExpiryDate && <InfoRow icon={Calendar} label="Permis expire le" value={formatDate(c.licenseExpiryDate)} />}
+        </div>
+
+        {/* Blacklist reason */}
+        {c.blacklisted && c.blacklistReason && (
+          <div className="rounded-lg border border-red-300 bg-red-50 p-3 dark:border-red-900 dark:bg-red-950/30">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-300">
+              <Ban className="h-3.5 w-3.5" /> Motif du blacklist
+            </p>
+            <p className="mt-1 text-sm text-red-900 dark:text-red-100">{c.blacklistReason}</p>
+          </div>
+        )}
+
+        {/* Notes */}
+        {c.notes && (
+          <div className="rounded-lg border border-border p-3">
+            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Notes</p>
+            <p className="mt-1 text-sm">{c.notes}</p>
+          </div>
+        )}
+
+        {/* Historique réservations */}
+        {c.reservations && c.reservations.length > 0 && (
+          <div>
+            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              {c.reservations.length} réservation(s)
+            </p>
+            <div className="max-h-48 space-y-2 overflow-y-auto scrollbar-thin pr-1">
+              {c.reservations.slice(0, 10).map((r: any) => (
+                <div key={r.id} className="flex items-center justify-between rounded-lg border border-border p-2.5 text-xs">
+                  <div>
+                    <p className="font-mono font-medium">{r.reference}</p>
+                    <p className="text-muted-foreground">
+                      {r.vehicle.brand} {r.vehicle.model} · {formatDate(r.startDate)} → {formatDate(r.endDate)}
+                    </p>
+                  </div>
+                  <ReservationStatusBadge status={r.status} />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <DialogFooter className="gap-2">
+          <Button variant="destructive" size="sm" className="gap-1.5" onClick={onDelete}>
+            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+          </Button>
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
+            <Pencil className="h-3.5 w-3.5" /> Modifier
+          </Button>
+          <Button size="sm" onClick={onClose}>Fermer</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function InfoRow({ icon: Icon, label, value }: { icon: typeof Phone; label: string; value: string }) {
+  return (
+    <div className="flex items-start gap-3 rounded-lg border border-border p-3">
+      <Icon className="mt-0.5 h-4 w-4 text-muted-foreground" />
+      <div className="min-w-0">
+        <p className="text-xs text-muted-foreground">{label}</p>
+        <p className="mt-0.5 text-sm font-medium break-words">{value}</p>
+      </div>
+    </div>
+  );
+}
+
+function ClientFormDialog({
+  client,
+  onClose,
+  onSaved,
+}: {
+  client: Client | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
+  const [saving, setSaving] = useState(false);
+  const isEdit = !!client;
+
+  const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    setSaving(true);
+    const formData = new FormData(e.currentTarget);
+    const data = Object.fromEntries(formData.entries());
+
+    try {
+      const url = isEdit ? `/api/clients/${client!.id}` : "/api/clients";
+      const method = isEdit ? "PUT" : "POST";
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (res.ok) {
+        toast.success(isEdit ? "Client modifié" : "Client ajouté");
+        onSaved();
+      } else {
+        const err = await res.json();
+        toast.error(err.error || "Erreur");
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+        <DialogHeader>
+          <DialogTitle>{isEdit ? "Modifier le client" : "Ajouter un client"}</DialogTitle>
+          <DialogDescription>
+            Renseignez les informations du client (CIN obligatoire pour les Marocains)
+          </DialogDescription>
+        </DialogHeader>
+
+        <form onSubmit={onSubmit} className="space-y-4">
+          <div className="space-y-1.5">
+            <Label htmlFor="type">Type de client</Label>
+            <Select name="type" defaultValue={client?.type || "individual"}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="individual">Particulier</SelectItem>
+                <SelectItem value="company">Entreprise</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="firstName">Prénom *</Label>
+              <Input id="firstName" name="firstName" required defaultValue={client?.firstName} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="lastName">Nom *</Label>
+              <Input id="lastName" name="lastName" required defaultValue={client?.lastName} />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="companyName">Raison sociale (si entreprise)</Label>
+            <Input id="companyName" name="companyName" defaultValue={client?.companyName || ""} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="cin">CIN (8 caractères)</Label>
+              <Input id="cin" name="cin" defaultValue={client?.cin || ""} placeholder="EE123456" />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="passportNumber">N° Passeport (si étranger)</Label>
+              <Input id="passportNumber" name="passportNumber" defaultValue={client?.passportNumber || ""} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="licenseNumber">N° Permis</Label>
+              <Input id="licenseNumber" name="licenseNumber" defaultValue={client?.licenseNumber || ""} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="licenseCountry">Pays du permis</Label>
+              <Input id="licenseCountry" name="licenseCountry" defaultValue={client?.licenseCountry || "Maroc"} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="licenseIssueDate">Permis délivré le</Label>
+              <Input id="licenseIssueDate" name="licenseIssueDate" type="date" defaultValue={client?.licenseIssueDate ? new Date(client.licenseIssueDate).toISOString().split("T")[0] : ""} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="licenseExpiryDate">Permis expire le</Label>
+              <Input id="licenseExpiryDate" name="licenseExpiryDate" type="date" defaultValue={client?.licenseExpiryDate ? new Date(client.licenseExpiryDate).toISOString().split("T")[0] : ""} />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="phone">Téléphone *</Label>
+            <Input id="phone" name="phone" required defaultValue={client?.phone} placeholder="+212 6XX-XXXXXX" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="email">Email</Label>
+              <Input id="email" name="email" type="email" defaultValue={client?.email || ""} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="city">Ville</Label>
+              <Input id="city" name="city" defaultValue={client?.city || ""} />
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="nationality">Nationalité</Label>
+            <select
+              id="nationality"
+              name="nationality"
+              defaultValue={client?.nationality || "Marocaine"}
+              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+            >
+              <option value="Marocaine">Marocaine</option>
+              <option value="Française">Française</option>
+              <option value="Espagnole">Espagnole</option>
+              <option value="Belge">Belge</option>
+              <option value="Italienne">Italienne</option>
+              <option value="Allemande">Allemande</option>
+              <option value="Tunisienne">Tunisienne</option>
+              <option value="Algérienne">Algérienne</option>
+              <option value="Égyptienne">Égyptienne</option>
+              <option value="Sénégalaise">Sénégalaise</option>
+              <option value="Ivoirienne">Ivoirienne</option>
+              <option value="Malianne">Malianne</option>
+              <option value="Britannique">Britannique</option>
+              <option value="Américaine">Américaine</option>
+              <option value="Canadienne">Canadienne</option>
+              <option value="Portugaise">Portugaise</option>
+              <option value="Néerlandaise">Néerlandaise</option>
+              <option value="Suisse">Suisse</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="address">Adresse</Label>
+            <Textarea id="address" name="address" defaultValue={client?.address || ""} rows={2} />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="kycStatus">Statut KYC</Label>
+              <Select name="kycStatus" defaultValue={client?.kycStatus || "pending"}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {Object.entries(CLIENT_KYC_STATUS).map(([k, v]) => (
+                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="notes">Notes</Label>
+            <Textarea id="notes" name="notes" defaultValue={client?.notes || ""} rows={2} />
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
+            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+              {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Ajouter"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
