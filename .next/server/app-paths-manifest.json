@@ -40,5 +40,6 @@
   "/api/vehicles/[id]/expenses/route": "app/api/vehicles/[id]/expenses/route.js",
   "/api/vehicles/[id]/route": "app/api/vehicles/[id]/route.js",
   "/api/vehicles/route": "app/api/vehicles/route.js",
+  "/login/page": "app/login/page.js",
   "/page": "app/page.js"
 }

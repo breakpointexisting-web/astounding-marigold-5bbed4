@@ -40,5 +40,6 @@
   "/api/vehicles/[id]/expenses/route": "/api/vehicles/[id]/expenses",
   "/api/vehicles/[id]/route": "/api/vehicles/[id]",
   "/api/vehicles/route": "/api/vehicles",
+  "/login/page": "/login",
   "/page": "/"
 }

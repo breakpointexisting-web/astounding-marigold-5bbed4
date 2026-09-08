@@ -310,6 +310,12 @@
       "regex": "^/api/vehicles(?:/)?$",
       "routeKeys": {},
       "namedRegex": "^/api/vehicles(?:/)?$"
+    },
+    {
+      "page": "/login",
+      "regex": "^/login(?:/)?$",
+      "routeKeys": {},
+      "namedRegex": "^/login(?:/)?$"
     }
   ],
   "dataRoutes": [],
