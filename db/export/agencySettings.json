@@ -1,0 +1,17 @@
+[
+  {
+    "id": "singleton",
+    "name": "AHMED-RED-CARS",
+    "address": "12 Bd Mohammed V, rabat",
+    "city": "Rabat-salé",
+    "phone": "+212 522 000 000",
+    "email": "contact@ahmed-red-cars.ma",
+    "ice": "00245789000047",
+    "ifNumber": "40245789",
+    "patente": "24578901",
+    "rc": "245789",
+    "logoUrl": null,
+    "tvaRate": 0.2,
+    "updatedAt": "2026-09-06T07:58:19.410Z"
+  }
+]

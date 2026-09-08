@@ -1,0 +1,28 @@
+[
+  {
+    "id": "cmtq0wkkt0000qsiczvmqqpzi",
+    "userId": null,
+    "userEmail": "admin@atlasdrive.ma",
+    "userName": "Administrateur",
+    "action": "login",
+    "entity": "user",
+    "entityId": "cmtp3ovs60000r0fh0mttil9t",
+    "entityLabel": "admin@atlasdrive.ma",
+    "details": "Connexion réussie",
+    "ipAddress": null,
+    "createdAt": "2026-09-06T16:25:38.094Z"
+  },
+  {
+    "id": "cmtq0x7zv0001qsicwo3h7wlu",
+    "userId": null,
+    "userEmail": "admin@atlasdrive.ma",
+    "userName": "Administrateur",
+    "action": "login",
+    "entity": "user",
+    "entityId": "cmtp3ovs60000r0fh0mttil9t",
+    "entityLabel": "admin@atlasdrive.ma",
+    "details": "Connexion réussie",
+    "ipAddress": null,
+    "createdAt": "2026-09-06T16:26:08.443Z"
+  }
+]

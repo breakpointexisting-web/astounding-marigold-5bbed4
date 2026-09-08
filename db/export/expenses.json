@@ -1,0 +1,16 @@
+[
+  {
+    "id": "cmtpdqjzm0001p5d9fb56rs5n",
+    "vehicleId": "cmtp4mh7d000vr0xha181ye9e",
+    "type": "fuel",
+    "title": "Plein essence",
+    "description": null,
+    "amountHT": 500,
+    "tvaAmount": 100,
+    "amountTTC": 600,
+    "expenseDate": "2026-09-06T00:00:00.000Z",
+    "vendor": "Shell",
+    "createdAt": "2026-09-06T05:37:06.226Z",
+    "updatedAt": "2026-09-06T05:37:06.226Z"
+  }
+]
