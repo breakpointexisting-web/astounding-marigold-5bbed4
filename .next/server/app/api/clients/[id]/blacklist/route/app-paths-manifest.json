@@ -1,0 +1,3 @@
+{
+  "/api/clients/[id]/blacklist/route": "app/api/clients/[id]/blacklist/route.js"
+}
