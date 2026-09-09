@@ -25,6 +25,8 @@ import {
   Receipt,
   ShieldCheck,
   PenLine,
+  Send,
+  Loader2,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -333,6 +335,7 @@ function ReservationDetailDialog({
   const [inspections, setInspections] = useState<any[]>([]);
   const [showInspectionForm, setShowInspectionForm] = useState<null | "checkout" | "checkin">(null);
   const [showSignDialog, setShowSignDialog] = useState(false);
+  const [sendingLink, setSendingLink] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
 
   // Recharger la réservation depuis l'API
@@ -368,6 +371,27 @@ function ReservationDetailDialog({
     setReloadKey((k) => k + 1);
     // Recharger la réservation (statut peut avoir changé)
     refreshReservation();
+  };
+
+  // Envoyer le lien de signature au client via le site public
+  const handleSendSignLink = async () => {
+    setSendingLink(true);
+    try {
+      const res = await fetch(`/api/reservations/${r.id}/send-signature-link`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json();
+      if (res.ok && data.ok) {
+        toast.success("Lien de signature envoyé au client par email");
+      } else {
+        toast.error(data?.error || "Échec de l'envoi du lien");
+      }
+    } catch {
+      toast.error("Impossible d'envoyer le lien de signature");
+    } finally {
+      setSendingLink(false);
+    }
   };
 
   return (
@@ -665,6 +689,24 @@ function ReservationDetailDialog({
             ) : (
               <>
                 <PenLine className="h-3.5 w-3.5" /> Faire signer
+              </>
+            )}
+          </Button>
+          {/* Envoyer le lien de signature au client (site public) */}
+          <Button
+            size="sm"
+            variant="outline"
+            className="gap-1.5 border-sky-500/30 text-sky-600 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/30"
+            onClick={handleSendSignLink}
+            disabled={sendingLink}
+          >
+            {sendingLink ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Envoi en cours…
+              </>
+            ) : (
+              <>
+                <Send className="h-3.5 w-3.5" /> Envoyer le lien
               </>
             )}
           </Button>

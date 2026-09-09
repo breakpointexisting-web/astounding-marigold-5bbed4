@@ -1,1 +1,12 @@
 node_modules
+.next
+out
+*.zip
+*.log
+server.log
+dev.log
+
+# Secrets locaux — ne jamais commiter
+.env
+.env.local
+.env.production
