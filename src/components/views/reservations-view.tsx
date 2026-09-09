@@ -272,9 +272,13 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               <span className="font-mono text-sm font-semibold">{r.reference}</span>
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
-              {r.clientSignature && (
+              {r.clientSignature ? (
                 <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
-                  <CheckCircle2 className="h-2.5 w-2.5" /> Signé
+                  <CheckCircle2 className="h-2.5 w-2.5" /> Contrat signé
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                  <PenLine className="h-2.5 w-2.5" /> En attente de signature
                 </span>
               )}
             </div>
