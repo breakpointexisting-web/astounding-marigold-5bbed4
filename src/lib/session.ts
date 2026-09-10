@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { db } from "@/lib/db";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 
 export interface SessionUser {
   id: string;
@@ -12,16 +13,15 @@ export interface SessionUser {
 // Récupère l'utilisateur connecté côté serveur (à utiliser dans les Server Components et API routes)
 export async function getServerUser(): Promise<SessionUser | null> {
   const cookieStore = await cookies();
-  const token = cookieStore.get("atlas-session")?.value;
-  if (!token) return null;
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+
+  // Signature HMAC + expiration vérifiées (un cookie forgé est rejeté)
+  const payload = await verifySessionToken(token);
+  if (!payload) return null;
 
   try {
-    const decoded = Buffer.from(token, "base64").toString("utf-8");
-    const [userId] = decoded.split(":");
-    if (!userId) return null;
-
     const user = await db.user.findUnique({
-      where: { id: userId },
+      where: { id: payload.userId },
       select: { id: true, email: true, name: true, role: true, agency: true, active: true },
     });
 

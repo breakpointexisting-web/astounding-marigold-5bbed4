@@ -43,6 +43,7 @@ import { ReservationStatusBadge, PaymentStatusBadge, PaymentMethodBadge } from "
 import { toast } from "@/lib/sonner-util";
 import { InspectionFormDialog } from "@/components/views/inspection-form";
 import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
+import { parseBookingOptions } from "@/lib/reservation-options";
 
 interface Reservation {
   id: string;
@@ -500,14 +501,52 @@ function ReservationDetailDialog({
         {/* Notes */}
         {(r.checkoutNotes || r.checkinNotes || r.options) && (
           <div className="space-y-2">
-            {r.options && (
-              <div className="rounded-lg border border-border p-3">
-                <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <FileText className="h-3.5 w-3.5" /> Options
-                </p>
-                <p className="mt-1 text-sm">{r.options}</p>
-              </div>
-            )}
+            {r.options && (() => {
+              const opts = parseBookingOptions(r.options);
+              return (
+                <div className="rounded-lg border border-border p-3">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    <FileText className="h-3.5 w-3.5" /> Options
+                  </p>
+                  {opts.labels.length > 0 ? (
+                    <ul className="mt-1 space-y-0.5 text-sm">
+                      {opts.options.length > 0
+                        ? opts.options.map((o, i) => (
+                            <li key={i} className="flex justify-between gap-3">
+                              <span>{o.label}</span>
+                              <span className="text-muted-foreground">
+                                {o.pricePerDayHT ? `${o.pricePerDayHT} MAD/j` : ""}
+                                {o.totalHT ? ` · ${o.totalHT} MAD HT` : ""}
+                              </span>
+                            </li>
+                          ))
+                        : opts.labels.map((l, i) => <li key={i}>{l}</li>)}
+                    </ul>
+                  ) : (
+                    <p className="mt-1 text-sm text-muted-foreground">Aucune option</p>
+                  )}
+
+                  {/* Lieux transmis par le site public (encodés dans options) */}
+                  {(opts.pickupLocation || opts.dropoffLocation) && (
+                    <div className="mt-2 space-y-0.5 border-t border-border pt-2 text-sm">
+                      {opts.pickupLocation && (
+                        <p><span className="text-muted-foreground">Prise en charge :</span> {opts.pickupLocation}</p>
+                      )}
+                      {opts.dropoffLocation && (
+                        <p><span className="text-muted-foreground">Restitution :</span> {opts.dropoffLocation}</p>
+                      )}
+                    </div>
+                  )}
+
+                  {opts.optionsHT !== null && opts.optionsHT > 0 && (
+                    <p className="mt-2 text-xs text-muted-foreground">
+                      Options : {opts.optionsHT} MAD HT
+                      {opts.source === "website" ? " · réservation reçue du site web" : ""}
+                    </p>
+                  )}
+                </div>
+              );
+            })()}
             {r.checkoutNotes && (
               <div className="rounded-lg border border-border p-3">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">

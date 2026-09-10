@@ -1,34 +1,88 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 
-// Protège toutes les pages sauf /login et les routes techniques.
-// Vérifie la présence du cookie "atlas-session" posé par
-// POST /api/auth/login (src/app/api/auth/login/route.ts).
+/**
+ * Protection des pages **et des routes API** de l'application de gestion.
+ *
+ * Avant : le middleware laissait passer tout `/api/*` sans contrôle, et le
+ * cookie de session était un simple base64 forgeable. Désormais :
+ *   1. le jeton est vérifié (signature HMAC + expiration) ;
+ *   2. les routes API sont protégées comme les pages ;
+ *   3. les requêtes d'écriture (POST/PUT/PATCH/DELETE) sont refusées si elles
+ *      proviennent d'une autre origine (protection CSRF).
+ *
+ * Seules restent publiques : la page /login et les routes d'authentification.
+ */
+
 const PUBLIC_PATHS = ["/login"];
+const PUBLIC_API_PREFIXES = ["/api/auth/login", "/api/auth/logout", "/api/auth/me"];
 
-export function middleware(request: NextRequest) {
+const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
+/** Fichiers statiques servis depuis /public (images, polices, favicon…). */
+const STATIC_FILE = /\.(png|jpe?g|svg|webp|gif|ico|txt|xml|webmanifest|woff2?|ttf|otf|pdf)$/i;
+
+function isPublic(pathname: string): boolean {
+  if (PUBLIC_API_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+    return true;
+  }
+  if (PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) {
+    return true;
+  }
+  if (pathname.startsWith("/_next/")) return true;
+  // Les assets du dossier public restent accessibles (y compris sur /login) ;
+  // les routes API, elles, ne passent jamais par cette règle.
+  if (!pathname.startsWith("/api/") && STATIC_FILE.test(pathname)) return true;
+  return false;
+}
+
+/** Refuse les écritures cross-origin (CSRF) tout en acceptant les clients API sans Origin. */
+function isCrossOriginWrite(request: NextRequest): boolean {
+  if (!WRITE_METHODS.has(request.method)) return false;
+  const origin = request.headers.get("origin");
+  if (!origin) return false; // curl, tests, appels serveur : pas d'Origin → accepté
+  try {
+    return new URL(origin).host !== request.headers.get("host");
+  } catch {
+    return true;
+  }
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-    if (
-        PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/")) ||
-            pathname.startsWith("/api/") ||
-                pathname.startsWith("/_next/") ||
-                    pathname === "/favicon.ico"
-                      ) {
-                          return NextResponse.next();
-                            }
+  if (isPublic(pathname)) return NextResponse.next();
 
-                              const session = request.cookies.get("atlas-session");
+  if (isCrossOriginWrite(request)) {
+    return NextResponse.json(
+      { error: "Requête refusée : origine non autorisée." },
+      { status: 403 }
+    );
+  }
 
-                                if (!session) {
-                                    const loginUrl = new URL("/login", request.url);
-                                        loginUrl.searchParams.set("from", pathname);
-                                            return NextResponse.redirect(loginUrl);
-                                              }
+  const token = request.cookies.get(SESSION_COOKIE)?.value;
+  const session = await verifySessionToken(token);
 
-                                                return NextResponse.next();
-                                                }
+  if (!session) {
+    // Les routes API répondent en JSON, pas par une redirection HTML.
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        { error: "Authentification requise. Veuillez vous reconnecter." },
+        { status: 401 }
+      );
+    }
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("from", pathname);
+    const res = NextResponse.redirect(loginUrl);
+    // Nettoie un éventuel cookie invalide/expiré
+    if (token) res.cookies.delete(SESSION_COOKIE);
+    return res;
+  }
 
-                                                export const config = {
-                                                  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
-                                                  };
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

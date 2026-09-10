@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { cookies } from "next/headers";
+import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
 
 interface LogActionParams {
   action: string;       // create | update | delete | login | logout | sign | backup | status_change
@@ -9,17 +10,15 @@ interface LogActionParams {
   details?: string;
 }
 
-// Récupère l'utilisateur connecté depuis le cookie + DB
+// Récupère l'utilisateur connecté depuis le cookie signé + DB
 async function getCurrentUser() {
   const cookieStore = await cookies();
-  const token = cookieStore.get("atlas-session")?.value;
-  if (!token) return null;
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+  const payload = await verifySessionToken(token);
+  if (!payload) return null;
   try {
-    const decoded = Buffer.from(token, "base64").toString("utf-8");
-    const [userId] = decoded.split(":");
-    if (!userId) return null;
     const user = await db.user.findUnique({
-      where: { id: userId },
+      where: { id: payload.userId },
       select: { id: true, email: true, name: true },
     });
     return user;

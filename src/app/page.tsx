@@ -80,15 +80,34 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: typeof LayoutDashboard; 
 
 export default function Home() {
   const { t } = useI18n();
-  // Accès direct : l'application n'affiche plus de page de connexion.
-  // Le rôle admin conserve l'accès à toutes les sections existantes.
-  const user: SessionUser = {
-    id: "local-admin",
-    email: "admin@atlasdrive.ma",
+  // Utilisateur réel de la session (vérifiée par le middleware).
+  // Le repli n'est utilisé que le temps du chargement.
+  const [user, setUser] = useState<SessionUser>({
+    id: "",
+    email: "",
     name: "Administrateur",
     role: "admin",
     agency: "Casablanca",
-  };
+  });
+
+  // Charge l'utilisateur connecté ; redirige vers /login si la session a expiré.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me", { credentials: "include" });
+        if (res.status === 401) {
+          window.location.href = "/login";
+          return;
+        }
+        const data = await res.json();
+        if (!cancelled && data?.user) setUser(data.user);
+      } catch {
+        /* réseau indisponible : on garde le repli */
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [alertsCount, setAlertsCount] = useState(0);

@@ -2,9 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
+import { requireAdmin } from "@/lib/api-auth";
 
 // GET /api/users — Liste des utilisateurs
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
   const users = await db.user.findMany({
     orderBy: { createdAt: "desc" },
     select: { id: true, email: true, name: true, role: true, agency: true, active: true, lastLoginAt: true, createdAt: true },
@@ -14,6 +17,8 @@ export async function GET() {
 
 // POST /api/users — Créer un utilisateur
 export async function POST(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
   const body = await req.json();
 
   if (!body.email || !body.name || !body.password) {

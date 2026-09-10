@@ -26,32 +26,75 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(existing, { status: 200 });
   }
 
-  // Construire les lignes de facturation
-  const lines = [
+  // ---------------------------------------------------------------------
+  // Lignes de facturation.
+  // Les options (sièges bébé, GPS…) sont décrites dans le champ `options`
+  // (JSON) par le site public ; les réservations saisies dans l'app n'en
+  // contiennent pas. On les ventile en lignes réelles au lieu d'imprimer
+  // le JSON brut sur la facture.
+  // ---------------------------------------------------------------------
+  const optionsInfo = parseReservationOptions(reservation.options);
+
+  // Sous-total "location" : pour une réservation web, subtotalHT peut inclure
+  // les options (sémantique historique du site). On isole donc la location.
+  // Le site écrit `locationHT` (nouveau format) ; `subtotalHT` reste accepté
+  // pour les réservations déjà enregistrées avec l'ancien format.
+  const declaredSubtotal = optionsInfo?.locationHT ?? optionsInfo?.subtotalHT ?? null;
+  const optionsHT = optionsInfo?.optionsHT ?? 0;
+  const locationHT = Math.max(
+    0,
+    declaredSubtotal !== null && declaredSubtotal + optionsHT === reservation.subtotalHT
+      ? declaredSubtotal
+      : reservation.subtotalHT - optionsHT
+  );
+
+  const lines: Array<{
+    designation: string;
+    quantity: number;
+    unitPriceHT: number;
+    totalHT: number;
+  }> = [
     {
       designation: `Location ${reservation.vehicle.brand} ${reservation.vehicle.model} (${reservation.vehicle.category.name}) — ${reservation.days} jour(s)`,
       quantity: reservation.days,
       unitPriceHT: reservation.dailyPriceHT,
-      totalHT: reservation.subtotalHT,
+      totalHT: locationHT,
     },
   ];
 
-  // Ajouter les options comme ligne séparée si présentes
-  if (reservation.options) {
+  // Une ligne par option tarifée (prix unitaire HT × nombre de jours)
+  for (const opt of optionsInfo?.options ?? []) {
     lines.push({
-      designation: `Options : ${reservation.options}`,
-      quantity: 1,
-      unitPriceHT: 0,
-      totalHT: 0,
+      designation: `Option : ${opt.label}`,
+      quantity: opt.days || reservation.days || 1,
+      unitPriceHT: opt.pricePerDayHT || 0,
+      totalHT: opt.totalHT || 0,
     });
   }
 
-  // Numérotation séquentielle
+  // Options présentes mais non détaillées (ancien format) : on les signale
+  // explicitement plutôt que de recopier le JSON.
+  if (optionsInfo && optionsInfo.options.length === 0 && (optionsInfo.optionsHT ?? 0) === 0) {
+    const labels = optionsInfo.labels ?? [];
+    if (labels.length) {
+      lines.push({
+        designation: `Options : ${labels.join(", ")}`,
+        quantity: 1,
+        unitPriceHT: 0,
+        totalHT: 0,
+      });
+    }
+  }
+
+  const subtotalHT = lines.reduce((sum, l) => sum + l.totalHT, 0);
+  const tvaRate = reservation.tvaRate ?? 0.2;
+  const tvaAmount = Math.round(subtotalHT * tvaRate);
+  const totalTTC = subtotalHT + tvaAmount;
+
+  // Numérotation séquentielle — avec reprise en cas de collision
+  // (deux factures créées au même instant pouvaient porter le même numéro).
   const year = new Date().getFullYear();
-  const count = await db.invoice.count({
-    where: { number: { startsWith: `FACT-${year}-` } },
-  });
-  const number = `FACT-${year}-${String(count + 1).padStart(4, "0")}`;
+  let number = "";
 
   const issueDate = new Date();
   const dueDate = new Date(issueDate.getTime() + 30 * 24 * 60 * 60 * 1000);
@@ -60,9 +103,11 @@ export async function POST(req: NextRequest) {
     ? (reservation.client.companyName || `${reservation.client.firstName} ${reservation.client.lastName}`)
     : `${reservation.client.firstName} ${reservation.client.lastName}`;
 
-  const invoice = await db.invoice.create({
+  const count = await db.invoice.count({ where: { number: { startsWith: `FACT-${year}-` } } });
+
+  const invoiceData = {
     data: {
-      number,
+      number: "",
       reservationId,
       clientId: reservation.client.id,
       clientName,
@@ -78,10 +123,10 @@ export async function POST(req: NextRequest) {
       endDate: reservation.endDate,
       days: reservation.days,
       lines: JSON.stringify(lines),
-      subtotalHT: reservation.subtotalHT,
-      tvaRate: reservation.tvaRate,
-      tvaAmount: reservation.tvaAmount,
-      totalTTC: reservation.totalTTC,
+      subtotalHT,
+      tvaRate,
+      tvaAmount,
+      totalTTC,
       paymentStatus: reservation.paymentStatus,
       paymentMethod: reservation.paymentMethod,
       paidAmount: reservation.paidAmount,
@@ -91,7 +136,76 @@ export async function POST(req: NextRequest) {
       issueDate,
       dueDate,
     },
-  });
+  };
+
+  // Jusqu'à 10 tentatives en cas de numéro déjà pris (course concurrente)
+  let invoice = null;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    number = `FACT-${year}-${String(count + 1 + attempt).padStart(4, "0")}`;
+    try {
+      invoice = await db.invoice.create({ data: { ...invoiceData.data, number } });
+      break;
+    } catch (e: any) {
+      if (e?.code !== "P2002") throw e; // autre erreur → remontée telle quelle
+    }
+  }
+
+  if (!invoice) {
+    return NextResponse.json(
+      { error: "Impossible de générer un numéro de facture unique. Réessayez." },
+      { status: 409 }
+    );
+  }
 
   return NextResponse.json(invoice, { status: 201 });
+}
+
+// ---------------------------------------------------------------------------
+// Lecture du champ `options` (JSON) écrit par le site public.
+// Format attendu :
+//   { ids: [...], options: [{ label, pricePerDayHT, days, totalHT }],
+//     optionsHT: 200, optionsList: [...] }
+// Reste tolérant : un champ absent ou un JSON invalide ne doit jamais
+// faire échouer la facturation.
+// ---------------------------------------------------------------------------
+interface OptionLine {
+  label: string;
+  pricePerDayHT?: number;
+  days?: number;
+  totalHT?: number;
+}
+
+function parseReservationOptions(raw: string | null): {
+  options: OptionLine[];
+  optionsHT: number;
+  subtotalHT: number | null;
+  locationHT: number | null;
+  labels: string[];
+} | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return null;
+
+    const options: OptionLine[] = Array.isArray(parsed.options)
+      ? parsed.options
+          .filter((o: any) => o && typeof o === "object")
+          .map((o: any) => ({
+            label: String(o.label ?? o.id ?? "Option"),
+            pricePerDayHT: Number(o.pricePerDayHT) || 0,
+            days: Number(o.days) || undefined,
+            totalHT: Number(o.totalHT) || 0,
+          }))
+      : [];
+
+    return {
+      options,
+      optionsHT: Number(parsed.optionsHT) || 0,
+      subtotalHT: Number.isFinite(Number(parsed.subtotalHT)) ? Number(parsed.subtotalHT) : null,
+      locationHT: Number.isFinite(Number(parsed.locationHT)) ? Number(parsed.locationHT) : null,
+      labels: Array.isArray(parsed.ids) ? parsed.ids.map(String) : [],
+    };
+  } catch {
+    return null;
+  }
 }
