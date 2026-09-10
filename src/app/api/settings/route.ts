@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { notifySitePublic } from "@/lib/site-revalidate";
 
 // GET /api/settings — Récupérer les paramètres de l'agence
 export async function GET() {
@@ -35,5 +36,6 @@ export async function PUT(req: NextRequest) {
     },
   });
   await logAction({ action: "update", entity: "settings", details: "Paramètres agence modifiés" });
+  notifySitePublic("settings.update");
   return NextResponse.json(updated);
 }

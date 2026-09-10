@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { notifySitePublic } from "@/lib/site-revalidate";
 
 // GET /api/vehicles/[id]
 export async function GET(
@@ -81,6 +82,7 @@ export async function PUT(
     },
     include: { category: true },
   });
+  notifySitePublic("vehicle.update");
   return NextResponse.json(vehicle);
 }
 
@@ -92,5 +94,6 @@ export async function DELETE(
   const { id } = await params;
   await logAction({ action: "delete", entity: "vehicle", entityId: id, details: "Véhicule supprimé" });
   await db.vehicle.delete({ where: { id } });
+  notifySitePublic("vehicle.delete");
   return NextResponse.json({ success: true });
 }
