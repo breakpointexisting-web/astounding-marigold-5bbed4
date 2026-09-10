@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { notifySitePublic } from "@/lib/site-revalidate";
 
 // GET /api/vehicles — Liste tous les véhicules (avec catégorie)
 export async function GET(req: NextRequest) {
@@ -59,5 +60,6 @@ export async function POST(req: NextRequest) {
     include: { category: true },
   });
   await logAction({ action: "create", entity: "vehicle", entityId: vehicle.id, entityLabel: `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}` });
+  notifySitePublic("vehicle.create");
   return NextResponse.json(vehicle, { status: 201 });
 }
