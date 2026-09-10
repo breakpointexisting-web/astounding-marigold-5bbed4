@@ -31,9 +31,8 @@ export default function LoginPage() {
                                                                                                         return;
                                                                                                               }
 
-                                                                                                                    if (data.token) {
-                                                                                                                            localStorage.setItem("atlas-session", data.token);
-                                                                                                                                  }
+                                                                                                                    // Le jeton est désormais posé dans un cookie httpOnly :
+                                                                                                                    // rien à stocker côté navigateur (protection anti-XSS).
 
                                                                                                                                         router.push("/");
                                                                                                                                               router.refresh();

@@ -1,39 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { extractTokenFromRequest, verifySessionToken } from "@/lib/session-token";
 
-// GET /api/auth/me — Retourne l'utilisateur connecté (ou 401)
-// Accepte le token via cookie OU header Authorization (fallback mobile)
+// GET /api/auth/me — Retourne l'utilisateur connecté (ou 401).
+// Le jeton est vérifié (signature HMAC + expiration) avant toute lecture.
 export async function GET(req: NextRequest) {
-  // 1. Cookie
-  let token = req.cookies.get("atlas-session")?.value;
+  const payload = await verifySessionToken(extractTokenFromRequest(req));
 
-  // 2. Header Authorization: Bearer xxx (fallback mobile)
-  if (!token) {
-    const authHeader = req.headers.get("authorization");
-    if (authHeader?.startsWith("Bearer ")) {
-      token = authHeader.slice(7);
-    }
-  }
-
-  // 3. URL query param ?token=xxx (fallback ultime)
-  if (!token) {
-    const url = new URL(req.url);
-    token = url.searchParams.get("token") || undefined;
-  }
-
-  if (!token) {
+  if (!payload) {
     return NextResponse.json({ authenticated: false }, { status: 401 });
   }
 
   try {
-    const decoded = Buffer.from(token, "base64").toString("utf-8");
-    const [userId] = decoded.split(":");
-    if (!userId) {
-      return NextResponse.json({ authenticated: false }, { status: 401 });
-    }
-
     const user = await db.user.findUnique({
-      where: { id: userId },
+      where: { id: payload.userId },
       select: { id: true, email: true, name: true, role: true, agency: true, active: true },
     });
 

@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { requireAdmin } from "@/lib/api-auth";
 
 // GET /api/audit — Liste des logs avec filtres
 export async function GET(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
   const { searchParams } = new URL(req.url);
   const action = searchParams.get("action");
   const entity = searchParams.get("entity");
@@ -24,7 +27,9 @@ export async function GET(req: NextRequest) {
 }
 
 // DELETE /api/audit — Vider le journal (admin only)
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
   await db.auditLog.deleteMany({});
   return NextResponse.json({ success: true });
 }

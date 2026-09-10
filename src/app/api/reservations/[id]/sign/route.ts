@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { requireUser } from "@/lib/api-auth";
 
 // POST /api/reservations/[id]/sign — Enregistrer les signatures électroniques du contrat
 // Body: { clientSignature?: string, ownerSignature?: string }
@@ -8,6 +9,8 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireUser(req);
+  if (!auth.ok) return auth.response;
   const { id } = await params;
   const body = await req.json();
 
@@ -52,6 +55,8 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireUser(req);
+  if (!auth.ok) return auth.response;
   const { id } = await params;
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type") || "all";

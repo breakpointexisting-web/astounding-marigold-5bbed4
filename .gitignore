@@ -1,6 +1,11 @@
 node_modules
 .next
 out
+
+# Artefacts de build committés par erreur : ils contiennent une copie du .env
+# (donc le mot de passe de la base). Ils ne doivent jamais être versionnés.
+.next/
+tsconfig.tsbuildinfo
 *.zip
 *.log
 server.log

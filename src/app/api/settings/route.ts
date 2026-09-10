@@ -2,9 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { notifySitePublic } from "@/lib/site-revalidate";
+import { requireAdmin } from "@/lib/api-auth";
 
 // GET /api/settings — Récupérer les paramètres de l'agence
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
   let settings = await db.agencySettings.findUnique({ where: { id: "singleton" } });
   if (!settings) {
     settings = await db.agencySettings.create({ data: { id: "singleton" } });
@@ -14,6 +17,8 @@ export async function GET() {
 
 // PUT /api/settings — Mettre à jour les paramètres
 export async function PUT(req: NextRequest) {
+  const auth = await requireAdmin(req);
+  if (!auth.ok) return auth.response;
   const body = await req.json();
   let settings = await db.agencySettings.findUnique({ where: { id: "singleton" } });
   if (!settings) {

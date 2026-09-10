@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { requireUser } from "@/lib/api-auth";
 
 // POST /api/reservations/[id]/send-signature-link
 // Proxifie l'envoi du lien de signature vers le site public
@@ -9,6 +10,8 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireUser(req);
+  if (!auth.ok) return auth.response;
   const { id } = await params;
 
   const reservation = await db.reservation.findUnique({
