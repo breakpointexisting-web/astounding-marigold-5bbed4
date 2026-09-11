@@ -15,30 +15,37 @@ jobs:
       contents: write
     
     steps:
-      - name: Checkout source repository
+      - name: Checkout source repository (website branch)
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
           ref: website
+
+      - name: Verify website folder exists
+        run: |
+          if [ ! -d "website" ]; then
+            echo "❌ Dossier 'website' non trouvé!"
+            ls -la
+            exit 1
+          fi
+          echo "✅ Dossier 'website' trouvé"
 
       - name: Configure Git
         run: |
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
 
-      - name: Extract website folder with history
+      - name: Extract website folder with complete history
         run: |
           git subtree split --prefix=website -b extracted-website
 
-      - name: Push to theultimatebafoy
+      - name: Add destination remote
         run: |
-          git remote add destination https://${{ secrets.GITHUB_TOKEN }}@github.com/oldtechnologic-code/theultimatebafoy.git
-          git push -u destination extracted-website:main --force
+          git remote add destination https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/oldtechnologic-code/theultimatebafoy.git
 
-      - name: Cleanup
+      - name: Push to theultimatebafoy main branch
         run: |
-          git remote remove destination
-          git branch -D extracted-website
+          git push -u destination extracted-website:main --force
 
       - name: Success notification
         run: echo "✅ Website extracted successfully to theultimatebafoy!"
