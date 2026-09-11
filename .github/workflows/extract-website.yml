@@ -6,8 +6,6 @@ on:
 jobs:
   extract:
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     
     steps:
       - name: Checkout website branch
@@ -15,7 +13,6 @@ jobs:
         with:
           fetch-depth: 0
           ref: website
-          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure Git
         run: |
@@ -24,10 +21,11 @@ jobs:
 
       - name: Push to theultimatebafoy
         run: |
-          git remote set-url origin https://${{ secrets.GITHUB_TOKEN }}@github.com/oldtechnologic-code/theultimatebafoy.git
-          git push origin website:main --force
+          git remote add destination https://github.com/oldtechnologic-code/theultimatebafoy.git
+          git push destination website:main --force
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GIT_ASKPASS: echo
+          GIT_PASSWORD: ${{ secrets.WEBSITE_TOKEN }}
 
       - name: Success
         run: echo "✅ Website pushed to theultimatebafoy!"
