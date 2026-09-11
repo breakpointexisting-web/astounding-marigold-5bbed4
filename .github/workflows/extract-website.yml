@@ -2,15 +2,12 @@ name: Extract Website to theultimatebafoy
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - website
 
 jobs:
-  extract-and-push:
+  extract:
     runs-on: ubuntu-latest
     permissions:
-      contents: write
+      contents: read
     
     steps:
       - name: Checkout website branch
@@ -18,29 +15,19 @@ jobs:
         with:
           fetch-depth: 0
           ref: website
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Configure Git
         run: |
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
 
-      - name: Create orphan branch with website content
-        run: |
-          git checkout --orphan temp-main
-          git rm -rf .
-          git commit --allow-empty -m "Initial commit"
-
-      - name: Merge website branch content
-        run: |
-          git merge -X theirs website --allow-unrelated-histories -m "Extract website content"
-
-      - name: Add destination remote
-        run: |
-          git remote add destination https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/oldtechnologic-code/theultimatebafoy.git
-
       - name: Push to theultimatebafoy
         run: |
-          git push -u destination temp-main:main --force
+          git remote set-url origin https://${{ secrets.GITHUB_TOKEN }}@github.com/oldtechnologic-code/theultimatebafoy.git
+          git push origin website:main --force
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Success
-        run: echo "✅ Website successfully pushed to theultimatebafoy!"
+        run: echo "✅ Website pushed to theultimatebafoy!"
