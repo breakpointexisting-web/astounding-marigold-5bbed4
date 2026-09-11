@@ -19,13 +19,9 @@ jobs:
           git config user.name "GitHub Actions"
           git config user.email "actions@github.com"
 
-      - name: Push to theultimatebafoy
+      - name: Push to theultimatebafoy with PAT
         run: |
-          git remote add destination https://github.com/oldtechnologic-code/theultimatebafoy.git
-          git push destination website:main --force
-        env:
-          GIT_ASKPASS: echo
-          GIT_PASSWORD: ${{ secrets.WEBSITE_TOKEN }}
+          git push https://oldtechnologic-code:${{ secrets.WEBSITE_TOKEN }}@github.com/oldtechnologic-code/theultimatebafoy.git website:main --force
 
       - name: Success
         run: echo "✅ Website pushed to theultimatebafoy!"
