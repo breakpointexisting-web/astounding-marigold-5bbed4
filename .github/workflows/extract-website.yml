@@ -1,0 +1,44 @@
+name: Extract Website to theultimatebafoy
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - website
+    paths:
+      - 'website/**'
+
+jobs:
+  extract-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    
+    steps:
+      - name: Checkout source repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: website
+
+      - name: Configure Git
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+
+      - name: Extract website folder with history
+        run: |
+          git subtree split --prefix=website -b extracted-website
+
+      - name: Push to theultimatebafoy
+        run: |
+          git remote add destination https://${{ secrets.GITHUB_TOKEN }}@github.com/oldtechnologic-code/theultimatebafoy.git
+          git push -u destination extracted-website:main --force
+
+      - name: Cleanup
+        run: |
+          git remote remove destination
+          git branch -D extracted-website
+
+      - name: Success notification
+        run: echo "✅ Website extracted successfully to theultimatebafoy!"
