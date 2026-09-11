@@ -1,0 +1,41 @@
+name: Test reservation site (diagnostic)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 1) Lire les véhicules via l'API publique
+        run: |
+          curl -s "https://rediscar.netlify.app/api/public/vehicles" -o vehicles.json -w "HTTP %{http_code}\n"
+          echo "--- 3 premiers véhicules ---"
+          jq -r '.[0:3][] | "\(.id) | \(.brand) \(.model) | \(.status)"' vehicles.json
+
+      - name: 2) POST une réservation de test (2027, dates libres)
+        run: |
+          VEHICLE_ID=$(jq -r '.[0].id' vehicles.json)
+          echo "Véhicule ciblé: $VEHICLE_ID"
+          curl -s -X POST "https://rediscar.netlify.app/api/public/reservations" \
+            -H "Content-Type: application/json" \
+            -d "{\"vehicleId\":\"$VEHICLE_ID\",\"startDate\":\"2027-06-01\",\"endDate\":\"2027-06-03\",\"pickupLocation\":\"Agence\",\"dropoffLocation\":\"Agence\",\"firstName\":\"Agent\",\"lastName\":\"Diagnostic\",\"phone\":\"0699999999\",\"email\":\"agent-diagnostic@example.com\"}" \
+            -o resp.json -w "HTTP %{http_code}\n"
+          echo "=== RÉPONSE BRUTE ==="
+          cat resp.json
+          echo
+          echo "=== VERDICT ==="
+          ID=$(jq -r '.reservation.id // ""' resp.json)
+          REF=$(jq -r '.reservation.reference // ""' resp.json)
+          ERR=$(jq -r '.error // ""' resp.json)
+          echo "id=$ID"
+          echo "reference=$REF"
+          echo "error=$ERR"
+          case "$ID" in
+            demo-res-*) echo ">>> VERDICT: MODE DÉMO (écriture échouée, repli silencieux)";;
+            "") echo ">>> VERDICT: ERREUR API — lire le body ci-dessus";;
+            *) echo ">>> VERDICT: ÉCRITURE RÉELLE RÉUSSIE ✅";;
+          esac
