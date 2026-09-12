@@ -15,14 +15,12 @@ export async function POST(
   const body = await req.json();
 
   if (!body.clientSignature && !body.ownerSignature) {
-    await logAction({ action: "sign", entity: "contract", entityId: id, details: "Contrat signé électroniquement" });
-  return NextResponse.json({ error: "Au moins une signature est requise" }, { status: 400 });
+    return NextResponse.json({ error: "Au moins une signature est requise" }, { status: 400 });
   }
 
   const reservation = await db.reservation.findUnique({ where: { id } });
   if (!reservation) {
-    await logAction({ action: "sign", entity: "contract", entityId: id, details: "Contrat signé électroniquement" });
-  return NextResponse.json({ error: "Réservation introuvable" }, { status: 404 });
+    return NextResponse.json({ error: "Réservation introuvable" }, { status: 404 });
   }
 
   // Construire l'update selon ce qui est fourni
