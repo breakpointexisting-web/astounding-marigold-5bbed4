@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import PDFDocument from "pdfkit";
 import { formatMAD, formatNumber, formatDateTime, formatDate } from "@/lib/format";
 import { getAgencySettings } from "@/lib/agency";
+import { normalizeSignatureImage } from "@/lib/signature-image";
 
 // GET /api/reservations/[id]/contract — Génère le contrat PDF (2 pages)
 export async function GET(
@@ -231,8 +232,7 @@ export async function GET(
   // Signature client
   if (reservation.clientSignature) {
     try {
-      const base64Data = reservation.clientSignature.split(",")[1] || reservation.clientSignature;
-      const imgBuffer = Buffer.from(base64Data, "base64");
+      const imgBuffer = await normalizeSignatureImage(reservation.clientSignature);
       doc.image(imgBuffer, 50 + (sigW - 150) / 2, y + 20, { width: 140, height: 38 });
     } catch (e) {
       doc.font("Helvetica").fontSize(7).fillColor("#9ca3af");
@@ -255,8 +255,7 @@ export async function GET(
   // Signature propriétaire
   if (reservation.ownerSignature) {
     try {
-      const base64Data = reservation.ownerSignature.split(",")[1] || reservation.ownerSignature;
-      const imgBuffer = Buffer.from(base64Data, "base64");
+      const imgBuffer = await normalizeSignatureImage(reservation.ownerSignature);
       doc.image(imgBuffer, 50 + sigW + 20 + (sigW - 150) / 2, y + 20, { width: 140, height: 38 });
     } catch (e) {
       doc.font("Helvetica").fontSize(7).fillColor("#9ca3af");

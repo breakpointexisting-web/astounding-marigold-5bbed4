@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef } from "react";
 import {
   Dialog,
   DialogContent,
@@ -23,7 +23,6 @@ import {
   XCircle,
   Plus,
   Trash2,
-  Eraser,
   Save,
   Camera,
   X,
@@ -39,6 +38,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/lib/sonner-util";
 import { formatNumber } from "@/lib/format";
+import { SignaturePad } from "@/components/shared/signature-pad";
 
 // Items de la checklist avec icônes
 const CHECKLIST_ITEMS: { key: string; label: string; icon: typeof Car }[] = [
@@ -393,105 +393,6 @@ function FuelGauge({ level, onChange }: { level: number; onChange: (l: number) =
         <span>Vide</span>
         <span className="font-semibold text-primary">{level}/8 {level === 8 ? "(Plein)" : level === 0 ? "(Vide)" : ""}</span>
         <span>Plein</span>
-      </div>
-    </div>
-  );
-}
-
-// ============ Composant: Canvas signature ============
-function SignaturePad({ onChange }: { onChange: (data: string | null) => void }) {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [isDrawing, setIsDrawing] = useState(false);
-  const [hasSigned, setHasSigned] = useState(false);
-
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    // Setup hi-DPI
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = canvas.offsetWidth * ratio;
-    canvas.height = canvas.offsetHeight * ratio;
-    ctx.scale(ratio, ratio);
-    ctx.lineWidth = 2;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    ctx.strokeStyle = "#1f2937";
-  }, []);
-
-  const getPos = useCallback((e: React.PointerEvent) => {
-    const canvas = canvasRef.current;
-    if (!canvas) return { x: 0, y: 0 };
-    const rect = canvas.getBoundingClientRect();
-    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
-  }, []);
-
-  const startDrawing = (e: React.PointerEvent) => {
-    e.preventDefault();
-    setIsDrawing(true);
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
-    const pos = getPos(e);
-    ctx.beginPath();
-    ctx.moveTo(pos.x, pos.y);
-  };
-
-  const draw = (e: React.PointerEvent) => {
-    if (!isDrawing) return;
-    e.preventDefault();
-    const ctx = canvasRef.current?.getContext("2d");
-    if (!ctx) return;
-    const pos = getPos(e);
-    ctx.lineTo(pos.x, pos.y);
-    ctx.stroke();
-    if (!hasSigned) setHasSigned(true);
-  };
-
-  const stopDrawing = () => {
-    if (!isDrawing) return;
-    setIsDrawing(false);
-    // Toujours capturer la signature si on était en train de dessiner
-    if (canvasRef.current) {
-      onChange(canvasRef.current.toDataURL("image/png"));
-      setHasSigned(true);
-    }
-  };
-
-  const clear = () => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    setHasSigned(false);
-    onChange(null);
-  };
-
-  return (
-    <div>
-      <div className="relative rounded-lg border-2 border-border bg-white">
-        <canvas
-          ref={canvasRef}
-          className="h-32 w-full touch-none cursor-crosshair"
-          onPointerDown={startDrawing}
-          onPointerMove={draw}
-          onPointerUp={stopDrawing}
-          onPointerLeave={stopDrawing}
-        />
-        {!hasSigned && (
-          <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
-            ✍️ Signez ici avec la souris ou le doigt
-          </p>
-        )}
-      </div>
-      <div className="mt-2 flex items-center justify-between">
-        <p className="text-[11px] text-muted-foreground">
-          {hasSigned ? "✓ Signature enregistrée" : "Aucune signature"}
-        </p>
-        <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={clear}>
-          <Eraser className="h-3.5 w-3.5" /> Effacer
-        </Button>
       </div>
     </div>
   );

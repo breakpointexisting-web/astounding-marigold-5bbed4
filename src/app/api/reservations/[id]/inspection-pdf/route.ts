@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import PDFDocument from "pdfkit";
 import { getAgencySettings } from "@/lib/agency";
 import { formatMAD, formatNumber, formatDateTime, formatDate } from "@/lib/format";
+import { normalizeSignatureImage } from "@/lib/signature-image";
 
 // GET /api/reservations/[id]/inspection-pdf?inspectionId=xxx
 export async function GET(
@@ -265,8 +266,7 @@ export async function GET(
   // Signature du locataire (image base64 si présente)
   if (inspection.signature) {
     try {
-      const base64Data = inspection.signature.split(",")[1] || inspection.signature;
-      const imgBuffer = Buffer.from(base64Data, "base64");
+      const imgBuffer = await normalizeSignatureImage(inspection.signature);
       doc.image(imgBuffer, 55 + (sigW - 150) / 2, y + 28, { width: 150, height: 50 });
     } catch (e) {
       // Ignorer les erreurs de signature
