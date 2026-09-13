@@ -30,7 +30,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMAD } from "@/lib/format";
 import { CLIENT_KYC_STATUS, RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
 import { toast } from "@/lib/sonner-util";
@@ -115,9 +115,9 @@ export function ClientsView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Clients</h1>
-          <p className="text-sm text-muted-foreground">
-            {clients.length} client(s) · Base de données KYC conforme au droit marocain
+          <h1 className="h-title">Clients</h1>
+          <p className="h-subtitle">
+            <span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain
           </p>
         </div>
         <Button
@@ -231,42 +231,44 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
               {initials}
             </div>
             <div className="min-w-0 flex-1">
+              {/* N2 — le nom du client ressort */}
               <div className="flex items-center gap-1.5">
-                {isCompany ? <Building2 className="h-3.5 w-3.5 text-muted-foreground" /> : <User className="h-3.5 w-3.5 text-muted-foreground" />}
-                <p className="truncate text-sm font-semibold">{name}</p>
+                {isCompany ? <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" /> : <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />}
+                <p className="h-data-1 truncate">{name}</p>
               </div>
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                <Phone className="h-3 w-3" /> {c.phone}
+              {/* N4 — coordonnées discrètes */}
+              <p className="h-meta mt-1 flex items-center gap-1.5">
+                <Phone className="h-3 w-3 shrink-0 text-muted-foreground/70" /> <span className="tabular-nums">{c.phone}</span>
               </p>
               {c.city && (
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="h-3 w-3" /> {c.city}
+                <p className="h-meta mt-0.5 flex items-center gap-1.5">
+                  <MapPin className="h-3 w-3 shrink-0 text-muted-foreground/70" /> {c.city}
                 </p>
               )}
             </div>
           </div>
 
+          {/* N5 — statuts KYC / alertes */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {kyc && (
-              <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", kyc.color)}>
+              <span className={cn("status-chip h-badge", kyc.color)}>
+                <span className="status-dot" />
                 KYC {kyc.label}
               </span>
             )}
             {c.cin && (
-              <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
-                CIN: {c.cin}
-              </span>
+              <span className="plate-chip">CIN : {c.cin}</span>
             )}
             {c.blacklisted && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-medium text-brand">
-                <Ban className="h-2.5 w-2.5" /> Blacklisté
+              <span className="status-chip h-badge tone-danger">
+                <Ban className="h-3 w-3 shrink-0" /> Blacklisté
               </span>
             )}
           </div>
 
           {c._count && (
-            <p className="mt-3 border-t border-border/60 pt-2 text-xs text-muted-foreground">
-              {c._count.reservations} réservation(s)
+            <p className="h-meta mt-3 border-t border-border/60 pt-2">
+              <span className="h-data-2 tabular-nums">{c._count.reservations}</span> réservation(s)
             </p>
           )}
         </CardContent>
@@ -307,13 +309,18 @@ function ClientDetailDialog({
               <DialogTitle className="text-xl">{name}</DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-2 mt-1">
                 {isCompany && <Badge variant="secondary">Entreprise</Badge>}
-                {kyc && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", kyc.color)}>KYC {kyc.label}</span>}
-                {c.blacklisted && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-medium text-brand">
-                    <Ban className="h-3 w-3" /> Blacklisté
+                {kyc && (
+                  <span className={cn("status-chip h-badge", kyc.color)}>
+                    <span className="status-dot" />
+                    KYC {kyc.label}
                   </span>
                 )}
-                <span>· Client depuis {formatDate(c.createdAt)}</span>
+                {c.blacklisted && (
+                  <span className="status-chip h-badge tone-danger">
+                    <Ban className="h-3 w-3 shrink-0" /> Blacklisté
+                  </span>
+                )}
+                <span className="h-meta">Client depuis {formatDate(c.createdAt)}</span>
               </DialogDescription>
             </div>
           </div>
@@ -335,37 +342,41 @@ function ClientDetailDialog({
         {/* Blacklist reason */}
         {c.blacklisted && c.blacklistReason && (
           <div className="rounded-lg border border-brand-border bg-brand-soft p-3 dark:border-brand/40 dark:bg-brand-soft/30">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand">
+            <p className="h-eyebrow flex items-center gap-1.5 text-brand">
               <Ban className="h-3.5 w-3.5" /> Motif du blacklist
             </p>
-            <p className="mt-1 text-sm text-brand">{c.blacklistReason}</p>
+            <p className="h-data-2 mt-1.5 font-normal text-brand">{c.blacklistReason}</p>
           </div>
         )}
 
         {/* Notes */}
         {c.notes && (
           <div className="rounded-lg border border-border p-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Notes</p>
-            <p className="mt-1 text-sm">{c.notes}</p>
+            <p className="h-eyebrow">Notes</p>
+            <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">{c.notes}</p>
           </div>
         )}
 
         {/* Historique réservations */}
         {c.reservations && c.reservations.length > 0 && (
           <div>
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <p className="h-eyebrow mb-2">
               {c.reservations.length} réservation(s)
             </p>
             <div className="max-h-48 space-y-2 overflow-y-auto scrollbar-thin pr-1">
               {c.reservations.slice(0, 10).map((r: any) => (
-                <div key={r.id} className="flex items-center justify-between rounded-lg border border-border p-2.5 text-xs">
-                  <div>
-                    <p className="font-mono font-medium">{r.reference}</p>
-                    <p className="text-muted-foreground">
-                      {r.vehicle.brand} {r.vehicle.model} · {formatDate(r.startDate)} → {formatDate(r.endDate)}
+                <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-2.5">
+                  <div className="min-w-0">
+                    <p className="h-data-2 truncate">{r.vehicle.brand} {r.vehicle.model}</p>
+                    <p className="h-meta mt-0.5 tabular-nums">
+                      <span className="h-ref mr-1.5">{r.reference}</span>
+                      {formatDate(r.startDate)} → {formatDate(r.endDate)}
                     </p>
                   </div>
-                  <ReservationStatusBadge status={r.status} />
+                  <div className="flex shrink-0 flex-col items-end gap-1">
+                    {r.totalTTC ? <span className="h-amount-sm">{formatMAD(r.totalTTC)}</span> : null}
+                    <ReservationStatusBadge status={r.status} />
+                  </div>
                 </div>
               ))}
             </div>
@@ -389,10 +400,10 @@ function ClientDetailDialog({
 function InfoRow({ icon: Icon, label, value }: { icon: typeof Phone; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-      <Icon className="mt-0.5 h-4 w-4 text-muted-foreground" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/70" />
       <div className="min-w-0">
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-0.5 text-sm font-medium break-words">{value}</p>
+        <p className="h-eyebrow">{label}</p>
+        <p className="h-data-2 mt-1 break-words">{value}</p>
       </div>
     </div>
   );

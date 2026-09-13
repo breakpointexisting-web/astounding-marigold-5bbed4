@@ -23,7 +23,8 @@ c'est une note de chaleur ponctuelle.
 | 2 | **White** — surfaces de travail | `--paper-raised` | `#ffffff` | cartes, modales, popovers, header |
 | 3 | **Neutre clair** — relais | `--paper-deep` / `--muted` / `--accent` | `#f4f4f2` / `#f7f7f6` / `#f1f1ef` | `bg-secondary`, puces, pistes de progression, hover |
 | 4 | **Ivoire** — note de chaleur | `--ivory` | `#faf6ec` | blocs financiers (totaux, tarification), vignettes de détail, branding |
-| 5 | **Graphite** — structure | `--ink` | `#171717` | sidebar, boutons structurels, texte |
+| 5 | **Graphite** — structure | `--ink` | `#171717` | texte, boutons structurels |
+| 5b | **Blanc chaud** — navigation | `--sidebar` | `#fcfcfb` | sidebar, barre mobile : panneau clair, jamais sombre |
 | 6 | **Rouge** — signature | `--brand` | `#c8101e` | CTA, item actif, états critiques |
 
 Lecture attendue, immédiate :
@@ -47,9 +48,10 @@ FOND CLAIR (#fafaf8)  →  CARTE BLANCHE (#fff)  →  CONTENU SOMBRE (#171717)  
 
 `--brand: #c8101e` — la signature AHMED RED CARS.
 
-Autorisé : CTA stratégiques (`variant="brand"`), liseré de l'item de navigation
-actif (3 px), badge de notification, bouton d'action flottant mobile, ligne de
-1 px en haut de la page de connexion, indicateurs critiques (impayés).
+Autorisé : CTA stratégiques (`variant="brand"`), item de navigation actif
+(icône + texte rouges sur fond rouge très pâle, liseré 3 px), badge de
+notification, bouton d'action flottant mobile, ligne de 1 px en haut de la
+page de connexion, indicateurs critiques (impayés).
 
 Interdit : titres, texte courant, bordures structurelles, fonds de page, couleur
 par défaut des boutons (qui reste graphite), barres de données décoratives.
@@ -57,6 +59,22 @@ par défaut des boutons (qui reste graphite), barres de données décoratives.
 Les **états** de danger n'utilisent pas le token de marque mais le token
 sémantique `--destructive` (même teinte `#c8101e`, rôle différent) : la marque
 reste la marque, l'état reste un état.
+
+---
+
+## 2bis. Navigation — panneau clair, jamais sombre
+
+La navigation (sidebar desktop, barre basse mobile) est un **panneau clair** :
+blanc chaud `--sidebar`, séparé du contenu par un cheveu `--sidebar-border`.
+Aucune grande surface sombre dans l'interface claire.
+
+- Item inactif : icône et texte gris graphite (`--sidebar-foreground`), poids 500.
+- Item actif : icône **rouge** + texte **rouge** poids 600 sur fond rouge très
+  pâle (`bg-brand/[0.07]`) + liseré rouge 3 px — le seul marqueur de position.
+- Libellés de groupe : `.h-eyebrow`, discrets, jamais colorés.
+- Bandeau TVA : contexte réglementaire neutre (fond `--sidebar-accent`),
+  icône grise — ce n'est pas une alerte.
+- Mobile : barre claire `bg-card/95`, item actif rouge, « + » central rouge.
 
 ---
 
@@ -91,14 +109,41 @@ texte blanc.
 | Danger | `--destructive: #c8101e` | `bg-destructive/10` | annulé, impayé, hors service, rejeté, en retard |
 | Neutral | `--muted` + `--muted-foreground` | `bg-secondary` | terminé/archivé, logout |
 
-Hiérarchie d'urgence (`urgencyClass`) : **rouge** = en retard, **ambre** = sous
-7 jours, **bleu** = sous 30 jours, **vert** = au-delà.
+Hiérarchie d'urgence (`urgencyClass`) : **rouge** = en retard ou sous 7 jours,
+**ambre** = sous 30 jours, **vert** = au-delà. Les tons sont portés par les
+classes `.tone-*` (fond pâle + texte soutenu + filet) plutôt que par des
+utilitaires bruts, pour un rendu identique partout.
 
 Vert et ambre existent chacun en deux tons : la teinte **soutenue** pour le
 texte et les badges (`#15803d`, `#b45309` — ≥ 4.5:1 sur fond pâle), la teinte
 **lumineuse** pour les pastilles, barres et données (`#16a34a`, `#f59e0b`).
 C'est ce qui permet d'avoir des couleurs vives dans les données sans jamais
 sacrifier la lisibilité des libellés.
+
+### 4.1 Hiérarchie de l'information — six niveaux de lecture
+
+Chaque élément de l'interface appartient à un niveau ; taille + graisse +
+couleur le rendent reconnaissable en un coup d'œil, sans lecture.
+
+| Niveau | Rôle | Classe | Rendu |
+|---|---|---|---|
+| N1 | titre de page | `.h-title` | Manrope display 26–28 · 800 · ink |
+| N1b | sous-titre / contexte | `.h-subtitle` (+ `.h-subtitle-data` pour le chiffre) | 13 · 400 · muted |
+| N2 | donnée principale (véhicule, client, raison, montant fort) | `.h-data-1` | 15 · 600 · ink |
+| N3 | donnée secondaire | `.h-data-2` | 13 · 500 · ink-soft |
+| N4 | contexte / métadonnée | `.h-meta` | 12 · 400 · muted |
+| N5 | statut | `.status-chip .h-badge` + ton | 11 · 600 · couleur sémantique |
+| N6 | référence / discret | `.h-ref`, `.plate-chip` | 11 · mono · muted |
+
+Montants : `.h-amount-xl` (26) · `-lg` (18) · `-md` (15) · `-sm` (13), toujours
+tabulaires et **plus forts que leur étiquette** (`.h-eyebrow`, petite capitale
+discrète). Le TOTAL TTC domine ; le HT/TVA reste en `.h-ref`.
+
+Règle des graisses : 700 = titre/montant fort · 600 = donnée · 500 = donnée
+secondaire · 400 = contexte. Rien n'est « en gras par décoration ».
+
+Exemple lu en 1 s : **Réparation embrayage** (N2) · Volkswagen Polo (N3) ·
+`56789-E-1` (N6) · *En cours* (N5) · 04/09/2026 (N4) · *En retard* (N5 rouge).
 
 ---
 

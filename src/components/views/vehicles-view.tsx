@@ -138,9 +138,9 @@ export function VehiclesView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Flotte de véhicules</h1>
-          <p className="text-sm text-muted-foreground">
-            {vehicles.length} véhicule(s) · Gérez votre parc automobile et les documents associés
+          <h1 className="h-title">Flotte de véhicules</h1>
+          <p className="h-subtitle">
+            <span className="h-subtitle-data">{vehicles.length} véhicules</span> · Gérez votre parc automobile et les documents associés
           </p>
         </div>
         <Button
@@ -295,15 +295,14 @@ function VehicleDetailDialog({
           <div className="flex items-start justify-between">
             <div>
               <DialogTitle className="text-xl">{vehicle.brand} {vehicle.model}</DialogTitle>
-              <DialogDescription className="flex items-center gap-2 mt-1">
-                <span className="font-mono">{vehicle.plate}</span>
-                <span>·</span>
-                <span>{vehicle.year}</span>
-                <span>·</span>
-                <span>{vehicle.category.name}</span>
+              <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
+                <span className="plate-chip">{vehicle.plate}</span>
+                <span className="h-meta tabular-nums">{vehicle.year}</span>
+                <span className="text-muted-foreground/50">·</span>
+                <span className="h-meta">{vehicle.category.name}</span>
               </DialogDescription>
             </div>
-            <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium", status.color)}>
+            <span className={cn("status-chip h-badge px-2.5 py-1", status.color)}>
               <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
               {status.label}
             </span>
@@ -347,22 +346,22 @@ function VehicleDetailDialog({
 
             <Card className="bg-gradient-primary-soft dark:bg-accent/30">
               <CardContent className="p-4">
-                <p className="text-xs text-muted-foreground">Tarification journalière</p>
-                <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-primary">{formatMAD(vehicle.category.basePriceDay)}</span>
-                  <span className="text-xs text-muted-foreground">HT/jour</span>
+                <p className="h-eyebrow">Tarification journalière</p>
+                <div className="mt-1.5 flex items-baseline gap-2">
+                  <span className="h-amount-xl">{formatMAD(vehicle.category.basePriceDay)}</span>
+                  <span className="h-meta">HT/jour</span>
                 </div>
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded bg-background/60 p-2 dark:bg-card/40">
-                    <span className="text-muted-foreground">3-6 jours : </span>
-                    <span className="font-medium">{formatMAD(vehicle.category.price3to6Days)}</span>
+                    <span className="h-meta">3-6 jours : </span>
+                    <span className="h-amount-sm">{formatMAD(vehicle.category.price3to6Days)}</span>
                   </div>
                   <div className="rounded bg-background/60 p-2 dark:bg-card/40">
-                    <span className="text-muted-foreground">7+ jours : </span>
-                    <span className="font-medium">{formatMAD(vehicle.category.price7plusDays)}</span>
+                    <span className="h-meta">7+ jours : </span>
+                    <span className="h-amount-sm">{formatMAD(vehicle.category.price7plusDays)}</span>
                   </div>
                 </div>
-                <p className="mt-2 text-[11px] text-muted-foreground">
+                <p className="h-ref mt-2">
                   + TVA 20% appliquée à la facturation · Caution standard : {formatMAD(vehicle.category.basePriceDay * 2)}
                 </p>
               </CardContent>
@@ -371,12 +370,12 @@ function VehicleDetailDialog({
             {vehicle.purchaseDate && (
               <div className="flex items-center justify-between rounded-lg border border-border p-3 text-sm">
                 <div className="flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-muted-foreground">Achat</span>
+                  <Receipt className="h-4 w-4 text-muted-foreground/70" />
+                  <span className="h-meta">Achat</span>
                 </div>
                 <div className="text-right">
-                  <p className="font-medium">{formatMAD(vehicle.purchasePrice)}</p>
-                  <p className="text-xs text-muted-foreground">{formatDate(vehicle.purchaseDate)}</p>
+                  <p className="h-amount-sm">{formatMAD(vehicle.purchasePrice)}</p>
+                  <p className="h-ref mt-0.5">{formatDate(vehicle.purchaseDate)}</p>
                 </div>
               </div>
             )}
@@ -439,15 +438,14 @@ function VehicleDetailDialog({
                   {vehicle.reservations.map((r: any) => (
                     <div key={r.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs hover:bg-accent/30">
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <p className="font-mono font-medium">{r.reference}</p>
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                          <p className="h-data-2 truncate">
+                            {r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
+                          </p>
                           <ReservationStatusBadge status={r.status} />
                         </div>
-                        <p className="mt-0.5 text-muted-foreground">
-                          <span className="font-medium text-foreground">
-                            {r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
-                          </span>
-                          {" · "}
+                        <p className="h-meta mt-0.5 tabular-nums">
+                          <span className="h-ref mr-1.5">{r.reference}</span>
                           {formatDate(r.startDate)} → {formatDate(r.endDate)} ({r.days}j)
                         </p>
                         {r.startMileage && r.endMileage && (
@@ -457,8 +455,8 @@ function VehicleDetailDialog({
                         )}
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="font-medium text-primary">{formatMAD(r.totalTTC)}</p>
-                        <p className="text-[10px] text-muted-foreground">TTC</p>
+                        <p className="h-amount-sm">{formatMAD(r.totalTTC)}</p>
+                        <p className="h-ref">TTC</p>
                       </div>
                     </div>
                   ))}
@@ -483,15 +481,16 @@ function VehicleDetailDialog({
                     return (
                       <div key={m.id} className="flex items-start justify-between rounded-lg border border-border p-3 text-xs hover:bg-accent/30">
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-2">
-                            <p className="font-medium">{m.title}</p>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <p className="h-data-2">{m.title}</p>
                             {mStatus && (
-                              <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", mStatus.color)}>
+                              <span className={cn("status-chip h-badge", mStatus.color)}>
+                                <span className="status-dot" />
                                 {mStatus.label}
                               </span>
                             )}
                           </div>
-                          <p className="mt-0.5 text-muted-foreground">
+                          <p className="h-meta mt-0.5 tabular-nums">
                             {type?.label} · {formatDate(m.scheduledDate)}
                             {m.completedDate && ` → terminée le ${formatDate(m.completedDate)}`}
                           </p>
@@ -518,23 +517,23 @@ function VehicleDetailDialog({
             {/* Section AdBlue (si véhicule diesel avec AdBlue) */}
             {vehicle.hasAdBlue && (
               <div className="rounded-lg border-2 border-info/25 bg-info/10 p-4">
-                <h4 className="mb-3 flex items-center gap-2 text-sm font-medium text-info">
+                <h4 className="h-data-2 mb-3 flex items-center gap-2 text-info">
                   <FlaskConical className="h-4 w-4" /> Suivi AdBlue (par kilométrage)
                 </h4>
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
                   <div className="rounded-md border border-info/25 bg-white p-3 dark:border-info/30 dark:bg-card">
-                    <p className="text-[10px] uppercase text-muted-foreground">Dernier remplissage</p>
-                    <p className="mt-1 text-sm font-bold">{vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.lastAdBlueFillMileage)} km` : "—"}</p>
+                    <p className="h-eyebrow">Dernier remplissage</p>
+                    <p className="h-amount-md mt-1 tabular-nums">{vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.lastAdBlueFillMileage)} km` : "—"}</p>
                   </div>
                   <div className="rounded-md border border-info/25 bg-white p-3 dark:border-info/30 dark:bg-card">
-                    <p className="text-[10px] uppercase text-muted-foreground">Intervalle configuré</p>
-                    <p className="mt-1 text-sm font-bold text-info">
+                    <p className="h-eyebrow">Intervalle configuré</p>
+                    <p className="h-amount-md mt-1 tabular-nums text-info">
                       {vehicle.adBlueIntervalKm ? `${formatNumber(vehicle.adBlueIntervalKm)} km` : "10 000 km"}
                     </p>
                   </div>
                   <div className="rounded-md border border-info/25 bg-white p-3 dark:border-info/30 dark:bg-card">
-                    <p className="text-[10px] uppercase text-muted-foreground">Km parcourus</p>
-                    <p className="mt-1 text-sm font-bold">
+                    <p className="h-eyebrow">Km parcourus</p>
+                    <p className="h-amount-md mt-1 tabular-nums">
                       {vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.mileage - vehicle.lastAdBlueFillMileage)} km` : "—"}
                     </p>
                   </div>
@@ -546,7 +545,7 @@ function VehicleDetailDialog({
                       ? "border-warning/30 bg-warning/10 dark:border-warning/30 dark:bg-warning/15"
                       : "border-success/25 bg-success/10 dark:border-success/30 dark:bg-success/15"
                   )}>
-                    <p className="text-[10px] uppercase text-muted-foreground">Reste avant seuil</p>
+                    <p className="h-eyebrow">Reste avant seuil</p>
                     {(() => {
                       const interval = vehicle.adBlueIntervalKm || 10000;
                       const kmSince = vehicle.lastAdBlueFillMileage ? (vehicle.mileage - vehicle.lastAdBlueFillMileage) : 0;
@@ -568,8 +567,8 @@ function VehicleDetailDialog({
                     })()}
                   </div>
                 </div>
-                <p className="mt-2 text-[11px] text-info">
-                  ℹ️ L'AdBlue est obligatoire sur les diesel modernes (Euro 6). Le remplissage se déclenche automatiquement quand le véhicule atteint <strong>{formatNumber(vehicle.adBlueIntervalKm || 10000)} km</strong> parcourus depuis le dernier remplissage.
+                <p className="h-meta mt-2 text-info/90">
+                  L'AdBlue est obligatoire sur les diesel modernes (Euro 6). Le remplissage se déclenche automatiquement quand le véhicule atteint <strong className="font-semibold tabular-nums">{formatNumber(vehicle.adBlueIntervalKm || 10000)} km</strong> parcourus depuis le dernier remplissage.
                 </p>
               </div>
             )}
@@ -593,11 +592,11 @@ function VehicleDetailDialog({
 function InfoTile({ icon: Icon, label, value }: { icon: typeof Fuel; label: string; value: string }) {
   return (
     <div className="rounded-lg border border-border p-3">
-      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+      <div className="h-eyebrow flex items-center gap-1.5">
         <Icon className="h-3.5 w-3.5" />
         {label}
       </div>
-      <p className="mt-1 text-sm font-medium">{value}</p>
+      <p className="h-data-2 mt-1.5">{value}</p>
     </div>
   );
 }
@@ -614,14 +613,14 @@ function DocumentTile({ icon: Icon, label, date, critical }: { icon: typeof Shie
           <Icon className={cn("h-4 w-4", days !== null && days <= 30 ? "text-warning" : "text-muted-foreground")} />
         </div>
         <div>
-          <p className="text-sm font-medium">{label}</p>
-          <p className="text-xs text-muted-foreground">
+          <p className="h-data-2">{label}</p>
+          <p className="h-meta mt-0.5 tabular-nums">
             {date ? `Échéance : ${formatDate(date)}` : "Non renseigné"}
           </p>
         </div>
       </div>
       {days !== null && (
-        <span className={cn("rounded-full px-2.5 py-0.5 text-[11px] font-medium", urgencyClass(days))}>
+        <span className={cn("status-chip h-badge", urgencyClass(days))}>
           {urgencyLabel(days)}
         </span>
       )}
@@ -860,8 +859,8 @@ function HistoryStat({ label, value, icon: Icon, color, bg }: { label: string; v
     <div className="rounded-lg border border-border p-3">
       <div className="flex items-center justify-between">
         <div className="min-w-0">
-          <p className="text-[10px] uppercase text-muted-foreground">{label}</p>
-          <p className="mt-1 truncate text-sm font-bold">{value}</p>
+          <p className="h-eyebrow">{label}</p>
+          <p className="h-amount-md mt-1 truncate">{value}</p>
         </div>
         <div className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", bg)}>
           <Icon className={cn("h-3.5 w-3.5", color)} />

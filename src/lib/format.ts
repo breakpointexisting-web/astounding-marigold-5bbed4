@@ -78,15 +78,14 @@ export function daysUntil(date: Date | string | null | undefined): number | null
   return Math.round((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-// Classe CSS selon urgence — même logique que les statuts :
-// rouge = en retard, ambre = imminent, bleu = planifié, vert = confortable.
-// Badge = fond très pâle + texte soutenu, jamais un bloc saturé.
+// Classe CSS selon urgence — tons sémantiques (retard = rouge, échéance
+// proche = ambre, confortable = vert discret).
 export function urgencyClass(days: number | null): string {
   if (days === null) return "";
-  if (days < 0) return "bg-destructive/10 text-destructive";
-  if (days <= 7) return "bg-warning/10 text-warning";
-  if (days <= 30) return "bg-info/10 text-info";
-  return "bg-success/10 text-success";
+  if (days < 0) return "tone-danger";
+  if (days <= 7) return "tone-danger";
+  if (days <= 30) return "tone-warning";
+  return "tone-success";
 }
 
 export function urgencyLabel(days: number | null): string {

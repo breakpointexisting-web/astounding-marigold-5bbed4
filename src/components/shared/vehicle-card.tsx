@@ -48,16 +48,16 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
             </span>
           </div>
         )}
-        {/* Statut */}
+        {/* Statut — niveau 5 : pastille sémantique */}
         <div className="absolute left-3 top-3">
-          <span className={cn("inline-flex items-center gap-1.5 rounded-full bg-white/95 px-2.5 py-1 text-xs font-medium shadow-sm backdrop-blur", status.color)}>
+          <span className={cn("status-chip h-badge bg-white/95 shadow-sm backdrop-blur", status.color)}>
             <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
             {status.label}
           </span>
         </div>
-        {/* Catégorie */}
+        {/* Catégorie — contexte discret sur l'image */}
         <div className="absolute right-3 top-3">
-          <span className="rounded-full bg-black/70 px-2.5 py-1 text-xs font-medium text-white backdrop-blur">
+          <span className="rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-white/95 backdrop-blur">
             {vehicle.category.name}
           </span>
         </div>
@@ -67,52 +67,55 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <h3 className="truncate text-base font-semibold">
+            {/* N2 — le nom du véhicule est LA donnée de la carte */}
+            <h3 className="h-data-1 truncate">
               {vehicle.brand} {vehicle.model}
             </h3>
-            <p className="mt-0.5 text-xs text-muted-foreground">
+            {/* N4 — année · couleur : contexte */}
+            <p className="h-meta mt-1">
               {vehicle.year} · {vehicle.color || "—"}
             </p>
           </div>
-          <span className="shrink-0 rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-medium">
-            {vehicle.plate}
-          </span>
+          {/* N6 — immatriculation : identifiable mais discrète */}
+          <span className="plate-chip mt-0.5">{vehicle.plate}</span>
         </div>
 
-        {/* Caractéristiques */}
-        <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+        {/* Caractéristiques — N4 : métadonnées techniques */}
+        <div className="h-meta mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5">
           <div className="flex items-center gap-1.5">
-            <Fuel className="h-3.5 w-3.5" />
+            <Fuel className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
             <span>{FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Settings2 className="h-3.5 w-3.5" />
+            <Settings2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
             <span>{TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5" />
-            <span>{vehicle.seats} places</span>
+            <Users className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+            <span className="tabular-nums">{vehicle.seats} places</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <DoorOpen className="h-3.5 w-3.5" />
-            <span>{vehicle.doors} portes</span>
+            <DoorOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+            <span className="tabular-nums">{vehicle.doors} portes</span>
           </div>
         </div>
 
-        {/* Kilométrage */}
-        <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-3 text-xs">
-          <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="text-muted-foreground">Kilométrage :</span>
-          <span className="font-medium">{formatNumber(vehicle.mileage)} km</span>
+        {/* Kilométrage — N4 avec valeur N3 */}
+        <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-3">
+          <Calendar className="h-3.5 w-3.5 text-muted-foreground/70" />
+          <span className="h-meta">Kilométrage :</span>
+          <span className="h-data-2 tabular-nums">{formatNumber(vehicle.mileage)} km</span>
         </div>
 
-        {/* Prix */}
+        {/* Prix — la donnée financière domine son étiquette */}
         <div className="mt-3 flex items-end justify-between">
           <div>
-            <span className="text-xs text-muted-foreground">Tarif / jour HT</span>
-            <p className="text-lg font-bold text-foreground">{formatNumber(vehicle.category.basePriceDay)} <span className="text-xs font-normal text-muted-foreground">MAD</span></p>
+            <span className="h-eyebrow">Tarif / jour HT</span>
+            <p className="h-amount-lg mt-1">
+              {formatNumber(vehicle.category.basePriceDay)} <span className="h-meta font-normal">MAD</span>
+            </p>
           </div>
-          <div className="text-right text-xs text-muted-foreground">
+          <div className="h-ref text-right">
             +TVA 20%
           </div>
         </div>

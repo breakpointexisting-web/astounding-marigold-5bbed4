@@ -19,10 +19,12 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
+// Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
+// fiscal (violet). L'état « inactif » reste le seul signal rouge.
 const ROLE_LABELS: Record<string, { label: string; color: string }> = {
-  admin: { label: "Administrateur", color: "bg-primary/15 text-primary" },
-  agent: { label: "Agent", color: "bg-info/10 text-info" },
-  comptable: { label: "Comptable", color: "bg-success/10 text-success" },
+  admin: { label: "Administrateur", color: "tone-neutral" },
+  agent: { label: "Agent", color: "tone-info" },
+  comptable: { label: "Comptable", color: "tone-admin" },
 };
 
 interface AgencySettings {
@@ -39,8 +41,8 @@ export function SettingsView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Paramètres</h1>
-        <p className="text-sm text-muted-foreground">Gérez les informations de l'agence et les comptes utilisateurs</p>
+        <h1 className="h-title">Paramètres</h1>
+        <p className="h-subtitle">Gérez les informations de l'agence et les comptes utilisateurs</p>
       </div>
 
       <Tabs defaultValue="agency">
@@ -223,7 +225,7 @@ function UsersTab() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">{users.length} utilisateur(s)</p>
+        <p className="h-subtitle">{users.length} utilisateur(s)</p>
         <Button onClick={() => { setEditingUser(null); setShowForm(true); }} className="gap-2">
           <Plus className="h-4 w-4" /> Ajouter
         </Button>
@@ -231,7 +233,7 @@ function UsersTab() {
 
       <div className="space-y-2">
         {users.map((user) => {
-          const role = ROLE_LABELS[user.role] || { label: user.role, color: "bg-muted text-muted-foreground" };
+          const role = ROLE_LABELS[user.role] || { label: user.role, color: "tone-neutral" };
           return (
             <Card key={user.id} className="transition-colors hover:bg-muted/30">
               <CardContent className="flex items-center gap-3 p-4">
@@ -242,14 +244,16 @@ function UsersTab() {
                   {user.name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2">
-                    <p className="text-sm font-medium">{user.name}</p>
-                    <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", role.color)}>{role.label}</span>
-                    {!user.active && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-medium text-brand">Inactif</span>}
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <p className="h-data-1 truncate">{user.name}</p>
+                    <span className={cn("status-chip h-badge", role.color)}>{role.label}</span>
+                    {!user.active && (
+                      <span className="status-chip h-badge tone-danger">Inactif</span>
+                    )}
                   </div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">{user.email} · {user.agency}</p>
+                  <p className="h-meta mt-0.5">{user.email} · {user.agency}</p>
                   {user.lastLoginAt && (
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">Dernière connexion : {formatDate(user.lastLoginAt)}</p>
+                    <p className="h-ref mt-0.5">Dernière connexion : {formatDate(user.lastLoginAt)}</p>
                   )}
                 </div>
                 <div className="flex gap-1">

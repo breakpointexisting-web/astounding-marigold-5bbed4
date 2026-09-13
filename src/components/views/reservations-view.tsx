@@ -162,9 +162,9 @@ export function ReservationsView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Réservations</h1>
-          <p className="text-sm text-muted-foreground">
-            {reservations.length} réservation(s) · TVA 20% appliquée automatiquement
+          <h1 className="h-title">Réservations</h1>
+          <p className="h-subtitle">
+            <span className="h-subtitle-data">{reservations.length} réservations</span> · TVA 20% appliquée automatiquement
           </p>
         </div>
         <Button
@@ -292,39 +292,42 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
             {r.vehicle.brand.charAt(0)}{r.vehicle.model.charAt(0)}
           </div>
 
-          {/* Infos */}
+          {/* Infos — QUI / QUOI / QUAND / COMBIEN, chacun à son niveau */}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="font-mono text-sm font-semibold">{r.reference}</span>
+            {/* N2 — le véhicule est la donnée principale ; N5 — statuts */}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
+              <span className="plate-chip">{r.vehicle.plate}</span>
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
+            </div>
+            {/* N3 — le client, donnée principale secondaire */}
+            <p className="h-data-2 mt-1 flex items-center gap-1.5 truncate">
+              <User className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+              <span className="truncate">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</span>
+            </p>
+            {/* N4/N6 — référence, période, durée, signature */}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="h-ref">{r.reference}</span>
+              <span className="text-muted-foreground/50 hidden sm:inline">·</span>
+              <span className="h-meta tabular-nums">{formatDate(r.startDate)} → {formatDate(r.endDate)}</span>
+              <span className="h-data-2 tabular-nums text-ink-mute">{r.days} j</span>
               {r.clientSignature ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success">
-                  <CheckCircle2 className="h-2.5 w-2.5" /> Contrat signé
+                <span className="status-chip h-badge px-1.5 py-0.5 text-[10px] tone-success">
+                  <CheckCircle2 className="h-2.5 w-2.5 shrink-0" /> Contrat signé
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
-                  <PenLine className="h-2.5 w-2.5" /> En attente de signature
+                <span className="status-chip h-badge px-1.5 py-0.5 text-[10px] tone-warning">
+                  <PenLine className="h-2.5 w-2.5 shrink-0" /> Signature attendue
                 </span>
               )}
-            </div>
-            <p className="mt-0.5 truncate text-sm">
-              <span className="font-medium">{r.vehicle.brand} {r.vehicle.model}</span>
-              <span className="text-muted-foreground"> · {r.vehicle.plate}</span>
-            </p>
-            <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-              <User className="h-3 w-3" />
-              {r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
-              <span>·</span>
-              <Calendar className="h-3 w-3" />
-              {formatDate(r.startDate)} → {formatDate(r.endDate)} ({r.days}j)
             </p>
           </div>
 
-          {/* Montant */}
+          {/* Montant — donnée financière principale */}
           <div className="hidden shrink-0 text-right sm:block">
-            <p className="text-lg font-bold text-primary">{formatMAD(r.totalTTC)}</p>
-            <p className="text-[11px] text-muted-foreground">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+            <p className="h-amount-lg">{formatMAD(r.totalTTC)}</p>
+            <p className="h-ref mt-0.5">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
           </div>
           {/* Contrat PDF quick access */}
           <Button
@@ -430,12 +433,14 @@ function ReservationDetailDialog({
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div>
-              <DialogTitle className="font-mono text-xl">{r.reference}</DialogTitle>
-              <DialogDescription className="flex flex-wrap items-center gap-2 mt-1">
+              <DialogTitle className="text-xl">{r.vehicle.brand} {r.vehicle.model}</DialogTitle>
+              <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
+                <span className="h-ref">{r.reference}</span>
+                <span className="text-muted-foreground/50 hidden sm:inline">·</span>
+                <span className="h-meta">Créée le {formatDate(r.createdAt)}</span>
                 <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                 <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
                 <PaymentMethodBadge method={r.paymentMethod as keyof typeof PAYMENT_METHOD} />
-                <span>· Créée le {formatDate(r.createdAt)}</span>
               </DialogDescription>
             </div>
           </div>
@@ -444,7 +449,7 @@ function ReservationDetailDialog({
         {/* Client + Véhicule */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Card className="p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="h-eyebrow flex items-center gap-1.5">
               <Car className="h-3.5 w-3.5" /> Véhicule
             </div>
             <div className="mt-2 flex items-center gap-3">
@@ -452,19 +457,19 @@ function ReservationDetailDialog({
                 {r.vehicle.brand.charAt(0)}{r.vehicle.model.charAt(0)}
               </div>
               <div>
-                <p className="text-sm font-medium">{r.vehicle.brand} {r.vehicle.model}</p>
-                <p className="text-xs text-muted-foreground">{r.vehicle.plate} · {r.vehicle.category.name}</p>
+                <p className="h-data-1">{r.vehicle.brand} {r.vehicle.model}</p>
+                <p className="h-meta mt-0.5"><span className="plate-chip mr-1.5">{r.vehicle.plate}</span>{r.vehicle.category.name}</p>
               </div>
             </div>
           </Card>
           <Card className="p-4">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="h-eyebrow flex items-center gap-1.5">
               <User className="h-3.5 w-3.5" /> Client
             </div>
             <div className="mt-2">
-              <p className="text-sm font-medium">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
-              <p className="text-xs text-muted-foreground">{r.client.phone}</p>
-              {r.client.cin && <p className="text-xs text-muted-foreground">CIN : {r.client.cin}</p>}
+              <p className="h-data-1">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
+              <p className="h-meta mt-0.5 tabular-nums">{r.client.phone}</p>
+              {r.client.cin && <p className="h-ref mt-0.5">CIN : {r.client.cin}</p>}
             </div>
           </Card>
         </div>
@@ -473,18 +478,18 @@ function ReservationDetailDialog({
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Départ</p>
-              <p className="mt-1 text-sm font-medium">{formatDateTime(r.startDate)}</p>
+              <p className="h-eyebrow">Départ</p>
+              <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.startDate)}</p>
             </div>
             <div className="flex-1 mx-4 h-px bg-border" />
             <div className="text-center">
-              <p className="text-2xl font-bold text-primary">{r.days}</p>
-              <p className="text-xs text-muted-foreground">jours</p>
+              <p className="h-amount-xl tabular-nums">{r.days}</p>
+              <p className="h-eyebrow mt-0.5">jours</p>
             </div>
             <div className="flex-1 mx-4 h-px bg-border" />
             <div className="text-right">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Retour</p>
-              <p className="mt-1 text-sm font-medium">{formatDateTime(r.endDate)}</p>
+              <p className="h-eyebrow">Retour</p>
+              <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.endDate)}</p>
             </div>
           </div>
         </Card>
@@ -493,31 +498,31 @@ function ReservationDetailDialog({
         <Card className="bg-gradient-primary-soft dark:bg-accent/30">
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Tarif journalier HT</span>
-              <span className="font-medium">{formatMAD(r.dailyPriceHT)}</span>
+              <span className="h-meta">Tarif journalier HT</span>
+              <span className="h-amount-sm tabular-nums">{formatMAD(r.dailyPriceHT)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Sous-total HT ({r.days} jours)</span>
-              <span className="font-medium">{formatMAD(r.subtotalHT)}</span>
+              <span className="h-meta">Sous-total HT ({r.days} jours)</span>
+              <span className="h-amount-sm tabular-nums">{formatMAD(r.subtotalHT)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="flex items-center gap-1 text-muted-foreground">
+              <span className="h-meta flex items-center gap-1">
                 <Percent className="h-3 w-3" /> TVA (20%)
               </span>
-              <span className="font-medium">{formatMAD(r.tvaAmount)}</span>
+              <span className="h-amount-sm tabular-nums">{formatMAD(r.tvaAmount)}</span>
             </div>
-            <div className="border-t border-border pt-2 flex justify-between">
-              <span className="font-semibold">Total TTC</span>
-              <span className="text-xl font-bold text-primary">{formatMAD(r.totalTTC)}</span>
+            <div className="border-t border-border pt-2.5 flex items-baseline justify-between gap-3">
+              <span className="h-eyebrow">Total TTC</span>
+              <span className="h-amount-xl">{formatMAD(r.totalTTC)}</span>
             </div>
-            <div className="flex justify-between text-xs text-muted-foreground">
-              <span>Caution</span>
-              <span>{formatMAD(r.depositAmount)}</span>
+            <div className="flex justify-between text-xs">
+              <span className="h-meta">Caution</span>
+              <span className="h-meta tabular-nums">{formatMAD(r.depositAmount)}</span>
             </div>
             {r.paidAmount > 0 && r.paidAmount < r.totalTTC && (
-              <div className="flex justify-between text-xs text-warning">
-                <span>Reste à payer</span>
-                <span className="font-medium">{formatMAD(r.totalTTC - r.paidAmount)}</span>
+              <div className="flex justify-between text-xs">
+                <span className="font-medium text-warning">Reste à payer</span>
+                <span className="h-amount-sm text-warning">{formatMAD(r.totalTTC - r.paidAmount)}</span>
               </div>
             )}
           </CardContent>

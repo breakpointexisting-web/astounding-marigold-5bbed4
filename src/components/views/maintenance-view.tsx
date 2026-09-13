@@ -29,12 +29,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
 import { MAINTENANCE_STATUS, MAINTENANCE_TYPES, getBrandGradient } from "@/lib/constants";
+import { MaintenanceTypeChip } from "@/components/shared/badges";
 import { toast } from "@/lib/sonner-util";
 
 interface MaintenanceRecord {
@@ -153,8 +153,8 @@ export function MaintenanceView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Maintenance</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="h-title">Maintenance</h1>
+          <p className="h-subtitle">
             Planning et historique des interventions sur la flotte
           </p>
         </div>
@@ -252,54 +252,58 @@ export function MaintenanceView() {
                   onClick={() => setSelected(r)}
                 >
                   <CardContent className="flex items-center gap-4 p-4">
-                    {/* Icon type */}
+                    {/* Icon type — ancre visuelle neutre ; rouge si retard */}
                     <div className={cn(
-                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg",
-                      isOverdue ? "bg-brand-soft" : "bg-gradient-primary-soft dark:bg-accent/40"
+                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-transparent",
+                      isOverdue ? "tone-danger" : "bg-gradient-primary-soft dark:bg-accent/40"
                     )}>
-                      <Icon className={cn("h-5 w-5", isOverdue ? "text-brand" : "text-primary")} />
+                      <Icon className={cn("h-5 w-5", isOverdue ? "" : "text-ink-mute")} />
                     </div>
 
                     {/* Infos */}
                     <div className="min-w-0 flex-1">
+                      {/* N2 — la raison de l'intervention ressort immédiatement */}
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium text-sm">{r.title}</span>
+                        <span className="h-data-1 truncate">{r.title}</span>
                         {status && (
-                          <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", status.color)}>
+                          <span className={cn("status-chip h-badge", status.color)}>
+                            <span className="status-dot" />
                             {status.label}
                           </span>
                         )}
                         {isOverdue && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-medium text-brand">
-                            <AlertTriangle className="h-2.5 w-2.5" /> En retard
+                          <span className="status-chip h-badge tone-danger">
+                            <AlertTriangle className="h-3 w-3 shrink-0" /> En retard
                           </span>
                         )}
                       </div>
-                      <p className="mt-0.5 truncate text-sm">
-                        <span className="font-medium">{r.vehicle.brand} {r.vehicle.model}</span>
-                        <span className="text-muted-foreground"> · {r.vehicle.plate}</span>
-                        <span className="text-muted-foreground"> · {type?.label}</span>
+                      {/* N3 — véhicule + plaque ; N5 — famille d'intervention */}
+                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 truncate">
+                        <span className="h-data-2 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
+                        <span className="plate-chip">{r.vehicle.plate}</span>
+                        <MaintenanceTypeChip type={r.type} />
                       </p>
-                      <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-                        <Calendar className="h-3 w-3" />
-                        {formatDate(r.scheduledDate)}
-                        {r.providerName && (<><span>·</span><span>{r.providerName}</span></>)}
-                        {r.costHT && (<><span>·</span><span className="font-medium">{formatMAD(r.costHT)} HT</span></>)}
+                      {/* N4 — échéance, prestataire, coût */}
+                      <p className="h-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <Calendar className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+                        <span className="tabular-nums">{formatDate(r.scheduledDate)}</span>
+                        {r.providerName && (<><span className="text-muted-foreground/50 hidden sm:inline">·</span><span>{r.providerName}</span></>)}
+                        {r.costHT ? (<><span className="text-muted-foreground/50 hidden sm:inline">·</span><span className="h-amount-sm text-ink-soft">{formatMAD(r.costHT)} HT</span></>) : null}
                       </p>
                     </div>
 
                     {/* Échéance */}
                     <div className="hidden shrink-0 text-right sm:block">
                       {r.status !== "completed" && r.status !== "cancelled" && days !== null && (
-                        <span className={cn("inline-block rounded-full px-2.5 py-0.5 text-[11px] font-medium", urgencyClass(days))}>
+                        <span className={cn("status-chip h-badge", urgencyClass(days))}>
                           {urgencyLabel(days)}
                         </span>
                       )}
                       {r.status === "completed" && r.completedDate && (
-                        <span className="text-xs text-muted-foreground">Terminée le {formatDate(r.completedDate)}</span>
+                        <span className="h-ref">Terminée le {formatDate(r.completedDate)}</span>
                       )}
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
                   </CardContent>
                 </Card>
               </motion.div>
@@ -336,8 +340,8 @@ function StatCard({ label, value, icon: Icon, color, bg }: { label: string; valu
     <Card className="p-4">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="mt-1 text-2xl font-bold">{value}</p>
+          <p className="h-eyebrow">{label}</p>
+          <p className="h-amount-xl mt-1.5 tabular-nums">{value}</p>
         </div>
         <div className={cn("flex h-9 w-9 items-center justify-center rounded-lg", bg)}>
           <Icon className={cn("h-4 w-4", color)} />
@@ -371,14 +375,19 @@ function MaintenanceDetailDialog({
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-3">
-              <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg bg-gradient-primary-soft dark:bg-accent/40")}>
-                <Icon className="h-5 w-5 text-primary" />
+              <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg border border-transparent bg-gradient-primary-soft dark:bg-accent/40")}>
+                <Icon className="h-5 w-5 text-ink-mute" />
               </div>
               <div>
                 <DialogTitle className="text-xl">{r.title}</DialogTitle>
-                <DialogDescription className="mt-1 flex items-center gap-2">
-                  <Badge variant="secondary">{type?.label}</Badge>
-                  {status && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", status.color)}>{status.label}</span>}
+                <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-2">
+                  <MaintenanceTypeChip type={r.type} />
+                  {status && (
+                    <span className={cn("status-chip h-badge", status.color)}>
+                      <span className="status-dot" />
+                      {status.label}
+                    </span>
+                  )}
                 </DialogDescription>
               </div>
             </div>
@@ -393,8 +402,8 @@ function MaintenanceDetailDialog({
                 {r.vehicle.brand.charAt(0)}{r.vehicle.model.charAt(0)}
               </div>
               <div>
-                <p className="text-sm font-medium">{r.vehicle.brand} {r.vehicle.model}</p>
-                <p className="text-xs text-muted-foreground">{r.vehicle.plate} · {r.vehicle.year} · {r.vehicle.category.name}</p>
+                <p className="h-data-1">{r.vehicle.brand} {r.vehicle.model}</p>
+                <p className="h-meta mt-0.5"><span className="plate-chip mr-1.5">{r.vehicle.plate}</span>{r.vehicle.year} · {r.vehicle.category.name}</p>
               </div>
             </div>
           </Card>
@@ -402,49 +411,49 @@ function MaintenanceDetailDialog({
           {/* Dates */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg border border-border p-3">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="h-eyebrow flex items-center gap-1.5">
                 <Calendar className="h-3.5 w-3.5" /> Date prévue
               </p>
-              <p className="mt-1 text-sm font-medium">{formatDate(r.scheduledDate)}</p>
+              <p className="h-data-2 mt-1.5 tabular-nums">{formatDate(r.scheduledDate)}</p>
               {days !== null && r.status !== "completed" && r.status !== "cancelled" && (
-                <span className={cn("mt-1 inline-block rounded-full px-2 py-0.5 text-[10px] font-medium", urgencyClass(days))}>
+                <span className={cn("status-chip h-badge mt-1.5", urgencyClass(days))}>
                   {urgencyLabel(days)}
                 </span>
               )}
             </div>
             <div className="rounded-lg border border-border p-3">
-              <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="h-eyebrow flex items-center gap-1.5">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Date de réalisation
               </p>
-              <p className="mt-1 text-sm font-medium">{r.completedDate ? formatDate(r.completedDate) : "—"}</p>
+              <p className="h-data-2 mt-1.5 tabular-nums">{r.completedDate ? formatDate(r.completedDate) : "—"}</p>
             </div>
           </div>
 
           {/* Détails */}
           {r.description && (
             <div className="rounded-lg border border-border p-3">
-              <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Description</p>
-              <p className="mt-1 text-sm">{r.description}</p>
+              <p className="h-eyebrow">Description</p>
+              <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">{r.description}</p>
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-3">
             {r.providerName && (
               <div className="rounded-lg border border-border p-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Prestataire</p>
-                <p className="mt-1 text-sm font-medium">{r.providerName}</p>
+                <p className="h-eyebrow">Prestataire</p>
+                <p className="h-data-2 mt-1.5">{r.providerName}</p>
               </div>
             )}
             {r.costHT && (
               <div className="rounded-lg border border-border p-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Coût HT</p>
-                <p className="mt-1 text-sm font-medium">{formatMAD(r.costHT)}</p>
+                <p className="h-eyebrow">Coût HT</p>
+                <p className="h-amount-md mt-1.5">{formatMAD(r.costHT)}</p>
               </div>
             )}
             {r.mileageAtService && (
               <div className="rounded-lg border border-border p-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Kilométrage</p>
-                <p className="mt-1 text-sm font-medium">{formatNumber(r.mileageAtService)} km</p>
+                <p className="h-eyebrow">Kilométrage</p>
+                <p className="h-data-2 mt-1.5 tabular-nums">{formatNumber(r.mileageAtService)} km</p>
               </div>
             )}
           </div>
