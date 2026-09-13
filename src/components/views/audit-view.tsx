@@ -30,7 +30,7 @@ const ACTION_ICONS: Record<string, typeof History> = {
 const ACTION_COLORS: Record<string, string> = {
   create: "bg-success/10 text-success",
   update: "bg-info/10 text-info",
-  delete: "bg-brand-soft text-brand",
+  delete: "bg-destructive/10 text-destructive",
   login: "bg-brass-soft text-brass",
   logout: "bg-secondary text-muted-foreground",
   sign: "bg-warning/10 text-warning",

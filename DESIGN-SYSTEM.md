@@ -1,137 +1,189 @@
-# AHMED-RED-CARS — Système visuel propriétaire
+# AHMED RED CARS — Système visuel
 
-> Direction artistique : **« Marine · Champagne · Rouge »**
-> Références mentales : l'identité d'origine de la marque (navy + champagne),
-> enfin systématisée — éditorial premium + automobile + élégance bancaire.
+> Direction artistique : **« Premium bright automotive SaaS »**
+> Blanc chaud · neutres clairs · graphite · rouge automotive · couleurs data modernes.
 
-Ce document décrit le *système*, pas une palette. Chaque token a un rôle, chaque
-espace une raison, chaque composant appartient à la même famille.
+Ce document décrit le *système*, pas une liste de couleurs. Chaque token a un
+rôle, chaque surface une raison, chaque couleur une quantité autorisée.
+
+L'objectif explicite : une interface **lisible plusieurs heures d'affilée** —
+clean, calme, aérée, premium — sans beige dominant, sans palette terreuse,
+sans contraste brutal.
 
 ---
 
-## 1. La matière première, retravaillée
+## 1. Hiérarchie des surfaces
 
-Les trois couleurs fondamentales de l'identité (Marine, Champagne, Rouge) ne
-sont **jamais** utilisées telles quelles. Elles sont ajustées (désaturées,
-chauffées) pour appartenir à une seule et même famille chromatique.
+C'est la règle la plus importante du système. L'ivoire **n'est plus un fond** :
+c'est une note de chaleur ponctuelle.
 
-| Rôle | Token | Valeur | Caractère |
+| Rang | Rôle | Token | Valeur (clair) | Où |
+|---|---|---|---|---|
+| 1 | **Warm white** — fond général | `--paper` | `#fafaf8` | `body`, fond de toutes les pages |
+| 2 | **White** — surfaces de travail | `--paper-raised` | `#ffffff` | cartes, modales, popovers, header |
+| 3 | **Neutre clair** — relais | `--paper-deep` / `--muted` / `--accent` | `#f4f4f2` / `#f7f7f6` / `#f1f1ef` | `bg-secondary`, puces, pistes de progression, hover |
+| 4 | **Ivoire** — note de chaleur | `--ivory` | `#faf6ec` | blocs financiers (totaux, tarification), vignettes de détail, branding |
+| 5 | **Graphite** — structure | `--ink` | `#171717` | sidebar, boutons structurels, texte |
+| 6 | **Rouge** — signature | `--brand` | `#c8101e` | CTA, item actif, états critiques |
+
+Lecture attendue, immédiate :
+
+```
+FOND CLAIR (#fafaf8)  →  CARTE BLANCHE (#fff)  →  CONTENU SOMBRE (#171717)  →  ACCENTS COLORÉS
+```
+
+- Les cartes sont blanches, avec un cheveu neutre (`--border: #e8e8e6`) et une
+  ombre à peine perceptible. Le contraste vient du blanc sur blanc chaud, pas
+  d'une bordure appuyée.
+- **Aucune** grande surface ivoire. L'ivoire apparaît sur des blocs de quelques
+  centaines de pixels carrés : `.surface-ivory` (alias historique
+  `.bg-gradient-primary-soft`) est réservé aux totaux de facture, à la
+  tarification d'une réservation et au prix journalier d'un véhicule.
+- Le fond n'est jamais un blanc pur : `#fafaf8` garde une chaleur imperceptible.
+
+---
+
+## 2. Le rouge, rare et précieux
+
+`--brand: #c8101e` — la signature AHMED RED CARS.
+
+Autorisé : CTA stratégiques (`variant="brand"`), liseré de l'item de navigation
+actif (3 px), badge de notification, bouton d'action flottant mobile, ligne de
+1 px en haut de la page de connexion, indicateurs critiques (impayés).
+
+Interdit : titres, texte courant, bordures structurelles, fonds de page, couleur
+par défaut des boutons (qui reste graphite), barres de données décoratives.
+
+Les **états** de danger n'utilisent pas le token de marque mais le token
+sémantique `--destructive` (même teinte `#c8101e`, rôle différent) : la marque
+reste la marque, l'état reste un état.
+
+---
+
+## 3. Typographie
+
+Une famille unique — **Manrope** (variable) — plus **JetBrains Mono** pour les
+chiffres tabulaires (plaques, références, prix, TVA).
+
+| Niveau | Token | Valeur | Usage |
 |---|---|---|---|
-| Marine | `--ink` | `#0f172a` | navy profond — la couleur *structurelle* |
-| Marine claire | `--ink-soft` | `#1e293b` | titres secondaires, hiérarchie |
-| Marine douce | `--ink-mute` | `#475569` | paragraphes, légendes |
-| Surface | `--paper` | `#f4f6f9` | fond clair, légèrement froid |
-| Surface surélevée | `--paper-raised` | `#ffffff` | cartes, modales |
-| Surface creusée | `--paper-deep` | `#eef1f6` | fonds enfoncés, sections secondaires |
-| **Champagne** | `--champagne` | `#b8a99a` | lumière chaude, bordures, ring, accents |
-| Champagne clair | `--champagne-light` | `#c9bdb0` | hover, détails |
-| Champagne foncé (bronze) | `--brass` | `#8a6d3b` | accents *texte* lisibles |
-| Champagne doux | `--brass-soft` | `#f0e8d4` | surfaces teintées |
-| **Rouge signature** | `--brand` | `#b3202b` | carmin profond, digne |
-| Rouge hover | `--brand-hover` | `#991a24` | |
-| Rouge profond | `--brand-deep` | `#7a151d` | états destructifs |
-| Rouge teinté | `--brand-soft` | `#f9e8e9` | fonds « danger », chips |
+| 1 | `--ink` | `#171717` | h1, chiffres clés, texte principal |
+| 2 | `--ink-soft` | `#202020` | sous-titres, libellés forts |
+| 3 | `--ink-mute` | `#404040` | paragraphes, `label` |
+| 4 | `--muted-foreground` | `#6b7280` | descriptions, méta, axes de graphiques |
 
-**Mode sombre** : bleu nuit marine (jamais noir neutre). `#0a1322` (fond),
-`#e2e8f0` (texte), `#e05555` (rouge éclairci pour conserver le contraste).
-Tous les tokens sont des variables CSS : une classe change, toute l'interface
-bascule sans réécriture.
+Jamais de noir absolu (`#000`) dans le texte. Les niveaux 3 et 4 restent au
+dessus de 4.5:1 sur blanc et sur blanc chaud.
 
 ---
 
-## 2. Rôles des couleurs (hiérarchie chromatique)
+## 4. Couleurs sémantiques (états)
 
-- **Le marine** porte la structure : texte, bouton principal, sidebar, charts.
-  C'est la couleur du *produit*.
-- **Le champagne** porte la lumière : fonds teintés, bordures, ring de focus,
-  accents chauds. Jamais « or » criard.
-- **Le rouge** est une *signature* : jamais décoratif, jamais la couleur de tous
-  les boutons. Il marque les CTA stratégiques (connexion, nouvelle réservation),
-  le point de navigation actif, les alertes, les états destructifs et l'urgence.
+Cinq rôles, pas douze teintes. Les badges suivent **toujours** la même recette :
+fond très pâle de la couleur + texte soutenu — jamais un bloc saturé avec du
+texte blanc.
 
-Le rouge n'apparaît qu'en **petite quantité** : un liseré de 3 px dans la
-navigation, un point, un bouton, un état. C'est cette rareté qui en fait une
-marque — le nom même de l'agence.
-
----
-
-## 3. Couleurs sémantiques (assourdies pour rester dans la famille)
-
-| Sémantique | Light | Dark | Usage |
+| Rôle | Token (clair) | Fond de badge | Usage |
 |---|---|---|---|
-| `success` | `#047857` | `#34a877` | disponible, payé, actif, terminé, vérifié |
-| `warning` | `#b45309` | `#e0a455` | en attente, partiel, maintenance, no-show |
-| `info` | `#0369a1` | `#5ea8d6` | loué, confirmé, planifié (acier) |
-| `destructive` | `#b91c1c` | `#e06666` | annulé, rejeté, suppression |
+| Success | `--success: #15803d` (texte) · `--success-strong: #16a34a` (remplissage) | `bg-success/10` | disponible, payé, actif, terminé, vérifié |
+| Info / primary | `--info: #2563eb` | `bg-info/10` | loué, confirmé, planifié |
+| Warning | `--warning: #b45309` (texte) · `--warning-strong: #f59e0b` (remplissage) | `bg-warning/10` | en attente, partiel, maintenance, no-show |
+| Danger | `--destructive: #c8101e` | `bg-destructive/10` | annulé, impayé, hors service, rejeté, en retard |
+| Neutral | `--muted` + `--muted-foreground` | `bg-secondary` | terminé/archivé, logout |
 
-Les statuts utilisaient 12 teintes saturées (`emerald/blue/amber/violet/cyan/…`).
-Ils n'en utilisent plus que **4**, toutes assourdies : la hiérarchie redevient
-lisible et le rouge de marque ne se confond plus avec la couleur d'état.
+Hiérarchie d'urgence (`urgencyClass`) : **rouge** = en retard, **ambre** = sous
+7 jours, **bleu** = sous 30 jours, **vert** = au-delà.
 
----
-
-## 4. Typographie
-
-| Famille | Police | Rôle |
-|---|---|---|
-| Display | **Fraunces** (variable, serif éditorial) | h1–h3, chiffres d'en-tête, wordmark |
-| Texte | **Instrument Sans** (variable) | corps, navigation, boutons, formulaires |
-| Technique | **JetBrains Mono** (variable) | plaques, références, prix, TVA, chiffres tabulaires |
-
-- Les titres en Fraunces donnent une présence **forte mais élégante** ; le corps
-  en Instrument Sans reste neutre et très lisible.
-- Les prix, plaques et références passent en **chiffres tabulaires mono** :
-  alignement parfait dans les tableaux et les listes.
-- Fontes **auto-hébergées** (Fontsource) : aucune dépendance à Google Fonts.
+Vert et ambre existent chacun en deux tons : la teinte **soutenue** pour le
+texte et les badges (`#15803d`, `#b45309` — ≥ 4.5:1 sur fond pâle), la teinte
+**lumineuse** pour les pastilles, barres et données (`#16a34a`, `#f59e0b`).
+C'est ce qui permet d'avoir des couleurs vives dans les données sans jamais
+sacrifier la lisibilité des libellés.
 
 ---
 
-## 5. Surfaces, profondeur & lumière
+## 5. Palette data (graphiques)
 
-- **Aucun dégradé décoratif.** Les anciens `bg-gradient-primary` (marine →
-  marine plus clair) sont devenus des surfaces **à plat** avec un liseré
-  supérieur imperceptible (`inset 0 1px 0 rgba(255,255,255,.08)`) : la
-  profondeur vient de la matière, pas du dégradé.
-- Les ombres sont **teintées marine** (`rgba(15,23,42,…)`) et contrôlées ;
-  jamais d'ombres géantes ni de glassmorphism inutile.
-- Les bordures sont des **cheveux** (`--border: #e7e2d6`) : elles séparent sans
-  dessiner de boîtes.
-- Rayons : `12px` pour les cartes, `8px` pour les contrôles. Cohérents partout.
+Six couleurs nettes, lumineuses et distinctes — **aucune** teinte terreuse
+(pas de marron, d'olive, de vert forêt, de bleu marine, de gris quasi noir).
+
+| Slot | Token | Clair | Sombre |
+|---|---|---|---|
+| 1 | `--chart-1` | `#2563eb` blue | `#60a5fa` |
+| 2 | `--chart-2` | `#c8101e` red | `#f0525f` |
+| 3 | `--chart-3` | `#16a34a` green | `#4ade80` |
+| 4 | `--chart-4` | `#f59e0b` amber | `#fbbf24` |
+| 5 | `--chart-5` | `#7c3aed` violet | `#a78bfa` |
+| 6 | `--chart-6` | `#0891b2` cyan | `#22d3ee` |
+
+**Flotte par catégorie** — la couleur est liée à la catégorie, pas à l'ordre
+d'apparition (`getCategoryColor()` dans `src/lib/constants.ts`, insensible aux
+accents et à la casse) :
+
+| Catégorie | Couleur |
+|---|---|
+| Citadine | bleu `#2563eb` |
+| Berline | rouge `#c8101e` |
+| SUV | vert `#16a34a` |
+| Premium | violet `#7c3aed` |
+| Économique | cyan `#0891b2` |
+| Utilitaire | ambre `#f59e0b` |
+
+Une catégorie inconnue retombe sur `DATA_PALETTE` (rotation stable) — jamais sur
+du gris ni sur du marron.
+
+Autres séries : Revenu HT = bleu (`chart-1`), TVA collectée = violet
+(`chart-5`), dépenses par type = une couleur de la palette par type
+(carburant ambre, assurance bleu, entretien cyan, réparation rouge,
+immatriculation violet, parking vert, péage graphite).
+
+Règles de rendu : fond clair, grille en pointillés très discrets
+(`strokeDasharray="2 4"`, opacité 0.5, pas de lignes verticales), axes sans
+`axisLine` ni `tickLine`, textes d'axe en `--muted-foreground`, tooltip sur
+`--popover` blanc avec cheveu neutre.
+
+Les couleurs saturées n'apparaissent **que** dans les données : graphiques,
+indicateurs, statuts, badges, légendes. Jamais en décoration de masse.
 
 ---
 
-## 6. Le rouge comme signature (discipline)
+## 6. Lignes, ombres, profondeur
 
-Où le rouge est autorisé :
-
-- CTA stratégiques (connexion, nouvelle réservation) — `variant="brand"` ;
-- liseré latéral de l'item de navigation actif (3 px) ;
-- badge de notification, point « maintenance » ;
-- états d'urgence, impayés, annulation, blacklist ;
-- une fine ligne de 1 px en haut de la page de connexion.
-
-Où il est interdit : les titres, le texte courant, les bordures structurelles,
-les fonds, la couleur par défaut des boutons (qui reste marine).
+- Bordures : cheveux neutres (`#e8e8e6`), contrôles `#dcdcd9`. Elles séparent
+  sans dessiner de boîtes.
+- Ombres : neutres `rgba(23,23,23,…)`, très faibles. La profondeur vient du
+  blanc sur blanc chaud, pas de l'ombre.
+- Aucun dégradé décoratif. `.bg-gradient-primary` est une surface graphite
+  plate ; `.surface-ivory` une surface ivoire plate avec cheveu ivoire.
+- Rayons : `10px` cartes, `8px` contrôles.
 
 ---
 
-## 7. Motion
+## 7. Thème sombre
 
-Rares et intentionnelles : `duration-150/200`, `active:scale-[0.985]` sur les
-boutons, transitions d'opacité/position des vues (`framer-motion`, 200 ms),
-micro-hover sur les cartes. Rien ne flotte, rien ne ralentit.
+Graphite **neutre** (pas de cast beige), jamais noir absolu :
+`#0f0f0f` (fond), `#161616` (cartes), `#1e1e1e` (neutres), `#262626` (cheveux).
+L'ivoire y devient une chaleur à peine perceptible (`#1e1c18`). Les couleurs
+sémantiques et data sont les mêmes familles, éclaircies pour le fond sombre.
+Tous les tokens sont des variables CSS : une classe `.dark` change, toute
+l'interface bascule.
 
 ---
 
-## 8. Accessibilité
+## 8. Accessibilité & confort
 
-- Focus ring champagne visible partout (boutons, inputs, select) : bordure +
-  ring 2px qui tranchent nettement avec le fond.
-- Le rouge de marque n'est utilisé pour le texte **que** sur fond teinté clair
-  ou en grande taille (contraste ≥ 4.5:1) ; en mode sombre il est éclairci
-  (`#e05555`).
-- Tailles tactiles conservées (h-9/h-10 minimum, 44 px sur mobile).
-- Les statuts ne reposent plus uniquement sur la couleur (icône + libellé).
+- Focus ring rouge visible partout (bordure + ring 2px + offset).
+- Les couleurs d'état ne sont utilisées en texte que sur fond pâle, avec un
+  contraste ≥ 4.5:1 mesuré : `#15803d`/`#f0fdf4` = 4.79, `#b45309`/`#fffbeb`
+  = 4.84, `#2563eb`/`#eff6ff` = 4.75, `#c8101e`/`#fdecec` = 5.18,
+  `#7c6440`/`#f6f1e6` = 4.97. Blanc sur le CTA rouge = 5.92, blanc sur le
+  bouton vert `#15803d` = 5.02.
+- Le texte secondaire `#6b7280` tient 4.83:1 sur blanc et 4.51:1 sur `--muted`
+  (`#f7f7f6`) — d'où la valeur très légèrement éclaircie de `--muted`.
+- Les statuts ne reposent jamais sur la couleur seule (icône + libellé).
+- Tailles tactiles conservées (h-9/h-10, 44 px sur mobile).
+- Aucune teinte terreuse, aucun fond sombre inutile, aucune saturation massive :
+  l'interface reste confortable sur une journée de travail.
 
 ---
 
@@ -139,9 +191,12 @@ micro-hover sur les cartes. Rien ne flotte, rien ne ralentit.
 
 | Fichier | Rôle |
 |---|---|
-| `src/app/globals.css` | tokens (`@theme`), thème clair/sombre, typographie, utilitaires |
-| `src/app/layout.tsx` | fontes auto-hébergées + `Providers` |
-| `src/components/providers.tsx` | `ThemeProvider` (next-themes) |
+| `src/app/globals.css` | tokens (`@theme`), thèmes clair/sombre, typographie, utilitaires |
+| `src/lib/constants.ts` | statuts sémantiques, `CATEGORY_COLORS` / `getCategoryColor()`, vignettes |
+| `src/lib/format.ts` | `urgencyClass()` — hiérarchie d'urgence |
 | `src/components/ui/*` | primitives (button, card, badge, input, dialog, …) |
-| `src/lib/constants.ts` | statuts sémantiques |
-| `src/lib/format.ts` | classes d'urgence |
+| `src/components/views/*` | vues métier (dashboard, flotte, réservations, …) |
+
+Le site public (`site-public/`) est une surface distincte (vitrine, réservation,
+portail de signature) avec son propre rythme papier/ivoire : il n'est pas
+concerné par ce système, qui couvre l'application de gestion.
