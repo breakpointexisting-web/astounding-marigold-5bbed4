@@ -71,15 +71,15 @@ interface Invoice {
 }
 
 const INVOICE_STATUS = {
-  issued: { label: "Émise", color: "bg-info/10 text-info" },
-  paid: { label: "Payée", color: "bg-success/10 text-success" },
-  cancelled: { label: "Annulée", color: "bg-brand-soft text-brand" },
+  issued: { label: "Émise", color: "tone-info" },
+  paid: { label: "Payée", color: "tone-success" },
+  cancelled: { label: "Annulée", color: "tone-danger" },
 } as const;
 
 const DEPOSIT_STATUS = {
-  pending: { label: "En attente", color: "bg-warning/10 text-warning" },
-  returned: { label: "Restituée", color: "bg-success/10 text-success" },
-  withheld: { label: "Conservée", color: "bg-brand-soft text-brand" },
+  pending: { label: "En attente", color: "tone-warning" },
+  returned: { label: "Restituée", color: "tone-success" },
+  withheld: { label: "Conservée", color: "tone-danger" },
 } as const;
 
 export function InvoicesView() {
@@ -170,9 +170,9 @@ export function InvoicesView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Factures</h1>
-          <p className="text-sm text-muted-foreground">
-            {invoices.length} facture(s) · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc
+          <h1 className="h-title">Factures</h1>
+          <p className="h-subtitle">
+            <span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc
           </p>
         </div>
         <div className="flex gap-2">
@@ -276,8 +276,8 @@ function StatCard({ label, value, icon: Icon, color, bg }: { label: string; valu
     <Card className="p-4">
       <div className="flex items-center justify-between">
         <div className="min-w-0">
-          <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="mt-1 truncate text-lg font-bold">{value}</p>
+          <p className="h-eyebrow">{label}</p>
+          <p className="h-amount-lg mt-1.5 truncate">{value}</p>
         </div>
         <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", bg)}>
           <Icon className={cn("h-4 w-4", color)} />
@@ -299,30 +299,38 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
             <FileText className="h-5 w-5 text-primary" />
           </div>
 
-          {/* Infos */}
+          {/* Infos — client d'abord, référence administrative discrète */}
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm font-semibold">{i.number}</span>
-              {status && <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", status.color)}>{status.label}</span>}
-              {payStatus && <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", payStatus.color)}>{payStatus.label}</span>}
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="h-data-1 truncate">{i.clientCompany || i.clientName}</span>
+              {status && (
+                <span className={cn("status-chip h-badge", status.color)}>
+                  <span className="status-dot" />
+                  {status.label}
+                </span>
+              )}
+              {payStatus && (
+                <span className={cn("status-chip h-badge", payStatus.color)}>
+                  <span className="status-dot" />
+                  Paiement : {payStatus.label}
+                </span>
+              )}
             </div>
-            <p className="mt-0.5 truncate text-sm">
-              <span className="font-medium">{i.clientCompany || i.clientName}</span>
-              {i.vehicleLabel && <span className="text-muted-foreground"> · {i.vehicleLabel}</span>}
-            </p>
-            <p className="mt-0.5 flex items-center gap-2 text-xs text-muted-foreground">
-              <Calendar className="h-3 w-3" />
-              {formatDate(i.issueDate)}
-              {i.dueDate && (<><span>·</span><span>Échéance {formatDate(i.dueDate)}</span></>)}
+            <p className="h-ref mt-1">{i.number}</p>
+            <p className="h-meta mt-0.5 flex flex-wrap items-center gap-x-2">
+              <Calendar className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+              <span className="tabular-nums">{formatDate(i.issueDate)}</span>
+              {i.dueDate && (<><span className="text-muted-foreground/50 hidden sm:inline">·</span><span className="tabular-nums">Échéance {formatDate(i.dueDate)}</span></>)}
+              {i.vehicleLabel && (<><span className="text-muted-foreground/50 hidden sm:inline">·</span><span className="truncate">{i.vehicleLabel}</span></>)}
             </p>
           </div>
 
-          {/* Montant */}
+          {/* Montant — TOTAL TTC prioritaire */}
           <div className="hidden shrink-0 text-right sm:block">
-            <p className="text-lg font-bold text-primary">{formatMAD(i.totalTTC)}</p>
-            <p className="text-[11px] text-muted-foreground">HT {formatMAD(i.subtotalHT)} + TVA {formatMAD(i.tvaAmount)}</p>
+            <p className="h-amount-lg">{formatMAD(i.totalTTC)}</p>
+            <p className="h-ref mt-0.5">HT {formatMAD(i.subtotalHT)} + TVA {formatMAD(i.tvaAmount)}</p>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
         </CardContent>
       </Card>
     </motion.div>
@@ -352,11 +360,21 @@ function InvoiceDetailDialog({
           <div className="flex items-start justify-between">
             <div>
               <DialogTitle className="font-mono text-xl">{i.number}</DialogTitle>
-              <DialogDescription className="flex flex-wrap items-center gap-2 mt-1">
-                {status && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", status.color)}>{status.label}</span>}
-                {payStatus && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", payStatus.color)}> Paiement {payStatus.label}</span>}
-                <span>· Émise le {formatDate(i.issueDate)}</span>
-                {i.dueDate && <span>· Échéance {formatDate(i.dueDate)}</span>}
+              <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
+                {status && (
+                  <span className={cn("status-chip h-badge", status.color)}>
+                    <span className="status-dot" />
+                    {status.label}
+                  </span>
+                )}
+                {payStatus && (
+                  <span className={cn("status-chip h-badge", payStatus.color)}>
+                    <span className="status-dot" />
+                    Paiement : {payStatus.label}
+                  </span>
+                )}
+                <span className="h-meta tabular-nums">Émise le {formatDate(i.issueDate)}</span>
+                {i.dueDate && <span className="h-meta tabular-nums">· Échéance {formatDate(i.dueDate)}</span>}
               </DialogDescription>
             </div>
           </div>
@@ -364,20 +382,20 @@ function InvoiceDetailDialog({
 
         {/* Client */}
         <Card className="p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="h-eyebrow flex items-center gap-1.5">
             <User className="h-3.5 w-3.5" /> Client facturé
           </div>
           <div className="mt-2 grid grid-cols-2 gap-3">
             <div>
-              <p className="text-sm font-medium">{i.clientName}</p>
-              {i.clientCompany && <p className="text-xs text-muted-foreground">{i.clientCompany}</p>}
-              {i.clientCin && <p className="text-xs text-muted-foreground">CIN : {i.clientCin}</p>}
+              <p className="h-data-1">{i.clientName}</p>
+              {i.clientCompany && <p className="h-data-2 mt-0.5">{i.clientCompany}</p>}
+              {i.clientCin && <p className="h-ref mt-0.5">CIN : {i.clientCin}</p>}
             </div>
             <div className="text-right">
-              {i.clientPhone && <p className="text-xs">{i.clientPhone}</p>}
-              {i.clientEmail && <p className="text-xs text-muted-foreground">{i.clientEmail}</p>}
+              {i.clientPhone && <p className="h-data-2 tabular-nums">{i.clientPhone}</p>}
+              {i.clientEmail && <p className="h-meta mt-0.5">{i.clientEmail}</p>}
               {(i.clientAddress || i.clientCity) && (
-                <p className="text-xs text-muted-foreground">
+                <p className="h-meta mt-0.5">
                   {[i.clientAddress, i.clientCity].filter(Boolean).join(", ")}
                 </p>
               )}
@@ -390,21 +408,21 @@ function InvoiceDetailDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {i.vehicleLabel && (
               <Card className="p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="h-eyebrow flex items-center gap-1.5">
                   <Car className="h-3.5 w-3.5" /> Véhicule
                 </div>
-                <p className="mt-2 text-sm font-medium">{i.vehicleLabel}</p>
+                <p className="h-data-2 mt-2">{i.vehicleLabel}</p>
               </Card>
             )}
             {i.startDate && (
               <Card className="p-4">
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                <div className="h-eyebrow flex items-center gap-1.5">
                   <Calendar className="h-3.5 w-3.5" /> Période
                 </div>
-                <p className="mt-2 text-sm font-medium">
+                <p className="h-data-2 mt-2 tabular-nums">
                   {formatDate(i.startDate)} → {formatDate(i.endDate)}
                 </p>
-                {i.days && <p className="text-xs text-muted-foreground">{i.days} jour(s)</p>}
+                {i.days && <p className="h-meta mt-0.5 tabular-nums">{i.days} jour(s)</p>}
               </Card>
             )}
           </div>
@@ -412,18 +430,18 @@ function InvoiceDetailDialog({
 
         {/* Lignes */}
         <Card className="p-0 overflow-hidden">
-          <div className="grid grid-cols-12 gap-2 bg-muted/50 px-4 py-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+          <div className="h-eyebrow grid grid-cols-12 gap-2 bg-muted/50 px-4 py-2">
             <div className="col-span-6">Désignation</div>
             <div className="col-span-1 text-center">Qté</div>
             <div className="col-span-2 text-right">P.U. HT</div>
             <div className="col-span-3 text-right">Total HT</div>
           </div>
           {lines.map((l, idx) => (
-            <div key={idx} className="grid grid-cols-12 gap-2 border-t border-border/60 px-4 py-2.5 text-xs">
-              <div className="col-span-6 text-sm">{l.designation}</div>
-              <div className="col-span-1 text-center text-muted-foreground">{l.quantity}</div>
-              <div className="col-span-2 text-right">{formatMAD(l.unitPriceHT)}</div>
-              <div className="col-span-3 text-right font-medium">{formatMAD(l.totalHT)}</div>
+            <div key={idx} className="grid grid-cols-12 gap-2 border-t border-border/60 px-4 py-2.5">
+              <div className="col-span-6 h-data-2 font-normal text-ink-mute">{l.designation}</div>
+              <div className="col-span-1 text-center h-meta tabular-nums">{l.quantity}</div>
+              <div className="col-span-2 text-right h-meta tabular-nums">{formatMAD(l.unitPriceHT)}</div>
+              <div className="col-span-3 text-right h-amount-sm">{formatMAD(l.totalHT)}</div>
             </div>
           ))}
         </Card>
@@ -432,29 +450,29 @@ function InvoiceDetailDialog({
         <Card className="bg-gradient-primary-soft dark:bg-accent/30">
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Sous-total HT</span>
-              <span className="font-medium">{formatMAD(i.subtotalHT)}</span>
+              <span className="h-meta">Sous-total HT</span>
+              <span className="h-amount-sm">{formatMAD(i.subtotalHT)}</span>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="flex items-center gap-1 text-muted-foreground">
+              <span className="h-meta flex items-center gap-1">
                 <Percent className="h-3 w-3" /> TVA ({(i.tvaRate * 100).toFixed(0)}%)
               </span>
-              <span className="font-medium">{formatMAD(i.tvaAmount)}</span>
+              <span className="h-amount-sm">{formatMAD(i.tvaAmount)}</span>
             </div>
-            <div className="border-t border-border pt-2 flex justify-between">
-              <span className="font-semibold">Total TTC</span>
-              <span className="text-xl font-bold text-primary">{formatMAD(i.totalTTC)}</span>
+            <div className="border-t border-border pt-2.5 flex items-baseline justify-between gap-3">
+              <span className="h-eyebrow">Total TTC</span>
+              <span className="h-amount-xl">{formatMAD(i.totalTTC)}</span>
             </div>
             {i.depositAmount > 0 && (
-              <div className="flex justify-between text-xs text-muted-foreground">
-                <span>Caution ({depositStatus?.label})</span>
-                <span>{formatMAD(i.depositAmount)}</span>
+              <div className="flex justify-between text-xs">
+                <span className="h-meta">Caution ({depositStatus?.label})</span>
+                <span className="h-meta tabular-nums">{formatMAD(i.depositAmount)}</span>
               </div>
             )}
             {i.paidAmount > 0 && i.paymentStatus !== "paid" && (
-              <div className="flex justify-between text-xs text-warning">
-                <span>Reste à payer</span>
-                <span className="font-medium">{formatMAD(i.totalTTC - i.paidAmount)}</span>
+              <div className="flex justify-between text-xs">
+                <span className="font-medium text-warning">Reste à payer</span>
+                <span className="h-amount-sm text-warning">{formatMAD(i.totalTTC - i.paidAmount)}</span>
               </div>
             )}
           </CardContent>

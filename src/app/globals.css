@@ -74,6 +74,14 @@
   --color-brass: var(--brass);
   --color-brass-soft: var(--brass-soft);
 
+  /* === Surfaces (hiérarchie de lecture) === */
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-deep: var(--paper-deep);
+
+  /* === Administratif / obligatoire (violet assourdi) === */
+  --color-admin: var(--admin);
+
   /* === Lignes & saisie === */
   --color-border: var(--border);
   --color-input: var(--input);
@@ -209,6 +217,20 @@
   --shadow-sm: 0 1px 3px 0 rgba(23, 23, 23, 0.06), 0 1px 2px -1px rgba(23, 23, 23, 0.04);
   --shadow-md: 0 8px 16px -8px rgba(23, 23, 23, 0.09), 0 2px 6px -2px rgba(23, 23, 23, 0.04);
   --shadow-lg: 0 16px 32px -14px rgba(23, 23, 23, 0.14), 0 4px 12px -4px rgba(23, 23, 23, 0.06);
+
+  /* Navigation — fond clair (blanc chaud), jamais une surface sombre.
+     La sidebar est un panneau clair : texte graphite, actif rouge. */
+  --sidebar: #fcfcfb;
+  --sidebar-foreground: #5f5f5c;
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--ink);
+  --sidebar-accent: #f2f2f0;
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand);
+
+  /* Administratif / obligatoire — violet assourdi, jamais décoratif */
+  --admin: #6d28d9;
 }
 
 /* ============================================================
@@ -268,6 +290,9 @@
   --info-foreground: #081520;
   --destructive: #e8384a;
   --destructive-foreground: #1c0a0a;
+  --admin: #a78bfa;
+  --admin: #a795e0;
+  --admin-foreground: #171226;
 
   --sidebar: #0a0a0a;
   --sidebar-foreground: #a3a3a3;
@@ -380,6 +405,163 @@
   ::-webkit-scrollbar-thumb:hover {
     background-color: color-mix(in srgb, var(--brand) 35%, transparent);
     background-clip: padding-box;
+  }
+}
+
+/* ============================================================
+   HIÉRARCHIE TYPOGRAPHIQUE & INFORMATIONNELLE
+   ------------------------------------------------------------
+   Six niveaux de lecture, appliqués partout dans l'application.
+   Chaque niveau combine taille + graisse + couleur : un élément
+   se reconnaît à son rôle, jamais à sa position.
+
+     N1  .h-title      titre de page            (display · 800 · ink)
+     N1b .h-subtitle   sous-titre / contexte    (13 · 400 · muted)
+     N2  .h-data-1     donnée principale        (15 · 600 · ink)
+     N3  .h-data-2     donnée secondaire        (13 · 500 · ink-soft)
+     N4  .h-meta       contexte / métadonnée    (12 · 400 · muted)
+     N5  .h-badge      statut                   (11 · 600 · ton sémantique)
+     N6  .h-ref        référence / discret      (11 · mono · muted)
+
+     Montants : .h-amount-{xl,lg,md,sm} — toujours tabulaires.
+     Étiquette : .h-eyebrow — petite capitale discrète.
+
+   Le gras a une fonction : 600 = donnée, 700-800 = titre / montant fort.
+   Rien n'est coloré sans raison sémantique.
+   ============================================================ */
+@layer components {
+  .h-title {
+    font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1.15;
+    font-weight: 800;
+    letter-spacing: -0.026em;
+    color: var(--ink);
+  }
+  @media (min-width: 640px) {
+    .h-title { font-size: 1.75rem; }
+  }
+  .h-subtitle {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .h-subtitle strong,
+  .h-subtitle .h-subtitle-data {
+    font-weight: 550;
+    color: var(--ink-mute);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .h-eyebrow {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted-foreground);
+  }
+
+  .h-data-1 {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.008em;
+    color: var(--ink);
+  }
+  .h-data-2 {
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-weight: 500;
+    color: var(--ink-soft);
+  }
+  .h-meta {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .h-ref {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--muted-foreground);
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+  .h-badge {
+    font-size: 0.6875rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.015em;
+  }
+
+  /* Montants — la donnée financière domine son étiquette */
+  .h-amount-xl,
+  .h-amount-lg,
+  .h-amount-md,
+  .h-amount-sm {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 1;
+    color: var(--ink);
+  }
+  .h-amount-xl { font-size: 1.625rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+  .h-amount-lg { font-size: 1.125rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.012em; }
+  .h-amount-md { font-size: 0.9375rem; line-height: 1.3; font-weight: 600; }
+  .h-amount-sm { font-size: 0.8125rem; line-height: 1.4; font-weight: 500; }
+
+  /* Pastille de statut — fond très léger, texte coloré, filet discret.
+     La couleur porte un sens ; jamais de bloc saturé. */
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 0.1875rem 0.5rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .status-chip > .status-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.75;
+    flex-shrink: 0;
+  }
+
+  /* Tons sémantiques (statuts, types, urgences) */
+  .tone-success { color: var(--success); background: color-mix(in srgb, var(--success) 9%, transparent); border-color: color-mix(in srgb, var(--success) 20%, transparent); }
+  .tone-info    { color: var(--info);    background: color-mix(in srgb, var(--info) 8%, transparent);    border-color: color-mix(in srgb, var(--info) 18%, transparent); }
+  .tone-warning { color: var(--warning); background: color-mix(in srgb, var(--warning) 9%, transparent); border-color: color-mix(in srgb, var(--warning) 20%, transparent); }
+  .tone-danger  { color: var(--destructive); background: color-mix(in srgb, var(--destructive) 8%, transparent); border-color: color-mix(in srgb, var(--destructive) 20%, transparent); }
+  .tone-admin   { color: var(--admin);   background: color-mix(in srgb, var(--admin) 8%, transparent);   border-color: color-mix(in srgb, var(--admin) 18%, transparent); }
+  .tone-neutral { color: var(--ink-mute); background: color-mix(in srgb, var(--ink-mute) 8%, transparent); border-color: color-mix(in srgb, var(--ink-mute) 16%, transparent); }
+
+  /* Plaque / référence encadrée — identifiable mais discrète */
+  .plate-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    padding: 0.125rem 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+  .dark .plate-chip {
+    border-color: color-mix(in srgb, #fff 14%, transparent);
+    background: color-mix(in srgb, #fff 6%, transparent);
   }
 }
 

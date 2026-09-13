@@ -3,12 +3,11 @@
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
-  ChevronLeft, ChevronRight, Car, User, Calendar as CalIcon, X,
+  ChevronLeft, ChevronRight, User, Calendar as CalIcon, X,
   CircleDot, Clock, CheckCircle2, AlertCircle,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatDate } from "@/lib/format";
 import { RESERVATION_STATUS } from "@/lib/constants";
@@ -21,11 +20,12 @@ const MONTH_NAMES = [
 
 const DAY_NAMES = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
+// Tons sémantiques des statuts de réservation (fond léger + texte coloré).
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-warning/10 text-warning border-warning/25 dark:bg-warning/15",
-  confirmed: "bg-info/10 text-info border-info/25 dark:bg-info/15",
-  active: "bg-success/10 text-success border-success/25 dark:bg-success/15",
-  completed: "bg-secondary text-muted-foreground border-border",
+  pending: "tone-warning",
+  confirmed: "tone-success",
+  active: "tone-info",
+  completed: "tone-neutral",
 };
 
 interface CalEvent {
@@ -108,8 +108,8 @@ export function CalendarView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Calendrier</h1>
-          <p className="text-sm text-muted-foreground">Vue mensuelle des réservations</p>
+          <h1 className="h-title">Calendrier</h1>
+          <p className="h-subtitle">Vue mensuelle des réservations</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={goToday} className="text-xs">Aujourd'hui</Button>
@@ -117,7 +117,7 @@ export function CalendarView() {
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={prevMonth}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="min-w-[120px] text-center text-sm font-semibold sm:min-w-[140px]">
+            <span className="h-data-1 min-w-[140px] text-center">
               {MONTH_NAMES[month]} {year}
             </span>
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={nextMonth}>
@@ -130,16 +130,16 @@ export function CalendarView() {
       {/* Stats rapides */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <Card className="p-3">
-          <p className="text-[10px] uppercase text-muted-foreground">Réservations</p>
-          <p className="mt-1 text-lg font-bold">{events.length}</p>
+          <p className="h-eyebrow">Réservations</p>
+          <p className="h-amount-lg mt-1 tabular-nums">{events.length}</p>
         </Card>
         <Card className="p-3">
-          <p className="text-[10px] uppercase text-muted-foreground">En cours</p>
-          <p className="mt-1 text-lg font-bold text-success">{activeCount}</p>
+          <p className="h-eyebrow">En cours</p>
+          <p className="h-amount-lg mt-1 tabular-nums text-success">{activeCount}</p>
         </Card>
         <Card className="p-3">
-          <p className="text-[10px] uppercase text-muted-foreground">Revenus mois</p>
-          <p className="mt-1 text-lg font-bold text-primary">{formatMAD(monthRevenue)}</p>
+          <p className="h-eyebrow">Revenus mois</p>
+          <p className="h-amount-lg mt-1">{formatMAD(monthRevenue)}</p>
         </Card>
       </div>
 
@@ -239,22 +239,18 @@ export function CalendarView() {
                 {selectedDayEvents.map((e) => (
                   <div key={e.id} className="rounded-lg border border-border/60 p-3 hover:bg-muted/40 transition-colors">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-mono text-xs font-semibold">{e.reference}</span>
+                      <p className="h-data-1 truncate">{e.vehicle.brand} {e.vehicle.model}</p>
                       <ReservationStatusBadge status={e.status as keyof typeof RESERVATION_STATUS} />
                     </div>
-                    <div className="mt-2 flex items-center gap-2">
-                      <Car className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-                      <p className="truncate text-sm font-medium">{e.vehicle.brand} {e.vehicle.model}</p>
-                    </div>
-                    <p className="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-                      <User className="h-3 w-3 shrink-0" />
+                    <p className="h-data-2 mt-1 flex items-center gap-1.5 truncate">
+                      <User className="h-3 w-3 shrink-0 text-muted-foreground/70" />
                       <span className="truncate">{e.client.name}</span>
                     </p>
-                    <div className="mt-1.5 flex items-center justify-between">
-                      <p className="text-[11px] text-muted-foreground">
-                        {formatDate(e.startDate)} → {formatDate(e.endDate)} ({e.days}j)
+                    <div className="mt-1.5 flex items-end justify-between gap-2">
+                      <p className="h-ref tabular-nums">
+                        {e.reference} · {formatDate(e.startDate)} → {formatDate(e.endDate)} ({e.days}j)
                       </p>
-                      <p className="text-sm font-bold text-primary">{formatMAD(e.totalTTC)}</p>
+                      <p className="h-amount-sm">{formatMAD(e.totalTTC)}</p>
                     </div>
                   </div>
                 ))}
@@ -265,12 +261,13 @@ export function CalendarView() {
       </div>
 
       {/* Légende */}
-      <div className="flex flex-wrap items-center gap-3 text-xs">
-        <span className="font-medium text-muted-foreground">Légende :</span>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="h-eyebrow mr-1">Légende :</span>
         {Object.entries(STATUS_COLORS).map(([status, color]) => {
           const label = RESERVATION_STATUS[status as keyof typeof RESERVATION_STATUS]?.label || status;
           return (
-            <span key={status} className={cn("rounded-full border px-2 py-0.5 text-[10px] font-medium", color)}>
+            <span key={status} className={cn("status-chip h-badge", color)}>
+              <span className="status-dot" />
               {label}
             </span>
           );

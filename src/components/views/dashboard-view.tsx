@@ -69,8 +69,8 @@ function SectionEyebrow({
           <Icon className={cn("h-4 w-4", tone === "brand" ? "text-brand" : tone === "warning" ? "text-warning" : "text-foreground/70")} />
         </div>
         <div>
-          <h2 className="text-[15px] font-bold leading-tight tracking-tight">{label}</h2>
-          {description && <p className="text-xs text-muted-foreground">{description}</p>}
+          <h2 className="h-data-1">{label}</h2>
+          {description && <p className="h-meta mt-0.5">{description}</p>}
         </div>
       </div>
       {action && (
@@ -143,11 +143,11 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-[26px] font-extrabold tracking-tight text-foreground">{greeting}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <h1 className="h-title">{greeting}</h1>
+          <p className="h-subtitle">
             {contextSentence}
           </p>
-          <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground/60">
+          <p className="h-eyebrow mt-2">
             {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
           </p>
         </div>
@@ -163,22 +163,19 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between p-5">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Revenus du mois</p>
-                <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-foreground">{formatMAD(kpis.revenueThisMonth)}</p>
+                <p className="h-eyebrow">Revenus du mois</p>
+                <p className="h-amount-xl mt-2">{formatMAD(kpis.revenueThisMonth)}</p>
               </div>
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-success/10">
                 <Wallet className="h-4 w-4 text-success" />
               </div>
             </div>
             <div className="mt-4 flex items-center justify-between gap-3">
-              <span className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
-                revenueUp ? "bg-success/10 text-success" : "bg-brand-soft text-brand"
-              )}>
+              <span className={cn("status-chip h-badge", revenueUp ? "tone-success" : "tone-danger")}>
                 {revenueUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                 {Math.abs(kpis.revenueDelta)}%
               </span>
-              <span className="text-xs text-muted-foreground">vs mois dernier</span>
+              <span className="h-meta">vs mois dernier</span>
               {/* Mini tendance — sobre, sans axes ni légende */}
               <div className="ml-auto h-8 w-20 opacity-80">
                 <ResponsiveContainer width="100%" height="100%">
@@ -201,12 +198,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         <Card className="border-border/60">
           <CardContent className="flex h-full flex-col justify-between p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Disponibles</p>
+              <p className="h-eyebrow">Disponibles</p>
               <CircleDot className="h-3.5 w-3.5 text-info" />
             </div>
             <div>
-              <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">{formatNumber(kpis.availableVehicles)}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">sur {kpis.totalVehicles} véhicules</p>
+              <p className="h-amount-lg mt-1">{formatNumber(kpis.availableVehicles)}</p>
+              <p className="h-meta mt-1">sur {kpis.totalVehicles} véhicules</p>
             </div>
           </CardContent>
         </Card>
@@ -214,12 +211,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         <Card className="border-border/60">
           <CardContent className="flex h-full flex-col justify-between p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Paiements</p>
+              <p className="h-eyebrow">Paiements</p>
               <CreditCard className="h-3.5 w-3.5 text-brass" />
             </div>
             <div>
-              <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">{formatMAD(kpis.paymentsThisMonth)}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">Encaissé ce mois</p>
+              <p className="h-amount-lg mt-1">{formatMAD(kpis.paymentsThisMonth)}</p>
+              <p className="h-meta mt-1">Encaissé ce mois</p>
             </div>
           </CardContent>
         </Card>
@@ -227,12 +224,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         <Card className={cn("border-border/60", kpis.unpaidCount > 0 && "border-brand-border/60")}>
           <CardContent className="flex h-full flex-col justify-between p-5">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Impayés</p>
+              <p className="h-eyebrow">Impayés</p>
               <Ban className="h-3.5 w-3.5 text-brand" />
             </div>
             <div>
-              <p className={cn("mt-1 text-2xl font-bold tracking-tight", kpis.unpaidCount > 0 ? "text-brand" : "text-foreground")}>{formatMAD(kpis.unpaidTotal)}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">{kpis.unpaidCount} réservation(s)</p>
+              <p className={cn("h-amount-lg mt-1", kpis.unpaidCount > 0 && "text-brand")}>{formatMAD(kpis.unpaidTotal)}</p>
+              <p className="h-meta mt-1">{kpis.unpaidCount} réservation(s)</p>
             </div>
           </CardContent>
         </Card>
@@ -243,7 +240,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         <div className="rounded-xl border border-brand-border/70 bg-brand-soft/60 p-4">
           <div className="flex flex-wrap items-center gap-2 mb-1">
             <ShieldAlert className="h-4 w-4 text-brand" />
-            <h2 className="text-sm font-bold text-brand">Nécessite votre attention</h2>
+            <h2 className="h-data-1 text-brand">Nécessite votre attention</h2>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {overdueMaintenance.length > 0 && (
@@ -265,7 +262,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             {kpis.unpaidCount > 0 && (
               <button
                 onClick={() => onNavigate?.("invoices")}
-                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground/80 transition-colors hover:bg-muted"
+                className="inline-flex items-center gap-2 rounded-lg border border-brand-border/60 bg-card px-3 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
               >
                 <FileText className="h-3.5 w-3.5" /> {kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}
               </button>
@@ -306,19 +303,19 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
                 if (diffMs < 0) {
                   timeLabel = `En retard de ${Math.abs(diffDays)}j ${Math.abs(remainingHours)}h`;
-                  urgencyColor = "bg-brand-soft text-brand border-brand-border";
+                  urgencyColor = "tone-danger";
                   statusIcon = AlertTriangle;
                 } else if (diffHours <= 6) {
                   timeLabel = `Dans ${diffHours}h`;
-                  urgencyColor = "bg-warning/10 text-warning border-warning/25";
+                  urgencyColor = "tone-warning";
                   statusIcon = Clock;
                 } else if (diffDays === 0) {
                   timeLabel = `Aujourd'hui dans ${remainingHours}h`;
-                  urgencyColor = "bg-warning/10 text-warning border-warning/25";
+                  urgencyColor = "tone-warning";
                   statusIcon = Clock;
                 } else {
                   timeLabel = `Dans ${diffDays}j ${remainingHours}h`;
-                  urgencyColor = "bg-success/10 text-success border-success/25";
+                  urgencyColor = "tone-success";
                   statusIcon = CheckCircle2;
                 }
 
@@ -338,29 +335,30 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
                     {/* Vehicle + client info */}
                     <div className="min-w-0 flex-1">
+                      {/* N2 véhicule · N6 plaque */}
                       <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-medium">
+                        <p className="h-data-1 truncate">
                           {rental.vehicle.brand} {rental.vehicle.model}
                         </p>
-                        <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                          {rental.vehicle.plate}
-                        </span>
+                        <span className="plate-chip">{rental.vehicle.plate}</span>
                       </div>
-                      <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                        {clientName} · {rental.client.phone}
+                      {/* N3 client */}
+                      <p className="h-data-2 mt-0.5 truncate">
+                        {clientName} <span className="h-meta font-normal tabular-nums">· {rental.client.phone}</span>
                       </p>
-                      <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      {/* N4 échéance */}
+                      <p className="h-meta mt-0.5 tabular-nums">
                         Retour prévu : {formatDate(rental.endDate)} à {new Date(rental.endDate).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
                       </p>
                     </div>
 
                     {/* Time remaining badge */}
                     <div className="shrink-0 text-right">
-                      <span className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-semibold ${urgencyColor}`}>
-                        <Icon className="h-3 w-3" />
+                      <span className={`status-chip h-badge ${urgencyColor}`}>
+                        <Icon className="h-3 w-3 shrink-0" />
                         {timeLabel}
                       </span>
-                      <p className="mt-1 text-[10px] text-muted-foreground">{rental.reference}</p>
+                      <p className="h-ref mt-1">{rental.reference}</p>
                     </div>
                   </div>
                 );
@@ -369,8 +367,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <CheckCircle2 className="mb-2 h-8 w-8 text-success" />
-              <p className="text-sm font-medium">Aucun véhicule en location</p>
-              <p className="mt-1 text-xs text-muted-foreground">Tous les véhicules sont disponibles</p>
+              <p className="h-data-2">Aucun véhicule en location</p>
+              <p className="h-meta mt-1">Tous les véhicules sont disponibles</p>
             </div>
           )}
         </CardContent>
@@ -378,12 +376,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 4. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
-        <h2 className="text-[15px] font-bold tracking-tight">Flotte</h2>
+        <h2 className="h-data-1">Flotte</h2>
         <div className="grid gap-4 lg:grid-cols-3">
           <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-base">État de la flotte</CardTitle>
-              <CardDescription className="text-xs">Répartition par statut</CardDescription>
+              <CardTitle className="h-data-1">État de la flotte</CardTitle>
+              <CardDescription className="h-meta">Répartition par statut</CardDescription>
             </CardHeader>
             <CardContent className="pt-2">
               <div className="space-y-3">
@@ -411,8 +409,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <div>
-            <CardTitle className="text-base">Évolution des revenus</CardTitle>
-            <CardDescription className="text-xs">6 derniers mois — HT vs TVA (MAD)</CardDescription>
+            <CardTitle className="h-data-1">Évolution des revenus</CardTitle>
+            <CardDescription className="h-meta">6 derniers mois — HT vs TVA (MAD)</CardDescription>
           </div>
           <Badge variant="secondary" className="gap-1">
             <Percent className="h-3 w-3" /> TVA 20%
@@ -443,7 +441,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-5)" strokeWidth={2} fill="url(#gradTva)" activeDot={{ r: 4 }} />
             </AreaChart>
           </ResponsiveContainer>
-          <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
+          <div className="h-meta mt-3 flex items-center gap-4">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-1)" }} /> Revenu HT</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-5)" }} /> TVA collectée</span>
           </div>
@@ -464,8 +462,8 @@ function FleetBar({ label, count, total, color }: { label: string; count: number
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="flex items-center gap-2 text-muted-foreground"><span className={cn("h-2 w-2 rounded-full", color)} />{label}</span>
-        <span className="font-semibold text-foreground">{count}</span>
+        <span className="h-meta flex items-center gap-2"><span className={cn("h-2 w-2 rounded-full", color)} />{label}</span>
+        <span className="h-data-2 tabular-nums">{count}</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6, ease: "easeOut" }} className={cn("h-full rounded-full", color)} />
@@ -525,8 +523,8 @@ function MaintenanceHierarchyCard({
                 <div key={key}>
                   <div className="mb-1.5 flex items-center gap-2">
                     <span className={cn("h-1.5 w-1.5 rounded-full", dot)} />
-                    <span className={cn("text-[11px] font-bold uppercase tracking-wider", tone)}>{label}</span>
-                    <span className="text-[11px] text-muted-foreground">({items.length})</span>
+                    <span className={cn("h-eyebrow", tone)}>{label}</span>
+                    <span className="h-ref">({items.length})</span>
                   </div>
                   <div className="space-y-1.5">
                     {items.slice(0, 3).map((m) => {
@@ -539,11 +537,11 @@ function MaintenanceHierarchyCard({
                           className="flex w-full items-center gap-2.5 rounded-lg border border-border/50 px-2.5 py-2 text-left transition-colors hover:bg-muted/40"
                         >
                           <Wrench className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                          <span className="min-w-0 flex-1 truncate text-xs">
-                            <span className="font-medium">{m.vehicle.brand} {m.vehicle.model}</span>
-                            <span className="text-muted-foreground"> · {type?.label}</span>
+                          <span className="min-w-0 flex-1 truncate">
+                            <span className="h-data-2">{m.vehicle.brand} {m.vehicle.model}</span>
+                            <span className="h-meta"> · {type?.label}</span>
                           </span>
-                          <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", urgencyClass(days))}>{urgencyLabel(days)}</span>
+                          <span className={cn("status-chip h-badge shrink-0", urgencyClass(days))}>{urgencyLabel(days)}</span>
                         </button>
                       );
                     })}
@@ -599,7 +597,7 @@ function FinanceSection() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-[15px] font-bold tracking-tight">Finance</h2>
+      <h2 className="h-data-1">Finance</h2>
 
       <Card>
         {/* INDICATEURS */}
@@ -616,8 +614,8 @@ function FinanceSection() {
         <CardContent className="p-5">
           <div className="mb-3 flex items-center justify-between">
             <div>
-              <p className="text-sm font-semibold">Comptabilité {accounting.year}</p>
-              <p className="text-xs text-muted-foreground">TVA collectée et revenus par mois</p>
+              <p className="h-data-2">Comptabilité {accounting.year}</p>
+              <p className="h-meta mt-0.5">TVA collectée et revenus par mois</p>
             </div>
             <Badge variant="secondary" className="gap-1"><TrendingUp className="h-3 w-3" /> {accounting.summary.invoiceCount} factures</Badge>
           </div>
@@ -649,8 +647,8 @@ function FinanceSection() {
         <CardContent className="grid gap-6 p-5 lg:grid-cols-2">
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-sm font-semibold">Dépenses par véhicule</p>
-              <p className="text-sm font-bold text-foreground">{formatMAD(expenses.grandTotalTTC)}</p>
+              <p className="h-data-2">Dépenses par véhicule</p>
+              <p className="h-amount-md">{formatMAD(expenses.grandTotalTTC)}</p>
             </div>
             {expenses.byVehicle.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
@@ -661,8 +659,8 @@ function FinanceSection() {
                   return (
                     <div key={idx} className="rounded-lg border border-border/50 p-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
-                        <span className="truncate font-medium">{item.vehicle?.brand} {item.vehicle?.model} · <span className="text-muted-foreground">{item.vehicle?.plate}</span></span>
-                        <span className="shrink-0 font-bold text-foreground">{formatMAD(item.totalTTC)}</span>
+                        <span className="h-data-2 truncate">{item.vehicle?.brand} {item.vehicle?.model} <span className="h-meta font-normal">· {item.vehicle?.plate}</span></span>
+                        <span className="h-amount-sm shrink-0">{formatMAD(item.totalTTC)}</span>
                       </div>
                       <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
                         <div className="h-full rounded-full bg-info/70" style={{ width: `${pct}%` }} />
@@ -676,7 +674,7 @@ function FinanceSection() {
 
           <div>
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-sm font-semibold">Répartition par type</p>
+              <p className="h-data-2">Répartition par type</p>
               {accounting.topClients.length > 0 && <p className="text-xs text-muted-foreground">Top clients ci-dessous</p>}
             </div>
             <div className="space-y-2">
@@ -686,13 +684,13 @@ function FinanceSection() {
                 return (
                   <div key={idx}>
                     <div className="mb-1 flex items-center justify-between text-xs">
-                      <span className="flex items-center gap-2 text-muted-foreground">
+                      <span className="h-meta flex items-center gap-2">
                         <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />
                         {t.label}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold">{formatMAD(t.totalTTC)}</span>
-                        <span className="text-[10px] text-muted-foreground">{pct}%</span>
+                        <span className="h-amount-sm">{formatMAD(t.totalTTC)}</span>
+                        <span className="h-ref">{pct}%</span>
                       </div>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
@@ -705,13 +703,13 @@ function FinanceSection() {
 
             {accounting.topClients.length > 0 && (
               <div className="mt-4 border-t border-border pt-3">
-                <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Top clients</p>
+                <p className="h-eyebrow mb-2">Top clients</p>
                 <div className="space-y-1.5">
                   {accounting.topClients.slice(0, 4).map((c: any, idx: number) => (
                     <div key={c.name} className="flex items-center gap-2 text-xs">
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">{idx + 1}</span>
-                      <span className="flex-1 truncate">{c.name}</span>
-                      <span className="font-semibold text-foreground">{formatMAD(c.totalTTC)}</span>
+                      <span className="h-data-2 flex-1 truncate">{c.name}</span>
+                      <span className="h-amount-sm">{formatMAD(c.totalTTC)}</span>
                     </div>
                   ))}
                 </div>
@@ -727,9 +725,9 @@ function FinanceSection() {
 function FinanceStat({ label, value, tone }: { label: string; value: string; tone?: "success" | "brand" }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className="h-eyebrow">{label}</p>
       <p className={cn(
-        "mt-0.5 text-base font-bold tracking-tight",
+        "h-amount-md mt-1",
         tone === "success" ? "text-success" : tone === "brand" ? "text-brand" : "text-foreground"
       )}>{value}</p>
     </div>
@@ -740,11 +738,11 @@ function FinanceStat({ label, value, tone }: { label: string; value: string; ton
 function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: DashboardData["byCategory"]; totalVehicles: number }) {
   return (
     <div className="space-y-3">
-      <h2 className="text-[15px] font-bold tracking-tight">Analyse</h2>
+      <h2 className="h-data-1">Analyse</h2>
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Flotte par catégorie</CardTitle>
-          <CardDescription className="text-xs">{totalVehicles} véhicules</CardDescription>
+          <CardTitle className="h-data-1">Flotte par catégorie</CardTitle>
+          <CardDescription className="h-meta">{totalVehicles} véhicules</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="grid gap-6 sm:grid-cols-2">
@@ -761,8 +759,8 @@ function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: Dash
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <p className="text-2xl font-bold text-foreground">{totalVehicles}</p>
-                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Véhicules</p>
+                <p className="h-amount-lg">{totalVehicles}</p>
+                <p className="h-eyebrow mt-0.5">Véhicules</p>
               </div>
             </div>
             <div className="flex flex-col justify-center space-y-2">
@@ -772,11 +770,11 @@ function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: Dash
                   <div key={c.name} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: getCategoryColor(c.name, i) }} />
-                      <span className="text-muted-foreground">{c.name}</span>
+                      <span className="h-meta">{c.name}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-foreground">{c.count}</span>
-                      <span className="text-[10px] text-muted-foreground/80 tabular-nums">{pct}%</span>
+                      <span className="h-data-2 tabular-nums">{c.count}</span>
+                      <span className="h-ref">{pct}%</span>
                     </div>
                   </div>
                 );

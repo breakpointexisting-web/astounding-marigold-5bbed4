@@ -10,7 +10,6 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
@@ -138,8 +137,8 @@ export function AuditView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Journal d'audit</h1>
-          <p className="text-sm text-muted-foreground">
+          <h1 className="h-title">Journal d'audit</h1>
+          <p className="h-subtitle">
             Traçabilité de toutes les actions effectuées dans l'application
           </p>
         </div>
@@ -225,28 +224,30 @@ export function AuditView() {
 
                     {/* Contenu */}
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium">{actionLabel}</span>
-                        <Badge variant="outline" className="gap-1 text-[10px]">
-                          <EntityIcon className="h-2.5 w-2.5" />
+                      {/* N2 action · N5 entité · N4 libellé */}
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="h-data-2">{actionLabel}</span>
+                        <span className="status-chip h-badge tone-neutral">
+                          <EntityIcon className="h-2.5 w-2.5 shrink-0" />
                           {entityLabel}
-                        </Badge>
+                        </span>
                         {log.entityLabel && (
-                          <span className="truncate text-xs text-muted-foreground">
+                          <span className="h-meta truncate">
                             {log.entityLabel}
                           </span>
                         )}
                       </div>
-                      <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                      {/* N4/N6 — qui, quand, détail */}
+                      <div className="h-meta mt-0.5 flex flex-wrap items-center gap-x-2">
                         <span className="flex items-center gap-1">
-                          <User className="h-3 w-3" />
+                          <User className="h-3 w-3 shrink-0 text-muted-foreground/70" />
                           {log.userName || log.userEmail || "Système"}
                         </span>
-                        <span>·</span>
-                        <span>{formatDateTime(log.createdAt)}</span>
+                        <span className="text-muted-foreground/50">·</span>
+                        <span className="tabular-nums">{formatDateTime(log.createdAt)}</span>
                         {log.details && (
                           <>
-                            <span>·</span>
+                            <span className="text-muted-foreground/50">·</span>
                             <span className="truncate italic">{log.details}</span>
                           </>
                         )}
@@ -262,7 +263,7 @@ export function AuditView() {
 
       {/* Compteur */}
       {!loading && logs.length > 0 && (
-        <p className="text-center text-xs text-muted-foreground">
+        <p className="h-ref text-center">
           {logs.length} entrée(s) affichée(s)
         </p>
       )}

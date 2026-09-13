@@ -157,17 +157,17 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Sidebar — graphite profond, présence de marque forte */}
+      {/* Sidebar — panneau clair (blanc chaud) : texte graphite, actif rouge */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-[272px] flex-col bg-sidebar transition-transform duration-300 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-[272px] flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {/* Logo */}
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(23,23,23,0.08)] ring-1 ring-border">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div>
@@ -194,9 +194,9 @@ export default function Home() {
           {(() => {
             const groups: string[] = [];
             NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
-            return groups.map((group, gi) => (
-              <div key={group} className={cn(gi > 0 && "mt-1 border-t border-sidebar-border pt-4", "mb-1")}>
-                <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/45">{t(group)}</p>
+            return groups.map((group) => (
+              <div key={group} className="mb-1">
+                <p className="h-eyebrow px-3 pb-1.5 pt-3 text-muted-foreground/70">{t(group)}</p>
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
                   const Icon = item.icon;
                   const isActive = effectiveTab === item.id;
@@ -204,11 +204,14 @@ export default function Home() {
                     <button
                       key={item.id}
                       onClick={() => handleNavigate(item.id)}
+                      aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-all duration-150",
+                        "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all duration-200",
                         isActive
-                          ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                          : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
+                          ? // Actif : rouge signature sur fond rouge extrêmement léger
+                            "bg-brand/[0.07] font-semibold text-brand"
+                          : // Inactif : gris moyen, hover neutre
+                            "font-medium text-ink-mute hover:bg-sidebar-accent hover:text-ink"
                       )}
                     >
                       {/* Liseré rouge — marqueur de position, signature de la marque */}
@@ -218,12 +221,17 @@ export default function Home() {
                           isActive ? "opacity-100" : "opacity-0"
                         )}
                       />
-                      <Icon className={cn("h-[17px] w-[17px] transition-colors", isActive ? "text-brand" : "text-sidebar-foreground/70 group-hover:text-sidebar-accent-foreground")} />
-                      <span className="flex-1 text-left">{t(item.labelKey)}</span>
+                      <Icon
+                        className={cn(
+                          "h-[18px] w-[18px] shrink-0 transition-colors",
+                          isActive ? "text-brand" : "text-muted-foreground/80 group-hover:text-ink-soft"
+                        )}
+                      />
+                      <span className="flex-1 truncate text-left">{t(item.labelKey)}</span>
                       {item.id === "maintenance" && alertsCount > 0 && (
                         <span className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
-                          isActive ? "bg-brand/20 text-brand" : "bg-brand text-brand-foreground"
+                          "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                          "bg-brand/10 text-brand"
                         )}>{alertsCount}</span>
                       )}
                     </button>
@@ -234,14 +242,14 @@ export default function Home() {
           })()}
         </nav>
 
-        {/* Bandeau réglementaire */}
-        <div className="shrink-0 border-t border-sidebar-border p-4">
-          <div className="rounded-lg bg-sidebar-accent/70 p-3">
+        {/* Bandeau réglementaire — contexte discret, jamais une alerte */}
+        <div className="border-t border-sidebar-border p-4">
+          <div className="rounded-lg border border-sidebar-border bg-sidebar-accent/60 p-3">
             <div className="flex items-center gap-2">
-              <Percent className="h-3.5 w-3.5 text-brand" />
-              <span className="text-[11px] font-bold text-sidebar-accent-foreground">TVA Maroc 20%</span>
+              <Percent className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+              <span className="h-eyebrow">TVA Maroc 20%</span>
             </div>
-            <p className="mt-1 text-[10.5px] leading-relaxed text-sidebar-foreground/60">
+            <p className="h-meta mt-1.5 leading-relaxed">
               Conformité fiscale appliquée automatiquement sur toutes les facturations.
             </p>
           </div>
@@ -272,7 +280,7 @@ export default function Home() {
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Rechercher véhicule, client, réservation..."
-              className="pl-9 bg-muted/60 border-transparent focus-visible:bg-background"
+              className="pl-9 bg-muted/50"
             />
           </div>
 
@@ -355,55 +363,56 @@ export default function Home() {
         </footer>
       </div>
 
-      {/* === Bottom Navigation — Mobile only === */}
-      <nav
-        className="fixed bottom-0 left-0 right-0 z-40 flex h-[64px] items-stretch justify-around border-t border-border bg-card/95 backdrop-blur-md lg:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
+      {/* === Bottom Navigation — Mobile only ===
+          Barre claire (blanc chaud), éléments neutres ; seul l'élément actif
+          passe au rouge signature, légèrement plus fort. Le « + » central reste
+          le point rouge de l'interface. */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-border bg-card/95 backdrop-blur-md lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
-          className={cn("flex min-w-[64px] flex-col items-center justify-center gap-1 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand" : "text-muted-foreground")}
+          aria-current={effectiveTab === "dashboard" ? "page" : undefined}
+          className={cn("flex flex-col items-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand" : "text-muted-foreground")}
         >
-          <LayoutDashboard className="h-5 w-5" strokeWidth={effectiveTab === "dashboard" ? 2.4 : 2} />
-          <span className="text-[10px] font-semibold">{t("nav.dashboard")}</span>
+          <LayoutDashboard className="h-5 w-5" />
+          <span className={cn("text-[9px]", effectiveTab === "dashboard" ? "font-semibold" : "font-medium")}>{t("nav.dashboard")}</span>
         </button>
         {perms?.canView.includes("vehicles") && (
           <button
             onClick={() => handleNavigate("vehicles")}
-            className={cn("flex min-w-[64px] flex-col items-center justify-center gap-1 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand" : "text-muted-foreground")}
+            aria-current={effectiveTab === "vehicles" ? "page" : undefined}
+            className={cn("flex flex-col items-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand" : "text-muted-foreground")}
           >
-            <Car className="h-5 w-5" strokeWidth={effectiveTab === "vehicles" ? 2.4 : 2} />
-            <span className="text-[10px] font-semibold">{t("nav.fleet")}</span>
+            <Car className="h-5 w-5" />
+            <span className={cn("text-[9px]", effectiveTab === "vehicles" ? "font-semibold" : "font-medium")}>{t("nav.fleet")}</span>
           </button>
         )}
         {/* Central + button — véritable action principale */}
         {perms?.canView.includes("reservations") && (
-          <div className="flex min-w-[64px] flex-col items-center justify-center px-2">
-            <button
-              onClick={() => handleNavigate("reservations")}
-              aria-label="Nouvelle réservation"
-              className="flex h-[52px] w-[52px] -mt-6 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-[0_6px_16px_-4px_rgba(200,16,30,0.55)] ring-4 ring-background transition-transform active:scale-95"
-            >
-              <Plus className="h-6 w-6" strokeWidth={2.5} />
-            </button>
-          </div>
+          <button
+            onClick={() => handleNavigate("reservations")}
+            aria-label={t("nav.reservations")}
+            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-[0_4px_12px_-2px_rgba(194,33,33,0.5)]"
+          >
+            <Plus className="h-6 w-6" />
+          </button>
         )}
         {perms?.canView.includes("reservations") && (
           <button
             onClick={() => handleNavigate("reservations")}
-            className={cn("flex min-w-[64px] flex-col items-center justify-center gap-1 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand" : "text-muted-foreground")}
+            aria-current={effectiveTab === "reservations" ? "page" : undefined}
+            className={cn("flex flex-col items-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand" : "text-muted-foreground")}
           >
-            <CalendarCheck className="h-5 w-5" strokeWidth={effectiveTab === "reservations" ? 2.4 : 2} />
-            <span className="text-[10px] font-semibold">{t("nav.reservations")}</span>
+            <CalendarCheck className="h-5 w-5" />
+            <span className={cn("text-[9px]", effectiveTab === "reservations" ? "font-semibold" : "font-medium")}>{t("nav.reservations")}</span>
           </button>
         )}
         {/* More menu */}
         <button
           onClick={() => setSidebarOpen(true)}
-          className="flex min-w-[64px] flex-col items-center justify-center gap-1 px-2 text-muted-foreground"
+          className="flex flex-col items-center gap-0.5 px-2 text-muted-foreground transition-colors"
         >
           <Menu className="h-5 w-5" />
-          <span className="text-[10px] font-semibold">Plus</span>
+          <span className="text-[9px] font-medium">{t("nav.more")}</span>
         </button>
       </nav>
 

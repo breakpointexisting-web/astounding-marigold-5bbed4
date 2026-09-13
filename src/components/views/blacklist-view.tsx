@@ -132,12 +132,12 @@ export function BlacklistView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
+          <h1 className="h-title flex items-center gap-2">
             <Ban className="h-6 w-6 text-brand" />
             Liste noire
           </h1>
-          <p className="text-sm text-muted-foreground">
-            {clients.length} client(s) sur liste noire · Bloque toute nouvelle réservation
+          <p className="h-subtitle">
+            <span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation
           </p>
         </div>
         <Button
@@ -154,10 +154,10 @@ export function BlacklistView() {
         <CardContent className="flex items-start gap-3 p-4">
           <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
           <div>
-            <p className="text-sm font-semibold text-brand">
+            <p className="h-data-2 text-brand">
               Les clients sur liste noire ne peuvent pas effectuer de nouvelles réservations
             </p>
-            <p className="mt-1 text-xs text-brand">
+            <p className="h-meta mt-1 text-brand/90">
               Le motif du blacklist est enregistré pour traçabilité. Le déblocage est possible à tout moment avec confirmation.
             </p>
           </div>
@@ -274,40 +274,40 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                {isCompany ? <Building2 className="h-3.5 w-3.5 text-muted-foreground" /> : <User className="h-3.5 w-3.5 text-muted-foreground" />}
-                <p className="truncate text-sm font-semibold">{name}</p>
+                {isCompany ? <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" /> : <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />}
+                <p className="h-data-1 truncate">{name}</p>
               </div>
-              <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                <Phone className="h-3 w-3" /> {c.phone}
+              <p className="h-meta mt-1 flex items-center gap-1.5">
+                <Phone className="h-3 w-3 shrink-0 text-muted-foreground/70" /> <span className="tabular-nums">{c.phone}</span>
               </p>
               {c.cin && (
-                <p className="mt-0.5 text-xs text-muted-foreground">
-                  CIN : {c.cin}
+                <p className="mt-1">
+                  <span className="plate-chip">CIN : {c.cin}</span>
                 </p>
               )}
               {c.city && (
-                <p className="mt-0.5 flex items-center gap-1 text-xs text-muted-foreground">
-                  <MapPin className="h-3 w-3" /> {c.city}
+                <p className="h-meta mt-1 flex items-center gap-1.5">
+                  <MapPin className="h-3 w-3 shrink-0 text-muted-foreground/70" /> {c.city}
                 </p>
               )}
             </div>
           </div>
 
           {/* Motif */}
-          <div className="mt-3 rounded-lg border border-brand-border bg-brand-soft p-3">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
+          <div className="mt-3 rounded-lg border border-brand/25 bg-brand/[0.07] p-3">
+            <p className="h-eyebrow flex items-center gap-1.5 text-brand">
               <Ban className="h-3 w-3" /> Motif du blocage
             </p>
-            <p className="mt-1 text-xs text-brand">{c.blacklistReason || "Non précisé"}</p>
-            <p className="mt-1 text-[10px] text-brand/70">
+            <p className="h-data-2 mt-1.5 font-normal text-brand">{c.blacklistReason || "Non précisé"}</p>
+            <p className="h-ref mt-1 text-brand/80">
               Depuis le {formatDate(c.updatedAt)}
             </p>
           </div>
 
           {/* Compteur réservations */}
           {c._count && (
-            <p className="mt-2 text-xs text-muted-foreground">
-              {c._count.reservations} réservation(s) historique(s)
+            <p className="h-meta mt-2">
+              <span className="h-data-2 tabular-nums">{c._count.reservations}</span> réservation(s) historique(s)
             </p>
           )}
 
