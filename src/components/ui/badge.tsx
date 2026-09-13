@@ -9,12 +9,13 @@ const badgeVariants = cva(
     variants: {
       variant: {
         default: "border-transparent bg-primary text-primary-foreground",
+        brand: "border-brand-border bg-brand-soft text-brand-deep dark:bg-brand-soft/60",
         secondary: "border-transparent bg-secondary text-secondary-foreground",
-        outline: "text-foreground border-border",
-        destructive: "border-transparent bg-destructive/10 text-destructive",
-        success: "border-transparent bg-success/15 text-success",
-        warning: "border-transparent bg-warning/20 text-warning-foreground",
-        info: "border-transparent bg-info/15 text-info",
+        outline: "text-foreground border-border bg-transparent",
+        destructive: "border-destructive/20 bg-destructive/10 text-destructive",
+        success: "border-success/20 bg-success/10 text-success",
+        warning: "border-warning/20 bg-warning/10 text-warning",
+        info: "border-info/20 bg-info/10 text-info",
       },
     },
     defaultVariants: { variant: "default" },

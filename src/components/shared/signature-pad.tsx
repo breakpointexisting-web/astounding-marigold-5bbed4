@@ -4,6 +4,12 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { Eraser } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
+// Couleurs FIXES, indépendantes du thème (light/dark) du site :
+// le pad est TOUJOURS blanc et l'encre TOUJOURS foncée, pour que la signature
+// reste lisible une fois intégrée sur le PDF (qui a un fond blanc).
+const INK_COLOR = "#1f2937";
+const PAD_BACKGROUND = "#ffffff";
+
 interface SignaturePadProps {
   onChange: (data: string | null) => void;
   initialSignature?: string | null;
@@ -14,30 +20,49 @@ export function SignaturePad({ onChange, initialSignature }: SignaturePadProps) 
   const [isDrawing, setIsDrawing] = useState(false);
   const [hasSigned, setHasSigned] = useState(!!initialSignature);
 
-  useEffect(() => {
+  // Prépare le canvas : taille hi-DPI, encre foncée, et fond blanc OPAQUE.
+  // Le fond blanc est peint sur le canvas lui-même (et pas seulement via CSS),
+  // donc il est conservé dans le PNG exporté -> signature visible sur le PDF.
+  const setupCanvas = useCallback(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) return null;
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) return null;
 
     const ratio = window.devicePixelRatio || 1;
-    canvas.width = canvas.offsetWidth * ratio;
-    canvas.height = canvas.offsetHeight * ratio;
-    ctx.scale(ratio, ratio);
+    const w = canvas.offsetWidth;
+    const h = canvas.offsetHeight;
+    canvas.width = w * ratio;
+    canvas.height = h * ratio;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.strokeStyle = "#1f2937";
+    ctx.strokeStyle = INK_COLOR;
+    ctx.fillStyle = PAD_BACKGROUND;
 
-    // Si signature initiale, l'afficher
+    ctx.fillRect(0, 0, w, h);
+    return ctx;
+  }, []);
+
+  useEffect(() => {
+    const ctx = setupCanvas();
+    if (!ctx) return;
+
+    // Si signature initiale, l'afficher (par-dessus le fond blanc)
     if (initialSignature) {
       const img = new Image();
       img.onload = () => {
-        ctx.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight);
+        const canvas = canvasRef.current;
+        if (!canvas) return;
+        const ctx2 = canvas.getContext("2d");
+        if (!ctx2) return;
+        ctx2.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight);
       };
       img.src = initialSignature;
     }
-  }, [initialSignature]);
+  }, [initialSignature, setupCanvas]);
 
   const getPos = useCallback((e: React.PointerEvent) => {
     const canvas = canvasRef.current;
@@ -71,16 +96,16 @@ export function SignaturePad({ onChange, initialSignature }: SignaturePadProps) 
     if (!isDrawing) return;
     setIsDrawing(false);
     if (canvasRef.current) {
+      // Le PNG exporté contient le fond blanc + l'encre foncée
       onChange(canvasRef.current.toDataURL("image/png"));
       setHasSigned(true);
     }
   };
 
   const clear = () => {
-    const canvas = canvasRef.current;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !ctx) return;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Repart d'un canvas blanc (réinitialise taille, encre et fond)
+    const ctx = setupCanvas();
+    if (!ctx) return;
     setHasSigned(false);
     onChange(null);
   };
@@ -90,7 +115,7 @@ export function SignaturePad({ onChange, initialSignature }: SignaturePadProps) 
       <div className="relative rounded-lg border-2 border-border bg-white">
         <canvas
           ref={canvasRef}
-          className="h-32 w-full touch-none cursor-crosshair"
+          className="h-32 w-full touch-none cursor-crosshair bg-white"
           onPointerDown={startDrawing}
           onPointerMove={draw}
           onPointerUp={stopDrawing}

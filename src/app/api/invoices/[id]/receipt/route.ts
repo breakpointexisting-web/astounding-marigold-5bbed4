@@ -44,48 +44,48 @@ export async function GET(
   const receiptNumber = `QUI-${invoice.number.replace("FACT-", "")}`;
 
   // ============ HEADER ============
-  doc.rect(0, 0, pageWidth, 90).fill("#16a34a"); // vert pour quittance
+  doc.rect(0, 0, pageWidth, 90).fill("#047857"); // vert pour quittance
   try {
     doc.image("/home/z/my-project/public/logo-agence-small.png", 50, 15, { fit: [60, 60] });
   } catch (e) {}
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(15).text(agency.name, 95, 18);
-  doc.font("Helvetica").fontSize(9).fillColor("#dcfce7");
+  doc.font("Helvetica").fontSize(9).fillColor("#cfe9dc");
   doc.text("Agence de location", 95, 38);
   doc.text(`Tél : ${agency.phone}`, 95, 49);
   doc.text(`ICE : ${agency.ice} · IF : ${agency.ifNumber}`, 95, 60);
 
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(11);
   doc.text("QUITTANCE", pageWidth - 250, 30, { width: 200, align: "right" });
-  doc.font("Helvetica").fontSize(10).fillColor("#dcfce7");
+  doc.font("Helvetica").fontSize(10).fillColor("#cfe9dc");
   doc.text("DE PAIEMENT", pageWidth - 250, 48, { width: 200, align: "right" });
   doc.text(`N° ${receiptNumber}`, pageWidth - 250, 62, { width: 200, align: "right" });
   doc.text(`Date : ${formatDate(now)}`, pageWidth - 250, 76, { width: 200, align: "right" });
 
-  doc.fillColor("#000000");
+  doc.fillColor("#0f172a");
 
   // ============ TITRE ============
-  doc.font("Helvetica-Bold").fontSize(14).fillColor("#16a34a");
+  doc.font("Helvetica-Bold").fontSize(14).fillColor("#047857");
   doc.text("QUITTANCE DE PAIEMENT", 50, 110, { align: "center", width: contentWidth });
 
   // Sous-titre
-  doc.font("Helvetica").fontSize(9).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(9).fillColor("#475569");
   doc.text("Reçu officiel conforme à la législation marocaine", 50, 130, { align: "center", width: contentWidth });
-  doc.fillColor("#000000");
+  doc.fillColor("#0f172a");
 
   // ============ BANDEAU "PAYÉ" ============
   let y = 160;
   doc.save();
   doc.translate(pageWidth / 2, y + 30);
   doc.rotate(-15);
-  doc.strokeColor("#16a34a").lineWidth(3);
+  doc.strokeColor("#047857").lineWidth(3);
   doc.rect(-60, -20, 120, 40).stroke();
-  doc.font("Helvetica-Bold").fontSize(20).fillColor("#16a34a");
+  doc.font("Helvetica-Bold").fontSize(20).fillColor("#047857");
   doc.text("PAYÉ", -50, -12, { width: 100, align: "center" });
   doc.restore();
   y += 70;
 
   // ============ INFOS PAIEMENT ============
-  drawSectionTitle(doc, "1. INFORMATIONS DU PAIEMENT", y, "#16a34a");
+  drawSectionTitle(doc, "1. INFORMATIONS DU PAIEMENT", y, "#047857");
   y += 22;
 
   const paymentMethodLabel = invoice.paymentMethod === "cash" ? "Espèces"
@@ -102,7 +102,7 @@ export async function GET(
   y += 28;
 
   // ============ MONTANTS ============
-  drawSectionTitle(doc, "2. MONTANTS", y, "#16a34a");
+  drawSectionTitle(doc, "2. MONTANTS", y, "#047857");
   y += 22;
 
   // Tableau
@@ -110,45 +110,45 @@ export async function GET(
   const tableW = contentWidth - 10;
 
   // Ligne 1 : Montant total facturé
-  doc.rect(tableX, y, tableW, 22).fill("#f9fafb");
-  doc.font("Helvetica").fontSize(10).fillColor("#374151");
+  doc.rect(tableX, y, tableW, 22).fill("#f8fafc");
+  doc.font("Helvetica").fontSize(10).fillColor("#334155");
   doc.text("Montant total de la facture (TTC)", tableX + 8, y + 7);
-  doc.font("Helvetica-Bold").fontSize(10).fillColor("#111827");
+  doc.font("Helvetica-Bold").fontSize(10).fillColor("#0f172a");
   doc.text(formatMAD(invoice.totalTTC), tableX + 8, y + 7, { width: tableW - 16, align: "right" });
   y += 22;
 
   // Ligne 2 : Montant payé
-  doc.rect(tableX, y, tableW, 22).fill("#f0fdf4");
-  doc.font("Helvetica").fontSize(10).fillColor("#374151");
+  doc.rect(tableX, y, tableW, 22).fill("#e7f5ee");
+  doc.font("Helvetica").fontSize(10).fillColor("#334155");
   doc.text("Montant reçu", tableX + 8, y + 7);
-  doc.font("Helvetica-Bold").fontSize(11).fillColor("#16a34a");
+  doc.font("Helvetica-Bold").fontSize(11).fillColor("#047857");
   doc.text(formatMAD(invoice.paidAmount), tableX + 8, y + 7, { width: tableW - 16, align: "right" });
   y += 22;
 
   // Ligne 3 : Reste à payer
   const reste = invoice.totalTTC - invoice.paidAmount;
   if (reste > 0) {
-    doc.rect(tableX, y, tableW, 22).fill("#fef3c7");
-    doc.font("Helvetica").fontSize(10).fillColor("#374151");
+    doc.rect(tableX, y, tableW, 22).fill("#f7edd7");
+    doc.font("Helvetica").fontSize(10).fillColor("#334155");
     doc.text("Reste à payer", tableX + 8, y + 7);
-    doc.font("Helvetica-Bold").fontSize(10).fillColor("#d97706");
+    doc.font("Helvetica-Bold").fontSize(10).fillColor("#b45309");
     doc.text(formatMAD(reste), tableX + 8, y + 7, { width: tableW - 16, align: "right" });
     y += 22;
   }
 
   // Ligne principale : Montant en toutes lettres
   y += 10;
-  doc.rect(tableX, y, tableW, 36).fill("#16a34a");
+  doc.rect(tableX, y, tableW, 36).fill("#047857");
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(11);
   doc.text("MONTANT REÇU", tableX + 8, y + 6);
   doc.text(formatMAD(invoice.paidAmount), tableX + 8, y + 6, { width: tableW - 16, align: "right" });
-  doc.font("Helvetica").fontSize(8).fillColor("#dcfce7");
+  doc.font("Helvetica").fontSize(8).fillColor("#cfe9dc");
   const montantLettres = numberToFrenchWords(invoice.paidAmount);
   doc.text(`Soit : ${montantLettres} dirhams marocains`, tableX + 8, y + 22, { width: tableW - 16 });
   y += 50;
 
   // ============ CLIENT ============
-  drawSectionTitle(doc, "3. REÇU DE", y, "#16a34a");
+  drawSectionTitle(doc, "3. REÇU DE", y, "#047857");
   y += 22;
 
   drawKVRow(doc, y, "NOM / RAISON SOCIALE", invoice.clientName, "TÉLÉPHONE", invoice.clientPhone || "—");
@@ -166,10 +166,10 @@ export async function GET(
 
   // ============ DÉCLARATION ============
   if (y > 580) { doc.addPage(); y = 50; }
-  doc.rect(50, y, contentWidth, 70).fill("#f0fdf4").strokeColor("#16a34a").lineWidth(1).rect(50, y, contentWidth, 70).stroke();
-  doc.font("Helvetica-Bold").fontSize(10).fillColor("#16a34a");
+  doc.rect(50, y, contentWidth, 70).fill("#e7f5ee").strokeColor("#047857").lineWidth(1).rect(50, y, contentWidth, 70).stroke();
+  doc.font("Helvetica-Bold").fontSize(10).fillColor("#047857");
   doc.text("DÉCLARATION", 60, y + 8);
-  doc.font("Helvetica").fontSize(9.5).fillColor("#374151");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#334155");
   doc.text(
     `Je soussigné(e), représentant légal d'AHMED-RED-CARS, reconnais avoir reçu de ${invoice.clientName} ` +
     `la somme de ${formatMAD(invoice.paidAmount)} au titre du paiement de la facture ${invoice.number}.`,
@@ -183,26 +183,26 @@ export async function GET(
 
   // ============ SIGNATURES ============
   if (y > 650) { doc.addPage(); y = 50; }
-  drawSectionTitle(doc, "4. SIGNATURES", y, "#16a34a");
+  drawSectionTitle(doc, "4. SIGNATURES", y, "#047857");
   y += 22;
 
   const sigW = (contentWidth - 30) / 2;
   doc.save();
-  doc.strokeColor("#d1d5db").lineWidth(0.5);
+  doc.strokeColor("#cbd5e1").lineWidth(0.5);
   doc.rect(55, y, sigW, 80).stroke();
   doc.rect(55 + sigW + 30, y, sigW, 80).stroke();
   doc.restore();
 
-  doc.font("Helvetica-Bold").fontSize(9).fillColor("#111827");
+  doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a");
   doc.text("LE CLIENT", 55 + 8, y + 8, { width: sigW - 16, align: "center" });
   doc.text("ATLASDRIVE (Cachet)", 55 + sigW + 38, y + 8, { width: sigW - 16, align: "center" });
-  doc.font("Helvetica").fontSize(8).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(8).fillColor("#475569");
   doc.text(invoice.clientName, 55 + 8, y + 65, { width: sigW - 16, align: "center" });
   doc.text("Casablanca, le " + formatDate(now), 55 + sigW + 38, y + 65, { width: sigW - 16, align: "center" });
   y += 95;
 
   // ============ FOOTER ============
-  doc.fontSize(7).fillColor("#9ca3af").font("Helvetica");
+  doc.fontSize(7).fillColor("#64748b").font("Helvetica");
   doc.text(
     "AHMED-RED-CARS · Quittance de paiement — Document à conserver par le client. Conforme à la législation marocaine en vigueur.",
     50, 800, { width: contentWidth, align: "center" }
@@ -224,7 +224,7 @@ export async function GET(
   });
 }
 
-function drawSectionTitle(doc: typeof PDFDocument, title: string, y: number, color: string = "#1f2937") {
+function drawSectionTitle(doc: typeof PDFDocument, title: string, y: number, color: string = "#1e293b") {
   doc.rect(50, y, 3, 14).fill(color);
   doc.font("Helvetica-Bold").fontSize(10).fillColor(color);
   doc.text(title, 60, y);
@@ -239,13 +239,13 @@ function drawKVRow(
   value2: string
 ) {
   const colWidth = (doc.page.width - 110) / 2;
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#6b7280");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#475569");
   doc.text(label1, 55, y, { width: colWidth - 10 });
-  doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
   doc.text(value1, 55, y + 10, { width: colWidth - 10 });
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#6b7280");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#475569");
   doc.text(label2, 55 + colWidth, y, { width: colWidth - 10 });
-  doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
   doc.text(value2, 55 + colWidth, y + 10, { width: colWidth - 10 });
 }
 
