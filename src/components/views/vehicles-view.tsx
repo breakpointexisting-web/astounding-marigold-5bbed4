@@ -324,8 +324,8 @@ function VehicleDetailDialog({
         </div>
 
         <Tabs defaultValue="info" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="info">Informations</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 [&>*]:px-1 [&>*]:text-[11px] sm:[&>*]:px-3 sm:[&>*]:text-sm">
+            <TabsTrigger value="info">Infos</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
             <TabsTrigger value="expenses">Dépenses</TabsTrigger>
             <TabsTrigger value="history">Historique</TabsTrigger>
@@ -809,7 +809,7 @@ function VehicleFormDialog({
           {/* AdBlue (si véhicule diesel) */}
           <div className="rounded-lg border border-info/25 bg-info/10 p-3 space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-info">Configuration AdBlue (véhicules diesel)</p>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="hasAdBlue" className="text-xs">AdBlue actif</Label>
                 <select id="hasAdBlue" name="hasAdBlue" className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
@@ -972,8 +972,8 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
   return (
     <div className="space-y-4">
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-lg border border-border p-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="rounded-lg border border-border p-2.5 sm:p-3">
           <p className="text-[10px] uppercase text-muted-foreground">Total dépenses HT</p>
           <p className="mt-1 text-lg font-bold text-brand">{formatMAD(stats.totalHT)}</p>
         </div>

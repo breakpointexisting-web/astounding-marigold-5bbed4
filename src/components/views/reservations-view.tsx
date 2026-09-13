@@ -294,7 +294,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
 
           {/* Infos */}
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono text-sm font-semibold">{r.reference}</span>
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
