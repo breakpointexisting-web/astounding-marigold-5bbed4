@@ -395,9 +395,9 @@ function BackupTab() {
   return (
     <div className="space-y-4">
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
+        <CardHeader className="flex flex-col items-start gap-3 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
               <Database className="h-4 w-4 text-primary" />
             </div>
             <div>
@@ -405,7 +405,7 @@ function BackupTab() {
               <CardDescription className="text-xs">Protégez vos données contre les pertes</CardDescription>
             </div>
           </div>
-          <Button onClick={handleCreateBackup} disabled={creating} className="gap-2">
+          <Button onClick={handleCreateBackup} disabled={creating} className="w-full gap-2 sm:w-auto">
             {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
             {creating ? "Sauvegarde..." : "Sauvegarder maintenant"}
           </Button>
