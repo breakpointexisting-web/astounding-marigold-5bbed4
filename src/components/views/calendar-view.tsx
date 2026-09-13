@@ -22,9 +22,9 @@ const MONTH_NAMES = [
 const DAY_NAMES = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-warning/10 text-warning border-warning/25 dark:bg-warning/15/30",
-  confirmed: "bg-info/10 text-info border-info/25 dark:bg-info/15/30",
-  active: "bg-success/10 text-success border-success/25 dark:bg-success/15/30",
+  pending: "bg-warning/10 text-warning border-warning/25 dark:bg-warning/15",
+  confirmed: "bg-info/10 text-info border-info/25 dark:bg-info/15",
+  active: "bg-success/10 text-success border-success/25 dark:bg-success/15",
   completed: "bg-secondary text-muted-foreground border-border",
 };
 
