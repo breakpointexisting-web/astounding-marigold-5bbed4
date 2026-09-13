@@ -52,6 +52,7 @@ import { SettingsView } from "@/components/views/settings-view";
 import { CalendarView } from "@/components/views/calendar-view";
 import { AuditView } from "@/components/views/audit-view";
 import { LanguageToggle } from "@/components/shared/language-toggle";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 
@@ -286,6 +287,9 @@ export default function Home() {
 
             {/* Langue */}
             <LanguageToggle />
+
+            {/* Thème clair / sombre */}
+            <ThemeToggle />
 
             {/* Menu utilisateur */}
             <DropdownMenu>

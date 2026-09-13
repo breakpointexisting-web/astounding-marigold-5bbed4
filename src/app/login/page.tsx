@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -54,6 +55,11 @@ export default function LoginPage() {
 
       {/* Liseré rouge — signature de la marque */}
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-brand" />
+
+      {/* Thème clair / sombre */}
+      <div className="absolute right-3 top-3 z-20">
+        <ThemeToggle />
+      </div>
 
       <main className="relative z-10 flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12 mx-auto">
         {/* Marque */}
