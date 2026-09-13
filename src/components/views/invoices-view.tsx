@@ -179,7 +179,7 @@ export function InvoicesView() {
           <Button variant="outline" onClick={handleExport} className="gap-2">
             <FileSpreadsheet className="h-4 w-4" /> Export CSV
           </Button>
-          <Button onClick={() => setShowForm(true)} className="gap-2 bg-gradient-primary shadow-md shadow-primary/25">
+          <Button onClick={() => setShowForm(true)} className="gap-2" variant="brand">
             <Plus className="h-4 w-4" /> Nouvelle facture
           </Button>
         </div>
@@ -292,7 +292,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5 hover:border-primary/30" onClick={onClick}>
+      <Card className="cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]" onClick={onClick}>
         <CardContent className="flex items-center gap-4 p-4">
           {/* Icon */}
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-primary-soft dark:bg-accent/40">

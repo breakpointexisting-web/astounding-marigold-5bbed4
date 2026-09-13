@@ -51,6 +51,7 @@ interface Client {
   email?: string | null;
   address?: string | null;
   city?: string | null;
+  nationality?: string | null;
   kycStatus: string;
   blacklisted: boolean;
   blacklistReason?: string | null;
@@ -121,11 +122,34 @@ export function ClientsView() {
         </div>
         <Button
           onClick={() => { setEditing(null); setShowForm(true); }}
-          className="gap-2 bg-gradient-primary shadow-md shadow-primary/25"
+          className="gap-2"
+          variant="brand"
         >
           <Plus className="h-4 w-4" /> Ajouter un client
         </Button>
       </div>
+
+      {/* Bandeau KYC — vue d'ensemble rapide */}
+      {!loading && clients.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(CLIENT_KYC_STATUS).map(([k, v]) => {
+            const count = clients.filter((c) => c.kycStatus === k).length;
+            if (count === 0) return null;
+            return (
+              <span key={k} className={cn("inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium", v.color)}>
+                KYC {v.label}
+                <span className="font-semibold">{count}</span>
+              </span>
+            );
+          })}
+          {clients.some((c) => c.blacklisted) && (
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-soft px-3 py-1.5 text-xs font-medium text-brand">
+              <Ban className="h-3 w-3" /> Blacklistés
+              <span className="font-semibold">{clients.filter((c) => c.blacklisted).length}</span>
+            </span>
+          )}
+        </div>
+      )}
 
       {/* Recherche */}
       <Card className="p-4">
@@ -193,7 +217,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card
         className={cn(
-          "cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5 hover:border-primary/30",
+          "cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]",
           c.blacklisted && "border-brand-border dark:border-brand/40"
         )}
         onClick={onClick}
@@ -552,7 +576,7 @@ function ClientFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+            <Button type="submit" disabled={saving} variant="brand">
               {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Ajouter"}
             </Button>
           </DialogFooter>
