@@ -179,7 +179,8 @@ export function MaintenanceView() {
           </Button>
           <Button
             onClick={() => { setEditing(null); setShowForm(true); }}
-            className="gap-2 bg-gradient-primary shadow-md shadow-primary/25"
+            className="gap-2"
+            variant="brand"
           >
             <Plus className="h-4 w-4" /> Planifier une maintenance
           </Button>
@@ -245,8 +246,8 @@ export function MaintenanceView() {
               <motion.div key={r.id} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
                 <Card
                   className={cn(
-                    "cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5",
-                    isOverdue ? "border-brand-border dark:border-brand/40" : "hover:border-primary/30"
+                    "cursor-pointer transition-all hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]",
+                    isOverdue ? "border-brand-border dark:border-brand/40" : "hover:border-foreground/15"
                   )}
                   onClick={() => setSelected(r)}
                 >

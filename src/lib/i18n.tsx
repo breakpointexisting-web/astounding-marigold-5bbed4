@@ -23,6 +23,7 @@ const translations: Record<string, { fr: string; ar: string }> = {
   // Navigation
   "nav.dashboard": { fr: "Tableau de bord", ar: "لوحة التحكم" },
   "nav.vehicles": { fr: "Flotte", ar: "الأسطول" },
+  "nav.fleet": { fr: "Flotte", ar: "الأسطول" },
   "nav.reservations": { fr: "Réservations", ar: "الحجوزات" },
   "nav.calendar": { fr: "Calendrier", ar: "التقويم" },
   "nav.invoices": { fr: "Factures", ar: "الفواتير" },
@@ -125,6 +126,7 @@ const translations: Record<string, { fr: string; ar: string }> = {
 
   // TVA
   "tva.maroc": { fr: "TVA Maroc 20%", ar: "ض.ق.م المغرب 20%" },
+  "nav.tva": { fr: "Gestion de location automobile conforme TVA 20%", ar: "إدارة تأجير السيارات متوافقة مع ض.ق.م 20%" },
   "tva.compliance": { fr: "Conformité fiscale appliquée automatiquement sur toutes les facturations.", ar: "الامتثال الضريبي مطبق تلقائياً على جميع الفوترات." },
 };
 

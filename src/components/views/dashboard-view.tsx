@@ -6,13 +6,14 @@ import {
   Car, CalendarCheck, Users, Wallet, Percent, CircleDot,
   ArrowUpRight, ArrowDownRight, Clock, AlertTriangle, ChevronRight,
   Wrench, CheckCircle2, FileText, CreditCard, Ban, TrendingUp, Plus,
+  Sparkles, CalendarClock, ShieldAlert,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
-import { MAINTENANCE_STATUS, MAINTENANCE_TYPES } from "@/lib/constants";
+import { MAINTENANCE_TYPES } from "@/lib/constants";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -39,7 +40,47 @@ interface DashboardData {
   }>;
 }
 
-type Tab = "dashboard" | "vehicles" | "reservations" | "maintenance" | "clients" | "invoices" | "blacklist";
+type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit";
+
+// Petites étiquettes de section — remplacent la répétition de cartes
+// identiques par une véritable composition éditoriale.
+function SectionEyebrow({
+  icon: Icon,
+  label,
+  description,
+  action,
+  onAction,
+  tone = "default",
+}: {
+  icon: typeof Wrench;
+  label: string;
+  description?: string;
+  action?: string;
+  onAction?: () => void;
+  tone?: "default" | "brand" | "warning";
+}) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2.5">
+        <div className={cn(
+          "flex h-8 w-8 items-center justify-center rounded-lg",
+          tone === "brand" ? "bg-brand-soft" : tone === "warning" ? "bg-warning/10" : "bg-muted"
+        )}>
+          <Icon className={cn("h-4 w-4", tone === "brand" ? "text-brand" : tone === "warning" ? "text-warning" : "text-foreground/70")} />
+        </div>
+        <div>
+          <h2 className="text-[15px] font-bold leading-tight tracking-tight">{label}</h2>
+          {description && <p className="text-xs text-muted-foreground">{description}</p>}
+        </div>
+      </div>
+      {action && (
+        <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={onAction}>
+          {action} <ChevronRight className="h-3 w-3" />
+        </Button>
+      )}
+    </div>
+  );
+}
 
 export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void }) {
   const [data, setData] = useState<DashboardData | null>(null);
@@ -60,8 +101,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   if (loading || !data) {
     return (
       <div className="space-y-6">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-28 animate-pulse rounded-xl bg-muted" />)}
+        <div className="h-24 animate-pulse rounded-xl bg-muted" />
+        <div className="grid gap-4 sm:grid-cols-3">
+          {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />)}
         </div>
         <div className="grid gap-4 lg:grid-cols-3">
           <div className="h-80 animate-pulse rounded-xl bg-muted lg:col-span-2" />
@@ -76,108 +118,176 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   const hour = new Date().getHours();
   const greeting = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
 
-  // 4 KPI cards — Stripe-style flat premium
-  const kpiCards = [
-    {
-      label: "Revenus du mois",
-      value: formatMAD(kpis.revenueThisMonth),
-      sub: `${revenueUp ? "+" : ""}${kpis.revenueDelta}% vs mois dernier`,
-      icon: Wallet,
-      accent: "text-success",
-      bg: "bg-success/10",
-      trend: revenueUp ? "up" : "down" as const,
-      trendVal: `${Math.abs(kpis.revenueDelta)}%`,
-    },
-    {
-      label: "Véhicules disponibles",
-      value: formatNumber(kpis.availableVehicles),
-      sub: `${kpis.totalVehicles} au total`,
-      icon: CircleDot,
-      accent: "text-info",
-      bg: "bg-info/10",
-    },
-    {
-      label: "Paiements reçus",
-      value: formatMAD(kpis.paymentsThisMonth),
-      sub: "Encaissé ce mois",
-      icon: CreditCard,
-      accent: "text-brass",
-      bg: "bg-brass-soft",
-    },
-    {
-      label: "Impayés",
-      value: formatMAD(kpis.unpaidTotal),
-      sub: `${kpis.unpaidCount} réservation(s)`,
-      icon: Ban,
-      accent: "text-brand",
-      bg: "bg-brand-soft",
-    },
-  ];
+  // === Alertes & actions requises ===
+  const overdueMaintenance = data.maintenanceDue.filter((m) => {
+    const d = daysUntil(m.scheduledDate);
+    return d !== null && d < 0;
+  });
+  const urgentReturns = (data.activeRentals || []).filter((r) => {
+    const diffMs = new Date(r.endDate).getTime() - Date.now();
+    return diffMs <= 6 * 60 * 60 * 1000; // en retard ou dans les 6h
+  });
+  const hasAlerts = overdueMaintenance.length > 0 || urgentReturns.length > 0 || kpis.unpaidCount > 0;
+
+  // Phrase contextuelle — répond à « que se passe-t-il aujourd'hui ? »
+  const contextParts: string[] = [];
+  if (urgentReturns.length > 0) contextParts.push(`${urgentReturns.length} retour${urgentReturns.length > 1 ? "s" : ""} imminent${urgentReturns.length > 1 ? "s" : ""}`);
+  if (overdueMaintenance.length > 0) contextParts.push(`${overdueMaintenance.length} maintenance${overdueMaintenance.length > 1 ? "s" : ""} en retard`);
+  if (kpis.activeReservations > 0) contextParts.push(`${kpis.activeReservations} location${kpis.activeReservations > 1 ? "s" : ""} en cours`);
+  const contextSentence = contextParts.length > 0
+    ? `Aujourd'hui : ${contextParts.join(" · ")}.`
+    : "Aucune urgence signalée — la flotte tourne normalement aujourd'hui.";
 
   return (
-    <div className="space-y-6">
-      {/* === Hero header === */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="space-y-8">
+      {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-foreground">{greeting}</h1>
+          <h1 className="text-[26px] font-extrabold tracking-tight text-foreground">{greeting}</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Voici ce qui se passe avec votre flotte aujourd'hui · {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
+            {contextSentence}
+          </p>
+          <p className="mt-0.5 text-xs font-medium uppercase tracking-wide text-muted-foreground/60">
+            {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
           </p>
         </div>
-        <Button onClick={() => onNavigate?.("reservations")} className="gap-2" size="lg">
+        <Button onClick={() => onNavigate?.("reservations")} className="gap-2" size="lg" variant="brand">
           <Plus className="h-4 w-4" /> Nouvelle réservation
         </Button>
       </div>
 
-      {/* === KPI cards — flat Stripe style === */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {kpiCards.map((kpi, idx) => (
-          <motion.div
-            key={idx}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: idx * 0.05 }}
-          >
-            <Card className="border-border/60 hover:border-border transition-colors hover:shadow-md">
-              <CardContent className="p-5">
-                <div className="flex items-center justify-between">
-                  <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg", kpi.bg)}>
-                    <kpi.icon className={cn("h-5 w-5", kpi.accent)} />
-                  </div>
-                  {kpi.trend && kpi.trendVal && (
-                    <span className={cn(
-                      "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold",
-                      kpi.trend === "up" ? "bg-success/10 text-success" : "bg-brand-soft text-brand"
-                    )}>
-                      {kpi.trend === "up" ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                      {kpi.trendVal}
-                    </span>
-                  )}
-                </div>
-                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{kpi.label}</p>
-                <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">{kpi.value}</p>
-                <p className="mt-0.5 text-xs text-muted-foreground/80">{kpi.sub}</p>
-              </CardContent>
-            </Card>
-          </motion.div>
-        ))}
-      </div>
+      {/* ============ KPI — hiérarchie visuelle, pas 4 cartes identiques ============ */}
+      <div className="grid gap-3 lg:grid-cols-5">
+        {/* Métrique principale — revenus, poids visuel dominant */}
+        <Card className="lg:col-span-2 border-border/60">
+          <CardContent className="flex h-full flex-col justify-between p-5">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Revenus du mois</p>
+                <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-foreground">{formatMAD(kpis.revenueThisMonth)}</p>
+              </div>
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-success/10">
+                <Wallet className="h-4 w-4 text-success" />
+              </div>
+            </div>
+            <div className="mt-4 flex items-center justify-between gap-3">
+              <span className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold",
+                revenueUp ? "bg-success/10 text-success" : "bg-brand-soft text-brand"
+              )}>
+                {revenueUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                {Math.abs(kpis.revenueDelta)}%
+              </span>
+              <span className="text-xs text-muted-foreground">vs mois dernier</span>
+              {/* Mini tendance — sobre, sans axes ni légende */}
+              <div className="ml-auto h-8 w-20 opacity-80">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={data.monthlyRevenue} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="sparkRev" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="var(--success)" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="var(--success)" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <Area type="monotone" dataKey="revenue" stroke="var(--success)" strokeWidth={1.75} fill="url(#sparkRev)" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
 
-      {/* === Retours prévus === */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-info/10">
-              <Clock className="h-4 w-4 text-info" />
+        {/* Métriques secondaires — discrètes, poids réduit */}
+        <Card className="border-border/60">
+          <CardContent className="flex h-full flex-col justify-between p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Disponibles</p>
+              <CircleDot className="h-3.5 w-3.5 text-info" />
             </div>
             <div>
-              <CardTitle className="text-base">Retours prévus</CardTitle>
-              <CardDescription className="text-xs">Véhicules en location et temps restant</CardDescription>
+              <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">{formatNumber(kpis.availableVehicles)}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">sur {kpis.totalVehicles} véhicules</p>
             </div>
+          </CardContent>
+        </Card>
+
+        <Card className="border-border/60">
+          <CardContent className="flex h-full flex-col justify-between p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Paiements</p>
+              <CreditCard className="h-3.5 w-3.5 text-brass" />
+            </div>
+            <div>
+              <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">{formatMAD(kpis.paymentsThisMonth)}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Encaissé ce mois</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className={cn("border-border/60", kpis.unpaidCount > 0 && "border-brand-border/60")}>
+          <CardContent className="flex h-full flex-col justify-between p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Impayés</p>
+              <Ban className="h-3.5 w-3.5 text-brand" />
+            </div>
+            <div>
+              <p className={cn("mt-1 text-2xl font-bold tracking-tight", kpis.unpaidCount > 0 ? "text-brand" : "text-foreground")}>{formatMAD(kpis.unpaidTotal)}</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{kpis.unpaidCount} réservation(s)</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* ============ 2. ALERTES — nécessite une action ============ */}
+      {hasAlerts ? (
+        <div className="rounded-xl border border-brand-border/70 bg-brand-soft/60 p-4">
+          <div className="flex flex-wrap items-center gap-2 mb-1">
+            <ShieldAlert className="h-4 w-4 text-brand" />
+            <h2 className="text-sm font-bold text-brand">Nécessite votre attention</h2>
           </div>
-          <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => onNavigate?.("reservations")}>
-            Voir tout <ChevronRight className="h-3 w-3" />
-          </Button>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {overdueMaintenance.length > 0 && (
+              <button
+                onClick={() => onNavigate?.("maintenance")}
+                className="inline-flex items-center gap-2 rounded-lg border border-brand-border bg-card px-3 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
+              >
+                <Wrench className="h-3.5 w-3.5" /> {overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard
+              </button>
+            )}
+            {urgentReturns.length > 0 && (
+              <button
+                onClick={() => onNavigate?.("reservations")}
+                className="inline-flex items-center gap-2 rounded-lg border border-warning/30 bg-card px-3 py-2 text-xs font-semibold text-warning transition-colors hover:bg-warning/10"
+              >
+                <CalendarClock className="h-3.5 w-3.5" /> {urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}
+              </button>
+            )}
+            {kpis.unpaidCount > 0 && (
+              <button
+                onClick={() => onNavigate?.("invoices")}
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground/80 transition-colors hover:bg-muted"
+              >
+                <FileText className="h-3.5 w-3.5" /> {kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}
+              </button>
+            )}
+          </div>
+        </div>
+      ) : (
+        <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/5 px-4 py-3 text-sm text-success">
+          <CheckCircle2 className="h-4 w-4" /> Tout est sous contrôle — aucune action urgente aujourd'hui.
+        </div>
+      )}
+
+      {/* ============ 3. ACTIVITÉ OPÉRATIONNELLE — retours prévus ============ */}
+      <Card>
+        <CardHeader className="pb-3">
+          <SectionEyebrow
+            icon={Clock}
+            label="Retours prévus"
+            description="Véhicules en location et temps restant"
+            action="Voir tout"
+            onAction={() => onNavigate?.("reservations")}
+          />
         </CardHeader>
         <CardContent className="pt-0">
           {data.activeRentals && data.activeRentals.length > 0 ? (
@@ -266,169 +376,85 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </CardContent>
       </Card>
 
-      {/* === Charts row === */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-            <div>
-              <CardTitle className="text-base">Évolution des revenus</CardTitle>
-              <CardDescription className="text-xs">6 derniers mois — HT vs TVA (MAD)</CardDescription>
-            </div>
-            <Badge variant="secondary" className="gap-1">
-              <Percent className="h-3 w-3" /> TVA 20%
-            </Badge>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <ResponsiveContainer width="100%" height={280}>
-              <AreaChart data={data.monthlyRevenue} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="gradRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.12} />
-                    <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
-                  </linearGradient>
-                  <linearGradient id="gradTva" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.12} />
-                    <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-                <Tooltip
-                  formatter={(v: number) => formatMAD(v)}
-                  contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
-                />
-                <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev)" />
-                <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-2)" strokeWidth={2} fill="url(#gradTva)" />
-              </AreaChart>
-            </ResponsiveContainer>
-          </CardContent>
-        </Card>
-
-        {/* Donut + légende */}
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Flotte par catégorie</CardTitle>
-            <CardDescription className="text-xs">{kpis.totalVehicles} véhicules</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="relative">
-              <ResponsiveContainer width="100%" height={200}>
-                <PieChart>
-                  <Pie data={data.byCategory} dataKey="count" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="var(--card)" strokeWidth={2}>
-                    {data.byCategory.map((_, i) => <Cell key={i} fill={data.byCategory[i].color} />)}
-                  </Pie>
-                  <Tooltip
-                    formatter={(v: number, n: string) => { const pct = kpis.totalVehicles > 0 ? Math.round((v / kpis.totalVehicles) * 100) : 0; return [`${v} véhicule(s) · ${pct}%`, n]; }}
-                    contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
-              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <p className="text-2xl font-bold text-foreground">{kpis.totalVehicles}</p>
-                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Véhicules</p>
+      {/* ============ 4. FLOTTE — état + maintenance ============ */}
+      <div className="space-y-3">
+        <h2 className="text-[15px] font-bold tracking-tight">Flotte</h2>
+        <div className="grid gap-4 lg:grid-cols-3">
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">État de la flotte</CardTitle>
+              <CardDescription className="text-xs">Répartition par statut</CardDescription>
+            </CardHeader>
+            <CardContent className="pt-2">
+              <div className="space-y-3">
+                <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success" />
+                <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-info" />
+                <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-warning" />
+                <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-brand" />
               </div>
-            </div>
-            <div className="mt-3 space-y-1.5">
-              {data.byCategory.map((c) => {
-                const pct = kpis.totalVehicles > 0 ? Math.round((c.count / kpis.totalVehicles) * 100) : 0;
-                return (
-                  <div key={c.name} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: c.color }} />
-                      <span className="text-muted-foreground">{c.name}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-foreground">{c.count}</span>
-                      <span className="text-[10px] text-muted-foreground/80 tabular-nums">{pct}%</span>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </CardContent>
-        </Card>
+              <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
+                <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("vehicles")}>
+                  <Car className="h-3.5 w-3.5" /> Gérer flotte
+                </Button>
+                <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("clients")}>
+                  <Users className="h-3.5 w-3.5" /> {kpis.totalClients} clients
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+
+          <MaintenanceHierarchyCard maintenanceDue={data.maintenanceDue} onNavigate={onNavigate} />
+        </div>
       </div>
 
-      {/* === Bottom row: maintenance + fleet status === */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning/10">
-                <AlertTriangle className="h-4 w-4 text-warning" />
-              </div>
-              <div>
-                <CardTitle className="text-base">Maintenance à venir</CardTitle>
-                <CardDescription className="text-xs">Échéances sous 30 jours</CardDescription>
-              </div>
-            </div>
-            <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={() => onNavigate?.("maintenance")}>
-              Voir tout <ChevronRight className="h-3 w-3" />
-            </Button>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="max-h-64 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-              {data.maintenanceDue.length === 0 ? (
-                <p className="py-8 text-center text-sm text-muted-foreground">Aucune maintenance à venir</p>
-              ) : (
-                data.maintenanceDue.map((m) => {
-                  const days = daysUntil(m.scheduledDate);
-                  const type = MAINTENANCE_TYPES[m.type as keyof typeof MAINTENANCE_TYPES];
-                  const status = MAINTENANCE_STATUS[m.status as keyof typeof MAINTENANCE_STATUS];
-                  return (
-                    <div key={m.id} className="flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-colors hover:bg-muted/40">
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Wrench className="h-4 w-4 text-muted-foreground" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <p className="truncate text-sm font-medium">{m.title}</p>
-                          {status && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", status.color)}>{status.label}</span>}
-                        </div>
-                        <p className="mt-0.5 truncate text-xs text-muted-foreground">{m.vehicle.brand} {m.vehicle.model} · {m.vehicle.plate} · {type?.label}</p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <span className={cn("inline-block rounded-full px-2 py-0.5 text-[10px] font-medium", urgencyClass(days))}>{urgencyLabel(days)}</span>
-                        <p className="mt-1 text-[10px] text-muted-foreground/80">{formatDate(m.scheduledDate)}</p>
-                      </div>
-                    </div>
-                  );
-                })
-              )}
-            </div>
-          </CardContent>
-        </Card>
+      {/* ============ 5. REVENUS — évolution ============ */}
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
+          <div>
+            <CardTitle className="text-base">Évolution des revenus</CardTitle>
+            <CardDescription className="text-xs">6 derniers mois — HT vs TVA (MAD)</CardDescription>
+          </div>
+          <Badge variant="secondary" className="gap-1">
+            <Percent className="h-3 w-3" /> TVA 20%
+          </Badge>
+        </CardHeader>
+        <CardContent className="pt-0">
+          <ResponsiveContainer width="100%" height={260}>
+            <AreaChart data={data.monthlyRevenue} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="gradRev" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.1} />
+                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="gradTva" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.14} />
+                  <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.6} vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
+              <Tooltip
+                formatter={(v: number, name: string) => [formatMAD(v), name]}
+                contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(10,10,10,0.12)" }}
+                labelStyle={{ fontWeight: 700, marginBottom: 4 }}
+              />
+              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev)" activeDot={{ r: 4 }} />
+              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-2)" strokeWidth={2} fill="url(#gradTva)" activeDot={{ r: 4 }} />
+            </AreaChart>
+          </ResponsiveContainer>
+          <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-1)" }} /> Revenu HT</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-2)" }} /> TVA collectée</span>
+          </div>
+        </CardContent>
+      </Card>
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">État de la flotte</CardTitle>
-            <CardDescription className="text-xs">Répartition par statut</CardDescription>
-          </CardHeader>
-          <CardContent className="pt-2">
-            <div className="space-y-3">
-              <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success" />
-              <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-info" />
-              <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-warning" />
-              <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-brand" />
-            </div>
-            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("vehicles")}>
-                <Car className="h-3.5 w-3.5" /> Gérer flotte
-              </Button>
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("clients")}>
-                <Users className="h-3.5 w-3.5" /> {kpis.totalClients} clients
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      {/* ============ 6. FINANCE — indicateurs + évolution + détails ============ */}
+      <FinanceSection />
 
-      {/* === Dépenses véhicules === */}
-      <ExpensesSection />
-
-      {/* Comptabilité */}
-      <AccountingSection />
+      {/* ============ 7. ANALYSE — flotte par catégorie ============ */}
+      <FleetCategoryAnalysis byCategory={data.byCategory} totalVehicles={kpis.totalVehicles} />
     </div>
   );
 }
@@ -448,26 +474,115 @@ function FleetBar({ label, count, total, color }: { label: string; count: number
   );
 }
 
-// ============ Section Dépenses véhicules ============
-function ExpensesSection() {
-  const [data, setData] = useState<any>(null);
+// ============ Maintenance — hiérarchie URGENT / EN RETARD / À VENIR / PLANIFIÉ ============
+function MaintenanceHierarchyCard({
+  maintenanceDue,
+  onNavigate,
+}: {
+  maintenanceDue: DashboardData["maintenanceDue"];
+  onNavigate?: (tab: Tab) => void;
+}) {
+  const buckets = { late: [] as typeof maintenanceDue, urgent: [] as typeof maintenanceDue, upcoming: [] as typeof maintenanceDue, planned: [] as typeof maintenanceDue };
+
+  maintenanceDue.forEach((m) => {
+    const d = daysUntil(m.scheduledDate);
+    if (d !== null && d < 0) buckets.late.push(m);
+    else if (m.status === "in_progress" || (d !== null && d <= 2)) buckets.urgent.push(m);
+    else if (d !== null && d <= 14) buckets.upcoming.push(m);
+    else buckets.planned.push(m);
+  });
+
+  const sections: { key: keyof typeof buckets; label: string; tone: string; dot: string }[] = [
+    { key: "late", label: "En retard", tone: "text-brand", dot: "bg-brand" },
+    { key: "urgent", label: "Urgent", tone: "text-warning", dot: "bg-warning" },
+    { key: "upcoming", label: "À venir", tone: "text-info", dot: "bg-info" },
+    { key: "planned", label: "Planifié", tone: "text-muted-foreground", dot: "bg-muted-foreground" },
+  ];
+
+  const total = maintenanceDue.length;
+
+  return (
+    <Card className="lg:col-span-2">
+      <CardHeader className="pb-2">
+        <SectionEyebrow
+          icon={AlertTriangle}
+          label="Maintenance"
+          description={`${total} intervention(s) sous 30 jours`}
+          action="Voir tout"
+          onAction={() => onNavigate?.("maintenance")}
+          tone={buckets.late.length > 0 ? "brand" : "warning"}
+        />
+      </CardHeader>
+      <CardContent className="pt-2">
+        {total === 0 ? (
+          <p className="py-8 text-center text-sm text-muted-foreground">Aucune maintenance à venir</p>
+        ) : (
+          <div className="space-y-4">
+            {sections.map(({ key, label, tone, dot }) => {
+              const items = buckets[key];
+              if (items.length === 0) return null;
+              return (
+                <div key={key}>
+                  <div className="mb-1.5 flex items-center gap-2">
+                    <span className={cn("h-1.5 w-1.5 rounded-full", dot)} />
+                    <span className={cn("text-[11px] font-bold uppercase tracking-wider", tone)}>{label}</span>
+                    <span className="text-[11px] text-muted-foreground">({items.length})</span>
+                  </div>
+                  <div className="space-y-1.5">
+                    {items.slice(0, 3).map((m) => {
+                      const type = MAINTENANCE_TYPES[m.type as keyof typeof MAINTENANCE_TYPES];
+                      const days = daysUntil(m.scheduledDate);
+                      return (
+                        <button
+                          key={m.id}
+                          onClick={() => onNavigate?.("maintenance")}
+                          className="flex w-full items-center gap-2.5 rounded-lg border border-border/50 px-2.5 py-2 text-left transition-colors hover:bg-muted/40"
+                        >
+                          <Wrench className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          <span className="min-w-0 flex-1 truncate text-xs">
+                            <span className="font-medium">{m.vehicle.brand} {m.vehicle.model}</span>
+                            <span className="text-muted-foreground"> · {type?.label}</span>
+                          </span>
+                          <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", urgencyClass(days))}>{urgencyLabel(days)}</span>
+                        </button>
+                      );
+                    })}
+                    {items.length > 3 && (
+                      <p className="px-1 text-[11px] text-muted-foreground">+{items.length - 3} de plus</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// ============ Finance — Indicateurs + Évolution + Détails ============
+function FinanceSection() {
+  const [expenses, setExpenses] = useState<any>(null);
+  const [accounting, setAccounting] = useState<any>(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/expenses/summary");
-        if (res.ok) {
-          const json = await res.json();
-          if (!cancelled) setData(json);
-        }
+        const [expRes, accRes] = await Promise.all([
+          fetch("/api/expenses/summary"),
+          fetch("/api/accounting"),
+        ]);
+        if (expRes.ok) { const j = await expRes.json(); if (!cancelled) setExpenses(j); }
+        if (accRes.ok) { const j = await accRes.json(); if (!cancelled) setAccounting(j); }
       } catch {}
     })();
     return () => { cancelled = true; };
   }, []);
 
-  if (!data) {
-    return <Card className="h-64 animate-pulse bg-muted" />;
+  if (!expenses || !accounting) {
+    return <Card className="h-96 animate-pulse bg-muted" />;
   }
 
   const TYPE_COLORS: Record<string, string> = {
@@ -482,102 +597,125 @@ function ExpensesSection() {
   };
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      {/* Dépenses par véhicule */}
-      <Card className="lg:col-span-2">
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft">
-              <Wallet className="h-4 w-4 text-brand" />
-            </div>
+    <div className="space-y-4">
+      <h2 className="text-[15px] font-bold tracking-tight">Finance</h2>
+
+      <Card>
+        {/* INDICATEURS */}
+        <CardContent className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-4">
+          <FinanceStat label="Total HT" value={formatMAD(accounting.summary.totalHT)} />
+          <FinanceStat label="TVA 20%" value={formatMAD(accounting.summary.totalTVA)} tone="success" />
+          <FinanceStat label="Total TTC" value={formatMAD(accounting.summary.totalTTC)} />
+          <FinanceStat label="Impayés" value={formatMAD(accounting.summary.totalUnpaid)} tone="brand" />
+        </CardContent>
+
+        <div className="border-t border-border" />
+
+        {/* ÉVOLUTION */}
+        <CardContent className="p-5">
+          <div className="mb-3 flex items-center justify-between">
             <div>
-              <CardTitle className="text-base">Dépenses par véhicule</CardTitle>
-              <CardDescription className="text-xs">{data.vehicleCount} véhicule(s) · {data.totalCount} dépense(s)</CardDescription>
+              <p className="text-sm font-semibold">Comptabilité {accounting.year}</p>
+              <p className="text-xs text-muted-foreground">TVA collectée et revenus par mois</p>
             </div>
+            <Badge variant="secondary" className="gap-1"><TrendingUp className="h-3 w-3" /> {accounting.summary.invoiceCount} factures</Badge>
           </div>
-          <div className="text-right">
-            <p className="text-lg font-bold text-brand">{formatMAD(data.grandTotalTTC)}</p>
-            <p className="text-[10px] text-muted-foreground">Total TTC</p>
-          </div>
-        </CardHeader>
-        <CardContent className="pt-0">
-          {data.byVehicle.length === 0 ? (
-            <p className="py-8 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
-          ) : (
-            <div className="max-h-64 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-              {data.byVehicle.map((item: any, idx: number) => {
-                const pct = data.grandTotalTTC > 0 ? Math.round((item.totalTTC / data.grandTotalTTC) * 100) : 0;
-                return (
-                  <div key={idx} className="rounded-lg border border-border/50 p-3 hover:bg-muted/40 transition-colors">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Car className="h-4 w-4 text-muted-foreground" />
+          <ResponsiveContainer width="100%" height={200}>
+            <AreaChart data={accounting.monthlyTVA} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
+              <defs>
+                <linearGradient id="gradTVA2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--chart-4)" stopOpacity={0.12} />
+                  <stop offset="95%" stopColor="var(--chart-4)" stopOpacity={0} />
+                </linearGradient>
+                <linearGradient id="gradRev2" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.1} />
+                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.6} vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
+              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(10,10,10,0.12)" }} />
+              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev2)" />
+              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-4)" strokeWidth={2} fill="url(#gradTVA2)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </CardContent>
+
+        <div className="border-t border-border" />
+
+        {/* DÉTAILS */}
+        <CardContent className="grid gap-6 p-5 lg:grid-cols-2">
+          <div>
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-sm font-semibold">Dépenses par véhicule</p>
+              <p className="text-sm font-bold text-brand">{formatMAD(expenses.grandTotalTTC)}</p>
+            </div>
+            {expenses.byVehicle.length === 0 ? (
+              <p className="py-6 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
+            ) : (
+              <div className="max-h-56 space-y-2 overflow-y-auto scrollbar-thin pr-1">
+                {expenses.byVehicle.map((item: any, idx: number) => {
+                  const pct = expenses.grandTotalTTC > 0 ? Math.round((item.totalTTC / expenses.grandTotalTTC) * 100) : 0;
+                  return (
+                    <div key={idx} className="rounded-lg border border-border/50 p-2.5">
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <span className="truncate font-medium">{item.vehicle?.brand} {item.vehicle?.model} · <span className="text-muted-foreground">{item.vehicle?.plate}</span></span>
+                        <span className="shrink-0 font-bold text-brand">{formatMAD(item.totalTTC)}</span>
                       </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">
-                          {item.vehicle?.brand} {item.vehicle?.model}
-                        </p>
-                        <p className="text-xs text-muted-foreground">
-                          {item.vehicle?.plate} · {item.count} dépense(s) · {pct}% du total
-                        </p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold text-brand">{formatMAD(item.totalTTC)}</p>
-                        <p className="text-[10px] text-muted-foreground">HT {formatMAD(item.totalHT)}</p>
+                      <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
+                        <div className="h-full rounded-full bg-brand/70" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
-                    {/* Barre de progression */}
-                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-brand/70" style={{ width: `${pct}%` }} />
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div>
+            <div className="mb-3 flex items-center justify-between">
+              <p className="text-sm font-semibold">Répartition par type</p>
+              {accounting.topClients.length > 0 && <p className="text-xs text-muted-foreground">Top clients ci-dessous</p>}
+            </div>
+            <div className="space-y-2">
+              {expenses.byType.map((t: any, idx: number) => {
+                const pct = expenses.grandTotalTTC > 0 ? Math.round((t.totalTTC / expenses.grandTotalTTC) * 100) : 0;
+                const color = TYPE_COLORS[t.type] || "var(--muted-foreground)";
+                return (
+                  <div key={idx}>
+                    <div className="mb-1 flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-2 text-muted-foreground">
+                        <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />
+                        {t.label}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold">{formatMAD(t.totalTTC)}</span>
+                        <span className="text-[10px] text-muted-foreground">{pct}%</span>
+                      </div>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                      <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
                     </div>
                   </div>
                 );
               })}
             </div>
-          )}
-        </CardContent>
-      </Card>
 
-      {/* Dépenses par type + stats */}
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Répartition par type</CardTitle>
-          <CardDescription className="text-xs">Où va l'argent</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-2">
-          <div className="space-y-2">
-            {data.byType.map((t: any, idx: number) => {
-              const pct = data.grandTotalTTC > 0 ? Math.round((t.totalTTC / data.grandTotalTTC) * 100) : 0;
-              const color = TYPE_COLORS[t.type] || "var(--muted-foreground)";
-              return (
-                <div key={idx}>
-                  <div className="mb-1 flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 text-muted-foreground">
-                      <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: color }} />
-                      {t.label}
-                    </span>
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold">{formatMAD(t.totalTTC)}</span>
-                      <span className="text-[10px] text-muted-foreground">{pct}%</span>
+            {accounting.topClients.length > 0 && (
+              <div className="mt-4 border-t border-border pt-3">
+                <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Top clients</p>
+                <div className="space-y-1.5">
+                  {accounting.topClients.slice(0, 4).map((c: any, idx: number) => (
+                    <div key={c.name} className="flex items-center gap-2 text-xs">
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">{idx + 1}</span>
+                      <span className="flex-1 truncate">{c.name}</span>
+                      <span className="font-semibold text-foreground">{formatMAD(c.totalTTC)}</span>
                     </div>
-                  </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
-                    <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: color }} />
-                  </div>
+                  ))}
                 </div>
-              );
-            })}
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-3">
-            <div className="rounded-lg border border-border p-2.5">
-              <p className="text-[10px] uppercase text-muted-foreground">Total HT</p>
-              <p className="text-sm font-bold">{formatMAD(data.grandTotalHT)}</p>
-            </div>
-            <div className="rounded-lg border border-brand-border bg-brand-soft p-2.5">
-              <p className="text-[10px] uppercase text-muted-foreground">Total TTC</p>
-              <p className="text-sm font-bold text-brand">{formatMAD(data.grandTotalTTC)}</p>
-            </div>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
@@ -585,89 +723,65 @@ function ExpensesSection() {
   );
 }
 
-function AccountingSection() {
-  const [data, setData] = useState<any>(null);
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try { const res = await fetch("/api/accounting"); if (res.ok) { const j = await res.json(); if (!cancelled) setData(j); } } catch {}
-    })();
-    return () => { cancelled = true; };
-  }, []);
-  if (!data) return <Card className="h-64 animate-pulse bg-muted" />;
+function FinanceStat({ label, value, tone }: { label: string; value: string; tone?: "success" | "brand" }) {
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      <Card className="lg:col-span-2">
-        <CardHeader className="pb-2">
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2 text-base"><Percent className="h-4 w-4 text-muted-foreground" />Comptabilité {data.year}</CardTitle>
-              <CardDescription className="text-xs">TVA collectée et revenus par mois</CardDescription>
-            </div>
-            <Badge variant="secondary" className="gap-1"><TrendingUp className="h-3 w-3" /> {data.summary.invoiceCount} factures</Badge>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={data.monthlyTVA} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="gradTVA2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-4)" stopOpacity={0.12} />
-                  <stop offset="95%" stopColor="var(--chart-4)" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="gradRev2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.12} />
-                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }} />
-              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev2)" />
-              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-4)" strokeWidth={2} fill="url(#gradTVA2)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
+    <div>
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">{label}</p>
+      <p className={cn(
+        "mt-0.5 text-base font-bold tracking-tight",
+        tone === "success" ? "text-success" : tone === "brand" ? "text-brand" : "text-foreground"
+      )}>{value}</p>
+    </div>
+  );
+}
+
+// ============ Analyse — flotte par catégorie ============
+function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: DashboardData["byCategory"]; totalVehicles: number }) {
+  return (
+    <div className="space-y-3">
+      <h2 className="text-[15px] font-bold tracking-tight">Analyse</h2>
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Synthèse fiscale</CardTitle>
-          <CardDescription className="text-xs">Année {data.year}</CardDescription>
+          <CardTitle className="text-base">Flotte par catégorie</CardTitle>
+          <CardDescription className="text-xs">{totalVehicles} véhicules</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3 pt-2">
-          <div className="grid grid-cols-2 gap-2">
-            <div className="rounded-lg border border-border p-2.5">
-              <p className="text-[10px] uppercase text-muted-foreground">Total HT</p>
-              <p className="text-sm font-bold text-foreground">{formatMAD(data.summary.totalHT)}</p>
-            </div>
-            <div className="rounded-lg border border-success/25 bg-success/10 p-2.5">
-              <p className="text-[10px] uppercase text-muted-foreground">TVA 20%</p>
-              <p className="text-sm font-bold text-success">{formatMAD(data.summary.totalTVA)}</p>
-            </div>
-            <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-              <p className="text-[10px] uppercase text-muted-foreground">Total TTC</p>
-              <p className="text-sm font-bold text-foreground">{formatMAD(data.summary.totalTTC)}</p>
-            </div>
-            <div className="rounded-lg border border-brand-border bg-brand-soft p-2.5">
-              <p className="text-[10px] uppercase text-muted-foreground">Impayés</p>
-              <p className="text-sm font-bold text-brand">{formatMAD(data.summary.totalUnpaid)}</p>
-            </div>
-          </div>
-          {data.topClients.length > 0 && (
-            <div className="border-t border-border pt-3">
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Top clients</p>
-              <div className="space-y-1.5">
-                {data.topClients.slice(0, 4).map((c: any, idx: number) => (
-                  <div key={c.name} className="flex items-center gap-2 text-xs">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">{idx + 1}</span>
-                    <span className="flex-1 truncate">{c.name}</span>
-                    <span className="font-semibold text-foreground">{formatMAD(c.totalTTC)}</span>
-                  </div>
-                ))}
+        <CardContent>
+          <div className="grid gap-6 sm:grid-cols-2">
+            <div className="relative">
+              <ResponsiveContainer width="100%" height={200}>
+                <PieChart>
+                  <Pie data={byCategory} dataKey="count" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="var(--card)" strokeWidth={2}>
+                    {byCategory.map((_, i) => <Cell key={i} fill={byCategory[i].color} />)}
+                  </Pie>
+                  <Tooltip
+                    formatter={(v: number, n: string) => { const pct = totalVehicles > 0 ? Math.round((v / totalVehicles) * 100) : 0; return [`${v} véhicule(s) · ${pct}%`, n]; }}
+                    contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(10,10,10,0.12)" }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <p className="text-2xl font-bold text-foreground">{totalVehicles}</p>
+                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Véhicules</p>
               </div>
             </div>
-          )}
+            <div className="flex flex-col justify-center space-y-2">
+              {byCategory.map((c) => {
+                const pct = totalVehicles > 0 ? Math.round((c.count / totalVehicles) * 100) : 0;
+                return (
+                  <div key={c.name} className="flex items-center justify-between text-xs">
+                    <div className="flex items-center gap-2">
+                      <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: c.color }} />
+                      <span className="text-muted-foreground">{c.name}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-foreground">{c.count}</span>
+                      <span className="text-[10px] text-muted-foreground/80 tabular-nums">{pct}%</span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

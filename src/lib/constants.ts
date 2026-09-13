@@ -70,23 +70,24 @@ export const CLIENT_KYC_STATUS = {
 } as const;
 
 // Image par défaut selon la marque — placeholders assourdis, dans la famille
-// marine · champagne · rouge (pas de teintes criardes).
+// noir · graphite · taupe (pas de teintes criardes, jamais de rouge décoratif).
 export const VEHICLE_BRAND_COLORS: Record<string, string> = {
-  Dacia: "#64748b",
-  Renault: "#8a6d3b",
-  Hyundai: "#0369a1",
-  Kia: "#b3202b",
-  Peugeot: "#1e293b",
-  Volkswagen: "#0369a1",
-  Mercedes: "#0f172a",
-  BMW: "#1e293b",
+  Dacia: "#52525b",
+  Renault: "#7a6f5d",
+  Hyundai: "#1f5f8f",
+  Kia: "#3f3f46",
+  Peugeot: "#171717",
+  Volkswagen: "#1f5f8f",
+  Mercedes: "#0a0a0a",
+  BMW: "#252525",
 };
 
-// Génère une surface de substitution dans la famille « marine · champagne » :
-// la teinte varie légèrement selon la marque, sans jamais quitter l'harmonie.
-const BRAND_PLACEHOLDER_HUES = [215, 220, 225, 200, 40, 30];
+// Génère une surface de substitution neutre — la teinte varie légèrement
+// selon la marque, en restant dans l'harmonie noir/graphite/taupe (surface
+// plate, sans dégradé décoratif).
+const BRAND_PLACEHOLDER_HUES = [220, 225, 30, 210, 0, 0];
 export function getBrandGradient(brand: string): string {
   const hash = brand.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
   const base = BRAND_PLACEHOLDER_HUES[hash % BRAND_PLACEHOLDER_HUES.length];
-  return `linear-gradient(135deg, hsl(${base}, 32%, 30%), hsl(${base}, 28%, 16%))`;
+  return `hsl(${base}, 12%, 18%)`;
 }

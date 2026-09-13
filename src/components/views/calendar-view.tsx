@@ -22,9 +22,9 @@ const MONTH_NAMES = [
 const DAY_NAMES = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
 const STATUS_COLORS: Record<string, string> = {
-  pending: "bg-warning/10 text-warning border-warning/25 dark:bg-warning/15/30",
-  confirmed: "bg-info/10 text-info border-info/25 dark:bg-info/15/30",
-  active: "bg-success/10 text-success border-success/25 dark:bg-success/15/30",
+  pending: "bg-warning/10 text-warning border-warning/25 dark:bg-warning/15",
+  confirmed: "bg-info/10 text-info border-info/25 dark:bg-info/15",
+  active: "bg-success/10 text-success border-success/25 dark:bg-success/15",
   completed: "bg-secondary text-muted-foreground border-border",
 };
 
@@ -111,13 +111,13 @@ export function CalendarView() {
           <h1 className="text-2xl font-bold tracking-tight">Calendrier</h1>
           <p className="text-sm text-muted-foreground">Vue mensuelle des réservations</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={goToday} className="text-xs">Aujourd'hui</Button>
           <div className="flex items-center gap-1">
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={prevMonth}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="min-w-[140px] text-center text-sm font-semibold">
+            <span className="min-w-[120px] text-center text-sm font-semibold sm:min-w-[140px]">
               {MONTH_NAMES[month]} {year}
             </span>
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={nextMonth}>

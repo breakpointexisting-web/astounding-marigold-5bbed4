@@ -142,7 +142,8 @@ export function BlacklistView() {
         </div>
         <Button
           onClick={() => setShowAddDialog(true)}
-          className="gap-2 bg-brand hover:bg-brand shadow-md shadow-red-600/25"
+          className="gap-2"
+          variant="brand"
         >
           <Ban className="h-4 w-4" /> Ajouter à la liste noire
         </Button>
@@ -245,7 +246,7 @@ export function BlacklistView() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowAddDialog(false)}>Annuler</Button>
-              <Button onClick={handleAddBlacklist} className="gap-1.5 bg-brand hover:bg-brand">
+              <Button onClick={handleAddBlacklist} variant="brand" className="gap-1.5">
                 <Ban className="h-3.5 w-3.5" /> Confirmer le blocage
               </Button>
             </DialogFooter>
@@ -298,7 +299,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
               <Ban className="h-3 w-3" /> Motif du blocage
             </p>
             <p className="mt-1 text-xs text-brand">{c.blacklistReason || "Non précisé"}</p>
-            <p className="mt-1 text-[10px] text-brand/70/70">
+            <p className="mt-1 text-[10px] text-brand/70">
               Depuis le {formatDate(c.updatedAt)}
             </p>
           </div>

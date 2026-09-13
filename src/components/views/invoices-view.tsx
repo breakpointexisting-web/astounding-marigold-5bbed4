@@ -179,7 +179,7 @@ export function InvoicesView() {
           <Button variant="outline" onClick={handleExport} className="gap-2">
             <FileSpreadsheet className="h-4 w-4" /> Export CSV
           </Button>
-          <Button onClick={() => setShowForm(true)} className="gap-2 bg-gradient-primary shadow-md shadow-primary/25">
+          <Button onClick={() => setShowForm(true)} className="gap-2" variant="brand">
             <Plus className="h-4 w-4" /> Nouvelle facture
           </Button>
         </div>
@@ -292,7 +292,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5 hover:border-primary/30" onClick={onClick}>
+      <Card className="cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]" onClick={onClick}>
         <CardContent className="flex items-center gap-4 p-4">
           {/* Icon */}
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-primary-soft dark:bg-accent/40">
@@ -608,8 +608,8 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             </div>
             <div className="space-y-2">
               {lines.map((l, idx) => (
-                <div key={idx} className="grid grid-cols-12 gap-2 items-end">
-                  <div className="col-span-5 space-y-1">
+                <div key={idx} className="grid grid-cols-2 gap-2 rounded-lg border border-border/50 p-2.5 sm:grid-cols-12 sm:items-end sm:border-0 sm:p-0">
+                  <div className="col-span-2 space-y-1 sm:col-span-5">
                     <Label className="text-[10px] uppercase">Désignation</Label>
                     <Input
                       value={l.designation}
@@ -618,7 +618,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                       className="h-9 text-sm"
                     />
                   </div>
-                  <div className="col-span-2 space-y-1">
+                  <div className="space-y-1 sm:col-span-2">
                     <Label className="text-[10px] uppercase">Qté</Label>
                     <Input
                       type="number"
@@ -627,7 +627,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                       className="h-9 text-sm"
                     />
                   </div>
-                  <div className="col-span-2 space-y-1">
+                  <div className="space-y-1 sm:col-span-2">
                     <Label className="text-[10px] uppercase">P.U. HT</Label>
                     <Input
                       type="number"
@@ -636,13 +636,13 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                       className="h-9 text-sm"
                     />
                   </div>
-                  <div className="col-span-2 space-y-1">
+                  <div className="space-y-1 sm:col-span-2">
                     <Label className="text-[10px] uppercase">Total HT</Label>
                     <div className="flex h-9 items-center justify-end rounded-md border border-input bg-muted/30 px-2 text-sm font-medium">
                       {formatMAD(l.totalHT)}
                     </div>
                   </div>
-                  <div className="col-span-1 flex justify-center">
+                  <div className="flex items-end justify-end sm:col-span-1 sm:justify-center">
                     {lines.length > 1 && (
                       <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-brand" onClick={() => removeLine(idx)}>
                         <Trash2 className="h-3.5 w-3.5" />
