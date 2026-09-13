@@ -13,7 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
-import { MAINTENANCE_TYPES } from "@/lib/constants";
+import { MAINTENANCE_TYPES, getCategoryColor } from "@/lib/constants";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -387,9 +387,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             </CardHeader>
             <CardContent className="pt-2">
               <div className="space-y-3">
-                <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success" />
+                <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success-strong" />
                 <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-info" />
-                <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-warning" />
+                <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-warning-strong" />
                 <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-brand" />
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
@@ -427,25 +427,25 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                   <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="gradTva" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.14} />
-                  <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-5)" stopOpacity={0.14} />
+                  <stop offset="95%" stopColor="var(--chart-5)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.6} vertical={false} />
+              <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
               <Tooltip
                 formatter={(v: number, name: string) => [formatMAD(v), name]}
-                contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(10,10,10,0.12)" }}
+                contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(23,23,23,0.10)" }}
                 labelStyle={{ fontWeight: 700, marginBottom: 4 }}
               />
               <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev)" activeDot={{ r: 4 }} />
-              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-2)" strokeWidth={2} fill="url(#gradTva)" activeDot={{ r: 4 }} />
+              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-5)" strokeWidth={2} fill="url(#gradTva)" activeDot={{ r: 4 }} />
             </AreaChart>
           </ResponsiveContainer>
           <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-1)" }} /> Revenu HT</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-2)" }} /> TVA collectée</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-5)" }} /> TVA collectée</span>
           </div>
         </CardContent>
       </Card>
@@ -493,8 +493,8 @@ function MaintenanceHierarchyCard({
   });
 
   const sections: { key: keyof typeof buckets; label: string; tone: string; dot: string }[] = [
-    { key: "late", label: "En retard", tone: "text-brand", dot: "bg-brand" },
-    { key: "urgent", label: "Urgent", tone: "text-warning", dot: "bg-warning" },
+    { key: "late", label: "En retard", tone: "text-destructive", dot: "bg-destructive" },
+    { key: "urgent", label: "Urgent", tone: "text-warning", dot: "bg-warning-strong" },
     { key: "upcoming", label: "À venir", tone: "text-info", dot: "bg-info" },
     { key: "planned", label: "Planifié", tone: "text-muted-foreground", dot: "bg-muted-foreground" },
   ];
@@ -585,14 +585,15 @@ function FinanceSection() {
     return <Card className="h-96 animate-pulse bg-muted" />;
   }
 
+  // Palette data — une couleur nette par type de dépense, jamais terreuse.
   const TYPE_COLORS: Record<string, string> = {
-    fuel: "var(--warning)",
-    insurance: "var(--chart-5)",
-    maintenance: "var(--brass)",
-    repair: "var(--brand)",
-    registration: "var(--chart-5)",
-    parking: "var(--success)",
-    toll: "var(--brand-deep)",
+    fuel: "var(--chart-4)",          // amber
+    insurance: "var(--chart-1)",     // blue
+    maintenance: "var(--chart-6)",   // cyan
+    repair: "var(--chart-2)",        // red
+    registration: "var(--chart-5)",  // violet
+    parking: "var(--chart-3)",       // green
+    toll: "var(--ink-mute)",         // graphite
     other: "var(--muted-foreground)",
   };
 
@@ -624,20 +625,20 @@ function FinanceSection() {
             <AreaChart data={accounting.monthlyTVA} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="gradTVA2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-4)" stopOpacity={0.12} />
-                  <stop offset="95%" stopColor="var(--chart-4)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-5)" stopOpacity={0.12} />
+                  <stop offset="95%" stopColor="var(--chart-5)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="gradRev2" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.1} />
                   <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.6} vertical={false} />
+              <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
-              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(10,10,10,0.12)" }} />
+              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(23,23,23,0.10)" }} />
               <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev2)" />
-              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-4)" strokeWidth={2} fill="url(#gradTVA2)" />
+              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-5)" strokeWidth={2} fill="url(#gradTVA2)" />
             </AreaChart>
           </ResponsiveContainer>
         </CardContent>
@@ -649,7 +650,7 @@ function FinanceSection() {
           <div>
             <div className="mb-3 flex items-center justify-between">
               <p className="text-sm font-semibold">Dépenses par véhicule</p>
-              <p className="text-sm font-bold text-brand">{formatMAD(expenses.grandTotalTTC)}</p>
+              <p className="text-sm font-bold text-foreground">{formatMAD(expenses.grandTotalTTC)}</p>
             </div>
             {expenses.byVehicle.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
@@ -661,10 +662,10 @@ function FinanceSection() {
                     <div key={idx} className="rounded-lg border border-border/50 p-2.5">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="truncate font-medium">{item.vehicle?.brand} {item.vehicle?.model} · <span className="text-muted-foreground">{item.vehicle?.plate}</span></span>
-                        <span className="shrink-0 font-bold text-brand">{formatMAD(item.totalTTC)}</span>
+                        <span className="shrink-0 font-bold text-foreground">{formatMAD(item.totalTTC)}</span>
                       </div>
                       <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-muted">
-                        <div className="h-full rounded-full bg-brand/70" style={{ width: `${pct}%` }} />
+                        <div className="h-full rounded-full bg-info/70" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -751,11 +752,11 @@ function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: Dash
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
                   <Pie data={byCategory} dataKey="count" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="var(--card)" strokeWidth={2}>
-                    {byCategory.map((_, i) => <Cell key={i} fill={byCategory[i].color} />)}
+                    {byCategory.map((c, i) => <Cell key={i} fill={getCategoryColor(c.name, i)} />)}
                   </Pie>
                   <Tooltip
                     formatter={(v: number, n: string) => { const pct = totalVehicles > 0 ? Math.round((v / totalVehicles) * 100) : 0; return [`${v} véhicule(s) · ${pct}%`, n]; }}
-                    contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(10,10,10,0.12)" }}
+                    contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(23,23,23,0.10)" }}
                   />
                 </PieChart>
               </ResponsiveContainer>
@@ -765,12 +766,12 @@ function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: Dash
               </div>
             </div>
             <div className="flex flex-col justify-center space-y-2">
-              {byCategory.map((c) => {
+              {byCategory.map((c, i) => {
                 const pct = totalVehicles > 0 ? Math.round((c.count / totalVehicles) * 100) : 0;
                 return (
                   <div key={c.name} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: c.color }} />
+                      <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: getCategoryColor(c.name, i) }} />
                       <span className="text-muted-foreground">{c.name}</span>
                     </div>
                     <div className="flex items-center gap-2">

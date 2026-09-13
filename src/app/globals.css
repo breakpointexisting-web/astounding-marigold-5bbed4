@@ -6,18 +6,29 @@
 /* ============================================================
    AHMED RED CARS — SYSTÈME VISUEL PROPRIÉTAIRE
    ------------------------------------------------------------
-   Direction artistique : automobile premium marocaine.
-   Noir / Graphite / Charbon comme structure, Ivoire / Blanc chaud
-   comme matière et lumière, Rouge Automotive comme signature rare.
+   Direction artistique : « Premium bright automotive SaaS ».
+   Blanc chaud comme base, gris neutre clair comme relais, ivoire en
+   note de chaleur ponctuelle, graphite pour la structure et la
+   typographie, rouge automotive comme signature rare, couleurs data
+   nettes et modernes.
+
+   Hiérarchie des surfaces (ordre d'importance) :
+   1. WARM WHITE  `--paper` (#fafaf8)  → fond général de l'application
+   2. WHITE       `--paper-raised`     → cartes, modales, popovers
+   3. NEUTRE      `--paper-deep`       → surfaces secondaires, puces
+   4. IVOIRE      `--ivory`            → note de chaleur (finance, marque)
+   5. GRAPHITE    `--ink`              → structure, sidebar, texte
+   6. ROUGE       `--brand`            → CTA, actif, critique (rare)
 
    Principes :
-   - Le NOIR/GRAPHITE porte la structure, le texte, la sidebar.
-   - L'IVOIRE/BLANC CHAUD porte la lumière, l'espace, le confort.
-   - Le ROUGE est un accent stratégique : CTA, actif, critique. Jamais
-     une couleur de fond, jamais un texte courant, jamais partout.
-
-   Le premium vient des proportions, de l'espace et de la précision —
-   pas des dégradés, du glow ou des ombres spectaculaires.
+   - L'IVOIRE n'est plus une couleur de fond : c'est un accent de
+     chaleur réservé à quelques surfaces (totaux, tarification, branding).
+   - Le contraste vient du blanc + des neutres clairs + du texte sombre,
+     jamais de couleurs très sombres réparties partout.
+   - Les couleurs saturées n'apparaissent que dans les données :
+     graphiques, indicateurs, statuts, badges, légendes.
+   - L'interface doit rester confortable plusieurs heures d'affilée :
+     rien de terreux, rien de criard, rien d'agressif.
    ============================================================ */
 
 @theme inline {
@@ -54,7 +65,12 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-border: var(--brand-border);
 
-  /* === Neutre chaud (taupe) — variation discrète, jamais dorée === */
+  /* === Ivoire — note de chaleur ponctuelle (jamais un fond général) === */
+  --color-ivory: var(--ivory);
+  --color-ivory-deep: var(--ivory-deep);
+  --color-ivory-border: var(--ivory-border);
+
+  /* === Neutre chaud (taupe) — détail de branding uniquement === */
   --color-brass: var(--brass);
   --color-brass-soft: var(--brass-soft);
 
@@ -65,8 +81,10 @@
 
   /* === Sémantique === */
   --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
+  --color-warning-strong: var(--warning-strong);
   --color-warning-foreground: var(--warning-foreground);
   --color-info: var(--info);
   --color-info-foreground: var(--info-foreground);
@@ -83,12 +101,13 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* === Graphiques === */
+  /* === Graphiques — palette data (6 couleurs nettes et distinctes) === */
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
 
   --radius-sm: calc(var(--radius) - 5px);
   --radius-md: calc(var(--radius) - 3px);
@@ -98,32 +117,38 @@
 }
 
 /* ============================================================
-   THÈME CLAIR — ivoire chaleureux, structure graphite, rouge rare
+   THÈME CLAIR — blanc chaud dominant, graphite, rouge rare
    ============================================================ */
 :root {
   --radius: 0.625rem;
 
-  /* Structure (noir chauffé — jamais un noir neutre plat) */
-  --ink: #0a0a0a;
-  --ink-soft: #171717;
-  --ink-mute: #52525b;
+  /* Typographie — graphite, jamais un noir absolu */
+  --ink: #171717;      /* niveau 1 : titres, chiffres, texte principal */
+  --ink-soft: #202020; /* niveau 2 : sous-titres */
+  --ink-mute: #404040; /* niveau 3 : paragraphes, libellés */
 
-  /* Surfaces claires — ivoire / blanc chaud, jamais un blanc froid */
-  --paper: #f7f4ee;
-  --paper-raised: #ffffff;
-  --paper-deep: #f0ece2;
+  /* Surfaces — la base est un blanc chaud, pas un ivoire */
+  --paper: #fafaf8;        /* fond de l'application (warm white) */
+  --paper-raised: #ffffff; /* cartes, modales, popovers */
+  --paper-deep: #f4f4f2;   /* gris neutre clair — surfaces secondaires */
 
-  /* Signature rouge automobile — accent stratégique, disciplinée */
+  /* Ivoire — note de chaleur, surfaces ponctuelles uniquement */
+  --ivory: #faf6ec;
+  --ivory-deep: #f4eddd;
+  --ivory-border: #ece1cb;
+
+  /* Signature rouge automobile — accent stratégique, discipliné */
   --brand: #c8101e;
   --brand-hover: #a80d19;
   --brand-deep: #8f0b15;
-  --brand-foreground: #fff6f6;
-  --brand-soft: #fbe7e8;
-  --brand-border: #f0c2c5;
+  --brand-foreground: #ffffff;
+  --brand-soft: #fdecec;
+  --brand-border: #f4c7cb;
 
-  /* Neutre chaud (taupe) — pour une seule nuance de statut secondaire */
-  --brass: #7a6f5d;
-  --brass-soft: #efe9dd;
+  /* Neutre chaud (taupe) — détail de branding, jamais une surface.
+     Assez soutenu pour rester lisible (≥ 4.5:1) sur l'ivoire. */
+  --brass: #7c6440;
+  --brass-soft: #f6f1e6;
 
   /* Surfaces */
   --background: var(--paper);
@@ -134,119 +159,132 @@
   --popover-foreground: #171717;
 
   --primary: var(--ink);
-  --primary-foreground: #faf9f6;
+  --primary-foreground: #fafafa;
   --secondary: var(--paper-deep);
-  --secondary-foreground: #171717;
-  --muted: #f1ede4;
-  --muted-foreground: #6b6b64;
-  --accent: #ece5d5;
-  --accent-foreground: #262220;
+  --secondary-foreground: #202020;
+  --muted: #f7f7f6;
+  --muted-foreground: #6b7280;
+  --accent: #f1f1ef;
+  --accent-foreground: #202020;
 
-  /* Lignes — cheveux discrets */
-  --border: #e6e0d3;
-  --input: #d9d1bf;
+  /* Lignes — cheveux neutres, ni beiges ni gris soutenu */
+  --border: #e8e8e6;
+  --input: #dcdcd9;
   --ring: var(--brand);
 
-  /* Sémantique — assourdie, jamais criarde */
-  --success: #0a7a4c;
-  --success-foreground: #f0fdf6;
-  --warning: #a3610a;
-  --warning-foreground: #fdf6ec;
-  --info: #1f5f8f;
-  --info-foreground: #f0f7fc;
-  --destructive: #b1121e;
-  --destructive-foreground: #fff5f5;
+  /* Sémantique — net et moderne ; badges = fond pâle + texte soutenu */
+  --success: #15803d;            /* texte/badge : vert lisible sur fond pâle */
+  --success-strong: #16a34a;     /* remplissages : pastilles, barres, data */
+  --success-foreground: #f0fdf4;
+  --warning: #b45309;            /* texte/badge : ambre lisible sur fond pâle */
+  --warning-strong: #f59e0b;     /* remplissages : pastilles, barres, data */
+  --warning-foreground: #fffbeb;
+  --info: #2563eb;               /* loué, confirmé, planifié */
+  --info-foreground: #eff6ff;
+  --destructive: #c8101e;        /* annulé, impayé, hors service */
+  --destructive-foreground: #fef2f2;
 
-  /* Sidebar — graphite profond, jamais un bleu nuit */
-  --sidebar: #0f0e0d;
-  --sidebar-foreground: #a8a29a;
+  /* Sidebar — graphite profond : la seule grande surface sombre */
+  --sidebar: #0f0f0e;
+  --sidebar-foreground: #a3a3a1;
   --sidebar-primary: #ffffff;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #1c1a17;
-  --sidebar-accent-foreground: #faf9f6;
-  --sidebar-border: #262320;
+  --sidebar-primary-foreground: #171717;
+  --sidebar-accent: #1c1c1a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #262624;
   --sidebar-ring: var(--brand);
 
-  /* Graphiques — structure + rouge + neutres sémantiques */
-  --chart-1: #171717;
-  --chart-2: #c8101e;
-  --chart-3: #7a6f5d;
-  --chart-4: #0a7a4c;
-  --chart-5: #1f5f8f;
+  /* Graphiques — palette data moderne : nette, distincte, non terreuse.
+     Aucune teinte marron / olive / bleu nuit / gris quasi noir. */
+  --chart-1: #2563eb; /* blue      — série principale */
+  --chart-2: #c8101e; /* red       — signature de marque */
+  --chart-3: #16a34a; /* green     */
+  --chart-4: #f59e0b; /* amber     */
+  --chart-5: #7c3aed; /* violet    */
+  --chart-6: #0891b2; /* cyan      */
 
-  /* Ombres — chauffées noir, très discrètes (précision > effet) */
-  --shadow-2xs: 0 1px 2px 0 rgba(10, 10, 10, 0.04);
-  --shadow-xs: 0 1px 2px 0 rgba(10, 10, 10, 0.05), 0 1px 3px 0 rgba(10, 10, 10, 0.03);
-  --shadow-sm: 0 1px 3px 0 rgba(10, 10, 10, 0.06), 0 1px 2px -1px rgba(10, 10, 10, 0.04);
-  --shadow-md: 0 8px 16px -8px rgba(10, 10, 10, 0.1), 0 2px 6px -2px rgba(10, 10, 10, 0.05);
-  --shadow-lg: 0 16px 32px -14px rgba(10, 10, 10, 0.16), 0 4px 12px -4px rgba(10, 10, 10, 0.07);
+  /* Ombres — neutres et très discrètes (le blanc fait le contraste) */
+  --shadow-2xs: 0 1px 2px 0 rgba(23, 23, 23, 0.04);
+  --shadow-xs: 0 1px 2px 0 rgba(23, 23, 23, 0.05), 0 1px 3px 0 rgba(23, 23, 23, 0.03);
+  --shadow-sm: 0 1px 3px 0 rgba(23, 23, 23, 0.06), 0 1px 2px -1px rgba(23, 23, 23, 0.04);
+  --shadow-md: 0 8px 16px -8px rgba(23, 23, 23, 0.09), 0 2px 6px -2px rgba(23, 23, 23, 0.04);
+  --shadow-lg: 0 16px 32px -14px rgba(23, 23, 23, 0.14), 0 4px 12px -4px rgba(23, 23, 23, 0.06);
 }
 
 /* ============================================================
-   THÈME SOMBRE — noir/graphite véritable, rouge éclairci
+   THÈME SOMBRE — graphite neutre (sans teinte beige), rouge éclairci
    ============================================================ */
 .dark {
   --ink: #f5f5f4;
   --ink-soft: #e7e5e4;
-  --ink-mute: #a8a29a;
+  --ink-mute: #c2c2bf;
 
-  --paper: #0a0a0a;
-  --paper-raised: #141312;
-  --paper-deep: #1c1a18;
+  --paper: #0f0f0f;
+  --paper-raised: #161616;
+  --paper-deep: #1e1e1e;
+
+  /* Ivoire — en sombre, une chaleur à peine perceptible sur le graphite */
+  --ivory: #1e1c18;
+  --ivory-deep: #262320;
+  --ivory-border: #332f28;
 
   --brand: #e8384a;
   --brand-hover: #ef5566;
   --brand-deep: #c8101e;
-  --brand-foreground: #1a0506;
+  --brand-foreground: #ffffff;
   --brand-soft: #331014;
   --brand-border: #5c1c22;
 
-  --brass: #b3a68f;
+  --brass: #c2ae8c;
   --brass-soft: #26221a;
 
   --background: var(--paper);
   --foreground: #f5f5f4;
   --card: var(--paper-raised);
   --card-foreground: #f5f5f4;
-  --popover: #18100f;
+  --popover: #161616;
   --popover-foreground: #f5f5f4;
 
   --primary: #f5f5f4;
-  --primary-foreground: #0a0a0a;
+  --primary-foreground: #0f0f0f;
   --secondary: var(--paper-deep);
   --secondary-foreground: #f5f5f4;
-  --muted: #1c1a18;
-  --muted-foreground: #a8a29a;
-  --accent: #221e1a;
-  --accent-foreground: #f7f4ee;
+  --muted: #1e1e1e;
+  --muted-foreground: #a3a3a3;
+  --accent: #232323;
+  --accent-foreground: #f5f5f4;
 
-  --border: #262320;
-  --input: #322d27;
+  --border: #262626;
+  --input: #323232;
   --ring: var(--brand);
 
-  --success: #37b579;
+  --success: #34d399;
+  --success-strong: #4ade80;
   --success-foreground: #06251a;
-  --warning: #dc9a4c;
+  --warning: #fbbf24;
+  --warning-strong: #fbbf24;
   --warning-foreground: #2a1c08;
-  --info: #6bb1e0;
+  --info: #60a5fa;
   --info-foreground: #081520;
-  --destructive: #e8535f;
+  --destructive: #e8384a;
   --destructive-foreground: #1c0a0a;
 
-  --sidebar: #050505;
-  --sidebar-foreground: #a8a29a;
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #a3a3a3;
   --sidebar-primary: #f5f5f4;
-  --sidebar-primary-foreground: #0a0a0a;
-  --sidebar-accent: #161412;
-  --sidebar-accent-foreground: #f7f4ee;
-  --sidebar-border: #1e1c19;
+  --sidebar-primary-foreground: #0f0f0f;
+  --sidebar-accent: #1a1a1a;
+  --sidebar-accent-foreground: #f5f5f4;
+  --sidebar-border: #1f1f1f;
   --sidebar-ring: var(--brand);
 
-  --chart-1: #f5f5f4;
-  --chart-2: #e8384a;
-  --chart-3: #b3a68f;
-  --chart-4: #37b579;
-  --chart-5: #6bb1e0;
+  /* Graphiques — mêmes familles qu'en clair, éclaircies pour le fond sombre */
+  --chart-1: #60a5fa;
+  --chart-2: #f0525f;
+  --chart-3: #4ade80;
+  --chart-4: #fbbf24;
+  --chart-5: #a78bfa;
+  --chart-6: #22d3ee;
 
   --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
@@ -348,7 +386,7 @@
 /* ============================================================
    UTILITAIRES PROPRIÉTAIRES
    (noms conservés pour compatibilité avec les vues existantes,
-    redéfinis selon la direction Ivoire · Graphite · Rouge)
+    redéfinis selon la direction Blanc chaud · Graphite · Rouge)
    ============================================================ */
 @layer utilities {
   /* Surface « structure » : à plat, avec un liseré supérieur
@@ -362,14 +400,19 @@
     box-shadow: inset 0 1px 0 color-mix(in srgb, #000 20%, transparent);
   }
 
-  /* Surface douce pour cartes & vignettes */
-  .bg-gradient-primary-soft {
-    background-color: var(--paper-deep);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
+  /* NOTE D'IVOIRE — la seule surface teintée de l'interface.
+     Réservée aux blocs financiers (totaux, tarification) et aux
+     vignettes de détail : jamais un fond de page, jamais une carte
+     de contenu courant. Ailleurs, on utilise `bg-secondary` (neutre). */
+  .bg-gradient-primary-soft,
+  .surface-ivory {
+    background-color: var(--ivory);
+    box-shadow: inset 0 0 0 1px var(--ivory-border);
   }
-  .dark .bg-gradient-primary-soft {
-    background-color: var(--paper-deep);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 6%, transparent);
+  .dark .bg-gradient-primary-soft,
+  .dark .surface-ivory {
+    background-color: var(--ivory);
+    box-shadow: inset 0 0 0 1px var(--ivory-border);
   }
 
   .bg-gradient-gold { background-color: var(--brass-soft); }

@@ -43,13 +43,13 @@ export default function LoginPage() {
 
   return (
     <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      {/* Halo chaud subtil — profondeur par la lumière, pas par le dégradé */}
+      {/* Halo chaud subtil — l'ivoire en note de lumière, jamais en fond beige */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(60% 50% at 50% 0%, rgba(10,10,10,0.05), transparent 70%), radial-gradient(40% 40% at 90% 100%, rgba(185,172,151,0.14), transparent 70%)",
+            "radial-gradient(60% 50% at 50% 0%, rgba(23,23,23,0.045), transparent 70%), radial-gradient(38% 38% at 90% 100%, rgba(124,100,64,0.09), transparent 70%)",
         }}
       />
 
