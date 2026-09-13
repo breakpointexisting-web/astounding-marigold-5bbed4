@@ -83,8 +83,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       value: formatMAD(kpis.revenueThisMonth),
       sub: `${revenueUp ? "+" : ""}${kpis.revenueDelta}% vs mois dernier`,
       icon: Wallet,
-      accent: "text-emerald-600",
-      bg: "bg-emerald-50",
+      accent: "text-success",
+      bg: "bg-success/10",
       trend: revenueUp ? "up" : "down" as const,
       trendVal: `${Math.abs(kpis.revenueDelta)}%`,
     },
@@ -93,24 +93,24 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       value: formatNumber(kpis.availableVehicles),
       sub: `${kpis.totalVehicles} au total`,
       icon: CircleDot,
-      accent: "text-blue-600",
-      bg: "bg-blue-50",
+      accent: "text-info",
+      bg: "bg-info/10",
     },
     {
       label: "Paiements reçus",
       value: formatMAD(kpis.paymentsThisMonth),
       sub: "Encaissé ce mois",
       icon: CreditCard,
-      accent: "text-violet-600",
-      bg: "bg-violet-50",
+      accent: "text-brass",
+      bg: "bg-brass-soft",
     },
     {
       label: "Impayés",
       value: formatMAD(kpis.unpaidTotal),
       sub: `${kpis.unpaidCount} réservation(s)`,
       icon: Ban,
-      accent: "text-red-600",
-      bg: "bg-red-50",
+      accent: "text-brand",
+      bg: "bg-brand-soft",
     },
   ];
 
@@ -119,8 +119,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       {/* === Hero header === */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight text-[#0f172a]">{greeting}</h1>
-          <p className="mt-1 text-sm text-[#64748b]">
+          <h1 className="text-3xl font-bold tracking-tight text-foreground">{greeting}</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
             Voici ce qui se passe avec votre flotte aujourd'hui · {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
           </p>
         </div>
@@ -147,16 +147,16 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                   {kpi.trend && kpi.trendVal && (
                     <span className={cn(
                       "inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-xs font-semibold",
-                      kpi.trend === "up" ? "bg-emerald-50 text-emerald-600" : "bg-red-50 text-red-600"
+                      kpi.trend === "up" ? "bg-success/10 text-success" : "bg-brand-soft text-brand"
                     )}>
                       {kpi.trend === "up" ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                       {kpi.trendVal}
                     </span>
                   )}
                 </div>
-                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-[#64748b]">{kpi.label}</p>
-                <p className="mt-1 text-2xl font-bold tracking-tight text-[#0f172a]">{kpi.value}</p>
-                <p className="mt-0.5 text-xs text-[#94a3b8]">{kpi.sub}</p>
+                <p className="mt-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">{kpi.label}</p>
+                <p className="mt-1 text-2xl font-bold tracking-tight text-foreground">{kpi.value}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground/80">{kpi.sub}</p>
               </CardContent>
             </Card>
           </motion.div>
@@ -167,8 +167,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50">
-              <Clock className="h-4 w-4 text-blue-600" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-info/10">
+              <Clock className="h-4 w-4 text-info" />
             </div>
             <div>
               <CardTitle className="text-base">Retours prévus</CardTitle>
@@ -196,19 +196,19 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
                 if (diffMs < 0) {
                   timeLabel = `En retard de ${Math.abs(diffDays)}j ${Math.abs(remainingHours)}h`;
-                  urgencyColor = "bg-red-50 text-red-600 border-red-200";
+                  urgencyColor = "bg-brand-soft text-brand border-brand-border";
                   statusIcon = AlertTriangle;
                 } else if (diffHours <= 6) {
                   timeLabel = `Dans ${diffHours}h`;
-                  urgencyColor = "bg-amber-50 text-amber-600 border-amber-200";
+                  urgencyColor = "bg-warning/10 text-warning border-warning/25";
                   statusIcon = Clock;
                 } else if (diffDays === 0) {
                   timeLabel = `Aujourd'hui dans ${remainingHours}h`;
-                  urgencyColor = "bg-amber-50 text-amber-600 border-amber-200";
+                  urgencyColor = "bg-warning/10 text-warning border-warning/25";
                   statusIcon = Clock;
                 } else {
                   timeLabel = `Dans ${diffDays}j ${remainingHours}h`;
-                  urgencyColor = "bg-emerald-50 text-emerald-600 border-emerald-200";
+                  urgencyColor = "bg-success/10 text-success border-success/25";
                   statusIcon = CheckCircle2;
                 }
 
@@ -258,7 +258,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <CheckCircle2 className="mb-2 h-8 w-8 text-emerald-500/50" />
+              <CheckCircle2 className="mb-2 h-8 w-8 text-success" />
               <p className="text-sm font-medium">Aucun véhicule en location</p>
               <p className="mt-1 text-xs text-muted-foreground">Tous les véhicules sont disponibles</p>
             </div>
@@ -283,23 +283,23 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               <AreaChart data={data.monthlyRevenue} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
                 <defs>
                   <linearGradient id="gradRev" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.12} />
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.12} />
+                    <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
                   </linearGradient>
                   <linearGradient id="gradTva" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#b8a99a" stopOpacity={0.12} />
-                    <stop offset="95%" stopColor="#b8a99a" stopOpacity={0} />
+                    <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.12} />
+                    <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" strokeOpacity={0.5} vertical={false} />
-                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 12, fill: "#64748b" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
+                <XAxis dataKey="month" tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 12, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
                 <Tooltip
                   formatter={(v: number) => formatMAD(v)}
-                  contentStyle={{ backgroundColor: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+                  contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
                 />
-                <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="#3b82f6" strokeWidth={2} fill="url(#gradRev)" />
-                <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="#b8a99a" strokeWidth={2} fill="url(#gradTva)" />
+                <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev)" />
+                <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-2)" strokeWidth={2} fill="url(#gradTva)" />
               </AreaChart>
             </ResponsiveContainer>
           </CardContent>
@@ -315,18 +315,18 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             <div className="relative">
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
-                  <Pie data={data.byCategory} dataKey="count" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="#fff" strokeWidth={2}>
+                  <Pie data={data.byCategory} dataKey="count" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="var(--card)" strokeWidth={2}>
                     {data.byCategory.map((_, i) => <Cell key={i} fill={data.byCategory[i].color} />)}
                   </Pie>
                   <Tooltip
                     formatter={(v: number, n: string) => { const pct = kpis.totalVehicles > 0 ? Math.round((v / kpis.totalVehicles) * 100) : 0; return [`${v} véhicule(s) · ${pct}%`, n]; }}
-                    contentStyle={{ backgroundColor: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
+                    contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }}
                   />
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <p className="text-2xl font-bold text-[#0f172a]">{kpis.totalVehicles}</p>
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[#64748b]">Véhicules</p>
+                <p className="text-2xl font-bold text-foreground">{kpis.totalVehicles}</p>
+                <p className="text-[10px] font-medium uppercase tracking-wider text-muted-foreground">Véhicules</p>
               </div>
             </div>
             <div className="mt-3 space-y-1.5">
@@ -336,11 +336,11 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                   <div key={c.name} className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: c.color }} />
-                      <span className="text-[#64748b]">{c.name}</span>
+                      <span className="text-muted-foreground">{c.name}</span>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-[#0f172a]">{c.count}</span>
-                      <span className="text-[10px] text-[#94a3b8] tabular-nums">{pct}%</span>
+                      <span className="font-semibold text-foreground">{c.count}</span>
+                      <span className="text-[10px] text-muted-foreground/80 tabular-nums">{pct}%</span>
                     </div>
                   </div>
                 );
@@ -355,8 +355,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         <Card className="lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
             <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50">
-                <AlertTriangle className="h-4 w-4 text-amber-600" />
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-warning/10">
+                <AlertTriangle className="h-4 w-4 text-warning" />
               </div>
               <div>
                 <CardTitle className="text-base">Maintenance à venir</CardTitle>
@@ -370,7 +370,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="pt-0">
             <div className="max-h-64 space-y-2 overflow-y-auto scrollbar-thin pr-1">
               {data.maintenanceDue.length === 0 ? (
-                <p className="py-8 text-center text-sm text-[#64748b]">Aucune maintenance à venir</p>
+                <p className="py-8 text-center text-sm text-muted-foreground">Aucune maintenance à venir</p>
               ) : (
                 data.maintenanceDue.map((m) => {
                   const days = daysUntil(m.scheduledDate);
@@ -379,18 +379,18 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                   return (
                     <div key={m.id} className="flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-colors hover:bg-muted/40">
                       <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                        <Wrench className="h-4 w-4 text-[#64748b]" />
+                        <Wrench className="h-4 w-4 text-muted-foreground" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <p className="truncate text-sm font-medium">{m.title}</p>
                           {status && <span className={cn("shrink-0 rounded-full px-2 py-0.5 text-[10px] font-medium", status.color)}>{status.label}</span>}
                         </div>
-                        <p className="mt-0.5 truncate text-xs text-[#64748b]">{m.vehicle.brand} {m.vehicle.model} · {m.vehicle.plate} · {type?.label}</p>
+                        <p className="mt-0.5 truncate text-xs text-muted-foreground">{m.vehicle.brand} {m.vehicle.model} · {m.vehicle.plate} · {type?.label}</p>
                       </div>
                       <div className="shrink-0 text-right">
                         <span className={cn("inline-block rounded-full px-2 py-0.5 text-[10px] font-medium", urgencyClass(days))}>{urgencyLabel(days)}</span>
-                        <p className="mt-1 text-[10px] text-[#94a3b8]">{formatDate(m.scheduledDate)}</p>
+                        <p className="mt-1 text-[10px] text-muted-foreground/80">{formatDate(m.scheduledDate)}</p>
                       </div>
                     </div>
                   );
@@ -407,10 +407,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </CardHeader>
           <CardContent className="pt-2">
             <div className="space-y-3">
-              <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-emerald-500" />
-              <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-blue-500" />
-              <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-amber-500" />
-              <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-red-500" />
+              <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success" />
+              <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-info" />
+              <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-warning" />
+              <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-brand" />
             </div>
             <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
               <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("vehicles")}>
@@ -438,8 +438,8 @@ function FleetBar({ label, count, total, color }: { label: string; count: number
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-xs">
-        <span className="flex items-center gap-2 text-[#64748b]"><span className={cn("h-2 w-2 rounded-full", color)} />{label}</span>
-        <span className="font-semibold text-[#0f172a]">{count}</span>
+        <span className="flex items-center gap-2 text-muted-foreground"><span className={cn("h-2 w-2 rounded-full", color)} />{label}</span>
+        <span className="font-semibold text-foreground">{count}</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
         <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6, ease: "easeOut" }} className={cn("h-full rounded-full", color)} />
@@ -471,14 +471,14 @@ function ExpensesSection() {
   }
 
   const TYPE_COLORS: Record<string, string> = {
-    fuel: "#f59e0b",
-    insurance: "#3b82f6",
-    maintenance: "#8b5cf6",
-    repair: "#ef4444",
-    registration: "#06b6d4",
-    parking: "#10b981",
-    toll: "#ec4899",
-    other: "#64748b",
+    fuel: "var(--warning)",
+    insurance: "var(--chart-5)",
+    maintenance: "var(--brass)",
+    repair: "var(--brand)",
+    registration: "var(--chart-5)",
+    parking: "var(--success)",
+    toll: "var(--brand-deep)",
+    other: "var(--muted-foreground)",
   };
 
   return (
@@ -487,8 +487,8 @@ function ExpensesSection() {
       <Card className="lg:col-span-2">
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-3">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-red-50">
-              <Wallet className="h-4 w-4 text-red-500" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-soft">
+              <Wallet className="h-4 w-4 text-brand" />
             </div>
             <div>
               <CardTitle className="text-base">Dépenses par véhicule</CardTitle>
@@ -496,7 +496,7 @@ function ExpensesSection() {
             </div>
           </div>
           <div className="text-right">
-            <p className="text-lg font-bold text-red-500">{formatMAD(data.grandTotalTTC)}</p>
+            <p className="text-lg font-bold text-brand">{formatMAD(data.grandTotalTTC)}</p>
             <p className="text-[10px] text-muted-foreground">Total TTC</p>
           </div>
         </CardHeader>
@@ -522,13 +522,13 @@ function ExpensesSection() {
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <p className="text-sm font-bold text-red-500">{formatMAD(item.totalTTC)}</p>
+                        <p className="text-sm font-bold text-brand">{formatMAD(item.totalTTC)}</p>
                         <p className="text-[10px] text-muted-foreground">HT {formatMAD(item.totalHT)}</p>
                       </div>
                     </div>
                     {/* Barre de progression */}
                     <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-red-400" style={{ width: `${pct}%` }} />
+                      <div className="h-full rounded-full bg-brand/70" style={{ width: `${pct}%` }} />
                     </div>
                   </div>
                 );
@@ -548,7 +548,7 @@ function ExpensesSection() {
           <div className="space-y-2">
             {data.byType.map((t: any, idx: number) => {
               const pct = data.grandTotalTTC > 0 ? Math.round((t.totalTTC / data.grandTotalTTC) * 100) : 0;
-              const color = TYPE_COLORS[t.type] || "#64748b";
+              const color = TYPE_COLORS[t.type] || "var(--muted-foreground)";
               return (
                 <div key={idx}>
                   <div className="mb-1 flex items-center justify-between text-xs">
@@ -574,9 +574,9 @@ function ExpensesSection() {
               <p className="text-[10px] uppercase text-muted-foreground">Total HT</p>
               <p className="text-sm font-bold">{formatMAD(data.grandTotalHT)}</p>
             </div>
-            <div className="rounded-lg border border-red-200 bg-red-50 p-2.5">
+            <div className="rounded-lg border border-brand-border bg-brand-soft p-2.5">
               <p className="text-[10px] uppercase text-muted-foreground">Total TTC</p>
-              <p className="text-sm font-bold text-red-500">{formatMAD(data.grandTotalTTC)}</p>
+              <p className="text-sm font-bold text-brand">{formatMAD(data.grandTotalTTC)}</p>
             </div>
           </div>
         </CardContent>
@@ -601,7 +601,7 @@ function AccountingSection() {
         <CardHeader className="pb-2">
           <div className="flex items-center justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2 text-base"><Percent className="h-4 w-4 text-[#64748b]" />Comptabilité {data.year}</CardTitle>
+              <CardTitle className="flex items-center gap-2 text-base"><Percent className="h-4 w-4 text-muted-foreground" />Comptabilité {data.year}</CardTitle>
               <CardDescription className="text-xs">TVA collectée et revenus par mois</CardDescription>
             </div>
             <Badge variant="secondary" className="gap-1"><TrendingUp className="h-3 w-3" /> {data.summary.invoiceCount} factures</Badge>
@@ -612,20 +612,20 @@ function AccountingSection() {
             <AreaChart data={data.monthlyTVA} margin={{ top: 5, right: 10, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="gradTVA2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#22c55e" stopOpacity={0.12} />
-                  <stop offset="95%" stopColor="#22c55e" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-4)" stopOpacity={0.12} />
+                  <stop offset="95%" stopColor="var(--chart-4)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="gradRev2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.12} />
-                  <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.12} />
+                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
                 </linearGradient>
               </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" strokeOpacity={0.5} vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "#64748b" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: "#64748b" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
-              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "#fff", border: "1px solid #e2e8f0", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }} />
-              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="#3b82f6" strokeWidth={2} fill="url(#gradRev2)" />
-              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="#22c55e" strokeWidth={2} fill="url(#gradTVA2)" />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
+              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} />
+              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--card)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "0 4px 12px rgba(0,0,0,0.08)" }} />
+              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev2)" />
+              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-4)" strokeWidth={2} fill="url(#gradTVA2)" />
             </AreaChart>
           </ResponsiveContainer>
         </CardContent>
@@ -638,31 +638,31 @@ function AccountingSection() {
         <CardContent className="space-y-3 pt-2">
           <div className="grid grid-cols-2 gap-2">
             <div className="rounded-lg border border-border p-2.5">
-              <p className="text-[10px] uppercase text-[#64748b]">Total HT</p>
-              <p className="text-sm font-bold text-[#0f172a]">{formatMAD(data.summary.totalHT)}</p>
+              <p className="text-[10px] uppercase text-muted-foreground">Total HT</p>
+              <p className="text-sm font-bold text-foreground">{formatMAD(data.summary.totalHT)}</p>
             </div>
-            <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-2.5">
-              <p className="text-[10px] uppercase text-[#64748b]">TVA 20%</p>
-              <p className="text-sm font-bold text-emerald-600">{formatMAD(data.summary.totalTVA)}</p>
+            <div className="rounded-lg border border-success/25 bg-success/10 p-2.5">
+              <p className="text-[10px] uppercase text-muted-foreground">TVA 20%</p>
+              <p className="text-sm font-bold text-success">{formatMAD(data.summary.totalTVA)}</p>
             </div>
             <div className="rounded-lg border border-border bg-muted/30 p-2.5">
-              <p className="text-[10px] uppercase text-[#64748b]">Total TTC</p>
-              <p className="text-sm font-bold text-[#0f172a]">{formatMAD(data.summary.totalTTC)}</p>
+              <p className="text-[10px] uppercase text-muted-foreground">Total TTC</p>
+              <p className="text-sm font-bold text-foreground">{formatMAD(data.summary.totalTTC)}</p>
             </div>
-            <div className="rounded-lg border border-red-200 bg-red-50 p-2.5">
-              <p className="text-[10px] uppercase text-[#64748b]">Impayés</p>
-              <p className="text-sm font-bold text-red-600">{formatMAD(data.summary.totalUnpaid)}</p>
+            <div className="rounded-lg border border-brand-border bg-brand-soft p-2.5">
+              <p className="text-[10px] uppercase text-muted-foreground">Impayés</p>
+              <p className="text-sm font-bold text-brand">{formatMAD(data.summary.totalUnpaid)}</p>
             </div>
           </div>
           {data.topClients.length > 0 && (
             <div className="border-t border-border pt-3">
-              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-[#64748b]">Top clients</p>
+              <p className="mb-2 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Top clients</p>
               <div className="space-y-1.5">
                 {data.topClients.slice(0, 4).map((c: any, idx: number) => (
                   <div key={c.name} className="flex items-center gap-2 text-xs">
-                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-[#64748b]">{idx + 1}</span>
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-muted text-[10px] font-bold text-muted-foreground">{idx + 1}</span>
                     <span className="flex-1 truncate">{c.name}</span>
-                    <span className="font-semibold text-[#0f172a]">{formatMAD(c.totalTTC)}</span>
+                    <span className="font-semibold text-foreground">{formatMAD(c.totalTTC)}</span>
                   </div>
                 ))}
               </div>

@@ -13,7 +13,7 @@ export const PERMISSIONS: Record<Role, {
 }> = {
   admin: {
     label: "Administrateur",
-    color: "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900",
+    color: "bg-primary text-primary-foreground",
     canView: ["dashboard", "vehicles", "reservations", "calendar", "invoices", "maintenance", "clients", "blacklist", "settings", "audit"],
     canEdit: ["vehicles", "reservations", "calendar", "invoices", "maintenance", "clients", "blacklist", "settings", "audit"],
     canDelete: true,
@@ -23,7 +23,7 @@ export const PERMISSIONS: Record<Role, {
   },
   agent: {
     label: "Agent d'agence",
-    color: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300",
+    color: "bg-info/10 text-info",
     canView: ["dashboard", "vehicles", "reservations", "maintenance", "clients", "blacklist"],
     canEdit: ["vehicles", "reservations", "maintenance", "clients", "blacklist"],
     canDelete: false,
@@ -33,7 +33,7 @@ export const PERMISSIONS: Record<Role, {
   },
   comptable: {
     label: "Comptable",
-    color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
+    color: "bg-success/10 text-success",
     canView: ["dashboard", "invoices", "clients"],
     canEdit: ["invoices"],
     canDelete: false,

@@ -194,7 +194,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
       <Card
         className={cn(
           "cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5 hover:border-primary/30",
-          c.blacklisted && "border-red-300 dark:border-red-900"
+          c.blacklisted && "border-brand-border dark:border-brand/40"
         )}
         onClick={onClick}
       >
@@ -202,7 +202,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
           <div className="flex items-start gap-3">
             <div className={cn(
               "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white",
-              c.blacklisted ? "bg-red-500" : "bg-gradient-primary"
+              c.blacklisted ? "bg-brand" : "bg-gradient-primary"
             )}>
               {initials}
             </div>
@@ -234,7 +234,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
               </span>
             )}
             {c.blacklisted && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-medium text-brand">
                 <Ban className="h-2.5 w-2.5" /> Blacklisté
               </span>
             )}
@@ -273,7 +273,7 @@ function ClientDetailDialog({
           <div className="flex items-start gap-3">
             <div className={cn(
               "flex h-12 w-12 items-center justify-center rounded-full text-base font-bold text-white",
-              c.blacklisted ? "bg-red-500" : "bg-gradient-primary"
+              c.blacklisted ? "bg-brand" : "bg-gradient-primary"
             )}>
               {isCompany
                 ? (c.companyName || "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()
@@ -285,7 +285,7 @@ function ClientDetailDialog({
                 {isCompany && <Badge variant="secondary">Entreprise</Badge>}
                 {kyc && <span className={cn("rounded-full px-2 py-0.5 text-[11px] font-medium", kyc.color)}>KYC {kyc.label}</span>}
                 {c.blacklisted && (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[11px] font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-medium text-brand">
                     <Ban className="h-3 w-3" /> Blacklisté
                   </span>
                 )}
@@ -310,11 +310,11 @@ function ClientDetailDialog({
 
         {/* Blacklist reason */}
         {c.blacklisted && c.blacklistReason && (
-          <div className="rounded-lg border border-red-300 bg-red-50 p-3 dark:border-red-900 dark:bg-red-950/30">
-            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-red-700 dark:text-red-300">
+          <div className="rounded-lg border border-brand-border bg-brand-soft p-3 dark:border-brand/40 dark:bg-brand-soft/30">
+            <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-brand">
               <Ban className="h-3.5 w-3.5" /> Motif du blacklist
             </p>
-            <p className="mt-1 text-sm text-red-900 dark:text-red-100">{c.blacklistReason}</p>
+            <p className="mt-1 text-sm text-brand">{c.blacklistReason}</p>
           </div>
         )}
 

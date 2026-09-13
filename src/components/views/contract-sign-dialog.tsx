@@ -147,20 +147,20 @@ export function ContractSignDialog({
         {/* Statut global */}
         <div className={`flex items-center gap-2 rounded-lg border p-3 text-sm ${
           clientSignature && ownerSignature
-            ? "border-emerald-200 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20"
-            : "border-amber-200 bg-amber-50/50 dark:border-amber-900 dark:bg-amber-950/20"
+            ? "border-success/25 bg-success/10"
+            : "border-warning/25 bg-warning/10"
         }`}>
           {clientSignature && ownerSignature ? (
             <>
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <span className="text-emerald-700 dark:text-emerald-300 font-medium">
+              <CheckCircle2 className="h-4 w-4 text-success" />
+              <span className="text-success font-medium">
                 Contrat signé par les deux parties
               </span>
             </>
           ) : (
             <>
-              <PenLine className="h-4 w-4 text-amber-600" />
-              <span className="text-amber-700 dark:text-amber-300 font-medium">
+              <PenLine className="h-4 w-4 text-warning" />
+              <span className="text-warning font-medium">
                 Contrat en attente de signature{" "}
                 {!clientSignature && !ownerSignature && "(les deux parties)"}
                 {!clientSignature && ownerSignature && "(client)"}
@@ -177,7 +177,7 @@ export function ContractSignDialog({
               <User className="h-4 w-4 text-primary" /> Signature du locataire
             </h3>
             {signedAt && existingClientSignature && (
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] text-success">
                 Signé le {formatDate(signedAt)}
               </span>
             )}
@@ -192,7 +192,7 @@ export function ContractSignDialog({
               size="sm"
               onClick={handleRemoveClient}
               disabled={saving}
-              className="mt-2 gap-1.5 text-xs text-red-600 hover:bg-red-50"
+              className="mt-2 gap-1.5 text-xs text-brand hover:bg-brand-soft"
             >
               <Trash2 className="h-3 w-3" /> Supprimer la signature client
             </Button>
@@ -200,13 +200,13 @@ export function ContractSignDialog({
         </div>
 
         {/* Signature du propriétaire */}
-        <div className="rounded-lg border-2 border-dashed border-slate-400/30 p-4">
+        <div className="rounded-lg border-2 border-dashed border-border p-4">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <Building2 className="h-4 w-4 text-slate-700" /> Signature du propriétaire (agence)
+              <Building2 className="h-4 w-4 text-foreground" /> Signature du propriétaire (agence)
             </h3>
             {ownerSignedAt && existingOwnerSignature && (
-              <span className="text-[11px] text-emerald-600 dark:text-emerald-400">
+              <span className="text-[11px] text-success">
                 Signé le {formatDate(ownerSignedAt)}
               </span>
             )}
@@ -221,7 +221,7 @@ export function ContractSignDialog({
               size="sm"
               onClick={handleRemoveOwner}
               disabled={saving}
-              className="mt-2 gap-1.5 text-xs text-red-600 hover:bg-red-50"
+              className="mt-2 gap-1.5 text-xs text-brand hover:bg-brand-soft"
             >
               <Trash2 className="h-3 w-3" /> Supprimer la signature propriétaire
             </Button>
@@ -241,7 +241,7 @@ export function ContractSignDialog({
             variant="outline"
             onClick={handleSendLink}
             disabled={sendingLink}
-            className="gap-1.5 border-sky-500/30 text-sky-600 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/30"
+            className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
           >
             {sendingLink ? (
               <>

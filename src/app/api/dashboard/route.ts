@@ -171,7 +171,7 @@ export async function GET(req: NextRequest) {
   });
   const byCategory: { name: string; count: number; color: string }[] = [];
   // Palette vive et élégante pour le donut
-  const colors = ["#3b82f6", "#8b5cf6", "#06b6d4", "#f59e0b", "#ec4899", "#10b981"];
+  const colors = ["#0f172a", "#b3202b", "#8a6d3b", "#047857", "#0369a1", "#b45309"];
   const catMap = new Map<string, number>();
   allVehicles.forEach((v) => {
     const name = v.category.name;

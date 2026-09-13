@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   // Allow cross-origin requests for preview deployments
   allowedDevOrigins: ["*"],
   // External packages that need to be bundled
-  serverExternalPackages: ["pdfkit", "@prisma/client"],
+  serverExternalPackages: ["pdfkit", "@prisma/client", "sharp"],
 };
 
 export default nextConfig;

@@ -15,7 +15,9 @@ import { SESSION_COOKIE, verifySessionToken } from "@/lib/session-token";
  * Seules restent publiques : la page /login et les routes d'authentification.
  */
 
-const PUBLIC_PATHS = ["/login"];
+// "/demo" est un aperçu de conception temporaire (données fictives, sans base
+// de données) — à retirer de cette liste avant la mise en production.
+const PUBLIC_PATHS = ["/login", "/demo"];
 const PUBLIC_API_PREFIXES = ["/api/auth/login", "/api/auth/logout", "/api/auth/me"];
 
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
