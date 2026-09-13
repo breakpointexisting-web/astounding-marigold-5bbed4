@@ -81,10 +81,10 @@ export function daysUntil(date: Date | string | null | undefined): number | null
 // Classe CSS selon urgence
 export function urgencyClass(days: number | null): string {
   if (days === null) return "";
-  if (days < 0) return "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300";
-  if (days <= 7) return "bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300";
-  if (days <= 30) return "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300";
-  return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300";
+  if (days < 0) return "bg-brand-soft text-brand";
+  if (days <= 7) return "bg-brand-soft text-brand";
+  if (days <= 30) return "bg-warning/10 text-warning";
+  return "bg-success/10 text-success";
 }
 
 export function urgencyLabel(days: number | null): string {

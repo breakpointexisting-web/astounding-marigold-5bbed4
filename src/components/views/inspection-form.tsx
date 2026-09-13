@@ -53,9 +53,9 @@ const CHECKLIST_ITEMS: { key: string; label: string; icon: typeof Car }[] = [
 ];
 
 const STATUS_OPTIONS = [
-  { value: "good", label: "Bon état", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300", dot: "bg-emerald-500" },
-  { value: "issue", label: "Anomalie", color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300", dot: "bg-amber-500" },
-  { value: "broken", label: "Cassé / HS", color: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300", dot: "bg-red-500" },
+  { value: "good", label: "Bon état", color: "bg-success/10 text-success", dot: "bg-success" },
+  { value: "issue", label: "Anomalie", color: "bg-warning/10 text-warning", dot: "bg-warning" },
+  { value: "broken", label: "Cassé / HS", color: "bg-brand-soft text-brand", dot: "bg-brand" },
 ];
 
 const LOCATIONS = ["Avant gauche", "Avant droit", "Arrière gauche", "Arrière droit", "Capot", "Coffre", "Toit", "Portière gauche", "Portière droite", "Pare-brise", "Intérieur", "Autre"];
@@ -248,7 +248,7 @@ export function InspectionFormDialog({
           {/* Dommages */}
           <section className="rounded-lg border border-border p-4">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-amber-500" /> Dommages constatés ({damages.length})
+              <AlertCircle className="h-4 w-4 text-warning" /> Dommages constatés ({damages.length})
             </h3>
             {damages.length > 0 && (
               <div className="mb-3 space-y-2">
@@ -266,9 +266,9 @@ export function InspectionFormDialog({
                         <Badge variant="outline" className="text-[10px]">{d.location}</Badge>
                         <Badge className={cn(
                           "text-[10px]",
-                          d.severity === "minor" && "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
-                          d.severity === "major" && "bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300",
-                          d.severity === "critical" && "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300"
+                          d.severity === "minor" && "bg-warning/10 text-warning",
+                          d.severity === "major" && "bg-warning/10 text-warning",
+                          d.severity === "critical" && "bg-brand-soft text-brand"
                         )}>
                           {SEVERITIES.find((s) => s.value === d.severity)?.label}
                         </Badge>
@@ -279,7 +279,7 @@ export function InspectionFormDialog({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-red-600 hover:bg-red-50"
+                      className="h-7 w-7 text-brand hover:bg-brand-soft"
                       onClick={() => setDamages(damages.filter((_, i) => i !== idx))}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -425,7 +425,7 @@ function PhotoUploader({ onPhoto, photo }: { onPhoto: (p?: string) => void; phot
           <button
             type="button"
             onClick={() => onPhoto(undefined)}
-            className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-red-500 text-white"
+            className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-white"
           >
             <X className="h-2.5 w-2.5" />
           </button>

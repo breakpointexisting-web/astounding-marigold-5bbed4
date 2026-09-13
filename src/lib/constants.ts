@@ -1,26 +1,28 @@
 // Constantes partagées — libellés et couleurs pour les statuts
+// Les couleurs utilisent les tokens sémantiques du système visuel
+// (encre · ivoire · rouge · laiton) : elles s'adaptent seules au thème clair/sombre.
 
 export const VEHICLE_STATUS = {
-  available: { label: "Disponible", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300", dot: "bg-emerald-500" },
-  rented: { label: "Loué", color: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300", dot: "bg-blue-500" },
-  maintenance: { label: "En maintenance", color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300", dot: "bg-amber-500" },
-  reserved: { label: "Réservé", color: "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300", dot: "bg-violet-500" },
-  out_of_service: { label: "Hors service", color: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300", dot: "bg-red-500" },
+  available: { label: "Disponible", color: "bg-success/10 text-success", dot: "bg-success" },
+  rented: { label: "Loué", color: "bg-info/10 text-info", dot: "bg-info" },
+  maintenance: { label: "En maintenance", color: "bg-warning/10 text-warning", dot: "bg-warning" },
+  reserved: { label: "Réservé", color: "bg-brass-soft text-brass", dot: "bg-brass" },
+  out_of_service: { label: "Hors service", color: "bg-brand-soft text-brand", dot: "bg-brand" },
 } as const;
 
 export const RESERVATION_STATUS = {
-  pending: { label: "En attente", color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
-  confirmed: { label: "Confirmée", color: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300" },
-  active: { label: "En cours", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
-  completed: { label: "Terminée", color: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-300" },
-  cancelled: { label: "Annulée", color: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300" },
-  no_show: { label: "No-show", color: "bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300" },
+  pending: { label: "En attente", color: "bg-warning/10 text-warning" },
+  confirmed: { label: "Confirmée", color: "bg-info/10 text-info" },
+  active: { label: "En cours", color: "bg-success/10 text-success" },
+  completed: { label: "Terminée", color: "bg-secondary text-muted-foreground" },
+  cancelled: { label: "Annulée", color: "bg-brand-soft text-brand" },
+  no_show: { label: "No-show", color: "bg-warning/15 text-warning" },
 } as const;
 
 export const PAYMENT_STATUS = {
-  unpaid: { label: "Impayée", color: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300" },
-  partial: { label: "Partiel", color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
-  paid: { label: "Payée", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
+  unpaid: { label: "Impayée", color: "bg-brand-soft text-brand" },
+  partial: { label: "Partiel", color: "bg-warning/10 text-warning" },
+  paid: { label: "Payée", color: "bg-success/10 text-success" },
 } as const;
 
 export const PAYMENT_METHOD = {
@@ -31,10 +33,10 @@ export const PAYMENT_METHOD = {
 } as const;
 
 export const MAINTENANCE_STATUS = {
-  scheduled: { label: "Planifiée", color: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300" },
-  in_progress: { label: "En cours", color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
-  completed: { label: "Terminée", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
-  cancelled: { label: "Annulée", color: "bg-zinc-100 text-zinc-700 dark:bg-zinc-800/50 dark:text-zinc-300" },
+  scheduled: { label: "Planifiée", color: "bg-info/10 text-info" },
+  in_progress: { label: "En cours", color: "bg-warning/10 text-warning" },
+  completed: { label: "Terminée", color: "bg-success/10 text-success" },
+  cancelled: { label: "Annulée", color: "bg-secondary text-muted-foreground" },
 } as const;
 
 export const MAINTENANCE_TYPES = {
@@ -62,27 +64,29 @@ export const TRANSMISSION_TYPES = {
 } as const;
 
 export const CLIENT_KYC_STATUS = {
-  pending: { label: "En attente", color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
-  verified: { label: "Vérifié", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
-  rejected: { label: "Rejeté", color: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300" },
+  pending: { label: "En attente", color: "bg-warning/10 text-warning" },
+  verified: { label: "Vérifié", color: "bg-success/10 text-success" },
+  rejected: { label: "Rejeté", color: "bg-brand-soft text-brand" },
 } as const;
 
-// Image par défaut selon la marque (placeholder coloré)
+// Image par défaut selon la marque — placeholders assourdis, dans la famille
+// chromatique de la marque (pas de rouge/bleu/jaune criards).
 export const VEHICLE_BRAND_COLORS: Record<string, string> = {
-  Dacia: "#6b7280",
-  Renault: "#fbbf24",
-  Hyundai: "#3b82f6",
-  Kia: "#ef4444",
-  Peugeot: "#1e40af",
-  Volkswagen: "#0ea5e9",
-  Mercedes: "#0f172a",
-  BMW: "#1e3a8a",
+  Dacia: "#6b6256",
+  Renault: "#8a6d3b",
+  Hyundai: "#39608a",
+  Kia: "#8f1414",
+  Peugeot: "#1f6e43",
+  Volkswagen: "#39608a",
+  Mercedes: "#1a1712",
+  BMW: "#2a241c",
 };
 
-// Génère un dégradé de couleur pour une marque
+// Génère une surface de substitution dans la famille « encre · ivoire · laiton » :
+// la teinte varie légèrement selon la marque, sans jamais quitter l'harmonie.
+const BRAND_PLACEHOLDER_HUES = [24, 30, 36, 42, 48, 200, 205];
 export function getBrandGradient(brand: string): string {
   const hash = brand.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  const hue1 = hash % 360;
-  const hue2 = (hue1 + 40) % 360;
-  return `linear-gradient(135deg, hsl(${hue1}, 60%, 55%), hsl(${hue2}, 65%, 50%))`;
+  const base = BRAND_PLACEHOLDER_HUES[hash % BRAND_PLACEHOLDER_HUES.length];
+  return `linear-gradient(135deg, hsl(${base}, 32%, 30%), hsl(${base}, 28%, 16%))`;
 }

@@ -274,11 +274,11 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
               {r.clientSignature ? (
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success">
                   <CheckCircle2 className="h-2.5 w-2.5" /> Contrat signé
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-700 dark:bg-amber-950/50 dark:text-amber-300">
+                <span className="inline-flex items-center gap-1 rounded-full bg-warning/10 px-1.5 py-0.5 text-[10px] font-medium text-warning">
                   <PenLine className="h-2.5 w-2.5" /> En attente de signature
                 </span>
               )}
@@ -490,7 +490,7 @@ function ReservationDetailDialog({
               <span>{formatMAD(r.depositAmount)}</span>
             </div>
             {r.paidAmount > 0 && r.paidAmount < r.totalTTC && (
-              <div className="flex justify-between text-xs text-amber-600 dark:text-amber-400">
+              <div className="flex justify-between text-xs text-warning">
                 <span>Reste à payer</span>
                 <span className="font-medium">{formatMAD(r.totalTTC - r.paidAmount)}</span>
               </div>
@@ -581,14 +581,14 @@ function ReservationDetailDialog({
             {/* État des lieux de départ */}
             <div className={cn(
               "rounded-md border p-3",
-              checkout ? "border-emerald-300 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20" : "border-dashed"
+              checkout ? "border-success/30 bg-success/10" : "border-dashed"
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
                   <FileText className="h-3.5 w-3.5" /> Départ (retrait)
                 </p>
                 {checkout ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <CheckCircle2 className="h-4 w-4 text-success" />
                 ) : (
                   <Clock className="h-4 w-4 text-muted-foreground" />
                 )}
@@ -632,14 +632,14 @@ function ReservationDetailDialog({
             {/* État des lieux de retour */}
             <div className={cn(
               "rounded-md border p-3",
-              checkin ? "border-emerald-300 bg-emerald-50/50 dark:border-emerald-900 dark:bg-emerald-950/20" : "border-dashed"
+              checkin ? "border-success/30 bg-success/10" : "border-dashed"
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
                   <FileText className="h-3.5 w-3.5" /> Retour (restitution)
                 </p>
                 {checkin ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <CheckCircle2 className="h-4 w-4 text-success" />
                 ) : (
                   <Clock className="h-4 w-4 text-muted-foreground" />
                 )}
@@ -695,12 +695,12 @@ function ReservationDetailDialog({
             </Button>
           )}
           {r.status === "active" && (
-            <Button size="sm" className="gap-1.5 bg-emerald-600 hover:bg-emerald-700" onClick={() => onStatusChange("completed")}>
+            <Button size="sm" className="gap-1.5 bg-success hover:bg-success" onClick={() => onStatusChange("completed")}>
               <CheckCircle2 className="h-3.5 w-3.5" /> Clôturer la location
             </Button>
           )}
           {["pending", "confirmed"].includes(r.status) && (
-            <Button size="sm" variant="outline" className="gap-1.5 text-red-600 hover:bg-red-50" onClick={() => onStatusChange("cancelled")}>
+            <Button size="sm" variant="outline" className="gap-1.5 text-brand hover:bg-brand-soft" onClick={() => onStatusChange("cancelled")}>
               <XCircle className="h-3.5 w-3.5" /> Annuler
             </Button>
           )}
@@ -720,7 +720,7 @@ function ReservationDetailDialog({
             className={cn(
               "gap-1.5",
               r.clientSignature
-                ? "border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400"
+                ? "border-success/30 text-success hover:bg-success/10"
                 : "bg-gradient-primary"
             )}
             onClick={() => setShowSignDialog(true)}
@@ -739,7 +739,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-sky-500/30 text-sky-600 hover:bg-sky-50 dark:text-sky-400 dark:hover:bg-sky-950/30"
+            className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
             onClick={handleSendSignLink}
             disabled={sendingLink}
           >
@@ -757,7 +757,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
+            className="gap-1.5 border-success/30 text-success hover:bg-success/10 dark:hover:bg-success/15/30"
             onClick={async () => {
               const res = await fetch("/api/invoices/from-reservation", {
                 method: "POST",
@@ -780,7 +780,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-amber-500/30 text-amber-600 hover:bg-amber-50 dark:text-amber-400 dark:hover:bg-amber-950/30"
+              className="gap-1.5 border-warning/30 text-warning hover:bg-warning/10 dark:hover:bg-warning/15/30"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
             >
               <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (prise)
@@ -791,7 +791,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-cyan-500/30 text-cyan-600 hover:bg-cyan-50 dark:text-cyan-400 dark:hover:bg-cyan-950/30"
+              className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15/30"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
             >
               <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (retour)

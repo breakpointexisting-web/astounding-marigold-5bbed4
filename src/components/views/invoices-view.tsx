@@ -71,15 +71,15 @@ interface Invoice {
 }
 
 const INVOICE_STATUS = {
-  issued: { label: "Émise", color: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300" },
-  paid: { label: "Payée", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
-  cancelled: { label: "Annulée", color: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300" },
+  issued: { label: "Émise", color: "bg-info/10 text-info" },
+  paid: { label: "Payée", color: "bg-success/10 text-success" },
+  cancelled: { label: "Annulée", color: "bg-brand-soft text-brand" },
 } as const;
 
 const DEPOSIT_STATUS = {
-  pending: { label: "En attente", color: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300" },
-  returned: { label: "Restituée", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
-  withheld: { label: "Conservée", color: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300" },
+  pending: { label: "En attente", color: "bg-warning/10 text-warning" },
+  returned: { label: "Restituée", color: "bg-success/10 text-success" },
+  withheld: { label: "Conservée", color: "bg-brand-soft text-brand" },
 } as const;
 
 export function InvoicesView() {
@@ -187,10 +187,10 @@ export function InvoicesView() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <StatCard label="Total HT" value={formatMAD(stats.totalHT)} icon={Wallet} color="text-slate-700 dark:text-slate-300" bg="bg-slate-100 dark:bg-slate-800/50" />
-        <StatCard label="TVA collectée" value={formatMAD(stats.totalTVA)} icon={Percent} color="text-amber-600 dark:text-amber-400" bg="bg-amber-100 dark:bg-amber-950/50" />
-        <StatCard label="Total TTC" value={formatMAD(stats.totalTTC)} icon={Banknote} color="text-emerald-600 dark:text-emerald-400" bg="bg-emerald-100 dark:bg-emerald-950/50" />
-        <StatCard label="Impayées" value={String(stats.unpaid)} icon={Clock} color="text-red-600 dark:text-red-400" bg="bg-red-100 dark:bg-red-950/50" />
+        <StatCard label="Total HT" value={formatMAD(stats.totalHT)} icon={Wallet} color="text-foreground" bg="bg-muted dark:bg-muted" />
+        <StatCard label="TVA collectée" value={formatMAD(stats.totalTVA)} icon={Percent} color="text-warning" bg="bg-warning/10" />
+        <StatCard label="Total TTC" value={formatMAD(stats.totalTTC)} icon={Banknote} color="text-success" bg="bg-success/10" />
+        <StatCard label="Impayées" value={String(stats.unpaid)} icon={Clock} color="text-brand" bg="bg-brand-soft" />
       </div>
 
       {/* Filtres */}
@@ -452,7 +452,7 @@ function InvoiceDetailDialog({
               </div>
             )}
             {i.paidAmount > 0 && i.paymentStatus !== "paid" && (
-              <div className="flex justify-between text-xs text-amber-600 dark:text-amber-400">
+              <div className="flex justify-between text-xs text-warning">
                 <span>Reste à payer</span>
                 <span className="font-medium">{formatMAD(i.totalTTC - i.paidAmount)}</span>
               </div>
@@ -473,19 +473,19 @@ function InvoiceDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:text-emerald-400"
+              className="gap-1.5 border-success/30 text-success hover:bg-success/10"
               onClick={() => window.open(`/api/invoices/${i.id}/receipt`, "_blank")}
             >
               <Receipt className="h-3.5 w-3.5" /> Quittance
             </Button>
           )}
           {i.paymentStatus !== "paid" && i.status !== "cancelled" && (
-            <Button size="sm" className="gap-1.5 bg-emerald-600 hover:bg-emerald-700" onClick={onMarkPaid}>
+            <Button size="sm" className="gap-1.5 bg-success hover:bg-success" onClick={onMarkPaid}>
               <CheckCircle2 className="h-3.5 w-3.5" /> Marquer payée
             </Button>
           )}
           {i.status !== "cancelled" && (
-            <Button size="sm" variant="outline" className="gap-1.5 text-red-600 hover:bg-red-50" onClick={onCancel}>
+            <Button size="sm" variant="outline" className="gap-1.5 text-brand hover:bg-brand-soft" onClick={onCancel}>
               <X className="h-3.5 w-3.5" /> Annuler facture
             </Button>
           )}
@@ -644,7 +644,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                   </div>
                   <div className="col-span-1 flex justify-center">
                     {lines.length > 1 && (
-                      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-red-600" onClick={() => removeLine(idx)}>
+                      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-brand" onClick={() => removeLine(idx)}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     )}

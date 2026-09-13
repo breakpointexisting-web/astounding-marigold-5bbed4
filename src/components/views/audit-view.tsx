@@ -28,14 +28,14 @@ const ACTION_ICONS: Record<string, typeof History> = {
 };
 
 const ACTION_COLORS: Record<string, string> = {
-  create: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300",
-  update: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300",
-  delete: "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-300",
-  login: "bg-violet-100 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300",
-  logout: "bg-zinc-100 text-zinc-600 dark:bg-zinc-800/50 dark:text-zinc-400",
-  sign: "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300",
-  backup: "bg-cyan-100 text-cyan-700 dark:bg-cyan-950/50 dark:text-cyan-300",
-  status_change: "bg-orange-100 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300",
+  create: "bg-success/10 text-success",
+  update: "bg-info/10 text-info",
+  delete: "bg-brand-soft text-brand",
+  login: "bg-brass-soft text-brass ",
+  logout: "bg-secondary text-muted-foreground",
+  sign: "bg-warning/10 text-warning",
+  backup: "bg-info/10 text-info",
+  status_change: "bg-warning/10 text-warning",
 };
 
 const ENTITY_ICONS: Record<string, typeof History> = {
@@ -143,7 +143,7 @@ export function AuditView() {
             Traçabilité de toutes les actions effectuées dans l'application
           </p>
         </div>
-        <Button variant="outline" onClick={handleClear} className="gap-2 text-red-600 hover:bg-red-50 text-xs">
+        <Button variant="outline" onClick={handleClear} className="gap-2 text-brand hover:bg-brand-soft text-xs">
           <Trash2 className="h-3.5 w-3.5" /> Vider le journal
         </Button>
       </div>

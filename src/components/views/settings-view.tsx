@@ -21,8 +21,8 @@ import { toast } from "@/lib/sonner-util";
 
 const ROLE_LABELS: Record<string, { label: string; color: string }> = {
   admin: { label: "Administrateur", color: "bg-primary/15 text-primary" },
-  agent: { label: "Agent", color: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300" },
-  comptable: { label: "Comptable", color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300" },
+  agent: { label: "Agent", color: "bg-info/10 text-info" },
+  comptable: { label: "Comptable", color: "bg-success/10 text-success" },
 };
 
 interface AgencySettings {
@@ -245,7 +245,7 @@ function UsersTab() {
                   <div className="flex items-center gap-2">
                     <p className="text-sm font-medium">{user.name}</p>
                     <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-medium", role.color)}>{role.label}</span>
-                    {!user.active && <span className="rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-600">Inactif</span>}
+                    {!user.active && <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-medium text-brand">Inactif</span>}
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">{user.email} · {user.agency}</p>
                   {user.lastLoginAt && (
@@ -254,12 +254,12 @@ function UsersTab() {
                 </div>
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleToggleActive(user)} title={user.active ? "Désactiver" : "Activer"}>
-                    {user.active ? <Ban className="h-3.5 w-3.5 text-amber-500" /> : <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />}
+                    {user.active ? <Ban className="h-3.5 w-3.5 text-warning" /> : <CheckCircle2 className="h-3.5 w-3.5 text-success" />}
                   </Button>
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingUser(user); setShowForm(true); }}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-red-600" onClick={() => handleDelete(user.id)}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-brand" onClick={() => handleDelete(user.id)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -412,12 +412,12 @@ function BackupTab() {
         </CardHeader>
         <CardContent className="pt-0">
           {/* Info */}
-          <div className="mb-4 rounded-lg border border-amber-200 bg-amber-50/50 p-3">
+          <div className="mb-4 rounded-lg border border-warning/25 bg-warning/10 p-3">
             <div className="flex items-start gap-2">
-              <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+              <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
               <div className="text-xs">
-                <p className="font-medium text-amber-900">Recommandation</p>
-                <p className="mt-0.5 text-amber-700">
+                <p className="font-medium text-warning">Recommandation</p>
+                <p className="mt-0.5 text-warning">
                   Effectuez une sauvegarde au moins une fois par jour. Les 30 dernières sauvegardes sont conservées automatiquement.
                   Pour une protection maximale, copiez les fichiers de backup vers un stockage externe (Google Drive, clé USB).
                 </p>
@@ -438,8 +438,8 @@ function BackupTab() {
             <div className="max-h-64 space-y-2 overflow-y-auto scrollbar-thin pr-1">
               {backups.map((backup) => (
                 <div key={backup.name} className="flex items-center gap-3 rounded-lg border border-border/50 p-3 hover:bg-muted/40 transition-colors">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-50">
-                    <Database className="h-4 w-4 text-emerald-600" />
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-success/10">
+                    <Database className="h-4 w-4 text-success" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium font-mono">{backup.date}</p>

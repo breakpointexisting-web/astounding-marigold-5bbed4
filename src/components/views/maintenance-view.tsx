@@ -173,7 +173,7 @@ export function MaintenanceView() {
                 }
               }
             }}
-            className="gap-2 border-cyan-500/30 text-cyan-600 hover:bg-cyan-50 dark:text-cyan-400"
+            className="gap-2 border-info/30 text-info hover:bg-info/10"
           >
             <FlaskConical className="h-4 w-4" /> Vérifier AdBlue
           </Button>
@@ -188,10 +188,10 @@ export function MaintenanceView() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <StatCard label="Planifiées" value={stats.scheduled} icon={Clock} color="text-blue-600 dark:text-blue-400" bg="bg-blue-100 dark:bg-blue-950/50" />
-        <StatCard label="En cours" value={stats.inProgress} icon={Wrench} color="text-amber-600 dark:text-amber-400" bg="bg-amber-100 dark:bg-amber-950/50" />
-        <StatCard label="Terminées" value={stats.completed} icon={CheckCircle2} color="text-emerald-600 dark:text-emerald-400" bg="bg-emerald-100 dark:bg-emerald-950/50" />
-        <StatCard label="En retard" value={stats.overdue} icon={AlertTriangle} color="text-red-600 dark:text-red-400" bg="bg-red-100 dark:bg-red-950/50" />
+        <StatCard label="Planifiées" value={stats.scheduled} icon={Clock} color="text-info" bg="bg-info/10" />
+        <StatCard label="En cours" value={stats.inProgress} icon={Wrench} color="text-warning" bg="bg-warning/10" />
+        <StatCard label="Terminées" value={stats.completed} icon={CheckCircle2} color="text-success" bg="bg-success/10" />
+        <StatCard label="En retard" value={stats.overdue} icon={AlertTriangle} color="text-brand" bg="bg-brand-soft" />
       </div>
 
       {/* Filtres */}
@@ -246,7 +246,7 @@ export function MaintenanceView() {
                 <Card
                   className={cn(
                     "cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5",
-                    isOverdue ? "border-red-300 dark:border-red-900" : "hover:border-primary/30"
+                    isOverdue ? "border-brand-border dark:border-brand/40" : "hover:border-primary/30"
                   )}
                   onClick={() => setSelected(r)}
                 >
@@ -254,9 +254,9 @@ export function MaintenanceView() {
                     {/* Icon type */}
                     <div className={cn(
                       "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg",
-                      isOverdue ? "bg-red-100 dark:bg-red-950/50" : "bg-gradient-primary-soft dark:bg-accent/40"
+                      isOverdue ? "bg-brand-soft" : "bg-gradient-primary-soft dark:bg-accent/40"
                     )}>
-                      <Icon className={cn("h-5 w-5", isOverdue ? "text-red-600 dark:text-red-400" : "text-primary")} />
+                      <Icon className={cn("h-5 w-5", isOverdue ? "text-brand" : "text-primary")} />
                     </div>
 
                     {/* Infos */}
@@ -269,7 +269,7 @@ export function MaintenanceView() {
                           </span>
                         )}
                         {isOverdue && (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-[10px] font-medium text-red-700 dark:bg-red-950/50 dark:text-red-300">
+                          <span className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-medium text-brand">
                             <AlertTriangle className="h-2.5 w-2.5" /> En retard
                           </span>
                         )}
@@ -452,12 +452,12 @@ function MaintenanceDetailDialog({
         {/* Actions */}
         <div className="flex flex-wrap gap-2">
           {r.status === "scheduled" && (
-            <Button size="sm" className="gap-1.5 bg-amber-600 hover:bg-amber-700" onClick={() => onStatusChange("in_progress")}>
+            <Button size="sm" className="gap-1.5 bg-warning hover:bg-warning/85" onClick={() => onStatusChange("in_progress")}>
               <Wrench className="h-3.5 w-3.5" /> Démarrer
             </Button>
           )}
           {(r.status === "scheduled" || r.status === "in_progress") && (
-            <Button size="sm" className="gap-1.5 bg-emerald-600 hover:bg-emerald-700" onClick={() => onStatusChange("completed")}>
+            <Button size="sm" className="gap-1.5 bg-success hover:bg-success" onClick={() => onStatusChange("completed")}>
               <CheckCircle2 className="h-3.5 w-3.5" /> Marquer terminée
             </Button>
           )}

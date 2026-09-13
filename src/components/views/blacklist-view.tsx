@@ -133,7 +133,7 @@ export function BlacklistView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <Ban className="h-6 w-6 text-red-500" />
+            <Ban className="h-6 w-6 text-brand" />
             Liste noire
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -142,21 +142,21 @@ export function BlacklistView() {
         </div>
         <Button
           onClick={() => setShowAddDialog(true)}
-          className="gap-2 bg-red-600 hover:bg-red-700 shadow-md shadow-red-600/25"
+          className="gap-2 bg-brand hover:bg-brand shadow-md shadow-red-600/25"
         >
           <Ban className="h-4 w-4" /> Ajouter à la liste noire
         </Button>
       </div>
 
       {/* Alerte */}
-      <Card className="border-red-200 bg-red-50/50 dark:border-red-900 dark:bg-red-950/20">
+      <Card className="border-brand-border bg-brand-soft">
         <CardContent className="flex items-start gap-3 p-4">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600 dark:text-red-400" />
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
           <div>
-            <p className="text-sm font-semibold text-red-900 dark:text-red-100">
+            <p className="text-sm font-semibold text-brand">
               Les clients sur liste noire ne peuvent pas effectuer de nouvelles réservations
             </p>
-            <p className="mt-1 text-xs text-red-700 dark:text-red-300">
+            <p className="mt-1 text-xs text-brand">
               Le motif du blacklist est enregistré pour traçabilité. Le déblocage est possible à tout moment avec confirmation.
             </p>
           </div>
@@ -185,7 +185,7 @@ export function BlacklistView() {
         </div>
       ) : clients.length === 0 ? (
         <Card className="p-12 text-center">
-          <UserCheck className="mx-auto mb-3 h-10 w-10 text-emerald-500/50" />
+          <UserCheck className="mx-auto mb-3 h-10 w-10 text-success" />
           <p className="text-sm font-medium">Aucun client sur liste noire</p>
           <p className="mt-1 text-xs text-muted-foreground">Tous les clients sont en règle</p>
         </Card>
@@ -203,7 +203,7 @@ export function BlacklistView() {
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Ban className="h-5 w-5 text-red-500" /> Ajouter à la liste noire
+                <Ban className="h-5 w-5 text-brand" /> Ajouter à la liste noire
               </DialogTitle>
               <DialogDescription>
                 Le client sélectionné ne pourra plus effectuer de réservations tant qu'il reste sur la liste noire.
@@ -245,7 +245,7 @@ export function BlacklistView() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowAddDialog(false)}>Annuler</Button>
-              <Button onClick={handleAddBlacklist} className="gap-1.5 bg-red-600 hover:bg-red-700">
+              <Button onClick={handleAddBlacklist} className="gap-1.5 bg-brand hover:bg-brand">
                 <Ban className="h-3.5 w-3.5" /> Confirmer le blocage
               </Button>
             </DialogFooter>
@@ -265,10 +265,10 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
 
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="border-red-200 dark:border-red-900/50">
+      <Card className="border-brand-border">
         <CardContent className="p-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-red-500 text-sm font-bold text-white">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -293,12 +293,12 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           </div>
 
           {/* Motif */}
-          <div className="mt-3 rounded-lg border border-red-200 bg-red-50/50 p-3 dark:border-red-900 dark:bg-red-950/20">
-            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-red-700 dark:text-red-300">
+          <div className="mt-3 rounded-lg border border-brand-border bg-brand-soft p-3">
+            <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wider text-brand">
               <Ban className="h-3 w-3" /> Motif du blocage
             </p>
-            <p className="mt-1 text-xs text-red-900 dark:text-red-100">{c.blacklistReason || "Non précisé"}</p>
-            <p className="mt-1 text-[10px] text-red-600/70 dark:text-red-400/70">
+            <p className="mt-1 text-xs text-brand">{c.blacklistReason || "Non précisé"}</p>
+            <p className="mt-1 text-[10px] text-brand/70/70">
               Depuis le {formatDate(c.updatedAt)}
             </p>
           </div>
@@ -314,7 +314,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           <Button
             variant="outline"
             size="sm"
-            className="mt-3 w-full gap-1.5 border-emerald-300 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-900 dark:text-emerald-400"
+            className="mt-3 w-full gap-1.5 border-success/30 text-success hover:bg-success/10 dark:border-success/30"
             onClick={onUnblock}
           >
             <Unlock className="h-3.5 w-3.5" /> Débloquer ce client
