@@ -32,7 +32,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
     <div
       onClick={onClick}
       className={cn(
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-all hover:shadow-lg hover:shadow-primary/5 hover:border-primary/30",
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.18)]",
         "flex flex-col"
       )}
     >
@@ -110,7 +110,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         <div className="mt-3 flex items-end justify-between">
           <div>
             <span className="text-xs text-muted-foreground">Tarif / jour HT</span>
-            <p className="text-lg font-bold text-primary">{formatNumber(vehicle.category.basePriceDay)} <span className="text-xs font-normal text-muted-foreground">MAD</span></p>
+            <p className="text-lg font-bold text-foreground">{formatNumber(vehicle.category.basePriceDay)} <span className="text-xs font-normal text-muted-foreground">MAD</span></p>
           </div>
           <div className="text-right text-xs text-muted-foreground">
             +TVA 20%

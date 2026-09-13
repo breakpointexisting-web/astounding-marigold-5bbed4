@@ -10,10 +10,10 @@ const buttonVariants = cva(
       variant: {
         // Encre — l'action structurante par défaut
         default:
-          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(26,23,18,0.2)] hover:bg-primary/90",
+          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(10,10,10,0.2)] hover:bg-primary/90",
         // Rouge signature — réservé aux CTA stratégiques
         brand:
-          "bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(143,20,20,0.28)] hover:bg-brand-hover focus-visible:ring-brand/40",
+          "bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(143,11,21,0.28)] hover:bg-brand-hover focus-visible:ring-brand/40",
         destructive:
           "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/30",
         outline:

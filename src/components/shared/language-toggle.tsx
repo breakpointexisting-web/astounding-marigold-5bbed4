@@ -14,9 +14,10 @@ export function LanguageToggle() {
       size="sm"
       onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
       className="gap-1.5 text-xs font-medium"
+      title={lang === "fr" ? "العربية" : "Français"}
     >
       <Languages className="h-4 w-4" />
-      {lang === "fr" ? "العربية" : "Français"}
+      <span className="hidden sm:inline">{lang === "fr" ? "العربية" : "Français"}</span>
     </Button>
   );
 }

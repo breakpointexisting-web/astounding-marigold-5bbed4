@@ -128,7 +128,7 @@ export default function DemoPage() {
               <img src="/logo-agence.png" alt="logo" className="h-full w-full object-cover" />
             </div>
             <div className="leading-tight">
-              <p className="font-serif text-sm font-semibold">Aperçu de conception</p>
+              <p className="text-sm font-bold">Aperçu de conception</p>
               <p className="text-[10px] text-muted-foreground">Données de démonstration · hors base de données</p>
             </div>
           </div>

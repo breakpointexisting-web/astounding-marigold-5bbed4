@@ -1,6 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "crypto";
+import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+
+/**
+ * Génère une référence de réservation unique : RES-AAAA-XXXXXX.
+ * Les 6 caractères hex (24 bits) rendent les collisions pratiquement
+ * impossibles, y compris avec les réservations créées par le site public
+ * (même table, même format). L'ancien format séquentiel (compteur + 1)
+ * provoquait des doublons en cas de création simultanée ou de suppression.
+ */
+function generateReference(): string {
+  const year = new Date().getFullYear();
+  const suffix = randomBytes(3).toString("hex").toUpperCase();
+  return `RES-${year}-${suffix}`;
+}
 
 // GET /api/reservations — Liste avec filtres
 export async function GET(req: NextRequest) {
@@ -76,37 +91,52 @@ export async function POST(req: NextRequest) {
   const totalTTC = subtotalHT + tvaAmount;
   const depositAmount = body.depositAmount ? parseInt(body.depositAmount) : Math.round(dailyPriceHT * 2);
 
-  // 5. Référence auto
-  const count = await db.reservation.count();
-  const reference = `RES-${new Date().getFullYear()}-${String(count + 1).padStart(4, "0")}`;
-
-  // 6. Création
-  const reservation = await db.reservation.create({
-    data: {
-      reference,
-      vehicleId: body.vehicleId,
-      clientId: body.clientId,
-      startDate,
-      endDate,
-      dailyPriceHT,
-      days,
-      subtotalHT,
-      tvaRate,
-      tvaAmount,
-      totalTTC,
-      depositAmount,
-      status: body.status || "confirmed",
-      paymentMethod: body.paymentMethod || null,
-      paymentStatus: body.paymentStatus || "unpaid",
-      paidAmount: body.paidAmount ? parseInt(body.paidAmount) : 0,
-      mileageLimit: body.mileageLimit ? parseInt(body.mileageLimit) : null,
-      options: body.options || null,
-    },
-    include: {
-      vehicle: { include: { category: true } },
-      client: true,
-    },
-  });
+  // 5. Référence auto + création (avec retry sur collision extrêmement rare)
+  let reservation: Awaited<ReturnType<typeof db.reservation.create>> | undefined;
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const reference = generateReference();
+    try {
+      reservation = await db.reservation.create({
+        data: {
+          reference,
+          vehicleId: body.vehicleId,
+          clientId: body.clientId,
+          startDate,
+          endDate,
+          dailyPriceHT,
+          days,
+          subtotalHT,
+          tvaRate,
+          tvaAmount,
+          totalTTC,
+          depositAmount,
+          status: body.status || "confirmed",
+          paymentMethod: body.paymentMethod || null,
+          paymentStatus: body.paymentStatus || "unpaid",
+          paidAmount: body.paidAmount ? parseInt(body.paidAmount) : 0,
+          mileageLimit: body.mileageLimit ? parseInt(body.mileageLimit) : null,
+          options: body.options || null,
+        },
+        include: {
+          vehicle: { include: { category: true } },
+          client: true,
+        },
+      });
+      break;
+    } catch (e) {
+      // P2002 = violation de contrainte unique sur `reference` → on régénère.
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+        continue;
+      }
+      throw e;
+    }
+  }
+  if (!reservation) {
+    return NextResponse.json(
+      { error: "Impossible de générer une référence unique. Réessayez." },
+      { status: 500 }
+    );
+  }
 
   // Si la réservation est "active" et qu'on a un statut, on met à jour le véhicule
   if (reservation.status === "active") {

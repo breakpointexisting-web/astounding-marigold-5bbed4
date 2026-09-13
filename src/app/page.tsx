@@ -14,15 +14,7 @@ import {
   Bell,
   Search,
   Plus,
-  TrendingUp,
-  TrendingDown,
-  Wallet,
   Percent,
-  CircleDot,
-  ArrowUpRight,
-  ArrowDownRight,
-  Clock,
-  AlertTriangle,
   ChevronRight,
   FileText,
   Ban,
@@ -32,7 +24,6 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,7 +31,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Toaster } from "@/components/ui/sonner";
-import { sonnerToast } from "@/lib/sonner-util";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { VehiclesView } from "@/components/views/vehicles-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -150,6 +140,8 @@ export default function Home() {
     .join("")
     .toUpperCase();
 
+  const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
+
   return (
     <div className="flex min-h-screen bg-background">
       {/* Sidebar mobile overlay */}
@@ -160,47 +152,51 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
           />
         )}
       </AnimatePresence>
 
-      {/* Sidebar */}
+      {/* Sidebar — graphite profond, présence de marque forte */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-[288px] flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-[272px] flex-col bg-sidebar transition-transform duration-300 lg:translate-x-0",
           sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {/* Logo */}
-        <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
+        <div className="flex h-16 shrink-0 items-center justify-between px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-ink/10 bg-white shadow-[0_1px_2px_rgba(26,23,18,0.15)]">
-              <img src="/logo-agence.png" alt="AHMED-RED-CARS" className="h-full w-full object-cover" />
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(0,0,0,0.3)]">
+              <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div>
-              <h1 className="font-serif text-[15px] font-semibold leading-tight tracking-tight">AHMED-RED-CARS</h1>
-              <p className="text-[10px] tracking-wide text-muted-foreground">Agence de location · Maroc</p>
+              <h1 className="text-[13px] font-extrabold leading-tight tracking-tight text-sidebar-primary-foreground">
+                AHMED<span className="text-brand"> RED </span>CARS
+              </h1>
+              <p className="text-[9.5px] font-medium tracking-wide text-sidebar-foreground/70">Agence de location · Maroc</p>
             </div>
           </div>
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <X className="h-4 w-4" />
           </Button>
         </div>
 
+        <div className="h-px shrink-0 bg-sidebar-border" />
+
         {/* Navigation — grouped premium */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin">
           {(() => {
             const groups: string[] = [];
             NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
-            return groups.map((group) => (
-              <div key={group} className="mb-1">
-                <p className="px-3 pb-1.5 pt-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground/60">{t(group)}</p>
+            return groups.map((group, gi) => (
+              <div key={group} className={cn(gi > 0 && "mt-1 border-t border-sidebar-border pt-4", "mb-1")}>
+                <p className="px-3 pb-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-sidebar-foreground/45">{t(group)}</p>
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
                   const Icon = item.icon;
                   const isActive = effectiveTab === item.id;
@@ -209,7 +205,7 @@ export default function Home() {
                       key={item.id}
                       onClick={() => handleNavigate(item.id)}
                       className={cn(
-                        "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-all duration-200",
+                        "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[13.5px] font-semibold transition-all duration-150",
                         isActive
                           ? "bg-sidebar-accent text-sidebar-accent-foreground"
                           : "text-sidebar-foreground hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
@@ -222,12 +218,12 @@ export default function Home() {
                           isActive ? "opacity-100" : "opacity-0"
                         )}
                       />
-                      <Icon className={cn("h-[18px] w-[18px] transition-colors", isActive ? "text-brand" : "text-muted-foreground group-hover:text-sidebar-accent-foreground")} />
+                      <Icon className={cn("h-[17px] w-[17px] transition-colors", isActive ? "text-brand" : "text-sidebar-foreground/70 group-hover:text-sidebar-accent-foreground")} />
                       <span className="flex-1 text-left">{t(item.labelKey)}</span>
                       {item.id === "maintenance" && alertsCount > 0 && (
                         <span className={cn(
                           "rounded-full px-1.5 py-0.5 text-[10px] font-bold",
-                          isActive ? "bg-brand/15 text-brand" : "bg-destructive/12 text-destructive"
+                          isActive ? "bg-brand/20 text-brand" : "bg-brand text-brand-foreground"
                         )}>{alertsCount}</span>
                       )}
                     </button>
@@ -239,13 +235,13 @@ export default function Home() {
         </nav>
 
         {/* Bandeau réglementaire */}
-        <div className="border-t border-sidebar-border p-4">
-          <div className="rounded-lg border border-sidebar-border bg-sidebar-accent/60 p-3">
+        <div className="shrink-0 border-t border-sidebar-border p-4">
+          <div className="rounded-lg bg-sidebar-accent/70 p-3">
             <div className="flex items-center gap-2">
-              <Percent className="h-4 w-4 text-brand" />
-              <span className="text-xs font-medium text-muted-foreground">TVA Maroc 20%</span>
+              <Percent className="h-3.5 w-3.5 text-brand" />
+              <span className="text-[11px] font-bold text-sidebar-accent-foreground">TVA Maroc 20%</span>
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted-foreground">
+            <p className="mt-1 text-[10.5px] leading-relaxed text-sidebar-foreground/60">
               Conformité fiscale appliquée automatiquement sur toutes les facturations.
             </p>
           </div>
@@ -253,7 +249,7 @@ export default function Home() {
       </aside>
 
       {/* Main content */}
-      <div className="flex min-h-screen flex-1 flex-col overflow-hidden lg:overflow-visible lg:pl-72">
+      <div className="flex min-h-screen flex-1 flex-col overflow-hidden lg:overflow-visible lg:pl-[272px]">
         {/* Top bar */}
         <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/80 bg-card/90 px-4 backdrop-blur-md lg:px-6">
           <Button
@@ -265,15 +261,22 @@ export default function Home() {
             <Menu className="h-5 w-5" />
           </Button>
 
-          <div className="relative hidden flex-1 max-w-md md:block">
+          {/* Fil d'ariane discret — desktop uniquement */}
+          <div className="hidden items-center gap-1.5 text-sm text-muted-foreground lg:flex">
+            <span className="font-medium text-foreground/70">AHMED RED CARS</span>
+            <ChevronRight className="h-3.5 w-3.5" />
+            <span className="font-semibold text-foreground">{activeLabel}</span>
+          </div>
+
+          <div className="relative hidden max-w-md flex-1 md:block lg:ml-4">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Rechercher véhicule, client, réservation..."
-              className="pl-9 bg-sidebar"
+              className="pl-9 bg-muted/60 border-transparent focus-visible:bg-background"
             />
           </div>
 
-          <div className="flex flex-1 items-center justify-end gap-2 md:flex-none">
+          <div className="flex flex-1 items-center justify-end gap-1.5 md:flex-none">
             {perms?.canView.includes("maintenance") && (
               <Button variant="ghost" size="icon" className="relative" onClick={() => handleNavigate("maintenance")}>
                 <Bell className="h-4 w-4" />
@@ -294,12 +297,12 @@ export default function Home() {
             {/* Menu utilisateur */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-1.5 transition-colors hover:bg-accent">
+                <button className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 transition-colors hover:bg-accent">
                   <div className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-primary-foreground">
                     {userInitials}
                   </div>
                   <div className="hidden sm:block text-left">
-                    <p className="text-xs font-medium leading-tight">{user.name}</p>
+                    <p className="text-xs font-semibold leading-tight">{user.name}</p>
                     <p className="text-[10px] text-muted-foreground">
                       {perms?.label} · {user.agency || "Casablanca"}
                     </p>
@@ -309,10 +312,10 @@ export default function Home() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>
                   <div className="flex flex-col gap-1">
-                    <span className="text-sm font-medium">{user.name}</span>
+                    <span className="text-sm font-semibold">{user.name}</span>
                     <span className="text-xs font-normal text-muted-foreground">{user.email}</span>
-                    <span className={cn("mt-1 inline-flex w-fit rounded-full px-2 py-0.5 text-[10px] font-medium", perms?.color)}>
-                      <ShieldCheck className="mr-1 h-3 w-3" />
+                    <span className={cn("mt-1 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium", perms?.color)}>
+                      <ShieldCheck className="h-3 w-3" />
                       {perms?.label}
                     </span>
                   </div>
@@ -327,10 +330,10 @@ export default function Home() {
           <AnimatePresence mode="wait">
             <motion.div
               key={effectiveTab}
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.2 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.18 }}
             >
               {effectiveTab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
               {effectiveTab === "vehicles" && <VehiclesView />}
@@ -348,53 +351,59 @@ export default function Home() {
 
         {/* Footer — desktop only */}
         <footer className="hidden lg:block border-t border-border bg-card/50 px-6 py-4 text-center text-xs text-muted-foreground">
-          AHMED-RED-CARS · {t("nav.tva")}
+          AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>
 
       {/* === Bottom Navigation — Mobile only === */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-border bg-card/95 backdrop-blur-md lg:hidden">
+      <nav
+        className="fixed bottom-0 left-0 right-0 z-40 flex h-[64px] items-stretch justify-around border-t border-border bg-card/95 backdrop-blur-md lg:hidden"
+        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+      >
         <button
           onClick={() => handleNavigate("dashboard")}
-          className={cn("flex flex-col items-center gap-0.5 px-2", effectiveTab === "dashboard" ? "text-primary" : "text-muted-foreground")}
+          className={cn("flex min-w-[64px] flex-col items-center justify-center gap-1 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand" : "text-muted-foreground")}
         >
-          <LayoutDashboard className="h-5 w-5" />
-          <span className="text-[9px] font-medium">{t("nav.dashboard")}</span>
+          <LayoutDashboard className="h-5 w-5" strokeWidth={effectiveTab === "dashboard" ? 2.4 : 2} />
+          <span className="text-[10px] font-semibold">{t("nav.dashboard")}</span>
         </button>
         {perms?.canView.includes("vehicles") && (
           <button
             onClick={() => handleNavigate("vehicles")}
-            className={cn("flex flex-col items-center gap-0.5 px-2", effectiveTab === "vehicles" ? "text-primary" : "text-muted-foreground")}
+            className={cn("flex min-w-[64px] flex-col items-center justify-center gap-1 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand" : "text-muted-foreground")}
           >
-            <Car className="h-5 w-5" />
-            <span className="text-[9px] font-medium">{t("nav.fleet")}</span>
+            <Car className="h-5 w-5" strokeWidth={effectiveTab === "vehicles" ? 2.4 : 2} />
+            <span className="text-[10px] font-semibold">{t("nav.fleet")}</span>
           </button>
         )}
-        {/* Central + button */}
+        {/* Central + button — véritable action principale */}
+        {perms?.canView.includes("reservations") && (
+          <div className="flex min-w-[64px] flex-col items-center justify-center px-2">
+            <button
+              onClick={() => handleNavigate("reservations")}
+              aria-label="Nouvelle réservation"
+              className="flex h-[52px] w-[52px] -mt-6 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-[0_6px_16px_-4px_rgba(200,16,30,0.55)] ring-4 ring-background transition-transform active:scale-95"
+            >
+              <Plus className="h-6 w-6" strokeWidth={2.5} />
+            </button>
+          </div>
+        )}
         {perms?.canView.includes("reservations") && (
           <button
             onClick={() => handleNavigate("reservations")}
-            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-[0_4px_12px_-2px_rgba(194,33,33,0.5)]"
+            className={cn("flex min-w-[64px] flex-col items-center justify-center gap-1 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand" : "text-muted-foreground")}
           >
-            <Plus className="h-6 w-6" />
-          </button>
-        )}
-        {perms?.canView.includes("reservations") && (
-          <button
-            onClick={() => handleNavigate("reservations")}
-            className={cn("flex flex-col items-center gap-0.5 px-2", effectiveTab === "reservations" ? "text-primary" : "text-muted-foreground")}
-          >
-            <CalendarCheck className="h-5 w-5" />
-            <span className="text-[9px] font-medium">{t("nav.reservations")}</span>
+            <CalendarCheck className="h-5 w-5" strokeWidth={effectiveTab === "reservations" ? 2.4 : 2} />
+            <span className="text-[10px] font-semibold">{t("nav.reservations")}</span>
           </button>
         )}
         {/* More menu */}
         <button
           onClick={() => setSidebarOpen(true)}
-          className="flex flex-col items-center gap-0.5 px-2 text-muted-foreground"
+          className="flex min-w-[64px] flex-col items-center justify-center gap-1 px-2 text-muted-foreground"
         >
           <Menu className="h-5 w-5" />
-          <span className="text-[9px] font-medium">Plus</span>
+          <span className="text-[10px] font-semibold">Plus</span>
         </button>
       </nav>
 

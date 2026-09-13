@@ -148,11 +148,37 @@ export function VehiclesView() {
             setEditingVehicle(null);
             setShowForm(true);
           }}
-          className="gap-2 bg-gradient-primary shadow-md shadow-primary/25"
+          className="gap-2"
+          variant="brand"
         >
           <Plus className="h-4 w-4" /> Ajouter un véhicule
         </Button>
       </div>
+
+      {/* Bandeau statuts — vue d'ensemble rapide, cliquable pour filtrer */}
+      {!loading && vehicles.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(VEHICLE_STATUS).map(([k, v]) => {
+            const count = vehicles.filter((veh) => veh.status === k).length;
+            if (count === 0 && statusFilter !== k) return null;
+            const active = statusFilter === k;
+            return (
+              <button
+                key={k}
+                onClick={() => setStatusFilter(active ? "all" : k)}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-muted/60"
+                )}
+              >
+                <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-background" : v.dot)} />
+                {v.label}
+                <span className={cn("font-semibold", active ? "text-background/80" : "text-muted-foreground")}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Filtres */}
       <Card className="p-4">
@@ -298,8 +324,8 @@ function VehicleDetailDialog({
         </div>
 
         <Tabs defaultValue="info" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="info">Informations</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-4 [&>*]:px-1 [&>*]:text-[11px] sm:[&>*]:px-3 sm:[&>*]:text-sm">
+            <TabsTrigger value="info">Infos</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
             <TabsTrigger value="expenses">Dépenses</TabsTrigger>
             <TabsTrigger value="history">Historique</TabsTrigger>
@@ -517,8 +543,8 @@ function VehicleDetailDialog({
                     vehicle.lastAdBlueFillMileage && (vehicle.mileage - vehicle.lastAdBlueFillMileage) >= (vehicle.adBlueIntervalKm || 10000)
                       ? "border-brand-border bg-brand-soft dark:border-brand/40 dark:bg-brand-soft/30"
                       : vehicle.lastAdBlueFillMileage && ((vehicle.adBlueIntervalKm || 10000) - (vehicle.mileage - vehicle.lastAdBlueFillMileage)) <= 500
-                      ? "border-warning/30 bg-warning/10 dark:border-warning/30 dark:bg-warning/15/30"
-                      : "border-success/25 bg-success/10/30 dark:border-success/30 dark:bg-success/15/10"
+                      ? "border-warning/30 bg-warning/10 dark:border-warning/30 dark:bg-warning/15"
+                      : "border-success/25 bg-success/10 dark:border-success/30 dark:bg-success/15"
                   )}>
                     <p className="text-[10px] uppercase text-muted-foreground">Reste avant seuil</p>
                     {(() => {
@@ -783,7 +809,7 @@ function VehicleFormDialog({
           {/* AdBlue (si véhicule diesel) */}
           <div className="rounded-lg border border-info/25 bg-info/10 p-3 space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-info">Configuration AdBlue (véhicules diesel)</p>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="hasAdBlue" className="text-xs">AdBlue actif</Label>
                 <select id="hasAdBlue" name="hasAdBlue" className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
@@ -819,7 +845,7 @@ function VehicleFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+            <Button type="submit" disabled={saving} variant="brand">
               {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Ajouter"}
             </Button>
           </DialogFooter>
@@ -946,8 +972,8 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
   return (
     <div className="space-y-4">
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
-        <div className="rounded-lg border border-border p-3">
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        <div className="rounded-lg border border-border p-2.5 sm:p-3">
           <p className="text-[10px] uppercase text-muted-foreground">Total dépenses HT</p>
           <p className="mt-1 text-lg font-bold text-brand">{formatMAD(stats.totalHT)}</p>
         </div>

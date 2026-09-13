@@ -169,11 +169,36 @@ export function ReservationsView() {
         </div>
         <Button
           onClick={() => { setEditing(null); setShowForm(true); }}
-          className="gap-2 bg-gradient-primary shadow-md shadow-primary/25"
+          className="gap-2"
+          variant="brand"
         >
           <Plus className="h-4 w-4" /> Nouvelle réservation
         </Button>
       </div>
+
+      {/* Bandeau statuts — vue d'ensemble rapide, cliquable pour filtrer */}
+      {!loading && reservations.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {Object.entries(RESERVATION_STATUS).map(([k, v]) => {
+            const count = reservations.filter((r) => r.status === k).length;
+            if (count === 0 && statusFilter !== k) return null;
+            const active = statusFilter === k;
+            return (
+              <button
+                key={k}
+                onClick={() => setStatusFilter(active ? "all" : k)}
+                className={cn(
+                  "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-muted/60"
+                )}
+              >
+                {v.label}
+                <span className={cn("font-semibold", active ? "text-background/80" : "text-muted-foreground")}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Filtres */}
       <Card className="p-4">
@@ -260,7 +285,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
       initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <Card className="cursor-pointer transition-all hover:shadow-md hover:shadow-primary/5 hover:border-primary/30" onClick={onClick}>
+      <Card className="cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]" onClick={onClick}>
         <CardContent className="flex items-center gap-4 p-4">
           {/* Véhicule avatar */}
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-white font-bold" style={{ background: getBrandGradient(r.vehicle.brand) }}>
@@ -269,7 +294,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
 
           {/* Infos */}
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
               <span className="font-mono text-sm font-semibold">{r.reference}</span>
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
@@ -757,7 +782,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-success/30 text-success hover:bg-success/10 dark:hover:bg-success/15/30"
+            className="gap-1.5 border-success/30 text-success hover:bg-success/10 dark:hover:bg-success/15"
             onClick={async () => {
               const res = await fetch("/api/invoices/from-reservation", {
                 method: "POST",
@@ -780,7 +805,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-warning/30 text-warning hover:bg-warning/10 dark:hover:bg-warning/15/30"
+              className="gap-1.5 border-warning/30 text-warning hover:bg-warning/10 dark:hover:bg-warning/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
             >
               <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (prise)
@@ -791,7 +816,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15/30"
+              className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
             >
               <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (retour)
