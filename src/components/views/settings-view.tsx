@@ -233,7 +233,7 @@ function UsersTab() {
         {users.map((user) => {
           const role = ROLE_LABELS[user.role] || { label: user.role, color: "bg-muted text-muted-foreground" };
           return (
-            <Card key={user.id} className="hover:shadow-md transition-shadow">
+            <Card key={user.id} className="transition-colors hover:bg-muted/30">
               <CardContent className="flex items-center gap-3 p-4">
                 <div className={cn(
                   "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold",
