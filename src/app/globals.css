@@ -4,24 +4,25 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   AHMED-RED-CARS — SYSTÈME VISUEL PROPRIÉTAIRE
-   « Marine · Champagne · Rouge »
+   AHMED RED CARS — SYSTÈME VISUEL PROPRIÉTAIRE
    ------------------------------------------------------------
-   Direction artistique : l'identité d'origine (navy + champagne),
-   enfin systématisée — surfaces hiérarchisées, thème sombre réel,
-   focus visible, chiffres tabulaires, statuts assourdis.
+   Direction artistique : automobile premium marocaine.
+   Noir / Graphite / Charbon comme structure, Ivoire / Blanc chaud
+   comme matière et lumière, Rouge Automotive comme signature rare.
 
-   - Le MARINE porte la structure et la lecture.
-   - Le CHAMPAGNE porte la lumière et les accents chauds.
-   - Le ROUGE est une signature : rare, précis, jamais décoratif.
+   Principes :
+   - Le NOIR/GRAPHITE porte la structure, le texte, la sidebar.
+   - L'IVOIRE/BLANC CHAUD porte la lumière, l'espace, le confort.
+   - Le ROUGE est un accent stratégique : CTA, actif, critique. Jamais
+     une couleur de fond, jamais un texte courant, jamais partout.
 
-   Aucun token n'est une valeur « trouvée » : chaque teinte est
-   ajustée (chauffée ou désaturée) pour appartenir à la même famille.
+   Le premium vient des proportions, de l'espace et de la précision —
+   pas des dégradés, du glow ou des ombres spectaculaires.
    ============================================================ */
 
 @theme inline {
-  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-serif: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
   /* === Surfaces === */
@@ -32,7 +33,10 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
 
-  /* === Marine (primaire) === */
+  /* === Structure (noir / graphite) === */
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -42,7 +46,7 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
 
-  /* === Signature rouge === */
+  /* === Signature rouge automobile === */
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-deep: var(--brand-deep);
@@ -50,7 +54,7 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-border: var(--brand-border);
 
-  /* === Champagne (accent neutre chaud) === */
+  /* === Neutre chaud (taupe) — variation discrète, jamais dorée === */
   --color-brass: var(--brass);
   --color-brass-soft: var(--brass-soft);
 
@@ -86,170 +90,163 @@
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
 
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 5px);
+  --radius-md: calc(var(--radius) - 3px);
   --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
-  --radius-2xl: calc(var(--radius) + 12px);
+  --radius-xl: calc(var(--radius) + 5px);
+  --radius-2xl: calc(var(--radius) + 10px);
 }
 
 /* ============================================================
-   THÈME CLAIR — marine profond, surfaces claires, champagne
+   THÈME CLAIR — ivoire chaleureux, structure graphite, rouge rare
    ============================================================ */
 :root {
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  /* Marine (la couleur structurelle — jamais un noir neutre) */
-  --ink: #0f172a;
-  --ink-soft: #1e293b;
-  --ink-mute: #475569;
+  /* Structure (noir chauffé — jamais un noir neutre plat) */
+  --ink: #0a0a0a;
+  --ink-soft: #171717;
+  --ink-mute: #52525b;
 
-  /* Surfaces claires (froides, à peine teintées) */
-  --paper: #f4f6f9;
+  /* Surfaces claires — ivoire / blanc chaud, jamais un blanc froid */
+  --paper: #f7f4ee;
   --paper-raised: #ffffff;
-  --paper-deep: #eef1f6;
+  --paper-deep: #f0ece2;
 
-  /* Champagne — lumière chaude, jamais « or » criard */
-  --champagne: #b8a99a;
-  --champagne-light: #c9bdb0;
+  /* Signature rouge automobile — accent stratégique, disciplinée */
+  --brand: #c8101e;
+  --brand-hover: #a80d19;
+  --brand-deep: #8f0b15;
+  --brand-foreground: #fff6f6;
+  --brand-soft: #fbe7e8;
+  --brand-border: #f0c2c5;
 
-  /* Signature rouge — carmin profond, digne */
-  --brand: #b3202b;
-  --brand-hover: #991a24;
-  --brand-deep: #7a151d;
-  --brand-foreground: #fff5f6;
-  --brand-soft: #f9e8e9;
-  --brand-border: #ecc6c9;
-
-  /* Champagne foncé (bronze) — pour les accents texte lisibles */
-  --brass: #8a6d3b;
-  --brass-soft: #f0e8d4;
+  /* Neutre chaud (taupe) — pour une seule nuance de statut secondaire */
+  --brass: #7a6f5d;
+  --brass-soft: #efe9dd;
 
   /* Surfaces */
   --background: var(--paper);
-  --foreground: #0f172a;
+  --foreground: #171717;
   --card: var(--paper-raised);
-  --card-foreground: #0f172a;
+  --card-foreground: #171717;
   --popover: var(--paper-raised);
-  --popover-foreground: #0f172a;
+  --popover-foreground: #171717;
 
   --primary: var(--ink);
-  --primary-foreground: #f4f6f9;
+  --primary-foreground: #faf9f6;
   --secondary: var(--paper-deep);
-  --secondary-foreground: #0f172a;
-  --muted: #f0f3f8;
-  --muted-foreground: #64748b;
-  --accent: #f0e8d4;
-  --accent-foreground: #3f3629;
+  --secondary-foreground: #171717;
+  --muted: #f1ede4;
+  --muted-foreground: #6b6b64;
+  --accent: #ece5d5;
+  --accent-foreground: #262220;
 
-  /* Lignes */
-  --border: #e7e2d6;
-  --input: #d9d2c4;
-  --ring: var(--champagne);
+  /* Lignes — cheveux discrets */
+  --border: #e6e0d3;
+  --input: #d9d1bf;
+  --ring: var(--brand);
 
-  /* Sémantique — assourdi pour rester dans la famille marine */
-  --success: #047857;
-  --success-foreground: #f0fdf7;
-  --warning: #b45309;
+  /* Sémantique — assourdie, jamais criarde */
+  --success: #0a7a4c;
+  --success-foreground: #f0fdf6;
+  --warning: #a3610a;
   --warning-foreground: #fdf6ec;
-  --info: #0369a1;
+  --info: #1f5f8f;
   --info-foreground: #f0f7fc;
-  --destructive: #b91c1c;
+  --destructive: #b1121e;
   --destructive-foreground: #fff5f5;
 
-  /* Sidebar */
-  --sidebar: #ffffff;
-  --sidebar-foreground: #64748b;
-  --sidebar-primary: #0f172a;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f1f5f9;
-  --sidebar-accent-foreground: #0f172a;
-  --sidebar-border: #e2e8f0;
-  --sidebar-ring: var(--champagne);
+  /* Sidebar — graphite profond, jamais un bleu nuit */
+  --sidebar: #0f0e0d;
+  --sidebar-foreground: #a8a29a;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1c1a17;
+  --sidebar-accent-foreground: #faf9f6;
+  --sidebar-border: #262320;
+  --sidebar-ring: var(--brand);
 
-  /* Graphiques — marine, rouge, champagne, sémantique */
-  --chart-1: #0f172a;
-  --chart-2: #b3202b;
-  --chart-3: #8a6d3b;
-  --chart-4: #047857;
-  --chart-5: #0369a1;
+  /* Graphiques — structure + rouge + neutres sémantiques */
+  --chart-1: #171717;
+  --chart-2: #c8101e;
+  --chart-3: #7a6f5d;
+  --chart-4: #0a7a4c;
+  --chart-5: #1f5f8f;
 
-  /* Ombres — teintées marine (froid), jamais de gris neutre */
-  --shadow-2xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
-  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
-  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.07), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
-  --shadow-md: 0 8px 16px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
-  --shadow-lg: 0 18px 32px -12px rgba(15, 23, 42, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
+  /* Ombres — chauffées noir, très discrètes (précision > effet) */
+  --shadow-2xs: 0 1px 2px 0 rgba(10, 10, 10, 0.04);
+  --shadow-xs: 0 1px 2px 0 rgba(10, 10, 10, 0.05), 0 1px 3px 0 rgba(10, 10, 10, 0.03);
+  --shadow-sm: 0 1px 3px 0 rgba(10, 10, 10, 0.06), 0 1px 2px -1px rgba(10, 10, 10, 0.04);
+  --shadow-md: 0 8px 16px -8px rgba(10, 10, 10, 0.1), 0 2px 6px -2px rgba(10, 10, 10, 0.05);
+  --shadow-lg: 0 16px 32px -14px rgba(10, 10, 10, 0.16), 0 4px 12px -4px rgba(10, 10, 10, 0.07);
 }
 
 /* ============================================================
-   THÈME SOMBRE — bleu nuit marine (cohérent avec l'identité)
+   THÈME SOMBRE — noir/graphite véritable, rouge éclairci
    ============================================================ */
 .dark {
-  --ink: #e2e8f0;
-  --ink-soft: #cbd5e1;
-  --ink-mute: #8fa3b8;
+  --ink: #f5f5f4;
+  --ink-soft: #e7e5e4;
+  --ink-mute: #a8a29a;
 
-  --paper: #0a1322;
-  --paper-raised: #101c30;
-  --paper-deep: #16243a;
+  --paper: #0a0a0a;
+  --paper-raised: #141312;
+  --paper-deep: #1c1a18;
 
-  --champagne: #c9bdb0;
-  --champagne-light: #b8a99a;
+  --brand: #e8384a;
+  --brand-hover: #ef5566;
+  --brand-deep: #c8101e;
+  --brand-foreground: #1a0506;
+  --brand-soft: #331014;
+  --brand-border: #5c1c22;
 
-  --brand: #e05555;
-  --brand-hover: #e86a6a;
-  --brand-deep: #c23b3b;
-  --brand-foreground: #1c0a0a;
-  --brand-soft: #3a171b;
-  --brand-border: #5c2428;
-
-  --brass: #c9bdb0;
-  --brass-soft: #2a2418;
+  --brass: #b3a68f;
+  --brass-soft: #26221a;
 
   --background: var(--paper);
-  --foreground: #e2e8f0;
+  --foreground: #f5f5f4;
   --card: var(--paper-raised);
-  --card-foreground: #e2e8f0;
-  --popover: #14213a;
-  --popover-foreground: #e2e8f0;
+  --card-foreground: #f5f5f4;
+  --popover: #18100f;
+  --popover-foreground: #f5f5f4;
 
-  --primary: #e2e8f0;
-  --primary-foreground: #0a1322;
+  --primary: #f5f5f4;
+  --primary-foreground: #0a0a0a;
   --secondary: var(--paper-deep);
-  --secondary-foreground: #e2e8f0;
-  --muted: #132036;
-  --muted-foreground: #8fa3b8;
-  --accent: #1a2840;
-  --accent-foreground: #eef2f7;
+  --secondary-foreground: #f5f5f4;
+  --muted: #1c1a18;
+  --muted-foreground: #a8a29a;
+  --accent: #221e1a;
+  --accent-foreground: #f7f4ee;
 
-  --border: #23334d;
-  --input: #2c3f5c;
-  --ring: var(--champagne);
+  --border: #262320;
+  --input: #322d27;
+  --ring: var(--brand);
 
-  --success: #34a877;
+  --success: #37b579;
   --success-foreground: #06251a;
-  --warning: #e0a455;
+  --warning: #dc9a4c;
   --warning-foreground: #2a1c08;
-  --info: #5ea8d6;
+  --info: #6bb1e0;
   --info-foreground: #081520;
-  --destructive: #e06666;
+  --destructive: #e8535f;
   --destructive-foreground: #1c0a0a;
 
-  --sidebar: #0a1322;
-  --sidebar-foreground: #8fa3b8;
-  --sidebar-primary: #e2e8f0;
-  --sidebar-primary-foreground: #0a1322;
-  --sidebar-accent: #14213a;
-  --sidebar-accent-foreground: #eef2f7;
-  --sidebar-border: #1d2a40;
-  --sidebar-ring: var(--champagne);
+  --sidebar: #050505;
+  --sidebar-foreground: #a8a29a;
+  --sidebar-primary: #f5f5f4;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #161412;
+  --sidebar-accent-foreground: #f7f4ee;
+  --sidebar-border: #1e1c19;
+  --sidebar-ring: var(--brand);
 
-  --chart-1: #e2e8f0;
-  --chart-2: #e05555;
-  --chart-3: #c9bdb0;
-  --chart-4: #34a877;
-  --chart-5: #5ea8d6;
+  --chart-1: #f5f5f4;
+  --chart-2: #e8384a;
+  --chart-3: #b3a68f;
+  --chart-4: #37b579;
+  --chart-5: #6bb1e0;
 
   --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
@@ -278,36 +275,35 @@
     letter-spacing: -0.011em;
   }
 
-  /* La typographie est une composante de l'identité : les titres
-     basculent en Fraunces (serif éditorial) pour une présence forte
-     et élégante, tandis que le corps reste en Instrument Sans. */
+  /* Hiérarchie typographique disciplinée — une seule famille (Manrope),
+     la distinction se fait par le poids et l'espacement, pas par un
+     changement de police. Les titres sont forts, denses, sans fioriture. */
   h1 {
-    font-family: var(--font-serif);
-    font-weight: 620;
-    font-size: 1.875rem;
-    line-height: 1.1;
-    letter-spacing: -0.025em;
-    font-variation-settings: "SOFT" 40, "WONK" 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.028em;
   }
   h2 {
-    font-family: var(--font-serif);
-    font-weight: 620;
-    font-size: 1.4rem;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
+    font-family: var(--font-display);
+    font-weight: 750;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
   }
   h3 {
-    font-family: var(--font-serif);
-    font-weight: 600;
-    font-size: 1.02rem;
-    line-height: 1.3;
-    letter-spacing: -0.012em;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.975rem;
+    line-height: 1.35;
+    letter-spacing: -0.014em;
   }
   h4 {
-    font-size: 0.72rem;
-    font-weight: 650;
+    font-size: 0.6875rem;
+    font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.13em;
     color: var(--muted-foreground);
   }
 
@@ -318,7 +314,7 @@
 
   label {
     color: var(--ink-mute);
-    font-weight: 550;
+    font-weight: 600;
     font-size: 0.8125rem;
   }
 
@@ -331,20 +327,20 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--brand) 20%, transparent);
+    background: color-mix(in srgb, var(--brand) 18%, transparent);
     color: var(--ink);
   }
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, var(--ink) 20%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 18%, transparent);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in srgb, var(--brand) 40%, transparent);
+    background-color: color-mix(in srgb, var(--brand) 35%, transparent);
     background-clip: padding-box;
   }
 }
@@ -352,10 +348,10 @@
 /* ============================================================
    UTILITAIRES PROPRIÉTAIRES
    (noms conservés pour compatibilité avec les vues existantes,
-    redéfinis selon la direction Marine · Champagne)
+    redéfinis selon la direction Ivoire · Graphite · Rouge)
    ============================================================ */
 @layer utilities {
-  /* Bouton / surface « marine » : à plat, avec un liseré supérieur
+  /* Surface « structure » : à plat, avec un liseré supérieur
      imperceptible — la profondeur vient de la matière, pas du dégradé. */
   .bg-gradient-primary {
     background-color: var(--ink);
@@ -363,7 +359,7 @@
   }
   .dark .bg-gradient-primary {
     background-color: var(--ink);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #000 20%, transparent);
   }
 
   /* Surface douce pour cartes & vignettes */
@@ -373,7 +369,7 @@
   }
   .dark .bg-gradient-primary-soft {
     background-color: var(--paper-deep);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 5%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 6%, transparent);
   }
 
   .bg-gradient-gold { background-color: var(--brass-soft); }
@@ -383,17 +379,22 @@
 
   .glow-gold {
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--champagne) 25%, transparent),
-      0 12px 28px -12px color-mix(in srgb, var(--ink) 28%, transparent);
+      0 0 0 1px color-mix(in srgb, var(--brass) 25%, transparent),
+      0 12px 28px -12px color-mix(in srgb, var(--ink) 25%, transparent);
   }
 
-  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 20%, transparent) transparent; }
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
   .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--brand) 40%, transparent); }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 999px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--brand) 35%, transparent); }
 
   .focus-ring {
     @apply outline-none ring-2 ring-ring/40 ring-offset-2 ring-offset-background;
+  }
+
+  /* Liseré rouge de marque — signature unique, jamais dupliquée */
+  .brand-rule {
+    background-color: var(--brand);
   }
 }
