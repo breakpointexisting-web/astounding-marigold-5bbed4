@@ -64,32 +64,32 @@ export async function GET(
   const now = new Date();
 
   // ============ HEADER ============
-  doc.rect(0, 0, pageWidth, 90).fill("#1f2937");
+  doc.rect(0, 0, pageWidth, 90).fill("#1e293b");
   try {
     doc.image("/home/z/my-project/public/logo-agence-small.png", 50, 15, { fit: [60, 60] });
   } catch (e) {}
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(15).text(agency.name, 95, 18);
-  doc.font("Helvetica").fontSize(9).fillColor("#d1d5db");
+  doc.font("Helvetica").fontSize(9).fillColor("#cbd5e1");
   doc.text("Agence de location", 95, 38);
   doc.text(`Tél : ${agency.phone}`, 95, 49);
   doc.text(`ICE : ${agency.ice} · IF : ${agency.ifNumber}`, 95, 60);
 
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(11);
   doc.text("PROCÈS-VERBAL", pageWidth - 250, 30, { width: 200, align: "right" });
-  doc.font("Helvetica").fontSize(10).fillColor("#d1d5db");
+  doc.font("Helvetica").fontSize(10).fillColor("#cbd5e1");
   doc.text(`d'état des lieux`, pageWidth - 250, 48, { width: 200, align: "right" });
   doc.text(`${inspection.type === "checkout" ? "DE DÉPART" : "DE RETOUR"}`, pageWidth - 250, 62, { width: 200, align: "right" });
   doc.text(`${formatDate(now)}`, pageWidth - 250, 80, { width: 200, align: "right" });
 
-  doc.fillColor("#000000");
+  doc.fillColor("#0f172a");
 
   // ============ TITRE ============
-  doc.font("Helvetica-Bold").fontSize(14).fillColor("#1f2937");
+  doc.font("Helvetica-Bold").fontSize(14).fillColor("#1e293b");
   doc.text(
     `ÉTAT DES LIEUX ${inspection.type === "checkout" ? "DE DÉPART" : "DE RETOUR"}`,
     50, 110, { align: "center", width: contentWidth }
   );
-  doc.fillColor("#000000");
+  doc.fillColor("#0f172a");
 
   // ============ RÉFÉRENCE ============
   let y = 145;
@@ -153,13 +153,13 @@ export async function GET(
   };
 
   const statusColors: Record<string, string> = {
-    good: "#16a34a",
-    issue: "#d97706",
-    broken: "#dc2626",
+    good: "#047857",
+    issue: "#b45309",
+    broken: "#b91c1c",
   };
 
   // Table header
-  doc.rect(55, y, contentWidth - 10, 18).fill("#1f2937");
+  doc.rect(55, y, contentWidth - 10, 18).fill("#1e293b");
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(9);
   doc.text("ÉLÉMENT", 63, y + 5, { width: 200 });
   doc.text("ÉTAT", 280, y + 5, { width: 100 });
@@ -171,18 +171,18 @@ export async function GET(
     const observation = checklist[`${key}_notes`] || "";
     const statusLabel = statusLabels[status] || status;
 
-    doc.rect(55, y, contentWidth - 10, 22).fill(y % 44 === 0 ? "#f9fafb" : "#ffffff");
-    doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+    doc.rect(55, y, contentWidth - 10, 22).fill(y % 44 === 0 ? "#f8fafc" : "#ffffff");
+    doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
     doc.text(label, 63, y + 7, { width: 200 });
 
     // Pastille de couleur + statut
-    doc.fillColor(statusColors[status] || "#6b7280");
+    doc.fillColor(statusColors[status] || "#475569");
     doc.circle(290, y + 11, 3).fill();
-    doc.fillColor("#111827");
+    doc.fillColor("#0f172a");
     doc.font("Helvetica-Bold").fontSize(9);
     doc.text(statusLabel, 298, y + 7, { width: 80 });
 
-    doc.font("Helvetica").fontSize(8.5).fillColor("#374151");
+    doc.font("Helvetica").fontSize(8.5).fillColor("#334155");
     doc.text(observation, 380, y + 7, { width: contentWidth - 340 });
     y += 22;
   });
@@ -194,12 +194,12 @@ export async function GET(
   y += 22;
 
   if (damages.length === 0) {
-    doc.font("Helvetica").fontSize(10).fillColor("#16a34a");
+    doc.font("Helvetica").fontSize(10).fillColor("#047857");
     doc.text("✓ Aucun dommage constaté — Véhicule en bon état apparent.", 55, y, { width: contentWidth - 10 });
     y += 22;
   } else {
     // Table dommages
-    doc.rect(55, y, contentWidth - 10, 18).fill("#1f2937");
+    doc.rect(55, y, contentWidth - 10, 18).fill("#1e293b");
     doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(9);
     doc.text("ZONE", 63, y + 5, { width: 120 });
     doc.text("GRAVITÉ", 200, y + 5, { width: 80 });
@@ -208,23 +208,23 @@ export async function GET(
 
     damages.forEach((d) => {
       const severityLabels: Record<string, string> = { minor: "Mineur", major: "Majeur", critical: "Critique" };
-      const severityColors: Record<string, string> = { minor: "#d97706", major: "#ea580c", critical: "#dc2626" };
+      const severityColors: Record<string, string> = { minor: "#b45309", major: "#9a3412", critical: "#b91c1c" };
       const lines = doc.heightOfString(d.description, { width: contentWidth - 250, fontSize: 9 });
       const rowH = Math.max(22, lines + 12);
 
       doc.rect(55, y, contentWidth - 10, rowH).fill("#ffffff");
-      doc.strokeColor("#e5e7eb").lineWidth(0.3).rect(55, y, contentWidth - 10, rowH).stroke();
+      doc.strokeColor("#e2e8f0").lineWidth(0.3).rect(55, y, contentWidth - 10, rowH).stroke();
 
-      doc.font("Helvetica-Bold").fontSize(9).fillColor("#111827");
+      doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a");
       doc.text(d.location || "—", 63, y + 7, { width: 130 });
 
-      doc.fillColor(severityColors[d.severity] || "#6b7280");
+      doc.fillColor(severityColors[d.severity] || "#475569");
       doc.circle(212, y + 11, 3).fill();
-      doc.fillColor("#111827");
+      doc.fillColor("#0f172a");
       doc.font("Helvetica-Bold").fontSize(8.5);
       doc.text(severityLabels[d.severity] || d.severity, 220, y + 7, { width: 70 });
 
-      doc.font("Helvetica").fontSize(9).fillColor("#374151");
+      doc.font("Helvetica").fontSize(9).fillColor("#334155");
       doc.text(d.description, 290, y + 7, { width: contentWidth - 250 });
       y += rowH;
     });
@@ -236,7 +236,7 @@ export async function GET(
     if (y > 680) { doc.addPage(); y = 50; }
     drawSectionTitle(doc, "7. OBSERVATIONS COMPLÉMENTAIRES", y);
     y += 22;
-    doc.font("Helvetica").fontSize(9.5).fillColor("#374151");
+    doc.font("Helvetica").fontSize(9.5).fillColor("#334155");
     const notesLines = doc.heightOfString(inspection.notes, { width: contentWidth - 10, fontSize: 9.5 });
     if (y + notesLines > 750) { doc.addPage(); y = 50; }
     doc.text(inspection.notes, 55, y, { width: contentWidth - 10 });
@@ -248,7 +248,7 @@ export async function GET(
   drawSectionTitle(doc, "8. SIGNATURES", y);
   y += 22;
 
-  doc.font("Helvetica").fontSize(8.5).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(8.5).fillColor("#475569");
   doc.text("Le locataire reconnait avoir vérifié l'état du véhicule et confirmé les informations ci-dessus.", 55, y, { width: contentWidth - 10 });
   y += 18;
 
@@ -256,11 +256,11 @@ export async function GET(
 
   // Bloc locataire
   doc.save();
-  doc.strokeColor("#d1d5db").lineWidth(0.5);
+  doc.strokeColor("#cbd5e1").lineWidth(0.5);
   doc.rect(55, y, sigW, 100).stroke();
   doc.restore();
 
-  doc.font("Helvetica-Bold").fontSize(9).fillColor("#111827");
+  doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a");
   doc.text("LE LOCATAIRE", 55 + 8, y + 8, { width: sigW - 16, align: "center" });
 
   // Signature du locataire (image base64 si présente)
@@ -272,25 +272,25 @@ export async function GET(
       // Ignorer les erreurs de signature
     }
   }
-  doc.font("Helvetica").fontSize(8).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(8).fillColor("#475569");
   doc.text(`${c.firstName} ${c.lastName}`, 55 + 8, y + 82, { width: sigW - 16, align: "center" });
   doc.text("Date et signature", 55 + 8, y + 92, { width: sigW - 16, align: "center" });
 
   // Bloc agence
   doc.save();
-  doc.strokeColor("#d1d5db").lineWidth(0.5);
+  doc.strokeColor("#cbd5e1").lineWidth(0.5);
   doc.rect(55 + sigW + 30, y, sigW, 100).stroke();
   doc.restore();
 
-  doc.font("Helvetica-Bold").fontSize(9).fillColor("#111827");
+  doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a");
   doc.text("L'AGENCE (AHMED-RED-CARS)", 55 + sigW + 38, y + 8, { width: sigW - 16, align: "center" });
-  doc.font("Helvetica").fontSize(8).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(8).fillColor("#475569");
   doc.text(inspection.inspectedBy || "Agent AHMED-RED-CARS", 55 + sigW + 38, y + 82, { width: sigW - 16, align: "center" });
   doc.text("Cachet et signature", 55 + sigW + 38, y + 92, { width: sigW - 16, align: "center" });
   y += 115;
 
   // ============ FOOTER ============
-  doc.fontSize(7).fillColor("#9ca3af").font("Helvetica");
+  doc.fontSize(7).fillColor("#64748b").font("Helvetica");
   doc.text(
     "AHMED-RED-CARS · Procès-verbal d'état des lieux — Document à conserver par les deux parties. Conforme à la législation marocaine.",
     50, 800, { width: contentWidth, align: "center" }
@@ -315,8 +315,8 @@ export async function GET(
 
 // ============ Helpers ============
 function drawSectionTitle(doc: typeof PDFDocument, title: string, y: number) {
-  doc.rect(50, y, 3, 14).fill("#1f2937");
-  doc.font("Helvetica-Bold").fontSize(10).fillColor("#1f2937");
+  doc.rect(50, y, 3, 14).fill("#1e293b");
+  doc.font("Helvetica-Bold").fontSize(10).fillColor("#1e293b");
   doc.text(title, 60, y);
 }
 
@@ -329,12 +329,12 @@ function drawKVRow(
   value2: string
 ) {
   const colWidth = (doc.page.width - 110) / 2;
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#6b7280");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#475569");
   doc.text(label1, 55, y, { width: colWidth - 10 });
-  doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
   doc.text(value1, 55, y + 10, { width: colWidth - 10 });
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#6b7280");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#475569");
   doc.text(label2, 55 + colWidth, y, { width: colWidth - 10 });
-  doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
   doc.text(value2, 55 + colWidth, y + 10, { width: colWidth - 10 });
 }

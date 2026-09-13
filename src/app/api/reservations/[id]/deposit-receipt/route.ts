@@ -31,8 +31,8 @@ export async function GET(
   }
 
   const isReturn = action === "return";
-  const accentColor = isReturn ? "#0891b2" : "#d97706"; // cyan pour retour, orange pour prise
-  const accentLight = isReturn ? "#cffafe" : "#fef3c7";
+  const accentColor = isReturn ? "#0369a1" : "#b45309"; // cyan pour retour, orange pour prise
+  const accentLight = isReturn ? "#e3f1f9" : "#f7edd7";
 
   const agency = await getAgencySettings();
 
@@ -74,7 +74,7 @@ export async function GET(
   doc.text(`N° ${receiptNumber}`, pageWidth - 250, 62, { width: 200, align: "right" });
   doc.text(`Date : ${formatDate(now)}`, pageWidth - 250, 76, { width: 200, align: "right" });
 
-  doc.fillColor("#000000");
+  doc.fillColor("#0f172a");
 
   // ============ TITRE ============
   doc.font("Helvetica-Bold").fontSize(14).fillColor(accentColor);
@@ -83,12 +83,12 @@ export async function GET(
     50, 110, { align: "center", width: contentWidth }
   );
 
-  doc.font("Helvetica").fontSize(9).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(9).fillColor("#475569");
   doc.text(
     isReturn ? "Caution restituée au locataire à la fin de la location" : "Caution déposée par le locataire au début de la location",
     50, 130, { align: "center", width: contentWidth }
   );
-  doc.fillColor("#000000");
+  doc.fillColor("#0f172a");
 
   // ============ RÉFÉRENCES ============
   let y = 160;
@@ -141,7 +141,7 @@ export async function GET(
   drawSectionTitle(doc, "5. CONDITIONS", y, accentColor);
   y += 22;
 
-  doc.font("Helvetica").fontSize(8.5).fillColor("#374151");
+  doc.font("Helvetica").fontSize(8.5).fillColor("#334155");
   const conditions = isReturn ? [
     "La présente caution est restituée au locataire à l'issue de la période de location, après vérification de l'état du véhicule.",
     "Conformément au contrat de location, des déductions peuvent être appliquées sur la caution en cas de :",
@@ -172,7 +172,7 @@ export async function GET(
   doc.rect(50, y, contentWidth, 60).fill(accentLight).strokeColor(accentColor).lineWidth(1).rect(50, y, contentWidth, 60).stroke();
   doc.font("Helvetica-Bold").fontSize(10).fillColor(accentColor);
   doc.text("DÉCLARATION", 60, y + 8);
-  doc.font("Helvetica").fontSize(9.5).fillColor("#374151");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#334155");
   const declaration = isReturn
     ? `Je soussigné(e), représentant légal d'AHMED-RED-CARS, reconnais avoir restitué à ${clientName} la somme de ${formatMAD(reservation.depositAmount)} au titre de la caution déposée lors de la location ${reservation.reference}.`
     : `Je soussigné(e), représentant légal d'AHMED-RED-CARS, reconnais avoir reçu de ${clientName} la somme de ${formatMAD(reservation.depositAmount)} au titre de caution pour la location ${reservation.reference}.`;
@@ -186,21 +186,21 @@ export async function GET(
 
   const sigW = (contentWidth - 30) / 2;
   doc.save();
-  doc.strokeColor("#d1d5db").lineWidth(0.5);
+  doc.strokeColor("#cbd5e1").lineWidth(0.5);
   doc.rect(55, y, sigW, 75).stroke();
   doc.rect(55 + sigW + 30, y, sigW, 75).stroke();
   doc.restore();
 
-  doc.font("Helvetica-Bold").fontSize(9).fillColor("#111827");
+  doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a");
   doc.text("LE LOCATAIRE", 55 + 8, y + 8, { width: sigW - 16, align: "center" });
   doc.text("ATLASDRIVE (Cachet)", 55 + sigW + 38, y + 8, { width: sigW - 16, align: "center" });
-  doc.font("Helvetica").fontSize(8).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(8).fillColor("#475569");
   doc.text(clientName, 55 + 8, y + 58, { width: sigW - 16, align: "center" });
   doc.text("Casablanca, le " + formatDate(now), 55 + sigW + 38, y + 58, { width: sigW - 16, align: "center" });
   y += 90;
 
   // ============ FOOTER ============
-  doc.fontSize(7).fillColor("#9ca3af").font("Helvetica");
+  doc.fontSize(7).fillColor("#64748b").font("Helvetica");
   doc.text(
     "AHMED-RED-CARS · Reçu de caution — Document à conserver par les deux parties. Conforme à la législation marocaine en vigueur.",
     50, 800, { width: contentWidth, align: "center" }
@@ -223,7 +223,7 @@ export async function GET(
   });
 }
 
-function drawSectionTitle(doc: typeof PDFDocument, title: string, y: number, color: string = "#1f2937") {
+function drawSectionTitle(doc: typeof PDFDocument, title: string, y: number, color: string = "#1e293b") {
   doc.rect(50, y, 3, 14).fill(color);
   doc.font("Helvetica-Bold").fontSize(10).fillColor(color);
   doc.text(title, 60, y);
@@ -238,13 +238,13 @@ function drawKVRow(
   value2: string
 ) {
   const colWidth = (doc.page.width - 110) / 2;
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#6b7280");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#475569");
   doc.text(label1, 55, y, { width: colWidth - 10 });
-  doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
   doc.text(value1, 55, y + 10, { width: colWidth - 10 });
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#6b7280");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#475569");
   doc.text(label2, 55 + colWidth, y, { width: colWidth - 10 });
-  doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
   doc.text(value2, 55 + colWidth, y + 10, { width: colWidth - 10 });
 }
 

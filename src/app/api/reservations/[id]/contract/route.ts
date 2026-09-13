@@ -46,24 +46,24 @@ export async function GET(
   const now = new Date();
 
   // ============ HEADER (épuré, aéré) ============
-  doc.rect(0, 0, pageWidth, 70).fill("#1f2937");
+  doc.rect(0, 0, pageWidth, 70).fill("#1e293b");
 
   try {
     doc.image("/home/z/my-project/public/logo-agence-small.png", 45, 15, { fit: [40, 40] });
   } catch (e) {}
 
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(15).text(agency.name, 95, 18);
-  doc.font("Helvetica").fontSize(7.5).fillColor("#d1d5db");
+  doc.font("Helvetica").fontSize(7.5).fillColor("#cbd5e1");
   doc.text(`Agence de location · ${agency.city}, Maroc · Tél : ${agency.phone}`, 95, 38);
   doc.text(`ICE : ${agency.ice} · IF : ${agency.ifNumber} · Patente : ${agency.patente}`, 95, 49);
 
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(10);
   doc.text("CONTRAT DE LOCATION", pageWidth - 190, 18, { width: 145, align: "right" });
-  doc.font("Helvetica").fontSize(8.5).fillColor("#d1d5db");
+  doc.font("Helvetica").fontSize(8.5).fillColor("#cbd5e1");
   doc.text(`N° ${reservation.reference}`, pageWidth - 190, 34, { width: 145, align: "right" });
   doc.text(`Émis le ${formatDate(now)}`, pageWidth - 190, 47, { width: 145, align: "right" });
 
-  doc.fillColor("#000000");
+  doc.fillColor("#0f172a");
 
   let y = 90;
 
@@ -126,7 +126,7 @@ export async function GET(
   const colValue = tableW * 0.45;
 
   // Header du tableau
-  doc.rect(tableX, y, tableW, 20).fill("#1f2937");
+  doc.rect(tableX, y, tableW, 20).fill("#1e293b");
   doc.fillColor("#FFFFFF").font("Helvetica-Bold").fontSize(9);
   doc.text("DÉSIGNATION", tableX + 8, y + 6, { width: colLabel - 8 });
   doc.text("MONTANT (MAD)", tableX + colLabel + 8, y + 6, { width: colValue - 16, align: "right" });
@@ -139,8 +139,8 @@ export async function GET(
   y += 18;
 
   // Total TTC
-  doc.rect(tableX, y, tableW, 24).fill("#f3f4f6");
-  doc.fillColor("#1f2937").font("Helvetica-Bold").fontSize(11);
+  doc.rect(tableX, y, tableW, 24).fill("#f1f5f9");
+  doc.fillColor("#1e293b").font("Helvetica-Bold").fontSize(11);
   doc.text("TOTAL TTC À PAYER", tableX + 8, y + 7, { width: colLabel - 8 });
   doc.text(formatMAD(reservation.totalTTC), tableX + colLabel + 8, y + 7, { width: colValue - 16, align: "right" });
   y += 30;
@@ -157,7 +157,7 @@ export async function GET(
   drawSectionTitle(doc, "5. CONDITIONS GÉNÉRALES DE LOCATION", y);
   y += 20;
 
-  doc.font("Helvetica").fontSize(8).fillColor("#374151");
+  doc.font("Helvetica").fontSize(8).fillColor("#334155");
   const conditions = [
     "1. Le locataire déclare être titulaire d'un permis de conduire valide et reconnait avoir pris possession du véhicule en bon état de fonctionnement.",
     "2. Le locataire s'engage à restituer le véhicule à la date et heure convenues. Tout retard entraînera la facturation d'une journée supplémentaire au tarif en vigueur.",
@@ -190,28 +190,28 @@ export async function GET(
 
   // Indicateur de signature électronique
   if (reservation.clientSignature && reservation.ownerSignature) {
-    doc.font("Helvetica-Bold").fontSize(8).fillColor("#16a34a");
+    doc.font("Helvetica-Bold").fontSize(8).fillColor("#047857");
     doc.text(`✓ Contrat signé électroniquement par les deux parties`, 50, y);
     y += 14;
     if (reservation.signedAt) {
-      doc.font("Helvetica").fontSize(7.5).fillColor("#6b7280");
+      doc.font("Helvetica").fontSize(7.5).fillColor("#475569");
       doc.text(`  • Client : ${formatDate(reservation.signedAt)}`, 50, y); y += 10;
     }
     if (reservation.ownerSignedAt) {
-      doc.font("Helvetica").fontSize(7.5).fillColor("#6b7280");
+      doc.font("Helvetica").fontSize(7.5).fillColor("#475569");
       doc.text(`  • Propriétaire : ${formatDate(reservation.ownerSignedAt)}`, 50, y); y += 10;
     }
     y += 4;
   } else if (reservation.clientSignature) {
-    doc.font("Helvetica-Bold").fontSize(8).fillColor("#d97706");
+    doc.font("Helvetica-Bold").fontSize(8).fillColor("#b45309");
     doc.text(`⚠ Signé par le client — en attente signature propriétaire`, 50, y);
     y += 16;
   } else if (reservation.ownerSignature) {
-    doc.font("Helvetica-Bold").fontSize(8).fillColor("#d97706");
+    doc.font("Helvetica-Bold").fontSize(8).fillColor("#b45309");
     doc.text(`⚠ Signé par le propriétaire — en attente signature client`, 50, y);
     y += 16;
   } else {
-    doc.font("Helvetica").fontSize(8).fillColor("#d97706");
+    doc.font("Helvetica").fontSize(8).fillColor("#b45309");
     doc.text("⚠ Contrat non signé — signatures électroniques en attente", 50, y);
     y += 16;
   }
@@ -220,12 +220,12 @@ export async function GET(
   const sigW = (contentWidth - 20) / 2;
   const sigH = 85;
   doc.save();
-  doc.strokeColor("#d1d5db").lineWidth(0.5);
+  doc.strokeColor("#cbd5e1").lineWidth(0.5);
   doc.rect(50, y, sigW, sigH).stroke();
   doc.rect(50 + sigW + 20, y, sigW, sigH).stroke();
   doc.restore();
 
-  doc.font("Helvetica-Bold").fontSize(8).fillColor("#111827");
+  doc.font("Helvetica-Bold").fontSize(8).fillColor("#0f172a");
   doc.text("LE LOCATAIRE (Client)", 50 + 8, y + 6, { width: sigW - 16, align: "center" });
   doc.text("LE PROPRIÉTAIRE (Agence)", 50 + sigW + 28, y + 6, { width: sigW - 16, align: "center" });
 
@@ -235,11 +235,11 @@ export async function GET(
       const imgBuffer = await normalizeSignatureImage(reservation.clientSignature);
       doc.image(imgBuffer, 50 + (sigW - 150) / 2, y + 20, { width: 140, height: 38 });
     } catch (e) {
-      doc.font("Helvetica").fontSize(7).fillColor("#9ca3af");
+      doc.font("Helvetica").fontSize(7).fillColor("#64748b");
       doc.text("(Signature électronique)", 50 + 8, y + 36, { width: sigW - 16, align: "center" });
     }
   } else {
-    doc.font("Helvetica").fontSize(7).fillColor("#9ca3af");
+    doc.font("Helvetica").fontSize(7).fillColor("#64748b");
     doc.text("(Espace réservé à la signature)", 50 + 8, y + 36, { width: sigW - 16, align: "center" });
   }
 
@@ -247,9 +247,9 @@ export async function GET(
     ? (reservation.client.companyName || "")
     : `${reservation.client.firstName} ${reservation.client.lastName}`;
 
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#111827");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#0f172a");
   doc.text(signatureClientName, 50 + 8, y + 64, { width: sigW - 16, align: "center" });
-  doc.font("Helvetica").fontSize(6.5).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(6.5).fillColor("#475569");
   doc.text(reservation.signedAt ? `Signé le ${formatDate(reservation.signedAt)}` : "Date et signature", 50 + 8, y + 74, { width: sigW - 16, align: "center" });
 
   // Signature propriétaire
@@ -258,24 +258,24 @@ export async function GET(
       const imgBuffer = await normalizeSignatureImage(reservation.ownerSignature);
       doc.image(imgBuffer, 50 + sigW + 20 + (sigW - 150) / 2, y + 20, { width: 140, height: 38 });
     } catch (e) {
-      doc.font("Helvetica").fontSize(7).fillColor("#9ca3af");
+      doc.font("Helvetica").fontSize(7).fillColor("#64748b");
       doc.text("(Signature électronique)", 50 + sigW + 28, y + 36, { width: sigW - 16, align: "center" });
     }
   } else {
-    doc.font("Helvetica").fontSize(7).fillColor("#9ca3af");
+    doc.font("Helvetica").fontSize(7).fillColor("#64748b");
     doc.text("(Cachet humide)", 50 + sigW + 28, y + 36, { width: sigW - 16, align: "center" });
   }
 
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#111827");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#0f172a");
   doc.text("AHMED-RED-CARS", 50 + sigW + 28, y + 64, { width: sigW - 16, align: "center" });
-  doc.font("Helvetica").fontSize(6.5).fillColor("#6b7280");
+  doc.font("Helvetica").fontSize(6.5).fillColor("#475569");
   doc.text(reservation.ownerSignedAt ? `Signé le ${formatDate(reservation.ownerSignedAt)}` : `Casablanca, le ${formatDate(now)}`, 50 + sigW + 28, y + 74, { width: sigW - 16, align: "center" });
 
   y += sigH + 8;
 
   // ============ FOOTER (sur la même page, pas de addPage) ============
   if (y < 790) {
-    doc.fontSize(6.5).fillColor("#9ca3af").font("Helvetica");
+    doc.fontSize(6.5).fillColor("#64748b").font("Helvetica");
     doc.text(
       `${agency.name} · ${agency.address}, ${agency.city}, Maroc — Document généré électroniquement, conforme à la législation marocaine en vigueur.`,
       50, y, { width: contentWidth, align: "center" }
@@ -301,8 +301,8 @@ export async function GET(
 // ============ Helpers ============
 
 function drawSectionTitle(doc: typeof PDFDocument, title: string, y: number) {
-  doc.rect(50, y, 3, 14).fill("#1f2937");
-  doc.font("Helvetica-Bold").fontSize(10).fillColor("#1f2937");
+  doc.rect(50, y, 3, 14).fill("#1e293b");
+  doc.font("Helvetica-Bold").fontSize(10).fillColor("#1e293b");
   doc.text(title, 60, y);
 }
 
@@ -316,14 +316,14 @@ function drawKVRow(
 ) {
   const colWidth = (doc.page.width - 100) / 2;
 
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#6b7280");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#475569");
   doc.text(label1, 50, y, { width: colWidth - 10 });
-  doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
   doc.text(value1, 50, y + 10, { width: colWidth - 10 });
 
-  doc.font("Helvetica-Bold").fontSize(7).fillColor("#6b7280");
+  doc.font("Helvetica-Bold").fontSize(7).fillColor("#475569");
   doc.text(label2, 50 + colWidth, y, { width: colWidth - 10 });
-  doc.font("Helvetica").fontSize(9.5).fillColor("#111827");
+  doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
   doc.text(value2, 50 + colWidth, y + 10, { width: colWidth - 10 });
 }
 
@@ -336,8 +336,8 @@ function drawPriceRow(
   label: string,
   value: string
 ) {
-  doc.rect(x, y, totalW, 18).fill("#f9fafb");
-  doc.font("Helvetica").fontSize(9).fillColor("#111827");
+  doc.rect(x, y, totalW, 18).fill("#f8fafc");
+  doc.font("Helvetica").fontSize(9).fillColor("#0f172a");
   doc.text(label, x + 8, y + 5, { width: colLabel - 8 });
   doc.text(value, x + colLabel + 8, y + 5, { width: totalW - colLabel - 16, align: "right" });
 }
