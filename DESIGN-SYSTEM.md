@@ -1,7 +1,8 @@
 # AHMED-RED-CARS — Système visuel propriétaire
 
-> Direction artistique : **« Encre · Ivoire · Rouge »**
-> Références mentales : éditorial premium + automobile + artisanat marocain.
+> Direction artistique : **« Marine · Champagne · Rouge »**
+> Références mentales : l'identité d'origine de la marque (navy + champagne),
+> enfin systématisée — éditorial premium + automobile + élégance bancaire.
 
 Ce document décrit le *système*, pas une palette. Chaque token a un rôle, chaque
 espace une raison, chaque composant appartient à la même famille.
@@ -10,47 +11,47 @@ espace une raison, chaque composant appartient à la même famille.
 
 ## 1. La matière première, retravaillée
 
-Les quatre couleurs fondamentales (White, Ivory, Dark, Red) ne sont **jamais**
-utilisées telles quelles. Elles sont chauffées ou assourdies pour appartenir à
-une seule et même température chromatique.
+Les trois couleurs fondamentales de l'identité (Marine, Champagne, Rouge) ne
+sont **jamais** utilisées telles quelles. Elles sont ajustées (désaturées,
+chauffées) pour appartenir à une seule et même famille chromatique.
 
 | Rôle | Token | Valeur | Caractère |
 |---|---|---|---|
-| Encre (noir) | `--ink` | `#1a1712` | noir *chauffé* — jamais `#000`, jamais bleuté |
-| Encre profonde | `--ink-soft` | `#2a241c` | pour le texte courant |
-| Encre douce | `--ink-mute` | `#4a4238` | pour les légendes |
-| Papier (ivoire) | `--paper` | `#f6f2ea` | blanc *chauffé* — jamais clinique, jamais beige lourd |
-| Papier surélevé | `--paper-raised` | `#fdfbf6` | cartes, modales, surfaces flottantes |
-| Papier creusé | `--paper-deep` | `#efe8db` | fonds enfoncés, sections secondaires |
-| **Rouge signature** | `--brand` | `#c22121` | carmin assourdi, profond, digne |
-| Rouge hover | `--brand-hover` | `#a61919` | |
-| Rouge profond | `--brand-deep` | `#8f1414` | états destructifs, texte sur teinte |
-| Rouge teinté | `--brand-soft` | `#f7e6e2` | fonds de statut « danger », chips |
-| Laiton | `--brass` | `#8a6d3b` | accent neutre chaud (remplace l'or cliché et le bleu générique) |
-| Laiton doux | `--brass-soft` | `#efe6d2` | |
+| Marine | `--ink` | `#0f172a` | navy profond — la couleur *structurelle* |
+| Marine claire | `--ink-soft` | `#1e293b` | titres secondaires, hiérarchie |
+| Marine douce | `--ink-mute` | `#475569` | paragraphes, légendes |
+| Surface | `--paper` | `#f4f6f9` | fond clair, légèrement froid |
+| Surface surélevée | `--paper-raised` | `#ffffff` | cartes, modales |
+| Surface creusée | `--paper-deep` | `#eef1f6` | fonds enfoncés, sections secondaires |
+| **Champagne** | `--champagne` | `#b8a99a` | lumière chaude, bordures, ring, accents |
+| Champagne clair | `--champagne-light` | `#c9bdb0` | hover, détails |
+| Champagne foncé (bronze) | `--brass` | `#8a6d3b` | accents *texte* lisibles |
+| Champagne doux | `--brass-soft` | `#f0e8d4` | surfaces teintées |
+| **Rouge signature** | `--brand` | `#b3202b` | carmin profond, digne |
+| Rouge hover | `--brand-hover` | `#991a24` | |
+| Rouge profond | `--brand-deep` | `#7a151d` | états destructifs |
+| Rouge teinté | `--brand-soft` | `#f9e8e9` | fonds « danger », chips |
 
-**Mode sombre** : l'ébène remplace le bleu nuit. `#15120e` (fond), `#ece5d8`
-(texte), `#d64545` (rouge éclairci pour conserver le contraste). Tous les tokens
-sont des variables CSS : une classe change, toute l'interface bascule sans
-réécriture.
+**Mode sombre** : bleu nuit marine (jamais noir neutre). `#0a1322` (fond),
+`#e2e8f0` (texte), `#e05555` (rouge éclairci pour conserver le contraste).
+Tous les tokens sont des variables CSS : une classe change, toute l'interface
+bascule sans réécriture.
 
 ---
 
 ## 2. Rôles des couleurs (hiérarchie chromatique)
 
-- **L'encre** porte la structure : texte, bouton principal, sidebar, charts.
+- **Le marine** porte la structure : texte, bouton principal, sidebar, charts.
   C'est la couleur du *produit*.
-- **L'ivoire** porte le calme : le fond est une surface de repos, pas un décor.
+- **Le champagne** porte la lumière : fonds teintés, bordures, ring de focus,
+  accents chauds. Jamais « or » criard.
 - **Le rouge** est une *signature* : jamais décoratif, jamais la couleur de tous
-  les boutons. Il marque les CTA stratégiques (se connecter, nouvelle
-  réservation, actions de validation), le point de navigation actif, les alertes,
-  les états destructifs et les indicateurs d'urgence.
-- **Le laiton** remplace le bleu/violet « SaaS » : accents secondaires,
-  métadonnées, statut « réservé », jauges de paiement.
+  les boutons. Il marque les CTA stratégiques (connexion, nouvelle réservation),
+  le point de navigation actif, les alertes, les états destructifs et l'urgence.
 
 Le rouge n'apparaît qu'en **petite quantité** : un liseré de 3 px dans la
 navigation, un point, un bouton, un état. C'est cette rareté qui en fait une
-marque.
+marque — le nom même de l'agence.
 
 ---
 
@@ -58,14 +59,14 @@ marque.
 
 | Sémantique | Light | Dark | Usage |
 |---|---|---|---|
-| `success` | `#1f6e43` | `#5aa07a` | disponible, payé, actif, terminé, vérifié |
-| `warning` | `#a95c0a` | `#d3924a` | en attente, partiel, maintenance, no-show |
-| `info` | `#39608a` | `#7ba3c7` | loué, confirmé, planifié (acier, pas bleu pur) |
-| `destructive` | `#8f1414` | `#e05656` | annulé, rejeté, suppression |
+| `success` | `#047857` | `#34a877` | disponible, payé, actif, terminé, vérifié |
+| `warning` | `#b45309` | `#e0a455` | en attente, partiel, maintenance, no-show |
+| `info` | `#0369a1` | `#5ea8d6` | loué, confirmé, planifié (acier) |
+| `destructive` | `#b91c1c` | `#e06666` | annulé, rejeté, suppression |
 
 Les statuts utilisaient 12 teintes saturées (`emerald/blue/amber/violet/cyan/…`).
 Ils n'en utilisent plus que **4**, toutes assourdies : la hiérarchie redevient
-lisible et le rouge ne se confond plus avec la couleur de marque.
+lisible et le rouge de marque ne se confond plus avec la couleur d'état.
 
 ---
 
@@ -81,20 +82,19 @@ lisible et le rouge ne se confond plus avec la couleur de marque.
   en Instrument Sans reste neutre et très lisible.
 - Les prix, plaques et références passent en **chiffres tabulaires mono** :
   alignement parfait dans les tableaux et les listes.
-- Fontes **auto-hébergées** (Fontsource) : aucune dépendance à Google Fonts,
-  chargement fiable et stable.
+- Fontes **auto-hébergées** (Fontsource) : aucune dépendance à Google Fonts.
 
 ---
 
 ## 5. Surfaces, profondeur & lumière
 
-- **Aucun dégradé décoratif.** Les anciens `bg-gradient-primary` (encre →
-  encre plus claire) sont devenus des surfaces **à plat** avec un simple liseré
+- **Aucun dégradé décoratif.** Les anciens `bg-gradient-primary` (marine →
+  marine plus clair) sont devenus des surfaces **à plat** avec un liseré
   supérieur imperceptible (`inset 0 1px 0 rgba(255,255,255,.08)`) : la
   profondeur vient de la matière, pas du dégradé.
-- Les ombres sont **chaudes** (`rgba(26,23,18,…)`) et contrôlées ; jamais
-  d'ombres géantes ni de glassmorphism inutile.
-- Les bordures sont des **cheveux** (`--border: #e4dbc9`) : elles séparent sans
+- Les ombres sont **teintées marine** (`rgba(15,23,42,…)`) et contrôlées ;
+  jamais d'ombres géantes ni de glassmorphism inutile.
+- Les bordures sont des **cheveux** (`--border: #e7e2d6`) : elles séparent sans
   dessiner de boîtes.
 - Rayons : `12px` pour les cartes, `8px` pour les contrôles. Cohérents partout.
 
@@ -108,11 +108,10 @@ Où le rouge est autorisé :
 - liseré latéral de l'item de navigation actif (3 px) ;
 - badge de notification, point « maintenance » ;
 - états d'urgence, impayés, annulation, blacklist ;
-- focus ring (`--ring: var(--brand)`) : le focus est **rouge**, donc repérable ;
 - une fine ligne de 1 px en haut de la page de connexion.
 
 Où il est interdit : les titres, le texte courant, les bordures structurelles,
-les fonds, la couleur par défaut des boutons (qui reste encre).
+les fonds, la couleur par défaut des boutons (qui reste marine).
 
 ---
 
@@ -126,10 +125,11 @@ micro-hover sur les cartes. Rien ne flotte, rien ne ralentit.
 
 ## 8. Accessibilité
 
-- Focus ring rouge visible partout (boutons, inputs, select).
+- Focus ring champagne visible partout (boutons, inputs, select) : bordure +
+  ring 2px qui tranchent nettement avec le fond.
 - Le rouge de marque n'est utilisé pour le texte **que** sur fond teinté clair
   ou en grande taille (contraste ≥ 4.5:1) ; en mode sombre il est éclairci
-  (`#d64545`).
+  (`#e05555`).
 - Tailles tactiles conservées (h-9/h-10 minimum, 44 px sur mobile).
 - Les statuts ne reposent plus uniquement sur la couleur (icône + libellé).
 

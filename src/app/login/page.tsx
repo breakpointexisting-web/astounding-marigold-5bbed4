@@ -49,7 +49,7 @@ export default function LoginPage() {
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(60% 50% at 50% 0%, rgba(194,33,33,0.05), transparent 70%), radial-gradient(40% 40% at 90% 100%, rgba(138,109,59,0.06), transparent 70%)",
+            "radial-gradient(60% 50% at 50% 0%, rgba(15,23,42,0.05), transparent 70%), radial-gradient(40% 40% at 90% 100%, rgba(184,169,154,0.12), transparent 70%)",
         }}
       />
 
@@ -64,7 +64,7 @@ export default function LoginPage() {
       <main className="relative z-10 flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12 mx-auto">
         {/* Marque */}
         <div className="mb-10 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-[#fdfbf6] shadow-[0_1px_2px_rgba(26,23,18,0.15)]">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgba(26,23,18,0.15)]">
             <img src="/logo-agence.png" alt="AHMED-RED-CARS" className="h-full w-full object-cover" />
           </div>
           <p className="mt-5 font-serif text-2xl font-semibold tracking-tight">

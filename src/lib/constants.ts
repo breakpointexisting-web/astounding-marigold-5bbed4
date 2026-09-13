@@ -70,21 +70,21 @@ export const CLIENT_KYC_STATUS = {
 } as const;
 
 // Image par défaut selon la marque — placeholders assourdis, dans la famille
-// chromatique de la marque (pas de rouge/bleu/jaune criards).
+// marine · champagne · rouge (pas de teintes criardes).
 export const VEHICLE_BRAND_COLORS: Record<string, string> = {
-  Dacia: "#6b6256",
+  Dacia: "#64748b",
   Renault: "#8a6d3b",
-  Hyundai: "#39608a",
-  Kia: "#8f1414",
-  Peugeot: "#1f6e43",
-  Volkswagen: "#39608a",
-  Mercedes: "#1a1712",
-  BMW: "#2a241c",
+  Hyundai: "#0369a1",
+  Kia: "#b3202b",
+  Peugeot: "#1e293b",
+  Volkswagen: "#0369a1",
+  Mercedes: "#0f172a",
+  BMW: "#1e293b",
 };
 
-// Génère une surface de substitution dans la famille « encre · ivoire · laiton » :
+// Génère une surface de substitution dans la famille « marine · champagne » :
 // la teinte varie légèrement selon la marque, sans jamais quitter l'harmonie.
-const BRAND_PLACEHOLDER_HUES = [24, 30, 36, 42, 48, 200, 205];
+const BRAND_PLACEHOLDER_HUES = [215, 220, 225, 200, 40, 30];
 export function getBrandGradient(brand: string): string {
   const hash = brand.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
   const base = BRAND_PLACEHOLDER_HUES[hash % BRAND_PLACEHOLDER_HUES.length];

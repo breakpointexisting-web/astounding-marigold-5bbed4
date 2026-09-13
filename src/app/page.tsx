@@ -175,7 +175,7 @@ export default function Home() {
         {/* Logo */}
         <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-ink/10 bg-[#fdfbf6] shadow-[0_1px_2px_rgba(26,23,18,0.15)]">
+            <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg border border-ink/10 bg-white shadow-[0_1px_2px_rgba(26,23,18,0.15)]">
               <img src="/logo-agence.png" alt="AHMED-RED-CARS" className="h-full w-full object-cover" />
             </div>
             <div>

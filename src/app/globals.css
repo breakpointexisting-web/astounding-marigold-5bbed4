@@ -5,17 +5,18 @@
 
 /* ============================================================
    AHMED-RED-CARS — SYSTÈME VISUEL PROPRIÉTAIRE
-   « Encre · Ivoire · Rouge »
+   « Marine · Champagne · Rouge »
    ------------------------------------------------------------
-   Direction artistique : éditorial + automobile + artisanat marocain.
+   Direction artistique : l'identité d'origine (navy + champagne),
+   enfin systématisée — surfaces hiérarchisées, thème sombre réel,
+   focus visible, chiffres tabulaires, statuts assourdis.
 
-   - L'ENCRÉ (noir chaud) porte la structure et la lecture.
-   - L'IVOIRE (blanc chaud) porte la surface et le calme.
+   - Le MARINE porte la structure et la lecture.
+   - Le CHAMPAGNE porte la lumière et les accents chauds.
    - Le ROUGE est une signature : rare, précis, jamais décoratif.
-   - Le LAITON (accent neutre chaud) remplace les bleus/violets génériques.
 
-   Aucun token n'est une valeur « trouvée » : chaque teinte est chauffée
-   ou assourdie pour appartenir à la même famille chromatique.
+   Aucun token n'est une valeur « trouvée » : chaque teinte est
+   ajustée (chauffée ou désaturée) pour appartenir à la même famille.
    ============================================================ */
 
 @theme inline {
@@ -31,7 +32,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
 
-  /* === Encre (primaire) === */
+  /* === Marine (primaire) === */
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -49,7 +50,7 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-border: var(--brand-border);
 
-  /* === Laiton (accent neutre chaud) === */
+  /* === Champagne (accent neutre chaud) === */
   --color-brass: var(--brass);
   --color-brass-soft: var(--brass-soft);
 
@@ -93,155 +94,162 @@
 }
 
 /* ============================================================
-   THÈME CLAIR — papier ivoire, encre chaude
+   THÈME CLAIR — marine profond, surfaces claires, champagne
    ============================================================ */
 :root {
   --radius: 0.75rem;
 
-  /* Encre (noir chauffé — jamais #000 pur, jamais bleuté) */
-  --ink: #1a1712;
-  --ink-soft: #2a241c;
-  --ink-mute: #4a4238;
+  /* Marine (la couleur structurelle — jamais un noir neutre) */
+  --ink: #0f172a;
+  --ink-soft: #1e293b;
+  --ink-mute: #475569;
 
-  /* Ivoire (blanc chauffé — jamais blanc clinique, jamais beige lourd) */
-  --paper: #f6f2ea;
-  --paper-raised: #fdfbf6;
-  --paper-deep: #efe8db;
+  /* Surfaces claires (froides, à peine teintées) */
+  --paper: #f4f6f9;
+  --paper-raised: #ffffff;
+  --paper-deep: #eef1f6;
 
-  /* Signature rouge — carmin assourdi, profond, digne */
-  --brand: #c22121;
-  --brand-hover: #a61919;
-  --brand-deep: #8f1414;
-  --brand-foreground: #fff7f4;
-  --brand-soft: #f7e6e2;
-  --brand-border: #e8c3bd;
+  /* Champagne — lumière chaude, jamais « or » criard */
+  --champagne: #b8a99a;
+  --champagne-light: #c9bdb0;
 
-  /* Laiton — accent neutre chaud (remplace or cliché / bleu générique) */
+  /* Signature rouge — carmin profond, digne */
+  --brand: #b3202b;
+  --brand-hover: #991a24;
+  --brand-deep: #7a151d;
+  --brand-foreground: #fff5f6;
+  --brand-soft: #f9e8e9;
+  --brand-border: #ecc6c9;
+
+  /* Champagne foncé (bronze) — pour les accents texte lisibles */
   --brass: #8a6d3b;
-  --brass-soft: #efe6d2;
+  --brass-soft: #f0e8d4;
 
   /* Surfaces */
   --background: var(--paper);
-  --foreground: var(--ink-soft);
+  --foreground: #0f172a;
   --card: var(--paper-raised);
-  --card-foreground: var(--ink-soft);
+  --card-foreground: #0f172a;
   --popover: var(--paper-raised);
-  --popover-foreground: var(--ink-soft);
+  --popover-foreground: #0f172a;
 
   --primary: var(--ink);
-  --primary-foreground: #f6f2ea;
+  --primary-foreground: #f4f6f9;
   --secondary: var(--paper-deep);
-  --secondary-foreground: var(--ink-soft);
-  --muted: #f0eae0;
-  --muted-foreground: #6b6256;
-  --accent: var(--paper-deep);
-  --accent-foreground: var(--ink);
+  --secondary-foreground: #0f172a;
+  --muted: #f0f3f8;
+  --muted-foreground: #64748b;
+  --accent: #f0e8d4;
+  --accent-foreground: #3f3629;
 
   /* Lignes */
-  --border: #e4dbc9;
-  --input: #d7ccb6;
-  --ring: var(--brand);
+  --border: #e7e2d6;
+  --input: #d9d2c4;
+  --ring: var(--champagne);
 
-  /* Sémantique — teintes assourdies pour rester dans la famille */
-  --success: #1f6e43;
-  --success-foreground: #f3faf5;
-  --warning: #a95c0a;
-  --warning-foreground: #fbf5ec;
-  --info: #39608a;
-  --info-foreground: #f2f6fa;
-  --destructive: var(--brand-deep);
-  --destructive-foreground: #fff7f4;
+  /* Sémantique — assourdi pour rester dans la famille marine */
+  --success: #047857;
+  --success-foreground: #f0fdf7;
+  --warning: #b45309;
+  --warning-foreground: #fdf6ec;
+  --info: #0369a1;
+  --info-foreground: #f0f7fc;
+  --destructive: #b91c1c;
+  --destructive-foreground: #fff5f5;
 
   /* Sidebar */
-  --sidebar: var(--paper-raised);
-  --sidebar-foreground: #6b6256;
-  --sidebar-primary: var(--ink);
-  --sidebar-primary-foreground: #f6f2ea;
-  --sidebar-accent: #f0eae0;
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: #e9e0d0;
-  --sidebar-ring: var(--brand);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #64748b;
+  --sidebar-primary: #0f172a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #0f172a;
+  --sidebar-border: #e2e8f0;
+  --sidebar-ring: var(--champagne);
 
-  /* Graphiques */
-  --chart-1: var(--ink);
-  --chart-2: var(--brand);
-  --chart-3: var(--brass);
-  --chart-4: var(--success);
-  --chart-5: var(--info);
+  /* Graphiques — marine, rouge, champagne, sémantique */
+  --chart-1: #0f172a;
+  --chart-2: #b3202b;
+  --chart-3: #8a6d3b;
+  --chart-4: #047857;
+  --chart-5: #0369a1;
 
-  /* Ombres — chaleur au lieu de gris froid */
-  --shadow-2xs: 0 1px 2px 0 rgba(26, 23, 18, 0.05);
-  --shadow-xs: 0 1px 2px 0 rgba(26, 23, 18, 0.06), 0 1px 3px 0 rgba(26, 23, 18, 0.04);
-  --shadow-sm: 0 1px 3px 0 rgba(26, 23, 18, 0.07), 0 1px 2px -1px rgba(26, 23, 18, 0.05);
-  --shadow-md: 0 8px 16px -6px rgba(26, 23, 18, 0.12), 0 2px 6px -2px rgba(26, 23, 18, 0.06);
-  --shadow-lg: 0 18px 32px -12px rgba(26, 23, 18, 0.18), 0 4px 12px -4px rgba(26, 23, 18, 0.08);
+  /* Ombres — teintées marine (froid), jamais de gris neutre */
+  --shadow-2xs: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.06), 0 1px 3px 0 rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.07), 0 1px 2px -1px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 8px 16px -6px rgba(15, 23, 42, 0.12), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+  --shadow-lg: 0 18px 32px -12px rgba(15, 23, 42, 0.18), 0 4px 12px -4px rgba(15, 23, 42, 0.08);
 }
 
 /* ============================================================
-   THÈME SOMBRE — ébène chaude (pas de bleu nuit)
+   THÈME SOMBRE — bleu nuit marine (cohérent avec l'identité)
    ============================================================ */
 .dark {
-  --ink: #ece5d8;
-  --ink-soft: #e3dbcc;
-  --ink-mute: #a99c88;
+  --ink: #e2e8f0;
+  --ink-soft: #cbd5e1;
+  --ink-mute: #8fa3b8;
 
-  --paper: #15120e;
-  --paper-raised: #1d1914;
-  --paper-deep: #262018;
+  --paper: #0a1322;
+  --paper-raised: #101c30;
+  --paper-deep: #16243a;
 
-  --brand: #d64545;
-  --brand-hover: #e05656;
-  --brand-deep: #b83232;
+  --champagne: #c9bdb0;
+  --champagne-light: #b8a99a;
+
+  --brand: #e05555;
+  --brand-hover: #e86a6a;
+  --brand-deep: #c23b3b;
   --brand-foreground: #1c0a0a;
-  --brand-soft: #3a1e1c;
-  --brand-border: #5a2b28;
+  --brand-soft: #3a171b;
+  --brand-border: #5c2428;
 
-  --brass: #b3925a;
-  --brass-soft: #2e2618;
+  --brass: #c9bdb0;
+  --brass-soft: #2a2418;
 
   --background: var(--paper);
-  --foreground: var(--ink-soft);
+  --foreground: #e2e8f0;
   --card: var(--paper-raised);
-  --card-foreground: var(--ink-soft);
-  --popover: #211c16;
-  --popover-foreground: var(--ink-soft);
+  --card-foreground: #e2e8f0;
+  --popover: #14213a;
+  --popover-foreground: #e2e8f0;
 
-  --primary: var(--ink);
-  --primary-foreground: #15120e;
+  --primary: #e2e8f0;
+  --primary-foreground: #0a1322;
   --secondary: var(--paper-deep);
-  --secondary-foreground: var(--ink-soft);
-  --muted: #221d17;
-  --muted-foreground: #a99c88;
-  --accent: #262018;
-  --accent-foreground: #f0e9de;
+  --secondary-foreground: #e2e8f0;
+  --muted: #132036;
+  --muted-foreground: #8fa3b8;
+  --accent: #1a2840;
+  --accent-foreground: #eef2f7;
 
-  --border: #2e2820;
-  --input: #3a332a;
-  --ring: var(--brand);
+  --border: #23334d;
+  --input: #2c3f5c;
+  --ring: var(--champagne);
 
-  --success: #5aa07a;
-  --success-foreground: #0d1f14;
-  --warning: #d3924a;
-  --warning-foreground: #201307;
-  --info: #7ba3c7;
-  --info-foreground: #0c1822;
-  --destructive: #e05656;
+  --success: #34a877;
+  --success-foreground: #06251a;
+  --warning: #e0a455;
+  --warning-foreground: #2a1c08;
+  --info: #5ea8d6;
+  --info-foreground: #081520;
+  --destructive: #e06666;
   --destructive-foreground: #1c0a0a;
 
-  --sidebar: #15120e;
-  --sidebar-foreground: #a99c88;
-  --sidebar-primary: var(--ink);
-  --sidebar-primary-foreground: #15120e;
-  --sidebar-accent: #211c16;
-  --sidebar-accent-foreground: #f0e9de;
-  --sidebar-border: #2a241c;
-  --sidebar-ring: var(--brand);
+  --sidebar: #0a1322;
+  --sidebar-foreground: #8fa3b8;
+  --sidebar-primary: #e2e8f0;
+  --sidebar-primary-foreground: #0a1322;
+  --sidebar-accent: #14213a;
+  --sidebar-accent-foreground: #eef2f7;
+  --sidebar-border: #1d2a40;
+  --sidebar-ring: var(--champagne);
 
-  --chart-1: var(--ink);
-  --chart-2: var(--brand);
-  --chart-3: var(--brass);
-  --chart-4: var(--success);
-  --chart-5: var(--info);
+  --chart-1: #e2e8f0;
+  --chart-2: #e05555;
+  --chart-3: #c9bdb0;
+  --chart-4: #34a877;
+  --chart-5: #5ea8d6;
 
   --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
@@ -307,14 +315,12 @@
     color: var(--ink-mute);
     line-height: 1.6;
   }
-  .dark p { color: var(--ink-mute); }
 
   label {
     color: var(--ink-mute);
     font-weight: 550;
     font-size: 0.8125rem;
   }
-  .dark label { color: #b6a98f; }
 
   /* Chiffres, plaques, références, prix → tabular, famille mono */
   .tabular-nums,
@@ -325,21 +331,20 @@
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--brand) 22%, transparent);
+    background: color-mix(in srgb, var(--brand) 20%, transparent);
     color: var(--ink);
   }
-  .dark ::selection { color: #f0e9de; }
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, var(--ink) 22%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 20%, transparent);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in srgb, var(--brand) 45%, transparent);
+    background-color: color-mix(in srgb, var(--brand) 40%, transparent);
     background-clip: padding-box;
   }
 }
@@ -347,10 +352,10 @@
 /* ============================================================
    UTILITAIRES PROPRIÉTAIRES
    (noms conservés pour compatibilité avec les vues existantes,
-    mais redéfinis selon la nouvelle direction artistique)
+    redéfinis selon la direction Marine · Champagne)
    ============================================================ */
 @layer utilities {
-  /* Bouton / surface « encre » : à plat, avec un liseré supérieur
+  /* Bouton / surface « marine » : à plat, avec un liseré supérieur
      imperceptible — la profondeur vient de la matière, pas du dégradé. */
   .bg-gradient-primary {
     background-color: var(--ink);
@@ -361,14 +366,14 @@
     box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 12%, transparent);
   }
 
-  /* Surface douce ivoire pour cartes & vignettes */
+  /* Surface douce pour cartes & vignettes */
   .bg-gradient-primary-soft {
     background-color: var(--paper-deep);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 4%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 5%, transparent);
   }
   .dark .bg-gradient-primary-soft {
     background-color: var(--paper-deep);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 4%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, #fff 5%, transparent);
   }
 
   .bg-gradient-gold { background-color: var(--brass-soft); }
@@ -378,7 +383,7 @@
 
   .glow-gold {
     box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--brass) 22%, transparent),
+      0 0 0 1px color-mix(in srgb, var(--champagne) 25%, transparent),
       0 12px 28px -12px color-mix(in srgb, var(--ink) 28%, transparent);
   }
 
@@ -386,7 +391,7 @@
   .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
   .scrollbar-thin::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--ink) 18%, transparent); border-radius: 999px; }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--brand) 45%, transparent); }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--brand) 40%, transparent); }
 
   .focus-ring {
     @apply outline-none ring-2 ring-ring/40 ring-offset-2 ring-offset-background;
