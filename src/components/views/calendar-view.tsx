@@ -111,13 +111,13 @@ export function CalendarView() {
           <h1 className="text-2xl font-bold tracking-tight">Calendrier</h1>
           <p className="text-sm text-muted-foreground">Vue mensuelle des réservations</p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm" onClick={goToday} className="text-xs">Aujourd'hui</Button>
           <div className="flex items-center gap-1">
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={prevMonth}>
               <ChevronLeft className="h-4 w-4" />
             </Button>
-            <span className="min-w-[140px] text-center text-sm font-semibold">
+            <span className="min-w-[120px] text-center text-sm font-semibold sm:min-w-[140px]">
               {MONTH_NAMES[month]} {year}
             </span>
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={nextMonth}>
