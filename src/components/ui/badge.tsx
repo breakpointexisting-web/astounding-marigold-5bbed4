@@ -1,30 +1,73 @@
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
-import { cn } from "@/lib/utils"
+import { cn } from "@/lib/utils";
+import type { ReactNode } from "react";
 
-const badgeVariants = cva(
-  "inline-flex items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-medium w-fit whitespace-nowrap shrink-0 gap-1.5 transition-colors",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent bg-primary text-primary-foreground",
-        brand: "border-brand-border bg-brand-soft text-brand-deep dark:bg-brand-soft/60",
-        secondary: "border-transparent bg-secondary text-secondary-foreground",
-        outline: "text-foreground border-border bg-transparent",
-        destructive: "border-destructive/20 bg-destructive/10 text-destructive",
-        success: "border-success/20 bg-success/10 text-success",
-        warning: "border-warning/20 bg-warning/10 text-warning",
-        info: "border-info/20 bg-info/10 text-info",
-      },
-    },
-    defaultVariants: { variant: "default" },
-  }
-)
+type Tone = "neutral" | "success" | "info" | "violet" | "amber" | "danger" | "accent";
 
-function Badge({ className, variant, asChild = false, ...props }: React.ComponentProps<"span"> & VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot : "span"
-  return <Comp data-slot="badge" className={cn(badgeVariants({ variant }), className)} {...props} />
+const tones: Record<Tone, string> = {
+  neutral: "bg-surface-muted text-foreground-soft border-border",
+  success: "bg-ok-bg text-ok border-ok-border",
+  info: "bg-info-bg text-info border-info-border",
+  violet: "bg-[#efeff6] text-[#54508a] border-[#dddae9]",
+  amber: "bg-amber-bg text-amber border-amber-border",
+  danger: "bg-danger-bg text-danger border-danger-border",
+  accent: "bg-red-soft text-red-deep border-red/15",
+};
+
+const dots: Record<Tone, string> = {
+  neutral: "bg-foreground-faint",
+  success: "bg-ok",
+  info: "bg-info",
+  violet: "bg-[#54508a]",
+  amber: "bg-amber",
+  danger: "bg-danger",
+  accent: "bg-red",
+};
+
+export function Badge({
+  children,
+  tone = "neutral",
+  dot = false,
+  className,
+}: {
+  children: ReactNode;
+  tone?: Tone;
+  dot?: boolean;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold tracking-[-0.01em] leading-none",
+        tones[tone],
+        className
+      )}
+    >
+      {dot && <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dots[tone])} aria-hidden="true" />}
+      {children}
+    </span>
+  );
 }
 
-export { Badge, badgeVariants }
+export function BadgeOnDark({
+  children,
+  dotClassName,
+  className,
+}: {
+  children: ReactNode;
+  dotClassName?: string;
+  className?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-black/55 px-2.5 py-1 text-[11px] font-semibold tracking-[-0.01em] text-white/90 backdrop-blur-md",
+        className
+      )}
+    >
+      {dotClassName && <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", dotClassName)} aria-hidden="true" />}
+      {children}
+    </span>
+  );
+}
+
+export type { Tone };

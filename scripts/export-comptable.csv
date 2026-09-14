@@ -1,6 +1,0 @@
-﻿Date piece;N° piece;Compte general;Compte tiers;Libelle;Debit;Credit;Centre de cout;Date echeance;Statut
-2026/09/05;FACT-2026-0001;4110000;cmtoxvnoj0015r02g80vgx426;Facture FACT-2026-0001 - Sophie Dubois;6720.00;0.00;;2026/10/05;PAYEE
-2026/09/05;FACT-2026-0001;7060000;;Vente location - FACT-2026-0001;0.00;5600.00;;2026/10/05;PAYEE
-2026/09/05;FACT-2026-0001;4455600;;TVA 20% - FACT-2026-0001;0.00;1120.00;;2026/10/05;PAYEE
-
-;;TOTAL;1 facture(s);;6720.00;6720.00;;;
