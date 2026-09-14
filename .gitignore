@@ -1,17 +1,35 @@
-node_modules
-.next
-out
+# Dependencies
+node_modules/
 
-# Artefacts de build committés par erreur : ils contiennent une copie du .env
-# (donc le mot de passe de la base). Ils ne doivent jamais être versionnés.
+# Next.js
 .next/
-tsconfig.tsbuildinfo
-*.zip
-*.log
-server.log
+out/
 dev.log
+server.log
 
-# Secrets locaux — ne jamais commiter
+# Production
+
+# Environment (NEVER commit secrets)
 .env
+.env*.local
 .env.local
 .env.production
+.env.development
+
+# Prisma
+prisma/*.db
+prisma/migrations/
+
+# Misc
+.DS_Store
+*.pem
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.vercel
+
+# Build/download artefacts
+*.zip
+
+# TypeScript incremental build
+*.tsbuildinfo

@@ -1,26 +1,70 @@
-/**
- * Utilitaires formatage — Agence de location Maroc
+/** Formats de base — Agence de location Maroc
+ * Règle de présentation cohérente choisie pour toute l'interface :
+ * - Prix journalier : "450 MAD / jour" (HT) — le HT est indiqué en secondaire
+ * - Prix total : "1 350 MAD TTC" — TVA 20% incluse
+ * - La même présentation est utilisée dans homepage, flotte, fiche, réservation, récapitulatif
+ * - Aucune incohérence visuelle entre HT/TTC : HT pour le journalier, TTC pour le total
  */
 
-// Formatage montant en MAD (Dirham marocain)
 export function formatMAD(amount: number | null | undefined): string {
   if (amount === null || amount === undefined) return "—";
   return new Intl.NumberFormat("fr-MA", {
     style: "currency",
     currency: "MAD",
-    minimumFractionDigits: 0,
     maximumFractionDigits: 0,
   }).format(amount);
 }
 
-// Formatage nombre simple
+/**
+ * Format prix journalier cohérent : "450 MAD / jour"
+ * Utilisé partout pour le prix à la journée (toujours HT)
+ */
+export function formatPricePerDay(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined) return "—";
+  const formatted = new Intl.NumberFormat("fr-MA", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+  return `${formatted} MAD / jour`;
+}
+
+/**
+ * Format prix TTC cohérent : "1 350 MAD TTC"
+ */
+export function formatPriceTTC(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined) return "—";
+  const formatted = new Intl.NumberFormat("fr-MA", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+  return `${formatted} MAD TTC`;
+}
+
+/**
+ * Format prix HT cohérent : "450 MAD HT"
+ */
+export function formatPriceHT(amount: number | null | undefined): string {
+  if (amount === null || amount === undefined) return "—";
+  const formatted = new Intl.NumberFormat("fr-MA", {
+    maximumFractionDigits: 0,
+  }).format(amount);
+  return `${formatted} MAD HT`;
+}
+
 export function formatNumber(n: number | null | undefined): string {
   if (n === null || n === undefined) return "—";
   return new Intl.NumberFormat("fr-MA").format(n);
 }
 
-// Formatage date courte
 export function formatDate(date: Date | string | null | undefined): string {
+  if (!date) return "—";
+  const d = typeof date === "string" ? new Date(date) : date;
+  return new Intl.DateTimeFormat("fr-FR", {
+    day: "2-digit",
+    month: "long",
+    year: "numeric",
+  }).format(d);
+}
+
+export function formatDateShort(date: Date | string | null | undefined): string {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
   return new Intl.DateTimeFormat("fr-FR", {
@@ -30,7 +74,6 @@ export function formatDate(date: Date | string | null | undefined): string {
   }).format(d);
 }
 
-// Formatage date + heure
 export function formatDateTime(date: Date | string | null | undefined): string {
   if (!date) return "—";
   const d = typeof date === "string" ? new Date(date) : date;
@@ -43,57 +86,9 @@ export function formatDateTime(date: Date | string | null | undefined): string {
   }).format(d);
 }
 
-// Date relative : "il y a 3 jours", "dans 5 jours"
-export function formatRelativeDate(date: Date | string | null | undefined): string {
-  if (!date) return "—";
-  const d = typeof date === "string" ? new Date(date) : date;
-  const now = new Date();
-  const diff = d.getTime() - now.getTime();
-  const days = Math.round(diff / (1000 * 60 * 60 * 24));
-  const rtf = new Intl.RelativeTimeFormat("fr-FR", { numeric: "auto" });
-  return rtf.format(days, "day");
-}
-
-// Nombre de jours entre deux dates
 export function daysBetween(start: Date | string, end: Date | string): number {
   const s = typeof start === "string" ? new Date(start) : start;
   const e = typeof end === "string" ? new Date(end) : end;
   const diff = e.getTime() - s.getTime();
   return Math.max(1, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-}
-
-// Calcul TVA 20%
-export function computeTVA(ht: number, rate: number = 0.20): { ht: number; tva: number; ttc: number } {
-  const tva = Math.round(ht * rate);
-  return { ht, tva, ttc: ht + tva };
-}
-
-// Vérifie si une date est proche (alerte)
-export function daysUntil(date: Date | string | null | undefined): number | null {
-  if (!date) return null;
-  const d = typeof date === "string" ? new Date(date) : date;
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
-  d.setHours(0, 0, 0, 0);
-  return Math.round((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-}
-
-// Classe CSS selon urgence — tons sémantiques (retard = rouge, échéance
-// proche = ambre, confortable = vert discret).
-export function urgencyClass(days: number | null): string {
-  if (days === null) return "";
-  if (days < 0) return "tone-danger";
-  if (days <= 7) return "tone-danger";
-  if (days <= 30) return "tone-warning";
-  return "tone-success";
-}
-
-export function urgencyLabel(days: number | null): string {
-  if (days === null) return "—";
-  if (days < 0) return "En retard";
-  if (days === 0) return "Aujourd'hui";
-  if (days === 1) return "Demain";
-  if (days <= 7) return `Dans ${days} jours`;
-  if (days <= 30) return `Dans ${days} jours`;
-  return `Dans ${Math.round(days / 30)} mois`;
 }

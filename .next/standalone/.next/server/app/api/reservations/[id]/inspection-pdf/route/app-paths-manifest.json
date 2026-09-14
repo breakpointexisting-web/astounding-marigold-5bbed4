@@ -1,3 +1,0 @@
-{
-  "/api/reservations/[id]/inspection-pdf/route": "app/api/reservations/[id]/inspection-pdf/route.js"
-}
