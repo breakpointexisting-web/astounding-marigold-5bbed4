@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { normalizeVehicleImageUrl } from "@/lib/vehicle-image";
 import { notifySitePublic } from "@/lib/site-revalidate";
 
 // GET /api/vehicles — Liste tous les véhicules (avec catégorie)
@@ -35,6 +36,10 @@ export async function GET(req: NextRequest) {
 // POST /api/vehicles — Création véhicule
 export async function POST(req: NextRequest) {
   const body = await req.json();
+  const image = normalizeVehicleImageUrl(body.imageUrl);
+  if (!image.ok) {
+    return NextResponse.json({ error: image.error }, { status: 400 });
+  }
   const vehicle = await db.vehicle.create({
     data: {
       plate: body.plate,
@@ -50,7 +55,7 @@ export async function POST(req: NextRequest) {
       doors: parseInt(body.doors) || 5,
       mileage: parseInt(body.mileage) || 0,
       status: body.status || "available",
-      imageUrl: body.imageUrl || null,
+      imageUrl: image.value,
       insuranceExpiry: body.insuranceExpiry ? new Date(body.insuranceExpiry) : null,
       technicalInspection: body.technicalInspection ? new Date(body.technicalInspection) : null,
       vignetteExpiry: body.vignetteExpiry ? new Date(body.vignetteExpiry) : null,

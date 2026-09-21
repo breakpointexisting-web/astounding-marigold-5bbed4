@@ -120,10 +120,15 @@ async function vehicleSelect(): Promise<string> {
          v.status,
          /* Photo : les photos sont stockées en base64 (data URL) par l'app de
             gestion. On ne charge PAS le blob dans la page : on expose une URL
-            servie par /api/public/vehicles/[id]/image (décodage côté serveur). */
+            servie par /api/public/vehicles/[id]/image (décodage côté serveur).
+            Le parametre ?v=<updatedAt_ms> agit comme anti-cache : quand la
+            photo change, l URL change, aucune ancienne image (ou ancien 404)
+            ne reste servie par le navigateur/CDN. */
          CASE
-           WHEN v."imageUrl" LIKE 'data:%' THEN '/api/public/vehicles/' || v.id || '/image'
-           ELSE v."imageUrl"
+           WHEN TRIM(v."imageUrl") LIKE 'data:%' THEN
+             '/api/public/vehicles/' || v.id || '/image?v=' ||
+             COALESCE(((EXTRACT(EPOCH FROM v."updatedAt") * 1000)::bigint)::text, '0')
+           ELSE TRIM(v."imageUrl")
          END AS "imageUrl",
          v."categoryId",
          c.id AS cat_id, c.name AS cat_name, c."basePriceDay" AS cat_base,
@@ -298,6 +303,54 @@ export interface VehicleImageData {
 }
 
 /**
+ * Détecte le vrai type d'une image à partir de ses octets (magic bytes).
+ *
+ * Indispensable : le site sert les photos avec `X-Content-Type-Options: nosniff`.
+ * Un data URL sans MIME (`data:;base64,…`, fréquent sur Android) ou avec un
+ * MIME erroné était servi en `image/jpeg` par défaut → le navigateur REFUSAIT
+ * d'afficher, alors que l'app de gestion (data URL brut) l'affichait.
+ */
+function sniffImageContentType(buf: Buffer, fallback: string): string {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (
+    buf.length >= 8 &&
+    buf[0] === 0x89 &&
+    buf[1] === 0x50 &&
+    buf[2] === 0x4e &&
+    buf[3] === 0x47
+  ) {
+    return "image/png";
+  }
+  if (buf.length >= 6 && buf[0] === 0x47 && buf[1] === 0x49 && buf[2] === 0x46) {
+    return "image/gif";
+  }
+  if (
+    buf.length >= 12 &&
+    buf.toString("ascii", 0, 4) === "RIFF" &&
+    buf.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return "image/webp";
+  }
+  if (buf.length >= 2 && buf[0] === 0x42 && buf[1] === 0x4d) {
+    return "image/bmp";
+  }
+  if (buf.length >= 12 && buf.toString("ascii", 4, 8) === "ftyp") {
+    const brand = buf.toString("ascii", 8, 12);
+    if (["heic", "heix", "hevc", "hevx", "mif1", "msf1"].includes(brand)) {
+      return "image/heic";
+    }
+    if (brand === "avif" || brand === "avis") return "image/avif";
+  }
+  const head = buf.toString("utf8", 0, Math.min(buf.length, 512)).trimStart();
+  if (head.startsWith("<svg") || head.startsWith("<?xml")) {
+    return "image/svg+xml";
+  }
+  return fallback;
+}
+
+/**
  * Retourne la photo brute d'un véhicule (colonne "Vehicle"."imageUrl").
  *  - data URL base64 → { buffer, contentType }
  *  - URL http(s)     → { redirect }
@@ -309,27 +362,41 @@ export async function getVehicleImage(
 ): Promise<VehicleImageData | { redirect: string } | null> {
   let raw: string | null = null;
   let updatedAt: Date | null = null;
-  try {
-    const row = await qOne<{ imageUrl: string | null; updatedAt: Date }>(
-      `SELECT "imageUrl", "updatedAt" FROM "Vehicle" WHERE id = $1`,
-      [id],
-    );
-    if (!row) return null;
-    raw = row.imageUrl;
-    updatedAt = row.updatedAt ?? null;
-  } catch {
-    return null;
+  // Une erreur passagère du pooler (Supabase) ne doit pas devenir un 404
+  // définitif côté composant : on réessaie une fois avant d'abandonner.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const row = await qOne<{ imageUrl: string | null; updatedAt: Date }>(
+        `SELECT "imageUrl", "updatedAt" FROM "Vehicle" WHERE id = $1`,
+        [id],
+      );
+      if (!row) return null;
+      raw = row.imageUrl;
+      updatedAt = row.updatedAt ?? null;
+      break;
+    } catch {
+      if (attempt === 1) return null;
+    }
   }
   if (!raw) return null;
+  raw = raw.trim();
+  if (raw === "") return null;
   if (/^https?:\/\//i.test(raw)) return { redirect: raw };
   const m = /^data:([^;,]+)?(;base64)?,(.*)$/s.exec(raw);
   if (!m) return null;
-  const contentType = m[1] || "image/jpeg";
+  const declaredType = m[1] || "";
   const isB64 = !!m[2];
   const payload = m[3];
   const buffer = isB64
     ? Buffer.from(payload, "base64")
     : Buffer.from(decodeURIComponent(payload), "utf8");
+  if (buffer.length === 0) return null;
+  const contentType = sniffImageContentType(
+    buffer,
+    declaredType && /^image\//i.test(declaredType)
+      ? declaredType
+      : "image/jpeg",
+  );
   return { contentType, buffer, updatedAt };
 }
 
