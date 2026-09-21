@@ -1,0 +1,172 @@
+"use client";
+
+import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+
+type Lang = "fr" | "ar";
+
+interface I18nContextType {
+  lang: Lang;
+  setLang: (l: Lang) => void;
+  t: (key: string) => string;
+  dir: "ltr" | "rtl";
+}
+
+const I18nContext = createContext<I18nContextType>({
+  lang: "fr",
+  setLang: () => {},
+  t: (k: string) => k,
+  dir: "ltr",
+});
+
+// ============ Traductions ============
+const translations: Record<string, { fr: string; ar: string }> = {
+  // Navigation
+  "nav.dashboard": { fr: "Tableau de bord", ar: "لوحة التحكم" },
+  "nav.vehicles": { fr: "Flotte", ar: "الأسطول" },
+  "nav.fleet": { fr: "Flotte", ar: "الأسطول" },
+  "nav.reservations": { fr: "Réservations", ar: "الحجوزات" },
+  "nav.calendar": { fr: "Calendrier", ar: "التقويم" },
+  "nav.invoices": { fr: "Factures", ar: "الفواتير" },
+  "nav.maintenance": { fr: "Maintenance", ar: "الصيانة" },
+  "nav.clients": { fr: "Clients", ar: "العملاء" },
+  "nav.blacklist": { fr: "Liste noire", ar: "القائمة السوداء" },
+  "nav.settings": { fr: "Paramètres", ar: "الإعدادات" },
+  "nav.audit": { fr: "Journal d'audit", ar: "سجل التدقيق" },
+  "nav.fleet": { fr: "Flotte", ar: "الأسطول" },
+  "nav.more": { fr: "Plus", ar: "المزيد" },
+  "nav.tva": { fr: "TVA 20% appliquée automatiquement sur toutes les facturations", ar: "ضريبة القيمة المضافة 20% مطبقة تلقائيًا على جميع الفواتير" },
+  "nav.group.overview": { fr: "VUE D'ENSEMBLE", ar: "نظرة عامة" },
+  "nav.group.operations": { fr: "OPÉRATIONS", ar: "العمليات" },
+  "nav.group.finance": { fr: "FINANCE", ar: "المالية" },
+  "nav.group.management": { fr: "GESTION", ar: "الإدارة" },
+
+  // Login
+  "login.title": { fr: "Connexion", ar: "تسجيل الدخول" },
+  "login.subtitle": { fr: "Connectez-vous à votre espace de gestion", ar: "سجل الدخول إلى مساحة الإدارة الخاصة بك" },
+  "login.email": { fr: "Email", ar: "البريد الإلكتروني" },
+  "login.password": { fr: "Mot de passe", ar: "كلمة المرور" },
+  "login.button": { fr: "Se connecter", ar: "تسجيل الدخول" },
+  "login.connecting": { fr: "Connexion...", ar: "جاري الاتصال..." },
+  "login.demo": { fr: "Comptes démo · mdp: atlas2026", ar: "حسابات تجريبية · كلمة المرور: atlas2026" },
+  "login.success": { fr: "Connexion réussie", ar: "تم تسجيل الدخول بنجاح" },
+  "login.continue": { fr: "Continuer vers l'application", ar: "المتابعة إلى التطبيق" },
+  "login.hero.title": { fr: "Gérez votre flotte", ar: "أدر أسطولك" },
+  "login.hero.subtitle": { fr: "en toute simplicité.", ar: "بكل سهولة." },
+  "login.hero.desc": { fr: "Plateforme de gestion d'agence de location automobile. Conforme aux standards du marché marocain — TVA 20%, contrats PDF, états des lieux électroniques.", ar: "منصة لإدارة وكالة تأجير السيارات. متوافقة مع معايير السوق المغربي — ضريبة القيمة المضافة 20%، عقود PDF، محاضر استلام وتسليم إلكترونية." },
+  "login.must_login": { fr: "Vous devez être connecté pour accéder à l'application", ar: "يجب تسجيل الدخول للوصول إلى التطبيق" },
+  "login.go_login": { fr: "Aller à la page de connexion", ar: "الذهاب إلى صفحة تسجيل الدخول" },
+  "login.welcome": { fr: "Bonjour", ar: "مرحبا" },
+  "login.welcome_pm": { fr: "Bon après-midi", ar: "مساء الخير" },
+  "login.welcome_eve": { fr: "Bonsoir", ar: "مساء الخير" },
+
+  // Dashboard
+  "dash.title": { fr: "Tableau de bord", ar: "لوحة التحكم" },
+  "dash.subtitle": { fr: "Voici ce qui se passe avec votre flotte aujourd'hui", ar: "إليك ما يحدث مع أسطولك اليوم" },
+  "dash.new_reservation": { fr: "Nouvelle réservation", ar: "حجز جديد" },
+  "dash.revenue": { fr: "Revenus du mois", ar: "إيرادات الشهر" },
+  "dash.available": { fr: "Véhicules disponibles", ar: "المركبات المتاحة" },
+  "dash.payments": { fr: "Paiements reçus", ar: "المدفوعات المستلمة" },
+  "dash.unpaid": { fr: "Impayés", ar: "غير مدفوعة" },
+  "dash.revenue_chart": { fr: "Évolution des revenus", ar: "تطور الإيرادات" },
+  "dash.fleet_category": { fr: "Flotte par catégorie", ar: "الأسطول حسب الفئة" },
+  "dash.vehicles": { fr: "Véhicules", ar: "مركبات" },
+  "dash.returns": { fr: "Retours prévus", ar: "الإرجاعات المتوقعة" },
+  "dash.returns_desc": { fr: "Véhicules en location et temps restant", ar: "المركبات المؤجرة والوقت المتبقي" },
+  "dash.maintenance_due": { fr: "Maintenance à venir", ar: "الصيانة القادمة" },
+  "dash.fleet_status": { fr: "État de la flotte", ar: "حالة الأسطول" },
+  "dash.expenses_vehicle": { fr: "Dépenses par véhicule", ar: "المصاريف حسب المركبة" },
+  "dash.expenses_type": { fr: "Répartition par type", ar: "التوزيع حسب النوع" },
+  "dash.accounting": { fr: "Comptabilité", ar: "المحاسبة" },
+  "dash.fiscal_summary": { fr: "Synthèse fiscale", ar: "ملخص ضريبي" },
+  "dash.top_clients": { fr: "Top clients", ar: "أفضل العملاء" },
+  "dash.disponibles": { fr: "Disponibles", ar: "متاحة" },
+  "dash.loues": { fr: "Loués", ar: "مؤجرة" },
+  "dash.en_maintenance": { fr: "En maintenance", ar: "في الصيانة" },
+  "dash.indisponibles": { fr: "Indisponibles", ar: "غير متاحة" },
+  "dash.manage_fleet": { fr: "Gérer flotte", ar: "إدارة الأسطول" },
+  "dash.view_all": { fr: "Voir tout", ar: "عرض الكل" },
+  "dash.no_rentals": { fr: "Aucun véhicule en location", ar: "لا توجد مركبات مؤجرة" },
+  "dash.all_available": { fr: "Tous les véhicules sont disponibles", ar: "جميع المركبات متاحة" },
+  "dash.late": { fr: "En retard de", ar: "متأخر بـ" },
+  "dash.in_hours": { fr: "Dans", ar: "خلال" },
+  "dash.today_in": { fr: "Aujourd'hui dans", ar: "اليوم خلال" },
+  "dash.in_days": { fr: "Dans", ar: "خلال" },
+  "dash.days": { fr: "j", ar: "ي" },
+  "dash.hours": { fr: "h", ar: "س" },
+  "dash.return_expected": { fr: "Retour prévu", ar: "الإرجاع المتوقع" },
+  "dash.total_ttc": { fr: "Total TTC", ar: "المجموع شامل الضريبة" },
+  "dash.total_ht": { fr: "Total HT", ar: "المجموع قبل الضريبة" },
+  "dash.tva_collected": { fr: "TVA collectée", ar: "ضريبة القيمة المضافة المحصلة" },
+  "dash.invoices_count": { fr: "factures", ar: "فواتير" },
+
+  // Common
+  "common.search": { fr: "Rechercher...", ar: "بحث..." },
+  "common.add": { fr: "Ajouter", ar: "إضافة" },
+  "common.edit": { fr: "Modifier", ar: "تعديل" },
+  "common.delete": { fr: "Supprimer", ar: "حذف" },
+  "common.cancel": { fr: "Annuler", ar: "إلغاء" },
+  "common.save": { fr: "Enregistrer", ar: "حفظ" },
+  "common.close": { fr: "Fermer", ar: "إغلاق" },
+  "common.loading": { fr: "Chargement...", ar: "جاري التحميل..." },
+  "common.logout": { fr: "Se déconnecter", ar: "تسجيل الخروج" },
+  "common.day": { fr: "jour(s)", ar: "يوم" },
+  "common.at": { fr: "à", ar: "في" },
+  "common.per_day": { fr: "/ jour", ar: "/ يوم" },
+
+  // Vehicle status
+  "status.available": { fr: "Disponible", ar: "متاحة" },
+  "status.rented": { fr: "Loué", ar: "مؤجرة" },
+  "status.maintenance": { fr: "En maintenance", ar: "في الصيانة" },
+  "status.reserved": { fr: "Réservé", ar: "محجوزة" },
+  "status.out_of_service": { fr: "Hors service", ar: "خارج الخدمة" },
+
+  // Reservation status
+  "rstatus.pending": { fr: "En attente", ar: "في الانتظار" },
+  "rstatus.confirmed": { fr: "Confirmée", ar: "مؤكدة" },
+  "rstatus.active": { fr: "En cours", ar: "قيد التنفيذ" },
+  "rstatus.completed": { fr: "Terminée", ar: "مكتملة" },
+  "rstatus.cancelled": { fr: "Annulée", ar: "ملغاة" },
+
+  // TVA
+  "tva.maroc": { fr: "TVA Maroc 20%", ar: "ض.ق.م المغرب 20%" },
+  "nav.tva": { fr: "Gestion de location automobile conforme TVA 20%", ar: "إدارة تأجير السيارات متوافقة مع ض.ق.م 20%" },
+  "tva.compliance": { fr: "Conformité fiscale appliquée automatiquement sur toutes les facturations.", ar: "الامتثال الضريبي مطبق تلقائياً على جميع الفوترات." },
+};
+
+export function I18nProvider({ children }: { children: ReactNode }) {
+  const [lang, setLangState] = useState<Lang>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("app-lang") as Lang | null;
+      if (saved === "fr" || saved === "ar") return saved;
+    }
+    return "fr";
+  });
+
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  }, [lang]);
+
+  const setLang = (l: Lang) => {
+    setLangState(l);
+    localStorage.setItem("app-lang", l);
+  };
+
+  const t = (key: string): string => {
+    const entry = translations[key];
+    if (!entry) return key;
+    return entry[lang] || entry.fr || key;
+  };
+
+  const dir = lang === "ar" ? "rtl" : "ltr";
+
+  return (
+    <I18nContext.Provider value={{ lang, setLang, t, dir }}>
+      {children}
+    </I18nContext.Provider>
+  );
+}
+
+export function useI18n() {
+  return useContext(I18nContext);
+}

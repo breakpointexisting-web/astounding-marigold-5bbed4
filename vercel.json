@@ -1,8 +1,6 @@
 {
-  "crons": [
-    {
-      "path": "/api/cron/reminders?secret=${CRON_SECRET}&withinHours=48",
-      "schedule": "0 8 * * *"
-    }
-  ]
+  "framework": "nextjs",
+  "installCommand": "bun install",
+   "buildCommand": "prisma generate && next build",
+  "outputDirectory": ".next"
 }

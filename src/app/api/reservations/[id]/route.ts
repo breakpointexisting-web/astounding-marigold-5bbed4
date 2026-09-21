@@ -1,0 +1,96 @@
+import { NextRequest, NextResponse } from "next/server";
+import { logAction } from "@/lib/audit";
+import { db } from "@/lib/db";
+
+// GET /api/reservations/[id]
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const reservation = await db.reservation.findUnique({
+    where: { id },
+    include: {
+      vehicle: { include: { category: true } },
+      client: true,
+    },
+  });
+  if (!reservation) {
+    return NextResponse.json({ error: "Réservation introuvable" }, { status: 404 });
+  }
+  await logAction({ action: "update", entity: "reservation", entityId: id, entityLabel: reservation.reference, details: `Statut: ${reservation.status}` });
+  return NextResponse.json(reservation);
+}
+
+// PUT /api/reservations/[id] — Mise à jour statut
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  const body = await req.json();
+
+  const existing = await db.reservation.findUnique({ where: { id } });
+  if (!existing) {
+    return NextResponse.json({ error: "Réservation introuvable" }, { status: 404 });
+  }
+
+  const updateData: any = {};
+  if (body.status) updateData.status = body.status;
+  if (body.paymentStatus) updateData.paymentStatus = body.paymentStatus;
+  if (body.paidAmount !== undefined) updateData.paidAmount = parseInt(body.paidAmount) || 0;
+  if (body.paymentMethod !== undefined) updateData.paymentMethod = body.paymentMethod;
+  if (body.startDate) updateData.startDate = new Date(body.startDate);
+  if (body.endDate) updateData.endDate = new Date(body.endDate);
+  if (body.actualStartDate !== undefined) updateData.actualStartDate = body.actualStartDate ? new Date(body.actualStartDate) : null;
+  if (body.actualEndDate !== undefined) updateData.actualEndDate = body.actualEndDate ? new Date(body.actualEndDate) : null;
+  if (body.startMileage !== undefined) updateData.startMileage = body.startMileage ? parseInt(body.startMileage) : null;
+  if (body.endMileage !== undefined) updateData.endMileage = body.endMileage ? parseInt(body.endMileage) : null;
+  if (body.checkoutNotes !== undefined) updateData.checkoutNotes = body.checkoutNotes;
+  if (body.checkinNotes !== undefined) updateData.checkinNotes = body.checkinNotes;
+
+  const reservation = await db.reservation.update({
+    where: { id },
+    data: updateData,
+    include: {
+      vehicle: { include: { category: true } },
+      client: true,
+    },
+  });
+
+  // Synchroniser le statut du véhicule
+  if (body.status === "active") {
+    await db.vehicle.update({
+      where: { id: existing.vehicleId },
+      data: { status: "rented" },
+    });
+  } else if (body.status === "completed" || body.status === "cancelled") {
+    // Vérifier s'il y a d'autres réservations actives pour ce véhicule
+    const otherActive = await db.reservation.findFirst({
+      where: {
+        vehicleId: existing.vehicleId,
+        status: "active",
+        id: { not: id },
+      },
+    });
+    if (!otherActive) {
+      await db.vehicle.update({
+        where: { id: existing.vehicleId },
+        data: { status: "available" },
+      });
+    }
+  }
+
+  await logAction({ action: "update", entity: "reservation", entityId: id, entityLabel: reservation.reference, details: `Statut: ${reservation.status}` });
+  return NextResponse.json(reservation);
+}
+
+// DELETE /api/reservations/[id]
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const { id } = await params;
+  await db.reservation.delete({ where: { id } });
+  return NextResponse.json({ success: true });
+}

@@ -1,578 +1,625 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   AHMED RED CARS — Design System Premium
-   Identité : luxe automobile discret, précision éditoriale.
-   Inspiration niveau : Apple / Porsche / Mercedes / Stripe
-   Sans effets artificiels — le luxe vient de :
-   typographie, espace, photographie, hiérarchie, précision,
-   cohérence, simplicité.
+   AHMED RED CARS — SYSTÈME VISUEL PROPRIÉTAIRE
+   ------------------------------------------------------------
+   Direction artistique : « Premium bright automotive SaaS ».
+   Blanc chaud comme base, gris neutre clair comme relais, ivoire en
+   note de chaleur ponctuelle, graphite pour la structure et la
+   typographie, rouge automotive comme signature rare, couleurs data
+   nettes et modernes.
 
-   Palette maîtrisée :
-   - blanc #FFFFFF
-   - warm white #FAF9F6 (fond)
-   - ivory #F5F1E8
-   - noir profond #0A0A0A / graphite #171717
-   - gris sophistiqués chauds (pas de couleurs froides)
-   - rouge #C8101E réservé aux actions et accents
+   Hiérarchie des surfaces (ordre d'importance) :
+   1. WARM WHITE  `--paper` (#fafaf8)  → fond général de l'application
+   2. WHITE       `--paper-raised`     → cartes, modales, popovers
+   3. NEUTRE      `--paper-deep`       → surfaces secondaires, puces
+   4. IVOIRE      `--ivory`            → note de chaleur (finance, marque)
+   5. GRAPHITE    `--ink`              → structure, sidebar, texte
+   6. ROUGE       `--brand`            → CTA, actif, critique (rare)
 
-   Typographie :
-   - Manrope (display) : titres, prix, chiffres forts
-   - Inter (interface) : corps, UI
-   - Jost (wordmark) : logotype
-   - Tajawal (arabe)
+   Principes :
+   - L'IVOIRE n'est plus une couleur de fond : c'est un accent de
+     chaleur réservé à quelques surfaces (totaux, tarification, branding).
+   - Le contraste vient du blanc + des neutres clairs + du texte sombre,
+     jamais de couleurs très sombres réparties partout.
+   - Les couleurs saturées n'apparaissent que dans les données :
+     graphiques, indicateurs, statuts, badges, légendes.
+   - L'interface doit rester confortable plusieurs heures d'affilée :
+     rien de terreux, rien de criard, rien d'agressif.
    ============================================================ */
 
-@theme {
-  /* --- Typographie --- */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Manrope", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-wordmark: "Jost", "Manrope", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-arabic: "Tajawal", "Segoe UI", "Tahoma", "Noto Kufi Arabic", "Noto Naskh Arabic", ui-sans-serif, system-ui, sans-serif;
+@theme inline {
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 
-  /* --- Marque --- */
-  --color-red: #c8101e;
-  --color-red-deep: #8f0b15;
-  --color-red-lift: #d5212d;
-  --color-red-soft: rgba(200, 16, 30, 0.06);
-  --color-red-soft-2: rgba(200, 16, 30, 0.08);
-  --color-ink: #0a0a0a;
-  --color-graphite: #171717;
-  --color-charcoal: #252525;
-  --color-ivory: #f5f1e8;
-  --color-warm-white: #faf9f6;
+  /* === Surfaces === */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
 
-  /* --- Sémantique claire — gris chauds sophistiqués, contraste AA --- */
-  --color-background: #faf9f6;
-  --color-surface: #ffffff;
-  --color-surface-muted: #f3efe6;
-  --color-surface-elevated: #fdfcfa;
-  --color-foreground: #1a1815;
-  --color-foreground-soft: #5f5b52;
-  --color-foreground-faint: #7d7970;
-  --color-foreground-faint-2: #9a968c;
-  --color-border: #e8e0d0;
-  --color-border-strong: #d6cfbb;
-  --color-border-strong-2: #c4bba6;
-  --color-input: #d6cfbb;
-  --color-ring: #c8101e;
+  /* === Structure (noir / graphite) === */
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
 
-  /* --- États — teintes sourdes, jamais agressives --- */
-  --color-ok: #1d5a3f;
-  --color-ok-bg: #eef4f0;
-  --color-ok-border: #d1e2d6;
-  --color-info: #2f4d5f;
-  --color-info-bg: #eef2f5;
-  --color-info-border: #d5dee6;
-  --color-amber: #7a5610;
-  --color-amber-bg: #f7f1e2;
-  --color-amber-border: #e8ddc0;
-  --color-danger: #9f121d;
-  --color-danger-bg: #f6ebe9;
-  --color-danger-border: #e9cfca;
+  /* === Signature rouge automobile === */
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
 
-  /* --- Hauteur d'en-tête --- */
-  --header-h: 4rem;
+  /* === Ivoire — note de chaleur ponctuelle (jamais un fond général) === */
+  --color-ivory: var(--ivory);
+  --color-ivory-deep: var(--ivory-deep);
+  --color-ivory-border: var(--ivory-border);
 
-  /* --- Rayons — échelle courte, cohérente --- */
-  --radius: 0.875rem;
-  --radius-sm: 0.5rem;
-  --radius-md: 0.75rem;
-  --radius-lg: 0.875rem;
-  --radius-xl: 1.125rem;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 1.5rem;
-  --radius-full: 9999px;
+  /* === Neutre chaud (taupe) — détail de branding uniquement === */
+  --color-brass: var(--brass);
+  --color-brass-soft: var(--brass-soft);
 
-  /* --- Ombres — neutres, basses, jamais halo coloré --- */
-  --shadow-soft: 0 1px 2px rgba(26, 24, 21, 0.04), 0 8px 24px -16px rgba(26, 24, 21, 0.08);
-  --shadow-lift: 0 2px 8px rgba(26, 24, 21, 0.05), 0 16px 40px -20px rgba(26, 24, 21, 0.18);
-  --shadow-deep: 0 20px 60px -24px rgba(0, 0, 0, 0.48);
-  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.6), inset 0 -1px 0 rgba(26, 24, 21, 0.04);
+  /* === Surfaces (hiérarchie de lecture) === */
+  --color-paper: var(--paper);
+  --color-paper-raised: var(--paper-raised);
+  --color-paper-deep: var(--paper-deep);
+
+  /* === Administratif / obligatoire (violet assourdi) === */
+  --color-admin: var(--admin);
+
+  /* === Lignes & saisie === */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* === Sémantique === */
+  --color-success: var(--success);
+  --color-success-strong: var(--success-strong);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-strong: var(--warning-strong);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  /* === Sidebar === */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* === Graphiques — palette data (6 couleurs nettes et distinctes) === */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+
+  --radius-sm: calc(var(--radius) - 5px);
+  --radius-md: calc(var(--radius) - 3px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 5px);
+  --radius-2xl: calc(var(--radius) + 10px);
 }
 
+/* ============================================================
+   THÈME CLAIR — blanc chaud dominant, graphite, rouge rare
+   ============================================================ */
 :root {
-  --arc-hairline: color-mix(in srgb, var(--color-border) 100%, transparent);
-  --safe-b: env(safe-area-inset-bottom, 0px);
-  --content-max: 80rem;
+  --radius: 0.625rem;
+
+  /* Typographie — graphite, jamais un noir absolu */
+  --ink: #171717;      /* niveau 1 : titres, chiffres, texte principal */
+  --ink-soft: #202020; /* niveau 2 : sous-titres */
+  --ink-mute: #404040; /* niveau 3 : paragraphes, libellés */
+
+  /* Surfaces — la base est un blanc chaud, pas un ivoire */
+  --paper: #fafaf8;        /* fond de l'application (warm white) */
+  --paper-raised: #ffffff; /* cartes, modales, popovers */
+  --paper-deep: #f4f4f2;   /* gris neutre clair — surfaces secondaires */
+
+  /* Ivoire — note de chaleur, surfaces ponctuelles uniquement */
+  --ivory: #faf6ec;
+  --ivory-deep: #f4eddd;
+  --ivory-border: #ece1cb;
+
+  /* Signature rouge automobile — accent stratégique, discipliné */
+  --brand: #c8101e;
+  --brand-hover: #a80d19;
+  --brand-deep: #8f0b15;
+  --brand-foreground: #ffffff;
+  --brand-soft: #fdecec;
+  --brand-border: #f4c7cb;
+
+  /* Neutre chaud (taupe) — détail de branding, jamais une surface.
+     Assez soutenu pour rester lisible (≥ 4.5:1) sur l'ivoire. */
+  --brass: #7c6440;
+  --brass-soft: #f6f1e6;
+
+  /* Surfaces */
+  --background: var(--paper);
+  --foreground: #171717;
+  --card: var(--paper-raised);
+  --card-foreground: #171717;
+  --popover: var(--paper-raised);
+  --popover-foreground: #171717;
+
+  --primary: var(--ink);
+  --primary-foreground: #fafafa;
+  --secondary: var(--paper-deep);
+  --secondary-foreground: #202020;
+  --muted: #f7f7f6;
+  --muted-foreground: #6b7280;
+  --accent: #f1f1ef;
+  --accent-foreground: #202020;
+
+  /* Lignes — cheveux neutres, ni beiges ni gris soutenu */
+  --border: #e8e8e6;
+  --input: #dcdcd9;
+  --ring: var(--brand);
+
+  /* Sémantique — net et moderne ; badges = fond pâle + texte soutenu */
+  --success: #15803d;            /* texte/badge : vert lisible sur fond pâle */
+  --success-strong: #16a34a;     /* remplissages : pastilles, barres, data */
+  --success-foreground: #f0fdf4;
+  --warning: #b45309;            /* texte/badge : ambre lisible sur fond pâle */
+  --warning-strong: #f59e0b;     /* remplissages : pastilles, barres, data */
+  --warning-foreground: #fffbeb;
+  --info: #2563eb;               /* loué, confirmé, planifié */
+  --info-foreground: #eff6ff;
+  --destructive: #c8101e;        /* annulé, impayé, hors service */
+  --destructive-foreground: #fef2f2;
+
+  /* Sidebar — graphite profond : la seule grande surface sombre */
+  --sidebar: #0f0f0e;
+  --sidebar-foreground: #a3a3a1;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: #171717;
+  --sidebar-accent: #1c1c1a;
+  --sidebar-accent-foreground: #fafafa;
+  --sidebar-border: #262624;
+  --sidebar-ring: var(--brand);
+
+  /* Graphiques — palette data moderne : nette, distincte, non terreuse.
+     Aucune teinte marron / olive / bleu nuit / gris quasi noir. */
+  --chart-1: #2563eb; /* blue      — série principale */
+  --chart-2: #c8101e; /* red       — signature de marque */
+  --chart-3: #16a34a; /* green     */
+  --chart-4: #f59e0b; /* amber     */
+  --chart-5: #7c3aed; /* violet    */
+  --chart-6: #0891b2; /* cyan      */
+
+  /* Ombres — neutres et très discrètes (le blanc fait le contraste) */
+  --shadow-2xs: 0 1px 2px 0 rgba(23, 23, 23, 0.04);
+  --shadow-xs: 0 1px 2px 0 rgba(23, 23, 23, 0.05), 0 1px 3px 0 rgba(23, 23, 23, 0.03);
+  --shadow-sm: 0 1px 3px 0 rgba(23, 23, 23, 0.06), 0 1px 2px -1px rgba(23, 23, 23, 0.04);
+  --shadow-md: 0 8px 16px -8px rgba(23, 23, 23, 0.09), 0 2px 6px -2px rgba(23, 23, 23, 0.04);
+  --shadow-lg: 0 16px 32px -14px rgba(23, 23, 23, 0.14), 0 4px 12px -4px rgba(23, 23, 23, 0.06);
+
+  /* Navigation — fond clair (blanc chaud), jamais une surface sombre.
+     La sidebar est un panneau clair : texte graphite, actif rouge. */
+  --sidebar: #fcfcfb;
+  --sidebar-foreground: #5f5f5c;
+  --sidebar-primary: var(--ink);
+  --sidebar-primary-foreground: var(--ink);
+  --sidebar-accent: #f2f2f0;
+  --sidebar-accent-foreground: var(--ink);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--brand);
+
+  /* Administratif / obligatoire — violet assourdi, jamais décoratif */
+  --admin: #6d28d9;
 }
 
-@media (min-width: 1024px) {
-  :root {
-    --header-h: 4.5rem;
-  }
+/* ============================================================
+   THÈME SOMBRE — graphite neutre (sans teinte beige), rouge éclairci
+   ============================================================ */
+.dark {
+  --ink: #f5f5f4;
+  --ink-soft: #e7e5e4;
+  --ink-mute: #c2c2bf;
+
+  --paper: #0f0f0f;
+  --paper-raised: #161616;
+  --paper-deep: #1e1e1e;
+
+  /* Ivoire — en sombre, une chaleur à peine perceptible sur le graphite */
+  --ivory: #1e1c18;
+  --ivory-deep: #262320;
+  --ivory-border: #332f28;
+
+  --brand: #e8384a;
+  --brand-hover: #ef5566;
+  --brand-deep: #c8101e;
+  --brand-foreground: #ffffff;
+  --brand-soft: #331014;
+  --brand-border: #5c1c22;
+
+  --brass: #c2ae8c;
+  --brass-soft: #26221a;
+
+  --background: var(--paper);
+  --foreground: #f5f5f4;
+  --card: var(--paper-raised);
+  --card-foreground: #f5f5f4;
+  --popover: #161616;
+  --popover-foreground: #f5f5f4;
+
+  --primary: #f5f5f4;
+  --primary-foreground: #0f0f0f;
+  --secondary: var(--paper-deep);
+  --secondary-foreground: #f5f5f4;
+  --muted: #1e1e1e;
+  --muted-foreground: #a3a3a3;
+  --accent: #232323;
+  --accent-foreground: #f5f5f4;
+
+  --border: #262626;
+  --input: #323232;
+  --ring: var(--brand);
+
+  --success: #34d399;
+  --success-strong: #4ade80;
+  --success-foreground: #06251a;
+  --warning: #fbbf24;
+  --warning-strong: #fbbf24;
+  --warning-foreground: #2a1c08;
+  --info: #60a5fa;
+  --info-foreground: #081520;
+  --destructive: #e8384a;
+  --destructive-foreground: #1c0a0a;
+  --admin: #a78bfa;
+  --admin: #a795e0;
+  --admin-foreground: #171226;
+
+  --sidebar: #0a0a0a;
+  --sidebar-foreground: #a3a3a3;
+  --sidebar-primary: #f5f5f4;
+  --sidebar-primary-foreground: #0f0f0f;
+  --sidebar-accent: #1a1a1a;
+  --sidebar-accent-foreground: #f5f5f4;
+  --sidebar-border: #1f1f1f;
+  --sidebar-ring: var(--brand);
+
+  /* Graphiques — mêmes familles qu'en clair, éclaircies pour le fond sombre */
+  --chart-1: #60a5fa;
+  --chart-2: #f0525f;
+  --chart-3: #4ade80;
+  --chart-4: #fbbf24;
+  --chart-5: #a78bfa;
+  --chart-6: #22d3ee;
+
+  --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.45);
+  --shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 10px 20px -8px rgba(0, 0, 0, 0.55);
+  --shadow-lg: 0 22px 40px -14px rgba(0, 0, 0, 0.6);
 }
 
+/* ============================================================
+   BASE
+   ============================================================ */
 @layer base {
-  *,
-  ::after,
-  ::before {
-    border-color: var(--color-border);
+  * {
+    @apply border-border outline-ring/40;
   }
 
   html {
-    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-    overflow-x: clip;
-    font-variant-ligatures: common-ligatures;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
   }
 
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    font-feature-settings: "cv11", "ss01", "calt" 1;
-    font-variant-ligatures: contextual common-ligatures;
-    line-height: 1.7;
-    overflow-x: clip;
+    @apply bg-background text-foreground font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    letter-spacing: -0.011em;
   }
 
-  @supports not (overflow: clip) {
-    html,
-    body {
-      overflow-x: hidden;
-    }
-  }
-
-  /* Hiérarchie typographique extrêmement claire */
+  /* Hiérarchie typographique disciplinée — une seule famille (Manrope),
+     la distinction se fait par le poids et l'espacement, pas par un
+     changement de police. Les titres sont forts, denses, sans fioriture. */
   h1 {
     font-family: var(--font-display);
     font-weight: 800;
-    letter-spacing: -0.04em;
-    line-height: 0.95;
-    text-wrap: balance;
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.028em;
   }
-
   h2 {
     font-family: var(--font-display);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
-    text-wrap: balance;
+    font-weight: 750;
+    font-size: 1.25rem;
+    line-height: 1.25;
+    letter-spacing: -0.022em;
   }
-
   h3 {
     font-family: var(--font-display);
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.25;
-    text-wrap: balance;
+    font-weight: 700;
+    font-size: 0.975rem;
+    line-height: 1.35;
+    letter-spacing: -0.014em;
   }
-
   h4 {
-    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.13em;
+    color: var(--muted-foreground);
+  }
+
+  p {
+    color: var(--ink-mute);
+    line-height: 1.6;
+  }
+
+  label {
+    color: var(--ink-mute);
     font-weight: 600;
-    letter-spacing: -0.015em;
-    line-height: 1.3;
+    font-size: 0.8125rem;
   }
 
-  .tnum {
-    font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum" 1, "ss01" 1;
-  }
-
-  /* RTL */
-  [dir="rtl"] body,
-  [dir="rtl"] h1,
-  [dir="rtl"] h2,
-  [dir="rtl"] h3,
-  [dir="rtl"] h4 {
-    font-family: var(--font-arabic);
-    letter-spacing: 0;
+  /* Chiffres, plaques, références, prix → tabular, famille mono */
+  .tabular-nums,
+  [class*="font-mono"],
+  code,
+  pre {
+    font-feature-settings: "tnum" 1, "zero" 1;
   }
 
   ::selection {
-    background: rgba(200, 16, 30, 0.12);
-    color: var(--color-ink);
+    background: color-mix(in srgb, var(--brand) 18%, transparent);
+    color: var(--ink);
   }
 
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: transparent;
-  }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background-color: #d8d0be;
+    background-color: color-mix(in srgb, var(--ink) 18%, transparent);
     border-radius: 999px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: #c2b9a2;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-red);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
-
-  input[type="date"],
-  input[type="time"] {
-    padding-inline: 0.75rem;
-    min-width: 0;
-  }
-  @media (max-width: 400px) {
-    input[type="date"],
-    input[type="time"] {
-      padding-inline: 0.5rem;
-      font-size: 13px;
-    }
-  }
-  input[type="date"]::-webkit-calendar-picker-indicator,
-  input[type="time"]::-webkit-calendar-picker-indicator {
-    opacity: 0.55;
-    cursor: pointer;
-  }
-  input[type="number"]::-webkit-outer-spin-button,
-  input[type="number"]::-webkit-inner-spin-button {
-    -webkit-appearance: none;
-    margin: 0;
-  }
-  input[type="number"] {
-    -moz-appearance: textfield;
-    appearance: textfield;
+    background-color: color-mix(in srgb, var(--brand) 35%, transparent);
+    background-clip: padding-box;
   }
 }
 
+/* ============================================================
+   HIÉRARCHIE TYPOGRAPHIQUE & INFORMATIONNELLE
+   ------------------------------------------------------------
+   Six niveaux de lecture, appliqués partout dans l'application.
+   Chaque niveau combine taille + graisse + couleur : un élément
+   se reconnaît à son rôle, jamais à sa position.
+
+     N1  .h-title      titre de page            (display · 800 · ink)
+     N1b .h-subtitle   sous-titre / contexte    (13 · 400 · muted)
+     N2  .h-data-1     donnée principale        (15 · 600 · ink)
+     N3  .h-data-2     donnée secondaire        (13 · 500 · ink-soft)
+     N4  .h-meta       contexte / métadonnée    (12 · 400 · muted)
+     N5  .h-badge      statut                   (11 · 600 · ton sémantique)
+     N6  .h-ref        référence / discret      (11 · mono · muted)
+
+     Montants : .h-amount-{xl,lg,md,sm} — toujours tabulaires.
+     Étiquette : .h-eyebrow — petite capitale discrète.
+
+   Le gras a une fonction : 600 = donnée, 700-800 = titre / montant fort.
+   Rien n'est coloré sans raison sémantique.
+   ============================================================ */
 @layer components {
-  /* Panneau sombre de marque */
-  .band-dark {
-    background-color: var(--color-ink);
-    background-image:
-      radial-gradient(900px 420px at 78% -28%, rgba(200, 16, 30, 0.10), transparent 62%),
-      radial-gradient(700px 380px at 10% 118%, rgba(200, 16, 30, 0.05), transparent 60%);
-  }
-
-  .rule-red {
-    background-color: var(--color-red);
-  }
-
-  /* Lockup de marque — traitement unique */
-  .arc-lockup {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
-    gap: 0.375rem;
-    text-decoration: none;
-  }
-
-  .arc-lockup__mark {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    box-sizing: border-box;
-    height: 1.875rem;
-    padding: 0.1875rem 0.3125rem;
-    border-radius: 0.5rem;
-    background-color: var(--color-ink);
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    transition: border-color 0.2s ease, background-color 0.2s ease;
-  }
-
-  .arc-lockup__mark img {
-    display: block;
-    height: 100%;
-    width: auto;
-    max-width: none;
-    object-fit: contain;
-    object-position: center;
-  }
-
-  .arc-wordmark {
-    display: inline-flex;
-    align-items: baseline;
-    min-width: 0;
-    font-family: var(--font-wordmark);
-    font-weight: 600;
-    font-size: 11.5px;
-    line-height: 1;
-    text-transform: uppercase;
-    column-gap: 0.34em;
-    font-kerning: normal;
-    font-variant-ligatures: none;
-    font-synthesis: none;
-    font-feature-settings: "kern" 1, "liga" 0;
-    text-rendering: optimizeLegibility;
-    -webkit-font-smoothing: antialiased;
-    white-space: nowrap;
-  }
-
-  .arc-wordmark__word {
-    display: inline-block;
-    letter-spacing: 0.022em;
-    margin-inline-end: -0.022em;
-  }
-  .arc-wordmark__word--ahmed {
-    margin-inline-start: -0.03em;
-  }
-  .arc-wordmark__word--red {
-    font-weight: 600;
-  }
-
-  @media (min-width: 340px) {
-    .arc-lockup { gap: 0.5rem; }
-    .arc-lockup__mark { height: 2.125rem; }
-    .arc-wordmark { font-size: 12px; }
-  }
-  @media (min-width: 390px) {
-    .arc-lockup { gap: 0.625rem; }
-    .arc-lockup__mark { height: 2.25rem; }
-    .arc-wordmark { font-size: 13px; column-gap: 0.36em; }
-  }
-  @media (min-width: 480px) {
-    .arc-lockup { gap: 0.6875rem; }
-    .arc-lockup__mark { height: 2.5rem; padding: 0.3125rem 0.4375rem; border-radius: 0.75rem; }
-    .arc-wordmark { font-size: 15px; column-gap: 0.38em; }
-    .arc-wordmark__word { letter-spacing: 0.026em; margin-inline-end: -0.026em; }
-  }
-  @media (min-width: 1280px) {
-    .arc-lockup__mark { height: 2.625rem; }
-    .arc-wordmark { font-size: 16px; }
-  }
-
-  .arc-wordmark--ink { color: var(--color-ink); }
-  .arc-wordmark--ink .arc-wordmark__word--red { color: var(--color-red); }
-  .arc-wordmark--ivory { color: var(--color-ivory); }
-  .arc-wordmark--ivory .arc-wordmark__word--red { color: var(--color-red-lift); }
-
-  /* Surface carte premium — précision éditoriale */
-  .panel {
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-soft);
-  }
-
-  .panel-elevated {
-    background-color: var(--color-surface-elevated);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-lift);
-  }
-
-  .panel-interactive {
-    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s ease, border-color 0.35s ease;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .panel-interactive:hover {
-      transform: translateY(-2px);
-      border-color: var(--color-border-strong);
-      box-shadow: var(--shadow-lift);
-    }
-  }
-  .panel-interactive:active {
-    border-color: var(--color-border-strong);
-    transform: translateY(0);
-  }
-
-  /* Lien souligné animé — précision */
-  .link-accent {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
-    font-weight: 600;
-    color: var(--color-foreground);
-    text-decoration: none;
-  }
-  .link-accent::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -2px;
-    height: 1.5px;
-    width: 100%;
-    background-color: var(--color-red);
-    transform: scaleX(0);
-    transform-origin: left center;
-    transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
-  }
-  [dir="rtl"] .link-accent::after {
-    transform-origin: right center;
-  }
-  .link-accent:hover::after,
-  .link-accent:focus-visible::after {
-    transform: scaleX(1);
-  }
-
-  /* Eyebrow — petites capitales premium */
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.625rem;
-    font-family: var(--font-sans);
-    font-size: 10.5px;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    line-height: 1;
-    color: var(--color-red);
-  }
-  .eyebrow::before {
-    content: "";
-    display: inline-block;
-    width: 1.75rem;
-    height: 1px;
-    background-color: currentColor;
-    opacity: 0.6;
-  }
-  .eyebrow--center::before,
-  .eyebrow--center::after {
-    content: "";
-    display: inline-block;
-    width: 1.75rem;
-    height: 1px;
-    background-color: currentColor;
-    opacity: 0.5;
-  }
-  .eyebrow--ivory {
-    color: var(--color-red-lift);
-  }
-
-  /* Prix — très visible, hiérarchie claire */
-  .price-display {
+  .h-title {
     font-family: var(--font-display);
+    font-size: 1.625rem;
+    line-height: 1.15;
     font-weight: 800;
+    letter-spacing: -0.026em;
+    color: var(--ink);
+  }
+  @media (min-width: 640px) {
+    .h-title { font-size: 1.75rem; }
+  }
+  .h-subtitle {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .h-subtitle strong,
+  .h-subtitle .h-subtitle-data {
+    font-weight: 550;
+    color: var(--ink-mute);
     font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-    line-height: 0.9;
   }
-  .price-display__currency {
+
+  .h-eyebrow {
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--muted-foreground);
+  }
+
+  .h-data-1 {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: -0.008em;
+    color: var(--ink);
+  }
+  .h-data-2 {
+    font-size: 0.8125rem;
+    line-height: 1.4;
     font-weight: 500;
-    letter-spacing: 0;
-    font-size: 0.55em;
-    margin-inline-start: 0.15em;
-    vertical-align: baseline;
+    color: var(--ink-soft);
   }
-  .price-display__period {
-    font-family: var(--font-sans);
+  .h-meta {
+    font-size: 0.75rem;
+    line-height: 1.45;
+    font-weight: 400;
+    color: var(--muted-foreground);
+  }
+  .h-ref {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
     font-weight: 500;
-    letter-spacing: 0;
-    font-size: 0.42em;
-    color: var(--color-foreground-faint);
-    margin-inline-start: 0.35em;
+    letter-spacing: -0.01em;
+    color: var(--muted-foreground);
+    font-feature-settings: "tnum" 1, "zero" 1;
+  }
+  .h-badge {
+    font-size: 0.6875rem;
+    line-height: 1;
+    font-weight: 600;
+    letter-spacing: 0.015em;
   }
 
-  /* Skeleton */
-  .skeleton {
-    position: relative;
-    overflow: hidden;
-    background-color: var(--color-surface-muted);
+  /* Montants — la donnée financière domine son étiquette */
+  .h-amount-xl,
+  .h-amount-lg,
+  .h-amount-md,
+  .h-amount-sm {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum" 1, "zero" 1;
+    color: var(--ink);
   }
-  .skeleton::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
-    transform: translateX(-100%);
-    animation: arc-shimmer 1.4s ease-in-out infinite;
+  .h-amount-xl { font-size: 1.625rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
+  .h-amount-lg { font-size: 1.125rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.012em; }
+  .h-amount-md { font-size: 0.9375rem; line-height: 1.3; font-weight: 600; }
+  .h-amount-sm { font-size: 0.8125rem; line-height: 1.4; font-weight: 500; }
+
+  /* Pastille de statut — fond très léger, texte coloré, filet discret.
+     La couleur porte un sens ; jamais de bloc saturé. */
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3125rem;
+    border-radius: 999px;
+    border: 1px solid transparent;
+    padding: 0.1875rem 0.5rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .status-chip > .status-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 999px;
+    background: currentColor;
+    opacity: 0.75;
+    flex-shrink: 0;
   }
 
-  .fade-up {
-    animation: arc-fade-up 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  }
+  /* Tons sémantiques (statuts, types, urgences) */
+  .tone-success { color: var(--success); background: color-mix(in srgb, var(--success) 9%, transparent); border-color: color-mix(in srgb, var(--success) 20%, transparent); }
+  .tone-info    { color: var(--info);    background: color-mix(in srgb, var(--info) 8%, transparent);    border-color: color-mix(in srgb, var(--info) 18%, transparent); }
+  .tone-warning { color: var(--warning); background: color-mix(in srgb, var(--warning) 9%, transparent); border-color: color-mix(in srgb, var(--warning) 20%, transparent); }
+  .tone-danger  { color: var(--destructive); background: color-mix(in srgb, var(--destructive) 8%, transparent); border-color: color-mix(in srgb, var(--destructive) 20%, transparent); }
+  .tone-admin   { color: var(--admin);   background: color-mix(in srgb, var(--admin) 8%, transparent);   border-color: color-mix(in srgb, var(--admin) 18%, transparent); }
+  .tone-neutral { color: var(--ink-mute); background: color-mix(in srgb, var(--ink-mute) 8%, transparent); border-color: color-mix(in srgb, var(--ink-mute) 16%, transparent); }
 
-  /* Hairline — filet éditorial */
-  .hairline {
-    height: 1px;
-    background-color: var(--color-border);
+  /* Plaque / référence encadrée — identifiable mais discrète */
+  .plate-chip {
+    display: inline-flex;
+    align-items: center;
+    border-radius: 0.375rem;
+    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    padding: 0.125rem 0.375rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--ink-soft);
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-feature-settings: "tnum" 1, "zero" 1;
   }
-  .hairline-strong {
-    height: 1px;
-    background-color: var(--color-border-strong);
-  }
-
-  /* Focus premium */
-  .focus-ring {
-    transition: box-shadow 0.2s ease;
-  }
-  .focus-ring:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px var(--color-background), 0 0 0 4px var(--color-red);
+  .dark .plate-chip {
+    border-color: color-mix(in srgb, #fff 14%, transparent);
+    background: color-mix(in srgb, #fff 6%, transparent);
   }
 }
 
+/* ============================================================
+   UTILITAIRES PROPRIÉTAIRES
+   (noms conservés pour compatibilité avec les vues existantes,
+    redéfinis selon la direction Blanc chaud · Graphite · Rouge)
+   ============================================================ */
 @layer utilities {
-  .hide-scrollbar::-webkit-scrollbar { display: none; }
-  .hide-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
+  /* Surface « structure » : à plat, avec un liseré supérieur
+     imperceptible — la profondeur vient de la matière, pas du dégradé. */
+  .bg-gradient-primary {
+    background-color: var(--ink);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 8%, transparent);
+  }
+  .dark .bg-gradient-primary {
+    background-color: var(--ink);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, #000 20%, transparent);
   }
 
-  .rtl-flip { transform: scaleX(-1); }
-
-  .pb-safe { padding-bottom: calc(var(--spacing) * 4 + var(--safe-b)); }
-  .pt-safe { padding-top: env(safe-area-inset-top, 0px); }
-  .pt-header { padding-top: var(--header-h); }
-
-  .emoji-sans {
-    font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  /* NOTE D'IVOIRE — la seule surface teintée de l'interface.
+     Réservée aux blocs financiers (totaux, tarification) et aux
+     vignettes de détail : jamais un fond de page, jamais une carte
+     de contenu courant. Ailleurs, on utilise `bg-secondary` (neutre). */
+  .bg-gradient-primary-soft,
+  .surface-ivory {
+    background-color: var(--ivory);
+    box-shadow: inset 0 0 0 1px var(--ivory-border);
+  }
+  .dark .bg-gradient-primary-soft,
+  .dark .surface-ivory {
+    background-color: var(--ivory);
+    box-shadow: inset 0 0 0 1px var(--ivory-border);
   }
 
-  .rule-top {
-    position: relative;
-  }
-  .rule-top::before {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 2px;
-    background-color: var(--color-red);
-    opacity: 0.9;
+  .bg-gradient-gold { background-color: var(--brass-soft); }
+  .text-gradient-gold { color: var(--brass); }
+
+  .border-gold { border-color: color-mix(in srgb, var(--brass) 45%, var(--border)); }
+
+  .glow-gold {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--brass) 25%, transparent),
+      0 12px 28px -12px color-mix(in srgb, var(--ink) 25%, transparent);
   }
 
-  .text-balance { text-wrap: balance; }
-  .text-pretty { text-wrap: pretty; }
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
+  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 999px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--brand) 35%, transparent); }
 
-  /* Editorial spacing — rythme visuel */
-  .section-py {
-    padding-block: 3.5rem;
-  }
-  @media (min-width: 640px) {
-    .section-py { padding-block: 4.5rem; }
-  }
-  @media (min-width: 1024px) {
-    .section-py { padding-block: 6rem; }
+  .focus-ring {
+    @apply outline-none ring-2 ring-ring/40 ring-offset-2 ring-offset-background;
   }
 
-  .container-premium {
-    width: 100%;
-    max-width: var(--content-max);
-    margin-inline: auto;
-    padding-inline: 1rem;
-  }
-  @media (min-width: 640px) {
-    .container-premium { padding-inline: 1.5rem; }
-  }
-  @media (min-width: 1024px) {
-    .container-premium { padding-inline: 2rem; }
-  }
-}
-
-@keyframes arc-shimmer {
-  100% { transform: translateX(100%); }
-}
-
-@keyframes arc-fade-up {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.001ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.001ms !important;
-    scroll-behavior: auto !important;
+  /* Liseré rouge de marque — signature unique, jamais dupliquée */
+  .brand-rule {
+    background-color: var(--brand);
   }
 }

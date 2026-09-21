@@ -1,7 +1,5 @@
-// AHMED-RED-CARS — Site public
-// Schéma CALQUÉ sur l'application de gestion existante (même base Supabase).
-// Aucune table existante n'est modifiée. Seule une table ADDITIVE `Notification`
-// est ajoutée pour l'architecture de notifications du site.
+// Car Rental Agency Management — Morocco
+// TVA 20% sur les prestations de location
 
 generator client {
   provider = "prisma-client-js"
@@ -30,15 +28,15 @@ model AgencySettings {
   updatedAt       DateTime @updatedAt
 }
 
-// =================== Utilisateurs (authentification gestion) ===================
+// =================== Utilisateurs (authentification) ===================
 model User {
   id            String   @id @default(cuid())
   email         String   @unique
   name          String
-  password      String
-  role          String   @default("agent")
+  password      String   // hash bcrypt
+  role          String   @default("agent") // admin | agent | comptable
   active        Boolean  @default(true)
-  agency        String   @default("Casablanca")
+  agency        String   @default("Casablanca") // multi-agences futur
   lastLoginAt   DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -47,12 +45,13 @@ model User {
 // =================== Catégories de véhicules ===================
 model VehicleCategory {
   id            String   @id @default(cuid())
-  name          String   @unique
+  name          String   @unique // ex: "Économique", "Citadine", "Berline", "SUV", "Premium"
   description   String?
-  basePriceDay  Int
-  price3to6Days Int?
-  price7plusDays Int?
-  icon          String?
+  basePriceDay  Int      // prix journalier HT en MAD (TVA 20% appliquée à la facturation)
+  // Tarifs dégressifs optionnels
+  price3to6Days Int?     // tarif HT pour 3 à 6 jours
+  price7plusDays Int?    // tarif HT pour 7 jours et plus
+  icon          String?  // emoji ou nom d'icône
   vehicles      Vehicle[]
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
@@ -61,58 +60,96 @@ model VehicleCategory {
 // =================== Véhicules ===================
 model Vehicle {
   id              String   @id @default(cuid())
-  plate           String   @unique
-  brand           String
-  model           String
-  year            Int
+  // Identification
+  plate           String   @unique // immatriculation marocaine (ex: 12345-A-6 ou WIAQI-12345)
+  brand           String   // marque (Dacia, Renault, Hyundai, Peugeot...)
+  model           String   // modèle (Logan, Clio, i10, 208...)
+  year            Int      // année de mise en circulation
   color           String?
-  vin             String?
+  vin             String?  // numéro de châssis
+  // Catégorie
   categoryId     String
   category       VehicleCategory @relation(fields: [categoryId], references: [id])
-  fuelType        String
-  transmission    String
+  // Caractéristiques
+  fuelType        String   // essence | diesel | hybride | électrique
+  transmission    String   // manuelle | automatique
   seats           Int      @default(5)
   doors           Int      @default(5)
-  mileage         Int      @default(0)
-  status          String   @default("available")
+  mileage         Int      @default(0) // kilométrage actuel
+  // Statut
+  status          String   @default("available") // available | rented | maintenance | reserved | out_of_service
+  // Image
   imageUrl        String?
-  carteGriseExpiry    DateTime?
-  insuranceExpiry     DateTime?
-  technicalInspection DateTime?
-  vignetteExpiry      DateTime?
-  hasAdBlue           Boolean  @default(false)
-  lastAdBlueFillMileage Int?
-  nextAdBlueMileage   Int?
-  adBlueIntervalKm    Int?
+  // Documents
+  carteGriseExpiry    DateTime? // carte grise (généralement pas d'expiration, mais date d'achat)
+  insuranceExpiry     DateTime? // assurance auto
+  technicalInspection DateTime? // visite technique (tous les 6 mois au Maroc)
+  vignetteExpiry      DateTime? // vignette annuelle
+  // AdBlue (véhicules diesel)
+  hasAdBlue           Boolean  @default(false) // le véhicule utilise l'AdBlue (SCR)
+  lastAdBlueFillMileage Int?   // kilométrage au dernier remplissage AdBlue
+  nextAdBlueMileage   Int?     // prochain kilométrage de remplissage AdBlue
+  adBlueIntervalKm    Int?     // intervalle personnalisé entre remplissages (ex: 5000, 10000) — null = 10000 par défaut
+  // Métadonnées
   purchaseDate    DateTime?
-  purchasePrice   Int?
+  purchasePrice   Int?     // prix d'achat en MAD
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   reservations    Reservation[]
+  maintenanceRecords MaintenanceRecord[]
+  expenses        VehicleExpense[]
+}
+
+// =================== Dépenses par véhicule ===================
+model VehicleExpense {
+  id              String   @id @default(cuid())
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  // Type de dépense
+  type            String   // fuel | insurance | maintenance | repair | registration | parking | toll | other
+  title           String
+  description     String?
+  // Montant
+  amountHT        Int      // montant HT en MAD
+  tvaAmount       Int      @default(0) // TVA en MAD
+  amountTTC       Int      // montant TTC
+  // Date
+  expenseDate     DateTime
+  // Fournisseur
+  vendor          String?
+  // Métadonnées
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
 
 // =================== Clients ===================
 model Client {
   id              String   @id @default(cuid())
-  type            String   @default("individual")
+  // Identité
+  type            String   @default("individual") // individual | company
   firstName       String
   lastName        String
   companyName     String?
-  cin             String?
+  // CIN pour les Marocains / Passeport pour les étrangers
+  cin             String?  // Carte d'Identité Nationale (8 chiffres au Maroc)
   passportNumber  String?
+  // Permis de conduire
   licenseNumber   String?
   licenseIssueDate DateTime?
   licenseExpiryDate DateTime?
   licenseCountry  String?  @default("Maroc")
+  // Coordonnées
   phone           String
   email           String?
   address         String?
   city            String?
-  nationality     String?  @default("Marocaine")
-  kycStatus       String   @default("pending")
+  nationality     String?  @default("Marocaine") // nationalité du locataire
+  // Statut KYC
+  kycStatus       String   @default("pending") // pending | verified | rejected
   blacklisted     Boolean  @default(false)
   blacklistReason String?
+  // Métadonnées
   notes           String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -123,39 +160,153 @@ model Client {
 // =================== Réservations ===================
 model Reservation {
   id              String   @id @default(cuid())
-  reference       String   @unique
+  reference       String   @unique // ex: RES-2026-0001
+  // Relations
   vehicleId       String
   vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
   clientId        String
   client          Client   @relation(fields: [clientId], references: [id])
+  // Période
   startDate       DateTime
   endDate         DateTime
-  actualStartDate DateTime?
-  actualEndDate   DateTime?
-  dailyPriceHT    Int
-  days            Int
-  subtotalHT      Int
-  tvaRate         Float    @default(0.20)
-  tvaAmount       Int
-  totalTTC        Int
-  depositAmount   Int      @default(0)
+  actualStartDate DateTime? // retrait réel
+  actualEndDate   DateTime? // retour réel
+  // Pricing (en MAD)
+  dailyPriceHT    Int      // tarif journalier HT (selon catégorie + durée)
+  days            Int      // nombre de jours
+  subtotalHT      Int      // = dailyPriceHT * days
+  tvaRate         Float    @default(0.20) // TVA Maroc 20%
+  tvaAmount       Int      // = subtotalHT * 0.20
+  totalTTC        Int      // = subtotalHT + tvaAmount
+  // Caution
+  depositAmount   Int      @default(0) // caution (rendue au retour)
+  // Kilométrage
   startMileage    Int?
   endMileage      Int?
-  mileageLimit    Int?
-  status          String   @default("pending")
-  paymentMethod   String?
-  paymentStatus   String   @default("unpaid")
+  mileageLimit    Int?     // km/jour, null = illimité
+  // Statut
+  status          String   @default("pending") // pending | confirmed | active | completed | cancelled | no_show
+  // Paiement
+  paymentMethod   String?  // cash | card | cheque | bank_transfer
+  paymentStatus   String   @default("unpaid") // unpaid | partial | paid
   paidAmount      Int      @default(0)
-  checkoutNotes   String?
-  checkinNotes    String?
-  options         String?
-  clientSignature String?
-  signedAt        DateTime?
-  ownerSignature  String?
-  ownerSignedAt   DateTime?
+  // État des lieux
+  checkoutNotes   String?  // état du véhicule au départ
+  checkinNotes    String?  // état du véhicule au retour
+  // Extras
+  options         String?  // siège bébé, GPS, etc. (JSON string)
+  // Signature électronique du contrat
+  clientSignature String?  // base64 PNG de la signature du client
+  signedAt        DateTime? // date de signature client
+  ownerSignature  String?  // base64 PNG de la signature du propriétaire
+  ownerSignedAt   DateTime? // date de signature propriétaire
+  // Métadonnées
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  inspections     Inspection[]
+  invoices        Invoice[]
+}
+
+// =================== État des lieux (checkout / checkin) ===================
+model Inspection {
+  id              String   @id @default(cuid())
+  reservationId   String
+  reservation     Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  // Type
+  type            String   // checkout | checkin
+  // Kilométrage et carburant
+  mileage         Int      // kilométrage relevé
+  fuelLevel       Int      @default(8) // niveau de carburant (0-8, 8 = plein)
+  // Checklist (JSON string: { body, tires, interior, lights, mirrors, wipers, glass, tools: "good" | "issue" | "broken" })
+  checklist       String
+  // Dommages (JSON string array: [{ description, severity: minor|major|critical, location, photo? }])
+  damages         String?
+  // Notes libres
+  notes           String?
+  // Signature (base64 PNG)
+  signature       String?
+  // Inspecté par
+  inspectedBy     String?
+  inspectedAt     DateTime @default(now())
+  // Métadonnées
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 }
+
+// =================== Maintenance ===================
+model MaintenanceRecord {
+  id              String   @id @default(cuid())
+  vehicleId       String
+  vehicle         Vehicle  @relation(fields: [vehicleId], references: [id])
+  // Type de maintenance
+  type            String   // oil_change | tires | brakes | technical_inspection | insurance_renewal | vignette | repair | other
+  title           String
+  description     String?
+  // Date
+  scheduledDate   DateTime // date prévue
+  completedDate   DateTime? // date réelle de complétion
+  // Statut
+  status          String   @default("scheduled") // scheduled | in_progress | completed | cancelled
+  // Coût
+  costHT          Int?     // coût HT en MAD
+  providerName    String?  // garage / prestataire
+  // Kilométrage au moment de l'intervention
+  mileageAtService Int?
+  // Métadonnées
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// =================== Factures ===================
+model Invoice {
+  id              String   @id @default(cuid())
+  number          String   @unique // ex: FACT-2026-0001 (numérotation séquentielle annuelle)
+  // Lien optionnel à une réservation (une facture peut être standalone)
+  reservationId   String?
+  reservation     Reservation? @relation(fields: [reservationId], references: [id])
+  // Client facturé (dénormalisé pour traçabilité même si client supprimé)
+  clientId        String?
+  clientName      String   // raison sociale ou nom complet
+  clientCin       String?  // CIN ou passeport
+  clientPhone     String?
+  clientEmail     String?
+  clientAddress   String?
+  clientCity      String?
+  clientCompany   String?  // si entreprise
+  clientIce       String?  // ICE client (Identifiant Commun de l'Entreprise) si entreprise
+  // Véhicule facturé (si lié à une réservation)
+  vehicleLabel    String?  // ex: "Mercedes-Benz Classe C · 24680-L-8"
+  // Période facturée
+  startDate       DateTime?
+  endDate         DateTime?
+  days            Int?
+  // Lignes de facturation (JSON array: [{ designation, quantity, unitPriceHT, totalHT }])
+  lines           String
+  // Totaux
+  subtotalHT      Int      // total HT en MAD
+  tvaRate         Float    @default(0.20) // TVA Maroc 20%
+  tvaAmount       Int      // montant TVA
+  totalTTC        Int      // total TTC
+  // Paiement
+  paymentStatus   String   @default("unpaid") // unpaid | partial | paid
+  paymentMethod   String?  // cash | card | cheque | bank_transfer
+  paidAmount      Int      @default(0)
+  paidAt          DateTime?
+  // Caution (rendue ou non)
+  depositAmount   Int      @default(0)
+  depositStatus   String   @default("pending") // pending | returned | withheld
+  // Statut
+  status          String   @default("issued") // issued | paid | cancelled
+  // Notes
+  notes           String?
+  // Métadonnées
+  issueDate       DateTime @default(now())
+  dueDate         DateTime?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
 
 // =================== Journal d'audit ===================
 model AuditLog {
@@ -163,26 +314,11 @@ model AuditLog {
   userId      String?
   userEmail   String?
   userName    String?
-  action      String
-  entity      String
+  action      String   // create | update | delete | login | logout | sign | backup | status_change
+  entity      String   // vehicle | reservation | client | invoice | maintenance | user | settings | inspection | contract
   entityId    String?
-  entityLabel String?
-  details     String?
+  entityLabel String?  // ex: "Mercedes Classe C · 24680-L-8"
+  details     String?  // description libre
   ipAddress   String?
   createdAt   DateTime @default(now())
-}
-
-// =================== Notifications (ADDITIF — site public) ===================
-model Notification {
-  id            String   @id @default(cuid())
-  type          String   @default("reservation_new") // reservation_new | reservation_status | contact
-  title         String
-  message       String
-  reservationId String?
-  reference     String?
-  vehicleLabel  String?
-  status        String   @default("unread") // unread | read
-  meta          String?  // JSON
-  createdAt     DateTime @default(now())
-  readAt        DateTime?
 }
