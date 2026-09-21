@@ -316,6 +316,11 @@ export const vehiclesSeed: PublicVehicle[] = vehicles.map((v, i) => {
       mileage: v.mileage,
     }),
     category,
+    // Aucun tarif spécifique en seed : tarifs effectifs = tarifs catégorie
+    priceDay: category.basePriceDay,
+    price3to6Days: category.price3to6Days,
+    price7plusDays: category.price7plusDays,
+    hasSpecificPricing: false,
   };
 });
 

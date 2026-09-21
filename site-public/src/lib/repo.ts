@@ -39,6 +39,10 @@ interface VehicleRow {
   status: string;
   imageUrl: string | null;
   description: string | null;
+  // Tarifs spécifiques au véhicule (null si absents de la base ou non définis)
+  priceDay: number | null;
+  price3to6Days: number | null;
+  price7plusDays: number | null;
   categoryId: string;
   cat_id: string;
   cat_name: string;
@@ -61,6 +65,14 @@ function rowToVehicle(r: VehicleRow): PublicVehicle {
     price7plusDays: r.cat_7 ?? null,
     icon: r.cat_icon ?? null,
   };
+  // Tarifs effectifs : le tarif spécifique du véhicule est PRIORITAIRE.
+  // Permet un prix libre par véhicule (l'app de gestion peut le modifier à tout
+  // moment) avec repli automatique sur le tarif de la catégorie.
+  const priceDay = r.priceDay ?? category.basePriceDay;
+  const price3to6Days = r.price3to6Days ?? category.price3to6Days;
+  const price7plusDays = r.price7plusDays ?? category.price7plusDays;
+  const hasSpecificPricing =
+    r.priceDay != null || r.price3to6Days != null || r.price7plusDays != null;
   const description =
     r.description ??
     buildVehicleDescription({
@@ -89,35 +101,93 @@ function rowToVehicle(r: VehicleRow): PublicVehicle {
     imageUrl,
     description,
     category,
+    priceDay,
+    price3to6Days,
+    price7plusDays,
+    hasSpecificPricing,
   };
 }
 
-// --- Détection de la colonne `description` (additive) : si absente, générée ---
-let descColCache: boolean | undefined;
-async function descriptionColumnExists(): Promise<boolean> {
-  if (descColCache === undefined) {
+// --- Détection des colonnes ADDITIVES (description + tarifs véhicule) ---
+// Tant que `prisma db push` n'a pas été relancé sur Supabase après une mise à
+// jour de l'app de gestion, ces colonnes peuvent être absentes : on renvoie
+// alors NULL (→ tarifs de catégorie) au lieu de casser la flotte.
+interface OptionalColumns {
+  description: boolean;
+  priceDay: boolean;
+  price3to6: boolean;
+  price7plus: boolean;
+}
+
+let optionalColsCache: OptionalColumns | undefined;
+async function optionalVehicleColumns(): Promise<OptionalColumns> {
+  if (optionalColsCache === undefined) {
+    const defaults: OptionalColumns = {
+      description: false,
+      priceDay: false,
+      price3to6: false,
+      price7plus: false,
+    };
     try {
-      const r = await qOne<any>(
-        `SELECT 1 AS ok FROM information_schema.columns WHERE table_name='Vehicle' AND column_name='description' LIMIT 1`,
+      const rows = await q<{ column_name: string }>(
+        `SELECT column_name FROM information_schema.columns WHERE table_name='Vehicle' AND column_name = ANY($1)`,
+        [["description", "priceDay", "price3to6Days", "price7plusDays"]],
       );
-      descColCache = !!r;
+      const names = new Set(rows.map((row) => row.column_name));
+      optionalColsCache = {
+        description: names.has("description"),
+        priceDay: names.has("priceDay"),
+        price3to6: names.has("price3to6Days"),
+        price7plus: names.has("price7plusDays"),
+      };
     } catch {
-      descColCache = false;
+      optionalColsCache = defaults;
     }
   }
-  return descColCache;
+  return optionalColsCache;
+}
+
+/**
+ * Exécute une requête sur les véhicules ; si elle échoue (ex. schéma migré entre
+ * deux requêtes → colonnes détectées obsolètes), la détection est invalidée et
+ * la requête reconstruite UNE fois avant d'abandonner.
+ */
+async function queryVehicles(
+  buildSql: (select: string) => string,
+  params: any[],
+): Promise<VehicleRow[]> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const sql = buildSql(await vehicleSelect());
+      return await q<VehicleRow>(sql, params);
+    } catch (e) {
+      if (attempt === 0 && optionalColsCache !== undefined) {
+        // Schéma peut-être changé → re-détecter les colonnes puis réessayer.
+        optionalColsCache = undefined;
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw new Error("unreachable");
 }
 
 async function vehicleSelect(): Promise<string> {
-  const hasDesc = await descriptionColumnExists();
-  const desc = hasDesc
+  const cols = await optionalVehicleColumns();
+  const desc = cols.description
     ? `v."description" AS description,`
     : `NULL::text AS description,`;
+  const priceDay = cols.priceDay ? `v."priceDay"` : `NULL::int`;
+  const price36 = cols.price3to6 ? `v."price3to6Days"` : `NULL::int`;
+  const price7 = cols.price7plus ? `v."price7plusDays"` : `NULL::int`;
   return `
   SELECT v.id, v.plate, v.brand, v.model, v."year", v.color,
          ${desc}
          v."fuelType", v."transmission", v.seats, v.doors, v.mileage,
          v.status,
+         ${priceDay} AS "priceDay",
+         ${price36} AS "price3to6Days",
+         ${price7} AS "price7plusDays",
          /* Photo : les photos sont stockées en base64 (data URL) par l'app de
             gestion. On ne charge PAS le blob dans la page : on expose une URL
             servie par /api/public/vehicles/[id]/image (décodage côté serveur).
@@ -199,29 +269,32 @@ export async function getVehicles(
     where.push(`v.seats >= $${i++}`);
     params.push(filters.minSeats);
   }
-  if (filters.maxPrice) {
-    where.push(`c."basePriceDay" <= $${i++}`);
-    params.push(filters.maxPrice);
-  }
   if (!filters.includeUnavailable) {
     where.push(`v.status IN ('available', 'rented', 'reserved')`);
   }
 
+  // maxPrice + tri par prix s'appliquent au tarif EFFECTIF (spécifique véhicule
+  // sinon catégorie) → filtrés/triés en JS après résolution des tarifs.
   const whereSql = where.length ? `WHERE ${where.join(" AND ")}` : "";
   let orderSql = `ORDER BY v.brand ASC, v.model ASC`;
-  if (filters.sort === "price_asc") orderSql = `ORDER BY c."basePriceDay" ASC`;
-  else if (filters.sort === "price_desc")
-    orderSql = `ORDER BY c."basePriceDay" DESC`;
-  else if (filters.sort === "year_desc") orderSql = `ORDER BY v."year" DESC`;
+  if (filters.sort === "year_desc") orderSql = `ORDER BY v."year" DESC`;
   else if (filters.sort === "year_asc") orderSql = `ORDER BY v."year" ASC`;
 
   try {
-    const rows = await q<VehicleRow>(
-      `${await vehicleSelect()} ${whereSql} ${orderSql}`,
+    const rows = await queryVehicles(
+      (select) => `${select} ${whereSql} ${orderSql}`,
       params,
     );
-    if (rows.length === 0) return [];
-    return rows.map(rowToVehicle);
+    let vehicles = rows.map(rowToVehicle);
+    if (filters.maxPrice) {
+      vehicles = vehicles.filter((v) => v.priceDay <= filters.maxPrice!);
+    }
+    if (filters.sort === "price_asc") {
+      vehicles.sort((a, b) => a.priceDay - b.priceDay);
+    } else if (filters.sort === "price_desc") {
+      vehicles.sort((a, b) => b.priceDay - a.priceDay);
+    }
+    return vehicles;
   } catch {
     // Repli sur seed (préview hors-ligne)
     return filterSeedVehicles(filters);
@@ -257,8 +330,8 @@ export async function getVehicleBySlug(
 ): Promise<PublicVehicle | null> {
   // 1) L'id peut être utilisé directement (robustesse)
   try {
-    const rows = await q<VehicleRow>(
-      `${await vehicleSelect()} WHERE v."id" = $1`,
+    const rows = await queryVehicles(
+      (select) => `${select} WHERE v."id" = $1`,
       [slug],
     );
     if (rows.length > 0) return rowToVehicle(rows[0]);
@@ -281,8 +354,8 @@ export async function getVehicleById(
   id: string,
 ): Promise<PublicVehicle | null> {
   try {
-    const rows = await q<VehicleRow>(
-      `${await vehicleSelect()} WHERE v."id" = $1`,
+    const rows = await queryVehicles(
+      (select) => `${select} WHERE v."id" = $1`,
       [id],
     );
     if (rows.length === 0) return null;
@@ -494,8 +567,37 @@ export async function checkAvailability(
 // ============================================================
 // PRICING (même logique tarifaire que l'application existante)
 // ============================================================
+/**
+ * Tarifs appliqués au devis : ceux du VÉHICULE ont priorité (prix libre modifié
+ * depuis l'app de gestion), sinon ceux de sa catégorie.
+ * Accepte aussi directement une catégorie (repli : tarifs catégorie seuls).
+ */
+function effectiveRates(vehicle: {
+  priceDay?: number | null;
+  price3to6Days?: number | null;
+  price7plusDays?: number | null;
+  category?: VehicleCategory;
+}): VehicleCategory {
+  const cat: VehicleCategory =
+    vehicle.category ??
+    ({ basePriceDay: 0, price3to6Days: null, price7plusDays: null } as VehicleCategory);
+  return {
+    ...cat,
+    basePriceDay: vehicle.priceDay ?? cat.basePriceDay,
+    price3to6Days: vehicle.price3to6Days ?? cat.price3to6Days,
+    price7plusDays: vehicle.price7plusDays ?? cat.price7plusDays,
+  };
+}
+
 export function computePricing(
-  category: VehicleCategory,
+  vehicle:
+    | PublicVehicle
+    | {
+        priceDay?: number | null;
+        price3to6Days?: number | null;
+        price7plusDays?: number | null;
+        category?: VehicleCategory;
+      },
   startDate: Date,
   endDate: Date,
   optionsIds: string[] = [],
@@ -506,11 +608,12 @@ export function computePricing(
       (endDate.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
     ),
   );
-  let dailyPriceHT = category.basePriceDay;
-  if (days >= 7 && category.price7plusDays)
-    dailyPriceHT = category.price7plusDays;
-  else if (days >= 3 && category.price3to6Days)
-    dailyPriceHT = category.price3to6Days;
+  const rates = effectiveRates(vehicle);
+  let dailyPriceHT = rates.basePriceDay;
+  if (days >= 7 && rates.price7plusDays)
+    dailyPriceHT = rates.price7plusDays;
+  else if (days >= 3 && rates.price3to6Days)
+    dailyPriceHT = rates.price3to6Days;
 
   const subtotalHT = dailyPriceHT * days;
   const optionsHT = computeOptionsTotal(optionsIds, days);
@@ -575,7 +678,7 @@ export async function createReservation(
   // 2) Calcul tarifaire (logique app existante) + options
   const optionsIds = parseOptionsIds(input.options);
   const pricing = computePricing(
-    vehicle.category,
+    vehicle,
     startDate,
     endDate,
     optionsIds,

@@ -78,6 +78,11 @@ model Vehicle {
   mileage         Int      @default(0) // kilométrage actuel
   // Statut
   status          String   @default("available") // available | rented | maintenance | reserved | out_of_service
+  // Tarifs spécifiques au véhicule (prioritaires sur la catégorie si renseignés).
+  // Null = hériter du prix de la catégorie. Permet un prix libre par véhicule.
+  priceDay        Int?     // prix journalier HT spécifique (MAD)
+  price3to6Days   Int?     // tarif dégressif 3-6 jours spécifique (null = tarif catégorie)
+  price7plusDays  Int?     // tarif 7+ jours spécifique (null = tarif catégorie)
   // Image
   imageUrl        String?
   // Documents

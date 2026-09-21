@@ -174,7 +174,7 @@ export function VehicleCard({
         <div className="vehicle-price">
           <small>{t.common.from}</small>
           <strong>
-            {formatNumber(vehicle.category.basePriceDay)}
+            {formatNumber(vehicle.priceDay)}
             <span>MAD</span>
           </strong>
           <span>{t.common.jul} HT</span>

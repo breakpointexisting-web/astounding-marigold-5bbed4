@@ -75,6 +75,11 @@ model Vehicle {
   doors           Int      @default(5)
   mileage         Int      @default(0)
   status          String   @default("available")
+  // Tarifs spécifiques au véhicule (prioritaires sur la catégorie si renseignés).
+  // Additif, synchronisé avec le schéma de l'application de gestion.
+  priceDay        Int?
+  price3to6Days   Int?
+  price7plusDays  Int?
   imageUrl        String?
   carteGriseExpiry    DateTime?
   insuranceExpiry     DateTime?

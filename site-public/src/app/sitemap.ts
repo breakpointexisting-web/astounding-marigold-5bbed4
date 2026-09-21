@@ -4,6 +4,10 @@ import { vehicleSlug } from "@/lib/utils";
 
 const BASE = process.env.NEXT_PUBLIC_SITE_URL || "https://ahmed-red-cars.ma";
 
+// Sitemap dynamique : les véhicules ajoutés/supprimés dans l'app de gestion
+// apparaissent (ou disparaissent) immédiatement.
+export const dynamic = "force-dynamic";
+
 const staticRoutes = [
   { path: "", priority: 1, changeFrequency: "weekly" as const },
   { path: "/vehicules", priority: 0.9, changeFrequency: "weekly" as const },

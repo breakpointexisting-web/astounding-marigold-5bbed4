@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { normalizeVehicleImageUrl } from "@/lib/vehicle-image";
 import { notifySitePublic } from "@/lib/site-revalidate";
+import { parseOptionalInt } from "@/lib/parse-int";
 
 // GET /api/vehicles/[id]
 export async function GET(
@@ -23,6 +25,7 @@ export async function GET(
         orderBy: { scheduledDate: "desc" },
         take: 10,
       },
+      _count: { select: { reservations: true, maintenanceRecords: true, expenses: true } },
     },
   });
   if (!vehicle) {
@@ -31,15 +34,18 @@ export async function GET(
   return NextResponse.json(vehicle);
 }
 
-// PUT /api/vehicles/[id]
+// PUT /api/vehicles/[id] — Modification complète et flexible.
+// Chaque champ transmis est appliqué ; un champ absent = inchangé ;
+// une chaîne vide / null pour un champ facultatif = remis à zéro.
+// La photo passe par POST /api/vehicles/[id]/photo (ou imageUrl: "" ici pour la retirer).
 export async function PUT(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
   const body = await req.json();
-  // `imageUrl` absent = photo inchangée (évite de ré-envoyer d'énormes data URLs
-  // hérités quand on modifie un autre champ) ; `""` = photo retirée.
+
+  // `imageUrl` absent = photo inchangée ; `""` = photo retirée.
   let imageUrlUpdate: { imageUrl?: string | null } = {};
   if (body.imageUrl !== undefined) {
     const image = normalizeVehicleImageUrl(body.imageUrl);
@@ -48,63 +54,156 @@ export async function PUT(
     }
     imageUrlUpdate = { imageUrl: image.value };
   }
-  const vehicle = await db.vehicle.update({
-    where: { id },
-    data: {
-      ...(body.plate && { plate: body.plate }),
-      ...(body.brand && { brand: body.brand }),
-      ...(body.model && { model: body.model }),
-      ...(body.year && { year: parseInt(body.year) }),
-      ...(body.color !== undefined && { color: body.color || null }),
-      ...(body.vin !== undefined && { vin: body.vin || null }),
-      ...(body.categoryId && { categoryId: body.categoryId }),
-      ...(body.fuelType && { fuelType: body.fuelType }),
-      ...(body.transmission && { transmission: body.transmission }),
-      ...(body.seats && { seats: parseInt(body.seats) }),
-      ...(body.doors && { doors: parseInt(body.doors) }),
-      ...(body.mileage !== undefined && { mileage: parseInt(body.mileage) || 0 }),
-      ...(body.status && { status: body.status }),
-      ...imageUrlUpdate,
-      ...(body.insuranceExpiry !== undefined && {
-        insuranceExpiry: body.insuranceExpiry ? new Date(body.insuranceExpiry) : null,
-      }),
-      ...(body.technicalInspection !== undefined && {
-        technicalInspection: body.technicalInspection ? new Date(body.technicalInspection) : null,
-      }),
-      ...(body.vignetteExpiry !== undefined && {
-        vignetteExpiry: body.vignetteExpiry ? new Date(body.vignetteExpiry) : null,
-      }),
-      ...(body.hasAdBlue !== undefined && { hasAdBlue: body.hasAdBlue === true || body.hasAdBlue === "true" }),
-      ...(body.lastAdBlueFillMileage !== undefined && {
-        lastAdBlueFillMileage: body.lastAdBlueFillMileage ? parseInt(body.lastAdBlueFillMileage) : null,
-      }),
-      ...(body.nextAdBlueMileage !== undefined && {
-        nextAdBlueMileage: body.nextAdBlueMileage ? parseInt(body.nextAdBlueMileage) : null,
-      }),
-      ...(body.adBlueIntervalKm !== undefined && {
-        adBlueIntervalKm: body.adBlueIntervalKm ? parseInt(body.adBlueIntervalKm) : null,
-      }),
-      ...(body.purchaseDate !== undefined && {
-        purchaseDate: body.purchaseDate ? new Date(body.purchaseDate) : null,
-      }),
-      ...(body.purchasePrice !== undefined && {
-        purchasePrice: body.purchasePrice ? parseInt(body.purchasePrice) : null,
-      }),
-    },
-    include: { category: true },
-  });
-  notifySitePublic("vehicle.update");
-  return NextResponse.json(vehicle);
+
+  try {
+    const vehicle = await db.vehicle.update({
+      where: { id },
+      data: {
+        ...(body.plate !== undefined && { plate: body.plate }),
+        ...(body.brand !== undefined && { brand: body.brand }),
+        ...(body.model !== undefined && { model: body.model }),
+        ...(body.year !== undefined && { year: parseInt(body.year) }),
+        ...(body.color !== undefined && { color: body.color || null }),
+        ...(body.vin !== undefined && { vin: body.vin || null }),
+        ...(body.categoryId !== undefined && { categoryId: body.categoryId }),
+        ...(body.fuelType !== undefined && { fuelType: body.fuelType }),
+        ...(body.transmission !== undefined && { transmission: body.transmission }),
+        ...(body.seats !== undefined && { seats: parseInt(body.seats) }),
+        ...(body.doors !== undefined && { doors: parseInt(body.doors) }),
+        ...(body.mileage !== undefined && { mileage: parseInt(body.mileage) || 0 }),
+        ...(body.status !== undefined && { status: body.status }),
+        // Tarifs spécifiques : présents dans le body = appliqués
+        // ("" ou null → revenir au tarif de la catégorie).
+        ...(body.priceDay !== undefined && { priceDay: parseOptionalInt(body.priceDay) }),
+        ...(body.price3to6Days !== undefined && { price3to6Days: parseOptionalInt(body.price3to6Days) }),
+        ...(body.price7plusDays !== undefined && { price7plusDays: parseOptionalInt(body.price7plusDays) }),
+        ...imageUrlUpdate,
+        ...(body.insuranceExpiry !== undefined && {
+          insuranceExpiry: body.insuranceExpiry ? new Date(body.insuranceExpiry) : null,
+        }),
+        ...(body.technicalInspection !== undefined && {
+          technicalInspection: body.technicalInspection ? new Date(body.technicalInspection) : null,
+        }),
+        ...(body.vignetteExpiry !== undefined && {
+          vignetteExpiry: body.vignetteExpiry ? new Date(body.vignetteExpiry) : null,
+        }),
+        ...(body.hasAdBlue !== undefined && { hasAdBlue: body.hasAdBlue === true || body.hasAdBlue === "true" }),
+        ...(body.lastAdBlueFillMileage !== undefined && {
+          lastAdBlueFillMileage: body.lastAdBlueFillMileage ? parseInt(body.lastAdBlueFillMileage) : null,
+        }),
+        ...(body.nextAdBlueMileage !== undefined && {
+          nextAdBlueMileage: body.nextAdBlueMileage ? parseInt(body.nextAdBlueMileage) : null,
+        }),
+        ...(body.adBlueIntervalKm !== undefined && {
+          adBlueIntervalKm: body.adBlueIntervalKm ? parseInt(body.adBlueIntervalKm) : null,
+        }),
+        ...(body.purchaseDate !== undefined && {
+          purchaseDate: body.purchaseDate ? new Date(body.purchaseDate) : null,
+        }),
+        ...(body.purchasePrice !== undefined && {
+          purchasePrice: body.purchasePrice ? parseInt(body.purchasePrice) : null,
+        }),
+      },
+      include: { category: true },
+    });
+    await logAction({ action: "update", entity: "vehicle", entityId: id, entityLabel: `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}` });
+    notifySitePublic("vehicle.update");
+    return NextResponse.json(vehicle);
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+      return NextResponse.json(
+        { error: "Un autre véhicule utilise déjà cette immatriculation." },
+        { status: 409 },
+      );
+    }
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2025") {
+      return NextResponse.json({ error: "Véhicule introuvable" }, { status: 404 });
+    }
+    throw e;
+  }
 }
 
 // DELETE /api/vehicles/[id]
+//
+// Un véhicule lié à des réservations / maintenances / dépenses ne peut pas être
+// supprimé directement (contraintes FK). Sans `?force=1` on renvoie 409 avec le
+// décompte : l'interface affiche alors une confirmation explicite. Avec
+// `?force=1`, l'historique lié est supprimé avec le véhicule (transaction).
 export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
-  await logAction({ action: "delete", entity: "vehicle", entityId: id, details: "Véhicule supprimé" });
-  await db.vehicle.delete({ where: { id } });
-  notifySitePublic("vehicle.delete");
-  return NextResponse.json({ success: true });
+  const { searchParams } = new URL(req.url);
+  const force = searchParams.get("force") === "1" || searchParams.get("force") === "true";
+
+  const vehicle = await db.vehicle.findUnique({
+    where: { id },
+    select: {
+      id: true, brand: true, model: true, plate: true,
+      _count: { select: { reservations: true, maintenanceRecords: true, expenses: true } },
+    },
+  });
+  if (!vehicle) {
+    return NextResponse.json({ error: "Véhicule introuvable" }, { status: 404 });
+  }
+
+  const { reservations, maintenanceRecords, expenses } = vehicle._count;
+  const linked = reservations + maintenanceRecords + expenses;
+
+  if (linked > 0 && !force) {
+    return NextResponse.json(
+      {
+        error:
+          "Ce véhicule est lié à un historique. Supprimez-le définitivement avec son historique ?",
+        code: "LINKED_RECORDS",
+        counts: { reservations, maintenanceRecords, expenses },
+      },
+      { status: 409 },
+    );
+  }
+
+  try {
+    await db.$transaction(async (tx) => {
+      if (reservations > 0) {
+        // Les inspections sont supprimées en cascade avec leur réservation ;
+        // les factures liées sont détachées (reservationId → null).
+        await tx.inspection.deleteMany({
+          where: { reservation: { vehicleId: id } },
+        });
+        await tx.invoice.updateMany({
+          where: { reservation: { vehicleId: id } },
+          data: { reservationId: null },
+        });
+        await tx.reservation.deleteMany({ where: { vehicleId: id } });
+      }
+      if (maintenanceRecords > 0) {
+        await tx.maintenanceRecord.deleteMany({ where: { vehicleId: id } });
+      }
+      // Les dépenses sont supprimées en cascade par la FK (onDelete: Cascade).
+      await tx.vehicle.delete({ where: { id } });
+    });
+    await logAction({
+      action: "delete",
+      entity: "vehicle",
+      entityId: id,
+      entityLabel: `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}`,
+      details: linked > 0
+        ? `Véhicule supprimé avec son historique (${reservations} réservation(s), ${maintenanceRecords} maintenance(s), ${expenses} dépense(s))`
+        : "Véhicule supprimé",
+    });
+    notifySitePublic("vehicle.delete");
+    return NextResponse.json({ success: true });
+  } catch (e) {
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2003") {
+      return NextResponse.json(
+        {
+          error:
+            "Suppression impossible : des enregistrements liés existent encore. Réessayez avec la suppression de l'historique.",
+        },
+        { status: 409 },
+      );
+    }
+    throw e;
+  }
 }

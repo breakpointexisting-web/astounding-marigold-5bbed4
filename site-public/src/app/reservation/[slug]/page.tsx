@@ -9,7 +9,10 @@ import { formatMAD } from "@/lib/format";
 type Params = Promise<{ slug: string }>;
 
 // ISR 60 s : fiche synchronisée avec la base de gestion (photo, statut, prix).
-export const revalidate = 60;
+// Rendu DYNAMIQUE : la flotte relit la base à chaque visite. Toute modification
+// faite dans l'application de gestion (prix, photo, informations, ajout,
+// suppression) est visible IMMÉDIATEMENT — aucune attente de revalidation.
+export const dynamic = "force-dynamic";
 type Search = Promise<{
   start?: string;
   end?: string;
@@ -27,7 +30,7 @@ export async function generateMetadata({
   if (!vehicle) return buildMetadata({ title: "Réserver", description: "" });
   return buildMetadata({
     title: `Réserver ${vehicle.brand} ${vehicle.model}`,
-    description: `Réservez en ligne votre ${vehicle.brand} ${vehicle.model} (${vehicle.year}) chez AHMED-RED-CARS. ${formatMAD(vehicle.category.basePriceDay)}/jour HT.`,
+    description: `Réservez en ligne votre ${vehicle.brand} ${vehicle.model} (${vehicle.year}) chez AHMED-RED-CARS. ${formatMAD(vehicle.priceDay)}/jour HT.`,
     path: `/reservation/${slug}`,
   });
 }

@@ -57,7 +57,7 @@ export async function GET(req: Request) {
     .filter(Boolean);
 
   const available = await checkAvailability(vehicle.id, start, end);
-  const pricing = computePricing(vehicle.category, start, end, options);
+  const pricing = computePricing(vehicle, start, end, options);
 
   return NextResponse.json({
     available,
