@@ -774,8 +774,9 @@ function VehicleFormDialog({
               <Input id="mileage" name="mileage" type="number" defaultValue={vehicle?.mileage || 0} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="imageUrl">Photo du véhicule</Label>
+              <Label htmlFor="vehicle-photo-file">Photo du véhicule</Label>
               <VehiclePhotoInput
+                id="vehicle-photo-file"
                 initialPhoto={vehicle?.imageUrl || ""}
                 onChange={(dataUrl) => {
                   const input = document.getElementById("imageUrl") as HTMLInputElement;
@@ -871,20 +872,54 @@ function HistoryStat({ label, value, icon: Icon, color, bg }: { label: string; v
 }
 
 // ============ Composant: Upload photo depuis stockage local ============
-function VehiclePhotoInput({ initialPhoto, onChange }: { initialPhoto: string; onChange: (dataUrl: string) => void }) {
+// « Importer » / « Changer » doit TOUJOURS ouvrir le sélecteur de fichiers
+// (galerie / Fichiers sur mobile, Explorateur / Finder sur desktop).
+// ⚠️ Ne jamais remettre l'attribut `capture` sur cet input : il force l'ouverture
+// directe de l'appareil photo et empêche de choisir une image existante.
+// Sans `capture`, le sélecteur natif du téléphone propose de lui-même
+// « Photothèque / Prendre une photo / Fichiers » : l'utilisateur garde le choix.
+const VEHICLE_PHOTO_MAX_BYTES = 5_000_000;
+
+function VehiclePhotoInput({
+  id = "vehicle-photo-file",
+  initialPhoto,
+  onChange,
+}: {
+  id?: string;
+  initialPhoto: string;
+  onChange: (dataUrl: string) => void;
+}) {
   const [photo, setPhoto] = useState(initialPhoto);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const openPicker = () => inputRef.current?.click();
+
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    const input = e.target;
+    const file = input.files?.[0];
+    // Réinitialiser la valeur : permet de re-sélectionner le même fichier
+    // (sinon l'événement `change` ne se déclenche plus) et libère la référence.
+    input.value = "";
     if (!file) return;
-    if (file.size > 5_000_000) { toast.error("Image trop volumineuse (max 5MB)"); return; }
+    if (file.type && !file.type.startsWith("image/")) {
+      toast.error("Format non pris en charge : choisissez une image (JPG, PNG, WebP…)");
+      return;
+    }
+    if (file.size > VEHICLE_PHOTO_MAX_BYTES) {
+      toast.error("Image trop volumineuse (max 5MB)");
+      return;
+    }
     const reader = new FileReader();
     reader.onloadend = () => {
-      const dataUrl = reader.result as string;
+      const dataUrl = typeof reader.result === "string" ? reader.result : "";
+      if (!dataUrl) {
+        toast.error("Impossible de lire cette image");
+        return;
+      }
       setPhoto(dataUrl);
       onChange(dataUrl);
     };
+    reader.onerror = () => toast.error("Impossible de lire cette image");
     reader.readAsDataURL(file);
   };
 
@@ -895,6 +930,8 @@ function VehiclePhotoInput({ initialPhoto, onChange }: { initialPhoto: string; o
           <img src={photo} alt="Véhicule" className="h-full w-full object-cover" />
           <button
             type="button"
+            aria-label="Retirer la photo"
+            title="Retirer la photo"
             onClick={() => { setPhoto(""); onChange(""); }}
             className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
           >
@@ -902,12 +939,27 @@ function VehiclePhotoInput({ initialPhoto, onChange }: { initialPhoto: string; o
           </button>
         </div>
       ) : (
-        <div className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30">
+        <button
+          type="button"
+          onClick={openPicker}
+          aria-label="Importer une photo du véhicule"
+          className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/40 hover:bg-muted/50"
+        >
           <Car className="h-6 w-6 text-muted-foreground/40" />
-        </div>
+        </button>
       )}
-      <input ref={inputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
-      <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={() => inputRef.current?.click()}>
+      {/* Sélecteur de fichiers : `accept="image/*"` SANS `capture` → galerie/fichiers
+          sur mobile ET desktop (l'appareil photo reste proposé par l'OS, sans être imposé). */}
+      <input
+        ref={inputRef}
+        id={id}
+        type="file"
+        accept="image/*"
+        onChange={handleFile}
+        className="sr-only"
+        tabIndex={-1}
+      />
+      <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={openPicker}>
         <Upload className="h-3.5 w-3.5" /> {photo ? "Changer" : "Importer"}
       </Button>
     </div>
