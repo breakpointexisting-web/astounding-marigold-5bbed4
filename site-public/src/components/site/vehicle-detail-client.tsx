@@ -80,9 +80,9 @@ export function VehicleDetailClient({
     },
   ];
   const rates = [
-    { label: c.days1, rate: vehicle.category.basePriceDay },
-    { label: c.days3, rate: vehicle.category.price3to6Days },
-    { label: c.days7, rate: vehicle.category.price7plusDays },
+    { label: c.days1, rate: vehicle.priceDay },
+    { label: c.days3, rate: vehicle.price3to6Days },
+    { label: c.days7, rate: vehicle.price7plusDays },
   ];
   const isIllustration = !vehicle.imageUrl && !!vehicleIllustration(vehicle);
   return (
@@ -174,7 +174,7 @@ export function VehicleDetailClient({
             {vehicle.year} · {vehicle.color || vehicle.category.name}
           </p>
           <div className="price-display">
-            <strong>{formatNumber(vehicle.category.basePriceDay)}</strong>
+            <strong>{formatNumber(vehicle.priceDay)}</strong>
             <span>MAD</span>
           </div>
           <p>{c.detailPriceNote}</p>

@@ -2,13 +2,14 @@ import { NextResponse } from "next/server";
 import { getCategories } from "@/lib/repo";
 
 /** GET /api/public/categories — catégories & tarifs (lecture seule, même base). */
-export const revalidate = 60;
+// Dynamique : les tarifs modifiés dans l'app de gestion sont visibles immédiatement.
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   const categories = await getCategories();
   return NextResponse.json(categories, {
     headers: {
-      "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+      "Cache-Control": "no-store",
     },
   });
 }

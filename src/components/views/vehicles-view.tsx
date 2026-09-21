@@ -27,6 +27,8 @@ import {
   Camera,
   Upload,
   TrendingDown,
+  RefreshCw,
+  Tags,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -66,6 +68,10 @@ interface Vehicle {
   mileage: number;
   status: string;
   imageUrl?: string | null;
+  // Tarifs spécifiques au véhicule (null = hériter de la catégorie)
+  priceDay?: number | null;
+  price3to6Days?: number | null;
+  price7plusDays?: number | null;
   insuranceExpiry?: Date | string | null;
   technicalInspection?: Date | string | null;
   vignetteExpiry?: Date | string | null;
@@ -83,7 +89,12 @@ interface Vehicle {
 interface Category {
   id: string;
   name: string;
+  description?: string | null;
   basePriceDay: number;
+  price3to6Days?: number | null;
+  price7plusDays?: number | null;
+  icon?: string | null;
+  _count?: { vehicles: number };
 }
 
 export function VehiclesView() {
@@ -96,6 +107,11 @@ export function VehiclesView() {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [showCategories, setShowCategories] = useState(false);
+  const [vehicleToDelete, setVehicleToDelete] = useState<Vehicle | null>(null);
+  const [deleteCounts, setDeleteCounts] = useState({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+  const [deleting, setDeleting] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -125,16 +141,95 @@ export function VehiclesView() {
     const res = await fetch(`/api/vehicles/${vehicle.id}`);
     if (res.ok) {
       setSelectedVehicle(await res.json());
+    } else {
+      toast.error("Impossible de charger le détail du véhicule");
     }
   };
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Supprimer ce véhicule ? Cette action est irréversible.")) return;
-    const res = await fetch(`/api/vehicles/${id}`, { method: "DELETE" });
-    if (res.ok) {
-      toast.success("Véhicule supprimé");
-      setSelectedVehicle(null);
-      loadData();
+  /**
+   * Suppression d'un véhicule.
+   * 1er appel sans `force` : l'API renvoie 409 + décompte si le véhicule a un
+   * historique (réservations, maintenances, dépenses) → on affiche une
+   * confirmation détaillée. Confirmé → `force=1` supprime véhicule + historique.
+   */
+  const requestDelete = async (vehicle: Vehicle) => {
+    try {
+      const res = await fetch(`/api/vehicles/${vehicle.id}`);
+      if (res.ok) {
+        const detail = await res.json();
+        setDeleteCounts({
+          reservations: detail._count?.reservations ?? detail.reservations?.length ?? 0,
+          maintenanceRecords: detail._count?.maintenanceRecords ?? detail.maintenanceRecords?.length ?? 0,
+          expenses: detail._count?.expenses ?? 0,
+        });
+      } else {
+        setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+      }
+    } catch {
+      setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+    }
+    setVehicleToDelete(vehicle);
+  };
+
+  const confirmDelete = async () => {
+    if (!vehicleToDelete) return;
+    setDeleting(true);
+    try {
+      const linked =
+        deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses;
+      const res = await fetch(
+        `/api/vehicles/${vehicleToDelete.id}${linked > 0 ? "?force=1" : ""}`,
+        { method: "DELETE" },
+      );
+      if (res.ok) {
+        toast.success(
+          linked > 0
+            ? "Véhicule et historique supprimés — site public mis à jour"
+            : "Véhicule supprimé — site public mis à jour",
+        );
+        setVehicleToDelete(null);
+        setSelectedVehicle(null);
+        loadData();
+      } else {
+        let message = "Erreur lors de la suppression";
+        try {
+          const err = await res.json();
+          if (err?.error) message = err.error;
+        } catch { /* réponse non-JSON */ }
+        toast.error(message);
+      }
+    } catch {
+      toast.error("Erreur réseau : la suppression n'a pas abouti.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleSyncSite = async () => {
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/site-public/sync", { method: "POST" });
+      if (!res.ok) {
+        toast.error("Test de synchronisation impossible");
+        return;
+      }
+      const data = await res.json();
+      if (!data.configured) {
+        toast.info(
+          "SITE_PUBLIC_URL / REVALIDATE_SECRET non configurés. Le site public reste à jour en continu (il relit la base à chaque visite) ; renseignez ces variables pour accélérer la purge des caches.",
+        );
+      } else {
+        const okCount = (data.results || []).filter((r: any) => r.ok).length;
+        if (okCount === (data.results || []).length && okCount > 0) {
+          toast.success(`Site public synchronisé (${okCount}/${data.results.length})`);
+        } else {
+          toast.error(`Échec partiel : ${okCount}/${data.results.length} cible(s) répondent. Le site reste lisible (rendu dynamique).`);
+        }
+      }
+    } catch {
+      toast.error("Erreur réseau pendant la synchronisation");
+    } finally {
+      setSyncing(false);
     }
   };
 
@@ -148,16 +243,35 @@ export function VehiclesView() {
             <span className="h-subtitle-data">{vehicles.length} véhicules</span> · Gérez votre parc automobile et les documents associés
           </p>
         </div>
-        <Button
-          onClick={() => {
-            setEditingVehicle(null);
-            setShowForm(true);
-          }}
-          className="gap-2"
-          variant="brand"
-        >
-          <Plus className="h-4 w-4" /> Ajouter un véhicule
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            onClick={handleSyncSite}
+            className="gap-2"
+            variant="outline"
+            disabled={syncing}
+            title="Vérifier la liaison avec le site public et purger ses caches"
+          >
+            <RefreshCw className={cn("h-4 w-4", syncing && "animate-spin")} />
+            {syncing ? "Vérification…" : "Synchro site public"}
+          </Button>
+          <Button
+            onClick={() => setShowCategories(true)}
+            className="gap-2"
+            variant="outline"
+          >
+            <Tags className="h-4 w-4" /> Tarifs & catégories
+          </Button>
+          <Button
+            onClick={() => {
+              setEditingVehicle(null);
+              setShowForm(true);
+            }}
+            className="gap-2"
+            variant="brand"
+          >
+            <Plus className="h-4 w-4" /> Ajouter un véhicule
+          </Button>
+        </div>
       </div>
 
       {/* Bandeau statuts — vue d'ensemble rapide, cliquable pour filtrer */}
@@ -272,8 +386,67 @@ export function VehiclesView() {
             setSelectedVehicle(null);
             setShowForm(true);
           }}
-          onDelete={() => handleDelete(selectedVehicle.id)}
+          onDelete={() => {
+            const v = selectedVehicle;
+            setSelectedVehicle(null);
+            requestDelete(v);
+          }}
         />
+      )}
+
+      {showCategories && (
+        <CategoriesDialog
+          categories={categories}
+          onClose={() => setShowCategories(false)}
+          onChanged={loadData}
+        />
+      )}
+
+      {/* Confirmation de suppression (avec historique lié éventuel) */}
+      {vehicleToDelete && (
+        <Dialog open onOpenChange={(o) => !o && setVehicleToDelete(null)}>
+          <DialogContent className="max-w-md w-[95vw]">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Trash2 className="h-4 w-4 text-destructive" /> Supprimer le véhicule ?
+              </DialogTitle>
+              <DialogDescription>
+                {vehicleToDelete.brand} {vehicleToDelete.model} · {vehicleToDelete.plate}
+              </DialogDescription>
+            </DialogHeader>
+            <p className="text-sm text-muted-foreground">
+              Le véhicule sera retiré de l'application <strong>et du site public</strong>. Cette
+              action est irréversible.
+            </p>
+            {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses > 0) && (
+              <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
+                <p className="font-medium text-warning">
+                  Ce véhicule a un historique :
+                </p>
+                <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
+                  {deleteCounts.reservations > 0 && (
+                    <li>• {deleteCounts.reservations} réservation(s) (les factures liées seront détachées, pas supprimées)</li>
+                  )}
+                  {deleteCounts.maintenanceRecords > 0 && (
+                    <li>• {deleteCounts.maintenanceRecords} enregistrement(s) de maintenance</li>
+                  )}
+                  {deleteCounts.expenses > 0 && (
+                    <li>• {deleteCounts.expenses} dépense(s)</li>
+                  )}
+                </ul>
+                <p className="mt-2 text-xs text-warning/90">
+                  Confirmez pour supprimer définitivement le véhicule avec tout son historique.
+                </p>
+              </div>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setVehicleToDelete(null)}>Annuler</Button>
+              <Button variant="destructive" onClick={confirmDelete} disabled={deleting}>
+                {deleting ? "Suppression…" : "Supprimer définitivement"}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       )}
     </div>
   );
@@ -351,23 +524,33 @@ function VehicleDetailDialog({
 
             <Card className="bg-gradient-primary-soft dark:bg-accent/30">
               <CardContent className="p-4">
-                <p className="h-eyebrow">Tarification journalière</p>
+                <div className="flex items-center justify-between">
+                  <p className="h-eyebrow">Tarification journalière</p>
+                  {vehicle.priceDay != null && (
+                    <span className="status-chip h-badge bg-brand-soft text-brand">Prix spécifique au véhicule</span>
+                  )}
+                </div>
                 <div className="mt-1.5 flex items-baseline gap-2">
-                  <span className="h-amount-xl">{formatMAD(vehicle.category.basePriceDay)}</span>
+                  <span className="h-amount-xl">{formatMAD(vehicle.priceDay ?? vehicle.category.basePriceDay)}</span>
                   <span className="h-meta">HT/jour</span>
                 </div>
+                {vehicle.priceDay != null && (
+                  <p className="h-ref mt-1">Tarif catégorie {vehicle.category.name} : {formatMAD(vehicle.category.basePriceDay)} — remplacé par ce tarif spécifique.</p>
+                )}
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded bg-background/60 p-2 dark:bg-card/40">
                     <span className="h-meta">3-6 jours : </span>
-                    <span className="h-amount-sm">{formatMAD(vehicle.category.price3to6Days)}</span>
+                    <span className="h-amount-sm">{formatMAD(vehicle.price3to6Days ?? vehicle.category.price3to6Days)}</span>
+                    {vehicle.price3to6Days != null && <span className="h-ref ml-1">(spécifique)</span>}
                   </div>
                   <div className="rounded bg-background/60 p-2 dark:bg-card/40">
                     <span className="h-meta">7+ jours : </span>
-                    <span className="h-amount-sm">{formatMAD(vehicle.category.price7plusDays)}</span>
+                    <span className="h-amount-sm">{formatMAD(vehicle.price7plusDays ?? vehicle.category.price7plusDays)}</span>
+                    {vehicle.price7plusDays != null && <span className="h-ref ml-1">(spécifique)</span>}
                   </div>
                 </div>
                 <p className="h-ref mt-2">
-                  + TVA 20% appliquée à la facturation · Caution standard : {formatMAD(vehicle.category.basePriceDay * 2)}
+                  + TVA 20% appliquée à la facturation · Caution standard : {formatMAD((vehicle.priceDay ?? vehicle.category.basePriceDay) * 2)}
                 </p>
               </CardContent>
             </Card>
@@ -647,12 +830,15 @@ function VehicleFormDialog({
 }) {
   const [saving, setSaving] = useState(false);
   const isEdit = !!vehicle;
-  // Photo contrôlée par React (plus de manipulation DOM via getElementById).
-  // On ne renvoie `imageUrl` au serveur QUE s'il a changé : sinon, l'édition
-  // d'un simple champ ré-expédierait d'anciennes photos lourdes en base64
-  // (au-delà des limites de payload → HTTP 413 silencieux).
+  const selectedCategory = categories.find((c) => c.id === vehicle?.categoryId);
+
+  // Photo : on garde le FICHIER original (pas un data URL dans le JSON).
+  // L'enregistrement envoie les champs texte en JSON, puis la photo est
+  // envoyée SEULE en multipart à /api/vehicles/[id]/photo (compression serveur
+  // via sharp). Fini les payloads géants refusés par la plateforme.
   const initialPhoto = vehicle?.imageUrl || "";
-  const [photoDataUrl, setPhotoDataUrl] = useState(initialPhoto);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoRemoved, setPhotoRemoved] = useState(false);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -663,11 +849,14 @@ function VehicleFormDialog({
       if (typeof value === "string") data[key] = value;
     }
     delete data.imageUrl;
-    if (photoDataUrl !== initialPhoto) {
-      data.imageUrl = photoDataUrl; // "" = retirer la photo
-    }
+    // Tarifs : champ vide = hériter de la catégorie (envoyé tel quel, l'API
+    // interprète "" comme null).
+    data.priceDay = data.priceDay ?? "";
+    data.price3to6Days = data.price3to6Days ?? "";
+    data.price7plusDays = data.price7plusDays ?? "";
 
     try {
+      // 1) Enregistrement des informations (sans la photo)
       const url = isEdit ? `/api/vehicles/${vehicle!.id}` : "/api/vehicles";
       const method = isEdit ? "PUT" : "POST";
       const res = await fetch(url, {
@@ -675,24 +864,50 @@ function VehicleFormDialog({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
-      if (res.ok) {
-        toast.success(isEdit ? "Véhicule modifié" : "Véhicule ajouté");
-        onSaved();
-        return;
-      }
-      let message = "Erreur lors de l'enregistrement";
-      if (res.status === 413) {
-        message =
-          "Image trop volumineuse pour être envoyée. Choisissez une photo plus légère (elle sera automatiquement compressée).";
-      } else {
+      if (!res.ok) {
+        let message = "Erreur lors de l'enregistrement";
         try {
           const err = await res.json();
           if (err?.error) message = err.error;
-        } catch {
-          /* réponse non-JSON (proxy / plateforme) : message par défaut */
-        }
+        } catch { /* réponse non-JSON */ }
+        toast.error(message);
+        return;
       }
-      toast.error(message);
+      const saved = await res.json();
+      const vehicleId: string = saved.id ?? vehicle!.id;
+
+      // 2) Photo : import / remplacement via l'endpoint dédié
+      if (photoFile) {
+        try {
+          const fd = new FormData();
+          fd.append("file", photoFile);
+          const photoRes = await fetch(`/api/vehicles/${vehicleId}/photo`, {
+            method: "POST",
+            body: fd,
+          });
+          if (!photoRes.ok) {
+            let message = "Véhicule enregistré, mais l'import de la photo a échoué";
+            try {
+              const err = await photoRes.json();
+              if (err?.error) message = err.error;
+            } catch { /* réponse non-JSON */ }
+            toast.error(message);
+          }
+        } catch {
+          toast.error("Véhicule enregistré, mais l'envoi de la photo a échoué (réseau). Réessayez depuis « Modifier ».");
+        }
+      } else if (photoRemoved && isEdit) {
+        try {
+          await fetch(`/api/vehicles/${vehicleId}/photo`, { method: "DELETE" });
+        } catch { /* retrait best-effort */ }
+      }
+
+      toast.success(
+        isEdit
+          ? "Véhicule modifié — le site public est mis à jour"
+          : "Véhicule ajouté — le site public est mis à jour",
+      );
+      onSaved();
     } catch {
       toast.error(
         "Erreur réseau : l'enregistrement n'a pas abouti. Vérifiez votre connexion et réessayez.",
@@ -767,6 +982,40 @@ function VehicleFormDialog({
             </div>
           </div>
 
+          {/* Tarification spécifique (libre) — sinon héritée de la catégorie */}
+          <div className="rounded-lg border border-border bg-muted/30 p-3">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tarifs de ce véhicule (MAD HT)</p>
+            <p className="mb-3 text-[11px] text-muted-foreground">
+              Laissez vide pour appliquer le tarif de la catégorie. Renseignez un prix pour le changer librement — le site public l'affiche immédiatement.
+            </p>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="priceDay" className="text-xs">Prix / jour</Label>
+                <Input
+                  id="priceDay" name="priceDay" type="number" min="0" inputMode="numeric"
+                  defaultValue={vehicle?.priceDay ?? ""}
+                  placeholder={`Hérité : ${selectedCategory?.basePriceDay ?? vehicle?.category.basePriceDay ?? "—"}`}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="price3to6Days" className="text-xs">Prix / jour (3-6 j)</Label>
+                <Input
+                  id="price3to6Days" name="price3to6Days" type="number" min="0" inputMode="numeric"
+                  defaultValue={vehicle?.price3to6Days ?? ""}
+                  placeholder={`Hérité : ${selectedCategory?.price3to6Days ?? vehicle?.category.price3to6Days ?? "—"}`}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="price7plusDays" className="text-xs">Prix / jour (7 j et +)</Label>
+                <Input
+                  id="price7plusDays" name="price7plusDays" type="number" min="0" inputMode="numeric"
+                  defaultValue={vehicle?.price7plusDays ?? ""}
+                  placeholder={`Hérité : ${selectedCategory?.price7plusDays ?? vehicle?.category.price7plusDays ?? "—"}`}
+                />
+              </div>
+            </div>
+          </div>
+
           {/* Caractéristiques */}
           <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
             <div className="space-y-1.5">
@@ -811,7 +1060,8 @@ function VehicleFormDialog({
               <VehiclePhotoInput
                 id="vehicle-photo-file"
                 initialPhoto={initialPhoto}
-                onChange={setPhotoDataUrl}
+                onFile={(file) => { setPhotoFile(file); setPhotoRemoved(false); }}
+                onRemove={() => { setPhotoFile(null); setPhotoRemoved(true); }}
               />
             </div>
           </div>
@@ -908,19 +1158,25 @@ function HistoryStat({ label, value, icon: Icon, color, bg }: { label: string; v
 // Sans `capture`, le sélecteur natif du téléphone propose de lui-même
 // « Photothèque / Prendre une photo / Fichiers » : l'utilisateur garde le choix.
 //
-// La photo est automatiquement recompressée (canvas → JPEG ≤ 1600 px) avant
-// d'être stockée : les formats exotiques (HEIC, WebP, PNG…) sont normalisés et
-// le data URL reste petit (fin des refus HTTP 413 liés à la taille du payload).
+// Pipeline en deux étapes, sans limite bloquante :
+//   1. recompression navigateur (canvas → JPEG ≤ 1600 px, < 1 Mo) : reste très
+//      en-deçà des limites de payload des plateformes (Vercel ≈ 4,5 Mo) ;
+//   2. envoi SEUL en multipart à /api/vehicles/[id]/photo, qui normalise et
+//      recompresse côté serveur (sharp). Plus aucune photo ne transite dans le
+//      JSON du formulaire → plus d'imports refusés silencieusement.
 function VehiclePhotoInput({
   id = "vehicle-photo-file",
   initialPhoto,
-  onChange,
+  onFile,
+  onRemove,
 }: {
   id?: string;
   initialPhoto: string;
-  onChange: (dataUrl: string) => void;
+  onFile: (file: File) => void;
+  onRemove: () => void;
 }) {
-  const [photo, setPhoto] = useState(initialPhoto);
+  const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState(initialPhoto);
   const [processing, setProcessing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -930,12 +1186,12 @@ function VehiclePhotoInput({
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
-    const file = input.files?.[0];
+    const picked = input.files?.[0];
     // Réinitialiser la valeur : permet de re-sélectionner le même fichier
     // (sinon l'événement `change` ne se déclenche plus) et libère la référence.
     input.value = "";
-    if (!file || processing) return;
-    if (file.size > VEHICLE_PHOTO_MAX_INPUT_BYTES) {
+    if (!picked || processing) return;
+    if (picked.size > VEHICLE_PHOTO_MAX_INPUT_BYTES) {
       toast.error(
         `Image trop volumineuse (max ${Math.round(VEHICLE_PHOTO_MAX_INPUT_BYTES / 1_000_000)} Mo)`,
       );
@@ -943,9 +1199,16 @@ function VehiclePhotoInput({
     }
     setProcessing(true);
     try {
-      const dataUrl = await readAndCompressVehiclePhoto(file);
-      setPhoto(dataUrl);
-      onChange(dataUrl);
+      // Recompression navigateur ; les formats exotiques (HEIC iPhone, WebP…)
+      // sont normalisés en JPEG standard lisible partout (site public inclus).
+      const dataUrl = await readAndCompressVehiclePhoto(picked);
+      const blob = await (await fetch(dataUrl)).blob();
+      const compressed = new File([blob], `photo-${Date.now()}.jpg`, {
+        type: "image/jpeg",
+      });
+      setFile(compressed);
+      setPreview(dataUrl);
+      onFile(compressed);
     } catch (err) {
       toast.error(
         err instanceof VehiclePhotoError
@@ -957,16 +1220,22 @@ function VehiclePhotoInput({
     }
   };
 
+  const removePhoto = () => {
+    setFile(null);
+    setPreview("");
+    onRemove();
+  };
+
   return (
     <div className="flex items-center gap-3">
-      {photo ? (
+      {preview ? (
         <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-border">
-          <img src={photo} alt="Véhicule" className="h-full w-full object-cover" />
+          <img src={preview} alt="Véhicule" className="h-full w-full object-cover" />
           <button
             type="button"
             aria-label="Retirer la photo"
             title="Retirer la photo"
-            onClick={() => { setPhoto(""); onChange(""); }}
+            onClick={removePhoto}
             className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
           >
             <X className="h-3 w-3" />
@@ -995,7 +1264,7 @@ function VehiclePhotoInput({
       />
       <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={openPicker} disabled={processing}>
         <Upload className="h-3.5 w-3.5" />
-        {processing ? "Traitement…" : photo ? "Changer" : "Importer"}
+        {file ? "Changer" : "Importer"}
       </Button>
     </div>
   );
@@ -1162,5 +1431,227 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
         </div>
       )}
     </div>
+  );
+}
+
+// =================== Gestion des catégories et de leurs tarifs ===================
+// Les tarifs de catégorie s'appliquent aux véhicules qui n'ont pas de tarif
+// spécifique. Toute modification est répercutée immédiatement sur le site
+// public (purge des caches + pages relues en continu depuis la base).
+function CategoriesDialog({
+  categories,
+  onClose,
+  onChanged,
+}: {
+  categories: Category[];
+  onClose: () => void;
+  onChanged: () => void;
+}) {
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] overflow-y-auto scrollbar-thin">
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2">
+            <Tags className="h-4 w-4" /> Tarifs & catégories
+          </DialogTitle>
+          <DialogDescription>
+            Modifiez librement les tarifs de chaque catégorie (MAD HT/jour). Les véhicules sans
+            tarif spécifique suivent automatiquement ces prix — sur l'application ET le site public.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-3">
+          {categories.map((c) => (
+            <CategoryRow key={c.id} category={c} onChanged={onChanged} />
+          ))}
+          {categories.length === 0 && (
+            <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+              Aucune catégorie — créez la première ci-dessous.
+            </p>
+          )}
+          <NewCategoryForm onChanged={onChanged} />
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose}>Fermer</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function CategoryRow({ category, onChanged }: { category: Category; onChanged: () => void }) {
+  const [saving, setSaving] = useState(false);
+  const vehicleCount = category._count?.vehicles ?? 0;
+
+  const save = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    setSaving(true);
+    try {
+      const res = await fetch(`/api/categories/${category.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: fd.get("name"),
+          basePriceDay: fd.get("basePriceDay"),
+          price3to6Days: fd.get("price3to6Days") || "",
+          price7plusDays: fd.get("price7plusDays") || "",
+        }),
+      });
+      if (res.ok) {
+        toast.success(`Catégorie « ${category.name} » mise à jour — site public synchronisé`);
+        onChanged();
+      } else {
+        let message = "Erreur lors de la mise à jour";
+        try {
+          const err = await res.json();
+          if (err?.error) message = err.error;
+        } catch { /* non-JSON */ }
+        toast.error(message);
+      }
+    } catch {
+      toast.error("Erreur réseau");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!confirm(`Supprimer la catégorie « ${category.name} » ?`)) return;
+    try {
+      const res = await fetch(`/api/categories/${category.id}`, { method: "DELETE" });
+      if (res.ok) {
+        toast.success("Catégorie supprimée");
+        onChanged();
+      } else {
+        let message = "Suppression impossible";
+        try {
+          const err = await res.json();
+          if (err?.error) message = err.error;
+        } catch { /* non-JSON */ }
+        toast.error(message);
+      }
+    } catch {
+      toast.error("Erreur réseau");
+    }
+  };
+
+  return (
+    <form onSubmit={save} className="rounded-lg border border-border p-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label className="text-xs">Nom</Label>
+          <Input name="name" defaultValue={category.name} required />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Prix / jour *</Label>
+          <Input name="basePriceDay" type="number" min="1" required defaultValue={category.basePriceDay} />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">3-6 jours</Label>
+          <Input name="price3to6Days" type="number" min="0" defaultValue={category.price3to6Days ?? ""} placeholder="—" />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">7 jours et +</Label>
+          <Input name="price7plusDays" type="number" min="0" defaultValue={category.price7plusDays ?? ""} placeholder="—" />
+        </div>
+      </div>
+      <div className="mt-2 flex items-center justify-between">
+        <span className="h-ref">
+          {vehicleCount} véhicule{vehicleCount > 1 ? "s" : ""}
+        </span>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="gap-1 text-destructive hover:text-destructive"
+            onClick={remove}
+            disabled={saving || vehicleCount > 0}
+            title={vehicleCount > 0 ? "Déplacez les véhicules vers une autre catégorie avant de supprimer" : "Supprimer"}
+          >
+            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+          </Button>
+          <Button type="submit" variant="outline" size="sm" disabled={saving}>
+            {saving ? "Enregistrement…" : "Enregistrer"}
+          </Button>
+        </div>
+      </div>
+    </form>
+  );
+}
+
+function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
+  const [open, setOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+
+  const create = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    setSaving(true);
+    try {
+      const res = await fetch("/api/categories", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: fd.get("name"),
+          basePriceDay: fd.get("basePriceDay"),
+          price3to6Days: fd.get("price3to6Days") || "",
+          price7plusDays: fd.get("price7plusDays") || "",
+        }),
+      });
+      if (res.ok) {
+        toast.success("Catégorie créée — disponible immédiatement sur le site public");
+        setOpen(false);
+        onChanged();
+      } else {
+        let message = "Erreur lors de la création";
+        try {
+          const err = await res.json();
+          if (err?.error) message = err.error;
+        } catch { /* non-JSON */ }
+        toast.error(message);
+      }
+    } catch {
+      toast.error("Erreur réseau");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (!open) {
+    return (
+      <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setOpen(true)}>
+        <Plus className="h-3.5 w-3.5" /> Nouvelle catégorie
+      </Button>
+    );
+  }
+
+  return (
+    <form onSubmit={create} className="rounded-lg border-2 border-dashed border-border p-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+        <div className="space-y-1.5 sm:col-span-2">
+          <Label className="text-xs">Nom *</Label>
+          <Input name="name" required placeholder="Ex : Berline Premium" />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">Prix / jour *</Label>
+          <Input name="basePriceDay" type="number" min="1" required placeholder="450" />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">3-6 jours</Label>
+          <Input name="price3to6Days" type="number" min="0" placeholder="—" />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs">7 jours et +</Label>
+          <Input name="price7plusDays" type="number" min="0" placeholder="—" />
+        </div>
+      </div>
+      <div className="mt-2 flex justify-end gap-2">
+        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Annuler</Button>
+        <Button type="submit" variant="outline" size="sm" disabled={saving}>
+          {saving ? "Création…" : "Créer"}
+        </Button>
+      </div>
+    </form>
   );
 }

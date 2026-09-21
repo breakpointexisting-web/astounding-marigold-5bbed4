@@ -19,11 +19,24 @@ interface Vehicle {
   mileage: number;
   status: string;
   imageUrl?: string | null;
+  // Tarifs spécifiques (prioritaires sur la catégorie si renseignés)
+  priceDay?: number | null;
+  price3to6Days?: number | null;
+  price7plusDays?: number | null;
   category: { name: string; basePriceDay: number };
   insuranceExpiry?: Date | string | null;
   technicalInspection?: Date | string | null;
   vignetteExpiry?: Date | string | null;
 }
+
+/** Prix journalier effectif : tarif spécifique au véhicule, sinon tarif catégorie. */
+export function effectivePriceDay(vehicle: {
+  priceDay?: number | null;
+  category: { basePriceDay: number };
+}): number {
+  return vehicle.priceDay ?? vehicle.category.basePriceDay;
+}
+
 
 export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: () => void }) {
   const status = VEHICLE_STATUS[vehicle.status as keyof typeof VEHICLE_STATUS] || VEHICLE_STATUS.available;
@@ -112,11 +125,15 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
           <div>
             <span className="h-eyebrow">Tarif / jour HT</span>
             <p className="h-amount-lg mt-1">
-              {formatNumber(vehicle.category.basePriceDay)} <span className="h-meta font-normal">MAD</span>
+              {formatNumber(effectivePriceDay(vehicle))} <span className="h-meta font-normal">MAD</span>
             </p>
           </div>
           <div className="h-ref text-right">
-            +TVA 20%
+            {vehicle.priceDay != null ? (
+              <span className="status-chip h-badge bg-brand-soft text-brand">Prix spécifique</span>
+            ) : (
+              <>+TVA 20%</>
+            )}
           </div>
         </div>
       </div>

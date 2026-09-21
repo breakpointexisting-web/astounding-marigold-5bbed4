@@ -13,7 +13,7 @@ export const metadata: Metadata = buildMetadata({
 
 // ISR : revalide la page toutes les 60s pour refléter les changements
 // d'adresse / coordonnées faits dans l'app de gestion, sans rebuild.
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function ContactPage() {
   const agency = await getAgency();

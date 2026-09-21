@@ -9,7 +9,10 @@ import {
   FinalCta,
 } from "@/components/site/sections";
 
-export const revalidate = 60;
+// Rendu DYNAMIQUE : la flotte relit la base à chaque visite. Toute modification
+// faite dans l'application de gestion (prix, photo, informations, ajout,
+// suppression) est visible IMMÉDIATEMENT — aucune attente de revalidation.
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const vehicles = await getVehicles({ includeUnavailable: true });

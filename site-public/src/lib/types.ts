@@ -23,6 +23,12 @@ export interface PublicVehicle {
   imageUrl: string | null;
   description: string | null;
   category: VehicleCategory;
+  /** Tarifs EFFECTIFS (spécifique au véhicule si défini, sinon tarif catégorie). */
+  priceDay: number;
+  price3to6Days: number | null;
+  price7plusDays: number | null;
+  /** True si ce véhicule a un tarif spécifique qui remplace celui de sa catégorie. */
+  hasSpecificPricing: boolean;
 }
 
 export interface Agency {

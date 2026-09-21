@@ -12,9 +12,10 @@ export const metadata: Metadata = buildMetadata({
   path: "/vehicules",
 });
 
-// Revalidation 60s : la flotte reflète la base en continu (nouveaux véhicules,
-// changement de catégorie/prix) sans redéploiement.
-export const revalidate = 60;
+// Rendu DYNAMIQUE : la flotte relit la base à chaque visite. Toute modification
+// faite dans l'application de gestion (prix, photo, informations, ajout,
+// suppression) est visible IMMÉDIATEMENT — aucune attente de revalidation.
+export const dynamic = "force-dynamic";
 
 export default async function FleetPage({
   searchParams,

@@ -51,12 +51,12 @@ export function FleetExplorer({
         (!transmission || v.transmission === transmission) &&
         (!fuel || v.fuelType === fuel) &&
         (!seats || v.seats >= seats) &&
-        (!maxPrice || v.category.basePriceDay <= maxPrice),
+        (!maxPrice || v.priceDay <= maxPrice),
     );
     if (sort === "price_asc")
-      result.sort((a, b) => a.category.basePriceDay - b.category.basePriceDay);
+      result.sort((a, b) => a.priceDay - b.priceDay);
     if (sort === "price_desc")
-      result.sort((a, b) => b.category.basePriceDay - a.category.basePriceDay);
+      result.sort((a, b) => b.priceDay - a.priceDay);
     if (sort === "year_desc") result.sort((a, b) => b.year - a.year);
     if (sort === "year_asc") result.sort((a, b) => a.year - b.year);
     return result;

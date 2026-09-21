@@ -10,7 +10,10 @@ import { VehicleDetailClient } from "@/components/site/vehicle-detail-client";
 type Params = Promise<{ slug: string }>;
 
 // ISR 60 s : fiche synchronisée avec la base de gestion (photo, statut, prix).
-export const revalidate = 60;
+// Rendu DYNAMIQUE : la flotte relit la base à chaque visite. Toute modification
+// faite dans l'application de gestion (prix, photo, informations, ajout,
+// suppression) est visible IMMÉDIATEMENT — aucune attente de revalidation.
+export const dynamic = "force-dynamic";
 
 const FUEL_LABEL: Record<string, string> = {
   essence: "Essence",
@@ -33,7 +36,7 @@ export async function generateMetadata({
   if (!vehicle) return buildMetadata({ title: "Véhicule", description: "" });
   return buildMetadata({
     title: `${vehicle.brand} ${vehicle.model} — Location ${vehicle.year}`,
-    description: `Louez la ${vehicle.brand} ${vehicle.model} (${vehicle.year}) chez AHMED-RED-CARS. ${vehicle.category.name} · ${FUEL_LABEL[vehicle.fuelType] || vehicle.fuelType} · ${TRANS_LABEL[vehicle.transmission] || vehicle.transmission} · ${vehicle.seats} places. À partir de ${formatMAD(vehicle.category.basePriceDay)}/jour.`,
+    description: `Louez la ${vehicle.brand} ${vehicle.model} (${vehicle.year}) chez AHMED-RED-CARS. ${vehicle.category.name} · ${FUEL_LABEL[vehicle.fuelType] || vehicle.fuelType} · ${TRANS_LABEL[vehicle.transmission] || vehicle.transmission} · ${vehicle.seats} places. À partir de ${formatMAD(vehicle.priceDay)}/jour.`,
     path: `/vehicules/${slug}`,
   });
 }
@@ -66,7 +69,7 @@ export default async function VehicleDetailPage({
     offers: {
       "@type": "Offer",
       priceCurrency: "MAD",
-      price: vehicle.category.basePriceDay,
+      price: vehicle.priceDay,
       availability:
         vehicle.status === "available"
           ? "https://schema.org/InStock"
