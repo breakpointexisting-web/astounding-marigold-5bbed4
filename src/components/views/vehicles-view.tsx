@@ -43,6 +43,11 @@ import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES, MAINTENANCE_STATUS, MAI
 import { VehicleCard } from "@/components/shared/vehicle-card";
 import { ReservationStatusBadge, PaymentStatusBadge } from "@/components/shared/badges";
 import { toast } from "@/lib/sonner-util";
+import {
+  readAndCompressVehiclePhoto,
+  VehiclePhotoError,
+  VEHICLE_PHOTO_MAX_INPUT_BYTES,
+} from "@/lib/vehicle-photo";
 
 interface Vehicle {
   id: string;
@@ -642,12 +647,25 @@ function VehicleFormDialog({
 }) {
   const [saving, setSaving] = useState(false);
   const isEdit = !!vehicle;
+  // Photo contrôlée par React (plus de manipulation DOM via getElementById).
+  // On ne renvoie `imageUrl` au serveur QUE s'il a changé : sinon, l'édition
+  // d'un simple champ ré-expédierait d'anciennes photos lourdes en base64
+  // (au-delà des limites de payload → HTTP 413 silencieux).
+  const initialPhoto = vehicle?.imageUrl || "";
+  const [photoDataUrl, setPhotoDataUrl] = useState(initialPhoto);
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setSaving(true);
     const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
+    const data: Record<string, string> = {};
+    for (const [key, value] of formData.entries()) {
+      if (typeof value === "string") data[key] = value;
+    }
+    delete data.imageUrl;
+    if (photoDataUrl !== initialPhoto) {
+      data.imageUrl = photoDataUrl; // "" = retirer la photo
+    }
 
     try {
       const url = isEdit ? `/api/vehicles/${vehicle!.id}` : "/api/vehicles";
@@ -660,10 +678,25 @@ function VehicleFormDialog({
       if (res.ok) {
         toast.success(isEdit ? "Véhicule modifié" : "Véhicule ajouté");
         onSaved();
-      } else {
-        const err = await res.json();
-        toast.error(err.error || "Erreur lors de l'enregistrement");
+        return;
       }
+      let message = "Erreur lors de l'enregistrement";
+      if (res.status === 413) {
+        message =
+          "Image trop volumineuse pour être envoyée. Choisissez une photo plus légère (elle sera automatiquement compressée).";
+      } else {
+        try {
+          const err = await res.json();
+          if (err?.error) message = err.error;
+        } catch {
+          /* réponse non-JSON (proxy / plateforme) : message par défaut */
+        }
+      }
+      toast.error(message);
+    } catch {
+      toast.error(
+        "Erreur réseau : l'enregistrement n'a pas abouti. Vérifiez votre connexion et réessayez.",
+      );
     } finally {
       setSaving(false);
     }
@@ -777,13 +810,9 @@ function VehicleFormDialog({
               <Label htmlFor="vehicle-photo-file">Photo du véhicule</Label>
               <VehiclePhotoInput
                 id="vehicle-photo-file"
-                initialPhoto={vehicle?.imageUrl || ""}
-                onChange={(dataUrl) => {
-                  const input = document.getElementById("imageUrl") as HTMLInputElement;
-                  if (input) { input.value = dataUrl; }
-                }}
+                initialPhoto={initialPhoto}
+                onChange={setPhotoDataUrl}
               />
-              <input type="hidden" id="imageUrl" name="imageUrl" defaultValue={vehicle?.imageUrl || ""} />
             </div>
           </div>
 
@@ -878,8 +907,10 @@ function HistoryStat({ label, value, icon: Icon, color, bg }: { label: string; v
 // directe de l'appareil photo et empêche de choisir une image existante.
 // Sans `capture`, le sélecteur natif du téléphone propose de lui-même
 // « Photothèque / Prendre une photo / Fichiers » : l'utilisateur garde le choix.
-const VEHICLE_PHOTO_MAX_BYTES = 5_000_000;
-
+//
+// La photo est automatiquement recompressée (canvas → JPEG ≤ 1600 px) avant
+// d'être stockée : les formats exotiques (HEIC, WebP, PNG…) sont normalisés et
+// le data URL reste petit (fin des refus HTTP 413 liés à la taille du payload).
 function VehiclePhotoInput({
   id = "vehicle-photo-file",
   initialPhoto,
@@ -890,37 +921,40 @@ function VehiclePhotoInput({
   onChange: (dataUrl: string) => void;
 }) {
   const [photo, setPhoto] = useState(initialPhoto);
+  const [processing, setProcessing] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const openPicker = () => inputRef.current?.click();
+  const openPicker = () => {
+    if (!processing) inputRef.current?.click();
+  };
 
-  const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const input = e.target;
     const file = input.files?.[0];
     // Réinitialiser la valeur : permet de re-sélectionner le même fichier
     // (sinon l'événement `change` ne se déclenche plus) et libère la référence.
     input.value = "";
-    if (!file) return;
-    if (file.type && !file.type.startsWith("image/")) {
-      toast.error("Format non pris en charge : choisissez une image (JPG, PNG, WebP…)");
+    if (!file || processing) return;
+    if (file.size > VEHICLE_PHOTO_MAX_INPUT_BYTES) {
+      toast.error(
+        `Image trop volumineuse (max ${Math.round(VEHICLE_PHOTO_MAX_INPUT_BYTES / 1_000_000)} Mo)`,
+      );
       return;
     }
-    if (file.size > VEHICLE_PHOTO_MAX_BYTES) {
-      toast.error("Image trop volumineuse (max 5MB)");
-      return;
-    }
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const dataUrl = typeof reader.result === "string" ? reader.result : "";
-      if (!dataUrl) {
-        toast.error("Impossible de lire cette image");
-        return;
-      }
+    setProcessing(true);
+    try {
+      const dataUrl = await readAndCompressVehiclePhoto(file);
       setPhoto(dataUrl);
       onChange(dataUrl);
-    };
-    reader.onerror = () => toast.error("Impossible de lire cette image");
-    reader.readAsDataURL(file);
+    } catch (err) {
+      toast.error(
+        err instanceof VehiclePhotoError
+          ? err.message
+          : "Impossible de lire cette image",
+      );
+    } finally {
+      setProcessing(false);
+    }
   };
 
   return (
@@ -959,8 +993,9 @@ function VehiclePhotoInput({
         className="sr-only"
         tabIndex={-1}
       />
-      <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={openPicker}>
-        <Upload className="h-3.5 w-3.5" /> {photo ? "Changer" : "Importer"}
+      <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={openPicker} disabled={processing}>
+        <Upload className="h-3.5 w-3.5" />
+        {processing ? "Traitement…" : photo ? "Changer" : "Importer"}
       </Button>
     </div>
   );

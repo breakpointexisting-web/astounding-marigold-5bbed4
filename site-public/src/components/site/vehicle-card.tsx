@@ -36,20 +36,48 @@ export function VehicleImage({
 }) {
   const { locale } = useI18n();
   const c = brandCopy[locale];
+  // Sources définitivement écartées (vraiment inaffichables).
   const [failedSources, setFailedSources] = useState<string[]>([]);
+  // Nombre de nouvelles tentatives par source (cache-busting) : un échec
+  // passager (DB/pooler, CDN) ne doit pas masquer la photo définitivement.
+  const [retries, setRetries] = useState<Record<string, number>>({});
+  const [waitingOn, setWaitingOn] = useState<string | null>(null);
   const hasPhoto =
     vehicle.imageUrl && /^(https?:\/\/|\/|data:image\/)/.test(vehicle.imageUrl);
   const realPhoto =
     hasPhoto && !failedSources.includes(vehicle.imageUrl!)
-      ? vehicle.imageUrl
+      ? vehicle.imageUrl!
       : null;
   const illustration = vehicleIllustration(vehicle);
-  const src =
-    realPhoto ||
+  const baseSrc =
+    realPhoto ??
     (illustration && !failedSources.includes(illustration)
       ? illustration
       : null);
-  const isIllustration = !!src && !realPhoto;
+  const retryN = baseSrc ? (retries[baseSrc] ?? 0) : 0;
+  const src =
+    baseSrc && waitingOn !== baseSrc
+      ? retryN > 0
+        ? `${baseSrc}${baseSrc.includes("?") ? "&" : "?"}retry=${retryN}`
+        : baseSrc
+      : null;
+  const isIllustration = !!baseSrc && !realPhoto;
+
+  const handleError = (bad: string) => {
+    const n = retries[bad] ?? 0;
+    if (n < 2) {
+      // Échec potentiellement temporaire : nouvelle tentative différée avec
+      // cache-buster, puis bascule sur l'illustration / le fallback.
+      setWaitingOn(bad);
+      window.setTimeout(() => {
+        setRetries((prev) => ({ ...prev, [bad]: (prev[bad] ?? 0) + 1 }));
+        setWaitingOn((current) => (current === bad ? null : current));
+      }, 2000);
+      return;
+    }
+    setFailedSources((prev) => (prev.includes(bad) ? prev : [...prev, bad]));
+  };
+
   return (
     <div className={cn("vehicle-photo", className)}>
       {src ? (
@@ -61,8 +89,12 @@ export function VehicleImage({
           sizes={sizes}
           width={1000}
           height={667}
-          onError={() => setFailedSources((prev) => [...prev, src])}
+          onError={() => baseSrc && handleError(baseSrc)}
         />
+      ) : waitingOn && baseSrc === waitingOn ? (
+        // En attente de nouvelle tentative : conteneur neutre (pas de
+        // « photo manquante » qui apparaîtrait puis disparaîtrait).
+        <div className="vehicle-fallback" aria-hidden="true" />
       ) : (
         <div className="vehicle-fallback">
           <CarFront aria-hidden="true" />

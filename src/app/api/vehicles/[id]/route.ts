@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { normalizeVehicleImageUrl } from "@/lib/vehicle-image";
 import { notifySitePublic } from "@/lib/site-revalidate";
 
 // GET /api/vehicles/[id]
@@ -37,6 +38,16 @@ export async function PUT(
 ) {
   const { id } = await params;
   const body = await req.json();
+  // `imageUrl` absent = photo inchangée (évite de ré-envoyer d'énormes data URLs
+  // hérités quand on modifie un autre champ) ; `""` = photo retirée.
+  let imageUrlUpdate: { imageUrl?: string | null } = {};
+  if (body.imageUrl !== undefined) {
+    const image = normalizeVehicleImageUrl(body.imageUrl);
+    if (!image.ok) {
+      return NextResponse.json({ error: image.error }, { status: 400 });
+    }
+    imageUrlUpdate = { imageUrl: image.value };
+  }
   const vehicle = await db.vehicle.update({
     where: { id },
     data: {
@@ -53,7 +64,7 @@ export async function PUT(
       ...(body.doors && { doors: parseInt(body.doors) }),
       ...(body.mileage !== undefined && { mileage: parseInt(body.mileage) || 0 }),
       ...(body.status && { status: body.status }),
-      ...(body.imageUrl !== undefined && { imageUrl: body.imageUrl || null }),
+      ...imageUrlUpdate,
       ...(body.insuranceExpiry !== undefined && {
         insuranceExpiry: body.insuranceExpiry ? new Date(body.insuranceExpiry) : null,
       }),
