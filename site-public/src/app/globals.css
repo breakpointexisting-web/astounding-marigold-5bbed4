@@ -992,6 +992,21 @@
     font-weight: 550;
     letter-spacing: -0.045em;
   }
+  /* Emblème de marque (piloté par la donnée `vehicle.brand`) */
+  .vehicle-brand-emblem {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 0.92em;
+    margin-right: 0.35em;
+    color: inherit;
+    vertical-align: -0.12em;
+  }
+  .vehicle-brand-emblem svg {
+    display: block;
+    height: 100%;
+    width: auto;
+  }
   .vehicle-heading > span {
     font-family: var(--font-mono);
     font-size: 10px;
