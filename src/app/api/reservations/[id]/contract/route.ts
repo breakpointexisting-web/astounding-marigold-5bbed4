@@ -12,8 +12,11 @@ export async function GET(
 ) {
   const { id } = await params;
 
+  // Les signatures (omis GLOBALEMENT, cf. lib/db.ts) sont réellement
+  // nécessaires ici : elles sont imprimées dans le PDF.
   const reservation = await db.reservation.findUnique({
     where: { id },
+    omit: { clientSignature: false, ownerSignature: false },
     include: {
       vehicle: { include: { category: true } },
       client: true,

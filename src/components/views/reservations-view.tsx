@@ -312,7 +312,10 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               <span className="text-muted-foreground/50 hidden sm:inline">·</span>
               <span className="h-meta tabular-nums">{formatDate(r.startDate)} → {formatDate(r.endDate)}</span>
               <span className="h-data-2 tabular-nums text-ink-mute">{r.days} j</span>
-              {r.clientSignature ? (
+              {/* signedAt (date) est présent dans la liste, clientSignature
+                  (base64 ~22 Ko) est omise globalement — cf. lib/db.ts.
+                  La sign route pose signedAt ⇔ clientSignature ensemble. */}
+              {r.signedAt ? (
                 <span className="status-chip h-badge px-1.5 py-0.5 text-[10px] tone-success">
                   <CheckCircle2 className="h-2.5 w-2.5 shrink-0" /> Contrat signé
                 </span>
@@ -743,19 +746,20 @@ function ReservationDetailDialog({
           >
             <FileText className="h-3.5 w-3.5" /> Contrat PDF
           </Button>
-          {/* Signature électronique du contrat */}
+          {/* Signature électronique du contrat (badge basé sur signedAt, qui
+              est dans le payload ; clientSignature est omise globalement) */}
           <Button
             size="sm"
-            variant={r.clientSignature ? "outline" : "default"}
+            variant={r.signedAt ? "outline" : "default"}
             className={cn(
               "gap-1.5",
-              r.clientSignature
+              r.signedAt
                 ? "border-success/30 text-success hover:bg-success/10"
                 : "bg-gradient-primary"
             )}
             onClick={() => setShowSignDialog(true)}
           >
-            {r.clientSignature ? (
+            {r.signedAt ? (
               <>
                 <CheckCircle2 className="h-3.5 w-3.5" /> Signé
               </>

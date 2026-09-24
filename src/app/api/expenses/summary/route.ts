@@ -15,11 +15,12 @@ export async function GET(req: NextRequest) {
     orderBy: { _sum: { amountTTC: "desc" } },
   });
 
-  // Enrichir avec les infos véhicule
+  // Enrichir avec les infos véhicule (pas d'imageUrl : omis globalement,
+  // cf. lib/db.ts — l'UI n'affiche que marque/modèle/plaque ici)
   const vehicleIds = byVehicle.map((v) => v.vehicleId);
   const vehicles = await db.vehicle.findMany({
     where: { id: { in: vehicleIds } },
-    select: { id: true, brand: true, model: true, plate: true, imageUrl: true },
+    select: { id: true, brand: true, model: true, plate: true },
   });
   const vehicleMap = new Map(vehicles.map((v) => [v.id, v]));
 

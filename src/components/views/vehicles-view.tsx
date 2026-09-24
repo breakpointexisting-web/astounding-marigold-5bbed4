@@ -43,6 +43,7 @@ import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
 import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES, MAINTENANCE_STATUS, MAINTENANCE_TYPES, getBrandGradient } from "@/lib/constants";
 import { VehicleCard } from "@/components/shared/vehicle-card";
+import { VehicleImage, vehicleImageSrc } from "@/components/shared/vehicle-image";
 import { ReservationStatusBadge, PaymentStatusBadge } from "@/components/shared/badges";
 import { toast } from "@/lib/sonner-util";
 import {
@@ -82,6 +83,8 @@ interface Vehicle {
   purchaseDate?: Date | string | null;
   purchasePrice?: number | null;
   createdAt: string;
+  // Sert de cache buster pour /api/vehicles/[id]/image (cf. VehicleImage)
+  updatedAt?: Date | string | null;
   reservations?: any[];
   maintenanceRecords?: any[];
 }
@@ -487,17 +490,15 @@ function VehicleDetailDialog({
           </div>
         </DialogHeader>
 
-        {/* Image */}
+        {/* Image (servie par /api/vehicles/[id]/image ; fallback dégradé +
+            initiales si le véhicule n'a pas de photo) */}
         <div className="relative h-44 overflow-hidden rounded-lg">
-          {vehicle.imageUrl ? (
-            <img src={vehicle.imageUrl} alt={`${vehicle.brand} ${vehicle.model}`} className="h-full w-full object-cover" />
-          ) : (
-            <div className="flex h-full w-full items-center justify-center" style={{ background: getBrandGradient(vehicle.brand) }}>
-              <span className="text-5xl font-bold text-white/90">
-                {vehicle.brand.charAt(0)}{vehicle.model.charAt(0)}
-              </span>
-            </div>
-          )}
+          <VehicleImage
+            vehicle={vehicle}
+            alt={`${vehicle.brand} ${vehicle.model}`}
+            className="h-full w-full object-cover"
+            fallbackTextClassName="text-5xl"
+          />
         </div>
 
         <Tabs defaultValue="info" className="w-full">
@@ -836,7 +837,9 @@ function VehicleFormDialog({
   // L'enregistrement envoie les champs texte en JSON, puis la photo est
   // envoyée SEULE en multipart à /api/vehicles/[id]/photo (compression serveur
   // via sharp). Fini les payloads géants refusés par la plateforme.
-  const initialPhoto = vehicle?.imageUrl || "";
+  // Aperçu de la photo existante : URL de la route API (la colonne imageUrl
+  // est omise globalement des payloads — cf. lib/db.ts).
+  const initialPhoto = vehicle ? vehicleImageSrc(vehicle) : "";
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoRemoved, setPhotoRemoved] = useState(false);
 
@@ -1230,7 +1233,10 @@ function VehiclePhotoInput({
     <div className="flex items-center gap-3">
       {preview ? (
         <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-border">
-          <img src={preview} alt="Véhicule" className="h-full w-full object-cover" />
+          {/* onError : l'aperçu initial pointe vers /api/vehicles/[id]/image —
+              si le véhicule n'a pas de photo (404), on repasse sur le bouton
+              d'import au lieu d'une vignette cassée. */}
+          <img src={preview} alt="Véhicule" onError={() => setPreview("")} className="h-full w-full object-cover" />
           <button
             type="button"
             aria-label="Retirer la photo"

@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
+import { VehicleImage } from "@/components/shared/vehicle-image";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
 import { MAINTENANCE_TYPES, getCategoryColor } from "@/lib/constants";
 import {
@@ -35,7 +36,9 @@ interface DashboardData {
   }>;
   activeRentals?: Array<{
     id: string; reference: string; endDate: string;
-    vehicle: { brand: string; model: string; plate: string; imageUrl: string | null };
+    // imageUrl omise globalement (cf. lib/db.ts) : la photo est servie par
+    // /api/vehicles/[id]/image ; updatedAt sert de cache buster.
+    vehicle: { brand: string; model: string; plate: string; updatedAt: string };
     client: { firstName: string; lastName: string; companyName: string | null; phone: string };
   }>;
 }
@@ -324,13 +327,15 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
                 return (
                   <div key={rental.id} className="flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-colors hover:bg-muted/40">
-                    {/* Vehicle mini avatar */}
+                    {/* Vehicle mini avatar (photo via /api/vehicles/[id]/image ;
+                        icône si le véhicule n'a pas de photo) */}
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
-                      {rental.vehicle.imageUrl ? (
-                        <img src={rental.vehicle.imageUrl} alt="" className="h-full w-full object-cover" />
-                      ) : (
-                        <Car className="h-5 w-5 text-muted-foreground/40" />
-                      )}
+                      <VehicleImage
+                        vehicle={rental.vehicle}
+                        alt=""
+                        className="h-full w-full object-cover"
+                        fallback={<Car className="h-5 w-5 text-muted-foreground/40" />}
+                      />
                     </div>
 
                     {/* Vehicle + client info */}

@@ -18,8 +18,11 @@ export async function GET(
     return NextResponse.json({ error: "inspectionId requis" }, { status: 400 });
   }
 
+  // La signature (omise GLOBALEMENT, cf. lib/db.ts) est réellement
+  // nécessaire ici : elle est imprimée dans le PV.
   const inspection = await db.inspection.findUnique({
     where: { id: inspectionId },
+    omit: { signature: false },
     include: {
       reservation: {
         include: {
