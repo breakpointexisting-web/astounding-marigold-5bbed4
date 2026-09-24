@@ -9,7 +9,12 @@ export async function GET(req: NextRequest) {
 
   // === Auto-vérification AdBlue basée sur kilométrage ===
   // Génère automatiquement les maintenances AdBlue pour les véhicules qui ont dépassé leur intervalle
-  const adBlueVehicles = await db.vehicle.findMany({ where: { hasAdBlue: true } });
+  // select minimal : seuls les champs du calcul sont nécessaires (et imageUrl
+  // est de toute façon omis globalement — cf. lib/db.ts).
+  const adBlueVehicles = await db.vehicle.findMany({
+    where: { hasAdBlue: true },
+    select: { id: true, mileage: true, adBlueIntervalKm: true, lastAdBlueFillMileage: true },
+  });
   for (const v of adBlueVehicles) {
     const interval = v.adBlueIntervalKm || 10000;
     const lastFill = v.lastAdBlueFillMileage || 0;
@@ -165,9 +170,9 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  // Répartition par catégorie
+  // Répartition par catégorie (seul le nom de la catégorie est utilisé)
   const allVehicles = await db.vehicle.findMany({
-    include: { category: true },
+    select: { category: { select: { name: true } } },
   });
   const byCategory: { name: string; count: number; color: string }[] = [];
   // Palette vive et élégante pour le donut
@@ -184,10 +189,12 @@ export async function GET(req: NextRequest) {
   }
 
   // Récupérer les véhicules actuellement en location (réservations actives)
+  // Pas d'imageUrl (omis globalement) : la photo est servie par
+  // /api/vehicles/[id]/image ; updatedAt sert de cache buster côté UI.
   const activeRentals = await db.reservation.findMany({
     where: { status: "active" },
     include: {
-      vehicle: { select: { brand: true, model: true, plate: true, imageUrl: true } },
+      vehicle: { select: { brand: true, model: true, plate: true, updatedAt: true } },
       client: { select: { firstName: true, lastName: true, companyName: true, phone: true } },
     },
     orderBy: { endDate: "asc" },

@@ -1,15 +1,54 @@
 import { PrismaClient } from '@prisma/client'
 
-const globalForPrisma = globalThis as unknown as {
-  prisma: PrismaClient | undefined
+/**
+ * Omit GLOBAL — les gros champs base64 ne sont JAMAIS renvoyés par les
+ * requêtes Prisma (ils explosaient le quota d'egress Supabase) :
+ *
+ *  - Vehicle.imageUrl             data URL de la photo, ~557 Ko par véhicule,
+ *                                 renvoyée par chaque liste / fiche / include
+ *                                 (servie à la demande via
+ *                                 /api/vehicles/[id]/image)
+ *  - Reservation.clientSignature  signature base64 PNG (~22 Ko)
+ *  - Reservation.ownerSignature   signature base64 PNG (~22 Ko)
+ *  - Inspection.signature         signature base64 PNG (~15 Ko)
+ *
+ * Le `as const` est important : TypeScript sait alors quels champs sont
+ * omis (ils deviennent `undefined` dans les types de résultat), donc tout
+ * endroit qui en a réellement besoin DOIT le dés-omettre explicitement
+ * dans SA requête :
+ *
+ *  - select: { imageUrl: true }          → route /api/vehicles/[id]/image
+ *  - omit:   { clientSignature: false,
+ *              ownerSignature: false }   → PDF contrat, detail /api/reservations/[id]
+ *  - omit:   { signature: false }        → PDF état des lieux
+ *
+ * Les écritures ne sont PAS affectées (create/update avec
+ * data: { imageUrl: ... } continuent de fonctionner) : l'omit ne filtre
+ * que les champs renvoyés, jamais les champs écrits.
+ *
+ * Nécessite Prisma >= 6.2 (omit API en GA — pas de previewFeatures).
+ */
+const globalOmit = {
+  vehicle: { imageUrl: true },
+  reservation: { clientSignature: true, ownerSignature: true },
+  inspection: { signature: true },
+} as const
+
+function createDb() {
+  // Connection pooling for serverless (Vercel)
+  // Uses DATABASE_URL (pooler) for queries, DIRECT_URL for migrations
+  return new PrismaClient({
+    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+    omit: globalOmit,
+  })
 }
 
-// Connection pooling for serverless (Vercel)
-// Uses DATABASE_URL (pooler) for queries, DIRECT_URL for migrations
-export const db =
-  globalForPrisma.prisma ??
-  new PrismaClient({
-    log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
-  })
+type DbClient = ReturnType<typeof createDb>
+
+const globalForPrisma = globalThis as unknown as {
+  prisma: DbClient | undefined
+}
+
+export const db: DbClient = globalForPrisma.prisma ?? createDb()
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db

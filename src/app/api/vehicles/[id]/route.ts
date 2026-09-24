@@ -16,10 +16,16 @@ export async function GET(
     where: { id },
     include: {
       category: true,
+      // Historique de location : seuls les champs affichés sont chargés
+      // (le client complet n'est pas nécessaire ici).
       reservations: {
         orderBy: { startDate: "desc" },
         take: 10,
-        include: { client: true },
+        include: {
+          client: {
+            select: { firstName: true, lastName: true, companyName: true },
+          },
+        },
       },
       maintenanceRecords: {
         orderBy: { scheduledDate: "desc" },

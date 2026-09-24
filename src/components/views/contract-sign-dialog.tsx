@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -42,6 +42,41 @@ export function ContractSignDialog({
   const [ownerSignature, setOwnerSignature] = useState<string | null>(existingOwnerSignature || null);
   const [saving, setSaving] = useState(false);
   const [sendingLink, setSendingLink] = useState(false);
+
+  // Les signatures base64 (~22 Ko) sont OMISS GLOBALEMENT des requêtes
+  // Prisma (cf. lib/db.ts) pour préserver l'egress Supabase : la liste des
+  // réservations ne les contient plus. Ce dialog en a réellement besoin
+  // (page de signature) → il les charge à la demande via
+  // GET /api/reservations/[id] (qui ré-active les signatures via
+  // `omit: { clientSignature: false, ownerSignature: false }`).
+  // `padClientSignature` / `padOwnerSignature` alimentent le SignaturePad
+  // (son effet de re-dessin dépend de initialSignature).
+  const [padClientSignature, setPadClientSignature] = useState<string | undefined>(existingClientSignature ? existingClientSignature : undefined);
+  const [padOwnerSignature, setPadOwnerSignature] = useState<string | undefined>(existingOwnerSignature ? existingOwnerSignature : undefined);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`/api/reservations/${reservationId}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled) return;
+        if (data.clientSignature) {
+          setPadClientSignature(data.clientSignature);
+          setClientSignature((prev) => prev ?? data.clientSignature);
+        }
+        if (data.ownerSignature) {
+          setPadOwnerSignature(data.ownerSignature);
+          setOwnerSignature((prev) => prev ?? data.ownerSignature);
+        }
+      } catch {
+        // Réseau indisponible : on garde les valeurs déjà connues,
+        // le dialog reste utilisable pour poser une signature.
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [reservationId]);
 
   // Envoyer le lien de signature au client via le site public (proxy)
   const handleSendLink = async () => {
@@ -109,6 +144,7 @@ export function ContractSignDialog({
       if (res.ok) {
         toast.success("Signature client supprimée");
         setClientSignature(null);
+        setPadClientSignature(undefined);
         onSigned();
       }
     } finally {
@@ -124,6 +160,7 @@ export function ContractSignDialog({
       if (res.ok) {
         toast.success("Signature propriétaire supprimée");
         setOwnerSignature(null);
+        setPadOwnerSignature(undefined);
         onSigned();
       }
     } finally {
@@ -176,7 +213,7 @@ export function ContractSignDialog({
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <User className="h-4 w-4 text-primary" /> Signature du locataire
             </h3>
-            {signedAt && existingClientSignature && (
+            {signedAt && padClientSignature && (
               <span className="text-[11px] text-success">
                 Signé le {formatDate(signedAt)}
               </span>
@@ -185,8 +222,8 @@ export function ContractSignDialog({
           <p className="mb-3 text-xs text-muted-foreground">
             {clientName} reconnait avoir lu et accepté les termes du contrat de location.
           </p>
-          <SignaturePad onChange={setClientSignature} initialSignature={existingClientSignature || undefined} />
-          {existingClientSignature && (
+          <SignaturePad onChange={setClientSignature} initialSignature={padClientSignature} />
+          {padClientSignature && (
             <Button
               variant="ghost"
               size="sm"
@@ -205,7 +242,7 @@ export function ContractSignDialog({
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <Building2 className="h-4 w-4 text-foreground" /> Signature du propriétaire (agence)
             </h3>
-            {ownerSignedAt && existingOwnerSignature && (
+            {ownerSignedAt && padOwnerSignature && (
               <span className="text-[11px] text-success">
                 Signé le {formatDate(ownerSignedAt)}
               </span>
@@ -214,8 +251,8 @@ export function ContractSignDialog({
           <p className="mb-3 text-xs text-muted-foreground">
             Le propriétaire (agence AHMED-RED-CARS) reconnait avoir remis le véhicule au locataire.
           </p>
-          <SignaturePad onChange={setOwnerSignature} initialSignature={existingOwnerSignature || undefined} />
-          {existingOwnerSignature && (
+          <SignaturePad onChange={setOwnerSignature} initialSignature={padOwnerSignature} />
+          {padOwnerSignature && (
             <Button
               variant="ghost"
               size="sm"

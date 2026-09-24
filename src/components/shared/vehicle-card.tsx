@@ -1,9 +1,10 @@
 "use client";
 
 import { cn } from "@/lib/utils";
-import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES, getBrandGradient } from "@/lib/constants";
+import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES } from "@/lib/constants";
 import { Fuel, Settings2, Users, DoorOpen, Calendar } from "lucide-react";
 import { formatNumber, formatDate } from "@/lib/format";
+import { VehicleImage } from "@/components/shared/vehicle-image";
 
 interface Vehicle {
   id: string;
@@ -18,7 +19,9 @@ interface Vehicle {
   doors: number;
   mileage: number;
   status: string;
-  imageUrl?: string | null;
+  // La photo n'est plus dans le payload (colonne omise globalement, cf.
+  // lib/db.ts) : elle est servie via /api/vehicles/[id]/image (VehicleImage).
+  updatedAt?: Date | string | null;
   // Tarifs spécifiques (prioritaires sur la catégorie si renseignés)
   priceDay?: number | null;
   price3to6Days?: number | null;
@@ -49,18 +52,14 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         "flex flex-col"
       )}
     >
-      {/* Image / Placeholder */}
+      {/* Image / Placeholder (photo servie par /api/vehicles/[id]/image ;
+          fallback dégradé + initiales si le véhicule n'a pas de photo) */}
       <div className="relative h-32 overflow-hidden">
-        {vehicle.imageUrl ? (
-          <img src={vehicle.imageUrl} alt={`${vehicle.brand} ${vehicle.model}`} className="h-full w-full object-cover transition-transform group-hover:scale-105" />
-        ) : (
-          <div className="flex h-full w-full items-center justify-center" style={{ background: getBrandGradient(vehicle.brand) }}>
-            <span className="text-3xl font-bold text-white/90 drop-shadow-sm">
-              {vehicle.brand.charAt(0)}
-              {vehicle.model.charAt(0)}
-            </span>
-          </div>
-        )}
+        <VehicleImage
+          vehicle={vehicle}
+          alt={`${vehicle.brand} ${vehicle.model}`}
+          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+        />
         {/* Statut — niveau 5 : pastille sémantique */}
         <div className="absolute left-3 top-3">
           <span className={cn("status-chip h-badge bg-white/95 shadow-sm backdrop-blur", status.color)}>

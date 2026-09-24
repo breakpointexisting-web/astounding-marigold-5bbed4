@@ -8,8 +8,13 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const { id } = await params;
+  // Les signatures (omis GLOBALEMENT, cf. lib/db.ts) sont réellement
+  // nécessaires ici : la page de signature (ContractSignDialog) charge les
+  // signatures existantes via cette route, à l'ouverture du dialog.
+  // Coût assumé : une seule ligne, à la demande (jamais dans les listes).
   const reservation = await db.reservation.findUnique({
     where: { id },
+    omit: { clientSignature: false, ownerSignature: false },
     include: {
       vehicle: { include: { category: true } },
       client: true,

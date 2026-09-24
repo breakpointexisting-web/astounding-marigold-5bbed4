@@ -8,8 +8,12 @@ export async function GET(req: NextRequest) {
   const vehicleId = searchParams.get("vehicleId");
 
   // === Auto-vérification AdBlue basée sur kilométrage ===
+  // select minimal : seuls les champs du calcul sont nécessaires.
   const now = new Date();
-  const adBlueVehicles = await db.vehicle.findMany({ where: { hasAdBlue: true } });
+  const adBlueVehicles = await db.vehicle.findMany({
+    where: { hasAdBlue: true },
+    select: { id: true, mileage: true, adBlueIntervalKm: true, lastAdBlueFillMileage: true },
+  });
   for (const v of adBlueVehicles) {
     const interval = v.adBlueIntervalKm || 10000;
     const lastFill = v.lastAdBlueFillMileage || 0;
@@ -43,9 +47,22 @@ export async function GET(req: NextRequest) {
   if (status && status !== "all") where.status = status;
   if (vehicleId) where.vehicleId = vehicleId;
 
+  // L'UI (maintenance-view) n'utilise que ces champs du véhicule → select
+  // au lieu de l'include complet (imageUrl de toute façon omis globalement).
   const records = await db.maintenanceRecord.findMany({
     where,
-    include: { vehicle: { include: { category: true } } },
+    include: {
+      vehicle: {
+        select: {
+          id: true,
+          brand: true,
+          model: true,
+          plate: true,
+          year: true,
+          category: { select: { name: true } },
+        },
+      },
+    },
     orderBy: { scheduledDate: "asc" },
   });
 
