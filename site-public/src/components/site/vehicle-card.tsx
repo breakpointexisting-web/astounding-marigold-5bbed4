@@ -6,6 +6,7 @@ import { Fuel, Settings2, Users, ArrowUpRight, CarFront } from "lucide-react";
 import { cn, vehicleSlug } from "@/lib/utils";
 import { formatNumber } from "@/lib/format";
 import { useI18n } from "./i18n-provider";
+import { BrandEmblem } from "./brand-emblem";
 import { brandCopy, categoryLabel } from "@/lib/brand-copy";
 import { journeyQuery, type Journey } from "@/lib/journey";
 import type { PublicVehicle } from "@/lib/types";
@@ -149,7 +150,9 @@ export function VehicleCard({
       <div className="vehicle-heading">
         <h3>
           <Link href={href}>
-            {vehicle.brand} {vehicle.model}
+            <BrandEmblem brand={vehicle.brand} className="vehicle-brand-emblem" />
+            <span className="uppercase">{vehicle.brand}</span>{" "}
+            {vehicle.model}
           </Link>
         </h3>
         <span>{vehicle.year}</span>
