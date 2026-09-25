@@ -200,6 +200,75 @@ export async function GET(req: NextRequest) {
     orderBy: { endDate: "asc" },
   });
 
+  // ==== Module Infractions (additif) : KPI + alertes, 100 % issus de la DB ====
+  const OPEN_INFRACTIONS = { notIn: ["CLOSED", "CANCELLED", "PAID"] };
+  const paymentDueIn7Days = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  const [
+    infractionNeedsAction,
+    infractionToProcess,
+    infractionTasrihPendingCount,
+    infractionInProgress,
+    infractionPaymentPendingAgg,
+    infractionClosedCount,
+    infractionTasrihPendingList,
+    infractionDriverMissingList,
+    infractionPaymentDueSoonList,
+  ] = await Promise.all([
+    // Badge nav : dossiers nécessitant une action (mêmes règles que le module).
+    db.infraction.count({ where: { status: OPEN_INFRACTIONS } }),
+    db.infraction.count({ where: { status: { in: ["NEW", "DRIVER_IDENTIFICATION"] } } }),
+    db.infraction.count({ where: { status: "TASRIH_PENDING" } }),
+    db.infraction.count({ where: { status: { in: ["IN_REVIEW", "CONTESTED"] } } }),
+    db.infraction.aggregate({
+      where: { status: "PAYMENT_PENDING" },
+      _sum: { amount: true, amountPaid: true },
+      _count: { id: true },
+    }),
+    db.infraction.count({ where: { status: "CLOSED" } }),
+    db.infraction.findMany({
+      where: { status: "TASRIH_PENDING" },
+      select: {
+        id: true,
+        reference: true,
+        offenseDate: true,
+        amount: true,
+        vehicle: { select: { plate: true } },
+      },
+      orderBy: { offenseDate: "asc" },
+      take: 5,
+    }),
+    db.infraction.findMany({
+      where: { driverClientId: null, status: { in: ["NEW", "DRIVER_IDENTIFICATION"] } },
+      select: {
+        id: true,
+        reference: true,
+        offenseDate: true,
+        amount: true,
+        vehicle: { select: { plate: true } },
+      },
+      orderBy: { offenseDate: "asc" },
+      take: 5,
+    }),
+    db.infraction.findMany({
+      where: {
+        status: OPEN_INFRACTIONS,
+        dueDate: { lte: paymentDueIn7Days },
+      },
+      select: {
+        id: true,
+        reference: true,
+        dueDate: true,
+        amount: true,
+        amountPaid: true,
+        vehicle: { select: { plate: true } },
+      },
+      orderBy: { dueDate: "asc" },
+      take: 5,
+    }),
+  ]);
+  const paymentRemainingTotal =
+    (infractionPaymentPendingAgg._sum?.amount || 0) - (infractionPaymentPendingAgg._sum?.amountPaid || 0);
+
   return NextResponse.json({
     kpis: {
       totalVehicles,
@@ -222,5 +291,22 @@ export async function GET(req: NextRequest) {
     byCategory,
     maintenanceDue,
     activeRentals,
+    // Module Infractions — KPI et alertes (badge du nav inclus).
+    infractions: {
+      needsAction: infractionNeedsAction,
+      toProcess: infractionToProcess,
+      tasrihPending: infractionTasrihPendingCount,
+      inProgress: infractionInProgress,
+      paymentPending: {
+        count: infractionPaymentPendingAgg._count?.id || 0,
+        remainingTotal: paymentRemainingTotal,
+      },
+      closed: infractionClosedCount,
+      alerts: {
+        tasrihPending: infractionTasrihPendingList,
+        driverMissing: infractionDriverMissingList,
+        paymentDueSoon: infractionPaymentDueSoonList,
+      },
+    },
   });
 }

@@ -14,8 +14,8 @@ export const PERMISSIONS: Record<Role, {
   admin: {
     label: "Administrateur",
     color: "bg-primary text-primary-foreground",
-    canView: ["dashboard", "vehicles", "reservations", "calendar", "invoices", "maintenance", "clients", "blacklist", "settings", "audit"],
-    canEdit: ["vehicles", "reservations", "calendar", "invoices", "maintenance", "clients", "blacklist", "settings", "audit"],
+    canView: ["dashboard", "vehicles", "reservations", "calendar", "invoices", "maintenance", "clients", "blacklist", "settings", "audit", "infractions"],
+    canEdit: ["vehicles", "reservations", "calendar", "invoices", "maintenance", "clients", "blacklist", "settings", "audit", "infractions"],
     canDelete: true,
     canManageUsers: true,
     canAccessAccounting: true,
@@ -24,8 +24,8 @@ export const PERMISSIONS: Record<Role, {
   agent: {
     label: "Agent d'agence",
     color: "bg-info/10 text-info",
-    canView: ["dashboard", "vehicles", "reservations", "maintenance", "clients", "blacklist"],
-    canEdit: ["vehicles", "reservations", "maintenance", "clients", "blacklist"],
+    canView: ["dashboard", "vehicles", "reservations", "maintenance", "clients", "blacklist", "infractions"],
+    canEdit: ["vehicles", "reservations", "maintenance", "clients", "blacklist", "infractions"],
     canDelete: false,
     canManageUsers: false,
     canAccessAccounting: false,
@@ -34,7 +34,7 @@ export const PERMISSIONS: Record<Role, {
   comptable: {
     label: "Comptable",
     color: "bg-success/10 text-success",
-    canView: ["dashboard", "invoices", "clients"],
+    canView: ["dashboard", "invoices", "clients", "infractions"], // lecture + enregistrement des paiements (via canInfraction)
     canEdit: ["invoices"],
     canDelete: false,
     canManageUsers: false,
