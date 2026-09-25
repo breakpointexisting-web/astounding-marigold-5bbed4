@@ -44,6 +44,7 @@ import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLa
 import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES, MAINTENANCE_STATUS, MAINTENANCE_TYPES, getBrandGradient } from "@/lib/constants";
 import { VehicleCard } from "@/components/shared/vehicle-card";
 import { VehicleImage, vehicleImageSrc } from "@/components/shared/vehicle-image";
+import { BrandEmblem } from "@/components/shared/brand-emblem";
 import { ReservationStatusBadge, PaymentStatusBadge } from "@/components/shared/badges";
 import { toast } from "@/lib/sonner-util";
 import {
@@ -475,7 +476,10 @@ function VehicleDetailDialog({
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div>
-              <DialogTitle className="text-xl">{vehicle.brand} {vehicle.model}</DialogTitle>
+              <DialogTitle className="flex items-center gap-2 text-xl">
+                <BrandEmblem brand={vehicle.brand} className="vehicle-brand-emblem vehicle-detail-brand-emblem" />
+                <span>{vehicle.brand} {vehicle.model}</span>
+              </DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
                 <span className="plate-chip">{vehicle.plate}</span>
                 <span className="h-meta tabular-nums">{vehicle.year}</span>
