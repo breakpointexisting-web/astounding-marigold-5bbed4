@@ -82,6 +82,16 @@ Le site est dans le dossier **`site-public/`** du dépôt :
    ne doit pas être confondue avec la mise en production du projet Vercel public.
 4. **Root Directory** : **`site-public`**, jamais `/` pour le site public. La racine du
    dépôt reste l’application de gestion.
+
+   > **Important — branche de production** : réglez **Production Branch = `main`**.
+   > Le site est le *dossier* `site-public/` de `main` (monorepo : app à la racine, site
+   > dans `site-public/`). **Ne créez pas de branche dédiée** pour le site : une branche
+   > figée ne reçoit plus les merges de `main` et le site cesse de se mettre à jour —
+   > incident réel : la branche orpheline `site-public` était restée sur la PR #99, le
+   > site a perdu tous les changements suivants (dont les logos des marques, PR #100).
+   > Changer ce réglage ne redéploie pas : lancez ensuite un build depuis `main`
+   > (Deploy Hook lié à `main`, ou un nouveau commit/merge dans `main`).
+
 5. **Framework Preset** : **Next.js**
 6. **Node.js Version** : choisissez une version LTS compatible avec Next.js 15, par exemple `22.x`.
 7. **Build Command** : `npm run build` — **ne pas** utiliser `next start`.
