@@ -563,6 +563,62 @@
     border-color: color-mix(in srgb, #fff 14%, transparent);
     background: color-mix(in srgb, #fff 6%, transparent);
   }
+
+  /* ============================================================
+     Emblème de marque (piloté par Vehicle.brand)
+     4 marques déjà créées : Hyundai, Peugeot, Volkswagen, SEAT
+     Même source que site-public, monochrome currentColor.
+     ============================================================ */
+  .brand-emblem {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--ink);
+  }
+  .brand-emblem svg {
+    display: block;
+    height: 100%;
+    width: auto;
+  }
+  .brand-emblem--fallback {
+    font-weight: 700;
+    font-size: 0.7em;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    color: var(--ink);
+    background: var(--muted);
+    border-radius: 999px;
+    width: 1.6em;
+    height: 1.6em;
+  }
+  /* Carte véhicule : emblème à côté du nom */
+  .vehicle-brand-emblem {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: 1.1em;
+    width: auto;
+    margin-right: 0.35em;
+    vertical-align: -0.12em;
+    color: var(--ink);
+  }
+  .vehicle-brand-emblem svg {
+    display: block;
+    height: 100%;
+    width: auto;
+  }
+  /* Taille dans la carte (liste flotte) */
+  .vehicle-card-brand-emblem {
+    height: 18px;
+    width: auto;
+    margin-right: 0;
+  }
+  /* Détail véhicule : plus grand, dans le header */
+  .vehicle-detail-brand-emblem {
+    height: 22px;
+    width: auto;
+  }
 }
 
 /* ============================================================

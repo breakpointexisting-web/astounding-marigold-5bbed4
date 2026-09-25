@@ -5,6 +5,7 @@ import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES } from "@/lib/constants"
 import { Fuel, Settings2, Users, DoorOpen, Calendar } from "lucide-react";
 import { formatNumber, formatDate } from "@/lib/format";
 import { VehicleImage } from "@/components/shared/vehicle-image";
+import { BrandEmblem } from "@/components/shared/brand-emblem";
 
 interface Vehicle {
   id: string;
@@ -79,9 +80,10 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
       <div className="flex flex-1 flex-col p-4">
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            {/* N2 — le nom du véhicule est LA donnée de la carte */}
-            <h3 className="h-data-1 truncate">
-              {vehicle.brand} {vehicle.model}
+            {/* N2 — le nom du véhicule est LA donnée de la carte + emblème officiel si dispo */}
+            <h3 className="h-data-1 flex items-center gap-1.5 truncate">
+              <BrandEmblem brand={vehicle.brand} className="vehicle-brand-emblem vehicle-card-brand-emblem" />
+              <span className="truncate">{vehicle.brand} {vehicle.model}</span>
             </h3>
             {/* N4 — année · couleur : contexte */}
             <p className="h-meta mt-1">
