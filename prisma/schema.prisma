@@ -104,6 +104,7 @@ model Vehicle {
   reservations    Reservation[]
   maintenanceRecords MaintenanceRecord[]
   expenses        VehicleExpense[]
+  infractions     Infraction[]
 }
 
 // =================== Dépenses par véhicule ===================
@@ -160,6 +161,7 @@ model Client {
   updatedAt       DateTime @updatedAt
 
   reservations    Reservation[]
+  driveredInfractions Infraction[] // infractions pour lesquelles ce client est conducteur identifié
 }
 
 // =================== Réservations ===================
@@ -211,6 +213,7 @@ model Reservation {
 
   inspections     Inspection[]
   invoices        Invoice[]
+  infractions     Infraction[] // infractions rattachées au contrat
 }
 
 // =================== État des lieux (checkout / checkin) ===================
@@ -326,4 +329,86 @@ model AuditLog {
   details     String?  // description libre
   ipAddress   String?
   createdAt   DateTime @default(now())
+}
+
+// =================== Infractions (contraventions) ===================
+// Infraction constatée sur un véhicule de la flotte. S'appuie sur les
+// entités existantes (véhicule, conducteur=client, contrat=réservation)
+// sans dupliquer leurs données : uniquement des relations.
+// Paiement volontairement rattaché au module financier existant
+// (montant / payé / reste / date / référence) — pas de 2ᵉ comptabilité.
+model Infraction {
+  id              String   @id @default(cuid())
+  reference       String   @unique // ex: INF-2026-0001
+  // Statut (voir src/lib/infractions.ts pour la liste autorisée)
+  status          String   @default("NEW") // NEW | DRIVER_IDENTIFICATION | TASRIH_PENDING | TASRIH_DECLARED | IN_REVIEW | CONTESTED | PAYMENT_PENDING | PAID | CLOSED | CANCELLED
+  type            String   // speeding | red_light | parking | accident | overload | document | other
+  description     String?
+  offenseDate     DateTime // date/heure de l'infraction
+  offenseLocation String?
+  // Montants (MAD, cohérent avec le reste de l'application)
+  amount          Int      // montant de l'amende
+  amountPaid      Int      @default(0) // montant déjà payé
+  paymentMethod   String?  // cash | card | cheque | bank_transfer (convention Facture)
+  paidAt          DateTime?
+  paymentReference String? // référence / n° de preuve de paiement
+  dueDate         DateTime? // échéance de paiement
+  notes           String?
+
+  // Relations aux entités existantes (aucune duplication)
+  vehicleId       String
+  driverClientId  String? // null → « Conducteur à identifier »
+  reservationId   String? // contrat (détection auto + confirmation manuelle si ambiguïté)
+
+  vehicle         Vehicle      @relation(fields: [vehicleId], references: [id])
+  driverClient    Client?      @relation(fields: [driverClientId], references: [id])
+  reservation     Reservation? @relation(fields: [reservationId], references: [id])
+
+  tasrihDeclaration TasrihDeclaration?
+  documents       InfractionDocument[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([status])
+  @@index([vehicleId])
+  @@index([offenseDate])
+}
+
+// =================== Déclaration Tasrih Saeq ===================
+// Workflow semi-manuel : les données sont préparées automatiquement, mais
+// c'est TOUJOURS l'utilisateur qui déclare sur le portail officiel et qui
+// confirme la déclaration (jamais « préparé » = « envoyé »).
+model TasrihDeclaration {
+  id              String   @id @default(cuid())
+  infractionId    String   @unique
+  status          String   @default("PENDING") // NOT_REQUIRED | PENDING | PREPARED | DECLARED | FAILED | CANCELLED
+  preparedAt      DateTime?
+  preparedData    String?  // JSON : plaque, véhicule, conducteur, CIN, permis, dates
+  declaredAt      DateTime?
+  reference       String?  // référence portée par le portail Tasrih Saeq
+  notes           String?
+  proofDocumentId String?  @unique // document justificatif (InfractionDocument)
+  declaredById    String?  // utilisateur ayant confirmé la déclaration
+
+  infraction      Infraction            @relation(fields: [infractionId], references: [id], onDelete: Cascade)
+  proofDocument   InfractionDocument?   @relation("TasrihProofDocument", fields: [proofDocumentId], references: [id])
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+// =================== Documents d'infraction ===================
+model InfractionDocument {
+  id             String   @id @default(cuid())
+  infractionId   String
+  type           String   @default("OTHER") // NOTICE | TASRIH_PROOF | PAYMENT_PROOF | CONTESTATION | OTHER
+  name           String
+  url            String   // fichier déposé (même mécanisme que les documents existants)
+  uploadedById   String?
+
+  infraction     Infraction           @relation(fields: [infractionId], references: [id], onDelete: Cascade)
+  tasrihProof    TasrihDeclaration?   @relation("TasrihProofDocument")
+
+  createdAt      DateTime @default(now())
 }

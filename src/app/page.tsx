@@ -20,6 +20,7 @@ import {
   Ban,
   ShieldCheck,
   History,
+  Gavel,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -41,12 +42,13 @@ import { BlacklistView } from "@/components/views/blacklist-view";
 import { SettingsView } from "@/components/views/settings-view";
 import { CalendarView } from "@/components/views/calendar-view";
 import { AuditView } from "@/components/views/audit-view";
+import { InfractionsView } from "@/components/views/infractions-view";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 
-type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit";
+type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions";
 
 interface SessionUser {
   id: string;
@@ -65,6 +67,7 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: typeof LayoutDashboard; 
   { id: "blacklist", labelKey: "nav.blacklist", icon: Ban, roles: ["admin", "agent"], groupKey: "nav.group.operations" },
   { id: "invoices", labelKey: "nav.invoices", icon: FileText, roles: ["admin", "comptable"], groupKey: "nav.group.finance" },
   { id: "maintenance", labelKey: "nav.maintenance", icon: Wrench, roles: ["admin", "agent"], groupKey: "nav.group.management" },
+  { id: "infractions", labelKey: "nav.infractions", icon: Gavel, roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
   { id: "settings", labelKey: "nav.settings", icon: ShieldCheck, roles: ["admin"], groupKey: "nav.group.management" },
   { id: "audit", labelKey: "nav.audit", icon: History, roles: ["admin"], groupKey: "nav.group.management" },
 ];
@@ -102,6 +105,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [alertsCount, setAlertsCount] = useState(0);
+  const [infractionsCount, setInfractionsCount] = useState(0);
 
   const userRole = user?.role as Role | undefined;
   const perms = userRole ? PERMISSIONS[userRole] : null;
@@ -121,7 +125,11 @@ export default function Home() {
         const res = await fetch("/api/dashboard", { credentials: "include" });
         if (res.ok) {
           const data = await res.json();
-          if (!cancelled) setAlertsCount(data.maintenanceDue?.length || 0);
+          if (!cancelled) {
+            setAlertsCount(data.maintenanceDue?.length || 0);
+            // Badge Infractions : dossiers nécessitant une action (données DB).
+            setInfractionsCount(data.infractions?.needsAction || 0);
+          }
         }
       } catch {}
     })();
@@ -233,6 +241,12 @@ export default function Home() {
                           "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
                           "bg-brand/10 text-brand"
                         )}>{alertsCount}</span>
+                      )}
+                      {item.id === "infractions" && infractionsCount > 0 && (
+                        <span className={cn(
+                          "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
+                          "bg-brand/10 text-brand"
+                        )}>{infractionsCount}</span>
                       )}
                     </button>
                   );
@@ -353,6 +367,7 @@ export default function Home() {
               {effectiveTab === "blacklist" && <BlacklistView />}
               {effectiveTab === "settings" && <SettingsView />}
               {effectiveTab === "audit" && <AuditView />}
+              {effectiveTab === "infractions" && <InfractionsView onNavigate={handleNavigate} />}
             </motion.div>
           </AnimatePresence>
         </main>
