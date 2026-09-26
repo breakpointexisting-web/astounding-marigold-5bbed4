@@ -20,6 +20,8 @@ import {
   User,
   Ban,
   CheckCircle2,
+  Gavel,
+  ChevronRight,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,6 +36,30 @@ import { formatDate, formatMAD } from "@/lib/format";
 import { CLIENT_KYC_STATUS, RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
 import { toast } from "@/lib/sonner-util";
+// Réutilisation stricte du module Infractions existant (aucune logique nouvelle).
+import {
+  INFRACTION_STATUS_LABELS,
+  INFRACTION_STATUS_COLORS,
+  INFRACTION_TYPE_LABELS,
+  vehicleLabel,
+  type InfractionStatus,
+  type InfractionType,
+} from "@/lib/infractions";
+import { InfractionDetailDialog } from "@/components/views/infraction-detail-dialog";
+
+/** Infraction telle que renvoyée par l'API existante `/api/infractions`. */
+interface ClientInfraction {
+  id: string;
+  reference: string;
+  status: string;
+  type: string;
+  offenseDate: string;
+  amount: number;
+  amountPaid: number;
+  driverClientId?: string | null;
+  vehicle?: { id: string; brand: string; model: string; plate: string } | null;
+  reservation?: { id: string; reference: string } | null;
+}
 
 interface Client {
   id: string;
@@ -59,6 +85,7 @@ interface Client {
   createdAt: string;
   _count?: { reservations: number };
   reservations?: any[];
+  infractions?: ClientInfraction[];
 }
 
 export function ClientsView() {
@@ -68,6 +95,20 @@ export function ClientsView() {
   const [selected, setSelected] = useState<Client | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
+  // Rôle utilisateur — requis par le dossier d'infraction existant (lecture seule ici).
+  const [role, setRole] = useState<string>("");
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const res = await fetch("/api/auth/me", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.user) setRole(data.user.role);
+        }
+      } catch {}
+    })();
+  }, []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -87,16 +128,42 @@ export function ClientsView() {
     return () => clearTimeout(t);
   }, [loadData]);
 
+  // Infractions déjà liées au client (relation existante `driverClientId`,
+  // via l'API existante du module Infractions — aucun nouvel endpoint).
+  const loadClientInfractions = useCallback(async (clientId: string): Promise<ClientInfraction[]> => {
+    try {
+      const res = await fetch(
+        `/api/infractions?driverId=${clientId}&sort=offenseDate&dir=desc&pageSize=50`
+      );
+      if (!res.ok) return [];
+      const data = await res.json();
+      return (data?.items || []) as ClientInfraction[];
+    } catch {
+      return [];
+    }
+  }, []);
+
   const handleView = async (client: Client) => {
     // Charger les réservations du client
-    const res = await fetch(`/api/reservations?clientId=${client.id}`);
+    const [res, infractions] = await Promise.all([
+      fetch(`/api/reservations?clientId=${client.id}`),
+      loadClientInfractions(client.id),
+    ]);
     if (res.ok) {
       const reservations = await res.json();
-      setSelected({ ...client, reservations });
+      setSelected({ ...client, reservations, infractions });
     } else {
-      setSelected(client);
+      setSelected({ ...client, infractions });
     }
   };
+
+  const refreshClientInfractions = useCallback(
+    async (clientId: string) => {
+      const infractions = await loadClientInfractions(clientId);
+      setSelected((prev) => (prev && prev.id === clientId ? { ...prev, infractions } : prev));
+    },
+    [loadClientInfractions]
+  );
 
   const handleDelete = async (id: string) => {
     if (!confirm("Supprimer ce client ?")) return;
@@ -196,9 +263,11 @@ export function ClientsView() {
       {selected && (
         <ClientDetailDialog
           client={selected}
+          role={role}
           onClose={() => setSelected(null)}
           onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
           onDelete={() => handleDelete(selected.id)}
+          onInfractionsChanged={() => refreshClientInfractions(selected.id)}
         />
       )}
     </div>
@@ -279,20 +348,27 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
 
 function ClientDetailDialog({
   client: c,
+  role,
   onClose,
   onEdit,
   onDelete,
+  onInfractionsChanged,
 }: {
   client: Client;
+  role: string;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
+  onInfractionsChanged: () => void;
 }) {
+  const [selectedInfraction, setSelectedInfraction] = useState<ClientInfraction | null>(null);
   const kyc = CLIENT_KYC_STATUS[c.kycStatus as keyof typeof CLIENT_KYC_STATUS];
   const isCompany = c.type === "company";
   const name = isCompany ? c.companyName : `${c.firstName} ${c.lastName}`;
+  const infractions = c.infractions || [];
 
   return (
+    <>
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
         <DialogHeader>
@@ -383,6 +459,62 @@ function ClientDetailDialog({
           </div>
         )}
 
+        {/* Infractions — dossiers existants liés à ce client (module Infractions) */}
+        <div>
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <p className="h-eyebrow flex items-center gap-1.5">
+              <Gavel className="h-3.5 w-3.5 text-muted-foreground/70" /> Infractions
+            </p>
+            {infractions.length > 0 && (
+              <span className="h-meta tabular-nums text-muted-foreground">
+                {infractions.length} dossier{infractions.length > 1 ? "s" : ""}
+              </span>
+            )}
+          </div>
+
+          {infractions.length === 0 ? (
+            <div className="rounded-lg border border-dashed border-border p-4 text-center">
+              <p className="h-meta text-muted-foreground">Aucune infraction enregistrée</p>
+            </div>
+          ) : (
+            <div className="max-h-48 space-y-2 overflow-y-auto scrollbar-thin pr-1">
+              {infractions.map((inf) => {
+                const statusLabel =
+                  INFRACTION_STATUS_LABELS[inf.status as InfractionStatus] || inf.status;
+                const statusColor =
+                  INFRACTION_STATUS_COLORS[inf.status as InfractionStatus] ||
+                  "bg-muted text-muted-foreground";
+                const typeLabel =
+                  INFRACTION_TYPE_LABELS[inf.type as InfractionType] || inf.type;
+                return (
+                  <button
+                    key={inf.id}
+                    type="button"
+                    onClick={() => setSelectedInfraction(inf)}
+                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-border p-2.5 text-left transition-colors hover:border-foreground/15 hover:bg-muted/40"
+                  >
+                    <div className="min-w-0">
+                      <p className="h-data-2 truncate">{typeLabel}</p>
+                      <p className="h-meta mt-0.5 truncate tabular-nums">
+                        <span className="h-ref mr-1.5">{inf.reference}</span>
+                        {formatDate(inf.offenseDate)}
+                        {inf.vehicle ? ` · ${vehicleLabel(inf.vehicle)}` : ""}
+                      </p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex flex-col items-end gap-1">
+                        <span className="h-amount-sm">{formatMAD(inf.amount)}</span>
+                        <span className={cn("status-chip h-badge", statusColor)}>{statusLabel}</span>
+                      </div>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
         <DialogFooter className="gap-2">
           <Button variant="destructive" size="sm" className="gap-1.5" onClick={onDelete}>
             <Trash2 className="h-3.5 w-3.5" /> Supprimer
@@ -394,6 +526,17 @@ function ClientDetailDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+
+    {/* Ouverture du dossier d'infraction existant (composant du module Infractions) */}
+    {selectedInfraction && (
+      <InfractionDetailDialog
+        initial={selectedInfraction}
+        role={role}
+        onClose={() => setSelectedInfraction(null)}
+        onChanged={onInfractionsChanged}
+      />
+    )}
+    </>
   );
 }
 
