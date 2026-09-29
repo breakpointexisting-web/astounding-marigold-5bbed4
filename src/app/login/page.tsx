@@ -21,13 +21,26 @@ export default function LoginPage() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
+        // Même origine : le navigateur accepte bien le cookie httpOnly de
+        // session renvoyé par l'API. L'expliciter évite toute ambiguïté si ce
+        // formulaire est déplacé dans un autre composant ultérieurement.
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),
       });
-      const data = await res.json();
+      // Une erreur d'infrastructure (proxy, fonction serverless…) peut encore
+      // répondre en HTML. Ne laissons pas son échec de parsing masquer le
+      // statut HTTP réel derrière le message réseau générique.
+      const isJson = res.headers.get("content-type")?.includes("application/json");
+      const data = isJson ? await res.json() : null;
 
-      if (!res.ok || !data.ok) {
-        setError(data.error || "Identifiants invalides");
+      if (!res.ok || !data?.ok) {
+        setError(
+          data?.error ||
+            (res.status >= 500
+              ? "Service de connexion temporairement indisponible. Réessayez dans quelques instants."
+              : "Identifiants invalides")
+        );
         setLoading(false);
         return;
       }
