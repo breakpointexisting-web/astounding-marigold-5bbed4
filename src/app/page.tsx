@@ -11,7 +11,6 @@ import {
   Users,
   Menu,
   X,
-  Bell,
   Search,
   Plus,
   Percent,
@@ -45,6 +44,7 @@ import { AuditView } from "@/components/views/audit-view";
 import { InfractionsView } from "@/components/views/infractions-view";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { NotificationsMenu } from "@/components/shared/notifications-menu";
 import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 
@@ -299,16 +299,10 @@ export default function Home() {
           </div>
 
           <div className="flex flex-1 items-center justify-end gap-1.5 md:flex-none">
-            {perms?.canView.includes("maintenance") && (
-              <Button variant="ghost" size="icon" className="relative" onClick={() => handleNavigate("maintenance")}>
-                <Bell className="h-4 w-4" />
-                {alertsCount > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-brand-foreground">
-                    {alertsCount}
-                  </span>
-                )}
-              </Button>
-            )}
+            {/* Centre de notifications — nouvelles réservations en tête,
+                puis alertes (retours, maintenances, impayés, infractions).
+                Visible par tous les rôles : le contenu est filtré côté API. */}
+            <NotificationsMenu onNavigate={(tab) => handleNavigate(tab as Tab)} />
 
             {/* Langue */}
             <LanguageToggle />

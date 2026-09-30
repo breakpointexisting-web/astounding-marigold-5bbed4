@@ -17,17 +17,37 @@ function generateReference(): string {
   return `RES-${year}-${suffix}`;
 }
 
+/**
+ * Ordres de tri acceptés par la liste.
+ * Par défaut `recent` : les réservations les plus récemment **enregistrées**
+ * remontent en tête (et non les départs les plus lointains), afin de voir
+ * immédiatement les nouvelles arrivées.
+ */
+const SORT_ORDERS = {
+  recent: { createdAt: "desc" },
+  oldest: { createdAt: "asc" },
+  start_asc: { startDate: "asc" },
+  start_desc: { startDate: "desc" },
+  end_asc: { endDate: "asc" },
+  amount_desc: { totalTTC: "desc" },
+} as const;
+
+type SortKey = keyof typeof SORT_ORDERS;
+
 // GET /api/reservations — Liste avec filtres
 export async function GET(req: NextRequest) {
   const { searchParams } = new URL(req.url);
   const status = searchParams.get("status");
   const vehicleId = searchParams.get("vehicleId");
   const clientId = searchParams.get("clientId");
+  const sort = searchParams.get("sort");
 
   const where: any = {};
   if (status && status !== "all") where.status = status;
   if (vehicleId) where.vehicleId = vehicleId;
   if (clientId) where.clientId = clientId;
+
+  const orderBy = SORT_ORDERS[(sort as SortKey) ?? "recent"] ?? SORT_ORDERS.recent;
 
   const reservations = await db.reservation.findMany({
     where,
@@ -35,7 +55,7 @@ export async function GET(req: NextRequest) {
       vehicle: { include: { category: true } },
       client: true,
     },
-    orderBy: { startDate: "desc" },
+    orderBy,
   });
 
   return NextResponse.json(reservations);

@@ -14,7 +14,9 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
-import { MAINTENANCE_TYPES, getCategoryColor } from "@/lib/constants";
+import { MAINTENANCE_TYPES, RESERVATION_STATUS, getCategoryColor } from "@/lib/constants";
+import { ReservationStatusBadge } from "@/components/shared/badges";
+import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -38,9 +40,21 @@ interface DashboardData {
     id: string; reference: string; endDate: string;
     // imageUrl omise globalement (cf. lib/db.ts) : la photo est servie par
     // /api/vehicles/[id]/image ; updatedAt sert de cache buster.
-    vehicle: { brand: string; model: string; plate: string; updatedAt: string };
+    vehicle: { id: string; brand: string; model: string; plate: string; updatedAt: string };
     client: { firstName: string; lastName: string; companyName: string | null; phone: string };
   }>;
+  /** Dernières réservations enregistrées — de la plus récente à la plus ancienne. */
+  recentReservations?: Array<{
+    id: string; reference: string; status: string; paymentStatus: string;
+    createdAt: string; startDate: string; endDate: string; days: number;
+    totalTTC: number; signedAt: string | null;
+    vehicle: { id: string; brand: string; model: string; plate: string; updatedAt: string };
+    client: { firstName: string; lastName: string; companyName: string | null; phone: string };
+  }>;
+  /** Nombre de réservations créées sur les 7 derniers jours. */
+  newReservationsCount?: number;
+  /** Réservations encore en attente de confirmation. */
+  pendingToConfirm?: number;
 }
 
 type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit";
@@ -130,10 +144,15 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     const diffMs = new Date(r.endDate).getTime() - Date.now();
     return diffMs <= 6 * 60 * 60 * 1000; // en retard ou dans les 6h
   });
-  const hasAlerts = overdueMaintenance.length > 0 || urgentReturns.length > 0 || kpis.unpaidCount > 0;
+  const recentReservations = data.recentReservations || [];
+  const newReservationsCount = data.newReservationsCount ?? 0;
+  const pendingToConfirm = data.pendingToConfirm ?? 0;
+  const hasAlerts =
+    overdueMaintenance.length > 0 || urgentReturns.length > 0 || kpis.unpaidCount > 0 || pendingToConfirm > 0;
 
   // Phrase contextuelle — répond à « que se passe-t-il aujourd'hui ? »
   const contextParts: string[] = [];
+  if (newReservationsCount > 0) contextParts.push(`${newReservationsCount} nouvelle${newReservationsCount > 1 ? "s" : ""} réservation${newReservationsCount > 1 ? "s" : ""}`);
   if (urgentReturns.length > 0) contextParts.push(`${urgentReturns.length} retour${urgentReturns.length > 1 ? "s" : ""} imminent${urgentReturns.length > 1 ? "s" : ""}`);
   if (overdueMaintenance.length > 0) contextParts.push(`${overdueMaintenance.length} maintenance${overdueMaintenance.length > 1 ? "s" : ""} en retard`);
   if (kpis.activeReservations > 0) contextParts.push(`${kpis.activeReservations} location${kpis.activeReservations > 1 ? "s" : ""} en cours`);
@@ -246,6 +265,14 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             <h2 className="h-data-1 text-brand">Nécessite votre attention</h2>
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
+            {pendingToConfirm > 0 && (
+              <button
+                onClick={() => onNavigate?.("reservations")}
+                className="inline-flex items-center gap-2 rounded-lg border border-warning/30 bg-card px-3 py-2 text-xs font-semibold text-warning transition-colors hover:bg-warning/10"
+              >
+                <CalendarCheck className="h-3.5 w-3.5" /> {pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer
+              </button>
+            )}
             {overdueMaintenance.length > 0 && (
               <button
                 onClick={() => onNavigate?.("maintenance")}
@@ -278,7 +305,14 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </div>
       )}
 
-      {/* ============ 3. ACTIVITÉ OPÉRATIONNELLE — retours prévus ============ */}
+      {/* ============ 3. NOUVELLES RÉSERVATIONS — les plus récentes d'abord ============ */}
+      <NewReservationsCard
+        reservations={recentReservations}
+        newCount={newReservationsCount}
+        onNavigate={onNavigate}
+      />
+
+      {/* ============ 4. ACTIVITÉ OPÉRATIONNELLE — retours prévus ============ */}
       <Card>
         <CardHeader className="pb-3">
           <SectionEyebrow
@@ -379,7 +413,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </CardContent>
       </Card>
 
-      {/* ============ 4. FLOTTE — état + maintenance ============ */}
+      {/* ============ 5. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
         <h2 className="h-data-1">Flotte</h2>
         <div className="grid gap-4 lg:grid-cols-3">
@@ -410,7 +444,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </div>
       </div>
 
-      {/* ============ 5. REVENUS — évolution ============ */}
+      {/* ============ 6. REVENUS — évolution ============ */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
           <div>
@@ -453,12 +487,114 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </CardContent>
       </Card>
 
-      {/* ============ 6. FINANCE — indicateurs + évolution + détails ============ */}
+      {/* ============ 7. FINANCE — indicateurs + évolution + détails ============ */}
       <FinanceSection />
 
-      {/* ============ 7. ANALYSE — flotte par catégorie ============ */}
+      {/* ============ 8. ANALYSE — flotte par catégorie ============ */}
       <FleetCategoryAnalysis byCategory={data.byCategory} totalVehicles={kpis.totalVehicles} />
     </div>
+  );
+}
+
+// ============ Nouvelles réservations — les plus récentes d'abord, datées ============
+// Répond à « je veux voir les nouvelles réservations en premier, avec les
+// dates, pour faire la différence entre elles » : chaque ligne porte la date
+// de création (« Créée aujourd'hui à 14:22 ») ET la période louée
+// (« Du 01/10/2026 au 05/10/2026 · 4 j »).
+function NewReservationsCard({
+  reservations,
+  newCount,
+  onNavigate,
+}: {
+  reservations: NonNullable<DashboardData["recentReservations"]>;
+  newCount: number;
+  onNavigate?: (tab: Tab) => void;
+}) {
+  const now = new Date();
+
+  return (
+    <Card className={cn(newCount > 0 && "border-brand-border/60")}>
+      <CardHeader className="pb-3">
+        <SectionEyebrow
+          icon={Sparkles}
+          label="Nouvelles réservations"
+          description={
+            newCount > 0
+              ? `${newCount} enregistrée${newCount > 1 ? "s" : ""} ces 7 derniers jours — la plus récente en tête`
+              : "Dernières réservations enregistrées — la plus récente en tête"
+          }
+          action="Voir tout"
+          onAction={() => onNavigate?.("reservations")}
+          tone={newCount > 0 ? "brand" : "default"}
+        />
+      </CardHeader>
+      <CardContent className="pt-0">
+        {reservations.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <CalendarCheck className="mb-2 h-8 w-8 text-muted-foreground/40" />
+            <p className="h-data-2">Aucune réservation enregistrée</p>
+            <p className="h-meta mt-1">Les nouvelles réservations apparaîtront ici, datées.</p>
+          </div>
+        ) : (
+          <div className="max-h-80 space-y-2 overflow-y-auto scrollbar-thin pr-1">
+            {reservations.map((r) => {
+              const fresh = isFreshReservation(r.createdAt, now);
+              const clientName = r.client.companyName || `${r.client.firstName} ${r.client.lastName}`;
+              return (
+                <button
+                  key={r.id}
+                  onClick={() => onNavigate?.("reservations")}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/40",
+                    fresh ? "border-brand-border/60 bg-brand-soft/30" : "border-border/50"
+                  )}
+                >
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                    <VehicleImage
+                      vehicle={r.vehicle}
+                      alt=""
+                      className="h-full w-full object-cover"
+                      fallback={<Car className="h-5 w-5 text-muted-foreground/40" />}
+                    />
+                  </div>
+
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
+                      <span className="plate-chip">{r.vehicle.plate}</span>
+                      {fresh && (
+                        <span className="status-chip h-badge tone-danger px-1.5 py-0.5 text-[10px]">
+                          <Sparkles className="h-2.5 w-2.5 shrink-0" /> Nouveau
+                        </span>
+                      )}
+                      <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
+                    </div>
+                    <p className="h-data-2 mt-0.5 truncate">{clientName}</p>
+                    {/* Datation : création (pour distinguer les arrivées)
+                        + période louée (pour distinguer les séjours). */}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                      <span className="h-meta tabular-nums text-brand">
+                        {createdAtLabel(r.createdAt, now)}
+                      </span>
+                      <span className="h-meta tabular-nums">
+                        Location du {formatDate(r.startDate)} au {formatDate(r.endDate)} · {r.days} j
+                      </span>
+                      <span className="h-ref">{r.reference}</span>
+                    </p>
+                  </div>
+
+                  <div className="hidden shrink-0 text-right sm:block">
+                    <p className="h-amount-lg">{formatMAD(r.totalTTC)}</p>
+                    <p className="h-ref mt-0.5">{timeAgoLabel(r.createdAt, now)}</p>
+                  </div>
+                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
 

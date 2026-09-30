@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { NEW_RESERVATION_WINDOW_DAYS } from "@/lib/notifications";
 
 // GET /api/dashboard — KPIs principaux
 export async function GET(req: NextRequest) {
@@ -194,11 +195,42 @@ export async function GET(req: NextRequest) {
   const activeRentals = await db.reservation.findMany({
     where: { status: "active" },
     include: {
-      vehicle: { select: { brand: true, model: true, plate: true, updatedAt: true } },
+      vehicle: { select: { id: true, brand: true, model: true, plate: true, updatedAt: true } },
       client: { select: { firstName: true, lastName: true, companyName: true, phone: true } },
     },
     orderBy: { endDate: "asc" },
   });
+
+  // ==== Dernières réservations enregistrées ====
+  // Affichées en tête du tableau de bord, de la plus récente à la plus
+  // ancienne, avec leur date de création ET leur période de location :
+  // c'est ce qui permet de distinguer une réservation d'une autre.
+  const newReservationsSince = new Date(now.getTime() - NEW_RESERVATION_WINDOW_DAYS * 24 * 60 * 60 * 1000);
+  const [latestReservations, newReservationsCount, pendingToConfirm] = await Promise.all([
+    db.reservation.findMany({
+      where: { status: { not: "cancelled" } },
+      select: {
+        id: true,
+        reference: true,
+        status: true,
+        paymentStatus: true,
+        createdAt: true,
+        startDate: true,
+        endDate: true,
+        days: true,
+        totalTTC: true,
+        signedAt: true,
+        vehicle: { select: { id: true, brand: true, model: true, plate: true, updatedAt: true } },
+        client: { select: { firstName: true, lastName: true, companyName: true, phone: true } },
+      },
+      orderBy: { createdAt: "desc" },
+      take: 8,
+    }),
+    db.reservation.count({
+      where: { createdAt: { gte: newReservationsSince }, status: { not: "cancelled" } },
+    }),
+    db.reservation.count({ where: { status: "pending" } }),
+  ]);
 
   // ==== Module Infractions (additif) : KPI + alertes, 100 % issus de la DB ====
   const OPEN_INFRACTIONS = { notIn: ["CLOSED", "CANCELLED", "PAID"] };
@@ -291,6 +323,10 @@ export async function GET(req: NextRequest) {
     byCategory,
     maintenanceDue,
     activeRentals,
+    // Nouvelles réservations — triées de la plus récente à la plus ancienne.
+    recentReservations: latestReservations,
+    newReservationsCount,
+    pendingToConfirm,
     // Module Infractions — KPI et alertes (badge du nav inclus).
     infractions: {
       needsAction: infractionNeedsAction,

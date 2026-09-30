@@ -8,8 +8,10 @@ import { ClientsView } from "@/components/views/clients-view";
 import { InvoicesView } from "@/components/views/invoices-view";
 import { MaintenanceView } from "@/components/views/maintenance-view";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { NotificationsMenu } from "@/components/shared/notifications-menu";
 import { Toaster } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
+import { buildNotifications, NEW_RESERVATION_WINDOW_DAYS } from "@/lib/notifications";
 import * as M from "./mock-data";
 
 /* ============================================================
@@ -23,6 +25,83 @@ const okJson = (data: unknown, status = 200): Resp => ({ ok: status < 400, statu
 
 const sum = (arr: Array<Record<string, unknown>>, key: string) =>
   arr.reduce((s, e) => s + (Number(e[key]) || 0), 0);
+
+/* ---- Recalage temporel de l'aperçu (démo uniquement) ------------------
+   L'export figé date du 06/09/2026 : sans recalage, toutes les échéances
+   apparaissent périmées et aucune réservation n'est « nouvelle ». On
+   décale donc l'ensemble des dates pour qu'elles restent vivantes, et on
+   étale les dates de création des réservations sur les derniers jours
+   afin d'illustrer le tri « nouvelles d'abord ». */
+const DEMO_REFERENCE = Date.parse("2026-09-06T08:16:30.521Z");
+const DEMO_OFFSET = Date.now() - DEMO_REFERENCE;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+const HOUR = 60 * 60 * 1000;
+
+function shiftDates<T>(value: T): T {
+  if (typeof value === "string") {
+    return (ISO_DATE.test(value)
+      ? new Date(Date.parse(value) + DEMO_OFFSET).toISOString()
+      : value) as unknown as T;
+  }
+  if (Array.isArray(value)) return value.map((v) => shiftDates(v)) as unknown as T;
+  if (value && typeof value === "object") {
+    const out: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(value as Record<string, unknown>)) out[k] = shiftDates(v);
+    return out as unknown as T;
+  }
+  return value;
+}
+
+type DemoReservation = Record<string, unknown> & { createdAt: string; status: string };
+
+/** Réservations recalées puis étalées dans le temps (une toutes les ~20 h). */
+const RESERVATIONS: DemoReservation[] = (shiftDates(M.RESERVATIONS) as DemoReservation[])
+  .slice()
+  .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+  .map((r, i) => ({ ...r, createdAt: new Date(Date.now() - (i * 20 * HOUR + 15 * 60_000)).toISOString() }));
+
+const MAINTENANCE = shiftDates(M.MAINTENANCE) as Array<Record<string, unknown>>;
+const VEHICLES = shiftDates(M.VEHICLES) as Array<Record<string, unknown>>;
+const DASHBOARD = shiftDates(M.DASHBOARD) as Record<string, unknown>;
+
+const newSince = Date.now() - NEW_RESERVATION_WINDOW_DAYS * 24 * HOUR;
+const DEMO_DASHBOARD = {
+  ...DASHBOARD,
+  // Nouvelles réservations : les plus récentes d'abord, avec leurs dates.
+  recentReservations: RESERVATIONS.filter((r) => r.status !== "cancelled").slice(0, 8),
+  newReservationsCount: RESERVATIONS.filter(
+    (r) => r.status !== "cancelled" && Date.parse(r.createdAt) >= newSince
+  ).length,
+  pendingToConfirm: RESERVATIONS.filter((r) => r.status === "pending").length,
+};
+
+function demoNotifications() {
+  const now = new Date();
+  const notifications = buildNotifications(
+    {
+      reservations: RESERVATIONS as never,
+      maintenance: MAINTENANCE.filter((m) =>
+        ["scheduled", "in_progress"].includes(String(m.status))
+      ) as never,
+      unpaid: {
+        count: RESERVATIONS.filter((r) => r.paymentStatus === "unpaid" && r.status !== "cancelled").length,
+        total: RESERVATIONS.filter((r) => r.paymentStatus === "unpaid" && r.status !== "cancelled")
+          .reduce((s, r) => s + Number(r.totalTTC || 0), 0),
+        lastCreatedAt: RESERVATIONS.find((r) => r.paymentStatus === "unpaid")?.createdAt ?? null,
+      },
+    },
+    now
+  );
+  return {
+    notifications,
+    counts: {
+      total: notifications.length,
+      new: notifications.filter((n) => n.group === "new").length,
+      alerts: notifications.filter((n) => n.group === "alert").length,
+    },
+    generatedAt: now.toISOString(),
+  };
+}
 function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> {
   const url = typeof input === "string" ? input : (input as { url: string }).url;
   const u = new URL(url, "http://localhost");
@@ -34,18 +113,19 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
     return Promise.resolve(okJson({ ok: true }));
   }
 
-  if (p === "/api/dashboard") return Promise.resolve(okJson(M.DASHBOARD));
+  if (p === "/api/dashboard") return Promise.resolve(okJson(DEMO_DASHBOARD));
+  if (p === "/api/notifications") return Promise.resolve(okJson(demoNotifications()));
   if (p === "/api/expenses/summary") return Promise.resolve(okJson(M.EXPENSES_SUMMARY));
   if (p === "/api/accounting") return Promise.resolve(okJson(M.ACCOUNTING));
   if (p === "/api/categories") return Promise.resolve(okJson(M.CATEGORIES));
 
   if (p === "/api/vehicles") {
     const cat = q("categoryId");
-    const list = cat && cat !== "all" ? M.VEHICLES.filter((v) => v.categoryId === cat) : M.VEHICLES;
+    const list = cat && cat !== "all" ? VEHICLES.filter((v) => v.categoryId === cat) : VEHICLES;
     return Promise.resolve(okJson(list));
   }
   let m = p.match(/^\/api\/vehicles\/([^/]+)$/);
-  if (m) return Promise.resolve(okJson(M.VEHICLES.find((v) => v.id === m![1]) || null));
+  if (m) return Promise.resolve(okJson(VEHICLES.find((v) => v.id === m![1]) || null));
   m = p.match(/^\/api\/vehicles\/([^/]+)\/expenses$/);
   if (m) {
     const list = M.EXPENSES.filter((e) => e.vehicleId === m![1]);
@@ -58,21 +138,33 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
   }
 
   if (p === "/api/reservations") {
-    let list = M.RESERVATIONS;
+    let list = RESERVATIONS;
     const clientId = q("clientId");
     const vehicleId = q("vehicleId");
     const status = q("status");
+    const sort = q("sort") ?? "recent";
     const search = q("search")?.toLowerCase();
     if (clientId) list = list.filter((r) => r.clientId === clientId);
     if (vehicleId) list = list.filter((r) => r.vehicleId === vehicleId);
     if (status && status !== "all") list = list.filter((r) => r.status === status);
     if (search) list = list.filter((r) =>
-      `${r.reference} ${r.client?.firstName ?? ""} ${r.client?.lastName ?? ""} ${r.vehicle?.plate ?? ""}`.toLowerCase().includes(search)
+      `${r.reference} ${(r.client as any)?.firstName ?? ""} ${(r.client as any)?.lastName ?? ""} ${(r.vehicle as any)?.plate ?? ""}`.toLowerCase().includes(search)
     );
+    // Même ordre que l'API : nouvelles réservations d'abord par défaut.
+    const ts = (v: unknown) => Date.parse(String(v));
+    list = [...list].sort((a, b) => {
+      switch (sort) {
+        case "start_asc": return ts(a.startDate) - ts(b.startDate);
+        case "start_desc": return ts(b.startDate) - ts(a.startDate);
+        case "end_asc": return ts(a.endDate) - ts(b.endDate);
+        case "amount_desc": return Number(b.totalTTC) - Number(a.totalTTC);
+        default: return ts(b.createdAt) - ts(a.createdAt);
+      }
+    });
     return Promise.resolve(okJson(list));
   }
   m = p.match(/^\/api\/reservations\/([^/]+)$/);
-  if (m) return Promise.resolve(okJson(M.RESERVATIONS.find((r) => r.id === m![1]) || null));
+  if (m) return Promise.resolve(okJson(RESERVATIONS.find((r) => r.id === m![1]) || null));
 
   if (p === "/api/clients") {
     let list = M.CLIENTS;
@@ -92,7 +184,7 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
   }
 
   if (p === "/api/maintenance") {
-    let list = M.MAINTENANCE;
+    let list = MAINTENANCE;
     const status = q("status");
     if (status && status !== "all") list = list.filter((r) => r.status === status);
     return Promise.resolve(okJson(list));
@@ -132,7 +224,9 @@ export default function DemoPage() {
               <p className="text-[10px] text-muted-foreground">Données de démonstration · hors base de données</p>
             </div>
           </div>
-          <div className="flex flex-1 items-center justify-end gap-2">
+          <div className="flex flex-1 items-center justify-end gap-1.5">
+            {/* Centre de notifications — nouvelles réservations en tête */}
+            <NotificationsMenu onNavigate={(t) => setTab(t as TabId)} />
             <ThemeToggle />
           </div>
         </div>
