@@ -207,8 +207,8 @@
   --secondary: var(--paper-deep);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-deep);
-  --muted-foreground: #6b6b6b;
-  --accent: #f1f0ee;
+  --muted-foreground: #69676D;
+  --accent: var(--paper-deep);
   --accent-foreground: var(--ink);
 
   /* Lignes — cheveu chaud 1 px */
