@@ -35,6 +35,7 @@ import { cn } from "@/lib/utils";
 import { formatDate, formatMAD } from "@/lib/format";
 import { CLIENT_KYC_STATUS, RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
+import { avatarTintClass } from "@/components/shared/icon-tile";
 import { toast } from "@/lib/sonner-util";
 // Réutilisation stricte du module Infractions existant (aucune logique nouvelle).
 import {
@@ -221,12 +222,12 @@ export function ClientsView() {
       {/* Recherche */}
       <Card className="p-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Rechercher (nom, CIN, téléphone, email)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            className="ps-9"
           />
         </div>
       </Card>
@@ -287,16 +288,21 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
       <Card
         className={cn(
           "cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]",
-          c.blacklisted && "border-brand-border dark:border-brand/40"
+          c.blacklisted && "border-destructive/40"
         )}
         onClick={onClick}
       >
         <CardContent className="p-5">
           <div className="flex items-start gap-3">
-            <div className={cn(
-              "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white",
-              c.blacklisted ? "bg-brand" : "bg-gradient-primary"
-            )}>
+            {/* Avatar — couleur douce stable par client (6 teintes),
+                jamais d'avatar noir. Le blacklisté garde le rouge. */}
+            <div
+              className={cn(
+                "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold",
+                c.blacklisted ? "bg-brand text-brand-foreground" : avatarTintClass(c.id || name || "")
+              )}
+              aria-hidden="true"
+            >
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -362,6 +368,9 @@ function ClientDetailDialog({
   onInfractionsChanged: () => void;
 }) {
   const [selectedInfraction, setSelectedInfraction] = useState<ClientInfraction | null>(null);
+  // « Voir tout » locaux : listes limitées à 3 éléments dépliés.
+  const [showAllReservations, setShowAllReservations] = useState(false);
+  const [showAllInfractions, setShowAllInfractions] = useState(false);
   const kyc = CLIENT_KYC_STATUS[c.kycStatus as keyof typeof CLIENT_KYC_STATUS];
   const isCompany = c.type === "company";
   const name = isCompany ? c.companyName : `${c.firstName} ${c.lastName}`;
@@ -374,8 +383,8 @@ function ClientDetailDialog({
         <DialogHeader>
           <div className="flex items-start gap-3">
             <div className={cn(
-              "flex h-12 w-12 items-center justify-center rounded-full text-base font-bold text-white",
-              c.blacklisted ? "bg-brand" : "bg-gradient-primary"
+              "flex h-12 w-12 items-center justify-center rounded-full text-base font-bold",
+              c.blacklisted ? "bg-brand text-brand-foreground" : avatarTintClass(c.id || name || "")
             )}>
               {isCompany
                 ? (c.companyName || "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()
@@ -433,15 +442,16 @@ function ClientDetailDialog({
           </div>
         )}
 
-        {/* Historique réservations */}
+        {/* Historique réservations — 3 éléments puis « Voir tout »
+            (aucun défilement interne : la feuille défile, pas la carte). */}
         {c.reservations && c.reservations.length > 0 && (
           <div>
             <p className="h-eyebrow mb-2">
               {c.reservations.length} réservation(s)
             </p>
-            <div className="max-h-48 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-              {c.reservations.slice(0, 10).map((r: any) => (
-                <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-2.5">
+            <div className="space-y-2">
+              {(showAllReservations ? c.reservations : c.reservations.slice(0, 3)).map((r: any) => (
+                <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg border p-2.5">
                   <div className="min-w-0">
                     <p className="h-data-2 truncate">{r.vehicle.brand} {r.vehicle.model}</p>
                     <p className="h-meta mt-0.5 tabular-nums">
@@ -455,6 +465,17 @@ function ClientDetailDialog({
                   </div>
                 </div>
               ))}
+              {c.reservations.length > 3 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full gap-1 text-xs text-muted-foreground"
+                  onClick={() => setShowAllReservations((v) => !v)}
+                  aria-expanded={showAllReservations}
+                >
+                  {showAllReservations ? "Réduire" : `Voir tout (${c.reservations.length})`}
+                </Button>
+              )}
             </div>
           </div>
         )}
@@ -477,8 +498,8 @@ function ClientDetailDialog({
               <p className="h-meta text-muted-foreground">Aucune infraction enregistrée</p>
             </div>
           ) : (
-            <div className="max-h-48 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-              {infractions.map((inf) => {
+            <div className="space-y-2">
+              {(showAllInfractions ? infractions : infractions.slice(0, 3)).map((inf) => {
                 const statusLabel =
                   INFRACTION_STATUS_LABELS[inf.status as InfractionStatus] || inf.status;
                 const statusColor =
@@ -511,6 +532,17 @@ function ClientDetailDialog({
                   </button>
                 );
               })}
+              {infractions.length > 3 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full gap-1 text-xs text-muted-foreground"
+                  onClick={() => setShowAllInfractions((v) => !v)}
+                  aria-expanded={showAllInfractions}
+                >
+                  {showAllInfractions ? "Réduire" : `Voir tout (${infractions.length})`}
+                </Button>
+              )}
             </div>
           )}
         </div>
@@ -660,13 +692,13 @@ function ClientFormDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="phone">Téléphone *</Label>
-            <Input id="phone" name="phone" required defaultValue={client?.phone} placeholder="+212 6XX-XXXXXX" />
+            <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required defaultValue={client?.phone} placeholder="+212 6XX-XXXXXX" />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" defaultValue={client?.email || ""} />
+              <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" defaultValue={client?.email || ""} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="city">Ville</Label>

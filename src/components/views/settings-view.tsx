@@ -19,6 +19,7 @@ import { UserAvatar } from "@/components/shared/user-menu";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
+import { IconTile, PeekList } from "@/components/shared/icon-tile";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
 // fiscal (violet). L'état « inactif » reste le seul signal rouge.
@@ -121,11 +122,11 @@ function AgencyTab() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" defaultValue={settings.email} />
+              <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" defaultValue={settings.email} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="phone">Téléphone</Label>
-              <Input id="phone" name="phone" defaultValue={settings.phone} />
+              <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={settings.phone} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="city">Ville</Label>
@@ -330,7 +331,7 @@ function UserFormDialog({ user, onClose, onSaved }: { user: UserItem | null; onC
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="email">Email *</Label>
-            <Input id="email" name="email" type="email" required defaultValue={user?.email || ""} placeholder="ahmed@ahmed-red-cars.ma" />
+            <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" required defaultValue={user?.email || ""} placeholder="ahmed@ahmed-red-cars.ma" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
@@ -445,12 +446,10 @@ function BackupTab() {
               <p className="mt-1 text-xs text-muted-foreground">Cliquez sur "Sauvegarder maintenant" pour créer la première</p>
             </div>
           ) : (
-            <div className="max-h-64 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-              {backups.map((backup) => (
-                <div key={backup.name} className="flex items-center gap-3 rounded-lg border border-border/50 p-3 hover:bg-muted/40 transition-colors">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-success/10">
-                    <Database className="h-4 w-4 text-success" />
-                  </div>
+            <PeekList items={backups}>
+              {(backup) => (
+                <div className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/40 transition-colors">
+                  <IconTile icon={Database} tone="success" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium font-mono">{backup.date}</p>
                     <p className="text-xs text-muted-foreground">
@@ -466,8 +465,8 @@ function BackupTab() {
                     <Download className="h-3.5 w-3.5" /> Télécharger
                   </Button>
                 </div>
-              ))}
-            </div>
+              )}
+            </PeekList>
           )}
         </CardContent>
       </Card>

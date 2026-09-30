@@ -362,7 +362,7 @@ export function InspectionFormDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-          <Button type="button" disabled={saving || !signature} onClick={handleSubmit} className="gap-1.5 bg-gradient-primary">
+          <Button type="button" disabled={saving || !signature} onClick={handleSubmit} className="gap-1.5">
             <Save className="h-3.5 w-3.5" />
             {saving ? "Enregistrement..." : "Valider l'état des lieux"}
           </Button>

@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { VehicleImage } from "@/components/shared/vehicle-image";
+import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
 import { MAINTENANCE_TYPES, RESERVATION_STATUS, getCategoryColor } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
@@ -78,20 +79,18 @@ function SectionEyebrow({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2.5">
-        <div className={cn(
-          "flex h-8 w-8 items-center justify-center rounded-lg",
-          tone === "brand" ? "bg-brand-soft" : tone === "warning" ? "bg-warning/10" : "bg-muted"
-        )}>
-          <Icon className={cn("h-4 w-4", tone === "brand" ? "text-brand" : tone === "warning" ? "text-warning" : "text-foreground/70")} />
-        </div>
-        <div>
-          <h2 className="h-data-1">{label}</h2>
-          {description && <p className="h-meta mt-0.5">{description}</p>}
+      <div className="flex min-w-0 items-center gap-2.5">
+        <IconTile
+          icon={Icon}
+          tone={tone === "brand" ? "brand" : tone === "warning" ? "warning" : "neutral"}
+        />
+        <div className="min-w-0">
+          <h2 className="h-data-1 truncate">{label}</h2>
+          {description && <p className="h-meta mt-0.5 truncate">{description}</p>}
         </div>
       </div>
       {action && (
-        <Button variant="ghost" size="sm" className="gap-1 text-xs" onClick={onAction}>
+        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-xs" onClick={onAction}>
           {action} <ChevronRight className="h-3 w-3" />
         </Button>
       )}
@@ -178,127 +177,127 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Button>
       </div>
 
-      {/* ============ KPI — hiérarchie visuelle, pas 4 cartes identiques ============ */}
-      <div className="grid gap-3 lg:grid-cols-5">
-        {/* Métrique principale — revenus, poids visuel dominant */}
-        <Card className="lg:col-span-2 border-border/60">
-          <CardContent className="flex h-full flex-col justify-between p-5">
-            <div className="flex items-start justify-between">
-              <div>
-                <p className="h-eyebrow">Revenus du mois</p>
-                <p className="h-amount-xl mt-2">{formatMAD(kpis.revenueThisMonth)}</p>
-              </div>
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-success/10">
-                <Wallet className="h-4 w-4 text-success" />
-              </div>
+      {/* ============ KPI — grille 2×2 mobile, IconTiles colorées ============ */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Card>
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
+              <p className="h-eyebrow">Revenus du mois</p>
+              <IconTile icon={Wallet} tone="success" />
             </div>
-            <div className="mt-4 flex items-center justify-between gap-3">
-              <span className={cn("status-chip h-badge", revenueUp ? "tone-success" : "tone-danger")}>
-                {revenueUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
-                {Math.abs(kpis.revenueDelta)}%
-              </span>
-              <span className="h-meta">vs mois dernier</span>
-              {/* Mini tendance — sobre, sans axes ni légende */}
-              <div className="ml-auto h-8 w-20 opacity-80">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={data.monthlyRevenue} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="sparkRev" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="var(--success)" stopOpacity={0.25} />
-                        <stop offset="95%" stopColor="var(--success)" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <Area type="monotone" dataKey="revenue" stroke="var(--success)" strokeWidth={1.75} fill="url(#sparkRev)" />
-                  </AreaChart>
-                </ResponsiveContainer>
+            <div>
+              <p className="h-amount-lg">{formatMAD(kpis.revenueThisMonth)}</p>
+              <div className="mt-1.5 flex items-center gap-2">
+                <span className={cn("status-chip h-badge", revenueUp ? "tone-success" : "tone-danger")}>
+                  {revenueUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                  {Math.abs(kpis.revenueDelta)}%
+                </span>
+                <span className="h-meta">vs mois dernier</span>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        {/* Métriques secondaires — discrètes, poids réduit */}
-        <Card className="border-border/60">
-          <CardContent className="flex h-full flex-col justify-between p-5">
-            <div className="flex items-center justify-between">
+        <Card>
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Disponibles</p>
-              <CircleDot className="h-3.5 w-3.5 text-info" />
+              <IconTile icon={CircleDot} tone="info" />
             </div>
             <div>
-              <p className="h-amount-lg mt-1">{formatNumber(kpis.availableVehicles)}</p>
+              <p className="h-amount-lg">{formatNumber(kpis.availableVehicles)}</p>
               <p className="h-meta mt-1">sur {kpis.totalVehicles} véhicules</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-border/60">
-          <CardContent className="flex h-full flex-col justify-between p-5">
-            <div className="flex items-center justify-between">
+        <Card>
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Paiements</p>
-              <CreditCard className="h-3.5 w-3.5 text-brass" />
+              <IconTile icon={CreditCard} tone="teal" />
             </div>
             <div>
-              <p className="h-amount-lg mt-1">{formatMAD(kpis.paymentsThisMonth)}</p>
+              <p className="h-amount-lg">{formatMAD(kpis.paymentsThisMonth)}</p>
               <p className="h-meta mt-1">Encaissé ce mois</p>
             </div>
           </CardContent>
         </Card>
 
-        <Card className={cn("border-border/60", kpis.unpaidCount > 0 && "border-brand-border/60")}>
-          <CardContent className="flex h-full flex-col justify-between p-5">
-            <div className="flex items-center justify-between">
+        <Card>
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
+            <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Impayés</p>
-              <Ban className="h-3.5 w-3.5 text-brand" />
+              <IconTile icon={Ban} tone="danger" />
             </div>
             <div>
-              <p className={cn("h-amount-lg mt-1", kpis.unpaidCount > 0 && "text-brand")}>{formatMAD(kpis.unpaidTotal)}</p>
+              <p className={cn("h-amount-lg", kpis.unpaidCount > 0 && "text-destructive")}>{formatMAD(kpis.unpaidTotal)}</p>
               <p className="h-meta mt-1">{kpis.unpaidCount} réservation(s)</p>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      {/* ============ 2. ALERTES — nécessite une action ============ */}
+      {/* ============ 2. ALERTES — carte neutre, puces colorées par gravité ============ */}
       {hasAlerts ? (
-        <div className="rounded-xl border border-brand-border/70 bg-brand-soft/60 p-4">
-          <div className="flex flex-wrap items-center gap-2 mb-1">
-            <ShieldAlert className="h-4 w-4 text-brand" />
-            <h2 className="h-data-1 text-brand">Nécessite votre attention</h2>
-          </div>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {pendingToConfirm > 0 && (
-              <button
-                onClick={() => onNavigate?.("reservations")}
-                className="inline-flex items-center gap-2 rounded-lg border border-warning/30 bg-card px-3 py-2 text-xs font-semibold text-warning transition-colors hover:bg-warning/10"
-              >
-                <CalendarCheck className="h-3.5 w-3.5" /> {pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer
-              </button>
-            )}
-            {overdueMaintenance.length > 0 && (
-              <button
-                onClick={() => onNavigate?.("maintenance")}
-                className="inline-flex items-center gap-2 rounded-lg border border-brand-border bg-card px-3 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
-              >
-                <Wrench className="h-3.5 w-3.5" /> {overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard
-              </button>
-            )}
-            {urgentReturns.length > 0 && (
-              <button
-                onClick={() => onNavigate?.("reservations")}
-                className="inline-flex items-center gap-2 rounded-lg border border-warning/30 bg-card px-3 py-2 text-xs font-semibold text-warning transition-colors hover:bg-warning/10"
-              >
-                <CalendarClock className="h-3.5 w-3.5" /> {urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}
-              </button>
-            )}
-            {kpis.unpaidCount > 0 && (
-              <button
-                onClick={() => onNavigate?.("invoices")}
-                className="inline-flex items-center gap-2 rounded-lg border border-brand-border/60 bg-card px-3 py-2 text-xs font-semibold text-brand transition-colors hover:bg-brand-soft"
-              >
-                <FileText className="h-3.5 w-3.5" /> {kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}
-              </button>
-            )}
-          </div>
-        </div>
+        <Card className="gap-0">
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <IconTile icon={ShieldAlert} tone="warning" />
+              <h2 className="h-data-1">Nécessite votre attention</h2>
+            </div>
+            <ul className="mt-3 divide-y divide-border">
+              {kpis.unpaidCount > 0 && (
+                <li>
+                  <button
+                    onClick={() => onNavigate?.("invoices")}
+                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                    <span className="h-data-2 flex-1">{kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
+              )}
+              {overdueMaintenance.length > 0 && (
+                <li>
+                  <button
+                    onClick={() => onNavigate?.("maintenance")}
+                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                    <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
+              )}
+              {urgentReturns.length > 0 && (
+                <li>
+                  <button
+                    onClick={() => onNavigate?.("reservations")}
+                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
+                    <span className="h-data-2 flex-1">{urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
+              )}
+              {pendingToConfirm > 0 && (
+                <li>
+                  <button
+                    onClick={() => onNavigate?.("reservations")}
+                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-info" aria-hidden="true" />
+                    <span className="h-data-2 flex-1">{pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
+              )}
+            </ul>
+          </CardContent>
+        </Card>
       ) : (
         <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/5 px-4 py-3 text-sm text-success">
           <CheckCircle2 className="h-4 w-4" /> Tout est sous contrôle — aucune action urgente aujourd'hui.
@@ -325,8 +324,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </CardHeader>
         <CardContent className="pt-0">
           {data.activeRentals && data.activeRentals.length > 0 ? (
-            <div className="max-h-72 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-              {data.activeRentals.map((rental: any) => {
+            <div className="space-y-2">
+              {/* 3 éléments maximum — pas de défilement interne à la carte,
+                  le reste est accessible via « Voir tout ». */}
+              {data.activeRentals.slice(0, 3).map((rental: any) => {
                 const endDate = new Date(rental.endDate);
                 const now = new Date();
                 const diffMs = endDate.getTime() - now.getTime();
@@ -402,6 +403,16 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                   </div>
                 );
               })}
+              {data.activeRentals.length > 3 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full gap-1 text-xs text-muted-foreground"
+                  onClick={() => onNavigate?.("reservations")}
+                >
+                  Voir tout ({data.activeRentals.length}) <ChevronRight className="h-3 w-3" />
+                </Button>
+              )}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-center">
@@ -473,7 +484,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
               <Tooltip
                 formatter={(v: number, name: string) => [formatMAD(v), name]}
-                contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(23,23,23,0.10)" }}
+                contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "var(--shadow-md)" }}
                 labelStyle={{ fontWeight: 700, marginBottom: 4 }}
               />
               <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev)" activeDot={{ r: 4 }} />
@@ -513,7 +524,7 @@ function NewReservationsCard({
   const now = new Date();
 
   return (
-    <Card className={cn(newCount > 0 && "border-brand-border/60")}>
+    <Card className="gap-0">
       <CardHeader className="pb-3">
         <SectionEyebrow
           icon={Sparkles}
@@ -523,7 +534,7 @@ function NewReservationsCard({
               ? `${newCount} enregistrée${newCount > 1 ? "s" : ""} ces 7 derniers jours — la plus récente en tête`
               : "Dernières réservations enregistrées — la plus récente en tête"
           }
-          action="Voir tout"
+          action={reservations.length > 3 ? "Voir tout" : undefined}
           onAction={() => onNavigate?.("reservations")}
           tone={newCount > 0 ? "brand" : "default"}
         />
@@ -536,8 +547,9 @@ function NewReservationsCard({
             <p className="h-meta mt-1">Les nouvelles réservations apparaîtront ici, datées.</p>
           </div>
         ) : (
-          <div className="max-h-80 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-            {reservations.map((r) => {
+          <div className="space-y-2">
+            {/* 3 éléments maximum — pas de défilement interne à la carte. */}
+            {reservations.slice(0, 3).map((r) => {
               const fresh = isFreshReservation(r.createdAt, now);
               const clientName = r.client.companyName || `${r.client.firstName} ${r.client.lastName}`;
               return (
@@ -562,12 +574,11 @@ function NewReservationsCard({
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
                       <span className="plate-chip">{r.vehicle.plate}</span>
-                      {fresh && (
-                        <span className="status-chip h-badge tone-danger px-1.5 py-0.5 text-[10px]">
-                          <Sparkles className="h-2.5 w-2.5 shrink-0" /> Nouveau
-                        </span>
-                      )}
+                      {/* Règle « 2 badges max » : statut principal + icônes. */}
                       <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
+                      {fresh && (
+                        <IndicatorIcon icon={Sparkles} label="Nouvelle réservation" tone="brand" />
+                      )}
                     </div>
                     <p className="h-data-2 mt-0.5 truncate">{clientName}</p>
                     {/* Datation : création (pour distinguer les arrivées)
@@ -591,6 +602,16 @@ function NewReservationsCard({
                 </button>
               );
             })}
+            {reservations.length > 3 && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="w-full gap-1 text-xs text-muted-foreground"
+                onClick={() => onNavigate?.("reservations")}
+              >
+                Voir tout ({reservations.length}) <ChevronRight className="h-3 w-3" />
+              </Button>
+            )}
           </div>
         )}
       </CardContent>
@@ -704,6 +725,8 @@ function MaintenanceHierarchyCard({
 function FinanceSection() {
   const [expenses, setExpenses] = useState<any>(null);
   const [accounting, setAccounting] = useState<any>(null);
+  // « Voir tout » local : la liste reste limitée à 3 éléments dépliés.
+  const [showAllVehicles, setShowAllVehicles] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -775,7 +798,7 @@ function FinanceSection() {
               <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
-              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(23,23,23,0.10)" }} />
+              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "var(--shadow-md)" }} />
               <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev2)" />
               <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-5)" strokeWidth={2} fill="url(#gradTVA2)" />
             </AreaChart>
@@ -794,8 +817,9 @@ function FinanceSection() {
             {expenses.byVehicle.length === 0 ? (
               <p className="py-6 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
             ) : (
-              <div className="max-h-56 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-                {expenses.byVehicle.map((item: any, idx: number) => {
+              <div className="space-y-2">
+                {/* 3 éléments dépliés — pas de défilement interne à la carte. */}
+                {(showAllVehicles ? expenses.byVehicle : expenses.byVehicle.slice(0, 3)).map((item: any, idx: number) => {
                   const pct = expenses.grandTotalTTC > 0 ? Math.round((item.totalTTC / expenses.grandTotalTTC) * 100) : 0;
                   return (
                     <div key={idx} className="rounded-lg border border-border/50 p-2.5">
@@ -809,6 +833,18 @@ function FinanceSection() {
                     </div>
                   );
                 })}
+                {expenses.byVehicle.length > 3 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full gap-1 text-xs text-muted-foreground"
+                    onClick={() => setShowAllVehicles((v) => !v)}
+                    aria-expanded={showAllVehicles}
+                  >
+                    {showAllVehicles ? "Réduire" : `Voir tout (${expenses.byVehicle.length})`}
+                    <ChevronRight className={cn("h-3 w-3 transition-transform", showAllVehicles && "rotate-90")} />
+                  </Button>
+                )}
               </div>
             )}
           </div>
@@ -895,7 +931,7 @@ function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: Dash
                   </Pie>
                   <Tooltip
                     formatter={(v: number, n: string) => { const pct = totalVehicles > 0 ? Math.round((v / totalVehicles) * 100) : 0; return [`${v} véhicule(s) · ${pct}%`, n]; }}
-                    contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "10px", fontSize: "12px", boxShadow: "0 8px 24px rgba(23,23,23,0.10)" }}
+                    contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "var(--shadow-md)" }}
                   />
                 </PieChart>
               </ResponsiveContainer>

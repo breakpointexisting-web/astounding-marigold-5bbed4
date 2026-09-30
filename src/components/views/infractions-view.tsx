@@ -42,6 +42,7 @@ import {
 } from "@/lib/infractions";
 import { toast } from "@/lib/sonner-util";
 import { InfractionDetailDialog } from "@/components/views/infraction-detail-dialog";
+import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 
 type Tab =
   | "dashboard"
@@ -230,30 +231,29 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
 
       {/* KPI (données réelles de la base, via /api/dashboard) */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <KpiCard label="À traiter" value={kpis?.toProcess} icon={ShieldAlert} color="text-brand" bg="bg-brand-soft" />
-        <KpiCard label="Tasrih en attente" value={kpis?.tasrihPending} icon={FileText} color="text-info" bg="bg-info/10" />
-        <KpiCard label="En cours" value={kpis?.inProgress} icon={TrafficCone} color="text-warning" bg="bg-warning/10" />
+        <KpiCard label="À traiter" value={kpis?.toProcess} icon={ShieldAlert} tone="danger" />
+        <KpiCard label="Tasrih en attente" value={kpis?.tasrihPending} icon={FileText} tone="info" />
+        <KpiCard label="En cours" value={kpis?.inProgress} icon={TrafficCone} tone="warning" />
         <KpiCard
           label="Paiements en attente"
           value={kpis?.paymentPending.count}
           sub={kpis?.paymentPending ? `${formatMAD(kpis.paymentPending.remainingTotal)} restants` : undefined}
           icon={Landmark}
-          color="text-warning"
-          bg="bg-warning/10"
+          tone="warning"
         />
-        <KpiCard label="Clôturées" value={kpis?.closed} icon={CheckIcon} color="text-success" bg="bg-success/10" />
+        <KpiCard label="Clôturées" value={kpis?.closed} icon={CheckIcon} tone="success" />
       </div>
 
       {/* Filtres */}
       <Card className="p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
           <div className="relative md:col-span-2">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Rechercher (réf., véhicule, plaque, conducteur, contrat)..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="pl-9"
+              className="ps-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
@@ -408,27 +408,23 @@ function KpiCard({
   value,
   sub,
   icon: Icon,
-  color,
-  bg,
+  tone,
 }: {
   label: string;
   value?: number;
   sub?: string;
   icon: React.ComponentType<{ className?: string }>;
-  color: string;
-  bg: string;
+  tone: "success" | "info" | "warning" | "danger";
 }) {
   return (
     <Card className="p-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow truncate">{label}</p>
           <p className="h-amount-xl mt-1.5 tabular-nums">{value ?? "—"}</p>
           {sub && <p className="h-meta mt-0.5 truncate text-muted-foreground">{sub}</p>}
         </div>
-        <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", bg)}>
-          <Icon className={cn("h-4 w-4", color)} />
-        </div>
+        <IconTile icon={Icon} tone={tone} />
       </div>
     </Card>
   );
@@ -457,14 +453,12 @@ function InfractionCard({
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card
-        className="cursor-pointer transition-all hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)] hover:border-foreground/15"
+        className="cursor-pointer transition-colors hover:bg-muted/40"
         onClick={onClick}
       >
-        <div className="flex items-center gap-4 p-4">
+        <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
           {/* Icône type */}
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-transparent bg-gradient-primary-soft dark:bg-accent/40">
-            <Icon className="h-5 w-5 text-ink-mute" />
-          </div>
+          <IconTile icon={Icon} tone="neutral" className="h-12 w-12" />
 
           {/* Infos principales */}
           <div className="min-w-0 flex-1">
@@ -476,9 +470,7 @@ function InfractionCard({
               </span>
               <span className="status-chip h-badge bg-muted text-muted-foreground">{typeLabel}</span>
               {i.driverClientId === null && open && (
-                <span className="status-chip h-badge tone-danger">
-                  <User className="h-3 w-3 shrink-0" /> Conducteur à identifier
-                </span>
+                <IndicatorIcon icon={User} label="Conducteur à identifier" tone="danger" />
               )}
             </div>
 
@@ -526,12 +518,12 @@ function InfractionCard({
             )}
           </div>
 
-          {/* Échéance + chevron */}
-          <div className="hidden shrink-0 items-center gap-3 sm:flex">
+          {/* Échéance + chevron — visibles aussi sur mobile */}
+          <div className="flex shrink-0 flex-col items-end gap-1.5">
             {i.dueDate && open && days !== null && (
               <span className={cn("status-chip h-badge", urgencyClass(days))}>{urgencyLabel(days)}</span>
             )}
-            <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+            <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted-foreground/60 sm:block" />
           </div>
         </div>
       </Card>
@@ -655,7 +647,7 @@ function InfractionFormDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label>Montant (MAD) *</Label>
-              <Input type="number" name="amount" min="0" required />
+              <Input type="number" inputMode="decimal" name="amount" min="0" required />
             </div>
             <div className="space-y-1.5">
               <Label>Échéance de paiement</Label>
@@ -686,7 +678,7 @@ function InfractionFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+            <Button type="submit" disabled={saving}>
               {saving ? "Enregistrement..." : "Enregistrer"}
             </Button>
           </DialogFooter>

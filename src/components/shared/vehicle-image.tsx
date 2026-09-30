@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { getBrandGradient } from "@/lib/constants";
+import { Car } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -30,8 +30,9 @@ export function vehicleImageSrc(vehicle: {
 
 /**
  * `<img>` de la photo d'un véhicule avec image de remplacement (onError)
- * si le véhicule n'a pas de photo : fallback par défaut = dégradé de la
- * marque + initiales, ou `fallback` personnalisé.
+ * si le véhicule n'a pas de photo : fallback par défaut = tuile teintée
+ * neutre avec icône voiture (jamais d'aplats sombres ni d'initiales),
+ * ou `fallback` personnalisé.
  *
  * N'utilise PAS next/image (route API interne, formats/versions dynamiques).
  */
@@ -71,13 +72,13 @@ export function VehicleImage({
     }
     return (
       <div
-        className={cn("flex h-full w-full items-center justify-center", fallbackClassName)}
-        style={{ background: getBrandGradient(vehicle.brand) }}
+        className={cn(
+          "flex h-full w-full items-center justify-center bg-neutral-tint text-muted-foreground",
+          fallbackClassName
+        )}
+        aria-hidden="true"
       >
-        <span className={cn("font-bold text-white/90 drop-shadow-sm", fallbackTextClassName ?? "text-3xl")}>
-          {vehicle.brand.charAt(0)}
-          {vehicle.model.charAt(0)}
-        </span>
+        <Car className={cn("h-1/2 w-1/2 max-h-8 max-w-8 shrink-0", fallbackTextClassName)} />
       </div>
     );
   }

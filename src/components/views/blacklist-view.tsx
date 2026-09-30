@@ -167,12 +167,12 @@ export function BlacklistView() {
       {/* Recherche */}
       <Card className="p-4">
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Rechercher dans la liste noire (nom, CIN, téléphone)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            className="ps-9"
           />
         </div>
       </Card>
@@ -266,10 +266,10 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
 
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="border-brand-border">
+      <Card className="border-destructive/40">
         <CardContent className="p-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-bold text-white">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-destructive text-sm font-bold text-white">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -294,8 +294,8 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           </div>
 
           {/* Motif */}
-          <div className="mt-3 rounded-lg border border-brand/25 bg-brand/[0.07] p-3">
-            <p className="h-eyebrow flex items-center gap-1.5 text-brand">
+          <div className="mt-3 rounded-lg border border-destructive/25 bg-destructive/[0.06] p-3">
+            <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
               <Ban className="h-3 w-3" /> Motif du blocage
             </p>
             <p className="h-data-2 mt-1.5 font-normal text-brand">{c.blacklistReason || "Non précisé"}</p>

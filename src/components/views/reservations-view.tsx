@@ -40,8 +40,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, formatDateTime, daysBetween } from "@/lib/format";
-import { RESERVATION_STATUS, PAYMENT_STATUS, PAYMENT_METHOD, VEHICLE_STATUS, getBrandGradient } from "@/lib/constants";
+import { RESERVATION_STATUS, PAYMENT_STATUS, PAYMENT_METHOD, VEHICLE_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge, PaymentStatusBadge, PaymentMethodBadge } from "@/components/shared/badges";
+import { IndicatorIcon } from "@/components/shared/icon-tile";
+import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { InspectionFormDialog } from "@/components/views/inspection-form";
@@ -233,7 +235,7 @@ export function ReservationsView() {
                 key={k}
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5",
                   active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-muted/60"
                 )}
               >
@@ -249,12 +251,12 @@ export function ReservationsView() {
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Rechercher (référence, véhicule, client)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="ps-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -345,55 +347,58 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
     >
       <Card
         className={cn(
-          "cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]",
+          "cursor-pointer transition-colors hover:bg-muted/40",
           // Réservation toute récente : liseré rouge signature à gauche.
-          isNew && "border-brand-border/60 bg-brand-soft/20 border-l-[3px] border-l-brand"
+          isNew && "border-s-[3px] border-s-brand"
         )}
         onClick={onClick}
       >
-        <CardContent className="flex items-center gap-4 p-4">
-          {/* Véhicule avatar */}
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-white font-bold" style={{ background: getBrandGradient(r.vehicle.brand) }}>
-            {r.vehicle.brand.charAt(0)}{r.vehicle.model.charAt(0)}
+        <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+          {/* Miniature du véhicule — photo réelle, sinon tuile teintée
+              avec icône voiture (jamais d'initiales sur aplat sombre). */}
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted sm:h-16 sm:w-16">
+            <VehicleImage
+              vehicle={r.vehicle}
+              alt={`${r.vehicle.brand} ${r.vehicle.model}`}
+              className="h-full w-full object-cover"
+            />
           </div>
 
-          {/* Infos — QUI / QUOI / QUAND / COMBIEN, chacun à son niveau */}
+          {/* Infos — QUI / QUOI / QUAND, chacun à son niveau */}
           <div className="min-w-0 flex-1">
-            {/* N2 — le véhicule est la donnée principale ; N5 — statuts */}
+            {/* N2 — le véhicule est la donnée principale ; N5 — statut.
+                Règle « 2 badges max » : statut principal en badge, les
+                autres indicateurs (nouveau, paiement, signature) en icônes. */}
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
               <span className="plate-chip">{r.vehicle.plate}</span>
-              {isNew && (
-                <span className="status-chip h-badge tone-danger px-1.5 py-0.5 text-[10px]">
-                  <Sparkles className="h-2.5 w-2.5 shrink-0" /> Nouveau
-                </span>
-              )}
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
-              <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
+              {isNew && (
+                <IndicatorIcon icon={Sparkles} label="Nouvelle réservation (48 h)" tone="brand" />
+              )}
+              <IndicatorIcon
+                icon={r.paymentStatus === "paid" ? Wallet : r.paymentStatus === "partial" ? Clock : XCircle}
+                label={`Paiement : ${PAYMENT_STATUS[r.paymentStatus as keyof typeof PAYMENT_STATUS]?.label ?? r.paymentStatus}`}
+                tone={r.paymentStatus === "paid" ? "success" : r.paymentStatus === "partial" ? "warning" : "danger"}
+              />
+              {/* signedAt (date) est présent dans la liste, clientSignature
+                  (base64 ~22 Ko) est omise globalement — cf. lib/db.ts.
+                  La sign route pose signedAt ⇔ clientSignature ensemble. */}
+              {r.signedAt ? (
+                <IndicatorIcon icon={CheckCircle2} label="Contrat signé" tone="success" />
+              ) : (
+                <IndicatorIcon icon={PenLine} label="Signature attendue" tone="warning" />
+              )}
             </div>
             {/* N3 — le client, donnée principale secondaire */}
             <p className="h-data-2 mt-1 flex items-center gap-1.5 truncate">
               <User className="h-3 w-3 shrink-0 text-muted-foreground/70" />
               <span className="truncate">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</span>
             </p>
-            {/* N4/N6 — référence, période, durée, signature */}
+            {/* N4/N6 — référence, période, durée */}
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="h-ref">{r.reference}</span>
-              <span className="text-muted-foreground/50 hidden sm:inline">·</span>
-              <span className="h-meta tabular-nums">Location {formatDate(r.startDate)} → {formatDate(r.endDate)}</span>
-              <span className="h-data-2 tabular-nums text-ink-mute">{r.days} j</span>
-              {/* signedAt (date) est présent dans la liste, clientSignature
-                  (base64 ~22 Ko) est omise globalement — cf. lib/db.ts.
-                  La sign route pose signedAt ⇔ clientSignature ensemble. */}
-              {r.signedAt ? (
-                <span className="status-chip h-badge px-1.5 py-0.5 text-[10px] tone-success">
-                  <CheckCircle2 className="h-2.5 w-2.5 shrink-0" /> Contrat signé
-                </span>
-              ) : (
-                <span className="status-chip h-badge px-1.5 py-0.5 text-[10px] tone-warning">
-                  <PenLine className="h-2.5 w-2.5 shrink-0" /> Signature attendue
-                </span>
-              )}
+              <span className="h-meta tabular-nums">Du {formatDate(r.startDate)} au {formatDate(r.endDate)} · {r.days} j</span>
             </p>
             {/* N4 — date d'enregistrement : c'est elle qui distingue une
                 réservation nouvellement arrivée d'une réservation ancienne. */}
@@ -405,25 +410,26 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
             </p>
           </div>
 
-          {/* Montant — donnée financière principale */}
-          <div className="hidden shrink-0 text-right sm:block">
-            <p className="h-amount-lg">{formatMAD(r.totalTTC)}</p>
-            <p className="h-ref mt-0.5">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+          {/* Montant — donnée financière principale, visible aussi sur mobile,
+              HT / TVA en petit gris. */}
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <p className="h-amount-md sm:h-amount-lg sm:text-right">{formatMAD(r.totalTTC)}</p>
+            <p className="h-ref hidden sm:block">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+            {/* Contrat PDF quick access */}
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-9 w-9 text-muted-foreground hover:text-brand"
+              onClick={(e) => {
+                e.stopPropagation();
+                window.open(`/api/reservations/${r.id}/contract`, "_blank");
+              }}
+              title="Télécharger le contrat PDF"
+              aria-label="Télécharger le contrat PDF"
+            >
+              <FileText className="h-4 w-4" />
+            </Button>
           </div>
-          {/* Contrat PDF quick access */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-9 w-9 shrink-0 text-muted-foreground hover:text-primary hover:bg-primary/5"
-            onClick={(e) => {
-              e.stopPropagation();
-              window.open(`/api/reservations/${r.id}/contract`, "_blank");
-            }}
-            title="Télécharger le contrat PDF"
-          >
-            <FileText className="h-4 w-4" />
-          </Button>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
         </CardContent>
       </Card>
     </motion.div>
@@ -534,8 +540,12 @@ function ReservationDetailDialog({
               <Car className="h-3.5 w-3.5" /> Véhicule
             </div>
             <div className="mt-2 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg text-white font-bold" style={{ background: getBrandGradient(r.vehicle.brand) }}>
-                {r.vehicle.brand.charAt(0)}{r.vehicle.model.charAt(0)}
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                <VehicleImage
+                  vehicle={r.vehicle}
+                  alt={`${r.vehicle.brand} ${r.vehicle.model}`}
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div>
                 <p className="h-data-1">{r.vehicle.brand} {r.vehicle.model}</p>
@@ -796,12 +806,12 @@ function ReservationDetailDialog({
         {/* Actions selon statut */}
         <div className="flex flex-wrap gap-2">
           {r.status === "pending" && (
-            <Button size="sm" className="gap-1.5 bg-gradient-primary" onClick={() => onStatusChange("confirmed")}>
+            <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("confirmed")}>
               <CheckCircle2 className="h-3.5 w-3.5" /> Confirmer
             </Button>
           )}
           {r.status === "confirmed" && (
-            <Button size="sm" className="gap-1.5 bg-gradient-primary" onClick={() => onStatusChange("active")}>
+            <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("active")}>
               <CheckCircle2 className="h-3.5 w-3.5" /> Démarrer la location
             </Button>
           )}
@@ -833,7 +843,7 @@ function ReservationDetailDialog({
               "gap-1.5",
               r.signedAt
                 ? "border-success/30 text-success hover:bg-success/10"
-                : "bg-gradient-primary"
+                : ""
             )}
             onClick={() => setShowSignDialog(true)}
           >
@@ -1072,8 +1082,8 @@ function ReservationFormDialog({
             </div>
           </div>
 
-          {/* Dates */}
-          <div className="grid grid-cols-2 gap-3">
+          {/* Dates — une seule colonne sur mobile (champs pleine largeur) */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="startDate">Date de départ *</Label>
               <Input
@@ -1098,8 +1108,8 @@ function ReservationFormDialog({
             </div>
           </div>
 
-          {/* Statut + Paiement */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {/* Statut + Paiement — une colonne sur mobile */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="status">Statut</Label>
               <Select name="status" defaultValue={reservation?.status || "confirmed"}>
@@ -1177,7 +1187,7 @@ function ReservationFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+            <Button type="submit" disabled={saving}>
               {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Créer la réservation"}
             </Button>
           </DialogFooter>

@@ -1,22 +1,23 @@
 // Constantes partagées — libellés, tons sémantiques et icônes des statuts.
 //
 // Grammaire visuelle (une couleur = une réponse à « pourquoi c'est coloré ? ») :
-//   success (vert)   → disponible, payé, vérifié, terminé, confirmé
-//   info    (bleu)   → loué, en cours de location, planifié, entretien
-//   warning (ambre)  → en attente, partiel, intervention en cours, échéance proche
-//   danger  (rouge)  → impayé, annulé, hors service, retard, blacklist
+//   success (vert)   → Confirmée, Payée, Contrat signé, Disponible, KYC vérifié
+//   info    (bleu)   → En cours, Loué
+//   warning (orange) → En attente, Signature attendue, KYC en attente, Retour imminent
+//   danger  (rouge)  → Impayée, En retard, Blacklisté, Maintenance en retard
+//   neutral (gris)   → Terminée, Annulée
 //   admin   (violet) → obligation administrative / légale (vignette, assurance, CT)
-//   neutral (gris)   → terminé/archivé sans enjeu, contexte
 //
-// Les tons sont des classes `.tone-*` définies dans globals.css : fond très
-// léger + texte coloré + filet discret. Jamais de bloc saturé.
+// Les tons sont des classes `.tone-*` définies dans globals.css :
+// fond teinté + texte coloré + filet discret. Jamais de bloc saturé,
+// jamais la couleur seule (toujours pastille + texte).
 
 export const VEHICLE_STATUS = {
   available: { label: "Disponible", color: "tone-success", dot: "bg-success" },
   rented: { label: "Loué", color: "tone-info", dot: "bg-info" },
   maintenance: { label: "En maintenance", color: "tone-warning", dot: "bg-warning" },
   reserved: { label: "Réservé", color: "tone-neutral", dot: "bg-ink-mute" },
-  out_of_service: { label: "Hors service", color: "tone-danger", dot: "bg-brand" },
+  out_of_service: { label: "Hors service", color: "tone-danger", dot: "bg-danger" },
 } as const;
 
 export const RESERVATION_STATUS = {
@@ -24,7 +25,7 @@ export const RESERVATION_STATUS = {
   confirmed: { label: "Confirmée", color: "tone-success" },
   active: { label: "En cours", color: "tone-info" },
   completed: { label: "Terminée", color: "tone-neutral" },
-  cancelled: { label: "Annulée", color: "tone-danger" },
+  cancelled: { label: "Annulée", color: "tone-neutral" },
   no_show: { label: "No-show", color: "tone-warning" },
 } as const;
 
@@ -43,8 +44,8 @@ export const PAYMENT_METHOD = {
 
 export const MAINTENANCE_STATUS = {
   scheduled: { label: "Planifiée", color: "tone-info" },
-  in_progress: { label: "En cours", color: "tone-warning" },
-  completed: { label: "Terminée", color: "tone-success" },
+  in_progress: { label: "En cours", color: "tone-info" },
+  completed: { label: "Terminée", color: "tone-neutral" },
   cancelled: { label: "Annulée", color: "tone-neutral" },
 } as const;
 
@@ -96,28 +97,29 @@ export const CLIENT_KYC_STATUS = {
 // ============================================================
 // PALETTE DATA — catégories de véhicules
 // ------------------------------------------------------------
-// Couleurs modernes, lumineuses et distinctes : aucune teinte terreuse
-// (pas de marron, d'olive, de vert forêt ni de bleu marine). L'ordre est
+// Couleurs distinctes pilotées par les tokens de graphiques (--chart-*) :
+// aucune couleur codée en dur, clair et sombre suivent automatiquement.
+// L'ordre est
 // fixe et lié au nom de la catégorie : une catégorie garde la même
 // couleur d'un écran à l'autre et d'une session à l'autre.
 // ============================================================
 export const CATEGORY_COLORS: Record<string, string> = {
-  citadine: "#2563eb",   // blue
-  berline: "#c8101e",    // automotive red
-  suv: "#16a34a",        // green
-  premium: "#7c3aed",    // violet
-  economique: "#0891b2", // cyan
-  utilitaire: "#f59e0b", // amber
+  citadine: "var(--chart-1)",   // blue
+  berline: "var(--chart-2)",    // rouge de marque
+  suv: "var(--chart-3)",        // green
+  premium: "var(--chart-5)",    // violet
+  economique: "var(--chart-6)", // teal
+  utilitaire: "var(--chart-4)", // amber
 };
 
 // Repli : les 6 couleurs de la palette data, dans un ordre stable.
 export const DATA_PALETTE = [
-  "#2563eb", // blue
-  "#c8101e", // red
-  "#16a34a", // green
-  "#7c3aed", // violet
-  "#0891b2", // cyan
-  "#f59e0b", // amber
+  "var(--chart-1)", // blue
+  "var(--chart-2)", // red
+  "var(--chart-3)", // green
+  "var(--chart-5)", // violet
+  "var(--chart-6)", // teal
+  "var(--chart-4)", // amber
 ];
 
 const CATEGORY_ALIASES: Record<string, string> = {
@@ -152,14 +154,4 @@ export function getCategoryColor(name: string, fallbackIndex = 0): string {
   const key = normalizeKey(name);
   const canonical = CATEGORY_ALIASES[key] || key;
   return CATEGORY_COLORS[canonical] || DATA_PALETTE[fallbackIndex % DATA_PALETTE.length];
-}
-
-// Vignettes de substitution des véhicules — graphite neutre (jamais terreux),
-// avec une très légère variation de luminosité selon la marque.
-const BRAND_PLACEHOLDER_HUES = [220, 210, 200, 0, 220, 210];
-export function getBrandGradient(brand: string): string {
-  const hash = brand.split("").reduce((acc, c) => acc + c.charCodeAt(0), 0);
-  const hue = BRAND_PLACEHOLDER_HUES[hash % BRAND_PLACEHOLDER_HUES.length];
-  const lightness = 19 + (hash % 4) * 2; // 19 → 25 %
-  return `hsl(${hue}, 6%, ${lightness}%)`;
 }

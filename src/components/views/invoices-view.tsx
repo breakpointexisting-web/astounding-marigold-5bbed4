@@ -22,6 +22,7 @@ import {
   Banknote,
   FileSpreadsheet,
   Receipt,
+  XCircle,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -34,6 +35,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysBetween } from "@/lib/format";
 import { PAYMENT_STATUS, PAYMENT_METHOD } from "@/lib/constants";
+import { StatusBadge } from "@/components/shared/badges";
+import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 import { toast } from "@/lib/sonner-util";
 
 interface Invoice {
@@ -73,7 +76,7 @@ interface Invoice {
 const INVOICE_STATUS = {
   issued: { label: "Émise", color: "tone-info" },
   paid: { label: "Payée", color: "tone-success" },
-  cancelled: { label: "Annulée", color: "tone-danger" },
+  cancelled: { label: "Annulée", color: "tone-neutral" },
 } as const;
 
 const DEPOSIT_STATUS = {
@@ -187,22 +190,22 @@ export function InvoicesView() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <StatCard label="Total HT" value={formatMAD(stats.totalHT)} icon={Wallet} color="text-foreground" bg="bg-muted dark:bg-muted" />
-        <StatCard label="TVA collectée" value={formatMAD(stats.totalTVA)} icon={Percent} color="text-warning" bg="bg-warning/10" />
-        <StatCard label="Total TTC" value={formatMAD(stats.totalTTC)} icon={Banknote} color="text-success" bg="bg-success/10" />
-        <StatCard label="Impayées" value={String(stats.unpaid)} icon={Clock} color="text-brand" bg="bg-brand-soft" />
+        <StatCard label="Total HT" value={formatMAD(stats.totalHT)} icon={Wallet} tone="neutral" />
+        <StatCard label="TVA collectée" value={formatMAD(stats.totalTVA)} icon={Percent} tone="warning" />
+        <StatCard label="Total TTC" value={formatMAD(stats.totalTTC)} icon={Banknote} tone="success" />
+        <StatCard label="Impayées" value={String(stats.unpaid)} icon={Clock} tone="danger" />
       </div>
 
       {/* Filtres */}
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Rechercher (numéro, client, véhicule)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="ps-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -271,17 +274,15 @@ export function InvoicesView() {
   );
 }
 
-function StatCard({ label, value, icon: Icon, color, bg }: { label: string; value: string; icon: typeof Wallet; color: string; bg: string }) {
+function StatCard({ label, value, icon: Icon, tone }: { label: string; value: string; icon: typeof Wallet; tone: "neutral" | "success" | "warning" | "danger" }) {
   return (
     <Card className="p-4">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
           <p className="h-amount-lg mt-1.5 truncate">{value}</p>
         </div>
-        <div className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", bg)}>
-          <Icon className={cn("h-4 w-4", color)} />
-        </div>
+        <IconTile icon={Icon} tone={tone} />
       </div>
     </Card>
   );
@@ -292,28 +293,25 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]" onClick={onClick}>
-        <CardContent className="flex items-center gap-4 p-4">
-          {/* Icon */}
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-gradient-primary-soft dark:bg-accent/40">
-            <FileText className="h-5 w-5 text-primary" />
-          </div>
+      <Card className="cursor-pointer transition-colors hover:bg-muted/40" onClick={onClick}>
+        <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+          {/* IconTile */}
+          <IconTile icon={FileText} tone={i.paymentStatus === "unpaid" ? "danger" : "neutral"} className="h-12 w-12 sm:h-12 sm:w-12" />
 
-          {/* Infos — client d'abord, référence administrative discrète */}
+          {/* Infos — client d'abord, référence administrative discrète.
+              Règle « 2 badges max » : statut en badge, paiement en icône. */}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="h-data-1 truncate">{i.clientCompany || i.clientName}</span>
               {status && (
-                <span className={cn("status-chip h-badge", status.color)}>
-                  <span className="status-dot" />
-                  {status.label}
-                </span>
+                <StatusBadge tone={status.color.replace("tone-", "") as never} label={status.label} />
               )}
               {payStatus && (
-                <span className={cn("status-chip h-badge", payStatus.color)}>
-                  <span className="status-dot" />
-                  Paiement : {payStatus.label}
-                </span>
+                <IndicatorIcon
+                  icon={payStatus.color === "tone-success" ? CheckCircle2 : payStatus.color === "tone-warning" ? Clock : XCircle}
+                  label={`Paiement : ${payStatus.label}`}
+                  tone={payStatus.color.replace("tone-", "") as never}
+                />
               )}
             </div>
             <p className="h-ref mt-1">{i.number}</p>
@@ -325,10 +323,10 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
             </p>
           </div>
 
-          {/* Montant — TOTAL TTC prioritaire */}
-          <div className="hidden shrink-0 text-right sm:block">
-            <p className="h-amount-lg">{formatMAD(i.totalTTC)}</p>
-            <p className="h-ref mt-0.5">HT {formatMAD(i.subtotalHT)} + TVA {formatMAD(i.tvaAmount)}</p>
+          {/* Montant — TOTAL TTC prioritaire, visible aussi sur mobile */}
+          <div className="flex shrink-0 flex-col items-end">
+            <p className="h-amount-md sm:h-amount-lg">{formatMAD(i.totalTTC)}</p>
+            <p className="h-ref mt-0.5 hidden sm:block">HT {formatMAD(i.subtotalHT)} + TVA {formatMAD(i.tvaAmount)}</p>
           </div>
           <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
         </CardContent>
@@ -482,7 +480,7 @@ function InvoiceDetailDialog({
         <div className="flex flex-wrap gap-2">
           <Button
             size="sm"
-            className="gap-1.5 bg-gradient-primary"
+            className="gap-1.5"
             onClick={() => window.open(`/api/invoices/${i.id}/pdf`, "_blank")}
           >
             <Download className="h-3.5 w-3.5" /> Facture PDF
@@ -639,7 +637,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                   <div className="space-y-1 sm:col-span-2">
                     <Label className="text-[10px] uppercase">Qté</Label>
                     <Input
-                      type="number"
+                      type="number" inputMode="decimal"
                       value={l.quantity}
                       onChange={(e) => updateLine(idx, "quantity", parseInt(e.target.value) || 0)}
                       className="h-9 text-sm"
@@ -648,7 +646,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                   <div className="space-y-1 sm:col-span-2">
                     <Label className="text-[10px] uppercase">P.U. HT</Label>
                     <Input
-                      type="number"
+                      type="number" inputMode="decimal"
                       value={l.unitPriceHT}
                       onChange={(e) => updateLine(idx, "unitPriceHT", parseInt(e.target.value) || 0)}
                       className="h-9 text-sm"
@@ -725,7 +723,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving} className="gap-1.5 bg-gradient-primary">
+            <Button type="submit" disabled={saving} className="gap-1.5">
               {saving ? "Création..." : "Créer la facture"}
             </Button>
           </DialogFooter>

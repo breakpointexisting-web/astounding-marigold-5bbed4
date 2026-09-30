@@ -593,6 +593,8 @@ function ProfileDialog({
             <Input
               id="profile-email"
               type="email"
+              inputMode="email"
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ahmed@ahmed-red-cars.ma"

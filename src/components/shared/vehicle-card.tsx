@@ -49,7 +49,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
     <div
       onClick={onClick}
       className={cn(
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.18)]",
+        "group relative cursor-pointer overflow-hidden rounded-xl border bg-card transition-colors hover:border-foreground/25",
         "flex flex-col"
       )}
     >
@@ -63,7 +63,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         />
         {/* Statut — niveau 5 : pastille sémantique */}
         <div className="absolute left-3 top-3">
-          <span className={cn("status-chip h-badge bg-white/95 shadow-sm backdrop-blur", status.color)}>
+          <span className={cn("status-chip h-badge backdrop-blur", status.color)}>
             <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
             {status.label}
           </span>

@@ -9,6 +9,7 @@ import {
   MAINTENANCE_FAMILY_TONE,
   type MaintenanceFamily,
 } from "@/lib/constants";
+import type { StatusTone } from "@/components/shared/icon-tile";
 import {
   Droplet,
   FlaskConical,
@@ -22,11 +23,40 @@ import {
 } from "lucide-react";
 
 /* ============================================================
-   Pastilles sémantiques — une seule grammaire visuelle :
-   fond très léger + texte coloré + filet discret (+ point ou
-   icône). Jamais de gros blocs saturés.
+   STATUS BADGE — composant unique de statut.
+   Toujours : pastille (point) + texte, jamais la couleur seule.
+
+   Mapping sémantique (cf. constants.ts) :
+     Vert   : Confirmée, Payée, Contrat signé, Disponible, KYC vérifié
+     Bleu   : En cours, Loué
+     Orange : En attente, Signature attendue, KYC en attente, Retour imminent
+     Rouge  : Impayée, En retard, Blacklisté, Maintenance en retard
+     Gris   : Terminée, Annulée
    ============================================================ */
 
+export function StatusBadge({
+  tone,
+  label,
+  dot = true,
+  icon: Icon,
+  className,
+}: {
+  tone: StatusTone;
+  label: string;
+  dot?: boolean;
+  icon?: React.ComponentType<{ className?: string }>;
+  className?: string;
+}) {
+  return (
+    <span className={cn("status-chip h-badge", `tone-${tone}`, className)}>
+      {Icon ? <Icon className="h-3 w-3 shrink-0" /> : dot ? <span className="status-dot" /> : null}
+      {label}
+    </span>
+  );
+}
+
+/* Compatibilité : les vues existantes appellent StatusChip avec un
+   tone déjà résolu ("tone-success", …) — même rendu que StatusBadge. */
 export function StatusChip({
   tone,
   label,
@@ -51,13 +81,13 @@ export function StatusChip({
 export function ReservationStatusBadge({ status }: { status: keyof typeof RESERVATION_STATUS }) {
   const s = RESERVATION_STATUS[status];
   if (!s) return null;
-  return <StatusChip tone={s.color} label={s.label} />;
+  return <StatusBadge tone={s.color.replace("tone-", "") as StatusTone} label={s.label} />;
 }
 
 export function PaymentStatusBadge({ status }: { status: keyof typeof PAYMENT_STATUS }) {
   const s = PAYMENT_STATUS[status];
   if (!s) return null;
-  return <StatusChip tone={s.color} label={s.label} dot={status === "unpaid"} />;
+  return <StatusBadge tone={s.color.replace("tone-", "") as StatusTone} label={s.label} dot={status === "unpaid"} />;
 }
 
 export function PaymentMethodBadge({ method }: { method?: keyof typeof PAYMENT_METHOD | null }) {
