@@ -211,7 +211,7 @@ export function ClientsView() {
             );
           })}
           {clients.some((c) => c.blacklisted) && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-border bg-brand-soft px-3 py-1.5 text-xs font-medium text-brand">
+            <span className="inline-flex items-center gap-2 rounded-full border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive">
               <Ban className="h-3 w-3" /> Blacklistés
               <span className="font-semibold">{clients.filter((c) => c.blacklisted).length}</span>
             </span>
@@ -299,7 +299,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
             <div
               className={cn(
                 "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                c.blacklisted ? "bg-brand text-brand-foreground" : avatarTintClass(c.id || name || "")
+                c.blacklisted ? "bg-danger text-danger-foreground" : avatarTintClass(c.id || name || "")
               )}
               aria-hidden="true"
             >
@@ -384,7 +384,7 @@ function ClientDetailDialog({
           <div className="flex items-start gap-3">
             <div className={cn(
               "flex h-12 w-12 items-center justify-center rounded-full text-base font-bold",
-              c.blacklisted ? "bg-brand text-brand-foreground" : avatarTintClass(c.id || name || "")
+              c.blacklisted ? "bg-danger text-danger-foreground" : avatarTintClass(c.id || name || "")
             )}>
               {isCompany
                 ? (c.companyName || "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()
@@ -426,11 +426,11 @@ function ClientDetailDialog({
 
         {/* Blacklist reason */}
         {c.blacklisted && c.blacklistReason && (
-          <div className="rounded-lg border border-brand-border bg-brand-soft p-3 dark:border-brand/40 dark:bg-brand-soft/30">
-            <p className="h-eyebrow flex items-center gap-1.5 text-brand">
+          <div className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 dark:border-destructive/30 dark:bg-destructive/15">
+            <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
               <Ban className="h-3.5 w-3.5" /> Motif du blacklist
             </p>
-            <p className="h-data-2 mt-1.5 font-normal text-brand">{c.blacklistReason}</p>
+            <p className="h-data-2 mt-1.5 font-normal text-destructive">{c.blacklistReason}</p>
           </div>
         )}
 
@@ -717,7 +717,7 @@ function ClientFormDialog({
               id="nationality"
               name="nationality"
               defaultValue={client?.nationality || "Marocaine"}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm"
+              className="flex h-10 w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm"
             >
               <option value="Marocaine">Marocaine</option>
               <option value="Française">Française</option>

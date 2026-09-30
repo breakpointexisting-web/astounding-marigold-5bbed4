@@ -8,7 +8,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       data-slot="input"
       className={cn(
         "file:text-foreground placeholder:text-muted-foreground/70 selection:bg-brand/20 selection:text-foreground",
-        "flex h-9 w-full min-w-0 rounded-lg border border-input bg-background px-3 py-1 text-sm",
+        "flex h-9 w-full min-w-0 rounded-lg border border-input bg-secondary px-3 py-1 text-sm",
         "shadow-xs transition-all duration-150 outline-none",
         "hover:border-foreground/30",
         "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",

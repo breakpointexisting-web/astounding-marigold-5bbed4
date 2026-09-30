@@ -185,7 +185,7 @@ export function NotificationsMenu({
         >
           <Bell className="h-4 w-4" />
           {unreadCount > 0 ? (
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold tabular-nums text-brand-foreground ring-2 ring-card">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-info px-1 text-[10px] font-bold tabular-nums text-info-foreground ring-2 ring-card">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
           ) : (
@@ -294,7 +294,7 @@ export function NotificationsMenu({
               : "—"}
           </span>
           <button
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand transition-colors hover:text-brand/80"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-info transition-colors hover:text-info/80"
             onClick={() => { setOpen(false); onNavigate?.("reservations"); }}
           >
             Voir les réservations <ChevronRight className="h-3 w-3" />
@@ -350,7 +350,7 @@ function NotificationRow({
       onClick={() => onSelect(n)}
       className={cn(
         "flex w-full gap-3 rounded-lg border border-transparent px-2 py-2.5 text-left transition-colors hover:border-border/60 hover:bg-muted/50",
-        unread && "bg-brand-soft/40"
+        unread && "bg-info/5"
       )}
     >
       <span
@@ -367,7 +367,7 @@ function NotificationRow({
           <span className={cn("h-data-2 truncate", unread && "font-semibold text-ink")}>
             {n.title}
           </span>
-          {unread && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" />}
+          {unread && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-info" />}
         </span>
         <span className="mt-0.5 flex items-center gap-1.5">
           <span className="h-data-1 truncate text-[13px]">{n.subject}</span>

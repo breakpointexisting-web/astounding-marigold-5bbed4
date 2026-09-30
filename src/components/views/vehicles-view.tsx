@@ -533,7 +533,7 @@ function VehicleDetailDialog({
                 <div className="flex items-center justify-between">
                   <p className="h-eyebrow">Tarification journalière</p>
                   {vehicle.priceDay != null && (
-                    <span className="status-chip h-badge bg-brand-soft text-brand">Prix spécifique au véhicule</span>
+                    <span className="status-chip h-badge tone-info">Prix spécifique au véhicule</span>
                   )}
                 </div>
                 <div className="mt-1.5 flex items-baseline gap-2">
@@ -544,12 +544,12 @@ function VehicleDetailDialog({
                   <p className="h-ref mt-1">Tarif catégorie {vehicle.category.name} : {formatMAD(vehicle.category.basePriceDay)} — remplacé par ce tarif spécifique.</p>
                 )}
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded bg-background/60 p-2 dark:bg-card/40">
+                  <div className="rounded bg-secondary/60 p-2 dark:bg-card/40">
                     <span className="h-meta">3-6 jours : </span>
                     <span className="h-amount-sm">{formatMAD(vehicle.price3to6Days ?? vehicle.category.price3to6Days)}</span>
                     {vehicle.price3to6Days != null && <span className="h-ref ml-1">(spécifique)</span>}
                   </div>
-                  <div className="rounded bg-background/60 p-2 dark:bg-card/40">
+                  <div className="rounded bg-secondary/60 p-2 dark:bg-card/40">
                     <span className="h-meta">7+ jours : </span>
                     <span className="h-amount-sm">{formatMAD(vehicle.price7plusDays ?? vehicle.category.price7plusDays)}</span>
                     {vehicle.price7plusDays != null && <span className="h-ref ml-1">(spécifique)</span>}
@@ -711,17 +711,17 @@ function VehicleDetailDialog({
                   <FlaskConical className="h-4 w-4" /> Suivi AdBlue (par kilométrage)
                 </h4>
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
-                  <div className="rounded-md border border-info/25 bg-white p-3 dark:border-info/30 dark:bg-card">
+                  <div className="rounded-md border border-info/25 bg-card p-3 dark:border-info/30">
                     <p className="h-eyebrow">Dernier remplissage</p>
                     <p className="h-amount-md mt-1 tabular-nums">{vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.lastAdBlueFillMileage)} km` : "—"}</p>
                   </div>
-                  <div className="rounded-md border border-info/25 bg-white p-3 dark:border-info/30 dark:bg-card">
+                  <div className="rounded-md border border-info/25 bg-card p-3 dark:border-info/30">
                     <p className="h-eyebrow">Intervalle configuré</p>
                     <p className="h-amount-md mt-1 tabular-nums text-info">
                       {vehicle.adBlueIntervalKm ? `${formatNumber(vehicle.adBlueIntervalKm)} km` : "10 000 km"}
                     </p>
                   </div>
-                  <div className="rounded-md border border-info/25 bg-white p-3 dark:border-info/30 dark:bg-card">
+                  <div className="rounded-md border border-info/25 bg-card p-3 dark:border-info/30">
                     <p className="h-eyebrow">Km parcourus</p>
                     <p className="h-amount-md mt-1 tabular-nums">
                       {vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.mileage - vehicle.lastAdBlueFillMileage)} km` : "—"}
@@ -730,7 +730,7 @@ function VehicleDetailDialog({
                   <div className={cn(
                     "rounded-md border p-3",
                     vehicle.lastAdBlueFillMileage && (vehicle.mileage - vehicle.lastAdBlueFillMileage) >= (vehicle.adBlueIntervalKm || 10000)
-                      ? "border-brand-border bg-brand-soft dark:border-brand/40 dark:bg-brand-soft/30"
+                      ? "border-destructive/30 bg-destructive/10 dark:border-destructive/30 dark:bg-destructive/15"
                       : vehicle.lastAdBlueFillMileage && ((vehicle.adBlueIntervalKm || 10000) - (vehicle.mileage - vehicle.lastAdBlueFillMileage)) <= 500
                       ? "border-warning/30 bg-warning/10 dark:border-warning/30 dark:bg-warning/15"
                       : "border-success/25 bg-success/10 dark:border-success/30 dark:bg-success/15"
@@ -745,7 +745,7 @@ function VehicleDetailDialog({
                       return (
                         <p className={cn(
                           "mt-1 text-sm font-bold",
-                          isOverdue ? "text-brand" : isSoon ? "text-warning" : "text-success"
+                          isOverdue ? "text-destructive" : isSoon ? "text-warning" : "text-success"
                         )}>
                           {vehicle.lastAdBlueFillMileage
                             ? isOverdue
@@ -1100,7 +1100,7 @@ function VehicleFormDialog({
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="hasAdBlue" className="text-xs">AdBlue actif</Label>
-                <select id="hasAdBlue" name="hasAdBlue" className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
+                <select id="hasAdBlue" name="hasAdBlue" className="flex h-9 w-full rounded-md border border-input bg-secondary px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
                   <option value="false">Non</option>
                   <option value="true">Oui</option>
                 </select>
@@ -1340,11 +1340,11 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <div className="rounded-lg border border-border p-2.5 sm:p-3">
           <p className="text-[10px] uppercase text-muted-foreground">Total dépenses HT</p>
-          <p className="mt-1 text-lg font-bold text-brand">{formatMAD(stats.totalHT)}</p>
+          <p className="mt-1 text-lg font-bold">{formatMAD(stats.totalHT)}</p>
         </div>
         <div className="rounded-lg border border-border p-3">
           <p className="text-[10px] uppercase text-muted-foreground">Total TTC</p>
-          <p className="mt-1 text-lg font-bold text-brand">{formatMAD(stats.totalTTC)}</p>
+          <p className="mt-1 text-lg font-bold">{formatMAD(stats.totalTTC)}</p>
         </div>
         <div className="rounded-lg border border-border p-3">
           <p className="text-[10px] uppercase text-muted-foreground">Nombre</p>
@@ -1354,7 +1354,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
 
       <div className="flex items-center justify-between">
         <h4 className="flex items-center gap-2 text-sm font-medium">
-          <TrendingDown className="h-4 w-4 text-brand" /> Dépenses ({expenses.length})
+          <TrendingDown className="h-4 w-4 text-muted-foreground" /> Dépenses ({expenses.length})
         </h4>
         <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5">
           <Plus className="h-3.5 w-3.5" /> Ajouter
@@ -1366,7 +1366,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="exp-type">Type</Label>
-              <select id="exp-type" name="type" className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" defaultValue="fuel">
+              <select id="exp-type" name="type" className="flex h-9 w-full rounded-md border border-input bg-secondary px-3 text-sm" defaultValue="fuel">
                 {Object.entries(EXPENSE_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
             </div>
@@ -1388,7 +1388,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="exp-tva">Taux TVA</Label>
-              <select id="exp-tva" name="tvaRate" className="flex h-9 w-full rounded-md border border-input bg-background px-3 text-sm" defaultValue="0.2">
+              <select id="exp-tva" name="tvaRate" className="flex h-9 w-full rounded-md border border-input bg-secondary px-3 text-sm" defaultValue="0.2">
                 <option value="0.2">20%</option>
                 <option value="0.14">14%</option>
                 <option value="0.1">10%</option>
@@ -1418,8 +1418,8 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
             const type = EXPENSE_TYPES[e.type as keyof typeof EXPENSE_TYPES];
             return (
               <div className="flex items-center gap-3 rounded-lg border border-border/60 p-3 hover:bg-muted/40">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft">
-                  {type && <type.icon className="h-4 w-4 text-brand" />}
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-tint">
+                  {type && <type.icon className="h-4 w-4 text-neutral-status" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{e.title}</p>
@@ -1429,10 +1429,10 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
                   {e.description && <p className="mt-0.5 text-[11px] text-muted-foreground">{e.description}</p>}
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-sm font-semibold text-brand">{formatMAD(e.amountTTC)}</p>
+                  <p className="text-sm font-semibold">{formatMAD(e.amountTTC)}</p>
                   <p className="text-[10px] text-muted-foreground">HT {formatMAD(e.amountHT)} + TVA {formatMAD(e.tvaAmount)}</p>
                 </div>
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-brand" onClick={() => handleDelete(e.id)}>
+                <Button variant="ghost" size="icon" className="h-7 w-7 text-danger hover:bg-danger-soft" onClick={() => handleDelete(e.id)}>
                   <Trash2 className="h-3.5 w-3.5" />
                 </Button>
               </div>

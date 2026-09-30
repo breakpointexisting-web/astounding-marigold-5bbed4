@@ -192,8 +192,8 @@ export function MaintenanceView() {
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
         <StatCard label="Planifiées" value={stats.scheduled} icon={Clock} tone="info" />
-        <StatCard label="En cours" value={stats.inProgress} icon={Wrench} tone="info" />
-        <StatCard label="Terminées" value={stats.completed} icon={CheckCircle2} tone="neutral" />
+        <StatCard label="En cours" value={stats.inProgress} icon={Wrench} tone="warning" />
+        <StatCard label="Terminées" value={stats.completed} icon={CheckCircle2} tone="success" />
         <StatCard label="En retard" value={stats.overdue} icon={AlertTriangle} tone="danger" />
       </div>
 
@@ -330,7 +330,7 @@ export function MaintenanceView() {
   );
 }
 
-function StatCard({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof Wrench; tone: "info" | "neutral" | "danger" }) {
+function StatCard({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof Wrench; tone: "info" | "warning" | "success" | "danger" }) {
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between gap-2">

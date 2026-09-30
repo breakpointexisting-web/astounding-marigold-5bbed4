@@ -247,7 +247,7 @@ function UsersTab() {
                   size={40}
                   className={cn(
                     "text-sm",
-                    user.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+                    user.active ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
                   )}
                 />
                 <div className="min-w-0 flex-1">
@@ -270,7 +270,7 @@ function UsersTab() {
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingUser(user); setShowForm(true); }}>
                     <Pencil className="h-3.5 w-3.5" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-brand" onClick={() => handleDelete(user.id)}>
+                  <Button variant="ghost" size="icon" className="h-8 w-8 text-danger hover:bg-danger-soft" onClick={() => handleDelete(user.id)}>
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
@@ -408,8 +408,8 @@ function BackupTab() {
       <Card>
         <CardHeader className="flex flex-col items-start gap-3 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-              <Database className="h-4 w-4 text-primary" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info/10">
+              <Database className="h-4 w-4 text-info" />
             </div>
             <div>
               <CardTitle className="text-base">Sauvegardes de la base de données</CardTitle>

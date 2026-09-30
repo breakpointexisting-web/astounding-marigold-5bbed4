@@ -131,7 +131,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
           </div>
           <div className="h-ref text-right">
             {vehicle.priceDay != null ? (
-              <span className="status-chip h-badge bg-brand-soft text-brand">Prix spécifique</span>
+              <span className="status-chip h-badge tone-info">Prix spécifique</span>
             ) : (
               <>+TVA 20%</>
             )}
