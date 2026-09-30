@@ -170,6 +170,13 @@ export function NotificationsMenu({
           variant="ghost"
           size="icon"
           className={cn("relative", className)}
+          title={
+            unreadCount > 0
+              ? `${unreadCount} nouvel(le)s événement(s)`
+              : items.length > 0
+                ? `${items.length} élément(s) en cours`
+                : "Aucune notification"
+          }
           aria-label={
             unreadCount > 0
               ? `Notifications — ${unreadCount} nouvelle(s)`
@@ -177,10 +184,16 @@ export function NotificationsMenu({
           }
         >
           <Bell className="h-4 w-4" />
-          {unreadCount > 0 && (
+          {unreadCount > 0 ? (
             <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold tabular-nums text-brand-foreground ring-2 ring-card">
               {unreadCount > 9 ? "9+" : unreadCount}
             </span>
+          ) : (
+            // Tout est lu mais des dossiers restent ouverts : point discret,
+            // la cloche ne paraît jamais « vide » quand il reste du travail.
+            items.length > 0 && (
+              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground/60" />
+            )
           )}
         </Button>
       </PopoverTrigger>
