@@ -22,8 +22,19 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // `select` explicite : la photo de profil (`avatarUrl`, data URL) ne doit
+    // jamais transiter ici — elle est servie par /api/users/[id]/avatar.
     const user = await db.user.findUnique({
       where: { email: email.toLowerCase() },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        password: true,
+        role: true,
+        agency: true,
+        active: true,
+      },
     });
 
     if (!user || !user.active) {
@@ -45,6 +56,7 @@ export async function POST(req: NextRequest) {
     await db.user.update({
       where: { id: user.id },
       data: { lastLoginAt: new Date() },
+      select: { id: true },
     });
 
     // Jeton de session signé (HMAC-SHA256) — infalsifiable et expirable

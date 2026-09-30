@@ -21,8 +21,18 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
+        // `select` explicite : jamais la photo de profil (`avatarUrl`) ici.
         const user = await db.user.findUnique({
           where: { email: credentials.email.toLowerCase() },
+          select: {
+            id: true,
+            email: true,
+            name: true,
+            password: true,
+            role: true,
+            agency: true,
+            active: true,
+          },
         });
 
         if (!user || !user.active) {
@@ -38,6 +48,7 @@ export const authOptions: NextAuthOptions = {
         await db.user.update({
           where: { id: user.id },
           data: { lastLoginAt: new Date() },
+          select: { id: true },
         });
 
         return {

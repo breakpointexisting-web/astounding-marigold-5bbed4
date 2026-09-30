@@ -10,7 +10,9 @@ export async function GET(req: NextRequest) {
   if (!auth.ok) return auth.response;
   const users = await db.user.findMany({
     orderBy: { createdAt: "desc" },
-    select: { id: true, email: true, name: true, role: true, agency: true, active: true, lastLoginAt: true, createdAt: true },
+    // `updatedAt` versionne l'URL de la photo (/api/users/<id>/avatar?v=…) ;
+    // `avatarUrl` (data URL) n'est jamais renvoyé dans cette liste.
+    select: { id: true, email: true, name: true, role: true, agency: true, active: true, lastLoginAt: true, createdAt: true, updatedAt: true },
   });
   return NextResponse.json(users);
 }

@@ -9,7 +9,9 @@ import { InvoicesView } from "@/components/views/invoices-view";
 import { MaintenanceView } from "@/components/views/maintenance-view";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { NotificationsMenu } from "@/components/shared/notifications-menu";
+import { UserMenu, type MenuUser } from "@/components/shared/user-menu";
 import { Toaster } from "@/components/ui/sonner";
+import { toast } from "@/lib/sonner-util";
 import { cn } from "@/lib/utils";
 import { buildNotifications, NEW_RESERVATION_WINDOW_DAYS } from "@/lib/notifications";
 import * as M from "./mock-data";
@@ -102,6 +104,18 @@ function demoNotifications() {
     generatedAt: now.toISOString(),
   };
 }
+/** Compte fictif du menu utilisateur (aperçu : aucune session réelle). */
+const DEMO_USER: MenuUser = {
+  id: "demo-admin",
+  email: "ahmed@ahmed-red-cars.ma",
+  name: "Ahmed Bennani",
+  role: "admin",
+  agency: "Casablanca",
+  lastLoginAt: new Date(Date.now() - 3 * HOUR).toISOString(),
+  createdAt: new Date(Date.now() - 400 * 24 * HOUR).toISOString(),
+  updatedAt: new Date(Date.now() - 3 * HOUR).toISOString(),
+};
+
 function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> {
   const url = typeof input === "string" ? input : (input as { url: string }).url;
   const u = new URL(url, "http://localhost");
@@ -110,8 +124,16 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
 
   // Toute mutation : on simule un succès (l'aperçu est en lecture seule).
   if (init?.method && init.method !== "GET") {
+    // Profil : on renvoie la forme réelle pour que le menu utilisateur se
+    // comporte comme en production (toasts, rafraîchissement du bandeau).
+    if (p === "/api/profile") return Promise.resolve(okJson({ user: DEMO_USER, hasAvatar: false }));
+    if (p === "/api/profile/avatar") {
+      return Promise.resolve(okJson({ user: DEMO_USER, hasAvatar: init.method === "POST" }));
+    }
     return Promise.resolve(okJson({ ok: true }));
   }
+
+  if (p === "/api/profile") return Promise.resolve(okJson({ user: DEMO_USER, hasAvatar: false }));
 
   if (p === "/api/dashboard") return Promise.resolve(okJson(DEMO_DASHBOARD));
   if (p === "/api/notifications") return Promise.resolve(okJson(demoNotifications()));
@@ -228,6 +250,11 @@ export default function DemoPage() {
             {/* Centre de notifications — nouvelles réservations en tête */}
             <NotificationsMenu onNavigate={(t) => setTab(t as TabId)} />
             <ThemeToggle />
+            {/* Menu utilisateur : identité, profil, mot de passe, déconnexion */}
+            <UserMenu
+              user={DEMO_USER}
+              onSignedOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })}
+            />
           </div>
         </div>
         <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 scrollbar-thin lg:px-6">
