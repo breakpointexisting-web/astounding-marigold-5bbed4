@@ -12,13 +12,13 @@ const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"),
 
 describe("système de couleurs sémantique", () => {
   it("fixe les surfaces premium demandées dans la source de vérité", () => {
-    expect(globalStyles).toContain("--paper: #faf9f6");
-    expect(globalStyles).toContain("--paper-raised: #ffffff");
-    expect(globalStyles).toContain("--paper-deep: #f3f0ea");
-    expect(globalStyles).toContain("--border: #e5e3e0");
-    expect(globalStyles).toContain("--ink: #171717");
-    expect(globalStyles).toContain("--muted-foreground: #6b6b6b");
-    expect(globalStyles).toContain("--brand: #ad302c");
+    expect(globalStyles).toContain("--paper: #EFEDF2");
+    expect(globalStyles).toContain("--paper-raised: #FFFFFF");
+    expect(globalStyles).toContain("--paper-deep: #F8F7FA");
+    expect(globalStyles).toContain("--border: #DDDCE1");
+    expect(globalStyles).toContain("--ink: #17171A");
+    expect(globalStyles).toContain("--muted-foreground: #69676D");
+    expect(globalStyles).toContain("--brand: #B5122B");
   });
   it("conserve les quatre états de la flotte immédiatement lisibles", () => {
     expect(VEHICLE_STATUS.available.color).toBe("tone-success");
