@@ -5,22 +5,33 @@
  * détail d'une réservation.
  *
  * Le portail est 100% MANUEL : ce panneau ne fait que PRÉPARER la saisie.
- * Chaque champ dispose d'un bouton « Copier », un bouton ouvre le portail
+ * Chaque champ dispose d'un bouton « Copier » (plus un « Tout copier » qui
+ * reprend l'ordre du formulaire du portail), un bouton ouvre le portail
  * officiel dans un nouvel onglet, et l'utilisateur recopie ensuite la
  * référence du portail et confirme lui-même le statut.
  * Aucun identifiant de portail, aucun code de validation (envoyé par email
  * par le portail) n'est demandé ni stocké ici.
+ *
+ * Mises en forme imposées par le portail, appliquées à la COPIE :
+ *   - nom et prénom  → MAJUSCULES sans accents ;
+ *   - numéro de pièce → MAJUSCULES ;
+ *   - GSM            → format national marocain 10 chiffres (06/07…),
+ *                      à l'affichage comme à la copie.
+ * La base n'est jamais modifiée : un numéro inexploitable est signalé et
+ * doit être corrigé dans la fiche client.
  */
 
 import { useCallback, useEffect, useState } from "react";
 import {
   Copy,
   Check,
+  CopyCheck,
   ExternalLink,
   ShieldAlert,
   Info,
   Loader2,
   RefreshCw,
+  AlertCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -38,7 +49,8 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { cn } from "@/lib/utils";
-import { formatDate } from "@/lib/format";
+import { formatDate, toUpperNoAccents } from "@/lib/format";
+import { toMoroccanNationalPhone } from "@/lib/phone";
 import { toast } from "@/lib/sonner-util";
 import { useI18n } from "@/lib/i18n";
 import {
@@ -80,19 +92,35 @@ interface PrefillData {
   canChangeStatus: boolean;
 }
 
-function CopyField({
-  label,
-  value,
-  copyLabel,
-}: {
+/**
+ * Champ du formulaire du portail.
+ * `value` est ce qui s'affiche, `copyValue` ce qui part dans le
+ * presse-papiers (mise en forme exigée par le portail).
+ */
+interface PortalField {
+  key: string;
   label: string;
   value: string;
+  copyValue: string;
+  /** Valeur inexploitable : à corriger dans la fiche client. */
+  error?: string;
+  /** Lien de correction (fiche client). */
+  fixHref?: string;
+  fixLabel?: string;
+}
+
+function CopyField({
+  field,
+  copyLabel,
+}: {
+  field: PortalField;
   copyLabel: string;
 }) {
   const [copied, setCopied] = useState(false);
+  const invalid = Boolean(field.error);
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(field.copyValue);
       setCopied(true);
       toast("Copié");
       setTimeout(() => setCopied(false), 1500);
@@ -101,10 +129,39 @@ function CopyField({
     }
   };
   return (
-    <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
+    <div
+      className={cn(
+        "flex items-center gap-2 rounded-lg border bg-card px-3 py-2",
+        invalid ? "border-destructive/40 bg-destructive/5" : "border-border"
+      )}
+    >
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
-        <p className="truncate text-sm font-medium">{value || "—"}</p>
+        {/* Libellé en minuscules — plus lisible que des capitales espacées. */}
+        <p className="text-[11px] normal-case tracking-normal text-muted-foreground">{field.label}</p>
+        <p
+          className={cn(
+            "truncate text-sm font-medium",
+            invalid && "text-destructive"
+          )}
+        >
+          {field.value || "—"}
+        </p>
+        {invalid && (
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-destructive">
+            <AlertCircle className="h-3 w-3 shrink-0" />
+            <span>{field.error}</span>
+            {field.fixHref && (
+              <a
+                href={field.fixHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium underline underline-offset-2"
+              >
+                {field.fixLabel}
+              </a>
+            )}
+          </p>
+        )}
       </div>
       <Button
         type="button"
@@ -112,9 +169,9 @@ function CopyField({
         variant="ghost"
         className="h-8 w-8 shrink-0"
         onClick={copy}
-        disabled={!value}
-        aria-label={`${copyLabel} — ${label}`}
-        title={copyLabel}
+        disabled={!field.copyValue}
+        aria-label={`${copyLabel} — ${field.label}`}
+        title={field.copyValue ? `${copyLabel} : ${field.copyValue}` : copyLabel}
       >
         {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
       </Button>
@@ -129,6 +186,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [refInput, setRefInput] = useState("");
+  const [copiedAll, setCopiedAll] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<{ declarationId: string; to: PreDeclarationStatus } | null>(null);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
@@ -173,29 +231,132 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   const portalUrl = data.settings?.portalUrl || TASRIH_PORTAL_URL;
   const copyLabel = ar ? "نسخ" : "Copier";
 
-  const fields: { label: string; value: string }[] = [
-    { label: ar ? "بداية الفترة" : "Début de période", value: formatDate(p.periodStart) },
-    { label: ar ? "نهاية الفترة" : "Fin de période", value: formatDate(p.periodEnd) },
-    { label: ar ? "رقم اللوحة" : "Plaque", value: p.plate },
-    { label: ar ? "الاسم" : "Prénom (FR)", value: p.firstName },
-    { label: ar ? "النسب" : "Nom (FR)", value: p.lastName },
+  // Fiche du client de la réservation (lien de correction des données).
+  const clientId: string | undefined = data.reservation?.clientId || data.reservation?.client?.id;
+  const clientHref = clientId ? `/?tab=clients&client=${clientId}` : undefined;
+  const clientFixLabel = ar ? "فتح بطاقة العميل" : "Ouvrir la fiche client";
+
+  // GSM : format national marocain (06/07…, 10 chiffres) à l'affichage ET à
+  // la copie ; « 212… » et « 6… » sont convertis. Aucun écrit en base.
+  const gsmNational = toMoroccanNationalPhone(p.gsm);
+  const gsmInvalid = !gsmNational;
+
+  // Prénom / nom : la fiche client stocke firstName = prénom, lastName = nom
+  // (formulaire Clients). On garde strictement cette correspondance, sans
+  // inversion, et on copie en MAJUSCULES sans accents.
+  const firstName = String(p.firstName || "");
+  const lastName = String(p.lastName || "");
+
+  const plain = (value: unknown) => String(value ?? "");
+
+  // Ordre du formulaire du portail — utilisé par les cartes ET « Tout copier ».
+  const fields: PortalField[] = [
     {
+      key: "periodStart",
+      label: ar ? "بداية الفترة" : "Début de période",
+      value: formatDate(p.periodStart),
+      copyValue: formatDate(p.periodStart),
+    },
+    {
+      key: "periodEnd",
+      label: ar ? "نهاية الفترة" : "Fin de période",
+      value: formatDate(p.periodEnd),
+      copyValue: formatDate(p.periodEnd),
+    },
+    {
+      key: "plate",
+      label: ar ? "رقم اللوحة" : "Plaque",
+      value: plain(p.plate),
+      copyValue: plain(p.plate).toUpperCase(),
+    },
+    {
+      key: "firstName",
+      label: ar ? "الاسم" : "Prénom (FR)",
+      value: firstName,
+      copyValue: toUpperNoAccents(firstName),
+    },
+    {
+      key: "lastName",
+      label: ar ? "النسب" : "Nom (FR)",
+      value: lastName,
+      copyValue: toUpperNoAccents(lastName),
+    },
+    {
+      key: "idType",
       label: ar ? "نوع الوثيقة" : "Type de pièce d'identité",
       value: p.idType === "cin" ? "CNIE" : p.idType === "passport" ? "Passeport" : "",
+      copyValue: p.idType === "cin" ? "CNIE" : p.idType === "passport" ? "Passeport" : "",
     },
-    { label: ar ? "رقم الوثيقة" : "Numéro de pièce", value: p.idNumber },
-    { label: "Email", value: p.email },
-    { label: "GSM", value: p.gsm },
+    {
+      key: "idNumber",
+      label: ar ? "رقم الوثيقة" : "Numéro de pièce",
+      value: plain(p.idNumber),
+      copyValue: plain(p.idNumber).toUpperCase().replace(/\s+/g, ""),
+    },
+    { key: "email", label: "Email", value: plain(p.email), copyValue: plain(p.email).trim() },
+    {
+      key: "gsm",
+      label: "GSM",
+      value: gsmNational || plain(p.gsm),
+      copyValue: gsmNational || "",
+      error: gsmInvalid
+        ? ar
+          ? "رقم غير صالح: يجب تصحيحه في بطاقة العميل"
+          : "Numéro invalide : à corriger dans la fiche client"
+        : undefined,
+      fixHref: gsmInvalid ? clientHref : undefined,
+      fixLabel: clientFixLabel,
+    },
   ];
   if (p.declaredType === "company") {
     fields.push(
-      { label: ar ? "الاسم التجاري" : "Raison sociale", value: p.companyName || "" },
-      { label: "ICE", value: p.ice || "" },
-      { label: ar ? "العنوان (بالفرنسية)" : "Adresse (FR)", value: p.addressFr || "" },
-      { label: ar ? "العنوان (بالعربية)" : "Adresse (AR)", value: p.addressAr || "" },
-      { label: ar ? "المدينة" : "Ville", value: p.city || "" },
-      { label: ar ? "الممثل القانوني" : "Représentant légal", value: p.legalRepresentative || "" }
+      {
+        key: "companyName",
+        label: ar ? "الاسم التجاري" : "Raison sociale",
+        value: plain(p.companyName),
+        copyValue: toUpperNoAccents(plain(p.companyName)),
+      },
+      { key: "ice", label: "ICE", value: plain(p.ice), copyValue: plain(p.ice).trim() },
+      {
+        key: "addressFr",
+        label: ar ? "العنوان (بالفرنسية)" : "Adresse (FR)",
+        value: plain(p.addressFr),
+        copyValue: plain(p.addressFr).trim(),
+      },
+      {
+        key: "addressAr",
+        label: ar ? "العنوان (بالعربية)" : "Adresse (AR)",
+        value: plain(p.addressAr),
+        copyValue: plain(p.addressAr).trim(),
+      },
+      {
+        key: "city",
+        label: ar ? "المدينة" : "Ville",
+        value: plain(p.city),
+        copyValue: toUpperNoAccents(plain(p.city)),
+      },
+      {
+        key: "legalRepresentative",
+        label: ar ? "الممثل القانوني" : "Représentant légal",
+        value: plain(p.legalRepresentative),
+        copyValue: toUpperNoAccents(plain(p.legalRepresentative)),
+      }
     );
+  }
+
+  /** « Tout copier » : une ligne par champ, dans l'ordre du formulaire. */
+  async function copyAll() {
+    const text = fields
+      .map((f) => `${f.label} : ${f.copyValue || "—"}`)
+      .join("\n");
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedAll(true);
+      toast(ar ? "تم نسخ كل الحقول" : "Tous les champs copiés");
+      setTimeout(() => setCopiedAll(false), 1500);
+    } catch {
+      toast("Copie impossible");
+    }
   }
 
   async function create() {
@@ -285,12 +446,14 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   }
 
   return (
-    <div className="space-y-4" dir={ar ? "rtl" : "ltr"}>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h4 className="flex items-center gap-2 text-sm font-semibold">
-          <ShieldAlert className="h-4 w-4 text-info" />
+    <div className="space-y-4 pt-1" dir={ar ? "rtl" : "ltr"}>
+      {/* En-tête : titre en casse normale (jamais tronqué par la poignée
+          de la feuille mobile, qui reste au-dessus). */}
+      <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
+        <h3 className="flex items-center gap-2 text-sm font-semibold normal-case leading-snug tracking-normal text-foreground">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-info" />
           {ar ? "التصريح المسبق (Tasrih-Saeq)" : "Déclaration préalable (Tasrih-Saeq)"}
-        </h4>
+        </h3>
         {declaration && (
           <span className={cn("inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-medium", PRE_DECLARATION_STATUS_COLORS[declaration.status])}>
             {label(declaration.status)}
@@ -298,6 +461,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
         )}
       </div>
 
+      {/* Unique emplacement du rappel « non synchronisé » : l'encadré gris. */}
       <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
@@ -320,9 +484,21 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
         </div>
       )}
 
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-xs text-muted-foreground">
+          {ar
+            ? "الحقول بترتيب استمارة البوابة."
+            : "Champs dans l'ordre du formulaire du portail."}
+        </p>
+        <Button type="button" size="sm" variant="outline" onClick={copyAll} className="gap-1.5">
+          {copiedAll ? <Check className="h-3.5 w-3.5 text-success" /> : <CopyCheck className="h-3.5 w-3.5" />}
+          {ar ? "نسخ الكل" : "Tout copier"}
+        </Button>
+      </div>
+
       <div className="grid gap-2 sm:grid-cols-2">
         {fields.map((f) => (
-          <CopyField key={f.label} label={f.label} value={f.value} copyLabel={copyLabel} />
+          <CopyField key={f.key} field={f} copyLabel={copyLabel} />
         ))}
       </div>
 
@@ -407,8 +583,9 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
             <AlertDialogTitle>
               {ar ? "تأكيد تغيير الحالة" : "Confirmer le changement de statut"}
             </AlertDialogTitle>
+            {/* Le rappel « non synchronisé » n'est plus répété ici. */}
             <AlertDialogDescription>
-              {pendingStatus ? label(pendingStatus.to) : ""} — {ar ? TASRIH_UNSYNCED_NOTICE_AR : TASRIH_UNSYNCED_NOTICE}.
+              {pendingStatus ? label(pendingStatus.to) : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-3">

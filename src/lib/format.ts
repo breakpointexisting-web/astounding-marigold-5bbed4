@@ -108,3 +108,18 @@ export function urgencyLabel(days: number | null): string {
   if (days <= 30) return `Dans ${days} jours`;
   return `Dans ${Math.round(days / 30)} mois`;
 }
+
+// MAJUSCULES sans accents — saisie sur les formulaires officiels (portail
+// Tasrih-Saeq, imprimés administratifs) qui n'acceptent ni minuscules ni
+// diacritiques : « Zoé Benaïssa » → « ZOE BENAISSA ».
+export function toUpperNoAccents(value: string | null | undefined): string {
+  if (!value) return "";
+  return value
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[œŒ]/g, "OE")
+    .replace(/[æÆ]/g, "AE")
+    .toUpperCase()
+    .replace(/\s+/g, " ")
+    .trim();
+}

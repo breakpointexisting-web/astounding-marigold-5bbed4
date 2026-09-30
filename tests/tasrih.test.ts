@@ -286,3 +286,98 @@ describe("Tasrih — compteurs par statut", () => {
     expect(counts.CLOTUREE).toBe(0);
   });
 });
+
+// =============================================================================
+// Retouches UI — regroupement « Nécessite votre attention », format GSM
+// national marocain et mises en forme de copie pour le portail.
+// (Fonctions pures : aucune règle métier ni accès base.)
+// =============================================================================
+
+import {
+  splitAttention,
+  attentionGroupOf,
+  PRE_DECLARATION_STATUS_COLORS,
+} from "../src/lib/tasrih/pre-declaration";
+import { toMoroccanNationalPhone, isMoroccanMobile } from "../src/lib/phone";
+import { toUpperNoAccents } from "../src/lib/format";
+
+describe("Tasrih — « Déjà en cours » vs « Commence bientôt »", () => {
+  const now = new Date("2026-10-01T12:00:00.000Z");
+  const items = [
+    { reservationId: "soon", startDate: "2026-10-01T20:00:00.000Z", endDate: "2026-10-05T10:00:00.000Z" },
+    { reservationId: "started-old", startDate: "2026-09-28T09:00:00.000Z", endDate: "2026-10-04T09:00:00.000Z" },
+    { reservationId: "started-recent", startDate: "2026-09-30T09:00:00.000Z", endDate: "2026-10-03T09:00:00.000Z" },
+    { reservationId: "cancelled", startDate: "2026-09-29T09:00:00.000Z", endDate: "2026-10-09T09:00:00.000Z", status: "cancelled" },
+    { reservationId: "completed", startDate: "2026-09-29T09:00:00.000Z", endDate: "2026-10-09T09:00:00.000Z", status: "completed" },
+    { reservationId: "finished", startDate: "2026-09-20T09:00:00.000Z", endDate: "2026-09-25T09:00:00.000Z" },
+  ];
+
+  it("sépare les locations commencées des départs à venir", () => {
+    const { ongoing, upcoming } = splitAttention(items, now);
+    expect(ongoing.map((r) => r.reservationId)).toEqual(["started-old", "started-recent"]);
+    expect(upcoming.map((r) => r.reservationId)).toEqual(["soon"]);
+  });
+
+  it("trie chaque groupe de la plus ancienne date de début", () => {
+    const { ongoing } = splitAttention(items, now);
+    expect(ongoing[0].reservationId).toBe("started-old");
+  });
+
+  it("ignore les réservations annulées, terminées ou dont la période est passée", () => {
+    const { ongoing, upcoming } = splitAttention(items, now);
+    const ids = [...ongoing, ...upcoming].map((r) => r.reservationId);
+    expect(ids).not.toContain("cancelled");
+    expect(ids).not.toContain("completed");
+    expect(ids).not.toContain("finished");
+    expect(attentionGroupOf({ startDate: "2026-09-29T09:00:00.000Z", status: "no_show" }, now)).toBeNull();
+  });
+});
+
+describe("Tasrih — code couleur des puces de statut", () => {
+  it("bleu À déclarer, orange En attente, vert Active, rouge Rejetée, gris Clôturée/Annulée", () => {
+    expect(PRE_DECLARATION_STATUS_COLORS.A_DECLARER).toContain("info");
+    expect(PRE_DECLARATION_STATUS_COLORS.EN_ATTENTE_TRANSMISSION).toContain("warning");
+    expect(PRE_DECLARATION_STATUS_COLORS.ACTIVE).toContain("success");
+    expect(PRE_DECLARATION_STATUS_COLORS.REJETEE).toContain("destructive");
+    expect(PRE_DECLARATION_STATUS_COLORS.CLOTUREE).toContain("muted");
+    expect(PRE_DECLARATION_STATUS_COLORS.ANNULEE).toContain("muted");
+  });
+});
+
+describe("GSM — format national marocain (10 chiffres)", () => {
+  it("convertit l'indicatif international et le numéro sans zéro", () => {
+    expect(toMoroccanNationalPhone("+212 6 12 34 56 78")).toBe("0612345678");
+    expect(toMoroccanNationalPhone("212712345678")).toBe("0712345678");
+    expect(toMoroccanNationalPhone("00212612345678")).toBe("0612345678");
+    expect(toMoroccanNationalPhone("21206 12 34 56 78")).toBe("0612345678");
+    expect(toMoroccanNationalPhone("612345678")).toBe("0612345678");
+    expect(toMoroccanNationalPhone("06-12-34-56-78")).toBe("0612345678");
+    expect(toMoroccanNationalPhone("0712345678")).toBe("0712345678");
+  });
+
+  it("refuse ce qui n'est pas un mobile marocain exploitable", () => {
+    expect(toMoroccanNationalPhone("0512345678")).toBeNull(); // fixe
+    expect(toMoroccanNationalPhone("061234567")).toBeNull(); // trop court
+    expect(toMoroccanNationalPhone("+33 6 12 34 56 78")).toBeNull(); // étranger
+    expect(toMoroccanNationalPhone("à corriger")).toBeNull();
+    expect(toMoroccanNationalPhone("")).toBeNull();
+    expect(isMoroccanMobile("0612345678")).toBe(true);
+    expect(isMoroccanMobile("0512345678")).toBe(false);
+  });
+});
+
+describe("Copie pour le portail — MAJUSCULES sans accents", () => {
+  it("retire les diacritiques et met en capitales", () => {
+    expect(toUpperNoAccents("Zoé Benaïssa")).toBe("ZOE BENAISSA");
+    expect(toUpperNoAccents("  el  Âmrani ")).toBe("EL AMRANI");
+    expect(toUpperNoAccents(null)).toBe("");
+  });
+});
+
+describe("Tasrih — prénom et nom non inversés", () => {
+  it("reprend firstName comme prénom et lastName comme nom de la fiche client", () => {
+    const snap = buildSnapshot(reservation as any);
+    expect(snap.firstName).toBe("Youssef"); // prénom de la fiche
+    expect(snap.lastName).toBe("Amrani"); // nom de la fiche
+  });
+});
