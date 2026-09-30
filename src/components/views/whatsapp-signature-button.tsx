@@ -154,7 +154,9 @@ export function WhatsAppSignatureActions({
         onClick={handleWhatsApp}
         disabled={openingWa}
         className={cn(
-          "min-h-11 gap-1.5 border-[#25D366]/50 text-[#128C7E] hover:bg-[#25D366]/10 dark:text-[#25D366] dark:hover:bg-[#25D366]/15",
+          // Couleurs officielles WhatsApp — centralisées dans les tokens
+          // (--whatsapp / --whatsapp-deep), pas de hex dispersé ici.
+          "min-h-11 gap-1.5 border-whatsapp/50 text-whatsapp-deep hover:bg-whatsapp/10 dark:text-whatsapp dark:hover:bg-whatsapp/15",
           className
         )}
       >

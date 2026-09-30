@@ -737,7 +737,7 @@ function ReservationDetailDialog({
                 <div className="mt-2">
                   <Button
                     size="sm"
-                    variant={canCheckout ? "default" : "ghost"}
+                    variant={canCheckout ? "ink" : "ghost"}
                     disabled={!canCheckout}
                     className="gap-1.5 w-full text-xs"
                     onClick={() => setShowInspectionForm("checkout")}
@@ -788,7 +788,7 @@ function ReservationDetailDialog({
                 <div className="mt-2">
                   <Button
                     size="sm"
-                    variant={canCheckin ? "default" : "ghost"}
+                    variant={canCheckin ? "ink" : "ghost"}
                     disabled={!canCheckin}
                     className="gap-1.5 w-full text-xs"
                     onClick={() => setShowInspectionForm("checkin")}
@@ -930,14 +930,20 @@ function ReservationDetailDialog({
           )}
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="destructive" size="sm" className="gap-1.5" onClick={onDelete}>
+        {/* Hiérarchie d'actions : « Fermer » est neutre (ce n'est pas une
+            action de marque), « Modifier » est l'action utile mise en avant,
+            « Supprimer » reste rouge mais en contour — un seul rouge plein
+            par écran, et jamais deux boutons rouges côte à côte. */}
+        <DialogFooter className="gap-2 sm:justify-between">
+          <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <Trash2 className="h-3.5 w-3.5" /> Supprimer
           </Button>
-          <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
-            <Pencil className="h-3.5 w-3.5" /> Modifier
-          </Button>
-          <Button size="sm" onClick={onClose}>Fermer</Button>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
+            <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
+              <Pencil className="h-3.5 w-3.5" /> Modifier
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
 

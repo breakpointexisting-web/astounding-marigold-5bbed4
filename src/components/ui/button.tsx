@@ -14,8 +14,19 @@ const buttonVariants = cva(
         // Alias explicite du bouton principal (rouge de marque)
         brand:
           "bg-brand text-brand-foreground hover:bg-brand-hover focus-visible:ring-ring/40",
+        // Action neutre forte — noir graphite. Utilisée pour les actions
+        // opérationnelles (états des lieux) qui ne sont ni de la marque,
+        // ni destructives.
+        ink:
+          "bg-ink text-paper-raised hover:bg-ink-soft focus-visible:ring-ink/30",
+        // Destruction assumée — aplat rouge danger, réservé aux
+        // confirmations définitives.
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/30",
+          "bg-danger text-danger-foreground hover:bg-danger/90 focus-visible:ring-danger/30",
+        // Destruction discrète — contour danger, pour les barres d'actions
+        // où le rouge plein entrerait en concurrence avec la marque.
+        "destructive-outline":
+          "border border-danger/35 bg-transparent text-danger hover:bg-danger-soft hover:border-danger/50 focus-visible:ring-danger/30",
         outline:
           "border border-input bg-card text-foreground hover:bg-accent hover:text-accent-foreground",
         secondary:

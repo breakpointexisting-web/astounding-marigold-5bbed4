@@ -287,7 +287,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card
         className={cn(
-          "cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]",
+          "cursor-pointer transition-all hover:border-foreground/15 hover:shadow-(--shadow-card-hover)",
           c.blacklisted && "border-destructive/40"
         )}
         onClick={onClick}
@@ -547,14 +547,19 @@ function ClientDetailDialog({
           )}
         </div>
 
-        <DialogFooter className="gap-2">
-          <Button variant="destructive" size="sm" className="gap-1.5" onClick={onDelete}>
+        {/* Même hiérarchie d'actions que les autres fiches détail :
+            « Supprimer » en contour danger à gauche, « Fermer » neutre,
+            « Modifier » en action forte neutre. */}
+        <DialogFooter className="gap-2 sm:justify-between">
+          <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <Trash2 className="h-3.5 w-3.5" /> Supprimer
           </Button>
-          <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
-            <Pencil className="h-3.5 w-3.5" /> Modifier
-          </Button>
-          <Button size="sm" onClick={onClose}>Fermer</Button>
+          <div className="flex gap-2">
+            <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
+            <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
+              <Pencil className="h-3.5 w-3.5" /> Modifier
+            </Button>
+          </div>
         </DialogFooter>
       </DialogContent>
     </Dialog>

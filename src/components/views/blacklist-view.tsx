@@ -269,7 +269,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
       <Card className="border-destructive/40">
         <CardContent className="p-5">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-destructive text-sm font-bold text-white">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-sm font-bold text-danger-foreground">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
