@@ -246,7 +246,7 @@ export default function DemoPage() {
               <p className="text-[10px] text-muted-foreground">Données de démonstration · hors base de données</p>
             </div>
           </div>
-          <div className="flex flex-1 items-center justify-end gap-1.5">
+          <div className="flex flex-1 items-center justify-end gap-2">
             {/* Centre de notifications — nouvelles réservations en tête */}
             <NotificationsMenu onNavigate={(t) => setTab(t as TabId)} />
             <ThemeToggle />
@@ -254,6 +254,7 @@ export default function DemoPage() {
             <UserMenu
               user={DEMO_USER}
               onSignedOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })}
+              className="relative z-10 max-md:ms-1 max-md:h-11 max-md:w-11 max-md:justify-center max-md:rounded-xl"
             />
           </div>
         </div>

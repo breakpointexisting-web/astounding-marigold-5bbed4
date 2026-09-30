@@ -314,7 +314,7 @@ export default function Home() {
             />
           </div>
 
-          <div className="flex flex-1 items-center justify-end gap-1 md:flex-none">
+          <div className="flex flex-1 items-center justify-end gap-2 md:flex-none">
             {/* Recherche mobile — icône qui ouvre un champ plein écran */}
             {!mobileSearchOpen && (
               <Button
@@ -344,7 +344,7 @@ export default function Home() {
             <UserMenu
               user={user}
               onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))}
-              className="max-md:h-11 max-md:w-11 max-md:justify-center max-md:rounded-xl"
+              className="relative z-10 max-md:ms-1 max-md:h-11 max-md:w-11 max-md:justify-center max-md:rounded-xl"
             />
           </div>
 
