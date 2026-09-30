@@ -180,7 +180,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       {/* ============ KPI — grille 2×2 mobile, IconTiles colorées ============ */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Revenus du mois</p>
               <IconTile icon={Wallet} tone="success" />
@@ -199,7 +199,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Card>
 
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Disponibles</p>
               <IconTile icon={CircleDot} tone="info" />
@@ -212,7 +212,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Card>
 
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Paiements</p>
               <IconTile icon={CreditCard} tone="teal" />
@@ -225,7 +225,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Card>
 
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 p-4 sm:p-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Impayés</p>
               <IconTile icon={Ban} tone="danger" />
@@ -241,7 +241,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       {/* ============ 2. ALERTES — carte neutre, puces colorées par gravité ============ */}
       {hasAlerts ? (
         <Card className="gap-0">
-          <CardContent className="p-4 sm:p-5">
+          <CardContent className="py-4 sm:py-5">
             <div className="flex flex-wrap items-center gap-2.5">
               <IconTile icon={ShieldAlert} tone="warning" />
               <h2 className="h-data-1">Nécessite votre attention</h2>
@@ -299,7 +299,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </CardContent>
         </Card>
       ) : (
-        <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/5 px-4 py-3 text-sm text-success">
+        <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/5 px-5 py-3 text-sm text-success sm:px-6">
           <CheckCircle2 className="h-4 w-4" /> Tout est sous contrôle — aucune action urgente aujourd'hui.
         </div>
       )}
@@ -426,7 +426,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 5. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
-        <h2 className="h-data-1">Flotte</h2>
+        <h2 className="h-data-1 px-1 sm:px-2">Flotte</h2>
         <div className="grid gap-4 lg:grid-cols-3">
           <Card>
             <CardHeader className="pb-2">
@@ -457,12 +457,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 6. REVENUS — évolution ============ */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-4">
-          <div>
+        <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-4">
+          <div className="min-w-0">
             <CardTitle className="h-data-1">Évolution des revenus</CardTitle>
             <CardDescription className="h-meta">6 derniers mois — HT vs TVA (MAD)</CardDescription>
           </div>
-          <Badge variant="secondary" className="gap-1">
+          <Badge variant="secondary" className="shrink-0 gap-1">
             <Percent className="h-3 w-3" /> TVA 20%
           </Badge>
         </CardHeader>
@@ -761,11 +761,11 @@ function FinanceSection() {
 
   return (
     <div className="space-y-4">
-      <h2 className="h-data-1">Finance</h2>
+      <h2 className="h-data-1 px-1 sm:px-2">Finance</h2>
 
       <Card>
         {/* INDICATEURS */}
-        <CardContent className="grid grid-cols-2 gap-3 p-5 sm:grid-cols-4">
+        <CardContent className="grid grid-cols-2 gap-3 py-5 sm:grid-cols-4">
           <FinanceStat label="Total HT" value={formatMAD(accounting.summary.totalHT)} />
           <FinanceStat label="TVA 20%" value={formatMAD(accounting.summary.totalTVA)} tone="success" />
           <FinanceStat label="Total TTC" value={formatMAD(accounting.summary.totalTTC)} />
@@ -775,13 +775,13 @@ function FinanceSection() {
         <div className="border-t border-border" />
 
         {/* ÉVOLUTION */}
-        <CardContent className="p-5">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
+        <CardContent className="py-5">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div className="min-w-0">
               <p className="h-data-2">Comptabilité {accounting.year}</p>
               <p className="h-meta mt-0.5">TVA collectée et revenus par mois</p>
             </div>
-            <Badge variant="secondary" className="gap-1"><TrendingUp className="h-3 w-3" /> {accounting.summary.invoiceCount} factures</Badge>
+            <Badge variant="secondary" className="shrink-0 gap-1"><TrendingUp className="h-3 w-3" /> {accounting.summary.invoiceCount} factures</Badge>
           </div>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={accounting.monthlyTVA} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
@@ -808,7 +808,7 @@ function FinanceSection() {
         <div className="border-t border-border" />
 
         {/* DÉTAILS */}
-        <CardContent className="grid gap-6 p-5 lg:grid-cols-2">
+        <CardContent className="grid gap-6 py-5 lg:grid-cols-2">
           <div>
             <div className="mb-3 flex items-center justify-between">
               <p className="h-data-2">Dépenses par véhicule</p>
@@ -915,7 +915,7 @@ function FinanceStat({ label, value, tone }: { label: string; value: string; ton
 function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: DashboardData["byCategory"]; totalVehicles: number }) {
   return (
     <div className="space-y-3">
-      <h2 className="h-data-1">Analyse</h2>
+      <h2 className="h-data-1 px-1 sm:px-2">Analyse</h2>
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="h-data-1">Flotte par catégorie</CardTitle>

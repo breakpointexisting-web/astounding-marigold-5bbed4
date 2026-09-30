@@ -57,7 +57,31 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
 
-  /* === Signature rouge automobile === */
+  /* === Tokens canoniques (source unique de vérité) ===
+     Vocabulaire officiel du design system. Les noms historiques
+     (brand, destructive, *-tint, ink, paper) restent des alias de ces
+     mêmes valeurs — une couleur n'est définie qu'à UN seul endroit. */
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-success-soft: var(--success-soft);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-foreground: var(--danger-foreground);
+  --color-danger-soft: var(--danger-soft);
+  --color-info-soft: var(--info-soft);
+  --color-neutral: var(--neutral);
+  --color-neutral-soft: var(--neutral-soft);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-text: var(--text);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+
+  /* === Marque tierce (couleurs officielles, non modifiables) === */
+  --color-whatsapp: var(--whatsapp);
+  --color-whatsapp-deep: var(--whatsapp-deep);
+
+  /* === Signature rouge automobile (alias de primary) === */
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-deep: var(--brand-deep);
@@ -156,14 +180,17 @@
   --brass: #5c626c;
   --brass-soft: #eef0f2;
 
-  /* Signature rouge automobile — réservé aux boutons principaux,
-     à l'onglet actif et au logo. Jamais en grand aplat. */
-  --brand: #c8102e;
-  --brand-hover: #a90d26;
-  --brand-deep: #8e0b1e;
+  /* ── SOURCE UNIQUE : rouge signature premium (bordeaux profond) ──
+     Réservé aux boutons principaux, à l'onglet actif, aux badges de
+     marque et au logo. Jamais en grand aplat, jamais orangé. */
+  --brand: #b5122b;        /* teinte principale */
+  --brand-hover: #9c0f24;  /* survol — on FONCE, on ne vivifie pas */
+  --brand-deep: #7e0b1d;   /* pression / accents sombres */
   --brand-foreground: #ffffff;
-  --brand-soft: #fdecea;
-  --brand-border: #f2c4c9;
+  /* Fonds rouges très légers : la même teinte, désaturée par mélange
+     avec la surface — jamais un rose saturé indépendant. */
+  --brand-soft: color-mix(in srgb, var(--brand) 7%, var(--paper-raised));
+  --brand-border: color-mix(in srgb, var(--brand) 22%, var(--paper-raised));
 
   /* Surfaces */
   --background: var(--paper);
@@ -200,9 +227,9 @@
   --info: #1d4ed8;
   --info-foreground: #e8effd;
   --info-tint: #e8effd;
-  --destructive: #b42318;
-  --destructive-foreground: #fdecea;
-  --destructive-tint: #fdecea;
+  --destructive: #9f1d24;
+  --destructive-foreground: #ffffff;
+  --destructive-tint: color-mix(in srgb, var(--destructive) 8%, var(--paper-raised));
   --neutral-status: #5c626c;
   --neutral-tint: #eef0f2;
 
@@ -227,11 +254,42 @@
 
   /* Graphiques — palette data alignée sur les tokens sémantiques */
   --chart-1: #1d4ed8; /* blue */
-  --chart-2: #c8102e; /* rouge de marque */
+  --chart-2: var(--brand); /* rouge de marque */
   --chart-3: #16a34a; /* green */
   --chart-4: #d97706; /* amber */
   --chart-5: #7c3aed; /* violet */
   --chart-6: #0f766e; /* teal */
+
+  /* ── COUCHE CANONIQUE ──────────────────────────────────────────
+     Vocabulaire officiel utilisé par les pages et les composants.
+     Aucune valeur nouvelle ici : uniquement des renvois, pour qu'un
+     changement de palette se fasse depuis les blocs ci-dessus. */
+  --primary-hover: var(--brand-hover);
+  --primary-soft: var(--brand-soft);
+  --success-soft: var(--success-tint);
+  --warning-soft: var(--warning-tint);
+  --danger: var(--destructive);
+  --danger-foreground: var(--destructive-foreground);
+  --danger-soft: var(--destructive-tint);
+  --info-soft: var(--info-tint);
+  --neutral: var(--neutral-status);
+  --neutral-soft: var(--neutral-tint);
+  --surface: var(--card);
+  --surface-raised: var(--popover);
+  --text: var(--foreground);
+  --text-secondary: var(--ink-mute);
+  --text-muted: var(--muted-foreground);
+
+  /* Marque tierce — couleurs officielles WhatsApp (non thématisables) */
+  --whatsapp: #25d366;
+  --whatsapp-deep: #128c7e;
+
+  /* Élévations nommées — remplacent les box-shadow rgba() en dur */
+  --shadow-input: 0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent);
+  --shadow-tab: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+  --shadow-popover: 0 18px 32px -12px color-mix(in srgb, var(--ink) 18%, transparent),
+    0 4px 12px -4px color-mix(in srgb, var(--ink) 8%, transparent);
+  --shadow-card-hover: 0 8px 24px -12px color-mix(in srgb, var(--ink) 16%, transparent);
 
   /* Ombres — quasi nulles : le contraste vient des bordures 1 px */
   --shadow-2xs: 0 1px 2px 0 rgba(16, 18, 22, 0.03);
@@ -259,12 +317,14 @@
   --brass: #9ba1ab;
   --brass-soft: #1a1d22;
 
-  --brand: #ef4051;
-  --brand-hover: #f45b68;
-  --brand-deep: #c8102e;
+  /* Même famille bordeaux, juste assez éclaircie pour rester lisible
+     sur le graphite — toujours profonde, jamais orangée. */
+  --brand: #cf3149;
+  --brand-hover: #dc4359;
+  --brand-deep: #b5122b;
   --brand-foreground: #ffffff;
-  --brand-soft: #2a1116;
-  --brand-border: #552028;
+  --brand-soft: color-mix(in srgb, var(--brand) 15%, var(--card));
+  --brand-border: color-mix(in srgb, var(--brand) 32%, var(--card));
 
   --background: var(--paper);
   --foreground: #f3f4f6;
@@ -298,9 +358,9 @@
   --info: #93b4fb;
   --info-foreground: #0a1533;
   --info-tint: color-mix(in srgb, #93b4fb 15%, var(--card));
-  --destructive: #f7938c;
+  --destructive: #e8827f;
   --destructive-foreground: #2a0c09;
-  --destructive-tint: color-mix(in srgb, #f7938c 15%, var(--card));
+  --destructive-tint: color-mix(in srgb, var(--destructive) 15%, var(--card));
   --neutral-status: #9ba1ab;
   --neutral-tint: color-mix(in srgb, #9ba1ab 15%, var(--card));
 
@@ -320,9 +380,32 @@
   --sidebar-border: #23262d;
   --sidebar-ring: var(--brand);
 
+  /* ── COUCHE CANONIQUE (mêmes renvois qu'en clair) ── */
+  --primary-hover: var(--brand-hover);
+  --primary-soft: var(--brand-soft);
+  --success-soft: var(--success-tint);
+  --warning-soft: var(--warning-tint);
+  --danger: var(--destructive);
+  --danger-foreground: var(--destructive-foreground);
+  --danger-soft: var(--destructive-tint);
+  --info-soft: var(--info-tint);
+  --neutral: var(--neutral-status);
+  --neutral-soft: var(--neutral-tint);
+  --surface: var(--card);
+  --surface-raised: var(--popover);
+  --text: var(--foreground);
+  --text-secondary: var(--ink-mute);
+  --text-muted: var(--muted-foreground);
+
+  --shadow-input: 0 1px 2px color-mix(in srgb, #000 35%, transparent);
+  --shadow-tab: 0 1px 2px color-mix(in srgb, #000 45%, transparent);
+  --shadow-popover: 0 18px 32px -12px color-mix(in srgb, #000 60%, transparent),
+    0 4px 12px -4px color-mix(in srgb, #000 40%, transparent);
+  --shadow-card-hover: 0 8px 24px -12px color-mix(in srgb, #000 55%, transparent);
+
   /* Graphiques — mêmes familles, éclaircies pour le fond sombre */
   --chart-1: #93b4fb;
-  --chart-2: #f0525f;
+  --chart-2: var(--brand);
   --chart-3: #4ade80;
   --chart-4: #fbbf24;
   --chart-5: #a78bfa;
@@ -637,18 +720,12 @@
      AVATARS DOUCE — couleur stable par client (6 teintes).
      Hash du nom → teinte ; jamais d'avatar noir.
      ============================================================ */
-  .avatar-tint-0 { background: #e8effd; color: #1d4ed8; }
-  .avatar-tint-1 { background: #e8f5ec; color: #15803d; }
-  .avatar-tint-2 { background: #fdf1dc; color: #b45309; }
-  .avatar-tint-3 { background: #fdecea; color: #b42318; }
-  .avatar-tint-4 { background: #e6f4f2; color: #0f766e; }
-  .avatar-tint-5 { background: #ede9fd; color: #6d28d9; }
-  .dark .avatar-tint-0 { background: color-mix(in srgb, #93b4fb 18%, var(--card)); color: #93b4fb; }
-  .dark .avatar-tint-1 { background: color-mix(in srgb, #4ade80 18%, var(--card)); color: #4ade80; }
-  .dark .avatar-tint-2 { background: color-mix(in srgb, #fbbf24 18%, var(--card)); color: #fbbf24; }
-  .dark .avatar-tint-3 { background: color-mix(in srgb, #f7938c 18%, var(--card)); color: #f7938c; }
-  .dark .avatar-tint-4 { background: color-mix(in srgb, #2dd4bf 18%, var(--card)); color: #2dd4bf; }
-  .dark .avatar-tint-5 { background: color-mix(in srgb, #a78bfa 18%, var(--card)); color: #a78bfa; }
+  .avatar-tint-0 { background: var(--info-soft); color: var(--info); }
+  .avatar-tint-1 { background: var(--success-soft); color: var(--success); }
+  .avatar-tint-2 { background: var(--warning-soft); color: var(--warning); }
+  .avatar-tint-3 { background: var(--danger-soft); color: var(--danger); }
+  .avatar-tint-4 { background: var(--teal-tint); color: var(--teal); }
+  .avatar-tint-5 { background: var(--violet-tint); color: var(--violet); }
 
   /* Libellé de section du drawer — minuscule discret,
      pas de majuscules espacées. */
@@ -785,12 +862,12 @@
    mobile-first ; le panneau automobile apparaît à partir de 1024 px.
    ============================================================ */
 .login-page {
-  --login-red: #c8102e;
-  --login-red-hover: #a90d26;
-  --login-button: #c8102e;
-  --login-button-hover: #a90d26;
-  --login-red-soft: #fff1f2;
-  --login-red-border: #f4c7cb;
+  --login-red: var(--brand);
+  --login-red-hover: var(--brand-hover);
+  --login-button: var(--brand);
+  --login-button-hover: var(--brand-hover);
+  --login-red-soft: color-mix(in srgb, var(--brand) 6%, #ffffff);
+  --login-red-border: color-mix(in srgb, var(--brand) 24%, #ffffff);
   --login-card: #fffefd;
   --login-card-text: #18191c;
   --login-card-muted: #60646c;
@@ -806,17 +883,17 @@
   overflow: hidden;
   padding: 1rem;
   background:
-    radial-gradient(circle at 14% 0%, rgba(200, 16, 30, 0.2), transparent 35rem),
+    radial-gradient(circle at 14% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 35rem),
     linear-gradient(145deg, #141518 0%, #090a0c 52%, #050506 100%);
   color: #f7f7f5;
   color-scheme: dark;
 }
 
 .dark .login-page {
-  --login-red: #ef4051;
-  --login-red-hover: #ff5969;
-  --login-red-soft: #351216;
-  --login-red-border: #64202a;
+  --login-red: var(--brand);
+  --login-red-hover: var(--brand-hover);
+  --login-red-soft: color-mix(in srgb, var(--brand) 18%, #101114);
+  --login-red-border: color-mix(in srgb, var(--brand) 38%, #101114);
   --login-card: #17181b;
   --login-card-text: #f7f7f5;
   --login-card-muted: #b0b2b7;
@@ -833,7 +910,7 @@
   inset: 0;
   pointer-events: none;
   background:
-    radial-gradient(circle at 92% 16%, rgba(200, 16, 30, 0.12), transparent 23rem),
+    radial-gradient(circle at 92% 16%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 23rem),
     linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, 0.025) 58.1%, transparent 58.3%);
 }
 
@@ -898,14 +975,14 @@
 
 .login-language-toggle:hover,
 .login-theme-toggle:hover {
-  border-color: rgba(239, 64, 81, 0.62) !important;
+  border-color: color-mix(in srgb, var(--brand) 62%, transparent) !important;
   background: rgba(31, 18, 21, 0.92) !important;
   color: #ffffff !important;
 }
 
 .login-language-toggle:focus-visible,
 .login-theme-toggle:focus-visible {
-  outline: 3px solid rgba(239, 64, 81, 0.5) !important;
+  outline: 3px solid color-mix(in srgb, var(--brand) 50%, transparent) !important;
   outline-offset: 3px !important;
 }
 
@@ -926,7 +1003,7 @@
 
 .login-brand-line,
 .login-brand-red {
-  color: #ef3144;
+  color: var(--brand);
 }
 
 .login-brand-copy {
@@ -1051,8 +1128,8 @@
   height: 0.4rem;
   margin-inline-start: auto;
   border-radius: 999px;
-  background: #169b62;
-  box-shadow: 0 0 0 4px rgba(22, 155, 98, 0.11);
+  background: var(--success-strong);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success-strong) 11%, transparent);
 }
 
 .login-card-heading,
@@ -1444,7 +1521,7 @@
 
   .login-ambient {
     background:
-      radial-gradient(circle at 88% 12%, rgba(200, 16, 30, 0.12), transparent 24rem),
+      radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 24rem),
       linear-gradient(115deg, transparent 67%, rgba(255, 255, 255, 0.025) 67.1%, transparent 67.3%);
   }
 
@@ -1500,7 +1577,7 @@
     background:
       linear-gradient(180deg, rgba(4, 5, 6, 0.8) 0%, rgba(4, 5, 6, 0.15) 38%, rgba(4, 5, 6, 0.12) 55%, rgba(4, 5, 6, 0.92) 100%),
       linear-gradient(90deg, rgba(4, 5, 6, 0.24), transparent 60%),
-      radial-gradient(circle at 10% 55%, rgba(200, 16, 30, 0.2), transparent 38%);
+      radial-gradient(circle at 10% 55%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 38%);
   }
 
   .login-brand-content {
@@ -1553,7 +1630,7 @@
   .login-hero-eyebrow span {
     width: 1.75rem;
     height: 2px;
-    background: #e12235;
+    background: var(--brand);
   }
 
   .login-hero-title {
@@ -1580,7 +1657,7 @@
     min-height: 100svh;
     padding: 5.75rem clamp(2rem, 4.2vw, 4.75rem) 2rem;
     background:
-      radial-gradient(circle at 100% 0%, rgba(200, 16, 30, 0.11), transparent 23rem),
+      radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--brand) 11%, transparent), transparent 23rem),
       linear-gradient(160deg, #111216 0%, #090a0c 72%);
   }
 
@@ -1640,10 +1717,10 @@
 
 @media (prefers-color-scheme: dark) {
   html:not(.light) .login-page {
-    --login-red: #ef4051;
-    --login-red-hover: #ff5969;
-    --login-red-soft: #351216;
-    --login-red-border: #64202a;
+    --login-red: var(--brand);
+    --login-red-hover: var(--brand-hover);
+    --login-red-soft: color-mix(in srgb, var(--brand) 18%, #101114);
+    --login-red-border: color-mix(in srgb, var(--brand) 38%, #101114);
     --login-card: #17181b;
     --login-card-text: #f7f7f5;
     --login-card-muted: #b0b2b7;

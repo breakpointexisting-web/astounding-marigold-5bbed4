@@ -30,7 +30,7 @@ c'est une note de chaleur ponctuelle.
 | 5 | Texte secondaire | `--muted-foreground` | `#5c626c` | `#9ba1ab` | métadonnées, libellés |
 | 5b | Bordures (1 px) | `--border` | `#e2e4e8` | `#272b32` | cheveu des cartes, séparateurs |
 | 6 | Navigation | `--sidebar` | `#ffffff` | `#0d0e11` | sidebar, drawer, barre mobile : panneau clair |
-| 7 | **Rouge** — signature | `--brand` | `#c8102e` | `#ef4051` | boutons principaux, onglet actif, logo |
+| 7 | **Rouge** — signature | `--brand` / `--primary` | `#b5122b` | `#cf3149` | boutons principaux, onglet actif, logo |
 
 Lecture attendue, immédiate :
 
@@ -51,7 +51,24 @@ FOND CLAIR (#f4f4f2)  →  CARTE BLANCHE (#fff)  →  CONTENU SOMBRE (#101216)  
 
 ## 2. Le rouge, rare et précieux
 
-`--brand: #c8102e` (hover `#a90d26`) — la signature AHMED RED CARS.
+`--brand: #b5122b` (hover `#9c0f24`, deep `#7e0b1d`) — la signature AHMED RED CARS :
+un bordeaux profond et sobre, jamais un rouge vif ou orangé. Les fonds rouges
+très légers (`--primary-soft`) sont un `color-mix()` de cette même teinte avec
+la surface, jamais une couleur indépendante.
+
+### Tokens canoniques
+
+Une couleur n'est définie qu'à **un seul endroit** : `src/app/globals.css`
+(`:root` pour le thème clair, `.dark` pour le thème sombre). Le vocabulaire
+officiel exposé à Tailwind est :
+
+`primary`, `primary-hover`, `primary-soft`, `success`, `success-soft`,
+`warning`, `warning-soft`, `danger`, `danger-soft`, `info`, `info-soft`,
+`neutral`, `neutral-soft`, `background`, `surface`, `surface-raised`,
+`border`, `text`, `text-secondary`, `text-muted`.
+
+Les noms historiques (`brand`, `destructive`, `*-tint`, `ink*`, `paper*`)
+restent des alias de ces mêmes valeurs. Voir `docs/COLOR-AUDIT.md`.
 
 Autorisé : boutons principaux (variante par défaut = rouge), item de navigation
 actif (icône + texte rouges sur fond rouge très pâle, liseré 3 px), badge de

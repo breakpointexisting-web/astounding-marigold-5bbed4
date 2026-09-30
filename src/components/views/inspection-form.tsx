@@ -362,7 +362,9 @@ export function InspectionFormDialog({
 
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-          <Button type="button" disabled={saving || !signature} onClick={handleSubmit} className="gap-1.5">
+          {/* État des lieux = action opérationnelle neutre (noir), pas une
+              action de marque : le rouge reste réservé aux accents. */}
+          <Button type="button" variant="ink" disabled={saving || !signature} onClick={handleSubmit} className="gap-1.5">
             <Save className="h-3.5 w-3.5" />
             {saving ? "Enregistrement..." : "Valider l'état des lieux"}
           </Button>
@@ -425,7 +427,7 @@ function PhotoUploader({ onPhoto, photo }: { onPhoto: (p?: string) => void; phot
           <button
             type="button"
             onClick={() => onPhoto(undefined)}
-            className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-white"
+            className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-danger-foreground"
           >
             <X className="h-2.5 w-2.5" />
           </button>
