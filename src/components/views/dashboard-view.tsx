@@ -75,15 +75,13 @@ function SectionEyebrow({
   description?: string;
   action?: string;
   onAction?: () => void;
-  tone?: "default" | "brand" | "warning";
+  tone?: "default" | "info" | "warning" | "danger";
 }) {
+  const iconTone = tone === "info" || tone === "warning" || tone === "danger" ? tone : "neutral";
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <IconTile
-          icon={Icon}
-          tone={tone === "brand" ? "brand" : tone === "warning" ? "warning" : "neutral"}
-        />
+        <IconTile icon={Icon} tone={iconTone} />
         <div className="min-w-0">
           <h2 className="h-data-1 truncate">{label}</h2>
           {description && <p className="h-meta mt-0.5 truncate">{description}</p>}
@@ -139,19 +137,26 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     const d = daysUntil(m.scheduledDate);
     return d !== null && d < 0;
   });
+  // Une échéance dépassée est un problème (danger) ; seul un retour encore
+  // à venir dans les six heures est urgent (ambre). Les deux cas ne partagent
+  // jamais la même couleur.
+  const overdueReturns = (data.activeRentals || []).filter((r) =>
+    new Date(r.endDate).getTime() < Date.now()
+  );
   const urgentReturns = (data.activeRentals || []).filter((r) => {
     const diffMs = new Date(r.endDate).getTime() - Date.now();
-    return diffMs <= 6 * 60 * 60 * 1000; // en retard ou dans les 6h
+    return diffMs >= 0 && diffMs <= 6 * 60 * 60 * 1000;
   });
   const recentReservations = data.recentReservations || [];
   const newReservationsCount = data.newReservationsCount ?? 0;
   const pendingToConfirm = data.pendingToConfirm ?? 0;
   const hasAlerts =
-    overdueMaintenance.length > 0 || urgentReturns.length > 0 || kpis.unpaidCount > 0 || pendingToConfirm > 0;
+    overdueMaintenance.length > 0 || overdueReturns.length > 0 || urgentReturns.length > 0 || kpis.unpaidCount > 0 || pendingToConfirm > 0;
 
   // Phrase contextuelle — répond à « que se passe-t-il aujourd'hui ? »
   const contextParts: string[] = [];
   if (newReservationsCount > 0) contextParts.push(`${newReservationsCount} nouvelle${newReservationsCount > 1 ? "s" : ""} réservation${newReservationsCount > 1 ? "s" : ""}`);
+  if (overdueReturns.length > 0) contextParts.push(`${overdueReturns.length} retour${overdueReturns.length > 1 ? "s" : ""} en retard`);
   if (urgentReturns.length > 0) contextParts.push(`${urgentReturns.length} retour${urgentReturns.length > 1 ? "s" : ""} imminent${urgentReturns.length > 1 ? "s" : ""}`);
   if (overdueMaintenance.length > 0) contextParts.push(`${overdueMaintenance.length} maintenance${overdueMaintenance.length > 1 ? "s" : ""} en retard`);
   if (kpis.activeReservations > 0) contextParts.push(`${kpis.activeReservations} location${kpis.activeReservations > 1 ? "s" : ""} en cours`);
@@ -202,7 +207,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Disponibles</p>
-              <IconTile icon={CircleDot} tone="info" />
+              <IconTile icon={CircleDot} tone="success" />
             </div>
             <div>
               <p className="h-amount-lg">{formatNumber(kpis.availableVehicles)}</p>
@@ -271,6 +276,18 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                   </button>
                 </li>
               )}
+              {overdueReturns.length > 0 && (
+                <li>
+                  <button
+                    onClick={() => onNavigate?.("reservations")}
+                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                  >
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                    <span className="h-data-2 flex-1">{overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard</span>
+                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  </button>
+                </li>
+              )}
               {urgentReturns.length > 0 && (
                 <li>
                   <button
@@ -289,7 +306,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     onClick={() => onNavigate?.("reservations")}
                     className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
                   >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-info" aria-hidden="true" />
+                    <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
                     <span className="h-data-2 flex-1">{pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer</span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                   </button>
@@ -438,7 +455,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success-strong" />
                 <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-info" />
                 <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-warning-strong" />
-                <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-brand" />
+                <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-danger" />
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
                 <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("vehicles")}>
@@ -536,7 +553,7 @@ function NewReservationsCard({
           }
           action={reservations.length > 3 ? "Voir tout" : undefined}
           onAction={() => onNavigate?.("reservations")}
-          tone={newCount > 0 ? "brand" : "default"}
+          tone={newCount > 0 ? "info" : "default"}
         />
       </CardHeader>
       <CardContent className="pt-0">
@@ -558,7 +575,7 @@ function NewReservationsCard({
                   onClick={() => onNavigate?.("reservations")}
                   className={cn(
                     "flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/40",
-                    fresh ? "border-brand-border/60 bg-brand-soft/30" : "border-border/50"
+                    fresh ? "border-info/30 bg-info/5" : "border-border/50"
                   )}
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
@@ -577,14 +594,14 @@ function NewReservationsCard({
                       {/* Règle « 2 badges max » : statut principal + icônes. */}
                       <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                       {fresh && (
-                        <IndicatorIcon icon={Sparkles} label="Nouvelle réservation" tone="brand" />
+                        <IndicatorIcon icon={Sparkles} label="Nouvelle réservation" tone="info" />
                       )}
                     </div>
                     <p className="h-data-2 mt-0.5 truncate">{clientName}</p>
                     {/* Datation : création (pour distinguer les arrivées)
                         + période louée (pour distinguer les séjours). */}
                     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                      <span className="h-meta tabular-nums text-brand">
+                      <span className="h-meta tabular-nums text-info">
                         {createdAtLabel(r.createdAt, now)}
                       </span>
                       <span className="h-meta tabular-nums">
@@ -670,7 +687,7 @@ function MaintenanceHierarchyCard({
           description={`${total} intervention(s) sous 30 jours`}
           action="Voir tout"
           onAction={() => onNavigate?.("maintenance")}
-          tone={buckets.late.length > 0 ? "brand" : "warning"}
+          tone={buckets.late.length > 0 ? "danger" : "warning"}
         />
       </CardHeader>
       <CardContent className="pt-2">
@@ -751,8 +768,8 @@ function FinanceSection() {
   const TYPE_COLORS: Record<string, string> = {
     fuel: "var(--chart-4)",          // amber
     insurance: "var(--chart-1)",     // blue
-    maintenance: "var(--chart-6)",   // cyan
-    repair: "var(--chart-2)",        // red
+    maintenance: "var(--chart-6)",   // slate
+    repair: "var(--chart-2)",        // teal
     registration: "var(--chart-5)",  // violet
     parking: "var(--chart-3)",       // green
     toll: "var(--ink-mute)",         // graphite
@@ -767,9 +784,9 @@ function FinanceSection() {
         {/* INDICATEURS */}
         <CardContent className="grid grid-cols-2 gap-3 py-5 sm:grid-cols-4">
           <FinanceStat label="Total HT" value={formatMAD(accounting.summary.totalHT)} />
-          <FinanceStat label="TVA 20%" value={formatMAD(accounting.summary.totalTVA)} tone="success" />
+          <FinanceStat label="TVA 20%" value={formatMAD(accounting.summary.totalTVA)} />
           <FinanceStat label="Total TTC" value={formatMAD(accounting.summary.totalTTC)} />
-          <FinanceStat label="Impayés" value={formatMAD(accounting.summary.totalUnpaid)} tone="brand" />
+          <FinanceStat label="Impayés" value={formatMAD(accounting.summary.totalUnpaid)} tone="danger" />
         </CardContent>
 
         <div className="border-t border-border" />
@@ -899,13 +916,13 @@ function FinanceSection() {
   );
 }
 
-function FinanceStat({ label, value, tone }: { label: string; value: string; tone?: "success" | "brand" }) {
+function FinanceStat({ label, value, tone }: { label: string; value: string; tone?: "success" | "danger" }) {
   return (
     <div>
       <p className="h-eyebrow">{label}</p>
       <p className={cn(
         "h-amount-md mt-1",
-        tone === "success" ? "text-success" : tone === "brand" ? "text-brand" : "text-foreground"
+        tone === "success" ? "text-success" : tone === "danger" ? "text-danger" : "text-foreground"
       )}>{value}</p>
     </div>
   );

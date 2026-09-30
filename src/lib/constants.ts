@@ -4,8 +4,8 @@
 //   success (vert)   → Confirmée, Payée, Contrat signé, Disponible, KYC vérifié
 //   info    (bleu)   → En cours, Loué
 //   warning (orange) → En attente, Signature attendue, KYC en attente, Retour imminent
-//   danger  (rouge)  → Impayée, En retard, Blacklisté, Maintenance en retard
-//   neutral (gris)   → Terminée, Annulée
+//   danger  (rouge)  → Impayée, En retard, Indisponible, Blacklisté, erreur
+//   neutral (gris)   → Annulée, archivée, information sans priorité
 //   admin   (violet) → obligation administrative / légale (vignette, assurance, CT)
 //
 // Les tons sont des classes `.tone-*` définies dans globals.css :
@@ -16,7 +16,7 @@ export const VEHICLE_STATUS = {
   available: { label: "Disponible", color: "tone-success", dot: "bg-success" },
   rented: { label: "Loué", color: "tone-info", dot: "bg-info" },
   maintenance: { label: "En maintenance", color: "tone-warning", dot: "bg-warning" },
-  reserved: { label: "Réservé", color: "tone-neutral", dot: "bg-ink-mute" },
+  reserved: { label: "Réservé", color: "tone-info", dot: "bg-info" },
   out_of_service: { label: "Hors service", color: "tone-danger", dot: "bg-danger" },
 } as const;
 
@@ -24,9 +24,9 @@ export const RESERVATION_STATUS = {
   pending: { label: "En attente", color: "tone-warning" },
   confirmed: { label: "Confirmée", color: "tone-success" },
   active: { label: "En cours", color: "tone-info" },
-  completed: { label: "Terminée", color: "tone-neutral" },
+  completed: { label: "Terminée", color: "tone-success" },
   cancelled: { label: "Annulée", color: "tone-neutral" },
-  no_show: { label: "No-show", color: "tone-warning" },
+  no_show: { label: "No-show", color: "tone-danger" },
 } as const;
 
 export const PAYMENT_STATUS = {
@@ -44,8 +44,8 @@ export const PAYMENT_METHOD = {
 
 export const MAINTENANCE_STATUS = {
   scheduled: { label: "Planifiée", color: "tone-info" },
-  in_progress: { label: "En cours", color: "tone-info" },
-  completed: { label: "Terminée", color: "tone-neutral" },
+  in_progress: { label: "En cours", color: "tone-warning" },
+  completed: { label: "Terminée", color: "tone-success" },
   cancelled: { label: "Annulée", color: "tone-neutral" },
 } as const;
 
@@ -105,20 +105,20 @@ export const CLIENT_KYC_STATUS = {
 // ============================================================
 export const CATEGORY_COLORS: Record<string, string> = {
   citadine: "var(--chart-1)",   // blue
-  berline: "var(--chart-2)",    // rouge de marque
+  berline: "var(--chart-2)",    // teal data
   suv: "var(--chart-3)",        // green
   premium: "var(--chart-5)",    // violet
-  economique: "var(--chart-6)", // teal
+  economique: "var(--chart-6)", // slate
   utilitaire: "var(--chart-4)", // amber
 };
 
 // Repli : les 6 couleurs de la palette data, dans un ordre stable.
 export const DATA_PALETTE = [
   "var(--chart-1)", // blue
-  "var(--chart-2)", // red
+  "var(--chart-2)", // teal
   "var(--chart-3)", // green
   "var(--chart-5)", // violet
-  "var(--chart-6)", // teal
+  "var(--chart-6)", // slate
   "var(--chart-4)", // amber
 ];
 

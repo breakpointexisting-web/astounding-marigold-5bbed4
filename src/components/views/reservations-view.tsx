@@ -207,7 +207,7 @@ export function ReservationsView() {
             {newCount > 0 && (
               <>
                 {" · "}
-                <span className="h-subtitle-data text-brand">
+                <span className="h-subtitle-data">
                   {newCount} nouvelle{newCount > 1 ? "s" : ""} (48 h)
                 </span>
               </>
@@ -349,8 +349,8 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
       <Card
         className={cn(
           "cursor-pointer transition-colors hover:bg-muted/40",
-          // Réservation toute récente : liseré rouge signature à gauche.
-          isNew && "border-s-[3px] border-s-brand"
+          // Nouvelle réservation : liseré bleu informatif, jamais un statut de marque.
+          isNew && "border-s-[3px] border-s-info"
         )}
         onClick={onClick}
       >
@@ -375,7 +375,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               <span className="plate-chip">{r.vehicle.plate}</span>
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               {isNew && (
-                <IndicatorIcon icon={Sparkles} label="Nouvelle réservation (48 h)" tone="brand" />
+                <IndicatorIcon icon={Sparkles} label="Nouvelle réservation (48 h)" tone="info" />
               )}
               <IndicatorIcon
                 icon={r.paymentStatus === "paid" ? Wallet : r.paymentStatus === "partial" ? Clock : XCircle}
@@ -404,7 +404,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
             {/* N4 — date d'enregistrement : c'est elle qui distingue une
                 réservation nouvellement arrivée d'une réservation ancienne. */}
             <p className="mt-1 flex flex-wrap items-center gap-x-2">
-              <span className={cn("h-meta tabular-nums", isNew && "font-semibold text-brand")}>
+              <span className={cn("h-meta tabular-nums", isNew && "font-semibold text-info")}>
                 {createdAtLabel(r.createdAt)}
               </span>
               <span className="h-ref">{timeAgoLabel(r.createdAt)}</span>
@@ -822,7 +822,7 @@ function ReservationDetailDialog({
             </Button>
           )}
           {["pending", "confirmed"].includes(r.status) && (
-            <Button size="sm" variant="outline" className="gap-1.5 text-brand hover:bg-brand-soft" onClick={() => onStatusChange("cancelled")}>
+            <Button size="sm" variant="destructive-outline" className="gap-1.5" onClick={() => onStatusChange("cancelled")}>
               <XCircle className="h-3.5 w-3.5" /> Annuler
             </Button>
           )}
@@ -1186,7 +1186,7 @@ function ReservationFormDialog({
                   </div>
                   <div className="border-t border-border pt-1.5 flex justify-between">
                     <span className="font-semibold">Total TTC</span>
-                    <span className="text-lg font-bold text-primary">{formatMAD(preview.totalTTC)}</span>
+                    <span className="text-lg font-bold">{formatMAD(preview.totalTTC)}</span>
                   </div>
                   <div className="flex justify-between text-xs text-muted-foreground">
                     <span>Caution suggérée</span>

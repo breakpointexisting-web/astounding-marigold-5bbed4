@@ -133,7 +133,7 @@ export function BlacklistView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="h-title flex items-center gap-2">
-            <Ban className="h-6 w-6 text-brand" />
+            <Ban className="h-6 w-6 text-destructive" />
             Liste noire
           </h1>
           <p className="h-subtitle">
@@ -143,21 +143,21 @@ export function BlacklistView() {
         <Button
           onClick={() => setShowAddDialog(true)}
           className="gap-2"
-          variant="brand"
+          variant="destructive"
         >
           <Ban className="h-4 w-4" /> Ajouter à la liste noire
         </Button>
       </div>
 
       {/* Alerte */}
-      <Card className="border-brand-border bg-brand-soft">
+      <Card className="border-destructive/25 bg-destructive/10">
         <CardContent className="flex items-start gap-3 p-4">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
+          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
           <div>
-            <p className="h-data-2 text-brand">
+            <p className="h-data-2 text-destructive">
               Les clients sur liste noire ne peuvent pas effectuer de nouvelles réservations
             </p>
-            <p className="h-meta mt-1 text-brand/90">
+            <p className="h-meta mt-1 text-destructive/90">
               Le motif du blacklist est enregistré pour traçabilité. Le déblocage est possible à tout moment avec confirmation.
             </p>
           </div>
@@ -204,7 +204,7 @@ export function BlacklistView() {
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Ban className="h-5 w-5 text-brand" /> Ajouter à la liste noire
+                <Ban className="h-5 w-5 text-destructive" /> Ajouter à la liste noire
               </DialogTitle>
               <DialogDescription>
                 Le client sélectionné ne pourra plus effectuer de réservations tant qu'il reste sur la liste noire.
@@ -246,7 +246,7 @@ export function BlacklistView() {
 
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowAddDialog(false)}>Annuler</Button>
-              <Button onClick={handleAddBlacklist} variant="brand" className="gap-1.5">
+              <Button onClick={handleAddBlacklist} variant="destructive" className="gap-1.5">
                 <Ban className="h-3.5 w-3.5" /> Confirmer le blocage
               </Button>
             </DialogFooter>
@@ -298,8 +298,8 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
               <Ban className="h-3 w-3" /> Motif du blocage
             </p>
-            <p className="h-data-2 mt-1.5 font-normal text-brand">{c.blacklistReason || "Non précisé"}</p>
-            <p className="h-ref mt-1 text-brand/80">
+            <p className="h-data-2 mt-1.5 font-normal text-destructive">{c.blacklistReason || "Non précisé"}</p>
+            <p className="h-ref mt-1 text-destructive/80">
               Depuis le {formatDate(c.updatedAt)}
             </p>
           </div>

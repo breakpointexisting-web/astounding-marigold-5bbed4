@@ -88,14 +88,15 @@ export function daysUntil(date: Date | string | null | undefined): number | null
   return Math.round((d.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 }
 
-// Classe CSS selon urgence — tons sémantiques (retard = rouge, échéance
-// proche = ambre, confortable = vert discret).
+// Classe CSS selon échéance — le rôle reste stable sur tout le dashboard :
+// retard = danger rouge ; 0–7 jours = urgence ambre ; à venir = information
+// bleue ; échéance lointaine = neutre. Le vert reste réservé aux états réussis.
 export function urgencyClass(days: number | null): string {
-  if (days === null) return "";
+  if (days === null) return "tone-neutral";
   if (days < 0) return "tone-danger";
-  if (days <= 7) return "tone-danger";
-  if (days <= 30) return "tone-warning";
-  return "tone-success";
+  if (days <= 7) return "tone-warning";
+  if (days <= 30) return "tone-info";
+  return "tone-neutral";
 }
 
 export function urgencyLabel(days: number | null): string {

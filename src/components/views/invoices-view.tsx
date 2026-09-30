@@ -501,7 +501,7 @@ function InvoiceDetailDialog({
             </Button>
           )}
           {i.status !== "cancelled" && (
-            <Button size="sm" variant="outline" className="gap-1.5 text-brand hover:bg-brand-soft" onClick={onCancel}>
+            <Button size="sm" variant="destructive-outline" className="gap-1.5" onClick={onCancel}>
               <X className="h-3.5 w-3.5" /> Annuler facture
             </Button>
           )}
@@ -660,7 +660,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                   </div>
                   <div className="flex items-end justify-end sm:col-span-1 sm:justify-center">
                     {lines.length > 1 && (
-                      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-brand" onClick={() => removeLine(idx)}>
+                      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-danger hover:bg-danger-soft" onClick={() => removeLine(idx)}>
                         <Trash2 className="h-3.5 w-3.5" />
                       </Button>
                     )}
@@ -685,7 +685,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
               </div>
               <div className="border-t border-border pt-1.5 flex justify-between">
                 <span className="font-semibold">Total TTC</span>
-                <span className="text-lg font-bold text-primary">{formatMAD(totalTTC)}</span>
+                <span className="text-lg font-bold">{formatMAD(totalTTC)}</span>
               </div>
             </CardContent>
           </Card>

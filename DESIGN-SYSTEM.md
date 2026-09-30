@@ -1,279 +1,171 @@
-# AHMED RED CARS — Système visuel
+# AHMED RED CARS — Système de couleurs du dashboard
 
-> Direction artistique : **« Premium clean automotive SaaS »** — alignée sur la
-> page de connexion redesignée et le site public : propre, premium, bordures
-> fines (1 px), ombres quasi nulles, rayons 12 px (éléments) / 16 px (cartes),
-> police **Plus Jakarta Sans** (repli système), chiffres tabulaires, plaques et
-> références en monospace, montants `Intl.NumberFormat` à espace insécable
-> (« 15 876 MAD »).
+> Une couleur possède un rôle fonctionnel constant. La hiérarchie de lecture est
+> d’abord portée par la typographie, l’espacement et le poids ; la couleur vient
+> uniquement compléter le sens d’une information, d’un statut ou d’une action.
 
-Ce document décrit le *système*, pas une liste de couleurs. Chaque token a un
-rôle, chaque surface une raison, chaque couleur une quantité autorisée.
-
-L'objectif explicite : une interface **lisible plusieurs heures d'affilée** —
-clean, calme, aérée, premium — sans beige dominant, sans palette terreuse,
-sans contraste brutal.
+La source de vérité est `src/app/globals.css` : les tokens de `:root` (clair)
+et `.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune page du
+dashboard ne définit sa propre palette.
 
 ---
 
-## 1. Hiérarchie des surfaces
+## 1. Surfaces et texte
 
-C'est la règle la plus importante du système. L'ivoire **n'est plus un fond** :
-c'est une note de chaleur ponctuelle.
+| Rôle | Token | Valeur claire | Usage |
+|---|---|---:|---|
+| Background général | `--background` / `--paper` | `#F5F4F2` | fond de toutes les pages, y compris mobile |
+| Carte principale | `--card` / `--paper-raised` | `#FFFFFF` | cartes, modales, popovers, en-tête |
+| Surface secondaire | `--surface-secondary` / `--paper-deep` | `#F8F8F7` | champs, pistes, hover doux, surfaces de support |
+| Bordure | `--border` | `#E5E3E0` | cartes, séparateurs, contrôles |
+| Texte principal | `--foreground` / `--ink` | `#171717` | titres, données clés, montants |
+| Texte secondaire | `--muted-foreground` | `#6B6B6B` | libellés, descriptions, métadonnées, axes |
 
-| Rang | Rôle | Token | Valeur (clair) | Valeur (sombre) | Où |
-|---|---|---|---|---|---|
-| 1 | Fond général | `--paper` / `--background` | `#f4f4f2` | `#0a0b0d` | `body`, fond de toutes les pages |
-| 2 | Cartes & surfaces de travail | `--card` / `--paper-raised` | `#ffffff` | `#14161a` | cartes, modales, popovers, header |
-| 3 | Neutre — relais | `--paper-deep` / `--muted` / `--accent` | `#ececef` / `#eef0f2` / `#e9ebee` | `#1c1f24` / `#1a1d22` / `#22262c` | `bg-secondary`, puces, pistes, hover |
-| 4 | Texte principal | `--ink` / `--foreground` | `#101216` | `#f3f4f6` | titres, données |
-| 5 | Texte secondaire | `--muted-foreground` | `#5c626c` | `#9ba1ab` | métadonnées, libellés |
-| 5b | Bordures (1 px) | `--border` | `#e2e4e8` | `#272b32` | cheveu des cartes, séparateurs |
-| 6 | Navigation | `--sidebar` | `#ffffff` | `#0d0e11` | sidebar, drawer, barre mobile : panneau clair |
-| 7 | **Rouge** — signature | `--brand` / `--primary` | `#b5122b` | `#cf3149` | boutons principaux, onglet actif, logo |
-
-Lecture attendue, immédiate :
-
-```
-FOND CLAIR (#f4f4f2)  →  CARTE BLANCHE (#fff)  →  CONTENU SOMBRE (#101216)  →  ACCENTS COLORÉS
-```
-
-- Les cartes sont blanches, avec un cheveu neutre (`--border: #e8e8e6`) et une
-  ombre à peine perceptible. Le contraste vient du blanc sur blanc chaud, pas
-  d'une bordure appuyée.
-- **Aucune** grande surface ivoire. L'ivoire apparaît sur des blocs de quelques
-  centaines de pixels carrés : `.surface-ivory` (alias historique
-  `.bg-gradient-primary-soft`) est réservé aux totaux de facture, à la
-  tarification d'une réservation et au prix journalier d'un véhicule.
-- Le fond n'est jamais un blanc pur : `#fafaf8` garde une chaleur imperceptible.
+La profondeur provient de la juxtaposition du fond chaud et des cartes blanches,
+pas d’ombres lourdes. Les ombres, focus, états hover et surfaces de saisie sont
+aussi définis par tokens dans `globals.css`.
 
 ---
 
-## 2. Le rouge, rare et précieux
+## 2. Rouge de marque
 
-`--brand: #b5122b` (hover `#9c0f24`, deep `#7e0b1d`) — la signature AHMED RED CARS :
-un bordeaux profond et sobre, jamais un rouge vif ou orangé. Les fonds rouges
-très légers (`--primary-soft`) sont un `color-mix()` de cette même teinte avec
-la surface, jamais une couleur indépendante.
+| Token | Valeur claire | Rôle autorisé |
+|---|---:|---|
+| `--brand` / `--primary` | `#B5122B` | CTA principal, action active, navigation active, logo et identité |
+| `--brand-hover` | `#9C0F24` | hover/pression du CTA |
+| `--brand-soft` | mélange du rouge et de la carte | état actif de navigation, jamais statut métier |
 
-### Tokens canoniques
-
-Une couleur n'est définie qu'à **un seul endroit** : `src/app/globals.css`
-(`:root` pour le thème clair, `.dark` pour le thème sombre). Le vocabulaire
-officiel exposé à Tailwind est :
-
-`primary`, `primary-hover`, `primary-soft`, `success`, `success-soft`,
-`warning`, `warning-soft`, `danger`, `danger-soft`, `info`, `info-soft`,
-`neutral`, `neutral-soft`, `background`, `surface`, `surface-raised`,
-`border`, `text`, `text-secondary`, `text-muted`.
-
-Les noms historiques (`brand`, `destructive`, `*-tint`, `ink*`, `paper*`)
-restent des alias de ces mêmes valeurs. Voir `docs/COLOR-AUDIT.md`.
-
-Autorisé : boutons principaux (variante par défaut = rouge), item de navigation
-actif (icône + texte rouges sur fond rouge très pâle, liseré 3 px), badge de
-compteur, bouton d'action flottant mobile (« + »), logo. Jamais en grand aplat.
-
-Interdit : titres, texte courant, bordures structurelles, fonds de page, barres
-de données décoratives.
-
-Les **états** de danger n'utilisent pas le token de marque mais le token
-sémantique `--destructive` (même teinte `#c8101e`, rôle différent) : la marque
-reste la marque, l'état reste un état.
+Le rouge de marque ne signifie **ni erreur, ni impayé, ni maintenance en
+retard, ni indisponibilité**. Les actions destructives utilisent `danger`, pas
+`brand`.
 
 ---
 
-## 2bis. Navigation — panneau clair, jamais sombre
+## 3. Grammaire sémantique
 
-La navigation (sidebar desktop, barre basse mobile) est un **panneau clair** :
-blanc chaud `--sidebar`, séparé du contenu par un cheveu `--sidebar-border`.
-Aucune grande surface sombre dans l'interface claire.
+Les classes `.tone-*`, `StatusBadge`, `StatusChip`, `IconTile` et
+`IndicatorIcon` consomment les mêmes tokens. Un badge associe toujours texte +
+pastille ou icône : la couleur n’est jamais le seul signal.
 
-- Item inactif : icône et texte gris graphite (`--sidebar-foreground`), poids 500.
-- Item actif : icône **rouge** + texte **rouge** poids 600 sur fond rouge très
-  pâle (`bg-brand/[0.07]`) + liseré rouge 3 px — le seul marqueur de position.
-- Libellés de groupe : `.h-eyebrow`, discrets, jamais colorés.
-- Bandeau TVA : contexte réglementaire neutre (fond `--sidebar-accent`),
-  icône grise — ce n'est pas une alerte.
-- Mobile : barre claire `bg-card/95`, item actif rouge, « + » central rouge.
+| Rôle | Token texte | Fond teinté | Signification stable |
+|---|---:|---:|---|
+| Succès / vert | `--success` `#18794E` | `--success-tint` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
+| Attention / ambre | `--warning` `#A85A00` | `--warning-tint` | urgent, échéance proche, en attente, action bientôt requise |
+| Danger / rouge | `--destructive` `#B42318` | `--destructive-tint` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
+| Information / bleu | `--info` `#1E5AA8` | `--info-tint` | réservation, nouvelle information, location en cours, planification |
+| Neutre / gris | `--neutral-status` `#6B6B6B` | `--neutral-tint` | annulé, archivé, secondaire, sans priorité |
+| Administratif / violet | `--admin` | `--violet-tint` | obligation réglementaire seulement (vignette, assurance, CT) |
+| Paiement / teal | `--teal` | `--teal-tint` | repère de paiement lorsqu’un accent complémentaire est nécessaire |
 
----
+### Flotte automobile
 
-## 3. Typographie
-
-Une famille unique — **Plus Jakarta Sans** (variable) — plus **JetBrains Mono** pour les
-chiffres tabulaires (plaques, références, prix, TVA).
-
-| Niveau | Token | Valeur | Usage |
-|---|---|---|---|
-| 1 | `--ink` | `#171717` | h1, chiffres clés, texte principal |
-| 2 | `--ink-soft` | `#202020` | sous-titres, libellés forts |
-| 3 | `--ink-mute` | `#404040` | paragraphes, `label` |
-| 4 | `--muted-foreground` | `#6b7280` | descriptions, méta, axes de graphiques |
-
-Jamais de noir absolu (`#000`) dans le texte. Les niveaux 3 et 4 restent au
-dessus de 4.5:1 sur blanc et sur blanc chaud.
-
----
-
-## 4. Couleurs sémantiques (états)
-
-Cinq rôles, pas douze teintes. Les badges suivent **toujours** la même recette :
-fond très pâle de la couleur + texte soutenu — jamais un bloc saturé avec du
-texte blanc.
-
-Mapping unique (`StatusBadge` — pastille + texte, jamais la couleur seule) :
-
-| Rôle | Texte (clair) | Fond teinté (clair) | Fond teinté (sombre) | Statuts |
-|---|---|---|---|---|
-| Vert | `--success: #15803d` | `--success-tint: #e8f5ec` | couleur 15 % sur carte | Confirmée, Payée, Contrat signé, Disponible, KYC vérifié |
-| Bleu | `--info: #1d4ed8` | `--info-tint: #e8effd` | idem | En cours, Loué |
-| Orange | `--warning: #b45309` | `--warning-tint: #fdf1dc` | idem | En attente, Signature attendue, KYC en attente, Retour imminent |
-| Rouge | `--destructive: #b42318` | `--destructive-tint: #fdecea` | idem | Impayée, En retard, Blacklisté, Maintenance en retard |
-| Gris | `--neutral-status: #5c626c` | `--neutral-tint: #eef0f2` | idem | Terminée, Annulée |
-
-Accents d'icônes complémentaires : `--teal: #0f766e` (paiements) et
-`--violet: #6d28d9` (administratif) avec leurs fonds teinté.
-
-Règle « 2 badges max » : par ligne, un badge de statut principal + un
-indicateur ; les autres indicateurs (nouveau, signature, paiement) deviennent
-de petites icônes colorées avec `aria-label` (`IndicatorIcon`).
-
-Hiérarchie d'urgence (`urgencyClass`) : **rouge** = en retard ou sous 7 jours,
-**ambre** = sous 30 jours, **vert** = au-delà. Les tons sont portés par les
-classes `.tone-*` (fond pâle + texte soutenu + filet) plutôt que par des
-utilitaires bruts, pour un rendu identique partout.
-
-Vert et ambre existent chacun en deux tons : la teinte **soutenue** pour le
-texte et les badges (`#15803d`, `#b45309` — ≥ 4.5:1 sur fond pâle), la teinte
-**lumineuse** pour les pastilles, barres et données (`#16a34a`, `#f59e0b`).
-C'est ce qui permet d'avoir des couleurs vives dans les données sans jamais
-sacrifier la lisibilité des libellés.
-
-### 4.1 Hiérarchie de l'information — six niveaux de lecture
-
-Chaque élément de l'interface appartient à un niveau ; taille + graisse +
-couleur le rendent reconnaissable en un coup d'œil, sans lecture.
-
-| Niveau | Rôle | Classe | Rendu |
-|---|---|---|---|
-| N1 | titre de page | `.h-title` | Plus Jakarta Sans display 26–28 · 800 · ink |
-| N1b | sous-titre / contexte | `.h-subtitle` (+ `.h-subtitle-data` pour le chiffre) | 13 · 400 · muted |
-| N2 | donnée principale (véhicule, client, raison, montant fort) | `.h-data-1` | 15 · 600 · ink |
-| N3 | donnée secondaire | `.h-data-2` | 13 · 500 · ink-soft |
-| N4 | contexte / métadonnée | `.h-meta` | 12 · 400 · muted |
-| N5 | statut | `.status-chip .h-badge` + ton | 11 · 600 · couleur sémantique |
-| N6 | référence / discret | `.h-ref`, `.plate-chip` | 11 · mono · muted |
-
-Montants : `.h-amount-xl` (26) · `-lg` (18) · `-md` (15) · `-sm` (13), toujours
-tabulaires et **plus forts que leur étiquette** (`.h-eyebrow`, petite capitale
-discrète). Le TOTAL TTC domine ; le HT/TVA reste en `.h-ref`.
-
-Règle des graisses : 700 = titre/montant fort · 600 = donnée · 500 = donnée
-secondaire · 400 = contexte. Rien n'est « en gras par décoration ».
-
-Exemple lu en 1 s : **Réparation embrayage** (N2) · Volkswagen Polo (N3) ·
-`56789-E-1` (N6) · *En cours* (N5) · 04/09/2026 (N4) · *En retard* (N5 rouge).
-
----
-
-## 5. Palette data (graphiques)
-
-Six couleurs nettes, lumineuses et distinctes — **aucune** teinte terreuse
-(pas de marron, d'olive, de vert forêt, de bleu marine, de gris quasi noir).
-
-| Slot | Token | Clair | Sombre |
-|---|---|---|---|
-| 1 | `--chart-1` | `#2563eb` blue | `#60a5fa` |
-| 2 | `--chart-2` | `#c8101e` red | `#f0525f` |
-| 3 | `--chart-3` | `#16a34a` green | `#4ade80` |
-| 4 | `--chart-4` | `#f59e0b` amber | `#fbbf24` |
-| 5 | `--chart-5` | `#7c3aed` violet | `#a78bfa` |
-| 6 | `--chart-6` | `#0891b2` cyan | `#22d3ee` |
-
-**Flotte par catégorie** — la couleur est liée à la catégorie, pas à l'ordre
-d'apparition (`getCategoryColor()` dans `src/lib/constants.ts`, insensible aux
-accents et à la casse) :
-
-| Catégorie | Couleur |
+| Statut véhicule | Ton |
 |---|---|
-| Citadine | bleu `#2563eb` |
-| Berline | rouge `#c8101e` |
-| SUV | vert `#16a34a` |
-| Premium | violet `#7c3aed` |
-| Économique | cyan `#0891b2` |
-| Utilitaire | ambre `#f59e0b` |
+| Disponible | `success` / vert |
+| Loué | `info` / bleu |
+| Réservé | `info` / bleu |
+| En maintenance | `warning` / ambre |
+| Hors service / indisponible | `danger` / rouge |
 
-Une catégorie inconnue retombe sur `DATA_PALETTE` (rotation stable) — jamais sur
-du gris ni sur du marron.
+### Réservations et paiements
 
-Autres séries : Revenu HT = bleu (`chart-1`), TVA collectée = violet
-(`chart-5`), dépenses par type = une couleur de la palette par type
-(carburant ambre, assurance bleu, entretien cyan, réparation rouge,
-immatriculation violet, parking vert, péage graphite).
-
-Règles de rendu : fond clair, grille en pointillés très discrets
-(`strokeDasharray="2 4"`, opacité 0.5, pas de lignes verticales), axes sans
-`axisLine` ni `tickLine`, textes d'axe en `--muted-foreground`, tooltip sur
-`--popover` blanc avec cheveu neutre.
-
-Les couleurs saturées n'apparaissent **que** dans les données : graphiques,
-indicateurs, statuts, badges, légendes. Jamais en décoration de masse.
-
----
-
-## 6. Lignes, ombres, profondeur
-
-- Bordures : 1 px partout (`--border: #e2e4e8`, contrôles `--input: #c8ccd3`).
-  Elles séparent sans dessiner de boîtes.
-- Ombres : **quasi nulles** — les cartes n'en ont plus aucune ; la profondeur
-  vient du fond neutre sous carte blanche, pas de l'ombre.
-- Aucun dégradé décoratif. `.surface-ivory` (alias `.bg-gradient-primary-soft`)
-  est un neutre teinté plat réservé aux blocs financiers.
-- Rayons : `12px` éléments (boutons, champs, tuiles) · `16px` cartes
-  (`--radius` / `--radius-xl`).
-
----
-
-## 7. Thème sombre
-
-Graphite **neutre**, jamais noir absolu : `#0a0b0d` (fond), `#14161a`
-(cartes), `#1c1f24` (neutres), `#272b32` (bordures), texte `#f3f4f6`,
-secondaire `#9ba1ab`. Les couleurs sémantiques sont éclaircies (ex.
-success `#4ade80`) et leurs fonds teintés deviennent **la couleur à 15 %
-d'opacité sur la carte** (`color-mix`).
-Tous les tokens sont des variables CSS : une classe `.dark` change, toute
-l'interface bascule.
-
----
-
-## 8. Accessibilité & confort
-
-- Focus ring rouge visible partout (bordure + ring 2px + offset).
-- Les couleurs d'état ne sont utilisées en texte que sur fond pâle, avec un
-  contraste ≥ 4.5:1 mesuré : `#15803d`/`#f0fdf4` = 4.79, `#b45309`/`#fffbeb`
-  = 4.84, `#2563eb`/`#eff6ff` = 4.75, `#c8101e`/`#fdecec` = 5.18,
-  `#7c6440`/`#f6f1e6` = 4.97. Blanc sur le CTA rouge = 5.92, blanc sur le
-  bouton vert `#15803d` = 5.02.
-- Le texte secondaire `#6b7280` tient 4.83:1 sur blanc et 4.51:1 sur `--muted`
-  (`#f7f7f6`) — d'où la valeur très légèrement éclaircie de `--muted`.
-- Les statuts ne reposent jamais sur la couleur seule (icône + libellé).
-- Tailles tactiles conservées (h-9/h-10, 44 px sur mobile).
-- Aucune teinte terreuse, aucun fond sombre inutile, aucune saturation massive :
-  l'interface reste confortable sur une journée de travail.
-
----
-
-## 9. Fichiers structurants
-
-| Fichier | Rôle |
+| Statut | Ton |
 |---|---|
-| `src/app/globals.css` | tokens (`@theme`), thèmes clair/sombre, typographie, utilitaires |
-| `src/lib/constants.ts` | statuts sémantiques, `CATEGORY_COLORS` / `getCategoryColor()`, vignettes |
-| `src/lib/format.ts` | `urgencyClass()` — hiérarchie d'urgence |
-| `src/components/ui/*` | primitives (button, card, badge, input, dialog, …) |
-| `src/components/views/*` | vues métier (dashboard, flotte, réservations, …) |
+| Confirmée, terminée, payée | `success` |
+| En attente, paiement partiel, signature attendue | `warning` |
+| En cours / nouvelle réservation | `info` |
+| Annulée | `neutral` |
+| No-show, impayée | `danger` |
 
-Le site public (`site-public/`) est une surface distincte (vitrine, réservation,
-portail de signature) avec son propre rythme papier/ivoire : il n'est pas
-concerné par ce système, qui couvre l'application de gestion.
+### Maintenance et échéances
+
+Le type de maintenance (mécanique, service, administratif) ne porte pas la
+sévérité ; l’échéance la porte. `urgencyClass()` applique la même règle dans la
+flotte, le dashboard et les fiches :
+
+| Échéance | Ton | Libellé attendu |
+|---|---|---|
+| Date dépassée | `danger` | En retard |
+| Aujourd’hui à J+7 | `warning` | Urgent / bientôt à traiter |
+| J+8 à J+30 | `info` | À venir |
+| Au-delà de J+30 ou sans date | `neutral` | Planifiée / secondaire |
+| Intervention terminée | `success` | Terminée |
+| Intervention annulée | `neutral` | Annulée |
+
+Un retour en retard et un retour imminent sont également séparés : danger pour
+le premier, ambre pour le second.
+
+---
+
+## 4. Données, revenus et graphiques
+
+Les séries de données sont distinctes uniquement lorsqu’elles représentent des
+mesures ou catégories différentes. Elles ne recyclent ni le rouge de marque ni
+le rouge danger simplement pour décorer un graphique.
+
+| Série | Token clair | Fonction |
+|---|---:|---|
+| 1 | `--chart-1` `#2563EB` | première série / revenu HT |
+| 2 | `--chart-2` `#0F766E` | deuxième série / catégorie distincte |
+| 3 | `--chart-3` `#3F7D4A` | troisième série / catégorie distincte |
+| 4 | `--chart-4` `#B7791F` | quatrième série / catégorie distincte |
+| 5 | `--chart-5` `#7C3AED` | cinquième série / TVA ou catégorie distincte |
+| 6 | `--chart-6` `#64748B` | sixième série / catégorie distincte |
+| Positif | `--chart-positive` | tendance positive = vert succès |
+| Négatif | `--chart-negative` | tendance négative = rouge danger |
+
+`CATEGORY_COLORS` dans `src/lib/constants.ts` garde une couleur stable par
+catégorie d’un écran à l’autre. Les revenus n’emploient pas le rouge de marque :
+une baisse est explicitement danger, une hausse explicitement succès.
+
+---
+
+## 5. Hiérarchie avant couleur
+
+| Niveau | Classe | Rôle |
+|---|---|---|
+| N1 | `.h-title` | titre de page |
+| N1b | `.h-subtitle` | contexte de page |
+| N2 | `.h-data-1` | donnée principale |
+| N3 | `.h-data-2` | donnée secondaire |
+| N4 | `.h-meta` | date, contexte, métadonnée |
+| N5 | `.status-chip.h-badge` | statut sémantique |
+| N6 | `.h-ref`, `.plate-chip` | référence discrète |
+
+Les montants utilisent `.h-amount-*` et les valeurs tabulaires. Un montant ou
+un titre important reste lisible en niveaux de gris ; une couleur ne remplace
+jamais son poids ni sa taille.
+
+---
+
+## 6. États d’interaction et accessibilité
+
+- **Hover** : le CTA marque s’assombrit avec `--brand-hover`; les surfaces
+  secondaires utilisent `--accent`; les actions destructives restent danger.
+- **Focus** : `--ring` est le rouge de marque, visible avec un offset sur les
+  cartes et le fond chaud.
+- **Disabled** : opacity et curseur désactivé sont appliqués par les primitives
+  UI ; aucun nouvel état coloré ambigu n’est créé.
+- **Contraste** : les badges utilisent un texte sémantique soutenu sur une teinte
+  claire, les CTA emploient un premier plan blanc, et les métadonnées restent
+  sur `--muted-foreground`.
+- **Mobile** : la barre basse, les drawers et les feuilles utilisent les mêmes
+  tokens `card`, `background`, `border` et `input`; le fond chaud ne change pas
+  selon la largeur de l’écran.
+
+---
+
+## 7. Fichiers à utiliser
+
+| Fichier | Responsabilité |
+|---|---|
+| `src/app/globals.css` | tous les tokens, thèmes, tons, focus, surfaces et ombres |
+| `src/lib/constants.ts` | mapping des statuts métier vers `tone-*` |
+| `src/lib/format.ts` | mapping unique des échéances via `urgencyClass()` |
+| `src/components/shared/badges.tsx` | badges réutilisables de statut et de maintenance |
+| `src/components/shared/icon-tile.tsx` | tuiles et indicateurs sémantiques |
+| `src/components/ui/button.tsx` | variantes marque, neutre et destructive |
+
+Pour ajouter une page : employer ces tokens/classes et enrichir la grammaire
+centrale seulement si un nouveau rôle métier réel l’exige. Ne jamais ajouter une
+couleur locale pour différencier un écran.

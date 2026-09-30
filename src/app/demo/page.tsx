@@ -238,7 +238,7 @@ export default function DemoPage() {
       <header className="sticky top-0 z-30 border-b border-border/80 bg-card/90 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 lg:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md border border-ink/10 bg-white">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-md border border-ink/10 bg-card">
               <img src="/logo-agence.png" alt="logo" className="h-full w-full object-cover" />
             </div>
             <div className="leading-tight">

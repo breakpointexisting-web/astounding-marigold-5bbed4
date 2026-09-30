@@ -55,7 +55,7 @@ const CHECKLIST_ITEMS: { key: string; label: string; icon: typeof Car }[] = [
 const STATUS_OPTIONS = [
   { value: "good", label: "Bon état", color: "bg-success/10 text-success", dot: "bg-success" },
   { value: "issue", label: "Anomalie", color: "bg-warning/10 text-warning", dot: "bg-warning" },
-  { value: "broken", label: "Cassé / HS", color: "bg-brand-soft text-brand", dot: "bg-brand" },
+  { value: "broken", label: "Cassé / HS", color: "bg-destructive/10 text-destructive", dot: "bg-destructive" },
 ];
 
 const LOCATIONS = ["Avant gauche", "Avant droit", "Arrière gauche", "Arrière droit", "Capot", "Coffre", "Toit", "Portière gauche", "Portière droite", "Pare-brise", "Intérieur", "Autre"];
@@ -268,7 +268,7 @@ export function InspectionFormDialog({
                           "text-[10px]",
                           d.severity === "minor" && "bg-warning/10 text-warning",
                           d.severity === "major" && "bg-warning/10 text-warning",
-                          d.severity === "critical" && "bg-brand-soft text-brand"
+                          d.severity === "critical" && "bg-destructive/10 text-destructive"
                         )}>
                           {SEVERITIES.find((s) => s.value === d.severity)?.label}
                         </Badge>
@@ -279,7 +279,7 @@ export function InspectionFormDialog({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-brand hover:bg-brand-soft"
+                      className="h-7 w-7 text-danger hover:bg-danger-soft"
                       onClick={() => setDamages(damages.filter((_, i) => i !== idx))}
                     >
                       <Trash2 className="h-3.5 w-3.5" />
@@ -300,14 +300,14 @@ export function InspectionFormDialog({
                   className="text-xs h-8"
                 />
                 <select
-                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                  className="h-8 rounded-md border border-input bg-secondary px-2 text-xs"
                   value={newDamage.location}
                   onChange={(e) => setNewDamage({ ...newDamage, location: e.target.value })}
                 >
                   {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
                 <select
-                  className="h-8 rounded-md border border-input bg-background px-2 text-xs"
+                  className="h-8 rounded-md border border-input bg-secondary px-2 text-xs"
                   value={newDamage.severity}
                   onChange={(e) => setNewDamage({ ...newDamage, severity: e.target.value })}
                 >

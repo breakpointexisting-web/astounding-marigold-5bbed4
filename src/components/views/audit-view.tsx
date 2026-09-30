@@ -142,7 +142,7 @@ export function AuditView() {
             Traçabilité de toutes les actions effectuées dans l'application
           </p>
         </div>
-        <Button variant="outline" onClick={handleClear} className="gap-2 text-brand hover:bg-brand-soft text-xs">
+        <Button variant="destructive-outline" onClick={handleClear} className="gap-2 text-xs">
           <Trash2 className="h-3.5 w-3.5" /> Vider le journal
         </Button>
       </div>

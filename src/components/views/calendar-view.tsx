@@ -20,13 +20,11 @@ const MONTH_NAMES = [
 
 const DAY_NAMES = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 
-// Tons sémantiques des statuts de réservation (fond léger + texte coloré).
-const STATUS_COLORS: Record<string, string> = {
-  pending: "tone-warning",
-  confirmed: "tone-success",
-  active: "tone-info",
-  completed: "tone-neutral",
-};
+// Même mapping que les listes et fiches : la source de vérité reste
+// RESERVATION_STATUS dans constants.ts, pas une palette locale du calendrier.
+const STATUS_COLORS: Record<string, string> = Object.fromEntries(
+  Object.entries(RESERVATION_STATUS).map(([status, { color }]) => [status, color])
+);
 
 interface CalEvent {
   id: string;

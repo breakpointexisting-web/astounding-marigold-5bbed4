@@ -38,7 +38,7 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         "border-input data-[placeholder]:text-muted-foreground/80 [&_svg:not([class*='text-'])]:text-muted-foreground",
-        "flex w-fit items-center justify-between gap-2 rounded-md border bg-background px-3 py-2 text-sm whitespace-nowrap",
+        "flex w-fit items-center justify-between gap-2 rounded-md border bg-secondary px-3 py-2 text-sm whitespace-nowrap",
         "shadow-(--shadow-input) transition-all duration-150 outline-none",
         "hover:border-foreground/25",
         "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15",
