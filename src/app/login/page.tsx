@@ -1,11 +1,111 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  Languages,
+  LoaderCircle,
+  LockKeyhole,
+  Mail,
+  ShieldCheck,
+} from "lucide-react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { useI18n } from "@/lib/i18n";
+
+const loginCopy = {
+  fr: {
+    languageLabel: "Afficher l’interface en arabe",
+    preferencesLabel: "Préférences d’affichage",
+    secureAccess: "Accès sécurisé",
+    identification: "IDENTIFICATION",
+    title: "Connexion interne",
+    help: "Connectez-vous pour gérer les réservations, les véhicules et les opérations de l'agence.",
+    email: "Adresse email professionnelle",
+    emailPlaceholder: "prenom@ahmed-red-cars.ma",
+    password: "Mot de passe",
+    showPassword: "Afficher le mot de passe",
+    hidePassword: "Masquer le mot de passe",
+    remember: "Se souvenir de moi",
+    submit: "Se connecter",
+    loading: "Connexion…",
+    restricted: "Accès strictement réservé au personnel autorisé.",
+    accountHelp: "Contactez votre administrateur pour obtenir un compte.",
+    slogan: "Agence automobile premium",
+    heroEyebrow: "Espace professionnel",
+    heroText: "L’exigence automobile, pilotée avec précision.",
+    vehicleAlt: "Voiture sportive noire dans un décor premium aux lumières rouges",
+    signaturePrefix: "Powered by",
+  },
+  ar: {
+    languageLabel: "عرض الواجهة بالفرنسية",
+    preferencesLabel: "تفضيلات العرض",
+    secureAccess: "دخول آمن",
+    identification: "التحقق من الهوية",
+    title: "تسجيل الدخول الداخلي",
+    help: "سجّل الدخول لإدارة الحجوزات والمركبات وعمليات الوكالة.",
+    email: "البريد الإلكتروني المهني",
+    emailPlaceholder: "prenom@ahmed-red-cars.ma",
+    password: "كلمة المرور",
+    showPassword: "إظهار كلمة المرور",
+    hidePassword: "إخفاء كلمة المرور",
+    remember: "تذكرني",
+    submit: "تسجيل الدخول",
+    loading: "جارٍ تسجيل الدخول…",
+    restricted: "الدخول مخصص حصراً للموظفين المصرح لهم.",
+    accountHelp: "تواصل مع المسؤول للحصول على حساب.",
+    slogan: "وكالة سيارات فاخرة",
+    heroEyebrow: "فضاء مهني",
+    heroText: "التميّز في عالم السيارات، بإدارة دقيقة.",
+    vehicleAlt: "سيارة رياضية سوداء في أجواء فاخرة بإضاءة حمراء",
+    signaturePrefix: "Powered by",
+  },
+} as const;
+
+function PublicSiteBrand({ compact = false }: { compact?: boolean }) {
+  return (
+    <div
+      className={`login-brand-lockup${compact ? " login-brand-lockup--compact" : ""}`}
+      dir="ltr"
+      aria-label="Ahmed Red Cars"
+    >
+      <svg
+        className="login-brand-symbol"
+        viewBox="0 0 35 40"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="M3 35 17.5 5 32 35M9 24h17"
+          stroke="currentColor"
+          strokeWidth="1.55"
+        />
+        <path
+          d="M17.5 21v7m0 4v5"
+          stroke="currentColor"
+          strokeWidth="2.5"
+          className="login-brand-line"
+        />
+      </svg>
+      <span className="login-brand-copy">
+        <span className="login-brand-name">
+          <span>AHMED</span>
+          <span className="login-brand-red">RED</span>
+          <span>CARS</span>
+        </span>
+        <span className="login-brand-subtitle">LOCATION AUTOMOBILE · MAROC</span>
+      </span>
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const router = useRouter();
+  const { lang, setLang } = useI18n();
+  const copy = loginCopy[lang];
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -55,140 +155,183 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-background">
-      {/* Halo chaud subtil — l'ivoire en note de lumière, jamais en fond beige */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(60% 50% at 50% 0%, rgba(23,23,23,0.045), transparent 70%), radial-gradient(38% 38% at 90% 100%, rgba(124,100,64,0.09), transparent 70%)",
-        }}
-      />
+    <div className="login-page">
+      <div className="login-ambient" aria-hidden="true" />
 
-      {/* Liseré rouge — signature de la marque */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1 bg-brand" />
-
-      {/* Thème clair / sombre */}
-      <div className="absolute right-3 top-3 z-20">
-        <ThemeToggle />
-      </div>
-
-      <main className="relative z-10 flex w-full max-w-md flex-1 flex-col justify-center px-6 py-12 mx-auto">
-        {/* Marque */}
-        <div className="mb-10 text-center">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center overflow-hidden rounded-2xl border border-ink/10 bg-white shadow-[0_1px_2px_rgba(10,10,10,0.15)]">
-            <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
-          </div>
-          <p className="mt-5 text-2xl font-extrabold tracking-tight">
-            AHMED<span className="text-brand"> RED </span>CARS
-          </p>
-          <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.32em] text-muted-foreground">
-            Agence automobile premium
-          </p>
+      <header className="login-topbar">
+        <div className="login-mobile-brand">
+          <PublicSiteBrand compact />
         </div>
+        <div className="login-page-actions" aria-label={copy.preferencesLabel}>
+          <button
+            type="button"
+            className="login-language-toggle"
+            onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
+            aria-label={copy.languageLabel}
+            title={copy.languageLabel}
+          >
+            <Languages aria-hidden="true" />
+            <span>{lang === "fr" ? "AR" : "FR"}</span>
+          </button>
+          <ThemeToggle className="login-theme-toggle" />
+        </div>
+      </header>
 
-        {/* Carte de connexion */}
-        <div className="rounded-2xl border border-border/80 bg-card p-7 shadow-[0_24px_48px_-16px_rgba(10,10,10,0.18),0_6px_16px_-6px_rgba(10,10,10,0.08)]">
-          <div className="flex items-center gap-3 border-b border-border pb-5">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--brand)" strokeWidth="2">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" />
-              <path d="m9 12 2 2 4-4" />
-            </svg>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-muted-foreground">
-              Accès sécurisé
-            </p>
-          </div>
+      <main className="login-layout">
+        <aside className="login-brand-panel" aria-label="Ahmed Red Cars">
+          <Image
+            src="/login-bg.jpg"
+            alt={copy.vehicleAlt}
+            fill
+            priority
+            sizes="(min-width: 1024px) 56vw, 0px"
+            className="login-hero-image"
+          />
+          <div className="login-hero-overlay" aria-hidden="true" />
+          <div className="login-brand-content">
+            <PublicSiteBrand />
 
-          <h1 className="mt-6 text-3xl font-extrabold leading-tight tracking-tight">
-            Connexion interne
-          </h1>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Connectez-vous pour gérer les réservations, les véhicules et les opérations de l'agence.
-          </p>
-
-          <form onSubmit={handleSubmit} className="mt-7 flex flex-col gap-5">
-            <label className="block">
-              <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Adresse email professionnelle
-              </span>
-              <input
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="prenom@ahmed-red-cars.ma"
-                className="h-11 w-full rounded-lg border border-input bg-background px-3.5 text-[15px] outline-none transition-all placeholder:text-muted-foreground/60 hover:border-foreground/30 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
-              />
-            </label>
-
-            <label className="block">
-              <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
-                Mot de passe
-              </span>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="h-11 w-full rounded-lg border border-input bg-background px-3.5 pr-11 text-[15px] outline-none transition-all placeholder:text-muted-foreground/60 hover:border-foreground/30 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((s) => !s)}
-                  aria-label={showPassword ? "Masquer le mot de passe" : "Afficher le mot de passe"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  {showPassword ? (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.06-5.94M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" /><path d="m1 1 22 22" /></svg>
-                  ) : (
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z" /><circle cx="12" cy="12" r="3" /></svg>
-                  )}
-                </button>
-              </div>
-            </label>
-
-            <label className="flex cursor-pointer items-center gap-2.5 text-[13px] text-muted-foreground">
-              <input
-                type="checkbox"
-                checked={remember}
-                onChange={(e) => setRemember(e.target.checked)}
-                className="h-4 w-4 rounded border-input accent-brand"
-              />
-              Se souvenir de moi
-            </label>
-
-            {error && (
-              <p className="rounded-lg border border-brand-border bg-brand-soft px-3 py-2 text-[13px] font-medium text-brand">
-                {error}
+            <div className="login-hero-copy">
+              <p className="login-hero-eyebrow">
+                <span aria-hidden="true" />
+                {copy.heroEyebrow}
               </p>
-            )}
+              <p className="login-hero-title">{copy.slogan}</p>
+              <p>{copy.heroText}</p>
+            </div>
+          </div>
+        </aside>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="inline-flex h-12 w-full items-center justify-center gap-2.5 rounded-lg bg-brand text-sm font-semibold uppercase tracking-[0.14em] text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(143,11,21,0.28)] transition-all hover:bg-brand-hover focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99] disabled:cursor-default disabled:opacity-60"
+        <section className="login-form-panel" aria-labelledby="login-title">
+          <div className="login-card">
+            <div className="login-security-strip">
+              <span className="login-security-icon" aria-hidden="true">
+                <ShieldCheck />
+              </span>
+              <span>{copy.secureAccess}</span>
+              <span className="login-security-status" aria-hidden="true" />
+            </div>
+
+            <div className="login-card-heading">
+              <p className="login-section-index" aria-hidden="true">
+                01&nbsp;&nbsp;/&nbsp;&nbsp;{copy.identification}
+              </p>
+              <h1 id="login-title">{copy.title}</h1>
+              <p>{copy.help}</p>
+            </div>
+
+            <form
+              onSubmit={handleSubmit}
+              className="login-form"
+              aria-busy={loading}
             >
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><rect x="3" y="11" width="18" height="10" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg>
-              {loading ? "Connexion…" : "Se connecter"}
-            </button>
-          </form>
+              <div className="login-field">
+                <label htmlFor="email">{copy.email}</label>
+                <div className="login-input-shell">
+                  <Mail className="login-input-icon" aria-hidden="true" />
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="username"
+                    inputMode="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder={copy.emailPlaceholder}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? "login-error" : undefined}
+                  />
+                </div>
+              </div>
 
-          <p className="mt-7 border-t border-border pt-5 text-center text-xs leading-relaxed text-muted-foreground">
-            Accès strictement réservé au personnel autorisé.
-            <br />
-            Contactez votre administrateur pour obtenir un compte.
-          </p>
-        </div>
+              <div className="login-field">
+                <label htmlFor="password">{copy.password}</label>
+                <div className="login-input-shell">
+                  <LockKeyhole className="login-input-icon" aria-hidden="true" />
+                  <input
+                    id="password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? "login-error" : undefined}
+                  />
+                  <button
+                    type="button"
+                    className="login-password-toggle"
+                    onClick={() => setShowPassword((s) => !s)}
+                    aria-label={showPassword ? copy.hidePassword : copy.showPassword}
+                    aria-pressed={showPassword}
+                    title={showPassword ? copy.hidePassword : copy.showPassword}
+                  >
+                    {showPassword ? (
+                      <EyeOff aria-hidden="true" />
+                    ) : (
+                      <Eye aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                <div
+                  id="login-error"
+                  className="login-field-error"
+                  role={error ? "alert" : undefined}
+                  aria-live="assertive"
+                  aria-atomic="true"
+                >
+                  {error && <span>{error}</span>}
+                </div>
+              </div>
+
+              <label htmlFor="remember" className="login-remember">
+                <input
+                  id="remember"
+                  name="remember"
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                />
+                <span aria-hidden="true" className="login-checkbox" />
+                <span>{copy.remember}</span>
+              </label>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="login-submit"
+              >
+                {loading ? (
+                  <>
+                    <LoaderCircle className="login-spinner" aria-hidden="true" />
+                    <span>{copy.loading}</span>
+                  </>
+                ) : (
+                  <>
+                    <span>{copy.submit}</span>
+                    <ArrowRight className="login-submit-arrow" aria-hidden="true" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="login-card-footer">
+              <p>
+                {copy.restricted}
+                <br />
+                {copy.accountHelp}
+              </p>
+              <div className="login-powered" dir="ltr">
+                <span>{copy.signaturePrefix}</span>
+                <strong>Sarhane OldTech.No.Logic</strong>
+              </div>
+            </div>
+          </div>
+        </section>
       </main>
-
-      <footer className="relative z-10 pb-8 text-center text-[11px] uppercase tracking-[0.15em] text-muted-foreground">
-        © 2026 AHMED RED CARS — Espace professionnel
-      </footer>
     </div>
   );
 }
