@@ -48,6 +48,7 @@ import { toast } from "@/lib/sonner-util";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { InspectionFormDialog } from "@/components/views/inspection-form";
 import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
+import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
 
@@ -928,6 +929,11 @@ function ReservationDetailDialog({
               <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (retour)
             </Button>
           )}
+        </div>
+
+        {/* Déclaration préalable Tasrih-Saeq (saisie manuelle sur le portail) */}
+        <div className="mt-4 rounded-xl border border-border p-4">
+          <TasrihPreDeclarationPanel reservationId={r.id} />
         </div>
 
         {/* Hiérarchie d'actions : « Fermer » est neutre (ce n'est pas une

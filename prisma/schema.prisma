@@ -109,6 +109,7 @@ model Vehicle {
   maintenanceRecords MaintenanceRecord[]
   expenses        VehicleExpense[]
   infractions     Infraction[]
+  tasrihPreDeclarations TasrihPreDeclaration[]
 }
 
 // =================== Dépenses par véhicule ===================
@@ -165,6 +166,7 @@ model Client {
   updatedAt       DateTime @updatedAt
 
   reservations    Reservation[]
+  tasrihPreDeclarations TasrihPreDeclaration[]
   driveredInfractions Infraction[] // infractions pour lesquelles ce client est conducteur identifié
 }
 
@@ -218,6 +220,7 @@ model Reservation {
   inspections     Inspection[]
   invoices        Invoice[]
   infractions     Infraction[] // infractions rattachées au contrat
+  tasrihPreDeclarations TasrihPreDeclaration[]
 }
 
 // =================== État des lieux (checkout / checkin) ===================
@@ -415,4 +418,64 @@ model InfractionDocument {
   tasrihProof    TasrihDeclaration?   @relation("TasrihProofDocument")
 
   createdAt      DateTime @default(now())
+}
+
+// =================== Tasrih Saeq — Déclaration préalable ===================
+// Portail 100% MANUEL (https://tasrih-saeq.narsa.gov.ma/InfractionPro/login) :
+// l'application ne s'y connecte jamais, ne stocke aucun identifiant du
+// portail et ne reçoit aucun code de validation (envoyé par email par le
+// portail à l'utilisateur). Les statuts ci-dessous sont confirmés
+// MANUELLEMENT par l'utilisateur, ils ne sont pas synchronisés.
+model TasrihPreDeclaration {
+  id              String   @id @default(cuid())
+  reservationId   String
+  vehicleId       String
+  clientId        String   // conducteur déclaré
+  periodStart     DateTime
+  periodEnd       DateTime
+  status          String   @default("A_DECLARER") // A_DECLARER | EN_ATTENTE_TRANSMISSION | ACTIVE | REJETEE | CLOTUREE | ANNULEE
+  rejectionReason String?  // motif obligatoire quand status = REJETEE
+  externalRef     String?  // référence affichée par le portail (saisie manuelle)
+  snapshot        Json?    // données exactes utilisées lors de la déclaration
+  createdById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  reservation     Reservation @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  vehicle         Vehicle     @relation(fields: [vehicleId], references: [id])
+  client          Client      @relation(fields: [clientId], references: [id])
+  history         TasrihStatusHistory[]
+
+  @@index([status])
+  @@index([reservationId])
+  @@index([vehicleId])
+  @@index([periodStart])
+}
+
+// Journal des changements de statut (en plus de l'AuditLog global).
+model TasrihStatusHistory {
+  id              String   @id @default(cuid())
+  declarationId   String
+  fromStatus      String?
+  toStatus        String
+  note            String?
+  userId          String?
+  userName        String?
+  createdAt       DateTime @default(now())
+
+  declaration     TasrihPreDeclaration @relation(fields: [declarationId], references: [id], onDelete: Cascade)
+
+  @@index([declarationId])
+}
+
+// Paramètres configurables du module Tasrih (aucun délai légal codé en dur).
+model TasrihSettings {
+  id                      String   @id @default("singleton")
+  portalUrl               String   @default("https://tasrih-saeq.narsa.gov.ma/InfractionPro/login")
+  contactEmail            String   @default("tasrih-saeq@narsa.gov.ma")
+  /// Fenêtre (en heures) de la section « Nécessite votre attention ».
+  attentionWindowHours    Int      @default(24)
+  /// Taille maximale du PDF de déclaration conducteur (Mo) — phase 2.
+  driverDeclarationMaxMb  Int      @default(2)
+  updatedAt               DateTime @updatedAt
 }

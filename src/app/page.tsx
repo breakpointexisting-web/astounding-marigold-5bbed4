@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   History,
   Gavel,
+  ShieldAlert,
   Languages,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -37,6 +38,7 @@ import { SettingsView } from "@/components/views/settings-view";
 import { CalendarView } from "@/components/views/calendar-view";
 import { AuditView } from "@/components/views/audit-view";
 import { InfractionsView } from "@/components/views/infractions-view";
+import { TasrihDeclarationsView } from "@/components/views/tasrih-declarations-view";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { NotificationsMenu } from "@/components/shared/notifications-menu";
@@ -44,7 +46,7 @@ import { LogoutButton, UserMenu } from "@/components/shared/user-menu";
 import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 
-type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions";
+type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions" | "tasrih";
 
 interface SessionUser {
   id: string;
@@ -68,6 +70,7 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: typeof LayoutDashboard; 
   { id: "invoices", labelKey: "nav.invoices", icon: FileText, roles: ["admin", "comptable"], groupKey: "nav.group.finance" },
   { id: "maintenance", labelKey: "nav.maintenance", icon: Wrench, roles: ["admin", "agent"], groupKey: "nav.group.management" },
   { id: "infractions", labelKey: "nav.infractions", icon: Gavel, roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
+  { id: "tasrih", labelKey: "nav.tasrih", icon: ShieldAlert, roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
   { id: "settings", labelKey: "nav.settings", icon: ShieldCheck, roles: ["admin"], groupKey: "nav.group.management" },
   { id: "audit", labelKey: "nav.audit", icon: History, roles: ["admin"], groupKey: "nav.group.management" },
 ];
@@ -384,6 +387,7 @@ export default function Home() {
               {effectiveTab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
               {effectiveTab === "vehicles" && <VehiclesView />}
               {effectiveTab === "reservations" && <ReservationsView />}
+              {effectiveTab === "tasrih" && <TasrihDeclarationsView />}
               {effectiveTab === "calendar" && <CalendarView />}
               {effectiveTab === "maintenance" && <MaintenanceView />}
               {effectiveTab === "clients" && <ClientsView />}
