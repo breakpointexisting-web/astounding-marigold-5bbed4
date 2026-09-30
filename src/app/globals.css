@@ -12,12 +12,12 @@
    rare, couleurs sémantiques et data nettes et modernes.
 
    Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND CHAUD    `--paper`        (#F5F4F2) → fond général
+   1. FOND CHAUD    `--paper`        (#FAF9F6) → fond général
    2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
-   3. SECONDAIRE    `--paper-deep`   (#F8F8F7) → champs, zones secondaires
+   3. SECONDAIRE    `--paper-deep`   (#F3F0EA) → champs, zones secondaires
    4. BORDURE       `--border`       (#E5E3E0) → séparateurs et contours
    5. TEXTE         `--ink`          (#171717) → titres et données clés
-   6. MARQUE        `--brand`        (#B5122B) → CTA, actif, identité seulement
+   6. MARQUE        `--brand`        (#AD302C) → CTA, actif, identité seulement
 
    Principes fonctionnels :
    - Le rouge de marque ne véhicule jamais un statut d'erreur.
@@ -170,13 +170,13 @@
   --ink-mute: #525252; /* niveau 3 : paragraphes, libellés */
 
   /* Surfaces — échelle chaude explicitement demandée */
-  --paper: #f5f4f2;        /* fond général de l'application */
+  --paper: #faf9f6;        /* fond général chaud, identique au site public */
   --paper-raised: #ffffff; /* cartes, modales, popovers */
-  --paper-deep: #f8f8f7;   /* champs et surfaces secondaires */
+  --paper-deep: #f3f0ea;   /* sections secondaires, gris chaud très clair */
 
   /* Alias historiques — tous reliés aux surfaces canoniques */
   --ivory: var(--paper-deep);
-  --ivory-deep: #f1f0ee;
+  --ivory-deep: #e9e5dd;
   --ivory-border: var(--border);
   --brass: var(--muted-foreground);
   --brass-soft: var(--paper-deep);
@@ -184,9 +184,9 @@
   /* ── SOURCE UNIQUE : rouge signature premium (bordeaux profond) ──
      Réservé aux boutons principaux, à l'onglet actif, aux badges de
      marque et au logo. Jamais en grand aplat, jamais orangé. */
-  --brand: #b5122b;        /* teinte principale */
-  --brand-hover: #9c0f24;  /* survol — on FONCE, on ne vivifie pas */
-  --brand-deep: #7e0b1d;   /* pression / accents sombres */
+  --brand: #ad302c;        /* rouge exact du site public */
+  --brand-hover: #8b2523;  /* survol — rouge du site public */
+  --brand-deep: #72201f;   /* pression — rouge actif du site public */
   --brand-foreground: #ffffff;
   /* Fonds rouges très légers : la même teinte, désaturée par mélange
      avec la surface — jamais un rose saturé indépendant. */
@@ -2016,4 +2016,29 @@
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+/* Dashboard mobile — un même axe de 20 px relie tous les titres, actions
+   et contenus à l'intérieur des cartes. À partir de sm, l'inset passe à
+   24 px. Cette règle ciblée empêche aussi une surcharge locale de ramener
+   un élément contre le bord, sans modifier les dimensions des cartes. */
+.dashboard-view [data-slot="card-header"],
+.dashboard-view [data-slot="card-content"],
+.dashboard-view [data-slot="card-footer"] {
+  padding-inline: 1.25rem;
+  min-width: 0;
+}
+
+.dashboard-view [data-slot="card-header"] > *,
+.dashboard-view [data-slot="card-content"] > *,
+.dashboard-view [data-slot="card-footer"] > * {
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .dashboard-view [data-slot="card-header"],
+  .dashboard-view [data-slot="card-content"],
+  .dashboard-view [data-slot="card-footer"] {
+    padding-inline: 1.5rem;
+  }
 }

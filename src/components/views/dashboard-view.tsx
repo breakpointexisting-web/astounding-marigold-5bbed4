@@ -165,7 +165,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     : "Aucune urgence signalée — la flotte tourne normalement aujourd'hui.";
 
   return (
-    <div className="space-y-8">
+    <div className="dashboard-view space-y-8">
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -185,7 +185,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       {/* ============ KPI — grille 2×2 mobile, IconTiles colorées ============ */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Revenus du mois</p>
               <IconTile icon={Wallet} tone="success" />
@@ -204,7 +204,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Card>
 
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Disponibles</p>
               <IconTile icon={CircleDot} tone="success" />
@@ -217,7 +217,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Card>
 
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Paiements</p>
               <IconTile icon={CreditCard} tone="teal" />
@@ -230,7 +230,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Card>
 
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 px-4 py-4 min-[360px]:px-5 sm:px-6 sm:py-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Impayés</p>
               <IconTile icon={Ban} tone="danger" />
@@ -443,7 +443,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 5. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
-        <h2 className="h-data-1 px-1 sm:px-2">Flotte</h2>
+        <h2 className="h-data-1 px-5 sm:px-6">Flotte</h2>
         <div className="grid gap-4 lg:grid-cols-3">
           <Card>
             <CardHeader className="pb-2">
@@ -778,7 +778,7 @@ function FinanceSection() {
 
   return (
     <div className="space-y-4">
-      <h2 className="h-data-1 px-1 sm:px-2">Finance</h2>
+      <h2 className="h-data-1 px-5 sm:px-6">Finance</h2>
 
       <Card>
         {/* INDICATEURS */}
@@ -932,7 +932,7 @@ function FinanceStat({ label, value, tone }: { label: string; value: string; ton
 function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: DashboardData["byCategory"]; totalVehicles: number }) {
   return (
     <div className="space-y-3">
-      <h2 className="h-data-1 px-1 sm:px-2">Analyse</h2>
+      <h2 className="h-data-1 px-5 sm:px-6">Analyse</h2>
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="h-data-1">Flotte par catégorie</CardTitle>
