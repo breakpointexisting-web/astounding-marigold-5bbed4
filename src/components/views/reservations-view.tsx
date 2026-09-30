@@ -27,6 +27,8 @@ import {
   PenLine,
   Send,
   Loader2,
+  Sparkles,
+  ArrowDownWideNarrow,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,6 +43,7 @@ import { formatMAD, formatNumber, formatDate, formatDateTime, daysBetween } from
 import { RESERVATION_STATUS, PAYMENT_STATUS, PAYMENT_METHOD, VEHICLE_STATUS, getBrandGradient } from "@/lib/constants";
 import { ReservationStatusBadge, PaymentStatusBadge, PaymentMethodBadge } from "@/components/shared/badges";
 import { toast } from "@/lib/sonner-util";
+import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { InspectionFormDialog } from "@/components/views/inspection-form";
 import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
 import { parseBookingOptions } from "@/lib/reservation-options";
@@ -80,12 +83,39 @@ interface Reservation {
   client: { id: string; firstName: string; lastName: string; companyName?: string | null; phone: string; cin?: string | null; email?: string | null };
 }
 
+// Ordres de tri proposés. Par défaut « Nouvelles d'abord » : les réservations
+// les plus récemment enregistrées arrivent en tête de liste, datées.
+const SORT_OPTIONS = {
+  recent: { label: "Nouvelles d'abord", hint: "date d'enregistrement" },
+  start_asc: { label: "Départ le plus proche", hint: "date de départ" },
+  start_desc: { label: "Départ le plus lointain", hint: "date de départ" },
+  end_asc: { label: "Retour le plus proche", hint: "date de retour" },
+  amount_desc: { label: "Montant décroissant", hint: "total TTC" },
+} as const;
+
+type SortKey = keyof typeof SORT_OPTIONS;
+
+function sortReservations(list: Reservation[], sort: SortKey): Reservation[] {
+  const ts = (d: string) => new Date(d).getTime();
+  return [...list].sort((a, b) => {
+    switch (sort) {
+      case "start_asc": return ts(a.startDate) - ts(b.startDate);
+      case "start_desc": return ts(b.startDate) - ts(a.startDate);
+      case "end_asc": return ts(a.endDate) - ts(b.endDate);
+      case "amount_desc": return b.totalTTC - a.totalTTC;
+      case "recent":
+      default: return ts(b.createdAt) - ts(a.createdAt);
+    }
+  });
+}
+
 export function ReservationsView() {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [sortBy, setSortBy] = useState<SortKey>("recent");
   const [search, setSearch] = useState("");
   const [selected, setSelected] = useState<Reservation | null>(null);
   const [showForm, setShowForm] = useState(false);
@@ -95,6 +125,7 @@ export function ReservationsView() {
     setLoading(true);
     const params = new URLSearchParams();
     if (statusFilter !== "all") params.set("status", statusFilter);
+    params.set("sort", sortBy);
 
     try {
       const [resRes, vehRes, cliRes] = await Promise.all([
@@ -116,14 +147,16 @@ export function ReservationsView() {
             r.client.companyName?.toLowerCase().includes(s)
           );
         }
-        setReservations(data);
+        // Tri appliqué aussi côté client : l'ordre reste correct même si
+        // la réponse provient d'un cache ou d'une API plus ancienne.
+        setReservations(sortReservations(data, sortBy));
       }
       if (vehRes.ok) setVehicles(await vehRes.json());
       if (cliRes.ok) setClients(await cliRes.json());
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, search]);
+  }, [statusFilter, search, sortBy]);
 
   useEffect(() => {
     const t = setTimeout(loadData, 200);
@@ -157,6 +190,9 @@ export function ReservationsView() {
     }
   };
 
+  // Réservations enregistrées dans les dernières 48 h — mises en avant.
+  const newCount = reservations.filter((r) => isFreshReservation(r.createdAt)).length;
+
   return (
     <div className="space-y-6">
       {/* En-tête */}
@@ -164,7 +200,16 @@ export function ReservationsView() {
         <div>
           <h1 className="h-title">Réservations</h1>
           <p className="h-subtitle">
-            <span className="h-subtitle-data">{reservations.length} réservations</span> · TVA 20% appliquée automatiquement
+            <span className="h-subtitle-data">{reservations.length} réservations</span>
+            {newCount > 0 && (
+              <>
+                {" · "}
+                <span className="h-subtitle-data text-brand">
+                  {newCount} nouvelle{newCount > 1 ? "s" : ""} (48 h)
+                </span>
+              </>
+            )}
+            {" · "}Triées par {SORT_OPTIONS[sortBy].hint}
           </p>
         </div>
         <Button
@@ -219,6 +264,18 @@ export function ReservationsView() {
             <SelectContent>
               <SelectItem value="all">Tous les statuts</SelectItem>
               {Object.entries(RESERVATION_STATUS).map(([k, v]) => (
+                <SelectItem key={k} value={k}>{v.label}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          {/* Ordre d'affichage — « Nouvelles d'abord » par défaut */}
+          <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
+            <SelectTrigger className="w-full md:w-56">
+              <ArrowDownWideNarrow className="mr-1.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <SelectValue placeholder="Trier" />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(SORT_OPTIONS).map(([k, v]) => (
                 <SelectItem key={k} value={k}>{v.label}</SelectItem>
               ))}
             </SelectContent>
@@ -280,12 +337,20 @@ export function ReservationsView() {
 }
 
 function ReservationRow({ reservation: r, onClick }: { reservation: Reservation; onClick: () => void }) {
+  const isNew = isFreshReservation(r.createdAt);
   return (
     <motion.div
       initial={{ opacity: 0, y: 5 }}
       animate={{ opacity: 1, y: 0 }}
     >
-      <Card className="cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]" onClick={onClick}>
+      <Card
+        className={cn(
+          "cursor-pointer transition-all hover:border-foreground/15 hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]",
+          // Réservation toute récente : liseré rouge signature à gauche.
+          isNew && "border-brand-border/60 bg-brand-soft/20 border-l-[3px] border-l-brand"
+        )}
+        onClick={onClick}
+      >
         <CardContent className="flex items-center gap-4 p-4">
           {/* Véhicule avatar */}
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-white font-bold" style={{ background: getBrandGradient(r.vehicle.brand) }}>
@@ -298,6 +363,11 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
               <span className="plate-chip">{r.vehicle.plate}</span>
+              {isNew && (
+                <span className="status-chip h-badge tone-danger px-1.5 py-0.5 text-[10px]">
+                  <Sparkles className="h-2.5 w-2.5 shrink-0" /> Nouveau
+                </span>
+              )}
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
             </div>
@@ -310,7 +380,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
             <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <span className="h-ref">{r.reference}</span>
               <span className="text-muted-foreground/50 hidden sm:inline">·</span>
-              <span className="h-meta tabular-nums">{formatDate(r.startDate)} → {formatDate(r.endDate)}</span>
+              <span className="h-meta tabular-nums">Location {formatDate(r.startDate)} → {formatDate(r.endDate)}</span>
               <span className="h-data-2 tabular-nums text-ink-mute">{r.days} j</span>
               {/* signedAt (date) est présent dans la liste, clientSignature
                   (base64 ~22 Ko) est omise globalement — cf. lib/db.ts.
@@ -324,6 +394,14 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
                   <PenLine className="h-2.5 w-2.5 shrink-0" /> Signature attendue
                 </span>
               )}
+            </p>
+            {/* N4 — date d'enregistrement : c'est elle qui distingue une
+                réservation nouvellement arrivée d'une réservation ancienne. */}
+            <p className="mt-1 flex flex-wrap items-center gap-x-2">
+              <span className={cn("h-meta tabular-nums", isNew && "font-semibold text-brand")}>
+                {createdAtLabel(r.createdAt)}
+              </span>
+              <span className="h-ref">{timeAgoLabel(r.createdAt)}</span>
             </p>
           </div>
 
@@ -440,7 +518,7 @@ function ReservationDetailDialog({
               <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
                 <span className="h-ref">{r.reference}</span>
                 <span className="text-muted-foreground/50 hidden sm:inline">·</span>
-                <span className="h-meta">Créée le {formatDate(r.createdAt)}</span>
+                <span className="h-meta tabular-nums">{createdAtLabel(r.createdAt)}</span>
                 <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                 <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
                 <PaymentMethodBadge method={r.paymentMethod as keyof typeof PAYMENT_METHOD} />

@@ -27,6 +27,15 @@ import { PrismaClient } from '@prisma/client'
  * que les champs renvoyés, jamais les champs écrits.
  *
  * Nécessite Prisma >= 6.2 (omit API en GA — pas de previewFeatures).
+ *
+ * CAS PARTICULIER — `User.avatarUrl` (photo de profil, data URL JPEG ~20 Ko)
+ * n'est volontairement PAS dans cette liste : un omit global sur une colonne
+ * récente casse TOUTES les requêtes `user` tant que `prisma generate` n'a pas
+ * été relancé, ce qui rendrait la connexion impossible. La protection est donc
+ * assurée autrement : toutes les lectures d'utilisateur passent par un `select`
+ * explicite (login, session, api-auth, audit, /api/users…), et la photo n'est
+ * lue que par /api/users/[id]/avatar et /api/profile. Toute nouvelle requête
+ * `db.user.*` doit conserver un `select` explicite.
  */
 const globalOmit = {
   vehicle: { imageUrl: true },

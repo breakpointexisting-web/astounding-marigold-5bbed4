@@ -37,6 +37,10 @@ model User {
   role          String   @default("agent") // admin | agent | comptable
   active        Boolean  @default(true)
   agency        String   @default("Casablanca") // multi-agences futur
+  // Photo de profil : data URL JPEG carré 256 px (~20 Ko). Omise globalement
+  // (cf. src/lib/db.ts) et servie par /api/users/[id]/avatar — jamais dans un
+  // payload JSON. Nécessite `npm run db:push` après déploiement.
+  avatarUrl     String?
   lastLoginAt   DateTime?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt

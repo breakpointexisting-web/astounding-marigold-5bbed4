@@ -11,7 +11,6 @@ import {
   Users,
   Menu,
   X,
-  Bell,
   Search,
   Plus,
   Percent,
@@ -25,12 +24,6 @@ import {
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuLabel,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import { Toaster } from "@/components/ui/sonner";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { VehiclesView } from "@/components/views/vehicles-view";
@@ -45,6 +38,8 @@ import { AuditView } from "@/components/views/audit-view";
 import { InfractionsView } from "@/components/views/infractions-view";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { NotificationsMenu } from "@/components/shared/notifications-menu";
+import { LogoutButton, UserMenu } from "@/components/shared/user-menu";
 import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 
@@ -56,6 +51,10 @@ interface SessionUser {
   name: string;
   role: string;
   agency: string;
+  lastLoginAt?: string | null;
+  createdAt?: string | null;
+  /** Versionne l'URL de la photo de profil (cache navigateur). */
+  updatedAt?: string | null;
 }
 
 const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: typeof LayoutDashboard; roles?: Role[]; groupKey: string }[] = [
@@ -140,13 +139,6 @@ export default function Home() {
     setActiveTab(tab);
     setSidebarOpen(false);
   };
-
-  const userInitials = (user.name || "AD")
-    .split(" ")
-    .map(w => w[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
   const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
 
@@ -257,7 +249,7 @@ export default function Home() {
         </nav>
 
         {/* Bandeau réglementaire — contexte discret, jamais une alerte */}
-        <div className="border-t border-sidebar-border p-4">
+        <div className="space-y-3 border-t border-sidebar-border p-4">
           <div className="rounded-lg border border-sidebar-border bg-sidebar-accent/60 p-3">
             <div className="flex items-center gap-2">
               <Percent className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
@@ -267,6 +259,9 @@ export default function Home() {
               Conformité fiscale appliquée automatiquement sur toutes les facturations.
             </p>
           </div>
+          {/* Déconnexion toujours accessible, y compris sur mobile (le menu
+              utilisateur du bandeau reste le chemin principal). */}
+          <LogoutButton className="bg-sidebar" />
         </div>
       </aside>
 
@@ -299,16 +294,10 @@ export default function Home() {
           </div>
 
           <div className="flex flex-1 items-center justify-end gap-1.5 md:flex-none">
-            {perms?.canView.includes("maintenance") && (
-              <Button variant="ghost" size="icon" className="relative" onClick={() => handleNavigate("maintenance")}>
-                <Bell className="h-4 w-4" />
-                {alertsCount > 0 && (
-                  <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-brand text-[10px] font-bold text-brand-foreground">
-                    {alertsCount}
-                  </span>
-                )}
-              </Button>
-            )}
+            {/* Centre de notifications — nouvelles réservations en tête,
+                puis alertes (retours, maintenances, impayés, infractions).
+                Visible par tous les rôles : le contenu est filtré côté API. */}
+            <NotificationsMenu onNavigate={(tab) => handleNavigate(tab as Tab)} />
 
             {/* Langue */}
             <LanguageToggle />
@@ -316,34 +305,9 @@ export default function Home() {
             {/* Thème clair / sombre */}
             <ThemeToggle />
 
-            {/* Menu utilisateur */}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 transition-colors hover:bg-accent">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-primary-foreground">
-                    {userInitials}
-                  </div>
-                  <div className="hidden sm:block text-left">
-                    <p className="text-xs font-semibold leading-tight">{user.name}</p>
-                    <p className="text-[10px] text-muted-foreground">
-                      {perms?.label} · {user.agency || "Casablanca"}
-                    </p>
-                  </div>
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>
-                  <div className="flex flex-col gap-1">
-                    <span className="text-sm font-semibold">{user.name}</span>
-                    <span className="text-xs font-normal text-muted-foreground">{user.email}</span>
-                    <span className={cn("mt-1 inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium", perms?.color)}>
-                      <ShieldCheck className="h-3 w-3" />
-                      {perms?.label}
-                    </span>
-                  </div>
-                </DropdownMenuLabel>
-              </DropdownMenuContent>
-            </DropdownMenu>
+            {/* Menu utilisateur — identité, « Mon profil », mot de passe et
+                déconnexion (cf. components/shared/user-menu.tsx). */}
+            <UserMenu user={user} onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))} />
           </div>
         </header>
 

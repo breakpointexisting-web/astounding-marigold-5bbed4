@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { UserAvatar } from "@/components/shared/user-menu";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
@@ -35,6 +36,8 @@ interface AgencySettings {
 interface UserItem {
   id: string; email: string; name: string; role: string; agency: string;
   active: boolean; lastLoginAt: string | null; createdAt: string;
+  /** Versionne l'URL de la photo de profil (/api/users/<id>/avatar?v=…). */
+  updatedAt?: string | null;
 }
 
 export function SettingsView() {
@@ -237,12 +240,15 @@ function UsersTab() {
           return (
             <Card key={user.id} className="transition-colors hover:bg-muted/30">
               <CardContent className="flex items-center gap-3 p-4">
-                <div className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                  user.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
-                )}>
-                  {user.name.split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()}
-                </div>
+                {/* Photo de profil si l'utilisateur en a choisi une, sinon initiales */}
+                <UserAvatar
+                  user={user}
+                  size={40}
+                  className={cn(
+                    "text-sm",
+                    user.active ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground"
+                  )}
+                />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                     <p className="h-data-1 truncate">{user.name}</p>

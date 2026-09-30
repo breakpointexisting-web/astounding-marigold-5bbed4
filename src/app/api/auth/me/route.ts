@@ -12,9 +12,21 @@ export async function GET(req: NextRequest) {
   }
 
   try {
+    // `updatedAt` sert à versionner l'URL de la photo de profil
+    // (/api/users/<id>/avatar?v=…) ; `avatarUrl` n'est jamais renvoyé ici.
     const user = await db.user.findUnique({
       where: { id: payload.userId },
-      select: { id: true, email: true, name: true, role: true, agency: true, active: true },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        role: true,
+        agency: true,
+        active: true,
+        lastLoginAt: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     if (!user || !user.active) {
@@ -29,6 +41,9 @@ export async function GET(req: NextRequest) {
         name: user.name,
         role: user.role,
         agency: user.agency,
+        lastLoginAt: user.lastLoginAt,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
       },
     });
   } catch {
