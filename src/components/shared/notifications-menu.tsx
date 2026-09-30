@@ -201,7 +201,7 @@ export function NotificationsMenu({
       <PopoverContent
         align="end"
         sideOffset={8}
-        className="w-[min(26rem,calc(100vw-1.5rem))] p-0 overflow-hidden"
+        className="notification-popover w-[min(26rem,calc(100vw-1.5rem))] overflow-hidden p-0"
       >
         {/* En-tête */}
         <div className="flex items-start justify-between gap-2 border-b border-border/70 px-4 py-3">
@@ -242,7 +242,10 @@ export function NotificationsMenu({
         </div>
 
         {/* Corps */}
-        <div className="max-h-[min(30rem,70vh)] overflow-y-auto scrollbar-thin">
+        <div
+          data-notification-scroll
+          className="max-h-[min(30rem,70vh)] overflow-y-auto scrollbar-thin"
+        >
           {loading && items.length === 0 ? (
             <div className="space-y-2 p-3">
               {Array.from({ length: 3 }).map((_, i) => (
