@@ -48,6 +48,7 @@ import { toast } from "@/lib/sonner-util";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { InspectionFormDialog } from "@/components/views/inspection-form";
 import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
+import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
 
 interface Reservation {
@@ -875,6 +876,14 @@ function ReservationDetailDialog({
               </>
             )}
           </Button>
+          {/* Envoyer le lien de signature par WhatsApp + copier le lien
+              (lien généré côté serveur ; masqué si contrat déjà signé) */}
+          <WhatsAppSignatureActions
+            reservationId={r.id}
+            clientFirstName={r.client.firstName}
+            clientPhone={r.client.phone}
+            signedAt={r.signedAt}
+          />
           {/* Générer facture */}
           <Button
             size="sm"
@@ -957,6 +966,8 @@ function ReservationDetailDialog({
           reservationId={r.id}
           reservationRef={r.reference}
           clientName={r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
+          clientFirstName={r.client.firstName}
+          clientPhone={r.client.phone}
           existingClientSignature={r.clientSignature}
           signedAt={r.signedAt}
           existingOwnerSignature={r.ownerSignature}

@@ -12,12 +12,17 @@ import {
 import { Button } from "@/components/ui/button";
 import { PenLine, Save, CheckCircle2, Loader2, User, Building2, Trash2, Send } from "lucide-react";
 import { SignaturePad } from "@/components/shared/signature-pad";
+import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { toast } from "@/lib/sonner-util";
 import { formatDate } from "@/lib/format";
 
 interface ContractSignDialogProps {
   reservationId: string;
   clientName: string;
+  /** Prénom du client — utilisé pour le message WhatsApp. */
+  clientFirstName?: string;
+  /** Téléphone du client — utilisé pour l'envoi WhatsApp. */
+  clientPhone?: string | null;
   reservationRef: string;
   existingClientSignature?: string | null;
   signedAt?: string | null;
@@ -30,6 +35,8 @@ interface ContractSignDialogProps {
 export function ContractSignDialog({
   reservationId,
   clientName,
+  clientFirstName,
+  clientPhone,
   reservationRef,
   existingClientSignature,
   signedAt,
@@ -292,6 +299,13 @@ export function ContractSignDialog({
               </>
             )}
           </Button>
+          {/* Envoyer le lien de signature par WhatsApp + copier le lien */}
+          <WhatsAppSignatureActions
+            reservationId={reservationId}
+            clientFirstName={clientFirstName || clientName}
+            clientPhone={clientPhone}
+            signedAt={signedAt}
+          />
           <Button variant="outline" onClick={onClose}>
             Fermer
           </Button>

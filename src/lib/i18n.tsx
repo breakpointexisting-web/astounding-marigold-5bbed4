@@ -141,6 +141,20 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "drawer.switch_lang": { fr: "Passer en arabe", ar: "التبديل إلى الفرنسية" },
   "drawer.tva_line": { fr: "TVA Maroc 20% appliquée automatiquement", ar: "ض.ق.م المغرب 20% مطبقة تلقائياً" },
 
+  // Lien de signature — WhatsApp / copie
+  "wa.send": { fr: "Envoyer par WhatsApp", ar: "إرسال عبر واتساب" },
+  "wa.copy": { fr: "Copier le lien", ar: "نسخ الرابط" },
+  "wa.copied": { fr: "Lien de signature copié", ar: "تم نسخ رابط التوقيع" },
+  "wa.opening": { fr: "Ouverture…", ar: "جارٍ الفتح…" },
+  "wa.invalid_phone": { fr: "Numéro de téléphone invalide ou manquant", ar: "رقم الهاتف غير صالح أو مفقود" },
+  "wa.link_error": { fr: "Impossible de récupérer le lien de signature", ar: "تعذر الحصول على رابط التوقيع" },
+  "wa.copy_error": { fr: "Impossible de copier le lien", ar: "تعذر نسخ الرابط" },
+  "wa.signed_on": { fr: "Contrat signé le", ar: "تم توقيع العقد في" },
+  "wa.message": {
+    fr: "Bonjour {name}, voici le lien pour signer votre contrat de location Ahmed Red Cars : {link}",
+    ar: "مرحبا {name}، إليك رابط توقيع عقد الإيجار الخاص بك لدى Ahmed Red Cars : {link}",
+  },
+
   // TVA
   "tva.maroc": { fr: "TVA Maroc 20%", ar: "ض.ق.م المغرب 20%" },
   "nav.tva": { fr: "Gestion de location automobile conforme TVA 20%", ar: "إدارة تأجير السيارات متوافقة مع ض.ق.م 20%" },
