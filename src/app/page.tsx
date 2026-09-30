@@ -20,6 +20,7 @@ import {
   ShieldCheck,
   History,
   Gavel,
+  Languages,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: typeof LayoutDashboard; 
 ];
 
 export default function Home() {
-  const { t } = useI18n();
+  const { t, lang, setLang } = useI18n();
   // Utilisateur réel de la session (vérifiée par le middleware).
   // Le repli n'est utilisé que le temps du chargement.
   const [user, setUser] = useState<SessionUser>({
@@ -105,6 +106,8 @@ export default function Home() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [alertsCount, setAlertsCount] = useState(0);
   const [infractionsCount, setInfractionsCount] = useState(0);
+  // Sur mobile, la recherche de l'en-tête devient une icône qui ouvre un champ.
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
 
   const userRole = user?.role as Role | undefined;
   const perms = userRole ? PERMISSIONS[userRole] : null;
@@ -160,14 +163,14 @@ export default function Home() {
       {/* Sidebar — panneau clair (blanc chaud) : texte graphite, actif rouge */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-[272px] flex-col border-r border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          "fixed inset-y-0 start-0 z-50 flex w-[85vw] max-w-[272px] flex-col border-e border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0",
+          sidebarOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"
         )}
       >
         {/* Logo */}
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-white shadow-[0_1px_2px_rgba(23,23,23,0.08)] ring-1 ring-border">
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border bg-card">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div>
@@ -189,14 +192,14 @@ export default function Home() {
 
         <div className="h-px shrink-0 bg-sidebar-border" />
 
-        {/* Navigation — grouped premium */}
+        {/* Navigation — groupes discrets en minuscules */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin">
           {(() => {
             const groups: string[] = [];
             NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
             return groups.map((group) => (
               <div key={group} className="mb-1">
-                <p className="h-eyebrow px-3 pb-1.5 pt-3 text-muted-foreground/70">{t(group)}</p>
+                <p className="drawer-label pb-1.5 pt-3">{t(group)}</p>
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
                   const Icon = item.icon;
                   const isActive = effectiveTab === item.id;
@@ -206,39 +209,33 @@ export default function Home() {
                       onClick={() => handleNavigate(item.id)}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all duration-200",
+                        "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200",
                         isActive
-                          ? // Actif : rouge signature sur fond rouge extrêmement léger
+                          ? // Actif : rouge de marque sur fond rouge très léger
                             "bg-brand/[0.07] font-semibold text-brand"
-                          : // Inactif : gris moyen, hover neutre
+                          : // Inactif : gris foncé, hover neutre
                             "font-medium text-ink-mute hover:bg-sidebar-accent hover:text-ink"
                       )}
                     >
                       {/* Liseré rouge — marqueur de position, signature de la marque */}
                       <span
                         className={cn(
-                          "absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand transition-all duration-200",
+                          "absolute start-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand transition-all duration-200",
                           isActive ? "opacity-100" : "opacity-0"
                         )}
                       />
                       <Icon
                         className={cn(
                           "h-[18px] w-[18px] shrink-0 transition-colors",
-                          isActive ? "text-brand" : "text-muted-foreground/80 group-hover:text-ink-soft"
+                          isActive ? "text-brand" : "text-ink-mute group-hover:text-ink-soft"
                         )}
                       />
-                      <span className="flex-1 truncate text-left">{t(item.labelKey)}</span>
+                      <span className="flex-1 truncate text-start">{t(item.labelKey)}</span>
                       {item.id === "maintenance" && alertsCount > 0 && (
-                        <span className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
-                          "bg-brand/10 text-brand"
-                        )}>{alertsCount}</span>
+                        <span className="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-brand-foreground">{alertsCount}</span>
                       )}
                       {item.id === "infractions" && infractionsCount > 0 && (
-                        <span className={cn(
-                          "rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums",
-                          "bg-brand/10 text-brand"
-                        )}>{infractionsCount}</span>
+                        <span className="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-brand-foreground">{infractionsCount}</span>
                       )}
                     </button>
                   );
@@ -248,17 +245,35 @@ export default function Home() {
           })()}
         </nav>
 
-        {/* Bandeau réglementaire — contexte discret, jamais une alerte */}
-        <div className="space-y-3 border-t border-sidebar-border p-4">
-          <div className="rounded-lg border border-sidebar-border bg-sidebar-accent/60 p-3">
-            <div className="flex items-center gap-2">
-              <Percent className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
-              <span className="h-eyebrow">TVA Maroc 20%</span>
+        {/* Préférences d'affichage — mobile uniquement (langue et thème
+            vivent dans le drawer ; l'en-tête mobile ne garde que
+            menu · titre · cloche · avatar). */}
+        <div className="border-t border-sidebar-border px-4 py-3 lg:hidden" aria-label={t("header.preferences")}>
+          <p className="drawer-label px-0 pb-2">{t("header.preferences")}</p>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-sidebar-accent hover:text-ink"
+            >
+              <Languages className="h-[18px] w-[18px] shrink-0" />
+              <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
+              <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-bold text-secondary-foreground">
+                {lang === "fr" ? "AR" : "FR"}
+              </span>
+            </button>
+            <div className="flex h-11 items-center rounded-lg px-1">
+              <ThemeToggle />
             </div>
-            <p className="h-meta mt-1.5 leading-relaxed">
-              Conformité fiscale appliquée automatiquement sur toutes les facturations.
-            </p>
           </div>
+        </div>
+
+        {/* Bandeau réglementaire — une ligne, contexte discret */}
+        <div className="space-y-3 border-t border-sidebar-border p-4">
+          <p className="h-meta flex items-center gap-2">
+            <Percent className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+            {t("drawer.tva_line")}
+          </p>
           {/* Déconnexion toujours accessible, y compris sur mobile (le menu
               utilisateur du bandeau reste le chemin principal). */}
           <LogoutButton className="bg-sidebar" />
@@ -266,17 +281,22 @@ export default function Home() {
       </aside>
 
       {/* Main content */}
-      <div className="flex min-h-screen flex-1 flex-col overflow-hidden lg:overflow-visible lg:pl-[272px]">
-        {/* Top bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-border/80 bg-card/90 px-4 backdrop-blur-md lg:px-6">
+      <div className="flex min-h-screen flex-1 flex-col overflow-hidden lg:overflow-visible lg:ps-[272px]">
+        {/* Top bar — mobile : menu · titre de page · recherche (icône) ·
+            cloche · avatar. Desktop : fil d'ariane + recherche + actions. */}
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/90 px-3 backdrop-blur-md sm:px-4 lg:px-6">
           <Button
             variant="ghost"
             size="icon"
             className="lg:hidden"
             onClick={() => setSidebarOpen(true)}
+            aria-label={t("nav.more")}
           >
             <Menu className="h-5 w-5" />
           </Button>
+
+          {/* Titre de la page — mobile */}
+          <h1 className="h-data-1 min-w-0 truncate lg:hidden">{activeLabel}</h1>
 
           {/* Fil d'ariane discret — desktop uniquement */}
           <div className="hidden items-center gap-1.5 text-sm text-muted-foreground lg:flex">
@@ -285,34 +305,74 @@ export default function Home() {
             <span className="font-semibold text-foreground">{activeLabel}</span>
           </div>
 
-          <div className="relative hidden max-w-md flex-1 md:block lg:ml-4">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="relative hidden max-w-md flex-1 sm:block lg:ml-4">
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Rechercher véhicule, client, réservation..."
-              className="pl-9 bg-muted/50"
+              placeholder={t("header.search")}
+              className="ps-9 bg-muted/50"
+              aria-label={t("header.search_label")}
             />
           </div>
 
-          <div className="flex flex-1 items-center justify-end gap-1.5 md:flex-none">
+          <div className="flex flex-1 items-center justify-end gap-1 md:flex-none">
+            {/* Recherche mobile — icône qui ouvre un champ plein écran */}
+            {!mobileSearchOpen && (
+              <Button
+                variant="ghost"
+                size="icon"
+                className="sm:hidden"
+                onClick={() => setMobileSearchOpen(true)}
+                aria-label={t("header.open_search")}
+              >
+                <Search className="h-[18px] w-[18px]" />
+              </Button>
+            )}
+
             {/* Centre de notifications — nouvelles réservations en tête,
                 puis alertes (retours, maintenances, impayés, infractions).
                 Visible par tous les rôles : le contenu est filtré côté API. */}
             <NotificationsMenu onNavigate={(tab) => handleNavigate(tab as Tab)} />
 
-            {/* Langue */}
-            <LanguageToggle />
+            {/* Langue et thème — desktop dans l'en-tête, mobile dans le drawer */}
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <LanguageToggle />
+              <ThemeToggle />
+            </div>
 
-            {/* Thème clair / sombre */}
-            <ThemeToggle />
-
-            {/* Menu utilisateur — identité, « Mon profil », mot de passe et
-                déconnexion (cf. components/shared/user-menu.tsx). */}
-            <UserMenu user={user} onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))} />
+            {/* Menu utilisateur — avatar seul sur mobile, identité complète
+                sur desktop (« Mon profil », mot de passe, déconnexion). */}
+            <UserMenu
+              user={user}
+              onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))}
+              className="max-md:h-11 max-md:w-11 max-md:justify-center max-md:rounded-xl"
+            />
           </div>
+
+          {/* Champ de recherche mobile — remplace la barre à l'ouverture */}
+          {mobileSearchOpen && (
+            <div className="absolute inset-x-0 top-0 z-40 flex h-16 items-center gap-2 border-b bg-card px-3 sm:hidden">
+              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
+              <Input
+                autoFocus
+                placeholder={t("header.search")}
+                aria-label={t("header.search_label")}
+                className="flex-1"
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setMobileSearchOpen(false)}
+                aria-label={t("header.close_search")}
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+          )}
         </header>
 
-        {/* Page content */}
-        <main className="flex-1 p-4 pb-24 lg:p-8 lg:pb-8">
+        {/* Page content — padding-bottom ≥ barre du bas + bouton « + »,
+            jamais de contenu dessous, zone de sécurité iOS incluse. */}
+        <main className="page-bottom-safe flex-1 p-4 lg:p-8 lg:pb-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={effectiveTab}
@@ -343,14 +403,14 @@ export default function Home() {
       </div>
 
       {/* === Bottom Navigation — Mobile only ===
-          Barre claire (blanc chaud), éléments neutres ; seul l'élément actif
-          passe au rouge signature, légèrement plus fort. Le « + » central reste
-          le point rouge de l'interface. */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-border bg-card/95 backdrop-blur-md lg:hidden">
+          Barre claire, éléments neutres ; seul l'élément actif passe au
+          rouge de marque. Le « + » central reste le point rouge de
+          l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
+      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t bg-card/95 backdrop-blur-md lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}
-          className={cn("flex flex-col items-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand" : "text-muted-foreground")}
+          className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand" : "text-muted-foreground")}
         >
           <LayoutDashboard className="h-5 w-5" />
           <span className={cn("text-[9px]", effectiveTab === "dashboard" ? "font-semibold" : "font-medium")}>{t("nav.dashboard")}</span>
@@ -359,7 +419,7 @@ export default function Home() {
           <button
             onClick={() => handleNavigate("vehicles")}
             aria-current={effectiveTab === "vehicles" ? "page" : undefined}
-            className={cn("flex flex-col items-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand" : "text-muted-foreground")}
+            className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand" : "text-muted-foreground")}
           >
             <Car className="h-5 w-5" />
             <span className={cn("text-[9px]", effectiveTab === "vehicles" ? "font-semibold" : "font-medium")}>{t("nav.fleet")}</span>
@@ -370,7 +430,7 @@ export default function Home() {
           <button
             onClick={() => handleNavigate("reservations")}
             aria-label={t("nav.reservations")}
-            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-[0_4px_12px_-2px_rgba(194,33,33,0.5)]"
+            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground"
           >
             <Plus className="h-6 w-6" />
           </button>
@@ -379,7 +439,7 @@ export default function Home() {
           <button
             onClick={() => handleNavigate("reservations")}
             aria-current={effectiveTab === "reservations" ? "page" : undefined}
-            className={cn("flex flex-col items-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand" : "text-muted-foreground")}
+            className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand" : "text-muted-foreground")}
           >
             <CalendarCheck className="h-5 w-5" />
             <span className={cn("text-[9px]", effectiveTab === "reservations" ? "font-semibold" : "font-medium")}>{t("nav.reservations")}</span>
@@ -388,7 +448,8 @@ export default function Home() {
         {/* More menu */}
         <button
           onClick={() => setSidebarOpen(true)}
-          className="flex flex-col items-center gap-0.5 px-2 text-muted-foreground transition-colors"
+          aria-label={t("nav.more")}
+          className="flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 text-muted-foreground transition-colors"
         >
           <Menu className="h-5 w-5" />
           <span className="text-[9px] font-medium">{t("nav.more")}</span>

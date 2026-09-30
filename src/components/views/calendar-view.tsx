@@ -102,6 +102,8 @@ export function CalendarView() {
 
   // Événements du jour sélectionné
   const selectedDayEvents = selectedDay ? getEventsForDay(selectedDay) : [];
+  // « Voir tout » local : 3 éléments dépliés, pas de défilement interne.
+  const [showAllDayEvents, setShowAllDayEvents] = useState(false);
 
   return (
     <div className="space-y-4">
@@ -235,8 +237,8 @@ export function CalendarView() {
                 <p className="text-xs text-muted-foreground">Aucune réservation ce jour</p>
               </div>
             ) : (
-              <div className="max-h-96 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-                {selectedDayEvents.map((e) => (
+              <div className="space-y-2">
+                {(showAllDayEvents ? selectedDayEvents : selectedDayEvents.slice(0, 3)).map((e) => (
                   <div key={e.id} className="rounded-lg border border-border/60 p-3 hover:bg-muted/40 transition-colors">
                     <div className="flex items-center justify-between gap-2">
                       <p className="h-data-1 truncate">{e.vehicle.brand} {e.vehicle.model}</p>
@@ -254,6 +256,17 @@ export function CalendarView() {
                     </div>
                   </div>
                 ))}
+                {selectedDayEvents.length > 3 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full gap-1 text-xs text-muted-foreground"
+                    onClick={() => setShowAllDayEvents((v) => !v)}
+                    aria-expanded={showAllDayEvents}
+                  >
+                    {showAllDayEvents ? "Réduire" : `Voir tout (${selectedDayEvents.length})`}
+                  </Button>
+                )}
               </div>
             )}
           </CardContent>

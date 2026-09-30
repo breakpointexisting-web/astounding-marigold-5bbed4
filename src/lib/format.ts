@@ -2,21 +2,31 @@
  * Utilitaires formatage — Agence de location Maroc
  */
 
+// Séparateur de milliers : espace insécable (U+00A0), jamais un point.
+// fr-FR groupe par espaces insécables fines (U+202F) ; on normalise vers
+// l'espace insécable classique, dont le glyphe est présent partout.
+// → « 15 876 MAD », jamais « 15.876 MAD ».
+function nbsp(text: string): string {
+  return text.replace(/\u202F|\u00A0/g, "\u00A0");
+}
+
 // Formatage montant en MAD (Dirham marocain)
 export function formatMAD(amount: number | null | undefined): string {
   if (amount === null || amount === undefined) return "—";
-  return new Intl.NumberFormat("fr-MA", {
-    style: "currency",
-    currency: "MAD",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return nbsp(
+    new Intl.NumberFormat("fr-FR", {
+      style: "currency",
+      currency: "MAD",
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0,
+    }).format(amount)
+  );
 }
 
 // Formatage nombre simple
 export function formatNumber(n: number | null | undefined): string {
   if (n === null || n === undefined) return "—";
-  return new Intl.NumberFormat("fr-MA").format(n);
+  return nbsp(new Intl.NumberFormat("fr-FR").format(n));
 }
 
 // Formatage date courte

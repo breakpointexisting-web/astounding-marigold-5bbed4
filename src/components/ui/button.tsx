@@ -8,18 +8,18 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Encre — l'action structurante par défaut
+        // Rouge signature — l'action principale (identité connexion)
         default:
-          "bg-primary text-primary-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_1px_2px_rgba(10,10,10,0.2)] hover:bg-primary/90",
-        // Rouge signature — réservé aux CTA stratégiques
+          "bg-primary text-primary-foreground hover:bg-brand-hover focus-visible:ring-ring/40",
+        // Alias explicite du bouton principal (rouge de marque)
         brand:
-          "bg-brand text-brand-foreground shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_1px_2px_rgba(143,11,21,0.28)] hover:bg-brand-hover focus-visible:ring-brand/40",
+          "bg-brand text-brand-foreground hover:bg-brand-hover focus-visible:ring-ring/40",
         destructive:
-          "bg-destructive text-destructive-foreground shadow-xs hover:bg-destructive/90 focus-visible:ring-destructive/30",
+          "bg-destructive text-white hover:bg-destructive/90 focus-visible:ring-destructive/30",
         outline:
-          "border border-input bg-background text-foreground shadow-xs hover:bg-accent hover:text-accent-foreground",
+          "border border-input bg-card text-foreground hover:bg-accent hover:text-accent-foreground",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/70",
+          "bg-secondary text-secondary-foreground hover:bg-secondary/70",
         ghost: "hover:bg-accent hover:text-accent-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
@@ -36,7 +36,7 @@ const buttonVariants = cva(
 
 function Button({ className, variant, size, asChild = false, ...props }: React.ComponentProps<"button"> & VariantProps<typeof buttonVariants> & { asChild?: boolean }) {
   const Comp = asChild ? Slot : "button"
-  return <Comp data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />
+  return <Comp data-slot="button" data-size={size ?? "default"} className={cn(buttonVariants({ variant, size, className }))} {...props} />
 }
 
 export { Button, buttonVariants }

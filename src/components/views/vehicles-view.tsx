@@ -41,8 +41,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
-import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES, MAINTENANCE_STATUS, MAINTENANCE_TYPES, getBrandGradient } from "@/lib/constants";
+import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES, MAINTENANCE_STATUS, MAINTENANCE_TYPES } from "@/lib/constants";
 import { VehicleCard } from "@/components/shared/vehicle-card";
+import { IconTile, PeekList } from "@/components/shared/icon-tile";
 import { VehicleImage, vehicleImageSrc } from "@/components/shared/vehicle-image";
 import { BrandEmblem } from "@/components/shared/brand-emblem";
 import { ReservationStatusBadge, PaymentStatusBadge } from "@/components/shared/badges";
@@ -307,12 +308,12 @@ export function VehiclesView() {
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Rechercher (immatriculation, marque, modèle)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="ps-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -595,29 +596,25 @@ function VehicleDetailDialog({
                 label="Locations totales"
                 value={String(vehicle.reservations?.length || 0)}
                 icon={Calendar}
-                color="text-foreground"
-                bg="bg-muted dark:bg-muted"
+                tone="neutral"
               />
               <HistoryStat
                 label="Revenus générés"
                 value={formatMAD((vehicle.reservations || []).reduce((s: number, r: any) => s + (r.status === "completed" || r.status === "active" ? r.totalTTC : 0), 0))}
                 icon={Wallet}
-                color="text-success"
-                bg="bg-success/10"
+                tone="success"
               />
               <HistoryStat
                 label="Jours loués"
                 value={String((vehicle.reservations || []).reduce((s: number, r: any) => s + (r.days || 0), 0))}
                 icon={Clock}
-                color="text-info"
-                bg="bg-info/10"
+                tone="info"
               />
               <HistoryStat
                 label="Maintenances"
                 value={String(vehicle.maintenanceRecords?.length || 0)}
                 icon={Wrench}
-                color="text-warning"
-                bg="bg-warning/10"
+                tone="warning"
               />
             </div>
 
@@ -627,9 +624,9 @@ function VehicleDetailDialog({
                 <Calendar className="h-4 w-4" /> Historique des locations ({vehicle.reservations?.length || 0})
               </h4>
               {vehicle.reservations?.length ? (
-                <div className="max-h-80 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-                  {vehicle.reservations.map((r: any) => (
-                    <div key={r.id} className="flex items-center justify-between rounded-lg border border-border p-3 text-xs hover:bg-accent/30">
+                <PeekList items={vehicle.reservations}>
+                  {(r: any) => (
+                    <div className="flex items-center justify-between rounded-lg border p-3 text-xs hover:bg-accent/30">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <p className="h-data-2 truncate">
@@ -652,8 +649,8 @@ function VehicleDetailDialog({
                         <p className="h-ref">TTC</p>
                       </div>
                     </div>
-                  ))}
-                </div>
+                  )}
+                </PeekList>
               ) : (
                 <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
                   Aucune location enregistrée
@@ -667,8 +664,8 @@ function VehicleDetailDialog({
                 <Wrench className="h-4 w-4" /> Historique maintenance ({vehicle.maintenanceRecords?.length || 0})
               </h4>
               {vehicle.maintenanceRecords?.length ? (
-                <div className="max-h-80 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-                  {vehicle.maintenanceRecords.map((m: any) => {
+                <PeekList items={vehicle.maintenanceRecords}>
+                  {(m: any) => {
                     const type = MAINTENANCE_TYPES[m.type as keyof typeof MAINTENANCE_TYPES];
                     const mStatus = MAINTENANCE_STATUS[m.status as keyof typeof MAINTENANCE_STATUS];
                     return (
@@ -698,8 +695,8 @@ function VehicleDetailDialog({
                         </div>
                       </div>
                     );
-                  })}
-                </div>
+                  }}
+                </PeekList>
               ) : (
                 <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
                   Aucune maintenance enregistrée
@@ -955,7 +952,7 @@ function VehicleFormDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="year">Année *</Label>
-              <Input id="year" name="year" type="number" required defaultValue={vehicle?.year || new Date().getFullYear()} />
+              <Input id="year" name="year" type="number" inputMode="numeric" required defaultValue={vehicle?.year || new Date().getFullYear()} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="color">Couleur</Label>
@@ -1049,18 +1046,18 @@ function VehicleFormDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="seats">Places</Label>
-              <Input id="seats" name="seats" type="number" defaultValue={vehicle?.seats || 5} />
+              <Input id="seats" name="seats" type="number" inputMode="numeric" defaultValue={vehicle?.seats || 5} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="doors">Portes</Label>
-              <Input id="doors" name="doors" type="number" defaultValue={vehicle?.doors || 5} />
+              <Input id="doors" name="doors" type="number" inputMode="numeric" defaultValue={vehicle?.doors || 5} />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="mileage">Kilométrage</Label>
-              <Input id="mileage" name="mileage" type="number" defaultValue={vehicle?.mileage || 0} />
+              <Input id="mileage" name="mileage" type="number" inputMode="numeric" defaultValue={vehicle?.mileage || 0} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="vehicle-photo-file">Photo du véhicule</Label>
@@ -1105,11 +1102,11 @@ function VehicleFormDialog({
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="adBlueIntervalKm" className="text-xs">Intervalle (km)</Label>
-                <Input id="adBlueIntervalKm" name="adBlueIntervalKm" type="number" defaultValue={vehicle?.adBlueIntervalKm || 10000} placeholder="10000" />
+                <Input id="adBlueIntervalKm" name="adBlueIntervalKm" type="number" inputMode="numeric" defaultValue={vehicle?.adBlueIntervalKm || 10000} placeholder="10000" />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="lastAdBlueFillMileage" className="text-xs">Dernier remplissage (km)</Label>
-                <Input id="lastAdBlueFillMileage" name="lastAdBlueFillMileage" type="number" defaultValue={vehicle?.lastAdBlueFillMileage || ""} placeholder="0" />
+                <Input id="lastAdBlueFillMileage" name="lastAdBlueFillMileage" type="number" inputMode="numeric" defaultValue={vehicle?.lastAdBlueFillMileage || ""} placeholder="0" />
               </div>
             </div>
             <p className="text-[11px] text-muted-foreground">
@@ -1125,7 +1122,7 @@ function VehicleFormDialog({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="purchasePrice">Prix d'achat (MAD)</Label>
-              <Input id="purchasePrice" name="purchasePrice" type="number" defaultValue={vehicle?.purchasePrice || ""} />
+              <Input id="purchasePrice" name="purchasePrice" type="number" inputMode="numeric" defaultValue={vehicle?.purchasePrice || ""} />
             </div>
           </div>
 
@@ -1141,17 +1138,15 @@ function VehicleFormDialog({
   );
 }
 
-function HistoryStat({ label, value, icon: Icon, color, bg }: { label: string; value: string; icon: typeof Calendar; color: string; bg: string }) {
+function HistoryStat({ label, value, icon: Icon, tone }: { label: string; value: string; icon: typeof Calendar; tone: "neutral" | "success" | "info" | "warning" }) {
   return (
-    <div className="rounded-lg border border-border p-3">
-      <div className="flex items-center justify-between">
+    <div className="rounded-lg border p-3">
+      <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
           <p className="h-amount-md mt-1 truncate">{value}</p>
         </div>
-        <div className={cn("flex h-8 w-8 shrink-0 items-center justify-center rounded-lg", bg)}>
-          <Icon className={cn("h-3.5 w-3.5", color)} />
-        </div>
+        <IconTile icon={Icon} tone={tone} />
       </div>
     </div>
   );
@@ -1376,7 +1371,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="exp-amount">Montant HT (MAD) *</Label>
-              <Input id="exp-amount" name="amountHT" type="number" required placeholder="500" />
+              <Input id="exp-amount" name="amountHT" type="number" inputMode="decimal" required placeholder="500" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="exp-date">Date</Label>
@@ -1413,11 +1408,11 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
           Aucune dépense enregistrée
         </p>
       ) : (
-        <div className="max-h-80 space-y-2 overflow-y-auto scrollbar-thin pr-1">
-          {expenses.map((e) => {
+        <PeekList items={expenses}>
+          {(e) => {
             const type = EXPENSE_TYPES[e.type as keyof typeof EXPENSE_TYPES];
             return (
-              <div key={e.id} className="flex items-center gap-3 rounded-lg border border-border/60 p-3 hover:bg-muted/40">
+              <div className="flex items-center gap-3 rounded-lg border border-border/60 p-3 hover:bg-muted/40">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft">
                   {type && <type.icon className="h-4 w-4 text-brand" />}
                 </div>
@@ -1437,8 +1432,8 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
                 </Button>
               </div>
             );
-          })}
-        </div>
+          }}
+        </PeekList>
       )}
     </div>
   );
@@ -1554,15 +1549,15 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs">Prix / jour *</Label>
-          <Input name="basePriceDay" type="number" min="1" required defaultValue={category.basePriceDay} />
+          <Input name="basePriceDay" type="number" inputMode="numeric" min="1" required defaultValue={category.basePriceDay} />
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs">3-6 jours</Label>
-          <Input name="price3to6Days" type="number" min="0" defaultValue={category.price3to6Days ?? ""} placeholder="—" />
+          <Input name="price3to6Days" type="number" inputMode="numeric" min="0" defaultValue={category.price3to6Days ?? ""} placeholder="—" />
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs">7 jours et +</Label>
-          <Input name="price7plusDays" type="number" min="0" defaultValue={category.price7plusDays ?? ""} placeholder="—" />
+          <Input name="price7plusDays" type="number" inputMode="numeric" min="0" defaultValue={category.price7plusDays ?? ""} placeholder="—" />
         </div>
       </div>
       <div className="mt-2 flex items-center justify-between">
@@ -1645,15 +1640,15 @@ function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs">Prix / jour *</Label>
-          <Input name="basePriceDay" type="number" min="1" required placeholder="450" />
+          <Input name="basePriceDay" type="number" inputMode="numeric" min="1" required placeholder="450" />
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs">3-6 jours</Label>
-          <Input name="price3to6Days" type="number" min="0" placeholder="—" />
+          <Input name="price3to6Days" type="number" inputMode="numeric" min="0" placeholder="—" />
         </div>
         <div className="space-y-1.5">
           <Label className="text-xs">7 jours et +</Label>
-          <Input name="price7plusDays" type="number" min="0" placeholder="—" />
+          <Input name="price7plusDays" type="number" inputMode="numeric" min="0" placeholder="—" />
         </div>
       </div>
       <div className="mt-2 flex justify-end gap-2">

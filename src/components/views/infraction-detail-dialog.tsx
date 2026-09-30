@@ -356,7 +356,7 @@ export function InfractionDetailDialog({
                 </Button>
               )}
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
                 <p className="h-eyebrow">Date / heure</p>
                 <p className="h-data-2 mt-1 tabular-nums">{formatDateTime(data.offenseDate)}</p>
@@ -521,7 +521,7 @@ export function InfractionDetailDialog({
 
             {/* Données préparées */}
             {preparedData && (
-              <div className="mt-3 grid grid-cols-2 gap-2 rounded-lg border border-border bg-muted/30 p-3 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg border bg-muted/30 p-3 sm:grid-cols-3">
                 <PreparedField label="Véhicule" value={preparedData.vehicle} />
                 <PreparedField label="Plaque" value={preparedData.plate} />
                 <PreparedField label="Conducteur" value={preparedData.driverFullName} />
@@ -869,7 +869,7 @@ function TasrihDeclareDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
-          <Button onClick={submit} disabled={saving} className="bg-gradient-primary">
+          <Button onClick={submit} disabled={saving} >
             {saving ? "Confirmation..." : "Confirmer la déclaration"}
           </Button>
         </DialogFooter>
@@ -927,10 +927,10 @@ function PaymentDialog({
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Montant (MAD)</Label>
-              <Input type="number" min="1" max={remaining} value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input type="number" inputMode="decimal" min="1" max={remaining} value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div className="space-y-1.5">
               <Label>Méthode</Label>
@@ -952,7 +952,7 @@ function PaymentDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
-          <Button onClick={submit} disabled={saving} className="bg-gradient-primary">
+          <Button onClick={submit} disabled={saving} >
             {saving ? "Enregistrement..." : "Enregistrer"}
           </Button>
         </DialogFooter>
@@ -1014,7 +1014,7 @@ function EditDialog({
           <DialogDescription>{i.reference}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Type</Label>
               <Select value={type} onValueChange={setType}>
@@ -1028,10 +1028,10 @@ function EditDialog({
             </div>
             <div className="space-y-1.5">
               <Label>Montant (MAD)</Label>
-              <Input type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Input type="number" inputMode="decimal" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label>Date / heure</Label>
               <Input type="datetime-local" value={offenseDate} onChange={(e) => setOffenseDate(e.target.value)} />
@@ -1056,7 +1056,7 @@ function EditDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
-          <Button onClick={submit} disabled={saving} className="bg-gradient-primary">
+          <Button onClick={submit} disabled={saving} >
             {saving ? "Enregistrement..." : "Enregistrer"}
           </Button>
         </DialogFooter>

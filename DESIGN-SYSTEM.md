@@ -1,7 +1,11 @@
 # AHMED RED CARS — Système visuel
 
-> Direction artistique : **« Premium bright automotive SaaS »**
-> Blanc chaud · neutres clairs · graphite · rouge automotive · couleurs data modernes.
+> Direction artistique : **« Premium clean automotive SaaS »** — alignée sur la
+> page de connexion redesignée et le site public : propre, premium, bordures
+> fines (1 px), ombres quasi nulles, rayons 12 px (éléments) / 16 px (cartes),
+> police **Plus Jakarta Sans** (repli système), chiffres tabulaires, plaques et
+> références en monospace, montants `Intl.NumberFormat` à espace insécable
+> (« 15 876 MAD »).
 
 Ce document décrit le *système*, pas une liste de couleurs. Chaque token a un
 rôle, chaque surface une raison, chaque couleur une quantité autorisée.
@@ -17,20 +21,21 @@ sans contraste brutal.
 C'est la règle la plus importante du système. L'ivoire **n'est plus un fond** :
 c'est une note de chaleur ponctuelle.
 
-| Rang | Rôle | Token | Valeur (clair) | Où |
-|---|---|---|---|---|
-| 1 | **Warm white** — fond général | `--paper` | `#fafaf8` | `body`, fond de toutes les pages |
-| 2 | **White** — surfaces de travail | `--paper-raised` | `#ffffff` | cartes, modales, popovers, header |
-| 3 | **Neutre clair** — relais | `--paper-deep` / `--muted` / `--accent` | `#f4f4f2` / `#f7f7f6` / `#f1f1ef` | `bg-secondary`, puces, pistes de progression, hover |
-| 4 | **Ivoire** — note de chaleur | `--ivory` | `#faf6ec` | blocs financiers (totaux, tarification), vignettes de détail, branding |
-| 5 | **Graphite** — structure | `--ink` | `#171717` | texte, boutons structurels |
-| 5b | **Blanc chaud** — navigation | `--sidebar` | `#fcfcfb` | sidebar, barre mobile : panneau clair, jamais sombre |
-| 6 | **Rouge** — signature | `--brand` | `#c8101e` | CTA, item actif, états critiques |
+| Rang | Rôle | Token | Valeur (clair) | Valeur (sombre) | Où |
+|---|---|---|---|---|---|
+| 1 | Fond général | `--paper` / `--background` | `#f4f4f2` | `#0a0b0d` | `body`, fond de toutes les pages |
+| 2 | Cartes & surfaces de travail | `--card` / `--paper-raised` | `#ffffff` | `#14161a` | cartes, modales, popovers, header |
+| 3 | Neutre — relais | `--paper-deep` / `--muted` / `--accent` | `#ececef` / `#eef0f2` / `#e9ebee` | `#1c1f24` / `#1a1d22` / `#22262c` | `bg-secondary`, puces, pistes, hover |
+| 4 | Texte principal | `--ink` / `--foreground` | `#101216` | `#f3f4f6` | titres, données |
+| 5 | Texte secondaire | `--muted-foreground` | `#5c626c` | `#9ba1ab` | métadonnées, libellés |
+| 5b | Bordures (1 px) | `--border` | `#e2e4e8` | `#272b32` | cheveu des cartes, séparateurs |
+| 6 | Navigation | `--sidebar` | `#ffffff` | `#0d0e11` | sidebar, drawer, barre mobile : panneau clair |
+| 7 | **Rouge** — signature | `--brand` | `#c8102e` | `#ef4051` | boutons principaux, onglet actif, logo |
 
 Lecture attendue, immédiate :
 
 ```
-FOND CLAIR (#fafaf8)  →  CARTE BLANCHE (#fff)  →  CONTENU SOMBRE (#171717)  →  ACCENTS COLORÉS
+FOND CLAIR (#f4f4f2)  →  CARTE BLANCHE (#fff)  →  CONTENU SOMBRE (#101216)  →  ACCENTS COLORÉS
 ```
 
 - Les cartes sont blanches, avec un cheveu neutre (`--border: #e8e8e6`) et une
@@ -46,15 +51,14 @@ FOND CLAIR (#fafaf8)  →  CARTE BLANCHE (#fff)  →  CONTENU SOMBRE (#171717)  
 
 ## 2. Le rouge, rare et précieux
 
-`--brand: #c8101e` — la signature AHMED RED CARS.
+`--brand: #c8102e` (hover `#a90d26`) — la signature AHMED RED CARS.
 
-Autorisé : CTA stratégiques (`variant="brand"`), item de navigation actif
-(icône + texte rouges sur fond rouge très pâle, liseré 3 px), badge de
-notification, bouton d'action flottant mobile, ligne de 1 px en haut de la
-page de connexion, indicateurs critiques (impayés).
+Autorisé : boutons principaux (variante par défaut = rouge), item de navigation
+actif (icône + texte rouges sur fond rouge très pâle, liseré 3 px), badge de
+compteur, bouton d'action flottant mobile (« + »), logo. Jamais en grand aplat.
 
-Interdit : titres, texte courant, bordures structurelles, fonds de page, couleur
-par défaut des boutons (qui reste graphite), barres de données décoratives.
+Interdit : titres, texte courant, bordures structurelles, fonds de page, barres
+de données décoratives.
 
 Les **états** de danger n'utilisent pas le token de marque mais le token
 sémantique `--destructive` (même teinte `#c8101e`, rôle différent) : la marque
@@ -80,7 +84,7 @@ Aucune grande surface sombre dans l'interface claire.
 
 ## 3. Typographie
 
-Une famille unique — **Manrope** (variable) — plus **JetBrains Mono** pour les
+Une famille unique — **Plus Jakarta Sans** (variable) — plus **JetBrains Mono** pour les
 chiffres tabulaires (plaques, références, prix, TVA).
 
 | Niveau | Token | Valeur | Usage |
@@ -101,13 +105,22 @@ Cinq rôles, pas douze teintes. Les badges suivent **toujours** la même recette
 fond très pâle de la couleur + texte soutenu — jamais un bloc saturé avec du
 texte blanc.
 
-| Rôle | Token (clair) | Fond de badge | Usage |
-|---|---|---|---|
-| Success | `--success: #15803d` (texte) · `--success-strong: #16a34a` (remplissage) | `bg-success/10` | disponible, payé, actif, terminé, vérifié |
-| Info / primary | `--info: #2563eb` | `bg-info/10` | loué, confirmé, planifié |
-| Warning | `--warning: #b45309` (texte) · `--warning-strong: #f59e0b` (remplissage) | `bg-warning/10` | en attente, partiel, maintenance, no-show |
-| Danger | `--destructive: #c8101e` | `bg-destructive/10` | annulé, impayé, hors service, rejeté, en retard |
-| Neutral | `--muted` + `--muted-foreground` | `bg-secondary` | terminé/archivé, logout |
+Mapping unique (`StatusBadge` — pastille + texte, jamais la couleur seule) :
+
+| Rôle | Texte (clair) | Fond teinté (clair) | Fond teinté (sombre) | Statuts |
+|---|---|---|---|---|
+| Vert | `--success: #15803d` | `--success-tint: #e8f5ec` | couleur 15 % sur carte | Confirmée, Payée, Contrat signé, Disponible, KYC vérifié |
+| Bleu | `--info: #1d4ed8` | `--info-tint: #e8effd` | idem | En cours, Loué |
+| Orange | `--warning: #b45309` | `--warning-tint: #fdf1dc` | idem | En attente, Signature attendue, KYC en attente, Retour imminent |
+| Rouge | `--destructive: #b42318` | `--destructive-tint: #fdecea` | idem | Impayée, En retard, Blacklisté, Maintenance en retard |
+| Gris | `--neutral-status: #5c626c` | `--neutral-tint: #eef0f2` | idem | Terminée, Annulée |
+
+Accents d'icônes complémentaires : `--teal: #0f766e` (paiements) et
+`--violet: #6d28d9` (administratif) avec leurs fonds teinté.
+
+Règle « 2 badges max » : par ligne, un badge de statut principal + un
+indicateur ; les autres indicateurs (nouveau, signature, paiement) deviennent
+de petites icônes colorées avec `aria-label` (`IndicatorIcon`).
 
 Hiérarchie d'urgence (`urgencyClass`) : **rouge** = en retard ou sous 7 jours,
 **ambre** = sous 30 jours, **vert** = au-delà. Les tons sont portés par les
@@ -127,7 +140,7 @@ couleur le rendent reconnaissable en un coup d'œil, sans lecture.
 
 | Niveau | Rôle | Classe | Rendu |
 |---|---|---|---|
-| N1 | titre de page | `.h-title` | Manrope display 26–28 · 800 · ink |
+| N1 | titre de page | `.h-title` | Plus Jakarta Sans display 26–28 · 800 · ink |
 | N1b | sous-titre / contexte | `.h-subtitle` (+ `.h-subtitle-data` pour le chiffre) | 13 · 400 · muted |
 | N2 | donnée principale (véhicule, client, raison, montant fort) | `.h-data-1` | 15 · 600 · ink |
 | N3 | donnée secondaire | `.h-data-2` | 13 · 500 · ink-soft |
@@ -194,22 +207,24 @@ indicateurs, statuts, badges, légendes. Jamais en décoration de masse.
 
 ## 6. Lignes, ombres, profondeur
 
-- Bordures : cheveux neutres (`#e8e8e6`), contrôles `#dcdcd9`. Elles séparent
-  sans dessiner de boîtes.
-- Ombres : neutres `rgba(23,23,23,…)`, très faibles. La profondeur vient du
-  blanc sur blanc chaud, pas de l'ombre.
-- Aucun dégradé décoratif. `.bg-gradient-primary` est une surface graphite
-  plate ; `.surface-ivory` une surface ivoire plate avec cheveu ivoire.
-- Rayons : `10px` cartes, `8px` contrôles.
+- Bordures : 1 px partout (`--border: #e2e4e8`, contrôles `--input: #c8ccd3`).
+  Elles séparent sans dessiner de boîtes.
+- Ombres : **quasi nulles** — les cartes n'en ont plus aucune ; la profondeur
+  vient du fond neutre sous carte blanche, pas de l'ombre.
+- Aucun dégradé décoratif. `.surface-ivory` (alias `.bg-gradient-primary-soft`)
+  est un neutre teinté plat réservé aux blocs financiers.
+- Rayons : `12px` éléments (boutons, champs, tuiles) · `16px` cartes
+  (`--radius` / `--radius-xl`).
 
 ---
 
 ## 7. Thème sombre
 
-Graphite **neutre** (pas de cast beige), jamais noir absolu :
-`#0f0f0f` (fond), `#161616` (cartes), `#1e1e1e` (neutres), `#262626` (cheveux).
-L'ivoire y devient une chaleur à peine perceptible (`#1e1c18`). Les couleurs
-sémantiques et data sont les mêmes familles, éclaircies pour le fond sombre.
+Graphite **neutre**, jamais noir absolu : `#0a0b0d` (fond), `#14161a`
+(cartes), `#1c1f24` (neutres), `#272b32` (bordures), texte `#f3f4f6`,
+secondaire `#9ba1ab`. Les couleurs sémantiques sont éclaircies (ex.
+success `#4ade80`) et leurs fonds teintés deviennent **la couleur à 15 %
+d'opacité sur la carte** (`color-mix`).
 Tous les tokens sont des variables CSS : une classe `.dark` change, toute
 l'interface bascule.
 

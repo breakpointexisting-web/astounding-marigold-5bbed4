@@ -36,10 +36,10 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "nav.fleet": { fr: "Flotte", ar: "الأسطول" },
   "nav.more": { fr: "Plus", ar: "المزيد" },
   "nav.tva": { fr: "TVA 20% appliquée automatiquement sur toutes les facturations", ar: "ضريبة القيمة المضافة 20% مطبقة تلقائيًا على جميع الفواتير" },
-  "nav.group.overview": { fr: "VUE D'ENSEMBLE", ar: "نظرة عامة" },
-  "nav.group.operations": { fr: "OPÉRATIONS", ar: "العمليات" },
-  "nav.group.finance": { fr: "FINANCE", ar: "المالية" },
-  "nav.group.management": { fr: "GESTION", ar: "الإدارة" },
+  "nav.group.overview": { fr: "Vue d'ensemble", ar: "نظرة عامة" },
+  "nav.group.operations": { fr: "Opérations", ar: "العمليات" },
+  "nav.group.finance": { fr: "Finance", ar: "المالية" },
+  "nav.group.management": { fr: "Gestion", ar: "الإدارة" },
 
   // Login
   "login.title": { fr: "Connexion", ar: "تسجيل الدخول" },
@@ -127,6 +127,19 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "rstatus.active": { fr: "En cours", ar: "قيد التنفيذ" },
   "rstatus.completed": { fr: "Terminée", ar: "مكتملة" },
   "rstatus.cancelled": { fr: "Annulée", ar: "ملغاة" },
+
+  // En-tête / drawer mobile
+  "header.search": { fr: "Rechercher véhicule, client, réservation…", ar: "البحث عن مركبة، عميل، حجز…" },
+  "header.open_search": { fr: "Ouvrir la recherche", ar: "فتح البحث" },
+  "header.close_search": { fr: "Fermer la recherche", ar: "إغلاق البحث" },
+  "header.search_label": { fr: "Recherche", ar: "البحث" },
+  "header.preferences": { fr: "Préférences d’affichage", ar: "تفضيلات العرض" },
+  "drawer.language": { fr: "Langue", ar: "اللغة" },
+  "drawer.theme": { fr: "Thème", ar: "المظهر" },
+  "drawer.theme_light": { fr: "Thème clair", ar: "المظهر الفاتح" },
+  "drawer.theme_dark": { fr: "Thème sombre", ar: "المظهر الداكن" },
+  "drawer.switch_lang": { fr: "Passer en arabe", ar: "التبديل إلى الفرنسية" },
+  "drawer.tva_line": { fr: "TVA Maroc 20% appliquée automatiquement", ar: "ض.ق.م المغرب 20% مطبقة تلقائياً" },
 
   // TVA
   "tva.maroc": { fr: "TVA Maroc 20%", ar: "ض.ق.م المغرب 20%" },

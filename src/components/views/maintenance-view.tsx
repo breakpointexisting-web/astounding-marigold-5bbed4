@@ -33,8 +33,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
-import { MAINTENANCE_STATUS, MAINTENANCE_TYPES, getBrandGradient } from "@/lib/constants";
+import { MAINTENANCE_STATUS, MAINTENANCE_TYPES } from "@/lib/constants";
 import { MaintenanceTypeChip } from "@/components/shared/badges";
+import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
+import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
 
 interface MaintenanceRecord {
@@ -189,22 +191,22 @@ export function MaintenanceView() {
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <StatCard label="Planifiées" value={stats.scheduled} icon={Clock} color="text-info" bg="bg-info/10" />
-        <StatCard label="En cours" value={stats.inProgress} icon={Wrench} color="text-warning" bg="bg-warning/10" />
-        <StatCard label="Terminées" value={stats.completed} icon={CheckCircle2} color="text-success" bg="bg-success/10" />
-        <StatCard label="En retard" value={stats.overdue} icon={AlertTriangle} color="text-brand" bg="bg-brand-soft" />
+        <StatCard label="Planifiées" value={stats.scheduled} icon={Clock} tone="info" />
+        <StatCard label="En cours" value={stats.inProgress} icon={Wrench} tone="info" />
+        <StatCard label="Terminées" value={stats.completed} icon={CheckCircle2} tone="neutral" />
+        <StatCard label="En retard" value={stats.overdue} icon={AlertTriangle} tone="danger" />
       </div>
 
       {/* Filtres */}
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder="Rechercher (titre, véhicule, prestataire)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9"
+              className="ps-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -246,19 +248,14 @@ export function MaintenanceView() {
               <motion.div key={r.id} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
                 <Card
                   className={cn(
-                    "cursor-pointer transition-all hover:shadow-[0_8px_24px_-12px_rgba(10,10,10,0.16)]",
-                    isOverdue ? "border-brand-border dark:border-brand/40" : "hover:border-foreground/15"
+                    "cursor-pointer transition-colors hover:bg-muted/40",
+                    isOverdue && "border-destructive/40"
                   )}
                   onClick={() => setSelected(r)}
                 >
-                  <CardContent className="flex items-center gap-4 p-4">
-                    {/* Icon type — ancre visuelle neutre ; rouge si retard */}
-                    <div className={cn(
-                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-lg border border-transparent",
-                      isOverdue ? "tone-danger" : "bg-gradient-primary-soft dark:bg-accent/40"
-                    )}>
-                      <Icon className={cn("h-5 w-5", isOverdue ? "" : "text-ink-mute")} />
-                    </div>
+                  <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+                    {/* IconTile type — ancre visuelle neutre ; rouge si retard */}
+                    <IconTile icon={Icon} tone={isOverdue ? "danger" : "neutral"} className="h-12 w-12" />
 
                     {/* Infos */}
                     <div className="min-w-0 flex-1">
@@ -272,9 +269,7 @@ export function MaintenanceView() {
                           </span>
                         )}
                         {isOverdue && (
-                          <span className="status-chip h-badge tone-danger">
-                            <AlertTriangle className="h-3 w-3 shrink-0" /> En retard
-                          </span>
+                          <IndicatorIcon icon={AlertTriangle} label="Maintenance en retard" tone="danger" />
                         )}
                       </div>
                       {/* N3 — véhicule + plaque ; N5 — famille d'intervention */}
@@ -292,8 +287,8 @@ export function MaintenanceView() {
                       </p>
                     </div>
 
-                    {/* Échéance */}
-                    <div className="hidden shrink-0 text-right sm:block">
+                    {/* Échéance — visible aussi sur mobile */}
+                    <div className="flex shrink-0 flex-col items-end gap-1">
                       {r.status !== "completed" && r.status !== "cancelled" && days !== null && (
                         <span className={cn("status-chip h-badge", urgencyClass(days))}>
                           {urgencyLabel(days)}
@@ -335,17 +330,15 @@ export function MaintenanceView() {
   );
 }
 
-function StatCard({ label, value, icon: Icon, color, bg }: { label: string; value: number; icon: typeof Wrench; color: string; bg: string }) {
+function StatCard({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof Wrench; tone: "info" | "neutral" | "danger" }) {
   return (
     <Card className="p-4">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
           <p className="h-amount-xl mt-1.5 tabular-nums">{value}</p>
         </div>
-        <div className={cn("flex h-9 w-9 items-center justify-center rounded-lg", bg)}>
-          <Icon className={cn("h-4 w-4", color)} />
-        </div>
+        <IconTile icon={Icon} tone={tone} />
       </div>
     </Card>
   );
@@ -375,9 +368,7 @@ function MaintenanceDetailDialog({
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-3">
-              <div className={cn("flex h-12 w-12 items-center justify-center rounded-lg border border-transparent bg-gradient-primary-soft dark:bg-accent/40")}>
-                <Icon className="h-5 w-5 text-ink-mute" />
-              </div>
+              <IconTile icon={Icon} tone="neutral" className="h-12 w-12" />
               <div>
                 <DialogTitle className="text-xl">{r.title}</DialogTitle>
                 <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -398,8 +389,12 @@ function MaintenanceDetailDialog({
           {/* Véhicule */}
           <Card className="p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg text-white font-bold" style={{ background: getBrandGradient(r.vehicle.brand) }}>
-                {r.vehicle.brand.charAt(0)}{r.vehicle.model.charAt(0)}
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-muted">
+                <VehicleImage
+                  vehicle={r.vehicle}
+                  alt={`${r.vehicle.brand} ${r.vehicle.model}`}
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div>
                 <p className="h-data-1">{r.vehicle.brand} {r.vehicle.model}</p>
@@ -601,11 +596,11 @@ function MaintenanceFormDialog({
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="costHT">Coût HT (MAD)</Label>
-              <Input id="costHT" name="costHT" type="number" defaultValue={record?.costHT || ""} />
+              <Input id="costHT" name="costHT" type="number" inputMode="decimal" defaultValue={record?.costHT || ""} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="mileageAtService">Kilométrage</Label>
-              <Input id="mileageAtService" name="mileageAtService" type="number" defaultValue={record?.mileageAtService || ""} />
+              <Input id="mileageAtService" name="mileageAtService" type="number" inputMode="numeric" defaultValue={record?.mileageAtService || ""} />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="providerName">Prestataire</Label>
@@ -615,7 +610,7 @@ function MaintenanceFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving} className="bg-gradient-primary">
+            <Button type="submit" disabled={saving}>
               {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Planifier"}
             </Button>
           </DialogFooter>

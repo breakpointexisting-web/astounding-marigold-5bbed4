@@ -295,7 +295,7 @@ export function ContractSignDialog({
           <Button variant="outline" onClick={onClose}>
             Fermer
           </Button>
-          <Button onClick={handleSave} disabled={saving || (!clientSignature && !ownerSignature)} className="gap-1.5 bg-gradient-primary">
+          <Button onClick={handleSave} disabled={saving || (!clientSignature && !ownerSignature)} className="gap-1.5">
             {saving ? (
               <>
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
