@@ -34,6 +34,15 @@ export const TASRIH_DEFAULT_SETTINGS = {
   attentionWindowHours: 24,
   /** Taille max du PDF de déclaration conducteur (Mo) — utilisé en phase 2. */
   driverDeclarationMaxMb: 2,
+  /**
+   * Phase 3 — documents. documentRetentionDays : NULL = aucune durée
+   * imposée (AUCUNE durée légale de conservation n'est inventée).
+   */
+  documentRetentionDays: null as number | null,
+  /** Phase 3 — taille max d'un fichier téléversé (Mo). */
+  maxFileMb: 10,
+  /** Phase 3 — taille max du dossier PDF unique (Mo), reprise du guide. */
+  maxBundleMb: 2,
 };
 
 /**

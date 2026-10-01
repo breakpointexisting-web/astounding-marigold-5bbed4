@@ -193,6 +193,9 @@ model Client {
   reservations    Reservation[]
   tasrihPreDeclarations TasrihPreDeclaration[]
   driveredInfractions Infraction[] // infractions pour lesquelles ce client est conducteur identifié
+  // Phase 3 — pièces réutilisables depuis la fiche client (identité,
+  // permis, justificatifs) : la clé étrangère est portée par TasrihDocument.
+  tasrihDocuments TasrihDocument[]
 }
 
 // =================== Réservations ===================
@@ -246,6 +249,9 @@ model Reservation {
   invoices        Invoice[]
   infractions     Infraction[] // infractions rattachées au contrat
   tasrihPreDeclarations TasrihPreDeclaration[]
+  // Phase 3 — documents Tasrih sécurisés liés au contrat (relation
+  // virtuelle : la clé étrangère est portée par TasrihDocument).
+  tasrihDocuments        TasrihDocument[]
 }
 
 // =================== État des lieux (checkout / checkin) ===================
@@ -398,6 +404,9 @@ model Infraction {
 
   tasrihDeclaration TasrihDeclaration?
   documents       InfractionDocument[]
+  // Phase 3 — documents sécurisés (table TasrihDocument). La relation est
+  // virtuelle : la clé étrangère est portée par TasrihDocument.
+  tasrihDocuments TasrihDocument[]
 
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -470,6 +479,9 @@ model TasrihPreDeclaration {
   vehicle         Vehicle     @relation(fields: [vehicleId], references: [id])
   client          Client      @relation(fields: [clientId], references: [id])
   history         TasrihStatusHistory[]
+  // Phase 3 — pièces jointes sécurisées (relation virtuelle : la clé
+  // étrangère est portée par TasrihDocument).
+  documents       TasrihDocument[]
 
   @@index([status])
   @@index([reservationId])
@@ -502,7 +514,67 @@ model TasrihSettings {
   attentionWindowHours    Int      @default(24)
   /// Taille maximale du PDF de déclaration conducteur (Mo) — phase 2.
   driverDeclarationMaxMb  Int      @default(2)
+  /// Phase 3 — durée de conservation des documents (jours). NULL = aucune
+  /// durée imposée : AUCUNE durée légale n'est inventée par l'application.
+  documentRetentionDays   Int?
+  /// Phase 3 — taille maximale d'un fichier téléversé (Mo).
+  maxFileMb               Int      @default(10)
+  /// Phase 3 — taille maximale du dossier PDF unique pour le portail (Mo),
+  /// reprise du guide Tasrih-Saeq (2 Mo).
+  maxBundleMb             Int      @default(2)
   updatedAt               DateTime @updatedAt
+}
+
+// =================== Phase 3 — Documents Tasrih-Saeq (sécurisés) ===================
+// Pièces du module (justificatif d'affectation, pièce d'identité, permis,
+// preuve de déclaration, dossier PDF unique). REMPLACE InfractionDocument
+// pour toute nouvelle écriture, SANS supprimer cette table (données
+// historiques fictives purgées par prisma/scripts/purge_legacy_documents.sql).
+//
+// Sécurité :
+//  - le CONTENU n'est JAMAIS en base : l'objet vit dans le bucket Supabase
+//    Storage PRIVÉ « tasrih-documents », chemin <ownerType>/<ownerId>/<uuid>.<ext>
+//    (aucun nom de fichier, aucun numéro de pièce dans le chemin) ;
+//  - le type réel est vérifié par les premiers octets côté serveur (jamais
+//    le type déclaré par le client) : PDF, JPEG, PNG, WebP ;
+//  - consultation uniquement par URL signée de 60 s (route serveur avec
+//    permission dédiée + journal d'audit : id du document et kind uniquement) ;
+//  - versions : un remplacement crée une NOUVELLE ligne (replacesId),
+//    l'ancienne n'est jamais écrasée et reste consultable ;
+//  - suppression logique (deletedAt), jamais physique côté application.
+model TasrihDocument {
+  id               String    @id @default(cuid())
+  kind             String    // JUSTIFICATIF_AFFECTATION | PIECE_IDENTITE | PERMIS | PREUVE_TASRIH | DOSSIER_UNIQUE | AUTRE
+  identityType     String?   // CNIE | CARTE_SEJOUR | PASSEPORT (uniquement pour PIECE_IDENTITE)
+  storagePath      String    // <ownerType>/<ownerId>/<uuid>.<ext> dans le bucket privé
+  mimeType         String    // type RÉEL vérifié par magic bytes (jamais le type déclaré)
+  sizeBytes        Int
+  sha256           String    // empreinte du contenu vérifié
+  version          Int       @default(1)
+  replacesId       String?   // version précédente — jamais écrasée
+  originalName     String    // nom d'affichage uniquement (jamais dans le chemin de stockage)
+  infractionId     String?
+  preDeclarationId String?
+  reservationId    String?
+  clientId         String?   // documents réutilisables depuis la fiche client
+  uploadedById     String?
+  createdAt        DateTime  @default(now())
+  deletedAt        DateTime? // suppression logique
+
+  infraction     Infraction?           @relation(fields: [infractionId], references: [id], onDelete: Cascade)
+  preDeclaration TasrihPreDeclaration? @relation(fields: [preDeclarationId], references: [id], onDelete: Cascade)
+  reservation    Reservation?          @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  client         Client?               @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  replaces       TasrihDocument?       @relation("TasrihDocumentVersions", fields: [replacesId], references: [id])
+  replacedBy     TasrihDocument[]      @relation("TasrihDocumentVersions")
+
+  @@index([kind])
+  @@index([infractionId])
+  @@index([preDeclarationId])
+  @@index([reservationId])
+  @@index([clientId])
+  @@index([replacesId])
+  @@index([deletedAt])
 }
 
 // Phase 2 — Tasrih-Saeq VÉHICULES : table de conversion latin → arabe des

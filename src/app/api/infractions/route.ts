@@ -82,7 +82,9 @@ export async function GET(req: NextRequest) {
         },
         reservation: { select: { id: true, reference: true } },
         tasrihDeclaration: { select: { id: true, status: true, declaredAt: true, reference: true } },
-        _count: { select: { documents: true } },
+        // Phase 3 — comptage des pièces ACTIVES (TasrihDocument) ; plus
+        // aucune lecture de InfractionDocument (historique, purgé à part).
+        _count: { select: { tasrihDocuments: { where: { deletedAt: null } } } },
       },
       orderBy,
       skip: (page - 1) * pageSize,

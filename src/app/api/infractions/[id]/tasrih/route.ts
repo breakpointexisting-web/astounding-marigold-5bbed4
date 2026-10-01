@@ -141,15 +141,11 @@ export async function POST(
     if (Number.isNaN(declaredAt.getTime())) {
       return NextResponse.json({ error: "Date de déclaration invalide." }, { status: 400 });
     }
-    if (body.proofDocumentId) {
-      const proof = await db.infractionDocument.findFirst({
-        where: { id: body.proofDocumentId, infractionId: id },
-        select: { id: true },
-      });
-      if (!proof) {
-        return NextResponse.json({ error: "Document justificatif introuvable." }, { status: 404 });
-      }
-    }
+    // Phase 3 — la preuve de déclaration n'est plus un InfractionDocument :
+    // elle se téléverse dans la section Documents (TasrihDocument privé,
+    // kind PREUVE_TASRIH). L'ancienne colonne proofDocumentId (clé étrangère
+    // vers InfractionDocument) n'est PLUS écrite ici ; elle est conservée
+    // en base (migration additive) et remise à NULL par le script de purge.
 
     // Le provider (manuel aujourd'hui, API NARSA éventuellement demain)
     // valide la cohérence de la déclaration.
@@ -182,7 +178,6 @@ export async function POST(
         declaredAt,
         reference: body.reference || null,
         notes: body.notes || null,
-        proofDocumentId: body.proofDocumentId || null,
         declaredById: guard.user.id,
       },
     });

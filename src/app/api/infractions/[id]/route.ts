@@ -52,11 +52,10 @@ const INFRACTION_INCLUDE = {
       },
     },
   },
-  tasrihDeclaration: {
-    include: { proofDocument: { select: { id: true, name: true, url: true, type: true } } },
-  },
-  documents: { orderBy: { createdAt: "desc" as const } },
-  _count: { select: { documents: true } },
+  tasrihDeclaration: true,
+  // Phase 3 — plus AUCUNE lecture de InfractionDocument ici : les pièces
+  // vivent dans TasrihDocument (bucket privé) et sont listées par
+  // /api/tasrih/documents (métadonnées seules, consultation par URL signée).
 };
 
 // GET /api/infractions/[id] — Détail complet (toutes sections).

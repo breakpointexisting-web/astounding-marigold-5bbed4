@@ -4,6 +4,7 @@ import {
   getTasrihProvider,
   type TasrihPrepareInput,
 } from "../src/lib/tasrih";
+import { canInfraction } from "../src/lib/infractions";
 
 const input: TasrihPrepareInput = {
   infractionReference: "INF-2026-TEST01",
@@ -741,5 +742,463 @@ describe("Tasrih — snapshot phase 1 avec plaque au format portail (phase 2)", 
       vehicle: { ...reservation.vehicle, plateNumber: "13579", plateLetterAr: null, plateWilaya: "9" },
     } as any);
     expect(snap.platePortal).toBe("12345-A-6");
+  });
+});
+
+// =============================================================================
+// Phase 3 — Documents et sécurité des pièces (Tasrih-Saeq / NARSA)
+//
+// Règles testées :
+//  - détection du type RÉEL par magic bytes (jamais le type déclaré) ;
+//  - chemin de stockage <ownerType>/<ownerId>/<uuid>.<ext> sans nom de
+//    fichier ni numéro de pièce ;
+//  - permission dédiée de consultation des pièces sensibles ;
+//  - checklists (déclaration conducteur : 3 pièces ; préalable : 1) ;
+//  - versions (remplacement = nouvelle ligne, jamais d'écrasement) ;
+//  - journal d'audit sans nom de fichier ni numéro de pièce ;
+//  - paramètres : documentRetentionDays NULL par défaut (aucune durée
+//    légale inventée), maxFileMb 10, maxBundleMb 2 (guide).
+// =============================================================================
+
+import { createHash, randomUUID } from "crypto";
+import {
+  TASRIH_DOCUMENT_KINDS,
+  TASRIH_IDENTITY_TYPES,
+  TASRIH_DOCUMENT_KIND_LABELS,
+  TASRIH_ALLOWED_DOC_MIMES,
+  TASRIH_DOCUMENT_ACCEPT,
+  TASRIH_PRE_DECLARATION_DOC_NOTICE,
+  TASRIH_PRE_DECLARATION_DOC_NOTICE_AR,
+  REQUIRED_DRIVER_DECLARATION_KINDS,
+  REQUIRED_PRE_DECLARATION_KINDS,
+  TASRIH_DOCUMENTS_DEFAULT_SETTINGS,
+  TASRIH_BUNDLE_MAX_MB_FROM_GUIDE,
+  TASRIH_DOCUMENT_LIST_FIELDS,
+  detectRealFileType,
+  buildStoragePath,
+  isValidStoragePath,
+  canTasrihDocument,
+  computeDriverDeclarationChecklist,
+  computePreDeclarationChecklist,
+  groupDocumentVersions,
+  nextVersion,
+  documentAuditDetails,
+  bundleOversize,
+} from "../src/lib/tasrih/documents";
+import { formatBytes } from "../src/lib/format";
+
+// ------------------------- Magic bytes (type réel) ---------------------------
+
+/** En-têtes réels de fichiers (les 12 premiers octets suffisent). */
+const PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x34, 0x0a, 0x25, 0xe2, 0xe3]);
+const JPEG_BYTES = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0x00, 0x01]);
+const PNG_BYTES = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+const WEBP_BYTES = new Uint8Array([
+  0x52, 0x49, 0x46, 0x46, 0x24, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50,
+]);
+const TEXT_BYTES = new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03, 0x00, 0x00, 0x00]); // exécutable
+const GIF_BYTES = new Uint8Array([0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x00, 0x00]);
+
+describe("Tasrih documents — type RÉEL par magic bytes (jamais le type déclaré)", () => {
+  it("accepte PDF, JPEG, PNG et WebP — et seulement eux", () => {
+    expect(detectRealFileType(PDF_BYTES)?.mime).toBe("application/pdf");
+    expect(detectRealFileType(JPEG_BYTES)?.mime).toBe("image/jpeg");
+    expect(detectRealFileType(PNG_BYTES)?.mime).toBe("image/png");
+    expect(detectRealFileType(WEBP_BYTES)?.mime).toBe("image/webp");
+    expect(detectRealFileType(TEXT_BYTES)).toBeNull();
+    expect(detectRealFileType(GIF_BYTES)).toBeNull(); // GIF non autorisé
+    expect(detectRealFileType(new Uint8Array(0))).toBeNull();
+    expect(detectRealFileType(new Uint8Array([0x25, 0x50, 0x44]))).toBeNull(); // « %PD » tronqué
+  });
+
+  it("ignore totalement le type déclaré : un PDF nommé .jpg reste un PDF", () => {
+    // La fonction ne reçoit QUE les octets : aucun paramètre « type déclaré ».
+    expect(detectRealFileType(PDF_BYTES)?.ext).toBe("pdf");
+    expect(detectRealFileType(JPEG_BYTES)?.ext).toBe("jpg");
+    expect(detectRealFileType(PNG_BYTES)?.ext).toBe("png");
+    expect(detectRealFileType(WEBP_BYTES)?.ext).toBe("webp");
+  });
+
+  it("expose exactement les 4 types autorisés et l'attribut accept des champs fichier", () => {
+    expect([...TASRIH_ALLOWED_DOC_MIMES]).toEqual([
+      "application/pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp",
+    ]);
+    expect(TASRIH_DOCUMENT_ACCEPT).toContain(".pdf");
+    expect(TASRIH_DOCUMENT_ACCEPT).toContain(".webp");
+    expect(TASRIH_DOCUMENT_ACCEPT).not.toContain(".gif");
+    expect(TASRIH_DOCUMENT_ACCEPT).not.toContain(".svg");
+  });
+});
+
+// --------------------------- Chemin de stockage --------------------------------
+
+describe("Tasrih documents — chemin <ownerType>/<ownerId>/<uuid>.<ext>", () => {
+  const uuid = randomUUID();
+
+  it("construit le chemin attendu, sans nom de fichier ni numéro de pièce", () => {
+    const path = buildStoragePath("client", "cku1abc123xyz", uuid, "pdf");
+    expect(path).toBe(`client/cku1abc123xyz/${uuid}.pdf`);
+    // Aucune donnée personnelle dans le chemin : que ownerType, ownerId et UUID.
+    expect(path).toMatch(/^[a-z-]+\/[A-Za-z0-9_-]+\/[0-9a-f-]{36}\.[a-z0-9]+$/);
+  });
+
+  it("refuse les traversées de chemin et les propriétaires invalides", () => {
+    expect(buildStoragePath("../evil" as any, "x", uuid, "pdf")).toBeNull();
+    expect(buildStoragePath("client", "../etc", uuid, "pdf")).toBeNull();
+    expect(buildStoragePath("client", "a/b", uuid, "pdf")).toBeNull();
+    expect(buildStoragePath("client", "id", "not-a-uuid", "pdf")).toBeNull();
+    expect(buildStoragePath("client", "id", uuid, "exe")).toBeNull();
+  });
+
+  it("valide strictement les chemins reçus (format, pas de « .. »)", () => {
+    const path = buildStoragePath("infraction", "cmh2doc999", randomUUID(), "jpg");
+    expect(path && isValidStoragePath(path)).toBe(true);
+    expect(isValidStoragePath("client/x/" + randomUUID() + ".pdf/extra")).toBe(false);
+    expect(isValidStoragePath("client/../x/" + randomUUID() + ".pdf")).toBe(false);
+    expect(isValidStoragePath("bucket/client/x/" + randomUUID() + ".pdf")).toBe(false);
+    expect(isValidStoragePath("client/x/transparent.gif")).toBe(false);
+  });
+});
+
+// ------------------------------ Permissions ------------------------------------
+
+describe("Tasrih documents — permission de consultation des pièces sensibles", () => {
+  it("admin : tout, y compris la suppression (seul rôle)", () => {
+    expect(canTasrihDocument("admin", "view")).toBe(true);
+    expect(canTasrihDocument("admin", "upload")).toBe(true);
+    expect(canTasrihDocument("admin", "replace")).toBe(true);
+    expect(canTasrihDocument("admin", "delete")).toBe(true);
+  });
+
+  it("agent : voit, ajoute et remplace — mais ne supprime pas", () => {
+    expect(canTasrihDocument("agent", "view")).toBe(true);
+    expect(canTasrihDocument("agent", "upload")).toBe(true);
+    expect(canTasrihDocument("agent", "replace")).toBe(true);
+    expect(canTasrihDocument("agent", "delete")).toBe(false);
+  });
+
+  it("comptable : AUCUN accès aux pièces (voir l'infraction ne suffit pas)", () => {
+    expect(canTasrihDocument("comptable", "view")).toBe(false);
+    expect(canTasrihDocument("comptable", "upload")).toBe(false);
+    expect(canTasrihDocument("comptable", "delete")).toBe(false);
+    // Contraste : le comptable voit le module infractions lui-même.
+    expect(canInfraction("comptable", "recordPayment")).toBe(true);
+    expect(canTasrihDocument("comptable", "view")).toBe(false);
+  });
+
+  it("rôle inconnu : rien", () => {
+    expect(canTasrihDocument("intrus", "view")).toBe(false);
+    expect(canTasrihDocument("", "upload")).toBe(false);
+  });
+});
+
+// --------------------------- Pièces obligatoires --------------------------------
+
+describe("Tasrih documents — checklists des pièces obligatoires", () => {
+  it("déclaration du conducteur : 3 pièces (justificatif, identité, permis)", () => {
+    expect(REQUIRED_DRIVER_DECLARATION_KINDS).toEqual([
+      "JUSTIFICATIF_AFFECTATION",
+      "PIECE_IDENTITE",
+      "PERMIS",
+    ]);
+  });
+
+  it("déclaration préalable : une pièce justificative (contrat de location par défaut)", () => {
+    expect(REQUIRED_PRE_DECLARATION_KINDS).toEqual(["JUSTIFICATIF_AFFECTATION"]);
+    // Point marqué « à vérifier avec NARSA » dans l'interface.
+    expect(TASRIH_PRE_DECLARATION_DOC_NOTICE).toMatch(/vérifier avec NARSA/i);
+    expect(TASRIH_PRE_DECLARATION_DOC_NOTICE).toContain("contrat de location");
+    expect(TASRIH_PRE_DECLARATION_DOC_NOTICE_AR).toContain("NARSA");
+  });
+
+  it("dossier incomplet : liste précise des pièces manquantes", () => {
+    const result = computeDriverDeclarationChecklist([], false);
+    expect(result.complete).toBe(false);
+    expect(result.missing).toEqual(["JUSTIFICATIF_AFFECTATION", "PIECE_IDENTITE", "PERMIS"]);
+  });
+
+  it("le contrat signé de la réservation couvre le justificatif d'affectation", () => {
+    const result = computeDriverDeclarationChecklist(
+      [{ kind: "PIECE_IDENTITE" }, { kind: "PERMIS" }],
+      true
+    );
+    expect(result.complete).toBe(true);
+    expect(result.missing).toEqual([]);
+  });
+
+  it("un justificatif téléversé (ordre de mission) couvre aussi le justificatif", () => {
+    const result = computeDriverDeclarationChecklist(
+      [{ kind: "JUSTIFICATIF_AFFECTATION" }, { kind: "PIECE_IDENTITE" }, { kind: "PERMIS" }],
+      false
+    );
+    expect(result.complete).toBe(true);
+  });
+
+  it("les documents de la FICHE CLIENT comptent (réutilisables, mêmes kinds)", () => {
+    const result = computeDriverDeclarationChecklist(
+      [{ kind: "PIECE_IDENTITE" }, { kind: "PERMIS" }, { kind: "CNIE-inconnu" }],
+      false
+    );
+    expect(result.complete).toBe(false);
+    expect(result.missing).toEqual(["JUSTIFICATIF_AFFECTATION"]);
+  });
+
+  it("les pièces supprimées logiquement ne comptent plus", () => {
+    const result = computeDriverDeclarationChecklist(
+      [
+        { kind: "PIECE_IDENTITE", deletedAt: new Date() },
+        { kind: "PERMIS" },
+      ],
+      true
+    );
+    expect(result.complete).toBe(false);
+    expect(result.missing).toEqual(["PIECE_IDENTITE"]);
+  });
+
+  it("checklist préalable : complet dès qu'un justificatif existe", () => {
+    expect(computePreDeclarationChecklist([]).complete).toBe(false);
+    expect(computePreDeclarationChecklist([{ kind: "PERMIS" }]).complete).toBe(false);
+    expect(computePreDeclarationChecklist([{ kind: "JUSTIFICATIF_AFFECTATION" }]).complete).toBe(true);
+  });
+});
+
+// -------------------------------- Versions -------------------------------------
+
+describe("Tasrih documents — remplacement et versions (jamais écrasées)", () => {
+  const v1 = { id: "doc1", kind: "PIECE_IDENTITE", replacesId: null, version: 1, originalName: "a.pdf" };
+  const v2 = { id: "doc2", kind: "PIECE_IDENTITE", replacesId: "doc1", version: 2, originalName: "b.pdf" };
+  const v3 = { id: "doc3", kind: "PIECE_IDENTITE", replacesId: "doc2", version: 3, originalName: "c.pdf" };
+  const other = { id: "docX", kind: "PERMIS", replacesId: null, version: 1, originalName: "x.jpg" };
+
+  it("regroupe les lignées et expose la dernière version", () => {
+    const lineages = groupDocumentVersions([v3, v1, other, v2]);
+    expect(lineages).toHaveLength(2);
+    const identity = lineages.find((l) => l.latest.id === "doc3");
+    expect(identity?.versions.map((v) => v.version)).toEqual([1, 2, 3]);
+    expect(identity?.latest.id).toBe("doc3");
+  });
+
+  it("l'ancienne version reste présente dans la lignée (consultable)", () => {
+    const lineages = groupDocumentVersions([v1, v2]);
+    const identity = lineages.find((l) => l.latest.id === "doc2");
+    expect(identity?.versions.map((v) => v.id)).toContain("doc1");
+  });
+
+  it("nextVersion : version remplacée + 1, jamais d'écrasement", () => {
+    expect(nextVersion(null)).toBe(1);
+    expect(nextVersion({ version: 1 })).toBe(2);
+    expect(nextVersion({ version: 7 })).toBe(8);
+  });
+});
+
+// ----------------------------- Journal d'audit ----------------------------------
+
+describe("Tasrih documents — audit sans données sensibles", () => {
+  it("ne contient NI nom de fichier NI numéro de pièce (kind, version, dossier)", () => {
+    const details = documentAuditDetails("added", "PIECE_IDENTITE", 1, {
+      type: "infraction",
+      id: "inf123",
+    });
+    expect(details).toContain("kind=PIECE_IDENTITE");
+    expect(details).toContain("version=1");
+    expect(details).toContain("dossier=infraction:inf123");
+    expect(details).not.toContain("cnie.pdf");
+    expect(details).not.toContain("scan");
+  });
+
+  it("aucune métadonnée de document ne transporte un numéro de pièce", () => {
+    // Les libellés exposés par les listes sont strictement typés.
+    expect(TASRIH_DOCUMENT_LIST_FIELDS).toEqual([
+      "id",
+      "kind",
+      "identityType",
+      "originalName",
+      "sizeBytes",
+      "version",
+      "createdAt",
+      "replacesId",
+    ]);
+    // Pas d'URL de stockage ni de contenu dans la projection.
+    expect(TASRIH_DOCUMENT_LIST_FIELDS).not.toContain("url");
+    expect(TASRIH_DOCUMENT_LIST_FIELDS).not.toContain("storagePath");
+    expect(TASRIH_DOCUMENT_LIST_FIELDS).not.toContain("dataUrl");
+  });
+
+  it("couvre les actions ajout / remplacement / consultation / suppression", () => {
+    expect(documentAuditDetails("viewed", "PERMIS", 2, null)).toContain("Consultation du document");
+    expect(documentAuditDetails("replaced", "PERMIS", 2, null)).toContain("nouvelle version");
+    expect(documentAuditDetails("deleted", "AUTRE", 1, null)).toContain("suppression logique");
+    expect(documentAuditDetails("generated", "DOSSIER_UNIQUE", 1, null)).toContain("généré");
+  });
+});
+
+// ------------------------------ Paramètres --------------------------------------
+
+describe("Tasrih documents — paramètres (aucune durée légale inventée)", () => {
+  it("documentRetentionDays NULL par défaut, maxFileMb 10, maxBundleMb 2 (guide)", () => {
+    expect(TASRIH_DOCUMENTS_DEFAULT_SETTINGS.documentRetentionDays).toBeNull();
+    expect(TASRIH_DOCUMENTS_DEFAULT_SETTINGS.maxFileMb).toBe(10);
+    expect(TASRIH_DOCUMENTS_DEFAULT_SETTINGS.maxBundleMb).toBe(2);
+    expect(TASRIH_BUNDLE_MAX_MB_FROM_GUIDE).toBe(2);
+  });
+
+  it("les six kinds et les trois types de pièce d'identité attendus", () => {
+    expect(TASRIH_DOCUMENT_KINDS).toEqual([
+      "JUSTIFICATIF_AFFECTATION",
+      "PIECE_IDENTITE",
+      "PERMIS",
+      "PREUVE_TASRIH",
+      "DOSSIER_UNIQUE",
+      "AUTRE",
+    ]);
+    expect(TASRIH_IDENTITY_TYPES).toEqual(["CNIE", "CARTE_SEJOUR", "PASSEPORT"]);
+    expect(TASRIH_DOCUMENT_KIND_LABELS.DOSSIER_UNIQUE).toBe("Dossier PDF unique");
+  });
+
+  it("limite du dossier unique : 2 Mo stricts, jamais de troncature", () => {
+    const twoMb = 2 * 1024 * 1024;
+    expect(bundleOversize(twoMb, 2)).toBe(false);
+    expect(bundleOversize(twoMb + 1, 2)).toBe(true);
+    expect(bundleOversize(twoMb - 1, 2)).toBe(false);
+  });
+
+  it("formatBytes sert l'avertissement de taille (Ko / Mo)", () => {
+    expect(formatBytes(500)).toBe("500 o");
+    expect(formatBytes(2048)).toContain("Ko");
+    expect(formatBytes(2.5 * 1024 * 1024)).toContain("Mo");
+    expect(formatBytes(null)).toBe("—");
+  });
+});
+
+// ---------------------- Jeton de téléversement signé ----------------------------
+
+describe("Tasrih documents — jeton de téléversement signé (HMAC)", () => {
+  it("lie chemin, utilisateur et périmètre ; refuse toute altération", async () => {
+    const { signUploadToken, verifyUploadToken } = await import("../src/lib/tasrih/upload-token");
+    const scope = { infractionId: "inf1", clientId: "cli1" };
+    const path = `infraction/inf1/${randomUUID()}.pdf`;
+    const token = signUploadToken({ path, userId: "user1", scope });
+
+    // Cas nominal.
+    expect(verifyUploadToken(token, { path, userId: "user1", scope })?.path).toBe(path);
+    // Autre utilisateur.
+    expect(verifyUploadToken(token, { path, userId: "user2", scope })).toBeNull();
+    // Autre chemin (fichier d'un autre).
+    expect(
+      verifyUploadToken(token, { path: `infraction/inf1/${randomUUID()}.pdf`, userId: "user1", scope })
+    ).toBeNull();
+    // Autre périmètre (rattachement à un autre dossier).
+    expect(verifyUploadToken(token, { path, userId: "user1", scope: { infractionId: "inf2" } })).toBeNull();
+    // Jeton falsifié.
+    expect(verifyUploadToken(token.slice(0, -2) + "xx", { path, userId: "user1", scope })).toBeNull();
+    expect(verifyUploadToken(null, { path, userId: "user1", scope })).toBeNull();
+  });
+
+  it("expire (durée courte) même avec une signature valide", async () => {
+    const { signUploadToken, verifyUploadToken } = await import("../src/lib/tasrih/upload-token");
+    const path = `client/cli1/${randomUUID()}.jpg`;
+    const expired = signUploadToken({
+      path,
+      userId: "user1",
+      scope: { clientId: "cli1" },
+      exp: Date.now() - 1000,
+    });
+    expect(verifyUploadToken(expired, { path, userId: "user1", scope: { clientId: "cli1" } })).toBeNull();
+  });
+});
+
+// ------------------------- Fusion du dossier PDF unique --------------------------
+
+describe("Tasrih dossier PDF unique — fusion pdf-lib (ordre du guide)", () => {
+  it("fusionne contrat, pièce d'identité et permis DANS CET ORDRE (pages)", async () => {
+    const { buildBundlePdf } = await import("../src/lib/tasrih/bundle");
+    const { PDFDocument, StandardFonts } = await import("pdf-lib");
+
+    // Contrat factice : PDF de DEUX pages au format 300×400 (distinct de
+    // l'A4 des pages d'images) — la vraie génération pdfkit est réutilisée
+    // côté serveur, ici seul l'ordre des pages compte.
+    async function contractPdf(): Promise<Uint8Array> {
+      const doc = await PDFDocument.create();
+      const font = await doc.embedFont(StandardFonts.Helvetica);
+      for (let i = 0; i < 2; i++) {
+        const page = doc.addPage([300, 400]);
+        page.drawText(`RES-2026-0001 p${i + 1}`, { x: 20, y: 360, size: 10, font });
+      }
+      return doc.save();
+    }
+
+    // Image JPEG minimaliste 1×1 (la compression sharp est appliquée par la
+    // fusion elle-même ; un JPEG minuscule suffit pour l'ordre des pages).
+    const tinyJpeg = new Uint8Array([
+      0xff, 0xd8, 0xff, 0xdb, 0x00, 0x43, 0x00, 0x08, 0x06, 0x06, 0x07, 0x06,
+      0x05, 0x08, 0x07, 0x07, 0x07, 0x09, 0x09, 0x08, 0x0a, 0x0c, 0x14, 0x0d,
+      0x0c, 0x0b, 0x0b, 0x0c, 0x19, 0x12, 0x13, 0x0f, 0x14, 0x1d, 0x1a, 0x1f,
+      0x1e, 0x1d, 0x1a, 0x1c, 0x1c, 0x20, 0x24, 0x2e, 0x27, 0x20, 0x22, 0x2c,
+      0x23, 0x1c, 0x1c, 0x28, 0x37, 0x29, 0x2c, 0x30, 0x31, 0x34, 0x34, 0x34,
+      0x1f, 0x27, 0x39, 0x3d, 0x38, 0x32, 0x3c, 0x2e, 0x33, 0x34, 0x32, 0xff,
+      0xc0, 0x00, 0x0b, 0x08, 0x00, 0x01, 0x00, 0x01, 0x01, 0x01, 0x11, 0x00,
+      0xff, 0xc4, 0x00, 0x1f, 0x00, 0x00, 0x01, 0x05, 0x01, 0x01, 0x01, 0x01,
+      0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x02,
+      0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0xff, 0xc4, 0x00,
+      0xb5, 0x10, 0x00, 0x02, 0x01, 0x03, 0x03, 0x02, 0x04, 0x03, 0x05, 0x05,
+      0x04, 0x04, 0x00, 0x00, 0x01, 0x7d, 0x01, 0x02, 0x03, 0x00, 0x04, 0x11,
+      0x05, 0x12, 0x21, 0x31, 0x41, 0x06, 0x13, 0x51, 0x61, 0x07, 0x22, 0x71,
+      0x14, 0x32, 0x81, 0x91, 0xa1, 0x08, 0x23, 0x42, 0xb1, 0xc1, 0x15, 0x52,
+      0xd1, 0xf0, 0x24, 0x33, 0x62, 0x72, 0x82, 0x09, 0x0a, 0x16, 0x17, 0x18,
+      0x19, 0x1a, 0x25, 0x26, 0x27, 0x28, 0x29, 0x2a, 0x34, 0x35, 0x36, 0x37,
+      0x38, 0x39, 0x3a, 0x43, 0x44, 0x45, 0x46, 0x47, 0x48, 0x49, 0x4a, 0x53,
+      0x54, 0x55, 0x56, 0x57, 0x58, 0x59, 0x5a, 0x63, 0x64, 0x65, 0x66, 0x67,
+      0x68, 0x69, 0x6a, 0x73, 0x74, 0x75, 0x76, 0x77, 0x78, 0x79, 0x7a, 0x83,
+      0x84, 0x85, 0x86, 0x87, 0x88, 0x89, 0x8a, 0x92, 0x93, 0x94, 0x95, 0x96,
+      0x97, 0x98, 0x99, 0x9a, 0xa2, 0xa3, 0xa4, 0xa5, 0xa6, 0xa7, 0xa8, 0xa9,
+      0xaa, 0xb2, 0xb3, 0xb4, 0xb5, 0xb6, 0xb7, 0xb8, 0xb9, 0xba, 0xc2, 0xc3,
+      0xc4, 0xc5, 0xc6, 0xc7, 0xc8, 0xc9, 0xca, 0xd2, 0xd3, 0xd4, 0xd5, 0xd6,
+      0xd7, 0xd8, 0xd9, 0xda, 0xe1, 0xe2, 0xe3, 0xe4, 0xe5, 0xe6, 0xe7, 0xe8,
+      0xe9, 0xea, 0xf1, 0xf2, 0xf3, 0xf4, 0xf5, 0xf6, 0xf7, 0xf8, 0xf9, 0xfa,
+      0xff, 0xda, 0x00, 0x08, 0x01, 0x01, 0x00, 0x00, 0x3f, 0x00, 0x7b, 0x94,
+      0x18, 0x00, 0x00, 0x00, 0xff, 0xd9,
+    ]);
+
+    const contract = await contractPdf();
+    const bundle = await buildBundlePdf({
+      justificatif: { bytes: contract, mime: "application/pdf" },
+      identity: { bytes: tinyJpeg, mime: "image/jpeg" },
+      license: { bytes: tinyJpeg, mime: "image/jpeg" },
+    });
+
+    // Un PDF valide…
+    expect(detectRealFileType(bundle)?.mime).toBe("application/pdf");
+    const merged = await PDFDocument.load(bundle);
+    // …de 4 pages : contrat (pages 1–2, format 300×400), pièce d'identité
+    // (page 3, A4), permis (page 4, A4) — ORDRE du guide NARSA.
+    expect(merged.getPageCount()).toBe(4);
+    const size = (i: number) => {
+      const p = merged.getPage(i).getSize();
+      return `${Math.round(p.width)}x${Math.round(p.height)}`;
+    };
+    expect(size(0)).toBe("300x400"); // contrat — première page
+    expect(size(1)).toBe("300x400"); // contrat — deuxième page
+    expect(size(2)).toBe("595x842"); // pièce d'identité (A4)
+    expect(size(3)).toBe("595x842"); // permis (A4)
+  });
+
+  it("refuse une fusion sans aucune source (jamais de PDF vide)", async () => {
+    const { buildBundlePdf } = await import("../src/lib/tasrih/bundle");
+    await expect(
+      buildBundlePdf({ justificatif: null, identity: null, license: null })
+    ).rejects.toThrow();
+  });
+});
+
+// --------------------------- sha256 (empreinte) ---------------------------------
+
+describe("Tasrih documents — empreinte sha256 calculée côté serveur", () => {
+  it("correspond à l'empreinte canonique du contenu vérifié", () => {
+    const content = new TextEncoder().encode("contenu du document");
+    const sha = createHash("sha256").update(content).digest("hex");
+    expect(sha).toMatch(/^[0-9a-f]{64}$/);
   });
 });

@@ -102,7 +102,8 @@ interface InfractionItem {
     declaredAt?: string | null;
     reference?: string | null;
   } | null;
-  _count?: { documents: number };
+  // Phase 3 — pièces actives (TasrihDocument, suppression logique exclue).
+  _count?: { tasrihDocuments: number };
   lastAction?: { action: string; at: string; label: string } | null;
   createdAt: string;
   updatedAt: string;

@@ -3,14 +3,10 @@
 import { useState, useEffect, useCallback } from "react";
 import {
   Car,
-  Calendar,
-  MapPin,
   FileText,
   User,
   FileCheck2,
   ExternalLink,
-  Upload,
-  Trash2,
   Landmark,
   ClipboardList,
   CheckCircle2,
@@ -37,12 +33,12 @@ import {
   INFRACTION_TYPE_LABELS,
   TASRIH_STATUS_LABELS,
   TASRIH_STATUS_COLORS,
-  INFRACTION_DOC_TYPE_LABELS,
   type InfractionStatus,
   type InfractionType,
   type TasrihStatus,
   clientDisplayName,
 } from "@/lib/infractions";
+import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
 import { toast } from "@/lib/sonner-util";
 
 type Tab =
@@ -58,13 +54,12 @@ type Tab =
   | "audit"
   | "infractions";
 
-interface TasrihDoc {
-  id: string;
-  name: string;
-  url: string;
-  type: string;
-}
-
+/**
+ * Phase 3 — les pièces du dossier ne transitent PLUS par ce dialogue :
+ * aucune Data URL, aucune URL de stockage. La section sécurisée
+ * (TasrihDocumentsSection) liste les métadonnées et ouvre des URL signées
+ * de 60 s au clic sur « Voir ».
+ */
 interface InfractionDetail {
   id: string;
   reference: string;
@@ -123,9 +118,8 @@ interface InfractionDetail {
     declaredAt?: string | null;
     reference?: string | null;
     notes?: string | null;
-    proofDocument?: TasrihDoc | null;
+    proofDocumentId?: string | null;
   } | null;
-  documents: TasrihDoc[];
   createdAt: string;
   updatedAt: string;
 }
@@ -537,11 +531,9 @@ export function InfractionDetailDialog({
                 <CheckCircle2 className="h-4 w-4 text-success" />
                 <span className="h-data-2">Déclarée le {tasrih.declaredAt ? formatDate(tasrih.declaredAt) : "—"}</span>
                 {tasrih.reference && <span className="h-ref">{tasrih.reference}</span>}
-                {tasrih.proofDocument && (
-                  <a href={tasrih.proofDocument.url} target="_blank" rel="noreferrer" className="h-meta text-info underline">
-                    Preuve jointe
-                  </a>
-                )}
+                <span className="h-meta text-muted-foreground">
+                  Preuve de déclaration : section Documents (type « Preuve de déclaration »).
+                </span>
               </div>
             )}
 
@@ -578,75 +570,23 @@ export function InfractionDetailDialog({
             </div>
           </Card>
 
-          {/* ===== Documents ===== */}
+          {/* ===== Documents (phase 3 — stockage privé, URL signées) ===== */}
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5" /> Documents ({data.documents.length})
+                <FileText className="h-3.5 w-3.5" /> Documents et pièces (dossier + fiche conducteur)
               </p>
-              {can("uploadDocument") && open && (
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent">
-                  <Upload className="h-3.5 w-3.5" /> Ajouter
-                  <input
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={async (e) => {
-                      const file = e.target.files?.[0];
-                      e.target.value = "";
-                      if (!file) return;
-                      const fd = new FormData();
-                      fd.append("file", file);
-                      fd.append("type", "OTHER");
-                      try {
-                        const res = await fetch(`/api/infractions/${data.id}/documents`, { method: "POST", body: fd });
-                        if (res.ok) {
-                          toast.success("Document ajouté");
-                          await load();
-                          onChanged();
-                        } else {
-                          const err = await res.json();
-                          toast.error(err.error || "Upload impossible");
-                        }
-                      } catch {
-                        toast.error("Erreur réseau");
-                      }
-                    }}
-                  />
-                </label>
-              )}
             </div>
-            {data.documents.length === 0 ? (
-              <p className="h-meta text-muted-foreground">
-                Aucun document (avis de contravention, preuve Tasrih, preuve de paiement, contestation).
-              </p>
-            ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {data.documents.map((doc) => (
-                  <div key={doc.id} className="group relative overflow-hidden rounded-lg border border-border">
-                    <a href={doc.url} target="_blank" rel="noreferrer">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={doc.url} alt={doc.name} className="h-28 w-full object-cover" />
-                    </a>
-                    <div className="p-2">
-                      <p className="h-meta truncate">{INFRACTION_DOC_TYPE_LABELS[doc.type as keyof typeof INFRACTION_DOC_TYPE_LABELS] || doc.type}</p>
-                      <p className="h-meta truncate text-muted-foreground">{doc.name}</p>
-                    </div>
-                    {role === "admin" && (
-                      <button
-                        onClick={() => {
-                          if (!confirm(`Supprimer « ${doc.name} » ?`)) return;
-                          act("DELETE", `/api/infractions/${data.id}/documents`, { documentId: doc.id }, "Document supprimé");
-                        }}
-                        className="absolute right-1.5 top-1.5 rounded-md bg-black/60 p-1.5 text-white opacity-0 transition-opacity hover:bg-destructive group-hover:opacity-100"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    )}
-                  </div>
-                ))}
-              </div>
-            )}
+            <TasrihDocumentsSection
+              scope={{
+                infractionId: data.id,
+                clientId: data.driverClientId ?? undefined,
+              }}
+              checklistMode="driverDeclaration"
+              hasContract={!!data.reservationId}
+              allowBundle
+              role={role}
+            />
           </Card>
 
           {/* ===== Paiement ===== */}
@@ -796,9 +736,7 @@ function TasrihDeclareDialog({
   const [reference, setReference] = useState("");
   const [declaredAt, setDeclaredAt] = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState("");
-  const [proofDocId, setProofDocId] = useState("");
   const [saving, setSaving] = useState(false);
-  const proofDocs = infraction.documents.filter((d) => d.type === "TASRIH_PROOF" || d.type === "OTHER");
 
   const submit = async () => {
     setSaving(true);
@@ -811,7 +749,6 @@ function TasrihDeclareDialog({
           reference: reference || null,
           declaredAt: new Date(declaredAt).toISOString(),
           notes: notes || null,
-          proofDocumentId: proofDocId || null,
         }),
       });
       if (res.ok) {
@@ -849,23 +786,10 @@ function TasrihDeclareDialog({
             <Label>Notes</Label>
             <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Observations..." />
           </div>
-          <div className="space-y-1.5">
-            <Label>Document justificatif</Label>
-            {proofDocs.length > 0 ? (
-              <Select value={proofDocId} onValueChange={setProofDocId}>
-                <SelectTrigger><SelectValue placeholder="Aucun" /></SelectTrigger>
-                <SelectContent>
-                  {proofDocs.map((d) => (
-                    <SelectItem key={d.id} value={d.id}>{d.name}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : (
-              <p className="h-meta text-muted-foreground">
-                Aucun document — vous pourrez l'ajouter dans la section Documents.
-              </p>
-            )}
-          </div>
+          <p className="h-meta text-muted-foreground">
+            Preuve de déclaration : téléversez-la ensuite dans la section « Documents et pièces »
+            (type « Preuve de déclaration ») — stockage privé, consultable par lien signé.
+          </p>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>

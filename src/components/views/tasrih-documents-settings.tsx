@@ -1,0 +1,173 @@
+"use client";
+
+/**
+ * Paramètres → Tasrih-Saeq : documents (Phase 3).
+ *
+ *  - documentRetentionDays : DURÉE DE CONSERVATION, paramètre configurable.
+ *    Vide par défaut : l'application N'INVENTE AUCUNE durée légale. C'est
+ *    l'agence qui la renseigne si une règle interne s'applique.
+ *  - maxFileMb : taille maximale d'un fichier téléversé (10 Mo par défaut).
+ *  - maxBundleMb : taille maximale du dossier PDF unique (2 Mo, reprise du
+ *    guide Tasrih-Saeq / NARSA).
+ *
+ * Réservé à l'administrateur (l'onglet Paramètres n'est visible que de lui).
+ * FR/AR (RTL), mêmes composants et couleurs que l'application.
+ */
+
+import { useCallback, useEffect, useState } from "react";
+import { FileLock2, Info, Loader2, Save } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "@/lib/sonner-util";
+import { useI18n } from "@/lib/i18n";
+
+interface DocumentSettings {
+  documentRetentionDays: number | null;
+  maxFileMb: number;
+  maxBundleMb: number;
+}
+
+export function TasrihDocumentsSettings() {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [retention, setRetention] = useState("");
+  const [maxFileMb, setMaxFileMb] = useState("10");
+  const [maxBundleMb, setMaxBundleMb] = useState("2");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/tasrih/document-settings", { credentials: "include" });
+      if (!res.ok) throw new Error();
+      const json: DocumentSettings = await res.json();
+      setRetention(json.documentRetentionDays === null ? "" : String(json.documentRetentionDays));
+      setMaxFileMb(String(json.maxFileMb));
+      setMaxBundleMb(String(json.maxBundleMb));
+    } catch {
+      // Table absente (migration non appliquée) : valeurs par défaut.
+      setRetention("");
+      setMaxFileMb("10");
+      setMaxBundleMb("2");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/tasrih/document-settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          documentRetentionDays: retention.trim() === "" ? null : Number(retention),
+          maxFileMb: Number(maxFileMb),
+          maxBundleMb: Number(maxBundleMb),
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        toast.error(json?.error || (ar ? "الحفظ غير ممكن" : "Enregistrement impossible."));
+        return;
+      }
+      toast.success(ar ? "تم حفظ إعدادات الوثائق" : "Paramètres documents enregistrés");
+      await load();
+    } catch {
+      toast.error(ar ? "خطأ في الشبكة" : "Erreur réseau");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <FileLock2 className="h-4 w-4 text-info" />
+          {ar ? "الوثائق — التخزين الآمن" : "Documents — stockage sécurisé"}
+        </CardTitle>
+        <CardDescription>
+          {ar
+            ? "تُحفظ الوثائق (بطاقة الهوية، جواز السفر، رخصة السياقة، إثبات التكليف) في تخزين خاص، ولا تُعرض إلا عبر روابط موقّعة قصيرة الأجل."
+            : "Les pièces (CNIE, passeport, permis, justificatif d'affectation) sont conservées dans un stockage privé et consultées uniquement via des liens signés à durée courte."}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {loading ? (
+          <p className="flex items-center gap-2 text-sm text-muted-foreground">
+            <Loader2 className="h-4 w-4 animate-spin" />
+            {ar ? "جاري التحميل…" : "Chargement…"}
+          </p>
+        ) : (
+          <>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="tasrih-retention">
+                  {ar ? "مدة الحفظ (أيام)" : "Durée de conservation (jours)"}
+                </Label>
+                <Input
+                  id="tasrih-retention"
+                  type="number"
+                  min="1"
+                  value={retention}
+                  onChange={(e) => setRetention(e.target.value)}
+                  placeholder={ar ? "غير محددة" : "Aucune durée"}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="tasrih-max-file">
+                  {ar ? "حجم الملف الأقصى (ميغابايت)" : "Taille max d'un fichier (Mo)"}
+                </Label>
+                <Input
+                  id="tasrih-max-file"
+                  type="number"
+                  min="1"
+                  max="50"
+                  value={maxFileMb}
+                  onChange={(e) => setMaxFileMb(e.target.value)}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="tasrih-max-bundle">
+                  {ar ? "حجم الملف الموحد الأقصى (ميغابايت)" : "Taille max du dossier unique (Mo)"}
+                </Label>
+                <Input
+                  id="tasrih-max-bundle"
+                  type="number"
+                  min="1"
+                  max="10"
+                  value={maxBundleMb}
+                  onChange={(e) => setMaxBundleMb(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                {ar
+                  ? "مدة الحفظ اختيارية تماماً: التطبيق لا يفرض أي مدة قانونية. الحد الأقصى للملف الموحد (2 ميغابايت) مأخوذ من دليل NARSA."
+                  : "Durée de conservation facultative : l'application n'impose AUCUNE durée légale (laissez vide si aucune règle ne s'applique). La limite du dossier PDF unique (2 Mo) est reprise du guide NARSA."}
+              </span>
+            </p>
+
+            <Button onClick={save} disabled={saving} className="gap-1.5">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {ar ? "حفظ" : "Enregistrer"}
+            </Button>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

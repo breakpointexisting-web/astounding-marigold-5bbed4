@@ -6,6 +6,15 @@ export interface TasrihSettingsValues {
   contactEmail: string;
   attentionWindowHours: number;
   driverDeclarationMaxMb: number;
+  /**
+   * Phase 3 — durée de conservation des documents (jours). NULL = aucune
+   * durée imposée (aucune durée légale n'est inventée par l'application).
+   */
+  documentRetentionDays: number | null;
+  /** Phase 3 — taille maximale d'un fichier téléversé (Mo). */
+  maxFileMb: number;
+  /** Phase 3 — taille maximale du dossier PDF unique (Mo) — guide NARSA. */
+  maxBundleMb: number;
 }
 
 /**
@@ -28,6 +37,15 @@ export async function getTasrihSettings(): Promise<TasrihSettingsValues> {
         typeof row.driverDeclarationMaxMb === "number"
           ? row.driverDeclarationMaxMb
           : TASRIH_DEFAULT_SETTINGS.driverDeclarationMaxMb,
+      documentRetentionDays:
+        // NULL tant que l'agence n'a rien configuré (aucune valeur légale
+        // inventée) — la colonne peut aussi être absente (migration non
+        // encore appliquée).
+        typeof row.documentRetentionDays === "number" ? row.documentRetentionDays : null,
+      maxFileMb:
+        typeof row.maxFileMb === "number" ? row.maxFileMb : TASRIH_DEFAULT_SETTINGS.maxFileMb,
+      maxBundleMb:
+        typeof row.maxBundleMb === "number" ? row.maxBundleMb : TASRIH_DEFAULT_SETTINGS.maxBundleMb,
     };
   } catch {
     return { ...TASRIH_DEFAULT_SETTINGS };

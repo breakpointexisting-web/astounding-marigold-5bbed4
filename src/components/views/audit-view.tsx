@@ -24,6 +24,8 @@ const ACTION_ICONS: Record<string, typeof History> = {
   sign: ShieldCheck,
   backup: Database,
   status_change: CheckCircle2,
+  // Phase 3 — consultation d'une pièce sensible (URL signée 60 s).
+  view: FileText,
 };
 
 const ACTION_COLORS: Record<string, string> = {
@@ -35,6 +37,7 @@ const ACTION_COLORS: Record<string, string> = {
   sign: "bg-warning/10 text-warning",
   backup: "bg-info/10 text-info",
   status_change: "bg-warning/10 text-warning",
+  view: "bg-info/10 text-info",
 };
 
 const ENTITY_ICONS: Record<string, typeof History> = {
@@ -47,6 +50,9 @@ const ENTITY_ICONS: Record<string, typeof History> = {
   settings: Settings,
   contract: ShieldCheck,
   inspection: FileText,
+  // Phase 3 — pièce du module Tasrih (id + kind uniquement dans le détail).
+  tasrih_document: FileText,
+  tasrih_pre_declaration: ShieldCheck,
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -58,6 +64,7 @@ const ACTION_LABELS: Record<string, string> = {
   sign: "Signature",
   backup: "Sauvegarde",
   status_change: "Changement statut",
+  view: "Consultation",
   export: "Export",
 };
 
@@ -71,6 +78,10 @@ const ENTITY_LABELS: Record<string, string> = {
   settings: "Paramètres",
   contract: "Contrat",
   inspection: "État des lieux",
+  // Phase 3 — le détail ne contient jamais de nom de fichier ni de numéro
+  // de pièce : uniquement action, id du document, kind, dossier, utilisateur.
+  tasrih_document: "Document Tasrih",
+  tasrih_pre_declaration: "Déclaration préalable",
 };
 
 interface AuditEntry {
