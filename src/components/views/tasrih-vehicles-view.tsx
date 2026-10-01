@@ -1,0 +1,802 @@
+"use client";
+
+/**
+ * Page « Véhicules Tasrih » (Tasrih-Saeq / NARSA) — phase 2.
+ *
+ * - Ligne de puces (statut portail + compteur) qui sert aussi de filtre,
+ *   plus les puces « Complets / Incomplets » (contrôle de complétude).
+ * - Liste des véhicules : cartes sur mobile, tableau sur ordinateur, avec
+ *   plaque au FORMAT DU PORTAIL (numéro - lettre arabe - préfecture), badge
+ *   de complétude (« Complet » ou liste des champs manquants/invalides) et
+ *   statut portail SAISI MANUELLEMENT (jamais synchronisé).
+ * - Export Excel au modèle fixe du portail : un RAPPORT est affiché avant
+ *   l'export (véhicules exportables sélectionnés par défaut = tous les
+ *   complets, véhicules exclus avec la raison), puis le fichier .xlsx est
+ *   généré côté serveur (rien n'est stocké) et téléchargé. L'import sur le
+ *   portail reste 100 % manuel.
+ *
+ * Rappel : aucune API, aucun scraping, aucun identifiant du portail.
+ */
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Search,
+  ShieldAlert,
+  ExternalLink,
+  Loader2,
+  Info,
+  Download,
+  FileSpreadsheet,
+  CheckCircle2,
+  AlertTriangle,
+  X,
+} from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { formatDate } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
+import { toast } from "@/lib/sonner-util";
+import {
+  TASRIH_CONTRACT_TYPE_LABELS,
+  TASRIH_CONTRACT_TYPE_LABELS_AR,
+  TASRIH_FIELD_LABELS,
+  TASRIH_FIELD_LABELS_AR,
+  TASRIH_PLATE_TEST_DATA_NOTICE,
+  TASRIH_PLATE_TEST_DATA_NOTICE_AR,
+  TASRIH_VEHICLE_STATUSES,
+  TASRIH_VEHICLE_STATUS_COLORS,
+  TASRIH_VEHICLE_STATUS_LABELS,
+  TASRIH_VEHICLE_STATUS_LABELS_AR,
+  TASRIH_VEHICLE_UNSYNCED_NOTICE,
+  TASRIH_VEHICLE_UNSYNCED_NOTICE_AR,
+  type TasrihVehicleStatus,
+} from "@/lib/tasrih/vehicles";
+
+interface VehicleItem {
+  id: string;
+  plate: string;
+  brand: string;
+  model: string;
+  year: number;
+  vin: string | null;
+  status: string;
+  plateNumber: string | null;
+  plateLetterAr: string | null;
+  plateWilaya: string | null;
+  tasrihContractType: string | null;
+  firstRegistrationDate: string | null;
+  mutationDate: string | null;
+  tasrihPurchaseDate: string | null;
+  contractStart: string | null;
+  contractEnd: string | null;
+  tasrihVehicleStatus: TasrihVehicleStatus;
+  tasrihRejectReason: string | null;
+  portalPlate: string;
+  completeness: {
+    complete: boolean;
+    missing: string[];
+    invalid: string[];
+    missingLabels: string[];
+  };
+}
+
+interface ListResponse {
+  items: VehicleItem[];
+  counts: {
+    byStatus: Record<TasrihVehicleStatus, number>;
+    complete: number;
+    incomplete: number;
+  };
+  settings: { portalUrl: string };
+  canEdit: boolean;
+  canExport: boolean;
+}
+
+/** Puce « statut + compteur » (même composant visuel que la phase 1). */
+function StatusCountChip({
+  label,
+  count,
+  colorClass,
+  active,
+  onClick,
+}: {
+  label: string;
+  count: number;
+  colorClass: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "flex shrink-0 snap-start items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+        colorClass,
+        active
+          ? "border-current/40 shadow-sm ring-1 ring-current/25"
+          : "border-transparent opacity-85 hover:opacity-100"
+      )}
+    >
+      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" />
+      <span className="whitespace-nowrap">{label}</span>
+      <span className="rounded-full bg-current/15 px-1.5 text-[11px] font-semibold tabular-nums">
+        {count}
+      </span>
+    </button>
+  );
+}
+
+export function TasrihVehiclesView() {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [completenessFilter, setCompletenessFilter] = useState<string>("all");
+  const [search, setSearch] = useState("");
+  const [data, setData] = useState<ListResponse | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Changement de statut (saisi manuellement)
+  const [statusTarget, setStatusTarget] = useState<VehicleItem | null>(null);
+  const [statusValue, setStatusValue] = useState<TasrihVehicleStatus>("A_AJOUTER");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  // Export : rapport + sélection
+  const [showExport, setShowExport] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [exporting, setExporting] = useState(false);
+
+  const label = (s: TasrihVehicleStatus) =>
+    ar ? TASRIH_VEHICLE_STATUS_LABELS_AR[s] : TASRIH_VEHICLE_STATUS_LABELS[s];
+  const fieldLabels = ar ? TASRIH_FIELD_LABELS_AR : TASRIH_FIELD_LABELS;
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (statusFilter !== "all") params.set("status", statusFilter);
+      if (completenessFilter !== "all") params.set("completeness", completenessFilter);
+      if (search.trim()) params.set("search", search.trim());
+      const res = await fetch(`/api/tasrih/vehicles?${params}`, { credentials: "include" });
+      if (!res.ok) throw new Error();
+      const json: ListResponse = await res.json();
+      setData(json);
+    } catch {
+      setData(null);
+      toast.error(ar ? "تعذر تحميل المركبات" : "Impossible de charger les véhicules");
+    } finally {
+      setLoading(false);
+    }
+  }, [statusFilter, completenessFilter, search, ar]);
+
+  useEffect(() => {
+    const id = setTimeout(load, 250);
+    return () => clearTimeout(id);
+  }, [load]);
+
+  const items = data?.items || [];
+  const totalCount =
+    data?.counts.byStatus
+      ? Object.values(data.counts.byStatus).reduce((a, b) => a + b, 0)
+      : 0;
+
+  // Rapport d'export : véhicules exportables (complets) et exclus (raison).
+  const { exportable, excluded } = useMemo(() => {
+    const exportable = items.filter((v) => v.completeness.complete);
+    const excluded = items.filter((v) => !v.completeness.complete);
+    return { exportable, excluded };
+  }, [items]);
+
+  const openExport = () => {
+    // Tous les véhicules COMPLETS sont sélectionnés par défaut.
+    setSelected(new Set(exportable.map((v) => v.id)));
+    setShowExport(true);
+  };
+
+  const doExport = async () => {
+    const ids = [...selected];
+    if (ids.length === 0) {
+      toast.error(ar ? "لم يتم تحديد أي مركبة" : "Aucun véhicule sélectionné");
+      return;
+    }
+    setExporting(true);
+    try {
+      const res = await fetch("/api/tasrih/vehicles/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ vehicleIds: ids }),
+      });
+      if (!res.ok) {
+        let message = ar ? "فشل التصدير" : "Échec de l'export";
+        try {
+          const err = await res.json();
+          if (err?.error) message = err.error;
+        } catch { /* réponse non-JSON */ }
+        toast.error(message);
+        return;
+      }
+      // Fichier construit en mémoire côté serveur, téléchargé directement :
+      // aucune donnée sensible n'est stockée.
+      const blob = await res.blob();
+      const disposition = res.headers.get("Content-Disposition") || "";
+      const match = disposition.match(/filename="?([^";]+)"?/);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = match?.[1] || "tasrih-saeq-vehicules.xlsx";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      const exported = res.headers.get("X-Tasrih-Exported");
+      const excludedCount = res.headers.get("X-Tasrih-Excluded");
+      toast.success(
+        ar
+          ? `تم تصدير الملف (${exported ?? ids.length} مركبة${excludedCount && excludedCount !== "0" ? `، ${excludedCount} مستبعدة` : ""}) — الاستيراد يتم يدويًا على البوابة`
+          : `Fichier généré (${exported ?? ids.length} véhicule(s)${excludedCount && excludedCount !== "0" ? `, ${excludedCount} exclu(s)` : ""}) — import manuel sur le portail`
+      );
+      setShowExport(false);
+    } catch {
+      toast.error(ar ? "خطأ في الشبكة أثناء التصدير" : "Erreur réseau pendant l'export");
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  const confirmStatus = async () => {
+    if (!statusTarget) return;
+    if (statusValue === "REJETE" && !reason.trim()) {
+      toast.error(ar ? "سبب الرفض إجباري" : "Le motif de rejet est obligatoire.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const res = await fetch(`/api/tasrih/vehicles/${statusTarget.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          tasrihVehicleStatus: statusValue,
+          ...(statusValue === "REJETE" ? { tasrihRejectReason: reason } : {}),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error);
+      toast.success(`${ar ? "الحالة" : "Statut"} : ${label(statusValue)}`);
+      setStatusTarget(null);
+      setReason("");
+      await load();
+    } catch (e: any) {
+      toast.error(e?.message || "Erreur");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const contractLabel = (v: VehicleItem) =>
+    v.tasrihContractType === "achat" || v.tasrihContractType === "location"
+      ? ar
+        ? TASRIH_CONTRACT_TYPE_LABELS_AR[v.tasrihContractType]
+        : TASRIH_CONTRACT_TYPE_LABELS[v.tasrihContractType]
+      : "—";
+
+  return (
+    <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+      {/* En-tête */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="flex items-center gap-2 text-xl font-semibold">
+            <ShieldAlert className="h-5 w-5 text-info" />
+            {ar ? "مركبات Tasrih" : "Véhicules Tasrih"}
+          </h2>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <a
+              href={data?.settings?.portalUrl || "https://tasrih-saeq.narsa.gov.ma/InfractionPro/login"}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink className="mr-1.5 h-4 w-4" />
+              {ar ? "فتح البوابة" : "Ouvrir le portail"}
+            </a>
+          </Button>
+          {data?.canExport && (
+            <Button onClick={openExport} className="w-full gap-2 sm:w-auto" variant="brand">
+              <FileSpreadsheet className="h-4 w-4" />
+              {ar ? "تصدير Excel" : "Exporter Excel"}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {/* Avertissement : formats de plaque actuels = données de test */}
+      <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <span>
+          {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
+          {" "}
+          {ar
+            ? "تُقرأ الحروف العربية من البطاقة الرمادية."
+            : "La lettre arabe se lit sur la carte grise."}
+        </span>
+      </p>
+
+      {/* Puces de statut (filtre + compteur) */}
+      <div
+        className="-mx-1 flex snap-x flex-nowrap gap-2 overflow-x-auto px-1 pb-1 scrollbar-thin"
+        role="group"
+        aria-label={ar ? "تصفية حسب حالة البوابة" : "Filtrer par statut portail"}
+      >
+        <StatusCountChip
+          label={ar ? "الكل" : "Tous"}
+          count={totalCount}
+          colorClass="bg-muted text-foreground"
+          active={statusFilter === "all"}
+          onClick={() => setStatusFilter("all")}
+        />
+        {TASRIH_VEHICLE_STATUSES.map((s) => (
+          <StatusCountChip
+            key={s}
+            label={label(s)}
+            count={data?.counts.byStatus[s] ?? 0}
+            colorClass={TASRIH_VEHICLE_STATUS_COLORS[s]}
+            active={statusFilter === s}
+            onClick={() => setStatusFilter(s)}
+          />
+        ))}
+        <StatusCountChip
+          label={ar ? "مكتملة" : "Complets"}
+          count={data?.counts.complete ?? 0}
+          colorClass="bg-success/10 text-success"
+          active={completenessFilter === "complete"}
+          onClick={() =>
+            setCompletenessFilter(completenessFilter === "complete" ? "all" : "complete")
+          }
+        />
+        <StatusCountChip
+          label={ar ? "غير مكتملة" : "Incomplets"}
+          count={data?.counts.incomplete ?? 0}
+          colorClass="bg-warning/15 text-warning"
+          active={completenessFilter === "incomplete"}
+          onClick={() =>
+            setCompletenessFilter(completenessFilter === "incomplete" ? "all" : "incomplete")
+          }
+        />
+      </div>
+
+      {/* Recherche */}
+      <div className="relative">
+        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          className="ps-9"
+          placeholder={
+            ar ? "بحث: لوحة، رقم هيكل، ماركة…" : "Rechercher : plaque, châssis, marque…"
+          }
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      </div>
+
+      {/* Liste */}
+      {loading && (
+        <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> {ar ? "جار التحميل…" : "Chargement…"}
+        </div>
+      )}
+      {!loading && items.length === 0 && (
+        <Card className="p-6 text-center text-sm text-muted-foreground">
+          {ar ? "لا توجد مركبات مطابقة." : "Aucun véhicule correspondant."}
+        </Card>
+      )}
+
+      {!loading && items.length > 0 && (
+        <>
+          {/* Ordinateur (≥ 1024 px) : tableau */}
+          <Card className="hidden overflow-hidden p-0 lg:block">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/40">
+                  <TableHead className="text-start normal-case tracking-normal">{ar ? "المركبة" : "Véhicule"}</TableHead>
+                  <TableHead className="text-start normal-case tracking-normal">
+                    {ar ? "اللوحة (تنسيق البوابة)" : "Plaque (format portail)"}
+                  </TableHead>
+                  <TableHead className="text-start normal-case tracking-normal">{ar ? "العقد" : "Contrat"}</TableHead>
+                  <TableHead className="text-start normal-case tracking-normal">{ar ? "الاكتمال" : "Complétude"}</TableHead>
+                  <TableHead className="text-start normal-case tracking-normal">{ar ? "حالة البوابة" : "Statut portail"}</TableHead>
+                  <TableHead className="text-end normal-case tracking-normal">{ar ? "إجراء" : "Action"}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {items.map((v) => (
+                  <TableRow key={v.id}>
+                    <TableCell>
+                      <p className="font-medium">{v.brand} {v.model}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {v.plate} · {v.vin || (ar ? "بدون رقم هيكل" : "châssis manquant")}
+                      </p>
+                    </TableCell>
+                    <TableCell>
+                      <span className="plate-chip" dir="ltr">{v.portalPlate || v.plate}</span>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      <p className="text-xs">{contractLabel(v)}</p>
+                      {v.tasrihContractType === "location" && (
+                        <p className="text-xs">
+                          {v.contractStart ? formatDate(v.contractStart) : "?"} →{" "}
+                          {v.contractEnd ? formatDate(v.contractEnd) : "?"}
+                        </p>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <CompletenessBadge item={v} ar={ar} fieldLabels={fieldLabels} />
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex flex-col gap-1">
+                        <span
+                          className={cn(
+                            "w-fit rounded-full px-2.5 py-1 text-xs font-medium",
+                            TASRIH_VEHICLE_STATUS_COLORS[v.tasrihVehicleStatus]
+                          )}
+                        >
+                          {label(v.tasrihVehicleStatus)}
+                        </span>
+                        {v.tasrihVehicleStatus === "REJETE" && v.tasrihRejectReason && (
+                          <span className="max-w-[14rem] truncate text-[11px] text-destructive" title={v.tasrihRejectReason}>
+                            {v.tasrihRejectReason}
+                          </span>
+                        )}
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-end">
+                      {data?.canEdit ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="gap-1.5"
+                          onClick={() => {
+                            setStatusTarget(v);
+                            setStatusValue(v.tasrihVehicleStatus);
+                            setReason(v.tasrihRejectReason || "");
+                          }}
+                        >
+                          <ShieldAlert className="h-3.5 w-3.5" />
+                          {ar ? "تغيير الحالة" : "Statut"}
+                        </Button>
+                      ) : (
+                        "—"
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Card>
+
+          {/* Mobile / tablette : cartes */}
+          <div className="space-y-2 lg:hidden">
+            {items.map((v) => (
+              <Card key={v.id} className="p-4">
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate text-sm font-medium">{v.brand} {v.model}</p>
+                      <p className="truncate text-xs text-muted-foreground">{v.plate}</p>
+                    </div>
+                    <span
+                      className={cn(
+                        "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
+                        TASRIH_VEHICLE_STATUS_COLORS[v.tasrihVehicleStatus]
+                      )}
+                    >
+                      {label(v.tasrihVehicleStatus)}
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    <span className="plate-chip" dir="ltr">{v.portalPlate || v.plate}</span>
+                    {" · "}
+                    {contractLabel(v)}
+                  </p>
+                  <CompletenessBadge item={v} ar={ar} fieldLabels={fieldLabels} />
+                  {v.tasrihVehicleStatus === "REJETE" && v.tasrihRejectReason && (
+                    <p className="rounded-md bg-destructive/10 p-2 text-[11px] text-destructive">
+                      {ar ? "سبب الرفض" : "Motif de rejet"} : {v.tasrihRejectReason}
+                    </p>
+                  )}
+                  {data?.canEdit && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="w-full gap-1.5"
+                      onClick={() => {
+                        setStatusTarget(v);
+                        setStatusValue(v.tasrihVehicleStatus);
+                        setReason(v.tasrihRejectReason || "");
+                      }}
+                    >
+                      <ShieldAlert className="h-3.5 w-3.5" />
+                      {ar ? "تغيير الحالة (يدويًا)" : "Changer le statut (manuel)"}
+                    </Button>
+                  )}
+                </div>
+              </Card>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* ===== Dialog : changement de statut portail (manuel) ===== */}
+      <Dialog
+        open={!!statusTarget}
+        onOpenChange={(o) => {
+          if (!o) {
+            setStatusTarget(null);
+            setReason("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-md w-[95vw]">
+          <DialogHeader className="text-start">
+            <DialogTitle>{ar ? "تغيير حالة البوابة (يدويًا)" : "Changer le statut portail (manuel)"}</DialogTitle>
+            <DialogDescription>
+              {statusTarget ? `${statusTarget.brand} ${statusTarget.model} · ${statusTarget.portalPlate || statusTarget.plate}` : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <p className="flex items-start gap-1.5 rounded-lg bg-muted/60 p-2.5 text-xs text-muted-foreground">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                {ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.
+                {" "}
+                {ar
+                  ? "انسخ الحالة كما تظهر على البوابة."
+                  : "Recopiez le statut tel qu'affiché sur le portail."}
+              </span>
+            </p>
+            <div className="space-y-1.5">
+              <Label>{ar ? "الحالة" : "Statut"}</Label>
+              <Select value={statusValue} onValueChange={(v) => setStatusValue(v as TasrihVehicleStatus)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TASRIH_VEHICLE_STATUSES.map((s) => (
+                    <SelectItem key={s} value={s}>{label(s)}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            {statusValue === "REJETE" && (
+              <div className="space-y-1.5">
+                <Label htmlFor="tasrih-vehicle-reason">
+                  {ar ? "سبب الرفض (إجباري)" : "Motif de rejet (obligatoire)"}
+                </Label>
+                <Textarea
+                  id="tasrih-vehicle-reason"
+                  rows={3}
+                  value={reason}
+                  onChange={(e) => setReason(e.target.value)}
+                  placeholder={
+                    ar
+                      ? "السبب المعروض على البوابة، يجب تصحيحه"
+                      : "Motif affiché par le portail, à corriger"
+                  }
+                />
+              </div>
+            )}
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" onClick={() => { setStatusTarget(null); setReason(""); }}>
+                {ar ? "إلغاء" : "Annuler"}
+              </Button>
+              <Button onClick={confirmStatus} disabled={busy}>
+                {busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+                {ar ? "تأكيد" : "Confirmer"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* ===== Dialog : rapport avant export Excel ===== */}
+      <Dialog open={showExport} onOpenChange={setShowExport}>
+        <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto scrollbar-thin">
+          <DialogHeader className="text-start">
+            <DialogTitle className="flex items-center gap-2">
+              <FileSpreadsheet className="h-5 w-5 text-success" />
+              {ar ? "تصدير Excel — تقرير قبل التصدير" : "Export Excel — rapport avant export"}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "نموذج البوابة: نفس الأعمدة وبنفس الترتيب. الاستيراد يتم يدويًا على البوابة."
+                : "Modèle du portail : mêmes colonnes, même ordre. L'import se fait manuellement sur le portail."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            {/* Périmètre : véhicules affichés (filtres et recherche actifs) */}
+            {(statusFilter !== "all" || completenessFilter !== "all" || search.trim()) && (
+              <p className="flex items-start gap-1.5 rounded-md bg-muted/60 p-2.5 text-[11px] text-muted-foreground">
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>
+                  {ar
+                    ? `التقرير يشمل المركبات المعروضة فقط (${items.length}) — أزل عوامل التصفية لعرض الكل.`
+                    : `Rapport établi sur les ${items.length} véhicule(s) affiché(s) — retirez les filtres pour tous les voir.`}
+                </span>
+              </p>
+            )}
+
+            {/* Véhicules exportables (sélection modifiable, complets par défaut) */}
+            <div className="space-y-2">
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <CheckCircle2 className="h-4 w-4 text-success" />
+                {ar ? "مركبات قابلة للتصدير" : "Véhicules exportables"}
+                <span className="rounded-full bg-success/15 px-2 text-xs text-success tabular-nums">
+                  {exportable.length}
+                </span>
+              </p>
+              {exportable.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  {ar ? "لا شيء — أكمل الحقول الناقصة أولًا." : "Aucun — complétez d'abord les champs manquants."}
+                </p>
+              ) : (
+                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg border border-border p-2">
+                  {exportable.map((v) => (
+                    <label
+                      key={v.id}
+                      className="flex cursor-pointer items-center gap-2 rounded-md p-1.5 text-sm transition-colors hover:bg-muted/50"
+                    >
+                      <Checkbox
+                        checked={selected.has(v.id)}
+                        onCheckedChange={(checked) =>
+                          setSelected((prev) => {
+                            const next = new Set(prev);
+                            if (checked) next.add(v.id);
+                            else next.delete(v.id);
+                            return next;
+                          })
+                        }
+                      />
+                      <span className="min-w-0 flex-1 truncate">
+                        {v.brand} {v.model} · <span dir="ltr">{v.portalPlate || v.plate}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+              {exportable.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="text-xs"
+                    onClick={() => setSelected(new Set(exportable.map((v) => v.id)))}
+                  >
+                    {ar ? "تحديد الكل" : "Tout sélectionner"}
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="text-xs"
+                    onClick={() => setSelected(new Set())}
+                  >
+                    <X className="mr-1 h-3 w-3" />
+                    {ar ? "إلغاء التحديد" : "Tout désélectionner"}
+                  </Button>
+                </div>
+              )}
+            </div>
+
+            {/* Véhicules exclus (avec la raison) */}
+            {excluded.length > 0 && (
+              <div className="space-y-2">
+                <p className="flex items-center gap-2 text-sm font-medium">
+                  <AlertTriangle className="h-4 w-4 text-warning" />
+                  {ar ? "مركبات مستبعدة" : "Véhicules exclus"}
+                  <span className="rounded-full bg-warning/15 px-2 text-xs text-warning tabular-nums">
+                    {excluded.length}
+                  </span>
+                </p>
+                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg border border-warning/30 bg-warning/5 p-2">
+                  {excluded.map((v) => (
+                    <div key={v.id} className="rounded-md p-1.5 text-xs">
+                      <p className="font-medium">
+                        {v.brand} {v.model} · <span dir="ltr">{v.plate}</span>
+                      </p>
+                      <p className="mt-0.5 text-warning">
+                        {ar ? "ناقص أو غير صالح" : "Manquant ou invalide"} :{" "}
+                        {[...v.completeness.missing, ...v.completeness.invalid]
+                          .map((f) => fieldLabels[f as keyof typeof fieldLabels])
+                          .join(" · ")}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <p className="text-[11px] text-muted-foreground">
+              {ar
+                ? "يُنشأ الملف على الخادم دون تخزين أي بيانات. النوع « normale »، التواريخ JJ/MM/AAAA، نوع العقد بأحرف صغيرة."
+                : "Le fichier est généré côté serveur sans stockage de données. Type « normale », dates JJ/MM/AAAA, type de contrat en minuscules."}
+            </p>
+
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
+              <Button variant="outline" onClick={() => setShowExport(false)}>
+                {ar ? "إلغاء" : "Annuler"}
+              </Button>
+              <Button
+                onClick={doExport}
+                variant="brand"
+                className="gap-2"
+                disabled={exporting || selected.size === 0}
+              >
+                {exporting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Download className="h-4 w-4" />
+                )}
+                {ar
+                  ? `تصدير (${selected.size})`
+                  : `Exporter (${selected.size})`}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+/** Badge « Complet » ou liste des champs manquants / invalides. */
+function CompletenessBadge({
+  item,
+  ar,
+  fieldLabels,
+}: {
+  item: VehicleItem;
+  ar: boolean;
+  fieldLabels: typeof TASRIH_FIELD_LABELS;
+}) {
+  if (item.completeness.complete) {
+    return (
+      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
+        <CheckCircle2 className="h-3.5 w-3.5" />
+        {ar ? "مكتمل" : "Complet"}
+      </span>
+    );
+  }
+  const fields = [...item.completeness.missing, ...item.completeness.invalid]
+    .map((f) => fieldLabels[f as keyof typeof fieldLabels])
+    .join(" · ");
+  return (
+    <span
+      className="inline-flex w-fit items-start gap-1.5 rounded-full bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning"
+      title={fields}
+    >
+      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+      <span className="max-w-[16rem] truncate">{fields}</span>
+    </span>
+  );
+}

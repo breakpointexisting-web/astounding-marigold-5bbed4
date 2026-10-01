@@ -34,7 +34,19 @@ export async function GET(req: NextRequest) {
       status: true,
       vehicleId: true,
       clientId: true,
-      vehicle: { select: { id: true, brand: true, model: true, plate: true } },
+      vehicle: {
+        select: {
+          id: true,
+          brand: true,
+          model: true,
+          plate: true,
+          // Phase 2 : plaque au format du portail (numéro - lettre arabe -
+          // préfecture), avec repli sur la plaque d'origine si absents.
+          plateNumber: true,
+          plateLetterAr: true,
+          plateWilaya: true,
+        },
+      },
       client: {
         select: {
           id: true,

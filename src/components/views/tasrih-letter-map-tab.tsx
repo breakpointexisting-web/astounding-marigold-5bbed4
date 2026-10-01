@@ -1,0 +1,265 @@
+"use client";
+
+/**
+ * Paramètres → Tasrih-Saeq : table de conversion latin → arabe des lettres
+ * de plaque.
+ *
+ * - VIDE PAR DÉFAUT : aucune correspondance n'est fournie ni inventée.
+ * - Elle ne sert QUE de SUGGESTION NON BLOQUANTE dans le formulaire véhicule
+ *   (lettre latine détectée sur la plaque actuelle → lettre arabe
+ *   suggérée). Toute lettre non reconnue est signalée dans l'UI et la
+ *   lettre arabe doit toujours être confirmée sur la carte grise.
+ * - Lien du portail : centralisé dans TasrihSettings (affiché ici en
+ *   lecture seule, modifiable en base par l'administrateur si besoin).
+ */
+
+import { useCallback, useEffect, useState } from "react";
+import {
+  AlertTriangle,
+  Info,
+  Loader2,
+  Plus,
+  Save,
+  ShieldAlert,
+  Trash2,
+  ExternalLink,
+} from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
+import { toast } from "@/lib/sonner-util";
+import { ARABIC_PLATE_LETTERS, type PlateLetterMapping } from "@/lib/tasrih/vehicles";
+import { TASRIH_PORTAL_URL } from "@/lib/tasrih/pre-declaration";
+
+interface Row extends PlateLetterMapping {
+  /** Clé locale pour le rendu de liste. */
+  key: string;
+}
+
+let rowKeySeed = 0;
+const nextRowKey = () => `row-${++rowKeySeed}`;
+
+export function TasrihLetterMapTab() {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const [rows, setRows] = useState<Row[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [portalUrl, setPortalUrl] = useState<string>(TASRIH_PORTAL_URL);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/tasrih/letter-map", { credentials: "include" });
+      if (res.ok) {
+        const json = await res.json();
+        setRows((json.items || []).map((m: PlateLetterMapping) => ({ ...m, key: nextRowKey() })));
+        // Lien du portail : centralisé dans TasrihSettings (lecture seule).
+        if (json.settings?.portalUrl) setPortalUrl(json.settings.portalUrl);
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // Chargement différé : pas de setState synchrone dans le corps de l'effet.
+  useEffect(() => {
+    const id = setTimeout(load, 0);
+    return () => clearTimeout(id);
+  }, [load]);
+
+  const update = (key: string, patch: Partial<Row>) =>
+    setRows((prev) => prev.map((r) => (r.key === key ? { ...r, ...patch } : r)));
+
+  const addRow = () =>
+    setRows((prev) => [...prev, { key: nextRowKey(), latinLetter: "", arabicLetter: "" }]);
+
+  const removeRow = (key: string) => setRows((prev) => prev.filter((r) => r.key !== key));
+
+  const save = async () => {
+    // Validation locale avant envoi (l'API revalide tout).
+    const seen = new Set<string>();
+    for (const row of rows) {
+      const latin = row.latinLetter.trim().toUpperCase();
+      const arabic = row.arabicLetter.trim();
+      if (!latin && !arabic) continue; // lignes vides ignorées
+      if (!/^[A-Z]$/.test(latin)) {
+        toast.error(
+          ar
+            ? `حرف لاتيني غير صالح: « ${row.latinLetter} » (حرف واحد A–Z).`
+            : `Lettre latine invalide : « ${row.latinLetter} » (une seule lettre A–Z).`
+        );
+        return;
+      }
+      if (!(ARABIC_PLATE_LETTERS as readonly string[]).includes(arabic)) {
+        toast.error(
+          ar
+            ? `حرف عربي غير صالح: « ${row.arabicLetter} » (اختر حرفًا واحدًا من القائمة).`
+            : `Lettre arabe invalide : « ${row.arabicLetter} » (choisir une lettre de la liste).`
+        );
+        return;
+      }
+      if (seen.has(latin)) {
+        toast.error(
+          ar
+            ? `الحرف اللاتيني « ${latin} » مكرر.`
+            : `Lettre latine « ${latin} » renseignée deux fois.`
+        );
+        return;
+      }
+      seen.add(latin);
+    }
+
+    setSaving(true);
+    try {
+      const items = rows
+        .filter((r) => r.latinLetter.trim() && r.arabicLetter.trim())
+        .map((r) => ({
+          latinLetter: r.latinLetter.trim().toUpperCase(),
+          arabicLetter: r.arabicLetter.trim(),
+        }));
+      const res = await fetch("/api/tasrih/letter-map", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ items }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json?.error);
+      setRows((json.items || []).map((m: PlateLetterMapping) => ({ ...m, key: nextRowKey() })));
+      toast.success(
+        ar
+          ? `تم حفظ ${items.length} مقابلة (اقتراحات غير ملزمة فقط).`
+          : `${items.length} correspondance(s) enregistrée(s) — suggestions non bloquantes uniquement.`
+      );
+    } catch (e: any) {
+      toast.error(e?.message || "Erreur");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
+  }
+
+  return (
+    <div className="space-y-4" dir={ar ? "rtl" : "ltr"}>
+      {/* Portail officiel — lien centralisé dans TasrihSettings */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="flex items-center gap-2 text-base">
+            <ShieldAlert className="h-4 w-4 text-info" />
+            {ar ? "بوابة Tasrih-Saeq" : "Portail Tasrih-Saeq"}
+          </CardTitle>
+          <CardDescription className="text-xs">
+            {ar
+              ? "الرابط مركزي في TasrihSettings. المسار يدوي 100%: لا واجهة برمجية ولا كشط ولا تخزين للمعرفات."
+              : "Lien centralisé dans TasrihSettings. Démarche 100 % manuelle : aucune API, aucun scraping, aucun identifiant stocké."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <a href={portalUrl} target="_blank" rel="noopener noreferrer">
+              <ExternalLink className="h-3.5 w-3.5" />
+              <span dir="ltr" className="truncate">{portalUrl}</span>
+            </a>
+          </Button>
+        </CardContent>
+      </Card>
+
+      {/* Table de conversion latin → arabe */}
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">
+            {ar ? "جدول تحويل الحروف (لاتيني ← عربي)" : "Table de conversion des lettres (latin → arabe)"}
+          </CardTitle>
+          <CardDescription className="text-xs">
+            {ar
+              ? "فارغ افتراضيًا: لا تُقدم أي مقابلة. تُستعمل فقط كاقتراح غير ملزم عند قراءة اللوحة الحالية."
+              : "Vide par défaut : aucune correspondance fournie. Sert uniquement de suggestion non bloquante pour la plaque actuelle."}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <p className="flex items-start gap-1.5 rounded-md border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning">
+            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <span>
+              {ar
+                ? "تنبيه: أي حرف غير معروف في هذا الجدول سيُعلَّن في الاستمارة. الحرف العربي يُقرأ دائمًا من البطاقة الرمادية — هذا الجدول لا يحل محلها."
+                : "Attention : toute lettre non reconnue sera signalée dans le formulaire. La lettre arabe se lit toujours sur la carte grise — cette table ne la remplace pas."}
+            </span>
+          </p>
+
+          {rows.length === 0 && (
+            <p className="flex items-start gap-1.5 rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
+              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <span>
+                {ar
+                  ? "لا توجد مقابلات. أضف ما يخص لوحاتك أنت (مثال شكلي: حرف لاتيني ← حرف عربي من القائمة)."
+                  : "Aucune correspondance. Ajoutez celles qui correspondent à VOS plaques (lettre latine → lettre arabe choisie dans la liste)."}
+              </span>
+            </p>
+          )}
+
+          <div className="space-y-2">
+            {rows.map((row) => (
+              <div key={row.key} className="flex items-end gap-2">
+                <div className="w-24 space-y-1.5">
+                  <Label className="text-xs">{ar ? "حرف لاتيني" : "Lettre latine"}</Label>
+                  <Input
+                    value={row.latinLetter}
+                    onChange={(e) => update(row.key, { latinLetter: e.target.value.toUpperCase().slice(0, 1) })}
+                    placeholder="A"
+                    dir="ltr"
+                    className="uppercase"
+                  />
+                </div>
+                <div className="w-24 space-y-1.5">
+                  <Label className="text-xs">{ar ? "حرف عربي" : "Lettre arabe"}</Label>
+                  <Input
+                    value={row.arabicLetter}
+                    onChange={(e) => update(row.key, { arabicLetter: e.target.value })}
+                    placeholder="أ"
+                  />
+                </div>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => removeRow(row.key)}
+                  title={ar ? "حذف" : "Supprimer"}
+                >
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button variant="outline" size="sm" onClick={addRow} className="gap-1.5">
+              <Plus className="h-3.5 w-3.5" />
+              {ar ? "إضافة مقابلة" : "Ajouter une correspondance"}
+            </Button>
+            <Button onClick={save} disabled={saving} className="gap-1.5">
+              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {saving ? (ar ? "جار الحفظ…" : "Enregistrement…") : ar ? "حفظ" : "Enregistrer"}
+            </Button>
+          </div>
+
+          {/* Alphabet arabe de référence (liste de choix du formulaire) */}
+          <div className={cn("rounded-md border border-border bg-muted/30 p-2.5")}>
+            <p className="text-[11px] font-medium text-muted-foreground">
+              {ar ? "الأبجدية العربية المتاحة في الاستمارة" : "Alphabet arabe disponible dans le formulaire"}
+            </p>
+            <p className="mt-1 text-sm leading-relaxed" dir="rtl">
+              {ARABIC_PLATE_LETTERS.join(" · ")}
+            </p>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

@@ -381,3 +381,365 @@ describe("Tasrih — prénom et nom non inversés", () => {
     expect(snap.lastName).toBe("Amrani"); // nom de la fiche
   });
 });
+
+// =============================================================================
+// Phase 2 — Véhicules Tasrih (Tasrih-Saeq / NARSA)
+// =============================================================================
+
+import {
+  ARABIC_PLATE_LETTERS,
+  TASRIH_CONTRACT_TYPES,
+  TASRIH_EXPORT_COLUMNS,
+  TASRIH_PLATE_SEPARATOR,
+  TASRIH_PLATE_TEST_DATA_NOTICE,
+  TASRIH_VEHICLE_STATUSES,
+  TASRIH_VEHICLE_STATUS_LABELS,
+  TASRIH_VEHICLE_UNSYNCED_NOTICE,
+  assessTasrihCompleteness,
+  buildTasrihExportRow,
+  countByTasrihVehicleStatus,
+  formatDateDDMMYYYY,
+  isArabicPlateLetter,
+  isTasrihContractType,
+  isTasrihVehicleStatus,
+  parseCurrentPlate,
+  portalPlate,
+  requiresVehicleRejectReason,
+  resolveTasrihVehicleStatus,
+  suggestArabicLetter,
+  canTasrihVehicle,
+  hasPortalPlate,
+} from "../src/lib/tasrih/vehicles";
+import { buildXlsx } from "../src/lib/xlsx";
+
+// Véhicule complet au format du portail (contrat « achat »).
+const completeVehicle = {
+  plateNumber: "13579",
+  plateLetterAr: "ك",
+  plateWilaya: "9",
+  vin: "VF1RFB00567891234",
+  tasrihContractType: "achat",
+  tasrihPurchaseDate: new Date("2024-03-15T00:00:00.000Z"),
+  firstRegistrationDate: new Date("2024-03-15T00:00:00.000Z"),
+  mutationDate: null,
+  contractStart: null,
+  contractEnd: null,
+};
+
+describe("Tasrih véhicules — statut portail (saisi manuellement)", () => {
+  it("expose les quatre statuts du portail dans l'ordre du cycle", () => {
+    expect(TASRIH_VEHICLE_STATUSES).toEqual(["A_AJOUTER", "AJOUTE", "ACCEPTE", "REJETE"]);
+    expect(TASRIH_VEHICLE_STATUS_LABELS.A_AJOUTER).toBe("À ajouter");
+    expect(TASRIH_VEHICLE_STATUS_LABELS.AJOUTE).toBe("Ajouté");
+    expect(TASRIH_VEHICLE_STATUS_LABELS.ACCEPTE).toBe("Accepté");
+    expect(TASRIH_VEHICLE_STATUS_LABELS.REJETE).toBe("Rejeté");
+  });
+
+  it("traite NULL (véhicules existants) comme « À ajouter »", () => {
+    expect(resolveTasrihVehicleStatus(null)).toBe("A_AJOUTER");
+    expect(resolveTasrihVehicleStatus(undefined)).toBe("A_AJOUTER");
+    expect(resolveTasrihVehicleStatus("AJOUTE")).toBe("AJOUTE");
+    expect(isTasrihVehicleStatus("INCONNU")).toBe(false);
+  });
+
+  it("exige un motif uniquement pour un rejet", () => {
+    expect(requiresVehicleRejectReason("REJETE")).toBe(true);
+    expect(requiresVehicleRejectReason("ACCEPTE")).toBe(false);
+  });
+
+  it("affiche le libellé « non synchronisé » et l'avertissement plaques de test", () => {
+    expect(TASRIH_VEHICLE_UNSYNCED_NOTICE).toBe(
+      "Statut saisi par vous, non synchronisé avec le portail"
+    );
+    expect(TASRIH_PLATE_TEST_DATA_NOTICE).toContain("données de test");
+  });
+});
+
+describe("Tasrih véhicules — type de contrat", () => {
+  it("n'accepte que « achat » et « location »", () => {
+    expect(TASRIH_CONTRACT_TYPES).toEqual(["achat", "location"]);
+    expect(isTasrihContractType("achat")).toBe(true);
+    expect(isTasrihContractType("location")).toBe(true);
+    expect(isTasrihContractType("leasing")).toBe(false);
+  });
+});
+
+describe("Tasrih véhicules — lettre arabe (lecture carte grise)", () => {
+  it("propose l'alphabet arabe, sans aucune correspondance latin → arabe codée en dur", () => {
+    expect(ARABIC_PLATE_LETTERS.length).toBe(28);
+    expect(new Set(ARABIC_PLATE_LETTERS).size).toBe(28); // aucune doublon
+    expect(ARABIC_PLATE_LETTERS).toContain("أ");
+    expect(ARABIC_PLATE_LETTERS).toContain("ي");
+  });
+
+  it("valide une seule lettre de l'alphabet arabe", () => {
+    expect(isArabicPlateLetter("ك")).toBe(true);
+    expect(isArabicPlateLetter(" أ ")).toBe(true); // espaces retirés
+    expect(isArabicPlateLetter("كك")).toBe(false); // deux lettres
+    expect(isArabicPlateLetter("K")).toBe(false); // lettre latine
+    expect(isArabicPlateLetter("")).toBe(false);
+    expect(isArabicPlateLetter(null)).toBe(false);
+  });
+
+  it("suggère uniquement depuis la table de l'agence (vide par défaut, jamais bloquante)", () => {
+    // Table VIDE (défaut) : aucune suggestion, aucune correspondance inventée.
+    expect(suggestArabicLetter("K", [])).toBeNull();
+    // Lettre non reconnue dans la table renseignée : signalée, pas devinée.
+    expect(suggestArabicLetter("Z", [{ latinLetter: "K", arabicLetter: "ك" }])).toBeNull();
+    // Lettre reconnue : suggestion (l'UI demande confirmation sur la carte grise).
+    expect(suggestArabicLetter("k", [{ latinLetter: "K", arabicLetter: "ك" }])).toBe("ك");
+    expect(suggestArabicLetter(null, [{ latinLetter: "K", arabicLetter: "ك" }])).toBeNull();
+  });
+});
+
+describe("Tasrih véhicules — plaque au format du portail", () => {
+  it("analyse la plaque actuelle « 13579-K-9 » (numéro, lettre latine, préfecture)", () => {
+    expect(parseCurrentPlate("13579-K-9")).toEqual({
+      number: "13579",
+      latinLetter: "K",
+      wilaya: "9",
+    });
+    expect(parseCurrentPlate("12345-a-6")).toEqual({
+      number: "12345",
+      latinLetter: "A",
+      wilaya: "6",
+    });
+  });
+
+  it("ne devine pas les plaques dans un autre format (données de test à vérifier)", () => {
+    expect(parseCurrentPlate("WIAQI-12345")).toBeNull();
+    expect(parseCurrentPlate("13579-K")).toBeNull();
+    expect(parseCurrentPlate("")).toBeNull();
+    expect(parseCurrentPlate(null)).toBeNull();
+  });
+
+  it("affiche « numéro - lettre arabe - préfecture » et revient à la plaque d'origine sinon", () => {
+    expect(portalPlate({ plateNumber: "13579", plateLetterAr: "ك", plateWilaya: "9" }, "13579-K-9")).toBe(
+      `13579${TASRIH_PLATE_SEPARATOR}ك${TASRIH_PLATE_SEPARATOR}9`
+    );
+    // Lettre arabe manquante → repli intégral sur la plaque d'origine.
+    expect(portalPlate({ plateNumber: "13579", plateLetterAr: "", plateWilaya: "9" }, "13579-K-9")).toBe(
+      "13579-K-9"
+    );
+    expect(hasPortalPlate({ plateNumber: "13579", plateLetterAr: "ك", plateWilaya: "9" })).toBe(true);
+    expect(hasPortalPlate({ plateNumber: "13579", plateLetterAr: null, plateWilaya: "9" })).toBe(false);
+  });
+});
+
+describe("Tasrih véhicules — contrôle de complétude", () => {
+  it("valide un véhicule complet en « achat » (sans dates de contrat)", () => {
+    const info = assessTasrihCompleteness(completeVehicle);
+    expect(info.complete).toBe(true);
+    expect(info.missing).toEqual([]);
+    expect(info.invalid).toEqual([]);
+    expect(info.missingLabels).toEqual([]);
+  });
+
+  it("liste chaque champ manquant : plaque, lettre arabe, préfecture, châssis, date d'achat, contrat", () => {
+    const info = assessTasrihCompleteness({
+      plateNumber: "",
+      plateLetterAr: "",
+      plateWilaya: "",
+      vin: "",
+      tasrihContractType: "",
+      tasrihPurchaseDate: null,
+    });
+    expect(info.complete).toBe(false);
+    expect(info.missing).toEqual([
+      "plateNumber",
+      "plateWilaya",
+      "plateLetterAr",
+      "vin",
+      "tasrihPurchaseDate",
+      "tasrihContractType",
+    ]);
+    expect(info.missingLabels.join(" · ")).toContain("Date d'achat");
+  });
+
+  it("exige les dates de début et de fin si le contrat est « location »", () => {
+    const info = assessTasrihCompleteness({
+      ...completeVehicle,
+      tasrihContractType: "location",
+      contractStart: null,
+      contractEnd: null,
+    });
+    expect(info.complete).toBe(false);
+    expect(info.missing).toContain("contractStart");
+    expect(info.missing).toContain("contractEnd");
+  });
+
+  it("refuse une fin de location antérieure ou égale au début (invalide, pas manquant)", () => {
+    const ok = assessTasrihCompleteness({
+      ...completeVehicle,
+      tasrihContractType: "location",
+      contractStart: new Date("2026-01-10T00:00:00.000Z"),
+      contractEnd: new Date("2026-02-10T00:00:00.000Z"),
+    });
+    expect(ok.complete).toBe(true);
+
+    const ko = assessTasrihCompleteness({
+      ...completeVehicle,
+      tasrihContractType: "location",
+      contractStart: new Date("2026-02-10T00:00:00.000Z"),
+      contractEnd: new Date("2026-01-10T00:00:00.000Z"),
+    });
+    expect(ko.complete).toBe(false);
+    expect(ko.invalid).toContain("contractEnd");
+    expect(ko.missing).not.toContain("contractEnd");
+  });
+
+  it("signale une lettre arabe invalide (pas une lettre de l'alphabet)", () => {
+    const info = assessTasrihCompleteness({ ...completeVehicle, plateLetterAr: "KK" });
+    expect(info.complete).toBe(false);
+    expect(info.invalid).toEqual(["plateLetterAr"]);
+  });
+
+  it("signale un type de contrat inconnu", () => {
+    const info = assessTasrihCompleteness({ ...completeVehicle, tasrihContractType: "leasing" });
+    expect(info.invalid).toEqual(["tasrihContractType"]);
+  });
+});
+
+describe("Tasrih véhicules — ligne d'export au modèle du portail", () => {
+  it("reprend exactement les 9 colonnes du modèle, dans l'ordre", () => {
+    expect(TASRIH_EXPORT_COLUMNS).toEqual([
+      "Type d'immatriculation",
+      "Numéro d'Enregistrement",
+      "Lettre",
+      "Préfecture",
+      "Numéro de Chassis",
+      "Date d'Achat",
+      "Type de Contrat",
+      "Date Début Contrat",
+      "Date Fin Contrat",
+    ]);
+  });
+
+  it("construit une ligne « achat » : normale, date JJ/MM/AAAA, contrat en minuscules, dates de contrat vides", () => {
+    const row = buildTasrihExportRow(completeVehicle);
+    expect(row).toEqual([
+      "normale",
+      "13579",
+      "ك",
+      "9",
+      "VF1RFB00567891234",
+      "15/03/2024",
+      "achat",
+      "",
+      "",
+    ]);
+  });
+
+  it("construit une ligne « location » avec les dates de début et de fin", () => {
+    const row = buildTasrihExportRow({
+      ...completeVehicle,
+      tasrihContractType: "location",
+      contractStart: new Date("2026-01-10T00:00:00.000Z"),
+      contractEnd: new Date("2026-02-10T00:00:00.000Z"),
+    });
+    expect(row[6]).toBe("location");
+    expect(row[7]).toBe("10/01/2026");
+    expect(row[8]).toBe("10/02/2026");
+  });
+
+  it("formate les dates en JJ/MM/AAAA (texte) et laisse vide une date absente", () => {
+    expect(formatDateDDMMYYYY(new Date("2026-10-05T00:00:00.000Z"))).toBe("05/10/2026");
+    expect(formatDateDDMMYYYY("2026-01-02")).toBe("02/01/2026");
+    expect(formatDateDDMMYYYY(null)).toBe("");
+    expect(formatDateDDMMYYYY("invalide")).toBe("");
+  });
+});
+
+describe("Tasrih véhicules — compteurs par statut", () => {
+  it("compte NULL comme « À ajouter » (véhicules jamais touchés)", () => {
+    const counts = countByTasrihVehicleStatus([
+      { tasrihVehicleStatus: null },
+      { tasrihVehicleStatus: "A_AJOUTER" },
+      { tasrihVehicleStatus: "AJOUTE" },
+      { tasrihVehicleStatus: "AJOUTE" },
+      { tasrihVehicleStatus: "ACCEPTE" },
+      { tasrihVehicleStatus: "REJETE" },
+      // Valeur inconnue (donnée corrompue) : repli défensif sur « À ajouter »,
+      // jamais silencieusement ignorée.
+      { tasrihVehicleStatus: "INCONNU" },
+    ]);
+    expect(counts.A_AJOUTER).toBe(3);
+    expect(counts.AJOUTE).toBe(2);
+    expect(counts.ACCEPTE).toBe(1);
+    expect(counts.REJETE).toBe(1);
+  });
+});
+
+describe("Tasrih véhicules — permissions", () => {
+  it("admin et agent éditent/exportent, comptable lit seulement", () => {
+    expect(canTasrihVehicle("admin", "export")).toBe(true);
+    expect(canTasrihVehicle("agent", "changeStatus")).toBe(true);
+    expect(canTasrihVehicle("agent", "manageLetters")).toBe(false);
+    expect(canTasrihVehicle("comptable", "view")).toBe(true);
+    expect(canTasrihVehicle("comptable", "export")).toBe(false);
+    expect(canTasrihVehicle("inconnu", "view")).toBe(false);
+  });
+});
+
+describe("Tasrih véhicules — générateur .xlsx sans dépendance", () => {
+  it("produit une archive ZIP valide (signature PK, entrées non compressées)", () => {
+    const file = buildXlsx([
+      { name: "Vehicules", rows: [[...TASRIH_EXPORT_COLUMNS], buildTasrihExportRow(completeVehicle)] },
+    ]);
+    expect(file.length).toBeGreaterThan(500);
+    // Signature d'archive ZIP + entrée STORED.
+    expect(file[0]).toBe(0x50); // P
+    expect(file[1]).toBe(0x4b); // K
+    expect(file[2]).toBe(0x03);
+    expect(file[3]).toBe(0x04);
+  });
+
+  it("contient la feuille, l'en-tête exact du modèle et la ligne de données", () => {
+    const file = buildXlsx([
+      { name: "Vehicules", rows: [[...TASRIH_EXPORT_COLUMNS], buildTasrihExportRow(completeVehicle)] },
+    ]);
+    // Entrées STORED = contenu XML lisible dans l'archive.
+    const text = Buffer.from(file).toString("latin1");
+    expect(text).toContain("xl/worksheets/sheet1.xml");
+    expect(text).toContain("Type d&apos;immatriculation"); // apostrophe échappée en XML
+    expect(text).toContain("VF1RFB00567891234");
+    expect(text).toContain("15/03/2024");
+    expect(text).toContain("achat");
+    expect(text).toContain("Vehicules");
+  });
+
+  it("échappe le XML des cellules (aucune injection possible depuis les données)", () => {
+    const file = buildXlsx([
+      { name: "Feuille", rows: [["<script>alert(1)</script>", 'a"&b']] },
+    ]);
+    const text = Buffer.from(file).toString("latin1");
+    expect(text).not.toContain("<script>");
+    expect(text).toContain("&lt;script&gt;");
+    expect(text).toContain("a&quot;&amp;b");
+  });
+});
+
+describe("Tasrih — snapshot phase 1 avec plaque au format portail (phase 2)", () => {
+  it("utilise numéro - lettre arabe - préfecture quand les champs sont renseignés", () => {
+    const snap = buildSnapshot({
+      ...reservation,
+      vehicle: {
+        ...reservation.vehicle,
+        plateNumber: "13579",
+        plateLetterAr: "ك",
+        plateWilaya: "9",
+      },
+    } as any);
+    expect(snap.plate).toBe("12345-A-6"); // plaque d'origine conservée
+    expect(snap.platePortal).toBe(`13579${TASRIH_PLATE_SEPARATOR}ك${TASRIH_PLATE_SEPARATOR}9`);
+    expect(snap.vehicleLabel).toContain(`13579${TASRIH_PLATE_SEPARATOR}ك${TASRIH_PLATE_SEPARATOR}9`);
+  });
+
+  it("revient sur la plaque d'origine si un champ portail manque", () => {
+    const snap = buildSnapshot({
+      ...reservation,
+      vehicle: { ...reservation.vehicle, plateNumber: "13579", plateLetterAr: null, plateWilaya: "9" },
+    } as any);
+    expect(snap.platePortal).toBe("12345-A-6");
+  });
+});

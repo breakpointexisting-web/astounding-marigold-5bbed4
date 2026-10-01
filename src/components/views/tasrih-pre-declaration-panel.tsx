@@ -247,6 +247,12 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   const firstName = String(p.firstName || "");
   const lastName = String(p.lastName || "");
 
+  // Phase 2 — plaque au FORMAT DU PORTAIL « numéro - lettre arabe -
+  // préfecture » (plateNumber / plateLetterAr / plateWilaya du véhicule).
+  // Repli sur la plaque d'origine si l'un des champs manque (platePortal
+  // est calculé par buildSnapshot avec la même règle de repli).
+  const platePortal = String(p.platePortal || p.plate || "");
+
   const plain = (value: unknown) => String(value ?? "");
 
   // Ordre du formulaire du portail — utilisé par les cartes ET « Tout copier ».
@@ -265,9 +271,9 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
     },
     {
       key: "plate",
-      label: ar ? "رقم اللوحة" : "Plaque",
-      value: plain(p.plate),
-      copyValue: plain(p.plate).toUpperCase(),
+      label: ar ? "رقم اللوحة (تنسيق البوابة)" : "Plaque (format portail)",
+      value: platePortal,
+      copyValue: platePortal,
     },
     {
       key: "firstName",
