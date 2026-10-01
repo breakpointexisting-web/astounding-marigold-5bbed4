@@ -21,6 +21,7 @@ import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 import { IconTile, PeekList } from "@/components/shared/icon-tile";
 import { TasrihLetterMapTab } from "@/components/views/tasrih-letter-map-tab";
+import { TasrihDocumentsSettings } from "@/components/views/tasrih-documents-settings";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
 // fiscal (violet). L'état « inactif » reste le seul signal rouge.
@@ -64,7 +65,9 @@ export function SettingsView() {
         <TabsContent value="users">
           <UsersTab />
         </TabsContent>
-        <TabsContent value="tasrih">
+        <TabsContent value="tasrih" className="space-y-4">
+          {/* Phase 3 — paramètres documents (stockage privé, durées). */}
+          <TasrihDocumentsSettings />
           <TasrihLetterMapTab />
         </TabsContent>
         <TabsContent value="backup">

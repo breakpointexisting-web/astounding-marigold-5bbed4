@@ -29,6 +29,14 @@ export function formatNumber(n: number | null | undefined): string {
   return nbsp(new Intl.NumberFormat("fr-FR").format(n));
 }
 
+// Formatage taille de fichier (Ko / Mo) — module documents Tasrih (phase 3)
+export function formatBytes(bytes: number | null | undefined): string {
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes) || bytes < 0) return "—";
+  if (bytes < 1024) return `${bytes} o`;
+  if (bytes < 1024 * 1024) return `${nbsp(new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(bytes / 1024))} Ko`;
+  return `${nbsp(new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(bytes / (1024 * 1024)))} Mo`;
+}
+
 // Formatage date courte
 export function formatDate(date: Date | string | null | undefined): string {
   if (!date) return "—";

@@ -53,6 +53,7 @@ import { formatDate, toUpperNoAccents } from "@/lib/format";
 import { toMoroccanNationalPhone } from "@/lib/phone";
 import { toast } from "@/lib/sonner-util";
 import { useI18n } from "@/lib/i18n";
+import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
 import {
   PERIOD_UPDATE_NOTICE,
   PERIOD_UPDATE_NOTICE_AR,
@@ -582,6 +583,26 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           )}
         </div>
       )}
+
+      {/* ===== Pièce justificative (phase 3 — stockage privé, URL signées) =====
+          Le portail demande une pièce justificative à téléverser. Le type
+          n'est PAS précisé dans le guide : contrat de location par défaut,
+          point marqué « à vérifier avec NARSA » (voir la checklist). */}
+      <div className="rounded-xl border border-border p-3">
+        <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold normal-case tracking-normal text-foreground">
+          <ShieldAlert className="h-4 w-4 shrink-0 text-info" />
+          {ar ? "الوثيقة الإثباتية (للرفع على البوابة)" : "Pièce justificative (à téléverser sur le portail)"}
+        </h4>
+        <TasrihDocumentsSection
+          scope={{
+            reservationId,
+            clientId,
+            preDeclarationId: declaration?.id,
+          }}
+          checklistMode="preDeclaration"
+          allowContractAttach
+        />
+      </div>
 
       <AlertDialog open={!!pendingStatus} onOpenChange={(o) => { if (!o) { setPendingStatus(null); setReason(""); setNote(""); } }}>
         <AlertDialogContent>
