@@ -14,7 +14,18 @@ import {
 } from "@/lib/tasrih/pre-declaration";
 
 const RESERVATION_INCLUDE = {
-  vehicle: { select: { id: true, brand: true, model: true, plate: true } },
+  vehicle: {
+    select: {
+      id: true,
+      brand: true,
+      model: true,
+      plate: true,
+      // Phase 2 : plaque au format du portail (repli sur `plate` si absents).
+      plateNumber: true,
+      plateLetterAr: true,
+      plateWilaya: true,
+    },
+  },
   client: {
     select: {
       id: true,
@@ -36,7 +47,18 @@ const DECLARATION_INCLUDE = {
   reservation: {
     select: { id: true, reference: true, startDate: true, endDate: true, status: true },
   },
-  vehicle: { select: { id: true, brand: true, model: true, plate: true } },
+  vehicle: {
+    select: {
+      id: true,
+      brand: true,
+      model: true,
+      plate: true,
+      // Phase 2 : plaque au format du portail (repli sur `plate` si absents).
+      plateNumber: true,
+      plateLetterAr: true,
+      plateWilaya: true,
+    },
+  },
   client: {
     select: { id: true, type: true, firstName: true, lastName: true, companyName: true, email: true, phone: true },
   },

@@ -102,6 +102,31 @@ model Vehicle {
   // Métadonnées
   purchaseDate    DateTime?
   purchasePrice   Int?     // prix d'achat en MAD
+
+  // ===== Tasrih-Saeq (phase 2) — colonnes FACULTATIVES, toutes nullable.
+  // Migration additive : le site public qui lit Vehicle n'est pas impacté.
+  // Migration SQL manuelle : prisma/migrations-sql/phase2_tasrih_vehicles.sql =====
+  // Plaque au format du portail (numéro - lettre arabe - préfecture).
+  // NB : la lettre arabe se lit sur la CARTE GRISE ; la table
+  // TasrihPlateLetterMap ne fournit qu'une suggestion non bloquante.
+  plateNumber        String?  // numéro d'enregistrement
+  plateLetterAr      String?  // une seule lettre arabe
+  plateWilaya        String?  // préfecture (nombre)
+  // Contrat : "achat" si l'agence est propriétaire, "location" sinon.
+  tasrihContractType String?  // achat | location
+  // Source de la « Date d'Achat » du portail : première mise en
+  // circulation au Maroc (neuf) OU date de mutation (achat après mutation).
+  firstRegistrationDate DateTime?
+  mutationDate       DateTime?
+  tasrihPurchaseDate DateTime? // date réellement exportée vers le portail
+  // Période de location (obligatoire si contrat = location).
+  contractStart      DateTime?
+  contractEnd        DateTime?
+  // Statut PORTAIL saisi MANUELLEMENT par l'utilisateur (jamais synchronisé,
+  // aucune API) : A_AJOUTER | AJOUTE | ACCEPTE | REJETE (null = À ajouter).
+  tasrihVehicleStatus String?
+  tasrihRejectReason String?  // motif de rejet portail (saisi manuellement)
+
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
@@ -478,4 +503,17 @@ model TasrihSettings {
   /// Taille maximale du PDF de déclaration conducteur (Mo) — phase 2.
   driverDeclarationMaxMb  Int      @default(2)
   updatedAt               DateTime @updatedAt
+}
+
+// Phase 2 — Tasrih-Saeq VÉHICULES : table de conversion latin → arabe des
+// lettres de plaque. VIDE PAR DÉFAUT : aucune correspondance n'est inventée,
+// l'agence la renseigne dans Paramètres → Tasrih-Saeq. Elle ne sert QUE de
+// suggestion non bloquante (une lettre non reconnue est signalée) ; la
+// lettre arabe doit toujours être confirmée sur la carte grise.
+model TasrihPlateLetterMap {
+  id           String   @id @default(cuid())
+  latinLetter  String   @unique // lettre latine de la plaque actuelle (ex. "A")
+  arabicLetter String   // lettre arabe suggérée (une seule lettre)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }

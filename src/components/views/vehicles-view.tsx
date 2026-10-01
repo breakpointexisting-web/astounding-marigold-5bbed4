@@ -53,6 +53,13 @@ import {
   VehiclePhotoError,
   VEHICLE_PHOTO_MAX_INPUT_BYTES,
 } from "@/lib/vehicle-photo";
+import {
+  TasrihVehicleFormBlock,
+  emptyTasrihVehicleFormValue,
+  tasrihFormValueFromVehicle,
+  tasrihFormValueToPayload,
+} from "@/components/views/tasrih-vehicle-form-block";
+import { TasrihVehicleInfoBlock } from "@/components/views/tasrih-vehicle-info";
 
 interface Vehicle {
   id: string;
@@ -84,6 +91,18 @@ interface Vehicle {
   adBlueIntervalKm?: number | null;
   purchaseDate?: Date | string | null;
   purchasePrice?: number | null;
+  // Champs Tasrih-Saeq (phase 2) — tous facultatifs.
+  plateNumber?: string | null;
+  plateLetterAr?: string | null;
+  plateWilaya?: string | null;
+  tasrihContractType?: string | null;
+  firstRegistrationDate?: Date | string | null;
+  mutationDate?: Date | string | null;
+  tasrihPurchaseDate?: Date | string | null;
+  contractStart?: Date | string | null;
+  contractEnd?: Date | string | null;
+  tasrihVehicleStatus?: string | null;
+  tasrihRejectReason?: string | null;
   createdAt: string;
   // Sert de cache buster pour /api/vehicles/[id]/image (cf. VehicleImage)
   updatedAt?: Date | string | null;
@@ -528,6 +547,10 @@ function VehicleDetailDialog({
               <InfoTile icon={FileText} label="VIN" value={vehicle.vin || "—"} />
             </div>
 
+            {/* Bloc Tasrih-Saeq (phase 2) : plaque portail, complétude,
+                contrat, dates et statut portail saisi manuellement. */}
+            <TasrihVehicleInfoBlock vehicle={vehicle} />
+
             <Card className="bg-gradient-primary-soft dark:bg-accent/30">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
@@ -849,8 +872,26 @@ function VehicleFormDialog({
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoRemoved, setPhotoRemoved] = useState(false);
 
+  // Bloc « Tasrih-Saeq » (phase 2) : état contrôlé séparé, envoyé via
+  // PATCH /api/tasrih/vehicles/[id] APRÈS l'enregistrement principal.
+  const [tasrih, setTasrih] = useState(() =>
+    tasrihFormValueFromVehicle(vehicle)
+  );
+  const updateTasrih = (patch: Partial<ReturnType<typeof emptyTasrihVehicleFormValue>>) =>
+    setTasrih((prev) => ({ ...prev, ...patch }));
+  // Plaque et VIN courants du formulaire : préremplissage de la plaque
+  // portail + badge de complétude en direct.
+  const [currentPlate, setCurrentPlate] = useState(vehicle?.plate || "");
+  const [currentVin, setCurrentVin] = useState(vehicle?.vin || "");
+
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Le motif de rejet est OBLIGATOIRE quand le statut portail est
+    // « Rejeté » (même règle que la phase 1) : on bloque avant tout envoi.
+    if (tasrih.tasrihVehicleStatus === "REJETE" && !tasrih.tasrihRejectReason.trim()) {
+      toast.error("Tasrih-Saeq : le motif de rejet est obligatoire.");
+      return;
+    }
     setSaving(true);
     const formData = new FormData(e.currentTarget);
     const data: Record<string, string> = {};
@@ -884,6 +925,22 @@ function VehicleFormDialog({
       }
       const saved = await res.json();
       const vehicleId: string = saved.id ?? vehicle!.id;
+
+      // 1bis) Champs Tasrih-Saeq (étape séparée : le véhicule est déjà
+      // enregistré, un échec Tasrih ne bloque ni la photo ni le reste).
+      const tasrihRes = await fetch(`/api/tasrih/vehicles/${vehicleId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(tasrihFormValueToPayload(tasrih)),
+      });
+      if (!tasrihRes.ok) {
+        let message = "Véhicule enregistré, mais la mise à jour Tasrih-Saeq a échoué";
+        try {
+          const err = await tasrihRes.json();
+          if (err?.error) message = `Véhicule enregistré, mais Tasrih-Saeq : ${err.error}`;
+        } catch { /* réponse non-JSON */ }
+        toast.error(message);
+      }
 
       // 2) Photo : import / remplacement via l'endpoint dédié
       if (photoFile) {
@@ -941,11 +998,23 @@ function VehicleFormDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="plate">Immatriculation *</Label>
-              <Input id="plate" name="plate" required defaultValue={vehicle?.plate} placeholder="12345-A-6" />
+              <Input
+                id="plate"
+                name="plate"
+                required
+                defaultValue={vehicle?.plate}
+                placeholder="12345-A-6"
+                onChange={(e) => setCurrentPlate(e.target.value)}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="vin">VIN / Châssis</Label>
-              <Input id="vin" name="vin" defaultValue={vehicle?.vin || ""} />
+              <Input
+                id="vin"
+                name="vin"
+                defaultValue={vehicle?.vin || ""}
+                onChange={(e) => setCurrentVin(e.target.value)}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="brand">Marque *</Label>
@@ -1130,6 +1199,16 @@ function VehicleFormDialog({
               <Input id="purchasePrice" name="purchasePrice" type="number" inputMode="numeric" defaultValue={vehicle?.purchasePrice || ""} />
             </div>
           </div>
+
+          {/* Bloc Tasrih-Saeq (phase 2) : plaque au format portail, contrat,
+              dates, statut portail saisi manuellement. État contrôlé envoyé
+              séparément via PATCH /api/tasrih/vehicles/[id]. */}
+          <TasrihVehicleFormBlock
+            value={tasrih}
+            onChange={updateTasrih}
+            currentPlate={currentPlate}
+            vin={currentVin}
+          />
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>

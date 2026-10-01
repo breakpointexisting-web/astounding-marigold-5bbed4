@@ -58,6 +58,7 @@ import {
   splitAttention,
   type PreDeclarationStatus,
 } from "@/lib/tasrih/pre-declaration";
+import { portalPlate } from "@/lib/tasrih/vehicles";
 
 interface Item {
   id: string;
@@ -67,7 +68,15 @@ interface Item {
   periodEnd: string;
   periodNeedsUpdate?: boolean;
   reservation?: { id: string; reference: string } | null;
-  vehicle?: { plate: string; brand: string; model: string } | null;
+  vehicle?: {
+    plate: string;
+    brand: string;
+    model: string;
+    /** Phase 2 : plaque au format du portail (repli sur `plate` si absents). */
+    plateNumber?: string | null;
+    plateLetterAr?: string | null;
+    plateWilaya?: string | null;
+  } | null;
   client?: { firstName: string; lastName: string; companyName: string | null } | null;
 }
 
@@ -77,7 +86,15 @@ interface AttentionItem {
   startDate: string;
   endDate: string;
   status?: string | null;
-  vehicle: { plate: string; brand: string; model: string };
+  vehicle: {
+    plate: string;
+    brand: string;
+    model: string;
+    /** Phase 2 : plaque au format du portail (repli sur `plate` si absents). */
+    plateNumber?: string | null;
+    plateLetterAr?: string | null;
+    plateWilaya?: string | null;
+  };
   client: { firstName: string; lastName: string; companyName: string | null };
 }
 
@@ -85,6 +102,14 @@ type ClientLike = { firstName: string; lastName: string; companyName: string | n
 
 const clientName = (c: ClientLike) =>
   c ? c.companyName || `${c.firstName} ${c.lastName}`.trim() : "—";
+
+/**
+ * Phase 2 : plaque affichée au FORMAT DU PORTAIL « numéro - lettre arabe -
+ * préfecture », avec repli sur la plaque d'origine tant que les trois champs
+ * ne sont pas renseignés sur la fiche véhicule.
+ */
+const plateLabel = (v: Item["vehicle"]) =>
+  v ? portalPlate(v, v.plate) || "—" : "—";
 
 /**
  * Puce « statut + compteur » : couleur du statut, pastille, et état actif
@@ -151,7 +176,7 @@ function AttentionCard({
     >
       <div className="min-w-0">
         <p className="truncate text-sm font-medium">
-          {item.reference} · {item.vehicle?.plate}
+          {item.reference} · {plateLabel(item.vehicle)}
         </p>
         <p className="truncate text-xs text-muted-foreground">
           {clientName(item.client)} · {ar ? "البداية" : "Début"} {formatDateTime(item.startDate)}
@@ -423,7 +448,7 @@ export function TasrihDeclarationsView() {
                     onClick={() => d.reservation && setOpenReservation(d.reservation.id)}
                   >
                     <TableCell className="font-medium">{d.reservation?.reference || "—"}</TableCell>
-                    <TableCell>{d.vehicle?.plate || "—"}</TableCell>
+                    <TableCell>{plateLabel(d.vehicle)}</TableCell>
                     <TableCell className="max-w-[16rem] truncate">{clientName(d.client)}</TableCell>
                     <TableCell className="text-muted-foreground">
                       {formatDate(d.periodStart)} → {formatDate(d.periodEnd)}
@@ -478,7 +503,7 @@ export function TasrihDeclarationsView() {
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-medium">
-                      {d.reservation?.reference} · {d.vehicle?.plate}
+                      {d.reservation?.reference} · {plateLabel(d.vehicle)}
                     </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {clientName(d.client)} · {formatDate(d.periodStart)} → {formatDate(d.periodEnd)}

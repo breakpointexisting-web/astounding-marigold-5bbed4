@@ -38,7 +38,7 @@ import { SettingsView } from "@/components/views/settings-view";
 import { CalendarView } from "@/components/views/calendar-view";
 import { AuditView } from "@/components/views/audit-view";
 import { InfractionsView } from "@/components/views/infractions-view";
-import { TasrihDeclarationsView } from "@/components/views/tasrih-declarations-view";
+import { TasrihView } from "@/components/views/tasrih-view";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { NotificationsMenu } from "@/components/shared/notifications-menu";
@@ -406,7 +406,7 @@ export default function Home() {
               {effectiveTab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
               {effectiveTab === "vehicles" && <VehiclesView />}
               {effectiveTab === "reservations" && <ReservationsView />}
-              {effectiveTab === "tasrih" && <TasrihDeclarationsView />}
+              {effectiveTab === "tasrih" && <TasrihView />}
               {effectiveTab === "calendar" && <CalendarView />}
               {effectiveTab === "maintenance" && <MaintenanceView />}
               {effectiveTab === "clients" && <ClientsView focusClientId={deepLinkClientId} />}

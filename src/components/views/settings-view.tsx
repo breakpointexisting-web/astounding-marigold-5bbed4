@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Settings, Building2, Users, Save, Plus, Pencil, Trash2, X,
-  Mail, Phone, MapPin, FileText, Percent, ShieldCheck, UserCog,
+  Mail, Phone, MapPin, FileText, Percent, ShieldCheck, ShieldAlert, UserCog,
   Loader2, CheckCircle2, Ban, Database, Download, HardDrive,
 } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -20,6 +20,7 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 import { IconTile, PeekList } from "@/components/shared/icon-tile";
+import { TasrihLetterMapTab } from "@/components/views/tasrih-letter-map-tab";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
 // fiscal (violet). L'état « inactif » reste le seul signal rouge.
@@ -53,6 +54,7 @@ export function SettingsView() {
         <TabsList>
           <TabsTrigger value="agency" className="gap-1.5"><Building2 className="h-4 w-4" /> Agence</TabsTrigger>
           <TabsTrigger value="users" className="gap-1.5"><Users className="h-4 w-4" /> Utilisateurs</TabsTrigger>
+          <TabsTrigger value="tasrih" className="gap-1.5"><ShieldAlert className="h-4 w-4" /> Tasrih-Saeq</TabsTrigger>
           <TabsTrigger value="backup" className="gap-1.5"><Database className="h-4 w-4" /> Sauvegardes</TabsTrigger>
         </TabsList>
 
@@ -61,6 +63,9 @@ export function SettingsView() {
         </TabsContent>
         <TabsContent value="users">
           <UsersTab />
+        </TabsContent>
+        <TabsContent value="tasrih">
+          <TasrihLetterMapTab />
         </TabsContent>
         <TabsContent value="backup">
           <BackupTab />

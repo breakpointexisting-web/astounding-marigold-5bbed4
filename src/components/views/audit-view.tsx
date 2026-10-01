@@ -58,6 +58,7 @@ const ACTION_LABELS: Record<string, string> = {
   sign: "Signature",
   backup: "Sauvegarde",
   status_change: "Changement statut",
+  export: "Export",
 };
 
 const ENTITY_LABELS: Record<string, string> = {

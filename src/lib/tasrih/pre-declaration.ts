@@ -17,6 +17,8 @@
 // existant (src/lib/infractions.ts, src/lib/tasrih/index.ts).
 // =============================================================================
 
+import { portalPlate } from "@/lib/tasrih/vehicles";
+
 /** Portail officiel — lien exact, ouvert manuellement par l'utilisateur. */
 export const TASRIH_PORTAL_URL =
   "https://tasrih-saeq.narsa.gov.ma/InfractionPro/login";
@@ -167,6 +169,12 @@ export interface PreDeclarationSnapshot {
   periodStart: string; // ISO
   periodEnd: string; // ISO
   plate: string;
+  /**
+   * Plaque au FORMAT DU PORTAIL « numéro - lettre arabe - préfecture »
+   * (phase 2 : plateNumber / plateLetterAr / plateWilaya du véhicule).
+   * Repli sur la plaque d'origine si l'un des champs manque.
+   */
+  platePortal: string;
   vehicleLabel: string;
   reservationReference: string;
   /** individual | company */
@@ -192,7 +200,15 @@ export interface SnapshotSourceReservation {
   reference: string;
   startDate: Date | string;
   endDate: Date | string;
-  vehicle: { brand: string; model: string; plate: string };
+  vehicle: {
+    brand: string;
+    model: string;
+    plate: string;
+    /** Champs Tasrih phase 2 (facultatifs) : plaque au format portail. */
+    plateNumber?: string | null;
+    plateLetterAr?: string | null;
+    plateWilaya?: string | null;
+  };
   client: {
     type?: string | null;
     firstName?: string | null;
@@ -228,11 +244,15 @@ export function buildSnapshot(
 ): PreDeclarationSnapshot {
   const { idType, idNumber } = resolveIdentityDocument(reservation.client);
   const isCompany = reservation.client.type === "company";
+  // Plaque au format du portail (phase 2) avec repli sur la plaque
+  // d'origine tant que les trois champs ne sont pas renseignés.
+  const platePortal = portalPlate(reservation.vehicle, reservation.vehicle.plate);
   return {
     periodStart: iso(reservation.startDate),
     periodEnd: iso(reservation.endDate),
     plate: reservation.vehicle.plate,
-    vehicleLabel: `${reservation.vehicle.brand} ${reservation.vehicle.model} (${reservation.vehicle.plate})`,
+    platePortal,
+    vehicleLabel: `${reservation.vehicle.brand} ${reservation.vehicle.model} (${platePortal || reservation.vehicle.plate})`,
     reservationReference: reservation.reference,
     declaredType: isCompany ? "company" : "individual",
     firstName: reservation.client.firstName || "",
