@@ -522,6 +522,9 @@ model TasrihSettings {
   /// Phase 3 — taille maximale du dossier PDF unique pour le portail (Mo),
   /// reprise du guide Tasrih-Saeq (2 Mo).
   maxBundleMb             Int      @default(2)
+  /// Note libre sur le type de justificatif de la déclaration préalable.
+  /// NULL = non confirmé, aucune valeur légale n'est inventée.
+  preDeclarationDocNote   String?
   updatedAt               DateTime @updatedAt
 }
 

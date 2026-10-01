@@ -43,6 +43,8 @@ export const TASRIH_DEFAULT_SETTINGS = {
   maxFileMb: 10,
   /** Phase 3 — taille max du dossier PDF unique (Mo), reprise du guide. */
   maxBundleMb: 2,
+  /** Aucun type légal confirmé : note libre facultative. */
+  preDeclarationDocNote: null as string | null,
 };
 
 /**

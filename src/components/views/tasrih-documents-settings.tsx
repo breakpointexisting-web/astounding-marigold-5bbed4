@@ -27,6 +27,7 @@ interface DocumentSettings {
   documentRetentionDays: number | null;
   maxFileMb: number;
   maxBundleMb: number;
+  preDeclarationDocNote: string | null;
 }
 
 export function TasrihDocumentsSettings() {
@@ -38,6 +39,7 @@ export function TasrihDocumentsSettings() {
   const [retention, setRetention] = useState("");
   const [maxFileMb, setMaxFileMb] = useState("10");
   const [maxBundleMb, setMaxBundleMb] = useState("2");
+  const [preDeclarationDocNote, setPreDeclarationDocNote] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -48,6 +50,7 @@ export function TasrihDocumentsSettings() {
       setRetention(json.documentRetentionDays === null ? "" : String(json.documentRetentionDays));
       setMaxFileMb(String(json.maxFileMb));
       setMaxBundleMb(String(json.maxBundleMb));
+      setPreDeclarationDocNote(json.preDeclarationDocNote || "");
     } catch {
       // Table absente (migration non appliquée) : valeurs par défaut.
       setRetention("");
@@ -73,6 +76,7 @@ export function TasrihDocumentsSettings() {
           documentRetentionDays: retention.trim() === "" ? null : Number(retention),
           maxFileMb: Number(maxFileMb),
           maxBundleMb: Number(maxBundleMb),
+          preDeclarationDocNote: preDeclarationDocNote.trim() || null,
         }),
       });
       const json = await res.json().catch(() => ({}));
@@ -152,6 +156,10 @@ export function TasrihDocumentsSettings() {
               </div>
             </div>
 
+            <div className="space-y-1.5">
+              <Label htmlFor="tasrih-pre-declaration-note">Note justificatif déclaration préalable (facultative)</Label>
+              <Input id="tasrih-pre-declaration-note" value={preDeclarationDocNote} onChange={(e) => setPreDeclarationDocNote(e.target.value)} placeholder="Type de pièce justificative non précisé dans le guide : à vérifier avec NARSA" maxLength={500} />
+            </div>
             <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
               <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
               <span>

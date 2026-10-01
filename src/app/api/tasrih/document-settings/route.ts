@@ -40,6 +40,7 @@ export async function GET(req: NextRequest) {
       documentRetentionDays: settings.documentRetentionDays,
       maxFileMb: settings.maxFileMb,
       maxBundleMb: settings.maxBundleMb,
+      preDeclarationDocNote: settings.preDeclarationDocNote,
     },
     { headers: { "Cache-Control": "no-store" } }
   );
@@ -65,6 +66,7 @@ export async function PUT(req: NextRequest) {
     return NextResponse.json({ error: (maxFileMb as { error: string }).error }, { status: 400 });
   }
   const maxBundleMb = parseMb(body?.maxBundleMb, 1, 10, "Taille maximale du dossier PDF unique");
+  const preDeclarationDocNote = body?.preDeclarationDocNote == null || body.preDeclarationDocNote === "" ? null : String(body.preDeclarationDocNote).trim().slice(0, 500);
   if (typeof maxBundleMb === "object") {
     return NextResponse.json({ error: (maxBundleMb as { error: string }).error }, { status: 400 });
   }
@@ -73,8 +75,8 @@ export async function PUT(req: NextRequest) {
     // Ligne singleton (créée par la migration de phase 1 ; upsert de repli).
     await (db as any).tasrihSettings.upsert({
       where: { id: "singleton" },
-      create: { id: "singleton", documentRetentionDays: retention, maxFileMb, maxBundleMb },
-      update: { documentRetentionDays: retention, maxFileMb, maxBundleMb },
+      create: { id: "singleton", documentRetentionDays: retention, maxFileMb, maxBundleMb, preDeclarationDocNote },
+      update: { documentRetentionDays: retention, maxFileMb, maxBundleMb, preDeclarationDocNote },
     });
   } catch (e) {
     console.error("[tasrih-document-settings] :", e);
@@ -96,7 +98,7 @@ export async function PUT(req: NextRequest) {
   });
 
   return NextResponse.json(
-    { documentRetentionDays: retention, maxFileMb, maxBundleMb },
+    { documentRetentionDays: retention, maxFileMb, maxBundleMb, preDeclarationDocNote },
     { headers: { "Cache-Control": "no-store" } }
   );
 }
