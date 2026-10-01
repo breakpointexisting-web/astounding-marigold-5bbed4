@@ -32,8 +32,10 @@ import {
   Loader2,
   RefreshCw,
   AlertCircle,
+  FileCheck2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -87,7 +89,7 @@ interface PrefillData {
   reservation: any;
   prefill: Record<string, any>;
   declarations: Declaration[];
-  settings: { portalUrl: string; contactEmail: string; attentionWindowHours: number };
+  settings: { portalUrl: string; contactEmail: string; attentionWindowHours: number; preDeclarationDocNote?: string | null };
   canCreate: boolean;
   canEdit: boolean;
   canChangeStatus: boolean;
@@ -191,6 +193,10 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   const [pendingStatus, setPendingStatus] = useState<{ declarationId: string; to: PreDeclarationStatus } | null>(null);
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
+  const [bundleOpen, setBundleOpen] = useState(false);
+  const [bundleSelection, setBundleSelection] = useState({ contract: true, identity: false, license: false });
+  const [bundleWarning, setBundleWarning] = useState<string | null>(null);
+  const [bundleBusy, setBundleBusy] = useState(false);
 
   const label = (s: PreDeclarationStatus) =>
     ar ? PRE_DECLARATION_STATUS_LABELS_AR[s] : PRE_DECLARATION_STATUS_LABELS[s];
@@ -428,6 +434,18 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
     }
   }
 
+  async function generatePreDeclarationBundle(force = false, compression: "standard" | "strong" = "standard") {
+    if (!declaration) return;
+    setBundleBusy(true); setBundleWarning(null);
+    try {
+      const res = await fetch(`/api/tasrih/pre-declarations/${declaration.id}/bundle`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ contents: bundleSelection, force, compression }) });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) { setBundleWarning(json?.error || "Génération impossible."); return; }
+      if (json.oversized) { setBundleWarning(json.error); return; }
+      setBundleOpen(false); toast("PDF pour le portail généré — ouvrez-le depuis les documents.");
+    } catch { setBundleWarning("Erreur réseau."); } finally { setBundleBusy(false); }
+  }
+
   async function confirmStatus() {
     if (!pendingStatus) return;
     setBusy(true);
@@ -593,6 +611,11 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           <ShieldAlert className="h-4 w-4 shrink-0 text-info" />
           {ar ? "الوثيقة الإثباتية (للرفع على البوابة)" : "Pièce justificative (à téléverser sur le portail)"}
         </h4>
+        {declaration && (
+          <Button type="button" className="mb-3 gap-1.5" onClick={() => setBundleOpen(true)}>
+            <FileCheck2 className="h-4 w-4" /> Générer le PDF pour le portail
+          </Button>
+        )}
         <TasrihDocumentsSection
           scope={{
             reservationId,
@@ -603,6 +626,20 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           allowContractAttach
         />
       </div>
+
+      <Dialog open={bundleOpen} onOpenChange={setBundleOpen}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Générer le PDF pour le portail</DialogTitle><DialogDescription>Le choix s'applique à cette génération uniquement. Un récapitulatif est contrôlé avant téléchargement.</DialogDescription></DialogHeader>
+          <div className="space-y-3">
+            {([["contract", "Contrat de location signé (coché par défaut)"], ["identity", "Pièce d'identité du conducteur"], ["license", "Permis du conducteur"]] as const).map(([key, text]) => (
+              <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bundleSelection[key]} onChange={(e) => setBundleSelection((s) => ({ ...s, [key]: e.target.checked }))} />{text}</label>
+            ))}
+            <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">Page de garde : plaque, période, nom du déclaré et pièces sélectionnées avec numéro de page. Aucun numéro de pièce ni de permis n'est imprimé.</p>
+            {bundleWarning && <p className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning">{bundleWarning}</p>}
+            <Button onClick={() => generatePreDeclarationBundle()} disabled={bundleBusy}>Récapituler et générer</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={!!pendingStatus} onOpenChange={(o) => { if (!o) { setPendingStatus(null); setReason(""); setNote(""); } }}>
         <AlertDialogContent>

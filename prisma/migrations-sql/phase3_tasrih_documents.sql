@@ -36,6 +36,8 @@
 ALTER TABLE "TasrihSettings" ADD COLUMN IF NOT EXISTS "documentRetentionDays" INTEGER;
 ALTER TABLE "TasrihSettings" ADD COLUMN IF NOT EXISTS "maxFileMb"         INTEGER NOT NULL DEFAULT 10;
 ALTER TABLE "TasrihSettings" ADD COLUMN IF NOT EXISTS "maxBundleMb"       INTEGER NOT NULL DEFAULT 2;
+-- Note libre facultative : aucun type légal n'est inventé par défaut.
+ALTER TABLE "TasrihSettings" ADD COLUMN IF NOT EXISTS "preDeclarationDocNote" TEXT;
 
 -- Cohérence (acceptent NULL, n'entravent aucune ligne existante).
 DO $$ BEGIN

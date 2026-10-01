@@ -89,11 +89,22 @@ export interface BundleSource {
  * (contrat signé), pièce d'identité, permis. Les PDF sont copiés page à
  * page ; les images sont compressées (sharp) puis placées sur une page A4.
  */
+export interface BundleCover {
+  plate: string;
+  periodStart: string;
+  periodEnd: string;
+  declaredName: string;
+  /** Libellés uniquement : aucun numéro d'identité ou de permis. */
+  selectedLabels: string[];
+}
+
+/** Service partagé de génération : les deux workflows utilisent exactement la même fusion et couverture. */
 export async function buildBundlePdf(parts: {
   justificatif: BundleSource | null;
   identity: BundleSource | null;
   license: BundleSource | null;
   compression?: BundleCompression;
+  cover?: BundleCover;
 }): Promise<Uint8Array> {
   const out = await PDFDocument.create();
   out.setTitle("Dossier Tasrih-Saeq");
@@ -104,6 +115,24 @@ export async function buildBundlePdf(parts: {
     parts.identity,
     parts.license,
   ].filter((s): s is BundleSource => s !== null);
+
+  if (parts.cover) {
+    const { StandardFonts } = await import("pdf-lib");
+    const font = await out.embedFont(StandardFonts.Helvetica);
+    const cover = out.addPage([A4.width, A4.height]);
+    cover.drawText("DOSSIER UNIQUE POUR LE PORTAIL", { x: PAGE_MARGIN, y: A4.height - 60, size: 16, font });
+    cover.drawText(`Plaque : ${parts.cover.plate || "—"}`, { x: PAGE_MARGIN, y: A4.height - 100, size: 10, font });
+    cover.drawText(`Période d'affectation : ${parts.cover.periodStart} — ${parts.cover.periodEnd}`, { x: PAGE_MARGIN, y: A4.height - 120, size: 10, font });
+    cover.drawText(`Déclaré : ${parts.cover.declaredName || "—"}`, { x: PAGE_MARGIN, y: A4.height - 140, size: 10, font });
+    cover.drawText("Pièces incluses (numéro de page) :", { x: PAGE_MARGIN, y: A4.height - 185, size: 10, font });
+    let pageNo = 2;
+    for (const [index, source] of sources.entries()) {
+      const count = source.mime === "application/pdf" ? (await PDFDocument.load(source.bytes, { ignoreEncryption: true })).getPageCount() : 1;
+      const label = parts.cover.selectedLabels[index] || "Pièce";
+      cover.drawText(`- ${label} : page${count > 1 ? "s" : ""} ${pageNo}${count > 1 ? ` à ${pageNo + count - 1}` : ""}`, { x: PAGE_MARGIN + 10, y: A4.height - 210 - index * 20, size: 9, font });
+      pageNo += count;
+    }
+  }
 
   for (const source of sources) {
     if (source.mime === "application/pdf") {

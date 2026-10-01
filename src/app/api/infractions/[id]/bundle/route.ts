@@ -89,6 +89,10 @@ export async function POST(
       reference: true,
       reservationId: true,
       driverClientId: true,
+      offenseDate: true,
+      driverClient: { select: { firstName: true, lastName: true, companyName: true } },
+      reservation: { select: { startDate: true, endDate: true } },
+      vehicle: { select: { plate: true, plateNumber: true, plateLetterAr: true, plateWilaya: true } },
     },
   });
   if (!infraction) {
@@ -171,6 +175,13 @@ export async function POST(
       identity: identitySrc,
       license: licenseSrc,
       compression,
+      cover: {
+        plate: infraction.vehicle?.plateNumber || infraction.vehicle?.plate || "—",
+        periodStart: infraction.reservation?.startDate ? new Date(infraction.reservation.startDate).toLocaleDateString("fr-FR") : "—",
+        periodEnd: infraction.reservation?.endDate ? new Date(infraction.reservation.endDate).toLocaleDateString("fr-FR") : "—",
+        declaredName: infraction.driverClient?.companyName || `${infraction.driverClient?.firstName || ""} ${infraction.driverClient?.lastName || ""}`.trim(),
+        selectedLabels: ["Contrat de location signé", "Pièce d'identité du conducteur", "Permis du conducteur"],
+      },
     });
   } catch (e: any) {
     return NextResponse.json(

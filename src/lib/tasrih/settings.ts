@@ -15,6 +15,8 @@ export interface TasrihSettingsValues {
   maxFileMb: number;
   /** Phase 3 — taille maximale du dossier PDF unique (Mo) — guide NARSA. */
   maxBundleMb: number;
+  /** Note libre facultative, sans valeur légale par défaut. */
+  preDeclarationDocNote: string | null;
 }
 
 /**
@@ -46,6 +48,10 @@ export async function getTasrihSettings(): Promise<TasrihSettingsValues> {
         typeof row.maxFileMb === "number" ? row.maxFileMb : TASRIH_DEFAULT_SETTINGS.maxFileMb,
       maxBundleMb:
         typeof row.maxBundleMb === "number" ? row.maxBundleMb : TASRIH_DEFAULT_SETTINGS.maxBundleMb,
+      preDeclarationDocNote:
+        typeof row.preDeclarationDocNote === "string" && row.preDeclarationDocNote.trim()
+          ? row.preDeclarationDocNote.trim()
+          : null,
     };
   } catch {
     return { ...TASRIH_DEFAULT_SETTINGS };
