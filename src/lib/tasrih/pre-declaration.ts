@@ -78,10 +78,18 @@ export const PRE_DECLARATION_STATUS_LABELS_AR: Record<PreDeclarationStatus, stri
   ANNULEE: "ملغى",
 };
 
-/** Couleurs du design system existant (mêmes classes que les infractions). */
+/**
+ * Couleurs du design system existant (mêmes tokens que les infractions).
+ * Sémantique retenue pour le portail :
+ *   bleu   « À déclarer »               — information, rien n'est encore parti
+ *   orange « En attente de transmission » — action en cours, à surveiller
+ *   vert   « Active »                    — la période est réellement couverte
+ *   rouge  « Rejetée »                   — anomalie à corriger
+ *   gris   « Clôturée » / « Annulée »    — dossier sans suite
+ */
 export const PRE_DECLARATION_STATUS_COLORS: Record<PreDeclarationStatus, string> = {
-  A_DECLARER: "bg-warning/15 text-warning",
-  EN_ATTENTE_TRANSMISSION: "bg-info/10 text-info",
+  A_DECLARER: "bg-info/10 text-info",
+  EN_ATTENTE_TRANSMISSION: "bg-warning/15 text-warning",
   ACTIVE: "bg-success/10 text-success",
   REJETEE: "bg-destructive/15 text-destructive",
   CLOTUREE: "bg-muted text-muted-foreground",
@@ -279,6 +287,74 @@ export function needsAttention(
   const limit = now.getTime() + windowHours * 3600 * 1000;
   if (start > limit) return false;
   return !declarations.some((d) => isCoveringStatus(d.status));
+}
+
+/**
+ * Réservations exclues de « Nécessite votre attention » : une location
+ * annulée, terminée ou non honorée n'a plus besoin de déclaration.
+ */
+export const ATTENTION_IGNORED_RESERVATION_STATUSES = [
+  "cancelled",
+  "completed",
+  "no_show",
+] as const;
+
+/**
+ * Deux urgences distinctes dans « Nécessite votre attention » :
+ *   ONGOING  — la location a DÉJÀ commencé et n'est pas terminée : le
+ *              véhicule roule sans déclaration Active (priorité maximale).
+ *   UPCOMING — la location commence dans la fenêtre paramétrable.
+ */
+export type AttentionGroup = "ONGOING" | "UPCOMING";
+
+interface AttentionCandidate {
+  startDate: Date | string;
+  endDate?: Date | string | null;
+  status?: string | null;
+}
+
+/** Groupe d'urgence d'une réservation, ou null si elle doit être ignorée. */
+export function attentionGroupOf(
+  reservation: AttentionCandidate,
+  now: Date = new Date()
+): AttentionGroup | null {
+  if (
+    reservation.status &&
+    (ATTENTION_IGNORED_RESERVATION_STATUSES as readonly string[]).includes(reservation.status)
+  ) {
+    return null;
+  }
+  const start = new Date(iso(reservation.startDate)).getTime();
+  if (Number.isNaN(start)) return null;
+  const current = now.getTime();
+  if (start > current) return "UPCOMING";
+  // Déjà commencée : on ignore celles dont la période est terminée.
+  if (reservation.endDate) {
+    const end = new Date(iso(reservation.endDate)).getTime();
+    if (!Number.isNaN(end) && end < current) return null;
+  }
+  return "ONGOING";
+}
+
+/**
+ * Sépare la liste « Nécessite votre attention » en deux groupes, chacun trié
+ * de la plus ancienne date de début à la plus récente. Purement présentatif :
+ * la sélection des réservations reste faite par `needsAttention`.
+ */
+export function splitAttention<T extends AttentionCandidate>(
+  items: T[],
+  now: Date = new Date()
+): { ongoing: T[]; upcoming: T[] } {
+  const ongoing: T[] = [];
+  const upcoming: T[] = [];
+  for (const item of items) {
+    const group = attentionGroupOf(item, now);
+    if (group === "ONGOING") ongoing.push(item);
+    else if (group === "UPCOMING") upcoming.push(item);
+  }
+  const oldestFirst = (a: T, b: T) =>
+    new Date(iso(a.startDate)).getTime() - new Date(iso(b.startDate)).getTime();
+  return { ongoing: ongoing.sort(oldestFirst), upcoming: upcoming.sort(oldestFirst) };
 }
 
 /** Compteurs par statut, utilisés par la page « Déclarations préalables ». */

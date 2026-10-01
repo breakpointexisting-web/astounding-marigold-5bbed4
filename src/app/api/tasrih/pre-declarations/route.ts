@@ -116,6 +116,9 @@ export async function GET(req: NextRequest) {
       reference: r.reference,
       startDate: r.startDate,
       endDate: r.endDate,
+      // Statut de la réservation : l'UI sépare « Déjà en cours » de
+      // « Commence bientôt » et ignore annulé / terminé / no-show.
+      status: r.status,
       vehicle: r.vehicle,
       client: r.client,
       declarationsCount: (r.tasrihPreDeclarations || []).length,

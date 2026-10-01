@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -89,7 +89,7 @@ interface Client {
   infractions?: ClientInfraction[];
 }
 
-export function ClientsView() {
+export function ClientsView({ focusClientId }: { focusClientId?: string | null } = {}) {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -157,6 +157,24 @@ export function ClientsView() {
       setSelected({ ...client, infractions });
     }
   };
+
+  // Lien profond « /?tab=clients&client=<id> » : ouvre directement la fiche
+  // demandée (utilisé depuis la déclaration préalable pour corriger une
+  // donnée client). Lecture seule : aucune modification automatique.
+  const deepLinkOpened = useRef(false);
+  useEffect(() => {
+    if (!focusClientId || deepLinkOpened.current) return;
+    deepLinkOpened.current = true;
+    (async () => {
+      try {
+        const res = await fetch(`/api/clients/${focusClientId}`, { credentials: "include" });
+        if (!res.ok) return;
+        await handleView((await res.json()) as Client);
+      } catch {
+        /* fiche indisponible : la liste reste affichée */
+      }
+    })();
+  }, [focusClientId]);
 
   const refreshClientInfractions = useCallback(
     async (clientId: string) => {

@@ -106,6 +106,25 @@ export default function Home() {
     return () => { cancelled = true; };
   }, []);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  // Lien profond « ?tab=clients&client=<id> » : utilisé par les écrans qui
+  // renvoient vers une fiche à corriger (ex. GSM invalide dans la
+  // déclaration préalable). Lu une seule fois, au montage.
+  const [deepLinkClientId, setDeepLinkClientId] = useState<string | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      // Appliqué après le montage : l'URL n'est lue que côté navigateur,
+      // donc aucun écart d'hydratation avec le rendu serveur.
+      await Promise.resolve();
+      if (cancelled || typeof window === "undefined") return;
+      const params = new URLSearchParams(window.location.search);
+      const tab = params.get("tab");
+      if (tab && ALL_NAV_ITEMS.some((i) => i.id === tab)) setActiveTab(tab as Tab);
+      const client = params.get("client");
+      if (client) setDeepLinkClientId(client);
+    })();
+    return () => { cancelled = true; };
+  }, []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [alertsCount, setAlertsCount] = useState(0);
   const [infractionsCount, setInfractionsCount] = useState(0);
@@ -390,7 +409,7 @@ export default function Home() {
               {effectiveTab === "tasrih" && <TasrihDeclarationsView />}
               {effectiveTab === "calendar" && <CalendarView />}
               {effectiveTab === "maintenance" && <MaintenanceView />}
-              {effectiveTab === "clients" && <ClientsView />}
+              {effectiveTab === "clients" && <ClientsView focusClientId={deepLinkClientId} />}
               {effectiveTab === "invoices" && <InvoicesView />}
               {effectiveTab === "blacklist" && <BlacklistView />}
               {effectiveTab === "settings" && <SettingsView />}
