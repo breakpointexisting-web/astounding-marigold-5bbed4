@@ -1,0 +1,79 @@
+{
+  "label": "avant-mobile-390-clair-ferme",
+  "theme": "light",
+  "width": 390,
+  "height": 844,
+  "dpr": 3,
+  "htmlDir": "ltr",
+  "htmlClass": "light",
+  "asideDansLeDOM": true,
+  "asideClasses": "fixed inset-y-0 start-0 z-50 flex w-[85vw] max-w-[272px] flex-col border-e border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0 ltr:-translate-x-full rtl:translate-x-full",
+  "asideRect": {
+    "left": -272,
+    "top": 0,
+    "width": 272,
+    "height": 844,
+    "right": 0
+  },
+  "stylesCalcules": {
+    "position": "fixed",
+    "display": "flex",
+    "visibility": "visible",
+    "opacity": "1",
+    "transform": "none",
+    "translate": "-100%",
+    "scale": "none",
+    "rotate": "none",
+    "zIndex": "50",
+    "backgroundColor": "rgb(255, 255, 255)",
+    "color": "rgb(23, 23, 23)",
+    "insetInlineStart": "0px",
+    "width": "272px",
+    "borderColor": "rgb(229, 227, 224)"
+  },
+  "contenuPaddingInlineStart": "0px",
+  "elementSousPoint_140_400": "DIV.grid grid-cols-2 gap-3 lg:grid-cols-4",
+  "reglesTranslateX": [
+    {
+      "pos": 1865,
+      "contexte": "_1_eb96r._.css",
+      "css": "@property --tw-enter-translate-x { syntax: \"*\"; inherits: false; initial-value: 0; }"
+    },
+    {
+      "pos": 1871,
+      "contexte": "_1_eb96r._.css",
+      "css": "@property --tw-exit-translate-x { syntax: \"*\"; inherits: false; initial-value: 0; }"
+    },
+    {
+      "pos": 2172,
+      "contexte": "_1_eb96r._.css",
+      "css": "@property --tw-translate-x { syntax: \"*\"; inherits: false; initial-value: 0; }"
+    },
+    {
+      "pos": 2228,
+      "contexte": "_1_eb96r._.css > @keyframes enter",
+      "css": "0% { opacity: var(--tw-enter-opacity, 1); transform: translate3d(var(--tw-enter-translate-x, 0),var(--tw-enter-translate-y, 0),0)scale3d(var(--tw-enter-scale, 1),var(--tw-enter-scale, 1),var(--tw-enter-scale, 1))rotate(var(--tw-enter-rotate, 0)); filter: blur(var(--tw-enter-blur, 0)); }"
+    },
+    {
+      "pos": 2230,
+      "contexte": "_1_eb96r._.css > @keyframes exit",
+      "css": "100% { opacity: var(--tw-exit-opacity, 1); transform: translate3d(var(--tw-exit-translate-x, 0),var(--tw-exit-translate-y, 0),0)scale3d(var(--tw-exit-scale, 1),var(--tw-exit-scale, 1),var(--tw-exit-scale, 1))rotate(var(--tw-exit-rotate, 0)); filter: blur(var(--tw-exit-blur, 0)); }"
+    }
+  ],
+  "localStorage": {
+    "theme": "light",
+    "appLang": "fr"
+  },
+  "hamburgerVisible": true,
+  "barreDuBasVisible": true,
+  "experimentResult": null,
+  "erreursConsole": [
+    {
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "requetesEchouees": [
+    "404 http://localhost:3000/api/users/inspect-user-1/avatar?v=1791066248825"
+  ]
+}
