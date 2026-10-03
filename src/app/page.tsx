@@ -182,11 +182,19 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Sidebar — panneau clair (blanc chaud) : texte graphite, actif rouge */}
+      {/* Sidebar — panneau clair (blanc chaud) : texte graphite, actif rouge.
+          ⚠️ Cascade Tailwind v4 : le repli hors écran (`ltr:/rtl:-translate-x-full`)
+          est émis APRÈS `lg:translate-x-0` dans la couche utilities, avec la même
+          spécificité (le :where() de ltr:/rtl: compte pour zéro). Sans `max-lg:`,
+          `ltr:-translate-x-full` écrase donc `lg:translate-x-0` sur desktop et la
+          barre reste invisible (colonne vide de 272 px). Le repli doit vivre
+          uniquement sous `lg` (comportement tiroir mobile). */}
       <aside
         className={cn(
           "fixed inset-y-0 start-0 z-50 flex w-[85vw] max-w-[272px] flex-col border-e border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0",
-          sidebarOpen ? "translate-x-0" : "ltr:-translate-x-full rtl:translate-x-full"
+          sidebarOpen
+            ? "translate-x-0"
+            : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
         )}
       >
         {/* Logo */}
