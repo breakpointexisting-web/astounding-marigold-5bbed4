@@ -47,15 +47,26 @@ Les classes `.tone-*`, `StatusBadge`, `StatusChip`, `IconTile` et
 `IndicatorIcon` consomment les mêmes tokens. Un badge associe toujours texte +
 pastille ou icône : la couleur n’est jamais le seul signal.
 
-| Rôle | Token texte | Fond teinté | Signification stable |
+Chaque famille existe sur **deux niveaux**, pour que le thème clair soit aussi
+vivant que le thème sombre sans perdre en lisibilité :
+
+- `--X` — niveau **texte** : contraste ≥ 4.5:1 sur blanc *et* sur son fond
+  teinté (AA), utilisé pour les libellés, montants et icônes porteuses de texte ;
+- `--X-strong` — niveau **graphique** : teinte vive réservée aux aplats qui ne
+  sont pas du texte (pastilles de statut, jauges, parts de donut, pictogramme
+  d’une `IconTile`). En thème sombre, `--X-strong` renvoie à `--X` : le sombre
+  est inchangé ;
+- `--X-tint` — fond teinté chromatique du ton.
+
+| Rôle | Token texte (clair) | Aplat vif (clair) | Signification stable |
 |---|---:|---:|---|
-| Succès / vert | `--success` `#18794E` | `--success-tint` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
-| Attention / ambre | `--warning` `#A85A00` | `--warning-tint` | urgent, échéance proche, en attente, action bientôt requise |
-| Danger / rouge | `--destructive` `#B42318` | `--destructive-tint` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
-| Information / bleu | `--info` `#1E5AA8` | `--info-tint` | réservation, nouvelle information, location en cours, planification |
-| Neutre / gris | `--neutral-status` `#6B6B6B` | `--neutral-tint` | annulé, archivé, secondaire, sans priorité |
-| Administratif / violet | `--admin` | `--violet-tint` | obligation réglementaire seulement (vignette, assurance, CT) |
-| Paiement / teal | `--teal` | `--teal-tint` | repère de paiement lorsqu’un accent complémentaire est nécessaire |
+| Succès / vert | `--success` `#0A7D4E` | `--success-strong` `#12A05C` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
+| Attention / ambre | `--warning` `#B45309` | `--warning-strong` `#D17D00` | urgent, échéance proche, en attente, action bientôt requise |
+| Danger / rouge | `--destructive` `#D42A1E` | `--destructive-strong` `#EF4444` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
+| Information / bleu | `--info` `#2563EB` | `--info-strong` `#3B82F6` | réservation, nouvelle information, location en cours, planification |
+| Neutre / gris | `--neutral-status` `#656B76` | `--neutral-strong` `#848C9A` | annulé, archivé, secondaire, sans priorité |
+| Administratif / violet | `--admin` / `--violet` `#7C3AED` | `--violet-strong` `#8B5CF6` | obligation réglementaire seulement (vignette, assurance, CT) |
+| Paiement / teal | `--teal` `#0D7C73` | `--teal-strong` `#0E968C` | repère de paiement lorsqu’un accent complémentaire est nécessaire |
 
 ### Flotte automobile
 
@@ -103,14 +114,18 @@ Les séries de données sont distinctes uniquement lorsqu’elles représentent 
 mesures ou catégories différentes. Elles ne recyclent ni le rouge de marque ni
 le rouge danger simplement pour décorer un graphique.
 
+Une part de donut ou une aire n’est jamais du texte : la palette data est donc
+franche en clair comme en sombre, les six séries partageant la même luminosité
+pour rester distinguables entre elles.
+
 | Série | Token clair | Fonction |
 |---|---:|---|
-| 1 | `--chart-1` `#2563EB` | première série / revenu HT |
-| 2 | `--chart-2` `#0F766E` | deuxième série / catégorie distincte |
-| 3 | `--chart-3` `#3F7D4A` | troisième série / catégorie distincte |
-| 4 | `--chart-4` `#B7791F` | quatrième série / catégorie distincte |
-| 5 | `--chart-5` `#7C3AED` | cinquième série / TVA ou catégorie distincte |
-| 6 | `--chart-6` `#64748B` | sixième série / catégorie distincte |
+| 1 | `--chart-1` `#2F6BED` | première série / revenu HT |
+| 2 | `--chart-2` `#0FA196` | deuxième série / catégorie distincte |
+| 3 | `--chart-3` `#16A34A` | troisième série / catégorie distincte |
+| 4 | `--chart-4` `#F0A118` | quatrième série / catégorie distincte |
+| 5 | `--chart-5` `#8B5CF6` | cinquième série / TVA ou catégorie distincte |
+| 6 | `--chart-6` `#94A3B8` | sixième série / catégorie distincte |
 | Positif | `--chart-positive` | tendance positive = vert succès |
 | Négatif | `--chart-negative` | tendance négative = rouge danger |
 

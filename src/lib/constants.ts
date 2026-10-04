@@ -12,12 +12,15 @@
 // fond teinté + texte coloré + filet discret. Jamais de bloc saturé,
 // jamais la couleur seule (toujours pastille + texte).
 
+// `dot` = pastille de couleur (repère graphique, jamais du texte) : elle
+// utilise la variante `-strong` de la famille, vive en thème clair et
+// strictement identique à la couleur de base en thème sombre.
 export const VEHICLE_STATUS = {
-  available: { label: "Disponible", color: "tone-success", dot: "bg-success" },
-  rented: { label: "Loué", color: "tone-info", dot: "bg-info" },
-  maintenance: { label: "En maintenance", color: "tone-warning", dot: "bg-warning" },
-  reserved: { label: "Réservé", color: "tone-info", dot: "bg-info" },
-  out_of_service: { label: "Hors service", color: "tone-danger", dot: "bg-danger" },
+  available: { label: "Disponible", color: "tone-success", dot: "bg-success-strong" },
+  rented: { label: "Loué", color: "tone-info", dot: "bg-info-strong" },
+  maintenance: { label: "En maintenance", color: "tone-warning", dot: "bg-warning-strong" },
+  reserved: { label: "Réservé", color: "tone-info", dot: "bg-info-strong" },
+  out_of_service: { label: "Hors service", color: "tone-danger", dot: "bg-destructive-strong" },
 } as const;
 
 export const RESERVATION_STATUS = {
