@@ -7,17 +7,17 @@
    AHMED RED CARS — SYSTÈME VISUEL PROPRIÉTAIRE
    ------------------------------------------------------------
    Direction artistique : « Premium bright automotive SaaS ».
-   Blanc chaud comme base, surfaces secondaires très claires, graphite
+   Gris perle comme base, surfaces secondaires très claires, graphite
    pour la structure et la typographie, rouge automotive comme signature
    rare, couleurs sémantiques et data nettes et modernes.
 
    Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND CHAUD    `--paper`        (#F4F2F1) → fond général
+   1. FOND          `--paper`        (#EFEDF2) → fond général
    2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
-   3. SECONDAIRE    `--paper-deep`   (#F4F2F1) → champs, zones secondaires
-   4. BORDURE       `--border`       (#E9E6E4) → séparateurs et contours
-   5. TEXTE         `--ink`          (#26211F) → titres et données clés
-   6. MARQUE        `--brand`        (#AD302C) → CTA, actif, identité seulement
+   3. SECONDAIRE    `--paper-deep`   (#F8F7FA) → champs, zones secondaires
+   4. BORDURE       `--border`       (#DDDCE1) → séparateurs et contours
+   5. TEXTE         `--ink`          (#17171A) → titres et données clés
+   6. MARQUE        `--brand`        (#B5122B) → CTA, actif, identité seulement
 
    Principes fonctionnels :
    - Le rouge de marque ne véhicule jamais un statut d'erreur.
@@ -211,23 +211,21 @@
   /* ════════════════════════════════════════════════════════════
      1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
      ------------------------------------------------------------
-     Gris légèrement teintés vers le rouge de marque (#AD302C) :
-     chaque niveau porte une pointe de chaleur, exactement comme la
-     grise « slate » de Stripe penche vers son bleu. Aucun noir pur
-     (#000) : le niveau le plus foncé est #26211F.
-     Contraste sur le canevas #F4F2F1 (WCAG) :
-       600 → 4.53:1 · 700 → 6.82:1 · 800 → 10.96:1 · 900 → 14.26:1
+     Gris perle légèrement teintés, sans noir pur : le niveau le plus
+     foncé est #17171A. La hiérarchie reste portée par cinq tokens
+     sémantiques (`--text-title` à `--text-disabled`) plutôt que par des
+     utilitaires de gris écrits dans les composants.
      ════════════════════════════════════════════════════════════ */
-  --neutral-50:  #faf9f8; /* surface très subtile, proche du blanc */
-  --neutral-100: #f4f2f1; /* canevas (60 %), surfaces secondaires, hover doux */
-  --neutral-200: #e9e6e4; /* bordures, séparateurs */
-  --neutral-300: #d9d4d1; /* bordures de contrôle, contours de saisie */
-  --neutral-400: #c6bfbc; /* texte désactivé, icônes inertes */
-  --neutral-500: #a39b98; /* placeholders, détails de 3ᵉ niveau */
-  --neutral-600: #756d6a; /* texte atténué — AA sur blanc ET sur le canevas */
-  --neutral-700: #5a5250; /* sous-titres, libellés */
-  --neutral-800: #3a3432; /* texte courant */
-  --neutral-900: #26211f; /* titres, chiffres clés — jamais #000 */
+  --neutral-50:  #fcfbfd; /* surface très subtile, proche du blanc */
+  --neutral-100: #efedf2; /* canevas (60 %), gris légèrement violacé */
+  --neutral-200: #dddce1; /* bordures, séparateurs */
+  --neutral-300: #cbc9d0; /* bordures de contrôle, contours de saisie */
+  --neutral-400: #aaa7b0; /* texte désactivé, icônes inertes */
+  --neutral-500: #85828b; /* placeholders, détails de 3ᵉ niveau */
+  --neutral-600: #69676d; /* texte atténué — AA sur blanc ET sur le canevas */
+  --neutral-700: #4f4d53; /* sous-titres, libellés */
+  --neutral-800: #302f33; /* texte courant */
+  --neutral-900: #17171a; /* titres, chiffres clés — jamais #000 */
 
   /* ════════════════════════════════════════════════════════════
      2. MARQUE — 5 nuances issues du rouge du site public #AD302C
@@ -235,11 +233,11 @@
      Unique couleur d'accent de l'interface (les 10 % de la règle
      60-30-10). Jamais utilisée pour signifier une erreur.
      ════════════════════════════════════════════════════════════ */
-  --brand-bg:     #fcf2f0; /* fond léger : nav active, pastille de marque */
-  --brand-hover:  #9a2724; /* survol d'un aplat de marque */
-  --brand-base:   #ad302c; /* normal : CTA, liseré actif, identité */
-  --brand-active: #7e1f1d; /* pression / état actif */
-  --brand-text:   #96241f; /* texte et icônes de marque — 8.2:1 sur blanc */
+  --brand-bg:     #fbeff1; /* fond léger : nav active, pastille de marque */
+  --brand-hover:  #981024; /* survol d'un aplat de marque */
+  --brand-base:   #b5122b; /* normal : CTA, liseré actif, identité */
+  --brand-active: #7f0d1e; /* pression / état actif */
+  --brand-text:   #981024; /* texte et icônes de marque */
 
   /* ════════════════════════════════════════════════════════════
      3. TEXTE — 5 niveaux de hiérarchie
@@ -251,14 +249,14 @@
   --text-disabled: var(--neutral-400); /* champs et actions inactifs */
 
   /* Typographie — alias historiques branchés sur l'échelle ci-dessus */
-  --ink: var(--text-title);      /* niveau 1 : titres, chiffres, texte principal */
+  --ink: #17171A;                /* niveau 1 : titres, chiffres, texte principal */
   --ink-soft: var(--text-body);  /* niveau 2 : sous-titres / données secondaires */
   --ink-mute: var(--text-subtitle); /* niveau 3 : paragraphes, libellés */
 
   /* Surfaces — canevas n100 à 60 %, cartes blanches à 30 % */
-  --paper: var(--neutral-100);    /* fond général : contraste 1.12:1 avec les cartes */
-  --paper-raised: #ffffff;        /* cartes, en-tête, modales, popovers */
-  --paper-deep: var(--neutral-100); /* sections secondaires */
+  --paper: #EFEDF2;               /* fond général */
+  --paper-raised: #FFFFFF;        /* cartes, en-tête, modales, popovers */
+  --paper-deep: #F8F7FA;          /* sections secondaires */
 
   /* Alias historiques — tous reliés aux surfaces canoniques */
   --ivory: var(--paper-deep);
@@ -270,7 +268,7 @@
   /* ── Marque : alias historiques branchés sur l'échelle (§2) ──
      Réservée aux boutons principaux, à l'onglet actif, aux badges de
      marque et au logo. Jamais en grand aplat, jamais orangé. */
-  --brand: var(--brand-base);
+  --brand: #B5122B;
   --brand-deep: var(--brand-active);
   --brand-foreground: #ffffff;
   --brand-soft: var(--brand-bg);
@@ -290,12 +288,12 @@
   --secondary: var(--paper-deep);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-deep);
-  --muted-foreground: var(--text-faint);
+  --muted-foreground: #69676D;
   --accent: var(--paper-deep);
   --accent-foreground: var(--ink);
 
   /* Lignes — cheveu 1 px issu de l'échelle de neutres */
-  --border: var(--neutral-200);
+  --border: #DDDCE1;
   --input: var(--neutral-300);
   --ring: var(--brand);
 
@@ -680,6 +678,11 @@
      héritée du contexte. La propriété CSS prime sur l'attribut
      `stroke-width` émis par lucide : un seul point de réglage. */
   svg.lucide {
+    /* Lucide dessine ses pictogrammes avec le texte courant : les classes
+       text-* du menu et des pastilles restent donc l'unique source couleur. */
+    color: inherit;
+    fill: none;
+    stroke: currentColor;
     stroke-width: 1.75;
     stroke-linecap: round;
     stroke-linejoin: round;

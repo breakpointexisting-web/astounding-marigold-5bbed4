@@ -81,12 +81,12 @@ function PublicSiteBrand({ compact = false }: { compact?: boolean }) {
         <path
           d="M3 35 17.5 5 32 35M9 24h17"
           stroke="currentColor"
-          strokeWidth="1.55"
+          strokeWidth="1.75"
         />
         <path
           d="M17.5 21v7m0 4v5"
           stroke="currentColor"
-          strokeWidth="2.5"
+          strokeWidth="2"
           className="login-brand-line"
         />
       </svg>

@@ -1,64 +1,89 @@
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
 
+/**
+ * Configuration de compatibilité Tailwind.
+ *
+ * Le projet utilise Tailwind v4 et déclare ses tokens dans le bloc
+ * `@theme inline` de globals.css. Les couleurs restent aussi exposées ici
+ * pour les outils qui lisent encore tailwind.config.ts (IDE, tests, plugins).
+ * Les variables contiennent des couleurs CSS complètes (hex/var/color-mix),
+ * elles ne doivent donc surtout pas être enveloppées dans `hsl(...)`.
+ */
+const cssVar = (name: string) => `var(--${name})`;
+
 const config: Config = {
-    darkMode: "class",
-    content: [
-    "./pages/**/*.{js,ts,jsx,tsx,mdx}",
-    "./components/**/*.{js,ts,jsx,tsx,mdx}",
-    "./app/**/*.{js,ts,jsx,tsx,mdx}",
+  darkMode: "class",
+  content: [
+    "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
-  	extend: {
-  		colors: {
-  			background: 'hsl(var(--background))',
-  			foreground: 'hsl(var(--foreground))',
-  			card: {
-  				DEFAULT: 'hsl(var(--card))',
-  				foreground: 'hsl(var(--card-foreground))'
-  			},
-  			popover: {
-  				DEFAULT: 'hsl(var(--popover))',
-  				foreground: 'hsl(var(--popover-foreground))'
-  			},
-  			primary: {
-  				DEFAULT: 'hsl(var(--primary))',
-  				foreground: 'hsl(var(--primary-foreground))'
-  			},
-  			secondary: {
-  				DEFAULT: 'hsl(var(--secondary))',
-  				foreground: 'hsl(var(--secondary-foreground))'
-  			},
-  			muted: {
-  				DEFAULT: 'hsl(var(--muted))',
-  				foreground: 'hsl(var(--muted-foreground))'
-  			},
-  			accent: {
-  				DEFAULT: 'hsl(var(--accent))',
-  				foreground: 'hsl(var(--accent-foreground))'
-  			},
-  			destructive: {
-  				DEFAULT: 'hsl(var(--destructive))',
-  				foreground: 'hsl(var(--destructive-foreground))'
-  			},
-  			border: 'hsl(var(--border))',
-  			input: 'hsl(var(--input))',
-  			ring: 'hsl(var(--ring))',
-  			chart: {
-  				'1': 'hsl(var(--chart-1))',
-  				'2': 'hsl(var(--chart-2))',
-  				'3': 'hsl(var(--chart-3))',
-  				'4': 'hsl(var(--chart-4))',
-  				'5': 'hsl(var(--chart-5))'
-  			}
-  		},
-  		borderRadius: {
-  			lg: 'var(--radius)',
-  			md: 'calc(var(--radius) - 2px)',
-  			sm: 'calc(var(--radius) - 4px)'
-  		}
-  	}
+    extend: {
+      colors: {
+        background: cssVar("background"),
+        foreground: cssVar("foreground"),
+        card: {
+          DEFAULT: cssVar("card"),
+          foreground: cssVar("card-foreground"),
+        },
+        popover: {
+          DEFAULT: cssVar("popover"),
+          foreground: cssVar("popover-foreground"),
+        },
+        primary: {
+          DEFAULT: cssVar("primary"),
+          foreground: cssVar("primary-foreground"),
+        },
+        secondary: {
+          DEFAULT: cssVar("secondary"),
+          foreground: cssVar("secondary-foreground"),
+        },
+        muted: {
+          DEFAULT: cssVar("muted"),
+          foreground: cssVar("muted-foreground"),
+        },
+        accent: {
+          DEFAULT: cssVar("accent"),
+          foreground: cssVar("accent-foreground"),
+        },
+        destructive: {
+          DEFAULT: cssVar("destructive"),
+          foreground: cssVar("destructive-foreground"),
+        },
+        border: cssVar("border"),
+        input: cssVar("input"),
+        ring: cssVar("ring"),
+        brand: {
+          DEFAULT: cssVar("brand"),
+          text: cssVar("brand-text"),
+          bg: cssVar("brand-bg"),
+        },
+        text: {
+          title: cssVar("text-title"),
+          subtitle: cssVar("text-subtitle"),
+          body: cssVar("text-body"),
+          faint: cssVar("text-faint"),
+          disabled: cssVar("text-disabled"),
+        },
+        chart: {
+          "1": cssVar("chart-1"),
+          "2": cssVar("chart-2"),
+          "3": cssVar("chart-3"),
+          "4": cssVar("chart-4"),
+          "5": cssVar("chart-5"),
+          "6": cssVar("chart-6"),
+        },
+      },
+      borderRadius: {
+        lg: "var(--radius)",
+        md: "calc(var(--radius) - 2px)",
+        sm: "calc(var(--radius) - 4px)",
+      },
+    },
   },
   plugins: [tailwindcssAnimate],
 };
+
 export default config;
