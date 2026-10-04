@@ -12,11 +12,11 @@
    rare, couleurs sémantiques et data nettes et modernes.
 
    Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND CHAUD    `--paper`        (#FAF9F6) → fond général
+   1. FOND CHAUD    `--paper`        (#F4F2F1) → fond général
    2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
-   3. SECONDAIRE    `--paper-deep`   (#F3F0EA) → champs, zones secondaires
-   4. BORDURE       `--border`       (#E5E3E0) → séparateurs et contours
-   5. TEXTE         `--ink`          (#171717) → titres et données clés
+   3. SECONDAIRE    `--paper-deep`   (#F4F2F1) → champs, zones secondaires
+   4. BORDURE       `--border`       (#E9E6E4) → séparateurs et contours
+   5. TEXTE         `--ink`          (#26211F) → titres et données clés
    6. MARQUE        `--brand`        (#AD302C) → CTA, actif, identité seulement
 
    Principes fonctionnels :
@@ -215,16 +215,16 @@
      chaque niveau porte une pointe de chaleur, exactement comme la
      grise « slate » de Stripe penche vers son bleu. Aucun noir pur
      (#000) : le niveau le plus foncé est #26211F.
-     Contraste sur blanc (WCAG) :
-       600 → 5.06:1 · 700 → 7.62:1 · 800 → 12.2:1 · 900 → 15.9:1
+     Contraste sur le canevas #F4F2F1 (WCAG) :
+       600 → 4.53:1 · 700 → 6.82:1 · 800 → 10.96:1 · 900 → 14.26:1
      ════════════════════════════════════════════════════════════ */
-  --neutral-50:  #fbfaf9; /* fond d'application (60 %) */
-  --neutral-100: #f6f4f3; /* surfaces secondaires, champs, hover doux */
-  --neutral-200: #edeae8; /* bordures, séparateurs */
-  --neutral-300: #e0dbd9; /* bordures de contrôle, contours de saisie */
+  --neutral-50:  #faf9f8; /* surface très subtile, proche du blanc */
+  --neutral-100: #f4f2f1; /* canevas (60 %), surfaces secondaires, hover doux */
+  --neutral-200: #e9e6e4; /* bordures, séparateurs */
+  --neutral-300: #d9d4d1; /* bordures de contrôle, contours de saisie */
   --neutral-400: #c6bfbc; /* texte désactivé, icônes inertes */
   --neutral-500: #a39b98; /* placeholders, détails de 3ᵉ niveau */
-  --neutral-600: #756d6a; /* texte atténué — AA sur blanc ET sur 50/100 */
+  --neutral-600: #756d6a; /* texte atténué — AA sur blanc ET sur le canevas */
   --neutral-700: #5a5250; /* sous-titres, libellés */
   --neutral-800: #3a3432; /* texte courant */
   --neutral-900: #26211f; /* titres, chiffres clés — jamais #000 */
@@ -255,9 +255,9 @@
   --ink-soft: var(--text-body);  /* niveau 2 : sous-titres / données secondaires */
   --ink-mute: var(--text-subtitle); /* niveau 3 : paragraphes, libellés */
 
-  /* Surfaces — 60 % neutre clair, 30 % blanc des cartes */
-  --paper: var(--neutral-50);     /* fond général */
-  --paper-raised: #ffffff;        /* cartes, modales, popovers */
+  /* Surfaces — canevas n100 à 60 %, cartes blanches à 30 % */
+  --paper: var(--neutral-100);    /* fond général : contraste 1.12:1 avec les cartes */
+  --paper-raised: #ffffff;        /* cartes, en-tête, modales, popovers */
   --paper-deep: var(--neutral-100); /* sections secondaires */
 
   /* Alias historiques — tous reliés aux surfaces canoniques */
@@ -305,15 +305,15 @@
      servait aussi de remplissage : pastilles, icônes et graphiques
      tombaient dans des tons kaki / marine / brun, d'où l'impression de
      palette terne. Chaque famille expose donc maintenant :
-       • `--X`        teinte TEXTE : ≥ 4.5:1 sur blanc ET sur son fond
-                      teinté (AA), mais nettement plus colorée qu'avant ;
+       • `--X`        teinte TEXTE : ≥ 4.5:1 sur blanc, sur le canevas
+                      ET sur son fond teinté (AA), plus colorée qu'avant ;
        • `--X-strong` teinte GRAPHIQUE vive (pastilles, jauges, donuts,
                       icônes posées sur un fond teinté) ;
        • `--X-tint`   fond teinté, chromatique et non plus grisé.
      En sombre, `--X-strong` renvoie simplement à `--X` : le thème sombre
      reste strictement identique. */
   /* ── 4. SÉMANTIQUE — 4 familles × (fond clair · texte foncé · bordure)
-     Chaque couleur de texte est AA (≥ 4.5:1) sur blanc ET sur son
+     Chaque texte est AA (≥ 4.5:1) sur blanc, sur le canevas ET sur son
      propre fond teinté. Ces couleurs servent uniquement aux statuts :
      le rouge de marque reste le seul accent d'interface. */
   --success-bg: #e8f6ef;     /* fond clair */
@@ -362,8 +362,8 @@
   /* Administratif / obligatoire — violet */
   --admin: var(--violet);
 
-  /* Navigation — panneau clair, séparé par un cheveu */
-  --sidebar: var(--paper-raised);
+  /* Navigation — même ton que le canevas, séparée par un cheveu */
+  --sidebar: var(--paper);
   --sidebar-foreground: var(--muted-foreground);
   --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: #ffffff;
@@ -421,12 +421,20 @@
     0 4px 12px -4px color-mix(in srgb, var(--ink) 8%, transparent);
   --shadow-card-hover: 0 8px 24px -12px color-mix(in srgb, var(--ink) 16%, transparent);
 
-  /* Ombres — quasi nulles : le contraste vient des bordures 1 px */
-  --shadow-2xs: 0 1px 2px 0 color-mix(in srgb, var(--ink) 3%, transparent);
-  --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--ink) 3%, transparent);
-  --shadow-sm: 0 1px 2px 0 color-mix(in srgb, var(--ink) 4%, transparent);
-  --shadow-md: 0 2px 8px -2px color-mix(in srgb, var(--ink) 6%, transparent);
-  --shadow-lg: 0 8px 24px -10px color-mix(in srgb, var(--ink) 10%, transparent);
+  /* Ombres claires — de xs à lg, deux couches courtes détachent les surfaces sans halo */
+  --shadow-2xs: 0 1px 2px 0 color-mix(in srgb, var(--ink) 4%, transparent);
+  --shadow-xs:
+    0 1px 2px 0 color-mix(in srgb, var(--ink) 5%, transparent),
+    0 1px 3px -1px color-mix(in srgb, var(--ink) 7%, transparent);
+  --shadow-sm:
+    0 1px 2px 0 color-mix(in srgb, var(--ink) 6%, transparent),
+    0 2px 5px -2px color-mix(in srgb, var(--ink) 10%, transparent);
+  --shadow-md:
+    0 2px 4px -1px color-mix(in srgb, var(--ink) 7%, transparent),
+    0 6px 12px -6px color-mix(in srgb, var(--ink) 12%, transparent);
+  --shadow-lg:
+    0 4px 8px -2px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 12px 24px -10px color-mix(in srgb, var(--ink) 14%, transparent);
 }
 
 /* ============================================================

@@ -19,46 +19,49 @@ teintée vers le rouge de marque** (comme le « slate » de Stripe penche vers s
 bleu). Le niveau le plus foncé est `#26211F` : **aucun noir pur (#000)** dans
 l’interface.
 
-| Token | Valeur | Contraste / blanc | Usage |
-|---|---:|---:|---|
-| `--neutral-50` | `#FBFAF9` | 1.04 | fond d’application (les 60 %) |
-| `--neutral-100` | `#F6F4F3` | 1.10 | surfaces secondaires, champs, hover doux |
-| `--neutral-200` | `#EDEAE8` | 1.20 | bordures, séparateurs |
-| `--neutral-300` | `#E0DBD9` | 1.37 | contours de saisie, bordure de survol |
-| `--neutral-400` | `#C6BFBC` | 1.81 | texte désactivé, grandes icônes d’état vide |
-| `--neutral-500` | `#A39B98` | 2.73 | placeholders graphiques, icônes de détail |
-| `--neutral-600` | `#756D6A` | **5.06** | texte atténué — AA sur blanc **et** sur 50/100 |
-| `--neutral-700` | `#5A5250` | **7.62** | sous-titres, libellés |
-| `--neutral-800` | `#3A3432` | **12.2** | texte courant |
-| `--neutral-900` | `#26211F` | **15.9** | titres, chiffres clés |
+| Token | Valeur | Contraste / blanc | Contraste / canevas | Usage |
+|---|---:|---:|---:|---|
+| `--neutral-50` | `#FAF9F8` | 1.05 | 1.06 | surface très subtile, proche du blanc |
+| `--neutral-100` | `#F4F2F1` | 1.12 | 1.00 | canevas (les 60 %), surfaces secondaires, hover doux |
+| `--neutral-200` | `#E9E6E4` | 1.24 | 1.11 | bordures, séparateurs |
+| `--neutral-300` | `#D9D4D1` | 1.47 | 1.32 | contours de saisie, bordure de survol |
+| `--neutral-400` | `#C6BFBC` | 1.81 | 1.63 | texte désactivé, grandes icônes d’état vide |
+| `--neutral-500` | `#A39B98` | 2.73 | 2.44 | placeholders graphiques, icônes de détail |
+| `--neutral-600` | `#756D6A` | **5.06** | **4.53** | texte atténué — AA sur blanc **et** sur le canevas |
+| `--neutral-700` | `#5A5250` | **7.62** | **6.82** | sous-titres, libellés |
+| `--neutral-800` | `#3A3432` | **12.23** | **10.96** | texte courant |
+| `--neutral-900` | `#26211F` | **15.91** | **14.26** | titres, chiffres clés |
 
 ### 1.2 Surfaces (règle 60-30-10)
 
 | Rôle | Token | Valeur claire | Part |
 |---|---|---:|---|
-| Background général | `--background` / `--paper` | `--neutral-50` `#FBFAF9` | **60 %** neutre |
-| Carte principale | `--card` / `--paper-raised` | `#FFFFFF` | **30 %** blanc |
-| Surface secondaire | `--surface-secondary` / `--paper-deep` | `--neutral-100` `#F6F4F3` | support |
-| Bordure | `--border` | `--neutral-200` `#EDEAE8` | filet 1 px |
-| Contour de saisie | `--input` | `--neutral-300` `#E0DBD9` | contrôles |
+| Background général | `--background` / `--paper` | `--neutral-100` `#F4F2F1` | **60 %** neutre |
+| Barre latérale | `--sidebar` | `--paper` `#F4F2F1` | continuité du canevas |
+| Carte principale / en-tête | `--card` / `--paper-raised` | `#FFFFFF` | **30 %** blanc |
+| Surface secondaire | `--surface-secondary` / `--paper-deep` | `--neutral-100` `#F4F2F1` | support |
+| Bordure | `--border` | `--neutral-200` `#E9E6E4` | filet 1 px |
+| Contour de saisie | `--input` | `--neutral-300` `#D9D4D1` | contrôles |
 | Voile de modale | `--overlay` | `--neutral-900` à 55 % | jamais `#000` |
 
 ### 1.3 Hiérarchie de texte — 5 niveaux
 
-| Rôle | Token | Valeur | Contraste |
-|---|---|---:|---:|
-| Titre | `--text-title` | `--neutral-900` | 15.9:1 |
-| Sous-titre | `--text-subtitle` | `--neutral-700` | 7.6:1 |
-| Texte normal | `--text-body` | `--neutral-800` | 12.2:1 |
-| Texte atténué | `--text-faint` | `--neutral-600` | 5.1:1 |
-| Désactivé | `--text-disabled` | `--neutral-400` | décoratif |
+| Rôle | Token | Valeur | Contraste / blanc | Contraste / canevas |
+|---|---|---:|---:|---:|
+| Titre | `--text-title` | `--neutral-900` | 15.91:1 | 14.26:1 |
+| Sous-titre | `--text-subtitle` | `--neutral-700` | 7.62:1 | 6.82:1 |
+| Texte normal | `--text-body` | `--neutral-800` | 12.23:1 | 10.96:1 |
+| Texte atténué | `--text-faint` | `--neutral-600` | 5.06:1 | **4.53:1** |
+| Désactivé | `--text-disabled` | `--neutral-400` | décoratif | décoratif |
 
 Les alias historiques `--ink`, `--ink-soft`, `--ink-mute` et
 `--muted-foreground` pointent désormais vers ces cinq niveaux.
 
-La profondeur provient de la juxtaposition du fond neutre et des cartes
-blanches, pas d’ombres lourdes. Les ombres, focus, états hover et surfaces de
-saisie sont aussi définis par tokens dans `globals.css`.
+La profondeur provient d’abord de la juxtaposition du canevas `#F4F2F1` et des
+cartes blanches (contraste de surface **1.12:1**). Les cartes emploient ensuite
+`shadow-sm`, composé de deux couches courtes plutôt que d’un halo lourd ; le
+thème sombre conserve son élévation historique. Les ombres, focus, états hover
+et surfaces de saisie sont définis par tokens dans `globals.css`.
 
 ---
 
@@ -101,14 +104,15 @@ vivant que le thème sombre sans perdre en lisibilité :
 ### 3.1 Trio canonique fond / texte / bordure
 
 Chaque famille sémantique expose un trio explicite. Les couleurs de texte sont
-AA (≥ 4.5:1) **sur blanc et sur leur propre fond teinté**.
+AA (≥ 4.5:1) **sur blanc, sur le canevas `#F4F2F1` et sur leur propre fond
+teinté**.
 
-| Famille | Fond clair | Texte foncé | Bordure | AA / blanc | AA / fond |
-|---|---:|---:|---:|---:|---:|
-| Succès | `--success-bg` `#E8F6EF` | `--success-text` `#0A7D4E` | `--success-border` `#B9E2CD` | 5.18 | 4.65 |
-| Alerte | `--warning-bg` `#FDF2E2` | `--warning-text` `#9A5B06` | `--warning-border` `#F2D9AB` | 5.42 | 4.90 |
-| Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C2271C` | `--danger-border` `#F5C7C1` | 5.83 | 5.13 |
-| Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 5.92 |
+| Famille | Fond clair | Texte foncé | Bordure | AA / blanc | AA / canevas | AA / fond |
+|---|---:|---:|---:|---:|---:|---:|
+| Succès | `--success-bg` `#E8F6EF` | `--success-text` `#0A7D4E` | `--success-border` `#B9E2CD` | 5.18 | 4.64 | 4.65 |
+| Alerte | `--warning-bg` `#FDF2E2` | `--warning-text` `#9A5B06` | `--warning-border` `#F2D9AB` | 5.42 | 4.86 | 4.90 |
+| Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C2271C` | `--danger-border` `#F5C7C1` | 5.83 | 5.23 | 5.13 |
+| Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 6.01 | 5.92 |
 
 Ces quatre familles servent **uniquement aux statuts**. Le rouge de marque n’est
 jamais un statut, et un statut n’est jamais la couleur de marque.
