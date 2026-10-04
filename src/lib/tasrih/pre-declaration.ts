@@ -95,14 +95,14 @@ export const PRE_DECLARATION_STATUS_LABELS_AR: Record<PreDeclarationStatus, stri
  * Couleurs du design system existant (mêmes tokens que les infractions).
  * Sémantique retenue pour le portail :
  *   bleu   « À déclarer »               — information, rien n'est encore parti
- *   orange « En attente de transmission » — action en cours, à surveiller
+ *   ambre « En attente de transmission » — action en cours, à surveiller
  *   vert   « Active »                    — la période est réellement couverte
  *   rouge  « Rejetée »                   — anomalie à corriger
  *   gris   « Clôturée » / « Annulée »    — dossier sans suite
  */
 export const PRE_DECLARATION_STATUS_COLORS: Record<PreDeclarationStatus, string> = {
   A_DECLARER: "bg-info/10 text-info",
-  EN_ATTENTE_TRANSMISSION: "bg-warning/15 text-warning",
+  EN_ATTENTE_TRANSMISSION: "bg-warning-bg dark:bg-warning/15 text-warning",
   ACTIVE: "bg-success/10 text-success",
   REJETEE: "bg-destructive/15 text-destructive",
   CLOTUREE: "bg-muted text-muted-foreground",

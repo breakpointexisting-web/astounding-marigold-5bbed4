@@ -449,7 +449,7 @@ export function TasrihDocumentsSection({
   return (
     <div className="space-y-3" dir={ar ? "rtl" : "ltr"}>
       {/* ===== Pièces obligatoires (checklist) ===== */}
-      <Card className={cn("p-4", checklist.complete ? "border-success/30" : "border-warning/40 bg-warning/5")}>
+      <Card className={cn("p-4", checklist.complete ? "border-success/30" : "border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/5")}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="h-eyebrow flex items-center gap-1.5">
             <FileCheck2 className="h-3.5 w-3.5" />
@@ -461,7 +461,7 @@ export function TasrihDocumentsSection({
               {ar ? "مكتمل" : "Complet"}
             </span>
           ) : (
-            <span className="status-chip h-badge bg-warning/15 text-warning">
+            <span className="status-chip h-badge bg-warning-bg dark:bg-warning/15 text-warning">
               <AlertTriangle className="h-3 w-3" />
               {ar ? `${checklist.missing.length} وثيقة ناقصة` : `${checklist.missing.length} pièce(s) manquante(s)`}
             </span>
@@ -683,7 +683,7 @@ export function TasrihDocumentsSection({
           </p>
 
           {bundleWarning ? (
-            <div className="mb-3 rounded-lg border border-warning/40 bg-warning/10 p-3">
+            <div className="mb-3 rounded-lg border border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/10 p-3">
               <p className="h-data-2 flex items-start gap-2 text-warning">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
                 {ar

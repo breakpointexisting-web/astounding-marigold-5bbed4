@@ -332,7 +332,7 @@ export function TasrihVehiclesView() {
       </div>
 
       {/* Avertissement : formats de plaque actuels = données de test */}
-      <p className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-xs text-warning">
+      <p className="flex items-start gap-2 rounded-lg border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-3 text-xs text-warning">
         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
@@ -378,7 +378,7 @@ export function TasrihVehiclesView() {
         <StatusCountChip
           label={ar ? "غير مكتملة" : "Incomplets"}
           count={data?.counts.incomplete ?? 0}
-          colorClass="bg-warning/15 text-warning"
+          colorClass="bg-warning-bg dark:bg-warning/15 text-warning"
           active={completenessFilter === "incomplete"}
           onClick={() =>
             setCompletenessFilter(completenessFilter === "incomplete" ? "all" : "incomplete")
@@ -663,7 +663,7 @@ export function TasrihVehiclesView() {
                   {exportable.map((v) => (
                     <label
                       key={v.id}
-                      className="flex cursor-pointer items-center gap-2 rounded-md p-1.5 text-sm transition-colors hover:bg-muted/50"
+                      className="flex cursor-pointer items-center gap-2 rounded-md p-1.5 text-sm transition-colors hover:bg-surface-hover dark:hover:bg-muted/50"
                     >
                       <Checkbox
                         checked={selected.has(v.id)}
@@ -714,11 +714,11 @@ export function TasrihVehiclesView() {
                 <p className="flex items-center gap-2 text-sm font-medium">
                   <AlertTriangle className="h-4 w-4 text-warning" />
                   {ar ? "مركبات مستبعدة" : "Véhicules exclus"}
-                  <span className="rounded-full bg-warning/15 px-2 text-xs text-warning tabular-nums">
+                  <span className="rounded-full bg-warning-bg dark:bg-warning/15 px-2 text-xs text-warning tabular-nums">
                     {excluded.length}
                   </span>
                 </p>
-                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg border border-warning/30 bg-warning/5 p-2">
+                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/5 p-2">
                   {excluded.map((v) => (
                     <div key={v.id} className="rounded-md p-1.5 text-xs">
                       <p className="font-medium">
@@ -792,7 +792,7 @@ function CompletenessBadge({
     .join(" · ");
   return (
     <span
-      className="inline-flex w-fit items-start gap-1.5 rounded-full bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning"
+      className="inline-flex w-fit items-start gap-1.5 rounded-full bg-warning-bg dark:bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning"
       title={fields}
     >
       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />

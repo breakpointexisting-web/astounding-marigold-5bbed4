@@ -8,7 +8,7 @@
  * - Section « Nécessite votre attention » en deux groupes :
  *     « Déjà en cours »    (rouge)  — la location a commencé, aucune
  *                                     déclaration Active ne la couvre ;
- *     « Commence bientôt » (orange) — départ dans la fenêtre paramétrable.
+ *     « Commence bientôt » (ambre) — départ dans la fenêtre paramétrable.
  *   Les réservations annulées, terminées ou non honorées sont ignorées.
  * - Liste des déclarations : cartes sur mobile, tableau sur ordinateur.
  *
@@ -171,7 +171,7 @@ function AttentionCard({
         "flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
         danger
           ? "border-destructive/30 bg-destructive/5"
-          : "border-warning/30 bg-warning/5"
+          : "border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/5"
       )}
     >
       <div className="min-w-0">
@@ -190,7 +190,7 @@ function AttentionCard({
           "w-full shrink-0 gap-1.5 sm:w-auto",
           danger
             ? "border-destructive/30 text-destructive hover:bg-destructive/10"
-            : "border-warning/30 text-warning hover:bg-warning/10"
+            : "border-warning-border dark:border-warning/30 text-warning hover:bg-warning-bg dark:hover:bg-warning/10"
         )}
       >
         <ShieldAlert className="h-3.5 w-3.5" />
@@ -234,7 +234,7 @@ function AttentionGroup({
           <span
             className={cn(
               "rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
-              danger ? "bg-destructive/15" : "bg-warning/15"
+              danger ? "bg-destructive/15" : "bg-warning-bg dark:bg-warning/15"
             )}
           >
             {items.length}
@@ -354,7 +354,7 @@ export function TasrihDeclarationsView() {
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <AlertTriangle className="h-4 w-4 text-warning" />
           {ar ? "يتطلب انتباهكم" : "Nécessite votre attention"}
-          <span className="rounded-full bg-warning/15 px-2 py-0.5 text-xs text-warning">{attentionCount}</span>
+          <span className="rounded-full bg-warning-bg dark:bg-warning/15 px-2 py-0.5 text-xs text-warning">{attentionCount}</span>
         </h3>
         <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
           <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
@@ -465,7 +465,7 @@ export function TasrihDeclarationsView() {
                           {label(d.status)}
                         </span>
                         {d.periodNeedsUpdate && (
-                          <span className="rounded-full bg-warning/15 px-2 py-0.5 text-[11px] text-warning">
+                          <span className="rounded-full bg-warning-bg dark:bg-warning/15 px-2 py-0.5 text-[11px] text-warning">
                             {ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}
                           </span>
                         )}
@@ -497,7 +497,7 @@ export function TasrihDeclarationsView() {
             {items.map((d) => (
               <Card
                 key={d.id}
-                className="cursor-pointer p-4 transition-colors hover:bg-muted/40"
+                className="cursor-pointer p-4 transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
                 onClick={() => d.reservation && setOpenReservation(d.reservation.id)}
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
@@ -512,7 +512,7 @@ export function TasrihDeclarationsView() {
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     {d.periodNeedsUpdate && (
-                      <span className="rounded-full bg-warning/15 px-2.5 py-1 text-xs text-warning">
+                      <span className="rounded-full bg-warning-bg dark:bg-warning/15 px-2.5 py-1 text-xs text-warning">
                         {ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}
                       </span>
                     )}

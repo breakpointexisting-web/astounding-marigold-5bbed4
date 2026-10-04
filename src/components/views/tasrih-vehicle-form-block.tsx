@@ -233,7 +233,7 @@ export function TasrihVehicleFormBlock({
             "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
             completeness.complete
               ? "bg-success/10 text-success"
-              : "bg-warning/15 text-warning"
+              : "bg-warning-bg dark:bg-warning/15 text-warning"
           )}
         >
           {completeness.complete ? (
@@ -262,7 +262,7 @@ export function TasrihVehicleFormBlock({
       </p>
 
       {/* Avertissement : formats de plaque actuels = données de test */}
-      <p className="flex items-start gap-1.5 rounded-md border border-warning/30 bg-warning/10 p-2 text-[11px] text-warning">
+      <p className="flex items-start gap-1.5 rounded-md border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
         <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
@@ -382,7 +382,7 @@ export function TasrihVehicleFormBlock({
 
       {/* Champs manquants / invalides */}
       {!completeness.complete && (
-        <p className="rounded-md bg-warning/10 p-2 text-[11px] text-warning">
+        <p className="rounded-md bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
           {ar ? "حقول ناقصة أو غير صالحة" : "Champs manquants ou invalides"} :{" "}
           {completeness.missing.map((f) => fieldLabels[f]).join(" · ")}
           {completeness.invalid.map((f) => fieldLabels[f]).length > 0 && " ⚠"}

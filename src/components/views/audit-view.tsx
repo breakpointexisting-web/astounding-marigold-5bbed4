@@ -34,9 +34,9 @@ const ACTION_COLORS: Record<string, string> = {
   delete: "bg-destructive/10 text-destructive",
   login: "bg-brass-soft text-brass",
   logout: "bg-secondary text-muted-foreground",
-  sign: "bg-warning/10 text-warning",
+  sign: "bg-warning-bg dark:bg-warning/10 text-warning",
   backup: "bg-info/10 text-info",
-  status_change: "bg-warning/10 text-warning",
+  status_change: "bg-warning-bg dark:bg-warning/10 text-warning",
   view: "bg-info/10 text-info",
 };
 
@@ -224,7 +224,7 @@ export function AuditView() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: Math.min(idx * 0.02, 0.5) }}
               >
-                <Card className="transition-colors hover:bg-muted/30">
+                <Card className="transition-colors hover:bg-surface-hover dark:hover:bg-muted/30">
                   <CardContent className="flex items-center gap-3 p-3">
                     {/* Icône action */}
                     <div className={cn(

@@ -160,7 +160,7 @@ export function CalendarView() {
             <div className="grid grid-cols-7 gap-1 sm:gap-2">
               {/* Cases vides début */}
               {emptyStart.map((_, i) => (
-                <div key={`empty-${i}`} className="min-h-[60px] sm:min-h-[90px] rounded-lg bg-muted/20" />
+                <div key={`empty-${i}`} className="min-h-[60px] sm:min-h-[90px] rounded-lg bg-surface-hover dark:bg-muted/20" />
               ))}
 
               {/* Jours du mois */}
@@ -237,7 +237,7 @@ export function CalendarView() {
             ) : (
               <div className="space-y-2">
                 {(showAllDayEvents ? selectedDayEvents : selectedDayEvents.slice(0, 3)).map((e) => (
-                  <div key={e.id} className="rounded-lg border border-border/60 p-3 hover:bg-muted/40 transition-colors">
+                  <div key={e.id} className="rounded-lg border border-border/60 p-3 hover:bg-surface-hover dark:hover:bg-muted/40 transition-colors">
                     <div className="flex items-center justify-between gap-2">
                       <p className="h-data-1 truncate">{e.vehicle.brand} {e.vehicle.model}</p>
                       <ReservationStatusBadge status={e.status as keyof typeof RESERVATION_STATUS} />

@@ -129,7 +129,7 @@ export function passwordStrength(password: string): PasswordStrength {
   };
   const tones: Record<1 | 2 | 3 | 4, string> = {
     1: "bg-destructive",
-    2: "bg-warning",
+    2: "bg-warning-strong",
     3: "bg-info",
     4: "bg-success",
   };

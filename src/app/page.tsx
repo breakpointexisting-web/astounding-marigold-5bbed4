@@ -261,8 +261,8 @@ export default function Home() {
                         isActive
                           ? // Actif : texte et icône en rouge de marque sur le fond léger de marque
                             "bg-brand-bg font-semibold text-brand-text"
-                          : // Repos : gris neutre ; survol → rouge de marque sur fond léger
-                            "font-medium text-text-subtitle hover:bg-brand-bg hover:text-brand-text"
+                          : // Repos : neutre ; survol clair → surface hover (sombre conservé)
+                            "font-medium text-text-subtitle hover:bg-surface-hover hover:text-text-title dark:hover:bg-brand-bg dark:hover:text-brand-text"
                       )}
                     >
                       {/* Liseré rouge — marqueur de position, signature de la marque */}
@@ -275,7 +275,7 @@ export default function Home() {
                       <Icon
                         className={cn(
                           "h-[18px] w-[18px] shrink-0 transition-colors",
-                          isActive ? "text-brand-text" : "text-text-faint group-hover:text-brand-text"
+                          isActive ? "text-brand-text" : "text-text-faint group-hover:text-text-subtitle dark:group-hover:text-brand-text"
                         )}
                       />
                       <span className="flex-1 truncate text-start">{t(item.labelKey)}</span>
@@ -332,7 +332,7 @@ export default function Home() {
       <div className="flex min-h-screen flex-1 flex-col overflow-hidden lg:overflow-visible lg:ps-[272px]">
         {/* Top bar — mobile : menu · titre de page · recherche (icône) ·
             cloche · avatar. Desktop : fil d'ariane + recherche + actions. */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card/90 px-3 backdrop-blur-md sm:px-4 lg:px-6">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card px-3 backdrop-blur-md dark:bg-card/90 sm:px-4 lg:px-6">
           <Button
             variant="ghost"
             size="icon"
@@ -358,7 +358,7 @@ export default function Home() {
           <GlobalSearch
             onSelect={handleSearchSelect}
             wrapperClassName="hidden max-w-md flex-1 sm:block lg:ml-4"
-            inputClassName="bg-muted/50"
+            inputClassName="bg-card"
           />
 
           <div className="flex flex-1 items-center justify-end gap-2 md:flex-none">
@@ -444,7 +444,7 @@ export default function Home() {
         </main>
 
         {/* Footer — desktop only */}
-        <footer className="hidden lg:block border-t border-border bg-card/50 px-6 py-4 text-center text-xs text-muted-foreground">
+        <footer className="hidden lg:block border-t border-border bg-card px-6 py-4 text-center text-xs text-muted-foreground dark:bg-card/50">
           AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>
@@ -453,7 +453,7 @@ export default function Home() {
           Barre claire, éléments neutres ; seul l'élément actif passe au
           rouge de marque. Le « + » central reste le point rouge de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
-      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t bg-card/95 backdrop-blur-md lg:hidden">
+      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t bg-card backdrop-blur-md dark:bg-card/95 lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}

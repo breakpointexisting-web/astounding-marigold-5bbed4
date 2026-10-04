@@ -73,7 +73,7 @@ export function VehicleImage({
     return (
       <div
         className={cn(
-          "flex h-full w-full items-center justify-center bg-neutral-tint text-muted-foreground",
+          "flex h-full w-full items-center justify-center bg-surface-hover text-muted-foreground dark:bg-[var(--neutral-tint)]",
           fallbackClassName
         )}
         aria-hidden="true"

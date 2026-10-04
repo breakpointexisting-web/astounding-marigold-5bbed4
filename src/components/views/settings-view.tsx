@@ -247,7 +247,7 @@ function UsersTab() {
         {users.map((user) => {
           const role = ROLE_LABELS[user.role] || { label: user.role, color: "tone-neutral" };
           return (
-            <Card key={user.id} className="transition-colors hover:bg-muted/30">
+            <Card key={user.id} className="transition-colors hover:bg-surface-hover dark:hover:bg-muted/30">
               <CardContent className="flex items-center gap-3 p-4">
                 {/* Photo de profil si l'utilisateur en a choisi une, sinon initiales */}
                 <UserAvatar
@@ -431,7 +431,7 @@ function BackupTab() {
         </CardHeader>
         <CardContent className="pt-0">
           {/* Info */}
-          <div className="mb-4 rounded-lg border border-warning/25 bg-warning/10 p-3">
+          <div className="mb-4 rounded-lg border border-warning-border dark:border-warning/25 bg-warning-bg dark:bg-warning/10 p-3">
             <div className="flex items-start gap-2">
               <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
               <div className="text-xs">
@@ -456,7 +456,7 @@ function BackupTab() {
           ) : (
             <PeekList items={backups}>
               {(backup) => (
-                <div className="flex items-center gap-3 rounded-lg border p-3 hover:bg-muted/40 transition-colors">
+                <div className="flex items-center gap-3 rounded-lg border p-3 hover:bg-surface-hover dark:hover:bg-muted/40 transition-colors">
                   <IconTile icon={Database} tone="success" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium font-mono">{backup.date}</p>

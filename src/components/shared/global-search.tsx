@@ -302,7 +302,7 @@ export function GlobalSearch({
                       onClick={() => choose(item)}
                       className={cn(
                         "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start transition-colors",
-                        idx === activeIndex ? "bg-muted" : "hover:bg-muted/60"
+                        idx === activeIndex ? "bg-surface-hover dark:bg-muted" : "hover:bg-surface-hover dark:hover:bg-muted/60"
                       )}
                     >
                       <Meta.icon className="h-4 w-4 shrink-0 text-muted-foreground" />

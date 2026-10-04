@@ -54,7 +54,7 @@ const CHECKLIST_ITEMS: { key: string; label: string; icon: typeof Car }[] = [
 
 const STATUS_OPTIONS = [
   { value: "good", label: "Bon état", color: "bg-success/10 text-success", dot: "bg-success" },
-  { value: "issue", label: "Anomalie", color: "bg-warning/10 text-warning", dot: "bg-warning" },
+  { value: "issue", label: "Anomalie", color: "bg-warning-bg dark:bg-warning/10 text-warning", dot: "bg-warning-strong" },
   { value: "broken", label: "Cassé / HS", color: "bg-destructive/10 text-destructive", dot: "bg-destructive" },
 ];
 
@@ -266,8 +266,8 @@ export function InspectionFormDialog({
                         <Badge variant="outline" className="text-[10px]">{d.location}</Badge>
                         <Badge className={cn(
                           "text-[10px]",
-                          d.severity === "minor" && "bg-warning/10 text-warning",
-                          d.severity === "major" && "bg-warning/10 text-warning",
+                          d.severity === "minor" && "bg-warning-bg dark:bg-warning/10 text-warning",
+                          d.severity === "major" && "bg-warning-bg dark:bg-warning/10 text-warning",
                           d.severity === "critical" && "bg-destructive/10 text-destructive"
                         )}>
                           {SEVERITIES.find((s) => s.value === d.severity)?.label}
@@ -386,7 +386,7 @@ function FuelGauge({ level, onChange }: { level: number; onChange: (l: number) =
             onClick={() => onChange(i)}
             className={cn(
               "h-8 flex-1 rounded-sm transition-all",
-              i < level ? "bg-primary" : "bg-muted hover:bg-muted/80"
+              i < level ? "bg-primary" : "bg-muted hover:bg-surface-hover dark:hover:bg-muted/80"
             )}
           />
         ))}

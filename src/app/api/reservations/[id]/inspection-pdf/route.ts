@@ -157,7 +157,7 @@ export async function GET(
 
   const statusColors: Record<string, string> = {
     good: "#047857",
-    issue: "#b45309",
+    issue: "#8A5A00",
     broken: "#b91c1c",
   };
 
@@ -174,7 +174,7 @@ export async function GET(
     const observation = checklist[`${key}_notes`] || "";
     const statusLabel = statusLabels[status] || status;
 
-    doc.rect(55, y, contentWidth - 10, 22).fill(y % 44 === 0 ? "#f8fafc" : "#ffffff");
+    doc.rect(55, y, contentWidth - 10, 22).fill(y % 44 === 0 ? "#F6F8FB" : "#ffffff");
     doc.font("Helvetica").fontSize(9.5).fillColor("#0f172a");
     doc.text(label, 63, y + 7, { width: 200 });
 
@@ -211,7 +211,7 @@ export async function GET(
 
     damages.forEach((d) => {
       const severityLabels: Record<string, string> = { minor: "Mineur", major: "Majeur", critical: "Critique" };
-      const severityColors: Record<string, string> = { minor: "#b45309", major: "#9a3412", critical: "#b91c1c" };
+      const severityColors: Record<string, string> = { minor: "#8A5A00", major: "#8A5A00", critical: "#b91c1c" };
       const lines = doc.heightOfString(d.description, { width: contentWidth - 250, fontSize: 9 });
       const rowH = Math.max(22, lines + 12);
 

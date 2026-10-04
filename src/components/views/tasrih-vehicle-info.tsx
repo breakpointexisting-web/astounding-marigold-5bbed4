@@ -93,7 +93,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
               "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
               completeness.complete
                 ? "bg-success/10 text-success"
-                : "bg-warning/15 text-warning"
+                : "bg-warning-bg dark:bg-warning/15 text-warning"
             )}
           >
             {completeness.complete ? (
@@ -130,7 +130,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
           <button
             type="button"
             onClick={copyPlate}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover dark:hover:bg-muted hover:text-foreground"
             aria-label={ar ? "نسخ اللوحة" : "Copier la plaque"}
             title={ar ? "نسخ اللوحة" : "Copier la plaque"}
           >
@@ -141,7 +141,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
 
       {/* Champs manquants / invalides */}
       {!completeness.complete && (
-        <p className="rounded-md bg-warning/10 p-2 text-[11px] text-warning">
+        <p className="rounded-md bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
           {ar ? "حقول ناقصة أو غير صالحة" : "Champs manquants ou invalides"} :{" "}
           {completeness.missing.map((f) => fieldLabels[f]).join(" · ")}
         </p>

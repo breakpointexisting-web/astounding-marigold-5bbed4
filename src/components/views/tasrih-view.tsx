@@ -58,7 +58,7 @@ export function TasrihView() {
                 "flex shrink-0 snap-start items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors",
                 active
                   ? "border-foreground/20 bg-foreground text-background"
-                  : "border-border bg-card text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                  : "border-border bg-card text-muted-foreground hover:bg-surface-hover dark:hover:bg-muted/60 hover:text-foreground"
               )}
             >
               <Icon className="h-4 w-4" />

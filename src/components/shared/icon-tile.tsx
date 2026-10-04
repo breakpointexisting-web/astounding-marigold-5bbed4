@@ -15,6 +15,7 @@ export type StatusTone =
   | "success"
   | "info"
   | "warning"
+  | "amber"
   | "danger"
   | "neutral"
   | "teal"

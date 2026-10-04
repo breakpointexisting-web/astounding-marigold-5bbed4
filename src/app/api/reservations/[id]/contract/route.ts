@@ -142,7 +142,7 @@ export async function GET(
   y += 18;
 
   // Total TTC
-  doc.rect(tableX, y, tableW, 24).fill("#f1f5f9");
+  doc.rect(tableX, y, tableW, 24).fill("#F1F4F8");
   doc.fillColor("#1e293b").font("Helvetica-Bold").fontSize(11);
   doc.text("TOTAL TTC À PAYER", tableX + 8, y + 7, { width: colLabel - 8 });
   doc.text(formatMAD(reservation.totalTTC), tableX + colLabel + 8, y + 7, { width: colValue - 16, align: "right" });
@@ -206,15 +206,15 @@ export async function GET(
     }
     y += 4;
   } else if (reservation.clientSignature) {
-    doc.font("Helvetica-Bold").fontSize(8).fillColor("#b45309");
+    doc.font("Helvetica-Bold").fontSize(8).fillColor("#8A5A00");
     doc.text(`⚠ Signé par le client — en attente signature propriétaire`, 50, y);
     y += 16;
   } else if (reservation.ownerSignature) {
-    doc.font("Helvetica-Bold").fontSize(8).fillColor("#b45309");
+    doc.font("Helvetica-Bold").fontSize(8).fillColor("#8A5A00");
     doc.text(`⚠ Signé par le propriétaire — en attente signature client`, 50, y);
     y += 16;
   } else {
-    doc.font("Helvetica").fontSize(8).fillColor("#b45309");
+    doc.font("Helvetica").fontSize(8).fillColor("#8A5A00");
     doc.text("⚠ Contrat non signé — signatures électroniques en attente", 50, y);
     y += 16;
   }
@@ -339,7 +339,7 @@ function drawPriceRow(
   label: string,
   value: string
 ) {
-  doc.rect(x, y, totalW, 18).fill("#f8fafc");
+  doc.rect(x, y, totalW, 18).fill("#F6F8FB");
   doc.font("Helvetica").fontSize(9).fillColor("#0f172a");
   doc.text(label, x + 8, y + 5, { width: colLabel - 8 });
   doc.text(value, x + colLabel + 8, y + 5, { width: totalW - colLabel - 16, align: "right" });
