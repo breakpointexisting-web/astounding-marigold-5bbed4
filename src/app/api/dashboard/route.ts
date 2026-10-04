@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { buildReservationsByStatus } from "@/lib/constants";
 import { NEW_RESERVATION_WINDOW_DAYS } from "@/lib/notifications";
 
 // GET /api/dashboard — KPIs principaux
@@ -171,23 +172,17 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  // Répartition par catégorie (seul le nom de la catégorie est utilisé)
-  const allVehicles = await db.vehicle.findMany({
-    select: { category: { select: { name: true } } },
+  // Répartition des réservations par statut (en attente, confirmée, en
+  // cours, terminée, annulée, no-show) — remplace l'ancienne « flotte par
+  // catégorie » : c'est l'activité commerciale qui pilote le tableau de
+  // bord, pas la composition de la flotte.
+  const statusCounts = await db.reservation.groupBy({
+    by: ["status"],
+    _count: { id: true },
   });
-  const byCategory: { name: string; count: number; color: string }[] = [];
-  // Palette vive et élégante pour le donut
-  const colors = ["#171717", "#c8101e", "#7a6f5d", "#0a7a4c", "#1f5f8f", "#a3610a"];
-  const catMap = new Map<string, number>();
-  allVehicles.forEach((v) => {
-    const name = v.category.name;
-    catMap.set(name, (catMap.get(name) || 0) + 1);
-  });
-  let i = 0;
-  for (const [name, count] of catMap) {
-    byCategory.push({ name, count, color: colors[i % colors.length] });
-    i++;
-  }
+  const reservationsByStatus = buildReservationsByStatus(
+    new Map(statusCounts.map((s) => [s.status, s._count.id]))
+  );
 
   // Récupérer les véhicules actuellement en location (réservations actives)
   // Pas d'imageUrl (omis globalement) : la photo est servie par
@@ -320,7 +315,7 @@ export async function GET(req: NextRequest) {
       signedContracts,
     },
     monthlyRevenue,
-    byCategory,
+    reservationsByStatus,
     maintenanceDue,
     activeRentals,
     // Nouvelles réservations — triées de la plus récente à la plus ancienne.
