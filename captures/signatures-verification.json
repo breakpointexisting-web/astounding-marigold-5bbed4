@@ -1,0 +1,149 @@
+{
+  "results": [
+    {
+      "viewport": 390,
+      "document": {
+        "client": 390,
+        "scroll": 390
+      },
+      "dialog": {
+        "client": 390,
+        "scroll": 390
+      },
+      "canvases": [
+        {
+          "cssWidth": 318,
+          "clientWidth": 318,
+          "scrollWidth": 318,
+          "bitmapWidth": 636,
+          "expectedWidth": 636
+        },
+        {
+          "cssWidth": 318,
+          "clientWidth": 318,
+          "scrollWidth": 318,
+          "bitmapWidth": 636,
+          "expectedWidth": 636
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "viewport": 768,
+      "document": {
+        "client": 768,
+        "scroll": 768
+      },
+      "dialog": {
+        "client": 766,
+        "scroll": 766
+      },
+      "canvases": [
+        {
+          "cssWidth": 678,
+          "clientWidth": 678,
+          "scrollWidth": 678,
+          "bitmapWidth": 1356,
+          "expectedWidth": 1356
+        },
+        {
+          "cssWidth": 678,
+          "clientWidth": 678,
+          "scrollWidth": 678,
+          "bitmapWidth": 1356,
+          "expectedWidth": 1356
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "viewport": 1024,
+      "document": {
+        "client": 1024,
+        "scroll": 1024
+      },
+      "dialog": {
+        "client": 766,
+        "scroll": 766
+      },
+      "canvases": [
+        {
+          "cssWidth": 678,
+          "clientWidth": 678,
+          "scrollWidth": 678,
+          "bitmapWidth": 1356,
+          "expectedWidth": 1356
+        },
+        {
+          "cssWidth": 678,
+          "clientWidth": 678,
+          "scrollWidth": 678,
+          "bitmapWidth": 1356,
+          "expectedWidth": 1356
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "viewport": 1280,
+      "document": {
+        "client": 1280,
+        "scroll": 1280
+      },
+      "dialog": {
+        "client": 766,
+        "scroll": 766
+      },
+      "canvases": [
+        {
+          "cssWidth": 678,
+          "clientWidth": 678,
+          "scrollWidth": 678,
+          "bitmapWidth": 1356,
+          "expectedWidth": 1356
+        },
+        {
+          "cssWidth": 678,
+          "clientWidth": 678,
+          "scrollWidth": 678,
+          "bitmapWidth": 1356,
+          "expectedWidth": 1356
+        }
+      ],
+      "clipped": []
+    },
+    {
+      "viewport": 1536,
+      "document": {
+        "client": 1536,
+        "scroll": 1536
+      },
+      "dialog": {
+        "client": 766,
+        "scroll": 766
+      },
+      "canvases": [
+        {
+          "cssWidth": 678,
+          "clientWidth": 678,
+          "scrollWidth": 678,
+          "bitmapWidth": 1356,
+          "expectedWidth": 1356
+        },
+        {
+          "cssWidth": 678,
+          "clientWidth": 678,
+          "scrollWidth": 678,
+          "bitmapWidth": 1356,
+          "expectedWidth": 1356
+        }
+      ],
+      "clipped": []
+    }
+  ],
+  "savedSignature": {
+    "received": true,
+    "isPngDataUrl": true,
+    "length": 14094
+  }
+}

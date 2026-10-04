@@ -177,7 +177,7 @@ export function ContractSignDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl max-h-[92vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent className="max-h-[92vh] w-[calc(100vw-2rem)] min-w-0 max-w-3xl overflow-x-hidden overflow-y-auto sm:max-w-3xl scrollbar-thin sm:w-full [&>*]:min-w-0">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <PenLine className="h-5 w-5 text-primary" />
@@ -215,7 +215,7 @@ export function ContractSignDialog({
         </div>
 
         {/* Signature du client */}
-        <div className="rounded-lg border-2 border-dashed border-primary/30 p-4">
+        <div className="box-border w-full min-w-0 rounded-lg border-2 border-dashed border-primary/30 p-4">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <User className="h-4 w-4 text-primary" /> Signature du locataire
@@ -226,7 +226,7 @@ export function ContractSignDialog({
               </span>
             )}
           </div>
-          <p className="mb-3 text-xs text-muted-foreground">
+          <p className="mb-3 break-words text-xs whitespace-normal text-muted-foreground">
             {clientName} reconnait avoir lu et accepté les termes du contrat de location.
           </p>
           <SignaturePad onChange={setClientSignature} initialSignature={padClientSignature} />
@@ -244,7 +244,7 @@ export function ContractSignDialog({
         </div>
 
         {/* Signature du propriétaire */}
-        <div className="rounded-lg border-2 border-dashed border-border p-4">
+        <div className="box-border w-full min-w-0 rounded-lg border-2 border-dashed border-border p-4">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <Building2 className="h-4 w-4 text-foreground" /> Signature du propriétaire (agence)
@@ -255,7 +255,7 @@ export function ContractSignDialog({
               </span>
             )}
           </div>
-          <p className="mb-3 text-xs text-muted-foreground">
+          <p className="mb-3 break-words text-xs whitespace-normal text-muted-foreground">
             Le propriétaire (agence AHMED-RED-CARS) reconnait avoir remis le véhicule au locataire.
           </p>
           <SignaturePad onChange={setOwnerSignature} initialSignature={padOwnerSignature} />
@@ -280,7 +280,7 @@ export function ContractSignDialog({
           </p>
         </div>
 
-        <DialogFooter className="gap-2">
+        <DialogFooter className="min-w-0 flex-wrap gap-2 [&>button]:min-w-0 [&>button]:whitespace-normal">
           <Button
             variant="outline"
             onClick={handleSendLink}
