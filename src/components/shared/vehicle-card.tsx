@@ -49,9 +49,10 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
     <div
       onClick={onClick}
       className={cn(
-        // Carte véhicule : photo arrondie, filet 1 px, ombre très douce qui
-        // se renforce légèrement au survol (référence Airbnb).
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-all duration-200 hover:border-n300 hover:shadow-md",
+        // Carte véhicule : photo arrondie, filet 1 px, double ombre courte qui
+        // se renforce légèrement au survol (référence Airbnb). Le sombre garde
+        // son élévation historique.
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:shadow-xs transition-all duration-200 hover:border-n300 hover:shadow-md",
         "flex flex-col"
       )}
     >

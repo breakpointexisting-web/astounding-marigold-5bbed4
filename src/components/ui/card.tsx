@@ -6,8 +6,9 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        // Carte : fond blanc, filet 1 px, ombre très douce, rayon 16 px (--radius-xl)
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border border-border shadow-xs",
+        // Carte : fond blanc, filet 1 px, double ombre courte, rayon 16 px (--radius-xl)
+        // Le sombre conserve son élévation historique (shadow-xs).
+        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border border-border shadow-sm dark:shadow-xs",
         "transition-shadow duration-200",
         className
       )}
