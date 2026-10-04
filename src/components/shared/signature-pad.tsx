@@ -23,45 +23,69 @@ export function SignaturePad({ onChange, initialSignature }: SignaturePadProps) 
   // Prépare le canvas : taille hi-DPI, encre foncée, et fond blanc OPAQUE.
   // Le fond blanc est peint sur le canvas lui-même (et pas seulement via CSS),
   // donc il est conservé dans le PNG exporté -> signature visible sur le PDF.
-  const setupCanvas = useCallback(() => {
+  const setupCanvas = useCallback((preserveDrawing = false) => {
     const canvas = canvasRef.current;
     if (!canvas) return null;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return null;
+
+    // Copie les pixels avant de modifier les dimensions intrinsèques : affecter
+    // canvas.width/height efface toujours le bitmap.
+    const previous = preserveDrawing && canvas.width > 0 && canvas.height > 0
+      ? document.createElement("canvas")
+      : null;
+    if (previous) {
+      previous.width = canvas.width;
+      previous.height = canvas.height;
+      previous.getContext("2d")?.drawImage(canvas, 0, 0);
+    }
+
+    // clientWidth/clientHeight mesurent la boîte de mise en page, sans inclure
+    // l'animation transform: scale du dialogue qui fausserait le bitmap Hi-DPI.
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (!w || !h) return null;
 
     const ratio = window.devicePixelRatio || 1;
-    const w = canvas.offsetWidth;
-    const h = canvas.offsetHeight;
-    canvas.width = w * ratio;
-    canvas.height = h * ratio;
-    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    const pixelWidth = Math.round(w * ratio);
+    const pixelHeight = Math.round(h * ratio);
+    if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+      canvas.width = pixelWidth;
+      canvas.height = pixelHeight;
+    }
 
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.lineWidth = 2;
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
     ctx.strokeStyle = INK_COLOR;
     ctx.fillStyle = PAD_BACKGROUND;
-
     ctx.fillRect(0, 0, w, h);
+    if (previous) ctx.drawImage(previous, 0, 0, w, h);
     return ctx;
   }, []);
 
   useEffect(() => {
-    const ctx = setupCanvas();
-    if (!ctx) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-    // Si signature initiale, l'afficher (par-dessus le fond blanc)
+    setupCanvas();
+    const observer = new ResizeObserver(() => setupCanvas(true));
+    observer.observe(canvas);
+
+    // Si signature initiale, l'afficher (par-dessus le fond blanc).
     if (initialSignature) {
       const img = new Image();
       img.onload = () => {
-        const canvas = canvasRef.current;
-        if (!canvas) return;
-        const ctx2 = canvas.getContext("2d");
-        if (!ctx2) return;
-        ctx2.drawImage(img, 0, 0, canvas.offsetWidth, canvas.offsetHeight);
+        const current = canvasRef.current;
+        const ctx = current?.getContext("2d");
+        if (!current || !ctx) return;
+        ctx.drawImage(img, 0, 0, current.offsetWidth, current.offsetHeight);
       };
       img.src = initialSignature;
     }
+
+    return () => observer.disconnect();
   }, [initialSignature, setupCanvas]);
 
   const getPos = useCallback((e: React.PointerEvent) => {
@@ -111,18 +135,18 @@ export function SignaturePad({ onChange, initialSignature }: SignaturePadProps) 
   };
 
   return (
-    <div>
-      <div className="relative rounded-lg border-2 border-border bg-white">
+    <div className="box-border w-full min-w-0">
+      <div className="relative box-border w-full min-w-0 overflow-hidden rounded-lg border-2 border-border bg-white">
         <canvas
           ref={canvasRef}
-          className="h-32 w-full touch-none cursor-crosshair bg-white"
+          className="block h-32 w-full min-w-0 touch-none cursor-crosshair bg-white"
           onPointerDown={startDrawing}
           onPointerMove={draw}
           onPointerUp={stopDrawing}
           onPointerLeave={stopDrawing}
         />
         {!hasSigned && (
-          <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground">
+          <p className="pointer-events-none absolute inset-0 flex min-w-0 items-center justify-center px-3 text-center text-sm whitespace-normal text-muted-foreground">
             ✍️ Signez ici avec la souris ou le doigt
           </p>
         )}
