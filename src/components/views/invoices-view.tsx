@@ -38,6 +38,7 @@ import { PAYMENT_STATUS, PAYMENT_METHOD } from "@/lib/constants";
 import { StatusBadge } from "@/components/shared/badges";
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 import { toast } from "@/lib/sonner-util";
+import { emitCountersRefresh } from "@/lib/refresh-bus";
 
 interface Invoice {
   id: string;
@@ -133,6 +134,10 @@ export function InvoicesView() {
       toast.success("Facture annulée");
       setSelected(null);
       loadData();
+      emitCountersRefresh();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast.error(err.error || `Annulation refusée (HTTP ${res.status})`);
     }
   };
 
@@ -151,6 +156,12 @@ export function InvoicesView() {
       const updated = await res.json();
       setSelected(updated);
       loadData();
+      // L'encaissement est répercuté sur la réservation liée (API) :
+      // le compteur « impayées » baisse immédiatement.
+      emitCountersRefresh();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast.error(err.error || `Paiement refusé (HTTP ${res.status})`);
     }
   };
 

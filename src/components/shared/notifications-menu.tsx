@@ -29,6 +29,7 @@ import {
   type NotificationTone,
   type NotificationsPayload,
 } from "@/lib/notifications";
+import { onCountersRefresh } from "@/lib/refresh-bus";
 
 /* ============================================================
    Centre de notifications (bouton cloche de l'en-tête).
@@ -46,7 +47,11 @@ import {
    ============================================================ */
 
 const STORAGE_KEY = "arc.notifications.lastReadAt";
+/** Lectures unitaires : ids des notifications cliquées (lues une à une). */
+const STORAGE_READ_IDS_KEY = "arc.notifications.readIds";
 const REFRESH_MS = 60_000;
+/** Au-delà de ce nombre, la pastille affiche « 99+ » (nombre exact avant). */
+const BADGE_MAX = 99;
 
 const KIND_ICON: Record<NotificationKind, typeof Bell> = {
   reservation_new: CalendarPlus,
@@ -86,6 +91,25 @@ function readLastReadAt(): string | null {
   }
 }
 
+/** Ids des notifications lues une à une (clic sur la ligne). */
+function readReadIds(): Set<string> {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_READ_IDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function persistReadIds(ids: Set<string>): void {
+  try {
+    window.localStorage.setItem(STORAGE_READ_IDS_KEY, JSON.stringify([...ids]));
+  } catch {
+    /* stockage indisponible : la lecture unitaire ne survivra pas au rechargement */
+  }
+}
+
 export function NotificationsMenu({
   onNavigate,
   className,
@@ -99,6 +123,7 @@ export function NotificationsMenu({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [lastReadAt, setLastReadAt] = useState<string | null>(null);
+  const [readIds, setReadIds] = useState<Set<string>>(() => new Set());
   const [reloadKey, setReloadKey] = useState(0);
 
   const refresh = () => setReloadKey((k) => k + 1);
@@ -113,9 +138,17 @@ export function NotificationsMenu({
         if (!res.ok) throw new Error(String(res.status));
         const data: NotificationsPayload = await res.json();
         if (cancelled) return;
-        setItems(Array.isArray(data?.notifications) ? data.notifications : []);
+        const list = Array.isArray(data?.notifications) ? data.notifications : [];
+        setItems(list);
         setGeneratedAt(data?.generatedAt ?? new Date().toISOString());
         setLastReadAt(readLastReadAt());
+        // Purge : on ne conserve que les lectures d'éléments encore présents
+        // (les éléments traités sortent du fil — inutile de garder leur id).
+        const stored = readReadIds();
+        const present = new Set(list.map((n) => n.id));
+        const pruned = new Set([...stored].filter((id) => present.has(id)));
+        if (pruned.size !== stored.size) persistReadIds(pruned);
+        setReadIds(pruned);
         setError(false);
       } catch {
         if (!cancelled) setError(true);
@@ -126,18 +159,25 @@ export function NotificationsMenu({
     return () => { cancelled = true; };
   }, [reloadKey]);
 
-  // Actualisation automatique toutes les 60 s + au retour sur l'onglet.
+  // Actualisation automatique toutes les 60 s + au retour sur l'onglet
+  // + immédiatement après chaque action réussie ailleurs dans l'application
+  // (confirmation, maintenance terminée, retour, paiement…) via le bus.
   useEffect(() => {
     const timer = setInterval(() => setReloadKey((k) => k + 1), REFRESH_MS);
     const onFocus = () => setReloadKey((k) => k + 1);
     window.addEventListener("focus", onFocus);
+    const offRefresh = onCountersRefresh(() => setReloadKey((k) => k + 1));
     return () => {
       clearInterval(timer);
       window.removeEventListener("focus", onFocus);
+      offRefresh();
     };
   }, []);
 
-  const unreadCount = useMemo(() => countUnread(items, lastReadAt), [items, lastReadAt]);
+  const unreadCount = useMemo(
+    () => countUnread(items, lastReadAt, readIds),
+    [items, lastReadAt, readIds]
+  );
   const newItems = useMemo(() => items.filter((n) => n.group === "new"), [items]);
   const alertItems = useMemo(() => items.filter((n) => n.group === "alert"), [items]);
 
@@ -149,9 +189,21 @@ export function NotificationsMenu({
     } catch {
       /* ignoré */
     }
+    // Les lectures unitaires deviennent redondantes : on repart à zéro.
+    const empty = new Set<string>();
+    setReadIds(empty);
+    persistReadIds(empty);
   };
 
+  // Cliquer une notification la marque LUE (et ouvre l'écran concerné).
   const handleSelect = (n: AppNotification) => {
+    setReadIds((prev) => {
+      if (prev.has(n.id)) return prev;
+      const next = new Set(prev);
+      next.add(n.id);
+      persistReadIds(next);
+      return next;
+    });
     setOpen(false);
     onNavigate?.(n.target);
   };
@@ -185,8 +237,10 @@ export function NotificationsMenu({
         >
           <Bell className="h-4 w-4" />
           {unreadCount > 0 ? (
+            // Nombre exact jusqu'à 99, puis « 99+ » (l'ancien plafond « 9+ »
+            // masquait toute évolution du compteur).
             <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-info px-1 text-[10px] font-bold tabular-nums text-info-foreground ring-2 ring-card">
-              {unreadCount > 9 ? "9+" : unreadCount}
+              {unreadCount > BADGE_MAX ? `${BADGE_MAX}+` : unreadCount}
             </span>
           ) : (
             // Tout est lu mais des dossiers restent ouverts : point discret,
@@ -270,6 +324,7 @@ export function NotificationsMenu({
                   hint="les plus récentes d'abord"
                   items={newItems}
                   lastReadAt={lastReadAt}
+                  readIds={readIds}
                   onSelect={handleSelect}
                 />
               )}
@@ -279,6 +334,7 @@ export function NotificationsMenu({
                   hint="par ordre d'urgence"
                   items={alertItems}
                   lastReadAt={lastReadAt}
+                  readIds={readIds}
                   onSelect={handleSelect}
                 />
               )}
@@ -310,12 +366,14 @@ function NotificationSection({
   hint,
   items,
   lastReadAt,
+  readIds,
   onSelect,
 }: {
   label: string;
   hint: string;
   items: AppNotification[];
   lastReadAt: string | null;
+  readIds: ReadonlySet<string>;
   onSelect: (n: AppNotification) => void;
 }) {
   return (
@@ -327,7 +385,7 @@ function NotificationSection({
       <ul className="px-2 pb-2">
         {items.map((n) => (
           <li key={n.id}>
-            <NotificationRow n={n} unread={isUnread(n, lastReadAt)} onSelect={onSelect} />
+            <NotificationRow n={n} unread={isUnread(n, lastReadAt, readIds)} onSelect={onSelect} />
           </li>
         ))}
       </ul>

@@ -38,6 +38,7 @@ import { MaintenanceTypeChip } from "@/components/shared/badges";
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
+import { emitCountersRefresh } from "@/lib/refresh-bus";
 
 interface MaintenanceRecord {
   id: string;
@@ -119,6 +120,12 @@ export function MaintenanceView() {
       toast.success("Enregistrement supprimé");
       setSelected(null);
       loadData();
+      emitCountersRefresh();
+    } else {
+      // Avant : échec totalement silencieux (session expirée, 403 CSRF,
+      // erreur serveur…) — l'utilisateur croyait l'action faite.
+      const err = await res.json().catch(() => ({}));
+      toast.error(err.error || `Suppression refusée (HTTP ${res.status})`);
     }
   };
 
@@ -135,6 +142,13 @@ export function MaintenanceView() {
       const updated = await res.json();
       setSelected(updated);
       loadData();
+      // Les compteurs (cloche, tableau de bord) baissent immédiatement.
+      emitCountersRefresh();
+    } else {
+      // Avant : échec totalement silencieux — cause typique du « compteur
+      // qui ne bouge jamais » alors qu'on croit avoir terminé la maintenance.
+      const err = await res.json().catch(() => ({}));
+      toast.error(err.error || `Mise à jour refusée (HTTP ${res.status})`);
     }
   };
 
@@ -313,7 +327,7 @@ export function MaintenanceView() {
           record={editing}
           vehicles={vehicles}
           onClose={() => setShowForm(false)}
-          onSaved={() => { setShowForm(false); loadData(); }}
+          onSaved={() => { setShowForm(false); loadData(); emitCountersRefresh(); }}
         />
       )}
 

@@ -18,6 +18,7 @@ import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLa
 import { MAINTENANCE_TYPES, RESERVATION_STATUS, getCategoryColor } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
+import { onCountersRefresh } from "@/lib/refresh-bus";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -102,14 +103,21 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
   useEffect(() => {
     let cancelled = false;
-    (async () => {
+    const load = async () => {
       try {
-        const res = await fetch("/api/dashboard");
+        // cache: "no-store" : les compteurs « à traiter » ne doivent jamais
+        // être servis depuis un cache navigateur/CDN.
+        const res = await fetch("/api/dashboard", { cache: "no-store" });
         if (res.ok) { const json = await res.json(); if (!cancelled) setData(json); }
       } catch (e) { console.error(e); }
       finally { if (!cancelled) setLoading(false); }
-    })();
-    return () => { cancelled = true; };
+    };
+    load();
+    // Rafraîchit les compteurs dès qu'une action aboutit ailleurs dans
+    // l'application (confirmation, maintenance terminée, retour, paiement…),
+    // sans recharger la page.
+    const offRefresh = onCountersRefresh(load);
+    return () => { cancelled = true; offRefresh(); };
   }, []);
 
   if (loading || !data) {
@@ -154,8 +162,11 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     overdueMaintenance.length > 0 || overdueReturns.length > 0 || urgentReturns.length > 0 || kpis.unpaidCount > 0 || pendingToConfirm > 0;
 
   // Phrase contextuelle — répond à « que se passe-t-il aujourd'hui ? »
+  // Les éléments listés sont des ACTIONS À FAIRE : ils baissent dès qu'on
+  // traite (l'ancien « X nouvelles réservations » comptait les créations des
+  // 7 derniers jours et ne baissait jamais après traitement — trompeur).
   const contextParts: string[] = [];
-  if (newReservationsCount > 0) contextParts.push(`${newReservationsCount} nouvelle${newReservationsCount > 1 ? "s" : ""} réservation${newReservationsCount > 1 ? "s" : ""}`);
+  if (pendingToConfirm > 0) contextParts.push(`${pendingToConfirm} réservation${pendingToConfirm > 1 ? "s" : ""} à confirmer`);
   if (overdueReturns.length > 0) contextParts.push(`${overdueReturns.length} retour${overdueReturns.length > 1 ? "s" : ""} en retard`);
   if (urgentReturns.length > 0) contextParts.push(`${urgentReturns.length} retour${urgentReturns.length > 1 ? "s" : ""} imminent${urgentReturns.length > 1 ? "s" : ""}`);
   if (overdueMaintenance.length > 0) contextParts.push(`${overdueMaintenance.length} maintenance${overdueMaintenance.length > 1 ? "s" : ""} en retard`);
@@ -321,10 +332,11 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </div>
       )}
 
-      {/* ============ 3. NOUVELLES RÉSERVATIONS — les plus récentes d'abord ============ */}
+      {/* ============ 3. DERNIÈRES RÉSERVATIONS — les plus récentes d'abord ============ */}
       <NewReservationsCard
         reservations={recentReservations}
         newCount={newReservationsCount}
+        pendingCount={pendingToConfirm}
         onNavigate={onNavigate}
       />
 
@@ -532,23 +544,32 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 function NewReservationsCard({
   reservations,
   newCount,
+  pendingCount,
   onNavigate,
 }: {
   reservations: NonNullable<DashboardData["recentReservations"]>;
   newCount: number;
+  pendingCount: number;
   onNavigate?: (tab: Tab) => void;
 }) {
   const now = new Date();
+
+  // Libellé SANS ambiguïté : « créées ces 7 derniers jours » est un fait
+  // d'historique (il ne baisse pas quand on confirme — c'est normal) ;
+  // « à confirmer » est l'action à faire (il baisse dès qu'on traite).
+  const descParts: string[] = [];
+  if (newCount > 0) descParts.push(`${newCount} créée${newCount > 1 ? "s" : ""} ces 7 derniers jours`);
+  if (pendingCount > 0) descParts.push(`${pendingCount} à confirmer`);
 
   return (
     <Card className="gap-0">
       <CardHeader className="pb-3">
         <SectionEyebrow
           icon={Sparkles}
-          label="Nouvelles réservations"
+          label="Dernières réservations"
           description={
-            newCount > 0
-              ? `${newCount} enregistrée${newCount > 1 ? "s" : ""} ces 7 derniers jours — la plus récente en tête`
+            descParts.length > 0
+              ? `${descParts.join(" · ")} — la plus récente en tête`
               : "Dernières réservations enregistrées — la plus récente en tête"
           }
           action={reservations.length > 3 ? "Voir tout" : undefined}

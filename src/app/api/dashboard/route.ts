@@ -344,5 +344,9 @@ export async function GET(req: NextRequest) {
         paymentDueSoon: infractionPaymentDueSoonList,
       },
     },
+  }, {
+    // Les compteurs « à traiter » ne doivent jamais être servis depuis un
+    // cache (navigateur ou CDN) : même règle que /api/notifications.
+    headers: { "Cache-Control": "no-store" },
   });
 }
