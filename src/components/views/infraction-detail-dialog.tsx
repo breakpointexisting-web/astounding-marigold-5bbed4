@@ -635,7 +635,7 @@ export function InfractionDetailDialog({
               <div className="space-y-2">
                 {history.map((h) => (
                   <div key={h.id} className="flex items-start gap-3 border-b border-border/60 pb-2 last:border-0 last:pb-0">
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-muted-foreground/70" />
+                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-n500" />
                     <div className="min-w-0 flex-1">
                       <p className="h-data-2 font-medium">{h.details || h.action}</p>
                       <p className="h-meta text-muted-foreground">

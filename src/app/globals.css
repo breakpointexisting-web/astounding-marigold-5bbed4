@@ -78,10 +78,48 @@
   --color-text-muted: var(--text-muted);
 
   /* === Marque tierce (couleurs officielles, non modifiables) === */
+  --color-overlay: var(--overlay);
   --color-whatsapp: var(--whatsapp);
   --color-whatsapp-deep: var(--whatsapp-deep);
 
+  /* === Échelle de neutres (10 niveaux, teintés marque) === */
+  --color-n50: var(--neutral-50);
+  --color-n100: var(--neutral-100);
+  --color-n200: var(--neutral-200);
+  --color-n300: var(--neutral-300);
+  --color-n400: var(--neutral-400);
+  --color-n500: var(--neutral-500);
+  --color-n600: var(--neutral-600);
+  --color-n700: var(--neutral-700);
+  --color-n800: var(--neutral-800);
+  --color-n900: var(--neutral-900);
+
+  /* === Hiérarchie de texte (5 niveaux) === */
+  --color-text-title: var(--text-title);
+  --color-text-subtitle: var(--text-subtitle);
+  --color-text-body: var(--text-body);
+  --color-text-faint: var(--text-faint);
+  --color-text-disabled: var(--text-disabled);
+
+  /* === Sémantique : fond clair / texte foncé / bordure === */
+  --color-success-bg: var(--success-bg);
+  --color-success-text: var(--success-text);
+  --color-success-border: var(--success-border);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-text: var(--warning-text);
+  --color-warning-border: var(--warning-border);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-text: var(--danger-text);
+  --color-danger-border: var(--danger-border);
+  --color-info-bg: var(--info-bg);
+  --color-info-text: var(--info-text);
+  --color-info-border: var(--info-border);
+
   /* === Signature rouge automobile (alias de primary) === */
+  --color-brand-bg: var(--brand-bg);
+  --color-brand-base: var(--brand-base);
+  --color-brand-active: var(--brand-active);
+  --color-brand-text: var(--brand-text);
   --color-brand: var(--brand);
   --color-brand-hover: var(--brand-hover);
   --color-brand-deep: var(--brand-deep);
@@ -170,34 +208,73 @@
 :root {
   --radius: 0.75rem; /* 12 px — éléments ; les cartes utilisent --radius-xl (16 px) */
 
-  /* Typographie — encre chaude, jamais un noir absolu */
-  --ink: #171717;      /* niveau 1 : titres, chiffres, texte principal */
-  --ink-soft: #373737; /* niveau 2 : sous-titres / données secondaires */
-  --ink-mute: #525252; /* niveau 3 : paragraphes, libellés */
+  /* ════════════════════════════════════════════════════════════
+     1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
+     ------------------------------------------------------------
+     Gris légèrement teintés vers le rouge de marque (#AD302C) :
+     chaque niveau porte une pointe de chaleur, exactement comme la
+     grise « slate » de Stripe penche vers son bleu. Aucun noir pur
+     (#000) : le niveau le plus foncé est #26211F.
+     Contraste sur blanc (WCAG) :
+       600 → 5.06:1 · 700 → 7.62:1 · 800 → 12.2:1 · 900 → 15.9:1
+     ════════════════════════════════════════════════════════════ */
+  --neutral-50:  #fbfaf9; /* fond d'application (60 %) */
+  --neutral-100: #f6f4f3; /* surfaces secondaires, champs, hover doux */
+  --neutral-200: #edeae8; /* bordures, séparateurs */
+  --neutral-300: #e0dbd9; /* bordures de contrôle, contours de saisie */
+  --neutral-400: #c6bfbc; /* texte désactivé, icônes inertes */
+  --neutral-500: #a39b98; /* placeholders, détails de 3ᵉ niveau */
+  --neutral-600: #756d6a; /* texte atténué — AA sur blanc ET sur 50/100 */
+  --neutral-700: #5a5250; /* sous-titres, libellés */
+  --neutral-800: #3a3432; /* texte courant */
+  --neutral-900: #26211f; /* titres, chiffres clés — jamais #000 */
 
-  /* Surfaces — échelle chaude explicitement demandée */
-  --paper: #faf9f6;        /* fond général chaud, identique au site public */
-  --paper-raised: #ffffff; /* cartes, modales, popovers */
-  --paper-deep: #f3f0ea;   /* sections secondaires, gris chaud très clair */
+  /* ════════════════════════════════════════════════════════════
+     2. MARQUE — 5 nuances issues du rouge du site public #AD302C
+     ------------------------------------------------------------
+     Unique couleur d'accent de l'interface (les 10 % de la règle
+     60-30-10). Jamais utilisée pour signifier une erreur.
+     ════════════════════════════════════════════════════════════ */
+  --brand-bg:     #fcf2f0; /* fond léger : nav active, pastille de marque */
+  --brand-hover:  #9a2724; /* survol d'un aplat de marque */
+  --brand-base:   #ad302c; /* normal : CTA, liseré actif, identité */
+  --brand-active: #7e1f1d; /* pression / état actif */
+  --brand-text:   #96241f; /* texte et icônes de marque — 8.2:1 sur blanc */
+
+  /* ════════════════════════════════════════════════════════════
+     3. TEXTE — 5 niveaux de hiérarchie
+     ════════════════════════════════════════════════════════════ */
+  --text-title:    var(--neutral-900); /* titres de page et de carte */
+  --text-subtitle: var(--neutral-700); /* sous-titres, libellés de section */
+  --text-body:     var(--neutral-800); /* texte courant, données */
+  --text-faint:    var(--neutral-600); /* métadonnées, aides, horodatages */
+  --text-disabled: var(--neutral-400); /* champs et actions inactifs */
+
+  /* Typographie — alias historiques branchés sur l'échelle ci-dessus */
+  --ink: var(--text-title);      /* niveau 1 : titres, chiffres, texte principal */
+  --ink-soft: var(--text-body);  /* niveau 2 : sous-titres / données secondaires */
+  --ink-mute: var(--text-subtitle); /* niveau 3 : paragraphes, libellés */
+
+  /* Surfaces — 60 % neutre clair, 30 % blanc des cartes */
+  --paper: var(--neutral-50);     /* fond général */
+  --paper-raised: #ffffff;        /* cartes, modales, popovers */
+  --paper-deep: var(--neutral-100); /* sections secondaires */
 
   /* Alias historiques — tous reliés aux surfaces canoniques */
   --ivory: var(--paper-deep);
-  --ivory-deep: #e9e5dd;
+  --ivory-deep: var(--neutral-200);
   --ivory-border: var(--border);
   --brass: var(--muted-foreground);
   --brass-soft: var(--paper-deep);
 
-  /* ── SOURCE UNIQUE : rouge signature premium (bordeaux profond) ──
-     Réservé aux boutons principaux, à l'onglet actif, aux badges de
+  /* ── Marque : alias historiques branchés sur l'échelle (§2) ──
+     Réservée aux boutons principaux, à l'onglet actif, aux badges de
      marque et au logo. Jamais en grand aplat, jamais orangé. */
-  --brand: #ad302c;        /* rouge exact du site public */
-  --brand-hover: #8b2523;  /* survol — rouge du site public */
-  --brand-deep: #72201f;   /* pression — rouge actif du site public */
+  --brand: var(--brand-base);
+  --brand-deep: var(--brand-active);
   --brand-foreground: #ffffff;
-  /* Fonds rouges très légers : la même teinte, désaturée par mélange
-     avec la surface — jamais un rose saturé indépendant. */
-  --brand-soft: color-mix(in srgb, var(--brand) 7%, var(--paper-raised));
-  --brand-border: color-mix(in srgb, var(--brand) 22%, var(--paper-raised));
+  --brand-soft: var(--brand-bg);
+  --brand-border: #eccfca;
 
   /* Surfaces */
   --background: var(--paper);
@@ -213,13 +290,13 @@
   --secondary: var(--paper-deep);
   --secondary-foreground: var(--ink);
   --muted: var(--paper-deep);
-  --muted-foreground: #69676D;
+  --muted-foreground: var(--text-faint);
   --accent: var(--paper-deep);
   --accent-foreground: var(--ink);
 
-  /* Lignes — cheveu chaud 1 px */
-  --border: #e5e3e0;
-  --input: #d2cfcb;
+  /* Lignes — cheveu 1 px issu de l'échelle de neutres */
+  --border: var(--neutral-200);
+  --input: var(--neutral-300);
   --ring: var(--brand);
 
   /* ── SÉMANTIQUE — deux niveaux par famille ──────────────────────
@@ -235,25 +312,44 @@
        • `--X-tint`   fond teinté, chromatique et non plus grisé.
      En sombre, `--X-strong` renvoie simplement à `--X` : le thème sombre
      reste strictement identique. */
-  --success: #0a7d4e;        /* disponible, confirmé, terminé, payé */
-  --success-strong: #12a05c; /* vert vif : jauges, pastilles, séries */
+  /* ── 4. SÉMANTIQUE — 4 familles × (fond clair · texte foncé · bordure)
+     Chaque couleur de texte est AA (≥ 4.5:1) sur blanc ET sur son
+     propre fond teinté. Ces couleurs servent uniquement aux statuts :
+     le rouge de marque reste le seul accent d'interface. */
+  --success-bg: #e8f6ef;     /* fond clair */
+  --success-text: #0a7d4e;   /* texte / icône — 5.2:1 sur blanc, 4.7:1 sur bg */
+  --success-border: #b9e2cd; /* bordure */
+  --warning-bg: #fdf2e2;
+  --warning-text: #9a5b06;   /* 5.4:1 sur blanc, 4.9:1 sur bg */
+  --warning-border: #f2d9ab;
+  --danger-bg: #fdedeb;
+  --danger-text: #c2271c;    /* 5.8:1 sur blanc, 5.1:1 sur bg */
+  --danger-border: #f5c7c1;
+  --info-bg: #ebf1fe;
+  --info-text: #1d4ed8;      /* 6.7:1 sur blanc, 5.9:1 sur bg */
+  --info-border: #c3d4fb;
+
+  /* Alias historiques — mêmes valeurs, vocabulaire existant conservé.
+     `--X-strong` reste l'aplat vif non textuel (pastilles, jauges). */
+  --success: var(--success-text); /* disponible, confirmé, terminé, payé */
+  --success-strong: #12a05c;      /* vert vif : jauges, pastilles, séries */
   --success-foreground: #ffffff;
-  --success-tint: #e5f7ee;
-  --warning: #b45309;        /* urgent, bientôt à traiter, attention */
-  --warning-strong: #d17d00;
+  --success-tint: var(--success-bg);
+  --warning: var(--warning-text);  /* urgent, bientôt à traiter, attention */
+  --warning-strong: #c0760f;
   --warning-foreground: #ffffff;
-  --warning-tint: #fff2dd;
-  --info: #2563eb;           /* information, réservation, donnée neutre */
+  --warning-tint: var(--warning-bg);
+  --info: var(--info-text);        /* information, réservation, planification */
   --info-strong: #3b82f6;
   --info-foreground: #ffffff;
-  --info-tint: #e8f0ff;
-  --destructive: #d42a1e;    /* erreur, retard, indisponibilité, action requise */
-  --destructive-strong: #ef4444;
+  --info-tint: var(--info-bg);
+  --destructive: var(--danger-text); /* erreur, retard, indisponibilité */
+  --destructive-strong: #e04334;
   --destructive-foreground: #ffffff;
-  --destructive-tint: #ffeeec;
-  --neutral-status: #656b76;
-  --neutral-strong: #848c9a;
-  --neutral-tint: var(--paper-deep);
+  --destructive-tint: var(--danger-bg);
+  --neutral-status: var(--neutral-600);
+  --neutral-strong: var(--neutral-500);
+  --neutral-tint: var(--neutral-100);
 
   /* Accents fonctionnels complémentaires (paiement / administratif uniquement) */
   --teal: #0d7c73;
@@ -311,6 +407,9 @@
   --text-secondary: var(--ink-mute);
   --text-muted: var(--muted-foreground);
 
+  /* Voile de modale — dérivé du neutre le plus foncé, jamais #000 */
+  --overlay: color-mix(in srgb, var(--neutral-900) 55%, transparent);
+
   /* Marque tierce — couleurs officielles WhatsApp (non thématisables) */
   --whatsapp: #25d366;
   --whatsapp-deep: #128c7e;
@@ -334,9 +433,30 @@
    THÈME SOMBRE — graphite neutre, sémantique éclaircie
    ============================================================ */
 .dark {
+  /* Échelle de neutres inversée — valeurs strictement identiques à
+     celles que le thème sombre utilisait déjà : seul le vocabulaire
+     est partagé avec le thème clair, le rendu sombre est inchangé. */
+  --neutral-50:  #11100f;
+  --neutral-100: #1a1918;
+  --neutral-200: #242220;
+  --neutral-300: #2d2a27;
+  --neutral-400: #393532;
+  --neutral-500: #514c47;
+  --neutral-600: #aaa6a1;
+  --neutral-700: #c5c1bc;
+  --neutral-800: #dedbd7;
+  --neutral-900: #f5f4f2;
+
   --ink: #f5f4f2;
   --ink-soft: #dedbd7;
   --ink-mute: #c5c1bc;
+
+  /* Hiérarchie de texte — mêmes valeurs qu'avant en sombre */
+  --text-title: var(--ink);
+  --text-subtitle: var(--ink-mute);
+  --text-body: var(--ink-soft);
+  --text-faint: var(--muted-foreground);
+  --text-disabled: #6f6a65;
 
   --paper: #11100f;
   --paper-raised: #1a1918;
@@ -351,8 +471,12 @@
   /* Même famille bordeaux, juste assez éclaircie pour rester lisible
      sur le graphite — toujours profonde, jamais orangée. */
   --brand: #d85062;
+  --brand-base: var(--brand);
   --brand-hover: #e26070;
   --brand-deep: #b5122b;
+  --brand-active: var(--brand-deep);
+  --brand-text: var(--brand);
+  --brand-bg: color-mix(in srgb, var(--brand) 15%, var(--card));
   --brand-foreground: #ffffff;
   --brand-soft: color-mix(in srgb, var(--brand) 15%, var(--card));
   --brand-border: color-mix(in srgb, var(--brand) 32%, var(--card));
@@ -395,6 +519,21 @@
   --neutral-status: #b8b4ae;
   --neutral-tint: color-mix(in srgb, var(--neutral-status) 15%, var(--card));
 
+  /* Trio fond / texte / bordure — renvois vers les valeurs sombres
+     existantes, aucun pixel modifié en sombre. */
+  --success-bg: var(--success-tint);
+  --success-text: var(--success);
+  --success-border: color-mix(in srgb, var(--success) 28%, transparent);
+  --warning-bg: var(--warning-tint);
+  --warning-text: var(--warning);
+  --warning-border: color-mix(in srgb, var(--warning) 28%, transparent);
+  --danger-bg: var(--destructive-tint);
+  --danger-text: var(--destructive);
+  --danger-border: color-mix(in srgb, var(--destructive) 28%, transparent);
+  --info-bg: var(--info-tint);
+  --info-text: var(--info);
+  --info-border: color-mix(in srgb, var(--info) 28%, transparent);
+
   --teal: #55c9bd;
   --teal-tint: color-mix(in srgb, var(--teal) 15%, var(--card));
   --violet: #b8a1f7;
@@ -410,6 +549,8 @@
   --violet-strong: var(--violet);
 
   --admin: var(--violet);
+
+  --overlay: rgb(0 0 0 / 0.5);
 
   --sidebar: #151311;
   --sidebar-foreground: var(--muted-foreground);
@@ -512,18 +653,34 @@
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.13em;
-    color: var(--muted-foreground);
+    color: var(--text-faint);
   }
 
   p {
-    color: var(--ink-mute);
+    color: var(--text-subtitle);
     line-height: 1.6;
   }
 
   label {
-    color: var(--ink-mute);
+    color: var(--text-subtitle);
     font-weight: 600;
     font-size: 0.8125rem;
+  }
+
+  /* ── Icônes : une seule bibliothèque (lucide-react) ──────────
+     Trait normalisé à 1.75 px, jointures arrondies, taille
+     héritée du contexte. La propriété CSS prime sur l'attribut
+     `stroke-width` émis par lucide : un seul point de réglage. */
+  svg.lucide {
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  /* En dessous de 16 px le trait fin disparaît : léger rattrapage. */
+  svg.lucide.size-3,
+  svg.lucide.h-3,
+  svg.lucide.h-3\.5 {
+    stroke-width: 2;
   }
 
   /* Chiffres, plaques, références, prix → tabular, famille mono */
@@ -581,7 +738,7 @@
     line-height: 1.15;
     font-weight: 800;
     letter-spacing: -0.026em;
-    color: var(--ink);
+    color: var(--text-title);
   }
   @media (min-width: 640px) {
     .h-title { font-size: 1.75rem; }
@@ -591,12 +748,12 @@
     font-size: 0.8125rem;
     line-height: 1.45;
     font-weight: 400;
-    color: var(--muted-foreground);
+    color: var(--text-faint);
   }
   .h-subtitle strong,
   .h-subtitle .h-subtitle-data {
     font-weight: 550;
-    color: var(--ink-mute);
+    color: var(--text-subtitle);
     font-variant-numeric: tabular-nums;
   }
 
@@ -606,7 +763,7 @@
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.09em;
-    color: var(--muted-foreground);
+    color: var(--text-faint);
   }
 
   .h-data-1 {
@@ -614,19 +771,19 @@
     line-height: 1.35;
     font-weight: 600;
     letter-spacing: -0.008em;
-    color: var(--ink);
+    color: var(--text-title);
   }
   .h-data-2 {
     font-size: 0.8125rem;
     line-height: 1.4;
     font-weight: 500;
-    color: var(--ink-soft);
+    color: var(--text-body);
   }
   .h-meta {
     font-size: 0.75rem;
     line-height: 1.45;
     font-weight: 400;
-    color: var(--muted-foreground);
+    color: var(--text-faint);
   }
   .h-ref {
     font-family: var(--font-mono);
@@ -634,7 +791,7 @@
     line-height: 1.4;
     font-weight: 500;
     letter-spacing: -0.01em;
-    color: var(--muted-foreground);
+    color: var(--text-faint);
     font-feature-settings: "tnum" 1, "zero" 1;
   }
   .h-badge {
@@ -651,7 +808,7 @@
   .h-amount-sm {
     font-variant-numeric: tabular-nums;
     font-feature-settings: "tnum" 1, "zero" 1;
-    color: var(--ink);
+    color: var(--text-title);
   }
   .h-amount-xl { font-size: 1.625rem; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; }
   .h-amount-lg { font-size: 1.125rem; line-height: 1.2; font-weight: 700; letter-spacing: -0.012em; }
@@ -684,10 +841,12 @@
 
   /* Tons sémantiques (statuts, types, urgences) — texte soutenu sur fond
      teinté solide. En sombre, le fond teinté = couleur à 15 % sur la carte. */
-  .tone-success { color: var(--success); background: var(--success-tint); border-color: color-mix(in srgb, var(--success) 22%, transparent); --tone-dot: var(--success-strong); }
-  .tone-info    { color: var(--info);    background: var(--info-tint);    border-color: color-mix(in srgb, var(--info) 20%, transparent); --tone-dot: var(--info-strong); }
-  .tone-warning { color: var(--warning); background: var(--warning-tint); border-color: color-mix(in srgb, var(--warning) 22%, transparent); --tone-dot: var(--warning-strong); }
-  .tone-danger  { color: var(--destructive); background: var(--destructive-tint); border-color: color-mix(in srgb, var(--destructive) 22%, transparent); --tone-dot: var(--destructive-strong); }
+  /* Les quatre familles sémantiques consomment leur trio canonique
+     fond clair / texte foncé / bordure (cf. §4 de :root). */
+  .tone-success { color: var(--success-text); background: var(--success-bg); border-color: var(--success-border); --tone-dot: var(--success-strong); }
+  .tone-info    { color: var(--info-text);    background: var(--info-bg);    border-color: var(--info-border); --tone-dot: var(--info-strong); }
+  .tone-warning { color: var(--warning-text); background: var(--warning-bg); border-color: var(--warning-border); --tone-dot: var(--warning-strong); }
+  .tone-danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-border); --tone-dot: var(--destructive-strong); }
   .tone-admin   { color: var(--admin);   background: var(--violet-tint);  border-color: color-mix(in srgb, var(--admin) 20%, transparent); --tone-dot: var(--violet-strong); }
   .tone-teal    { color: var(--teal);    background: var(--teal-tint);    border-color: color-mix(in srgb, var(--teal) 20%, transparent); --tone-dot: var(--teal-strong); }
   .tone-violet  { color: var(--violet);  background: var(--violet-tint);  border-color: color-mix(in srgb, var(--violet) 20%, transparent); --tone-dot: var(--violet-strong); }
@@ -737,14 +896,14 @@
   }
   /* L'icône de 20 px est un pictogramme, pas du texte : elle prend la
      teinte vive de la famille (identique à la teinte texte en sombre). */
-  .icon-tile-tone-success { background: var(--success-tint); color: var(--success-strong); border-color: color-mix(in srgb, var(--success) 16%, transparent); }
-  .icon-tile-tone-info    { background: var(--info-tint);    color: var(--info-strong);    border-color: color-mix(in srgb, var(--info) 16%, transparent); }
-  .icon-tile-tone-warning { background: var(--warning-tint); color: var(--warning-strong); border-color: color-mix(in srgb, var(--warning) 16%, transparent); }
-  .icon-tile-tone-danger  { background: var(--destructive-tint); color: var(--destructive-strong); border-color: color-mix(in srgb, var(--destructive) 16%, transparent); }
+  .icon-tile-tone-success { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+  .icon-tile-tone-info    { background: var(--info-bg);    color: var(--info-text);    border-color: var(--info-border); }
+  .icon-tile-tone-warning { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+  .icon-tile-tone-danger  { background: var(--danger-bg);  color: var(--danger-text);  border-color: var(--danger-border); }
   .icon-tile-tone-teal    { background: var(--teal-tint);    color: var(--teal-strong);    border-color: color-mix(in srgb, var(--teal) 16%, transparent); }
   .icon-tile-tone-violet  { background: var(--violet-tint);  color: var(--violet-strong);  border-color: color-mix(in srgb, var(--violet) 16%, transparent); }
   .icon-tile-tone-admin   { background: var(--violet-tint);  color: var(--violet-strong);  border-color: color-mix(in srgb, var(--admin) 16%, transparent); }
-  .icon-tile-tone-brand   { background: var(--brand-soft);   color: var(--brand);   border-color: color-mix(in srgb, var(--brand) 16%, transparent); }
+  .icon-tile-tone-brand   { background: var(--brand-bg);    color: var(--brand-text);    border-color: var(--brand-border); }
   .icon-tile-tone-neutral { background: var(--neutral-tint); color: var(--neutral-status); border-color: color-mix(in srgb, var(--neutral-status) 16%, transparent); }
 
   /* ============================================================
@@ -759,11 +918,11 @@
     color: var(--muted-foreground);
   }
   .indicator-dot > svg { width: 0.875rem; height: 0.875rem; }
-  .indicator-tone-success { color: var(--success); }
-  .indicator-tone-info    { color: var(--info); }
-  .indicator-tone-warning { color: var(--warning); }
-  .indicator-tone-danger  { color: var(--destructive); }
-  .indicator-tone-brand   { color: var(--brand); }
+  .indicator-tone-success { color: var(--success-text); }
+  .indicator-tone-info    { color: var(--info-text); }
+  .indicator-tone-warning { color: var(--warning-text); }
+  .indicator-tone-danger  { color: var(--danger-text); }
+  .indicator-tone-brand   { color: var(--brand-text); }
   .indicator-tone-teal    { color: var(--teal); }
   .indicator-tone-violet  { color: var(--violet); }
   .indicator-tone-admin   { color: var(--admin); }
@@ -919,13 +1078,14 @@
   --login-button: var(--brand);
   --login-button-hover: var(--brand-hover);
   --login-red-soft: color-mix(in srgb, var(--brand) 6%, var(--paper-raised));
-  --login-red-border: color-mix(in srgb, var(--brand) 24%, #ffffff);
-  --login-card: #fffefd;
-  --login-card-text: #18191c;
-  --login-card-muted: #60646c;
-  --login-card-line: #e6e7e9;
-  --login-input: #fafafa;
-  --login-input-border: #cfd1d5;
+  --login-red-border: var(--brand-border);
+  /* Carte de connexion : mêmes neutres teintés que le reste de l'app */
+  --login-card: var(--paper-raised);
+  --login-card-text: var(--text-title);
+  --login-card-muted: var(--text-faint);
+  --login-card-line: var(--neutral-200);
+  --login-input: var(--neutral-50);
+  --login-input-border: var(--neutral-300);
   --login-shadow: 0 32px 80px -28px rgba(0, 0, 0, 0.68),
     0 12px 32px -20px rgba(0, 0, 0, 0.56);
   position: relative;

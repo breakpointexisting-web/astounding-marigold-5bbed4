@@ -261,7 +261,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         </div>
       ) : clients.length === 0 ? (
         <Card className="p-12 text-center">
-          <Users className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <Users className="mx-auto mb-3 h-10 w-10 text-n400" />
           <p className="text-sm font-medium">Aucun client trouvé</p>
         </Card>
       ) : (
@@ -328,16 +328,16 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
             <div className="min-w-0 flex-1">
               {/* N2 — le nom du client ressort */}
               <div className="flex items-center gap-1.5">
-                {isCompany ? <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" /> : <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />}
+                {isCompany ? <Building2 className="h-3.5 w-3.5 shrink-0 text-n500" /> : <User className="h-3.5 w-3.5 shrink-0 text-n500" />}
                 <p className="h-data-1 truncate">{name}</p>
               </div>
               {/* N4 — coordonnées discrètes */}
               <p className="h-meta mt-1 flex items-center gap-1.5">
-                <Phone className="h-3 w-3 shrink-0 text-muted-foreground/70" /> <span className="tabular-nums">{c.phone}</span>
+                <Phone className="h-3 w-3 shrink-0 text-n500" /> <span className="tabular-nums">{c.phone}</span>
               </p>
               {c.city && (
                 <p className="h-meta mt-0.5 flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3 shrink-0 text-muted-foreground/70" /> {c.city}
+                  <MapPin className="h-3 w-3 shrink-0 text-n500" /> {c.city}
                 </p>
               )}
             </div>
@@ -504,7 +504,7 @@ function ClientDetailDialog({
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="h-eyebrow flex items-center gap-1.5">
-              <Gavel className="h-3.5 w-3.5 text-muted-foreground/70" /> Infractions
+              <Gavel className="h-3.5 w-3.5 text-n500" /> Infractions
             </p>
             {infractions.length > 0 && (
               <span className="h-meta tabular-nums text-muted-foreground">
@@ -547,7 +547,7 @@ function ClientDetailDialog({
                         <span className="h-amount-sm">{formatMAD(inf.amount)}</span>
                         <span className={cn("status-chip h-badge", statusColor)}>{statusLabel}</span>
                       </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                      <ChevronRight className="h-4 w-4 shrink-0 text-n500" />
                     </div>
                   </button>
                 );
@@ -600,7 +600,7 @@ function ClientDetailDialog({
 function InfoRow({ icon: Icon, label, value }: { icon: typeof Phone; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground/70" />
+      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-n500" />
       <div className="min-w-0">
         <p className="h-eyebrow">{label}</p>
         <p className="h-data-2 mt-1 break-words">{value}</p>

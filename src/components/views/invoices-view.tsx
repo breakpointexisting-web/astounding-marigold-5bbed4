@@ -255,7 +255,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
       ) : invoices.length === 0 ? (
         <Card className="p-12 text-center">
-          <FileText className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <FileText className="mx-auto mb-3 h-10 w-10 text-n400" />
           <p className="text-sm font-medium">Aucune facture</p>
           <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle facture pour commencer</p>
         </Card>
@@ -329,10 +329,10 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
             </div>
             <p className="h-ref mt-1">{i.number}</p>
             <p className="h-meta mt-0.5 flex flex-wrap items-center gap-x-2">
-              <Calendar className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+              <Calendar className="h-3 w-3 shrink-0 text-n500" />
               <span className="tabular-nums">{formatDate(i.issueDate)}</span>
-              {i.dueDate && (<><span className="text-muted-foreground/50 hidden sm:inline">·</span><span className="tabular-nums">Échéance {formatDate(i.dueDate)}</span></>)}
-              {i.vehicleLabel && (<><span className="text-muted-foreground/50 hidden sm:inline">·</span><span className="truncate">{i.vehicleLabel}</span></>)}
+              {i.dueDate && (<><span className="text-n400 hidden sm:inline">·</span><span className="tabular-nums">Échéance {formatDate(i.dueDate)}</span></>)}
+              {i.vehicleLabel && (<><span className="text-n400 hidden sm:inline">·</span><span className="truncate">{i.vehicleLabel}</span></>)}
             </p>
           </div>
 
@@ -341,7 +341,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
             <p className="h-amount-md sm:h-amount-lg">{formatMAD(i.totalTTC)}</p>
             <p className="h-ref mt-0.5 hidden sm:block">HT {formatMAD(i.subtotalHT)} + TVA {formatMAD(i.tvaAmount)}</p>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+          <ChevronRight className="h-4 w-4 shrink-0 text-n500" />
         </CardContent>
       </Card>
     </motion.div>

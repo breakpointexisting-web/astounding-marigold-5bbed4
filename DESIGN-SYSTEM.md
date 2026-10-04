@@ -12,28 +12,68 @@ dashboard ne définit sa propre palette.
 
 ## 1. Surfaces et texte
 
-| Rôle | Token | Valeur claire | Usage |
-|---|---|---:|---|
-| Background général | `--background` / `--paper` | `#F5F4F2` | fond de toutes les pages, y compris mobile |
-| Carte principale | `--card` / `--paper-raised` | `#FFFFFF` | cartes, modales, popovers, en-tête |
-| Surface secondaire | `--surface-secondary` / `--paper-deep` | `#F8F8F7` | champs, pistes, hover doux, surfaces de support |
-| Bordure | `--border` | `#E5E3E0` | cartes, séparateurs, contrôles |
-| Texte principal | `--foreground` / `--ink` | `#171717` | titres, données clés, montants |
-| Texte secondaire | `--muted-foreground` | `#6B6B6B` | libellés, descriptions, métadonnées, axes |
+### 1.1 Échelle de neutres — 10 niveaux
 
-La profondeur provient de la juxtaposition du fond chaud et des cartes blanches,
-pas d’ombres lourdes. Les ombres, focus, états hover et surfaces de saisie sont
-aussi définis par tokens dans `globals.css`.
+Tous les gris du thème clair descendent d’une seule échelle, **légèrement
+teintée vers le rouge de marque** (comme le « slate » de Stripe penche vers son
+bleu). Le niveau le plus foncé est `#26211F` : **aucun noir pur (#000)** dans
+l’interface.
+
+| Token | Valeur | Contraste / blanc | Usage |
+|---|---:|---:|---|
+| `--neutral-50` | `#FBFAF9` | 1.04 | fond d’application (les 60 %) |
+| `--neutral-100` | `#F6F4F3` | 1.10 | surfaces secondaires, champs, hover doux |
+| `--neutral-200` | `#EDEAE8` | 1.20 | bordures, séparateurs |
+| `--neutral-300` | `#E0DBD9` | 1.37 | contours de saisie, bordure de survol |
+| `--neutral-400` | `#C6BFBC` | 1.81 | texte désactivé, grandes icônes d’état vide |
+| `--neutral-500` | `#A39B98` | 2.73 | placeholders graphiques, icônes de détail |
+| `--neutral-600` | `#756D6A` | **5.06** | texte atténué — AA sur blanc **et** sur 50/100 |
+| `--neutral-700` | `#5A5250` | **7.62** | sous-titres, libellés |
+| `--neutral-800` | `#3A3432` | **12.2** | texte courant |
+| `--neutral-900` | `#26211F` | **15.9** | titres, chiffres clés |
+
+### 1.2 Surfaces (règle 60-30-10)
+
+| Rôle | Token | Valeur claire | Part |
+|---|---|---:|---|
+| Background général | `--background` / `--paper` | `--neutral-50` `#FBFAF9` | **60 %** neutre |
+| Carte principale | `--card` / `--paper-raised` | `#FFFFFF` | **30 %** blanc |
+| Surface secondaire | `--surface-secondary` / `--paper-deep` | `--neutral-100` `#F6F4F3` | support |
+| Bordure | `--border` | `--neutral-200` `#EDEAE8` | filet 1 px |
+| Contour de saisie | `--input` | `--neutral-300` `#E0DBD9` | contrôles |
+| Voile de modale | `--overlay` | `--neutral-900` à 55 % | jamais `#000` |
+
+### 1.3 Hiérarchie de texte — 5 niveaux
+
+| Rôle | Token | Valeur | Contraste |
+|---|---|---:|---:|
+| Titre | `--text-title` | `--neutral-900` | 15.9:1 |
+| Sous-titre | `--text-subtitle` | `--neutral-700` | 7.6:1 |
+| Texte normal | `--text-body` | `--neutral-800` | 12.2:1 |
+| Texte atténué | `--text-faint` | `--neutral-600` | 5.1:1 |
+| Désactivé | `--text-disabled` | `--neutral-400` | décoratif |
+
+Les alias historiques `--ink`, `--ink-soft`, `--ink-mute` et
+`--muted-foreground` pointent désormais vers ces cinq niveaux.
+
+La profondeur provient de la juxtaposition du fond neutre et des cartes
+blanches, pas d’ombres lourdes. Les ombres, focus, états hover et surfaces de
+saisie sont aussi définis par tokens dans `globals.css`.
 
 ---
 
-## 2. Rouge de marque
+## 2. Rouge de marque — 5 nuances
 
-| Token | Valeur claire | Rôle autorisé |
+Le rouge vient du site public (`site-public` : `--red: #AD302C`). C’est la
+**seule** couleur d’accent de l’interface (les 10 % de la règle 60-30-10).
+
+| Token | Valeur | Rôle |
 |---|---:|---|
-| `--brand` / `--primary` | `#B5122B` | CTA principal, action active, navigation active, logo et identité |
-| `--brand-hover` | `#9C0F24` | hover/pression du CTA |
-| `--brand-soft` | mélange du rouge et de la carte | état actif de navigation, jamais statut métier |
+| `--brand-bg` | `#FCF2F0` | fond léger : navigation active, survol de menu, pastille de marque |
+| `--brand-hover` | `#9A2724` | survol d’un aplat de marque |
+| `--brand-base` / `--brand` | `#AD302C` | normal : CTA plein, liseré actif, identité |
+| `--brand-active` / `--brand-deep` | `#7E1F1D` | pression / état actif |
+| `--brand-text` | `#96241F` | texte et icônes de marque — 8.2:1 sur blanc |
 
 Le rouge de marque ne signifie **ni erreur, ni impayé, ni maintenance en
 retard, ni indisponibilité**. Les actions destructives utilisent `danger`, pas
@@ -58,13 +98,28 @@ vivant que le thème sombre sans perdre en lisibilité :
   est inchangé ;
 - `--X-tint` — fond teinté chromatique du ton.
 
+### 3.1 Trio canonique fond / texte / bordure
+
+Chaque famille sémantique expose un trio explicite. Les couleurs de texte sont
+AA (≥ 4.5:1) **sur blanc et sur leur propre fond teinté**.
+
+| Famille | Fond clair | Texte foncé | Bordure | AA / blanc | AA / fond |
+|---|---:|---:|---:|---:|---:|
+| Succès | `--success-bg` `#E8F6EF` | `--success-text` `#0A7D4E` | `--success-border` `#B9E2CD` | 5.18 | 4.65 |
+| Alerte | `--warning-bg` `#FDF2E2` | `--warning-text` `#9A5B06` | `--warning-border` `#F2D9AB` | 5.42 | 4.90 |
+| Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C2271C` | `--danger-border` `#F5C7C1` | 5.83 | 5.13 |
+| Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 5.92 |
+
+Ces quatre familles servent **uniquement aux statuts**. Le rouge de marque n’est
+jamais un statut, et un statut n’est jamais la couleur de marque.
+
 | Rôle | Token texte (clair) | Aplat vif (clair) | Signification stable |
 |---|---:|---:|---|
 | Succès / vert | `--success` `#0A7D4E` | `--success-strong` `#12A05C` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
-| Attention / ambre | `--warning` `#B45309` | `--warning-strong` `#D17D00` | urgent, échéance proche, en attente, action bientôt requise |
-| Danger / rouge | `--destructive` `#D42A1E` | `--destructive-strong` `#EF4444` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
-| Information / bleu | `--info` `#2563EB` | `--info-strong` `#3B82F6` | réservation, nouvelle information, location en cours, planification |
-| Neutre / gris | `--neutral-status` `#656B76` | `--neutral-strong` `#848C9A` | annulé, archivé, secondaire, sans priorité |
+| Attention / ambre | `--warning` `#9A5B06` | `--warning-strong` `#C0760F` | urgent, échéance proche, en attente, action bientôt requise |
+| Danger / rouge | `--destructive` `#C2271C` | `--destructive-strong` `#E04334` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
+| Information / bleu | `--info` `#1D4ED8` | `--info-strong` `#3B82F6` | réservation, nouvelle information, location en cours, planification |
+| Neutre / gris | `--neutral-status` `#756D6A` | `--neutral-strong` `#A39B98` | annulé, archivé, secondaire, sans priorité |
 | Administratif / violet | `--admin` / `--violet` `#7C3AED` | `--violet-strong` `#8B5CF6` | obligation réglementaire seulement (vignette, assurance, CT) |
 | Paiement / teal | `--teal` `#0D7C73` | `--teal-strong` `#0E968C` | repère de paiement lorsqu’un accent complémentaire est nécessaire |
 

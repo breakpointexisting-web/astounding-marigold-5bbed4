@@ -226,7 +226,7 @@ export function CalendarView() {
           <CardContent className="pt-0">
             {!selectedDay ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
-                <CalIcon className="mb-2 h-8 w-8 text-muted-foreground/40" />
+                <CalIcon className="mb-2 h-8 w-8 text-n400" />
                 <p className="text-xs text-muted-foreground">Cliquez sur un jour pour voir les détails</p>
               </div>
             ) : selectedDayEvents.length === 0 ? (
@@ -243,7 +243,7 @@ export function CalendarView() {
                       <ReservationStatusBadge status={e.status as keyof typeof RESERVATION_STATUS} />
                     </div>
                     <p className="h-data-2 mt-1 flex items-center gap-1.5 truncate">
-                      <User className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+                      <User className="h-3 w-3 shrink-0 text-n500" />
                       <span className="truncate">{e.client.name}</span>
                     </p>
                     <div className="mt-1.5 flex items-end justify-between gap-2">

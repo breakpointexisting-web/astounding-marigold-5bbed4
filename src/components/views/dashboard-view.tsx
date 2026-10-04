@@ -425,7 +425,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                         vehicle={rental.vehicle}
                         alt=""
                         className="h-full w-full object-cover"
-                        fallback={<Car className="h-5 w-5 text-muted-foreground/40" />}
+                        fallback={<Car className="h-5 w-5 text-n400" />}
                       />
                     </div>
 
@@ -604,7 +604,7 @@ function NewReservationsCard({
       <CardContent className="pt-0">
         {reservations.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <CalendarCheck className="mb-2 h-8 w-8 text-muted-foreground/40" />
+            <CalendarCheck className="mb-2 h-8 w-8 text-n400" />
             <p className="h-data-2">Aucune réservation enregistrée</p>
             <p className="h-meta mt-1">Les nouvelles réservations apparaîtront ici, datées.</p>
           </div>
@@ -628,7 +628,7 @@ function NewReservationsCard({
                       vehicle={r.vehicle}
                       alt=""
                       className="h-full w-full object-cover"
-                      fallback={<Car className="h-5 w-5 text-muted-foreground/40" />}
+                      fallback={<Car className="h-5 w-5 text-n400" />}
                     />
                   </div>
 
@@ -1008,7 +1008,7 @@ function ReservationsByStatusCard({
       <CardContent className="pt-2">
         {total === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <CalendarCheck className="mb-2 h-8 w-8 text-muted-foreground/40" />
+            <CalendarCheck className="mb-2 h-8 w-8 text-n400" />
             <p className="h-data-2">Aucune réservation</p>
             <p className="h-meta mt-1">Créez une réservation pour voir la répartition par statut.</p>
           </div>

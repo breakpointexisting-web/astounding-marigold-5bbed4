@@ -449,7 +449,7 @@ function BackupTab() {
             <div className="h-32 animate-pulse rounded-lg bg-muted" />
           ) : backups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <Database className="mb-2 h-8 w-8 text-muted-foreground/50" />
+              <Database className="mb-2 h-8 w-8 text-n400" />
               <p className="text-sm font-medium">Aucune sauvegarde</p>
               <p className="mt-1 text-xs text-muted-foreground">Cliquez sur "Sauvegarder maintenant" pour créer la première</p>
             </div>

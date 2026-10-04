@@ -194,7 +194,7 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-overlay backdrop-blur-sm lg:hidden"
           />
         )}
       </AnimatePresence>
@@ -221,10 +221,10 @@ export default function Home() {
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div>
-              <h1 className="text-[13px] font-extrabold leading-tight tracking-tight text-sidebar-primary-foreground">
-                AHMED<span className="text-brand"> RED </span>CARS
+              <h1 className="text-[13px] font-extrabold leading-tight tracking-tight text-text-title">
+                AHMED<span className="text-brand-text"> RED </span>CARS
               </h1>
-              <p className="text-[9.5px] font-medium tracking-wide text-sidebar-foreground/70">Agence de location · Maroc</p>
+              <p className="text-[9.5px] font-medium tracking-wide text-text-faint">Agence de location · Maroc</p>
             </div>
           </div>
           <Button
@@ -257,11 +257,12 @@ export default function Home() {
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
                         "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar",
                         isActive
-                          ? // Actif : rouge de marque sur fond rouge très léger
-                            "bg-brand/[0.07] font-semibold text-brand"
-                          : // Inactif : gris foncé, hover neutre
-                            "font-medium text-ink-mute hover:bg-sidebar-accent hover:text-ink"
+                          ? // Actif : texte et icône en rouge de marque sur le fond léger de marque
+                            "bg-brand-bg font-semibold text-brand-text"
+                          : // Repos : gris neutre ; survol → rouge de marque sur fond léger
+                            "font-medium text-text-subtitle hover:bg-brand-bg hover:text-brand-text"
                       )}
                     >
                       {/* Liseré rouge — marqueur de position, signature de la marque */}
@@ -274,7 +275,7 @@ export default function Home() {
                       <Icon
                         className={cn(
                           "h-[18px] w-[18px] shrink-0 transition-colors",
-                          isActive ? "text-brand" : "text-ink-mute group-hover:text-ink-soft"
+                          isActive ? "text-brand-text" : "text-text-faint group-hover:text-brand-text"
                         )}
                       />
                       <span className="flex-1 truncate text-start">{t(item.labelKey)}</span>
@@ -318,7 +319,7 @@ export default function Home() {
         {/* Bandeau réglementaire — une ligne, contexte discret */}
         <div className="space-y-3 border-t border-sidebar-border p-4">
           <p className="h-meta flex items-center gap-2">
-            <Percent className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+            <Percent className="h-3.5 w-3.5 shrink-0 text-n500" />
             {t("drawer.tva_line")}
           </p>
           {/* Déconnexion toujours accessible, y compris sur mobile (le menu
@@ -456,7 +457,7 @@ export default function Home() {
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}
-          className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand" : "text-muted-foreground")}
+          className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand-text" : "text-text-faint")}
         >
           <LayoutDashboard className="h-5 w-5" />
           <span className={cn("text-[9px]", effectiveTab === "dashboard" ? "font-semibold" : "font-medium")}>{t("nav.dashboard")}</span>
@@ -465,7 +466,7 @@ export default function Home() {
           <button
             onClick={() => handleNavigate("vehicles")}
             aria-current={effectiveTab === "vehicles" ? "page" : undefined}
-            className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand" : "text-muted-foreground")}
+            className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand-text" : "text-text-faint")}
           >
             <Car className="h-5 w-5" />
             <span className={cn("text-[9px]", effectiveTab === "vehicles" ? "font-semibold" : "font-medium")}>{t("nav.fleet")}</span>
@@ -485,7 +486,7 @@ export default function Home() {
           <button
             onClick={() => handleNavigate("reservations")}
             aria-current={effectiveTab === "reservations" ? "page" : undefined}
-            className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand" : "text-muted-foreground")}
+            className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand-text" : "text-text-faint")}
           >
             <CalendarCheck className="h-5 w-5" />
             <span className={cn("text-[9px]", effectiveTab === "reservations" ? "font-semibold" : "font-medium")}>{t("nav.reservations")}</span>

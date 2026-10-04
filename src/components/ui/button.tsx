@@ -4,16 +4,20 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] aria-invalid:ring-destructive/20 aria-invalid:border-destructive",
+  // États communs : repos · survol · focus (anneau 2 px décalé) ·
+  // désactivé (opacité 50 %, curseur interdit, aucun survol).
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] aria-invalid:ring-destructive/20 aria-invalid:border-destructive",
   {
     variants: {
       variant: {
         // Rouge signature — l'action principale (identité connexion)
+        // Principal : aplat plein de la couleur de marque.
+        //   repos --brand · survol --brand-hover · pression --brand-active
         default:
-          "bg-primary text-primary-foreground hover:bg-brand-hover focus-visible:ring-ring/40",
+          "bg-brand text-brand-foreground shadow-xs hover:bg-brand-hover active:bg-brand-active focus-visible:ring-ring/40",
         // Alias explicite du bouton principal (rouge de marque)
         brand:
-          "bg-brand text-brand-foreground hover:bg-brand-hover focus-visible:ring-ring/40",
+          "bg-brand text-brand-foreground shadow-xs hover:bg-brand-hover active:bg-brand-active focus-visible:ring-ring/40",
         // Action neutre forte — noir graphite. Utilisée pour les actions
         // opérationnelles (états des lieux) qui ne sont ni de la marque,
         // ni destructives.
@@ -27,8 +31,9 @@ const buttonVariants = cva(
         // où le rouge plein entrerait en concurrence avec la marque.
         "destructive-outline":
           "border border-danger/35 bg-transparent text-danger hover:bg-danger-soft hover:border-danger/50 focus-visible:ring-danger/30",
+        // Secondaire : contour 1 px, fond carte, survol neutre très léger.
         outline:
-          "border border-input bg-card text-foreground hover:bg-accent hover:text-accent-foreground",
+          "border border-input bg-card text-text-body hover:bg-n100 hover:border-n400 hover:text-text-title active:bg-n200",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/70",
         ghost: "hover:bg-accent hover:text-accent-foreground",

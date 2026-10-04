@@ -246,7 +246,7 @@ export function MaintenanceView() {
         </div>
       ) : records.length === 0 ? (
         <Card className="p-12 text-center">
-          <Wrench className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <Wrench className="mx-auto mb-3 h-10 w-10 text-n400" />
           <p className="text-sm font-medium">Aucune maintenance planifiée</p>
           <p className="mt-1 text-xs text-muted-foreground">Planifiez une intervention pour commencer</p>
         </Card>
@@ -294,10 +294,10 @@ export function MaintenanceView() {
                       </p>
                       {/* N4 — échéance, prestataire, coût */}
                       <p className="h-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <Calendar className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+                        <Calendar className="h-3 w-3 shrink-0 text-n500" />
                         <span className="tabular-nums">{formatDate(r.scheduledDate)}</span>
-                        {r.providerName && (<><span className="text-muted-foreground/50 hidden sm:inline">·</span><span>{r.providerName}</span></>)}
-                        {r.costHT ? (<><span className="text-muted-foreground/50 hidden sm:inline">·</span><span className="h-amount-sm text-ink-soft">{formatMAD(r.costHT)} HT</span></>) : null}
+                        {r.providerName && (<><span className="text-n400 hidden sm:inline">·</span><span>{r.providerName}</span></>)}
+                        {r.costHT ? (<><span className="text-n400 hidden sm:inline">·</span><span className="h-amount-sm text-ink-soft">{formatMAD(r.costHT)} HT</span></>) : null}
                       </p>
                     </div>
 
@@ -312,7 +312,7 @@ export function MaintenanceView() {
                         <span className="h-ref">Terminée le {formatDate(r.completedDate)}</span>
                       )}
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground/60" />
+                    <ChevronRight className="h-4 w-4 shrink-0 text-n500" />
                   </CardContent>
                 </Card>
               </motion.div>

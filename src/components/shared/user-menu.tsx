@@ -107,7 +107,7 @@ export function UserAvatar({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-ink font-bold uppercase text-primary-foreground ring-1 ring-black/5",
+        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-ink font-bold uppercase text-primary-foreground ring-1 ring-n900/5",
         className,
       )}
       style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}

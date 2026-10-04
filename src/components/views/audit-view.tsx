@@ -205,7 +205,7 @@ export function AuditView() {
         </div>
       ) : logs.length === 0 ? (
         <Card className="p-12 text-center">
-          <History className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <History className="mx-auto mb-3 h-10 w-10 text-n400" />
           <p className="text-sm font-medium">Aucune entrée dans le journal</p>
           <p className="mt-1 text-xs text-muted-foreground">Les actions seront enregistrées ici automatiquement</p>
         </Card>
@@ -252,14 +252,14 @@ export function AuditView() {
                       {/* N4/N6 — qui, quand, détail */}
                       <div className="h-meta mt-0.5 flex flex-wrap items-center gap-x-2">
                         <span className="flex items-center gap-1">
-                          <User className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+                          <User className="h-3 w-3 shrink-0 text-n500" />
                           {log.userName || log.userEmail || "Système"}
                         </span>
-                        <span className="text-muted-foreground/50">·</span>
+                        <span className="text-n400">·</span>
                         <span className="tabular-nums">{formatDateTime(log.createdAt)}</span>
                         {log.details && (
                           <>
-                            <span className="text-muted-foreground/50">·</span>
+                            <span className="text-n400">·</span>
                             <span className="truncate italic">{log.details}</span>
                           </>
                         )}
