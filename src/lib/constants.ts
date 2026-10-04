@@ -29,6 +29,34 @@ export const RESERVATION_STATUS = {
   no_show: { label: "No-show", color: "tone-danger" },
 } as const;
 
+/** Couleur de graphique par statut de réservation — variables CSS du thème.
+    Distinct du mapping « tone-* » des badges : un donut a besoin de teintes
+    toutes différentes (les badges « Confirmée » et « Terminée » partagent le
+    vert, ce qui serait illisible sur un camembert). */
+export const RESERVATION_STATUS_CHART_COLORS: Record<keyof typeof RESERVATION_STATUS, string> = {
+  pending: "var(--chart-4)",    // ambre — en attente
+  confirmed: "var(--chart-2)",  // sarcelle — confirmée
+  active: "var(--chart-1)",     // bleu — en cours
+  completed: "var(--chart-3)",  // vert — terminée
+  cancelled: "var(--chart-6)",  // ardoise — annulée
+  no_show: "var(--destructive)", // rouge — no-show
+};
+
+/** Répartition des réservations par statut, prête pour le donut du tableau
+    de bord : tous les statuts du cycle de vie, dans l'ordre canonique de
+    RESERVATION_STATUS, même ceux à 0 — la légende reste ainsi complète et
+    stable d'un rendu à l'autre. Accepte une Map (groupBy Prisma) ou un
+    objet de comptage simple. Les statuts inconnus sont ignorés. */
+export function buildReservationsByStatus(
+  counts: ReadonlyMap<string, number> | Readonly<Record<string, number>>
+): { status: keyof typeof RESERVATION_STATUS; count: number }[] {
+  const get = (s: string) =>
+    (counts instanceof Map ? counts.get(s) : counts[s]) ?? 0;
+  return (Object.keys(RESERVATION_STATUS) as (keyof typeof RESERVATION_STATUS)[]).map(
+    (status) => ({ status, count: get(status) })
+  );
+}
+
 export const PAYMENT_STATUS = {
   unpaid: { label: "Impayée", color: "tone-danger" },
   partial: { label: "Partiel", color: "tone-warning" },

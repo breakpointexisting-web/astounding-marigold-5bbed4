@@ -14,6 +14,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { toast } from "@/lib/sonner-util";
 import { cn } from "@/lib/utils";
 import { buildNotifications, NEW_RESERVATION_WINDOW_DAYS } from "@/lib/notifications";
+import { buildReservationsByStatus } from "@/lib/constants";
 import * as M from "./mock-data";
 
 /* ============================================================
@@ -69,6 +70,14 @@ const DASHBOARD = shiftDates(M.DASHBOARD) as Record<string, unknown>;
 const newSince = Date.now() - NEW_RESERVATION_WINDOW_DAYS * 24 * HOUR;
 const DEMO_DASHBOARD = {
   ...DASHBOARD,
+  // Répartition par statut : même forme que /api/dashboard — tous les
+  // statuts du cycle de vie, même à 0, pour une légende complète.
+  reservationsByStatus: buildReservationsByStatus(
+    RESERVATIONS.reduce<Record<string, number>>((acc, r) => {
+      acc[r.status] = (acc[r.status] ?? 0) + 1;
+      return acc;
+    }, {})
+  ),
   // Nouvelles réservations : les plus récentes d'abord, avec leurs dates.
   recentReservations: RESERVATIONS.filter((r) => r.status !== "cancelled").slice(0, 8),
   newReservationsCount: RESERVATIONS.filter(

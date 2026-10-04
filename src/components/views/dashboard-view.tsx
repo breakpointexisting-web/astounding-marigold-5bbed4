@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
-import { MAINTENANCE_TYPES, RESERVATION_STATUS, getCategoryColor } from "@/lib/constants";
+import { MAINTENANCE_TYPES, RESERVATION_STATUS, RESERVATION_STATUS_CHART_COLORS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
@@ -33,7 +33,9 @@ interface DashboardData {
     unpaidTotal: number; unpaidCount: number; signedContracts: number;
   };
   monthlyRevenue: { month: string; revenue: number; tva: number }[];
-  byCategory: { name: string; count: number; color: string }[];
+  /** Répartition des réservations par statut — tous les statuts du cycle de
+      vie sont présents, même à 0, pour une légende toujours complète. */
+  reservationsByStatus: { status: string; count: number }[];
   maintenanceDue: Array<{
     id: string; type: string; title: string; scheduledDate: string; status: string;
     vehicle: { brand: string; model: string; plate: string };
@@ -254,7 +256,16 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Card>
       </div>
 
-      {/* ============ 2. ALERTES — carte neutre, puces colorées par gravité ============ */}
+      {/* ============ 2. RÉSERVATIONS PAR STATUT — donut mis en évidence ============
+          Placé volontairement juste sous les KPI : la répartition des
+          réservations (en attente, confirmée, en cours, terminée, annulée,
+          no-show) est le pouls de l'activité, avant les alertes du jour. */}
+      <ReservationsByStatusCard
+        byStatus={data.reservationsByStatus}
+        onNavigate={onNavigate}
+      />
+
+      {/* ============ 3. ALERTES — carte neutre, puces colorées par gravité ============ */}
       {hasAlerts ? (
         <Card className="gap-0">
           <CardContent className="py-4 sm:py-5">
@@ -332,7 +343,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </div>
       )}
 
-      {/* ============ 3. DERNIÈRES RÉSERVATIONS — les plus récentes d'abord ============ */}
+      {/* ============ 4. DERNIÈRES RÉSERVATIONS — les plus récentes d'abord ============ */}
       <NewReservationsCard
         reservations={recentReservations}
         newCount={newReservationsCount}
@@ -340,7 +351,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         onNavigate={onNavigate}
       />
 
-      {/* ============ 4. ACTIVITÉ OPÉRATIONNELLE — retours prévus ============ */}
+      {/* ============ 5. ACTIVITÉ OPÉRATIONNELLE — retours prévus ============ */}
       <Card>
         <CardHeader className="pb-3">
           <SectionEyebrow
@@ -453,7 +464,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </CardContent>
       </Card>
 
-      {/* ============ 5. FLOTTE — état + maintenance ============ */}
+      {/* ============ 6. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
         <h2 className="h-data-1 px-5 sm:px-6">Flotte</h2>
         <div className="grid gap-4 lg:grid-cols-3">
@@ -484,7 +495,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </div>
       </div>
 
-      {/* ============ 6. REVENUS — évolution ============ */}
+      {/* ============ 7. REVENUS — évolution ============ */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-4">
           <div className="min-w-0">
@@ -527,11 +538,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </CardContent>
       </Card>
 
-      {/* ============ 7. FINANCE — indicateurs + évolution + détails ============ */}
+      {/* ============ 8. FINANCE — indicateurs + évolution + détails ============ */}
       <FinanceSection />
-
-      {/* ============ 8. ANALYSE — flotte par catégorie ============ */}
-      <FleetCategoryAnalysis byCategory={data.byCategory} totalVehicles={kpis.totalVehicles} />
     </div>
   );
 }
@@ -949,55 +957,96 @@ function FinanceStat({ label, value, tone }: { label: string; value: string; ton
   );
 }
 
-// ============ Analyse — flotte par catégorie ============
-function FleetCategoryAnalysis({ byCategory, totalVehicles }: { byCategory: DashboardData["byCategory"]; totalVehicles: number }) {
+// ============ Réservations par statut — donut + légende actionable ============
+// Remplace l'ancien bloc « Flotte par catégorie » : suivre le pipeline des
+// réservations (en attente → confirmée → en cours → terminée, sans oublier
+// annulée et no-show) est l'indicateur opérationnel central du tableau de
+// bord. Chaque ligne de légende mène à la vue Réservations.
+function ReservationsByStatusCard({
+  byStatus,
+  onNavigate,
+}: {
+  byStatus: DashboardData["reservationsByStatus"];
+  onNavigate?: (tab: Tab) => void;
+}) {
+  const total = byStatus.reduce((s, r) => s + r.count, 0);
+  // Le donut ne trace que les statuts non nuls (une part à 0 n'aurait aucun
+  // rendu visuel) ; la légende, elle, liste tout, même à 0.
+  const slices = byStatus.filter((r) => r.count > 0);
+
   return (
-    <div className="space-y-3">
-      <h2 className="h-data-1 px-5 sm:px-6">Analyse</h2>
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="h-data-1">Flotte par catégorie</CardTitle>
-          <CardDescription className="h-meta">{totalVehicles} véhicules</CardDescription>
-        </CardHeader>
-        <CardContent>
+    <Card className="border-info/25 bg-info/5">
+      <CardHeader className="pb-2">
+        <SectionEyebrow
+          icon={CalendarCheck}
+          label="Réservations par statut"
+          description={`${total} réservation${total > 1 ? "s" : ""} au total — en attente, confirmées, en cours, terminées…`}
+          action="Voir tout"
+          onAction={() => onNavigate?.("reservations")}
+          tone="info"
+        />
+      </CardHeader>
+      <CardContent className="pt-2">
+        {total === 0 ? (
+          <div className="flex flex-col items-center justify-center py-8 text-center">
+            <CalendarCheck className="mb-2 h-8 w-8 text-muted-foreground/40" />
+            <p className="h-data-2">Aucune réservation</p>
+            <p className="h-meta mt-1">Créez une réservation pour voir la répartition par statut.</p>
+          </div>
+        ) : (
           <div className="grid gap-6 sm:grid-cols-2">
             <div className="relative">
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
-                  <Pie data={byCategory} dataKey="count" nameKey="name" cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="var(--card)" strokeWidth={2}>
-                    {byCategory.map((c, i) => <Cell key={i} fill={getCategoryColor(c.name, i)} />)}
+                  <Pie data={slices} dataKey="count" nameKey="status" cx="50%" cy="50%" innerRadius={55} outerRadius={80} paddingAngle={3} stroke="var(--card)" strokeWidth={2}>
+                    {slices.map((s) => (
+                      <Cell
+                        key={s.status}
+                        fill={RESERVATION_STATUS_CHART_COLORS[s.status as keyof typeof RESERVATION_STATUS] ?? "var(--muted-foreground)"}
+                      />
+                    ))}
                   </Pie>
                   <Tooltip
-                    formatter={(v: number, n: string) => { const pct = totalVehicles > 0 ? Math.round((v / totalVehicles) * 100) : 0; return [`${v} véhicule(s) · ${pct}%`, n]; }}
+                    formatter={(v: number, n: string) => {
+                      const meta = RESERVATION_STATUS[n as keyof typeof RESERVATION_STATUS];
+                      const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+                      return [`${v} réservation(s) · ${pct}%`, meta?.label ?? n];
+                    }}
                     contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "var(--shadow-md)" }}
                   />
                 </PieChart>
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <p className="h-amount-lg">{totalVehicles}</p>
-                <p className="h-eyebrow mt-0.5">Véhicules</p>
+                <p className="h-amount-lg">{total}</p>
+                <p className="h-eyebrow mt-0.5">Réservations</p>
               </div>
             </div>
-            <div className="flex flex-col justify-center space-y-2">
-              {byCategory.map((c, i) => {
-                const pct = totalVehicles > 0 ? Math.round((c.count / totalVehicles) * 100) : 0;
+            <div className="flex flex-col justify-center space-y-1.5">
+              {byStatus.map((s) => {
+                const meta = RESERVATION_STATUS[s.status as keyof typeof RESERVATION_STATUS];
+                const pct = total > 0 ? Math.round((s.count / total) * 100) : 0;
+                const color = RESERVATION_STATUS_CHART_COLORS[s.status as keyof typeof RESERVATION_STATUS] ?? "var(--muted-foreground)";
                 return (
-                  <div key={c.name} className="flex items-center justify-between text-xs">
-                    <div className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-sm" style={{ backgroundColor: getCategoryColor(c.name, i) }} />
-                      <span className="h-meta">{c.name}</span>
+                  <button
+                    key={s.status}
+                    onClick={() => onNavigate?.("reservations")}
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border/50 px-2.5 py-2 text-left transition-colors hover:bg-muted/40"
+                  >
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color }} />
+                      <span className="h-data-2 truncate">{meta?.label ?? s.status}</span>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <span className="h-data-2 tabular-nums">{c.count}</span>
+                    <div className="flex shrink-0 items-center gap-2">
+                      <span className="h-data-2 tabular-nums">{s.count}</span>
                       <span className="h-ref">{pct}%</span>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
           </div>
-        </CardContent>
-      </Card>
-    </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }
