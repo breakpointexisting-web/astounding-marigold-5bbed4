@@ -305,7 +305,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
         </div>
       ) : reservations.length === 0 ? (
         <Card className="p-12 text-center">
-          <CalendarCheck className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <CalendarCheck className="mx-auto mb-3 h-10 w-10 text-n400" />
           <p className="text-sm font-medium">Aucune réservation</p>
           <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle réservation pour commencer</p>
         </Card>
@@ -403,7 +403,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
             </div>
             {/* N3 — le client, donnée principale secondaire */}
             <p className="h-data-2 mt-1 flex items-center gap-1.5 truncate">
-              <User className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+              <User className="h-3 w-3 shrink-0 text-n500" />
               <span className="truncate">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</span>
             </p>
             {/* N4/N6 — référence, période, durée */}
@@ -534,7 +534,7 @@ function ReservationDetailDialog({
               <DialogTitle className="text-xl">{r.vehicle.brand} {r.vehicle.model}</DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
                 <span className="h-ref">{r.reference}</span>
-                <span className="text-muted-foreground/50 hidden sm:inline">·</span>
+                <span className="text-n400 hidden sm:inline">·</span>
                 <span className="h-meta tabular-nums">{createdAtLabel(r.createdAt)}</span>
                 <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                 <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />

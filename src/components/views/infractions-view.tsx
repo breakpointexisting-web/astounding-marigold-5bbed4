@@ -338,7 +338,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
         </div>
       ) : items.length === 0 ? (
         <Card className="p-12 text-center">
-          <Gauge className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <Gauge className="mx-auto mb-3 h-10 w-10 text-n400" />
           <p className="text-sm font-medium">Aucune infraction</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {total === 0 ? "Enregistrez une contravention pour suivre son dossier" : "Aucun résultat pour ces filtres"}
@@ -489,9 +489,9 @@ function InfractionCard({
             </p>
 
             <p className="h-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Calendar className="h-3 w-3 shrink-0 text-muted-foreground/70" />
+              <Calendar className="h-3 w-3 shrink-0 text-n500" />
               <span className="tabular-nums">{formatDate(i.offenseDate)}</span>
-              <span className="text-muted-foreground/50 hidden sm:inline">·</span>
+              <span className="text-n400 hidden sm:inline">·</span>
               <span className={cn("h-amount-sm", remaining > 0 ? "text-ink-soft" : "text-success")}>
                 {formatMAD(i.amount)}
                 {i.amountPaid > 0 && remaining > 0 && (
@@ -501,7 +501,7 @@ function InfractionCard({
               </span>
               {i.dueDate && open && (
                 <>
-                  <span className="text-muted-foreground/50 hidden sm:inline">·</span>
+                  <span className="text-n400 hidden sm:inline">·</span>
                   <span className="tabular-nums">échéance {formatDate(i.dueDate)}</span>
                 </>
               )}
@@ -513,8 +513,8 @@ function InfractionCard({
             </p>
 
             {i.lastAction && (
-              <p className="h-meta mt-1 truncate text-muted-foreground/80">
-                <span className="text-muted-foreground/50">Dernière action :</span> {i.lastAction.label}
+              <p className="h-meta mt-1 truncate text-text-faint">
+                <span className="text-n400">Dernière action :</span> {i.lastAction.label}
               </p>
             )}
           </div>
@@ -524,7 +524,7 @@ function InfractionCard({
             {i.dueDate && open && days !== null && (
               <span className={cn("status-chip h-badge", urgencyClass(days))}>{urgencyLabel(days)}</span>
             )}
-            <ChevronRight className="hidden h-4 w-4 shrink-0 text-muted-foreground/60 sm:block" />
+            <ChevronRight className="hidden h-4 w-4 shrink-0 text-n500 sm:block" />
           </div>
         </div>
       </Card>

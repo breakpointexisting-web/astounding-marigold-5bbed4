@@ -246,7 +246,7 @@ export function NotificationsMenu({
             // Tout est lu mais des dossiers restent ouverts : point discret,
             // la cloche ne paraît jamais « vide » quand il reste du travail.
             items.length > 0 && (
-              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-muted-foreground/60" />
+              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-n500" />
             )
           )}
         </Button>
@@ -308,7 +308,7 @@ export function NotificationsMenu({
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
-              <Inbox className="mb-2 h-8 w-8 text-muted-foreground/40" />
+              <Inbox className="mb-2 h-8 w-8 text-n400" />
               <p className="h-data-2">Aucune notification</p>
               <p className="h-meta mt-1">
                 {error

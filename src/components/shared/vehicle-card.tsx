@@ -49,7 +49,9 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
     <div
       onClick={onClick}
       className={cn(
-        "group relative cursor-pointer overflow-hidden rounded-xl border bg-card transition-colors hover:border-foreground/25",
+        // Carte véhicule : photo arrondie, filet 1 px, ombre très douce qui
+        // se renforce légèrement au survol (référence Airbnb).
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card shadow-xs transition-all duration-200 hover:border-n300 hover:shadow-md",
         "flex flex-col"
       )}
     >
@@ -70,7 +72,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         </div>
         {/* Catégorie — contexte discret sur l'image */}
         <div className="absolute right-3 top-3">
-          <span className="rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-white/95 backdrop-blur">
+          <span className="rounded-full bg-n900/75 px-2.5 py-1 text-[11px] font-medium text-white/95 backdrop-blur">
             {vehicle.category.name}
           </span>
         </div>
@@ -97,26 +99,26 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         {/* Caractéristiques — N4 : métadonnées techniques */}
         <div className="h-meta mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5">
           <div className="flex items-center gap-1.5">
-            <Fuel className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+            <Fuel className="h-3.5 w-3.5 shrink-0 text-n500" />
             <span>{FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Settings2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+            <Settings2 className="h-3.5 w-3.5 shrink-0 text-n500" />
             <span>{TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+            <Users className="h-3.5 w-3.5 shrink-0 text-n500" />
             <span className="tabular-nums">{vehicle.seats} places</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <DoorOpen className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />
+            <DoorOpen className="h-3.5 w-3.5 shrink-0 text-n500" />
             <span className="tabular-nums">{vehicle.doors} portes</span>
           </div>
         </div>
 
         {/* Kilométrage — N4 avec valeur N3 */}
         <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-3">
-          <Calendar className="h-3.5 w-3.5 text-muted-foreground/70" />
+          <Calendar className="h-3.5 w-3.5 text-n500" />
           <span className="h-meta">Kilométrage :</span>
           <span className="h-data-2 tabular-nums">{formatNumber(vehicle.mileage)} km</span>
         </div>

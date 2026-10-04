@@ -274,11 +274,11 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                {isCompany ? <Building2 className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" /> : <User className="h-3.5 w-3.5 shrink-0 text-muted-foreground/70" />}
+                {isCompany ? <Building2 className="h-3.5 w-3.5 shrink-0 text-n500" /> : <User className="h-3.5 w-3.5 shrink-0 text-n500" />}
                 <p className="h-data-1 truncate">{name}</p>
               </div>
               <p className="h-meta mt-1 flex items-center gap-1.5">
-                <Phone className="h-3 w-3 shrink-0 text-muted-foreground/70" /> <span className="tabular-nums">{c.phone}</span>
+                <Phone className="h-3 w-3 shrink-0 text-n500" /> <span className="tabular-nums">{c.phone}</span>
               </p>
               {c.cin && (
                 <p className="mt-1">
@@ -287,7 +287,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
               )}
               {c.city && (
                 <p className="h-meta mt-1 flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3 shrink-0 text-muted-foreground/70" /> {c.city}
+                  <MapPin className="h-3 w-3 shrink-0 text-n500" /> {c.city}
                 </p>
               )}
             </div>

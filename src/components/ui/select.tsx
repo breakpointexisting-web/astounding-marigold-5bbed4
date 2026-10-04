@@ -37,7 +37,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "border-input data-[placeholder]:text-muted-foreground/80 [&_svg:not([class*='text-'])]:text-muted-foreground",
+        "border-input data-[placeholder]:text-text-faint [&_svg:not([class*='text-'])]:text-muted-foreground",
         "flex w-fit items-center justify-between gap-2 rounded-md border bg-secondary px-3 py-2 text-sm whitespace-nowrap",
         "shadow-(--shadow-input) transition-all duration-150 outline-none",
         "hover:border-foreground/25",

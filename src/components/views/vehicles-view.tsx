@@ -381,7 +381,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
       ) : vehicles.length === 0 ? (
         <Card className="p-12 text-center">
-          <Car className="mx-auto mb-3 h-10 w-10 text-muted-foreground/50" />
+          <Car className="mx-auto mb-3 h-10 w-10 text-n400" />
           <p className="text-sm font-medium">Aucun véhicule trouvé</p>
           <p className="mt-1 text-xs text-muted-foreground">Modifiez vos filtres ou ajoutez un nouveau véhicule</p>
         </Card>
@@ -505,7 +505,7 @@ function VehicleDetailDialog({
               <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
                 <span className="plate-chip">{vehicle.plate}</span>
                 <span className="h-meta tabular-nums">{vehicle.year}</span>
-                <span className="text-muted-foreground/50">·</span>
+                <span className="text-n400">·</span>
                 <span className="h-meta">{vehicle.category.name}</span>
               </DialogDescription>
             </div>
@@ -589,7 +589,7 @@ function VehicleDetailDialog({
             {vehicle.purchaseDate && (
               <div className="flex items-center justify-between rounded-lg border border-border p-3 text-sm">
                 <div className="flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-muted-foreground/70" />
+                  <Receipt className="h-4 w-4 text-n500" />
                   <span className="h-meta">Achat</span>
                 </div>
                 <div className="text-right">
@@ -1327,7 +1327,7 @@ function VehiclePhotoInput({
             aria-label="Retirer la photo"
             title="Retirer la photo"
             onClick={removePhoto}
-            className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
+            className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-n900/60 text-white"
           >
             <X className="h-3 w-3" />
           </button>
@@ -1339,7 +1339,7 @@ function VehiclePhotoInput({
           aria-label="Importer une photo du véhicule"
           className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/40 hover:bg-muted/50"
         >
-          <Car className="h-6 w-6 text-muted-foreground/40" />
+          <Car className="h-6 w-6 text-n400" />
         </button>
       )}
       {/* Sélecteur de fichiers : `accept="image/*"` SANS `capture` → galerie/fichiers
