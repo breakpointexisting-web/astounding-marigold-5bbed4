@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
 import {
   FileText,
@@ -86,10 +87,11 @@ const DEPOSIT_STATUS = {
   withheld: { label: "Conservée", color: "tone-danger" },
 } as const;
 
-export function InvoicesView() {
+export function InvoicesView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  // Pré-rempli par la recherche globale de l'en-tête (numéro de facture choisi).
+  const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState("all");
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [selected, setSelected] = useState<Invoice | null>(null);

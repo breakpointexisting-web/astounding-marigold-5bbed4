@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
 import {
   Users,
@@ -89,10 +90,11 @@ interface Client {
   infractions?: ClientInfraction[];
 }
 
-export function ClientsView({ focusClientId }: { focusClientId?: string | null } = {}) {
+export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: string | null; initialSearch?: { query: string; nonce: number } } = {}) {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  // Pré-rempli par la recherche globale de l'en-tête (client choisi).
+  const [search, setSearch] = useInitialSearch(initialSearch);
   const [selected, setSelected] = useState<Client | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);

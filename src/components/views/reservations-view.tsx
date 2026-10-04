@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
 import {
   CalendarCheck,
@@ -114,14 +115,15 @@ function sortReservations(list: Reservation[], sort: SortKey): Reservation[] {
   });
 }
 
-export function ReservationsView() {
+export function ReservationsView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortKey>("recent");
-  const [search, setSearch] = useState("");
+  // Pré-rempli par la recherche globale de l'en-tête (référence choisie).
+  const [search, setSearch] = useInitialSearch(initialSearch);
   const [selected, setSelected] = useState<Reservation | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Reservation | null>(null);
