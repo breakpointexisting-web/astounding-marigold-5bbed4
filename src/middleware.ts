@@ -45,7 +45,18 @@ function isCrossOriginWrite(request: NextRequest): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false; // curl, tests, appels serveur : pas d'Origin → accepté
   try {
-    return new URL(origin).host !== request.headers.get("host");
+    // Derrière un proxy (Caddy, Netlify, Vercel…), `Host` peut être réécrit
+    // en interne alors que le navigateur envoie l'hôte public dans Origin :
+    // comparer AUSSI à X-Forwarded-Host, sinon TOUTES les écritures sont
+    // refusées en 403 — et tous les compteurs semblent « figés ».
+    const originHost = new URL(origin).host;
+    const allowedHosts = new Set(
+      [request.headers.get("host"), request.headers.get("x-forwarded-host")]
+        .filter((h): h is string => Boolean(h))
+        // X-Forwarded-Host peut contenir une liste « hôte1, hôte2 ».
+        .flatMap((h) => h.split(",").map((x) => x.trim()))
+    );
+    return !allowedHosts.has(originHost);
   } catch {
     return true;
   }

@@ -45,6 +45,7 @@ import { ReservationStatusBadge, PaymentStatusBadge, PaymentMethodBadge } from "
 import { IndicatorIcon } from "@/components/shared/icon-tile";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
+import { emitCountersRefresh } from "@/lib/refresh-bus";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { InspectionFormDialog } from "@/components/views/inspection-form";
 import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
@@ -174,6 +175,10 @@ export function ReservationsView() {
       toast.success("Réservation supprimée");
       setSelected(null);
       loadData();
+      emitCountersRefresh();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      toast.error(err.error || `Suppression refusée (HTTP ${res.status})`);
     }
   };
 
@@ -188,6 +193,8 @@ export function ReservationsView() {
       const updated = await res.json();
       setSelected(updated);
       loadData();
+      // Confirmation / retour enregistrés : les compteurs baissent tout de suite.
+      emitCountersRefresh();
     } else {
       const err = await res.json();
       toast.error(err.error || "Erreur");
@@ -315,7 +322,7 @@ export function ReservationsView() {
           vehicles={vehicles}
           clients={clients}
           onClose={() => setShowForm(false)}
-          onSaved={() => { setShowForm(false); loadData(); }}
+          onSaved={() => { setShowForm(false); loadData(); emitCountersRefresh(); }}
         />
       )}
 

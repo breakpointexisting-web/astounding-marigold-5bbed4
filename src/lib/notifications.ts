@@ -554,19 +554,33 @@ export function filterNotificationsByRole(
   return items.filter((n) => perms.canView.includes(n.view));
 }
 
-/** Nombre de notifications apparues depuis la dernière lecture. */
+/**
+ * Nombre de notifications non lues.
+ *
+ * Deux mécanismes de lecture se combinent :
+ *  - `lastReadAt` : « Tout marquer comme lu » — tout ce qui est antérieur
+ *    à cet horodatage est lu ;
+ *  - `readIds` : lectures UNITAIRES — une notification cliquée est lue,
+ *    même si elle est plus récente que `lastReadAt`.
+ */
 export function countUnread(
   items: AppNotification[],
-  lastReadAt: string | null | undefined
+  lastReadAt: string | null | undefined,
+  readIds?: ReadonlySet<string> | readonly string[] | null
 ): number {
-  if (!lastReadAt) return items.length;
-  const ts = new Date(lastReadAt).getTime();
-  if (Number.isNaN(ts)) return items.length;
-  return items.filter((n) => new Date(n.occurredAt).getTime() > ts).length;
+  return items.filter((n) => isUnread(n, lastReadAt, readIds)).length;
 }
 
-/** Une notification est-elle non lue ? */
-export function isUnread(n: AppNotification, lastReadAt: string | null | undefined): boolean {
+/** Une notification est-elle non lue ? (cf. countUnread pour les règles) */
+export function isUnread(
+  n: AppNotification,
+  lastReadAt: string | null | undefined,
+  readIds?: ReadonlySet<string> | readonly string[] | null
+): boolean {
+  if (readIds) {
+    const read = Array.isArray(readIds) ? readIds.includes(n.id) : (readIds as ReadonlySet<string>).has(n.id);
+    if (read) return false;
+  }
   if (!lastReadAt) return true;
   const ts = new Date(lastReadAt).getTime();
   if (Number.isNaN(ts)) return true;

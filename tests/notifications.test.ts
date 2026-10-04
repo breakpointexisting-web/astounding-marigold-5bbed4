@@ -224,6 +224,18 @@ describe("Rôles et compteur de non-lus", () => {
     expect(countUnread(sample, lastRead)).toBe(1);
   });
 
+  it("une notification cliquée (lecture unitaire) n'est plus comptée", () => {
+    // n1 est plus récente que lastRead → non lue… sauf si cliquée.
+    const lastRead = new Date(NOW.getTime() - 2 * DAY).toISOString();
+    expect(countUnread(sample, lastRead, new Set(["n1"]))).toBe(0);
+    expect(countUnread(sample, lastRead, ["n1"])).toBe(0);
+  });
+
+  it("les lectures unitaires valent aussi sans « Tout lu » préalable", () => {
+    expect(countUnread(sample, null, new Set(["n1"]))).toBe(1);
+    expect(countUnread(sample, null, new Set(["n1", "n2"]))).toBe(0);
+  });
+
   it("garde un tri stable entre nouveautés et alertes", () => {
     const sorted = sortNotifications([...sample].reverse());
     expect(sorted[0].group).toBe("new");

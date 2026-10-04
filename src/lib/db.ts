@@ -44,6 +44,23 @@ const globalOmit = {
 } as const
 
 function createDb() {
+  // --- Bac à sable local UNIQUEMENT (LOCAL_PG_ADAPTER=1) ---------------------
+  // Le réseau du bac à sable bloque le téléchargement des moteurs natifs
+  // Prisma : on passe alors par le moteur JS/WASM + l'adaptateur `pg`.
+  // En production (Vercel/Supabase), cette branche n'est JAMAIS prise :
+  // la variable n'y existe pas et le client reste strictement identique.
+  if (process.env.LOCAL_PG_ADAPTER === '1') {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { PrismaPg } = require('@prisma/adapter-pg')
+    const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL })
+    return new PrismaClient({
+      adapter,
+      log: ['error'],
+      omit: globalOmit,
+    } as ConstructorParameters<typeof PrismaClient>[0])
+  }
+  // ---------------------------------------------------------------------------
+
   // Connection pooling for serverless (Vercel)
   // Uses DATABASE_URL (pooler) for queries, DIRECT_URL for migrations
   return new PrismaClient({

@@ -42,6 +42,26 @@ export async function PUT(
   }
 
   const invoice = await db.invoice.update({ where: { id }, data: updateData });
+
+  // Répercuter l'encaissement sur la réservation liée : le compteur
+  // « factures impayées » du tableau de bord compte les RÉSERVATIONS
+  // impayées — sans cette synchronisation, « Marquer payée » côté Factures
+  // ne faisait jamais baisser le compteur.
+  if (body.paymentStatus && invoice.reservationId) {
+    await db.reservation.update({
+      where: { id: invoice.reservationId },
+      data: {
+        paymentStatus: body.paymentStatus,
+        ...(body.paidAmount !== undefined
+          ? { paidAmount: parseInt(body.paidAmount) || 0 }
+          : body.paymentStatus === "paid"
+            ? { paidAmount: invoice.totalTTC }
+            : {}),
+        ...(body.paymentMethod !== undefined ? { paymentMethod: body.paymentMethod } : {}),
+      },
+    });
+  }
+
   return NextResponse.json(invoice);
 }
 
