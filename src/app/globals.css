@@ -136,6 +136,19 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-border: var(--brand-border);
 
+  /* === Accent secondaire — jaune (alias de l'ambre existant) ===
+     Hiérarchie d'accent à deux niveaux inspirée de Stripe/Airbnb (un seul
+     accent de marque saturé, utilisé avec parcimonie) : le rouge reste
+     l'accent PRINCIPAL (`--color-brand`, CTA/identité) ; ces tokens
+     formalisent le jaune comme accent SECONDAIRE (mise en avant non
+     sémantique — ex. un badge « en vedette »/« nouveau »), sur le même
+     principe que le `pill-tag-soft` de Stripe (fond pâle + texte soutenu,
+     même teinte). Aucune nouvelle couleur : mêmes valeurs que `--accent-amber`. */
+  --color-accent-secondary: var(--accent-secondary);
+  --color-accent-secondary-soft: var(--accent-secondary-soft);
+  --color-accent-secondary-border: var(--accent-secondary-border);
+  --color-accent-secondary-foreground: var(--accent-secondary-foreground);
+
   /* === Alias historiques (compatibilité vues) — neutres === */
   --color-ivory: var(--ivory);
   --color-ivory-deep: var(--ivory-deep);
@@ -205,11 +218,15 @@
   --color-chart-dashboard-primary: var(--chart-dashboard-primary);
   --color-chart-dashboard-secondary: var(--chart-dashboard-secondary);
 
-  /* === Rayons — 12px éléments · 16px cartes === */
+  /* === Rayons — 12px éléments · 14px cartes ===
+     `--radius-xl` (cartes, dont les cartes véhicule) aligné sur le rayon
+     ~14px des `property-card` d'Airbnb (docs/design/airbnb.md) : assez
+     arrondi pour rester chaleureux, sans tomber dans le pilule Stripe
+     (réservée aux boutons/pastilles, cf. `--radius-2xl`/pill ci-dessous). */
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 0.75rem;
-  --radius-xl: 1rem;
+  --radius-xl: 0.875rem;
   --radius-2xl: 1.25rem;
 }
 
@@ -217,7 +234,7 @@
    THÈME CLAIR — fond neutre, cartes blanches, rouge signature
    ============================================================ */
 :root {
-  --radius: 0.75rem; /* 12 px — éléments ; les cartes utilisent --radius-xl (16 px) */
+  --radius: 0.75rem; /* 12 px — éléments ; les cartes utilisent --radius-xl (14 px, cf. Airbnb) */
 
   /* ════════════════════════════════════════════════════════════
      1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
@@ -307,8 +324,11 @@
   --accent: var(--surface-hover);
   --accent-foreground: var(--ink);
 
-  /* Lignes — bordures de surfaces, séparateurs et champs */
-  --border: #e6eaf0;
+  /* Lignes — bordures de surfaces, séparateurs et champs.
+     Valeur alignée sur le hairline de référence Stripe (`--hairline`
+     #e3e8ee, docs/design/stripe.md) : un filet net, légèrement plus
+     froid, qui détache mieux les cartes du fond sans jouer sur l'ombre. */
+  --border: #e3e8ee;
   --input: var(--form-border);
   --ring: var(--brand);
 
@@ -337,6 +357,15 @@
   --accent-amber-border: #ffe29a;
   --accent-amber-text: #8a5a00;
   --accent-amber-foreground: var(--neutral-900);
+
+  /* Accent secondaire (jaune) — vocabulaire canonique, mêmes valeurs que
+     l'ambre ci-dessus. Rouge = accent principal (`--brand`) ; jaune = accent
+     secondaire, à utiliser pour une mise en avant non sémantique (badge
+     « en vedette »/« nouveau »...), jamais pour un statut (cf. §4). */
+  --accent-secondary: var(--accent-amber);
+  --accent-secondary-soft: var(--accent-amber-bg);
+  --accent-secondary-border: var(--accent-amber-border);
+  --accent-secondary-foreground: var(--accent-amber-foreground);
 
   --success-bg: #e8f6ef;     /* fond clair */
   --success-text: #0a7d4e;   /* texte / icône — 5.2:1 sur blanc, 4.7:1 sur bg */
@@ -445,17 +474,24 @@
     0 4px 12px -4px color-mix(in srgb, var(--ink) 8%, transparent);
   --shadow-card-hover: 0 8px 24px -12px color-mix(in srgb, var(--ink) 16%, transparent);
 
-  /* Ombres claires — de xs à lg, deux couches courtes détachent les surfaces sans halo */
+  /* Ombres claires — de xs à lg, deux couches courtes détachent les surfaces sans halo.
+     `--shadow-sm` / `--shadow-md` (repos / survol des cartes, dont les cartes
+     véhicule) reprennent la recette à trois couches d'Airbnb — un cerne
+     « hairline » quasi invisible + deux portées courtes (docs/design/airbnb.md,
+     "the system caps elevation at one shadow tier") — tout en gardant la
+     teinte encre plutôt que le noir pur (référence Stripe, jamais de noir). */
   --shadow-2xs: 0 1px 2px 0 color-mix(in srgb, var(--ink) 4%, transparent);
   --shadow-xs:
     0 1px 2px 0 color-mix(in srgb, var(--ink) 5%, transparent),
     0 1px 3px -1px color-mix(in srgb, var(--ink) 7%, transparent);
   --shadow-sm:
+    0 0 0 1px color-mix(in srgb, var(--ink) 4%, transparent),
     0 1px 2px 0 color-mix(in srgb, var(--ink) 6%, transparent),
-    0 2px 5px -2px color-mix(in srgb, var(--ink) 10%, transparent);
+    0 2px 6px -1px color-mix(in srgb, var(--ink) 10%, transparent);
   --shadow-md:
-    0 2px 4px -1px color-mix(in srgb, var(--ink) 7%, transparent),
-    0 6px 12px -6px color-mix(in srgb, var(--ink) 12%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--ink) 4%, transparent),
+    0 2px 6px 0 color-mix(in srgb, var(--ink) 8%, transparent),
+    0 4px 10px -2px color-mix(in srgb, var(--ink) 14%, transparent);
   --shadow-lg:
     0 4px 8px -2px color-mix(in srgb, var(--ink) 8%, transparent),
     0 12px 24px -10px color-mix(in srgb, var(--ink) 14%, transparent);
@@ -547,6 +583,13 @@
   --accent-amber-border: color-mix(in srgb, var(--accent-amber) 28%, transparent);
   --accent-amber-text: var(--accent-amber);
   --accent-amber-foreground: var(--warning-foreground);
+
+  /* Accent secondaire — même alias qu'en clair, aucune valeur modifiée. */
+  --accent-secondary: var(--accent-amber);
+  --accent-secondary-soft: var(--accent-amber-bg);
+  --accent-secondary-border: var(--accent-amber-border);
+  --accent-secondary-foreground: var(--accent-amber-foreground);
+
   --warning: #efae58;
   --warning-strong: #efae58;
   --warning-foreground: #2b1c08;
@@ -871,7 +914,10 @@
     gap: 0.3125rem;
     border-radius: 999px;
     border: 1px solid transparent;
-    padding: 0.1875rem 0.5rem;
+    /* 4px 8px — pastille pilule de référence Stripe (`pill-tag-soft`,
+       docs/design/stripe.md) et pastille blanche Airbnb (`guest-favorite-badge`) :
+       fond pâle + texte soutenu, même teinte, jamais de bloc saturé. */
+    padding: 0.25rem 0.5rem;
     white-space: nowrap;
     flex-shrink: 0;
   }
@@ -935,7 +981,7 @@
     justify-content: center;
     width: 2.5rem;
     height: 2.5rem;
-    border-radius: 0.75rem; /* 12 px */
+    border-radius: var(--radius-md); /* 12 px — même échelle que les cartes/boutons */
     border: 1px solid transparent;
   }
   .icon-tile > svg {
