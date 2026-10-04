@@ -1,0 +1,96 @@
+{
+  "isDark": true,
+  "dashboard": {
+    "tokens": {
+      "--radius": ".75rem",
+      "--radius-md": ".75rem",
+      "--border": "#393532",
+      "--paper": "#11100f",
+      "--neutral-900": "#f5f4f2",
+      "--neutral-800": "#dedbd7",
+      "--neutral-600": "#aaa6a1",
+      "--success-bg": "color-mix(in srgb, #63c995 15%, #1a1918)",
+      "--danger-text": "#ef8a81",
+      "--elevation-sm": "0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a",
+      "--elevation-xs": "0 1px 2px 0 #0000000d",
+      "--elevation-md": "0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a",
+      "--elevation-lg": "0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a",
+      "--shadow-popover": "0 18px 32px -12px #0009,\n    0 4px 12px -4px #0006",
+      "--accent-amber": "#efae58",
+      "--brand": "#d85062"
+    },
+    "hTitle": {
+      "color": "rgb(245, 244, 242)"
+    },
+    "statusChip": {
+      "border-radius": "999px",
+      "padding": "4px 8px",
+      "background-color": "color(srgb 0.144902 0.201569 0.167647)",
+      "color": "rgb(99, 201, 149)"
+    },
+    "iconTile": {
+      "border-radius": "12px"
+    },
+    "card": {
+      "border-radius": "14px",
+      "border-color": "rgb(57, 53, 50)",
+      "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    "buttonPrimary": {
+      "border-radius": "12px",
+      "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    "input": null,
+    "body": {
+      "background-color": "rgb(17, 16, 15)",
+      "color": "rgb(245, 244, 242)"
+    }
+  },
+  "fleet": {
+    "tokens": {
+      "--radius": ".75rem",
+      "--radius-md": ".75rem",
+      "--border": "#393532",
+      "--paper": "#11100f",
+      "--neutral-900": "#f5f4f2",
+      "--neutral-800": "#dedbd7",
+      "--neutral-600": "#aaa6a1",
+      "--success-bg": "color-mix(in srgb, #63c995 15%, #1a1918)",
+      "--danger-text": "#ef8a81",
+      "--elevation-sm": "0 1px 3px 0 #0000001a, 0 1px 2px -1px #0000001a",
+      "--elevation-xs": "0 1px 2px 0 #0000000d",
+      "--elevation-md": "0 4px 6px -1px #0000001a, 0 2px 4px -2px #0000001a",
+      "--elevation-lg": "0 10px 15px -3px #0000001a, 0 4px 6px -4px #0000001a",
+      "--shadow-popover": "0 18px 32px -12px #0009,\n    0 4px 12px -4px #0006",
+      "--accent-amber": "#efae58",
+      "--brand": "#d85062"
+    },
+    "hTitle": {
+      "color": "rgb(245, 244, 242)"
+    },
+    "statusChip": {
+      "border-radius": "999px",
+      "padding": "4px 8px",
+      "background-color": "color(srgb 0.144902 0.201569 0.167647)",
+      "color": "rgb(99, 201, 149)"
+    },
+    "iconTile": null,
+    "card": {
+      "border-radius": "14px",
+      "border-color": "rgb(57, 53, 50)",
+      "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    "buttonPrimary": {
+      "border-radius": "12px",
+      "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    "input": {
+      "border-radius": "12px",
+      "border-color": "rgb(81, 76, 71)"
+    },
+    "body": {
+      "background-color": "rgb(17, 16, 15)",
+      "color": "rgb(245, 244, 242)"
+    }
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "dashboard": {
+    "tokens": {
+      "--radius": ".75rem",
+      "--radius-sm": "",
+      "--radius-md": ".75rem",
+      "--radius-lg": "",
+      "--radius-xl": ".875rem",
+      "--border": "#e3e8ee",
+      "--paper": "#f6f8fb",
+      "--neutral-900": "#1f2937",
+      "--neutral-800": "#374151",
+      "--neutral-700": "#4b5563",
+      "--neutral-600": "#667085",
+      "--neutral-300": "#e6eaf0",
+      "--success-strong": "#12a05c",
+      "--success-bg": "#e8f6ef",
+      "--success-border": "#b9e2cd",
+      "--danger-text": "#c2271c",
+      "--shadow-sm": "0 0 0 1px color-mix(in srgb, #1f2937 4%, transparent),\n    0 1px 2px 0 color-mix(in srgb, #1f2937 6%, transparent),\n    0 2px 6px -1px color-mix(in srgb, #1f2937 10%, transparent)",
+      "--shadow-md": "0 0 0 1px color-mix(in srgb, #1f2937 4%, transparent),\n    0 2px 6px 0 color-mix(in srgb, #1f2937 8%, transparent),\n    0 4px 10px -2px color-mix(in srgb, #1f2937 14%, transparent)",
+      "--shadow-lg": "0 4px 8px -2px color-mix(in srgb, #1f2937 8%, transparent),\n    0 12px 24px -10px color-mix(in srgb, #1f2937 14%, transparent)",
+      "--shadow-popover": "0 18px 32px -12px color-mix(in srgb, #1f2937 18%, transparent),\n    0 4px 12px -4px color-mix(in srgb, #1f2937 8%, transparent)",
+      "--accent-amber": "#f5b301",
+      "--brand": "#b5122b"
+    },
+    "hTitle": {
+      "color": "rgb(31, 41, 55)",
+      "font-weight": "800",
+      "letter-spacing": "-0.728px"
+    },
+    "statusChip": {
+      "border-radius": "999px",
+      "padding": "4px 8px",
+      "background-color": "rgb(232, 246, 239)",
+      "color": "rgb(10, 125, 78)",
+      "border-color": "rgb(185, 226, 205)",
+      "font-size": "11px"
+    },
+    "iconTile": {
+      "border-radius": "12px",
+      "width": "40px",
+      "height": "40px"
+    },
+    "card": {
+      "border-radius": "14px",
+      "border-color": "rgb(227, 232, 238)",
+      "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px"
+    },
+    "buttonPrimary": {
+      "border-radius": "12px",
+      "background-color": "rgb(181, 18, 43)",
+      "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    "input": null,
+    "body": {
+      "background-color": "rgb(246, 248, 251)",
+      "color": "rgb(31, 41, 55)",
+      "font-family": "\"Plus Jakarta Sans Variable\", \"Manrope Variable\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    }
+  },
+  "fleet": {
+    "tokens": {
+      "--radius": ".75rem",
+      "--radius-sm": "",
+      "--radius-md": ".75rem",
+      "--radius-lg": "",
+      "--radius-xl": ".875rem",
+      "--border": "#e3e8ee",
+      "--paper": "#f6f8fb",
+      "--neutral-900": "#1f2937",
+      "--neutral-800": "#374151",
+      "--neutral-700": "#4b5563",
+      "--neutral-600": "#667085",
+      "--neutral-300": "#e6eaf0",
+      "--success-strong": "#12a05c",
+      "--success-bg": "#e8f6ef",
+      "--success-border": "#b9e2cd",
+      "--danger-text": "#c2271c",
+      "--shadow-sm": "0 0 0 1px color-mix(in srgb, #1f2937 4%, transparent),\n    0 1px 2px 0 color-mix(in srgb, #1f2937 6%, transparent),\n    0 2px 6px -1px color-mix(in srgb, #1f2937 10%, transparent)",
+      "--shadow-md": "0 0 0 1px color-mix(in srgb, #1f2937 4%, transparent),\n    0 2px 6px 0 color-mix(in srgb, #1f2937 8%, transparent),\n    0 4px 10px -2px color-mix(in srgb, #1f2937 14%, transparent)",
+      "--shadow-lg": "0 4px 8px -2px color-mix(in srgb, #1f2937 8%, transparent),\n    0 12px 24px -10px color-mix(in srgb, #1f2937 14%, transparent)",
+      "--shadow-popover": "0 18px 32px -12px color-mix(in srgb, #1f2937 18%, transparent),\n    0 4px 12px -4px color-mix(in srgb, #1f2937 8%, transparent)",
+      "--accent-amber": "#f5b301",
+      "--brand": "#b5122b"
+    },
+    "hTitle": {
+      "color": "rgb(31, 41, 55)",
+      "font-weight": "800",
+      "letter-spacing": "-0.728px"
+    },
+    "statusChip": {
+      "border-radius": "999px",
+      "padding": "4px 8px",
+      "background-color": "rgb(232, 246, 239)",
+      "color": "rgb(10, 125, 78)",
+      "border-color": "rgb(185, 226, 205)",
+      "font-size": "11px"
+    },
+    "iconTile": null,
+    "card": {
+      "border-radius": "14px",
+      "border-color": "rgb(227, 232, 238)",
+      "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.1) 0px 1px 3px 0px, rgba(0, 0, 0, 0.1) 0px 1px 2px -1px"
+    },
+    "buttonPrimary": {
+      "border-radius": "12px",
+      "background-color": "rgb(181, 18, 43)",
+      "box-shadow": "rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 1px 2px 0px"
+    },
+    "input": {
+      "border-radius": "12px",
+      "border-color": "rgb(217, 223, 231)",
+      "background-color": "rgb(255, 255, 255)"
+    },
+    "body": {
+      "background-color": "rgb(246, 248, 251)",
+      "color": "rgb(31, 41, 55)",
+      "font-family": "\"Plus Jakarta Sans Variable\", \"Manrope Variable\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif"
+    }
+  }
+}
