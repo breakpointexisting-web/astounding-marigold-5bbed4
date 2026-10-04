@@ -179,10 +179,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="h-title">{greeting}</h1>
-          <p className="h-subtitle">
-            {contextSentence}
-          </p>
-          <p className="h-eyebrow mt-2">
+          <p className="text-foreground/90 mt-1">{contextSentence}</p>
+          <p className="text-muted-foreground mt-2 font-normal tracking-wide">
             {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
           </p>
         </div>
@@ -280,7 +278,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <Card className="gap-0 lg:col-span-5 xl:h-full">
             <CardContent className="py-4 sm:py-5">
               <div className="flex items-center gap-2.5">
-                <IconTile name="attention" tone="warning" />
+                <IconTile name="attention" tone="info" />
                 <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
               </div>
               <ul className="mt-3 divide-y divide-border">
@@ -592,7 +590,7 @@ function NewReservationsCard({
           }
           action={reservations.length > 3 ? "Voir tout" : undefined}
           onAction={() => onNavigate?.("reservations")}
-          tone={newCount > 0 ? "amber" : "default"}
+          tone="info"
         />
       </CardHeader>
       <CardContent className="pt-0 pb-5 sm:pb-6">
