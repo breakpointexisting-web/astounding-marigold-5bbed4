@@ -12,13 +12,19 @@ const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"),
 
 describe("système de couleurs sémantique", () => {
   it("fixe les surfaces premium demandées dans la source de vérité", () => {
-    expect(globalStyles).toContain("--paper: #EFEDF2");
-    expect(globalStyles).toContain("--paper-raised: #FFFFFF");
-    expect(globalStyles).toContain("--paper-deep: #F8F7FA");
-    expect(globalStyles).toContain("--border: #DDDCE1");
-    expect(globalStyles).toContain("--ink: #17171A");
-    expect(globalStyles).toContain("--muted-foreground: #69676D");
-    expect(globalStyles).toContain("--brand: #B5122B");
+    // Thème clair aligné sur les fiches de référence docs/design/
+    // (stripe.md : neutres navy/slate, bordure Border Default ; airbnb.md).
+    expect(globalStyles).toContain("--paper: #f6f9fc");
+    expect(globalStyles).toContain("--paper-raised: #ffffff");
+    expect(globalStyles).toContain("--paper-deep: #ffffff");
+    expect(globalStyles).toContain("--border: #e5edf5");
+    expect(globalStyles).toContain("--neutral-900: #061b31");
+    expect(globalStyles).toContain("--neutral-800: #273951");
+    expect(globalStyles).toContain("--neutral-600: #5f6f88");
+    // Accents imposés : rouge de marque principal, jaune #F5B301 secondaire.
+    expect(globalStyles).toContain("--brand: #b5122b");
+    expect(globalStyles).toContain("--accent-amber: #f5b301");
+    expect(globalStyles).toContain("--accent-secondary: var(--accent-amber)");
   });
   it("conserve les quatre états de la flotte immédiatement lisibles", () => {
     expect(VEHICLE_STATUS.available.color).toBe("tone-success");

@@ -8,75 +8,86 @@ La source de vérité est `src/app/globals.css` : les tokens de `:root` (clair)
 et `.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune page du
 dashboard ne définit sa propre palette.
 
+Le thème clair est aligné sur deux fiches de référence rangées dans
+`docs/design/` : `stripe.md` (référence principale : neutres navy, hiérarchie
+de texte, badges, ombres chromatiques, rayons conservateurs) et `airbnb.md`
+(cartes véhicule : rayon 14 px, recette d’élévation à trois couches).
+
 ---
 
 ## 1. Surfaces et texte
 
 ### 1.1 Échelle de neutres — 10 niveaux
 
-Tous les gris du thème clair descendent d’une seule échelle, **légèrement
-teintée vers le rouge de marque** (comme le « slate » de Stripe penche vers son
-bleu). Le niveau le plus foncé est `#26211F` : **aucun noir pur (#000)** dans
-l’interface.
+Tous les gris du thème clair descendent d’une seule échelle ardoise, **teintée
+vers le bleu marine** sur le modèle Stripe (dont les neutres penchent vers le
+navy `#061B31` des titres — `docs/design/stripe.md` §2). Le niveau le plus
+foncé est `#061B31` : **aucun noir pur (#000)** dans l’interface.
 
 | Token | Valeur | Contraste / blanc | Contraste / canevas | Usage |
 |---|---:|---:|---:|---|
-| `--neutral-50` | `#FAF9F8` | 1.05 | 1.06 | surface très subtile, proche du blanc |
-| `--neutral-100` | `#F4F2F1` | 1.12 | 1.00 | canevas (les 60 %), surfaces secondaires, hover doux |
-| `--neutral-200` | `#E9E6E4` | 1.24 | 1.11 | bordures, séparateurs |
-| `--neutral-300` | `#D9D4D1` | 1.47 | 1.32 | contours de saisie, bordure de survol |
-| `--neutral-400` | `#C6BFBC` | 1.81 | 1.63 | texte désactivé, grandes icônes d’état vide |
-| `--neutral-500` | `#A39B98` | 2.73 | 2.44 | placeholders graphiques, icônes de détail |
-| `--neutral-600` | `#756D6A` | **5.06** | **4.53** | texte atténué — AA sur blanc **et** sur le canevas |
-| `--neutral-700` | `#5A5250` | **7.62** | **6.82** | sous-titres, libellés |
-| `--neutral-800` | `#3A3432` | **12.23** | **10.96** | texte courant |
-| `--neutral-900` | `#26211F` | **15.91** | **14.26** | titres, chiffres clés |
+| `--neutral-50` | `#FFFFFF` | 1.00 | 1.06 | surface pure (canvas Stripe) |
+| `--neutral-100` | `#F6F9FC` | 1.06 | 1.00 | canevas (les 60 %) — canvas-soft Stripe |
+| `--neutral-200` | `#EDF2F8` | 1.13 | 1.07 | séparateurs |
+| `--neutral-300` | `#E5EDF5` | 1.18 | 1.12 | bordures de surface — Border Default Stripe |
+| `--neutral-400` | `#D7E0EB` | 1.33 | 1.26 | contours de saisie, texte désactivé |
+| `--neutral-500` | `#8794A8` | 3.07 | 2.91 | placeholders graphiques, icônes de détail |
+| `--neutral-600` | `#5F6F88` | **5.10** | **4.83** | texte atténué — AA sur blanc **et** sur le canevas |
+| `--neutral-700` | `#42536B` | **7.83** | **7.41** | sous-titres, libellés |
+| `--neutral-800` | `#273951` | **11.73** | **11.10** | texte courant — Label Stripe |
+| `--neutral-900` | `#061B31` | **17.37** | **16.44** | titres, chiffres clés — Deep Navy Stripe |
 
 ### 1.2 Surfaces (règle 60-30-10)
 
 | Rôle | Token | Valeur claire | Part |
 |---|---|---:|---|
-| Background général | `--background` / `--paper` | `--neutral-100` `#F4F2F1` | **60 %** neutre |
-| Barre latérale | `--sidebar` | `--paper` `#F4F2F1` | continuité du canevas |
+| Background général | `--background` / `--paper` | `--neutral-100` `#F6F9FC` | **60 %** neutre |
+| Barre latérale | `--sidebar` | `--paper-raised` `#FFFFFF` | blanc, filet 1 px |
 | Carte principale / en-tête | `--card` / `--paper-raised` | `#FFFFFF` | **30 %** blanc |
-| Surface secondaire | `--surface-secondary` / `--paper-deep` | `--neutral-100` `#F4F2F1` | support |
-| Bordure | `--border` | `--neutral-200` `#E9E6E4` | filet 1 px |
-| Contour de saisie | `--input` | `--neutral-300` `#D9D4D1` | contrôles |
+| Surface secondaire | `--surface-secondary` / `--paper-deep` | `#FFFFFF` | support |
+| Bordure | `--border` | `#E5EDF5` | filet 1 px — Border Default Stripe |
+| Contour de saisie | `--input` | `#D7E0EB` | contrôles |
 | Voile de modale | `--overlay` | `--neutral-900` à 55 % | jamais `#000` |
 
 ### 1.3 Hiérarchie de texte — 5 niveaux
 
 | Rôle | Token | Valeur | Contraste / blanc | Contraste / canevas |
 |---|---|---:|---:|---:|
-| Titre | `--text-title` | `--neutral-900` | 15.91:1 | 14.26:1 |
-| Sous-titre | `--text-subtitle` | `--neutral-700` | 7.62:1 | 6.82:1 |
-| Texte normal | `--text-body` | `--neutral-800` | 12.23:1 | 10.96:1 |
-| Texte atténué | `--text-faint` | `--neutral-600` | 5.06:1 | **4.53:1** |
+| Titre | `--text-title` | `--neutral-900` `#061B31` | 17.37:1 | 16.44:1 |
+| Sous-titre | `--text-subtitle` | `--neutral-700` `#42536B` | 7.83:1 | 7.41:1 |
+| Texte normal | `--text-body` | `--neutral-800` `#273951` | 11.73:1 | 11.10:1 |
+| Texte atténué | `--text-faint` | `--neutral-600` `#5F6F88` | 5.10:1 | **4.83:1** |
 | Désactivé | `--text-disabled` | `--neutral-400` | décoratif | décoratif |
 
 Les alias historiques `--ink`, `--ink-soft`, `--ink-mute` et
 `--muted-foreground` pointent désormais vers ces cinq niveaux.
 
-La profondeur provient d’abord de la juxtaposition du canevas `#F4F2F1` et des
-cartes blanches (contraste de surface **1.12:1**). Les cartes emploient ensuite
-`shadow-sm`, composé de deux couches courtes plutôt que d’un halo lourd ; le
-thème sombre conserve son élévation historique. Les ombres, focus, états hover
-et surfaces de saisie sont définis par tokens dans `globals.css`.
+La profondeur provient d’abord de la juxtaposition du canevas `#F6F9FC` et des
+cartes blanches (contraste de surface **1.06:1**), puis du filet `--border` et
+de l’élévation `--elevation-sm` : la recette à trois couches du panneau de
+réservation Airbnb (cerne hairline 1 px + deux portées courtes,
+`docs/design/airbnb.md` §4), teintée encre navy plutôt que noir pur (principe
+Stripe §6 : « always tint »). Les menus flottants suivent la recette
+« Elevated » de Stripe (couche lointaine teintée + couche proche). Le thème
+sombre conserve son élévation historique. Les ombres, focus, états hover et
+surfaces de saisie sont définis par tokens dans `globals.css`.
 
 ---
 
 ## 2. Rouge de marque — 5 nuances
 
-Le rouge vient du site public (`site-public` : `--red: #AD302C`). C’est la
-**seule** couleur d’accent de l’interface (les 10 % de la règle 60-30-10).
+Le rouge vient du site public (`site-public`). C’est la **seule** couleur
+d’accent de l’interface (les 10 % de la règle 60-30-10), complétée par un
+accent secondaire jaune `#F5B301` (`--accent-secondary*`, mise en avant non
+sémantique uniquement).
 
 | Token | Valeur | Rôle |
 |---|---:|---|
-| `--brand-bg` | `#FCF2F0` | fond léger : navigation active, survol de menu, pastille de marque |
-| `--brand-hover` | `#9A2724` | survol d’un aplat de marque |
-| `--brand-base` / `--brand` | `#AD302C` | normal : CTA plein, liseré actif, identité |
-| `--brand-active` / `--brand-deep` | `#7E1F1D` | pression / état actif |
-| `--brand-text` | `#96241F` | texte et icônes de marque — 8.2:1 sur blanc |
+| `--brand-bg` | `#FDF0F0` | fond léger : navigation active, survol de menu, pastille de marque |
+| `--brand-hover` | `#981024` | survol d’un aplat de marque |
+| `--brand-base` / `--brand` | `#B5122B` | normal : CTA plein, liseré actif, identité |
+| `--brand-active` / `--brand-deep` | `#7F0D1E` | pression / état actif |
+| `--brand-text` | `#981024` | texte et icônes de marque — 8.6:1 sur blanc |
 
 Le rouge de marque ne signifie **ni erreur, ni impayé, ni maintenance en
 retard, ni indisponibilité**. Les actions destructives utilisent `danger`, pas
@@ -104,26 +115,28 @@ vivant que le thème sombre sans perdre en lisibilité :
 ### 3.1 Trio canonique fond / texte / bordure
 
 Chaque famille sémantique expose un trio explicite. Les couleurs de texte sont
-AA (≥ 4.5:1) **sur blanc, sur le canevas `#F4F2F1` et sur leur propre fond
-teinté**.
+AA (≥ 4.5:1) **sur blanc, sur le canevas `#F6F9FC` et sur leur propre fond
+teinté**. Le vert succès suit la famille « Success Green » de Stripe
+(`#15BE53` en aplat graphique, fond et bordure teintés — `docs/design/stripe.md`
+§2) ; le rouge erreur suit l’« Error Red » d’Airbnb (`#C13515`).
 
 | Famille | Fond clair | Texte foncé | Bordure | AA / blanc | AA / canevas | AA / fond |
 |---|---:|---:|---:|---:|---:|---:|
-| Succès | `--success-bg` `#E8F6EF` | `--success-text` `#0A7D4E` | `--success-border` `#B9E2CD` | 5.18 | 4.64 | 4.65 |
-| Alerte | `--warning-bg` `#FDF2E2` | `--warning-text` `#9A5B06` | `--warning-border` `#F2D9AB` | 5.42 | 4.86 | 4.90 |
-| Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C2271C` | `--danger-border` `#F5C7C1` | 5.83 | 5.23 | 5.13 |
-| Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 6.01 | 5.92 |
+| Succès | `--success-bg` `#DEF6E7` | `--success-text` `#0A7D4E` | `--success-border` `#A1E5BA` | 5.18 | 4.90 | 4.55 |
+| Alerte | `--warning-bg` `#FFF8E1` | `--warning-text` `#8A5A00` | `--warning-border` `#FFE29A` | 5.93 | 5.61 | 5.58 |
+| Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C13515` | `--danger-border` `#F5C7C1` | 5.54 | 5.25 | 4.88 |
+| Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 6.34 | 5.92 |
 
 Ces quatre familles servent **uniquement aux statuts**. Le rouge de marque n’est
 jamais un statut, et un statut n’est jamais la couleur de marque.
 
 | Rôle | Token texte (clair) | Aplat vif (clair) | Signification stable |
 |---|---:|---:|---|
-| Succès / vert | `--success` `#0A7D4E` | `--success-strong` `#12A05C` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
-| Attention / ambre | `--warning` `#9A5B06` | `--warning-strong` `#C0760F` | urgent, échéance proche, en attente, action bientôt requise |
-| Danger / rouge | `--destructive` `#C2271C` | `--destructive-strong` `#E04334` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
+| Succès / vert | `--success` `#0A7D4E` | `--success-strong` `#15BE53` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
+| Attention / ambre | `--warning` `#8A5A00` | `--warning-strong` `#F5B301` | urgent, échéance proche, en attente, action bientôt requise |
+| Danger / rouge | `--destructive` `#C13515` | `--destructive-strong` `#E04334` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
 | Information / bleu | `--info` `#1D4ED8` | `--info-strong` `#3B82F6` | réservation, nouvelle information, location en cours, planification |
-| Neutre / gris | `--neutral-status` `#756D6A` | `--neutral-strong` `#A39B98` | annulé, archivé, secondaire, sans priorité |
+| Neutre / gris | `--neutral-status` `#5F6F88` | `--neutral-strong` `#8794A8` | annulé, archivé, secondaire, sans priorité |
 | Administratif / violet | `--admin` / `--violet` `#7C3AED` | `--violet-strong` `#8B5CF6` | obligation réglementaire seulement (vignette, assurance, CT) |
 | Paiement / teal | `--teal` `#0D7C73` | `--teal-strong` `#0E968C` | repère de paiement lorsqu’un accent complémentaire est nécessaire |
 
@@ -182,7 +195,7 @@ pour rester distinguables entre elles.
 | 1 | `--chart-1` `#2F6BED` | première série / revenu HT |
 | 2 | `--chart-2` `#0FA196` | deuxième série / catégorie distincte |
 | 3 | `--chart-3` `#16A34A` | troisième série / catégorie distincte |
-| 4 | `--chart-4` `#F0A118` | quatrième série / catégorie distincte |
+| 4 | `--chart-4` `#F5B301` | quatrième série / catégorie distincte |
 | 5 | `--chart-5` `#8B5CF6` | cinquième série / TVA ou catégorie distincte |
 | 6 | `--chart-6` `#94A3B8` | sixième série / catégorie distincte |
 | Positif | `--chart-positive` | tendance positive = vert succès |
