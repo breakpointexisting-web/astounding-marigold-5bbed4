@@ -110,7 +110,7 @@ export async function GET(
   const tableW = contentWidth - 10;
 
   // Ligne 1 : Montant total facturé
-  doc.rect(tableX, y, tableW, 22).fill("#f8fafc");
+  doc.rect(tableX, y, tableW, 22).fill("#F6F8FB");
   doc.font("Helvetica").fontSize(10).fillColor("#334155");
   doc.text("Montant total de la facture (TTC)", tableX + 8, y + 7);
   doc.font("Helvetica-Bold").fontSize(10).fillColor("#0f172a");
@@ -128,10 +128,10 @@ export async function GET(
   // Ligne 3 : Reste à payer
   const reste = invoice.totalTTC - invoice.paidAmount;
   if (reste > 0) {
-    doc.rect(tableX, y, tableW, 22).fill("#f7edd7");
+    doc.rect(tableX, y, tableW, 22).fill("#FFF8E1");
     doc.font("Helvetica").fontSize(10).fillColor("#334155");
     doc.text("Reste à payer", tableX + 8, y + 7);
-    doc.font("Helvetica-Bold").fontSize(10).fillColor("#b45309");
+    doc.font("Helvetica-Bold").fontSize(10).fillColor("#8A5A00");
     doc.text(formatMAD(reste), tableX + 8, y + 7, { width: tableW - 16, align: "right" });
     y += 22;
   }

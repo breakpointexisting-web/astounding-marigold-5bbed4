@@ -184,7 +184,7 @@ export function TasrihLetterMapTab() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="flex items-start gap-1.5 rounded-md border border-warning/30 bg-warning/10 p-2.5 text-xs text-warning">
+          <p className="flex items-start gap-1.5 rounded-md border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-2.5 text-xs text-warning">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>
               {ar

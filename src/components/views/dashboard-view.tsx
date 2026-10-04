@@ -78,9 +78,9 @@ function SectionEyebrow({
   description?: string;
   action?: string;
   onAction?: () => void;
-  tone?: "default" | "info" | "warning" | "danger";
+  tone?: "default" | "info" | "warning" | "amber" | "danger";
 }) {
-  const iconTone = tone === "info" || tone === "warning" || tone === "danger" ? tone : "neutral";
+  const iconTone = tone === "info" || tone === "warning" || tone === "amber" || tone === "danger" ? tone : "neutral";
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
@@ -417,7 +417,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 const clientName = rental.client.companyName || `${rental.client.firstName} ${rental.client.lastName}`;
 
                 return (
-                  <div key={rental.id} className="flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-colors hover:bg-muted/40">
+                  <div key={rental.id} className="flex items-center gap-3 rounded-lg border border-border/50 p-3 transition-colors hover:bg-surface-hover dark:hover:bg-muted/40">
                     {/* Vehicle mini avatar (photo via /api/vehicles/[id]/image ;
                         icône si le véhicule n'a pas de photo) */}
                     <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
@@ -527,12 +527,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             <AreaChart data={data.monthlyRevenue} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="gradRev" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.1} />
-                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-dashboard-primary)" stopOpacity={0.1} />
+                  <stop offset="95%" stopColor="var(--chart-dashboard-primary)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="gradTva" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-5)" stopOpacity={0.14} />
-                  <stop offset="95%" stopColor="var(--chart-5)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-dashboard-secondary)" stopOpacity={0.14} />
+                  <stop offset="95%" stopColor="var(--chart-dashboard-secondary)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
@@ -543,13 +543,13 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "var(--shadow-md)" }}
                 labelStyle={{ fontWeight: 700, marginBottom: 4 }}
               />
-              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev)" activeDot={{ r: 4 }} />
-              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-5)" strokeWidth={2} fill="url(#gradTva)" activeDot={{ r: 4 }} />
+              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-dashboard-primary)" strokeWidth={2} fill="url(#gradRev)" activeDot={{ r: 4 }} />
+              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-dashboard-secondary)" strokeWidth={2} fill="url(#gradTva)" activeDot={{ r: 4 }} />
             </AreaChart>
           </ResponsiveContainer>
           <div className="h-meta mt-3 flex items-center gap-4">
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-1)" }} /> Revenu HT</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "var(--chart-5)" }} /> TVA collectée</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-dashboard-primary" /> Revenu HT</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-dashboard-secondary" /> TVA collectée</span>
           </div>
         </CardContent>
       </Card>
@@ -598,7 +598,7 @@ function NewReservationsCard({
           }
           action={reservations.length > 3 ? "Voir tout" : undefined}
           onAction={() => onNavigate?.("reservations")}
-          tone={newCount > 0 ? "info" : "default"}
+          tone={newCount > 0 ? "amber" : "default"}
         />
       </CardHeader>
       <CardContent className="pt-0">
@@ -619,8 +619,8 @@ function NewReservationsCard({
                   key={r.id}
                   onClick={() => onNavigate?.("reservations")}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/40",
-                    fresh ? "border-info/30 bg-info/5" : "border-border/50"
+                    "flex w-full items-center gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-surface-hover dark:hover:bg-muted/40",
+                    fresh ? "border-amber-border bg-amber-bg/60 dark:border-info/30 dark:bg-info/5" : "border-border/50"
                   )}
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
@@ -639,7 +639,7 @@ function NewReservationsCard({
                       {/* Règle « 2 badges max » : statut principal + icônes. */}
                       <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                       {fresh && (
-                        <IndicatorIcon icon={Sparkles} label="Nouvelle réservation" tone="info" />
+                        <IndicatorIcon icon={Sparkles} label="Nouvelle réservation" tone="amber" />
                       )}
                     </div>
                     <p className="h-data-2 mt-0.5 truncate">{clientName}</p>
@@ -758,7 +758,7 @@ function MaintenanceHierarchyCard({
                         <button
                           key={m.id}
                           onClick={() => onNavigate?.("maintenance")}
-                          className="flex w-full items-center gap-2.5 rounded-lg border border-border/50 px-2.5 py-2 text-left transition-colors hover:bg-muted/40"
+                          className="flex w-full items-center gap-2.5 rounded-lg border border-border/50 px-2.5 py-2 text-left transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
                         >
                           <Wrench className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                           <span className="min-w-0 flex-1 truncate">
@@ -849,20 +849,20 @@ function FinanceSection() {
             <AreaChart data={accounting.monthlyTVA} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
               <defs>
                 <linearGradient id="gradTVA2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-5)" stopOpacity={0.12} />
-                  <stop offset="95%" stopColor="var(--chart-5)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-dashboard-secondary)" stopOpacity={0.12} />
+                  <stop offset="95%" stopColor="var(--chart-dashboard-secondary)" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="gradRev2" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.1} />
-                  <stop offset="95%" stopColor="var(--chart-1)" stopOpacity={0} />
+                  <stop offset="5%" stopColor="var(--chart-dashboard-primary)" stopOpacity={0.1} />
+                  <stop offset="95%" stopColor="var(--chart-dashboard-primary)" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="2 4" stroke="var(--border)" strokeOpacity={0.5} vertical={false} />
               <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
               <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--popover)", border: "1px solid var(--border)", borderRadius: "12px", fontSize: "12px", boxShadow: "var(--shadow-md)" }} />
-              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-1)" strokeWidth={2} fill="url(#gradRev2)" />
-              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-5)" strokeWidth={2} fill="url(#gradTVA2)" />
+              <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-dashboard-primary)" strokeWidth={2} fill="url(#gradRev2)" />
+              <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-dashboard-secondary)" strokeWidth={2} fill="url(#gradTVA2)" />
             </AreaChart>
           </ResponsiveContainer>
         </CardContent>
@@ -1054,7 +1054,7 @@ function ReservationsByStatusCard({
                   <button
                     key={s.status}
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex items-center justify-between gap-2 rounded-lg border border-border/50 px-2.5 py-2 text-left transition-colors hover:bg-muted/40"
+                    className="flex items-center justify-between gap-2 rounded-lg border border-border/50 px-2.5 py-2 text-left transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color }} />

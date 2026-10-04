@@ -247,7 +247,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
                   "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5",
-                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-muted/60"
+                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-surface-hover dark:hover:bg-muted/60"
                 )}
               >
                 {v.label}
@@ -358,9 +358,9 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
     >
       <Card
         className={cn(
-          "cursor-pointer transition-colors hover:bg-muted/40",
-          // Nouvelle réservation : liseré bleu informatif, jamais un statut de marque.
-          isNew && "border-s-[3px] border-s-info"
+          "cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40",
+          // Nouvelle réservation : liseré ambre secondaire, jamais un statut de marque.
+          isNew && "border-s-[3px] border-s-amber dark:border-s-info"
         )}
         onClick={onClick}
       >
@@ -385,7 +385,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               <span className="plate-chip">{r.vehicle.plate}</span>
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               {isNew && (
-                <IndicatorIcon icon={Sparkles} label="Nouvelle réservation (48 h)" tone="info" />
+                <IndicatorIcon icon={Sparkles} label="Nouvelle réservation (48 h)" tone="amber" />
               )}
               <IndicatorIcon
                 icon={r.paymentStatus === "paid" ? Wallet : r.paymentStatus === "partial" ? Clock : XCircle}
@@ -414,7 +414,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
             {/* N4 — date d'enregistrement : c'est elle qui distingue une
                 réservation nouvellement arrivée d'une réservation ancienne. */}
             <p className="mt-1 flex flex-wrap items-center gap-x-2">
-              <span className={cn("h-meta tabular-nums", isNew && "font-semibold text-info")}>
+              <span className={cn("h-meta tabular-nums", isNew && "font-semibold text-amber-text dark:text-info")}>
                 {createdAtLabel(r.createdAt)}
               </span>
               <span className="h-ref">{timeAgoLabel(r.createdAt)}</span>
@@ -921,7 +921,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-warning/30 text-warning hover:bg-warning/10 dark:hover:bg-warning/15"
+              className="gap-1.5 border-warning-border text-warning hover:bg-warning-bg dark:border-warning/30 dark:hover:bg-warning/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
             >
               <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (prise)

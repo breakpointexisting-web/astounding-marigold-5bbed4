@@ -73,13 +73,13 @@ export const TASRIH_VEHICLE_STATUS_LABELS_AR: Record<TasrihVehicleStatus, string
 /**
  * Couleurs du design system existant (mêmes tokens que la phase 1) :
  *   bleu   « À ajouter » — information, rien n'est encore parti
- *   orange « Ajouté »     — en attente de la réponse du portail
+ *   ambre « Ajouté »     — en attente de la réponse du portail
  *   vert   « Accepté »    — le portail a accepté le véhicule
  *   rouge  « Rejeté »     — motif de rejet à corriger
  */
 export const TASRIH_VEHICLE_STATUS_COLORS: Record<TasrihVehicleStatus, string> = {
   A_AJOUTER: "bg-info/10 text-info",
-  AJOUTE: "bg-warning/15 text-warning",
+  AJOUTE: "bg-warning-bg dark:bg-warning/15 text-warning",
   ACCEPTE: "bg-success/10 text-success",
   REJETE: "bg-destructive/15 text-destructive",
 };

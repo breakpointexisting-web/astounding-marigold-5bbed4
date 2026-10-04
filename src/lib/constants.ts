@@ -3,7 +3,7 @@
 // Grammaire visuelle (une couleur = une réponse à « pourquoi c'est coloré ? ») :
 //   success (vert)   → Confirmée, Payée, Contrat signé, Disponible, KYC vérifié
 //   info    (bleu)   → En cours, Loué
-//   warning (orange) → En attente, Signature attendue, KYC en attente, Retour imminent
+//   warning (ambre) → En attente, Signature attendue, KYC en attente, Retour imminent
 //   danger  (rouge)  → Impayée, En retard, Indisponible, Blacklisté, erreur
 //   neutral (gris)   → Annulée, archivée, information sans priorité
 //   admin   (violet) → obligation administrative / légale (vignette, assurance, CT)

@@ -288,7 +288,7 @@ export function InfractionDetailDialog({
         <div className="space-y-3">
           {/* ===== Correspondance à confirmer ===== */}
           {!data.reservationId && contractState && (
-            <Card className="border-warning/40 bg-warning/5 p-4">
+            <Card className="border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/5 p-4">
               <div className="flex items-start gap-2">
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
                 <div className="min-w-0 flex-1">
@@ -301,7 +301,7 @@ export function InfractionDetailDialog({
                   {contractState.candidates.length > 0 && (
                     <div className="mt-3 space-y-2">
                       {contractState.candidates.map((c: any) => (
-                        <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 has-[:checked]:border-warning has-[:checked]:bg-warning/10">
+                        <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 has-[:checked]:border-warning has-[:checked]:bg-warning-bg dark:has-[:checked]:bg-warning/10">
                           <input
                             type="radio"
                             name="contract-choice"

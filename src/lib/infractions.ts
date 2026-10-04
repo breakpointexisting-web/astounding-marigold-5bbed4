@@ -40,13 +40,13 @@ export const INFRACTION_STATUS_LABELS: Record<InfractionStatus, string> = {
 
 /** Couleur de badge (classes du design system existant). */
 export const INFRACTION_STATUS_COLORS: Record<InfractionStatus, string> = {
-  NEW: "bg-warning/15 text-warning",
-  DRIVER_IDENTIFICATION: "bg-warning/15 text-warning",
+  NEW: "bg-warning-bg dark:bg-warning/15 text-warning",
+  DRIVER_IDENTIFICATION: "bg-warning-bg dark:bg-warning/15 text-warning",
   TASRIH_PENDING: "bg-info/10 text-info",
   TASRIH_DECLARED: "bg-info/10 text-info",
   IN_REVIEW: "bg-info/10 text-info",
   CONTESTED: "bg-destructive/15 text-destructive",
-  PAYMENT_PENDING: "bg-warning/15 text-warning",
+  PAYMENT_PENDING: "bg-warning-bg dark:bg-warning/15 text-warning",
   PAID: "bg-success/10 text-success",
   CLOSED: "bg-muted text-muted-foreground",
   CANCELLED: "bg-muted text-muted-foreground",
@@ -110,7 +110,7 @@ export const TASRIH_STATUS_LABELS: Record<TasrihStatus, string> = {
 
 export const TASRIH_STATUS_COLORS: Record<TasrihStatus, string> = {
   NOT_REQUIRED: "bg-muted text-muted-foreground",
-  PENDING: "bg-warning/15 text-warning",
+  PENDING: "bg-warning-bg dark:bg-warning/15 text-warning",
   PREPARED: "bg-info/10 text-info",
   DECLARED: "bg-success/10 text-success",
   FAILED: "bg-destructive/15 text-destructive",

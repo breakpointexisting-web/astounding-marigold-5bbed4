@@ -76,7 +76,7 @@ const TONE_TEXT: Record<NotificationTone, string> = {
 
 const TONE_BG: Record<NotificationTone, string> = {
   danger: "bg-destructive/10",
-  warning: "bg-warning/10",
+  warning: "bg-warning-bg dark:bg-warning/10",
   info: "bg-info/10",
   success: "bg-success/10",
   neutral: "bg-muted",
@@ -407,7 +407,7 @@ function NotificationRow({
     <button
       onClick={() => onSelect(n)}
       className={cn(
-        "flex w-full gap-3 rounded-lg border border-transparent px-2 py-2.5 text-left transition-colors hover:border-border/60 hover:bg-muted/50",
+        "flex w-full gap-3 rounded-lg border border-transparent px-2 py-2.5 text-left transition-colors hover:border-border/60 hover:bg-surface-hover dark:hover:bg-muted/50",
         unread && "bg-info/5"
       )}
     >

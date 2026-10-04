@@ -532,7 +532,7 @@ function ClientDetailDialog({
                     key={inf.id}
                     type="button"
                     onClick={() => setSelectedInfraction(inf)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-border p-2.5 text-left transition-colors hover:border-foreground/15 hover:bg-muted/40"
+                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-border p-2.5 text-left transition-colors hover:border-foreground/15 hover:bg-surface-hover dark:hover:bg-muted/40"
                   >
                     <div className="min-w-0">
                       <p className="h-data-2 truncate">{typeLabel}</p>

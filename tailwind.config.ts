@@ -53,8 +53,15 @@ const config: Config = {
           foreground: cssVar("destructive-foreground"),
         },
         border: cssVar("border"),
+        separator: cssVar("separator"),
         input: cssVar("input"),
         ring: cssVar("ring"),
+        surface: {
+          DEFAULT: cssVar("surface"),
+          raised: cssVar("surface-raised"),
+          secondary: cssVar("surface-secondary"),
+          hover: cssVar("surface-hover"),
+        },
         brand: {
           DEFAULT: cssVar("brand"),
           text: cssVar("brand-text"),
@@ -67,6 +74,13 @@ const config: Config = {
           faint: cssVar("text-faint"),
           disabled: cssVar("text-disabled"),
         },
+        amber: {
+          DEFAULT: cssVar("accent-amber"),
+          bg: cssVar("accent-amber-bg"),
+          border: cssVar("accent-amber-border"),
+          text: cssVar("accent-amber-text"),
+          foreground: cssVar("accent-amber-foreground"),
+        },
         chart: {
           "1": cssVar("chart-1"),
           "2": cssVar("chart-2"),
@@ -74,6 +88,10 @@ const config: Config = {
           "4": cssVar("chart-4"),
           "5": cssVar("chart-5"),
           "6": cssVar("chart-6"),
+          dashboard: {
+            primary: cssVar("chart-dashboard-primary"),
+            secondary: cssVar("chart-dashboard-secondary"),
+          },
         },
       },
       borderRadius: {

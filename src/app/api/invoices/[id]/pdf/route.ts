@@ -114,7 +114,7 @@ export async function GET(
   // Lignes
   lines.forEach((l, idx) => {
     const rowH = 16;
-    doc.rect(tableX, y, tableW, rowH).fill(idx % 2 === 0 ? "#f8fafc" : "#ffffff");
+    doc.rect(tableX, y, tableW, rowH).fill(idx % 2 === 0 ? "#F6F8FB" : "#ffffff");
     doc.font("Helvetica").fontSize(8).fillColor("#0f172a");
     doc.text(l.designation, tableX + 6, y + 4, { width: cols.designation - 8 });
     doc.text(String(l.quantity), tableX + cols.designation + 6, y + 4, { width: cols.qty - 8, align: "center" });
@@ -138,7 +138,7 @@ export async function GET(
   doc.text(formatMAD(invoice.tvaAmount), totalsX + 6, y, { width: totalsW - 12, align: "right" });
   y += 15;
 
-  doc.rect(totalsX, y, totalsW, 22).fill("#f1f5f9");
+  doc.rect(totalsX, y, totalsW, 22).fill("#F1F4F8");
   doc.font("Helvetica-Bold").fontSize(10).fillColor("#1e293b");
   doc.text("TOTAL TTC", totalsX + 6, y + 6, { width: totalsW * 0.6 });
   doc.text(formatMAD(invoice.totalTTC), totalsX + 6, y + 6, { width: totalsW - 12, align: "right" });
@@ -152,7 +152,7 @@ export async function GET(
   }
 
   const paymentLabel = invoice.paymentStatus === "paid" ? "PAYÉE" : invoice.paymentStatus === "partial" ? "PARTIELLEMENT PAYÉE" : "IMPAYÉE";
-  const paymentColor = invoice.paymentStatus === "paid" ? "#047857" : invoice.paymentStatus === "partial" ? "#b45309" : "#b91c1c";
+  const paymentColor = invoice.paymentStatus === "paid" ? "#047857" : invoice.paymentStatus === "partial" ? "#8A5A00" : "#b91c1c";
   doc.font("Helvetica-Bold").fontSize(8.5).fillColor(paymentColor);
   doc.text(paymentLabel, totalsX + 6, y, { width: totalsW - 12 });
   y += 20;

@@ -498,7 +498,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       </p>
 
       {declaration?.periodNeedsUpdate && (
-        <div className="flex flex-col gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-lg border border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/10 p-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
           <span className="font-medium">{ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}</span>
           {data.canEdit && (
             <Button size="sm" variant="outline" onClick={syncPeriod} disabled={busy}>
@@ -635,7 +635,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
               <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bundleSelection[key]} onChange={(e) => setBundleSelection((s) => ({ ...s, [key]: e.target.checked }))} />{text}</label>
             ))}
             <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">Page de garde : plaque, période, nom du déclaré et pièces sélectionnées avec numéro de page. Aucun numéro de pièce ni de permis n'est imprimé.</p>
-            {bundleWarning && <p className="rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm text-warning">{bundleWarning}</p>}
+            {bundleWarning && <p className="rounded-lg border border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/10 p-3 text-sm text-warning">{bundleWarning}</p>}
             <Button onClick={() => generatePreDeclarationBundle()} disabled={bundleBusy}>Récapituler et générer</Button>
           </div>
         </DialogContent>

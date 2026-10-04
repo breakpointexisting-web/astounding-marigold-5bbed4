@@ -313,7 +313,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
                   "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-muted/60"
+                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-surface-hover dark:hover:bg-muted/60"
                 )}
               >
                 <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-background" : v.dot)} />
@@ -445,7 +445,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
               action est irréversible.
             </p>
             {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses > 0) && (
-              <div className="rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
+              <div className="rounded-lg border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-3 text-sm">
                 <p className="font-medium text-warning">
                   Ce véhicule a un historique :
                 </p>
@@ -651,7 +651,7 @@ function VehicleDetailDialog({
               {vehicle.reservations?.length ? (
                 <PeekList items={vehicle.reservations}>
                   {(r: any) => (
-                    <div className="flex items-center justify-between rounded-lg border p-3 text-xs hover:bg-accent/30">
+                    <div className="flex items-center justify-between rounded-lg border p-3 text-xs hover:bg-surface-hover dark:hover:bg-accent/30">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <p className="h-data-2 truncate">
@@ -694,7 +694,7 @@ function VehicleDetailDialog({
                     const type = MAINTENANCE_TYPES[m.type as keyof typeof MAINTENANCE_TYPES];
                     const mStatus = MAINTENANCE_STATUS[m.status as keyof typeof MAINTENANCE_STATUS];
                     return (
-                      <div key={m.id} className="flex items-start justify-between rounded-lg border border-border p-3 text-xs hover:bg-accent/30">
+                      <div key={m.id} className="flex items-start justify-between rounded-lg border border-border p-3 text-xs hover:bg-surface-hover dark:hover:bg-accent/30">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <p className="h-data-2">{m.title}</p>
@@ -757,7 +757,7 @@ function VehicleDetailDialog({
                     vehicle.lastAdBlueFillMileage && (vehicle.mileage - vehicle.lastAdBlueFillMileage) >= (vehicle.adBlueIntervalKm || 10000)
                       ? "border-destructive/30 bg-destructive/10 dark:border-destructive/30 dark:bg-destructive/15"
                       : vehicle.lastAdBlueFillMileage && ((vehicle.adBlueIntervalKm || 10000) - (vehicle.mileage - vehicle.lastAdBlueFillMileage)) <= 500
-                      ? "border-warning/30 bg-warning/10 dark:border-warning/30 dark:bg-warning/15"
+                      ? "border-warning-border bg-warning-bg dark:border-warning/30 dark:bg-warning/15"
                       : "border-success/25 bg-success/10 dark:border-success/30 dark:bg-success/15"
                   )}>
                     <p className="h-eyebrow">Reste avant seuil</p>
@@ -828,7 +828,7 @@ function DocumentTile({ icon: Icon, label, date, critical }: { icon: typeof Shie
       <div className="flex items-center gap-3">
         <div className={cn(
           "flex h-9 w-9 items-center justify-center rounded-lg",
-          days !== null && days <= 30 ? "bg-warning/10" : "bg-muted"
+          days !== null && days <= 30 ? "bg-warning-bg dark:bg-warning/10" : "bg-muted"
         )}>
           <Icon className={cn("h-4 w-4", days !== null && days <= 30 ? "text-warning" : "text-muted-foreground")} />
         </div>
@@ -1337,7 +1337,7 @@ function VehiclePhotoInput({
           type="button"
           onClick={openPicker}
           aria-label="Importer une photo du véhicule"
-          className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/40 hover:bg-muted/50"
+          className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/40 hover:bg-surface-hover dark:hover:bg-muted/50"
         >
           <Car className="h-6 w-6 text-n400" />
         </button>
@@ -1498,9 +1498,9 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
           {(e) => {
             const type = EXPENSE_TYPES[e.type as keyof typeof EXPENSE_TYPES];
             return (
-              <div className="flex items-center gap-3 rounded-lg border border-border/60 p-3 hover:bg-muted/40">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-neutral-tint">
-                  {type && <type.icon className="h-4 w-4 text-neutral-status" />}
+              <div className="flex items-center gap-3 rounded-lg border border-border/60 p-3 hover:bg-surface-hover dark:hover:bg-muted/40">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover dark:bg-[var(--neutral-tint)]">
+                  {type && <type.icon className="h-4 w-4 text-muted-foreground" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{e.title}</p>

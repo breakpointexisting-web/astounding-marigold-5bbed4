@@ -73,6 +73,10 @@
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
   --color-surface-secondary: var(--surface-secondary);
+  --color-surface-hover: var(--surface-hover);
+  --color-separator: var(--separator);
+  --color-form-background: var(--form-background);
+  --color-form-border: var(--form-border);
   --color-text: var(--text);
   --color-text-secondary: var(--text-secondary);
   --color-text-muted: var(--text-muted);
@@ -114,6 +118,11 @@
   --color-info-bg: var(--info-bg);
   --color-info-text: var(--info-text);
   --color-info-border: var(--info-border);
+  --color-amber: var(--accent-amber);
+  --color-amber-bg: var(--accent-amber-bg);
+  --color-amber-border: var(--accent-amber-border);
+  --color-amber-text: var(--accent-amber-text);
+  --color-amber-foreground: var(--accent-amber-foreground);
 
   /* === Signature rouge automobile (alias de primary) === */
   --color-brand-bg: var(--brand-bg);
@@ -193,6 +202,8 @@
   --color-chart-6: var(--chart-6);
   --color-chart-positive: var(--chart-positive);
   --color-chart-negative: var(--chart-negative);
+  --color-chart-dashboard-primary: var(--chart-dashboard-primary);
+  --color-chart-dashboard-secondary: var(--chart-dashboard-secondary);
 
   /* === Rayons — 12px éléments · 16px cartes === */
   --radius-sm: 0.5rem;
@@ -216,16 +227,16 @@
      sémantiques (`--text-title` à `--text-disabled`) plutôt que par des
      utilitaires de gris écrits dans les composants.
      ════════════════════════════════════════════════════════════ */
-  --neutral-50:  #fcfbfd; /* surface très subtile, proche du blanc */
-  --neutral-100: #efedf2; /* canevas (60 %), gris légèrement violacé */
-  --neutral-200: #dddce1; /* bordures, séparateurs */
-  --neutral-300: #cbc9d0; /* bordures de contrôle, contours de saisie */
-  --neutral-400: #aaa7b0; /* texte désactivé, icônes inertes */
-  --neutral-500: #85828b; /* placeholders, détails de 3ᵉ niveau */
-  --neutral-600: #69676d; /* texte atténué — AA sur blanc ET sur le canevas */
-  --neutral-700: #4f4d53; /* sous-titres, libellés */
-  --neutral-800: #302f33; /* texte courant */
-  --neutral-900: #17171a; /* titres, chiffres clés — jamais #000 */
+  --neutral-50:  #ffffff; /* surface pure */
+  --neutral-100: #f6f8fb; /* canevas clair de l'application */
+  --neutral-200: #eef1f5; /* séparateurs */
+  --neutral-300: #e6eaf0; /* bordures de surface */
+  --neutral-400: #d9dfe7; /* bordures de champs */
+  --neutral-500: #8a94a6; /* référence atténuée de la palette */
+  --neutral-600: #667085; /* texte atténué AA sur blanc, page et survol */
+  --neutral-700: #4b5563; /* sous-titres, libellés */
+  --neutral-800: #374151; /* texte courant */
+  --neutral-900: #1f2937; /* titres, chiffres clés — jamais #000 */
 
   /* ════════════════════════════════════════════════════════════
      2. MARQUE — 5 nuances issues du rouge du site public #AD302C
@@ -233,7 +244,7 @@
      Unique couleur d'accent de l'interface (les 10 % de la règle
      60-30-10). Jamais utilisée pour signifier une erreur.
      ════════════════════════════════════════════════════════════ */
-  --brand-bg:     #fbeff1; /* fond léger : nav active, pastille de marque */
+  --brand-bg:     #fdf0f0; /* fond léger : nav active, pastille de marque */
   --brand-hover:  #981024; /* survol d'un aplat de marque */
   --brand-base:   #b5122b; /* normal : CTA, liseré actif, identité */
   --brand-active: #7f0d1e; /* pression / état actif */
@@ -249,14 +260,18 @@
   --text-disabled: var(--neutral-400); /* champs et actions inactifs */
 
   /* Typographie — alias historiques branchés sur l'échelle ci-dessus */
-  --ink: #17171A;                /* niveau 1 : titres, chiffres, texte principal */
+  --ink: var(--neutral-900);     /* niveau 1 : titres, chiffres, texte principal */
   --ink-soft: var(--text-body);  /* niveau 2 : sous-titres / données secondaires */
   --ink-mute: var(--text-subtitle); /* niveau 3 : paragraphes, libellés */
 
-  /* Surfaces — canevas n100 à 60 %, cartes blanches à 30 % */
-  --paper: #EFEDF2;               /* fond général */
-  --paper-raised: #FFFFFF;        /* cartes, en-tête, modales, popovers */
-  --paper-deep: #F8F7FA;          /* sections secondaires */
+  /* Palette claire centralisée : page #F6F8FB, surfaces #FFFFFF. */
+  --paper: #f6f8fb;               /* fond général */
+  --paper-raised: #ffffff;        /* cartes, en-tête, modales, popovers */
+  --paper-deep: #ffffff;          /* surfaces secondaires : champs et panneaux */
+  --surface-hover: #f1f4f8;       /* survol listes/tableaux, cases discrètes */
+  --separator: #eef1f5;           /* séparateurs internes */
+  --form-background: #ffffff;
+  --form-border: #d9dfe7;
 
   /* Alias historiques — tous reliés aux surfaces canoniques */
   --ivory: var(--paper-deep);
@@ -268,11 +283,11 @@
   /* ── Marque : alias historiques branchés sur l'échelle (§2) ──
      Réservée aux boutons principaux, à l'onglet actif, aux badges de
      marque et au logo. Jamais en grand aplat, jamais orangé. */
-  --brand: #B5122B;
+  --brand: #b5122b;
   --brand-deep: var(--brand-active);
   --brand-foreground: #ffffff;
   --brand-soft: var(--brand-bg);
-  --brand-border: #eccfca;
+  --brand-border: #f3c9cf;
 
   /* Surfaces */
   --background: var(--paper);
@@ -285,16 +300,16 @@
   /* Bouton principal = rouge de marque : CTA et navigation active uniquement */
   --primary: var(--brand);
   --primary-foreground: #ffffff;
-  --secondary: var(--paper-deep);
+  --secondary: var(--form-background);
   --secondary-foreground: var(--ink);
-  --muted: var(--paper-deep);
-  --muted-foreground: #69676D;
-  --accent: var(--paper-deep);
+  --muted: var(--surface-hover);
+  --muted-foreground: var(--neutral-600);
+  --accent: var(--surface-hover);
   --accent-foreground: var(--ink);
 
-  /* Lignes — cheveu 1 px issu de l'échelle de neutres */
-  --border: #DDDCE1;
-  --input: var(--neutral-300);
+  /* Lignes — bordures de surfaces, séparateurs et champs */
+  --border: #e6eaf0;
+  --input: var(--form-border);
   --ring: var(--brand);
 
   /* ── SÉMANTIQUE — deux niveaux par famille ──────────────────────
@@ -314,12 +329,21 @@
      Chaque texte est AA (≥ 4.5:1) sur blanc, sur le canevas ET sur son
      propre fond teinté. Ces couleurs servent uniquement aux statuts :
      le rouge de marque reste le seul accent d'interface. */
+  /* Accent secondaire ambre — référence lue dans site-public : famille gold/amber
+     (#c9a44c / #8a6012). Pour l'app claire, on applique la palette ambre
+     demandée, avec texte foncé AA et jamais de texte jaune sur blanc. */
+  --accent-amber: #f5b301;
+  --accent-amber-bg: #fff8e1;
+  --accent-amber-border: #ffe29a;
+  --accent-amber-text: #8a5a00;
+  --accent-amber-foreground: var(--neutral-900);
+
   --success-bg: #e8f6ef;     /* fond clair */
   --success-text: #0a7d4e;   /* texte / icône — 5.2:1 sur blanc, 4.7:1 sur bg */
   --success-border: #b9e2cd; /* bordure */
-  --warning-bg: #fdf2e2;
-  --warning-text: #9a5b06;   /* 5.4:1 sur blanc, 4.9:1 sur bg */
-  --warning-border: #f2d9ab;
+  --warning-bg: var(--accent-amber-bg);
+  --warning-text: var(--accent-amber-text);   /* AA sur blanc et sur fond clair */
+  --warning-border: var(--accent-amber-border);
   --danger-bg: #fdedeb;
   --danger-text: #c2271c;    /* 5.8:1 sur blanc, 5.1:1 sur bg */
   --danger-border: #f5c7c1;
@@ -333,9 +357,9 @@
   --success-strong: #12a05c;      /* vert vif : jauges, pastilles, séries */
   --success-foreground: #ffffff;
   --success-tint: var(--success-bg);
-  --warning: var(--warning-text);  /* urgent, bientôt à traiter, attention */
-  --warning-strong: #c0760f;
-  --warning-foreground: #ffffff;
+  --warning: var(--warning-text);  /* en attente, à vérifier, échéance proche */
+  --warning-strong: var(--accent-amber);
+  --warning-foreground: var(--neutral-900);
   --warning-tint: var(--warning-bg);
   --info: var(--info-text);        /* information, réservation, planification */
   --info-strong: #3b82f6;
@@ -347,7 +371,7 @@
   --destructive-tint: var(--danger-bg);
   --neutral-status: var(--neutral-600);
   --neutral-strong: var(--neutral-500);
-  --neutral-tint: var(--neutral-100);
+  --neutral-tint: var(--surface-hover);
 
   /* Accents fonctionnels complémentaires (paiement / administratif uniquement) */
   --teal: #0d7c73;
@@ -361,13 +385,13 @@
   --admin: var(--violet);
 
   /* Navigation — même ton que le canevas, séparée par un cheveu */
-  --sidebar: var(--paper);
+  --sidebar: var(--paper-raised);
   --sidebar-foreground: var(--muted-foreground);
   --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--paper-deep);
+  --sidebar-accent: var(--surface-hover);
   --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--border);
+  --sidebar-border: var(--separator);
   --sidebar-ring: var(--brand);
 
   /* Graphiques — palette data indépendante de la marque et des statuts.
@@ -377,11 +401,13 @@
   --chart-1: #2f6bed; /* bleu */
   --chart-2: #0fa196; /* sarcelle */
   --chart-3: #16a34a; /* vert data */
-  --chart-4: #f0a118; /* ambre data */
+  --chart-4: var(--accent-amber); /* ambre data */
   --chart-5: #8b5cf6; /* violet */
   --chart-6: #94a3b8; /* ardoise */
   --chart-positive: var(--success-strong);
   --chart-negative: var(--destructive);
+  --chart-dashboard-primary: var(--brand);
+  --chart-dashboard-secondary: var(--accent-amber);
 
   /* ── COUCHE CANONIQUE ──────────────────────────────────────────
      Vocabulaire officiel utilisé par les pages et les composants.
@@ -467,6 +493,10 @@
   --paper: #11100f;
   --paper-raised: #1a1918;
   --paper-deep: #242220;
+  --surface-hover: #2d2a27;
+  --separator: var(--border);
+  --form-background: var(--paper-deep);
+  --form-border: #514c47;
 
   --ivory: var(--paper-deep);
   --ivory-deep: #2d2a27;
@@ -512,6 +542,11 @@
   --success-strong: #63c995;
   --success-foreground: #072a1b;
   --success-tint: color-mix(in srgb, var(--success) 15%, var(--card));
+  --accent-amber: #efae58;
+  --accent-amber-bg: color-mix(in srgb, var(--accent-amber) 15%, var(--card));
+  --accent-amber-border: color-mix(in srgb, var(--accent-amber) 28%, transparent);
+  --accent-amber-text: var(--accent-amber);
+  --accent-amber-foreground: var(--warning-foreground);
   --warning: #efae58;
   --warning-strong: #efae58;
   --warning-foreground: #2b1c08;
@@ -601,6 +636,8 @@
   --chart-6: #a8b5c2;
   --chart-positive: var(--success-strong);
   --chart-negative: var(--destructive);
+  --chart-dashboard-primary: var(--chart-1);
+  --chart-dashboard-secondary: var(--chart-5);
 
   --shadow-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
   --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.35);
@@ -857,6 +894,7 @@
   .tone-success { color: var(--success-text); background: var(--success-bg); border-color: var(--success-border); --tone-dot: var(--success-strong); }
   .tone-info    { color: var(--info-text);    background: var(--info-bg);    border-color: var(--info-border); --tone-dot: var(--info-strong); }
   .tone-warning { color: var(--warning-text); background: var(--warning-bg); border-color: var(--warning-border); --tone-dot: var(--warning-strong); }
+  .tone-warning > svg { color: var(--warning-strong); }
   .tone-danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-border); --tone-dot: var(--destructive-strong); }
   .tone-admin   { color: var(--admin);   background: var(--violet-tint);  border-color: color-mix(in srgb, var(--admin) 20%, transparent); --tone-dot: var(--violet-strong); }
   .tone-teal    { color: var(--teal);    background: var(--teal-tint);    border-color: color-mix(in srgb, var(--teal) 20%, transparent); --tone-dot: var(--teal-strong); }
@@ -909,7 +947,9 @@
      teinte vive de la famille (identique à la teinte texte en sombre). */
   .icon-tile-tone-success { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
   .icon-tile-tone-info    { background: var(--info-bg);    color: var(--info-text);    border-color: var(--info-border); }
-  .icon-tile-tone-warning { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+  .icon-tile-tone-warning { background: var(--warning-bg); color: var(--warning-strong); border-color: var(--warning-border); }
+  .icon-tile-tone-amber   { background: var(--accent-amber-bg); color: var(--accent-amber); border-color: var(--accent-amber-border); }
+  .dark .icon-tile-tone-amber { background: var(--info-bg); color: var(--info-text); border-color: var(--info-border); }
   .icon-tile-tone-danger  { background: var(--danger-bg);  color: var(--danger-text);  border-color: var(--danger-border); }
   .icon-tile-tone-teal    { background: var(--teal-tint);    color: var(--teal-strong);    border-color: color-mix(in srgb, var(--teal) 16%, transparent); }
   .icon-tile-tone-violet  { background: var(--violet-tint);  color: var(--violet-strong);  border-color: color-mix(in srgb, var(--violet) 16%, transparent); }
@@ -931,7 +971,9 @@
   .indicator-dot > svg { width: 0.875rem; height: 0.875rem; }
   .indicator-tone-success { color: var(--success-text); }
   .indicator-tone-info    { color: var(--info-text); }
-  .indicator-tone-warning { color: var(--warning-text); }
+  .indicator-tone-warning { color: var(--warning-strong); }
+  .indicator-tone-amber   { color: var(--accent-amber); }
+  .dark .indicator-tone-amber { color: var(--info-text); }
   .indicator-tone-danger  { color: var(--danger-text); }
   .indicator-tone-brand   { color: var(--brand-text); }
   .indicator-tone-teal    { color: var(--teal); }

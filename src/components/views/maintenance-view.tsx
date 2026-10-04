@@ -262,7 +262,7 @@ export function MaintenanceView() {
               <motion.div key={r.id} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
                 <Card
                   className={cn(
-                    "cursor-pointer transition-colors hover:bg-muted/40",
+                    "cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40",
                     isOverdue && "border-destructive/40"
                   )}
                   onClick={() => setSelected(r)}
@@ -471,7 +471,7 @@ function MaintenanceDetailDialog({
         {/* Actions */}
         <div className="flex flex-wrap gap-2">
           {r.status === "scheduled" && (
-            <Button size="sm" className="gap-1.5 bg-warning hover:bg-warning/85" onClick={() => onStatusChange("in_progress")}>
+            <Button size="sm" className="gap-1.5 bg-amber text-amber-foreground hover:bg-amber/85 dark:bg-warning dark:text-brand-foreground dark:hover:bg-warning/85" onClick={() => onStatusChange("in_progress")}>
               <Wrench className="h-3.5 w-3.5" /> Démarrer
             </Button>
           )}

@@ -192,7 +192,7 @@ export function ContractSignDialog({
         <div className={`flex items-center gap-2 rounded-lg border p-3 text-sm ${
           clientSignature && ownerSignature
             ? "border-success/25 bg-success/10"
-            : "border-warning/25 bg-warning/10"
+            : "border-warning-border dark:border-warning/25 bg-warning-bg dark:bg-warning/10"
         }`}>
           {clientSignature && ownerSignature ? (
             <>

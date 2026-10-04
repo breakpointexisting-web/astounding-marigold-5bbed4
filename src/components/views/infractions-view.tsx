@@ -454,7 +454,7 @@ function InfractionCard({
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card
-        className="cursor-pointer transition-colors hover:bg-muted/40"
+        className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
         onClick={onClick}
       >
         <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
@@ -506,7 +506,7 @@ function InfractionCard({
                 </>
               )}
               {canPay && remaining > 0 && i.status === "PAYMENT_PENDING" && (
-                <span className="status-chip h-badge bg-warning/15 text-warning">
+                <span className="status-chip h-badge bg-warning-bg dark:bg-warning/15 text-warning">
                   {formatMAD(remaining)} à encaisser
                 </span>
               )}

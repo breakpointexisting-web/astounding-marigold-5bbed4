@@ -72,7 +72,7 @@ export const TASRIH_DOCUMENT_KIND_COLORS: Record<TasrihDocumentKind, string> = {
   PIECE_IDENTITE: "bg-violet-tint text-violet",
   PERMIS: "bg-success/10 text-success",
   PREUVE_TASRIH: "bg-muted text-muted-foreground",
-  DOSSIER_UNIQUE: "bg-warning/15 text-warning",
+  DOSSIER_UNIQUE: "bg-warning-bg dark:bg-warning/15 text-warning",
   AUTRE: "bg-muted text-muted-foreground",
 };
 
