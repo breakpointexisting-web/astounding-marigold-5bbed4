@@ -25,8 +25,8 @@ import {
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Toaster } from "@/components/ui/sonner";
+import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { VehiclesView } from "@/components/views/vehicles-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -130,6 +130,10 @@ export default function Home() {
   const [infractionsCount, setInfractionsCount] = useState(0);
   // Sur mobile, la recherche de l'en-tête devient une icône qui ouvre un champ.
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  // Résultat choisi dans la recherche globale de l'en-tête : la section cible
+  // s'ouvre avec sa propre recherche pré-remplie (immatriculation, référence…).
+  // `nonce` force la ré-application même si on choisit deux fois le même terme.
+  const [searchFocus, setSearchFocus] = useState<{ tab: Tab; query: string; nonce: number } | null>(null);
 
   const userRole = user?.role as Role | undefined;
   const perms = userRole ? PERMISSIONS[userRole] : null;
@@ -161,8 +165,21 @@ export default function Home() {
   }, []);
 
   const handleNavigate = (tab: Tab) => {
+    // Navigation manuelle : tout pré-remplissage issu d'une recherche
+    // précédente est effacé, sinon une ancienne recherche refiltrerait la
+    // section à la prochaine visite.
+    setSearchFocus(null);
     setActiveTab(tab);
     setSidebarOpen(false);
+  };
+
+  // Sélection dans la recherche globale : ouvre la section du résultat et
+  // pré-remplit sa recherche interne (qui isole la fiche exacte).
+  const handleSearchSelect = ({ tab, query }: SearchSelection) => {
+    setSearchFocus({ tab, query, nonce: Date.now() });
+    setActiveTab(tab);
+    setSidebarOpen(false);
+    setMobileSearchOpen(false);
   };
 
   const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
@@ -335,14 +352,13 @@ export default function Home() {
             <span className="font-semibold text-foreground">{activeLabel}</span>
           </div>
 
-          <div className="relative hidden max-w-md flex-1 sm:block lg:ml-4">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder={t("header.search")}
-              className="ps-9 bg-muted/50"
-              aria-label={t("header.search_label")}
-            />
-          </div>
+          {/* Recherche globale — véhicules, clients, réservations, factures.
+              Un résultat choisi ouvre la section et pré-remplit sa recherche. */}
+          <GlobalSearch
+            onSelect={handleSearchSelect}
+            wrapperClassName="hidden max-w-md flex-1 sm:block lg:ml-4"
+            inputClassName="bg-muted/50"
+          />
 
           <div className="flex flex-1 items-center justify-end gap-2 md:flex-none">
             {/* Recherche mobile — icône qui ouvre un champ plein écran */}
@@ -378,15 +394,14 @@ export default function Home() {
             />
           </div>
 
-          {/* Champ de recherche mobile — remplace la barre à l'ouverture */}
+          {/* Champ de recherche mobile — remplace la barre à l'ouverture.
+              Même recherche globale que sur desktop. */}
           {mobileSearchOpen && (
             <div className="absolute inset-x-0 top-0 z-40 flex h-16 items-center gap-2 border-b bg-card px-3 sm:hidden">
-              <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
-              <Input
+              <GlobalSearch
                 autoFocus
-                placeholder={t("header.search")}
-                aria-label={t("header.search_label")}
-                className="flex-1"
+                onSelect={handleSearchSelect}
+                wrapperClassName="flex-1"
               />
               <Button
                 variant="ghost"
@@ -412,13 +427,13 @@ export default function Home() {
               transition={{ duration: 0.18 }}
             >
               {effectiveTab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
-              {effectiveTab === "vehicles" && <VehiclesView />}
-              {effectiveTab === "reservations" && <ReservationsView />}
+              {effectiveTab === "vehicles" && <VehiclesView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} />}
+              {effectiveTab === "reservations" && <ReservationsView initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} />}
               {effectiveTab === "tasrih" && <TasrihView />}
               {effectiveTab === "calendar" && <CalendarView />}
               {effectiveTab === "maintenance" && <MaintenanceView />}
-              {effectiveTab === "clients" && <ClientsView focusClientId={deepLinkClientId} />}
-              {effectiveTab === "invoices" && <InvoicesView />}
+              {effectiveTab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
+              {effectiveTab === "invoices" && <InvoicesView initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
               {effectiveTab === "blacklist" && <BlacklistView />}
               {effectiveTab === "settings" && <SettingsView />}
               {effectiveTab === "audit" && <AuditView />}

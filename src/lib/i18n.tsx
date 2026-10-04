@@ -134,6 +134,13 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "header.open_search": { fr: "Ouvrir la recherche", ar: "فتح البحث" },
   "header.close_search": { fr: "Fermer la recherche", ar: "إغلاق البحث" },
   "header.search_label": { fr: "Recherche", ar: "البحث" },
+
+  // Recherche globale de l'en-tête (menu déroulant de résultats)
+  "search.group.vehicles": { fr: "Véhicules", ar: "المركبات" },
+  "search.group.clients": { fr: "Clients", ar: "العملاء" },
+  "search.group.reservations": { fr: "Réservations", ar: "الحجوزات" },
+  "search.group.invoices": { fr: "Factures", ar: "الفواتير" },
+  "search.empty": { fr: "Aucun résultat pour", ar: "لا توجد نتائج عن" },
   "header.preferences": { fr: "Préférences d’affichage", ar: "تفضيلات العرض" },
   "drawer.language": { fr: "Langue", ar: "اللغة" },
   "drawer.theme": { fr: "Thème", ar: "المظهر" },

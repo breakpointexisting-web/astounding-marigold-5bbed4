@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
+import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
 import {
   Car,
@@ -121,11 +122,12 @@ interface Category {
   _count?: { vehicles: number };
 }
 
-export function VehiclesView() {
+export function VehiclesView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  // Pré-rempli par la recherche globale de l'en-tête (immatriculation choisie).
+  const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
