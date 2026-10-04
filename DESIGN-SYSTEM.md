@@ -256,3 +256,65 @@ jamais son poids ni sa taille.
 Pour ajouter une page : employer ces tokens/classes et enrichir la grammaire
 centrale seulement si un nouveau rôle métier réel l’exige. Ne jamais ajouter une
 couleur locale pour différencier un écran.
+
+---
+
+## Système d'icônes — `<AppIcon />`
+
+> Toutes les icônes de l'application web passent par un composant unique.
+> Aucune vue n'importe `lucide-react` et aucune couleur d'icône n'est écrite
+> ailleurs que dans `src/lib/icon-tokens.ts`.
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `src/lib/icon-tokens.ts` | **source unique** : les 6 tons (couleur + fond de pastille), les 4 tailles, l'épaisseur de trait |
+| `src/components/shared/icon-registry.ts` | table `concept → pictogramme` — **seul fichier qui importe `lucide-react`** |
+| `src/components/shared/app-icon.tsx` | `<AppIcon />` et `<AppIconPill />` |
+| `src/components/shared/icon-tile.tsx` | `IconTile` / `IndicatorIcon` — alias historiques qui délèguent à `<AppIconPill />` / `<AppIcon />` |
+
+### API
+
+```tsx
+<AppIcon name="maintenance" tone="warning" size="md" />
+<AppIcon name="menu" tone="neutral" hoverTone="brand" size="md" />   // menu au repos / survol
+<AppIconPill name="reservation" tone="info" pill="lg" />              // pastille 40 px
+<AppIcon name="delete" label="Supprimer" />                           // icône porteuse de sens
+```
+
+- **Trait** : `1.75` pour toutes les icônes, sans exception.
+- **Peinture** : toujours `currentColor` ; la couleur vient de `--ai-fg`
+  (posée en ligne par `toneStyle()`), jamais d'une classe `text-*`.
+- **Tailles** : `sm` 16 · `md` 20 · `lg` 24 · `xl` 32. Aucun autre diamètre.
+- **Pastilles** : `sm` 36 · `md` 38 · `lg` 40 px.
+- **Accessibilité** : `aria-hidden` par défaut ; ajouter `label` rend l'icône
+  annoncée (`role="img"`). Zone tactile ≥ 40 px sur mobile
+  (`Button size="icon"` → `size-10 sm:size-9`, utilitaire `.icon-touch`).
+
+### Les 6 tons
+
+| Ton | Icône | Pastille | Usage |
+|---|---|---|---|
+| `neutral` | `#6B7688` | — | menu au repos, icônes secondaires |
+| `brand` | `#B5122B` | `#FDF0F0` | menu actif, survol, actions principales |
+| `success` | `#1E8E5A` | `#E8F7EF` | terminé, disponible, payé |
+| `warning` | `#8A5A00` | `#FFF8E1` | en attente, échéance proche, en cours |
+| `info` | `#2563EB` | `#EAF2FF` | planifié, loué, information |
+| `danger` | `#C62828` | `#FDECEC` | erreur, retard, réparation, impayé |
+
+`current` (ton par défaut) fait hériter l'icône de la couleur du texte : c'est
+le comportement attendu **dans les boutons et les liens**.
+
+Les anciens noms de tons (`amber`, `teal`, `violet`, `admin`, `destructive`…)
+sont normalisés par `resolveTone()` vers l'un des six tons ci-dessus.
+
+### Ajouter une icône
+
+1. Importer le pictogramme dans `icon-registry.ts` et lui donner un **nom de
+   concept** (pas un nom de dessin) : `maintenance`, pas `wrench`.
+2. L'utiliser via `<AppIcon name="…" />`.
+
+Un même concept ne doit avoir qu'une seule entrée : si « réparation » et
+« maintenance » partagent la clé à molette, les deux pointent sur
+`maintenance`.

@@ -2,16 +2,14 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import {
-  ChevronLeft, ChevronRight, User, Calendar as CalIcon, X,
-  CircleDot, Clock, CheckCircle2, AlertCircle,
-} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatDate } from "@/lib/format";
 import { RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 const MONTH_NAMES = [
   "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
@@ -115,13 +113,13 @@ export function CalendarView() {
           <Button variant="outline" size="sm" onClick={goToday} className="text-xs">Aujourd'hui</Button>
           <div className="flex items-center gap-1">
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={prevMonth}>
-              <ChevronLeft className="h-4 w-4" />
+              <AppIcon name="chevron-left" size="sm" />
             </Button>
             <span className="h-data-1 min-w-[140px] text-center">
               {MONTH_NAMES[month]} {year}
             </span>
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={nextMonth}>
-              <ChevronRight className="h-4 w-4" />
+              <AppIcon name="chevron-right" size="sm" />
             </Button>
           </div>
         </div>
@@ -226,12 +224,12 @@ export function CalendarView() {
           <CardContent className="pt-0">
             {!selectedDay ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
-                <CalIcon className="mb-2 h-8 w-8 text-n400" />
+                <AppIcon name="calendar" tone="neutral" size="xl" className="mb-2" />
                 <p className="text-xs text-muted-foreground">Cliquez sur un jour pour voir les détails</p>
               </div>
             ) : selectedDayEvents.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
-                <CheckCircle2 className="mb-2 h-8 w-8 text-success/40" />
+                <AppIcon name="success" tone="success" size="xl" className="mb-2" />
                 <p className="text-xs text-muted-foreground">Aucune réservation ce jour</p>
               </div>
             ) : (
@@ -243,7 +241,7 @@ export function CalendarView() {
                       <ReservationStatusBadge status={e.status as keyof typeof RESERVATION_STATUS} />
                     </div>
                     <p className="h-data-2 mt-1 flex items-center gap-1.5 truncate">
-                      <User className="h-3 w-3 shrink-0 text-n500" />
+                      <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />
                       <span className="truncate">{e.client.name}</span>
                     </p>
                     <div className="mt-1.5 flex items-end justify-between gap-2">

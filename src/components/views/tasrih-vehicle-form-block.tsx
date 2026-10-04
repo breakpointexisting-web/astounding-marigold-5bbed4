@@ -25,7 +25,6 @@
  */
 
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, CheckCircle2, Info, ShieldAlert, Wand2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +32,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { AppIcon } from "@/components/shared/app-icon";
 import {
   ARABIC_PLATE_LETTERS,
   TASRIH_CONTRACT_TYPES,
@@ -224,7 +224,7 @@ export function TasrihVehicleFormBlock({
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-info">
-          <ShieldAlert className="h-3.5 w-3.5" />
+          <AppIcon name="attention" size="sm" />
           Tasrih-Saeq
         </p>
         {/* Badge de complétude en direct */}
@@ -238,12 +238,12 @@ export function TasrihVehicleFormBlock({
         >
           {completeness.complete ? (
             <>
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <AppIcon name="success" size="sm" />
               {ar ? "مكتمل" : "Complet"}
             </>
           ) : (
             <>
-              <AlertTriangle className="h-3.5 w-3.5" />
+              <AppIcon name="warning" size="sm" />
               {ar ? "غير مكتمل" : "Incomplet"}
             </>
           )}
@@ -251,7 +251,7 @@ export function TasrihVehicleFormBlock({
       </div>
 
       <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.
           {" "}
@@ -263,7 +263,7 @@ export function TasrihVehicleFormBlock({
 
       {/* Avertissement : formats de plaque actuels = données de test */}
       <p className="flex items-start gap-1.5 rounded-md border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
-        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
         </span>
@@ -342,7 +342,7 @@ export function TasrihVehicleFormBlock({
                   })
                 }
               >
-                <Wand2 className="h-3 w-3" />
+                <AppIcon name="magic" size="sm" />
                 {ar ? "تعبئة مسبقة" : "Préremplir"}
               </Button>
             )}
@@ -354,7 +354,7 @@ export function TasrihVehicleFormBlock({
               value.plateLetterAr ? "text-muted-foreground" : letterSuggestion ? "text-info" : "text-warning"
             )}
           >
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
             <span>
               {letterSuggestion ? (
                 ar
@@ -465,7 +465,7 @@ export function TasrihVehicleFormBlock({
               }
               onClick={() => onChange({ tasrihPurchaseDate: value.firstRegistrationDate })}
             >
-              <Wand2 className="h-3 w-3" />
+              <AppIcon name="magic" size="sm" />
               {ar ? "استعمال" : "Utiliser"}
             </Button>
           </div>
@@ -494,7 +494,7 @@ export function TasrihVehicleFormBlock({
               }
               onClick={() => onChange({ tasrihPurchaseDate: value.mutationDate })}
             >
-              <Wand2 className="h-3 w-3" />
+              <AppIcon name="magic" size="sm" />
               {ar ? "استعمال" : "Utiliser"}
             </Button>
           </div>

@@ -8,11 +8,11 @@
  */
 
 import { useState } from "react";
-import { AlertTriangle, Check, CheckCircle2, Copy, Info, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
+import { AppIcon } from "@/components/shared/app-icon";
 import {
   TASRIH_CONTRACT_TYPE_LABELS,
   TASRIH_CONTRACT_TYPE_LABELS_AR,
@@ -76,7 +76,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-info">
-          <ShieldAlert className="h-3.5 w-3.5" />
+          <AppIcon name="attention" size="sm" />
           Tasrih-Saeq
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -98,12 +98,12 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
           >
             {completeness.complete ? (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5" />
+                <AppIcon name="success" size="sm" />
                 {ar ? "مكتمل" : "Complet"}
               </>
             ) : (
               <>
-                <AlertTriangle className="h-3.5 w-3.5" />
+                <AppIcon name="warning" size="sm" />
                 {ar ? "غير مكتمل" : "Incomplet"}
               </>
             )}
@@ -112,7 +112,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
       </div>
 
       <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
         <span>{ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.</span>
       </p>
 
@@ -134,7 +134,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
             aria-label={ar ? "نسخ اللوحة" : "Copier la plaque"}
             title={ar ? "نسخ اللوحة" : "Copier la plaque"}
           >
-            {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+            {copied ? <AppIcon name="check" tone="success" size="sm" /> : <AppIcon name="copy" size="sm" />}
           </button>
         )}
       </div>

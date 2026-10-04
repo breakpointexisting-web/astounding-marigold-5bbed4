@@ -19,16 +19,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import {
-  Search,
-  ShieldAlert,
-  ExternalLink,
-  AlertTriangle,
-  Loader2,
-  Info,
-  CarFront,
-  Clock,
-} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -59,6 +49,8 @@ import {
   type PreDeclarationStatus,
 } from "@/lib/tasrih/pre-declaration";
 import { portalPlate } from "@/lib/tasrih/vehicles";
+
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 interface Item {
   id: string;
@@ -193,7 +185,7 @@ function AttentionCard({
             : "border-warning-border dark:border-warning/30 text-warning hover:bg-warning-bg dark:hover:bg-warning/10"
         )}
       >
-        <ShieldAlert className="h-3.5 w-3.5" />
+        <AppIcon name="attention" size="sm" />
         {ar ? "تصريح" : "Déclarer"}
       </Button>
     </motion.div>
@@ -205,7 +197,7 @@ function AttentionGroup({
   title,
   hint,
   tone,
-  icon: Icon,
+  icon,
   items,
   ar,
   onDeclare,
@@ -213,7 +205,7 @@ function AttentionGroup({
   title: string;
   hint: string;
   tone: "danger" | "warning";
-  icon: typeof CarFront;
+  icon: AppIconName;
   items: AttentionItem[];
   ar: boolean;
   onDeclare: (reservationId: string) => void;
@@ -229,7 +221,7 @@ function AttentionGroup({
             danger ? "text-destructive" : "text-warning"
           )}
         >
-          <Icon className="h-3.5 w-3.5" />
+          <AppIcon name={icon} size="sm" tone={danger ? "danger" : "warning"} />
           {title}
           <span
             className={cn(
@@ -308,7 +300,7 @@ export function TasrihDeclarationsView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
-            <ShieldAlert className="h-5 w-5 text-info" />
+            <AppIcon name="attention" tone="info" size="md" />
             {ar ? "التصاريح المسبقة" : "Déclarations préalables"}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -317,7 +309,7 @@ export function TasrihDeclarationsView() {
         </div>
         <Button asChild variant="outline" className="w-full sm:w-auto">
           <a href={settings?.portalUrl || TASRIH_PORTAL_URL} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="mr-1.5 h-4 w-4" />
+            <AppIcon name="external-link" size="sm" className="mr-1.5" />
             {ar ? "فتح البوابة" : "Ouvrir le portail"}
           </a>
         </Button>
@@ -352,12 +344,12 @@ export function TasrihDeclarationsView() {
       {/* Nécessite votre attention — « Déjà en cours » puis « Commence bientôt » */}
       <Card className="p-4">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <AlertTriangle className="h-4 w-4 text-warning" />
+          <AppIcon name="warning" tone="warning" size="sm" />
           {ar ? "يتطلب انتباهكم" : "Nécessite votre attention"}
           <span className="rounded-full bg-warning-bg dark:bg-warning/15 px-2 py-0.5 text-xs text-warning">{attentionCount}</span>
         </h3>
         <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
-          <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+          <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
           {ar
             ? `حجوزات جارية أو تبدأ خلال ${windowHours} ساعة بدون تصريح نشط (المدة قابلة للضبط).`
             : `Locations en cours ou qui commencent dans les ${windowHours} h sans déclaration Active (délai paramétrable).`}
@@ -370,7 +362,7 @@ export function TasrihDeclarationsView() {
             title={ar ? "جارية بالفعل" : "Déjà en cours"}
             hint={ar ? "المركبة تسير بدون تصريح نشط" : "Le véhicule roule sans déclaration Active"}
             tone="danger"
-            icon={CarFront}
+            icon="vehicle"
             items={ongoing}
             ar={ar}
             onDeclare={setOpenReservation}
@@ -379,7 +371,7 @@ export function TasrihDeclarationsView() {
             title={ar ? "تبدأ قريبًا" : "Commence bientôt"}
             hint={ar ? `خلال ${windowHours} ساعة` : `Dans les ${windowHours} h`}
             tone="warning"
-            icon={Clock}
+            icon="clock"
             items={upcoming}
             ar={ar}
             onDeclare={setOpenReservation}
@@ -389,7 +381,7 @@ export function TasrihDeclarationsView() {
 
       {/* Recherche */}
       <div className="relative">
-        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
         <Input
           className="ps-9"
           placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"}
@@ -401,7 +393,7 @@ export function TasrihDeclarationsView() {
       {/* Liste */}
       {loading && (
         <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> {ar ? "جار التحميل…" : "Chargement…"}
+          <AppIcon name="loading" size="sm" className="animate-spin" /> {ar ? "جار التحميل…" : "Chargement…"}
         </div>
       )}
       {!loading && items.length === 0 && (
@@ -482,7 +474,7 @@ export function TasrihDeclarationsView() {
                         }}
                         disabled={!d.reservation}
                       >
-                        <ShieldAlert className="h-3.5 w-3.5" />
+                        <AppIcon name="attention" size="sm" />
                         {ar ? "تصريح" : "Déclarer"}
                       </Button>
                     </TableCell>

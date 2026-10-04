@@ -2,9 +2,10 @@
 
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 /**
  * Bascule thème clair / sombre.
@@ -45,18 +46,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={isDark ? "Passer en thème clair" : "Passer en thème sombre"}
       className={cn("relative text-muted-foreground hover:text-foreground", className)}
     >
-      <Sun
-        className={cn(
-          "h-[18px] w-[18px] transition-all duration-300",
-          isDark ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100"
-        )}
-      />
-      <Moon
-        className={cn(
-          "absolute h-[18px] w-[18px] transition-all duration-300",
-          isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0"
-        )}
-      />
+      <AppIcon name="theme-light" size="md" className={cn( "transition-all duration-300", isDark ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100" )} />
+      <AppIcon name="theme-dark" size="md" className={cn( "absolute transition-all duration-300", isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0" )} />
     </Button>
   );
 }

@@ -2,11 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import {
-  History, Search, Trash2, User, FileText, Car, CalendarCheck,
-  CreditCard, Wrench, Settings, ShieldCheck, Database, Download,
-  LogIn, LogOut, Plus, Pencil, Ban, CheckCircle2,
-} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -15,44 +10,48 @@ import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
-const ACTION_ICONS: Record<string, typeof History> = {
-  create: Plus,
-  update: Pencil,
-  delete: Trash2,
-  login: LogIn,
-  logout: LogOut,
-  sign: ShieldCheck,
-  backup: Database,
-  status_change: CheckCircle2,
+import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
+import type { IconTone } from "@/lib/icon-tokens";
+const ACTION_ICONS: Record<string, AppIconName> = {
+  create: "add",
+  update: "edit",
+  delete: "delete",
+  login: "login",
+  logout: "logout",
+  sign: "signature",
+  backup: "database",
+  status_change: "success",
   // Phase 3 — consultation d'une pièce sensible (URL signée 60 s).
-  view: FileText,
+  view: "view",
 };
 
-const ACTION_COLORS: Record<string, string> = {
-  create: "bg-success/10 text-success",
-  update: "bg-info/10 text-info",
-  delete: "bg-destructive/10 text-destructive",
-  login: "bg-brass-soft text-brass",
-  logout: "bg-secondary text-muted-foreground",
-  sign: "bg-warning-bg dark:bg-warning/10 text-warning",
-  backup: "bg-info/10 text-info",
-  status_change: "bg-warning-bg dark:bg-warning/10 text-warning",
-  view: "bg-info/10 text-info",
+// Ton sémantique de l'action — aucune couleur n'est écrite ici,
+// les valeurs vivent dans src/lib/icon-tokens.ts.
+const ACTION_TONES: Record<string, IconTone> = {
+  create: "success",
+  update: "info",
+  delete: "danger",
+  login: "brand",
+  logout: "neutral",
+  sign: "warning",
+  backup: "info",
+  status_change: "warning",
+  view: "info",
 };
 
-const ENTITY_ICONS: Record<string, typeof History> = {
-  vehicle: Car,
-  reservation: CalendarCheck,
-  client: User,
-  invoice: FileText,
-  maintenance: Wrench,
-  user: User,
-  settings: Settings,
-  contract: ShieldCheck,
-  inspection: FileText,
+const ENTITY_ICONS: Record<string, AppIconName> = {
+  vehicle: "vehicle",
+  reservation: "reservation",
+  client: "client",
+  invoice: "invoice",
+  maintenance: "maintenance",
+  user: "client",
+  settings: "settings",
+  contract: "security",
+  inspection: "checklist",
   // Phase 3 — pièce du module Tasrih (id + kind uniquement dans le détail).
-  tasrih_document: FileText,
-  tasrih_pre_declaration: ShieldCheck,
+  tasrih_document: "document",
+  tasrih_pre_declaration: "security",
 };
 
 const ACTION_LABELS: Record<string, string> = {
@@ -155,7 +154,7 @@ export function AuditView() {
           </p>
         </div>
         <Button variant="destructive-outline" onClick={handleClear} className="gap-2 text-xs">
-          <Trash2 className="h-3.5 w-3.5" /> Vider le journal
+          <AppIcon name="delete" size="sm" /> Vider le journal
         </Button>
       </div>
 
@@ -163,7 +162,7 @@ export function AuditView() {
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Rechercher (utilisateur, entité, action)..."
               value={search}
@@ -205,15 +204,16 @@ export function AuditView() {
         </div>
       ) : logs.length === 0 ? (
         <Card className="p-12 text-center">
-          <History className="mx-auto mb-3 h-10 w-10 text-n400" />
+          <AppIcon name="history" tone="neutral" size="xl" className="mx-auto mb-3" />
           <p className="text-sm font-medium">Aucune entrée dans le journal</p>
           <p className="mt-1 text-xs text-muted-foreground">Les actions seront enregistrées ici automatiquement</p>
         </Card>
       ) : (
         <div className="space-y-2">
           {logs.map((log, idx) => {
-            const ActionIcon = ACTION_ICONS[log.action] || History;
-            const EntityIcon = ENTITY_ICONS[log.entity] || FileText;
+            const actionIcon = ACTION_ICONS[log.action] ?? "history";
+            const actionTone = ACTION_TONES[log.action] ?? "neutral";
+            const entityIcon = ENTITY_ICONS[log.entity] ?? "document";
             const actionLabel = ACTION_LABELS[log.action] || log.action;
             const entityLabel = ENTITY_LABELS[log.entity] || log.entity;
 
@@ -227,12 +227,7 @@ export function AuditView() {
                 <Card className="transition-colors hover:bg-surface-hover dark:hover:bg-muted/30">
                   <CardContent className="flex items-center gap-3 p-3">
                     {/* Icône action */}
-                    <div className={cn(
-                      "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg",
-                      ACTION_COLORS[log.action] || "bg-muted text-muted-foreground"
-                    )}>
-                      <ActionIcon className="h-4 w-4" />
-                    </div>
+                    <AppIconPill name={actionIcon} tone={actionTone} pill="sm" size="sm" />
 
                     {/* Contenu */}
                     <div className="min-w-0 flex-1">
@@ -240,7 +235,7 @@ export function AuditView() {
                       <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                         <span className="h-data-2">{actionLabel}</span>
                         <span className="status-chip h-badge tone-neutral">
-                          <EntityIcon className="h-2.5 w-2.5 shrink-0" />
+                          <AppIcon name={entityIcon} size="sm" />
                           {entityLabel}
                         </span>
                         {log.entityLabel && (
@@ -252,7 +247,7 @@ export function AuditView() {
                       {/* N4/N6 — qui, quand, détail */}
                       <div className="h-meta mt-0.5 flex flex-wrap items-center gap-x-2">
                         <span className="flex items-center gap-1">
-                          <User className="h-3 w-3 shrink-0 text-n500" />
+                          <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />
                           {log.userName || log.userEmail || "Système"}
                         </span>
                         <span className="text-n400">·</span>

@@ -10,11 +10,12 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { PenLine, Save, CheckCircle2, Loader2, User, Building2, Trash2, Send } from "lucide-react";
 import { SignaturePad } from "@/components/shared/signature-pad";
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { toast } from "@/lib/sonner-util";
 import { formatDate } from "@/lib/format";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 interface ContractSignDialogProps {
   reservationId: string;
@@ -180,7 +181,7 @@ export function ContractSignDialog({
       <DialogContent className="max-h-[92vh] w-[calc(100vw-2rem)] min-w-0 max-w-3xl overflow-x-hidden overflow-y-auto sm:max-w-3xl scrollbar-thin sm:w-full [&>*]:min-w-0">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <PenLine className="h-5 w-5 text-primary" />
+            <AppIcon name="signature" tone="brand" size="md" />
             Signatures du contrat
           </DialogTitle>
           <DialogDescription>
@@ -196,14 +197,14 @@ export function ContractSignDialog({
         }`}>
           {clientSignature && ownerSignature ? (
             <>
-              <CheckCircle2 className="h-4 w-4 text-success" />
+              <AppIcon name="success" tone="success" size="sm" />
               <span className="text-success font-medium">
                 Contrat signé par les deux parties
               </span>
             </>
           ) : (
             <>
-              <PenLine className="h-4 w-4 text-warning" />
+              <AppIcon name="signature" tone="warning" size="sm" />
               <span className="text-warning font-medium">
                 Contrat en attente de signature{" "}
                 {!clientSignature && !ownerSignature && "(les deux parties)"}
@@ -218,7 +219,7 @@ export function ContractSignDialog({
         <div className="box-border w-full min-w-0 rounded-lg border-2 border-dashed border-primary/30 p-4">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <User className="h-4 w-4 text-primary" /> Signature du locataire
+              <AppIcon name="client" tone="brand" size="sm" /> Signature du locataire
             </h3>
             {signedAt && padClientSignature && (
               <span className="text-[11px] text-success">
@@ -238,7 +239,7 @@ export function ContractSignDialog({
               disabled={saving}
               className="mt-2 gap-1.5 text-xs text-brand hover:bg-brand-soft"
             >
-              <Trash2 className="h-3 w-3" /> Supprimer la signature client
+              <AppIcon name="delete" size="sm" /> Supprimer la signature client
             </Button>
           )}
         </div>
@@ -247,7 +248,7 @@ export function ContractSignDialog({
         <div className="box-border w-full min-w-0 rounded-lg border-2 border-dashed border-border p-4">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <Building2 className="h-4 w-4 text-foreground" /> Signature du propriétaire (agence)
+              <AppIcon name="company" size="sm" /> Signature du propriétaire (agence)
             </h3>
             {ownerSignedAt && padOwnerSignature && (
               <span className="text-[11px] text-success">
@@ -267,7 +268,7 @@ export function ContractSignDialog({
               disabled={saving}
               className="mt-2 gap-1.5 text-xs text-brand hover:bg-brand-soft"
             >
-              <Trash2 className="h-3 w-3" /> Supprimer la signature propriétaire
+              <AppIcon name="delete" size="sm" /> Supprimer la signature propriétaire
             </Button>
           )}
         </div>
@@ -289,12 +290,12 @@ export function ContractSignDialog({
           >
             {sendingLink ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <AppIcon name="loading" size="sm" className="animate-spin" />
                 Envoi en cours…
               </>
             ) : (
               <>
-                <Send className="h-3.5 w-3.5" />
+                <AppIcon name="send" size="sm" />
                 Envoyer le lien par email
               </>
             )}
@@ -312,12 +313,12 @@ export function ContractSignDialog({
           <Button onClick={handleSave} disabled={saving || (!clientSignature && !ownerSignature)} className="gap-1.5">
             {saving ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <AppIcon name="loading" size="sm" className="animate-spin" />
                 Enregistrement...
               </>
             ) : (
               <>
-                <Save className="h-3.5 w-3.5" />
+                <AppIcon name="save" size="sm" />
                 Enregistrer les signatures
               </>
             )}

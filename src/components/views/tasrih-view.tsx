@@ -11,7 +11,7 @@
  */
 
 import { useState } from "react";
-import { CarFront, ShieldAlert } from "lucide-react";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { TasrihDeclarationsView } from "@/components/views/tasrih-declarations-view";
@@ -26,12 +26,12 @@ export function TasrihView() {
     {
       id: "declarations" as const,
       label: ar ? "التصاريح المسبقة" : "Déclarations préalables",
-      icon: ShieldAlert,
+      icon: "tasrih" as AppIconName,
     },
     {
       id: "vehicles" as const,
       label: ar ? "المركبات" : "Véhicules",
-      icon: CarFront,
+      icon: "vehicle" as AppIconName,
     },
   ];
 
@@ -45,7 +45,7 @@ export function TasrihView() {
         aria-label={ar ? "أقسام Tasrih-Saeq" : "Sections Tasrih-Saeq"}
         dir={ar ? "rtl" : "ltr"}
       >
-        {tabs.map(({ id, label, icon: Icon }) => {
+        {tabs.map(({ id, label, icon }) => {
           const active = tab === id;
           return (
             <button
@@ -61,7 +61,7 @@ export function TasrihView() {
                   : "border-border bg-card text-muted-foreground hover:bg-surface-hover dark:hover:bg-muted/60 hover:text-foreground"
               )}
             >
-              <Icon className="h-4 w-4" />
+              <AppIcon name={icon} size="sm" />
               {label}
             </button>
           );

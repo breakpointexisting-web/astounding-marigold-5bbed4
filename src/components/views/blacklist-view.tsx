@@ -2,22 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import {
-  Ban,
-  UserCheck,
-  Phone,
-  Mail,
-  MapPin,
-  Building2,
-  User,
-  Search,
-  ShieldAlert,
-  Unlock,
-  Pencil,
-  X,
-  Calendar,
-  FileText,
-} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -29,6 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 interface BlacklistedClient {
   id: string;
@@ -133,7 +119,7 @@ export function BlacklistView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="h-title flex items-center gap-2">
-            <Ban className="h-6 w-6 text-destructive" />
+            <AppIcon name="blacklist" tone="danger" size="lg" />
             Liste noire
           </h1>
           <p className="h-subtitle">
@@ -145,14 +131,14 @@ export function BlacklistView() {
           className="gap-2"
           variant="destructive"
         >
-          <Ban className="h-4 w-4" /> Ajouter à la liste noire
+          <AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire
         </Button>
       </div>
 
       {/* Alerte */}
       <Card className="border-destructive/25 bg-destructive/10">
         <CardContent className="flex items-start gap-3 p-4">
-          <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
+          <AppIcon name="attention" tone="danger" size="md" className="mt-0.5 shrink-0" />
           <div>
             <p className="h-data-2 text-destructive">
               Les clients sur liste noire ne peuvent pas effectuer de nouvelles réservations
@@ -167,7 +153,7 @@ export function BlacklistView() {
       {/* Recherche */}
       <Card className="p-4">
         <div className="relative">
-          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
             placeholder="Rechercher dans la liste noire (nom, CIN, téléphone)..."
             value={search}
@@ -186,7 +172,7 @@ export function BlacklistView() {
         </div>
       ) : clients.length === 0 ? (
         <Card className="p-12 text-center">
-          <UserCheck className="mx-auto mb-3 h-10 w-10 text-success" />
+          <AppIcon name="client-verified" tone="success" size="xl" className="mx-auto mb-3" />
           <p className="text-sm font-medium">Aucun client sur liste noire</p>
           <p className="mt-1 text-xs text-muted-foreground">Tous les clients sont en règle</p>
         </Card>
@@ -204,7 +190,7 @@ export function BlacklistView() {
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Ban className="h-5 w-5 text-destructive" /> Ajouter à la liste noire
+                <AppIcon name="blacklist" tone="danger" size="md" /> Ajouter à la liste noire
               </DialogTitle>
               <DialogDescription>
                 Le client sélectionné ne pourra plus effectuer de réservations tant qu'il reste sur la liste noire.
@@ -247,7 +233,7 @@ export function BlacklistView() {
             <DialogFooter>
               <Button variant="outline" onClick={() => setShowAddDialog(false)}>Annuler</Button>
               <Button onClick={handleAddBlacklist} variant="destructive" className="gap-1.5">
-                <Ban className="h-3.5 w-3.5" /> Confirmer le blocage
+                <AppIcon name="blacklist" size="sm" /> Confirmer le blocage
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -274,11 +260,11 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                {isCompany ? <Building2 className="h-3.5 w-3.5 shrink-0 text-n500" /> : <User className="h-3.5 w-3.5 shrink-0 text-n500" />}
+                {isCompany ? <AppIcon name="company" tone="neutral" size="sm" className="shrink-0" /> : <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />}
                 <p className="h-data-1 truncate">{name}</p>
               </div>
               <p className="h-meta mt-1 flex items-center gap-1.5">
-                <Phone className="h-3 w-3 shrink-0 text-n500" /> <span className="tabular-nums">{c.phone}</span>
+                <AppIcon name="phone" tone="neutral" size="sm" className="shrink-0" /> <span className="tabular-nums">{c.phone}</span>
               </p>
               {c.cin && (
                 <p className="mt-1">
@@ -287,7 +273,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
               )}
               {c.city && (
                 <p className="h-meta mt-1 flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3 shrink-0 text-n500" /> {c.city}
+                  <AppIcon name="location" tone="neutral" size="sm" className="shrink-0" /> {c.city}
                 </p>
               )}
             </div>
@@ -296,7 +282,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           {/* Motif */}
           <div className="mt-3 rounded-lg border border-destructive/25 bg-destructive/[0.06] p-3">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
-              <Ban className="h-3 w-3" /> Motif du blocage
+              <AppIcon name="blacklist" size="sm" /> Motif du blocage
             </p>
             <p className="h-data-2 mt-1.5 font-normal text-destructive">{c.blacklistReason || "Non précisé"}</p>
             <p className="h-ref mt-1 text-destructive/80">
@@ -318,7 +304,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
             className="mt-3 w-full gap-1.5 border-success/30 text-success hover:bg-success/10 dark:border-success/30"
             onClick={onUnblock}
           >
-            <Unlock className="h-3.5 w-3.5" /> Débloquer ce client
+            <AppIcon name="unlock" size="sm" /> Débloquer ce client
           </Button>
         </CardContent>
       </Card>

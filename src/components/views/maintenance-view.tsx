@@ -2,28 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import {
-  Wrench,
-  Plus,
-  Search,
-  X,
-  Pencil,
-  Trash2,
-  Car,
-  Clock,
-  CheckCircle2,
-  AlertTriangle,
-  Calendar,
-  Receipt,
-  Droplet,
-  Disc,
-  Disc3,
-  ClipboardCheck,
-  ShieldCheck,
-  Settings,
-  ChevronRight,
-  FlaskConical,
-} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +17,8 @@ import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
+
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 interface MaintenanceRecord {
   id: string;
@@ -56,16 +36,17 @@ interface MaintenanceRecord {
   vehicle: { id: string; brand: string; model: string; plate: string; year: number; category: { name: string } };
 }
 
-const TYPE_ICONS: Record<string, typeof Wrench> = {
-  oil_change: Droplet,
-  adblue: FlaskConical,
-  tires: Disc,
-  brakes: Disc3,
-  technical_inspection: ClipboardCheck,
-  insurance_renewal: ShieldCheck,
-  vignette: Receipt,
-  repair: Wrench,
-  other: Settings,
+// Un type d'intervention = un nom sémantique du registre d'icônes.
+const TYPE_ICONS: Record<string, AppIconName> = {
+  oil_change: "fluid",
+  adblue: "adblue",
+  tires: "tyre",
+  brakes: "brakes",
+  technical_inspection: "checklist-done",
+  insurance_renewal: "security",
+  vignette: "receipt",
+  repair: "maintenance",
+  other: "settings",
 };
 
 export function MaintenanceView() {
@@ -191,31 +172,31 @@ export function MaintenanceView() {
             }}
             className="gap-2 border-info/30 text-info hover:bg-info/10"
           >
-            <FlaskConical className="h-4 w-4" /> Vérifier AdBlue
+            <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
           </Button>
           <Button
             onClick={() => { setEditing(null); setShowForm(true); }}
             className="gap-2"
             variant="brand"
           >
-            <Plus className="h-4 w-4" /> Planifier une maintenance
+            <AppIcon name="add" size="sm" /> Planifier une maintenance
           </Button>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <StatCard label="Planifiées" value={stats.scheduled} icon={Clock} tone="info" />
-        <StatCard label="En cours" value={stats.inProgress} icon={Wrench} tone="warning" />
-        <StatCard label="Terminées" value={stats.completed} icon={CheckCircle2} tone="success" />
-        <StatCard label="En retard" value={stats.overdue} icon={AlertTriangle} tone="danger" />
+        <StatCard label="Planifiées" value={stats.scheduled} icon="clock" tone="info" />
+        <StatCard label="En cours" value={stats.inProgress} icon="maintenance" tone="warning" />
+        <StatCard label="Terminées" value={stats.completed} icon="success" tone="success" />
+        <StatCard label="En retard" value={stats.overdue} icon="warning" tone="danger" />
       </div>
 
       {/* Filtres */}
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Rechercher (titre, véhicule, prestataire)..."
               value={search}
@@ -246,7 +227,7 @@ export function MaintenanceView() {
         </div>
       ) : records.length === 0 ? (
         <Card className="p-12 text-center">
-          <Wrench className="mx-auto mb-3 h-10 w-10 text-n400" />
+          <AppIcon name="maintenance" tone="neutral" size="xl" className="mx-auto mb-3" />
           <p className="text-sm font-medium">Aucune maintenance planifiée</p>
           <p className="mt-1 text-xs text-muted-foreground">Planifiez une intervention pour commencer</p>
         </Card>
@@ -255,7 +236,7 @@ export function MaintenanceView() {
           {records.map((r) => {
             const type = MAINTENANCE_TYPES[r.type as keyof typeof MAINTENANCE_TYPES];
             const status = MAINTENANCE_STATUS[r.status as keyof typeof MAINTENANCE_STATUS];
-            const Icon = TYPE_ICONS[r.type] || Wrench;
+            const typeIcon = TYPE_ICONS[r.type] ?? "maintenance";
             const days = daysUntil(r.scheduledDate);
             const isOverdue = days !== null && days < 0 && r.status !== "completed" && r.status !== "cancelled";
             return (
@@ -269,7 +250,7 @@ export function MaintenanceView() {
                 >
                   <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
                     {/* IconTile type — ancre visuelle neutre ; rouge si retard */}
-                    <IconTile icon={Icon} tone={isOverdue ? "danger" : "neutral"} className="h-12 w-12" />
+                    <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} />
 
                     {/* Infos */}
                     <div className="min-w-0 flex-1">
@@ -283,7 +264,7 @@ export function MaintenanceView() {
                           </span>
                         )}
                         {isOverdue && (
-                          <IndicatorIcon icon={AlertTriangle} label="Maintenance en retard" tone="danger" />
+                          <IndicatorIcon name="warning" label="Maintenance en retard" tone="danger" />
                         )}
                       </div>
                       {/* N3 — véhicule + plaque ; N5 — famille d'intervention */}
@@ -294,7 +275,7 @@ export function MaintenanceView() {
                       </p>
                       {/* N4 — échéance, prestataire, coût */}
                       <p className="h-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <Calendar className="h-3 w-3 shrink-0 text-n500" />
+                        <AppIcon name="calendar" tone="neutral" size="sm" className="shrink-0" />
                         <span className="tabular-nums">{formatDate(r.scheduledDate)}</span>
                         {r.providerName && (<><span className="text-n400 hidden sm:inline">·</span><span>{r.providerName}</span></>)}
                         {r.costHT ? (<><span className="text-n400 hidden sm:inline">·</span><span className="h-amount-sm text-ink-soft">{formatMAD(r.costHT)} HT</span></>) : null}
@@ -312,7 +293,7 @@ export function MaintenanceView() {
                         <span className="h-ref">Terminée le {formatDate(r.completedDate)}</span>
                       )}
                     </div>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-n500" />
+                    <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                   </CardContent>
                 </Card>
               </motion.div>
@@ -344,7 +325,7 @@ export function MaintenanceView() {
   );
 }
 
-function StatCard({ label, value, icon: Icon, tone }: { label: string; value: number; icon: typeof Wrench; tone: "info" | "warning" | "success" | "danger" }) {
+function StatCard({ label, value, icon, tone }: { label: string; value: number; icon: AppIconName; tone: "info" | "warning" | "success" | "danger" }) {
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between gap-2">
@@ -352,7 +333,7 @@ function StatCard({ label, value, icon: Icon, tone }: { label: string; value: nu
           <p className="h-eyebrow">{label}</p>
           <p className="h-amount-xl mt-1.5 tabular-nums">{value}</p>
         </div>
-        <IconTile icon={Icon} tone={tone} />
+        <IconTile name={icon} tone={tone} />
       </div>
     </Card>
   );
@@ -373,7 +354,7 @@ function MaintenanceDetailDialog({
 }) {
   const type = MAINTENANCE_TYPES[r.type as keyof typeof MAINTENANCE_TYPES];
   const status = MAINTENANCE_STATUS[r.status as keyof typeof MAINTENANCE_STATUS];
-  const Icon = TYPE_ICONS[r.type] || Wrench;
+  const typeIcon = TYPE_ICONS[r.type] ?? "maintenance";
   const days = daysUntil(r.scheduledDate);
 
   return (
@@ -382,7 +363,7 @@ function MaintenanceDetailDialog({
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div className="flex items-start gap-3">
-              <IconTile icon={Icon} tone="neutral" className="h-12 w-12" />
+              <IconTile name={typeIcon} tone="neutral" />
               <div>
                 <DialogTitle className="text-xl">{r.title}</DialogTitle>
                 <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -421,7 +402,7 @@ function MaintenanceDetailDialog({
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-lg border border-border p-3">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5" /> Date prévue
+                <AppIcon name="calendar" size="sm" /> Date prévue
               </p>
               <p className="h-data-2 mt-1.5 tabular-nums">{formatDate(r.scheduledDate)}</p>
               {days !== null && r.status !== "completed" && r.status !== "cancelled" && (
@@ -432,7 +413,7 @@ function MaintenanceDetailDialog({
             </div>
             <div className="rounded-lg border border-border p-3">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Date de réalisation
+                <AppIcon name="success" size="sm" /> Date de réalisation
               </p>
               <p className="h-data-2 mt-1.5 tabular-nums">{r.completedDate ? formatDate(r.completedDate) : "—"}</p>
             </div>
@@ -472,12 +453,12 @@ function MaintenanceDetailDialog({
         <div className="flex flex-wrap gap-2">
           {r.status === "scheduled" && (
             <Button size="sm" className="gap-1.5 bg-amber text-amber-foreground hover:bg-amber/85 dark:bg-warning dark:text-brand-foreground dark:hover:bg-warning/85" onClick={() => onStatusChange("in_progress")}>
-              <Wrench className="h-3.5 w-3.5" /> Démarrer
+              <AppIcon name="maintenance" size="sm" /> Démarrer
             </Button>
           )}
           {(r.status === "scheduled" || r.status === "in_progress") && (
             <Button size="sm" className="gap-1.5 bg-success hover:bg-success" onClick={() => onStatusChange("completed")}>
-              <CheckCircle2 className="h-3.5 w-3.5" /> Marquer terminée
+              <AppIcon name="success" size="sm" /> Marquer terminée
             </Button>
           )}
         </div>
@@ -487,12 +468,12 @@ function MaintenanceDetailDialog({
             « Modifier » en action forte neutre. */}
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
-            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+            <AppIcon name="delete" size="sm" /> Supprimer
           </Button>
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <Pencil className="h-3.5 w-3.5" /> Modifier
+              <AppIcon name="edit" size="sm" /> Modifier
             </Button>
           </div>
         </DialogFooter>

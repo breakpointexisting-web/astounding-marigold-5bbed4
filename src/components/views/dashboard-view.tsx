@@ -2,12 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import {
-  Car, CalendarCheck, Users, Wallet, Percent, CircleDot,
-  ArrowUpRight, ArrowDownRight, Clock, AlertTriangle, ChevronRight,
-  Wrench, CheckCircle2, FileText, CreditCard, Ban, TrendingUp, Plus,
-  Sparkles, CalendarClock, ShieldAlert,
-} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -19,6 +13,7 @@ import { MAINTENANCE_TYPES, RESERVATION_STATUS, RESERVATION_STATUS_CHART_COLORS 
 import { ReservationStatusBadge } from "@/components/shared/badges";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -66,14 +61,14 @@ type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance
 // Petites étiquettes de section — remplacent la répétition de cartes
 // identiques par une véritable composition éditoriale.
 function SectionEyebrow({
-  icon: Icon,
+  icon,
   label,
   description,
   action,
   onAction,
   tone = "default",
 }: {
-  icon: typeof Wrench;
+  icon: AppIconName;
   label: string;
   description?: string;
   action?: string;
@@ -84,7 +79,7 @@ function SectionEyebrow({
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <IconTile icon={Icon} tone={iconTone} />
+        <IconTile name={icon} tone={iconTone} />
         <div className="min-w-0">
           <h2 className="h-data-1 truncate">{label}</h2>
           {description && <p className="h-meta mt-0.5 truncate">{description}</p>}
@@ -92,7 +87,7 @@ function SectionEyebrow({
       </div>
       {action && (
         <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-xs" onClick={onAction}>
-          {action} <ChevronRight className="h-3 w-3" />
+          {action} <AppIcon name="chevron-right" size="sm" />
         </Button>
       )}
     </div>
@@ -192,7 +187,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </p>
         </div>
         <Button onClick={() => onNavigate?.("reservations")} className="gap-2" size="lg" variant="brand">
-          <Plus className="h-4 w-4" /> Nouvelle réservation
+          <AppIcon name="add" size="sm" /> Nouvelle réservation
         </Button>
       </div>
 
@@ -202,13 +197,13 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Revenus du mois</p>
-              <IconTile icon={Wallet} tone="success" />
+              <IconTile name="wallet" tone="success" />
             </div>
             <div>
               <p className="h-amount-lg">{formatMAD(kpis.revenueThisMonth)}</p>
               <div className="mt-1.5 flex items-center gap-2">
                 <span className={cn("status-chip h-badge", revenueUp ? "tone-success" : "tone-danger")}>
-                  {revenueUp ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                  {revenueUp ? <AppIcon name="arrow-up-right" size="sm" /> : <AppIcon name="arrow-down-right" size="sm" />}
                   {Math.abs(kpis.revenueDelta)}%
                 </span>
                 <span className="h-meta">vs mois dernier</span>
@@ -221,7 +216,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Disponibles</p>
-              <IconTile icon={CircleDot} tone="success" />
+              <IconTile name="available" tone="success" />
             </div>
             <div>
               <p className="h-amount-lg">{formatNumber(kpis.availableVehicles)}</p>
@@ -234,7 +229,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Paiements</p>
-              <IconTile icon={CreditCard} tone="teal" />
+              <IconTile name="payment" tone="info" />
             </div>
             <div>
               <p className="h-amount-lg">{formatMAD(kpis.paymentsThisMonth)}</p>
@@ -247,7 +242,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Impayés</p>
-              <IconTile icon={Ban} tone="danger" />
+              <IconTile name="blacklist" tone="danger" />
             </div>
             <div>
               <p className={cn("h-amount-lg", kpis.unpaidCount > 0 && "text-destructive")}>{formatMAD(kpis.unpaidTotal)}</p>
@@ -285,7 +280,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <Card className="gap-0 lg:col-span-5 xl:h-full">
             <CardContent className="py-4 sm:py-5">
               <div className="flex items-center gap-2.5">
-                <IconTile icon={ShieldAlert} tone="warning" />
+                <IconTile name="attention" tone="warning" />
                 <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
               </div>
               <ul className="mt-3 divide-y divide-border">
@@ -297,7 +292,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     >
                       <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
                       <span className="h-data-2 flex-1">{kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                     </button>
                   </li>
                 )}
@@ -309,7 +304,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     >
                       <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
                       <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                     </button>
                   </li>
                 )}
@@ -321,7 +316,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     >
                       <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
                       <span className="h-data-2 flex-1">{overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                     </button>
                   </li>
                 )}
@@ -333,7 +328,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     >
                       <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
                       <span className="h-data-2 flex-1">{urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                     </button>
                   </li>
                 )}
@@ -345,7 +340,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     >
                       <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
                       <span className="h-data-2 flex-1">{pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer</span>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                     </button>
                   </li>
                 )}
@@ -354,7 +349,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </Card>
         ) : (
           <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/5 px-5 py-3 text-sm text-success sm:px-6">
-            <CheckCircle2 className="h-4 w-4" /> Tout est sous contrôle — aucune action urgente aujourd'hui.
+            <AppIcon name="success" size="sm" /> Tout est sous contrôle — aucune action urgente aujourd'hui.
           </div>
         )}
       </div>
@@ -369,16 +364,16 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 5. ACTIVITÉ OPÉRATIONNELLE — retours prévus ============ */}
       <Card>
-        <CardHeader className="pb-3">
+        <CardHeader className="pt-5 pb-3 sm:pt-6">
           <SectionEyebrow
-            icon={Clock}
+            icon="clock"
             label="Retours prévus"
             description="Véhicules en location et temps restant"
             action="Voir tout"
             onAction={() => onNavigate?.("reservations")}
           />
         </CardHeader>
-        <CardContent className="pt-0">
+        <CardContent className="pt-0 pb-5 sm:pb-6">
           {data.activeRentals && data.activeRentals.length > 0 ? (
             <div className="space-y-2">
               {/* 3 éléments maximum — pas de défilement interne à la carte,
@@ -393,27 +388,26 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
                 let timeLabel: string;
                 let urgencyColor: string;
-                let statusIcon: typeof Clock;
+                let statusIcon: AppIconName;
 
                 if (diffMs < 0) {
                   timeLabel = `En retard de ${Math.abs(diffDays)}j ${Math.abs(remainingHours)}h`;
                   urgencyColor = "tone-danger";
-                  statusIcon = AlertTriangle;
+                  statusIcon = "warning";
                 } else if (diffHours <= 6) {
                   timeLabel = `Dans ${diffHours}h`;
                   urgencyColor = "tone-warning";
-                  statusIcon = Clock;
+                  statusIcon = "clock";
                 } else if (diffDays === 0) {
                   timeLabel = `Aujourd'hui dans ${remainingHours}h`;
                   urgencyColor = "tone-warning";
-                  statusIcon = Clock;
+                  statusIcon = "clock";
                 } else {
                   timeLabel = `Dans ${diffDays}j ${remainingHours}h`;
                   urgencyColor = "tone-success";
-                  statusIcon = CheckCircle2;
+                  statusIcon = "success";
                 }
 
-                const Icon = statusIcon;
                 const clientName = rental.client.companyName || `${rental.client.firstName} ${rental.client.lastName}`;
 
                 return (
@@ -425,7 +419,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                         vehicle={rental.vehicle}
                         alt=""
                         className="h-full w-full object-cover"
-                        fallback={<Car className="h-5 w-5 text-n400" />}
+                        fallback={<AppIcon name="vehicle" tone="neutral" size="md" />}
                       />
                     </div>
 
@@ -451,7 +445,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     {/* Time remaining badge */}
                     <div className="shrink-0 text-right">
                       <span className={`status-chip h-badge ${urgencyColor}`}>
-                        <Icon className="h-3 w-3 shrink-0" />
+                        <AppIcon name={statusIcon} size="sm" />
                         {timeLabel}
                       </span>
                       <p className="h-ref mt-1">{rental.reference}</p>
@@ -466,13 +460,13 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                   className="w-full gap-1 text-xs text-muted-foreground"
                   onClick={() => onNavigate?.("reservations")}
                 >
-                  Voir tout ({data.activeRentals.length}) <ChevronRight className="h-3 w-3" />
+                  Voir tout ({data.activeRentals.length}) <AppIcon name="chevron-right" size="sm" />
                 </Button>
               )}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <CheckCircle2 className="mb-2 h-8 w-8 text-success" />
+              <AppIcon name="success" tone="success" size="xl" className="mb-2" />
               <p className="h-data-2">Aucun véhicule en location</p>
               <p className="h-meta mt-1">Tous les véhicules sont disponibles</p>
             </div>
@@ -485,11 +479,11 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         <h2 className="h-data-1 px-5 sm:px-6">Flotte</h2>
         <div className="grid gap-4 lg:grid-cols-3">
           <Card>
-            <CardHeader className="pb-2">
+            <CardHeader className="pt-5 pb-2 sm:pt-6">
               <CardTitle className="h-data-1">État de la flotte</CardTitle>
               <CardDescription className="h-meta">Répartition par statut</CardDescription>
             </CardHeader>
-            <CardContent className="pt-2">
+            <CardContent className="pt-2 pb-5 sm:pb-6">
               <div className="space-y-3">
                 <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success-strong" />
                 <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-info" />
@@ -498,10 +492,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               </div>
               <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border pt-4">
                 <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("vehicles")}>
-                  <Car className="h-3.5 w-3.5" /> Gérer flotte
+                  <AppIcon name="vehicle" size="sm" /> Gérer flotte
                 </Button>
                 <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("clients")}>
-                  <Users className="h-3.5 w-3.5" /> {kpis.totalClients} clients
+                  <AppIcon name="clients" size="sm" /> {kpis.totalClients} clients
                 </Button>
               </div>
             </CardContent>
@@ -513,16 +507,16 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 7. REVENUS — évolution ============ */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pb-4">
+        <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pt-5 pb-4 sm:pt-6">
           <div className="min-w-0">
             <CardTitle className="h-data-1">Évolution des revenus</CardTitle>
             <CardDescription className="h-meta">6 derniers mois — HT vs TVA (MAD)</CardDescription>
           </div>
           <Badge variant="secondary" className="shrink-0 gap-1">
-            <Percent className="h-3 w-3" /> TVA 20%
+            <AppIcon name="tax" size="sm" /> TVA 20%
           </Badge>
         </CardHeader>
-        <CardContent className="pt-0">
+        <CardContent className="pt-0 pb-5 sm:pb-6">
           <ResponsiveContainer width="100%" height={260}>
             <AreaChart data={data.monthlyRevenue} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
               <defs>
@@ -587,9 +581,9 @@ function NewReservationsCard({
 
   return (
     <Card className="gap-0">
-      <CardHeader className="pb-3">
+      <CardHeader className="pt-5 pb-3 sm:pt-6">
         <SectionEyebrow
-          icon={Sparkles}
+          icon="new"
           label="Dernières réservations"
           description={
             descParts.length > 0
@@ -601,10 +595,10 @@ function NewReservationsCard({
           tone={newCount > 0 ? "amber" : "default"}
         />
       </CardHeader>
-      <CardContent className="pt-0">
+      <CardContent className="pt-0 pb-5 sm:pb-6">
         {reservations.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <CalendarCheck className="mb-2 h-8 w-8 text-n400" />
+            <AppIcon name="reservation" tone="neutral" size="xl" className="mb-2" />
             <p className="h-data-2">Aucune réservation enregistrée</p>
             <p className="h-meta mt-1">Les nouvelles réservations apparaîtront ici, datées.</p>
           </div>
@@ -628,7 +622,7 @@ function NewReservationsCard({
                       vehicle={r.vehicle}
                       alt=""
                       className="h-full w-full object-cover"
-                      fallback={<Car className="h-5 w-5 text-n400" />}
+                      fallback={<AppIcon name="vehicle" tone="neutral" size="md" />}
                     />
                   </div>
 
@@ -639,7 +633,7 @@ function NewReservationsCard({
                       {/* Règle « 2 badges max » : statut principal + icônes. */}
                       <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                       {fresh && (
-                        <IndicatorIcon icon={Sparkles} label="Nouvelle réservation" tone="amber" />
+                        <IndicatorIcon name="new" label="Nouvelle réservation" tone="warning" />
                       )}
                     </div>
                     <p className="h-data-2 mt-0.5 truncate">{clientName}</p>
@@ -660,7 +654,7 @@ function NewReservationsCard({
                     <p className="h-amount-lg">{formatMAD(r.totalTTC)}</p>
                     <p className="h-ref mt-0.5">{timeAgoLabel(r.createdAt, now)}</p>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                  <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                 </button>
               );
             })}
@@ -671,7 +665,7 @@ function NewReservationsCard({
                 className="w-full gap-1 text-xs text-muted-foreground"
                 onClick={() => onNavigate?.("reservations")}
               >
-                Voir tout ({reservations.length}) <ChevronRight className="h-3 w-3" />
+                Voir tout ({reservations.length}) <AppIcon name="chevron-right" size="sm" />
               </Button>
             )}
           </div>
@@ -725,9 +719,9 @@ function MaintenanceHierarchyCard({
 
   return (
     <Card className="lg:col-span-2">
-      <CardHeader className="pb-2">
+      <CardHeader className="pt-5 pb-2 sm:pt-6">
         <SectionEyebrow
-          icon={AlertTriangle}
+          icon="warning"
           label="Maintenance"
           description={`${total} intervention(s) sous 30 jours`}
           action="Voir tout"
@@ -735,7 +729,7 @@ function MaintenanceHierarchyCard({
           tone={buckets.late.length > 0 ? "danger" : "warning"}
         />
       </CardHeader>
-      <CardContent className="pt-2">
+      <CardContent className="pt-2 pb-5 sm:pb-6">
         {total === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">Aucune maintenance à venir</p>
         ) : (
@@ -760,7 +754,7 @@ function MaintenanceHierarchyCard({
                           onClick={() => onNavigate?.("maintenance")}
                           className="flex w-full items-center gap-2.5 rounded-lg border border-border/50 px-2.5 py-2 text-left transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
                         >
-                          <Wrench className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                          <AppIcon name="maintenance" tone="neutral" size="sm" className="shrink-0" />
                           <span className="min-w-0 flex-1 truncate">
                             <span className="h-data-2">{m.vehicle.brand} {m.vehicle.model}</span>
                             <span className="h-meta"> · {type?.label}</span>
@@ -843,7 +837,7 @@ function FinanceSection() {
               <p className="h-data-2">Comptabilité {accounting.year}</p>
               <p className="h-meta mt-0.5">TVA collectée et revenus par mois</p>
             </div>
-            <Badge variant="secondary" className="shrink-0 gap-1"><TrendingUp className="h-3 w-3" /> {accounting.summary.invoiceCount} factures</Badge>
+            <Badge variant="secondary" className="shrink-0 gap-1"><AppIcon name="trend-up" size="sm" /> {accounting.summary.invoiceCount} factures</Badge>
           </div>
           <ResponsiveContainer width="100%" height={200}>
             <AreaChart data={accounting.monthlyTVA} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
@@ -904,7 +898,7 @@ function FinanceSection() {
                     aria-expanded={showAllVehicles}
                   >
                     {showAllVehicles ? "Réduire" : `Voir tout (${expenses.byVehicle.length})`}
-                    <ChevronRight className={cn("h-3 w-3 transition-transform", showAllVehicles && "rotate-90")} />
+                    <AppIcon name="chevron-right" size="sm" className={cn("transition-transform", showAllVehicles && "rotate-90")} />
                   </Button>
                 )}
               </div>
@@ -994,10 +988,12 @@ function ReservationsByStatusCard({
     // @container/status : la carte ne fait plus toute la largeur de la page
     // (elle partage sa ligne avec « Nécessite votre attention »). Les ruptures
     // internes suivent donc la largeur de LA CARTE, pas celle de l'écran.
-    <Card className="@container/status h-full border-info/25 bg-info/5">
-      <CardHeader className="pb-2">
+    // Fond identique aux autres blocs du tableau de bord (carte blanche,
+    // filet standard) : seule la pastille d'icône porte le ton « info ».
+    <Card className="@container/status h-full">
+      <CardHeader className="pt-5 pb-2 sm:pt-6">
         <SectionEyebrow
-          icon={CalendarCheck}
+          icon="reservation"
           label="Réservations par statut"
           description={`${total} réservation${total > 1 ? "s" : ""} au total`}
           action="Voir tout"
@@ -1005,10 +1001,10 @@ function ReservationsByStatusCard({
           tone="info"
         />
       </CardHeader>
-      <CardContent className="pt-2">
+      <CardContent className="pt-2 pb-5 sm:pb-6">
         {total === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-center">
-            <CalendarCheck className="mb-2 h-8 w-8 text-n400" />
+            <AppIcon name="reservation" tone="neutral" size="xl" className="mb-2" />
             <p className="h-data-2">Aucune réservation</p>
             <p className="h-meta mt-1">Créez une réservation pour voir la répartition par statut.</p>
           </div>

@@ -15,41 +15,22 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import {
-  Fuel,
-  Gauge,
-  CheckCircle2,
-  AlertCircle,
-  XCircle,
-  Plus,
-  Trash2,
-  Save,
-  Camera,
-  X,
-  PenLine,
-  Car,
-  Disc,
-  Armchair,
-  Lightbulb,
-  RectangleHorizontal,
-  Square,
-  Wrench,
-  Droplets,
-} from "lucide-react";
 import { toast } from "@/lib/sonner-util";
 import { formatNumber } from "@/lib/format";
 import { SignaturePad } from "@/components/shared/signature-pad";
 
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+
 // Items de la checklist avec icônes
-const CHECKLIST_ITEMS: { key: string; label: string; icon: typeof Car }[] = [
-  { key: "body", label: "Carrosserie", icon: Car },
-  { key: "tires", label: "Pneus", icon: Disc },
-  { key: "interior", label: "Intérieur / Sièges", icon: Armchair },
-  { key: "lights", label: "Éclairages / Feux", icon: Lightbulb },
-  { key: "mirrors", label: "Rétroviseurs", icon: RectangleHorizontal },
-  { key: "wipers", label: "Essuie-glaces", icon: Droplets },
-  { key: "glass", label: "Vitres / Pare-brise", icon: Square },
-  { key: "tools", label: "Outillage / Roue de secours", icon: Wrench },
+const CHECKLIST_ITEMS: { key: string; label: string; icon: AppIconName }[] = [
+  { key: "body", label: "Carrosserie", icon: "vehicle" },
+  { key: "tires", label: "Pneus", icon: "tyre" },
+  { key: "interior", label: "Intérieur / Sièges", icon: "seat" },
+  { key: "lights", label: "Éclairages / Feux", icon: "idea" },
+  { key: "mirrors", label: "Rétroviseurs", icon: "plate" },
+  { key: "wipers", label: "Essuie-glaces", icon: "fluid" },
+  { key: "glass", label: "Vitres / Pare-brise", icon: "square" },
+  { key: "tools", label: "Outillage / Roue de secours", icon: "maintenance" },
 ];
 
 const STATUS_OPTIONS = [
@@ -169,12 +150,12 @@ export function InspectionFormDialog({
           {/* Relevés principaux */}
           <section className="rounded-lg border border-border p-4">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
-              <Gauge className="h-4 w-4 text-primary" /> Relevés du véhicule
+              <AppIcon name="mileage" tone="brand" size="sm" /> Relevés du véhicule
             </h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="mileage" className="flex items-center gap-1.5">
-                  <Gauge className="h-3.5 w-3.5" /> Kilométrage relevé (km)
+                  <AppIcon name="mileage" size="sm" /> Kilométrage relevé (km)
                 </Label>
                 <Input
                   id="mileage"
@@ -189,7 +170,7 @@ export function InspectionFormDialog({
               </div>
               <div className="space-y-1.5">
                 <Label className="flex items-center gap-1.5">
-                  <Fuel className="h-3.5 w-3.5" /> Niveau de carburant
+                  <AppIcon name="fuel" size="sm" /> Niveau de carburant
                 </Label>
                 <FuelGauge level={fuelLevel} onChange={setFuelLevel} />
               </div>
@@ -199,17 +180,16 @@ export function InspectionFormDialog({
           {/* Checklist */}
           <section className="rounded-lg border border-border p-4">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-primary" /> État du véhicule
+              <AppIcon name="success" tone="brand" size="sm" /> État du véhicule
             </h3>
             <div className="space-y-2">
               {CHECKLIST_ITEMS.map((item) => {
-                const Icon = item.icon;
                 const status = checklist[item.key];
                 return (
                   <div key={item.key} className="rounded-md border border-border/60 bg-card/40 p-3">
                     <div className="flex flex-wrap items-center gap-3">
                       <div className="flex min-w-[180px] items-center gap-2">
-                        <Icon className="h-4 w-4 text-muted-foreground" />
+                        <AppIcon name={item.icon} tone="neutral" size="sm" />
                         <span className="text-sm font-medium">{item.label}</span>
                       </div>
                       <div className="flex gap-1.5">
@@ -248,7 +228,7 @@ export function InspectionFormDialog({
           {/* Dommages */}
           <section className="rounded-lg border border-border p-4">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-warning" /> Dommages constatés ({damages.length})
+              <AppIcon name="alert" tone="warning" size="sm" /> Dommages constatés ({damages.length})
             </h3>
             {damages.length > 0 && (
               <div className="mb-3 space-y-2">
@@ -258,7 +238,7 @@ export function InspectionFormDialog({
                       <img src={d.photo} alt="" className="h-12 w-12 rounded object-cover" />
                     ) : (
                       <div className="flex h-12 w-12 items-center justify-center rounded bg-muted">
-                        <Camera className="h-4 w-4 text-muted-foreground" />
+                        <AppIcon name="camera" tone="neutral" size="sm" />
                       </div>
                     )}
                     <div className="min-w-0 flex-1">
@@ -282,7 +262,7 @@ export function InspectionFormDialog({
                       className="h-7 w-7 text-danger hover:bg-danger-soft"
                       onClick={() => setDamages(damages.filter((_, i) => i !== idx))}
                     >
-                      <Trash2 className="h-3.5 w-3.5" />
+                      <AppIcon name="delete" size="sm" />
                     </Button>
                   </div>
                 ))}
@@ -330,7 +310,7 @@ export function InspectionFormDialog({
                     setNewDamage({ description: "", severity: "minor", location: "Avant gauche" });
                   }}
                 >
-                  <Plus className="h-3.5 w-3.5" /> Ajouter
+                  <AppIcon name="add" size="sm" /> Ajouter
                 </Button>
               </div>
             </div>
@@ -351,7 +331,7 @@ export function InspectionFormDialog({
           {/* Signature */}
           <section className="rounded-lg border-2 border-dashed border-primary/30 p-4">
             <h3 className="mb-2 text-sm font-semibold flex items-center gap-2">
-              <PenLine className="h-4 w-4 text-primary" /> Signature du locataire
+              <AppIcon name="signature" tone="brand" size="sm" /> Signature du locataire
             </h3>
             <p className="mb-3 text-xs text-muted-foreground">
               Le locataire reconnait avoir vérifié l'état du véhicule et confirmé les informations ci-dessus.
@@ -365,7 +345,7 @@ export function InspectionFormDialog({
           {/* État des lieux = action opérationnelle neutre (noir), pas une
               action de marque : le rouge reste réservé aux accents. */}
           <Button type="button" variant="ink" disabled={saving || !signature} onClick={handleSubmit} className="gap-1.5">
-            <Save className="h-3.5 w-3.5" />
+            <AppIcon name="save" size="sm" />
             {saving ? "Enregistrement..." : "Valider l'état des lieux"}
           </Button>
         </DialogFooter>
@@ -429,7 +409,7 @@ function PhotoUploader({ onPhoto, photo }: { onPhoto: (p?: string) => void; phot
             onClick={() => onPhoto(undefined)}
             className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-danger-foreground"
           >
-            <X className="h-2.5 w-2.5" />
+            <AppIcon name="close" size="sm" />
           </button>
         </div>
       ) : (
@@ -440,7 +420,7 @@ function PhotoUploader({ onPhoto, photo }: { onPhoto: (p?: string) => void; phot
           className="gap-1.5"
           onClick={() => inputRef.current?.click()}
         >
-          <Camera className="h-3.5 w-3.5" /> Photo
+          <AppIcon name="camera" size="sm" /> Photo
         </Button>
       )}
     </>

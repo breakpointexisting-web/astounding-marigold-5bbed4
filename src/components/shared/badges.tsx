@@ -10,17 +10,7 @@ import {
   type MaintenanceFamily,
 } from "@/lib/constants";
 import type { StatusTone } from "@/components/shared/icon-tile";
-import {
-  Droplet,
-  FlaskConical,
-  Disc,
-  Disc3,
-  ClipboardCheck,
-  ShieldCheck,
-  Receipt,
-  Wrench,
-  Settings,
-} from "lucide-react";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 /* ============================================================
    STATUS BADGE — composant unique de statut.
@@ -38,18 +28,18 @@ export function StatusBadge({
   tone,
   label,
   dot = true,
-  icon: Icon,
+  icon,
   className,
 }: {
   tone: StatusTone;
   label: string;
   dot?: boolean;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: AppIconName;
   className?: string;
 }) {
   return (
     <span className={cn("status-chip h-badge", `tone-${tone}`, className)}>
-      {Icon ? <Icon className="h-3 w-3 shrink-0" /> : dot ? <span className="status-dot" /> : null}
+      {icon ? <AppIcon name={icon} size="sm" /> : dot ? <span className="status-dot" /> : null}
       {label}
     </span>
   );
@@ -61,18 +51,18 @@ export function StatusChip({
   tone,
   label,
   dot = true,
-  icon: Icon,
+  icon,
   className,
 }: {
   tone: string;
   label: string;
   dot?: boolean;
-  icon?: React.ComponentType<{ className?: string }>;
+  icon?: AppIconName;
   className?: string;
 }) {
   return (
     <span className={cn("status-chip h-badge", tone, className)}>
-      {Icon ? <Icon className="h-3 w-3 shrink-0" /> : dot ? <span className="status-dot" /> : null}
+      {icon ? <AppIcon name={icon} size="sm" /> : dot ? <span className="status-dot" /> : null}
       {label}
     </span>
   );
@@ -99,28 +89,16 @@ export function PaymentMethodBadge({ method }: { method?: keyof typeof PAYMENT_M
   );
 }
 
-/* Type d'intervention de maintenance — icône + libellé + ton de famille
-   (mécanique neutre · entretien bleu · administratif violet). */
-const FAMILY_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  Droplet,
-  FlaskConical,
-  Disc,
-  Disc3,
-  ClipboardCheck,
-  ShieldCheck,
-  Receipt,
-  Wrench,
-  Settings,
-};
-
+/* Type d'intervention de maintenance — icône + libellé + ton de famille.
+   Le nom d'icône vient de MAINTENANCE_TYPES (constants.ts) et pointe
+   directement sur le registre sémantique : un type = une icône, partout. */
 export function MaintenanceTypeChip({ type, className }: { type: string; className?: string }) {
   const t = MAINTENANCE_TYPES[type as keyof typeof MAINTENANCE_TYPES];
   if (!t) return null;
-  const Icon = FAMILY_ICONS[t.icon] || Wrench;
   const tone = MAINTENANCE_FAMILY_TONE[t.family as MaintenanceFamily];
   return (
     <span className={cn("status-chip h-badge", tone, className)}>
-      <Icon className="h-3 w-3 shrink-0" />
+      <AppIcon name={(t.icon as AppIconName) ?? "maintenance"} size="sm" />
       {t.label}
     </span>
   );

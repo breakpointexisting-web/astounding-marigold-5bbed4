@@ -1,23 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  Bell,
-  CalendarPlus,
-  CalendarClock,
-  CarFront,
-  AlertTriangle,
-  Clock,
-  PenLine,
-  Wrench,
-  Banknote,
-  Gavel,
-  CheckCheck,
-  RefreshCw,
-  Loader2,
-  ChevronRight,
-  Inbox,
-} from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -30,6 +13,8 @@ import {
   type NotificationsPayload,
 } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
+
+import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
 
 /* ============================================================
    Centre de notifications (bouton cloche de l'en-tête).
@@ -53,17 +38,17 @@ const REFRESH_MS = 60_000;
 /** Au-delà de ce nombre, la pastille affiche « 99+ » (nombre exact avant). */
 const BADGE_MAX = 99;
 
-const KIND_ICON: Record<NotificationKind, typeof Bell> = {
-  reservation_new: CalendarPlus,
-  reservation_pending: CalendarClock,
-  departure_soon: CarFront,
-  return_overdue: AlertTriangle,
-  return_soon: Clock,
-  signature_missing: PenLine,
-  maintenance_overdue: Wrench,
-  maintenance_soon: Wrench,
-  payment_unpaid: Banknote,
-  infraction_action: Gavel,
+const KIND_ICON: Record<NotificationKind, AppIconName> = {
+  reservation_new: "calendar-add",
+  reservation_pending: "deadline",
+  departure_soon: "vehicle",
+  return_overdue: "warning",
+  return_soon: "clock",
+  signature_missing: "signature",
+  maintenance_overdue: "maintenance",
+  maintenance_soon: "maintenance",
+  payment_unpaid: "cash",
+  infraction_action: "infraction",
 };
 
 const TONE_TEXT: Record<NotificationTone, string> = {
@@ -72,14 +57,6 @@ const TONE_TEXT: Record<NotificationTone, string> = {
   info: "text-info",
   success: "text-success",
   neutral: "text-muted-foreground",
-};
-
-const TONE_BG: Record<NotificationTone, string> = {
-  danger: "bg-destructive/10",
-  warning: "bg-warning-bg dark:bg-warning/10",
-  info: "bg-info/10",
-  success: "bg-success/10",
-  neutral: "bg-muted",
 };
 
 /** Dernière lecture mémorisée sur le poste (pas de table supplémentaire). */
@@ -235,7 +212,7 @@ export function NotificationsMenu({
               : "Notifications"
           }
         >
-          <Bell className="h-4 w-4" />
+          <AppIcon name="notification" size="sm" />
           {unreadCount > 0 ? (
             // Nombre exact jusqu'à 99, puis « 99+ » (l'ancien plafond « 9+ »
             // masquait toute évolution du compteur).
@@ -279,7 +256,7 @@ export function NotificationsMenu({
               onClick={() => { setLoading(true); refresh(); }}
               title="Actualiser"
             >
-              {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RefreshCw className="h-3.5 w-3.5" />}
+              {loading ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="refresh" size="sm" />}
             </Button>
             {unreadCount > 0 && (
               <Button
@@ -289,7 +266,7 @@ export function NotificationsMenu({
                 onClick={markAllRead}
                 title="Tout marquer comme lu"
               >
-                <CheckCheck className="h-3.5 w-3.5" /> Tout lu
+                <AppIcon name="check-all" size="sm" /> Tout lu
               </Button>
             )}
           </div>
@@ -308,7 +285,7 @@ export function NotificationsMenu({
             </div>
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
-              <Inbox className="mb-2 h-8 w-8 text-n400" />
+              <AppIcon name="empty" tone="neutral" size="xl" className="mb-2" />
               <p className="h-data-2">Aucune notification</p>
               <p className="h-meta mt-1">
                 {error
@@ -353,7 +330,7 @@ export function NotificationsMenu({
             className="inline-flex items-center gap-1 text-[11px] font-semibold text-info transition-colors hover:text-info/80"
             onClick={() => { setOpen(false); onNavigate?.("reservations"); }}
           >
-            Voir les réservations <ChevronRight className="h-3 w-3" />
+            Voir les réservations <AppIcon name="chevron-right" size="sm" />
           </button>
         </div>
       </PopoverContent>
@@ -402,7 +379,7 @@ function NotificationRow({
   unread: boolean;
   onSelect: (n: AppNotification) => void;
 }) {
-  const Icon = KIND_ICON[n.kind] ?? Bell;
+  const icon = KIND_ICON[n.kind] ?? "notification";
   return (
     <button
       onClick={() => onSelect(n)}
@@ -411,14 +388,8 @@ function NotificationRow({
         unread && "bg-info/5"
       )}
     >
-      <span
-        className={cn(
-          "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg",
-          TONE_BG[n.tone]
-        )}
-      >
-        <Icon className={cn("h-4 w-4", TONE_TEXT[n.tone])} />
-      </span>
+      {/* Pastille de statut — ton porté par le système d'icônes. */}
+      <AppIconPill name={icon} tone={n.tone} pill="sm" size="sm" className="mt-0.5" />
 
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">

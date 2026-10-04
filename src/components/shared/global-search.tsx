@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { CalendarCheck, Car, FileText, Loader2, Search, SearchX, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { formatDate, formatMAD } from "@/lib/format";
 import { RESERVATION_STATUS, VEHICLE_STATUS } from "@/lib/constants";
+
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 /* ============================================================
    Recherche globale de l'en-tête.
@@ -224,11 +225,11 @@ export function GlobalSearch({
     }
   };
 
-  const GROUP_META: Record<SearchTab, { icon: typeof Car; label: string }> = {
-    vehicles: { icon: Car, label: t("search.group.vehicles") },
-    clients: { icon: Users, label: t("search.group.clients") },
-    reservations: { icon: CalendarCheck, label: t("search.group.reservations") },
-    invoices: { icon: FileText, label: t("search.group.invoices") },
+  const GROUP_META: Record<SearchTab, { icon: AppIconName; label: string }> = {
+    vehicles: { icon: "vehicle", label: t("search.group.vehicles") },
+    clients: { icon: "clients", label: t("search.group.clients") },
+    reservations: { icon: "reservation", label: t("search.group.reservations") },
+    invoices: { icon: "invoice", label: t("search.group.invoices") },
   };
   const GROUP_ORDER: SearchTab[] = ["vehicles", "clients", "reservations", "invoices"];
 
@@ -237,9 +238,9 @@ export function GlobalSearch({
   return (
     <div ref={rootRef} className={cn("relative", wrapperClassName)}>
       {loading ? (
-        <Loader2 className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+        <AppIcon name="loading" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 animate-spin" />
       ) : (
-        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
       )}
       <Input
         ref={inputRef}
@@ -275,7 +276,7 @@ export function GlobalSearch({
         >
           {empty && (
             <div className="flex items-center gap-2.5 px-3 py-6 text-sm text-muted-foreground">
-              <SearchX className="h-4 w-4 shrink-0" />
+              <AppIcon name="search-empty" size="sm" className="shrink-0" />
               <span className="truncate">
                 {t("search.empty")} « {query.trim()} »
               </span>
@@ -305,7 +306,7 @@ export function GlobalSearch({
                         idx === activeIndex ? "bg-surface-hover dark:bg-muted" : "hover:bg-surface-hover dark:hover:bg-muted/60"
                       )}
                     >
-                      <Meta.icon className="h-4 w-4 shrink-0 text-muted-foreground" />
+                      <AppIcon name={Meta.icon} tone="neutral" size="sm" />
                       <span className="min-w-0">
                         <span className="block truncate text-sm font-medium">{item.title}</span>
                         {item.sub && (

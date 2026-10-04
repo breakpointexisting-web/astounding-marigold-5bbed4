@@ -22,18 +22,6 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  Copy,
-  Check,
-  CopyCheck,
-  ExternalLink,
-  ShieldAlert,
-  Info,
-  Loader2,
-  RefreshCw,
-  AlertCircle,
-  FileCheck2,
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -56,6 +44,7 @@ import { toMoroccanNationalPhone } from "@/lib/phone";
 import { toast } from "@/lib/sonner-util";
 import { useI18n } from "@/lib/i18n";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
+import { AppIcon } from "@/components/shared/app-icon";
 import {
   PERIOD_UPDATE_NOTICE,
   PERIOD_UPDATE_NOTICE_AR,
@@ -151,7 +140,7 @@ function CopyField({
         </p>
         {invalid && (
           <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-destructive">
-            <AlertCircle className="h-3 w-3 shrink-0" />
+            <AppIcon name="alert" size="sm" className="shrink-0" />
             <span>{field.error}</span>
             {field.fixHref && (
               <a
@@ -176,7 +165,7 @@ function CopyField({
         aria-label={`${copyLabel} — ${field.label}`}
         title={field.copyValue ? `${copyLabel} : ${field.copyValue}` : copyLabel}
       >
-        {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+        {copied ? <AppIcon name="check" tone="success" size="sm" /> : <AppIcon name="copy" size="sm" />}
       </Button>
     </div>
   );
@@ -221,7 +210,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   if (loading) {
     return (
       <div className="flex items-center gap-2 rounded-xl border border-border p-4 text-sm text-muted-foreground">
-        <Loader2 className="h-4 w-4 animate-spin" /> Chargement…
+        <AppIcon name="loading" size="sm" className="animate-spin" /> Chargement…
       </div>
     );
   }
@@ -476,7 +465,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           de la feuille mobile, qui reste au-dessus). */}
       <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="flex items-center gap-2 text-sm font-semibold normal-case leading-snug tracking-normal text-foreground">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-info" />
+          <AppIcon name="attention" tone="info" size="sm" className="shrink-0" />
           {ar ? "التصريح المسبق (Tasrih-Saeq)" : "Déclaration préalable (Tasrih-Saeq)"}
         </h3>
         {declaration && (
@@ -488,7 +477,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
 
       {/* Unique emplacement du rappel « non synchronisé » : l'encadré gris. */}
       <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
-        <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_UNSYNCED_NOTICE_AR : TASRIH_UNSYNCED_NOTICE}. {ar ? "المساطر تتم يدويًا على البوابة الرسمية." : "La saisie se fait manuellement sur le portail officiel."}{" "}
           <a className="underline" href={`mailto:${data.settings?.contactEmail || TASRIH_CONTACT_EMAIL}`}>
@@ -502,7 +491,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           <span className="font-medium">{ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}</span>
           {data.canEdit && (
             <Button size="sm" variant="outline" onClick={syncPeriod} disabled={busy}>
-              <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+              <AppIcon name="refresh" size="sm" className="mr-1.5" />
               {ar ? "تحديث البيانات" : "Mettre à jour les données"}
             </Button>
           )}
@@ -516,7 +505,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
             : "Champs dans l'ordre du formulaire du portail."}
         </p>
         <Button type="button" size="sm" variant="outline" onClick={copyAll} className="gap-1.5">
-          {copiedAll ? <Check className="h-3.5 w-3.5 text-success" /> : <CopyCheck className="h-3.5 w-3.5" />}
+          {copiedAll ? <AppIcon name="check" tone="success" size="sm" /> : <AppIcon name="copy-done" size="sm" />}
           {ar ? "نسخ الكل" : "Tout copier"}
         </Button>
       </div>
@@ -530,7 +519,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button asChild variant="outline" className="w-full sm:w-auto">
           <a href={portalUrl} target="_blank" rel="noopener noreferrer">
-            <ExternalLink className="mr-1.5 h-4 w-4" />
+            <AppIcon name="external-link" size="sm" className="mr-1.5" />
             {ar ? "فتح البوابة" : "Ouvrir le portail"}
           </a>
         </Button>
@@ -608,12 +597,12 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           point marqué « à vérifier avec NARSA » (voir la checklist). */}
       <div className="rounded-xl border border-border p-3">
         <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold normal-case tracking-normal text-foreground">
-          <ShieldAlert className="h-4 w-4 shrink-0 text-info" />
+          <AppIcon name="attention" tone="info" size="sm" className="shrink-0" />
           {ar ? "الوثيقة الإثباتية (للرفع على البوابة)" : "Pièce justificative (à téléverser sur le portail)"}
         </h4>
         {declaration && (
           <Button type="button" className="mb-3 gap-1.5" onClick={() => setBundleOpen(true)}>
-            <FileCheck2 className="h-4 w-4" /> Générer le PDF pour le portail
+            <AppIcon name="document-signed" size="sm" /> Générer le PDF pour le portail
           </Button>
         )}
         <TasrihDocumentsSection

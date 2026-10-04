@@ -3,27 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
-import {
-  Users,
-  Plus,
-  Search,
-  X,
-  Pencil,
-  Trash2,
-  Phone,
-  Mail,
-  MapPin,
-  Globe,
-  CreditCard,
-  Calendar,
-  ShieldCheck,
-  Building2,
-  User,
-  Ban,
-  CheckCircle2,
-  Gavel,
-  ChevronRight,
-} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,6 +27,8 @@ import {
   type InfractionType,
 } from "@/lib/infractions";
 import { InfractionDetailDialog } from "@/components/views/infraction-detail-dialog";
+
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 /** Infraction telle que renvoyée par l'API existante `/api/infractions`. */
 interface ClientInfraction {
@@ -213,7 +194,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           className="gap-2"
           variant="brand"
         >
-          <Plus className="h-4 w-4" /> Ajouter un client
+          <AppIcon name="add" size="sm" /> Ajouter un client
         </Button>
       </div>
 
@@ -232,7 +213,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           })}
           {clients.some((c) => c.blacklisted) && (
             <span className="inline-flex items-center gap-2 rounded-full border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive">
-              <Ban className="h-3 w-3" /> Blacklistés
+              <AppIcon name="blacklist" size="sm" /> Blacklistés
               <span className="font-semibold">{clients.filter((c) => c.blacklisted).length}</span>
             </span>
           )}
@@ -242,7 +223,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       {/* Recherche */}
       <Card className="p-4">
         <div className="relative">
-          <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
             placeholder="Rechercher (nom, CIN, téléphone, email)..."
             value={search}
@@ -261,7 +242,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         </div>
       ) : clients.length === 0 ? (
         <Card className="p-12 text-center">
-          <Users className="mx-auto mb-3 h-10 w-10 text-n400" />
+          <AppIcon name="clients" tone="neutral" size="xl" className="mx-auto mb-3" />
           <p className="text-sm font-medium">Aucun client trouvé</p>
         </Card>
       ) : (
@@ -328,16 +309,16 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
             <div className="min-w-0 flex-1">
               {/* N2 — le nom du client ressort */}
               <div className="flex items-center gap-1.5">
-                {isCompany ? <Building2 className="h-3.5 w-3.5 shrink-0 text-n500" /> : <User className="h-3.5 w-3.5 shrink-0 text-n500" />}
+                {isCompany ? <AppIcon name="company" tone="neutral" size="sm" className="shrink-0" /> : <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />}
                 <p className="h-data-1 truncate">{name}</p>
               </div>
               {/* N4 — coordonnées discrètes */}
               <p className="h-meta mt-1 flex items-center gap-1.5">
-                <Phone className="h-3 w-3 shrink-0 text-n500" /> <span className="tabular-nums">{c.phone}</span>
+                <AppIcon name="phone" tone="neutral" size="sm" className="shrink-0" /> <span className="tabular-nums">{c.phone}</span>
               </p>
               {c.city && (
                 <p className="h-meta mt-0.5 flex items-center gap-1.5">
-                  <MapPin className="h-3 w-3 shrink-0 text-n500" /> {c.city}
+                  <AppIcon name="location" tone="neutral" size="sm" className="shrink-0" /> {c.city}
                 </p>
               )}
             </div>
@@ -356,7 +337,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
             )}
             {c.blacklisted && (
               <span className="status-chip h-badge tone-danger">
-                <Ban className="h-3 w-3 shrink-0" /> Blacklisté
+                <AppIcon name="blacklist" size="sm" className="shrink-0" /> Blacklisté
               </span>
             )}
           </div>
@@ -422,7 +403,7 @@ function ClientDetailDialog({
                 )}
                 {c.blacklisted && (
                   <span className="status-chip h-badge tone-danger">
-                    <Ban className="h-3 w-3 shrink-0" /> Blacklisté
+                    <AppIcon name="blacklist" size="sm" className="shrink-0" /> Blacklisté
                   </span>
                 )}
                 <span className="h-meta">Client depuis {formatDate(c.createdAt)}</span>
@@ -433,22 +414,22 @@ function ClientDetailDialog({
 
         {/* Coordonnées */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <InfoRow icon={Phone} label="Téléphone" value={c.phone} />
-          {c.email && <InfoRow icon={Mail} label="Email" value={c.email} />}
-          {c.address && <InfoRow icon={MapPin} label="Adresse" value={`${c.address}${c.city ? `, ${c.city}` : ""}`} />}
-          <InfoRow icon={Globe} label="Nationalité" value={c.nationality || "—"} />
-          {c.cin && <InfoRow icon={CreditCard} label="CIN" value={c.cin} />}
-          {c.passportNumber && <InfoRow icon={CreditCard} label="Passeport" value={c.passportNumber} />}
-          {c.licenseNumber && <InfoRow icon={CreditCard} label="Permis" value={c.licenseNumber} />}
-          {c.licenseIssueDate && <InfoRow icon={Calendar} label="Permis délivré le" value={formatDate(c.licenseIssueDate)} />}
-          {c.licenseExpiryDate && <InfoRow icon={Calendar} label="Permis expire le" value={formatDate(c.licenseExpiryDate)} />}
+          <InfoRow icon="phone" label="Téléphone" value={c.phone} />
+          {c.email && <InfoRow icon="mail" label="Email" value={c.email} />}
+          {c.address && <InfoRow icon="location" label="Adresse" value={`${c.address}${c.city ? `, ${c.city}` : ""}`} />}
+          <InfoRow icon="globe" label="Nationalité" value={c.nationality || "—"} />
+          {c.cin && <InfoRow icon="payment" label="CIN" value={c.cin} />}
+          {c.passportNumber && <InfoRow icon="payment" label="Passeport" value={c.passportNumber} />}
+          {c.licenseNumber && <InfoRow icon="payment" label="Permis" value={c.licenseNumber} />}
+          {c.licenseIssueDate && <InfoRow icon="calendar" label="Permis délivré le" value={formatDate(c.licenseIssueDate)} />}
+          {c.licenseExpiryDate && <InfoRow icon="calendar" label="Permis expire le" value={formatDate(c.licenseExpiryDate)} />}
         </div>
 
         {/* Blacklist reason */}
         {c.blacklisted && c.blacklistReason && (
           <div className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 dark:border-destructive/30 dark:bg-destructive/15">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
-              <Ban className="h-3.5 w-3.5" /> Motif du blacklist
+              <AppIcon name="blacklist" size="sm" /> Motif du blacklist
             </p>
             <p className="h-data-2 mt-1.5 font-normal text-destructive">{c.blacklistReason}</p>
           </div>
@@ -504,7 +485,7 @@ function ClientDetailDialog({
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="h-eyebrow flex items-center gap-1.5">
-              <Gavel className="h-3.5 w-3.5 text-n500" /> Infractions
+              <AppIcon name="infraction" tone="neutral" size="sm" /> Infractions
             </p>
             {infractions.length > 0 && (
               <span className="h-meta tabular-nums text-muted-foreground">
@@ -547,7 +528,7 @@ function ClientDetailDialog({
                         <span className="h-amount-sm">{formatMAD(inf.amount)}</span>
                         <span className={cn("status-chip h-badge", statusColor)}>{statusLabel}</span>
                       </div>
-                      <ChevronRight className="h-4 w-4 shrink-0 text-n500" />
+                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                     </div>
                   </button>
                 );
@@ -572,12 +553,12 @@ function ClientDetailDialog({
             « Modifier » en action forte neutre. */}
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
-            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+            <AppIcon name="delete" size="sm" /> Supprimer
           </Button>
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <Pencil className="h-3.5 w-3.5" /> Modifier
+              <AppIcon name="edit" size="sm" /> Modifier
             </Button>
           </div>
         </DialogFooter>
@@ -597,10 +578,10 @@ function ClientDetailDialog({
   );
 }
 
-function InfoRow({ icon: Icon, label, value }: { icon: typeof Phone; label: string; value: string }) {
+function InfoRow({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
   return (
     <div className="flex items-start gap-3 rounded-lg border border-border p-3">
-      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-n500" />
+      <AppIcon name={icon} tone="neutral" size="sm" className="mt-0.5" />
       <div className="min-w-0">
         <p className="h-eyebrow">{label}</p>
         <p className="h-data-2 mt-1 break-words">{value}</p>

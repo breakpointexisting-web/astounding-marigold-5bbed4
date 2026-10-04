@@ -1,8 +1,9 @@
 "use client";
 
 import { useRef, useState, useEffect, useCallback } from "react";
-import { Eraser } from "lucide-react";
 import { Button } from "@/components/ui/button";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 // Le pad utilise les tokens de surface et de texte du thème. Les couleurs
 // calculées depuis le canvas servent aussi au bitmap exporté de la signature.
@@ -154,7 +155,7 @@ export function SignaturePad({ onChange, initialSignature }: SignaturePadProps) 
           {hasSigned ? "✓ Signature enregistrée" : "Aucune signature"}
         </p>
         <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={clear}>
-          <Eraser className="h-3.5 w-3.5" /> Effacer
+          <AppIcon name="erase" size="sm" /> Effacer
         </Button>
       </div>
     </div>
