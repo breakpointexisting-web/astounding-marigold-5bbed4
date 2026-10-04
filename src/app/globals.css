@@ -64,6 +64,7 @@
   --color-success-soft: var(--success-soft);
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
+  --color-danger-strong: var(--danger-strong);
   --color-danger-foreground: var(--danger-foreground);
   --color-danger-soft: var(--danger-soft);
   --color-info-soft: var(--info-soft);
@@ -116,18 +117,23 @@
   --color-warning-foreground: var(--warning-foreground);
   --color-warning-tint: var(--warning-tint);
   --color-info: var(--info);
+  --color-info-strong: var(--info-strong);
   --color-info-foreground: var(--info-foreground);
   --color-info-tint: var(--info-tint);
   --color-destructive: var(--destructive);
+  --color-destructive-strong: var(--destructive-strong);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-destructive-tint: var(--destructive-tint);
   --color-neutral-status: var(--neutral-status);
+  --color-neutral-strong: var(--neutral-strong);
   --color-neutral-tint: var(--neutral-tint);
 
   /* === Accents d'icônes (KPI, sections, alertes) === */
   --color-teal: var(--teal);
+  --color-teal-strong: var(--teal-strong);
   --color-teal-tint: var(--teal-tint);
   --color-violet: var(--violet);
+  --color-violet-strong: var(--violet-strong);
   --color-violet-tint: var(--violet-tint);
 
   /* === Sidebar === */
@@ -216,29 +222,46 @@
   --input: #d2cfcb;
   --ring: var(--brand);
 
-  /* Sémantique — une fonction stable par couleur, texte accessible sur fond teinté */
-  --success: #18794e;       /* disponible, confirmé, terminé, payé */
-  --success-strong: #15803d;
+  /* ── SÉMANTIQUE — deux niveaux par famille ──────────────────────
+     Le thème sombre est vif parce que ses couleurs sont claires sur du
+     graphite. En clair, une seule couleur « texte » (foncée, lisible)
+     servait aussi de remplissage : pastilles, icônes et graphiques
+     tombaient dans des tons kaki / marine / brun, d'où l'impression de
+     palette terne. Chaque famille expose donc maintenant :
+       • `--X`        teinte TEXTE : ≥ 4.5:1 sur blanc ET sur son fond
+                      teinté (AA), mais nettement plus colorée qu'avant ;
+       • `--X-strong` teinte GRAPHIQUE vive (pastilles, jauges, donuts,
+                      icônes posées sur un fond teinté) ;
+       • `--X-tint`   fond teinté, chromatique et non plus grisé.
+     En sombre, `--X-strong` renvoie simplement à `--X` : le thème sombre
+     reste strictement identique. */
+  --success: #0a7d4e;        /* disponible, confirmé, terminé, payé */
+  --success-strong: #12a05c; /* vert vif : jauges, pastilles, séries */
   --success-foreground: #ffffff;
-  --success-tint: #eaf6ef;
-  --warning: #a85a00;       /* urgent, bientôt à traiter, attention */
-  --warning-strong: #c56a00;
+  --success-tint: #e5f7ee;
+  --warning: #b45309;        /* urgent, bientôt à traiter, attention */
+  --warning-strong: #d17d00;
   --warning-foreground: #ffffff;
-  --warning-tint: #fff3e2;
-  --info: #1e5aa8;          /* information, réservation, donnée neutre */
+  --warning-tint: #fff2dd;
+  --info: #2563eb;           /* information, réservation, donnée neutre */
+  --info-strong: #3b82f6;
   --info-foreground: #ffffff;
-  --info-tint: #eaf2ff;
-  --destructive: #b42318;   /* erreur, retard, indisponibilité, action requise */
+  --info-tint: #e8f0ff;
+  --destructive: #d42a1e;    /* erreur, retard, indisponibilité, action requise */
+  --destructive-strong: #ef4444;
   --destructive-foreground: #ffffff;
-  --destructive-tint: #fdf0ee;
-  --neutral-status: #6b6b6b;
+  --destructive-tint: #ffeeec;
+  --neutral-status: #656b76;
+  --neutral-strong: #848c9a;
   --neutral-tint: var(--paper-deep);
 
   /* Accents fonctionnels complémentaires (paiement / administratif uniquement) */
-  --teal: #0f766e;
-  --teal-tint: #e8f5f2;
-  --violet: #6941c6;
-  --violet-tint: #f1edff;
+  --teal: #0d7c73;
+  --teal-strong: #0e968c;
+  --teal-tint: #e2f6f2;
+  --violet: #7c3aed;
+  --violet-strong: #8b5cf6;
+  --violet-tint: #f0e9ff;
 
   /* Administratif / obligatoire — violet */
   --admin: var(--violet);
@@ -253,13 +276,16 @@
   --sidebar-border: var(--border);
   --sidebar-ring: var(--brand);
 
-  /* Graphiques — palette data indépendante de la marque et des statuts */
-  --chart-1: #2563eb; /* bleu */
-  --chart-2: #0f766e; /* sarcelle */
-  --chart-3: #3f7d4a; /* vert data */
-  --chart-4: #b7791f; /* ambre data */
-  --chart-5: #7c3aed; /* violet */
-  --chart-6: #64748b; /* ardoise */
+  /* Graphiques — palette data indépendante de la marque et des statuts.
+     Ce sont des aplats (parts de donut, aires, barres) : aucune contrainte
+     de lisibilité de texte, donc des teintes franches, de même luminosité
+     entre elles, comme en thème sombre. */
+  --chart-1: #2f6bed; /* bleu */
+  --chart-2: #0fa196; /* sarcelle */
+  --chart-3: #16a34a; /* vert data */
+  --chart-4: #f0a118; /* ambre data */
+  --chart-5: #8b5cf6; /* violet */
+  --chart-6: #94a3b8; /* ardoise */
   --chart-positive: var(--success-strong);
   --chart-negative: var(--destructive);
 
@@ -272,6 +298,7 @@
   --success-soft: var(--success-tint);
   --warning-soft: var(--warning-tint);
   --danger: var(--destructive);
+  --danger-strong: var(--destructive-strong);
   --danger-foreground: var(--destructive-foreground);
   --danger-soft: var(--destructive-tint);
   --info-soft: var(--info-tint);
@@ -373,6 +400,15 @@
   --violet: #b8a1f7;
   --violet-tint: color-mix(in srgb, var(--violet) 15%, var(--card));
 
+  /* Niveau « graphique » : en sombre les couleurs sont déjà claires et
+     vives sur le graphite, la teinte de remplissage est donc exactement
+     la teinte de texte. Le rendu sombre reste inchangé au pixel près. */
+  --info-strong: var(--info);
+  --destructive-strong: var(--destructive);
+  --neutral-strong: var(--neutral-status);
+  --teal-strong: var(--teal);
+  --violet-strong: var(--violet);
+
   --admin: var(--violet);
 
   --sidebar: #151311;
@@ -390,6 +426,7 @@
   --success-soft: var(--success-tint);
   --warning-soft: var(--warning-tint);
   --danger: var(--destructive);
+  --danger-strong: var(--destructive-strong);
   --danger-foreground: var(--destructive-foreground);
   --danger-soft: var(--destructive-tint);
   --info-soft: var(--info-tint);
@@ -633,25 +670,28 @@
     white-space: nowrap;
     flex-shrink: 0;
   }
+  /* La pastille est un repère GRAPHIQUE : elle prend la teinte vive
+     `--tone-dot` posée par le ton courant (en sombre, cette teinte vaut
+     la couleur du texte : rendu inchangé). */
   .status-chip > .status-dot {
     width: 0.375rem;
     height: 0.375rem;
     border-radius: 999px;
-    background: currentColor;
+    background: var(--tone-dot, currentColor);
     opacity: 0.75;
     flex-shrink: 0;
   }
 
   /* Tons sémantiques (statuts, types, urgences) — texte soutenu sur fond
      teinté solide. En sombre, le fond teinté = couleur à 15 % sur la carte. */
-  .tone-success { color: var(--success); background: var(--success-tint); border-color: color-mix(in srgb, var(--success) 22%, transparent); }
-  .tone-info    { color: var(--info);    background: var(--info-tint);    border-color: color-mix(in srgb, var(--info) 20%, transparent); }
-  .tone-warning { color: var(--warning); background: var(--warning-tint); border-color: color-mix(in srgb, var(--warning) 22%, transparent); }
-  .tone-danger  { color: var(--destructive); background: var(--destructive-tint); border-color: color-mix(in srgb, var(--destructive) 22%, transparent); }
-  .tone-admin   { color: var(--admin);   background: var(--violet-tint);  border-color: color-mix(in srgb, var(--admin) 20%, transparent); }
-  .tone-teal    { color: var(--teal);    background: var(--teal-tint);    border-color: color-mix(in srgb, var(--teal) 20%, transparent); }
-  .tone-violet  { color: var(--violet);  background: var(--violet-tint);  border-color: color-mix(in srgb, var(--violet) 20%, transparent); }
-  .tone-neutral { color: var(--neutral-status); background: var(--neutral-tint); border-color: color-mix(in srgb, var(--neutral-status) 20%, transparent); }
+  .tone-success { color: var(--success); background: var(--success-tint); border-color: color-mix(in srgb, var(--success) 22%, transparent); --tone-dot: var(--success-strong); }
+  .tone-info    { color: var(--info);    background: var(--info-tint);    border-color: color-mix(in srgb, var(--info) 20%, transparent); --tone-dot: var(--info-strong); }
+  .tone-warning { color: var(--warning); background: var(--warning-tint); border-color: color-mix(in srgb, var(--warning) 22%, transparent); --tone-dot: var(--warning-strong); }
+  .tone-danger  { color: var(--destructive); background: var(--destructive-tint); border-color: color-mix(in srgb, var(--destructive) 22%, transparent); --tone-dot: var(--destructive-strong); }
+  .tone-admin   { color: var(--admin);   background: var(--violet-tint);  border-color: color-mix(in srgb, var(--admin) 20%, transparent); --tone-dot: var(--violet-strong); }
+  .tone-teal    { color: var(--teal);    background: var(--teal-tint);    border-color: color-mix(in srgb, var(--teal) 20%, transparent); --tone-dot: var(--teal-strong); }
+  .tone-violet  { color: var(--violet);  background: var(--violet-tint);  border-color: color-mix(in srgb, var(--violet) 20%, transparent); --tone-dot: var(--violet-strong); }
+  .tone-neutral { color: var(--neutral-status); background: var(--neutral-tint); border-color: color-mix(in srgb, var(--neutral-status) 20%, transparent); --tone-dot: var(--neutral-strong); }
 
   /* Plaque / référence encadrée — identifiable mais discrète */
   .plate-chip {
@@ -695,13 +735,15 @@
     height: 1.25rem;
     flex-shrink: 0;
   }
-  .icon-tile-tone-success { background: var(--success-tint); color: var(--success); border-color: color-mix(in srgb, var(--success) 16%, transparent); }
-  .icon-tile-tone-info    { background: var(--info-tint);    color: var(--info);    border-color: color-mix(in srgb, var(--info) 16%, transparent); }
-  .icon-tile-tone-warning { background: var(--warning-tint); color: var(--warning); border-color: color-mix(in srgb, var(--warning) 16%, transparent); }
-  .icon-tile-tone-danger  { background: var(--destructive-tint); color: var(--destructive); border-color: color-mix(in srgb, var(--destructive) 16%, transparent); }
-  .icon-tile-tone-teal    { background: var(--teal-tint);    color: var(--teal);    border-color: color-mix(in srgb, var(--teal) 16%, transparent); }
-  .icon-tile-tone-violet  { background: var(--violet-tint);  color: var(--violet);  border-color: color-mix(in srgb, var(--violet) 16%, transparent); }
-  .icon-tile-tone-admin   { background: var(--violet-tint);  color: var(--admin);   border-color: color-mix(in srgb, var(--admin) 16%, transparent); }
+  /* L'icône de 20 px est un pictogramme, pas du texte : elle prend la
+     teinte vive de la famille (identique à la teinte texte en sombre). */
+  .icon-tile-tone-success { background: var(--success-tint); color: var(--success-strong); border-color: color-mix(in srgb, var(--success) 16%, transparent); }
+  .icon-tile-tone-info    { background: var(--info-tint);    color: var(--info-strong);    border-color: color-mix(in srgb, var(--info) 16%, transparent); }
+  .icon-tile-tone-warning { background: var(--warning-tint); color: var(--warning-strong); border-color: color-mix(in srgb, var(--warning) 16%, transparent); }
+  .icon-tile-tone-danger  { background: var(--destructive-tint); color: var(--destructive-strong); border-color: color-mix(in srgb, var(--destructive) 16%, transparent); }
+  .icon-tile-tone-teal    { background: var(--teal-tint);    color: var(--teal-strong);    border-color: color-mix(in srgb, var(--teal) 16%, transparent); }
+  .icon-tile-tone-violet  { background: var(--violet-tint);  color: var(--violet-strong);  border-color: color-mix(in srgb, var(--violet) 16%, transparent); }
+  .icon-tile-tone-admin   { background: var(--violet-tint);  color: var(--violet-strong);  border-color: color-mix(in srgb, var(--admin) 16%, transparent); }
   .icon-tile-tone-brand   { background: var(--brand-soft);   color: var(--brand);   border-color: color-mix(in srgb, var(--brand) 16%, transparent); }
   .icon-tile-tone-neutral { background: var(--neutral-tint); color: var(--neutral-status); border-color: color-mix(in srgb, var(--neutral-status) 16%, transparent); }
 
