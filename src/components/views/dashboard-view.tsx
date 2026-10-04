@@ -126,12 +126,13 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     return (
       <div className="space-y-6">
         <div className="h-24 animate-pulse rounded-xl bg-muted" />
-        <div className="grid gap-4 sm:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />)}
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-muted" />)}
         </div>
-        <div className="grid gap-4 lg:grid-cols-3">
-          <div className="h-80 animate-pulse rounded-xl bg-muted lg:col-span-2" />
-          <div className="h-80 animate-pulse rounded-xl bg-muted" />
+        {/* Même gabarit que la vue chargée : statuts (7) + alertes (5). */}
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="h-80 animate-pulse rounded-xl bg-muted lg:col-span-7" />
+          <div className="h-56 animate-pulse rounded-xl bg-muted lg:col-span-5" />
         </div>
       </div>
     );
@@ -256,92 +257,107 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </Card>
       </div>
 
-      {/* ============ 2. RÉSERVATIONS PAR STATUT — donut mis en évidence ============
-          Placé volontairement juste sous les KPI : la répartition des
-          réservations (en attente, confirmée, en cours, terminée, annulée,
-          no-show) est le pouls de l'activité, avant les alertes du jour. */}
-      <ReservationsByStatusCard
-        byStatus={data.reservationsByStatus}
-        onNavigate={onNavigate}
-      />
-
-      {/* ============ 3. ALERTES — carte neutre, puces colorées par gravité ============ */}
-      {hasAlerts ? (
-        <Card className="gap-0">
-          <CardContent className="py-4 sm:py-5">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <IconTile icon={ShieldAlert} tone="warning" />
-              <h2 className="h-data-1">Nécessite votre attention</h2>
-            </div>
-            <ul className="mt-3 divide-y divide-border">
-              {kpis.unpaidCount > 0 && (
-                <li>
-                  <button
-                    onClick={() => onNavigate?.("invoices")}
-                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
-                    <span className="h-data-2 flex-1">{kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  </button>
-                </li>
-              )}
-              {overdueMaintenance.length > 0 && (
-                <li>
-                  <button
-                    onClick={() => onNavigate?.("maintenance")}
-                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
-                    <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  </button>
-                </li>
-              )}
-              {overdueReturns.length > 0 && (
-                <li>
-                  <button
-                    onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
-                    <span className="h-data-2 flex-1">{overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  </button>
-                </li>
-              )}
-              {urgentReturns.length > 0 && (
-                <li>
-                  <button
-                    onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
-                    <span className="h-data-2 flex-1">{urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  </button>
-                </li>
-              )}
-              {pendingToConfirm > 0 && (
-                <li>
-                  <button
-                    onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
-                  >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
-                    <span className="h-data-2 flex-1">{pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer</span>
-                    <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
-                  </button>
-                </li>
-              )}
-            </ul>
-          </CardContent>
-        </Card>
-      ) : (
-        <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/5 px-5 py-3 text-sm text-success sm:px-6">
-          <CheckCircle2 className="h-4 w-4" /> Tout est sous contrôle — aucune action urgente aujourd'hui.
+      {/* ============ 2 + 3. POULS DE L'ACTIVITÉ — statuts & alertes côte à côte ============
+          « Réservations par statut » n'occupe plus toute la largeur : à partir
+          de lg il partage la ligne avec « Nécessite votre attention », dans un
+          rapport 7/5 (le donut + sa légende ont besoin de plus de place que la
+          liste d'alertes). En dessous de lg, les deux blocs repassent l'un
+          sous l'autre, pleine largeur.
+          Cas « aucune alerte » : le bandeau vert est une simple ligne, les deux
+          blocs restent donc empilés en pleine largeur — un bandeau d'une ligne
+          à côté d'un donut laisserait un grand vide. */}
+      <div
+        className={cn(
+          "grid items-start gap-8",
+          hasAlerts && "lg:grid-cols-12 lg:gap-4 xl:items-stretch"
+        )}
+      >
+        {/* ---- 2. Réservations par statut — donut + légende actionable ---- */}
+        <div className={cn(hasAlerts && "lg:col-span-7")}>
+          <ReservationsByStatusCard
+            byStatus={data.reservationsByStatus}
+            onNavigate={onNavigate}
+          />
         </div>
-      )}
+
+        {/* ---- 3. ALERTES — carte neutre, puces colorées par gravité ---- */}
+        {hasAlerts ? (
+          <Card className="gap-0 lg:col-span-5 xl:h-full">
+            <CardContent className="py-4 sm:py-5">
+              <div className="flex items-center gap-2.5">
+                <IconTile icon={ShieldAlert} tone="warning" />
+                <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
+              </div>
+              <ul className="mt-3 divide-y divide-border">
+                {kpis.unpaidCount > 0 && (
+                  <li>
+                    <button
+                      onClick={() => onNavigate?.("invoices")}
+                      className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                    >
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                      <span className="h-data-2 flex-1">{kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  </li>
+                )}
+                {overdueMaintenance.length > 0 && (
+                  <li>
+                    <button
+                      onClick={() => onNavigate?.("maintenance")}
+                      className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                    >
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                      <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  </li>
+                )}
+                {overdueReturns.length > 0 && (
+                  <li>
+                    <button
+                      onClick={() => onNavigate?.("reservations")}
+                      className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                    >
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                      <span className="h-data-2 flex-1">{overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  </li>
+                )}
+                {urgentReturns.length > 0 && (
+                  <li>
+                    <button
+                      onClick={() => onNavigate?.("reservations")}
+                      className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                    >
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
+                      <span className="h-data-2 flex-1">{urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  </li>
+                )}
+                {pendingToConfirm > 0 && (
+                  <li>
+                    <button
+                      onClick={() => onNavigate?.("reservations")}
+                      className="flex w-full items-center gap-2.5 py-2.5 text-start text-sm transition-colors hover:text-brand"
+                    >
+                      <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
+                      <span className="h-data-2 flex-1">{pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer</span>
+                      <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+                    </button>
+                  </li>
+                )}
+              </ul>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="flex items-center gap-2 rounded-xl border border-success/25 bg-success/5 px-5 py-3 text-sm text-success sm:px-6">
+            <CheckCircle2 className="h-4 w-4" /> Tout est sous contrôle — aucune action urgente aujourd'hui.
+          </div>
+        )}
+      </div>
 
       {/* ============ 4. DERNIÈRES RÉSERVATIONS — les plus récentes d'abord ============ */}
       <NewReservationsCard
@@ -975,12 +991,15 @@ function ReservationsByStatusCard({
   const slices = byStatus.filter((r) => r.count > 0);
 
   return (
-    <Card className="border-info/25 bg-info/5">
+    // @container/status : la carte ne fait plus toute la largeur de la page
+    // (elle partage sa ligne avec « Nécessite votre attention »). Les ruptures
+    // internes suivent donc la largeur de LA CARTE, pas celle de l'écran.
+    <Card className="@container/status h-full border-info/25 bg-info/5">
       <CardHeader className="pb-2">
         <SectionEyebrow
           icon={CalendarCheck}
           label="Réservations par statut"
-          description={`${total} réservation${total > 1 ? "s" : ""} au total — en attente, confirmées, en cours, terminées…`}
+          description={`${total} réservation${total > 1 ? "s" : ""} au total`}
           action="Voir tout"
           onAction={() => onNavigate?.("reservations")}
           tone="info"
@@ -994,7 +1013,9 @@ function ReservationsByStatusCard({
             <p className="h-meta mt-1">Créez une réservation pour voir la répartition par statut.</p>
           </div>
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2">
+          // Donut + légende côte à côte seulement si la carte est assez large
+          // (≥ 32rem) ; sinon la légende passe sous le donut.
+          <div className="grid gap-6 @lg/status:grid-cols-2">
             <div className="relative">
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
@@ -1021,7 +1042,10 @@ function ReservationsByStatusCard({
                 <p className="h-eyebrow mt-0.5">Réservations</p>
               </div>
             </div>
-            <div className="flex flex-col justify-center space-y-1.5">
+            {/* Légende : une colonne quand elle est à droite du donut, deux
+                colonnes quand elle passe dessous (carte étroite) — la carte
+                reste compacte au lieu de s'allonger sur six lignes. */}
+            <div className="grid content-center gap-1.5 @sm/status:grid-cols-2 @lg/status:grid-cols-1">
               {byStatus.map((s) => {
                 const meta = RESERVATION_STATUS[s.status as keyof typeof RESERVATION_STATUS];
                 const pct = total > 0 ? Math.round((s.count / total) * 100) : 0;
