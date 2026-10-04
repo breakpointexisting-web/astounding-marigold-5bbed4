@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Car } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 /**
  * Affichage des photos de véhicules via /api/vehicles/[id]/image.
@@ -78,7 +79,7 @@ export function VehicleImage({
         )}
         aria-hidden="true"
       >
-        <Car className={cn("h-1/2 w-1/2 max-h-8 max-w-8 shrink-0", fallbackTextClassName)} />
+        <AppIcon name="vehicle" size="sm" className={cn("h-1/2 w-1/2 max-h-8 max-w-8 shrink-0", fallbackTextClassName)} />
       </div>
     );
   }

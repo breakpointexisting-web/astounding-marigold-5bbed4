@@ -25,24 +25,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ChevronDown,
-  ChevronUp,
-  Eye,
-  FileCheck2,
-  FilePlus2,
-  FileText,
-  History as HistoryIcon,
-  Info,
-  Loader2,
-  RefreshCw,
-  ShieldAlert,
-  Trash2,
-  Upload,
-  XCircle,
-} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -66,6 +48,7 @@ import { cn } from "@/lib/utils";
 import { formatBytes, formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/sonner-util";
+import { AppIcon } from "@/components/shared/app-icon";
 import {
   canTasrihDocument,
   computeDriverDeclarationChecklist,
@@ -452,17 +435,17 @@ export function TasrihDocumentsSection({
       <Card className={cn("p-4", checklist.complete ? "border-success/30" : "border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/5")}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="h-eyebrow flex items-center gap-1.5">
-            <FileCheck2 className="h-3.5 w-3.5" />
+            <AppIcon name="document-signed" size="sm" />
             {ar ? "الوثائق المطلوبة" : "Pièces obligatoires"}
           </p>
           {checklist.complete ? (
             <span className="status-chip h-badge bg-success/10 text-success">
-              <CheckCircle2 className="h-3 w-3" />
+              <AppIcon name="success" size="sm" />
               {ar ? "مكتمل" : "Complet"}
             </span>
           ) : (
             <span className="status-chip h-badge bg-warning-bg dark:bg-warning/15 text-warning">
-              <AlertTriangle className="h-3 w-3" />
+              <AppIcon name="warning" size="sm" />
               {ar ? `${checklist.missing.length} وثيقة ناقصة` : `${checklist.missing.length} pièce(s) manquante(s)`}
             </span>
           )}
@@ -482,9 +465,9 @@ export function TasrihDocumentsSection({
             return (
               <li key={kind} className="flex items-start gap-2">
                 {satisfied ? (
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" />
+                  <AppIcon name="success" tone="success" size="sm" className="mt-0.5 shrink-0" />
                 ) : (
-                  <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                  <AppIcon name="error" tone="warning" size="sm" className="mt-0.5 shrink-0" />
                 )}
                 <div className="min-w-0">
                   <p className="h-data-2">{kindLabel(kind)}</p>
@@ -500,7 +483,7 @@ export function TasrihDocumentsSection({
         </ul>
         {checklistMode === "preDeclaration" && (
           <p className="mt-3 flex items-start gap-2 rounded-lg bg-muted/60 p-2.5 text-[11px] leading-relaxed text-muted-foreground">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
             <span>{ar ? TASRIH_PRE_DECLARATION_DOC_NOTICE_AR : TASRIH_PRE_DECLARATION_DOC_NOTICE}</span>
           </p>
         )}
@@ -510,7 +493,7 @@ export function TasrihDocumentsSection({
       {forbidden && (
         <Card className="border-border p-4">
           <p className="h-meta flex items-start gap-2 text-muted-foreground">
-            <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0" />
+            <AppIcon name="attention" size="sm" className="mt-0.5 shrink-0" />
             {ar
               ? "الوثائق الحساسة (بطاقة الهوية، جواز السفر، رخصة السياقة، إثبات التكليف) تتطلب إذناً خاصاً — استشر المسؤول."
               : "Pièces sensibles (CNIE, passeport, permis, justificatif d'affectation) : permission de consultation requise — contactez un administrateur."}
@@ -523,22 +506,22 @@ export function TasrihDocumentsSection({
         <Card className="p-4">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <p className="h-eyebrow flex items-center gap-1.5">
-              <FileText className="h-3.5 w-3.5" />
+              <AppIcon name="document" size="sm" />
               {ar ? `الوثائق (${items.length})` : `Documents (${items.length})`}
             </p>
             {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+              <AppIcon name="loading" tone="neutral" size="sm" className="animate-spin" />
             ) : (
               canUpload && (
                 <div className="flex flex-wrap gap-2">
                   {allowContractAttach && scope.reservationId && (
                     <Button size="sm" variant="outline" className="gap-1.5" onClick={attachContract} disabled={busy}>
-                      <FileCheck2 className="h-3.5 w-3.5" />
+                      <AppIcon name="document-signed" size="sm" />
                       {ar ? "إرفاق عقد الإيجار الموقع" : "Joindre le contrat signé"}
                     </Button>
                   )}
                   <Button size="sm" className="gap-1.5" onClick={() => startUpload()}>
-                    <Upload className="h-3.5 w-3.5" />
+                    <AppIcon name="upload" size="sm" />
                     {ar ? "إضافة" : "Ajouter"}
                   </Button>
                 </div>
@@ -584,7 +567,7 @@ export function TasrihDocumentsSection({
 
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
                       <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" onClick={() => viewDoc(latest.id)}>
-                        <Eye className="h-3 w-3" />
+                        <AppIcon name="view" size="sm" />
                         {ar ? "عرض" : "Voir"}
                       </Button>
                       {canUpload && (
@@ -595,7 +578,7 @@ export function TasrihDocumentsSection({
                           onClick={() => startUpload(latest)}
                           title={ar ? "استبدال بنسخة جديدة" : "Remplacer par une nouvelle version"}
                         >
-                          <FilePlus2 className="h-3 w-3" />
+                          <AppIcon name="document-add" size="sm" />
                           {ar ? "استبدال" : "Remplacer"}
                         </Button>
                       )}
@@ -607,7 +590,7 @@ export function TasrihDocumentsSection({
                           onClick={() => deleteDoc(latest)}
                           disabled={busy}
                         >
-                          <Trash2 className="h-3 w-3" />
+                          <AppIcon name="delete" size="sm" />
                           {ar ? "حذف" : "Supprimer"}
                         </Button>
                       )}
@@ -625,8 +608,8 @@ export function TasrihDocumentsSection({
                             })
                           }
                         >
-                          <HistoryIcon className="h-3 w-3" />
-                          {isOpen ? <ChevronUp className="h-3 w-3" /> : <ChevronDown className="h-3 w-3" />}
+                          <AppIcon name="history" size="sm" />
+                          {isOpen ? <AppIcon name="chevron-up" size="sm" /> : <AppIcon name="chevron-down" size="sm" />}
                           {ar ? `${lineage.versions.length} نسخ` : `${lineage.versions.length} versions`}
                         </Button>
                       )}
@@ -647,7 +630,7 @@ export function TasrihDocumentsSection({
                               className="inline-flex items-center gap-1 text-info underline-offset-2 hover:underline"
                               onClick={() => viewDoc(v.id)}
                             >
-                              <Eye className="h-3 w-3" />
+                              <AppIcon name="view" size="sm" />
                               {ar ? "عرض" : "Voir"}
                             </button>
                           </div>
@@ -672,7 +655,7 @@ export function TasrihDocumentsSection({
         <Card className="p-4">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <p className="h-eyebrow flex items-center gap-1.5">
-              <FileCheck2 className="h-3.5 w-3.5" />
+              <AppIcon name="document-signed" size="sm" />
               {ar ? "الملف الموحد للبوابة (PDF واحد ≤ 2 ميغابايت)" : "Dossier PDF unique pour le portail (1 fichier ≤ 2 Mo)"}
             </p>
           </div>
@@ -685,7 +668,7 @@ export function TasrihDocumentsSection({
           {bundleWarning ? (
             <div className="mb-3 rounded-lg border border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/10 p-3">
               <p className="h-data-2 flex items-start gap-2 text-warning">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
                 {ar
                   ? `حجم الملف ${formatBytes(bundleWarning.sizeBytes)} يتجاوز الحد ${bundleWarning.maxBundleMb} ميغابايت.`
                   : `Taille générée : ${formatBytes(bundleWarning.sizeBytes)} — au-delà de la limite de ${bundleWarning.maxBundleMb} Mo.`}
@@ -694,7 +677,7 @@ export function TasrihDocumentsSection({
               <div className="mt-2 flex flex-wrap gap-2">
                 {!bundleWarning.strong && (
                   <Button size="sm" className="gap-1.5" disabled={busy} onClick={() => generateBundle("strong")}>
-                    <RefreshCw className="h-3.5 w-3.5" />
+                    <AppIcon name="refresh" size="sm" />
                     {ar ? "ضغط أقوى" : "Compression renforcée"}
                   </Button>
                 )}
@@ -717,7 +700,7 @@ export function TasrihDocumentsSection({
                     : "Complétez d'abord les pièces obligatoires."
               }
             >
-              {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <FileCheck2 className="h-3.5 w-3.5" />}
+              {busy ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="document-signed" size="sm" />}
               {ar ? "إنشاء الملف الموحد" : "Générer le PDF unique"}
             </Button>
           )}
@@ -733,7 +716,7 @@ export function TasrihDocumentsSection({
                   {formatBytes(l.latest.sizeBytes)} · v{l.latest.version} · {formatDate(l.latest.createdAt)}
                 </span>
                 <Button size="sm" variant="outline" className="ml-auto h-7 gap-1 px-2 text-xs" onClick={() => viewDoc(l.latest.id)}>
-                  <Eye className="h-3 w-3" />
+                  <AppIcon name="view" size="sm" />
                   {ar ? "تنزيل / عرض" : "Télécharger / voir"}
                 </Button>
               </div>
@@ -823,12 +806,12 @@ export function TasrihDocumentsSection({
               <Button onClick={submitUpload} disabled={busy || !uploadFile}>
                 {busy ? (
                   <>
-                    <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />
+                    <AppIcon name="loading" size="sm" className="mr-1.5 animate-spin" />
                     {ar ? "جاري الإرسال…" : "Envoi…"}
                   </>
                 ) : (
                   <>
-                    <Upload className="mr-1.5 h-3.5 w-3.5" />
+                    <AppIcon name="upload" size="sm" className="mr-1.5" />
                     {replaceTarget ? (ar ? "تأكيد الاستبدال" : "Remplacer") : ar ? "إضافة" : "Ajouter"}
                   </>
                 )}

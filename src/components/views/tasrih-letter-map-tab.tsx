@@ -14,16 +14,6 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import {
-  AlertTriangle,
-  Info,
-  Loader2,
-  Plus,
-  Save,
-  ShieldAlert,
-  Trash2,
-  ExternalLink,
-} from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,6 +23,8 @@ import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/sonner-util";
 import { ARABIC_PLATE_LETTERS, type PlateLetterMapping } from "@/lib/tasrih/vehicles";
 import { TASRIH_PORTAL_URL } from "@/lib/tasrih/pre-declaration";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 interface Row extends PlateLetterMapping {
   /** Clé locale pour le rendu de liste. */
@@ -152,7 +144,7 @@ export function TasrihLetterMapTab() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="flex items-center gap-2 text-base">
-            <ShieldAlert className="h-4 w-4 text-info" />
+            <AppIcon name="attention" tone="info" size="sm" />
             {ar ? "بوابة Tasrih-Saeq" : "Portail Tasrih-Saeq"}
           </CardTitle>
           <CardDescription className="text-xs">
@@ -164,7 +156,7 @@ export function TasrihLetterMapTab() {
         <CardContent>
           <Button asChild variant="outline" size="sm" className="gap-1.5">
             <a href={portalUrl} target="_blank" rel="noopener noreferrer">
-              <ExternalLink className="h-3.5 w-3.5" />
+              <AppIcon name="external-link" size="sm" />
               <span dir="ltr" className="truncate">{portalUrl}</span>
             </a>
           </Button>
@@ -185,7 +177,7 @@ export function TasrihLetterMapTab() {
         </CardHeader>
         <CardContent className="space-y-3">
           <p className="flex items-start gap-1.5 rounded-md border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-2.5 text-xs text-warning">
-            <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
             <span>
               {ar
                 ? "تنبيه: أي حرف غير معروف في هذا الجدول سيُعلَّن في الاستمارة. الحرف العربي يُقرأ دائمًا من البطاقة الرمادية — هذا الجدول لا يحل محلها."
@@ -195,7 +187,7 @@ export function TasrihLetterMapTab() {
 
           {rows.length === 0 && (
             <p className="flex items-start gap-1.5 rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
               <span>
                 {ar
                   ? "لا توجد مقابلات. أضف ما يخص لوحاتك أنت (مثال شكلي: حرف لاتيني ← حرف عربي من القائمة)."
@@ -232,7 +224,7 @@ export function TasrihLetterMapTab() {
                   onClick={() => removeRow(row.key)}
                   title={ar ? "حذف" : "Supprimer"}
                 >
-                  <Trash2 className="h-4 w-4" />
+                  <AppIcon name="delete" size="sm" />
                 </Button>
               </div>
             ))}
@@ -240,11 +232,11 @@ export function TasrihLetterMapTab() {
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <Button variant="outline" size="sm" onClick={addRow} className="gap-1.5">
-              <Plus className="h-3.5 w-3.5" />
+              <AppIcon name="add" size="sm" />
               {ar ? "إضافة مقابلة" : "Ajouter une correspondance"}
             </Button>
             <Button onClick={save} disabled={saving} className="gap-1.5">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {saving ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="save" size="sm" />}
               {saving ? (ar ? "جار الحفظ…" : "Enregistrement…") : ar ? "حفظ" : "Enregistrer"}
             </Button>
           </div>

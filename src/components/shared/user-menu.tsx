@@ -1,21 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import {
-  Building2,
-  Camera,
-  Check,
-  Clock,
-  Eye,
-  EyeOff,
-  KeyRound,
-  Loader2,
-  LogOut,
-  Save,
-  ShieldCheck,
-  Trash2,
-  UserCog,
-} from "lucide-react";
 import { toast } from "@/lib/sonner-util";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -49,6 +34,8 @@ import {
 } from "@/lib/profile";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 import { formatDate, formatDateTime } from "@/lib/format";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 /**
  * Menu utilisateur du bandeau supérieur.
@@ -175,7 +162,7 @@ export function LogoutButton({
         className,
       )}
     >
-      {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+      {busy ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="logout" size="sm" />}
       {busy ? "Déconnexion…" : "Déconnexion"}
     </Button>
   );
@@ -256,11 +243,11 @@ export function UserMenu({
                     perms?.color || "bg-secondary text-muted-foreground",
                   )}
                 >
-                  <ShieldCheck className="h-3 w-3" />
+                  <AppIcon name="security" size="sm" />
                   {label}
                 </span>
                 <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                  <Building2 className="h-3 w-3" />
+                  <AppIcon name="company" size="sm" />
                   {user.agency || "Casablanca"}
                 </span>
               </div>
@@ -269,7 +256,7 @@ export function UserMenu({
 
           {user.lastLoginAt && (
             <p className="flex items-center gap-1.5 px-3 pb-2.5 text-[10.5px] text-muted-foreground">
-              <Clock className="h-3 w-3" />
+              <AppIcon name="clock" size="sm" />
               Dernière connexion · {formatDateTime(user.lastLoginAt)}
             </p>
           )}
@@ -285,7 +272,7 @@ export function UserMenu({
                 setProfileOpen(true);
               }}
             >
-              <UserCog className="mt-0.5 h-4 w-4" />
+              <AppIcon name="client-settings" size="sm" className="mt-0.5" />
               <span className="flex flex-col">
                 <span className="text-[13px] font-medium leading-tight">Mon profil</span>
                 <span className="text-[11px] text-muted-foreground">Nom, e-mail et photo</span>
@@ -299,7 +286,7 @@ export function UserMenu({
                 setPasswordOpen(true);
               }}
             >
-              <KeyRound className="mt-0.5 h-4 w-4" />
+              <AppIcon name="key" size="sm" className="mt-0.5" />
               <span className="flex flex-col">
                 <span className="text-[13px] font-medium leading-tight">Changer le mot de passe</span>
                 <span className="text-[11px] text-muted-foreground">Mot de passe actuel requis</span>
@@ -320,7 +307,7 @@ export function UserMenu({
                 void handleLogout();
               }}
             >
-              {signingOut ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogOut className="h-4 w-4" />}
+              {signingOut ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="logout" size="sm" />}
               {signingOut ? "Déconnexion…" : "Déconnexion"}
             </DropdownMenuItem>
           </div>
@@ -511,7 +498,7 @@ function ProfileDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <UserCog className="h-5 w-5" /> Mon profil
+            <AppIcon name="client-settings" size="md" /> Mon profil
           </DialogTitle>
           <DialogDescription>
             Vos informations personnelles. Le rôle et l&apos;agence sont gérés par un administrateur.
@@ -536,7 +523,7 @@ function ProfileDialog({
                   onClick={() => fileRef.current?.click()}
                   disabled={saving}
                 >
-                  <Camera className="h-3.5 w-3.5" />
+                  <AppIcon name="camera" size="sm" />
                   {pendingPhoto || hasPhoto ? "Changer" : "Ajouter une photo"}
                 </Button>
                 {(pendingPhoto || (hasPhoto && !removePhoto)) && (
@@ -551,14 +538,14 @@ function ProfileDialog({
                     }}
                     disabled={saving}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <AppIcon name="delete" size="sm" />
                     Retirer
                   </Button>
                 )}
               </div>
               {pendingPhoto && (
                 <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-success">
-                  <Check className="h-3 w-3" /> Nouvelle photo prête — enregistrez pour l&apos;appliquer.
+                  <AppIcon name="check" size="sm" /> Nouvelle photo prête — enregistrez pour l&apos;appliquer.
                 </p>
               )}
               {removePhoto && !pendingPhoto && (
@@ -638,7 +625,7 @@ function ProfileDialog({
               Annuler
             </Button>
             <Button type="submit" disabled={saving || loading} className="gap-2">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {saving ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="save" size="sm" />}
               {saving ? "Enregistrement…" : "Enregistrer"}
             </Button>
           </DialogFooter>
@@ -711,7 +698,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5" /> Changer le mot de passe
+            <AppIcon name="key" size="md" /> Changer le mot de passe
           </DialogTitle>
           <DialogDescription>
             Votre mot de passe actuel est demandé pour confirmer que c&apos;est bien vous.
@@ -741,7 +728,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
                 onClick={() => setShow((v) => !v)}
                 className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
               >
-                {show ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
+                {show ? <AppIcon name="hide" size="sm" /> : <AppIcon name="view" size="sm" />}
                 {show ? "Masquer" : "Afficher"}
               </button>
             </div>
@@ -806,7 +793,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
               Annuler
             </Button>
             <Button type="submit" disabled={saving} className="gap-2">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />}
+              {saving ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="key" size="sm" />}
               {saving ? "Modification…" : "Modifier le mot de passe"}
             </Button>
           </DialogFooter>

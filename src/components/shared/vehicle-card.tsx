@@ -2,10 +2,11 @@
 
 import { cn } from "@/lib/utils";
 import { VEHICLE_STATUS, FUEL_TYPES, TRANSMISSION_TYPES } from "@/lib/constants";
-import { Fuel, Settings2, Users, DoorOpen, Calendar } from "lucide-react";
 import { formatNumber, formatDate } from "@/lib/format";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { BrandEmblem } from "@/components/shared/brand-emblem";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 interface Vehicle {
   id: string;
@@ -100,26 +101,26 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         {/* Caractéristiques — N4 : métadonnées techniques */}
         <div className="h-meta mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5">
           <div className="flex items-center gap-1.5">
-            <Fuel className="h-3.5 w-3.5 shrink-0 text-n500" />
+            <AppIcon name="fuel" tone="neutral" size="sm" className="shrink-0" />
             <span>{FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Settings2 className="h-3.5 w-3.5 shrink-0 text-n500" />
+            <AppIcon name="settings" tone="neutral" size="sm" className="shrink-0" />
             <span>{TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission}</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <Users className="h-3.5 w-3.5 shrink-0 text-n500" />
+            <AppIcon name="clients" tone="neutral" size="sm" className="shrink-0" />
             <span className="tabular-nums">{vehicle.seats} places</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <DoorOpen className="h-3.5 w-3.5 shrink-0 text-n500" />
+            <AppIcon name="door" tone="neutral" size="sm" className="shrink-0" />
             <span className="tabular-nums">{vehicle.doors} portes</span>
           </div>
         </div>
 
         {/* Kilométrage — N4 avec valeur N3 */}
         <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-3">
-          <Calendar className="h-3.5 w-3.5 text-n500" />
+          <AppIcon name="calendar" tone="neutral" size="sm" />
           <span className="h-meta">Kilométrage :</span>
           <span className="h-data-2 tabular-nums">{formatNumber(vehicle.mileage)} km</span>
         </div>

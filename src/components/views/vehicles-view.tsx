@@ -3,34 +3,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
-import {
-  Car,
-  Plus,
-  Search,
-  Filter,
-  X,
-  Fuel,
-  Settings2,
-  Users,
-  DoorOpen,
-  Calendar,
-  ShieldCheck,
-  FileText,
-  Receipt,
-  Pencil,
-  Trash2,
-  History,
-  Wrench,
-  ChevronLeft,
-  Wallet,
-  Clock,
-  FlaskConical,
-  Camera,
-  Upload,
-  TrendingDown,
-  RefreshCw,
-  Tags,
-} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -61,6 +33,8 @@ import {
   tasrihFormValueToPayload,
 } from "@/components/views/tasrih-vehicle-form-block";
 import { TasrihVehicleInfoBlock } from "@/components/views/tasrih-vehicle-info";
+
+import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
 
 interface Vehicle {
   id: string;
@@ -277,7 +251,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             disabled={syncing}
             title="Vérifier la liaison avec le site public et purger ses caches"
           >
-            <RefreshCw className={cn("h-4 w-4", syncing && "animate-spin")} />
+            <AppIcon name="refresh" size="sm" className={cn(syncing && "animate-spin")} />
             {syncing ? "Vérification…" : "Synchro site public"}
           </Button>
           <Button
@@ -285,7 +259,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             className="gap-2"
             variant="outline"
           >
-            <Tags className="h-4 w-4" /> Tarifs & catégories
+            <AppIcon name="tags" size="sm" /> Tarifs & catégories
           </Button>
           <Button
             onClick={() => {
@@ -295,7 +269,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             className="gap-2"
             variant="brand"
           >
-            <Plus className="h-4 w-4" /> Ajouter un véhicule
+            <AppIcon name="add" size="sm" /> Ajouter un véhicule
           </Button>
         </div>
       </div>
@@ -329,7 +303,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Rechercher (immatriculation, marque, modèle)..."
               value={search}
@@ -366,7 +340,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
               onClick={() => { setSearch(""); setStatusFilter("all"); setCategoryFilter("all"); }}
               className="gap-1"
             >
-              <X className="h-3.5 w-3.5" /> Réinitialiser
+              <AppIcon name="close" size="sm" /> Réinitialiser
             </Button>
           )}
         </div>
@@ -381,7 +355,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
       ) : vehicles.length === 0 ? (
         <Card className="p-12 text-center">
-          <Car className="mx-auto mb-3 h-10 w-10 text-n400" />
+          <AppIcon name="vehicle" tone="neutral" size="xl" className="mx-auto mb-3" />
           <p className="text-sm font-medium">Aucun véhicule trouvé</p>
           <p className="mt-1 text-xs text-muted-foreground">Modifiez vos filtres ou ajoutez un nouveau véhicule</p>
         </Card>
@@ -434,7 +408,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
           <DialogContent className="max-w-md w-[95vw]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <Trash2 className="h-4 w-4 text-destructive" /> Supprimer le véhicule ?
+                <AppIcon name="delete" tone="danger" size="sm" /> Supprimer le véhicule ?
               </DialogTitle>
               <DialogDescription>
                 {vehicleToDelete.brand} {vehicleToDelete.model} · {vehicleToDelete.plate}
@@ -538,15 +512,15 @@ function VehicleDetailDialog({
           {/* Informations */}
           <TabsContent value="info" className="space-y-4">
             <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
-              <InfoTile icon={Fuel} label="Carburant" value={FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType} />
-              <InfoTile icon={Settings2} label="Boîte" value={TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission} />
-              <InfoTile icon={Users} label="Places" value={`${vehicle.seats}`} />
-              <InfoTile icon={DoorOpen} label="Portes" value={`${vehicle.doors}`} />
+              <InfoTile icon="fuel" label="Carburant" value={FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType} />
+              <InfoTile icon="settings" label="Boîte" value={TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission} />
+              <InfoTile icon="seat" label="Places" value={`${vehicle.seats}`} />
+              <InfoTile icon="door" label="Portes" value={`${vehicle.doors}`} />
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <InfoTile icon={Calendar} label="Kilométrage" value={`${formatNumber(vehicle.mileage)} km`} />
-              <InfoTile icon={Car} label="Couleur" value={vehicle.color || "—"} />
-              <InfoTile icon={FileText} label="VIN" value={vehicle.vin || "—"} />
+              <InfoTile icon="mileage" label="Kilométrage" value={`${formatNumber(vehicle.mileage)} km`} />
+              <InfoTile icon="vehicle" label="Couleur" value={vehicle.color || "—"} />
+              <InfoTile icon="document" label="VIN" value={vehicle.vin || "—"} />
             </div>
 
             {/* Bloc Tasrih-Saeq (phase 2) : plaque portail, complétude,
@@ -589,7 +563,7 @@ function VehicleDetailDialog({
             {vehicle.purchaseDate && (
               <div className="flex items-center justify-between rounded-lg border border-border p-3 text-sm">
                 <div className="flex items-center gap-2">
-                  <Receipt className="h-4 w-4 text-n500" />
+                  <AppIcon name="receipt" tone="neutral" size="sm" />
                   <span className="h-meta">Achat</span>
                 </div>
                 <div className="text-right">
@@ -602,9 +576,9 @@ function VehicleDetailDialog({
 
           {/* Documents */}
           <TabsContent value="documents" className="space-y-2">
-            <DocumentTile icon={ShieldCheck} label="Assurance auto" date={vehicle.insuranceExpiry} />
-            <DocumentTile icon={FileText} label="Visite technique (CTM)" date={vehicle.technicalInspection} critical />
-            <DocumentTile icon={Receipt} label="Vignette annuelle" date={vehicle.vignetteExpiry} />
+            <DocumentTile icon="security" label="Assurance auto" date={vehicle.insuranceExpiry} />
+            <DocumentTile icon="checklist-done" label="Visite technique (CTM)" date={vehicle.technicalInspection} critical />
+            <DocumentTile icon="receipt" label="Vignette annuelle" date={vehicle.vignetteExpiry} />
           </TabsContent>
 
           {/* Historique */}
@@ -620,25 +594,25 @@ function VehicleDetailDialog({
               <HistoryStat
                 label="Locations totales"
                 value={String(vehicle.reservations?.length || 0)}
-                icon={Calendar}
+                icon="calendar"
                 tone="neutral"
               />
               <HistoryStat
                 label="Revenus générés"
                 value={formatMAD((vehicle.reservations || []).reduce((s: number, r: any) => s + (r.status === "completed" || r.status === "active" ? r.totalTTC : 0), 0))}
-                icon={Wallet}
+                icon="wallet"
                 tone="success"
               />
               <HistoryStat
                 label="Jours loués"
                 value={String((vehicle.reservations || []).reduce((s: number, r: any) => s + (r.days || 0), 0))}
-                icon={Clock}
+                icon="clock"
                 tone="info"
               />
               <HistoryStat
                 label="Maintenances"
                 value={String(vehicle.maintenanceRecords?.length || 0)}
-                icon={Wrench}
+                icon="maintenance"
                 tone="warning"
               />
             </div>
@@ -646,7 +620,7 @@ function VehicleDetailDialog({
             {/* Historique des locations */}
             <div>
               <h4 className="mb-2 flex items-center gap-2 text-sm font-medium">
-                <Calendar className="h-4 w-4" /> Historique des locations ({vehicle.reservations?.length || 0})
+                <AppIcon name="calendar" size="sm" /> Historique des locations ({vehicle.reservations?.length || 0})
               </h4>
               {vehicle.reservations?.length ? (
                 <PeekList items={vehicle.reservations}>
@@ -686,7 +660,7 @@ function VehicleDetailDialog({
             {/* Historique maintenance complet */}
             <div>
               <h4 className="mb-2 flex items-center gap-2 text-sm font-medium">
-                <Wrench className="h-4 w-4" /> Historique maintenance ({vehicle.maintenanceRecords?.length || 0})
+                <AppIcon name="maintenance" size="sm" /> Historique maintenance ({vehicle.maintenanceRecords?.length || 0})
               </h4>
               {vehicle.maintenanceRecords?.length ? (
                 <PeekList items={vehicle.maintenanceRecords}>
@@ -733,7 +707,7 @@ function VehicleDetailDialog({
             {vehicle.hasAdBlue && (
               <div className="rounded-lg border-2 border-info/25 bg-info/10 p-4">
                 <h4 className="h-data-2 mb-3 flex items-center gap-2 text-info">
-                  <FlaskConical className="h-4 w-4" /> Suivi AdBlue (par kilométrage)
+                  <AppIcon name="adblue" size="sm" /> Suivi AdBlue (par kilométrage)
                 </h4>
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
                   <div className="rounded-md border border-info/25 bg-card p-3 dark:border-info/30">
@@ -795,12 +769,12 @@ function VehicleDetailDialog({
             « Modifier » en action forte neutre. */}
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
-            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+            <AppIcon name="delete" size="sm" /> Supprimer
           </Button>
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <Pencil className="h-3.5 w-3.5" /> Modifier
+              <AppIcon name="edit" size="sm" /> Modifier
             </Button>
           </div>
         </DialogFooter>
@@ -809,11 +783,11 @@ function VehicleDetailDialog({
   );
 }
 
-function InfoTile({ icon: Icon, label, value }: { icon: typeof Fuel; label: string; value: string }) {
+function InfoTile({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
   return (
     <div className="rounded-lg border border-border p-3">
       <div className="h-eyebrow flex items-center gap-1.5">
-        <Icon className="h-3.5 w-3.5" />
+        <AppIcon name={icon} size="sm" />
         {label}
       </div>
       <p className="h-data-2 mt-1.5">{value}</p>
@@ -821,17 +795,13 @@ function InfoTile({ icon: Icon, label, value }: { icon: typeof Fuel; label: stri
   );
 }
 
-function DocumentTile({ icon: Icon, label, date, critical }: { icon: typeof ShieldCheck; label: string; date?: Date | string | null; critical?: boolean }) {
+function DocumentTile({ icon, label, date, critical }: { icon: AppIconName; label: string; date?: Date | string | null; critical?: boolean }) {
   const days = daysUntil(date);
   return (
     <div className="flex items-center justify-between rounded-lg border border-border p-3">
       <div className="flex items-center gap-3">
-        <div className={cn(
-          "flex h-9 w-9 items-center justify-center rounded-lg",
-          days !== null && days <= 30 ? "bg-warning-bg dark:bg-warning/10" : "bg-muted"
-        )}>
-          <Icon className={cn("h-4 w-4", days !== null && days <= 30 ? "text-warning" : "text-muted-foreground")} />
-        </div>
+        {/* Pastille de document : ton d'échéance porté par le système d'icônes. */}
+        <AppIconPill name={icon} tone={days !== null && days <= 30 ? "warning" : "neutral"} pill="sm" size="sm" />
         <div>
           <p className="h-data-2">{label}</p>
           <p className="h-meta mt-0.5 tabular-nums">
@@ -1224,7 +1194,7 @@ function VehicleFormDialog({
   );
 }
 
-function HistoryStat({ label, value, icon: Icon, tone }: { label: string; value: string; icon: typeof Calendar; tone: "neutral" | "success" | "info" | "warning" }) {
+function HistoryStat({ label, value, icon, tone }: { label: string; value: string; icon: AppIconName; tone: "neutral" | "success" | "info" | "warning" }) {
   return (
     <div className="rounded-lg border p-3">
       <div className="flex items-center justify-between gap-2">
@@ -1232,7 +1202,7 @@ function HistoryStat({ label, value, icon: Icon, tone }: { label: string; value:
           <p className="h-eyebrow">{label}</p>
           <p className="h-amount-md mt-1 truncate">{value}</p>
         </div>
-        <IconTile icon={Icon} tone={tone} />
+        <IconTile name={icon} tone={tone} />
       </div>
     </div>
   );
@@ -1329,7 +1299,7 @@ function VehiclePhotoInput({
             onClick={removePhoto}
             className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink/60 text-paper-raised"
           >
-            <X className="h-3 w-3" />
+            <AppIcon name="close" size="sm" />
           </button>
         </div>
       ) : (
@@ -1339,7 +1309,7 @@ function VehiclePhotoInput({
           aria-label="Importer une photo du véhicule"
           className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/40 hover:bg-surface-hover dark:hover:bg-muted/50"
         >
-          <Car className="h-6 w-6 text-n400" />
+          <AppIcon name="vehicle" tone="neutral" size="lg" />
         </button>
       )}
       {/* Sélecteur de fichiers : `accept="image/*"` SANS `capture` → galerie/fichiers
@@ -1354,7 +1324,7 @@ function VehiclePhotoInput({
         tabIndex={-1}
       />
       <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={openPicker} disabled={processing}>
-        <Upload className="h-3.5 w-3.5" />
+        <AppIcon name="upload" size="sm" />
         {file ? "Changer" : "Importer"}
       </Button>
     </div>
@@ -1362,15 +1332,15 @@ function VehiclePhotoInput({
 }
 
 // ============ Composant: Dépenses véhicule ============
-const EXPENSE_TYPES: Record<string, { label: string; icon: typeof Fuel }> = {
-  fuel: { label: "Carburant", icon: Fuel },
-  insurance: { label: "Assurance", icon: ShieldCheck },
-  maintenance: { label: "Maintenance", icon: Wrench },
-  repair: { label: "Réparation", icon: Wrench },
-  registration: { label: "Immatriculation", icon: FileText },
-  parking: { label: "Parking", icon: Car },
-  toll: { label: "Péage", icon: Receipt },
-  other: { label: "Autre", icon: Receipt },
+const EXPENSE_TYPES: Record<string, { label: string; icon: AppIconName }> = {
+  fuel: { label: "Carburant", icon: "fuel" },
+  insurance: { label: "Assurance", icon: "security" },
+  maintenance: { label: "Maintenance", icon: "maintenance" },
+  repair: { label: "Réparation", icon: "maintenance" },
+  registration: { label: "Immatriculation", icon: "document" },
+  parking: { label: "Parking", icon: "parking" },
+  toll: { label: "Péage", icon: "receipt" },
+  other: { label: "Autre", icon: "receipt" },
 };
 
 function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
@@ -1435,10 +1405,10 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
 
       <div className="flex items-center justify-between">
         <h4 className="flex items-center gap-2 text-sm font-medium">
-          <TrendingDown className="h-4 w-4 text-muted-foreground" /> Dépenses ({expenses.length})
+          <AppIcon name="trend-down" tone="neutral" size="sm" /> Dépenses ({expenses.length})
         </h4>
         <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5">
-          <Plus className="h-3.5 w-3.5" /> Ajouter
+          <AppIcon name="add" size="sm" /> Ajouter
         </Button>
       </div>
 
@@ -1500,7 +1470,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
             return (
               <div className="flex items-center gap-3 rounded-lg border border-border/60 p-3 hover:bg-surface-hover dark:hover:bg-muted/40">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover dark:bg-[var(--neutral-tint)]">
-                  {type && <type.icon className="h-4 w-4 text-muted-foreground" />}
+                  {type && <AppIcon name={type.icon} tone="neutral" size="sm" />}
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium">{e.title}</p>
@@ -1514,7 +1484,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
                   <p className="text-[10px] text-muted-foreground">HT {formatMAD(e.amountHT)} + TVA {formatMAD(e.tvaAmount)}</p>
                 </div>
                 <Button variant="ghost" size="icon" className="h-7 w-7 text-danger hover:bg-danger-soft" onClick={() => handleDelete(e.id)}>
-                  <Trash2 className="h-3.5 w-3.5" />
+                  <AppIcon name="delete" size="sm" />
                 </Button>
               </div>
             );
@@ -1543,7 +1513,7 @@ function CategoriesDialog({
       <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] overflow-y-auto scrollbar-thin">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Tags className="h-4 w-4" /> Tarifs & catégories
+            <AppIcon name="tags" size="sm" /> Tarifs & catégories
           </DialogTitle>
           <DialogDescription>
             Modifiez librement les tarifs de chaque catégorie (MAD HT/jour). Les véhicules sans
@@ -1660,7 +1630,7 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
             disabled={saving || vehicleCount > 0}
             title={vehicleCount > 0 ? "Déplacez les véhicules vers une autre catégorie avant de supprimer" : "Supprimer"}
           >
-            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+            <AppIcon name="delete" size="sm" /> Supprimer
           </Button>
           <Button type="submit" variant="outline" size="sm" disabled={saving}>
             {saving ? "Enregistrement…" : "Enregistrer"}
@@ -1712,7 +1682,7 @@ function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
   if (!open) {
     return (
       <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setOpen(true)}>
-        <Plus className="h-3.5 w-3.5" /> Nouvelle catégorie
+        <AppIcon name="add" size="sm" /> Nouvelle catégorie
       </Button>
     );
   }

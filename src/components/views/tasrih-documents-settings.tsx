@@ -15,13 +15,14 @@
  */
 
 import { useCallback, useEffect, useState } from "react";
-import { FileLock2, Info, Loader2, Save } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/sonner-util";
 import { useI18n } from "@/lib/i18n";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 interface DocumentSettings {
   documentRetentionDays: number | null;
@@ -97,7 +98,7 @@ export function TasrihDocumentsSettings() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <FileLock2 className="h-4 w-4 text-info" />
+          <AppIcon name="document-locked" tone="info" size="sm" />
           {ar ? "الوثائق — التخزين الآمن" : "Documents — stockage sécurisé"}
         </CardTitle>
         <CardDescription>
@@ -109,7 +110,7 @@ export function TasrihDocumentsSettings() {
       <CardContent className="space-y-4">
         {loading ? (
           <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <AppIcon name="loading" size="sm" className="animate-spin" />
             {ar ? "جاري التحميل…" : "Chargement…"}
           </p>
         ) : (
@@ -161,7 +162,7 @@ export function TasrihDocumentsSettings() {
               <Input id="tasrih-pre-declaration-note" value={preDeclarationDocNote} onChange={(e) => setPreDeclarationDocNote(e.target.value)} placeholder="Type de pièce justificative non précisé dans le guide : à vérifier avec NARSA" maxLength={500} />
             </div>
             <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
               <span>
                 {ar
                   ? "مدة الحفظ اختيارية تماماً: التطبيق لا يفرض أي مدة قانونية. الحد الأقصى للملف الموحد (2 ميغابايت) مأخوذ من دليل NARSA."
@@ -170,7 +171,7 @@ export function TasrihDocumentsSettings() {
             </p>
 
             <Button onClick={save} disabled={saving} className="gap-1.5">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {saving ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="save" size="sm" />}
               {ar ? "حفظ" : "Enregistrer"}
             </Button>
           </>

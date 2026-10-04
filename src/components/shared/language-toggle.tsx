@@ -1,9 +1,10 @@
 "use client";
 
 import { useI18n } from "@/lib/i18n";
-import { Languages } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 export function LanguageToggle() {
   const { lang, setLang } = useI18n();
@@ -16,7 +17,7 @@ export function LanguageToggle() {
       className="gap-1.5 text-xs font-medium"
       title={lang === "fr" ? "العربية" : "Français"}
     >
-      <Languages className="h-4 w-4" />
+      <AppIcon name="language" size="sm" />
       <span className="hidden sm:inline">{lang === "fr" ? "العربية" : "Français"}</span>
     </Button>
   );

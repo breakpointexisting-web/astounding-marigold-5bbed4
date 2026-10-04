@@ -2,27 +2,6 @@
 
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import {
-  LayoutDashboard,
-  Car,
-  CalendarCheck,
-  Calendar,
-  Wrench,
-  Users,
-  Menu,
-  X,
-  Search,
-  Plus,
-  Percent,
-  ChevronRight,
-  FileText,
-  Ban,
-  ShieldCheck,
-  History,
-  Gavel,
-  ShieldAlert,
-  Languages,
-} from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
@@ -46,6 +25,8 @@ import { LogoutButton, UserMenu } from "@/components/shared/user-menu";
 import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+
 type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions" | "tasrih";
 
 interface SessionUser {
@@ -60,19 +41,21 @@ interface SessionUser {
   updatedAt?: string | null;
 }
 
-const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: typeof LayoutDashboard; roles?: Role[]; groupKey: string }[] = [
-  { id: "dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard, groupKey: "nav.group.overview" },
-  { id: "vehicles", labelKey: "nav.vehicles", icon: Car, roles: ["admin", "agent"], groupKey: "nav.group.operations" },
-  { id: "reservations", labelKey: "nav.reservations", icon: CalendarCheck, roles: ["admin", "agent"], groupKey: "nav.group.operations" },
-  { id: "calendar", labelKey: "nav.calendar", icon: Calendar, roles: ["admin", "agent"], groupKey: "nav.group.operations" },
-  { id: "clients", labelKey: "nav.clients", icon: Users, groupKey: "nav.group.operations" },
-  { id: "blacklist", labelKey: "nav.blacklist", icon: Ban, roles: ["admin", "agent"], groupKey: "nav.group.operations" },
-  { id: "invoices", labelKey: "nav.invoices", icon: FileText, roles: ["admin", "comptable"], groupKey: "nav.group.finance" },
-  { id: "maintenance", labelKey: "nav.maintenance", icon: Wrench, roles: ["admin", "agent"], groupKey: "nav.group.management" },
-  { id: "infractions", labelKey: "nav.infractions", icon: Gavel, roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
-  { id: "tasrih", labelKey: "nav.tasrih", icon: ShieldAlert, roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
-  { id: "settings", labelKey: "nav.settings", icon: ShieldCheck, roles: ["admin"], groupKey: "nav.group.management" },
-  { id: "audit", labelKey: "nav.audit", icon: History, roles: ["admin"], groupKey: "nav.group.management" },
+// Une section = un nom d'icône sémantique (cf. icon-registry.ts).
+// Aucun composant d'icône n'est manipulé ici.
+const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: AppIconName; roles?: Role[]; groupKey: string }[] = [
+  { id: "dashboard", labelKey: "nav.dashboard", icon: "dashboard", groupKey: "nav.group.overview" },
+  { id: "vehicles", labelKey: "nav.vehicles", icon: "fleet", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
+  { id: "reservations", labelKey: "nav.reservations", icon: "reservation", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
+  { id: "calendar", labelKey: "nav.calendar", icon: "calendar", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
+  { id: "clients", labelKey: "nav.clients", icon: "clients", groupKey: "nav.group.operations" },
+  { id: "blacklist", labelKey: "nav.blacklist", icon: "blacklist", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
+  { id: "invoices", labelKey: "nav.invoices", icon: "invoice", roles: ["admin", "comptable"], groupKey: "nav.group.finance" },
+  { id: "maintenance", labelKey: "nav.maintenance", icon: "maintenance", roles: ["admin", "agent"], groupKey: "nav.group.management" },
+  { id: "infractions", labelKey: "nav.infractions", icon: "infraction", roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
+  { id: "tasrih", labelKey: "nav.tasrih", icon: "tasrih", roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
+  { id: "settings", labelKey: "nav.settings", icon: "settings", roles: ["admin"], groupKey: "nav.group.management" },
+  { id: "audit", labelKey: "nav.audit", icon: "audit", roles: ["admin"], groupKey: "nav.group.management" },
 ];
 
 export default function Home() {
@@ -233,7 +216,7 @@ export default function Home() {
             className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
-            <X className="h-4 w-4" />
+            <AppIcon name="close" size="sm" />
           </Button>
         </div>
 
@@ -248,7 +231,6 @@ export default function Home() {
               <div key={group} className="mb-1">
                 <p className="drawer-label pb-1.5 pt-3">{t(group)}</p>
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
-                  const Icon = item.icon;
                   const isActive = effectiveTab === item.id;
                   return (
                     <button
@@ -272,11 +254,15 @@ export default function Home() {
                           isActive ? "opacity-100" : "opacity-0"
                         )}
                       />
-                      <Icon
-                        className={cn(
-                          "h-[18px] w-[18px] shrink-0 transition-colors",
-                          isActive ? "text-brand-text" : "text-text-faint group-hover:text-text-subtitle dark:group-hover:text-brand-text"
-                        )}
+                      {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
+                      {/* Menu desktop/mobile : ton neutral au repos,
+                          brand au survol et à l'état actif. */}
+                      <AppIcon
+                        name={item.icon}
+                        size="md"
+                        tone={isActive ? "brand" : "neutral"}
+                        hoverTone="brand"
+                        className="transition-colors"
                       />
                       <span className="flex-1 truncate text-start">{t(item.labelKey)}</span>
                       {item.id === "maintenance" && alertsCount > 0 && (
@@ -304,7 +290,7 @@ export default function Home() {
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
               className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-sidebar-accent hover:text-ink"
             >
-              <Languages className="h-[18px] w-[18px] shrink-0" />
+              <AppIcon name="language" size="md" className="shrink-0" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
               <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-bold text-secondary-foreground">
                 {lang === "fr" ? "AR" : "FR"}
@@ -319,7 +305,7 @@ export default function Home() {
         {/* Bandeau réglementaire — une ligne, contexte discret */}
         <div className="space-y-3 border-t border-sidebar-border p-4">
           <p className="h-meta flex items-center gap-2">
-            <Percent className="h-3.5 w-3.5 shrink-0 text-n500" />
+            <AppIcon name="tax" tone="neutral" size="sm" className="shrink-0" />
             {t("drawer.tva_line")}
           </p>
           {/* Déconnexion toujours accessible, y compris sur mobile (le menu
@@ -340,7 +326,7 @@ export default function Home() {
             onClick={() => setSidebarOpen(true)}
             aria-label={t("nav.more")}
           >
-            <Menu className="h-5 w-5" />
+            <AppIcon name="menu" size="md" />
           </Button>
 
           {/* Titre de la page — mobile */}
@@ -349,7 +335,7 @@ export default function Home() {
           {/* Fil d'ariane discret — desktop uniquement */}
           <div className="hidden items-center gap-1.5 text-sm text-muted-foreground lg:flex">
             <span className="font-medium text-foreground/70">AHMED RED CARS</span>
-            <ChevronRight className="h-3.5 w-3.5" />
+            <AppIcon name="chevron-right" size="sm" />
             <span className="font-semibold text-foreground">{activeLabel}</span>
           </div>
 
@@ -371,7 +357,7 @@ export default function Home() {
                 onClick={() => setMobileSearchOpen(true)}
                 aria-label={t("header.open_search")}
               >
-                <Search className="h-[18px] w-[18px]" />
+                <AppIcon name="search" size="md" />
               </Button>
             )}
 
@@ -410,7 +396,7 @@ export default function Home() {
                 onClick={() => setMobileSearchOpen(false)}
                 aria-label={t("header.close_search")}
               >
-                <X className="h-5 w-5" />
+                <AppIcon name="close" size="md" />
               </Button>
             </div>
           )}
@@ -457,18 +443,18 @@ export default function Home() {
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}
-          className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand-text" : "text-text-faint")}
+          className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand-text" : "text-text-faint")}
         >
-          <LayoutDashboard className="h-5 w-5" />
+          <AppIcon name="dashboard" size="md" tone={effectiveTab === "dashboard" ? "brand" : "neutral"} hoverTone="brand" />
           <span className={cn("text-[9px]", effectiveTab === "dashboard" ? "font-semibold" : "font-medium")}>{t("nav.dashboard")}</span>
         </button>
         {perms?.canView.includes("vehicles") && (
           <button
             onClick={() => handleNavigate("vehicles")}
             aria-current={effectiveTab === "vehicles" ? "page" : undefined}
-            className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand-text" : "text-text-faint")}
+            className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand-text" : "text-text-faint")}
           >
-            <Car className="h-5 w-5" />
+            <AppIcon name="fleet" size="md" tone={effectiveTab === "vehicles" ? "brand" : "neutral"} hoverTone="brand" />
             <span className={cn("text-[9px]", effectiveTab === "vehicles" ? "font-semibold" : "font-medium")}>{t("nav.fleet")}</span>
           </button>
         )}
@@ -479,16 +465,16 @@ export default function Home() {
             aria-label={t("nav.reservations")}
             className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground"
           >
-            <Plus className="h-6 w-6" />
+            <AppIcon name="add" size="lg" tone="current" />
           </button>
         )}
         {perms?.canView.includes("reservations") && (
           <button
             onClick={() => handleNavigate("reservations")}
             aria-current={effectiveTab === "reservations" ? "page" : undefined}
-            className={cn("flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand-text" : "text-text-faint")}
+            className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand-text" : "text-text-faint")}
           >
-            <CalendarCheck className="h-5 w-5" />
+            <AppIcon name="reservation" size="md" tone={effectiveTab === "reservations" ? "brand" : "neutral"} hoverTone="brand" />
             <span className={cn("text-[9px]", effectiveTab === "reservations" ? "font-semibold" : "font-medium")}>{t("nav.reservations")}</span>
           </button>
         )}
@@ -496,9 +482,9 @@ export default function Home() {
         <button
           onClick={() => setSidebarOpen(true)}
           aria-label={t("nav.more")}
-          className="flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 text-muted-foreground transition-colors"
+          className="group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 text-muted-foreground transition-colors"
         >
-          <Menu className="h-5 w-5" />
+          <AppIcon name="menu" size="md" tone="neutral" hoverTone="brand" />
           <span className="text-[9px] font-medium">{t("nav.more")}</span>
         </button>
       </nav>

@@ -3,28 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
-import {
-  FileText,
-  Plus,
-  Search,
-  X,
-  Pencil,
-  Trash2,
-  Download,
-  ChevronRight,
-  Wallet,
-  Percent,
-  TrendingUp,
-  Clock,
-  CheckCircle2,
-  Calendar,
-  User,
-  Car,
-  Banknote,
-  FileSpreadsheet,
-  Receipt,
-  XCircle,
-} from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +18,8 @@ import { StatusBadge } from "@/components/shared/badges";
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
+
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 interface Invoice {
   id: string;
@@ -193,27 +173,27 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
         <div className="flex gap-2">
           <Button variant="outline" onClick={handleExport} className="gap-2">
-            <FileSpreadsheet className="h-4 w-4" /> Export CSV
+            <AppIcon name="spreadsheet" size="sm" /> Export CSV
           </Button>
           <Button onClick={() => setShowForm(true)} className="gap-2" variant="brand">
-            <Plus className="h-4 w-4" /> Nouvelle facture
+            <AppIcon name="add" size="sm" /> Nouvelle facture
           </Button>
         </div>
       </div>
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <StatCard label="Total HT" value={formatMAD(stats.totalHT)} icon={Wallet} tone="neutral" />
-        <StatCard label="TVA collectée" value={formatMAD(stats.totalTVA)} icon={Percent} tone="warning" />
-        <StatCard label="Total TTC" value={formatMAD(stats.totalTTC)} icon={Banknote} tone="success" />
-        <StatCard label="Impayées" value={String(stats.unpaid)} icon={Clock} tone="danger" />
+        <StatCard label="Total HT" value={formatMAD(stats.totalHT)} icon="wallet" tone="neutral" />
+        <StatCard label="TVA collectée" value={formatMAD(stats.totalTVA)} icon="tax" tone="warning" />
+        <StatCard label="Total TTC" value={formatMAD(stats.totalTTC)} icon="cash" tone="success" />
+        <StatCard label="Impayées" value={String(stats.unpaid)} icon="clock" tone="danger" />
       </div>
 
       {/* Filtres */}
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Rechercher (numéro, client, véhicule)..."
               value={search}
@@ -255,7 +235,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
       ) : invoices.length === 0 ? (
         <Card className="p-12 text-center">
-          <FileText className="mx-auto mb-3 h-10 w-10 text-n400" />
+          <AppIcon name="document" tone="neutral" size="xl" className="mx-auto mb-3" />
           <p className="text-sm font-medium">Aucune facture</p>
           <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle facture pour commencer</p>
         </Card>
@@ -287,7 +267,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
   );
 }
 
-function StatCard({ label, value, icon: Icon, tone }: { label: string; value: string; icon: typeof Wallet; tone: "neutral" | "success" | "warning" | "danger" }) {
+function StatCard({ label, value, icon, tone }: { label: string; value: string; icon: AppIconName; tone: "neutral" | "success" | "warning" | "danger" }) {
   return (
     <Card className="p-4">
       <div className="flex items-center justify-between gap-2">
@@ -295,7 +275,7 @@ function StatCard({ label, value, icon: Icon, tone }: { label: string; value: st
           <p className="h-eyebrow">{label}</p>
           <p className="h-amount-lg mt-1.5 truncate">{value}</p>
         </div>
-        <IconTile icon={Icon} tone={tone} />
+        <IconTile name={icon} tone={tone} />
       </div>
     </Card>
   );
@@ -309,7 +289,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
       <Card className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40" onClick={onClick}>
         <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
           {/* IconTile */}
-          <IconTile icon={FileText} tone={i.paymentStatus === "unpaid" ? "danger" : "neutral"} className="h-12 w-12 sm:h-12 sm:w-12" />
+          <IconTile name="invoice" tone={i.paymentStatus === "unpaid" ? "danger" : "neutral"} />
 
           {/* Infos — client d'abord, référence administrative discrète.
               Règle « 2 badges max » : statut en badge, paiement en icône. */}
@@ -321,7 +301,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
               )}
               {payStatus && (
                 <IndicatorIcon
-                  icon={payStatus.color === "tone-success" ? CheckCircle2 : payStatus.color === "tone-warning" ? Clock : XCircle}
+                  name={payStatus.color === "tone-success" ? "success" : payStatus.color === "tone-warning" ? "clock" : "error"}
                   label={`Paiement : ${payStatus.label}`}
                   tone={payStatus.color.replace("tone-", "") as never}
                 />
@@ -329,7 +309,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
             </div>
             <p className="h-ref mt-1">{i.number}</p>
             <p className="h-meta mt-0.5 flex flex-wrap items-center gap-x-2">
-              <Calendar className="h-3 w-3 shrink-0 text-n500" />
+              <AppIcon name="calendar" tone="neutral" size="sm" className="shrink-0" />
               <span className="tabular-nums">{formatDate(i.issueDate)}</span>
               {i.dueDate && (<><span className="text-n400 hidden sm:inline">·</span><span className="tabular-nums">Échéance {formatDate(i.dueDate)}</span></>)}
               {i.vehicleLabel && (<><span className="text-n400 hidden sm:inline">·</span><span className="truncate">{i.vehicleLabel}</span></>)}
@@ -341,7 +321,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
             <p className="h-amount-md sm:h-amount-lg">{formatMAD(i.totalTTC)}</p>
             <p className="h-ref mt-0.5 hidden sm:block">HT {formatMAD(i.subtotalHT)} + TVA {formatMAD(i.tvaAmount)}</p>
           </div>
-          <ChevronRight className="h-4 w-4 shrink-0 text-n500" />
+          <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
         </CardContent>
       </Card>
     </motion.div>
@@ -394,7 +374,7 @@ function InvoiceDetailDialog({
         {/* Client */}
         <Card className="p-4">
           <div className="h-eyebrow flex items-center gap-1.5">
-            <User className="h-3.5 w-3.5" /> Client facturé
+            <AppIcon name="client" size="sm" /> Client facturé
           </div>
           <div className="mt-2 grid grid-cols-2 gap-3">
             <div>
@@ -420,7 +400,7 @@ function InvoiceDetailDialog({
             {i.vehicleLabel && (
               <Card className="p-4">
                 <div className="h-eyebrow flex items-center gap-1.5">
-                  <Car className="h-3.5 w-3.5" /> Véhicule
+                  <AppIcon name="vehicle" size="sm" /> Véhicule
                 </div>
                 <p className="h-data-2 mt-2">{i.vehicleLabel}</p>
               </Card>
@@ -428,7 +408,7 @@ function InvoiceDetailDialog({
             {i.startDate && (
               <Card className="p-4">
                 <div className="h-eyebrow flex items-center gap-1.5">
-                  <Calendar className="h-3.5 w-3.5" /> Période
+                  <AppIcon name="calendar" size="sm" /> Période
                 </div>
                 <p className="h-data-2 mt-2 tabular-nums">
                   {formatDate(i.startDate)} → {formatDate(i.endDate)}
@@ -466,7 +446,7 @@ function InvoiceDetailDialog({
             </div>
             <div className="flex justify-between text-sm">
               <span className="h-meta flex items-center gap-1">
-                <Percent className="h-3 w-3" /> TVA ({(i.tvaRate * 100).toFixed(0)}%)
+                <AppIcon name="tax" size="sm" /> TVA ({(i.tvaRate * 100).toFixed(0)}%)
               </span>
               <span className="h-amount-sm">{formatMAD(i.tvaAmount)}</span>
             </div>
@@ -496,7 +476,7 @@ function InvoiceDetailDialog({
             className="gap-1.5"
             onClick={() => window.open(`/api/invoices/${i.id}/pdf`, "_blank")}
           >
-            <Download className="h-3.5 w-3.5" /> Facture PDF
+            <AppIcon name="download" size="sm" /> Facture PDF
           </Button>
           {i.paidAmount > 0 && (
             <Button
@@ -505,17 +485,17 @@ function InvoiceDetailDialog({
               className="gap-1.5 border-success/30 text-success hover:bg-success/10"
               onClick={() => window.open(`/api/invoices/${i.id}/receipt`, "_blank")}
             >
-              <Receipt className="h-3.5 w-3.5" /> Quittance
+              <AppIcon name="receipt" size="sm" /> Quittance
             </Button>
           )}
           {i.paymentStatus !== "paid" && i.status !== "cancelled" && (
             <Button size="sm" className="gap-1.5 bg-success hover:bg-success" onClick={onMarkPaid}>
-              <CheckCircle2 className="h-3.5 w-3.5" /> Marquer payée
+              <AppIcon name="success" size="sm" /> Marquer payée
             </Button>
           )}
           {i.status !== "cancelled" && (
             <Button size="sm" variant="destructive-outline" className="gap-1.5" onClick={onCancel}>
-              <X className="h-3.5 w-3.5" /> Annuler facture
+              <AppIcon name="close" size="sm" /> Annuler facture
             </Button>
           )}
         </div>
@@ -599,7 +579,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
       <DialogContent className="max-w-3xl max-h-[92vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileText className="h-5 w-5 text-primary" /> Nouvelle facture
+            <AppIcon name="document" tone="brand" size="md" /> Nouvelle facture
           </DialogTitle>
           <DialogDescription>
             Numérotation automatique FACT-2026-XXXX · TVA 20% appliquée automatiquement
@@ -632,7 +612,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold">Lignes de facturation</h3>
               <Button type="button" size="sm" variant="outline" className="gap-1.5 text-xs" onClick={addLine}>
-                <Plus className="h-3.5 w-3.5" /> Ajouter ligne
+                <AppIcon name="add" size="sm" /> Ajouter ligne
               </Button>
             </div>
             <div className="space-y-2">
@@ -674,7 +654,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                   <div className="flex items-end justify-end sm:col-span-1 sm:justify-center">
                     {lines.length > 1 && (
                       <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-danger hover:bg-danger-soft" onClick={() => removeLine(idx)}>
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <AppIcon name="delete" size="sm" />
                       </Button>
                     )}
                   </div>
@@ -692,7 +672,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
               </div>
               <div className="flex justify-between">
                 <span className="flex items-center gap-1 text-muted-foreground">
-                  <Percent className="h-3 w-3" /> TVA 20%
+                  <AppIcon name="tax" size="sm" /> TVA 20%
                 </span>
                 <span className="font-medium">{formatMAD(tvaAmount)}</span>
               </div>

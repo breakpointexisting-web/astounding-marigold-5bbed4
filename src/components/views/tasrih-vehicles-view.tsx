@@ -19,18 +19,6 @@
  */
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import {
-  Search,
-  ShieldAlert,
-  ExternalLink,
-  Loader2,
-  Info,
-  Download,
-  FileSpreadsheet,
-  CheckCircle2,
-  AlertTriangle,
-  X,
-} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -51,6 +39,7 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/sonner-util";
+import { AppIcon } from "@/components/shared/app-icon";
 import {
   TASRIH_CONTRACT_TYPE_LABELS,
   TASRIH_CONTRACT_TYPE_LABELS_AR,
@@ -304,7 +293,7 @@ export function TasrihVehiclesView() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="flex items-center gap-2 text-xl font-semibold">
-            <ShieldAlert className="h-5 w-5 text-info" />
+            <AppIcon name="attention" tone="info" size="md" />
             {ar ? "مركبات Tasrih" : "Véhicules Tasrih"}
           </h2>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -318,13 +307,13 @@ export function TasrihVehiclesView() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <ExternalLink className="mr-1.5 h-4 w-4" />
+              <AppIcon name="external-link" size="sm" className="mr-1.5" />
               {ar ? "فتح البوابة" : "Ouvrir le portail"}
             </a>
           </Button>
           {data?.canExport && (
             <Button onClick={openExport} className="w-full gap-2 sm:w-auto" variant="brand">
-              <FileSpreadsheet className="h-4 w-4" />
+              <AppIcon name="spreadsheet" size="sm" />
               {ar ? "تصدير Excel" : "Exporter Excel"}
             </Button>
           )}
@@ -333,7 +322,7 @@ export function TasrihVehiclesView() {
 
       {/* Avertissement : formats de plaque actuels = données de test */}
       <p className="flex items-start gap-2 rounded-lg border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-3 text-xs text-warning">
-        <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+        <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
           {" "}
@@ -388,7 +377,7 @@ export function TasrihVehiclesView() {
 
       {/* Recherche */}
       <div className="relative">
-        <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
         <Input
           className="ps-9"
           placeholder={
@@ -402,7 +391,7 @@ export function TasrihVehiclesView() {
       {/* Liste */}
       {loading && (
         <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> {ar ? "جار التحميل…" : "Chargement…"}
+          <AppIcon name="loading" size="sm" className="animate-spin" /> {ar ? "جار التحميل…" : "Chargement…"}
         </div>
       )}
       {!loading && items.length === 0 && (
@@ -481,7 +470,7 @@ export function TasrihVehiclesView() {
                             setReason(v.tasrihRejectReason || "");
                           }}
                         >
-                          <ShieldAlert className="h-3.5 w-3.5" />
+                          <AppIcon name="attention" size="sm" />
                           {ar ? "تغيير الحالة" : "Statut"}
                         </Button>
                       ) : (
@@ -535,7 +524,7 @@ export function TasrihVehiclesView() {
                         setReason(v.tasrihRejectReason || "");
                       }}
                     >
-                      <ShieldAlert className="h-3.5 w-3.5" />
+                      <AppIcon name="attention" size="sm" />
                       {ar ? "تغيير الحالة (يدويًا)" : "Changer le statut (manuel)"}
                     </Button>
                   )}
@@ -565,7 +554,7 @@ export function TasrihVehiclesView() {
           </DialogHeader>
           <div className="space-y-3">
             <p className="flex items-start gap-1.5 rounded-lg bg-muted/60 p-2.5 text-xs text-muted-foreground">
-              <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+              <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
               <span>
                 {ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.
                 {" "}
@@ -610,7 +599,7 @@ export function TasrihVehiclesView() {
                 {ar ? "إلغاء" : "Annuler"}
               </Button>
               <Button onClick={confirmStatus} disabled={busy}>
-                {busy && <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />}
+                {busy && <AppIcon name="loading" size="sm" className="mr-1.5 animate-spin" />}
                 {ar ? "تأكيد" : "Confirmer"}
               </Button>
             </div>
@@ -623,7 +612,7 @@ export function TasrihVehiclesView() {
         <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto scrollbar-thin">
           <DialogHeader className="text-start">
             <DialogTitle className="flex items-center gap-2">
-              <FileSpreadsheet className="h-5 w-5 text-success" />
+              <AppIcon name="spreadsheet" tone="success" size="md" />
               {ar ? "تصدير Excel — تقرير قبل التصدير" : "Export Excel — rapport avant export"}
             </DialogTitle>
             <DialogDescription>
@@ -636,7 +625,7 @@ export function TasrihVehiclesView() {
             {/* Périmètre : véhicules affichés (filtres et recherche actifs) */}
             {(statusFilter !== "all" || completenessFilter !== "all" || search.trim()) && (
               <p className="flex items-start gap-1.5 rounded-md bg-muted/60 p-2.5 text-[11px] text-muted-foreground">
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
                 <span>
                   {ar
                     ? `التقرير يشمل المركبات المعروضة فقط (${items.length}) — أزل عوامل التصفية لعرض الكل.`
@@ -648,7 +637,7 @@ export function TasrihVehiclesView() {
             {/* Véhicules exportables (sélection modifiable, complets par défaut) */}
             <div className="space-y-2">
               <p className="flex items-center gap-2 text-sm font-medium">
-                <CheckCircle2 className="h-4 w-4 text-success" />
+                <AppIcon name="success" tone="success" size="sm" />
                 {ar ? "مركبات قابلة للتصدير" : "Véhicules exportables"}
                 <span className="rounded-full bg-success/15 px-2 text-xs text-success tabular-nums">
                   {exportable.length}
@@ -701,7 +690,7 @@ export function TasrihVehiclesView() {
                     className="text-xs"
                     onClick={() => setSelected(new Set())}
                   >
-                    <X className="mr-1 h-3 w-3" />
+                    <AppIcon name="close" size="sm" className="mr-1" />
                     {ar ? "إلغاء التحديد" : "Tout désélectionner"}
                   </Button>
                 </div>
@@ -712,7 +701,7 @@ export function TasrihVehiclesView() {
             {excluded.length > 0 && (
               <div className="space-y-2">
                 <p className="flex items-center gap-2 text-sm font-medium">
-                  <AlertTriangle className="h-4 w-4 text-warning" />
+                  <AppIcon name="warning" tone="warning" size="sm" />
                   {ar ? "مركبات مستبعدة" : "Véhicules exclus"}
                   <span className="rounded-full bg-warning-bg dark:bg-warning/15 px-2 text-xs text-warning tabular-nums">
                     {excluded.length}
@@ -753,9 +742,9 @@ export function TasrihVehiclesView() {
                 disabled={exporting || selected.size === 0}
               >
                 {exporting ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <AppIcon name="loading" size="sm" className="animate-spin" />
                 ) : (
-                  <Download className="h-4 w-4" />
+                  <AppIcon name="download" size="sm" />
                 )}
                 {ar
                   ? `تصدير (${selected.size})`
@@ -782,7 +771,7 @@ function CompletenessBadge({
   if (item.completeness.complete) {
     return (
       <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
-        <CheckCircle2 className="h-3.5 w-3.5" />
+        <AppIcon name="success" size="sm" />
         {ar ? "مكتمل" : "Complet"}
       </span>
     );
@@ -795,7 +784,7 @@ function CompletenessBadge({
       className="inline-flex w-fit items-start gap-1.5 rounded-full bg-warning-bg dark:bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning"
       title={fields}
     >
-      <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+      <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
       <span className="max-w-[16rem] truncate">{fields}</span>
     </span>
   );

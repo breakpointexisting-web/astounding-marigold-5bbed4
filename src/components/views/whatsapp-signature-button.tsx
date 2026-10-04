@@ -15,12 +15,13 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Loader2, Link2, CheckCircle2 } from "lucide-react";
 import { toast } from "@/lib/sonner-util";
 import { useI18n } from "@/lib/i18n";
 import { toWhatsAppPhone } from "@/lib/phone";
 import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 /** Icône WhatsApp (lucide ne fournit plus d'icônes de marques). */
 function WhatsAppIcon({ className }: { className?: string }) {
@@ -67,7 +68,7 @@ export function WhatsAppSignatureActions({
           className
         )}
       >
-        <CheckCircle2 className="h-3.5 w-3.5" />
+        <AppIcon name="success" size="sm" />
         {t("wa.signed_on")} {formatDate(signedAt)}
       </span>
     );
@@ -162,7 +163,7 @@ export function WhatsAppSignatureActions({
       >
         {openingWa ? (
           <>
-            <Loader2 className="h-4 w-4 animate-spin" /> {t("wa.opening")}
+            <AppIcon name="loading" size="sm" className="animate-spin" /> {t("wa.opening")}
           </>
         ) : (
           <>
@@ -180,9 +181,9 @@ export function WhatsAppSignatureActions({
         className={cn("min-h-11 gap-1.5", className)}
       >
         {copying ? (
-          <Loader2 className="h-4 w-4 animate-spin" />
+          <AppIcon name="loading" size="sm" className="animate-spin" />
         ) : (
-          <Link2 className="h-4 w-4" />
+          <AppIcon name="link" size="sm" />
         )}
         {t("wa.copy")}
       </Button>

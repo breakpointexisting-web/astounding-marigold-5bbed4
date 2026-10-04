@@ -87,15 +87,15 @@ export const MAINTENANCE_STATUS = {
 // L'urgence (retard, échéance) reste portée par la pastille d'échéance,
 // jamais par le type.
 export const MAINTENANCE_TYPES = {
-  oil_change: { label: "Vidange", icon: "Droplet", family: "service" },
-  adblue: { label: "AdBlue", icon: "FlaskConical", family: "service" },
-  tires: { label: "Pneus", icon: "Disc", family: "mechanical" },
-  brakes: { label: "Freinage", icon: "Disc3", family: "mechanical" },
-  technical_inspection: { label: "Visite technique", icon: "ClipboardCheck", family: "admin" },
-  insurance_renewal: { label: "Assurance", icon: "ShieldCheck", family: "admin" },
-  vignette: { label: "Vignette", icon: "Receipt", family: "admin" },
-  repair: { label: "Réparation", icon: "Wrench", family: "mechanical" },
-  other: { label: "Autre", icon: "Settings", family: "mechanical" },
+  oil_change: { label: "Vidange", icon: "fluid", family: "service" },
+  adblue: { label: "AdBlue", icon: "adblue", family: "service" },
+  tires: { label: "Pneus", icon: "tyre", family: "mechanical" },
+  brakes: { label: "Freinage", icon: "brakes", family: "mechanical" },
+  technical_inspection: { label: "Visite technique", icon: "checklist-done", family: "admin" },
+  insurance_renewal: { label: "Assurance", icon: "security", family: "admin" },
+  vignette: { label: "Vignette", icon: "receipt", family: "admin" },
+  repair: { label: "Réparation", icon: "maintenance", family: "mechanical" },
+  other: { label: "Autre", icon: "settings", family: "mechanical" },
 } as const;
 
 export type MaintenanceFamily = (typeof MAINTENANCE_TYPES)[keyof typeof MAINTENANCE_TYPES]["family"];

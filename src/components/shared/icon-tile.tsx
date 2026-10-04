@@ -1,14 +1,20 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
+import type { IconTone } from "@/lib/icon-tokens";
 
 /* ============================================================
    Tons sémantiques partagés — une seule grammaire pour les
    badges (StatusBadge), les pastilles d'icône (IndicatorIcon)
    et les tuiles (IconTile).
+
+   ⚠️ Les couleurs ne vivent QUE dans src/lib/icon-tokens.ts.
+   `StatusTone` reste le vocabulaire historique des badges ; les
+   icônes, elles, sont normalisées vers les 6 tons officiels par
+   `resolveTone()`.
    ============================================================ */
 
 export type StatusTone =
@@ -24,26 +30,22 @@ export type StatusTone =
   | "brand";
 
 /* ============================================================
-   ICON TILE — carré arrondi 40 px, fond teinté de la couleur
-   sémantique, icône 20 px de la couleur correspondante.
+   ICON TILE — pastille arrondie 36–40 px, fond teinté du ton
+   sémantique, icône 20 px en currentColor.
    À utiliser pour les KPI, les sections, les alertes et les
-   actions (styles .icon-tile-* dans globals.css).
+   actions. Délègue entièrement à <AppIconPill />.
    ============================================================ */
 
 export function IconTile({
-  icon: Icon,
+  name,
   tone = "neutral",
   className,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
-  tone?: StatusTone;
+  name: AppIconName;
+  tone?: StatusTone | IconTone;
   className?: string;
 }) {
-  return (
-    <span className={cn("icon-tile", `icon-tile-tone-${tone}`, className)} aria-hidden="true">
-      <Icon />
-    </span>
-  );
+  return <AppIconPill name={name} tone={tone} pill="lg" className={className} />;
 }
 
 /* ============================================================
@@ -54,26 +56,17 @@ export function IconTile({
    ============================================================ */
 
 export function IndicatorIcon({
-  icon: Icon,
+  name,
   label,
   tone = "neutral",
   className,
 }: {
-  icon: React.ComponentType<{ className?: string }>;
+  name: AppIconName;
   label: string;
-  tone?: StatusTone;
+  tone?: StatusTone | IconTone;
   className?: string;
 }) {
-  return (
-    <span
-      className={cn("indicator-dot", `indicator-tone-${tone}`, className)}
-      role="img"
-      aria-label={label}
-      title={label}
-    >
-      <Icon />
-    </span>
-  );
+  return <AppIcon name={name} tone={tone} size="sm" label={label} className={className} />;
 }
 
 /* ============================================================
@@ -120,7 +113,7 @@ export function PeekList<T>({
           aria-expanded={expanded}
         >
           {expanded ? "Réduire" : `Voir tout (${items.length})`}
-          <ChevronRight className={cn("h-3 w-3 transition-transform", expanded && "rotate-90")} />
+          <AppIcon name="chevron-right" size="sm" className={cn("transition-transform", expanded && "rotate-90")} />
         </Button>
       )}
     </div>

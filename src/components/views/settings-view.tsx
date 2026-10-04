@@ -2,11 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import {
-  Settings, Building2, Users, Save, Plus, Pencil, Trash2, X,
-  Mail, Phone, MapPin, FileText, Percent, ShieldCheck, ShieldAlert, UserCog,
-  Loader2, CheckCircle2, Ban, Database, Download, HardDrive,
-} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +17,8 @@ import { toast } from "@/lib/sonner-util";
 import { IconTile, PeekList } from "@/components/shared/icon-tile";
 import { TasrihLetterMapTab } from "@/components/views/tasrih-letter-map-tab";
 import { TasrihDocumentsSettings } from "@/components/views/tasrih-documents-settings";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
 // fiscal (violet). L'état « inactif » reste le seul signal rouge.
@@ -53,10 +50,10 @@ export function SettingsView() {
 
       <Tabs defaultValue="agency">
         <TabsList>
-          <TabsTrigger value="agency" className="gap-1.5"><Building2 className="h-4 w-4" /> Agence</TabsTrigger>
-          <TabsTrigger value="users" className="gap-1.5"><Users className="h-4 w-4" /> Utilisateurs</TabsTrigger>
-          <TabsTrigger value="tasrih" className="gap-1.5"><ShieldAlert className="h-4 w-4" /> Tasrih-Saeq</TabsTrigger>
-          <TabsTrigger value="backup" className="gap-1.5"><Database className="h-4 w-4" /> Sauvegardes</TabsTrigger>
+          <TabsTrigger value="agency" className="gap-1.5"><AppIcon name="company" size="sm" /> Agence</TabsTrigger>
+          <TabsTrigger value="users" className="gap-1.5"><AppIcon name="clients" size="sm" /> Utilisateurs</TabsTrigger>
+          <TabsTrigger value="tasrih" className="gap-1.5"><AppIcon name="attention" size="sm" /> Tasrih-Saeq</TabsTrigger>
+          <TabsTrigger value="backup" className="gap-1.5"><AppIcon name="database" size="sm" /> Sauvegardes</TabsTrigger>
         </TabsList>
 
         <TabsContent value="agency">
@@ -191,7 +188,7 @@ function AgencyTab() {
 
       <div className="flex justify-end">
         <Button type="submit" disabled={saving} className="gap-2">
-          {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          {saving ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="save" size="sm" />}
           {saving ? "Enregistrement..." : "Enregistrer"}
         </Button>
       </div>
@@ -239,7 +236,7 @@ function UsersTab() {
       <div className="flex items-center justify-between">
         <p className="h-subtitle">{users.length} utilisateur(s)</p>
         <Button onClick={() => { setEditingUser(null); setShowForm(true); }} className="gap-2">
-          <Plus className="h-4 w-4" /> Ajouter
+          <AppIcon name="add" size="sm" /> Ajouter
         </Button>
       </div>
 
@@ -273,13 +270,13 @@ function UsersTab() {
                 </div>
                 <div className="flex gap-1">
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleToggleActive(user)} title={user.active ? "Désactiver" : "Activer"}>
-                    {user.active ? <Ban className="h-3.5 w-3.5 text-warning" /> : <CheckCircle2 className="h-3.5 w-3.5 text-success" />}
+                    {user.active ? <AppIcon name="blacklist" tone="warning" size="sm" /> : <AppIcon name="success" tone="success" size="sm" />}
                   </Button>
                   <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingUser(user); setShowForm(true); }}>
-                    <Pencil className="h-3.5 w-3.5" />
+                    <AppIcon name="edit" size="sm" />
                   </Button>
                   <Button variant="ghost" size="icon" className="h-8 w-8 text-danger hover:bg-danger-soft" onClick={() => handleDelete(user.id)}>
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <AppIcon name="delete" size="sm" />
                   </Button>
                 </div>
               </CardContent>
@@ -329,7 +326,7 @@ function UserFormDialog({ user, onClose, onSaved }: { user: UserItem | null; onC
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2"><UserCog className="h-5 w-5" /> {isEdit ? "Modifier l'utilisateur" : "Nouvel utilisateur"}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2"><AppIcon name="client-settings" size="md" /> {isEdit ? "Modifier l'utilisateur" : "Nouvel utilisateur"}</DialogTitle>
           <DialogDescription>{isEdit ? "Modifiez les informations" : "Créez un nouveau compte"}</DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -365,7 +362,7 @@ function UserFormDialog({ user, onClose, onSaved }: { user: UserItem | null; onC
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
             <Button type="submit" disabled={saving} className="gap-2">
-              {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+              {saving ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="save" size="sm" />}
               {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Créer"}
             </Button>
           </DialogFooter>
@@ -417,7 +414,7 @@ function BackupTab() {
         <CardHeader className="flex flex-col items-start gap-3 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info/10">
-              <Database className="h-4 w-4 text-info" />
+              <AppIcon name="database" tone="info" size="sm" />
             </div>
             <div>
               <CardTitle className="text-base">Sauvegardes de la base de données</CardTitle>
@@ -425,7 +422,7 @@ function BackupTab() {
             </div>
           </div>
           <Button onClick={handleCreateBackup} disabled={creating} className="w-full gap-2 sm:w-auto">
-            {creating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+            {creating ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="add" size="sm" />}
             {creating ? "Sauvegarde..." : "Sauvegarder maintenant"}
           </Button>
         </CardHeader>
@@ -433,7 +430,7 @@ function BackupTab() {
           {/* Info */}
           <div className="mb-4 rounded-lg border border-warning-border dark:border-warning/25 bg-warning-bg dark:bg-warning/10 p-3">
             <div className="flex items-start gap-2">
-              <HardDrive className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+              <AppIcon name="backup" tone="warning" size="sm" className="mt-0.5 shrink-0" />
               <div className="text-xs">
                 <p className="font-medium text-warning">Recommandation</p>
                 <p className="mt-0.5 text-warning">
@@ -449,7 +446,7 @@ function BackupTab() {
             <div className="h-32 animate-pulse rounded-lg bg-muted" />
           ) : backups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
-              <Database className="mb-2 h-8 w-8 text-n400" />
+              <AppIcon name="database" tone="neutral" size="xl" className="mb-2" />
               <p className="text-sm font-medium">Aucune sauvegarde</p>
               <p className="mt-1 text-xs text-muted-foreground">Cliquez sur "Sauvegarder maintenant" pour créer la première</p>
             </div>
@@ -457,7 +454,7 @@ function BackupTab() {
             <PeekList items={backups}>
               {(backup) => (
                 <div className="flex items-center gap-3 rounded-lg border p-3 hover:bg-surface-hover dark:hover:bg-muted/40 transition-colors">
-                  <IconTile icon={Database} tone="success" />
+                  <IconTile name="database" tone="success" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium font-mono">{backup.date}</p>
                     <p className="text-xs text-muted-foreground">
@@ -470,7 +467,7 @@ function BackupTab() {
                     className="gap-1.5 text-xs"
                     onClick={() => handleDownload(backup.name)}
                   >
-                    <Download className="h-3.5 w-3.5" /> Télécharger
+                    <AppIcon name="download" size="sm" /> Télécharger
                   </Button>
                 </div>
               )}

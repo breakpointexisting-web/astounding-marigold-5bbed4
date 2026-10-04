@@ -2,25 +2,6 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import {
-  Plus,
-  Search,
-  Gauge,
-  TrafficCone,
-  SquareParking,
-  CarFront,
-  Weight,
-  FileQuestion,
-  HelpCircle,
-  FileText,
-  Calendar,
-  AlertTriangle,
-  ChevronRight,
-  ChevronLeft,
-  User,
-  Landmark,
-  ShieldAlert,
-} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,6 +25,8 @@ import { toast } from "@/lib/sonner-util";
 import { InfractionDetailDialog } from "@/components/views/infraction-detail-dialog";
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+
 type Tab =
   | "dashboard"
   | "vehicles"
@@ -57,14 +40,14 @@ type Tab =
   | "audit"
   | "infractions";
 
-const TYPE_ICONS: Record<string, typeof Gauge> = {
-  speeding: Gauge,
-  red_light: AlertTriangle,
-  parking: SquareParking,
-  accident: CarFront,
-  overload: Weight,
-  document: FileText,
-  other: HelpCircle,
+const TYPE_ICONS: Record<string, AppIconName> = {
+  speeding: "mileage",
+  red_light: "warning",
+  parking: "parking",
+  accident: "vehicle",
+  overload: "weight",
+  document: "document",
+  other: "help",
 };
 
 interface InfractionItem {
@@ -225,31 +208,31 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
         </div>
         {canCreate && (
           <Button onClick={() => setShowForm(true)} className="gap-2" variant="brand">
-            <Plus className="h-4 w-4" /> Nouvelle infraction
+            <AppIcon name="add" size="sm" /> Nouvelle infraction
           </Button>
         )}
       </div>
 
       {/* KPI (données réelles de la base, via /api/dashboard) */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <KpiCard label="À traiter" value={kpis?.toProcess} icon={ShieldAlert} tone="danger" />
-        <KpiCard label="Tasrih en attente" value={kpis?.tasrihPending} icon={FileText} tone="info" />
-        <KpiCard label="En cours" value={kpis?.inProgress} icon={TrafficCone} tone="warning" />
+        <KpiCard label="À traiter" value={kpis?.toProcess} icon="attention" tone="danger" />
+        <KpiCard label="Tasrih en attente" value={kpis?.tasrihPending} icon="document" tone="info" />
+        <KpiCard label="En cours" value={kpis?.inProgress} icon="cone" tone="warning" />
         <KpiCard
           label="Paiements en attente"
           value={kpis?.paymentPending.count}
           sub={kpis?.paymentPending ? `${formatMAD(kpis.paymentPending.remainingTotal)} restants` : undefined}
-          icon={Landmark}
+          icon="bank"
           tone="warning"
         />
-        <KpiCard label="Clôturées" value={kpis?.closed} icon={CheckIcon} tone="success" />
+        <KpiCard label="Clôturées" value={kpis?.closed} icon="check" tone="success" />
       </div>
 
       {/* Filtres */}
       <Card className="p-4">
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
           <div className="relative md:col-span-2">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Rechercher (réf., véhicule, plaque, conducteur, contrat)..."
               value={search}
@@ -338,7 +321,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
         </div>
       ) : items.length === 0 ? (
         <Card className="p-12 text-center">
-          <Gauge className="mx-auto mb-3 h-10 w-10 text-n400" />
+          <AppIcon name="mileage" tone="neutral" size="xl" className="mx-auto mb-3" />
           <p className="text-sm font-medium">Aucune infraction</p>
           <p className="mt-1 text-xs text-muted-foreground">
             {total === 0 ? "Enregistrez une contravention pour suivre son dossier" : "Aucun résultat pour ces filtres"}
@@ -360,10 +343,10 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           </p>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
-              <ChevronLeft className="h-4 w-4" /> Précédent
+              <AppIcon name="chevron-left" size="sm" /> Précédent
             </Button>
             <Button variant="outline" size="sm" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
-              Suivant <ChevronRight className="h-4 w-4" />
+              Suivant <AppIcon name="chevron-right" size="sm" />
             </Button>
           </div>
         </div>
@@ -396,25 +379,17 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   );
 }
 
-function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-  );
-}
-
 function KpiCard({
   label,
   value,
   sub,
-  icon: Icon,
+  icon,
   tone,
 }: {
   label: string;
   value?: number;
   sub?: string;
-  icon: React.ComponentType<{ className?: string }>;
+  icon: AppIconName;
   tone: "success" | "info" | "warning" | "danger";
 }) {
   return (
@@ -425,7 +400,7 @@ function KpiCard({
           <p className="h-amount-xl mt-1.5 tabular-nums">{value ?? "—"}</p>
           {sub && <p className="h-meta mt-0.5 truncate text-muted-foreground">{sub}</p>}
         </div>
-        <IconTile icon={Icon} tone={tone} />
+        <IconTile name={icon} tone={tone} />
       </div>
     </Card>
   );
@@ -442,7 +417,7 @@ function InfractionCard({
   canPay: boolean;
   onNavigate?: (tab: Tab) => void;
 }) {
-  const Icon = TYPE_ICONS[i.type] || HelpCircle;
+  const typeIcon = TYPE_ICONS[i.type] ?? "help";
   const status = INFRACTION_STATUS_LABELS[i.status as InfractionStatus] || i.status;
   const statusColor = INFRACTION_STATUS_COLORS[i.status as InfractionStatus] || "bg-muted text-muted-foreground";
   const typeLabel = INFRACTION_TYPE_LABELS[i.type as InfractionType] || i.type;
@@ -459,7 +434,7 @@ function InfractionCard({
       >
         <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
           {/* Icône type */}
-          <IconTile icon={Icon} tone="neutral" className="h-12 w-12" />
+          <IconTile name={typeIcon} tone="neutral" />
 
           {/* Infos principales */}
           <div className="min-w-0 flex-1">
@@ -471,7 +446,7 @@ function InfractionCard({
               </span>
               <span className="status-chip h-badge bg-muted text-muted-foreground">{typeLabel}</span>
               {i.driverClientId === null && open && (
-                <IndicatorIcon icon={User} label="Conducteur à identifier" tone="danger" />
+                <IndicatorIcon name="client" label="Conducteur à identifier" tone="danger" />
               )}
             </div>
 
@@ -489,7 +464,7 @@ function InfractionCard({
             </p>
 
             <p className="h-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <Calendar className="h-3 w-3 shrink-0 text-n500" />
+              <AppIcon name="calendar" tone="neutral" size="sm" className="shrink-0" />
               <span className="tabular-nums">{formatDate(i.offenseDate)}</span>
               <span className="text-n400 hidden sm:inline">·</span>
               <span className={cn("h-amount-sm", remaining > 0 ? "text-ink-soft" : "text-success")}>
@@ -524,7 +499,7 @@ function InfractionCard({
             {i.dueDate && open && days !== null && (
               <span className={cn("status-chip h-badge", urgencyClass(days))}>{urgencyLabel(days)}</span>
             )}
-            <ChevronRight className="hidden h-4 w-4 shrink-0 text-n500 sm:block" />
+            <AppIcon name="chevron-right" tone="neutral" size="sm" className="hidden shrink-0 sm:block" />
           </div>
         </div>
       </Card>

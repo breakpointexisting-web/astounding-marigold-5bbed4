@@ -3,34 +3,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
-import {
-  CalendarCheck,
-  Plus,
-  Search,
-  X,
-  Pencil,
-  Trash2,
-  User,
-  Car,
-  Calendar,
-  Wallet,
-  Percent,
-  ChevronRight,
-  Clock,
-  FileText,
-  CheckCircle2,
-  XCircle,
-  Download,
-  Printer,
-  ClipboardCheck,
-  Receipt,
-  ShieldCheck,
-  PenLine,
-  Send,
-  Loader2,
-  Sparkles,
-  ArrowDownWideNarrow,
-} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +25,8 @@ import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
 import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 interface Reservation {
   id: string;
@@ -230,7 +204,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
           className="gap-2"
           variant="brand"
         >
-          <Plus className="h-4 w-4" /> Nouvelle réservation
+          <AppIcon name="add" size="sm" /> Nouvelle réservation
         </Button>
       </div>
 
@@ -262,7 +236,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
       <Card className="p-4">
         <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <div className="relative flex-1">
-            <Search className="absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
               placeholder="Rechercher (référence, véhicule, client)..."
               value={search}
@@ -284,7 +258,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
           {/* Ordre d'affichage — « Nouvelles d'abord » par défaut */}
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
             <SelectTrigger className="w-full md:w-56">
-              <ArrowDownWideNarrow className="mr-1.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <AppIcon name="sort" tone="neutral" size="sm" className="mr-1.5 shrink-0" />
               <SelectValue placeholder="Trier" />
             </SelectTrigger>
             <SelectContent>
@@ -305,7 +279,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
         </div>
       ) : reservations.length === 0 ? (
         <Card className="p-12 text-center">
-          <CalendarCheck className="mx-auto mb-3 h-10 w-10 text-n400" />
+          <AppIcon name="reservation" tone="neutral" size="xl" className="mx-auto mb-3" />
           <p className="text-sm font-medium">Aucune réservation</p>
           <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle réservation pour commencer</p>
         </Card>
@@ -385,10 +359,10 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               <span className="plate-chip">{r.vehicle.plate}</span>
               <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
               {isNew && (
-                <IndicatorIcon icon={Sparkles} label="Nouvelle réservation (48 h)" tone="amber" />
+                <IndicatorIcon name="new" label="Nouvelle réservation (48 h)" tone="warning" />
               )}
               <IndicatorIcon
-                icon={r.paymentStatus === "paid" ? Wallet : r.paymentStatus === "partial" ? Clock : XCircle}
+                name={r.paymentStatus === "paid" ? "wallet" : r.paymentStatus === "partial" ? "clock" : "error"}
                 label={`Paiement : ${PAYMENT_STATUS[r.paymentStatus as keyof typeof PAYMENT_STATUS]?.label ?? r.paymentStatus}`}
                 tone={r.paymentStatus === "paid" ? "success" : r.paymentStatus === "partial" ? "warning" : "danger"}
               />
@@ -396,14 +370,14 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
                   (base64 ~22 Ko) est omise globalement — cf. lib/db.ts.
                   La sign route pose signedAt ⇔ clientSignature ensemble. */}
               {r.signedAt ? (
-                <IndicatorIcon icon={CheckCircle2} label="Contrat signé" tone="success" />
+                <IndicatorIcon name="success" label="Contrat signé" tone="success" />
               ) : (
-                <IndicatorIcon icon={PenLine} label="Signature attendue" tone="warning" />
+                <IndicatorIcon name="signature" label="Signature attendue" tone="warning" />
               )}
             </div>
             {/* N3 — le client, donnée principale secondaire */}
             <p className="h-data-2 mt-1 flex items-center gap-1.5 truncate">
-              <User className="h-3 w-3 shrink-0 text-n500" />
+              <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />
               <span className="truncate">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</span>
             </p>
             {/* N4/N6 — référence, période, durée */}
@@ -438,7 +412,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               title="Télécharger le contrat PDF"
               aria-label="Télécharger le contrat PDF"
             >
-              <FileText className="h-4 w-4" />
+              <AppIcon name="document" size="sm" />
             </Button>
           </div>
         </CardContent>
@@ -548,7 +522,7 @@ function ReservationDetailDialog({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <Card className="p-4">
             <div className="h-eyebrow flex items-center gap-1.5">
-              <Car className="h-3.5 w-3.5" /> Véhicule
+              <AppIcon name="vehicle" size="sm" /> Véhicule
             </div>
             <div className="mt-2 flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-muted">
@@ -566,7 +540,7 @@ function ReservationDetailDialog({
           </Card>
           <Card className="p-4">
             <div className="h-eyebrow flex items-center gap-1.5">
-              <User className="h-3.5 w-3.5" /> Client
+              <AppIcon name="client" size="sm" /> Client
             </div>
             <div className="mt-2">
               <p className="h-data-1">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
@@ -609,7 +583,7 @@ function ReservationDetailDialog({
             </div>
             <div className="flex justify-between text-sm">
               <span className="h-meta flex items-center gap-1">
-                <Percent className="h-3 w-3" /> TVA (20%)
+                <AppIcon name="tax" size="sm" /> TVA (20%)
               </span>
               <span className="h-amount-sm tabular-nums">{formatMAD(r.tvaAmount)}</span>
             </div>
@@ -638,7 +612,7 @@ function ReservationDetailDialog({
               return (
                 <div className="rounded-lg border border-border p-3">
                   <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    <FileText className="h-3.5 w-3.5" /> Options
+                    <AppIcon name="document" size="sm" /> Options
                   </p>
                   {opts.labels.length > 0 ? (
                     <ul className="mt-1 space-y-0.5 text-sm">
@@ -682,7 +656,7 @@ function ReservationDetailDialog({
             {r.checkoutNotes && (
               <div className="rounded-lg border border-border p-3">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <FileText className="h-3.5 w-3.5" /> État des lieux de départ
+                  <AppIcon name="document" size="sm" /> État des lieux de départ
                 </p>
                 <p className="mt-1 text-sm">{r.checkoutNotes}</p>
               </div>
@@ -690,7 +664,7 @@ function ReservationDetailDialog({
             {r.checkinNotes && (
               <div className="rounded-lg border border-border p-3">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <FileText className="h-3.5 w-3.5" /> État des lieux de retour
+                  <AppIcon name="document" size="sm" /> État des lieux de retour
                 </p>
                 <p className="mt-1 text-sm">{r.checkinNotes}</p>
               </div>
@@ -702,7 +676,7 @@ function ReservationDetailDialog({
         <div className="rounded-lg border border-border p-4 bg-muted/20">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <ClipboardCheck className="h-4 w-4 text-primary" /> États des lieux
+              <AppIcon name="checklist-done" tone="brand" size="sm" /> États des lieux
             </h3>
             <span className="text-xs text-muted-foreground">
               {inspections.length}/2 complétés
@@ -717,12 +691,12 @@ function ReservationDetailDialog({
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
-                  <FileText className="h-3.5 w-3.5" /> Départ (retrait)
+                  <AppIcon name="document" size="sm" /> Départ (retrait)
                 </p>
                 {checkout ? (
-                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <AppIcon name="success" tone="success" size="sm" />
                 ) : (
-                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <AppIcon name="clock" tone="neutral" size="sm" />
                 )}
               </div>
               {checkout ? (
@@ -739,7 +713,7 @@ function ReservationDetailDialog({
                       className="h-7 gap-1 text-[11px]"
                       onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkout.id}`, "_blank")}
                     >
-                      <FileText className="h-3 w-3" /> PV PDF
+                      <AppIcon name="document" size="sm" /> PV PDF
                     </Button>
                   </div>
                 </div>
@@ -752,7 +726,7 @@ function ReservationDetailDialog({
                     className="gap-1.5 w-full text-xs"
                     onClick={() => setShowInspectionForm("checkout")}
                   >
-                    <Plus className="h-3.5 w-3.5" /> Faire l'état des lieux de départ
+                    <AppIcon name="add" size="sm" /> Faire l'état des lieux de départ
                   </Button>
                   {!canCheckout && (
                     <p className="mt-1 text-[10px] text-muted-foreground">Disponible après confirmation</p>
@@ -768,12 +742,12 @@ function ReservationDetailDialog({
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
-                  <FileText className="h-3.5 w-3.5" /> Retour (restitution)
+                  <AppIcon name="document" size="sm" /> Retour (restitution)
                 </p>
                 {checkin ? (
-                  <CheckCircle2 className="h-4 w-4 text-success" />
+                  <AppIcon name="success" tone="success" size="sm" />
                 ) : (
-                  <Clock className="h-4 w-4 text-muted-foreground" />
+                  <AppIcon name="clock" tone="neutral" size="sm" />
                 )}
               </div>
               {checkin ? (
@@ -790,7 +764,7 @@ function ReservationDetailDialog({
                       className="h-7 gap-1 text-[11px]"
                       onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkin.id}`, "_blank")}
                     >
-                      <FileText className="h-3 w-3" /> PV PDF
+                      <AppIcon name="document" size="sm" /> PV PDF
                     </Button>
                   </div>
                 </div>
@@ -803,7 +777,7 @@ function ReservationDetailDialog({
                     className="gap-1.5 w-full text-xs"
                     onClick={() => setShowInspectionForm("checkin")}
                   >
-                    <Plus className="h-3.5 w-3.5" /> Faire l'état des lieux de retour
+                    <AppIcon name="add" size="sm" /> Faire l'état des lieux de retour
                   </Button>
                   {!canCheckin && (
                     <p className="mt-1 text-[10px] text-muted-foreground">Disponible quand la location est active</p>
@@ -818,22 +792,22 @@ function ReservationDetailDialog({
         <div className="flex flex-wrap gap-2">
           {r.status === "pending" && (
             <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("confirmed")}>
-              <CheckCircle2 className="h-3.5 w-3.5" /> Confirmer
+              <AppIcon name="success" size="sm" /> Confirmer
             </Button>
           )}
           {r.status === "confirmed" && (
             <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("active")}>
-              <CheckCircle2 className="h-3.5 w-3.5" /> Démarrer la location
+              <AppIcon name="success" size="sm" /> Démarrer la location
             </Button>
           )}
           {r.status === "active" && (
             <Button size="sm" className="gap-1.5 bg-success hover:bg-success" onClick={() => onStatusChange("completed")}>
-              <CheckCircle2 className="h-3.5 w-3.5" /> Clôturer la location
+              <AppIcon name="success" size="sm" /> Clôturer la location
             </Button>
           )}
           {["pending", "confirmed"].includes(r.status) && (
             <Button size="sm" variant="destructive-outline" className="gap-1.5" onClick={() => onStatusChange("cancelled")}>
-              <XCircle className="h-3.5 w-3.5" /> Annuler
+              <AppIcon name="error" size="sm" /> Annuler
             </Button>
           )}
           {/* Contrat PDF */}
@@ -843,7 +817,7 @@ function ReservationDetailDialog({
             className="gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
             onClick={() => window.open(`/api/reservations/${r.id}/contract`, "_blank")}
           >
-            <FileText className="h-3.5 w-3.5" /> Contrat PDF
+            <AppIcon name="document" size="sm" /> Contrat PDF
           </Button>
           {/* Signature électronique du contrat (badge basé sur signedAt, qui
               est dans le payload ; clientSignature est omise globalement) */}
@@ -860,11 +834,11 @@ function ReservationDetailDialog({
           >
             {r.signedAt ? (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5" /> Signé
+                <AppIcon name="success" size="sm" /> Signé
               </>
             ) : (
               <>
-                <PenLine className="h-3.5 w-3.5" /> Faire signer
+                <AppIcon name="signature" size="sm" /> Faire signer
               </>
             )}
           </Button>
@@ -878,11 +852,11 @@ function ReservationDetailDialog({
           >
             {sendingLink ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" /> Envoi en cours…
+                <AppIcon name="loading" size="sm" className="animate-spin" /> Envoi en cours…
               </>
             ) : (
               <>
-                <Send className="h-3.5 w-3.5" /> Envoyer le lien
+                <AppIcon name="send" size="sm" /> Envoyer le lien
               </>
             )}
           </Button>
@@ -914,7 +888,7 @@ function ReservationDetailDialog({
               }
             }}
           >
-            <Receipt className="h-3.5 w-3.5" /> Générer facture
+            <AppIcon name="receipt" size="sm" /> Générer facture
           </Button>
           {/* Reçu de caution (prise) */}
           {r.depositAmount > 0 && (
@@ -924,7 +898,7 @@ function ReservationDetailDialog({
               className="gap-1.5 border-warning-border text-warning hover:bg-warning-bg dark:border-warning/30 dark:hover:bg-warning/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
             >
-              <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (prise)
+              <AppIcon name="security" size="sm" /> Reçu caution (prise)
             </Button>
           )}
           {/* Reçu de caution (restitution) */}
@@ -935,7 +909,7 @@ function ReservationDetailDialog({
               className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
             >
-              <ShieldCheck className="h-3.5 w-3.5" /> Reçu caution (retour)
+              <AppIcon name="security" size="sm" /> Reçu caution (retour)
             </Button>
           )}
         </div>
@@ -951,12 +925,12 @@ function ReservationDetailDialog({
             par écran, et jamais deux boutons rouges côte à côte. */}
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
-            <Trash2 className="h-3.5 w-3.5" /> Supprimer
+            <AppIcon name="delete" size="sm" /> Supprimer
           </Button>
           <div className="flex gap-2">
             <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <Pencil className="h-3.5 w-3.5" /> Modifier
+              <AppIcon name="edit" size="sm" /> Modifier
             </Button>
           </div>
         </DialogFooter>
@@ -1182,7 +1156,7 @@ function ReservationFormDialog({
             <Card className="bg-gradient-primary-soft dark:bg-accent/30">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Wallet className="h-3.5 w-3.5" /> Aperçu tarification (calculé)
+                  <AppIcon name="wallet" size="sm" /> Aperçu tarification (calculé)
                 </div>
                 <div className="mt-2 space-y-1.5 text-sm">
                   <div className="flex justify-between">
@@ -1195,7 +1169,7 @@ function ReservationFormDialog({
                   </div>
                   <div className="flex justify-between">
                     <span className="flex items-center gap-1 text-muted-foreground">
-                      <Percent className="h-3 w-3" /> TVA 20%
+                      <AppIcon name="tax" size="sm" /> TVA 20%
                     </span>
                     <span className="font-medium">{formatMAD(preview.tvaAmount)}</span>
                   </div>

@@ -1,21 +1,6 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import {
-  Car,
-  FileText,
-  User,
-  FileCheck2,
-  ExternalLink,
-  Landmark,
-  ClipboardList,
-  CheckCircle2,
-  XCircle,
-  History as HistoryIcon,
-  Gauge,
-  AlertTriangle,
-  Pencil,
-} from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,6 +25,8 @@ import {
 } from "@/lib/infractions";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
 import { toast } from "@/lib/sonner-util";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 type Tab =
   | "dashboard"
@@ -290,7 +277,7 @@ export function InfractionDetailDialog({
           {!data.reservationId && contractState && (
             <Card className="border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/5 p-4">
               <div className="flex items-start gap-2">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                <AppIcon name="warning" tone="warning" size="sm" className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
                   <p className="h-data-1">Correspondance à confirmer</p>
                   <p className="h-meta mt-1 text-muted-foreground">
@@ -329,7 +316,7 @@ export function InfractionDetailDialog({
                           if (r) toast.success("Contrat rattaché");
                         }}
                       >
-                        <FileCheck2 className="mr-1.5 h-3.5 w-3.5" /> Confirmer le contrat
+                        <AppIcon name="document-signed" size="sm" className="mr-1.5" /> Confirmer le contrat
                       </Button>
                     </div>
                   )}
@@ -342,11 +329,11 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-2 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <Gauge className="h-3.5 w-3.5" /> Informations générales
+                <AppIcon name="mileage" size="sm" /> Informations générales
               </p>
               {can("edit") && (
                 <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => setShowEdit(true)}>
-                  <Pencil className="h-3.5 w-3.5" /> Modifier
+                  <AppIcon name="edit" size="sm" /> Modifier
                 </Button>
               )}
             </div>
@@ -387,10 +374,10 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <Car className="h-3.5 w-3.5" /> Véhicule
+                <AppIcon name="vehicle" size="sm" /> Véhicule
               </p>
               <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => onNavigate?.("vehicles")}>
-                <ExternalLink className="h-3.5 w-3.5" /> Ouvrir la flotte
+                <AppIcon name="external-link" size="sm" /> Ouvrir la flotte
               </Button>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -407,11 +394,11 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5" /> Conducteur
+                <AppIcon name="client" size="sm" /> Conducteur
               </p>
               {data.driverClient && (
                 <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => onNavigate?.("clients")}>
-                  <ExternalLink className="h-3.5 w-3.5" /> Ouvrir la fiche
+                  <AppIcon name="external-link" size="sm" /> Ouvrir la fiche
                 </Button>
               )}
             </div>
@@ -459,11 +446,11 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5" /> Contrat (réservation)
+                <AppIcon name="document" size="sm" /> Contrat (réservation)
               </p>
               {data.reservation && (
                 <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => onNavigate?.("reservations")}>
-                  <ExternalLink className="h-3.5 w-3.5" /> Ouvrir le contrat
+                  <AppIcon name="external-link" size="sm" /> Ouvrir le contrat
                 </Button>
               )}
             </div>
@@ -498,7 +485,7 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <FileCheck2 className="h-3.5 w-3.5" /> Déclaration Tasrih Saeq
+                <AppIcon name="document-signed" size="sm" /> Déclaration Tasrih Saeq
               </p>
               {tasrih && (
                 <span className={cn("status-chip h-badge", TASRIH_STATUS_COLORS[tasrih.status as TasrihStatus] || "bg-muted text-muted-foreground")}>
@@ -528,7 +515,7 @@ export function InfractionDetailDialog({
             {/* Déclaration effectuée */}
             {tasrih?.status === "DECLARED" && (
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-success/30 bg-success/5 p-3">
-                <CheckCircle2 className="h-4 w-4 text-success" />
+                <AppIcon name="success" tone="success" size="sm" />
                 <span className="h-data-2">Déclarée le {tasrih.declaredAt ? formatDate(tasrih.declaredAt) : "—"}</span>
                 {tasrih.reference && <span className="h-ref">{tasrih.reference}</span>}
                 <span className="h-meta text-muted-foreground">
@@ -541,22 +528,22 @@ export function InfractionDetailDialog({
             <div className="mt-3 flex flex-wrap gap-2">
               {tasrih?.status === "PENDING" && can("prepareTasrih") && open && (
                 <Button size="sm" className="gap-1.5 bg-info hover:bg-info/85" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "prepare" }, "Données de déclaration préparées")}>
-                  <ClipboardList className="h-3.5 w-3.5" /> Préparer la déclaration
+                  <AppIcon name="checklist" size="sm" /> Préparer la déclaration
                 </Button>
               )}
               {tasrih?.status === "PREPARED" && can("declareTasrih") && open && (
                 <Button size="sm" className="gap-1.5 bg-success hover:bg-success/90" onClick={() => setShowDeclare(true)}>
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Marquer comme déclaré
+                  <AppIcon name="success" size="sm" /> Marquer comme déclaré
                 </Button>
               )}
               {(!tasrih || tasrih.status === "PENDING") && can("prepareTasrih") && open && (
                 <Button size="sm" variant="outline" className="gap-1.5" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "exempt" }, "Marquée comme non requise")}>
-                  <XCircle className="h-3.5 w-3.5" /> Non requise
+                  <AppIcon name="error" size="sm" /> Non requise
                 </Button>
               )}
               {tasrih && tasrih.status !== "DECLARED" && tasrih.status !== "CANCELLED" && can("prepareTasrih") && open && (
                 <Button size="sm" variant="outline" className="gap-1.5 text-muted-foreground" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "cancel" }, "Déclaration annulée")}>
-                  <XCircle className="h-3.5 w-3.5" /> Annuler
+                  <AppIcon name="error" size="sm" /> Annuler
                 </Button>
               )}
               <a
@@ -565,7 +552,7 @@ export function InfractionDetailDialog({
                 rel="noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
               >
-                <ExternalLink className="h-3.5 w-3.5" /> Ouvrir Tasrih Saeq (portail officiel)
+                <AppIcon name="external-link" size="sm" /> Ouvrir Tasrih Saeq (portail officiel)
               </a>
             </div>
           </Card>
@@ -574,7 +561,7 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <FileText className="h-3.5 w-3.5" /> Documents et pièces (dossier + fiche conducteur)
+                <AppIcon name="document" size="sm" /> Documents et pièces (dossier + fiche conducteur)
               </p>
             </div>
             <TasrihDocumentsSection
@@ -593,11 +580,11 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <Landmark className="h-3.5 w-3.5" /> Paiement
+                <AppIcon name="bank" size="sm" /> Paiement
               </p>
               {can("recordPayment") && open && (
                 <Button size="sm" className="gap-1.5" onClick={() => setShowPayment(true)}>
-                  <Landmark className="h-3.5 w-3.5" /> Enregistrer un paiement
+                  <AppIcon name="bank" size="sm" /> Enregistrer un paiement
                 </Button>
               )}
             </div>
@@ -627,7 +614,7 @@ export function InfractionDetailDialog({
           {/* ===== Historique ===== */}
           <Card className="p-4">
             <p className="h-eyebrow mb-3 flex items-center gap-1.5">
-              <HistoryIcon className="h-3.5 w-3.5" /> Historique du dossier
+              <AppIcon name="history" size="sm" /> Historique du dossier
             </p>
             {history.length === 0 ? (
               <p className="h-meta text-muted-foreground">Aucune action enregistrée.</p>

@@ -3,18 +3,10 @@
 import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  ArrowRight,
-  Eye,
-  EyeOff,
-  Languages,
-  LoaderCircle,
-  LockKeyhole,
-  Mail,
-  ShieldCheck,
-} from "lucide-react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { useI18n } from "@/lib/i18n";
+
+import { AppIcon } from "@/components/shared/app-icon";
 
 const loginCopy = {
   fr: {
@@ -170,7 +162,7 @@ export default function LoginPage() {
             aria-label={copy.languageLabel}
             title={copy.languageLabel}
           >
-            <Languages aria-hidden="true" />
+            <AppIcon name="language" size="sm" aria-hidden="true" />
             <span>{lang === "fr" ? "AR" : "FR"}</span>
           </button>
           <ThemeToggle className="login-theme-toggle" />
@@ -206,7 +198,7 @@ export default function LoginPage() {
           <div className="login-card">
             <div className="login-security-strip">
               <span className="login-security-icon" aria-hidden="true">
-                <ShieldCheck />
+                <AppIcon name="security" size="sm" />
               </span>
               <span>{copy.secureAccess}</span>
               <span className="login-security-status" aria-hidden="true" />
@@ -228,7 +220,7 @@ export default function LoginPage() {
               <div className="login-field">
                 <label htmlFor="email">{copy.email}</label>
                 <div className="login-input-shell">
-                  <Mail className="login-input-icon" aria-hidden="true" />
+                  <AppIcon name="mail" size="sm" className="login-input-icon" aria-hidden="true" />
                   <input
                     id="email"
                     name="email"
@@ -248,7 +240,7 @@ export default function LoginPage() {
               <div className="login-field">
                 <label htmlFor="password">{copy.password}</label>
                 <div className="login-input-shell">
-                  <LockKeyhole className="login-input-icon" aria-hidden="true" />
+                  <AppIcon name="lock" size="sm" className="login-input-icon" aria-hidden="true" />
                   <input
                     id="password"
                     name="password"
@@ -270,9 +262,9 @@ export default function LoginPage() {
                     title={showPassword ? copy.hidePassword : copy.showPassword}
                   >
                     {showPassword ? (
-                      <EyeOff aria-hidden="true" />
+                      <AppIcon name="hide" size="sm" aria-hidden="true" />
                     ) : (
-                      <Eye aria-hidden="true" />
+                      <AppIcon name="view" size="sm" aria-hidden="true" />
                     )}
                   </button>
                 </div>
@@ -306,13 +298,13 @@ export default function LoginPage() {
               >
                 {loading ? (
                   <>
-                    <LoaderCircle className="login-spinner" aria-hidden="true" />
+                    <AppIcon name="loading" size="sm" className="login-spinner" aria-hidden="true" />
                     <span>{copy.loading}</span>
                   </>
                 ) : (
                   <>
                     <span>{copy.submit}</span>
-                    <ArrowRight className="login-submit-arrow" aria-hidden="true" />
+                    <AppIcon name="arrow-right" size="sm" className="login-submit-arrow" aria-hidden="true" />
                   </>
                 )}
               </button>
