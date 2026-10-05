@@ -10,6 +10,8 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { IconTile } from "@/components/shared/icon-tile";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { canModify } from "@/lib/permissions";
+import { SinistreCreateDialog } from "@/components/views/sinistre-create-dialog";
 import { SinistreDeadlineBanner, SinistreDeadlineChip } from "@/components/views/sinistre-deadline";
 import { SinistreDeclarationWizard } from "@/components/views/sinistre-declaration-wizard";
 import { SinistreDocumentsSection } from "@/components/views/sinistre-documents-section";
@@ -59,6 +61,10 @@ export function SinistresView() {
   // Phase 3 — le constat amiable s'ouvre depuis le détail du dossier.
   const [constat, setConstat] = useState<Item | null>(null);
   const [agence, setAgence] = useState<{ nom?: string; ville?: string; telephone?: string; email?: string } | null>(null);
+  // Création d'un dossier : le bouton n'apparaît que pour les rôles qui
+  // ont le droit d'écriture (même règle que la route POST côté serveur).
+  const [showCreate, setShowCreate] = useState(false);
+  const [role, setRole] = useState("");
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -68,6 +74,7 @@ export function SinistresView() {
   }, [filters]);
   useEffect(() => { const timer = setTimeout(load, 250); return () => clearTimeout(timer); }, [load]);
   useEffect(() => { fetch("/api/sinistres/options").then(r => r.ok ? r.json() : null).then(d => { if (!d) return; setOptions(d); setAgence(d.agence ?? null); }); }, []);
+  useEffect(() => { fetch("/api/auth/me", { credentials: "include" }).then(r => r.ok ? r.json() : null).then(d => { if (d?.user) setRole(d.user.role); }).catch(() => {}); }, []);
 
   // L'assistant a besoin du dossier COMPLET (parties, brouillon JSONB) :
   // la liste n'en renvoie qu'un extrait.
@@ -85,11 +92,18 @@ export function SinistresView() {
   }
   const money = (v: unknown) => new Intl.NumberFormat(ar ? "ar-MA" : "fr-MA", { style: "currency", currency: "MAD" }).format(Number(v || 0));
   const date = (v: string) => new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-MA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(v));
+  const canCreate = canModify(role, "sinistres");
+  const filtresActifs = Boolean(filters.q) || filters.statut !== "all" || filters.vehicleId !== "all" || filters.assureurId !== "all" || Boolean(filters.du) || Boolean(filters.au);
 
   return <div className="space-y-6" dir={dir}>
-    <div>
-      <h1 className="h-title">{tx("Sinistres", "الحوادث")}</h1>
-      <p className="h-subtitle">{tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99")}</p>
+    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div>
+        <h1 className="h-title">{tx("Sinistres", "الحوادث")}</h1>
+        <p className="h-subtitle">{tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99")}</p>
+      </div>
+      {canCreate && <Button variant="brand" className="w-full gap-2 sm:w-auto" onClick={() => setShowCreate(true)}>
+        <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
+      </Button>}
     </div>
 
     <Card className="p-4"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
@@ -101,13 +115,14 @@ export function SinistresView() {
     </div></Card>
 
     {loading ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-muted/40"/>)}</div> : items.length === 0 ?
-      <Card className="p-12 text-center"><AppIcon name="claims" tone="neutral" size="xl" className="mx-auto mb-3"/><p className="font-medium">{tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")}</p><p className="h-meta mt-1">{tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")}</p></Card> :
+      <Card className="p-12 text-center"><AppIcon name="claims" tone="neutral" size="xl" className="mx-auto mb-3"/><p className="font-medium">{tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")}</p><p className="h-meta mt-1">{tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")}</p>{canCreate && !filtresActifs && <Button variant="outline" className="mt-4 gap-2" onClick={() => setShowCreate(true)}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button>}</Card> :
       <div className="space-y-3">{items.map(s => <Card key={s.id} className="cursor-pointer transition-colors hover:bg-surface-hover" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-4 p-4">
         <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><span className={cn("status-chip h-badge", STATUS[s.statut]?.cls)}>{STATUS[s.statut]?.[lang]}</span>{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <span className="status-chip h-badge tone-danger">{tx("Blessé(s)", "إصابات")}</span>}</div><p className="mt-1 flex flex-wrap items-center gap-2"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><span className="plate-chip" dir="ltr">{s.vehicle.plate}</span><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{money(s.montantEstime)}</p></div>
         <Button variant="outline" size="sm" className="hidden shrink-0 lg:inline-flex" onClick={e => { e.stopPropagation(); openWizard(s.id); }}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Déclaration", "التصريح") : tx("Déclarer", "تصريح")}</Button>
         <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
       </CardContent></Card>)}</div>}
 
+    {showCreate && <SinistreCreateDialog open lang={lang} vehicles={options.vehicles} assureurs={options.assureurs} onClose={() => setShowCreate(false)} onCreated={created => { setShowCreate(false); load(); if (created?.id) openDetail(created.id); }} />}
     {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} onDeclare={() => { setWizard(selected); setSelected(null); }} onConstat={() => { setConstat(selected); setSelected(null); }} onDocsChange={load} />}
     {constat && <SinistreConstatDialog open claim={constat} lang={lang} onClose={() => setConstat(null)} onSaved={load} />}
     {wizard && <SinistreDeclarationWizard open claim={wizard} lang={lang} agence={agence} onClose={() => setWizard(null)} onSaved={updated => { if (updated) setWizard((w: Item) => w ? { ...w, ...updated } : w); load(); }} />}
