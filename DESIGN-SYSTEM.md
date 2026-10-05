@@ -1,12 +1,17 @@
 # AHMED RED CARS — Système de couleurs du dashboard
 
+> **Référence produit : la section Sinistres.** Toute évolution des autres
+> modules doit reprendre sa hiérarchie, ses surfaces, ses contrôles et sa
+> densité, sans modifier le module Sinistres lui-même. Le relevé opérationnel
+> de cette référence se trouve dans [`docs/SINISTRES-REFERENCE.md`](docs/SINISTRES-REFERENCE.md).
+
 > Une couleur possède un rôle fonctionnel constant. La hiérarchie de lecture est
 > d’abord portée par la typographie, l’espacement et le poids ; la couleur vient
 > uniquement compléter le sens d’une information, d’un statut ou d’une action.
 
-La source de vérité est `src/app/globals.css` : les tokens de `:root` (clair)
-et `.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune page du
-dashboard ne définit sa propre palette.
+La source de vérité technique est `src/app/globals.css` : les tokens de `:root`
+(clair) et `.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune
+page du dashboard ne définit sa propre palette.
 
 Le thème clair est aligné sur deux fiches de référence rangées dans
 `docs/design/` : `stripe.md` (référence principale : neutres navy, hiérarchie

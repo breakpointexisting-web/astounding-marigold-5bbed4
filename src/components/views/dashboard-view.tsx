@@ -14,6 +14,7 @@ import { ReservationStatusBadge } from "@/components/shared/badges";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -174,20 +175,15 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     : "Aucune urgence signalée — la flotte tourne normalement aujourd'hui.";
 
   return (
-    <div className="dashboard-view space-y-8">
+    <div className="dashboard-view space-y-6">
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="h-title">{greeting}</h1>
-          <p className="text-text-subtitle mt-1">{contextSentence}</p>
-          <p className="text-muted-foreground mt-2 font-normal tracking-wide">
-            {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
-          </p>
-        </div>
-        <Button onClick={() => onNavigate?.("reservations")} className="gap-2" size="lg" variant="brand">
-          <AppIcon name="add" size="sm" /> Nouvelle réservation
-        </Button>
-      </div>
+      <PageHeader
+        title={greeting}
+        description={<>
+          {contextSentence}<span className="h-ref ms-2 inline-block">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
+        </>}
+        actions={<Button onClick={() => onNavigate?.("reservations")} className="w-full gap-2 sm:w-auto" size="lg" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle réservation</Button>}
+      />
 
       {/* ============ KPI — grille 2×2 mobile, IconTiles colorées ============ */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">

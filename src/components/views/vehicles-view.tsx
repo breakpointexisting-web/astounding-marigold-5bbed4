@@ -35,6 +35,9 @@ import {
 import { TasrihVehicleInfoBlock } from "@/components/views/tasrih-vehicle-info";
 
 import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface Vehicle {
   id: string;
@@ -235,44 +238,22 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Flotte de véhicules</h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{vehicles.length} véhicules</span> · Gérez votre parc automobile et les documents associés
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            onClick={handleSyncSite}
-            className="gap-2"
-            variant="outline"
-            disabled={syncing}
-            title="Vérifier la liaison avec le site public et purger ses caches"
-          >
+      <PageHeader
+        title="Flotte de véhicules"
+        description={<><span className="h-subtitle-data">{vehicles.length} véhicules</span> · Gérez votre parc automobile et les documents associés</>}
+        actions={<>
+          <Button onClick={handleSyncSite} className="flex-1 gap-2 sm:flex-none" variant="outline" disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches">
             <AppIcon name="refresh" size="sm" className={cn(syncing && "animate-spin")} />
             {syncing ? "Vérification…" : "Synchro site public"}
           </Button>
-          <Button
-            onClick={() => setShowCategories(true)}
-            className="gap-2"
-            variant="outline"
-          >
+          <Button onClick={() => setShowCategories(true)} className="flex-1 gap-2 sm:flex-none" variant="outline">
             <AppIcon name="tags" size="sm" /> Tarifs & catégories
           </Button>
-          <Button
-            onClick={() => {
-              setEditingVehicle(null);
-              setShowForm(true);
-            }}
-            className="gap-2"
-            variant="brand"
-          >
+          <Button onClick={() => { setEditingVehicle(null); setShowForm(true); }} className="flex-1 gap-2 sm:flex-none" variant="brand">
             <AppIcon name="add" size="sm" /> Ajouter un véhicule
           </Button>
-        </div>
-      </div>
+        </>}
+      />
 
       {/* Bandeau statuts — vue d'ensemble rapide, cliquable pour filtrer */}
       {!loading && vehicles.length > 0 && (
@@ -286,13 +267,13 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
                 key={k}
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
-                  "inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-surface-hover dark:hover:bg-muted/60"
+                  "status-chip h-badge min-h-9 gap-2 px-3 py-1.5 transition-colors",
+                  active ? "border-brand bg-brand text-brand-foreground" : cn(v.color, "hover:opacity-90")
                 )}
               >
-                <span className={cn("h-1.5 w-1.5 rounded-full", active ? "bg-background" : v.dot)} />
+                <span className={cn("status-dot", active ? "bg-brand-foreground" : v.dot)} />
                 {v.label}
-                <span className={cn("font-semibold", active ? "text-background/80" : "text-muted-foreground")}>{count}</span>
+                <span className={cn("font-semibold tabular-nums", active ? "text-brand-foreground/80" : "")}>{count}</span>
               </button>
             );
           })}
@@ -300,8 +281,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
       )}
 
       {/* Filtres */}
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <FilterBar>
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
@@ -343,8 +323,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
               <AppIcon name="close" size="sm" /> Réinitialiser
             </Button>
           )}
-        </div>
-      </Card>
+      </FilterBar>
 
       {/* Grille véhicules */}
       {loading ? (
@@ -354,11 +333,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
           ))}
         </div>
       ) : vehicles.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="vehicle" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucun véhicule trouvé</p>
-          <p className="mt-1 text-xs text-muted-foreground">Modifiez vos filtres ou ajoutez un nouveau véhicule</p>
-        </Card>
+        <EmptyState icon="vehicle" title="Aucun véhicule trouvé" description="Modifiez vos filtres ou ajoutez un nouveau véhicule" />
       ) : (
         <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {vehicles.map((v) => (

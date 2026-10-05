@@ -15,6 +15,9 @@ import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface BlacklistedClient {
   id: string;
@@ -115,25 +118,11 @@ export function BlacklistView() {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title flex items-center gap-2">
-            <AppIcon name="blacklist" tone="danger" size="lg" />
-            Liste noire
-          </h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation
-          </p>
-        </div>
-        <Button
-          onClick={() => setShowAddDialog(true)}
-          className="gap-2"
-          variant="destructive"
-        >
-          <AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire
-        </Button>
-      </div>
+      <PageHeader
+        title={<span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="lg" /> Liste noire</span>}
+        description={<><span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>}
+        actions={<Button onClick={() => setShowAddDialog(true)} className="w-full gap-2 sm:w-auto" variant="destructive"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>}
+      />
 
       {/* Alerte */}
       <Card className="border-destructive/25 bg-destructive/10">
@@ -151,7 +140,7 @@ export function BlacklistView() {
       </Card>
 
       {/* Recherche */}
-      <Card className="p-4">
+      <FilterBar contentClassName="block">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -161,7 +150,7 @@ export function BlacklistView() {
             className="ps-9"
           />
         </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
@@ -171,11 +160,7 @@ export function BlacklistView() {
           ))}
         </div>
       ) : clients.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="client-verified" tone="success" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucun client sur liste noire</p>
-          <p className="mt-1 text-xs text-muted-foreground">Tous les clients sont en règle</p>
-        </Card>
+        <EmptyState icon="client-verified" title="Aucun client sur liste noire" description="Tous les clients sont en règle" />
       ) : (
         <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((c) => (

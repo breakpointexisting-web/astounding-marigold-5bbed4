@@ -20,6 +20,9 @@ import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface Invoice {
   id: string;
@@ -163,23 +166,18 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Factures</h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={handleExport} className="gap-2">
+      <PageHeader
+        title="Factures"
+        description={<><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>}
+        actions={<>
+          <Button variant="outline" onClick={handleExport} className="flex-1 gap-2 sm:flex-none">
             <AppIcon name="spreadsheet" size="sm" /> Export CSV
           </Button>
-          <Button onClick={() => setShowForm(true)} className="gap-2" variant="brand">
+          <Button onClick={() => setShowForm(true)} className="flex-1 gap-2 sm:flex-none" variant="brand">
             <AppIcon name="add" size="sm" /> Nouvelle facture
           </Button>
-        </div>
-      </div>
+        </>}
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
@@ -190,8 +188,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
       </div>
 
       {/* Filtres */}
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <FilterBar>
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
@@ -223,8 +220,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
@@ -234,11 +230,11 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
           ))}
         </div>
       ) : invoices.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="document" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucune facture</p>
-          <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle facture pour commencer</p>
-        </Card>
+        <EmptyState
+          icon="document"
+          title="Aucune facture"
+          description="Créez une nouvelle facture pour commencer"
+        />
       ) : (
         <div className="space-y-3">
           {invoices.map((inv) => (

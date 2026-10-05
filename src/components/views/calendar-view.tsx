@@ -10,6 +10,7 @@ import { RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
 import { useI18n } from "@/lib/i18n";
 
 const MONTH_NAMES = [
@@ -127,44 +128,39 @@ export function CalendarView() {
   const [showAllDayEvents, setShowAllDayEvents] = useState(false);
 
   return (
-    <div className="space-y-4" dir={dir}>
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">{tx("Calendrier", "التقويم")}</h1>
-          <p className="h-subtitle">{tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")}</p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={goToday} className="text-xs">{tx("Aujourd'hui", "اليوم")}</Button>
+    <div className="space-y-6" dir={dir}>
+      <PageHeader
+        title={tx("Calendrier", "التقويم")}
+        description={tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")}
+        actions={<div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
+          <Button variant="outline" size="sm" onClick={goToday}>{tx("Aujourd'hui", "اليوم")}</Button>
           <div className="flex items-center gap-1">
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={prevMonth}>
+            <Button variant="outline" size="icon" onClick={prevMonth} aria-label={tx("Mois précédent", "الشهر السابق")}>
               <AppIcon name="chevron-left" size="sm" />
             </Button>
-            <span className="h-data-1 min-w-[140px] text-center">
-              {monthLabel}
-            </span>
-            <Button variant="outline" size="icon" className="h-8 w-8" onClick={nextMonth}>
+            <span className="h-data-1 min-w-[140px] text-center">{monthLabel}</span>
+            <Button variant="outline" size="icon" onClick={nextMonth} aria-label={tx("Mois suivant", "الشهر التالي")}>
               <AppIcon name="chevron-right" size="sm" />
             </Button>
           </div>
-        </div>
-      </div>
+        </div>}
+      />
 
       {/* Stats rapides */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        <Card className="p-3">
+        <Card className="p-4">
           <p className="h-eyebrow">{tx("Réservations", "الحجوزات")}</p>
           <p className="h-amount-lg mt-1 tabular-nums">{events.length}</p>
         </Card>
-        <Card className="p-3">
+        <Card className="p-4">
           <p className="h-eyebrow">{tx("En cours", "جارية")}</p>
           <p className="h-amount-lg mt-1 tabular-nums text-success">{activeCount}</p>
         </Card>
-        <Card className="p-3">
+        <Card className="p-4">
           <p className="h-eyebrow">{tx("Revenus mois", "مداخيل الشهر")}</p>
           <p className="h-amount-lg mt-1">{formatMAD(monthRevenue)}</p>
         </Card>
-        <Card className="p-3">
+        <Card className="p-4">
           <p className="h-eyebrow">{tx("Immobilisés", "متوقفة")}</p>
           <p className="h-amount-lg mt-1 tabular-nums text-destructive">{blocks.filter((b) => b.active).length}</p>
         </Card>

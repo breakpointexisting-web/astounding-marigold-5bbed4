@@ -19,6 +19,9 @@ import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface MaintenanceRecord {
   id: string;
@@ -147,42 +150,25 @@ export function MaintenanceView() {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Maintenance</h1>
-          <p className="h-subtitle">
-            Planning et historique des interventions sur la flotte
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={async () => {
-              const res = await fetch("/api/maintenance/check-adblue", { method: "POST" });
-              if (res.ok) {
-                const data = await res.json();
-                if (data.created > 0) {
-                  toast.success(`${data.created} maintenance(s) AdBlue générée(s) automatiquement`);
-                  loadData();
-                } else {
-                  toast.info(`Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`);
-                }
-              }
-            }}
-            className="gap-2 border-info/30 text-info hover:bg-info/10"
-          >
+      <PageHeader
+        title="Maintenance"
+        description="Planning et historique des interventions sur la flotte"
+        actions={<>
+          <Button variant="outline" onClick={async () => {
+            const res = await fetch("/api/maintenance/check-adblue", { method: "POST" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.created > 0) { toast.success(`${data.created} maintenance(s) AdBlue générée(s) automatiquement`); loadData(); }
+              else { toast.info(`Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`); }
+            }
+          }} className="flex-1 gap-2 border-info/30 text-info hover:bg-info/10 sm:flex-none">
             <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
           </Button>
-          <Button
-            onClick={() => { setEditing(null); setShowForm(true); }}
-            className="gap-2"
-            variant="brand"
-          >
+          <Button onClick={() => { setEditing(null); setShowForm(true); }} className="flex-1 gap-2 sm:flex-none" variant="brand">
             <AppIcon name="add" size="sm" /> Planifier une maintenance
           </Button>
-        </div>
-      </div>
+        </>}
+      />
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
@@ -193,8 +179,7 @@ export function MaintenanceView() {
       </div>
 
       {/* Filtres */}
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <FilterBar>
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
@@ -215,8 +200,7 @@ export function MaintenanceView() {
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
@@ -226,11 +210,7 @@ export function MaintenanceView() {
           ))}
         </div>
       ) : records.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="maintenance" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucune maintenance planifiée</p>
-          <p className="mt-1 text-xs text-muted-foreground">Planifiez une intervention pour commencer</p>
-        </Card>
+        <EmptyState icon="maintenance" title="Aucune maintenance planifiée" description="Planifiez une intervention pour commencer" />
       ) : (
         <div className="space-y-3">
           {records.map((r) => {
