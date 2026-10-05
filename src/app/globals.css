@@ -33,8 +33,8 @@
   /* Police arabe : chargée uniquement si le texte contient des glyphes
      arabes (unicode-range sur les @font-face du paquet fontsource).
      Les chiffres restent latins (0-9) — usage Maroc et continuité PJS. */
-  --font-sans: "Plus Jakarta Sans Variable", "Manrope Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Plus Jakarta Sans Variable", "Manrope Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Noto Sans Arabic Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono Variable", "Noto Sans Arabic Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* === Surfaces === */
@@ -860,7 +860,7 @@
     letter-spacing: var(--ls-body);
   }
 
-  /* Hiérarchie typographique disciplinée — une seule famille (Manrope),
+  /* Hiérarchie typographique disciplinée — une seule famille (Plus Jakarta Sans),
      la distinction se fait par le poids et l'espacement, pas par un
      changement de police. Les titres sont forts, denses, sans fioriture. */
   h1 {

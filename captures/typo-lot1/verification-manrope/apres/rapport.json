@@ -1,0 +1,159 @@
+{
+  "phase": "apres",
+  "generatedAt": "2026-10-05T23:52:50.155Z",
+  "frozenTime": "2026-10-05T10:00:00Z",
+  "shots": [
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/demo-dashboard-390-light-fr.png",
+      "page": "demo",
+      "tab": "dashboard",
+      "w": 390,
+      "theme": "light",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/demo-dashboard-1280-light-fr.png",
+      "page": "demo",
+      "tab": "dashboard",
+      "w": 1280,
+      "theme": "light",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/demo-reservations-390-light-fr.png",
+      "page": "demo",
+      "tab": "reservations",
+      "w": 390,
+      "theme": "light",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/demo-reservations-1280-light-fr.png",
+      "page": "demo",
+      "tab": "reservations",
+      "w": 1280,
+      "theme": "light",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/demo-dashboard-390-dark-fr.png",
+      "page": "demo",
+      "tab": "dashboard",
+      "w": 390,
+      "theme": "dark",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/demo-dashboard-1280-dark-fr.png",
+      "page": "demo",
+      "tab": "dashboard",
+      "w": 1280,
+      "theme": "dark",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/demo-reservations-390-dark-fr.png",
+      "page": "demo",
+      "tab": "reservations",
+      "w": 390,
+      "theme": "dark",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/demo-reservations-1280-dark-fr.png",
+      "page": "demo",
+      "tab": "reservations",
+      "w": 1280,
+      "theme": "dark",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/login-390-light-fr.png",
+      "page": "login",
+      "w": 390,
+      "theme": "light",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/login-1280-light-fr.png",
+      "page": "login",
+      "w": 1280,
+      "theme": "light",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/login-390-dark-fr.png",
+      "page": "login",
+      "w": 390,
+      "theme": "dark",
+      "lang": "fr"
+    },
+    {
+      "file": "captures/typo-lot1/verification-manrope/apres/login-1280-dark-fr.png",
+      "page": "login",
+      "w": 1280,
+      "theme": "dark",
+      "lang": "fr"
+    }
+  ],
+  "demo-dashboard-light-fr": {
+    "htmlLang": "fr",
+    "dir": "ltr",
+    "themeClass": "light",
+    "bodyLetterSpacing": "-0.176px",
+    "titleLetterSpacing": "-0.728px",
+    "refLetterSpacing": "-0.11px",
+    "badgeLetterSpacing": "0.165px",
+    "woff2": []
+  },
+  "demo-reservations-light-fr": {
+    "htmlLang": "fr",
+    "dir": "ltr",
+    "themeClass": "light",
+    "bodyLetterSpacing": "-0.176px",
+    "titleLetterSpacing": "-0.728px",
+    "refLetterSpacing": "-0.11px",
+    "badgeLetterSpacing": "0.165px",
+    "woff2": []
+  },
+  "demo-dashboard-dark-fr": {
+    "htmlLang": "fr",
+    "dir": "ltr",
+    "themeClass": "dark",
+    "bodyLetterSpacing": "-0.176px",
+    "titleLetterSpacing": "-0.728px",
+    "refLetterSpacing": "-0.11px",
+    "badgeLetterSpacing": "0.165px",
+    "woff2": []
+  },
+  "demo-reservations-dark-fr": {
+    "htmlLang": "fr",
+    "dir": "ltr",
+    "themeClass": "dark",
+    "bodyLetterSpacing": "-0.176px",
+    "titleLetterSpacing": "-0.728px",
+    "refLetterSpacing": "-0.11px",
+    "badgeLetterSpacing": "0.165px",
+    "woff2": []
+  },
+  "login-light-fr": {
+    "htmlLang": "fr",
+    "dir": "ltr",
+    "themeClass": "light",
+    "bodyLetterSpacing": "-0.176px",
+    "titleLetterSpacing": null,
+    "refLetterSpacing": null,
+    "badgeLetterSpacing": null,
+    "woff2": []
+  },
+  "login-dark-fr": {
+    "htmlLang": "fr",
+    "dir": "ltr",
+    "themeClass": "dark",
+    "bodyLetterSpacing": "-0.176px",
+    "titleLetterSpacing": null,
+    "refLetterSpacing": null,
+    "badgeLetterSpacing": null,
+    "woff2": []
+  }
+}
