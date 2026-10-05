@@ -12,7 +12,7 @@
    rare, couleurs sémantiques et data nettes et modernes.
 
    Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND          `--paper`        (#F0F2F5) → fond général
+   1. FOND          `--paper`        (#F5F5F7) → fond général
    2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
    3. SECONDAIRE    `--paper-deep`   (#F8F7FA) → champs, zones secondaires
    4. BORDURE       `--border`       (#DDDCE1) → séparateurs et contours
@@ -263,10 +263,11 @@
      1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
      ------------------------------------------------------------
      Deux zones distinctes :
-     • Chrome (100–400) : gris NEUTRES, référence Facebook — canvas
-       #f0f2f5, dividers #e4e7eb. Aucune teinte bleue : le fond ne
-       doit jamais tirer vers le navy, et le blanc des cartes doit
-       se détacher nettement du canevas.
+     • Chrome (100–400) : gris QUASI-BLANCS neutres, référence Apple —
+       canvas #f5f5f7, filets #e4e4e7. À cette luminosité la nuance est
+       imperceptible en tant que « gris » : le fond lit comme un blanc
+       doux, et les cartes #ffffff se détachent par leur filet + ombre
+       (technique apple.com), jamais par un fond assombri.
      • Texte (500–900) : gris ardoise teintés marine, sur le modèle
        Stripe — titres Deep Navy #061b31, Label #273951, Body slate
        #64748d, jamais de noir pur. Le niveau 600 reste AA (≥ 4,5:1)
@@ -276,10 +277,10 @@
        écrits dans les composants.
      ════════════════════════════════════════════════════════════ */
   --neutral-50:  #ffffff; /* surface pure — cartes */
-  --neutral-100: #f0f2f5; /* canevas clair — canvas neutre (réf. Facebook) */
-  --neutral-200: #eceef1; /* séparateurs */
-  --neutral-300: #e4e7eb; /* bordures de surface — divider neutre */
-  --neutral-400: #d7dade; /* bordures de champs */
+  --neutral-100: #f5f5f7; /* canevas quasi-blanc — canvas Apple */
+  --neutral-200: #ececee; /* séparateurs */
+  --neutral-300: #e4e4e7; /* bordures de surface — filet neutre */
+  --neutral-400: #d7d7db; /* bordures de champs */
   --neutral-500: #8794a8; /* référence atténuée de la palette */
   --neutral-600: #5f6f88; /* texte atténué AA sur blanc, page et survol */
   --neutral-700: #42536b; /* sous-titres, libellés */
@@ -312,15 +313,16 @@
   --ink-soft: var(--text-body);  /* niveau 2 : sous-titres / données secondaires */
   --ink-mute: var(--text-subtitle); /* niveau 3 : paragraphes, libellés */
 
-  /* Palette claire centralisée : page #F0F2F5 (canvas neutre, référence
-     Facebook) pour distinguer nettement le fond des cartes #FFFFFF. */
-  --paper: #f0f2f5;               /* fond général — canvas neutre (réf. Facebook) */
+  /* Palette claire centralisée : page #F5F5F7 (canvas quasi-blanc,
+     référence Apple) — les cartes #FFFFFF s'en détachent par le filet
+     et l'ombre, pas par un fond gris. */
+  --paper: #f5f5f7;               /* fond général — canvas quasi-blanc (réf. Apple) */
   --paper-raised: #ffffff;        /* cartes, en-tête, modales, popovers */
   --paper-deep: #ffffff;          /* surfaces secondaires : champs et panneaux */
-  --surface-hover: #eef1f4;       /* survol listes/tableaux, cases discrètes */
-  --separator: #eceef1;           /* séparateurs internes */
+  --surface-hover: #f0f0f2;       /* survol listes/tableaux, cases discrètes */
+  --separator: #ececee;           /* séparateurs internes */
   --form-background: #ffffff;
-  --form-border: #d7dade;
+  --form-border: #d7d7db;
 
   /* Alias historiques — tous reliés aux surfaces canoniques */
   --ivory: var(--paper-deep);
@@ -357,11 +359,10 @@
   --accent-foreground: var(--ink);
 
   /* Lignes — bordures de surfaces, séparateurs et champs.
-     Valeur = divider neutre (#e4e7eb, registre Facebook) : un filet
-     doux NEUTRE (sans teinte bleue) qui détache les cartes du fond
-     sans jouer sur l'ombre — l'élévation, elle, est portée par
-     --elevation-*. */
-  --border: #e4e7eb;
+     Valeur = filet neutre #e4e4e7 (échelle gray shadcn/Radix) : c'est
+     LUI qui détache les cartes du canvas quasi-blanc, avec l'ombre
+     --elevation-* — jamais un fond assombri (principe apple.com). */
+  --border: #e4e4e7;
   --input: var(--form-border);
   --ring: var(--brand);
 
