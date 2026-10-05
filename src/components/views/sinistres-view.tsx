@@ -1,0 +1,107 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AppIcon } from "@/components/shared/app-icon";
+import { IconTile } from "@/components/shared/icon-tile";
+import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
+
+const STATUSES = ["brouillon","declare_assureur","expertise","reparation","indemnise","cloture","litige","refuse"] as const;
+const STATUS: Record<string, { fr: string; ar: string; cls: string }> = {
+  brouillon: { fr: "Brouillon", ar: "مسودة", cls: "tone-neutral" },
+  declare_assureur: { fr: "Déclaré à l'assureur", ar: "مُصرّح به لدى شركة التأمين", cls: "tone-info" },
+  expertise: { fr: "Expertise en cours", ar: "الخبرة جارية", cls: "tone-warning" },
+  reparation: { fr: "En réparation", ar: "قيد الإصلاح", cls: "tone-warning" },
+  indemnise: { fr: "Indemnisé", ar: "تم التعويض", cls: "tone-success" },
+  cloture: { fr: "Clôturé", ar: "مغلق", cls: "tone-success" },
+  litige: { fr: "Litige (ACAPS/tribunal)", ar: "نزاع (هيئة مراقبة التأمينات/المحكمة)", cls: "tone-danger" },
+  refuse: { fr: "Refusé", ar: "مرفوض", cls: "tone-danger" },
+};
+const TYPES: Record<string, { fr: string; ar: string }> = {
+  collision: { fr: "Collision", ar: "اصطدام" }, vol: { fr: "Vol", ar: "سرقة" }, incendie: { fr: "Incendie", ar: "حريق" },
+  bris_glace: { fr: "Bris de glace", ar: "كسر الزجاج" }, dommage_corporel: { fr: "Dommage corporel", ar: "أضرار جسدية" }, vandalisme: { fr: "Vandalisme", ar: "تخريب" },
+};
+const RESPONSIBILITY: Record<string, { fr: string; ar: string }> = {
+  responsable: { fr: "Responsable", ar: "مسؤول" }, non_responsable: { fr: "Non responsable", ar: "غير مسؤول" },
+  partagee: { fr: "Partagée", ar: "مشتركة" }, a_determiner: { fr: "À déterminer", ar: "قيد التحديد" },
+};
+
+type Item = any;
+type Option = { id: string; plate?: string; brand?: string; model?: string; nom?: string; nomAr?: string | null };
+
+export function SinistresView() {
+  const { lang, dir } = useI18n();
+  const ar = lang === "ar";
+  const tx = (fr: string, arabic: string) => ar ? arabic : fr;
+  const [items, setItems] = useState<Item[]>([]);
+  const [options, setOptions] = useState<{ vehicles: Option[]; assureurs: Option[] }>({ vehicles: [], assureurs: [] });
+  const [filters, setFilters] = useState({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
+  const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<Item | null>(null);
+  const [detailLoading, setDetailLoading] = useState(false);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    const p = new URLSearchParams();
+    Object.entries(filters).forEach(([k, v]) => v && v !== "all" && p.set(k, v));
+    try { const r = await fetch(`/api/sinistres?${p}`); if (r.ok) setItems(await r.json()); } finally { setLoading(false); }
+  }, [filters]);
+  useEffect(() => { const timer = setTimeout(load, 250); return () => clearTimeout(timer); }, [load]);
+  useEffect(() => { fetch("/api/sinistres/options").then(r => r.ok ? r.json() : null).then(d => d && setOptions(d)); }, []);
+
+  async function openDetail(id: string) {
+    setDetailLoading(true);
+    const r = await fetch(`/api/sinistres/${id}`);
+    if (r.ok) setSelected(await r.json());
+    setDetailLoading(false);
+  }
+  const money = (v: unknown) => new Intl.NumberFormat(ar ? "ar-MA" : "fr-MA", { style: "currency", currency: "MAD" }).format(Number(v || 0));
+  const date = (v: string) => new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-MA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(v));
+
+  return <div className="space-y-6" dir={dir}>
+    <div>
+      <h1 className="h-title">{tx("Sinistres", "الحوادث")}</h1>
+      <p className="h-subtitle">{tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99")}</p>
+    </div>
+
+    <Card className="p-4"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+      <div className="relative md:col-span-2 xl:col-span-2"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
+      <Filter value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
+      <Filter value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
+      <Filter value={filters.assureurId} onChange={v => setFilters(f => ({...f, assureurId:v}))} placeholder={tx("Assureur", "شركة التأمين")} all={tx("Tous les assureurs", "كل شركات التأمين")} options={options.assureurs.map(v => ({ id:v.id, label:(ar && v.nomAr) || v.nom || "" }))}/>
+      <div className="grid grid-cols-2 gap-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
+    </div></Card>
+
+    {loading ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-muted/40"/>)}</div> : items.length === 0 ?
+      <Card className="p-12 text-center"><AppIcon name="claims" tone="neutral" size="xl" className="mx-auto mb-3"/><p className="font-medium">{tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")}</p><p className="h-meta mt-1">{tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")}</p></Card> :
+      <div className="space-y-3">{items.map(s => <Card key={s.id} className="cursor-pointer transition-colors hover:bg-surface-hover" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-4 p-4">
+        <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><span className={cn("status-chip h-badge", STATUS[s.statut]?.cls)}>{STATUS[s.statut]?.[lang]}</span>{s.blesses && <span className="status-chip h-badge tone-danger">{tx("Blessé(s)", "إصابات")}</span>}</div><p className="mt-1 flex flex-wrap items-center gap-2"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><span className="plate-chip" dir="ltr">{s.vehicle.plate}</span><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{money(s.montantEstime)}</p></div><AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
+      </CardContent></Card>)}</div>}
+
+    {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} />}
+  </div>;
+}
+
+function Filter({value,onChange,placeholder,all,options}:{value:string;onChange:(v:string)=>void;placeholder:string;all:string;options:{id:string;label:string}[]}) {
+  return <Select value={value} onValueChange={onChange}><SelectTrigger><SelectValue placeholder={placeholder}/></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent></Select>;
+}
+
+function ClaimDetail({claim:s,ar,close}:{claim:any;ar:boolean;close:()=>void}) {
+  const tx=(fr:string,a:string)=>ar?a:fr; const lang=ar?"ar":"fr";
+  const money=(v:unknown)=>new Intl.NumberFormat(ar?"ar-MA":"fr-MA",{style:"currency",currency:"MAD"}).format(Number(v||0));
+  const date=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
+  const history = s.historique?.length ? s.historique : [{id:"created",action:tx("Dossier créé","تم إنشاء الملف"),statut:s.statut,createdAt:s.createdAt}];
+  return <Dialog open onOpenChange={o=>!o&&close()}><DialogContent className="max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto" dir={ar?"rtl":"ltr"}><DialogHeader><DialogTitle className="flex items-center gap-2"><AppIcon name="claims" tone="brand"/> {s.reference}</DialogTitle><DialogDescription>{TYPES[s.type]?.[lang]} · {s.ville} · {date(s.dateHeure)}</DialogDescription></DialogHeader>
+    <div className="grid gap-4 md:grid-cols-2"><Section title={tx("Dossier","الملف")}><Line label={tx("Statut","الحالة")} value={STATUS[s.statut]?.[lang]}/><Line label={tx("Véhicule","المركبة")} value={`${s.vehicle.brand} ${s.vehicle.model} · ${s.vehicle.plate}`}/><Line label={tx("Réservation","الحجز")} value={s.reservation?.reference}/><Line label={tx("Client / conducteur","العميل / السائق")} value={s.client?`${s.client.firstName} ${s.client.lastName}`:s.conducteurNom}/><Line label={tx("Responsabilité","المسؤولية")} value={RESPONSIBILITY[s.responsabilite]?.[lang]}/></Section>
+    <Section title={tx("Constat et autorités","المعاينة والسلطات")}><Line label={tx("Lieu","المكان")} value={[s.ville,s.adresse].filter(Boolean).join(" · ")}/><Line label={tx("Blessés","الإصابات")} value={s.blesses?tx("Oui","نعم"):tx("Non","لا")}/><Line label={tx("PV","المحضر")} value={s.pvPolice?`${s.pvAutorite||""} · ${s.pvNumero||""}`:tx("Non","لا")}/><Line label={tx("Constat amiable","المعاينة الودية")} value={s.constatAmiable?tx("Oui","نعم"):tx("Non","لا")}/></Section>
+    <Section title={tx("Assurance et montants","التأمين والمبالغ")}><Line label={tx("Assureur","شركة التأمين")} value={(ar&&s.assureur?.nomAr)||s.assureur?.nom}/><Line label={tx("Police","رقم الوثيقة")} value={s.numeroPolice}/><Line label={tx("Dossier assureur","ملف شركة التأمين")} value={s.numeroDossierAssureur}/><Line label={tx("Franchise","التحمل")} value={money(s.franchise)}/><Line label={tx("Estimé / indemnisé","المقدر / المعوض")} value={`${money(s.montantEstime)} / ${money(s.montantIndemnise)}`}/><Line label={tx("Charge client","على عاتق العميل")} value={money(s.montantChargeClient)}/></Section>
+    <Section title={tx("Pièces liées","الوثائق المرتبطة")}><Line label={tx("Tiers impliqués","الأطراف المعنية")} value={String(s.parties?.length||0)}/><Line label={tx("Documents privés","الوثائق الخاصة")} value={String(s.documents?.length||0)}/>{s.description&&<p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}</Section></div>
+    <Section title={tx("Chronologie","التسلسل الزمني")}><div className="space-y-0">{history.map((h:any)=><div key={h.id} className="relative flex gap-3 pb-5 last:pb-0"><div className="relative z-10 mt-1 h-3 w-3 shrink-0 rounded-full bg-brand ring-4 ring-brand/10"/><div className="-ms-[19px] mt-3 w-px bg-border"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{h.action}</p>{h.commentaire&&<p className="h-meta mt-1">{h.commentaire}</p>}<p className="h-ref mt-1">{date(h.createdAt)}</p></div></div>)}</div></Section>
+  </DialogContent></Dialog>;
+}
+function Section({title,children}:{title:string;children:React.ReactNode}) { return <div className="rounded-xl border border-border p-4"><h3 className="h-eyebrow mb-3 text-brand-text">{title}</h3>{children}</div>; }
+function Line({label,value}:{label:string;value?:string|null}) { return <div className="flex justify-between gap-4 border-b border-border/60 py-1.5 last:border-0"><span className="h-meta">{label}</span><span className="text-end text-sm font-medium">{value||"—"}</span></div>; }
