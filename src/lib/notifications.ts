@@ -18,6 +18,7 @@
 import { formatMAD, formatDate, formatDateTime } from "@/lib/format";
 import { MAINTENANCE_TYPES } from "@/lib/constants";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
+import { evaluerDelai, REGLE_DELAIS } from "@/lib/sinistres/delais";
 
 // ============ Fenêtres temporelles ============
 /** Une réservation est considérée « nouvelle » pendant 7 jours après sa création. */
@@ -30,6 +31,11 @@ export const IMMINENT_HOURS = 24;
 export const MAINTENANCE_SOON_DAYS = 7;
 /** Nombre maximal d'éléments renvoyés (le panneau reste lisible). */
 export const MAX_NOTIFICATIONS = 40;
+/**
+ * Ancienneté donnée à une alerte « délai de déclaration » : elle devient
+ * active `REGLE_DELAIS.seuilAlerteJours` (cf. delais.ts) avant l'échéance.
+ */
+const REGLE_ALERTE_SINISTRE_MS = REGLE_DELAIS.seuilAlerteJours * 24 * 60 * 60 * 1000;
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
@@ -48,7 +54,8 @@ export type NotificationKind =
   | "maintenance_overdue"
   | "maintenance_soon"
   | "payment_unpaid"
-  | "infraction_action";
+  | "infraction_action"
+  | "sinistre_deadline";
 
 export interface AppNotification {
   id: string;
@@ -123,11 +130,29 @@ export interface NotifAggregate {
   lastCreatedAt?: string | Date | null;
 }
 
+/**
+ * Sinistre non encore déclaré à l'assureur. L'échéance n'est PAS transmise :
+ * elle est recalculée ici par `evaluerDelai` (src/lib/sinistres/delais.ts),
+ * seul endroit où la règle des jours ouvrables est décrite.
+ */
+export interface NotifSinistre {
+  id: string;
+  reference?: string | null;
+  type: string;
+  statut?: string | null;
+  dateHeure: string | Date;
+  dateDeclaration?: string | Date | null;
+  createdAt?: string | Date | null;
+  ville?: string | null;
+  vehicle?: NotifVehicle | null;
+}
+
 export interface NotificationsInput {
   reservations?: NotifReservation[];
   maintenance?: NotifMaintenance[];
   unpaid?: NotifAggregate | null;
   infractions?: NotifAggregate | null;
+  sinistres?: NotifSinistre[];
 }
 
 // ============ Utilitaires de date ============
@@ -520,6 +545,58 @@ export function buildNotifications(
       target: "infractions",
       view: "infractions",
       entityId: null,
+    });
+  }
+
+  // 9. Sinistres : délai de déclaration à l'assureur.
+  // Un sinistre non déclaré dont l'échéance approche (J-2) ou est dépassée
+  // remonte dans la cloche : passé ce délai, la loi 17-99 ouvre un risque de
+  // déchéance du droit à indemnisation.
+  for (const s of input.sinistres ?? []) {
+    const occurred = toDate(s.dateHeure);
+    if (!occurred) continue;
+
+    const evaluation = evaluerDelai(
+      { dateHeure: occurred, type: s.type, dateDeclaration: toDate(s.dateDeclaration ?? null) },
+      now
+    );
+    if (evaluation.declare || evaluation.etat === "ok") continue;
+
+    const vehicule = vehicleSubject(s.vehicle);
+    const retard = evaluation.etat === "retard";
+    // `joursRestants` n'est null que pour un sinistre déjà déclaré, cas
+    // écarté juste au-dessus.
+    const restants = evaluation.joursRestants ?? 0;
+    const titre = retard
+      ? evaluation.joursRetard > 0
+        ? `Déclaration de sinistre en retard de ${evaluation.joursRetard} j`
+        : "Déclaration de sinistre en retard"
+      : evaluation.etat === "aujourdhui"
+        ? "Déclaration de sinistre à envoyer aujourd'hui"
+        : `Déclaration de sinistre sous ${restants} j ouvrable${restants > 1 ? "s" : ""}`;
+
+    items.push({
+      id: `sinistre_deadline:${s.id}`,
+      kind: "sinistre_deadline",
+      group: "alert",
+      tone: retard ? "danger" : "warning",
+      title: titre,
+      subject: vehicule,
+      detail: [s.ville, `Sinistre du ${formatDate(occurred)}`].filter(Boolean).join(" · "),
+      dateLabel: `Échéance assureur le ${formatDate(evaluation.dateLimite)}`,
+      periodLabel: null,
+      // L'alerte « naît » au moment où l'on entre dans la fenêtre d'alerte,
+      // jamais avant la saisie du sinistre ni dans le futur.
+      occurredAt: activationDate(
+        new Date(evaluation.dateLimite.getTime() - REGLE_ALERTE_SINISTRE_MS),
+        toDate(s.createdAt ?? null),
+        now
+      ),
+      eventDate: evaluation.dateLimite.toISOString(),
+      reference: s.reference ?? null,
+      target: "sinistres",
+      view: "sinistres",
+      entityId: s.id,
     });
   }
 

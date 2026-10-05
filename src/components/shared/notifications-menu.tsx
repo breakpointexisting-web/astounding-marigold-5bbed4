@@ -49,6 +49,7 @@ const KIND_ICON: Record<NotificationKind, AppIconName> = {
   maintenance_soon: "maintenance",
   payment_unpaid: "cash",
   infraction_action: "infraction",
+  sinistre_deadline: "claims",
 };
 
 const TONE_TEXT: Record<NotificationTone, string> = {
