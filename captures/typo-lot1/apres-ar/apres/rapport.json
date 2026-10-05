@@ -1,0 +1,57 @@
+{
+  "phase": "apres",
+  "generatedAt": "2026-10-05T23:48:56.709Z",
+  "frozenTime": "2026-10-05T10:00:00Z",
+  "shots": [
+    {
+      "file": "captures/typo-lot1/apres-ar/apres/demo-dashboard-390-light-ar.png",
+      "page": "demo",
+      "tab": "dashboard",
+      "w": 390,
+      "theme": "light",
+      "lang": "ar"
+    },
+    {
+      "file": "captures/typo-lot1/apres-ar/apres/demo-dashboard-1280-light-ar.png",
+      "page": "demo",
+      "tab": "dashboard",
+      "w": 1280,
+      "theme": "light",
+      "lang": "ar"
+    },
+    {
+      "file": "captures/typo-lot1/apres-ar/apres/login-390-light-ar.png",
+      "page": "login",
+      "w": 390,
+      "theme": "light",
+      "lang": "ar"
+    },
+    {
+      "file": "captures/typo-lot1/apres-ar/apres/login-1280-light-ar.png",
+      "page": "login",
+      "w": 1280,
+      "theme": "light",
+      "lang": "ar"
+    }
+  ],
+  "demo-dashboard-light-ar": {
+    "htmlLang": "ar",
+    "dir": "rtl",
+    "themeClass": "light",
+    "bodyLetterSpacing": "normal",
+    "titleLetterSpacing": "normal",
+    "refLetterSpacing": "normal",
+    "badgeLetterSpacing": "normal",
+    "woff2": []
+  },
+  "login-light-ar": {
+    "htmlLang": "ar",
+    "dir": "rtl",
+    "themeClass": "light",
+    "bodyLetterSpacing": "normal",
+    "titleLetterSpacing": null,
+    "refLetterSpacing": null,
+    "badgeLetterSpacing": null,
+    "woff2": []
+  }
+}

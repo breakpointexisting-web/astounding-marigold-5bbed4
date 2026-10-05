@@ -13,11 +13,13 @@ const buttonVariants = cva(
         // Rouge signature — l'action principale (identité connexion)
         // Principal : aplat plein de la couleur de marque.
         //   repos --brand · survol --brand-hover · pression --brand-active
+        // L'aplat passe par --brand-solid : en sombre il est assombri à
+        // #C23346 (blanc 5,45:1 AA) car le texte blanc est en 14 px/500.
         default:
-          "bg-brand text-brand-foreground shadow-xs hover:bg-brand-hover active:bg-brand-active focus-visible:ring-ring/40",
+          "bg-brand-solid text-brand-foreground shadow-xs hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/40",
         // Alias explicite du bouton principal (rouge de marque)
         brand:
-          "bg-brand text-brand-foreground shadow-xs hover:bg-brand-hover active:bg-brand-active focus-visible:ring-ring/40",
+          "bg-brand-solid text-brand-foreground shadow-xs hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/40",
         // Action neutre forte — noir graphite. Utilisée pour les actions
         // opérationnelles (états des lieux) qui ne sont ni de la marque,
         // ni destructives.
