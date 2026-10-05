@@ -179,7 +179,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="h-title">{greeting}</h1>
-          <p className="text-foreground/90 mt-1">{contextSentence}</p>
+          <p className="text-text-subtitle mt-1">{contextSentence}</p>
           <p className="text-muted-foreground mt-2 font-normal tracking-wide">
             {new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}
           </p>
