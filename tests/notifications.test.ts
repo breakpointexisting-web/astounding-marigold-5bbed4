@@ -241,3 +241,77 @@ describe("Rôles et compteur de non-lus", () => {
     expect(sorted[0].group).toBe("new");
   });
 });
+
+// ---------------------------------------------------------------------------
+// Sinistres — délai de déclaration à l'assureur (phase 2)
+// ---------------------------------------------------------------------------
+describe("Alerte de délai de déclaration d'un sinistre", () => {
+  // Sinistre du vendredi 2026-09-25 : 5 jours ouvrables → échéance le
+  // jeudi 2026-10-01 (dimanche 27 exclu).
+  function sinistre(overrides: Record<string, unknown> = {}) {
+    return {
+      id: "sin-1",
+      reference: "SIN-2026-0007",
+      type: "collision",
+      statut: "brouillon",
+      dateHeure: new Date("2026-09-25T10:00:00.000Z"),
+      dateDeclaration: null,
+      createdAt: new Date("2026-09-25T11:00:00.000Z"),
+      ville: "Casablanca",
+      vehicle: { brand: "Dacia", model: "Logan", plate: "12345-A-6" },
+      ...overrides,
+    };
+  }
+
+  it("ne remonte rien tant que l'échéance est lointaine", () => {
+    const items = buildNotifications(
+      { sinistres: [sinistre()] },
+      new Date("2026-09-26T09:00:00.000Z")
+    );
+    expect(items.filter((n) => n.kind === "sinistre_deadline")).toHaveLength(0);
+  });
+
+  it("alerte en jaune à l'approche de l'échéance", () => {
+    const items = buildNotifications({ sinistres: [sinistre()] }, NOW);
+    const alerte = items.find((n) => n.kind === "sinistre_deadline");
+    expect(alerte).toBeDefined();
+    expect(alerte?.tone).toBe("warning");
+    expect(alerte?.group).toBe("alert");
+    expect(alerte?.view).toBe("sinistres");
+    expect(alerte?.target).toBe("sinistres");
+    expect(alerte?.entityId).toBe("sin-1");
+    expect(alerte?.reference).toBe("SIN-2026-0007");
+    expect(alerte?.subject).toContain("12345-A-6");
+  });
+
+  it("passe en rouge une fois le délai dépassé", () => {
+    const items = buildNotifications(
+      { sinistres: [sinistre()] },
+      new Date("2026-10-06T09:00:00.000Z")
+    );
+    const alerte = items.find((n) => n.kind === "sinistre_deadline");
+    expect(alerte?.tone).toBe("danger");
+    expect(alerte?.title).toMatch(/retard/i);
+  });
+
+  it("disparaît dès que la déclaration est partie", () => {
+    const items = buildNotifications(
+      { sinistres: [sinistre({ dateDeclaration: new Date("2026-09-28T09:00:00.000Z") })] },
+      new Date("2026-10-06T09:00:00.000Z")
+    );
+    expect(items.filter((n) => n.kind === "sinistre_deadline")).toHaveLength(0);
+  });
+
+  it("reste visible par tous les rôles qui accèdent au module Sinistres", () => {
+    const items = buildNotifications({ sinistres: [sinistre()] }, NOW);
+    for (const role of ["admin", "agent", "comptable"]) {
+      expect(filterNotificationsByRole(items, role)).toHaveLength(1);
+    }
+  });
+
+  it("ne datera jamais l'alerte dans le futur", () => {
+    const items = buildNotifications({ sinistres: [sinistre()] }, NOW);
+    const alerte = items.find((n) => n.kind === "sinistre_deadline");
+    expect(new Date(alerte!.occurredAt).getTime()).toBeLessThanOrEqual(NOW.getTime());
+  });
+});

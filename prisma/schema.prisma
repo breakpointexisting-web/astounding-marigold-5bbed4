@@ -660,6 +660,17 @@ model Sinistre {
   montantIndemnise         Decimal  @default(0) @map("montant_indemnise") @db.Decimal(12, 2)
   montantChargeClient      Decimal  @default(0) @map("montant_charge_client") @db.Decimal(12, 2)
   statut                   String   @default("brouillon")
+  // --- Phase 2 : déclaration à l'assureur --------------------------------
+  // La DATE LIMITE n'est pas stockée : elle se recalcule depuis dateHeure +
+  // type par src/lib/sinistres/delais.ts, seul endroit où vit la règle.
+  dateDeclaration          DateTime? @map("date_declaration") @db.Timestamptz(6)
+  canalDeclaration         String?  @map("canal_declaration")
+  declarationCirconstances Json     @default("{}") @map("declaration_circonstances")
+  declarationPieces        Json     @default("[]") @map("declaration_pieces")
+  declarationEtape         Int      @default(0) @map("declaration_etape") @db.SmallInt
+  declarationMessage       String?  @map("declaration_message")
+  accuseReception          String?  @map("accuse_reception")
+  // -----------------------------------------------------------------------
   createdBy                String?  @map("created_by")
   createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
@@ -674,6 +685,7 @@ model Sinistre {
   @@unique([agencyId, reference])
   @@index([agencyId, statut])
   @@index([dateHeure])
+  @@index([agencyId, dateDeclaration, dateHeure])
   @@map("sinistres")
 }
 

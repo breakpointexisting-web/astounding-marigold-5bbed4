@@ -5,10 +5,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { AppIcon } from "@/components/shared/app-icon";
 import { IconTile } from "@/components/shared/icon-tile";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { SinistreDeadlineBanner, SinistreDeadlineChip } from "@/components/views/sinistre-deadline";
+import { SinistreDeclarationWizard } from "@/components/views/sinistre-declaration-wizard";
 
 const STATUSES = ["brouillon","declare_assureur","expertise","reparation","indemnise","cloture","litige","refuse"] as const;
 const STATUS: Record<string, { fr: string; ar: string; cls: string }> = {
@@ -24,6 +27,11 @@ const STATUS: Record<string, { fr: string; ar: string; cls: string }> = {
 const TYPES: Record<string, { fr: string; ar: string }> = {
   collision: { fr: "Collision", ar: "اصطدام" }, vol: { fr: "Vol", ar: "سرقة" }, incendie: { fr: "Incendie", ar: "حريق" },
   bris_glace: { fr: "Bris de glace", ar: "كسر الزجاج" }, dommage_corporel: { fr: "Dommage corporel", ar: "أضرار جسدية" }, vandalisme: { fr: "Vandalisme", ar: "تخريب" },
+};
+const CANAUX: Record<string, { fr: string; ar: string }> = {
+  email: { fr: "E-mail", ar: "البريد الإلكتروني" }, whatsapp: { fr: "WhatsApp", ar: "واتساب" },
+  telephone: { fr: "Téléphone", ar: "الهاتف" }, agence: { fr: "Dépôt en agence", ar: "إيداع بالوكالة" },
+  courrier: { fr: "Courrier recommandé", ar: "رسالة مضمونة" }, portail: { fr: "Portail assureur", ar: "بوابة شركة التأمين" },
 };
 const RESPONSIBILITY: Record<string, { fr: string; ar: string }> = {
   responsable: { fr: "Responsable", ar: "مسؤول" }, non_responsable: { fr: "Non responsable", ar: "غير مسؤول" },
@@ -43,6 +51,10 @@ export function SinistresView() {
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Item | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
+  // L'assistant de déclaration (phase 2) s'ouvre depuis la carte comme
+  // depuis le détail : on garde donc le sinistre ciblé à part.
+  const [wizard, setWizard] = useState<Item | null>(null);
+  const [agence, setAgence] = useState<{ nom?: string; ville?: string; telephone?: string; email?: string } | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -51,7 +63,15 @@ export function SinistresView() {
     try { const r = await fetch(`/api/sinistres?${p}`); if (r.ok) setItems(await r.json()); } finally { setLoading(false); }
   }, [filters]);
   useEffect(() => { const timer = setTimeout(load, 250); return () => clearTimeout(timer); }, [load]);
-  useEffect(() => { fetch("/api/sinistres/options").then(r => r.ok ? r.json() : null).then(d => d && setOptions(d)); }, []);
+  useEffect(() => { fetch("/api/sinistres/options").then(r => r.ok ? r.json() : null).then(d => { if (!d) return; setOptions(d); setAgence(d.agence ?? null); }); }, []);
+
+  // L'assistant a besoin du dossier COMPLET (parties, brouillon JSONB) :
+  // la liste n'en renvoie qu'un extrait.
+  async function openWizard(id: string) {
+    setDetailLoading(true);
+    try { const r = await fetch(`/api/sinistres/${id}`); if (r.ok) setWizard(await r.json()); }
+    finally { setDetailLoading(false); }
+  }
 
   async function openDetail(id: string) {
     setDetailLoading(true);
@@ -79,10 +99,13 @@ export function SinistresView() {
     {loading ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-muted/40"/>)}</div> : items.length === 0 ?
       <Card className="p-12 text-center"><AppIcon name="claims" tone="neutral" size="xl" className="mx-auto mb-3"/><p className="font-medium">{tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")}</p><p className="h-meta mt-1">{tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")}</p></Card> :
       <div className="space-y-3">{items.map(s => <Card key={s.id} className="cursor-pointer transition-colors hover:bg-surface-hover" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-4 p-4">
-        <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><span className={cn("status-chip h-badge", STATUS[s.statut]?.cls)}>{STATUS[s.statut]?.[lang]}</span>{s.blesses && <span className="status-chip h-badge tone-danger">{tx("Blessé(s)", "إصابات")}</span>}</div><p className="mt-1 flex flex-wrap items-center gap-2"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><span className="plate-chip" dir="ltr">{s.vehicle.plate}</span><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{money(s.montantEstime)}</p></div><AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
+        <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><span className={cn("status-chip h-badge", STATUS[s.statut]?.cls)}>{STATUS[s.statut]?.[lang]}</span>{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <span className="status-chip h-badge tone-danger">{tx("Blessé(s)", "إصابات")}</span>}</div><p className="mt-1 flex flex-wrap items-center gap-2"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><span className="plate-chip" dir="ltr">{s.vehicle.plate}</span><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{money(s.montantEstime)}</p></div>
+        <Button variant="outline" size="sm" className="hidden shrink-0 lg:inline-flex" onClick={e => { e.stopPropagation(); openWizard(s.id); }}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Déclaration", "التصريح") : tx("Déclarer", "تصريح")}</Button>
+        <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
       </CardContent></Card>)}</div>}
 
-    {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} />}
+    {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} onDeclare={() => { setWizard(selected); setSelected(null); }} />}
+    {wizard && <SinistreDeclarationWizard open claim={wizard} lang={lang} agence={agence} onClose={() => setWizard(null)} onSaved={updated => { if (updated) setWizard((w: Item) => w ? { ...w, ...updated } : w); load(); }} />}
   </div>;
 }
 
@@ -90,13 +113,21 @@ function Filter({value,onChange,placeholder,all,options}:{value:string;onChange:
   return <Select value={value} onValueChange={onChange}><SelectTrigger><SelectValue placeholder={placeholder}/></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent></Select>;
 }
 
-function ClaimDetail({claim:s,ar,close}:{claim:any;ar:boolean;close:()=>void}) {
+function ClaimDetail({claim:s,ar,close,onDeclare}:{claim:any;ar:boolean;close:()=>void;onDeclare:()=>void}) {
   const tx=(fr:string,a:string)=>ar?a:fr; const lang=ar?"ar":"fr";
   const money=(v:unknown)=>new Intl.NumberFormat(ar?"ar-MA":"fr-MA",{style:"currency",currency:"MAD"}).format(Number(v||0));
   const date=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
   const history = s.historique?.length ? s.historique : [{id:"created",action:tx("Dossier créé","تم إنشاء الملف"),statut:s.statut,createdAt:s.createdAt}];
   return <Dialog open onOpenChange={o=>!o&&close()}><DialogContent className="max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto" dir={ar?"rtl":"ltr"}><DialogHeader><DialogTitle className="flex items-center gap-2"><AppIcon name="claims" tone="brand"/> {s.reference}</DialogTitle><DialogDescription>{TYPES[s.type]?.[lang]} · {s.ville} · {date(s.dateHeure)}</DialogDescription></DialogHeader>
-    <div className="grid gap-4 md:grid-cols-2"><Section title={tx("Dossier","الملف")}><Line label={tx("Statut","الحالة")} value={STATUS[s.statut]?.[lang]}/><Line label={tx("Véhicule","المركبة")} value={`${s.vehicle.brand} ${s.vehicle.model} · ${s.vehicle.plate}`}/><Line label={tx("Réservation","الحجز")} value={s.reservation?.reference}/><Line label={tx("Client / conducteur","العميل / السائق")} value={s.client?`${s.client.firstName} ${s.client.lastName}`:s.conducteurNom}/><Line label={tx("Responsabilité","المسؤولية")} value={RESPONSIBILITY[s.responsabilite]?.[lang]}/></Section>
+    {/* Phase 2 — l'échéance assureur ouvre le détail : c'est l'information
+        la plus périssable du dossier. */}
+    <SinistreDeadlineBanner dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang as "fr"|"ar"}/>
+    <div className="flex flex-wrap gap-2">
+      <Button onClick={onDeclare}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Rouvrir la déclaration","فتح التصريح") : tx("Déclarer à l'assureur","التصريح لدى شركة التأمين")}</Button>
+      <Button asChild variant="outline"><a href={`/api/sinistres/${s.id}/declaration/pdf?lang=fr&download=1`} target="_blank" rel="noopener noreferrer"><AppIcon name="download" size="sm" className="me-1.5"/>PDF français</a></Button>
+      <Button asChild variant="outline"><a href={`/api/sinistres/${s.id}/declaration/pdf?lang=ar&download=1`} target="_blank" rel="noopener noreferrer"><AppIcon name="download" size="sm" className="me-1.5"/>PDF العربية</a></Button>
+    </div>
+    <div className="grid gap-4 md:grid-cols-2"><Section title={tx("Dossier","الملف")}><Line label={tx("Statut","الحالة")} value={STATUS[s.statut]?.[lang]}/><Line label={tx("Véhicule","المركبة")} value={`${s.vehicle.brand} ${s.vehicle.model} · ${s.vehicle.plate}`}/><Line label={tx("Réservation","الحجز")} value={s.reservation?.reference}/><Line label={tx("Client / conducteur","العميل / السائق")} value={s.client?`${s.client.firstName} ${s.client.lastName}`:s.conducteurNom}/><Line label={tx("Responsabilité","المسؤولية")} value={RESPONSIBILITY[s.responsabilite]?.[lang]}/><Line label={tx("Déclaré le","تاريخ التصريح")} value={s.dateDeclaration?date(s.dateDeclaration):tx("Non déclaré","لم يتم التصريح")}/><Line label={tx("Canal","القناة")} value={s.canalDeclaration?CANAUX[s.canalDeclaration]?.[lang]:null}/><Line label={tx("Accusé de réception","وصل التوصل")} value={s.accuseReception}/></Section>
     <Section title={tx("Constat et autorités","المعاينة والسلطات")}><Line label={tx("Lieu","المكان")} value={[s.ville,s.adresse].filter(Boolean).join(" · ")}/><Line label={tx("Blessés","الإصابات")} value={s.blesses?tx("Oui","نعم"):tx("Non","لا")}/><Line label={tx("PV","المحضر")} value={s.pvPolice?`${s.pvAutorite||""} · ${s.pvNumero||""}`:tx("Non","لا")}/><Line label={tx("Constat amiable","المعاينة الودية")} value={s.constatAmiable?tx("Oui","نعم"):tx("Non","لا")}/></Section>
     <Section title={tx("Assurance et montants","التأمين والمبالغ")}><Line label={tx("Assureur","شركة التأمين")} value={(ar&&s.assureur?.nomAr)||s.assureur?.nom}/><Line label={tx("Police","رقم الوثيقة")} value={s.numeroPolice}/><Line label={tx("Dossier assureur","ملف شركة التأمين")} value={s.numeroDossierAssureur}/><Line label={tx("Franchise","التحمل")} value={money(s.franchise)}/><Line label={tx("Estimé / indemnisé","المقدر / المعوض")} value={`${money(s.montantEstime)} / ${money(s.montantIndemnise)}`}/><Line label={tx("Charge client","على عاتق العميل")} value={money(s.montantChargeClient)}/></Section>
     <Section title={tx("Pièces liées","الوثائق المرتبطة")}><Line label={tx("Tiers impliqués","الأطراف المعنية")} value={String(s.parties?.length||0)}/><Line label={tx("Documents privés","الوثائق الخاصة")} value={String(s.documents?.length||0)}/>{s.description&&<p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}</Section></div>

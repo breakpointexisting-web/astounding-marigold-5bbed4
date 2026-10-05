@@ -48,3 +48,14 @@ export function canAccess(role: string, view: string): boolean {
   if (!perms) return false;
   return perms.canView.includes(view);
 }
+
+/**
+ * Droit d'ÉCRITURE sur une vue. Pendant longtemps seules les vues côté client
+ * filtraient les actions ; les routes API qui écrivent (déclaration de
+ * sinistre…) doivent pouvoir faire le même contrôle côté serveur.
+ */
+export function canModify(role: string, view: string): boolean {
+  const perms = PERMISSIONS[role as Role];
+  if (!perms) return false;
+  return perms.canEdit.includes(view);
+}
