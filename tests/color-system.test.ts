@@ -12,12 +12,13 @@ const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"),
 
 describe("système de couleurs sémantique", () => {
   it("fixe les surfaces premium demandées dans la source de vérité", () => {
-    // Thème clair aligné sur les fiches de référence docs/design/
-    // (stripe.md : neutres navy/slate, bordure Border Default ; airbnb.md).
-    expect(globalStyles).toContain("--paper: #f6f9fc");
+    // Thème clair : canvas NEUTRE type Facebook (#f0f2f5) pour détacher
+    // les cartes blanches du fond (jamais de teinte bleue/navy sur le
+    // chrome), textes ardoise-navy Stripe, accents rouge + ambre imposés.
+    expect(globalStyles).toContain("--paper: #f0f2f5");
     expect(globalStyles).toContain("--paper-raised: #ffffff");
     expect(globalStyles).toContain("--paper-deep: #ffffff");
-    expect(globalStyles).toContain("--border: #e5edf5");
+    expect(globalStyles).toContain("--border: #e4e7eb");
     expect(globalStyles).toContain("--neutral-900: #061b31");
     expect(globalStyles).toContain("--neutral-800: #273951");
     expect(globalStyles).toContain("--neutral-600: #5f6f88");

@@ -12,7 +12,7 @@
    rare, couleurs sémantiques et data nettes et modernes.
 
    Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND          `--paper`        (#EFEDF2) → fond général
+   1. FOND          `--paper`        (#F0F2F5) → fond général
    2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
    3. SECONDAIRE    `--paper-deep`   (#F8F7FA) → champs, zones secondaires
    4. BORDURE       `--border`       (#DDDCE1) → séparateurs et contours
@@ -262,22 +262,24 @@
   /* ════════════════════════════════════════════════════════════
      1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
      ------------------------------------------------------------
-     Gris ardoise teintés vers le bleu marine, sur le modèle Stripe :
-     les neutres penchent vers la teinte la plus foncée de la palette
-     (chez Stripe, le navy #061b31 des titres), jamais de noir pur.
-     Repères repris de docs/design/stripe.md §2 : titres Deep Navy
-     #061b31, texte Label #273951, texte Body slate #64748d, bordure
-     Border Default #e5edf5, canevas canvas-soft #f6f9fc. Le niveau
-     600 reste AA (≥ 4,5:1) sur le blanc ET sur le canevas. La
-     hiérarchie continue d'être portée par cinq tokens sémantiques
-     (`--text-title` à `--text-disabled`) plutôt que par des
-     utilitaires de gris écrits dans les composants.
+     Deux zones distinctes :
+     • Chrome (100–400) : gris NEUTRES, référence Facebook — canvas
+       #f0f2f5, dividers #e4e7eb. Aucune teinte bleue : le fond ne
+       doit jamais tirer vers le navy, et le blanc des cartes doit
+       se détacher nettement du canevas.
+     • Texte (500–900) : gris ardoise teintés marine, sur le modèle
+       Stripe — titres Deep Navy #061b31, Label #273951, Body slate
+       #64748d, jamais de noir pur. Le niveau 600 reste AA (≥ 4,5:1)
+       sur le blanc ET sur le canevas. La hiérarchie continue d'être
+       portée par cinq tokens sémantiques (`--text-title` à
+       `--text-disabled`) plutôt que par des utilitaires de gris
+       écrits dans les composants.
      ════════════════════════════════════════════════════════════ */
-  --neutral-50:  #ffffff; /* surface pure — canvas Stripe */
-  --neutral-100: #f6f9fc; /* canevas clair — canvas-soft Stripe */
-  --neutral-200: #edf2f8; /* séparateurs */
-  --neutral-300: #e5edf5; /* bordures de surface — Border Default Stripe */
-  --neutral-400: #d7e0eb; /* bordures de champs */
+  --neutral-50:  #ffffff; /* surface pure — cartes */
+  --neutral-100: #f0f2f5; /* canevas clair — canvas neutre (réf. Facebook) */
+  --neutral-200: #eceef1; /* séparateurs */
+  --neutral-300: #e4e7eb; /* bordures de surface — divider neutre */
+  --neutral-400: #d7dade; /* bordures de champs */
   --neutral-500: #8794a8; /* référence atténuée de la palette */
   --neutral-600: #5f6f88; /* texte atténué AA sur blanc, page et survol */
   --neutral-700: #42536b; /* sous-titres, libellés */
@@ -310,15 +312,15 @@
   --ink-soft: var(--text-body);  /* niveau 2 : sous-titres / données secondaires */
   --ink-mute: var(--text-subtitle); /* niveau 3 : paragraphes, libellés */
 
-  /* Palette claire centralisée : page #F6F9FC (canvas-soft Stripe),
-     surfaces #FFFFFF. */
-  --paper: #f6f9fc;               /* fond général — canvas-soft Stripe */
+  /* Palette claire centralisée : page #F0F2F5 (canvas neutre, référence
+     Facebook) pour distinguer nettement le fond des cartes #FFFFFF. */
+  --paper: #f0f2f5;               /* fond général — canvas neutre (réf. Facebook) */
   --paper-raised: #ffffff;        /* cartes, en-tête, modales, popovers */
   --paper-deep: #ffffff;          /* surfaces secondaires : champs et panneaux */
-  --surface-hover: #f2f6fa;       /* survol listes/tableaux, cases discrètes */
-  --separator: #edf2f8;           /* séparateurs internes */
+  --surface-hover: #eef1f4;       /* survol listes/tableaux, cases discrètes */
+  --separator: #eceef1;           /* séparateurs internes */
   --form-background: #ffffff;
-  --form-border: #d7e0eb;
+  --form-border: #d7dade;
 
   /* Alias historiques — tous reliés aux surfaces canoniques */
   --ivory: var(--paper-deep);
@@ -355,11 +357,11 @@
   --accent-foreground: var(--ink);
 
   /* Lignes — bordures de surfaces, séparateurs et champs.
-     Valeur = Border Default de Stripe (#e5edf5, docs/design/stripe.md §2 :
-     couleur standard des cartes, diviseurs et conteneurs) : un filet
-     doux teinté bleu qui détache les cartes du fond sans jouer sur
-     l'ombre — l'élévation, elle, est portée par --elevation-*. */
-  --border: #e5edf5;
+     Valeur = divider neutre (#e4e7eb, registre Facebook) : un filet
+     doux NEUTRE (sans teinte bleue) qui détache les cartes du fond
+     sans jouer sur l'ombre — l'élévation, elle, est portée par
+     --elevation-*. */
+  --border: #e4e7eb;
   --input: var(--form-border);
   --ring: var(--brand);
 
