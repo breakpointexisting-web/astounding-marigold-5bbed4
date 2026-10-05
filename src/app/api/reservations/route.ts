@@ -3,6 +3,7 @@ import { randomBytes } from "crypto";
 import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { periodesSeChevauchent } from "@/lib/sinistres/immobilisation";
 
 /**
  * Génère une référence de réservation unique : RES-AAAA-XXXXXX.
@@ -58,7 +59,30 @@ export async function GET(req: NextRequest) {
     orderBy,
   });
 
-  return NextResponse.json(reservations);
+  // Les réservations restent intactes : on leur adjoint l'alerte du sinistre
+  // pour permettre une réaffectation manuelle et traçable.
+  const vehicleIds = [...new Set(reservations.map((r) => r.vehicleId))];
+  const immobilisations = vehicleIds.length ? await db.sinistre.findMany({
+    where: {
+      vehicleId: { in: vehicleIds },
+      immobilisationDebut: { not: null },
+      immobilisationFinReelle: null,
+    },
+    select: {
+      id: true, reference: true, vehicleId: true,
+      immobilisationDebut: true, immobilisationFinPrevue: true,
+    },
+  }) : [];
+
+  return NextResponse.json(reservations.map((reservation) => ({
+    ...reservation,
+    sinistreAlerts: immobilisations.filter((sinistre) =>
+      sinistre.immobilisationDebut && periodesSeChevauchent(
+        { debut: reservation.startDate, fin: reservation.endDate },
+        { debut: sinistre.immobilisationDebut, fin: sinistre.immobilisationFinPrevue },
+      )
+    ),
+  })));
 }
 
 // POST /api/reservations — Création avec calcul TVA auto
@@ -92,6 +116,29 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       { error: "Véhicule non disponible sur cette période", conflict: conflicting },
       { status: 409 }
+    );
+  }
+
+  const immobilisation = await db.sinistre.findFirst({
+    where: {
+      vehicleId: body.vehicleId,
+      immobilisationDebut: { not: null, lte: endDate },
+      immobilisationFinReelle: null,
+      OR: [
+        { immobilisationFinPrevue: null },
+        { immobilisationFinPrevue: { gte: startDate } },
+      ],
+    },
+    select: { id: true, reference: true, immobilisationDebut: true, immobilisationFinPrevue: true },
+  });
+  if (immobilisation) {
+    return NextResponse.json(
+      {
+        error: `Véhicule immobilisé par le sinistre ${immobilisation.reference} sur cette période.`,
+        code: "VEHICLE_IMMOBILIZED",
+        immobilisation,
+      },
+      { status: 409 },
     );
   }
 

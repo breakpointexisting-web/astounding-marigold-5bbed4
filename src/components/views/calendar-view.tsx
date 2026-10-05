@@ -10,6 +10,7 @@ import { RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { useI18n } from "@/lib/i18n";
 
 const MONTH_NAMES = [
   "Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
@@ -23,6 +24,16 @@ const DAY_NAMES = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
 const STATUS_COLORS: Record<string, string> = Object.fromEntries(
   Object.entries(RESERVATION_STATUS).map(([status, { color }]) => [status, color])
 );
+
+interface ImmobilisationBlock {
+  id: string;
+  reference: string;
+  startDate: string;
+  endDate: string;
+  openEnded: boolean;
+  active: boolean;
+  vehicle: { brand: string; model: string; plate: string };
+}
 
 interface CalEvent {
   id: string;
@@ -38,14 +49,20 @@ interface CalEvent {
 }
 
 export function CalendarView() {
+  const { lang, dir } = useI18n();
+  const ar = lang === "ar";
+  const tx = (fr: string, arabic: string) => ar ? arabic : fr;
   const [currentDate, setCurrentDate] = useState(new Date());
   const [events, setEvents] = useState<CalEvent[]>([]);
+  const [blocks, setBlocks] = useState<ImmobilisationBlock[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
   const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
+  const monthLabel = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { month: "long", year: "numeric" }).format(currentDate);
+  const dayNames = ar ? ["ن", "ث", "ر", "خ", "ج", "س", "ح"] : DAY_NAMES;
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -54,11 +71,15 @@ export function CalendarView() {
       if (res.ok) {
         const data = await res.json();
         setEvents(data.events || []);
+        setBlocks(data.blocks || []);
       }
     } catch {} finally { setLoading(false); }
   }, [monthKey]);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => { void loadData(); });
+    return () => window.cancelAnimationFrame(frame);
+  }, [loadData]);
 
   // Calculer les jours du mois
   const firstDay = new Date(year, month, 1);
@@ -73,14 +94,17 @@ export function CalendarView() {
   const days: number[] = Array.from({ length: daysInMonth }, (_, i) => i + 1);
 
   // Événements pour un jour donné
+  const dayBounds = (day: number) => ({
+    start: new Date(year, month, day, 0, 0, 0),
+    end: new Date(year, month, day, 23, 59, 59),
+  });
   const getEventsForDay = (day: number): CalEvent[] => {
-    const dayStart = new Date(year, month, day, 0, 0, 0);
-    const dayEnd = new Date(year, month, day, 23, 59, 59);
-    return events.filter((e) => {
-      const eStart = new Date(e.startDate);
-      const eEnd = new Date(e.endDate);
-      return eStart <= dayEnd && eEnd >= dayStart;
-    });
+    const { start, end } = dayBounds(day);
+    return events.filter((e) => new Date(e.startDate) <= end && new Date(e.endDate) >= start);
+  };
+  const getBlocksForDay = (day: number): ImmobilisationBlock[] => {
+    const { start, end } = dayBounds(day);
+    return blocks.filter((b) => new Date(b.startDate) <= end && new Date(b.endDate) >= start);
   };
 
   const today = new Date();
@@ -98,25 +122,26 @@ export function CalendarView() {
 
   // Événements du jour sélectionné
   const selectedDayEvents = selectedDay ? getEventsForDay(selectedDay) : [];
+  const selectedDayBlocks = selectedDay ? getBlocksForDay(selectedDay) : [];
   // « Voir tout » local : 3 éléments dépliés, pas de défilement interne.
   const [showAllDayEvents, setShowAllDayEvents] = useState(false);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" dir={dir}>
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="h-title">Calendrier</h1>
-          <p className="h-subtitle">Vue mensuelle des réservations</p>
+          <h1 className="h-title">{tx("Calendrier", "التقويم")}</h1>
+          <p className="h-subtitle">{tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={goToday} className="text-xs">Aujourd'hui</Button>
+          <Button variant="outline" size="sm" onClick={goToday} className="text-xs">{tx("Aujourd'hui", "اليوم")}</Button>
           <div className="flex items-center gap-1">
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={prevMonth}>
               <AppIcon name="chevron-left" size="sm" />
             </Button>
             <span className="h-data-1 min-w-[140px] text-center">
-              {MONTH_NAMES[month]} {year}
+              {monthLabel}
             </span>
             <Button variant="outline" size="icon" className="h-8 w-8" onClick={nextMonth}>
               <AppIcon name="chevron-right" size="sm" />
@@ -126,18 +151,22 @@ export function CalendarView() {
       </div>
 
       {/* Stats rapides */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
         <Card className="p-3">
-          <p className="h-eyebrow">Réservations</p>
+          <p className="h-eyebrow">{tx("Réservations", "الحجوزات")}</p>
           <p className="h-amount-lg mt-1 tabular-nums">{events.length}</p>
         </Card>
         <Card className="p-3">
-          <p className="h-eyebrow">En cours</p>
+          <p className="h-eyebrow">{tx("En cours", "جارية")}</p>
           <p className="h-amount-lg mt-1 tabular-nums text-success">{activeCount}</p>
         </Card>
         <Card className="p-3">
-          <p className="h-eyebrow">Revenus mois</p>
+          <p className="h-eyebrow">{tx("Revenus mois", "مداخيل الشهر")}</p>
           <p className="h-amount-lg mt-1">{formatMAD(monthRevenue)}</p>
+        </Card>
+        <Card className="p-3">
+          <p className="h-eyebrow">{tx("Immobilisés", "متوقفة")}</p>
+          <p className="h-amount-lg mt-1 tabular-nums text-destructive">{blocks.filter((b) => b.active).length}</p>
         </Card>
       </div>
 
@@ -147,7 +176,7 @@ export function CalendarView() {
           <CardContent className="p-3 sm:p-4">
             {/* En-tête jours */}
             <div className="grid grid-cols-7 gap-1 sm:gap-2 mb-2">
-              {DAY_NAMES.map((d) => (
+              {dayNames.map((d) => (
                 <div key={d} className="text-center text-[10px] sm:text-xs font-semibold uppercase text-muted-foreground py-1">
                   {d}
                 </div>
@@ -164,6 +193,7 @@ export function CalendarView() {
               {/* Jours du mois */}
               {days.map((day) => {
                 const dayEvents = getEventsForDay(day);
+                const dayBlocks = getBlocksForDay(day);
                 const today_ = isToday(day);
                 return (
                   <button
@@ -182,9 +212,18 @@ export function CalendarView() {
                     )}>
                       {day}
                     </div>
-                    {/* Événements */}
+                    {/* Immobilisations prioritaires, puis réservations. */}
                     <div className="space-y-0.5">
-                      {dayEvents.slice(0, 3).map((e) => (
+                      {dayBlocks.slice(0, 1).map((block) => (
+                        <div
+                          key={`block-${block.id}`}
+                          className="truncate rounded border border-destructive/30 bg-destructive/10 px-1 py-0.5 text-[8px] font-semibold text-destructive sm:text-[10px]"
+                          title={`${tx("Immobilisé", "متوقفة")} · ${block.vehicle.plate} · ${block.reference}`}
+                        >
+                          ⛔ <span className="hidden sm:inline">{block.vehicle.plate}</span>
+                        </div>
+                      ))}
+                      {dayEvents.slice(0, dayBlocks.length ? 2 : 3).map((e) => (
                         <div
                           key={e.id}
                           className={cn(
@@ -215,10 +254,12 @@ export function CalendarView() {
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-base">
-              {selectedDay ? `${selectedDay} ${MONTH_NAMES[month]}` : "Sélectionnez un jour"}
+              {selectedDay ? formatDate(new Date(year, month, selectedDay)) : tx("Sélectionnez un jour", "اختر يوماً")}
             </CardTitle>
             <CardDescription className="text-xs">
-              {selectedDay ? `${selectedDay > events.length ? "0" : selectedDayEvents.length} réservation(s)` : "Cliquez sur un jour du calendrier"}
+              {selectedDay
+                ? `${selectedDayEvents.length} ${tx("réservation(s)", "حجز")} · ${selectedDayBlocks.length} ${tx("immobilisation(s)", "توقف")}`
+                : tx("Cliquez sur un jour du calendrier", "انقر على يوم في التقويم")}
             </CardDescription>
           </CardHeader>
           <CardContent className="pt-0">
@@ -227,13 +268,25 @@ export function CalendarView() {
                 <AppIcon name="calendar" tone="neutral" size="xl" className="mb-2" />
                 <p className="text-xs text-muted-foreground">Cliquez sur un jour pour voir les détails</p>
               </div>
-            ) : selectedDayEvents.length === 0 ? (
+            ) : selectedDayEvents.length === 0 && selectedDayBlocks.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-8 text-center">
                 <AppIcon name="success" tone="success" size="xl" className="mb-2" />
-                <p className="text-xs text-muted-foreground">Aucune réservation ce jour</p>
+                <p className="text-xs text-muted-foreground">{tx("Aucune réservation ni immobilisation ce jour", "لا حجوزات ولا توقف للمركبات هذا اليوم")}</p>
               </div>
             ) : (
               <div className="space-y-2">
+                {selectedDayBlocks.map((block) => (
+                  <div key={`block-${block.id}`} className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="h-data-1">{block.vehicle.brand} {block.vehicle.model}</p>
+                      <span className="status-chip h-badge tone-danger">{tx("Immobilisé", "متوقفة")}</span>
+                    </div>
+                    <p className="h-ref mt-1" dir="ltr">{block.vehicle.plate} · {block.reference}</p>
+                    <p className="h-meta mt-1 tabular-nums">
+                      {formatDate(block.startDate)} → {block.openEnded ? tx("durée indéterminée", "مدة غير محددة") : formatDate(block.endDate)}
+                    </p>
+                  </div>
+                ))}
                 {(showAllDayEvents ? selectedDayEvents : selectedDayEvents.slice(0, 3)).map((e) => (
                   <div key={e.id} className="rounded-lg border border-border/60 p-3 hover:bg-surface-hover dark:hover:bg-muted/40 transition-colors">
                     <div className="flex items-center justify-between gap-2">

@@ -25,6 +25,7 @@ import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
 import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
+import { useI18n } from "@/lib/i18n";
 
 import { AppIcon } from "@/components/shared/app-icon";
 
@@ -59,6 +60,12 @@ interface Reservation {
   ownerSignature?: string | null;
   ownerSignedAt?: string | null;
   createdAt: string;
+  sinistreAlerts?: Array<{
+    id: string;
+    reference: string;
+    immobilisationDebut: string;
+    immobilisationFinPrevue?: string | null;
+  }>;
   vehicle: { id: string; brand: string; model: string; plate: string; year: number; mileage: number; fuelType: string; category: { name: string; basePriceDay: number } };
   client: { id: string; firstName: string; lastName: string; companyName?: string | null; phone: string; cin?: string | null; email?: string | null };
 }
@@ -324,7 +331,11 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
 }
 
 function ReservationRow({ reservation: r, onClick }: { reservation: Reservation; onClick: () => void }) {
+  const { lang } = useI18n();
+  const ar = lang === "ar";
+  const tx = (fr: string, arabic: string) => ar ? arabic : fr;
   const isNew = isFreshReservation(r.createdAt);
+  const sinistreAlert = r.sinistreAlerts?.[0];
   return (
     <motion.div
       initial={{ opacity: 0, y: 5 }}
@@ -393,6 +404,12 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               </span>
               <span className="h-ref">{timeAgoLabel(r.createdAt)}</span>
             </p>
+            {sinistreAlert && (
+              <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1 text-xs font-semibold text-destructive">
+                <AppIcon name="warning" size="sm" className="shrink-0" />
+                <span className="truncate">{tx("Véhicule immobilisé — réservation à réaffecter", "المركبة متوقفة — يجب إعادة تخصيص الحجز")} · {sinistreAlert.reference}</span>
+              </p>
+            )}
           </div>
 
           {/* Montant — donnée financière principale, visible aussi sur mobile,
