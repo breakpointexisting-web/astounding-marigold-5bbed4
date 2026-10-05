@@ -118,11 +118,38 @@ function Filter({value,onChange,placeholder,all,options}:{value:string;onChange:
   return <Select value={value} onValueChange={onChange}><SelectTrigger><SelectValue placeholder={placeholder}/></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent></Select>;
 }
 
-function ClaimDetail({claim:s,ar,close,onDeclare,onConstat,onDocsChange}:{claim:any;ar:boolean;close:()=>void;onDeclare:()=>void;onConstat:()=>void;onDocsChange:()=>void}) {
+function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:any;ar:boolean;close:()=>void;onDeclare:()=>void;onConstat:()=>void;onDocsChange:()=>void}) {
+  const [s, setClaim] = useState(claim);
+  const [finPrevue, setFinPrevue] = useState(claim.immobilisationFinPrevue?.slice(0, 10) ?? "");
+  const [savingImmobilisation, setSavingImmobilisation] = useState(false);
+  const [immobilisationError, setImmobilisationError] = useState("");
   const tx=(fr:string,a:string)=>ar?a:fr; const lang=ar?"ar":"fr";
   const money=(v:unknown)=>new Intl.NumberFormat(ar?"ar-MA":"fr-MA",{style:"currency",currency:"MAD"}).format(Number(v||0));
   const date=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
+  const dateOnly=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(v));
   const history = s.historique?.length ? s.historique : [{id:"created",action:tx("Dossier créé","تم إنشاء الملف"),statut:s.statut,createdAt:s.createdAt}];
+  const immobilise = Boolean(s.immobilisationDebut && !s.immobilisationFinReelle);
+  async function updateImmobilisation(action: "immobiliser" | "liberer") {
+    setSavingImmobilisation(true);
+    setImmobilisationError("");
+    try {
+      const response = await fetch(`/api/sinistres/${s.id}/immobilisation`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, finPrevue: finPrevue || null }),
+      });
+      if (!response.ok) {
+        const error = await response.json().catch(() => ({}));
+        setImmobilisationError(error.error || tx("Mise à jour impossible.", "تعذر التحديث."));
+        return;
+      }
+      const detail = await fetch(`/api/sinistres/${s.id}`);
+      if (detail.ok) setClaim(await detail.json());
+      onDocsChange();
+    } finally {
+      setSavingImmobilisation(false);
+    }
+  }
   return <Dialog open onOpenChange={o=>!o&&close()}><DialogContent className="max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto" dir={ar?"rtl":"ltr"}><DialogHeader><DialogTitle className="flex items-center gap-2"><AppIcon name="claims" tone="brand"/> {s.reference}</DialogTitle><DialogDescription>{TYPES[s.type]?.[lang]} · {s.ville} · {date(s.dateHeure)}</DialogDescription></DialogHeader>
     {/* Phase 2 — l'échéance assureur ouvre le détail : c'est l'information
         la plus périssable du dossier. */}
@@ -138,6 +165,43 @@ function ClaimDetail({claim:s,ar,close,onDeclare,onConstat,onDocsChange}:{claim:
     <Section title={tx("Constat et autorités","المعاينة والسلطات")}><Line label={tx("Lieu","المكان")} value={[s.ville,s.adresse].filter(Boolean).join(" · ")}/><Line label={tx("Blessés","الإصابات")} value={s.blesses?tx("Oui","نعم"):tx("Non","لا")}/><Line label={tx("PV","المحضر")} value={s.pvPolice?`${s.pvAutorite||""} · ${s.pvNumero||""}`:tx("Non","لا")}/><Line label={tx("Constat amiable","المعاينة الودية")} value={s.constatAmiable?tx("Oui","نعم"):tx("Non","لا")}/></Section>
     <Section title={tx("Assurance et montants","التأمين والمبالغ")}><Line label={tx("Assureur","شركة التأمين")} value={(ar&&s.assureur?.nomAr)||s.assureur?.nom}/><Line label={tx("Police","رقم الوثيقة")} value={s.numeroPolice}/><Line label={tx("Dossier assureur","ملف شركة التأمين")} value={s.numeroDossierAssureur}/><Line label={tx("Franchise","التحمل")} value={money(s.franchise)}/><Line label={tx("Estimé / indemnisé","المقدر / المعوض")} value={`${money(s.montantEstime)} / ${money(s.montantIndemnise)}`}/><Line label={tx("Charge client","على عاتق العميل")} value={money(s.montantChargeClient)}/></Section>
     <Section title={tx("Tiers et description","الأطراف والوصف")}><Line label={tx("Tiers impliqués","الأطراف المعنية")} value={String(s.parties?.length||0)}/><Line label={tx("Constat amiable signé","المحضر الودي موقع")} value={s.constatSigneLe?date(s.constatSigneLe):tx("Non","لا")}/>{s.description&&<p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}</Section></div>
+
+    {/* Phase 4.1 — blocage calendrier et réservations impactées. */}
+    <Section title={tx("Immobilisation et réservations","توقف المركبة والحجوزات")}>
+      <div className="space-y-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <label className="min-w-0 flex-1 text-sm">
+            <span className="h-meta mb-1 block">{tx("Fin prévue (optionnelle)","النهاية المتوقعة (اختيارية)")}</span>
+            <Input type="date" value={finPrevue} disabled={savingImmobilisation} onChange={e=>setFinPrevue(e.target.value)} />
+          </label>
+          {immobilise ? (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" disabled={savingImmobilisation} onClick={()=>updateImmobilisation("immobiliser")}>
+                <AppIcon name="edit" size="sm" className="me-1.5"/>{tx("Mettre à jour","تحديث")}
+              </Button>
+              <Button variant="outline" disabled={savingImmobilisation} onClick={()=>updateImmobilisation("liberer")}>
+                <AppIcon name={savingImmobilisation?"loading":"success"} size="sm" className={cn("me-1.5",savingImmobilisation&&"animate-spin")}/>
+                {tx("Remettre en circulation","إعادة المركبة للخدمة")}
+              </Button>
+            </div>
+          ) : (
+            <Button disabled={savingImmobilisation} onClick={()=>updateImmobilisation("immobiliser")}>
+              <AppIcon name={savingImmobilisation?"loading":"warning"} size="sm" className={cn("me-1.5",savingImmobilisation&&"animate-spin")}/>
+              {tx("Immobiliser le véhicule","توقيف المركبة")}
+            </Button>
+          )}
+        </div>
+        {immobilisationError && <p className="text-sm font-medium text-destructive">{immobilisationError}</p>}
+        {immobilise && <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+          <p className="text-sm font-semibold text-destructive">{tx("Véhicule immobilisé et bloqué dans le calendrier","المركبة متوقفة ومحجوزة في التقويم")}</p>
+          <p className="h-meta mt-1 tabular-nums">{dateOnly(s.immobilisationDebut)} → {s.immobilisationFinPrevue?dateOnly(s.immobilisationFinPrevue):tx("durée indéterminée","مدة غير محددة")}</p>
+        </div>}
+        {(s.reservationsImpactees?.length ?? 0) > 0 && <div>
+          <p className="text-sm font-semibold">{tx("Réservations à réaffecter","حجوزات يجب إعادة تخصيصها")} ({s.reservationsImpactees.length})</p>
+          <div className="mt-2 space-y-2">{s.reservationsImpactees.map((r:any)=><div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-2.5 text-sm"><span className="font-semibold">{r.reference} · {r.client.companyName||`${r.client.firstName} ${r.client.lastName}`}</span><span className="h-meta tabular-nums">{dateOnly(r.startDate)} → {dateOnly(r.endDate)}</span></div>)}</div>
+        </div>}
+      </div>
+    </Section>
 
     {/* Phase 3 — pièces réellement téléversées + indicateur « dossier complet ». */}
     <Section title={tx("Pièces du dossier","وثائق الملف")}><SinistreDocumentsSection sinistreId={s.id} lang={lang as "fr"|"ar"} onChange={onDocsChange}/></Section>

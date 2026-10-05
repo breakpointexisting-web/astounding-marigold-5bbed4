@@ -678,6 +678,12 @@ model Sinistre {
   // papier existe-t-il ? »). Ici, l'imprimé NUMÉRIQUE complet.
   constatAmiableData       Json?    @map("constat_amiable_data")
   constatSigneLe           DateTime? @map("constat_signe_le") @db.Timestamptz(6)
+  // --- Phase 4.1 : réservations et calendrier ----------------------------
+  // Une fin prévue borne le blocage de planification. La fin réelle clôture
+  // l'immobilisation et permet de rendre le véhicule disponible.
+  immobilisationDebut      DateTime? @map("immobilisation_debut") @db.Timestamptz(6)
+  immobilisationFinPrevue  DateTime? @map("immobilisation_fin_prevue") @db.Timestamptz(6)
+  immobilisationFinReelle  DateTime? @map("immobilisation_fin_reelle") @db.Timestamptz(6)
   // -----------------------------------------------------------------------
   createdBy                String?  @map("created_by")
   createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -694,6 +700,7 @@ model Sinistre {
   @@index([agencyId, statut])
   @@index([dateHeure])
   @@index([agencyId, dateDeclaration, dateHeure])
+  @@index([vehicleId, immobilisationDebut, immobilisationFinPrevue])
   @@map("sinistres")
 }
 

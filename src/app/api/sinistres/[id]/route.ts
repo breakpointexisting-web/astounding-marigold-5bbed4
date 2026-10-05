@@ -38,5 +38,26 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
   // formulaire dédié, qui le charge via GET /api/sinistres/[id]/constat.
   // L'indicateur `constatSigneLe` suffit à l'affichage du dossier.
   const { constatAmiableData: _constat, ...sansConstat } = record as Record<string, unknown>;
-  return NextResponse.json(sansConstat);
+
+  // Phase 4.1 — une alerte informative, jamais d'annulation automatique :
+  // l'agent garde la main pour proposer un autre véhicule au client.
+  let reservationsImpactees: Array<Record<string, unknown>> = [];
+  if (record.immobilisationDebut && !record.immobilisationFinReelle) {
+    reservationsImpactees = await db.reservation.findMany({
+      where: {
+        vehicleId: record.vehicleId,
+        status: { in: ["pending", "confirmed", "active"] },
+        endDate: { gte: record.immobilisationDebut },
+        ...(record.immobilisationFinPrevue
+          ? { startDate: { lte: record.immobilisationFinPrevue } }
+          : {}),
+      },
+      select: {
+        id: true, reference: true, startDate: true, endDate: true, status: true,
+        client: { select: { firstName: true, lastName: true, companyName: true } },
+      },
+      orderBy: { startDate: "asc" },
+    }) as unknown as Array<Record<string, unknown>>;
+  }
+  return NextResponse.json({ ...sansConstat, reservationsImpactees });
 }

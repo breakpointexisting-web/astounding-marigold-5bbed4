@@ -121,7 +121,7 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "status.rented": { fr: "Loué", ar: "مؤجرة" },
   "status.maintenance": { fr: "En maintenance", ar: "في الصيانة" },
   "status.reserved": { fr: "Réservé", ar: "محجوزة" },
-  "status.out_of_service": { fr: "Hors service", ar: "خارج الخدمة" },
+  "status.out_of_service": { fr: "Immobilisé", ar: "متوقفة" },
 
   // Reservation status
   "rstatus.pending": { fr: "En attente", ar: "في الانتظار" },
