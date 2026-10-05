@@ -12,13 +12,13 @@ const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"),
 
 describe("système de couleurs sémantique", () => {
   it("fixe les surfaces premium demandées dans la source de vérité", () => {
-    // Thème clair : canvas NEUTRE type Facebook (#f0f2f5) pour détacher
-    // les cartes blanches du fond (jamais de teinte bleue/navy sur le
-    // chrome), textes ardoise-navy Stripe, accents rouge + ambre imposés.
-    expect(globalStyles).toContain("--paper: #f0f2f5");
+    // Thème clair : canvas QUASI-BLANC neutre (#f5f5f7, référence Apple) —
+    // les cartes blanches se détachent par filet + ombre, jamais par un
+    // fond assombri ; textes ardoise-navy Stripe, accents rouge + ambre.
+    expect(globalStyles).toContain("--paper: #f5f5f7");
     expect(globalStyles).toContain("--paper-raised: #ffffff");
     expect(globalStyles).toContain("--paper-deep: #ffffff");
-    expect(globalStyles).toContain("--border: #e4e7eb");
+    expect(globalStyles).toContain("--border: #e4e4e7");
     expect(globalStyles).toContain("--neutral-900: #061b31");
     expect(globalStyles).toContain("--neutral-800: #273951");
     expect(globalStyles).toContain("--neutral-600: #5f6f88");
