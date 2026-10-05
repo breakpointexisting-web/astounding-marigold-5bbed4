@@ -28,6 +28,9 @@ import { parseBookingOptions } from "@/lib/reservation-options";
 import { useI18n } from "@/lib/i18n";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface Reservation {
   id: string;
@@ -189,31 +192,19 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Réservations</h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{reservations.length} réservations</span>
-            {newCount > 0 && (
-              <>
-                {" · "}
-                <span className="h-subtitle-data">
-                  {newCount} nouvelle{newCount > 1 ? "s" : ""} (48 h)
-                </span>
-              </>
-            )}
-            {" · "}Triées par {SORT_OPTIONS[sortBy].hint}
-          </p>
-        </div>
-        <Button
-          onClick={() => { setEditing(null); setShowForm(true); }}
-          className="gap-2"
-          variant="brand"
-        >
-          <AppIcon name="add" size="sm" /> Nouvelle réservation
-        </Button>
-      </div>
+      <PageHeader
+        title="Réservations"
+        description={<>
+          <span className="h-subtitle-data">{reservations.length} réservations</span>
+          {newCount > 0 && <>{" · "}<span className="h-subtitle-data">{newCount} nouvelle{newCount > 1 ? "s" : ""} (48 h)</span></>}
+          {" · "}Triées par {SORT_OPTIONS[sortBy].hint}
+        </>}
+        actions={
+          <Button onClick={() => { setEditing(null); setShowForm(true); }} className="w-full gap-2 sm:w-auto" variant="brand">
+            <AppIcon name="add" size="sm" /> Nouvelle réservation
+          </Button>
+        }
+      />
 
       {/* Bandeau statuts — vue d'ensemble rapide, cliquable pour filtrer */}
       {!loading && reservations.length > 0 && (
@@ -227,12 +218,12 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
                 key={k}
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5",
-                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-surface-hover dark:hover:bg-muted/60"
+                  "status-chip h-badge min-h-9 gap-2 px-3 py-1.5 transition-colors",
+                  active ? "border-brand bg-brand text-brand-foreground" : cn(v.color, "hover:opacity-90")
                 )}
               >
                 {v.label}
-                <span className={cn("font-semibold", active ? "text-background/80" : "text-muted-foreground")}>{count}</span>
+                <span className={cn("font-semibold tabular-nums", active ? "text-brand-foreground/80" : "")}>{count}</span>
               </button>
             );
           })}
@@ -240,8 +231,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
       )}
 
       {/* Filtres */}
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <FilterBar>
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
@@ -274,8 +264,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
@@ -285,11 +274,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
           ))}
         </div>
       ) : reservations.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="reservation" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucune réservation</p>
-          <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle réservation pour commencer</p>
-        </Card>
+        <EmptyState icon="reservation" title="Aucune réservation" description="Créez une nouvelle réservation pour commencer" />
       ) : (
         <div className="space-y-3">
           {reservations.map((r) => (

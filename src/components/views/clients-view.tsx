@@ -29,6 +29,9 @@ import {
 import { InfractionDetailDialog } from "@/components/views/infraction-detail-dialog";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 /** Infraction telle que renvoyée par l'API existante `/api/infractions`. */
 interface ClientInfraction {
@@ -181,22 +184,15 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Clients</h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain
-          </p>
-        </div>
-        <Button
-          onClick={() => { setEditing(null); setShowForm(true); }}
-          className="gap-2"
-          variant="brand"
-        >
-          <AppIcon name="add" size="sm" /> Ajouter un client
-        </Button>
-      </div>
+      <PageHeader
+        title="Clients"
+        description={<><span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>}
+        actions={
+          <Button onClick={() => { setEditing(null); setShowForm(true); }} className="w-full gap-2 sm:w-auto" variant="brand">
+            <AppIcon name="add" size="sm" /> Ajouter un client
+          </Button>
+        }
+      />
 
       {/* Bandeau KYC — vue d'ensemble rapide */}
       {!loading && clients.length > 0 && (
@@ -205,23 +201,23 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
             const count = clients.filter((c) => c.kycStatus === k).length;
             if (count === 0) return null;
             return (
-              <span key={k} className={cn("inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium", v.color)}>
-                KYC {v.label}
-                <span className="font-semibold">{count}</span>
+              <span key={k} className={cn("status-chip h-badge gap-2 px-3 py-1.5", v.color)}>
+                <span className="status-dot" /> KYC {v.label}
+                <span className="font-semibold tabular-nums">{count}</span>
               </span>
             );
           })}
           {clients.some((c) => c.blacklisted) && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive">
+            <span className="status-chip h-badge tone-danger gap-2 px-3 py-1.5">
               <AppIcon name="blacklist" size="sm" /> Blacklistés
-              <span className="font-semibold">{clients.filter((c) => c.blacklisted).length}</span>
+              <span className="font-semibold tabular-nums">{clients.filter((c) => c.blacklisted).length}</span>
             </span>
           )}
         </div>
       )}
 
       {/* Recherche */}
-      <Card className="p-4">
+      <FilterBar contentClassName="block">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -231,7 +227,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
             className="ps-9"
           />
         </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
@@ -241,10 +237,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           ))}
         </div>
       ) : clients.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="clients" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucun client trouvé</p>
-        </Card>
+        <EmptyState icon="clients" title="Aucun client trouvé" description="Modifiez votre recherche ou ajoutez un nouveau client." />
       ) : (
         <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((c) => (

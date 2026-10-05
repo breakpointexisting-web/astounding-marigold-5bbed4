@@ -13,7 +13,10 @@ function Label({
     <LabelPrimitive.Root
       data-slot="label"
       className={cn(
-        "flex items-center gap-2 text-sm leading-none font-medium select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
+        // Même libellé compact que les formulaires Sinistres. Les écrans qui
+        // nécessitent un libellé conversationnel peuvent toujours ajouter une
+        // classe locale, mais les champs métier démarrent tous au même niveau.
+        "h-eyebrow flex items-center gap-2 select-none group-data-[disabled=true]:pointer-events-none group-data-[disabled=true]:opacity-50 peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         className
       )}
       {...props}

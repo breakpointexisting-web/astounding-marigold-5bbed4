@@ -19,6 +19,7 @@ import { TasrihLetterMapTab } from "@/components/views/tasrih-letter-map-tab";
 import { TasrihDocumentsSettings } from "@/components/views/tasrih-documents-settings";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
 // fiscal (violet). L'état « inactif » reste le seul signal rouge.
@@ -43,13 +44,13 @@ interface UserItem {
 export function SettingsView() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="h-title">Paramètres</h1>
-        <p className="h-subtitle">Gérez les informations de l'agence et les comptes utilisateurs</p>
-      </div>
+      <PageHeader
+        title="Paramètres"
+        description="Gérez les informations de l'agence et les comptes utilisateurs"
+      />
 
       <Tabs defaultValue="agency">
-        <TabsList>
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
           <TabsTrigger value="agency" className="gap-1.5"><AppIcon name="company" size="sm" /> Agence</TabsTrigger>
           <TabsTrigger value="users" className="gap-1.5"><AppIcon name="clients" size="sm" /> Utilisateurs</TabsTrigger>
           <TabsTrigger value="tasrih" className="gap-1.5"><AppIcon name="attention" size="sm" /> Tasrih-Saeq</TabsTrigger>

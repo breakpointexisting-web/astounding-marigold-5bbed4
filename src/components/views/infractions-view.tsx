@@ -26,6 +26,9 @@ import { InfractionDetailDialog } from "@/components/views/infraction-detail-dia
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 type Tab =
   | "dashboard"
@@ -198,20 +201,11 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Infractions</h1>
-          <p className="h-subtitle">
-            Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements
-          </p>
-        </div>
-        {canCreate && (
-          <Button onClick={() => setShowForm(true)} className="gap-2" variant="brand">
-            <AppIcon name="add" size="sm" /> Nouvelle infraction
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Infractions"
+        description="Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements"
+        actions={canCreate ? <Button onClick={() => setShowForm(true)} className="w-full gap-2 sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined}
+      />
 
       {/* KPI (données réelles de la base, via /api/dashboard) */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
@@ -229,8 +223,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
       </div>
 
       {/* Filtres */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
+      <FilterBar contentClassName="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
           <div className="relative md:col-span-2">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
@@ -309,8 +302,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
               {total} dossier{total > 1 ? "s" : ""}
             </span>
           </div>
-        </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
@@ -320,13 +312,11 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           ))}
         </div>
       ) : items.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="mileage" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucune infraction</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {total === 0 ? "Enregistrez une contravention pour suivre son dossier" : "Aucun résultat pour ces filtres"}
-          </p>
-        </Card>
+        <EmptyState
+          icon="mileage"
+          title="Aucune infraction"
+          description={total === 0 ? "Enregistrez une contravention pour suivre son dossier" : "Aucun résultat pour ces filtres"}
+        />
       ) : (
         <div className="space-y-3">
           {items.map((i) => (

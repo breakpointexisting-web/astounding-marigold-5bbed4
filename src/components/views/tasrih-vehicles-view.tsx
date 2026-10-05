@@ -40,6 +40,8 @@ import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/sonner-util";
 import { AppIcon } from "@/components/shared/app-icon";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 import {
   TASRIH_CONTRACT_TYPE_LABELS,
   TASRIH_CONTRACT_TYPE_LABELS_AR,
@@ -116,11 +118,11 @@ function StatusCountChip({
       onClick={onClick}
       aria-pressed={active}
       className={cn(
-        "flex shrink-0 snap-start items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+        "status-chip h-badge min-h-8 shrink-0 snap-start gap-2 px-3 py-1.5 transition-all",
         colorClass,
         active
-          ? "border-current/40 shadow-sm ring-1 ring-current/25"
-          : "border-transparent opacity-85 hover:opacity-100"
+          ? "ring-1 ring-current/25"
+          : "opacity-85 hover:opacity-100"
       )}
     >
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" />
@@ -291,14 +293,12 @@ export function TasrihVehiclesView() {
     <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold">
+        <div className="min-w-0">
+          <h2 className="h-data-1 flex items-center gap-2">
             <AppIcon name="attention" tone="info" size="md" />
             {ar ? "مركبات Tasrih" : "Véhicules Tasrih"}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.
-          </p>
+          <p className="h-meta mt-1">{ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" className="w-full sm:w-auto">
@@ -376,17 +376,12 @@ export function TasrihVehiclesView() {
       </div>
 
       {/* Recherche */}
-      <div className="relative">
-        <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
-        <Input
-          className="ps-9"
-          placeholder={
-            ar ? "بحث: لوحة، رقم هيكل، ماركة…" : "Rechercher : plaque, châssis, marque…"
-          }
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <FilterBar contentClassName="block">
+        <div className="relative">
+          <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
+          <Input className="ps-9" placeholder={ar ? "بحث: لوحة، رقم هيكل، ماركة…" : "Rechercher : plaque, châssis, marque…"} value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+      </FilterBar>
 
       {/* Liste */}
       {loading && (
@@ -395,9 +390,7 @@ export function TasrihVehiclesView() {
         </div>
       )}
       {!loading && items.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">
-          {ar ? "لا توجد مركبات مطابقة." : "Aucun véhicule correspondant."}
-        </Card>
+        <EmptyState icon="vehicle" title={ar ? "لا توجد مركبات مطابقة" : "Aucun véhicule correspondant"} description={ar ? "عدّل عوامل التصفية أو البحث." : "Modifiez vos filtres ou votre recherche."} />
       )}
 
       {!loading && items.length > 0 && (
@@ -445,7 +438,7 @@ export function TasrihVehiclesView() {
                       <div className="flex flex-col gap-1">
                         <span
                           className={cn(
-                            "w-fit rounded-full px-2.5 py-1 text-xs font-medium",
+                            "status-chip h-badge w-fit",
                             TASRIH_VEHICLE_STATUS_COLORS[v.tasrihVehicleStatus]
                           )}
                         >
@@ -770,7 +763,7 @@ function CompletenessBadge({
 }) {
   if (item.completeness.complete) {
     return (
-      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
+      <span className="status-chip h-badge tone-success w-fit">
         <AppIcon name="success" size="sm" />
         {ar ? "مكتمل" : "Complet"}
       </span>
@@ -781,7 +774,7 @@ function CompletenessBadge({
     .join(" · ");
   return (
     <span
-      className="inline-flex w-fit items-start gap-1.5 rounded-full bg-warning-bg dark:bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning"
+      className="status-chip h-badge tone-warning w-fit items-start"
       title={fields}
     >
       <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />

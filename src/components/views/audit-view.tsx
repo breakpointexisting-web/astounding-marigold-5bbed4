@@ -11,6 +11,9 @@ import { formatDateTime } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
 import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 import type { IconTone } from "@/lib/icon-tokens";
 const ACTION_ICONS: Record<string, AppIconName> = {
   create: "add",
@@ -145,22 +148,14 @@ export function AuditView() {
 
   return (
     <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Journal d'audit</h1>
-          <p className="h-subtitle">
-            Traçabilité de toutes les actions effectuées dans l'application
-          </p>
-        </div>
-        <Button variant="destructive-outline" onClick={handleClear} className="gap-2 text-xs">
-          <AppIcon name="delete" size="sm" /> Vider le journal
-        </Button>
-      </div>
+      <PageHeader
+        title="Journal d'audit"
+        description="Traçabilité de toutes les actions effectuées dans l'application"
+        actions={<Button variant="destructive-outline" onClick={handleClear} className="w-full gap-2 sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>}
+      />
 
       {/* Filtres */}
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <FilterBar>
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
@@ -192,8 +187,7 @@ export function AuditView() {
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
@@ -203,11 +197,7 @@ export function AuditView() {
           ))}
         </div>
       ) : logs.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="history" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucune entrée dans le journal</p>
-          <p className="mt-1 text-xs text-muted-foreground">Les actions seront enregistrées ici automatiquement</p>
-        </Card>
+        <EmptyState icon="history" title="Aucune entrée dans le journal" description="Les actions seront enregistrées ici automatiquement" />
       ) : (
         <div className="space-y-2">
           {logs.map((log, idx) => {
