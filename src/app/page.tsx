@@ -18,6 +18,7 @@ import { CalendarView } from "@/components/views/calendar-view";
 import { AuditView } from "@/components/views/audit-view";
 import { InfractionsView } from "@/components/views/infractions-view";
 import { TasrihView } from "@/components/views/tasrih-view";
+import { SinistresView } from "@/components/views/sinistres-view";
 import { LanguageToggle } from "@/components/shared/language-toggle";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { NotificationsMenu } from "@/components/shared/notifications-menu";
@@ -27,7 +28,7 @@ import { PERMISSIONS, type Role } from "@/lib/permissions";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
-type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions" | "tasrih";
+type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions" | "tasrih" | "sinistres";
 
 interface SessionUser {
   id: string;
@@ -52,6 +53,7 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: AppIconName; roles?: Rol
   { id: "blacklist", labelKey: "nav.blacklist", icon: "blacklist", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
   { id: "invoices", labelKey: "nav.invoices", icon: "invoice", roles: ["admin", "comptable"], groupKey: "nav.group.finance" },
   { id: "maintenance", labelKey: "nav.maintenance", icon: "maintenance", roles: ["admin", "agent"], groupKey: "nav.group.management" },
+  { id: "sinistres", labelKey: "nav.sinistres", icon: "claims", roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
   { id: "infractions", labelKey: "nav.infractions", icon: "infraction", roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
   { id: "tasrih", labelKey: "nav.tasrih", icon: "tasrih", roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
   { id: "settings", labelKey: "nav.settings", icon: "settings", roles: ["admin"], groupKey: "nav.group.management" },
@@ -419,6 +421,7 @@ export default function Home() {
               {effectiveTab === "tasrih" && <TasrihView />}
               {effectiveTab === "calendar" && <CalendarView />}
               {effectiveTab === "maintenance" && <MaintenanceView />}
+              {effectiveTab === "sinistres" && <SinistresView />}
               {effectiveTab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
               {effectiveTab === "invoices" && <InvoicesView initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
               {effectiveTab === "blacklist" && <BlacklistView />}

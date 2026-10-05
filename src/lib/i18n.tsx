@@ -29,6 +29,7 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "nav.invoices": { fr: "Factures", ar: "الفواتير" },
   "nav.maintenance": { fr: "Maintenance", ar: "الصيانة" },
   "nav.infractions": { fr: "Infractions", ar: "المخالفات" },
+  "nav.sinistres": { fr: "Sinistres", ar: "الحوادث" },
   "nav.tasrih": { fr: "Déclarations préalables", ar: "التصاريح المسبقة" },
   "nav.clients": { fr: "Clients", ar: "العملاء" },
   "nav.blacklist": { fr: "Liste noire", ar: "القائمة السوداء" },
