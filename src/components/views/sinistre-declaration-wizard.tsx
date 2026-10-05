@@ -21,7 +21,7 @@
      ce qui est l'acte qui arrête le compte à rebours.
    ============================================================ */
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -40,6 +40,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { SinistreDeadlineBanner } from "@/components/views/sinistre-deadline";
+import { SinistreDocumentsSection } from "@/components/views/sinistre-documents-section";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
 import { cn } from "@/lib/utils";
 import {
@@ -222,6 +223,8 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
   const [canal, setCanal] = useState<string | null>(null);
   const [accuse, setAccuse] = useState("");
   const [langueMessage, setLangueMessage] = useState<Lang>(lang);
+  // Phase 3 — incrémenté par la section « pièces » à chaque dépôt/retrait.
+  const [rafraichirPieces, setRafraichirPieces] = useState(0);
 
   // Hydratation depuis le dossier. Elle a lieu PENDANT LE RENDU et non dans
   // un effet : React recommande ce schéma pour réinitialiser un état local
@@ -272,6 +275,34 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
 
   const attendues = useMemo(() => piecesAttendues(contexte), [contexte]);
   const manquantes = useMemo(() => piecesManquantes(contexte, pieces), [contexte, pieces]);
+
+  // PHASE 3 — `pieces` n'est plus saisi à la main : il est SYNCHRONISÉ avec
+  // les fichiers réellement présents dans le bucket. C'est cette liste qui
+  // est persistée et imprimée dans le tableau « pièces jointes » du PDF :
+  // la faire dériver du stockage interdit au document d'annoncer une pièce
+  // que l'assureur ne recevra pas.
+  useEffect(() => {
+    if (!open || !claim?.id) return;
+    let annule = false;
+    fetch(`/api/sinistres/${claim.id}/documents`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (annule || !d?.dossier) return;
+        setPieces(
+          d.dossier.lignes.map((l: { id: string; etat: string }) => ({
+            id: l.id,
+            fournie: l.etat === "fournie" || l.etat === "saisie",
+            reference: "",
+          }))
+        );
+      })
+      .catch(() => {
+        /* la check-list reste simplement vide : jamais bloquant */
+      });
+    return () => {
+      annule = true;
+    };
+  }, [open, claim?.id, rafraichirPieces]);
 
   /** Vue « déclaration » assemblée côté client pour l'aperçu du message. */
   const donnees: DonneesDeclaration = useMemo(
@@ -364,26 +395,6 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
 
   function majTiers(index: number, patch: Partial<DeclarationTiers>) {
     setTiers((l) => l.map((t, i) => (i === index ? { ...t, ...patch } : t)));
-  }
-
-  function basculerPiece(id: string, fournie: boolean) {
-    setPieces((l) => {
-      const existe = l.some((p) => p.id === id);
-      if (existe) return l.map((p) => (p.id === id ? { ...p, fournie } : p));
-      return [...l, { id, fournie, reference: "" }];
-    });
-  }
-
-  function referencePiece(id: string): string {
-    return pieces.find((p) => p.id === id)?.reference ?? "";
-  }
-
-  function majReferencePiece(id: string, reference: string) {
-    setPieces((l) => {
-      const existe = l.some((p) => p.id === id);
-      if (existe) return l.map((p) => (p.id === id ? { ...p, reference } : p));
-      return [...l, { id, fournie: false, reference }];
-    });
   }
 
   const urlPdf = (langue: Lang) =>
@@ -663,66 +674,24 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
         )}
 
         {/* --- Étape 3 : documents --------------------------------------- */}
+        {/* PHASE 3 — la check-list n'est plus déclarative : elle reflète les
+            pièces RÉELLEMENT téléversées dans le bucket privé du dossier.
+            Plus de case à cocher à la main, donc plus d'écart possible entre
+            ce que l'agent affirme et ce que l'assureur recevra. */}
         {etape === 2 && (
           <div className="space-y-3">
             <p className="h-meta">
               {tx(
-                "Check-list adaptée à ce sinistre. Elle ne téléverse rien : elle garantit que rien ne manque au dossier envoyé.",
-                "قائمة تحقق مُكيّفة مع هذا الحادث. لا ترفع أي ملف: تضمن فقط اكتمال الملف المرسل."
+                "Déposez les pièces du dossier. La check-list s'adapte au sinistre et passe au vert dès que le fichier est présent.",
+                "أودع وثائق الملف. تتكيف قائمة التحقق مع الحادث وتتحول إلى الأخضر بمجرد توفر الملف."
               )}
             </p>
 
-            {attendues.map((p) => {
-              const etat = pieces.find((x) => x.id === p.id);
-              const obligatoire = p.obligatoire(contexte);
-              return (
-                <Card key={p.id} className="flex items-start gap-3 p-3">
-                  <Checkbox
-                    className="mt-1"
-                    checked={etat?.fournie ?? false}
-                    onCheckedChange={(v) => basculerPiece(p.id, v === true)}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">
-                      {p.label[lang]}
-                      {obligatoire && (
-                        <span className="status-chip h-badge tone-danger ms-2">
-                          {tx("Obligatoire", "إلزامي")}
-                        </span>
-                      )}
-                    </p>
-                    <p className="h-meta mt-0.5">{p.aide[lang]}</p>
-                    <Input
-                      className="mt-2 h-8"
-                      value={referencePiece(p.id)}
-                      onChange={(e) => majReferencePiece(p.id, e.target.value)}
-                      placeholder={tx("Référence / numéro (facultatif)", "المرجع / الرقم (اختياري)")}
-                    />
-                  </div>
-                </Card>
-              );
-            })}
-
-            {manquantes.length > 0 && (
-              <div className="rounded-xl border border-warning/40 bg-warning/5 p-3">
-                <p className="text-sm font-semibold">
-                  <AppIcon name="warning" tone="warning" size="sm" className="me-1.5 inline" />
-                  {tx(
-                    `${manquantes.length} pièce(s) obligatoire(s) manquante(s)`,
-                    `${manquantes.length} وثيقة إلزامية ناقصة`
-                  )}
-                </p>
-                <p className="h-meta mt-1">
-                  {manquantes.map((p) => p.label[lang]).join(" · ")}
-                </p>
-                <p className="h-ref mt-1">
-                  {tx(
-                    "La déclaration reste possible : l'essentiel est de respecter le délai, les pièces peuvent suivre.",
-                    "يبقى التصريح ممكناً: الأهم هو احترام الأجل، ويمكن إرسال الوثائق لاحقاً."
-                  )}
-                </p>
-              </div>
-            )}
+            <SinistreDocumentsSection
+              sinistreId={claim.id}
+              lang={lang}
+              onChange={() => setRafraichirPieces((n) => n + 1)}
+            />
           </div>
         )}
 

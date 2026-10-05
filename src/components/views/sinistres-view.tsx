@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { SinistreDeadlineBanner, SinistreDeadlineChip } from "@/components/views/sinistre-deadline";
 import { SinistreDeclarationWizard } from "@/components/views/sinistre-declaration-wizard";
+import { SinistreDocumentsSection } from "@/components/views/sinistre-documents-section";
+import { SinistreConstatDialog } from "@/components/views/sinistre-constat-dialog";
 
 const STATUSES = ["brouillon","declare_assureur","expertise","reparation","indemnise","cloture","litige","refuse"] as const;
 const STATUS: Record<string, { fr: string; ar: string; cls: string }> = {
@@ -54,6 +56,8 @@ export function SinistresView() {
   // L'assistant de déclaration (phase 2) s'ouvre depuis la carte comme
   // depuis le détail : on garde donc le sinistre ciblé à part.
   const [wizard, setWizard] = useState<Item | null>(null);
+  // Phase 3 — le constat amiable s'ouvre depuis le détail du dossier.
+  const [constat, setConstat] = useState<Item | null>(null);
   const [agence, setAgence] = useState<{ nom?: string; ville?: string; telephone?: string; email?: string } | null>(null);
 
   const load = useCallback(async () => {
@@ -104,7 +108,8 @@ export function SinistresView() {
         <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
       </CardContent></Card>)}</div>}
 
-    {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} onDeclare={() => { setWizard(selected); setSelected(null); }} />}
+    {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} onDeclare={() => { setWizard(selected); setSelected(null); }} onConstat={() => { setConstat(selected); setSelected(null); }} onDocsChange={load} />}
+    {constat && <SinistreConstatDialog open claim={constat} lang={lang} onClose={() => setConstat(null)} onSaved={load} />}
     {wizard && <SinistreDeclarationWizard open claim={wizard} lang={lang} agence={agence} onClose={() => setWizard(null)} onSaved={updated => { if (updated) setWizard((w: Item) => w ? { ...w, ...updated } : w); load(); }} />}
   </div>;
 }
@@ -113,7 +118,7 @@ function Filter({value,onChange,placeholder,all,options}:{value:string;onChange:
   return <Select value={value} onValueChange={onChange}><SelectTrigger><SelectValue placeholder={placeholder}/></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent></Select>;
 }
 
-function ClaimDetail({claim:s,ar,close,onDeclare}:{claim:any;ar:boolean;close:()=>void;onDeclare:()=>void}) {
+function ClaimDetail({claim:s,ar,close,onDeclare,onConstat,onDocsChange}:{claim:any;ar:boolean;close:()=>void;onDeclare:()=>void;onConstat:()=>void;onDocsChange:()=>void}) {
   const tx=(fr:string,a:string)=>ar?a:fr; const lang=ar?"ar":"fr";
   const money=(v:unknown)=>new Intl.NumberFormat(ar?"ar-MA":"fr-MA",{style:"currency",currency:"MAD"}).format(Number(v||0));
   const date=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
@@ -126,11 +131,16 @@ function ClaimDetail({claim:s,ar,close,onDeclare}:{claim:any;ar:boolean;close:()
       <Button onClick={onDeclare}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Rouvrir la déclaration","فتح التصريح") : tx("Déclarer à l'assureur","التصريح لدى شركة التأمين")}</Button>
       <Button asChild variant="outline"><a href={`/api/sinistres/${s.id}/declaration/pdf?lang=fr&download=1`} target="_blank" rel="noopener noreferrer"><AppIcon name="download" size="sm" className="me-1.5"/>PDF français</a></Button>
       <Button asChild variant="outline"><a href={`/api/sinistres/${s.id}/declaration/pdf?lang=ar&download=1`} target="_blank" rel="noopener noreferrer"><AppIcon name="download" size="sm" className="me-1.5"/>PDF العربية</a></Button>
+      {/* Phase 3 — constat amiable numérique, exportable en PDF bilingue. */}
+      <Button variant="outline" onClick={onConstat}><AppIcon name="document-signed" size="sm" className="me-1.5"/>{s.constatSigneLe ? tx("Constat amiable (signé)","المحضر الودي (موقع)") : tx("Constat amiable","المحضر الودي")}</Button>
     </div>
     <div className="grid gap-4 md:grid-cols-2"><Section title={tx("Dossier","الملف")}><Line label={tx("Statut","الحالة")} value={STATUS[s.statut]?.[lang]}/><Line label={tx("Véhicule","المركبة")} value={`${s.vehicle.brand} ${s.vehicle.model} · ${s.vehicle.plate}`}/><Line label={tx("Réservation","الحجز")} value={s.reservation?.reference}/><Line label={tx("Client / conducteur","العميل / السائق")} value={s.client?`${s.client.firstName} ${s.client.lastName}`:s.conducteurNom}/><Line label={tx("Responsabilité","المسؤولية")} value={RESPONSIBILITY[s.responsabilite]?.[lang]}/><Line label={tx("Déclaré le","تاريخ التصريح")} value={s.dateDeclaration?date(s.dateDeclaration):tx("Non déclaré","لم يتم التصريح")}/><Line label={tx("Canal","القناة")} value={s.canalDeclaration?CANAUX[s.canalDeclaration]?.[lang]:null}/><Line label={tx("Accusé de réception","وصل التوصل")} value={s.accuseReception}/></Section>
     <Section title={tx("Constat et autorités","المعاينة والسلطات")}><Line label={tx("Lieu","المكان")} value={[s.ville,s.adresse].filter(Boolean).join(" · ")}/><Line label={tx("Blessés","الإصابات")} value={s.blesses?tx("Oui","نعم"):tx("Non","لا")}/><Line label={tx("PV","المحضر")} value={s.pvPolice?`${s.pvAutorite||""} · ${s.pvNumero||""}`:tx("Non","لا")}/><Line label={tx("Constat amiable","المعاينة الودية")} value={s.constatAmiable?tx("Oui","نعم"):tx("Non","لا")}/></Section>
     <Section title={tx("Assurance et montants","التأمين والمبالغ")}><Line label={tx("Assureur","شركة التأمين")} value={(ar&&s.assureur?.nomAr)||s.assureur?.nom}/><Line label={tx("Police","رقم الوثيقة")} value={s.numeroPolice}/><Line label={tx("Dossier assureur","ملف شركة التأمين")} value={s.numeroDossierAssureur}/><Line label={tx("Franchise","التحمل")} value={money(s.franchise)}/><Line label={tx("Estimé / indemnisé","المقدر / المعوض")} value={`${money(s.montantEstime)} / ${money(s.montantIndemnise)}`}/><Line label={tx("Charge client","على عاتق العميل")} value={money(s.montantChargeClient)}/></Section>
-    <Section title={tx("Pièces liées","الوثائق المرتبطة")}><Line label={tx("Tiers impliqués","الأطراف المعنية")} value={String(s.parties?.length||0)}/><Line label={tx("Documents privés","الوثائق الخاصة")} value={String(s.documents?.length||0)}/>{s.description&&<p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}</Section></div>
+    <Section title={tx("Tiers et description","الأطراف والوصف")}><Line label={tx("Tiers impliqués","الأطراف المعنية")} value={String(s.parties?.length||0)}/><Line label={tx("Constat amiable signé","المحضر الودي موقع")} value={s.constatSigneLe?date(s.constatSigneLe):tx("Non","لا")}/>{s.description&&<p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}</Section></div>
+
+    {/* Phase 3 — pièces réellement téléversées + indicateur « dossier complet ». */}
+    <Section title={tx("Pièces du dossier","وثائق الملف")}><SinistreDocumentsSection sinistreId={s.id} lang={lang as "fr"|"ar"} onChange={onDocsChange}/></Section>
     <Section title={tx("Chronologie","التسلسل الزمني")}><div className="space-y-0">{history.map((h:any)=><div key={h.id} className="relative flex gap-3 pb-5 last:pb-0"><div className="relative z-10 mt-1 h-3 w-3 shrink-0 rounded-full bg-brand ring-4 ring-brand/10"/><div className="-ms-[19px] mt-3 w-px bg-border"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{h.action}</p>{h.commentaire&&<p className="h-meta mt-1">{h.commentaire}</p>}<p className="h-ref mt-1">{date(h.createdAt)}</p></div></div>)}</div></Section>
   </DialogContent></Dialog>;
 }

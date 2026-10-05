@@ -20,6 +20,10 @@ import {
 
 export type Lang = "fr" | "ar";
 
+// Réexporté : le vocabulaire bilingue est défini dans `delais.ts`, mais les
+// modules de la phase 3 (documents, constat) le consomment via ce module.
+export type { Libelle };
+
 const tx = (l: Libelle, lang: Lang) => (lang === "ar" ? l.ar : l.fr);
 
 // -----------------------------------------------------------------------------
@@ -208,6 +212,16 @@ export interface DefinitionPiece {
   requise: (c: ContextePieces) => boolean;
   /** Pièce bloquante pour un dossier complet ? */
   obligatoire: (c: ContextePieces) => boolean;
+  /**
+   * Comment la pièce est justifiée (phase 3) :
+   *  - « fichier » : satisfaite par un DOCUMENT TÉLÉVERSÉ dont le
+   *    `type_document` vaut cet `id` (plus aucune case à cocher manuelle) ;
+   *  - « saisie »  : satisfaite par des données du dossier (ex. les
+   *    coordonnées du tiers), il n'y a rien à téléverser.
+   */
+  justificatif: "fichier" | "saisie";
+  /** Plusieurs fichiers attendus (photos, factures…). */
+  multiple?: boolean;
 }
 
 export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
@@ -217,6 +231,7 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Les deux exemplaires, recto et verso.", ar: "النسختان، الوجه والظهر." },
     requise: (c) => c.constatAmiable || c.avecTiers,
     obligatoire: (c) => c.constatAmiable,
+    justificatif: "fichier",
   },
   {
     id: "pv_autorite",
@@ -224,6 +239,7 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Obligatoire en cas de blessés, de délit de fuite ou de vol.", ar: "إلزامي في حالة الإصابات أو الفرار أو السرقة." },
     requise: (c) => c.pvPolice || c.blesses || c.type === "vol",
     obligatoire: (c) => c.pvPolice || c.blesses,
+    justificatif: "fichier",
   },
   {
     id: "recepisse_plainte",
@@ -231,6 +247,7 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Vol et vandalisme : la plainte conditionne l'indemnisation.", ar: "السرقة والتخريب: الشكاية شرط للتعويض." },
     requise: (c) => c.type === "vol" || c.type === "vandalisme",
     obligatoire: (c) => c.type === "vol",
+    justificatif: "fichier",
   },
   {
     id: "carte_grise",
@@ -238,6 +255,7 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Copie lisible recto-verso.", ar: "نسخة واضحة من الوجهين." },
     requise: () => true,
     obligatoire: () => true,
+    justificatif: "fichier",
   },
   {
     id: "attestation_assurance",
@@ -245,6 +263,7 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Doit couvrir la date du sinistre.", ar: "يجب أن تغطي تاريخ الحادث." },
     requise: () => true,
     obligatoire: () => true,
+    justificatif: "fichier",
   },
   {
     id: "permis_conducteur",
@@ -252,6 +271,7 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Copie du permis du locataire ou du conducteur désigné.", ar: "نسخة من رخصة المكتري أو السائق المعين." },
     requise: () => true,
     obligatoire: () => true,
+    justificatif: "fichier",
   },
   {
     id: "contrat_location",
@@ -259,6 +279,7 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Justifie l'affectation du véhicule au conducteur.", ar: "يثبت إسناد المركبة إلى السائق." },
     requise: () => true,
     obligatoire: () => true,
+    justificatif: "fichier",
   },
   {
     id: "photos_degats",
@@ -266,6 +287,8 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Vue d'ensemble + détails, avant toute réparation.", ar: "صورة عامة + تفاصيل، قبل أي إصلاح." },
     requise: (c) => c.type !== "vol",
     obligatoire: () => false,
+    justificatif: "fichier",
+    multiple: true,
   },
   {
     id: "devis_reparation",
@@ -273,6 +296,8 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "À ne faire exécuter qu'après le passage de l'expert.", ar: "لا يُنفذ إلا بعد مرور الخبير." },
     requise: (c) => c.type !== "vol",
     obligatoire: () => false,
+    justificatif: "fichier",
+    multiple: true,
   },
   {
     id: "certificat_medical",
@@ -280,6 +305,8 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Un certificat par personne blessée.", ar: "شهادة لكل شخص مصاب." },
     requise: (c) => c.blesses,
     obligatoire: (c) => c.blesses,
+    justificatif: "fichier",
+    multiple: true,
   },
   {
     id: "coordonnees_tiers",
@@ -287,6 +314,32 @@ export const PIECES_DECLARATION: readonly DefinitionPiece[] = [
     aide: { fr: "Nom, CIN, immatriculation, compagnie et n° de police.", ar: "الاسم، البطاقة الوطنية، رقم التسجيل، الشركة ورقم الوثيقة." },
     requise: (c) => c.avecTiers,
     obligatoire: (c) => c.avecTiers,
+    justificatif: "saisie",
+  },
+  {
+    id: "cin_conducteur",
+    label: { fr: "CIN du conducteur", ar: "البطاقة الوطنية للسائق" },
+    aide: { fr: "Carte nationale ou passeport, recto-verso.", ar: "البطاقة الوطنية أو جواز السفر، من الوجهين." },
+    requise: () => true,
+    obligatoire: () => true,
+    justificatif: "fichier",
+  },
+  {
+    id: "facture_reparation",
+    label: { fr: "Factures de réparation", ar: "فواتير الإصلاح" },
+    aide: { fr: "Après accord de l'assureur, pour le remboursement.", ar: "بعد موافقة المؤمن، من أجل الاسترجاع." },
+    requise: (c) => c.type !== "vol",
+    obligatoire: () => false,
+    justificatif: "fichier",
+    multiple: true,
+  },
+  {
+    id: "rapport_expert",
+    label: { fr: "Rapport d'expertise", ar: "تقرير الخبرة" },
+    aide: { fr: "Remis par l'expert mandaté par la compagnie.", ar: "يسلمه الخبير المنتدب من طرف الشركة." },
+    requise: () => true,
+    obligatoire: () => false,
+    justificatif: "fichier",
   },
 ];
 

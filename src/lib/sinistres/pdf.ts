@@ -20,10 +20,6 @@
 // Il ne remplace pas l'imprimé propre à la compagnie lorsqu'elle en impose un.
 // =============================================================================
 
-import fs from "node:fs";
-import path from "node:path";
-import PDFDocument from "pdfkit";
-
 import {
   evaluerDelai,
   expliquerRegle,
@@ -44,171 +40,20 @@ import {
   type DonneesDeclaration,
   type Lang,
 } from "@/lib/sinistres/declaration";
-import { segmentsVisuels } from "@/lib/sinistres/bidi";
+import {
+  A4_HAUTEUR,
+  A4_LARGEUR,
+  COULEURS,
+  LARGEUR_UTILE,
+  MARGE,
+  Page,
+  caseAcocher,
+  creerDocument,
+  policesArabesDisponibles,
+} from "@/lib/sinistres/pdf-base";
 
-// ----------------------------------------------------------------------------
-// Jetons graphiques — repris de DESIGN-SYSTEM.md (thème clair).
-// ----------------------------------------------------------------------------
-const COULEURS = {
-  marque: "#B5122B", // --brand-base
-  marqueTexte: "#981024", // --brand-text
-  encre: "#061B31", // --neutral-900
-  texte: "#273951", // --neutral-800
-  attenue: "#5F6F88", // --neutral-600
-  bordure: "#E5EDF5", // --border
-  surface: "#F6F9FC", // --neutral-100
-  blanc: "#FFFFFF",
-  succesFond: "#DEF6E7",
-  succesTexte: "#0A7D4E",
-  alerteFond: "#FFF8E1",
-  alerteTexte: "#8A5A00",
-  dangerFond: "#FDEDEB",
-  dangerTexte: "#C13515",
-  accent: "#F5B301", // --accent-secondary (jaune, mise en avant non sémantique)
-};
-
-const MARGE = 44;
-const A4_LARGEUR = 595.28;
-const A4_HAUTEUR = 841.89;
-const LARGEUR_UTILE = A4_LARGEUR - MARGE * 2;
-
-const POLICE_AR_REGULIERE = "NotoNaskhArabic";
-const POLICE_AR_GRASSE = "NotoNaskhArabic-Bold";
-
-type Doc = InstanceType<typeof PDFDocument>;
-
-/** Chemin des polices arabes : `public/` est copié dans la sortie standalone. */
-function cheminPolice(fichier: string): string {
-  return path.join(process.cwd(), "public", "fonts", fichier);
-}
-
-/** Les polices arabes sont-elles disponibles sur le serveur ? */
-export function policesArabesDisponibles(): boolean {
-  return (
-    fs.existsSync(cheminPolice("NotoNaskhArabic-Regular.ttf")) &&
-    fs.existsSync(cheminPolice("NotoNaskhArabic-Bold.ttf"))
-  );
-}
-
-// ----------------------------------------------------------------------------
-// Contexte de dessin : encapsule la direction d'écriture.
-// ----------------------------------------------------------------------------
-class Page {
-  readonly doc: Doc;
-  readonly rtl: boolean;
-  y = MARGE;
-
-  constructor(doc: Doc, rtl: boolean) {
-    this.doc = doc;
-    this.rtl = rtl;
-  }
-
-  normale(taille: number, couleur: string = COULEURS.texte): this {
-    this.doc.font(this.rtl ? POLICE_AR_REGULIERE : "Helvetica").fontSize(taille).fillColor(couleur);
-    return this;
-  }
-
-  grasse(taille: number, couleur: string = COULEURS.encre): this {
-    this.doc.font(this.rtl ? POLICE_AR_GRASSE : "Helvetica-Bold").fontSize(taille).fillColor(couleur);
-    return this;
-  }
-
-  /** Largeur réelle d'une chaîne avec la police courante. */
-  largeur(texte: string): number {
-    return this.doc.widthOfString(texte);
-  }
-
-  /**
-   * Morceaux d'une ligne arabe, du bord gauche vers le bord droit.
-   *
-   * Deux retournements s'enchaînent :
-   *  1. `segmentsVisuels` place les segments arabes / latins dans l'ordre
-   *     visuel (cf. bidi.ts) ;
-   *  2. chaque segment arabe est redécoupé MOT À MOT, puis inversé.
-   *
-   * Le second point n'est pas cosmétique : pour accélérer son cache,
-   * pdfkit découpe lui-même le texte aux espaces, façonne chaque mot
-   * séparément et recolle les mots dans l'ordre LOGIQUE. Sur une phrase
-   * arabe de plusieurs mots, cela sort les mots dans le désordre et perd
-   * l'espace. En ne lui confiant qu'UN mot par appel, le façonnage reste
-   * correct et c'est nous qui plaçons les mots.
-   */
-  private morceauxVisuels(texte: string): string[] {
-    const morceaux: string[] = [];
-    for (const segment of segmentsVisuels(texte, true)) {
-      if (!segment.rtl) {
-        morceaux.push(segment.texte);
-        continue;
-      }
-      const mots = segment.texte.split(/(\s+)/).filter((m) => m.length > 0);
-      morceaux.push(...mots.reverse());
-    }
-    return morceaux;
-  }
-
-  /**
-   * Dessine UNE ligne dans la boîte [x, x+largeur].
-   *
-   * `alignFin` cale le texte sur le bord de FIN de lecture : à droite en
-   * français, à gauche en arabe. Par défaut le texte part du bord de début.
-   *
-   * Aucun `width` n'est passé à pdfkit pour les morceaux arabes : l'option
-   * déclencherait son `LineWrapper`, qui rogne les espaces de bordure.
-   */
-  ligne(texte: string, x: number, y: number, largeur: number, alignFin = false): void {
-    if (!texte) return;
-    if (!this.rtl) {
-      this.doc.text(texte, x, y, { width: largeur, align: alignFin ? "right" : "left", lineBreak: false });
-      return;
-    }
-    const morceaux = this.morceauxVisuels(texte);
-    const total = morceaux.reduce((sum, m) => sum + this.largeur(m), 0);
-    // Base RTL : le texte part du bord DROIT, sauf alignement de fin (gauche).
-    let curseur = alignFin ? x : x + largeur - total;
-    if (total > largeur) curseur = x; // débordement : on cale à gauche
-    for (const morceau of morceaux) {
-      // Les blancs ne sont pas dessinés : seule leur chasse est consommée.
-      if (morceau.trim()) this.doc.text(morceau, curseur, y, { lineBreak: false });
-      curseur += this.largeur(morceau);
-    }
-  }
-
-  /** Découpe un paragraphe en lignes tenant dans `largeur` (mesure réelle). */
-  decouper(texte: string, largeur: number): string[] {
-    const lignes: string[] = [];
-    for (const paragraphe of texte.split(/\r?\n/)) {
-      if (!paragraphe.trim()) {
-        lignes.push("");
-        continue;
-      }
-      let courante = "";
-      for (const mot of paragraphe.split(/\s+/)) {
-        const essai = courante ? `${courante} ${mot}` : mot;
-        if (this.largeur(essai) <= largeur || !courante) courante = essai;
-        else {
-          lignes.push(courante);
-          courante = mot;
-        }
-      }
-      if (courante) lignes.push(courante);
-    }
-    return lignes;
-  }
-
-  /** Paragraphe multiligne ; renvoie la hauteur consommée. */
-  paragraphe(texte: string, x: number, y: number, largeur: number, interligne = 12): number {
-    const lignes = this.decouper(texte, largeur);
-    lignes.forEach((l, i) => this.ligne(l, x, y + i * interligne, largeur));
-    return lignes.length * interligne;
-  }
-
-  /** Nouvelle page si la place manque. */
-  verifierPlace(hauteur: number): void {
-    if (this.y + hauteur <= A4_HAUTEUR - MARGE - 26) return;
-    this.doc.addPage();
-    this.y = MARGE;
-  }
-}
+// Réexporté : `api/sinistres/[id]/declaration/pdf` et les tests l'importent ici.
+export { policesArabesDisponibles };
 
 // ----------------------------------------------------------------------------
 // Blocs de mise en page
@@ -353,21 +198,6 @@ function blocTexte(p: Page, titre: string, contenu: string): void {
   p.normale(8.8, COULEURS.texte);
   const hauteur = p.paragraphe(contenu, MARGE, p.y, LARGEUR_UTILE, 12);
   p.y += hauteur + 8;
-}
-
-/** Case à cocher dessinée (aucun caractère spécial : rendu identique FR/AR). */
-function caseAcocher(p: Page, x: number, y: number, cochee: boolean): void {
-  const { doc } = p;
-  doc.roundedRect(x, y, 8.5, 8.5, 2).lineWidth(0.8).stroke(cochee ? COULEURS.succesTexte : COULEURS.attenue);
-  if (cochee) {
-    doc
-      .moveTo(x + 2, y + 4.4)
-      .lineTo(x + 3.6, y + 6.2)
-      .lineTo(x + 6.6, y + 2.3)
-      .lineWidth(1.3)
-      .stroke(COULEURS.succesTexte);
-  }
-  doc.lineWidth(1);
 }
 
 function tableauPieces(p: Page, d: DonneesDeclaration, lang: Lang): void {
@@ -515,33 +345,13 @@ export async function genererPdfDeclaration(
 ): Promise<Buffer> {
   const lang = options.lang;
   const rtl = lang === "ar";
-  if (rtl && !policesArabesDisponibles()) {
-    throw new Error(
-      "Police arabe introuvable : public/fonts/NotoNaskhArabic-Regular.ttf est requis pour le PDF en arabe."
-    );
-  }
 
-  const doc = new PDFDocument({
-    size: "A4",
-    margins: { top: MARGE, bottom: MARGE, left: MARGE, right: MARGE },
-    info: {
-      Title: `${lang === "ar" ? "تصريح بحادث" : "Déclaration de sinistre"} ${donnees.reference}`,
-      Author: donnees.agence.nom,
-      Subject: lang === "ar" ? "تصريح بحادث لدى شركة التأمين" : "Déclaration de sinistre à l'assureur",
-    },
-    autoFirstPage: true,
+  const { doc, page: p, termine } = creerDocument({
+    rtl,
+    titre: `${lang === "ar" ? "تصريح بحادث" : "Déclaration de sinistre"} ${donnees.reference}`,
+    auteur: donnees.agence.nom,
+    sujet: lang === "ar" ? "تصريح بحادث لدى شركة التأمين" : "Déclaration de sinistre à l'assureur",
   });
-
-  if (rtl) {
-    doc.registerFont(POLICE_AR_REGULIERE, cheminPolice("NotoNaskhArabic-Regular.ttf"));
-    doc.registerFont(POLICE_AR_GRASSE, cheminPolice("NotoNaskhArabic-Bold.ttf"));
-  }
-
-  const morceaux: Buffer[] = [];
-  doc.on("data", (chunk: Buffer) => morceaux.push(chunk));
-  const termine = new Promise<Buffer>((resolve) => doc.on("end", () => resolve(Buffer.concat(morceaux))));
-
-  const p = new Page(doc, rtl);
   const delai = evaluerDelai(
     { dateHeure: donnees.dateHeure, type: donnees.type },
     options.maintenant ?? new Date()

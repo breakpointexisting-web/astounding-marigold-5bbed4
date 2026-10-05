@@ -670,6 +670,14 @@ model Sinistre {
   declarationEtape         Int      @default(0) @map("declaration_etape") @db.SmallInt
   declarationMessage       String?  @map("declaration_message")
   accuseReception          String?  @map("accuse_reception")
+  // --- Phase 3 : constat amiable numérique -------------------------------
+  // L'imprimé complet (contexte, véhicules A/B, 17 circonstances, croquis et
+  // signatures en data URL) : toujours lu et écrit en bloc, jamais interrogé
+  // champ par champ — cf. src/lib/sinistres/constat.ts.
+  // ⚠️ Distinct du booléen `constatAmiable` ci-dessus (phase 1 : « un constat
+  // papier existe-t-il ? »). Ici, l'imprimé NUMÉRIQUE complet.
+  constatAmiableData       Json?    @map("constat_amiable_data")
+  constatSigneLe           DateTime? @map("constat_signe_le") @db.Timestamptz(6)
   // -----------------------------------------------------------------------
   createdBy                String?  @map("created_by")
   createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -717,10 +725,23 @@ model SinistreDocument {
   storagePath   String   @unique @map("storage_path")
   mimeType      String   @map("mime_type")
   tailleOctets  BigInt   @map("taille_octets")
+  // --- Phase 3 : téléversement direct-vers-bucket ------------------------
+  // Vue de la photo (avant / arrière / côté conducteur / côté passager / …),
+  // NULL pour toute pièce qui n'est pas une photo de dégâts.
+  vuePhoto      String?  @map("vue_photo")
+  // Empreinte du contenu RÉELLEMENT déposé, calculée après re-téléchargement
+  // de l'objet : détection de doublon et preuve d'intégrité.
+  sha256        String?
+  // Taille avant compression côté navigateur (affichage du gain réel).
+  tailleOriginaleOctets BigInt? @map("taille_originale_octets")
+  largeurPx     Int?     @map("largeur_px")
+  hauteurPx     Int?     @map("hauteur_px")
+  // -----------------------------------------------------------------------
   uploadedBy    String?  @map("uploaded_by")
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   sinistre      Sinistre @relation(fields: [sinistreId], references: [id], onDelete: Cascade)
   @@index([sinistreId])
+  @@index([sinistreId, typeDocument, createdAt])
   @@map("sinistre_documents")
 }
 
