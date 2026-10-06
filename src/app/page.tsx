@@ -206,10 +206,10 @@ export default function Home() {
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div>
-              <h1 className="text-[13px] font-extrabold leading-tight tracking-tight text-text-title">
+              <p className="text-[13px] font-extrabold leading-tight tracking-tight text-text-title">
                 AHMED<span className="text-brand-text"> RED </span>CARS
-              </h1>
-              <p className="text-[9.5px] font-medium tracking-wide text-text-faint">Agence de location · Maroc</p>
+              </p>
+              <p className="text-[11px] font-medium tracking-wide text-text-faint">Agence de location · Maroc</p>
             </div>
           </div>
           <Button
@@ -268,10 +268,10 @@ export default function Home() {
                       />
                       <span className="flex-1 truncate text-start">{t(item.labelKey)}</span>
                       {item.id === "maintenance" && alertsCount > 0 && (
-                        <span className="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-brand-foreground">{alertsCount}</span>
+                        <span className="rounded-full bg-brand-solid px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground">{alertsCount}</span>
                       )}
                       {item.id === "infractions" && infractionsCount > 0 && (
-                        <span className="rounded-full bg-brand px-1.5 py-0.5 text-[10px] font-bold tabular-nums text-brand-foreground">{infractionsCount}</span>
+                        <span className="rounded-full bg-brand-solid px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground">{infractionsCount}</span>
                       )}
                     </button>
                   );
@@ -332,7 +332,7 @@ export default function Home() {
           </Button>
 
           {/* Titre de la page — mobile */}
-          <h1 className="h-data-1 min-w-0 truncate lg:hidden">{activeLabel}</h1>
+          <p className="h-data-1 min-w-0 truncate lg:hidden">{activeLabel}</p>
 
           {/* Fil d'ariane discret — desktop uniquement */}
           <div className="hidden items-center gap-1.5 text-sm text-muted-foreground lg:flex">
@@ -449,7 +449,7 @@ export default function Home() {
           className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand-text" : "text-text-faint")}
         >
           <AppIcon name="dashboard" size="md" tone={effectiveTab === "dashboard" ? "brand" : "neutral"} hoverTone="brand" />
-          <span className={cn("text-[9px]", effectiveTab === "dashboard" ? "font-semibold" : "font-medium")}>{t("nav.dashboard")}</span>
+          <span className={cn("text-[11px]", effectiveTab === "dashboard" ? "font-semibold" : "font-medium")}>{t("nav.dashboard")}</span>
         </button>
         {perms?.canView.includes("vehicles") && (
           <button
@@ -458,7 +458,7 @@ export default function Home() {
             className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand-text" : "text-text-faint")}
           >
             <AppIcon name="fleet" size="md" tone={effectiveTab === "vehicles" ? "brand" : "neutral"} hoverTone="brand" />
-            <span className={cn("text-[9px]", effectiveTab === "vehicles" ? "font-semibold" : "font-medium")}>{t("nav.fleet")}</span>
+            <span className={cn("text-[11px]", effectiveTab === "vehicles" ? "font-semibold" : "font-medium")}>{t("nav.fleet")}</span>
           </button>
         )}
         {/* Central + button — véritable action principale */}
@@ -466,7 +466,7 @@ export default function Home() {
           <button
             onClick={() => handleNavigate("reservations")}
             aria-label={t("nav.reservations")}
-            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground"
+            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand-solid text-brand-foreground"
           >
             <AppIcon name="add" size="lg" tone="current" />
           </button>
@@ -478,7 +478,7 @@ export default function Home() {
             className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand-text" : "text-text-faint")}
           >
             <AppIcon name="reservation" size="md" tone={effectiveTab === "reservations" ? "brand" : "neutral"} hoverTone="brand" />
-            <span className={cn("text-[9px]", effectiveTab === "reservations" ? "font-semibold" : "font-medium")}>{t("nav.reservations")}</span>
+            <span className={cn("text-[11px]", effectiveTab === "reservations" ? "font-semibold" : "font-medium")}>{t("nav.reservations")}</span>
           </button>
         )}
         {/* More menu */}
@@ -488,7 +488,7 @@ export default function Home() {
           className="group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 text-muted-foreground transition-colors"
         >
           <AppIcon name="menu" size="md" tone="neutral" hoverTone="brand" />
-          <span className="text-[9px] font-medium">{t("nav.more")}</span>
+          <span className="text-[11px] font-medium">{t("nav.more")}</span>
         </button>
       </nav>
 

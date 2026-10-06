@@ -703,7 +703,7 @@ function Bloc({
   return (
     <div className="rounded-xl border border-border p-3">
       <div className="mb-2.5 flex items-center gap-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand text-xs font-bold text-white">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-solid text-xs font-bold text-white">
           {numero}
         </span>
         <h4 className="h-eyebrow text-brand-text">{titre}</h4>
@@ -745,7 +745,7 @@ function Bascule({
       <span
         className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold",
-          valeur ? "bg-brand text-white" : "bg-muted text-muted-foreground"
+          valeur ? "bg-brand-solid text-white" : "bg-muted text-muted-foreground"
         )}
       >
         {numero}

@@ -219,7 +219,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
                   "status-chip h-badge min-h-9 gap-2 px-3 py-1.5 transition-colors",
-                  active ? "border-brand bg-brand text-brand-foreground" : cn(v.color, "hover:opacity-90")
+                  active ? "border-brand-solid bg-brand-solid text-brand-foreground" : cn(v.color, "hover:opacity-90")
                 )}
               >
                 {v.label}
