@@ -439,7 +439,7 @@
      assombri (principe apple.com). Grilles internes : stone-100 #f5f5f4. */
   --border: #e7e5e4;
   --input: var(--form-border);
-  --ring: var(--brand);
+  --ring: #D90429;
 
   /* ── SÉMANTIQUE — deux niveaux par famille ──────────────────────
      Le thème sombre est vif parce que ses couleurs sont claires sur du
@@ -794,7 +794,7 @@
 
   --border: #393532;
   --input: #514c47;
-  --ring: var(--brand);
+  --ring: #D90429;
 
   /* Sémantique — mêmes rôles, éclaircis pour le graphite chaud */
   --success: #63c995;
@@ -2846,16 +2846,19 @@ html[lang="ar"] body * {
 .border-stone-100, .border-stone-200, .border-stone-300, .border-stone-200\/60 { border-color: #E2E8F0 !important; }
 .divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: #E2E8F0 !important; }
 
-/* The sidebar is the dark premium anchor of the 60-30-10 composition. */
-.app-sidebar { background: #0F172A !important; border-color: #1E3A8A !important; }
-.app-sidebar .drawer-label,
+/* The sidebar is the dark premium anchor of the 60-30-10 composition.
+   Navy #0F172A surface · slate-400 resting icons · white on hover ·
+   active entry = white 8 % wash + 3 px brand-red start rail + red icon. */
+.app-sidebar { background: #0F172A !important; border-color: #1E293B !important; }
+.app-sidebar .drawer-label { color: #64748B; }
 .app-sidebar [class*="text-text"],
 .app-sidebar .app-icon { color: #94A3B8; }
 .app-sidebar .app-icon { --ai-fg: #94A3B8 !important; --ai-fg-dark: #94A3B8 !important; }
-.app-sidebar [aria-current="page"] { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #FFFFFF !important; }
-.app-sidebar [aria-current="page"] .app-icon { --ai-fg: #FFFFFF !important; --ai-fg-dark: #FFFFFF !important; color: #FFFFFF !important; }
-.app-sidebar button:hover { background: #1E3A8A !important; color: #FFFFFF !important; }
-.app-sidebar button:hover .app-icon { --ai-fg: #FFFFFF !important; color: #FFFFFF !important; }
+.app-sidebar nav [aria-current="page"] { background: rgba(255,255,255,0.08) !important; border-color: #D90429 !important; color: #FFFFFF !important; }
+.app-sidebar nav [aria-current="page"] .app-icon,
+.app-sidebar nav [aria-current="page"]:hover .app-icon { --ai-fg: #D90429 !important; --ai-fg-dark: #D90429 !important; color: #D90429 !important; }
+.app-sidebar nav button:hover { background: rgba(255,255,255,0.06) !important; color: #FFFFFF !important; }
+.app-sidebar nav button:hover .app-icon { --ai-fg: #FFFFFF !important; color: #FFFFFF !important; }
 .app-sidebar .text-brand, .app-sidebar .text-text-faint { color: #FFFFFF !important; }
 .app-sidebar .text-text-faint { color: #94A3B8 !important; }
 
@@ -2865,13 +2868,12 @@ html[lang="ar"] body * {
 [data-slot="card-title"], h1, h2, h3, h4 { color: #0F172A; font-weight: 700; }
 [data-slot="card-description"], .text-muted-foreground { color: #64748B; }
 
-/* Required reservation states. */
-.bg-blue-50, .bg-info-bg { background-color: #EFF6FF !important; }
-.text-blue-800, .text-blue-700, .text-info-text { color: #1D4ED8 !important; }
-.bg-stone-100.text-stone-600, .bg-stone-100.text-stone-700 { background-color: #F1F5F9 !important; color: #64748B !important; }
+/* Reservation states use slate/navy utilities directly in the views —
+   no legacy blue wash is forced here anymore. */
+.bg-stone-100.text-stone-600, .bg-stone-100.text-stone-700 { background-color: #F8FAFC !important; color: #64748B !important; }
 
-/* Main CTA: blue-600 with white text. */
-[data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: #2563EB !important; color: #FFFFFF !important; }
+/* Primary buttons resolve to the Midnight Navy theme tokens
+   (--brand / --brand-solid). The only red CTA is variant="cta". */
 
 /* Keep titles and key numbers dark even when older view classes are specific. */
 .font-bold.text-stone-900, .font-bold.text-stone-950, .font-extrabold, .h-data-1, .h-data-2 { color: #0F172A; }

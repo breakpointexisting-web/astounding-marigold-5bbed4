@@ -105,9 +105,9 @@ const STATUS_PRESENTATION: Record<string, { label: string; dot: string; badge: s
   },
   rented: {
     label: "Loué",
-    dot: "bg-info-strong",
-    badge: "border-blue-100 bg-blue-50 text-blue-700",
-    active: "border-blue-500 bg-info-strong text-white",
+    dot: "bg-[#0F172A]",
+    badge: "border-[#E2E8F0] bg-[#F1F5F9] text-[#475569]",
+    active: "border-[#0F172A] bg-[#0F172A] text-white",
   },
   maintenance: {
     label: "En maintenance",
@@ -246,7 +246,7 @@ export function FleetManagementView({
   const statCards = [
     { key: "all", label: "Total", count: vehicles.length, Icon: CarFront, tone: "slate" },
     { key: "available", label: "Disponible", count: statusCounts.available, Icon: CheckCircle2, tone: "emerald" },
-    { key: "rented", label: "Loué", count: statusCounts.rented, Icon: CalendarRange, tone: "blue" },
+    { key: "rented", label: "Loué", count: statusCounts.rented, Icon: CalendarRange, tone: "navy" },
     { key: "maintenance", label: "En maintenance", count: statusCounts.maintenance, Icon: Wrench, tone: "amber" },
   ] as const;
 
@@ -420,7 +420,7 @@ export function FleetManagementView({
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Rechercher un véhicule…"
               aria-label="Rechercher un véhicule"
-              className="h-11 rounded-xl border border-stone-200/60 bg-white pl-10 text-sm shadow-sm placeholder:text-stone-400 focus-visible:ring-brand/20"
+              className="h-11 rounded-xl border border-stone-200/60 bg-white pl-10 text-sm shadow-sm placeholder:text-stone-400 focus-visible:ring-[#D90429]/25"
             />
           </div>
           <Button
@@ -447,7 +447,7 @@ export function FleetManagementView({
         </Tabs>
         <div className="relative min-w-[190px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="h-10 rounded-xl border border-stone-200/60 bg-white pl-10 text-sm shadow-none placeholder:text-stone-400 focus-visible:ring-brand/20" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="h-10 rounded-xl border border-stone-200/60 bg-white pl-10 text-sm shadow-none placeholder:text-stone-400 focus-visible:ring-[#D90429]/25" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="h-10 w-[155px] shrink-0 rounded-xl border border-stone-200/60 bg-white text-xs shadow-none"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
@@ -620,9 +620,9 @@ function DesktopFleetKpis({
     <section aria-label="Indicateurs de la flotte" className="hidden gap-3 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(180px,0.95fr)]">
       {stats.map((stat) => {
         const active = selectedStatus === stat.key;
-        const borderColor = stat.key === "available" ? "border-l-emerald-500" : stat.key === "rented" ? "border-l-blue-500" : stat.key === "maintenance" ? "border-l-amber-500" : "border-l-stone-800";
+        const borderColor = stat.key === "available" ? "border-l-emerald-500" : stat.key === "rented" ? "border-l-[#0F172A]" : stat.key === "maintenance" ? "border-l-amber-500" : "border-l-stone-800";
         const Icon = stat.Icon;
-        const iconColor = stat.tone === "emerald" ? "bg-emerald-50 text-emerald-600" : stat.tone === "blue" ? "bg-blue-50 text-blue-600" : stat.tone === "amber" ? "bg-amber-50 text-amber-600" : "bg-stone-100 text-stone-600";
+        const iconColor = stat.tone === "emerald" ? "bg-emerald-50 text-emerald-600" : stat.tone === "navy" ? "bg-[#F1F5F9] text-[#475569]" : stat.tone === "amber" ? "bg-amber-50 text-amber-600" : "bg-stone-100 text-stone-600";
         return (
           <button
             key={stat.key}
@@ -630,7 +630,7 @@ function DesktopFleetKpis({
             onClick={() => onSelect(active ? "all" : stat.key)}
             aria-pressed={active}
             className={cn(
-              "flex min-w-0 items-center justify-between rounded-xl border border-stone-200/60 border-l-4 bg-white px-4 py-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
+              "flex min-w-0 items-center justify-between rounded-xl border border-stone-200/60 border-l-4 bg-white px-4 py-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]/40",
               active ? borderColor : "border-l-transparent",
               active && stat.key === "all" && "ring-1 ring-stone-300",
             )}
@@ -648,7 +648,7 @@ function DesktopFleetKpis({
           <span className="text-[12px] font-normal uppercase text-[#64748B]">Taux d'occupation</span>
           <span className="text-[28px] font-extrabold tabular-nums text-[#0F172A]">{occupancy}%</span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-info-strong transition-[width]" style={{ width: `${occupancy}%` }} /></div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-[#0F172A] transition-[width]" style={{ width: `${occupancy}%` }} /></div>
         <span className="mt-1.5 text-[10px] text-stone-400">{rentedCount} véhicule{rentedCount === 1 ? "" : "s"} sur {total}</span>
       </div>
     </section>
@@ -657,14 +657,14 @@ function DesktopFleetKpis({
 
 function statusChipActiveClass(key: string) {
   if (key === "available") return "border-emerald-500 bg-[#10B981] text-white";
-  if (key === "rented") return "border-blue-500 bg-info-strong text-white";
+  if (key === "rented") return "border-[#0F172A] bg-[#0F172A] text-white";
   if (key === "maintenance") return "border-amber-500 bg-amber-500 text-white";
   return "border-stone-900 bg-stone-900 text-white";
 }
 
 function statusChipDotClass(key: string) {
   if (key === "available") return "bg-[#10B981]";
-  if (key === "rented") return "bg-info-strong";
+  if (key === "rented") return "bg-[#0F172A]";
   if (key === "maintenance") return "bg-amber-500";
   return "bg-stone-400";
 }
@@ -749,7 +749,7 @@ function FleetVehicleCard({
 
   return (
     <Card className="group relative gap-0 overflow-hidden rounded-xl border border-stone-200/60 bg-white p-0 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md">
-      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50">
+      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D90429]/40">
         <div className="relative aspect-[16/9] overflow-hidden bg-stone-100 lg:aspect-[16/10]">
           <VehicleImage
             vehicle={vehicle}
@@ -845,7 +845,7 @@ function FleetVehicleTable({
                 onClick={() => onView(vehicle)}
                 onKeyDown={(event) => { if (event.key === "Enter" && event.target === event.currentTarget) onView(vehicle); }}
                 tabIndex={0}
-                className={cn("h-[68px] cursor-pointer border-b border-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/30", vehicle.status === "rented" && "bg-blue-50/50 hover:bg-blue-50")}
+                className={cn("h-[68px] cursor-pointer border-b border-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D90429]/40", vehicle.status === "rented" && "bg-[#F1F5F9]/70 hover:bg-[#F1F5F9]")}
               >
                 <TableCell className="pl-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -859,7 +859,7 @@ function FleetVehicleTable({
                 <TableCell><span className="font-semibold tabular-nums text-stone-800">{formatNumber(vehicle.mileage)} km</span></TableCell>
                 <TableCell><span className="text-xs font-medium text-stone-700">{FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType}</span><span className="mx-1.5 text-stone-300">/</span><span className="text-xs text-stone-500">{TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission}</span></TableCell>
                 <TableCell><span className="font-semibold tabular-nums text-stone-900">{formatNumber(effectivePrice(vehicle))} <span className="text-[10px] font-medium text-stone-500">MAD</span></span></TableCell>
-                <TableCell><span className={cn("text-xs font-medium", vehicle.status === "rented" ? "text-blue-700" : vehicle.status === "available" ? "text-emerald-700" : "text-stone-500")}>{availabilityLabel(vehicle)}</span></TableCell>
+                <TableCell><span className={cn("text-xs font-medium", vehicle.status === "rented" ? "text-[#475569]" : vehicle.status === "available" ? "text-emerald-700" : "text-stone-500")}>{availabilityLabel(vehicle)}</span></TableCell>
                 <TableCell className="pr-4" onClick={(event) => event.stopPropagation()}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label={`Actions pour ${vehicle.brand} ${vehicle.model}`} className="size-8 rounded-lg text-stone-500 hover:bg-stone-100"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
@@ -1061,7 +1061,7 @@ function AvailabilityCalendar({
               title={reserved ? "Réservation" : status === "maintenance" ? "Véhicule en maintenance" : "Disponible"}
               className={cn(
                 "mx-auto flex size-8 items-center justify-center rounded-full text-xs tabular-nums",
-                reserved ? "bg-blue-100 font-bold text-blue-700" : past ? "text-stone-300" : status === "maintenance" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700",
+                reserved ? "bg-[#E2E8F0] font-bold text-[#0F172A]" : past ? "text-stone-300" : status === "maintenance" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700",
                 isToday && "ring-2 ring-inset ring-brand",
               )}
             >{date.getDate()}</span>
@@ -1070,7 +1070,7 @@ function AvailabilityCalendar({
       </div>
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-stone-100 pt-3 text-[10px] font-medium text-stone-500">
         <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-emerald-400" />Disponible</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-blue-400" />Réservation</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-[#94A3B8]" />Réservation</span>
         <span className="inline-flex items-center gap-1.5"><Clock className="size-3 text-amber-500" />Non disponible</span>
       </div>
       <div className="mt-3 rounded-lg bg-stone-50 px-3 py-2.5 text-[11px] text-stone-500">
