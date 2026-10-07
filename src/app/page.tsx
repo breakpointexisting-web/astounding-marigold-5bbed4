@@ -368,13 +368,14 @@ export default function Home() {
           cette colonne prend tout l'espace restant (80-85 % de l'écran). */}
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         {/* En-tête compact 52 px, une seule ligne.
-            Surface de verre chaud : bg-white/80 + backdrop-blur-md, ourlée
-            d'un filet pierre à 60 % et d'une ombre de contact très basse —
-            l'en-tête « flotte » au-dessus du canevas #F9F8F6.
+            Effet bannière subtile FleetPro : dégradé très clair
+            from-[#EFF6FF] via-[#F8FAFC] to-white, ourlé d'un filet
+            #E2E8F0 et d'une ombre douce + flou léger — l'en-tête
+            « flotte » au-dessus du canevas #F8FAFC.
             Mobile : menu · titre de page · recherche (icône) · cloche · avatar.
             Desktop : hamburger (replier/déplier) · fil d'ariane + recherche
             à gauche · notifications + langue + thème + avatar à droite. */}
-        <header className="relative z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-stone-200/60 bg-white/80 px-4 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur-md dark:border-surface-card-hover dark:bg-surface-sheet/80">
+        <header className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-[#E2E8F0] bg-gradient-to-r from-[#EFF6FF] via-[#F8FAFC] to-white px-4 py-2 shadow-sm backdrop-blur-sm dark:border-surface-card-hover dark:from-surface-sheet dark:via-surface-sheet dark:to-surface-sheet">
           <Button
             variant="ghost"
             size="icon"
