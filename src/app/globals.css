@@ -2747,3 +2747,6 @@ html[lang="ar"] body * {
     outline-offset: -2px;
   }
 }
+
+/* Typographie dédiée à la nouvelle vue Flotte. */
+.fleet-ui { font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif; }

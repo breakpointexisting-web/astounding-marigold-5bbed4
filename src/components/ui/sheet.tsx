@@ -74,7 +74,7 @@ function SheetContent({
         {children}
         <SheetPrimitive.Close className="focus-visible:ring-2 focus-visible:ring-ring/60 absolute top-4 right-4 rounded-full p-1.5 text-text-subtitle opacity-80 transition-colors hover:bg-surface-card-hover hover:opacity-100 focus-visible:outline-hidden disabled:pointer-events-none">
           <XIcon className="size-4" />
-          <span className="sr-only">Close</span>
+          <span className="sr-only">Fermer</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPortal>

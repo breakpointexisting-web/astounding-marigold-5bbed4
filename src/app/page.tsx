@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
 import { DashboardView } from "@/components/views/dashboard-view";
-import { VehiclesView } from "@/components/views/vehicles-view";
+import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
 import { MaintenanceView } from "@/components/views/maintenance-view";
 import { ClientsView } from "@/components/views/clients-view";
@@ -119,6 +119,7 @@ export default function Home() {
   // s'ouvre avec sa propre recherche pré-remplie (immatriculation, référence…).
   // `nonce` force la ré-application même si on choisit deux fois le même terme.
   const [searchFocus, setSearchFocus] = useState<{ tab: Tab; query: string; nonce: number } | null>(null);
+  const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
 
   const userRole = user?.role as Role | undefined;
   const perms = userRole ? PERMISSIONS[userRole] : null;
@@ -156,6 +157,11 @@ export default function Home() {
     setSearchFocus(null);
     setActiveTab(tab);
     setSidebarOpen(false);
+  };
+
+  const createReservationForVehicle = (vehicleId: string) => {
+    setFleetReservationIntent({ vehicleId, nonce: Date.now() });
+    handleNavigate("reservations");
   };
 
   // Sélection dans la recherche globale : ouvre la section du résultat et
@@ -413,8 +419,8 @@ export default function Home() {
               transition={{ duration: 0.18 }}
             >
               {effectiveTab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
-              {effectiveTab === "vehicles" && <VehiclesView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} />}
-              {effectiveTab === "reservations" && <ReservationsView initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} />}
+              {effectiveTab === "vehicles" && <FleetManagementView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={createReservationForVehicle} />}
+              {effectiveTab === "reservations" && <ReservationsView initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} />}
               {effectiveTab === "tasrih" && <TasrihView />}
               {effectiveTab === "calendar" && <CalendarView />}
               {effectiveTab === "maintenance" && <MaintenanceView />}

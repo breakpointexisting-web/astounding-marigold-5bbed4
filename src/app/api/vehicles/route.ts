@@ -28,6 +28,13 @@ export async function GET(req: NextRequest) {
     where,
     include: {
       category: true,
+      // Retour de location en cours, nécessaire à la colonne disponibilité.
+      reservations: {
+        where: { status: "active" },
+        orderBy: { endDate: "asc" },
+        take: 1,
+        select: { status: true, endDate: true },
+      },
     },
     orderBy: [{ brand: "asc" }, { model: "asc" }],
   });
