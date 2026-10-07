@@ -108,7 +108,7 @@ export function PeekList<T>({
         <Button
           variant="ghost"
           size="sm"
-          className="w-full gap-1 text-xs text-[#475569] hover:text-[#0F172A]"
+          className="w-full gap-1 text-xs text-muted-foreground"
           onClick={() => setExpanded((v) => !v)}
           aria-expanded={expanded}
         >
