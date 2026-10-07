@@ -1,27 +1,51 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { useState, useEffect, useCallback, useMemo } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogDescription,
+} from "@/components/ui/dialog";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetDescription,
+} from "@/components/ui/sheet";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
 import { MAINTENANCE_STATUS, MAINTENANCE_TYPES } from "@/lib/constants";
 import { MaintenanceTypeChip } from "@/components/shared/badges";
-import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
+import { IconTile, type StatusTone } from "@/components/shared/icon-tile";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageHeader } from "@/components/shared/page-header";
+import { EmptyState } from "@/components/shared/empty-state";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
 
-import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
-import { FilterBar } from "@/components/shared/filter-bar";
-import { EmptyState } from "@/components/shared/empty-state";
+/* ============================================================
+   Types
+   ============================================================ */
 
 interface MaintenanceRecord {
   id: string;
@@ -36,10 +60,16 @@ interface MaintenanceRecord {
   providerName?: string | null;
   mileageAtService?: number | null;
   createdAt: string;
-  vehicle: { id: string; brand: string; model: string; plate: string; year: number; category: { name: string } };
+  vehicle: {
+    id: string;
+    brand: string;
+    model: string;
+    plate: string;
+    year: number;
+    category: { name: string };
+  };
 }
 
-// Un type d'intervention = un nom sémantique du registre d'icônes.
 const TYPE_ICONS: Record<string, AppIconName> = {
   oil_change: "fluid",
   adblue: "adblue",
@@ -52,50 +82,876 @@ const TYPE_ICONS: Record<string, AppIconName> = {
   other: "settings",
 };
 
+// Ton visuel de la pastille de type (pour les cartes mobile).
+const TYPE_TONE: Record<string, StatusTone> = {
+  oil_change: "info",
+  adblue: "info",
+  tires: "neutral",
+  brakes: "neutral",
+  technical_inspection: "admin",
+  insurance_renewal: "danger",
+  vignette: "admin",
+  repair: "warning",
+  other: "neutral",
+};
+
+/* ============================================================
+   Mobile KPI Chip
+   ============================================================ */
+
+function KpiChip({
+  label,
+  value,
+  icon,
+  tone,
+  pulse,
+}: {
+  label: string;
+  value: number;
+  icon: AppIconName;
+  tone: StatusTone;
+  pulse?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2",
+        `tone-${tone}`,
+        pulse && value > 0 && "ring-2 ring-danger/20"
+      )}
+    >
+      <span className="relative flex">
+        <AppIcon name={icon} size="sm" tone={tone} />
+        {pulse && value > 0 && (
+          <span className="absolute -end-1 -top-1 flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-danger" />
+          </span>
+        )}
+      </span>
+      <span className="h-badge tabular-nums">{value}</span>
+      <span className="h-meta whitespace-nowrap">{label}</span>
+    </div>
+  );
+}
+
+/* ============================================================
+   StatCard — Desktop KPI
+   ============================================================ */
+
+function StatCard({
+  label,
+  value,
+  icon,
+  tone,
+  pulse,
+}: {
+  label: string;
+  value: number;
+  icon: AppIconName;
+  tone: StatusTone;
+  pulse?: boolean;
+}) {
+  return (
+    <Card
+      className={cn(
+        "p-4",
+        pulse && value > 0 && "border-2 border-danger/30"
+      )}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="h-eyebrow">{label}</p>
+          <p
+            className={cn(
+              "h-amount-xl mt-1.5 tabular-nums",
+              pulse && value > 0 && "text-danger"
+            )}
+          >
+            {value}
+          </p>
+        </div>
+        <span className="relative">
+          <IconTile name={icon} tone={tone} />
+          {pulse && value > 0 && (
+            <span className="absolute -end-1 -top-1 flex h-3.5 w-3.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-danger" />
+            </span>
+          )}
+        </span>
+      </div>
+    </Card>
+  );
+}
+
+/* ============================================================
+   Desktop Table Row
+   ============================================================ */
+
+function DesktopRow({
+  record,
+  onClick,
+}: {
+  record: MaintenanceRecord;
+  onClick: () => void;
+}) {
+  const status = MAINTENANCE_STATUS[record.status as keyof typeof MAINTENANCE_STATUS];
+  const typeIcon = TYPE_ICONS[record.type] ?? "maintenance";
+  const days = daysUntil(record.scheduledDate);
+  const isOverdue =
+    days !== null && days < 0 && record.status !== "completed" && record.status !== "cancelled";
+
+  return (
+    <motion.tr
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      onClick={onClick}
+      className={cn(
+        "group cursor-pointer border-b border-slate-100 transition-colors hover:bg-surface-card-hover",
+        isOverdue && "border-l-2 border-l-danger bg-danger-soft/30"
+      )}
+    >
+      {/* Tâche */}
+      <td className="px-5 py-3.5">
+        <div className="flex items-center gap-3">
+          <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} className="shrink-0" />
+          <span className="h-data-2 truncate font-medium">{record.title}</span>
+        </div>
+      </td>
+      {/* Véhicule */}
+      <td className="px-4 py-3.5">
+        <div>
+          <p className="h-data-2 truncate">
+            {record.vehicle.brand} {record.vehicle.model}
+          </p>
+          <span className="plate-chip mt-0.5 inline-block">{record.vehicle.plate}</span>
+        </div>
+      </td>
+      {/* Catégorie */}
+      <td className="px-4 py-3.5">
+        <MaintenanceTypeChip type={record.type} />
+      </td>
+      {/* Date prévue */}
+      <td className="px-4 py-3.5">
+        <span
+          className={cn(
+            "h-data-2 tabular-nums",
+            isOverdue && "font-semibold text-danger"
+          )}
+        >
+          {formatDate(record.scheduledDate)}
+        </span>
+      </td>
+      {/* Prestataire */}
+      <td className="px-4 py-3.5">
+        <span className="h-data-2 truncate">{record.providerName || "—"}</span>
+      </td>
+      {/* Coût HT */}
+      <td className="px-4 py-3.5">
+        <span className="h-amount-sm">{record.costHT ? formatMAD(record.costHT) : "—"}</span>
+      </td>
+      {/* Statut */}
+      <td className="px-4 py-3.5">
+        <span
+          className={cn(
+            "status-chip h-badge",
+            status?.color ?? "tone-neutral"
+          )}
+        >
+          <span className="status-dot" />
+          {status?.label}
+        </span>
+      </td>
+      {/* Action */}
+      <td className="w-10 px-4 py-3.5">
+        <AppIcon
+          name="chevron-right"
+          size="sm"
+          tone="neutral"
+          className="transition-transform group-hover:translate-x-0.5"
+        />
+      </td>
+    </motion.tr>
+  );
+}
+
+/* ============================================================
+   Mobile Card (swipeable)
+   ============================================================ */
+
+function MobileCard({
+  record,
+  onClick,
+}: {
+  record: MaintenanceRecord;
+  onClick: () => void;
+}) {
+  const status = MAINTENANCE_STATUS[record.status as keyof typeof MAINTENANCE_STATUS];
+  const typeIcon = TYPE_ICONS[record.type] ?? "maintenance";
+  const typeTone = TYPE_TONE[record.type] ?? "neutral";
+  const days = daysUntil(record.scheduledDate);
+  const isOverdue =
+    days !== null && days < 0 && record.status !== "completed" && record.status !== "cancelled";
+
+  const [touchStart, setTouchStart] = useState(0);
+  const [touchEnd, setTouchEnd] = useState(0);
+  const [swiped, setSwiped] = useState(false);
+
+  return (
+    <div className="relative overflow-hidden rounded-xl">
+      {/* Swipe background */}
+      <div
+        className={cn(
+          "absolute inset-0 flex items-center justify-end gap-2 rounded-xl px-4 transition-opacity",
+          "bg-danger",
+          swiped ? "opacity-100" : "opacity-0 pointer-events-none"
+        )}
+      >
+        <span className="h-meta text-white">Actions →</span>
+      </div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        className={cn(
+          "relative rounded-xl bg-white transition-transform dark:bg-surface-card",
+          swiped ? "-translate-x-24" : "translate-x-0",
+          isOverdue && "border-l-[3px] border-l-danger"
+        )}
+        onClick={onClick}
+        onTouchStart={(e) => setTouchStart(e.targetTouches[0].clientX)}
+        onTouchMove={(e) => setTouchEnd(e.targetTouches[0].clientX)}
+        onTouchEnd={() => {
+          if (touchStart - touchEnd > 70) setSwiped(true);
+          if (touchEnd - touchStart > 70) setSwiped(false);
+        }}
+      >
+        <div className="flex items-start gap-3 p-3.5">
+          {/* Icon */}
+          <IconTile name={typeIcon} tone={isOverdue ? "danger" : typeTone} className="shrink-0" />
+
+          <div className="min-w-0 flex-1">
+            {/* Row 1: Title + Badge */}
+            <div className="flex items-start justify-between gap-2">
+              <h3 className="h-data-2 truncate font-semibold">{record.title}</h3>
+              <span
+                className={cn(
+                  "status-chip h-badge shrink-0",
+                  status?.color ?? "tone-neutral"
+                )}
+              >
+                <span className="status-dot" />
+                {status?.label}
+              </span>
+            </div>
+
+            {/* Row 2: Vehicle + plate + category */}
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="h-meta font-medium">
+                {record.vehicle.brand} {record.vehicle.model}
+              </span>
+              <span className="plate-chip">{record.vehicle.plate}</span>
+              <MaintenanceTypeChip type={record.type} />
+            </p>
+
+            {/* Row 3: Date + Prestataire + Cost */}
+            <p className="h-meta mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="flex items-center gap-1">
+                <AppIcon name="calendar" size="sm" tone="neutral" />
+                <span className="tabular-nums">{formatDate(record.scheduledDate)}</span>
+              </span>
+              {record.providerName && (
+                <span className="flex items-center gap-1">
+                  <AppIcon name="client" size="sm" tone="neutral" />
+                  <span className="truncate max-w-[120px]">{record.providerName}</span>
+                </span>
+              )}
+              {record.costHT ? (
+                <span className="ms-auto h-amount-sm font-semibold tabular-nums">
+                  {formatMAD(record.costHT)}
+                </span>
+              ) : null}
+            </p>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/* ============================================================
+   Detail Sheet/Drawer (shared desktop/mobile)
+   ============================================================ */
+
+function DetailSheet({
+  record,
+  open,
+  onClose,
+  onStatusChange,
+  onDelete,
+  onEdit,
+}: {
+  record: MaintenanceRecord | null;
+  open: boolean;
+  onClose: () => void;
+  onStatusChange: (status: string) => void;
+  onDelete: () => void;
+  onEdit: () => void;
+}) {
+  if (!record) return null;
+
+  const type = MAINTENANCE_TYPES[record.type as keyof typeof MAINTENANCE_TYPES];
+  const status = MAINTENANCE_STATUS[record.status as keyof typeof MAINTENANCE_STATUS];
+  const typeIcon = TYPE_ICONS[record.type] ?? "maintenance";
+  const days = daysUntil(record.scheduledDate);
+  const isOverdue =
+    days !== null && days < 0 && record.status !== "completed" && record.status !== "cancelled";
+
+  return (
+    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent className="w-full overflow-y-auto p-0 sm:max-w-md">
+        {/* Header */}
+        <SheetHeader className="border-b border-separator p-5 pb-4">
+          <div className="flex items-start gap-3">
+            <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} />
+            <div className="min-w-0 flex-1">
+              <SheetTitle className="text-lg font-bold text-text-title">
+                {record.title}
+              </SheetTitle>
+              <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-2">
+                <MaintenanceTypeChip type={record.type} />
+                <span
+                  className={cn(
+                    "status-chip h-badge",
+                    status?.color ?? "tone-neutral"
+                  )}
+                >
+                  <span className="status-dot" />
+                  {status?.label}
+                </span>
+              </SheetDescription>
+            </div>
+          </div>
+        </SheetHeader>
+
+        <div className="space-y-5 p-5">
+          {/* Vehicle */}
+          <div className="rounded-xl border border-slate-200 p-4 dark:border-surface-card-hover">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
+                <VehicleImage
+                  vehicle={record.vehicle}
+                  alt={`${record.vehicle.brand} ${record.vehicle.model}`}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <div>
+                <p className="h-data-1">
+                  {record.vehicle.brand} {record.vehicle.model}
+                </p>
+                <p className="h-meta mt-0.5">
+                  <span className="plate-chip me-1.5">{record.vehicle.plate}</span>
+                  {record.vehicle.year} · {record.vehicle.category.name}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Dates */}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl bg-surface-card p-3">
+              <p className="h-eyebrow flex items-center gap-1.5">
+                <AppIcon name="calendar" size="sm" /> Date prévue
+              </p>
+              <p className="h-data-2 mt-1.5 tabular-nums">
+                {formatDate(record.scheduledDate)}
+              </p>
+              {days !== null &&
+                record.status !== "completed" &&
+                record.status !== "cancelled" && (
+                  <span
+                    className={cn(
+                      "status-chip h-badge mt-1.5",
+                      urgencyClass(days)
+                    )}
+                  >
+                    {urgencyLabel(days)}
+                  </span>
+                )}
+            </div>
+            <div className="rounded-xl bg-surface-card p-3">
+              <p className="h-eyebrow flex items-center gap-1.5">
+                <AppIcon name="success" size="sm" /> Date de réalisation
+              </p>
+              <p className="h-data-2 mt-1.5 tabular-nums">
+                {record.completedDate ? formatDate(record.completedDate) : "—"}
+              </p>
+            </div>
+          </div>
+
+          {/* Description */}
+          {record.description && (
+            <div className="rounded-xl bg-surface-card p-3">
+              <p className="h-eyebrow">Description</p>
+              <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">
+                {record.description}
+              </p>
+            </div>
+          )}
+
+          {/* Details grid */}
+          <div className="grid grid-cols-2 gap-3">
+            {record.providerName && (
+              <div className="rounded-xl bg-surface-card p-3">
+                <p className="h-eyebrow">Prestataire</p>
+                <p className="h-data-2 mt-1.5">{record.providerName}</p>
+              </div>
+            )}
+            {record.costHT && (
+              <div className="rounded-xl bg-surface-card p-3">
+                <p className="h-eyebrow">Coût HT</p>
+                <p className="h-amount-md mt-1.5">{formatMAD(record.costHT)}</p>
+              </div>
+            )}
+            {record.mileageAtService && (
+              <div className="rounded-xl bg-surface-card p-3">
+                <p className="h-eyebrow">Kilométrage</p>
+                <p className="h-data-2 mt-1.5 tabular-nums">
+                  {formatNumber(record.mileageAtService)} km
+                </p>
+              </div>
+            )}
+          </div>
+
+          <Separator />
+
+          {/* Timeline */}
+          <div>
+            <p className="h-eyebrow mb-3">Historique</p>
+            <div className="space-y-3">
+              <div className="flex items-start gap-3">
+                <div className="mt-1 h-2 w-2 rounded-full bg-info-strong" />
+                <div>
+                  <p className="h-data-2">Tâche planifiée</p>
+                  <p className="h-meta">{formatDate(record.scheduledDate)}</p>
+                </div>
+              </div>
+              {isOverdue && (
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 h-2 w-2 rounded-full bg-danger-strong" />
+                  <div>
+                    <p className="h-data-2 text-danger">Échéance dépassée</p>
+                    <p className="h-meta">Maintenance en retard</p>
+                  </div>
+                </div>
+              )}
+              {record.completedDate && (
+                <div className="flex items-start gap-3">
+                  <div className="mt-1 h-2 w-2 rounded-full bg-success-strong" />
+                  <div>
+                    <p className="h-data-2">Tâche terminée</p>
+                    <p className="h-meta">{formatDate(record.completedDate)}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <Separator />
+
+          {/* Primary Actions */}
+          <div className="space-y-2">
+            {record.status === "scheduled" && (
+              <Button
+                size="sm"
+                className="w-full gap-1.5 bg-amber text-amber-foreground hover:bg-amber/85 dark:bg-warning dark:text-brand-foreground dark:hover:bg-warning/85"
+                onClick={() => onStatusChange("in_progress")}
+              >
+                <AppIcon name="maintenance" size="sm" /> Démarrer
+              </Button>
+            )}
+            {(record.status === "scheduled" || record.status === "in_progress") && (
+              <Button
+                size="sm"
+                className="w-full gap-1.5 bg-success hover:bg-success"
+                onClick={() => onStatusChange("completed")}
+              >
+                <AppIcon name="success" size="sm" /> Marquer comme terminée
+              </Button>
+            )}
+            {(record.status === "scheduled" || record.status === "in_progress") && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full gap-1.5"
+                onClick={() => onStatusChange("scheduled")}
+              >
+                <AppIcon name="calendar" size="sm" /> Reprogrammer
+              </Button>
+            )}
+          </div>
+
+          {/* Footer actions */}
+          <div className="flex items-center gap-2 pt-2">
+            <Button
+              variant="destructive-outline"
+              size="sm"
+              className="gap-1.5"
+              onClick={onDelete}
+            >
+              <AppIcon name="delete" size="sm" /> Supprimer
+            </Button>
+            <div className="flex-1" />
+            <Button variant="ghost" size="sm" onClick={onClose}>
+              Fermer
+            </Button>
+            <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
+              <AppIcon name="edit" size="sm" /> Modifier
+            </Button>
+          </div>
+        </div>
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+/* ============================================================
+   Filter Sidebar Content (shared desktop/mobile)
+   ============================================================ */
+
+function FilterContent({
+  search,
+  setSearch,
+  statusFilter,
+  setStatusFilter,
+  typeFilter,
+  setTypeFilter,
+  vehicleFilter,
+  setVehicleFilter,
+  vehicles,
+  filteredCount,
+  filteredCost,
+  onReset,
+}: {
+  search: string;
+  setSearch: (v: string) => void;
+  statusFilter: string;
+  setStatusFilter: (v: string) => void;
+  typeFilter: string;
+  setTypeFilter: (v: string) => void;
+  vehicleFilter: string;
+  setVehicleFilter: (v: string) => void;
+  vehicles: { id: string; label: string }[];
+  filteredCount: number;
+  filteredCost: number;
+  onReset: () => void;
+}) {
+  const hasFilters =
+    statusFilter !== "all" || typeFilter !== "all" || vehicleFilter !== "all" || search !== "";
+
+  return (
+    <div className="space-y-5">
+      {/* Search */}
+      <div>
+        <label className="h-eyebrow mb-2 block">Rechercher</label>
+        <div className="relative">
+          <AppIcon
+            name="search"
+            size="sm"
+            tone="neutral"
+            className="absolute start-3 top-1/2 -translate-y-1/2"
+          />
+          <Input
+            placeholder="Titre, véhicule, prestataire..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="ps-9"
+          />
+          {search && (
+            <button
+              onClick={() => setSearch("")}
+              className="absolute end-3 top-1/2 -translate-y-1/2 text-text-faint hover:text-text-subtitle"
+            >
+              <AppIcon name="close" size="sm" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Statut */}
+      <div>
+        <label className="h-eyebrow mb-2.5 block">Statut</label>
+        <div className="space-y-1">
+          <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-full">
+              <SelectValue placeholder="Tous les statuts" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Tous les statuts</SelectItem>
+              {Object.entries(MAINTENANCE_STATUS).map(([k, v]) => (
+                <SelectItem key={k} value={k}>
+                  {v.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+
+      {/* Type */}
+      <div>
+        <label className="h-eyebrow mb-2 block">Type de maintenance</label>
+        <Select value={typeFilter} onValueChange={setTypeFilter}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Tous les types" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les types</SelectItem>
+            {Object.entries(MAINTENANCE_TYPES).map(([k, v]) => (
+              <SelectItem key={k} value={k}>
+                {v.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Véhicule */}
+      <div>
+        <label className="h-eyebrow mb-2 block">Véhicule</label>
+        <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
+          <SelectTrigger className="w-full">
+            <SelectValue placeholder="Tous les véhicules" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les véhicules</SelectItem>
+            {vehicles.map((v) => (
+              <SelectItem key={v.id} value={v.id}>
+                {v.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <Separator />
+
+      {/* Coût total filtré */}
+      <div className="rounded-xl bg-surface-card p-4">
+        <p className="h-meta">Coût total filtré</p>
+        <p className="h-amount-lg mt-1 tabular-nums">{formatMAD(filteredCost)}</p>
+        <p className="h-meta mt-0.5">
+          {filteredCount} tâche{filteredCount > 1 ? "s" : ""}
+        </p>
+      </div>
+
+      {/* Reset */}
+      {hasFilters && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="w-full gap-1.5 text-text-faint"
+          onClick={onReset}
+        >
+          <AppIcon name="close" size="sm" /> Réinitialiser les filtres
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/* ============================================================
+   Mobile Grouped Cards
+   ============================================================ */
+
+type MobileTab = "a_faire" | "en_cours" | "historique";
+
+function groupRecords(records: MaintenanceRecord[], tab: MobileTab) {
+  if (tab === "historique") {
+    return [{ label: "TERMINÉES", records }];
+  }
+
+  const overdue = records.filter((r) => {
+    const d = daysUntil(r.scheduledDate);
+    return d !== null && d < 0 && r.status !== "completed" && r.status !== "cancelled";
+  });
+  const thisWeek = records.filter((r) => {
+    if (r.status !== "scheduled") return false;
+    const d = daysUntil(r.scheduledDate);
+    return d !== null && d >= 0 && d <= 7;
+  });
+  const later = records.filter((r) => {
+    if (r.status !== "scheduled") return false;
+    const d = daysUntil(r.scheduledDate);
+    return d !== null && d > 7;
+  });
+
+  const groups: { label: string; records: MaintenanceRecord[] }[] = [];
+  if (overdue.length > 0) groups.push({ label: "EN RETARD", records: overdue });
+  if (thisWeek.length > 0) groups.push({ label: "PLANIFIÉE CETTE SEMAINE", records: thisWeek });
+  if (later.length > 0) groups.push({ label: "ULTÉRIEUREMENT", records: later });
+  return groups;
+}
+
+/* ============================================================
+   MAIN COMPONENT — MaintenanceView
+   ============================================================ */
+
 export function MaintenanceView() {
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  // Desktop filters
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [vehicleFilter, setVehicleFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState("tous");
+
+  // Mobile filter & tab
+  const [mobileTab, setMobileTab] = useState<MobileTab>("a_faire");
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+  // Detail & form state
   const [selected, setSelected] = useState<MaintenanceRecord | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<MaintenanceRecord | null>(null);
 
+  /* ---- Data loading ---- */
+
   const loadData = useCallback(async () => {
     setLoading(true);
-    const params = new URLSearchParams();
-    if (statusFilter !== "all") params.set("status", statusFilter);
-
     try {
       const [resRes, vehRes] = await Promise.all([
-        fetch(`/api/maintenance?${params.toString()}`),
+        fetch("/api/maintenance"),
         fetch("/api/vehicles"),
       ]);
-      if (resRes.ok) {
-        let data: MaintenanceRecord[] = await resRes.json();
-        if (search) {
-          const s = search.toLowerCase();
-          data = data.filter(r =>
-            r.title.toLowerCase().includes(s) ||
-            r.vehicle.brand.toLowerCase().includes(s) ||
-            r.vehicle.model.toLowerCase().includes(s) ||
-            r.vehicle.plate.toLowerCase().includes(s) ||
-            r.providerName?.toLowerCase().includes(s)
-          );
-        }
-        setRecords(data);
-      }
+      if (resRes.ok) setRecords(await resRes.json());
       if (vehRes.ok) setVehicles(await vehRes.json());
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, search]);
+  }, []);
 
   useEffect(() => {
-    const t = setTimeout(loadData, 200);
-    return () => clearTimeout(t);
+    loadData();
   }, [loadData]);
+
+  /* ---- Derived data ---- */
+
+  // Stats (before search/type/vehicle filters — only status-based)
+  const stats = useMemo(() => {
+    const scheduled = records.filter((r) => r.status === "scheduled").length;
+    const inProgress = records.filter((r) => r.status === "in_progress").length;
+    const completed = records.filter((r) => r.status === "completed").length;
+    const overdue = records.filter((r) => {
+      const d = daysUntil(r.scheduledDate);
+      return d !== null && d < 0 && r.status !== "completed" && r.status !== "cancelled";
+    }).length;
+    return { scheduled, inProgress, completed, overdue };
+  }, [records]);
+
+  // Vehicle list for filter dropdown
+  const vehicleOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    records.forEach((r) => {
+      if (!seen.has(r.vehicleId)) {
+        seen.set(r.vehicleId, `${r.vehicle.brand} ${r.vehicle.model} · ${r.vehicle.plate}`);
+      }
+    });
+    return Array.from(seen.entries()).map(([id, label]) => ({ id, label }));
+  }, [records]);
+
+  // Desktop filtered records
+  const desktopFiltered = useMemo(() => {
+    let data = [...records];
+
+    // Search
+    if (search) {
+      const s = search.toLowerCase();
+      data = data.filter(
+        (r) =>
+          r.title.toLowerCase().includes(s) ||
+          r.vehicle.brand.toLowerCase().includes(s) ||
+          r.vehicle.model.toLowerCase().includes(s) ||
+          r.vehicle.plate.toLowerCase().includes(s) ||
+          r.providerName?.toLowerCase().includes(s)
+      );
+    }
+
+    // Status
+    if (statusFilter !== "all") data = data.filter((r) => r.status === statusFilter);
+
+    // Type
+    if (typeFilter !== "all") data = data.filter((r) => r.type === typeFilter);
+
+    // Vehicle
+    if (vehicleFilter !== "all") data = data.filter((r) => r.vehicleId === vehicleFilter);
+
+    // Tab
+    if (activeTab === "en_retard") {
+      data = data.filter((r) => {
+        const d = daysUntil(r.scheduledDate);
+        return d !== null && d < 0 && r.status !== "completed" && r.status !== "cancelled";
+      });
+    } else if (activeTab === "planifiees") {
+      data = data.filter((r) => r.status === "scheduled");
+    } else if (activeTab === "terminees") {
+      data = data.filter((r) => r.status === "completed");
+    }
+
+    return data;
+  }, [records, search, statusFilter, typeFilter, vehicleFilter, activeTab]);
+
+  // Mobile filtered records (simple: search + mobile tab)
+  const mobileFiltered = useMemo(() => {
+    let data = [...records];
+
+    if (search) {
+      const s = search.toLowerCase();
+      data = data.filter(
+        (r) =>
+          r.title.toLowerCase().includes(s) ||
+          r.vehicle.brand.toLowerCase().includes(s) ||
+          r.vehicle.model.toLowerCase().includes(s) ||
+          r.vehicle.plate.toLowerCase().includes(s)
+      );
+    }
+
+    if (typeFilter !== "all") data = data.filter((r) => r.type === typeFilter);
+    if (vehicleFilter !== "all") data = data.filter((r) => r.vehicleId === vehicleFilter);
+
+    switch (mobileTab) {
+      case "a_faire":
+        data = data.filter(
+          (r) => r.status === "scheduled" || r.status === "in_progress"
+        );
+        break;
+      case "en_cours":
+        data = data.filter((r) => r.status === "in_progress");
+        break;
+      case "historique":
+        data = data.filter((r) => r.status === "completed");
+        break;
+    }
+
+    return data;
+  }, [records, search, typeFilter, vehicleFilter, mobileTab]);
+
+  const mobileGroups = useMemo(
+    () => groupRecords(mobileFiltered, mobileTab),
+    [mobileFiltered, mobileTab]
+  );
+
+  // Filtered cost total
+  const filteredCost = useMemo(
+    () => desktopFiltered.reduce((sum, r) => sum + (r.costHT || 0), 0),
+    [desktopFiltered]
+  );
+
+  /* ---- Actions ---- */
 
   const handleDelete = async (id: string) => {
     if (!confirm("Supprimer cet enregistrement de maintenance ?")) return;
@@ -106,8 +962,6 @@ export function MaintenanceView() {
       loadData();
       emitCountersRefresh();
     } else {
-      // Avant : échec totalement silencieux (session expirée, 403 CSRF,
-      // erreur serveur…) — l'utilisateur croyait l'action faite.
       const err = await res.json().catch(() => ({}));
       toast.error(err.error || `Suppression refusée (HTTP ${res.status})`);
     }
@@ -126,341 +980,450 @@ export function MaintenanceView() {
       const updated = await res.json();
       setSelected(updated);
       loadData();
-      // Les compteurs (cloche, tableau de bord) baissent immédiatement.
       emitCountersRefresh();
     } else {
-      // Avant : échec totalement silencieux — cause typique du « compteur
-      // qui ne bouge jamais » alors qu'on croit avoir terminé la maintenance.
       const err = await res.json().catch(() => ({}));
       toast.error(err.error || `Mise à jour refusée (HTTP ${res.status})`);
     }
   };
 
-  // Stats
-  const stats = {
-    total: records.length,
-    scheduled: records.filter(r => r.status === "scheduled").length,
-    inProgress: records.filter(r => r.status === "in_progress").length,
-    completed: records.filter(r => r.status === "completed").length,
-    overdue: records.filter(r => {
-      const d = daysUntil(r.scheduledDate);
-      return d !== null && d < 0 && r.status !== "completed" && r.status !== "cancelled";
-    }).length,
+  const resetFilters = () => {
+    setSearch("");
+    setStatusFilter("all");
+    setTypeFilter("all");
+    setVehicleFilter("all");
   };
 
+  /* ---- RENDER ---- */
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
+      {/* ───────────────── HEADER ───────────────── */}
       <PageHeader
         title="Maintenance"
         description="Planning et historique des interventions sur la flotte"
-        actions={<>
-          <Button variant="outline" onClick={async () => {
-            const res = await fetch("/api/maintenance/check-adblue", { method: "POST" });
-            if (res.ok) {
-              const data = await res.json();
-              if (data.created > 0) { toast.success(`${data.created} maintenance(s) AdBlue générée(s) automatiquement`); loadData(); }
-              else { toast.info(`Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`); }
-            }
-          }} className="flex-1 gap-2 text-info hover:bg-info/10 sm:flex-none">
-            <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
-          </Button>
-          <Button onClick={() => { setEditing(null); setShowForm(true); }} className="flex-1 gap-2 sm:flex-none" variant="brand">
-            <AppIcon name="add" size="sm" /> Planifier une maintenance
-          </Button>
-        </>}
+        actions={
+          <>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                const res = await fetch("/api/maintenance/check-adblue", { method: "POST" });
+                if (res.ok) {
+                  const data = await res.json();
+                  if (data.created > 0) {
+                    toast.success(
+                      `${data.created} maintenance(s) AdBlue générée(s) automatiquement`
+                    );
+                    loadData();
+                  } else {
+                    toast.info(
+                      `Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`
+                    );
+                  }
+                }
+              }}
+              className="flex-1 gap-2 text-info hover:bg-info/10 sm:flex-none"
+            >
+              <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
+            </Button>
+            <Button
+              onClick={() => {
+                setEditing(null);
+                setShowForm(true);
+              }}
+              className="flex-1 gap-2 sm:flex-none"
+              variant="brand"
+            >
+              <AppIcon name="add" size="sm" /> Planifier une maintenance
+            </Button>
+          </>
+        }
       />
 
-      {/* Stats */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <StatCard label="Planifiées" value={stats.scheduled} icon="clock" tone="info" />
-        <StatCard label="En cours" value={stats.inProgress} icon="maintenance" tone="warning" />
-        <StatCard label="Terminées" value={stats.completed} icon="success" tone="success" />
-        <StatCard label="En retard" value={stats.overdue} icon="warning" tone="danger" />
+      {/* ───────────────── KPI ROW ───────────────── */}
+
+      {/* Desktop: 4 KPI cards */}
+      <div className="hidden grid-cols-4 gap-3 md:grid">
+        <StatCard
+          label="Planifiées"
+          value={stats.scheduled}
+          icon="clock"
+          tone="info"
+        />
+        <StatCard
+          label="En cours"
+          value={stats.inProgress}
+          icon="maintenance"
+          tone="warning"
+        />
+        <StatCard
+          label="Terminées"
+          value={stats.completed}
+          icon="success"
+          tone="success"
+        />
+        <StatCard
+          label="En retard"
+          value={stats.overdue}
+          icon="warning"
+          tone="danger"
+          pulse
+        />
       </div>
 
-      {/* Filtres */}
-      <FilterBar>
+      {/* Mobile: horizontally scrollable KPI chips — sticky */}
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden">
+        <KpiChip label="Planifiées" value={stats.scheduled} icon="clock" tone="info" />
+        <KpiChip label="En cours" value={stats.inProgress} icon="maintenance" tone="warning" />
+        <KpiChip label="Terminées" value={stats.completed} icon="success" tone="success" />
+        <KpiChip label="En retard" value={stats.overdue} icon="warning" tone="danger" pulse />
+      </div>
+
+      {/* ───────────────── 3-COLUMN LAYOUT (DESKTOP) ───────────────── */}
+      <div className="hidden gap-4 lg:flex">
+        {/* ─── Left Filter Sidebar [280px] ─── */}
+        <div className="w-[280px] shrink-0">
+          <Card className="sticky top-4 p-5">
+            <div className="mb-4 flex items-center gap-2">
+              <AppIcon name="filter" size="sm" tone="neutral" />
+              <h3 className="h-data-2 font-semibold">Filtres</h3>
+            </div>
+            <FilterContent
+              search={search}
+              setSearch={setSearch}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              typeFilter={typeFilter}
+              setTypeFilter={setTypeFilter}
+              vehicleFilter={vehicleFilter}
+              setVehicleFilter={setVehicleFilter}
+              vehicles={vehicleOptions}
+              filteredCount={desktopFiltered.length}
+              filteredCost={filteredCost}
+              onReset={resetFilters}
+            />
+          </Card>
+        </div>
+
+        {/* ─── Center Table View ─── */}
+        <div className="min-w-0 flex-1">
+          <Card className="overflow-hidden p-0">
+            {/* Tabs header */}
+            <div className="flex items-center gap-1 border-b border-slate-100 px-5 pb-0 pt-4">
+              {[
+                { key: "tous", label: "Tous", count: records.length, tone: "neutral" as StatusTone },
+                { key: "en_retard", label: "En retard", count: stats.overdue, tone: "danger" as StatusTone },
+                { key: "planifiees", label: "Planifiées", count: stats.scheduled, tone: "info" as StatusTone },
+                { key: "terminees", label: "Terminées", count: stats.completed, tone: "success" as StatusTone },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className={cn(
+                    "relative flex items-center gap-1.5 px-3 pb-3 pt-2 text-sm font-medium transition-colors",
+                    activeTab === tab.key
+                      ? "text-text-title"
+                      : "text-text-faint hover:text-text-subtitle"
+                  )}
+                >
+                  {tab.label}
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                      `tone-${tab.tone}`
+                    )}
+                  >
+                    {tab.count}
+                  </span>
+                  {activeTab === tab.key && (
+                    <motion.span
+                      layoutId="maintenance-tab-indicator"
+                      className="absolute -bottom-px inset-x-0 h-0.5 rounded-full bg-brand-solid"
+                    />
+                  )}
+                </button>
+              ))}
+            </div>
+
+            {/* Table content */}
+            {loading ? (
+              <div className="space-y-3 p-5">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="h-16 animate-pulse rounded-xl bg-surface-card-hover"
+                  />
+                ))}
+              </div>
+            ) : desktopFiltered.length === 0 ? (
+              <div className="p-5">
+                <EmptyState
+                  icon="maintenance"
+                  title={activeTab === "en_retard" ? "Aucune maintenance en retard" : "Aucune maintenance trouvée"}
+                  description="Essayez de modifier vos filtres ou votre recherche"
+                  action={
+                    (search || statusFilter !== "all" || typeFilter !== "all" || vehicleFilter !== "all") ? (
+                      <Button variant="outline" size="sm" onClick={resetFilters}>
+                        Réinitialiser les filtres
+                      </Button>
+                    ) : undefined
+                  }
+                />
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full">
+                  <thead>
+                    <tr className="border-b border-slate-100 text-left">
+                      <th className="px-5 py-3 h-eyebrow">Tâche</th>
+                      <th className="px-4 py-3 h-eyebrow">Véhicule</th>
+                      <th className="px-4 py-3 h-eyebrow">Catégorie</th>
+                      <th className="px-4 py-3 h-eyebrow">Date prévue</th>
+                      <th className="px-4 py-3 h-eyebrow">Prestataire</th>
+                      <th className="px-4 py-3 h-eyebrow">Coût HT</th>
+                      <th className="px-4 py-3 h-eyebrow">Statut</th>
+                      <th className="w-10 px-4 py-3" />
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {desktopFiltered.map((r) => (
+                      <DesktopRow
+                        key={r.id}
+                        record={r}
+                        onClick={() => setSelected(r)}
+                      />
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </Card>
+        </div>
+      </div>
+
+      {/* ───────────────── MOBILE LAYOUT ───────────────── */}
+      <div className="space-y-3 lg:hidden">
+        {/* Mobile Segmented Control Tabs */}
+        <div className="flex rounded-xl bg-surface-field p-1">
+          {(
+            [
+              { key: "a_faire", label: "À faire" },
+              { key: "en_cours", label: "En cours" },
+              { key: "historique", label: "Historique" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              onClick={() => setMobileTab(tab.key)}
+              className={cn(
+                "relative flex-1 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors",
+                mobileTab === tab.key
+                  ? "bg-white text-text-title shadow-sm dark:bg-surface-sheet"
+                  : "text-text-faint"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Mobile Search + Filter button */}
+        <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
+            <AppIcon
+              name="search"
+              size="sm"
+              tone="neutral"
+              className="absolute start-3 top-1/2 -translate-y-1/2"
+            />
             <Input
-              placeholder="Rechercher (titre, véhicule, prestataire)..."
+              placeholder="Rechercher..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="ps-9"
             />
+            {search && (
+              <button
+                onClick={() => setSearch("")}
+                className="absolute end-3 top-1/2 -translate-y-1/2 text-text-faint"
+              >
+                <AppIcon name="close" size="sm" />
+              </button>
+            )}
           </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full md:w-44">
-              <SelectValue placeholder="Statut" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tous les statuts</SelectItem>
-              {Object.entries(MAINTENANCE_STATUS).map(([k, v]) => (
-                <SelectItem key={k} value={k}>{v.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-      </FilterBar>
-
-      {/* Liste */}
-      {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
-          ))}
+          <Button
+            variant="outline"
+            size="icon"
+            className="shrink-0"
+            onClick={() => setMobileFilterOpen(true)}
+          >
+            <AppIcon name="filter" size="sm" />
+          </Button>
         </div>
-      ) : records.length === 0 ? (
-        <EmptyState icon="maintenance" title="Aucune maintenance planifiée" description="Planifiez une intervention pour commencer" />
-      ) : (
-        <div className="space-y-3">
-          {records.map((r) => {
-            const type = MAINTENANCE_TYPES[r.type as keyof typeof MAINTENANCE_TYPES];
-            const status = MAINTENANCE_STATUS[r.status as keyof typeof MAINTENANCE_STATUS];
-            const typeIcon = TYPE_ICONS[r.type] ?? "maintenance";
-            const days = daysUntil(r.scheduledDate);
-            const isOverdue = days !== null && days < 0 && r.status !== "completed" && r.status !== "cancelled";
-            return (
-              <motion.div key={r.id} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-                <Card
-                  className={cn(
-                    "cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover",
-                    isOverdue && ""
-                  )}
+
+        {/* Overdue Alert Banner */}
+        {stats.overdue > 0 && mobileTab === "a_faire" && (
+          <motion.div
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex items-center justify-between rounded-xl border border-danger/20 bg-danger-soft px-4 py-3"
+          >
+            <div className="flex items-center gap-2.5">
+              <AppIcon name="warning" tone="danger" size="sm" />
+              <p className="h-meta text-danger">
+                {stats.overdue} maintenance{stats.overdue > 1 ? "s" : ""} en retard nécessite
+                {stats.overdue <= 1 ? "" : "nt"} votre attention
+              </p>
+            </div>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="shrink-0 text-xs font-semibold text-danger hover:text-danger"
+            >
+              Voir
+            </Button>
+          </motion.div>
+        )}
+
+        {/* Mobile Content */}
+        {loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-24 animate-pulse rounded-xl bg-surface-card-hover"
+              />
+            ))}
+          </div>
+        ) : mobileFiltered.length === 0 ? (
+          <EmptyState
+            icon={mobileTab === "en_cours" ? "maintenance" : "search"}
+            title={
+              mobileTab === "en_cours"
+                ? "Aucune maintenance en cours"
+                : "Aucune tâche trouvée"
+            }
+            description={
+              mobileTab === "en_cours"
+                ? "Toutes les interventions sont soit planifiées, soit terminées."
+                : "Essayez de modifier vos critères de recherche."
+            }
+            action={
+              search ? (
+                <Button variant="outline" size="sm" onClick={() => setSearch("")}>
+                  Effacer la recherche
+                </Button>
+              ) : undefined
+            }
+          />
+        ) : (
+          mobileGroups.map((group) => (
+            <div key={group.label} className="space-y-2.5">
+              <h3 className="h-eyebrow px-1 pt-1">
+                {group.label}
+                <span className="ms-1.5 text-text-faint">({group.records.length})</span>
+              </h3>
+              {group.records.map((r) => (
+                <MobileCard
+                  key={r.id}
+                  record={r}
                   onClick={() => setSelected(r)}
-                >
-                  <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-                    {/* IconTile type — ancre visuelle neutre ; rouge si retard */}
-                    <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} />
+                />
+              ))}
+            </div>
+          ))
+        )}
 
-                    {/* Infos */}
-                    <div className="min-w-0 flex-1">
-                      {/* N2 — la raison de l'intervention ressort immédiatement */}
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="h-data-1 truncate">{r.title}</span>
-                        {status && (
-                          <span className={cn("status-chip h-badge", status.color)}>
-                            <span className="status-dot" />
-                            {status.label}
-                          </span>
-                        )}
-                        {isOverdue && (
-                          <IndicatorIcon name="warning" label="Maintenance en retard" tone="danger" />
-                        )}
-                      </div>
-                      {/* N3 — véhicule + plaque ; N5 — famille d'intervention */}
-                      <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 truncate">
-                        <span className="h-data-2 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
-                        <span className="plate-chip">{r.vehicle.plate}</span>
-                        <MaintenanceTypeChip type={r.type} />
-                      </p>
-                      {/* N4 — échéance, prestataire, coût */}
-                      <p className="h-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-                        <AppIcon name="calendar" tone="neutral" size="sm" className="shrink-0" />
-                        <span className="tabular-nums">{formatDate(r.scheduledDate)}</span>
-                        {r.providerName && (<><span className="text-n400 hidden sm:inline">·</span><span>{r.providerName}</span></>)}
-                        {r.costHT ? (<><span className="text-n400 hidden sm:inline">·</span><span className="h-amount-sm text-ink-soft">{formatMAD(r.costHT)} HT</span></>) : null}
-                      </p>
-                    </div>
-
-                    {/* Échéance — visible aussi sur mobile */}
-                    <div className="flex shrink-0 flex-col items-end gap-1">
-                      {r.status !== "completed" && r.status !== "cancelled" && days !== null && (
-                        <span className={cn("status-chip h-badge", urgencyClass(days))}>
-                          {urgencyLabel(days)}
-                        </span>
-                      )}
-                      {r.status === "completed" && r.completedDate && (
-                        <span className="h-ref">Terminée le {formatDate(r.completedDate)}</span>
-                      )}
-                    </div>
-                    <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
-                  </CardContent>
-                </Card>
-              </motion.div>
-            );
-          })}
+        {/* Sticky Bottom FAB */}
+        <div className="fixed bottom-20 left-1/2 z-30 -translate-x-1/2">
+          <Button
+            variant="brand"
+            className="h-12 gap-2 rounded-full px-6 shadow-lg shadow-brand-solid/25"
+            onClick={() => {
+              setEditing(null);
+              setShowForm(true);
+            }}
+          >
+            <AppIcon name="add" size="md" tone="current" /> Planifier
+          </Button>
         </div>
-      )}
+      </div>
 
-      {/* Modales */}
+      {/* ───────────────── DETAIL SHEET/DRWAER (shared) ───────────────── */}
+      <DetailSheet
+        record={selected}
+        open={!!selected}
+        onClose={() => setSelected(null)}
+        onStatusChange={(s) => selected && handleStatusChange(selected, s)}
+        onDelete={() => selected && handleDelete(selected.id)}
+        onEdit={() => {
+          if (selected) {
+            setEditing(selected);
+            setSelected(null);
+            setShowForm(true);
+          }
+        }}
+      />
+
+      {/* ───────────────── MOBILE FILTER BOTTOM SHEET ───────────────── */}
+      <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
+        <SheetContent
+          side="bottom"
+          className="max-h-[85vh] overflow-y-auto rounded-t-2xl p-0"
+        >
+          <SheetHeader className="border-b border-separator px-5 py-4">
+            <div className="flex items-center justify-between">
+              <SheetTitle className="h-data-1 font-semibold">Filtres</SheetTitle>
+            </div>
+          </SheetHeader>
+          <div className="p-5">
+            <FilterContent
+              search={search}
+              setSearch={setSearch}
+              statusFilter={statusFilter}
+              setStatusFilter={setStatusFilter}
+              typeFilter={typeFilter}
+              setTypeFilter={setTypeFilter}
+              vehicleFilter={vehicleFilter}
+              setVehicleFilter={setVehicleFilter}
+              vehicles={vehicleOptions}
+              filteredCount={mobileFiltered.length}
+              filteredCost={filteredCost}
+              onReset={resetFilters}
+            />
+          </div>
+          <div className="sticky bottom-0 border-t border-separator bg-white p-4 dark:bg-surface-sheet">
+            <Button
+              variant="brand"
+              className="w-full"
+              onClick={() => setMobileFilterOpen(false)}
+            >
+              Appliquer les filtres
+            </Button>
+          </div>
+        </SheetContent>
+      </Sheet>
+
+      {/* ───────────────── FORM DIALOG ───────────────── */}
       {showForm && (
         <MaintenanceFormDialog
           record={editing}
           vehicles={vehicles}
           onClose={() => setShowForm(false)}
-          onSaved={() => { setShowForm(false); loadData(); emitCountersRefresh(); }}
-        />
-      )}
-
-      {selected && (
-        <MaintenanceDetailDialog
-          record={selected}
-          onClose={() => setSelected(null)}
-          onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
-          onDelete={() => handleDelete(selected.id)}
-          onStatusChange={(s) => handleStatusChange(selected, s)}
+          onSaved={() => {
+            setShowForm(false);
+            loadData();
+            emitCountersRefresh();
+          }}
         />
       )}
     </div>
   );
 }
 
-function StatCard({ label, value, icon, tone }: { label: string; value: number; icon: AppIconName; tone: "info" | "warning" | "success" | "danger" }) {
-  return (
-    <Card className="p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="h-eyebrow">{label}</p>
-          <p className="h-amount-xl mt-1.5 tabular-nums">{value}</p>
-        </div>
-        <IconTile name={icon} tone={tone} />
-      </div>
-    </Card>
-  );
-}
-
-function MaintenanceDetailDialog({
-  record: r,
-  onClose,
-  onEdit,
-  onDelete,
-  onStatusChange,
-}: {
-  record: MaintenanceRecord;
-  onClose: () => void;
-  onEdit: () => void;
-  onDelete: () => void;
-  onStatusChange: (status: string) => void;
-}) {
-  const type = MAINTENANCE_TYPES[r.type as keyof typeof MAINTENANCE_TYPES];
-  const status = MAINTENANCE_STATUS[r.status as keyof typeof MAINTENANCE_STATUS];
-  const typeIcon = TYPE_ICONS[r.type] ?? "maintenance";
-  const days = daysUntil(r.scheduledDate);
-
-  return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
-        <DialogHeader>
-          <div className="flex items-start justify-between">
-            <div className="flex items-start gap-3">
-              <IconTile name={typeIcon} tone="neutral" />
-              <div>
-                <DialogTitle className="text-xl">{r.title}</DialogTitle>
-                <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <MaintenanceTypeChip type={r.type} />
-                  {status && (
-                    <span className={cn("status-chip h-badge", status.color)}>
-                      <span className="status-dot" />
-                      {status.label}
-                    </span>
-                  )}
-                </DialogDescription>
-              </div>
-            </div>
-          </div>
-        </DialogHeader>
-
-        <div className="space-y-3">
-          {/* Véhicule */}
-          <Card className="p-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
-                <VehicleImage
-                  vehicle={r.vehicle}
-                  alt={`${r.vehicle.brand} ${r.vehicle.model}`}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div>
-                <p className="h-data-1">{r.vehicle.brand} {r.vehicle.model}</p>
-                <p className="h-meta mt-0.5"><span className="plate-chip mr-1.5">{r.vehicle.plate}</span>{r.vehicle.year} · {r.vehicle.category.name}</p>
-              </div>
-            </div>
-          </Card>
-
-          {/* Dates */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg p-3 bg-surface-card">
-              <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="calendar" size="sm" /> Date prévue
-              </p>
-              <p className="h-data-2 mt-1.5 tabular-nums">{formatDate(r.scheduledDate)}</p>
-              {days !== null && r.status !== "completed" && r.status !== "cancelled" && (
-                <span className={cn("status-chip h-badge mt-1.5", urgencyClass(days))}>
-                  {urgencyLabel(days)}
-                </span>
-              )}
-            </div>
-            <div className="rounded-lg p-3 bg-surface-card">
-              <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="success" size="sm" /> Date de réalisation
-              </p>
-              <p className="h-data-2 mt-1.5 tabular-nums">{r.completedDate ? formatDate(r.completedDate) : "—"}</p>
-            </div>
-          </div>
-
-          {/* Détails */}
-          {r.description && (
-            <div className="rounded-lg p-3 bg-surface-card">
-              <p className="h-eyebrow">Description</p>
-              <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">{r.description}</p>
-            </div>
-          )}
-
-          <div className="grid grid-cols-2 gap-3">
-            {r.providerName && (
-              <div className="rounded-lg p-3 bg-surface-card">
-                <p className="h-eyebrow">Prestataire</p>
-                <p className="h-data-2 mt-1.5">{r.providerName}</p>
-              </div>
-            )}
-            {r.costHT && (
-              <div className="rounded-lg p-3 bg-surface-card">
-                <p className="h-eyebrow">Coût HT</p>
-                <p className="h-amount-md mt-1.5">{formatMAD(r.costHT)}</p>
-              </div>
-            )}
-            {r.mileageAtService && (
-              <div className="rounded-lg p-3 bg-surface-card">
-                <p className="h-eyebrow">Kilométrage</p>
-                <p className="h-data-2 mt-1.5 tabular-nums">{formatNumber(r.mileageAtService)} km</p>
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div className="flex flex-wrap gap-2">
-          {r.status === "scheduled" && (
-            <Button size="sm" className="gap-1.5 bg-amber text-amber-foreground hover:bg-amber/85 dark:bg-warning dark:text-brand-foreground dark:hover:bg-warning/85" onClick={() => onStatusChange("in_progress")}>
-              <AppIcon name="maintenance" size="sm" /> Démarrer
-            </Button>
-          )}
-          {(r.status === "scheduled" || r.status === "in_progress") && (
-            <Button size="sm" className="gap-1.5 bg-success hover:bg-success" onClick={() => onStatusChange("completed")}>
-              <AppIcon name="success" size="sm" /> Marquer terminée
-            </Button>
-          )}
-        </div>
-
-        {/* Même hiérarchie d'actions que les autres fiches détail :
-            « Supprimer » en contour danger à gauche, « Fermer » neutre,
-            « Modifier » en action forte neutre. */}
-        <DialogFooter className="gap-2 sm:justify-between">
-          <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
-            <AppIcon name="delete" size="sm" /> Supprimer
-          </Button>
-          <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
-            <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <AppIcon name="edit" size="sm" /> Modifier
-            </Button>
-          </div>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
+/* ============================================================
+   Form Dialog (unchanged from original — preserves all logic)
+   ============================================================ */
 
 function MaintenanceFormDialog({
   record,
@@ -504,9 +1467,11 @@ function MaintenanceFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto scrollbar-thin sm:w-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Modifier la maintenance" : "Planifier une maintenance"}</DialogTitle>
+          <DialogTitle>
+            {isEdit ? "Modifier la maintenance" : "Planifier une maintenance"}
+          </DialogTitle>
           <DialogDescription>
             Renseignez les détails de l'intervention
           </DialogDescription>
@@ -516,7 +1481,9 @@ function MaintenanceFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="vehicleId">Véhicule *</Label>
             <Select name="vehicleId" defaultValue={record?.vehicleId || ""}>
-              <SelectTrigger><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+              <SelectTrigger>
+                <SelectValue placeholder="Sélectionner..." />
+              </SelectTrigger>
               <SelectContent>
                 {vehicles.map((v) => (
                   <SelectItem key={v.id} value={v.id}>
@@ -531,10 +1498,14 @@ function MaintenanceFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="type">Type d'intervention *</Label>
               <Select name="type" defaultValue={record?.type || "oil_change"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {Object.entries(MAINTENANCE_TYPES).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                    <SelectItem key={k} value={k}>
+                      {v.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -542,10 +1513,14 @@ function MaintenanceFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="status">Statut</Label>
               <Select name="status" defaultValue={record?.status || "scheduled"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
                 <SelectContent>
                   {Object.entries(MAINTENANCE_STATUS).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                    <SelectItem key={k} value={k}>
+                      {v.label}
+                    </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -554,44 +1529,98 @@ function MaintenanceFormDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="title">Titre *</Label>
-            <Input id="title" name="title" required defaultValue={record?.title} placeholder="Vidange moteur" />
+            <Input
+              id="title"
+              name="title"
+              required
+              defaultValue={record?.title}
+              placeholder="Vidange moteur"
+            />
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="description">Description</Label>
-            <Textarea id="description" name="description" defaultValue={record?.description || ""} placeholder="Détails de l'intervention..." rows={3} />
+            <Textarea
+              id="description"
+              name="description"
+              defaultValue={record?.description || ""}
+              placeholder="Détails de l'intervention..."
+              rows={3}
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="scheduledDate">Date prévue *</Label>
-              <Input id="scheduledDate" name="scheduledDate" type="date" required defaultValue={record ? new Date(record.scheduledDate).toISOString().split("T")[0] : new Date().toISOString().split("T")[0]} />
+              <Input
+                id="scheduledDate"
+                name="scheduledDate"
+                type="date"
+                required
+                defaultValue={
+                  record
+                    ? new Date(record.scheduledDate).toISOString().split("T")[0]
+                    : new Date().toISOString().split("T")[0]
+                }
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="completedDate">Date de réalisation</Label>
-              <Input id="completedDate" name="completedDate" type="date" defaultValue={record?.completedDate ? new Date(record.completedDate).toISOString().split("T")[0] : ""} />
+              <Input
+                id="completedDate"
+                name="completedDate"
+                type="date"
+                defaultValue={
+                  record?.completedDate
+                    ? new Date(record.completedDate).toISOString().split("T")[0]
+                    : ""
+                }
+              />
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="costHT">Coût HT (MAD)</Label>
-              <Input id="costHT" name="costHT" type="number" inputMode="decimal" defaultValue={record?.costHT || ""} />
+              <Input
+                id="costHT"
+                name="costHT"
+                type="number"
+                inputMode="decimal"
+                defaultValue={record?.costHT || ""}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="mileageAtService">Kilométrage</Label>
-              <Input id="mileageAtService" name="mileageAtService" type="number" inputMode="numeric" defaultValue={record?.mileageAtService || ""} />
+              <Input
+                id="mileageAtService"
+                name="mileageAtService"
+                type="number"
+                inputMode="numeric"
+                defaultValue={record?.mileageAtService || ""}
+              />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="providerName">Prestataire</Label>
-              <Input id="providerName" name="providerName" defaultValue={record?.providerName || ""} placeholder="Garage..." />
+              <Input
+                id="providerName"
+                name="providerName"
+                defaultValue={record?.providerName || ""}
+                placeholder="Garage..."
+              />
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving}>
-              {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Planifier"}
+            <Button type="button" variant="outline" onClick={onClose}>
+              Annuler
+            </Button>
+            <Button type="submit" disabled={saving} variant="brand">
+              {saving
+                ? "Enregistrement..."
+                : isEdit
+                ? "Enregistrer"
+                : "Planifier"}
             </Button>
           </DialogFooter>
         </form>
