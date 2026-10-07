@@ -328,7 +328,7 @@ export function NotificationsMenu({
               : "—"}
           </span>
           <button
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-info transition-colors hover:text-info/80"
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#475569] transition-colors hover:text-[#0F172A]"
             onClick={() => { setOpen(false); onNavigate?.("reservations"); }}
           >
             Voir les réservations <AppIcon name="chevron-right" size="sm" />

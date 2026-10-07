@@ -34,16 +34,16 @@ const buttonVariants = cva(
         "destructive-outline":
           "bg-danger-soft text-danger hover:bg-danger/20 focus-visible:ring-2 focus-visible:ring-danger/50",
         // APPEL À L'ACTION PRINCIPAL — rouge « AHMED RED » #D90429.
-        // Réservé à l'action n° 1 d'un écran (aujourd'hui : « Nouvelle
-        // réservation » du tableau de bord) : aplat plein, texte blanc
-        // 600, ombre portée. Au survol le rouge s'assombrit (#B8001F),
-        // l'ombre se resserre (shadow-md) et le bouton s'enfonce de 2 %
-        // (scale 0.98) — le seul CTA qui « répond » physiquement.
-        // Dimensions portées par la variante (px-6 py-3, 12 px de rayon) :
+        // Réservé à l'action n° 1 d'un écran (« Nouvelle réservation ») :
+        // aplat plein, texte blanc 600, ombre shadow-md. Au survol le rouge
+        // s'assombrit (#A3071E) et le bouton s'enfonce de 2 % (scale 0.98)
+        // — le seul CTA qui « répond » physiquement. L'anneau de focus
+        // reste décalé (lisible sur l'aplat rouge) plutôt qu'à 0.
+        // Dimensions portées par la variante (px-6 py-3, rayon rounded-xl) :
         // l'utiliser avec `size="none"` pour ne pas hériter d'une hauteur
         // fixe qui écraserait le rembourrage.
         cta:
-          "rounded-[12px] bg-[#D90429] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:scale-[0.98] hover:bg-[#B8001F] hover:shadow-md active:scale-[0.98] focus-visible:ring-[#D90429]/45",
+          "rounded-xl bg-[#D90429] px-6 py-3 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:scale-[0.98] hover:bg-[#A3071E] hover:shadow-md active:scale-[0.98] focus-visible:ring-[#D90429]",
         // Secondaire : aplat tonal (un cran sous la surface parente), aucun
         // filet. Le survol change UNIQUEMENT le fond.
         outline:

@@ -527,7 +527,7 @@ export function InfractionDetailDialog({
             {/* Actions */}
             <div className="mt-3 flex flex-wrap gap-2">
               {tasrih?.status === "PENDING" && can("prepareTasrih") && open && (
-                <Button size="sm" className="gap-1.5 bg-info hover:bg-info/85" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "prepare" }, "Données de déclaration préparées")}>
+                <Button size="sm" className="gap-1.5 border border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#D90429] hover:text-[#D90429] focus-visible:ring-[#D90429] focus-visible:ring-offset-0" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "prepare" }, "Données de déclaration préparées")}>
                   <AppIcon name="checklist" size="sm" /> Préparer la déclaration
                 </Button>
               )}

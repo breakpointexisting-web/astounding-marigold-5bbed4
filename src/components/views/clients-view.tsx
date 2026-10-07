@@ -462,7 +462,7 @@ function ClientDetailDialog({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="w-full gap-1 text-xs text-muted-foreground"
+                  className="w-full gap-1 text-xs text-[#475569] hover:text-[#0F172A]"
                   onClick={() => setShowAllReservations((v) => !v)}
                   aria-expanded={showAllReservations}
                 >
@@ -529,7 +529,7 @@ function ClientDetailDialog({
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="w-full gap-1 text-xs text-muted-foreground"
+                  className="w-full gap-1 text-xs text-[#475569] hover:text-[#0F172A]"
                   onClick={() => setShowAllInfractions((v) => !v)}
                   aria-expanded={showAllInfractions}
                 >

@@ -175,11 +175,11 @@ const STATUS_VISUALS: Record<string, {
   },
   active: {
     label: "En cours",
-    dot: "bg-info-strong",
-    badge: "border-blue-200 bg-blue-50 text-blue-800",
-    solid: "border-blue-600 bg-blue-600 text-white",
-    calendar: "border-blue-200 bg-blue-100 text-blue-900 hover:bg-blue-200",
-    bar: "bg-info-strong",
+    dot: "bg-[#0F172A]",
+    badge: "border-[#E2E8F0] bg-[#F1F5F9] text-[#475569]",
+    solid: "border-[#0F172A] bg-[#0F172A] text-white",
+    calendar: "border-[#E2E8F0] bg-[#E2E8F0] text-[#0F172A] hover:bg-[#CBD5E1]",
+    bar: "bg-[#0F172A]",
   },
   completed: {
     label: "Terminée",
@@ -290,7 +290,7 @@ function StatusFilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2",
+        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429] focus-visible:ring-offset-0",
         active
           ? visual.solid
           : "border-stone-200/60 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50",
@@ -462,7 +462,7 @@ function ReservationTable({
                     onOpen(r);
                   }
                 }}
-                className={cn("h-[76px] cursor-pointer border-b border-stone-100 bg-white outline-none hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stone-400", pending && "border-l-4 border-l-[#F59E0B] bg-amber-50 hover:bg-amber-100/70")}
+                className={cn("h-[76px] cursor-pointer border-b border-stone-100 bg-white outline-none hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#D90429]", pending && "border-l-4 border-l-[#F59E0B] bg-amber-50 hover:bg-amber-100/70")}
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
@@ -944,7 +944,7 @@ export function ReservationsView({
       className="reservations-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-8 text-stone-900 lg:pb-3"
       title={<span className="text-stone-950">Réservations</span>}
       description={<span className="text-stone-500">{headerSubtitle}</span>}
-      actions={<Button onClick={() => openForm()} className="hidden h-9 gap-2 rounded-lg bg-brand px-3 text-xs font-semibold text-brand-foreground shadow-sm hover:bg-brand-hover lg:inline-flex">
+      actions={<Button onClick={() => openForm()} className="hidden h-9 gap-2 rounded-xl bg-[#D90429] px-3 text-xs font-semibold text-white shadow-md hover:bg-[#A3071E] lg:inline-flex">
         <Plus className="size-4" /> Nouvelle réservation
       </Button>}
     >
@@ -1117,7 +1117,7 @@ export function ReservationsView({
       )}
 
       <div className="fixed bottom-[calc(5rem_+_env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 lg:hidden">
-        <Button type="button" onClick={() => openForm()} aria-label="Nouvelle réservation" title="Nouvelle réservation" className="size-14 rounded-full bg-brand p-0 text-brand-foreground shadow-[0_8px_24px_rgba(15,35,66,.28)] hover:bg-brand-hover"><Plus className="size-6" /><span className="sr-only">Nouvelle réservation</span></Button>
+        <Button type="button" onClick={() => openForm()} aria-label="Nouvelle réservation" title="Nouvelle réservation" className="size-14 rounded-full bg-[#D90429] p-0 text-white shadow-[0_8px_24px_rgba(217,4,41,.35)] hover:bg-[#A3071E]"><Plus className="size-6" /><span className="sr-only">Nouvelle réservation</span></Button>
       </div>
     </PageShell>
   );
@@ -1672,7 +1672,7 @@ function ReservationDetailDialog({
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>Fermer</Button>
             {r.status === "confirmed" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-blue-600 text-white hover:bg-blue-700" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
+              <Button type="button" className="h-11 gap-1.5 border border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#D90429] hover:text-[#D90429] focus-visible:ring-[#D90429] focus-visible:ring-offset-0" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
             ) : r.status === "active" ? (
               <Button type="button" className="h-11 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
             ) : (
