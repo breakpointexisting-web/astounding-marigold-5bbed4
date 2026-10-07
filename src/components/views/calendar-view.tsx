@@ -33,11 +33,11 @@ import {
    RESERVATION_STATUS reste la source de vérité pour les libellés ; la palette
    ci-dessous ne concerne QUE les barres de la frise : orange pour les
    locations en cours (signature chaude, contraste avec le navy de marque),
-   ardoise/émeraude pour les autres états, rouge réservé aux alertes
-   (retard, immobilisation).
+   bleu/émeraude pour les autres états, rouge réservé aux alertes (retard,
+   immobilisation).
    ------------------------------------------------------------------ */
 const BAR_TONES: Record<string, string> = {
-  confirmed: "bg-[#475569] hover:bg-[#334155]",
+  confirmed: "bg-blue-500 hover:bg-blue-600",
   active: "bg-orange-500 hover:bg-orange-600",
   completed: "bg-emerald-500 hover:bg-emerald-600",
   pending: "bg-stone-400 hover:bg-stone-500",
@@ -385,7 +385,7 @@ export function CalendarView() {
         <Button
           variant="ghost"
           size="sm"
-          className="w-full gap-1 text-xs text-[#475569] hover:text-[#0F172A]"
+          className="w-full gap-1 text-xs text-muted-foreground"
           onClick={() => setShowAllDayEvents((v) => !v)}
           aria-expanded={showAllDayEvents}
         >
@@ -396,7 +396,7 @@ export function CalendarView() {
   );
 
   const legendItems = [
-    { label: tx("Confirmée", "مؤكدة"), dot: "bg-[#475569]", hatch: false },
+    { label: tx("Confirmée", "مؤكدة"), dot: "bg-blue-500", hatch: false },
     { label: tx("En cours", "جارية"), dot: "bg-orange-500", hatch: false },
     { label: tx("En retard", "متأخرة"), dot: "bg-red-500", hatch: false },
     { label: tx("Terminée", "منتهية"), dot: "bg-emerald-500", hatch: false },

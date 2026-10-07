@@ -689,7 +689,7 @@ export function TasrihDocumentsSection({
           ) : (
             <Button
               size="sm"
-              className="gap-1.5 border border-[#E2E8F0] bg-white text-[#0F172A] hover:border-[#D90429] hover:text-[#D90429] focus-visible:ring-[#D90429] focus-visible:ring-offset-0"
+              className="gap-1.5 bg-info hover:bg-info/85"
               disabled={busy || !checklist.complete}
               onClick={() => generateBundle("standard")}
               title={

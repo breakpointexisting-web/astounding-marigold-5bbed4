@@ -93,7 +93,7 @@ function SectionEyebrow({
         </div>
       </div>
       {action && (
-        <Button variant="ghost" size="sm" className={cn("shrink-0 gap-1 text-xs text-[#475569] hover:text-[#0F172A]", actionClassName)} onClick={onAction}>
+        <Button variant="ghost" size="sm" className={cn("shrink-0 gap-1 text-xs", actionClassName)} onClick={onAction}>
           {action} <AppIcon name="chevron-right" size="sm" />
         </Button>
       )}
@@ -460,7 +460,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="w-full gap-1 text-xs text-[#475569] hover:text-[#0F172A]"
+                  className="w-full gap-1 text-xs text-muted-foreground"
                   onClick={() => onNavigate?.("reservations")}
                 >
                   Voir tout ({plannedReturns.length}) <AppIcon name="chevron-right" size="sm" />
@@ -561,7 +561,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             <CardContent className="pt-1 pb-3">
               <div className="space-y-3">
                 <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success-strong" />
-                <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-[#0F172A]" />
+                <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-info" />
                 <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-warning-strong" />
                 <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-danger" />
               </div>
@@ -752,7 +752,7 @@ function NewReservationsCard({
               <Button
                 variant="ghost"
                 size="sm"
-                className="w-full gap-1 text-xs text-[#475569] hover:text-[#0F172A]"
+                className="w-full gap-1 text-xs text-muted-foreground"
                 onClick={() => onNavigate?.("reservations")}
               >
                 Voir tout ({reservations.length}) <AppIcon name="chevron-right" size="sm" />
@@ -988,7 +988,7 @@ function FinanceSection() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="w-full gap-1 text-xs text-[#475569] hover:text-[#0F172A]"
+                    className="w-full gap-1 text-xs text-muted-foreground"
                     onClick={() => setShowAllVehicles((v) => !v)}
                     aria-expanded={showAllVehicles}
                   >

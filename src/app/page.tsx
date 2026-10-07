@@ -200,8 +200,7 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Barre latérale — navy premium #0F172A : texte slate-400, survol
-          blanc, actif = voile blanc 8 % + liseré rouge + icône rouge.
+      {/* Barre latérale — panneau clair (blanc chaud) : texte pierre, actif navy.
           Desktop : dans le flux (`lg:static`), repliée à 64 px (icônes seules)
           par défaut, dépliée à 240 px au clic sur le hamburger de l'en-tête ;
           une infobulle nomme chaque entrée en mode replié. Mobile : tiroir
@@ -213,7 +212,7 @@ export default function Home() {
           // Surface blanche ourlée d'un filet pierre à 60 %. En tiroir
           // mobile, elle flotte au-dessus du contenu (ombre chaude diffuse) ;
           // sur desktop elle est dans le flux, donc plate (lg:shadow-none).
-          "app-sidebar flex shrink-0 flex-col border-e border-[#1E293B] bg-[#0F172A] transition-[width,transform] duration-200 dark:border-[#1E293B] dark:bg-[#0F172A]",
+          "app-sidebar flex shrink-0 flex-col border-e border-slate-800 bg-[#0F172A] transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-[#0F172A]",
           "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)]",
           sidebarOpen
             ? "translate-x-0"
@@ -232,9 +231,10 @@ export default function Home() {
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div className={cn(sidebarCollapsed && "lg:hidden")}>
-              {/* Logo sur fond navy : blanc pur pour rester lisible. */}
-              <p className="text-[13px] font-extrabold leading-tight tracking-tight text-white">
-                AHMED<span className="text-white"> RED </span>CARS
+              {/* Logo : l'identité entière est en navy — le mot « RED »
+                  n'est plus coloré, il reste dans le nom de l'agence. */}
+              <p className="text-[13px] font-extrabold leading-tight tracking-tight text-brand">
+                AHMED<span className="text-brand"> RED </span>CARS
               </p>
               <p className="text-[11px] font-medium tracking-wide text-text-faint">Agence de location · Maroc</p>
             </div>
@@ -242,7 +242,7 @@ export default function Home() {
           <Button
             variant="ghost"
             size="icon"
-            className="ms-auto text-white/70 hover:bg-white/10 hover:text-white lg:hidden"
+            className="ms-auto text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <AppIcon name="close" size="sm" />
@@ -256,7 +256,7 @@ export default function Home() {
             NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
             return groups.map((group) => (
               <div key={group} className="mb-2 last:mb-0">
-                <p className={cn("drawer-label px-2 pb-1 pt-1 text-[11px] font-semibold tracking-widest text-[#64748B]", sidebarCollapsed && "lg:hidden")}>{t(group)}</p>
+                <p className={cn("drawer-label px-2 pb-1 pt-1", sidebarCollapsed && "lg:hidden")}>{t(group)}</p>
                 <div className="flex flex-col gap-1">
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
                   const isActive = effectiveTab === item.id;
@@ -268,29 +268,29 @@ export default function Home() {
                       aria-current={isActive ? "page" : undefined}
                       aria-label={label}
                       className={cn(
-                        // Liseré rouge à 3 px : posé sur TOUS les états
+                        // Liseré de marque à 2 px : posé sur TOUS les états
                         // (transparent au repos) pour que l'entrée active ne
                         // décale jamais le libellé d'un seul pixel.
-                        // `border-s-*` / `rounded-e-*` = bords logiques : le
-                        // liseré passe à droite en arabe (RTL).
-                        "group relative flex w-full items-center gap-2 border-s-[3px] px-2 py-2 text-[13px] transition-colors duration-150",
-                        sidebarCollapsed && "lg:justify-center lg:rounded-xl lg:border-s-0 lg:px-0",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429] focus-visible:ring-offset-0",
+                        // `border-s-*` = bord logique : le liseré passe à
+                        // droite en arabe (RTL), jamais `border-l-*`.
+                        "group relative flex w-full items-center gap-2 rounded-lg border-s-2 px-2 py-2 text-[13px] transition-colors duration-150",
+                        sidebarCollapsed && "lg:justify-center lg:px-0 lg:border-s-0",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-canvas",
                         isActive
-                          ? // Actif : voile blanc 8 % + libellé blanc 600 +
-                            // liseré rouge AHMED RED (jamais un bloc plein).
-                            "rounded-e-xl border-[#D90429] bg-white/[0.08] font-semibold text-white"
-                          : // Repos : slate-400 ; survol → voile blanc 6 %.
-                            "rounded-xl border-transparent font-medium text-[#94A3B8] hover:bg-white/[0.06] hover:text-white"
+                          ? // Actif : lavis navy + libellé navy + liseré de marque
+                            // (en sombre, --brand-light et --brand basculent
+                            //  automatiquement sur leurs nuances navy claires)
+                            "border-[#1E3A8A] bg-[#1E3A8A] font-semibold text-white"
+                          : // Repos : neutre ; survol → simple remplissage tonal
+                            "border-transparent font-medium text-[#94A3B8] hover:bg-[#1E3A8A] hover:text-white"
                       )}
                     >
-                      {/* Menu : l'icône hérite du texte (repos slate-400,
-                          survol blanc) ; à l'état actif le contrat CSS la
-                          passe au rouge AHMED RED (#D90429). */}
+                      {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
                       <AppIcon
                         name={item.icon}
                         size="md"
-                        tone="current"
+                        tone={isActive ? "brand" : "neutral"}
+                        hoverTone="brand"
                         className="shrink-0 transition-colors"
                       />
                       <span className={cn("flex-1 truncate text-start", sidebarCollapsed && "lg:hidden")}>{label}</span>
@@ -299,11 +299,10 @@ export default function Home() {
                           // Maintenance : compteur ROUGE AHMED RED (#D90429)
                           // qui pulse doucement — c'est le seul signal de la
                           // barre latérale qui appelle une action. Les autres
-                          // compteurs (infractions) restent discrets (blanc
-                          // 15 % sur navy).
+                          // compteurs (infractions) restent au navy de marque.
                           item.id === "maintenance"
                             ? "animate-pulse rounded-full bg-[#D90429] px-1.5 py-0.5 text-xs font-bold tabular-nums text-white motion-reduce:animate-none"
-                            : "rounded-full bg-white/15 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white",
+                            : "rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
                           sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px"
                         )}>{badge}</span>
                       )}
@@ -336,11 +335,11 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium text-[#94A3B8] transition-colors hover:bg-white/[0.06] hover:text-white"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-stone-100 hover:text-ink dark:hover:bg-surface-card"
             >
               <AppIcon name="language" size="md" className="shrink-0" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
-              <span className="rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-bold text-white">
+              <span className="rounded-full bg-surface-field px-2 py-0.5 text-[11px] font-bold text-secondary-foreground">
                 {lang === "fr" ? "AR" : "FR"}
               </span>
             </button>
