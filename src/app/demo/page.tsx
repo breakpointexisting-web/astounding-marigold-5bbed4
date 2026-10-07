@@ -317,7 +317,8 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export default function DemoPage() {
-  const [tab, setTab] = useState<TabId>("vehicles");
+  // Aperçu de conception : on ouvre sur le tableau de bord (Hero Banner).
+  const [tab, setTab] = useState<TabId>("dashboard");
   const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
 
   return (

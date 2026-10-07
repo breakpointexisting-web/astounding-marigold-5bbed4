@@ -344,7 +344,7 @@ export function InspectionFormDialog({
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
           {/* État des lieux = action opérationnelle neutre (noir), pas une
-              action de marque : le navy reste réservé aux accents. */}
+              action de marque : le rouge reste réservé aux accents. */}
           <Button type="button" variant="ink" disabled={saving || !signature} onClick={handleSubmit} className="gap-1.5">
             <AppIcon name="save" size="sm" />
             {saving ? "Enregistrement..." : "Valider l'état des lieux"}

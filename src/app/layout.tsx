@@ -22,10 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" suppressHydrationWarning>
-      {/* Fond global : blanc cassé CHAUD #F9F8F6 (alias `--paper`) — c'est la
+      {/* Fond global : ardoise claire #F8FAFC (alias `--paper`) — c'est la
           même valeur que le canevas de la coque applicative, pour qu'aucune
           bande grise bleutée n'apparaisse au-delà du viewport. */}
-      <body className="antialiased bg-[#F9F8F6] text-foreground font-sans dark:bg-background">
+      <body className="antialiased bg-[#F8FAFC] text-foreground font-sans dark:bg-background">
         <Providers>{children}</Providers>
       </body>
     </html>

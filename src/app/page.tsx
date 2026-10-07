@@ -184,7 +184,7 @@ export default function Home() {
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
        et la barre latérale restent en place. Le canevas est LE fond de
        référence : tout le reste s'y définit par palier de ton.
-       #F9F8F6 = blanc cassé CHAUD (stone-50 étendu, alias `--paper`) —
+       #F8FAFC = canevas ardoise (alias `--paper`) —
        jamais un gris bleuté. */
     <div className="app-shell flex h-dvh overflow-hidden bg-background dark:bg-surface-canvas">
       {/* Sidebar mobile overlay */}
@@ -200,7 +200,7 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Barre latérale — panneau clair (blanc chaud) : texte pierre, actif navy.
+      {/* Barre latérale — panneau sombre #0F172A : texte ardoise, actif rouge subtil.
           Desktop : dans le flux (`lg:static`), repliée à 64 px (icônes seules)
           par défaut, dépliée à 240 px au clic sur le hamburger de l'en-tête ;
           une infobulle nomme chaque entrée en mode replié. Mobile : tiroir
@@ -212,7 +212,7 @@ export default function Home() {
           // Surface blanche ourlée d'un filet pierre à 60 %. En tiroir
           // mobile, elle flotte au-dessus du contenu (ombre chaude diffuse) ;
           // sur desktop elle est dans le flux, donc plate (lg:shadow-none).
-          "app-sidebar flex shrink-0 flex-col border-e border-slate-800 bg-[#0F172A] transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-[#0F172A]",
+          "app-sidebar flex shrink-0 flex-col border-e border-white/10 bg-[#0F172A] transition-[width,transform] duration-200 dark:border-white/10 dark:bg-[#0F172A]",
           "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)]",
           sidebarOpen
             ? "translate-x-0"
@@ -231,7 +231,7 @@ export default function Home() {
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div className={cn(sidebarCollapsed && "lg:hidden")}>
-              {/* Logo : l'identité entière est en navy — le mot « RED »
+              {/* Logo : l'identité entière est en blanc — le mot « RED »
                   n'est plus coloré, il reste dans le nom de l'agence. */}
               <p className="text-[13px] font-extrabold leading-tight tracking-tight text-brand">
                 AHMED<span className="text-brand"> RED </span>CARS
@@ -268,21 +268,22 @@ export default function Home() {
                       aria-current={isActive ? "page" : undefined}
                       aria-label={label}
                       className={cn(
-                        // Liseré de marque à 2 px : posé sur TOUS les états
-                        // (transparent au repos) pour que l'entrée active ne
-                        // décale jamais le libellé d'un seul pixel.
-                        // `border-s-*` = bord logique : le liseré passe à
-                        // droite en arabe (RTL), jamais `border-l-*`.
-                        "group relative flex w-full items-center gap-2 rounded-lg border-s-2 px-2 py-2 text-[13px] transition-colors duration-150",
+                        // État actif SUBTIL (style FleetPro) : un lavis blanc à
+                        // 8 % + un liseré de marque rouge de 3 px. Le liseré est
+                        // porté par TOUS les états (transparent au repos) pour
+                        // que l'entrée active ne décale jamais le libellé d'un
+                        // seul pixel. `border-s-*` = bord logique : le liseré
+                        // passe à droite en arabe (RTL), jamais `border-l-*`.
+                        "group relative flex w-full items-center gap-2 rounded-lg border-s-[3px] px-3 py-2 text-[13px] transition-colors duration-150",
                         sidebarCollapsed && "lg:justify-center lg:px-0 lg:border-s-0",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-canvas",
                         isActive
-                          ? // Actif : lavis navy + libellé navy + liseré de marque
-                            // (en sombre, --brand-light et --brand basculent
-                            //  automatiquement sur leurs nuances navy claires)
-                            "border-[#1E3A8A] bg-[#1E3A8A] font-semibold text-white"
-                          : // Repos : neutre ; survol → simple remplissage tonal
-                            "border-transparent font-medium text-[#94A3B8] hover:bg-[#1E3A8A] hover:text-white"
+                          ? // Actif : lavis blanc 8 % + libellé blanc + liseré
+                            // rouge AHMED RED — aucun aplat bleu.
+                            "border-[#D90429] bg-white/[0.08] font-semibold text-white"
+                          : // Repos : neutre ardoise ; survol → remplissage
+                            // blanc à 6 %, à peine perceptible.
+                            "border-transparent font-medium text-[#94A3B8] hover:bg-white/[0.05] hover:text-white"
                       )}
                     >
                       {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
@@ -299,10 +300,10 @@ export default function Home() {
                           // Maintenance : compteur ROUGE AHMED RED (#D90429)
                           // qui pulse doucement — c'est le seul signal de la
                           // barre latérale qui appelle une action. Les autres
-                          // compteurs (infractions) restent au navy de marque.
+                          // compteurs (infractions) restent en ardoise claire.
                           item.id === "maintenance"
                             ? "animate-pulse rounded-full bg-[#D90429] px-1.5 py-0.5 text-xs font-bold tabular-nums text-white motion-reduce:animate-none"
-                            : "rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
+                            : "rounded-full bg-white/15 px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-white",
                           sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px"
                         )}>{badge}</span>
                       )}
@@ -370,11 +371,11 @@ export default function Home() {
         {/* En-tête compact 52 px, une seule ligne.
             Surface de verre chaud : bg-white/80 + backdrop-blur-md, ourlée
             d'un filet pierre à 60 % et d'une ombre de contact très basse —
-            l'en-tête « flotte » au-dessus du canevas #F9F8F6.
+            l'en-tête « flotte » au-dessus du canevas #F8FAFC.
             Mobile : menu · titre de page · recherche (icône) · cloche · avatar.
             Desktop : hamburger (replier/déplier) · fil d'ariane + recherche
             à gauche · notifications + langue + thème + avatar à droite. */}
-        <header className="relative z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-stone-200/60 bg-white/80 px-4 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur-md dark:border-surface-card-hover dark:bg-surface-sheet/80">
+        <header className="relative z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-[#E2E8F0] bg-white px-4 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-[#1E293B] dark:bg-[#0F172A]">
           <Button
             variant="ghost"
             size="icon"
@@ -502,14 +503,14 @@ export default function Home() {
         </main>
 
         {/* Pied de page minimal — 24 px, une ligne centrée. */}
-        <footer className="hidden shrink-0 bg-[#F9F8F6] py-1 text-center text-[10px] leading-4 text-stone-400 dark:bg-surface-canvas lg:block">
+        <footer className="hidden shrink-0 bg-[#F8FAFC] py-1 text-center text-[10px] leading-4 text-stone-400 dark:bg-surface-canvas lg:block">
           AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>
 
       {/* === Bottom Navigation — Mobile only ===
           Barre claire, éléments neutres ; seul l'élément actif passe au
-          navy de marque. Le « + » central reste le point de marque de
+          rouge de marque. Le « + » central reste le point de marque de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
       <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-stone-200/60 bg-white/90 backdrop-blur-md dark:border-surface-card-hover dark:bg-surface-card/90 lg:hidden">
         <button

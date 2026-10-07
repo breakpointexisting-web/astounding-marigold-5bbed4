@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -122,6 +122,93 @@ function NewReservationCta({ onClick, className }: { onClick?: () => void; class
       <AppIcon name="add" size="sm" />
       Nouvelle réservation
     </Button>
+  );
+}
+
+/* ============================================================
+   HERO BANNER — « AHMED RED CARS Overview »
+   ------------------------------------------------------------
+   Bandeau d'accueil subtil (style FleetPro) posé en haut du
+   tableau de bord : dégradé rosé très pâle (#FFF1F2 → blanc),
+   filet #FFE4E6, rayon 24 px, rembourrage 32 px. Il remplace
+   l'ancien en-tête de page et porte les trois actions :
+     • « Nouvelle réservation » — aplat rouge AHMED RED #D90429,
+       texte blanc (l'action n° 1, seule couleur saturée) ;
+     • « Ajouter Véhicule » / « Voir Rapports » — surface blanche
+       ourlée d'un filet #E2E8F0, texte #0F172A.
+   Aucun bleu vif : l'identité vit dans le rouge de marque et le
+   titre reste ardoise (#0F172A), le sous-titre gris (#64748B).
+   ============================================================ */
+function HeroAction({
+  label,
+  icon,
+  onClick,
+  variant = "secondary",
+}: {
+  label: string;
+  icon: AppIconName;
+  onClick?: () => void;
+  variant?: "secondary" | "primary";
+}) {
+  if (variant === "primary") {
+    // Action n° 1 : aplat rouge AHMED RED (variante `cta` du Button).
+    return (
+      <Button type="button" variant="cta" size="none" onClick={onClick} className="w-full sm:w-auto">
+        <AppIcon name={icon} size="sm" />
+        {label}
+      </Button>
+    );
+  }
+  // Action secondaire : surface blanche, filet #E2E8F0, aucun aplat coloré.
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="none"
+      onClick={onClick}
+      className="w-full rounded-[12px] border border-[#E2E8F0] bg-white px-5 py-3 text-sm font-medium text-[#0F172A] shadow-sm transition-colors hover:bg-[#F8FAFC] hover:text-[#0F172A] sm:w-auto"
+    >
+      <AppIcon name={icon} size="sm" tone="neutral" />
+      {label}
+    </Button>
+  );
+}
+
+function DashboardHero({
+  subtitle,
+  onNavigate,
+}: {
+  subtitle: ReactNode;
+  onNavigate?: (tab: Tab) => void;
+}) {
+  return (
+    <section
+      aria-label="AHMED RED CARS Overview"
+      className="flex flex-col gap-6 rounded-[24px] border border-[#FFE4E6] bg-gradient-to-br from-[#FFF1F2] to-white p-8 lg:flex-row lg:items-center lg:justify-between"
+    >
+      <div className="min-w-0">
+        <div className="flex items-center gap-3">
+          {/* Emblème de marque — seule touche rouge du bandeau. */}
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-[#D90429]/10 text-[#D90429]">
+            <AppIcon name="dashboard" size="lg" tone="current" />
+          </span>
+          <h1 className="text-2xl font-black tracking-tight text-[#0F172A] sm:text-[28px]">
+            AHMED RED CARS Overview
+          </h1>
+        </div>
+        <p className="mt-3 max-w-2xl text-sm text-[#64748B]">{subtitle}</p>
+      </div>
+      <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center lg:w-auto lg:justify-end">
+        <HeroAction label="Ajouter Véhicule" icon="fleet" onClick={() => onNavigate?.("vehicles")} />
+        <HeroAction label="Voir Rapports" icon="spreadsheet" onClick={() => onNavigate?.("invoices")} />
+        <HeroAction
+          label="Nouvelle réservation"
+          icon="add"
+          variant="primary"
+          onClick={() => onNavigate?.("reservations")}
+        />
+      </div>
+    </section>
   );
 }
 
@@ -331,15 +418,18 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     : "Aucune urgence signalée — la flotte tourne normalement aujourd'hui.";
 
   return (
-    <PageShell
-      className="dashboard-view"
-      title={greeting}
-      description={<>
-        {contextSentence}<span className="h-ref ms-2 inline-block">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
-      </>}
-      actions={<NewReservationCta onClick={() => onNavigate?.("reservations")} className="hidden sm:inline-flex" />}
-    >
-      {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
+    <PageShell className="dashboard-view">
+      {/* ============ 1. HERO BANNER — « AHMED RED CARS Overview » ============
+          Bandeau d'accueil subtil en haut de l'écran : identité + les trois
+          actions principales. Sur mobile, « Nouvelle réservation » reste aussi
+          dans la barre collante du bas (cf. fin de la vue). */}
+      <DashboardHero
+        subtitle={<>
+          {greeting} — {contextSentence}
+          <span className="h-ref ms-2 inline-block">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
+        </>}
+        onNavigate={onNavigate}
+      />
 
       {/* ============ 2. NÉCESSITE VOTRE ATTENTION — pleine largeur ============ */}
       <Card className="gap-0">
@@ -905,7 +995,7 @@ function FinanceSection() {
   // Palette data — une couleur nette par type de dépense, jamais terreuse.
   const TYPE_COLORS: Record<string, string> = {
     fuel: "var(--chart-4)",          // amber
-    insurance: "var(--chart-1)",     // blue
+    insurance: "var(--chart-1)",     // violet
     maintenance: "var(--chart-6)",   // slate
     repair: "var(--chart-2)",        // teal
     registration: "var(--chart-5)",  // violet

@@ -27,8 +27,8 @@ import { segmentsVisuels } from "@/lib/sinistres/bidi";
 // Jetons graphiques — repris de DESIGN-SYSTEM.md (thème clair).
 // ----------------------------------------------------------------------------
 export const COULEURS = {
-  marque: "#0F2342", // --brand (Midnight Navy)
-  marqueTexte: "#0F2342", // --brand-text
+  marque: "#D90429", // --brand (AHMED RED)
+  marqueTexte: "#D90429", // --brand-text
   encre: "#1C1917", // --neutral-900 (stone-900)
   texte: "#44403C", // --neutral-800 (stone-700)
   attenue: "#78716C", // --neutral-600 (stone-500)

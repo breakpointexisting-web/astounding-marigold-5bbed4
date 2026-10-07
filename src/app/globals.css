@@ -12,7 +12,7 @@
    chaud en fond, des surfaces blanches ourlées d'un filet stone à 60 %,
    une ombre de contact très basse, et une typographie stone du titre
    (900) au libellé de colonne (400 en majuscules).
-   Sur ce fond chaud, le navy de marque (`--brand`, Midnight Navy) et
+   Sur ce fond chaud, le rouge de marque (`--brand`, AHMED RED) et
    les barres de réservation orange sont les SEULES couleurs saturées :
    plus aucun gris bleuté ne vient les refroidir.
 
@@ -24,10 +24,10 @@
                                                 (écrits `border-stone-200/60`)
    5. GRILLE        `--neutral-200`  (#F5F5F4) → grilles internes calendrier/table
    6. TEXTE         `--ink`          (#1C1917) → titres et données clés
-   7. MARQUE        `--brand`        (#0F2342) → CTA, actif, identité (Midnight Navy)
+   7. MARQUE        `--brand`        (#D90429) → CTA, actif, identité (AHMED RED)
 
    Principes fonctionnels :
-   - Le navy de marque ne véhicule jamais un statut d'erreur.
+   - Le rouge de marque ne véhicule jamais un statut d'erreur.
    - Les états utilisent exclusivement les tokens sémantiques : vert
      (succès), ambre (attention/urgent), rouge danger (problème), bleu
      (information) et gris (neutre).
@@ -159,9 +159,9 @@
   --color-brand-soft: var(--brand-soft);
   --color-brand-border: var(--brand-border);
   /* === Aplat de marque porteur de TEXTE BLANC (boutons, pastilles) ===
-     Distinct de --brand : en thème sombre, --brand (#9ec0ea) est la teinte
+     Distinct de --brand : en thème sombre, --brand (#FF8095) est la teinte
      TEXTE/ICÔNE (9,2:1 sur carte) mais un aplat portant du texte blanc
-     14 px/500 exige un navy soutenu → #2e4f7e (blanc 8,3:1, AAA).
+     14 px/500 exige un rouge soutenu → #B8001F (blanc 6,2:1, AA).
      En thème clair, valeurs identiques à --brand. */
   --color-brand-solid: var(--brand-solid);
   --color-brand-solid-hover: var(--brand-solid-hover);
@@ -169,7 +169,7 @@
 
   /* === Accent secondaire — jaune (alias de l'ambre existant) ===
      Hiérarchie d'accent à deux niveaux inspirée de Stripe/Airbnb (un seul
-     accent de marque saturé, utilisé avec parcimonie) : le navy reste
+     accent de marque saturé, utilisé avec parcimonie) : le rouge reste
      l'accent PRINCIPAL (`--color-brand`, CTA/identité) ; ces tokens
      formalisent le jaune comme accent SECONDAIRE (mise en avant non
      sémantique — ex. un badge « en vedette »/« nouveau »), sur le même
@@ -283,7 +283,7 @@
 }
 
 /* ============================================================
-   THÈME CLAIR — fond blanc cassé chaud, cartes blanches, navy signature
+   THÈME CLAIR — fond ardoise, cartes blanches, rouge signature
    ============================================================ */
 :root {
   /* Rayons du thème clair — Stripe 4–8 px pour les contrôles, badge 4 px
@@ -324,23 +324,25 @@
   --neutral-900: #1c1917; /* stone-900 — titres, chiffres clés — jamais #000 */
 
   /* ════════════════════════════════════════════════════════════
-     2. MARQUE — MIDNIGHT NAVY #0F2342
+     2. MARQUE — ROUGE AHMED RED #D90429
      ------------------------------------------------------------
      Unique couleur d'accent de l'interface (les 10 % de la règle
      60-30-10). Jamais utilisée pour signifier une erreur : les
      statuts (retard, hors service, urgence) gardent la famille
      danger rouge, sémantiquement distincte.
-     Le navy remplace l'ancien rouge de marque partout : CTA, état
-     actif de la navigation, badges, liens, anneau de focus, logo.
+     Le rouge de marque porte les CTA, l'état actif de la
+     navigation, les badges, les liens, l'anneau de focus, le logo.
+     Aucun bleu vif dans l'interface (§ couche AHMED RED en fin de
+     fichier).
      ════════════════════════════════════════════════════════════ */
-  --brand:        #0f2342; /* DEFAULT — aplat, texte, icônes, identité */
-  --brand-light:  #eff6ff; /* fond léger : nav active, pastille de marque */
-  --brand-hover:  #1a365d; /* survol (clair) / survol d'aplat en sombre */
-  --brand-active: #0a1a33; /* pression / état actif */
-  --brand-base:   #0f2342; /* alias historique de --brand */
-  --brand-text:   #0f2342; /* texte et icônes de marque (15,7:1 sur blanc) */
-  --brand-bg:     #eff6ff; /* alias historique de --brand-light */
-  --brand-border: #c9dbf3; /* liseré de marque sur fond clair */
+  --brand:        #D90429; /* DEFAULT — aplat, texte, icônes, identité */
+  --brand-light:  #FFF1F2; /* fond léger : nav active, pastille de marque */
+  --brand-hover:  #B8001F; /* survol (clair) / survol d'aplat en sombre */
+  --brand-active: #9E0019; /* pression / état actif */
+  --brand-base:   #D90429; /* alias historique de --brand */
+  --brand-text:   #D90429; /* texte et icônes de marque (4,9:1 sur blanc) */
+  --brand-bg:     #FFF1F2; /* alias historique de --brand-light */
+  --brand-border: #FFE4E6; /* liseré de marque sur fond clair */
 
   /* ════════════════════════════════════════════════════════════
      3. TEXTE — 5 niveaux de hiérarchie (pierres chaudes)
@@ -389,7 +391,7 @@
   --surface-card-hover: #efeeea; /* survol / pression — un cran sous le champ */
   --surface-field: var(--paper-deep);
   --surface-overlay: #ffffff;
-  /* État sélectionné / actif : lavis de marque sur son parent. Le navy
+  /* État sélectionné / actif : lavis de marque sur son parent. Le rouge
      est très sombre : à 8 % il donne déjà un fond lisible (le texte de
      marque y reste à 13,9:1), sans virer au bleu soutenu. */
   --surface-selected: color-mix(in srgb, var(--brand) 8%, var(--surface-sheet));
@@ -401,18 +403,18 @@
   --brass: var(--muted-foreground);
   --brass-soft: var(--paper-deep);
 
-  /* ── Marque : alias branchés sur l'échelle Midgnight Navy (§2) ──
+  /* ── Marque : alias branchés sur le rouge AHMED RED (§2) ──
      Réservée aux boutons principaux, à l'onglet actif, aux badges de
      marque et au logo. Jamais en grand aplat, jamais utilisée pour un
      statut (cf. §4 sémantique). */
   --brand-deep: var(--brand-active);
-  --brand-foreground: #ffffff; /* 15,7:1 sur le navy */
+  --brand-foreground: #ffffff; /* 4,9:1 sur le rouge de marque */
   --brand-soft: var(--brand-light);
   /* Aplat de marque porteur de texte blanc : en clair, mêmes valeurs que
-     --brand (blanc 15,7:1). Voir @theme inline ci-dessus. */
-  --brand-solid: #0f2342;
-  --brand-solid-hover: #1a365d; /* blanc 12,1:1 */
-  --brand-solid-active: #0a1a33; /* blanc 17,4:1 */
+     --brand (blanc 4,9:1). Voir @theme inline ci-dessus. */
+  --brand-solid: #D90429;
+  --brand-solid-hover: #B8001F; /* blanc 6,2:1 */
+  --brand-solid-active: #9E0019; /* blanc 7,4:1 */
 
   /* Surfaces */
   --background: var(--paper);
@@ -422,7 +424,7 @@
   --popover: var(--paper-raised);
   --popover-foreground: var(--ink);
 
-  /* Bouton principal = navy de marque : CTA et navigation active uniquement */
+  /* Bouton principal = rouge de marque : CTA et navigation active uniquement */
   --primary: var(--brand);
   --primary-foreground: #ffffff;
   --secondary: var(--form-background);
@@ -457,7 +459,7 @@
   /* ── 4. SÉMANTIQUE — 4 familles × (fond clair · texte foncé · bordure)
      Chaque texte est AA (≥ 4.5:1) sur blanc, sur le canevas ET sur son
      propre fond teinté. Ces couleurs servent uniquement aux statuts :
-     le navy de marque reste le seul accent d'interface. */
+     le rouge de marque reste le seul accent d'interface. */
   /* Accent secondaire ambre — référence lue dans site-public : famille gold/amber
      (#c9a44c / #8a6012). Pour l'app claire, on applique la palette ambre
      demandée, avec texte foncé AA et jamais de texte jaune sur blanc. */
@@ -468,7 +470,7 @@
   --accent-amber-foreground: var(--neutral-900);
 
   /* Accent secondaire (jaune) — vocabulaire canonique, mêmes valeurs que
-     l'ambre ci-dessus. Navy = accent principal (`--brand`) ; jaune = accent
+     l'ambre ci-dessus. Rouge = accent principal (`--brand`) ; jaune = accent
      secondaire, à utiliser pour une mise en avant non sémantique (badge
      « en vedette »/« nouveau »...), jamais pour un statut (cf. §4). */
   --accent-secondary: var(--accent-amber);
@@ -488,9 +490,9 @@
   --danger-bg: #fdedeb;
   --danger-text: #c13515;    /* Error Red Airbnb — 5.5:1 sur blanc, 4.9:1 sur bg */
   --danger-border: #f5c7c1;
-  --info-bg: #ebf1fe;
-  --info-text: #1d4ed8;      /* 6.7:1 sur blanc, 5.9:1 sur bg */
-  --info-border: #c3d4fb;
+  --info-bg: #e6f7f4;        /* sarcelle — « en cours / loué », jamais du bleu */
+  --info-text: #0f766e;      /* 5.1:1 sur blanc, 4.6:1 sur bg */
+  --info-border: #a9e3db;
 
   /* Alias historiques — mêmes valeurs, vocabulaire existant conservé.
      `--X-strong` reste l'aplat vif non textuel (pastilles, jauges). */
@@ -503,7 +505,7 @@
   --warning-foreground: var(--neutral-900);
   --warning-tint: var(--warning-bg);
   --info: var(--info-text);        /* information, réservation, planification */
-  --info-strong: #3b82f6;
+  --info-strong: #14b8a6;         /* pastille sarcelle : jauges, séries */
   --info-foreground: #ffffff;
   --info-tint: var(--info-bg);
   --destructive: var(--danger-text); /* erreur, retard, indisponibilité */
@@ -539,16 +541,19 @@
      Ce sont des aplats (parts de donut, aires, barres) : aucune contrainte
      de lisibilité de texte, donc des teintes franches, de même luminosité
      entre elles, comme en thème sombre. */
-  --chart-1: #2f6bed; /* bleu */
+  --chart-1: #8b5cf6; /* violet data */
   --chart-2: #0fa196; /* sarcelle */
   --chart-3: #16a34a; /* vert data */
   --chart-4: var(--accent-amber); /* ambre data */
-  --chart-5: #8b5cf6; /* violet */
+  --chart-5: #c026d3; /* fuchsia data */
   --chart-6: #a8a29e; /* pierre — 6e série data, jamais bleutée */
   --chart-positive: var(--success-strong);
   --chart-negative: var(--destructive);
-  --chart-dashboard-primary: var(--brand);
-  --chart-dashboard-secondary: var(--accent-amber);
+  /* Séries du tableau de bord : elles ne portent PAS la marque — un revenu
+     tracé en rouge de marque se confondrait avec le rouge « danger » des
+     impayés du même écran. Violet + sarcelle, deux teintes data stables. */
+  --chart-dashboard-primary: var(--chart-1);
+  --chart-dashboard-secondary: var(--chart-2);
 
   /* ── COUCHE CANONIQUE ──────────────────────────────────────────
      Vocabulaire officiel utilisé par les pages et les composants.
@@ -753,28 +758,27 @@
   --brass: var(--muted-foreground);
   --brass-soft: var(--paper-deep);
 
-  /* Même famille Midnight Navy, éclaircie juste assez pour rester
-     lisible sur le graphite chaud : texte et icônes de marque.
-     #9ec0ea = 9,2:1 sur la carte, 8,4:1 sur la surface, 10,2:1 sur le
-     canevas — AA (et AAA) partout. */
-  --brand: #9ec0ea;
+  /* Rouge de marque éclairci juste assez pour rester lisible sur le
+     graphite sombre : texte et icônes de marque.
+     #FF8095 = 7,1:1 sur la carte — AA (et AAA) partout. */
+  --brand: #FF8095;
   --brand-base: var(--brand);
-  --brand-hover: #b6d2f2;
-  --brand-deep: #7fa8dd;
+  --brand-hover: #FFA3B0;
+  --brand-deep: #E5566E;
   --brand-active: var(--brand-deep);
   --brand-text: var(--brand);
-  /* Lavis de marque : navy à 15 % sur la carte — sert aussi d'état actif
+  /* Lavis de marque : rouge à 15 % sur la carte — sert aussi d'état actif
      de la navigation (équivalent sombre de --brand-light). */
   --brand-light: color-mix(in srgb, var(--brand) 15%, var(--card));
   --brand-bg: var(--brand-light);
   --brand-foreground: #ffffff;
   --brand-soft: color-mix(in srgb, var(--brand) 15%, var(--card));
   --brand-border: color-mix(in srgb, var(--brand) 32%, var(--card));
-  /* Aplat porteur de texte blanc : blanc/#2e4f7e = 8,28:1 (AAA) —
-     survol #3a5f94 = 6,47:1 — actif #274168 = 10,28:1. */
-  --brand-solid: #2e4f7e;
-  --brand-solid-hover: #3a5f94;
-  --brand-solid-active: #274168;
+  /* Aplat porteur de texte blanc : blanc/#B8001F = 6,2:1 (AA large) —
+     survol #D90429 = 4,9:1 — actif #9E0019 = 7,4:1. */
+  --brand-solid: #B8001F;
+  --brand-solid-hover: #D90429;
+  --brand-solid-active: #9E0019;
 
   --background: var(--paper);
   --foreground: var(--ink);
@@ -817,8 +821,8 @@
   --warning-strong: #efae58;
   --warning-foreground: #2b1c08;
   --warning-tint: color-mix(in srgb, var(--warning) 15%, var(--card));
-  --info: #92baf4;
-  --info-foreground: #0b1830;
+  --info: #55c9bd;
+  --info-foreground: #062b27;
   --info-tint: color-mix(in srgb, var(--info) 15%, var(--card));
   --destructive: #ef8a81;
   --destructive-foreground: #300d0a;
@@ -893,17 +897,17 @@
     0 4px 12px -4px color-mix(in srgb, #000 40%, transparent);
   --shadow-card-hover: 0 8px 24px -12px color-mix(in srgb, #000 55%, transparent);
 
-  /* Graphiques — mêmes séries data, sans le navy de marque */
-  --chart-1: #92baf4;
+  /* Graphiques — mêmes séries data, sans le rouge de marque */
+  --chart-1: #b8a1f7;
   --chart-2: #55c9bd;
   --chart-3: #83c98a;
   --chart-4: #efae58;
-  --chart-5: #b8a1f7;
+  --chart-5: #e9a6ee;
   --chart-6: #a8b5c2;
   --chart-positive: var(--success-strong);
   --chart-negative: var(--destructive);
   --chart-dashboard-primary: var(--chart-1);
-  --chart-dashboard-secondary: var(--chart-5);
+  --chart-dashboard-secondary: var(--chart-2);
 
   /* Élévations du thème sombre — RENDU HISTORIQUE FIGÉ. Les utilitaires
      `shadow-*` (cartes `dark:shadow-xs`, sous-menus `shadow-lg`, boutons
@@ -1363,7 +1367,7 @@
 /* ============================================================
    UTILITAIRES PROPRIÉTAIRES
    (noms conservés pour compatibilité avec les vues existantes,
-    redéfinis selon la direction Blanc chaud · Graphite · Midnight Navy)
+    redéfinis selon la direction AHMED RED · Ardoise)
    ============================================================ */
 @layer utilities {
   /* Surface « structure » : à plat, avec un liseré supérieur
@@ -2785,8 +2789,16 @@ html[lang="ar"] body * {
 
 /* Typographie dédiée à la nouvelle vue Flotte. */
 .fleet-ui { font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif; }
-/* BLUE NAVY DESIGN SYSTEM — Ahmed Red Cars
-   This layer intentionally supersedes the former warm stone palette. */
+/* AHMED RED DESIGN SYSTEM — Ahmed Red Cars
+   Cette couche supersède la palette « pierre chaude » d'origine ET l'ancienne
+   couche « Blue Navy » : plus aucun bleu vif nulle part.
+   • Neutres  : ardoise froide (slate) — canevas #F8FAFC, cartes blanches,
+                filets #E2E8F0, titres #0F172A, sous-titres #64748B.
+   • Marque   : rouge AHMED RED #D90429 — CTA, état actif, identité.
+   • Statuts  : vert (succès), ambre (attention), sarcelle (en cours/loué),
+                rouge danger (problème), ardoise (neutre).
+   Le bleu vif (bleu Tailwind 600, indigo 900, sky, blue-*) est banni : la
+   palette data et les tons « info » basculent sur sarcelle / violet. */
 :root {
   --paper: #F8FAFC;
   --paper-raised: #FFFFFF;
@@ -2794,7 +2806,7 @@ html[lang="ar"] body * {
   --surface-canvas: #F8FAFC;
   --surface-sheet: #FFFFFF;
   --surface-card: #FFFFFF;
-  --surface-card-hover: #EFF6FF;
+  --surface-card-hover: #F1F5F9;
   --surface-field: #F8FAFC;
   --separator: #E2E8F0;
   --border: #E2E8F0;
@@ -2813,16 +2825,19 @@ html[lang="ar"] body * {
   --text-body: #0F172A;
   --text-faint: #64748B;
   --text-disabled: #94A3B8;
-  --brand: #1E3A8A;
-  --brand-solid: #2563EB;
-  --brand-solid-hover: #1E3A8A;
-  --brand-solid-active: #1E3A8A;
-  --brand-light: #EFF6FF;
-  --brand-hover: #1E3A8A;
-  --brand-active: #1E3A8A;
-  --brand-text: #2563EB;
-  --primary: #2563EB;
+  --brand: #D90429;
+  --brand-solid: #D90429;
+  --brand-solid-hover: #B8001F;
+  --brand-solid-active: #9E0019;
+  --brand-light: #FFF1F2;
+  --brand-soft: #FFF1F2;
+  --brand-border: #FFE4E6;
+  --brand-hover: #B8001F;
+  --brand-active: #9E0019;
+  --brand-text: #D90429;
+  --primary: #D90429;
   --primary-foreground: #FFFFFF;
+  --ring: #D90429;
   --background: #F8FAFC;
   --foreground: #0F172A;
   --card: #FFFFFF;
@@ -2832,10 +2847,10 @@ html[lang="ar"] body * {
   --muted-foreground: #64748B;
   --sidebar: #0F172A;
   --sidebar-foreground: #94A3B8;
-  --sidebar-primary: #1E3A8A;
-  --sidebar-accent: #1E3A8A;
+  --sidebar-primary: #D90429;
+  --sidebar-accent: rgb(255 255 255 / 0.08);
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #1E3A8A;
+  --sidebar-border: rgb(255 255 255 / 0.10);
 }
 
 /* Make the contract explicit for legacy utility classes still present in views. */
@@ -2846,16 +2861,20 @@ html[lang="ar"] body * {
 .border-stone-100, .border-stone-200, .border-stone-300, .border-stone-200\/60 { border-color: #E2E8F0 !important; }
 .divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: #E2E8F0 !important; }
 
-/* The sidebar is the dark premium anchor of the 60-30-10 composition. */
-.app-sidebar { background: #0F172A !important; border-color: #1E3A8A !important; }
+/* La barre latérale est l'ancrage sombre de la composition 60-30-10.
+   Fond #0F172A conservé · état actif SUBTIL (style FleetPro) :
+   lavis blanc à 8 % + liseré rouge AHMED RED de 3 px à l'ouverture
+   logique — jamais d'aplat bleu. */
+.app-sidebar { background: #0F172A !important; border-color: rgb(255 255 255 / 0.10) !important; }
 .app-sidebar .drawer-label,
 .app-sidebar [class*="text-text"],
 .app-sidebar .app-icon { color: #94A3B8; }
 .app-sidebar .app-icon { --ai-fg: #94A3B8 !important; --ai-fg-dark: #94A3B8 !important; }
-.app-sidebar [aria-current="page"] { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #FFFFFF !important; }
+.app-sidebar [aria-current="page"] { background: rgb(255 255 255 / 0.08) !important; border-color: #D90429 !important; color: #FFFFFF !important; }
 .app-sidebar [aria-current="page"] .app-icon { --ai-fg: #FFFFFF !important; --ai-fg-dark: #FFFFFF !important; color: #FFFFFF !important; }
-.app-sidebar button:hover { background: #1E3A8A !important; color: #FFFFFF !important; }
+.app-sidebar button:hover { background: rgb(255 255 255 / 0.06) !important; color: #FFFFFF !important; }
 .app-sidebar button:hover .app-icon { --ai-fg: #FFFFFF !important; color: #FFFFFF !important; }
+.app-sidebar [aria-current="page"]:hover { background: rgb(255 255 255 / 0.12) !important; }
 .app-sidebar .text-brand, .app-sidebar .text-text-faint { color: #FFFFFF !important; }
 .app-sidebar .text-text-faint { color: #94A3B8 !important; }
 
@@ -2865,13 +2884,14 @@ html[lang="ar"] body * {
 [data-slot="card-title"], h1, h2, h3, h4 { color: #0F172A; font-weight: 700; }
 [data-slot="card-description"], .text-muted-foreground { color: #64748B; }
 
-/* Required reservation states. */
-.bg-blue-50, .bg-info-bg { background-color: #EFF6FF !important; }
-.text-blue-800, .text-blue-700, .text-info-text { color: #1D4ED8 !important; }
+/* Required reservation states — sarcelle (en cours / loué), jamais du bleu. */
+.bg-blue-50, .bg-info-bg { background-color: #E6F7F4 !important; }
+.text-blue-800, .text-blue-700, .text-info-text { color: #0F766E !important; }
 .bg-stone-100.text-stone-600, .bg-stone-100.text-stone-700 { background-color: #F1F5F9 !important; color: #64748B !important; }
 
-/* Main CTA: blue-600 with white text. */
-[data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: #2563EB !important; color: #FFFFFF !important; }
+/* Main CTA: rouge AHMED RED with white text. */
+[data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: #D90429 !important; color: #FFFFFF !important; }
+[data-slot="button"].bg-brand-solid:hover, [data-slot="button"].bg-brand:hover { background-color: #B8001F !important; }
 
 /* Keep titles and key numbers dark even when older view classes are specific. */
 .font-bold.text-stone-900, .font-bold.text-stone-950, .font-extrabold, .h-data-1, .h-data-2 { color: #0F172A; }
@@ -2879,7 +2899,7 @@ html[lang="ar"] body * {
 .text-text-disabled { color: #94A3B8; }
 
 @media (prefers-color-scheme: dark) {
-  /* The product palette remains intentional in dark mode too: navy sidebar,
+  /* The product palette remains intentional in dark mode too: dark sidebar,
      white cards, and the same accessible text hierarchy. */
   .dark .app-sidebar { background: #0F172A !important; }
 }

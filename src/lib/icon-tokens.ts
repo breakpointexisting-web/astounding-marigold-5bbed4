@@ -8,14 +8,17 @@ export const PILL_SIZES = { sm: 36, md: 38, lg: 40 } as const;
 export type PillSize = keyof typeof PILL_SIZES;
 
 export interface IconToneTokens { fg: string; bg: string | null; fgDark: string; bgDark: string | null; }
+/* Un ton = une intention. Plus aucun bleu vif : la marque est le rouge
+   AHMED RED #D90429, « en cours / loué » passe à la sarcelle, le reste
+   garde sa famille sémantique (vert, ambre, rouge danger). */
 export const ICON_TONES = {
   current: { fg: "currentColor", bg: null, fgDark: "currentColor", bgDark: null },
   neutral: { fg: "#94A3B8", bg: null, fgDark: "#94A3B8", bgDark: null },
-  brand: { fg: "#2563EB", bg: "#EFF6FF", fgDark: "#FFFFFF", bgDark: "#1E3A8A" },
-  success: { fg: "#2563EB", bg: "#EFF6FF", fgDark: "#2563EB", bgDark: "#EFF6FF" },
-  warning: { fg: "#2563EB", bg: "#EFF6FF", fgDark: "#2563EB", bgDark: "#EFF6FF" },
-  info: { fg: "#2563EB", bg: "#EFF6FF", fgDark: "#2563EB", bgDark: "#EFF6FF" },
-  danger: { fg: "#0F172A", bg: "#F1F5F9", fgDark: "#0F172A", bgDark: "#F1F5F9" },
+  brand: { fg: "#D90429", bg: "#FFF1F2", fgDark: "#FF8095", bgDark: "rgba(217, 4, 41, 0.16)" },
+  success: { fg: "#16A34A", bg: "#F0FDF4", fgDark: "#6EE7A8", bgDark: "rgba(22, 163, 74, 0.16)" },
+  warning: { fg: "#B45309", bg: "#FFFBEB", fgDark: "#F5B301", bgDark: "rgba(245, 179, 1, 0.16)" },
+  info: { fg: "#0F766E", bg: "#E6F7F4", fgDark: "#55C9BD", bgDark: "rgba(20, 184, 166, 0.16)" },
+  danger: { fg: "#DC2626", bg: "#FEF2F2", fgDark: "#EF8A81", bgDark: "rgba(220, 38, 38, 0.16)" },
 } as const satisfies Record<string, IconToneTokens>;
 export type IconTone = keyof typeof ICON_TONES;
 export const TONE_ALIASES: Record<string, IconTone> = {
