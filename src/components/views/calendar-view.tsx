@@ -31,7 +31,10 @@ import {
    FRISE (timeline) — refonte visuelle uniquement.
    La logique métier (fetch /api/calendar, statuts, handlers) est inchangée :
    RESERVATION_STATUS reste la source de vérité pour les libellés ; la palette
-   ci-dessous ne concerne QUE les barres de la frise (bleu/orange/rouge/émeraude).
+   ci-dessous ne concerne QUE les barres de la frise : orange pour les
+   locations en cours (signature chaude, contraste avec le navy de marque),
+   bleu/émeraude pour les autres états, rouge réservé aux alertes (retard,
+   immobilisation).
    ------------------------------------------------------------------ */
 const BAR_TONES: Record<string, string> = {
   confirmed: "bg-blue-500 hover:bg-blue-600",

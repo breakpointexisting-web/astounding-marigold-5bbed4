@@ -200,7 +200,7 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Barre latérale — panneau clair (blanc chaud) : texte graphite, actif rouge.
+      {/* Barre latérale — panneau clair (blanc chaud) : texte pierre, actif navy.
           Desktop : dans le flux (`lg:static`), repliée à 64 px (icônes seules)
           par défaut, dépliée à 240 px au clic sur le hamburger de l'en-tête ;
           une infobulle nomme chaque entrée en mode replié. Mobile : tiroir
@@ -231,8 +231,10 @@ export default function Home() {
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div className={cn(sidebarCollapsed && "lg:hidden")}>
-              <p className="text-[13px] font-extrabold leading-tight tracking-tight text-text-title">
-                AHMED<span className="text-brand-text"> RED </span>CARS
+              {/* Logo : l'identité entière est en navy — le mot « RED »
+                  n'est plus coloré, il reste dans le nom de l'agence. */}
+              <p className="text-[13px] font-extrabold leading-tight tracking-tight text-brand">
+                AHMED<span className="text-brand"> RED </span>CARS
               </p>
               <p className="text-[11px] font-medium tracking-wide text-text-faint">Agence de location · Maroc</p>
             </div>
@@ -266,14 +268,21 @@ export default function Home() {
                       aria-current={isActive ? "page" : undefined}
                       aria-label={label}
                       className={cn(
-                        "group relative flex w-full items-center gap-2 rounded-lg px-2 py-2 text-[13px] transition-colors duration-150",
-                        sidebarCollapsed && "lg:justify-center lg:px-0",
+                        // Liseré de marque à 2 px : posé sur TOUS les états
+                        // (transparent au repos) pour que l'entrée active ne
+                        // décale jamais le libellé d'un seul pixel.
+                        // `border-s-*` = bord logique : le liseré passe à
+                        // droite en arabe (RTL), jamais `border-l-*`.
+                        "group relative flex w-full items-center gap-2 rounded-lg border-s-2 px-2 py-2 text-[13px] transition-colors duration-150",
+                        sidebarCollapsed && "lg:justify-center lg:px-0 lg:border-s-0",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-canvas",
                         isActive
-                          ? // Actif : pilule plate, aplat de marque — aucun liseré, dégradé ni halo
-                            "bg-surface-selected font-semibold text-brand-text"
+                          ? // Actif : lavis navy + libellé navy + liseré de marque
+                            // (en sombre, --brand-light et --brand basculent
+                            //  automatiquement sur leurs nuances navy claires)
+                            "border-brand bg-brand-light font-semibold text-brand"
                           : // Repos : neutre ; survol → simple remplissage tonal
-                            "font-medium text-text-subtitle hover:bg-stone-100 hover:text-text-title dark:hover:bg-surface-card"
+                            "border-transparent font-medium text-text-subtitle hover:bg-stone-100 hover:text-text-title dark:hover:bg-surface-card"
                       )}
                     >
                       {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
@@ -287,7 +296,7 @@ export default function Home() {
                       <span className={cn("flex-1 truncate text-start", sidebarCollapsed && "lg:hidden")}>{label}</span>
                       {badge > 0 && (
                         <span className={cn(
-                          "rounded-full bg-brand-solid px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
+                          "rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
                           sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px lg:text-[10px]"
                         )}>{badge}</span>
                       )}
@@ -494,7 +503,7 @@ export default function Home() {
 
       {/* === Bottom Navigation — Mobile only ===
           Barre claire, éléments neutres ; seul l'élément actif passe au
-          rouge de marque. Le « + » central reste le point rouge de
+          navy de marque. Le « + » central reste le point de marque de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
       <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-stone-200/60 bg-white/90 backdrop-blur-md dark:border-surface-card-hover dark:bg-surface-card/90 lg:hidden">
         <button
@@ -520,7 +529,7 @@ export default function Home() {
           <button
             onClick={() => handleNavigate("reservations")}
             aria-label={t("nav.reservations")}
-            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand-solid text-brand-foreground"
+            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground transition-colors hover:bg-brand-hover"
           >
             <AppIcon name="add" size="lg" tone="current" />
           </button>

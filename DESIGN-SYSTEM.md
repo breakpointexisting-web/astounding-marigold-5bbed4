@@ -23,8 +23,8 @@ d’élévation à trois couches).
 > surfaces sont blanches avec un filet `stone-200/60`, les grilles internes
 > (tableaux, calendrier) sont en `stone-100`, et la typographie descend de
 > l’échelle pierre (`stone-900` titres → `stone-400` libellés de colonnes).
-> Les couleurs saturées restent réservées au rouge de marque et aux barres de
-> réservation orange/sémantiques. Toute introduction de `slate-*`, `gray-*`,
+> Les couleurs saturées restent réservées au navy de marque, aux barres de
+> réservation orange et aux statuts sémantiques. Toute introduction de `slate-*`, `gray-*`,
 > `zinc-*` ou d’un hex bleuté est un défaut, et le test
 > `tests/color-system.test.ts` échoue dans ce cas.
 
@@ -135,24 +135,35 @@ surfaces de saisie sont définis par tokens dans `globals.css`.
 
 ---
 
-## 2. Rouge de marque — 5 nuances
+## 2. Marque — MIDNIGHT NAVY `#0F2342`
 
-Le rouge vient du site public (`site-public`). C’est la **seule** couleur
-d’accent de l’interface (les 10 % de la règle 60-30-10), complétée par un
-accent secondaire jaune `#F5B301` (`--accent-secondary*`, mise en avant non
-sémantique uniquement).
+Le navy remplace l’ancien rouge de marque depuis la refonte « Midnight Navy ».
+C’est la **seule** couleur d’accent de l’interface (les 10 % de la règle
+60-30-10), complétée par un accent secondaire jaune `#F5B301`
+(`--accent-secondary*`, mise en avant non sémantique uniquement) et par les
+**barres de réservation orange**, qui restent la signature chaude de la frise
+et contrastent avec le navy.
 
 | Token | Valeur | Rôle |
 |---|---:|---|
-| `--brand-bg` | `#FDF0F0` | fond léger : navigation active, survol de menu, pastille de marque |
-| `--brand-hover` | `#981024` | survol d’un aplat de marque |
-| `--brand-base` / `--brand` | `#B5122B` | normal : CTA plein, liseré actif, identité |
-| `--brand-active` / `--brand-deep` | `#7F0D1E` | pression / état actif |
-| `--brand-text` | `#981024` | texte et icônes de marque — 8.6:1 sur blanc |
+| `--brand` (DEFAULT) | `#0F2342` | normal : CTA plein, texte et icônes de marque, liseré actif, identité — 15,7:1 sur blanc |
+| `--brand-hover` | `#1A365D` | survol d’un aplat de marque (blanc 12,1:1) |
+| `--brand-light` | `#EFF6FF` | fond léger : navigation active, pastille de marque (navy 14,4:1) |
+| `--brand-foreground` | `#FFFFFF` | texte posé sur un aplat de marque |
+| `--brand-active` / `--brand-deep` | `#0A1A33` | pression / état actif |
+| `--brand-border` | `#C9DBF3` | liseré de marque sur fond clair |
+| `--brand-solid` / `-hover` / `-active` | `#0F2342` / `#1A365D` / `#0A1A33` | aplats porteurs de texte blanc |
 
-Le rouge de marque ne signifie **ni erreur, ni impayé, ni maintenance en
-retard, ni indisponibilité**. Les actions destructives utilisent `danger`, pas
-`brand`.
+Alias historiques (`--brand-bg`, `--brand-base`, `--brand-text`, `--brand-soft`)
+branchés sur les mêmes valeurs — aucune couleur locale.
+
+**Thème sombre** : `--brand` = `#9EC0EA` (ton texte/icône, 9,2:1 sur la carte),
+`--brand-solid` = `#2E4F7E` (aplat porteur de texte blanc, 8,28:1).
+
+Le navy de marque ne signifie **ni erreur, ni impayé, ni maintenance en retard,
+ni indisponibilité** : ces statuts gardent la famille `danger` rouge
+(`#C13515`), sémantiquement distincte. Les actions destructives utilisent
+`danger`, jamais `brand`.
 
 ---
 
@@ -188,7 +199,7 @@ teinté**. Le vert succès suit la famille « Success Green » de Stripe
 | Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C13515` | `--danger-border` `#F5C7C1` | 5.54 | 5.25 | 4.88 |
 | Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 6.34 | 5.92 |
 
-Ces quatre familles servent **uniquement aux statuts**. Le rouge de marque n’est
+Ces quatre familles servent **uniquement aux statuts**. Le navy de marque n’est
 jamais un statut, et un statut n’est jamais la couleur de marque.
 
 | Rôle | Token texte (clair) | Aplat vif (clair) | Signification stable |
@@ -244,7 +255,7 @@ le premier, ambre pour le second.
 ## 4. Données, revenus et graphiques
 
 Les séries de données sont distinctes uniquement lorsqu’elles représentent des
-mesures ou catégories différentes. Elles ne recyclent ni le rouge de marque ni
+mesures ou catégories différentes. Elles ne recyclent ni le navy de marque ni
 le rouge danger simplement pour décorer un graphique.
 
 Une part de donut ou une aire n’est jamais du texte : la palette data est donc
@@ -263,7 +274,7 @@ pour rester distinguables entre elles.
 | Négatif | `--chart-negative` | tendance négative = rouge danger |
 
 `CATEGORY_COLORS` dans `src/lib/constants.ts` garde une couleur stable par
-catégorie d’un écran à l’autre. Les revenus n’emploient pas le rouge de marque :
+catégorie d’un écran à l’autre. Les revenus n’emploient pas le navy de marque :
 une baisse est explicitement danger, une hausse explicitement succès.
 
 ---
@@ -290,7 +301,7 @@ jamais son poids ni sa taille.
 
 - **Hover** : le CTA marque s’assombrit avec `--brand-hover`; les surfaces
   secondaires utilisent `--accent`; les actions destructives restent danger.
-- **Focus** : `--ring` est le rouge de marque, visible avec un offset sur les
+- **Focus** : `--ring` est le navy de marque, visible avec un offset sur les
   cartes et le fond chaud.
 - **Disabled** : opacity et curseur désactivé sont appliqués par les primitives
   UI ; aucun nouvel état coloré ambigu n’est créé.
@@ -362,7 +373,7 @@ couleur locale pour différencier un écran.
 | Ton | Icône | Pastille | Usage |
 |---|---|---|---|
 | `neutral` | `#6B7688` | — | menu au repos, icônes secondaires |
-| `brand` | `#B5122B` | `#FDF0F0` | menu actif, survol, actions principales |
+| `brand` | `#0F2342` | `#EFF6FF` | menu actif, survol, actions principales |
 | `success` | `#1E8E5A` | `#E8F7EF` | terminé, disponible, payé |
 | `warning` | `#8A5A00` | `#FFF8E1` | en attente, échéance proche, en cours |
 | `info` | `#2563EB` | `#EAF2FF` | planifié, loué, information |

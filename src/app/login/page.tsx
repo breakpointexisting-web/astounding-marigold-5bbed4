@@ -85,7 +85,7 @@ function PublicSiteBrand({ compact = false }: { compact?: boolean }) {
       <span className="login-brand-copy">
         <span className="login-brand-name">
           <span>AHMED</span>
-          <span className="login-brand-red">RED</span>
+          <span className="login-brand-accent">RED</span>
           <span>CARS</span>
         </span>
         <span className="login-brand-subtitle">LOCATION AUTOMOBILE · MAROC</span>

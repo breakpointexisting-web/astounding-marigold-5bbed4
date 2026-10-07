@@ -175,11 +175,11 @@ const STATUS_VISUALS: Record<string, {
   },
   active: {
     label: "En cours",
-    dot: "bg-[#3B82F6]",
+    dot: "bg-info-strong",
     badge: "border-blue-200 bg-blue-50 text-blue-800",
     solid: "border-blue-600 bg-blue-600 text-white",
     calendar: "border-blue-200 bg-blue-100 text-blue-900 hover:bg-blue-200",
-    bar: "bg-[#3B82F6]",
+    bar: "bg-info-strong",
   },
   completed: {
     label: "Terminée",
@@ -944,7 +944,7 @@ export function ReservationsView({
       className="reservations-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-8 text-stone-900 lg:pb-3"
       title={<span className="text-stone-950">Réservations</span>}
       description={<span className="text-stone-500">{headerSubtitle}</span>}
-      actions={<Button onClick={() => openForm()} className="hidden h-9 gap-2 rounded-lg bg-[#C41230] px-3 text-xs font-semibold text-white shadow-sm hover:bg-[#a40f27] lg:inline-flex">
+      actions={<Button onClick={() => openForm()} className="hidden h-9 gap-2 rounded-lg bg-brand px-3 text-xs font-semibold text-brand-foreground shadow-sm hover:bg-brand-hover lg:inline-flex">
         <Plus className="size-4" /> Nouvelle réservation
       </Button>}
     >
@@ -1117,7 +1117,7 @@ export function ReservationsView({
       )}
 
       <div className="fixed bottom-[calc(5rem_+_env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 lg:hidden">
-        <Button type="button" onClick={() => openForm()} aria-label="Nouvelle réservation" title="Nouvelle réservation" className="size-14 rounded-full bg-[#C41230] p-0 text-white shadow-[0_8px_24px_rgba(196,18,48,.28)] hover:bg-[#a40f27]"><Plus className="size-6" /><span className="sr-only">Nouvelle réservation</span></Button>
+        <Button type="button" onClick={() => openForm()} aria-label="Nouvelle réservation" title="Nouvelle réservation" className="size-14 rounded-full bg-brand p-0 text-brand-foreground shadow-[0_8px_24px_rgba(15,35,66,.28)] hover:bg-brand-hover"><Plus className="size-6" /><span className="sr-only">Nouvelle réservation</span></Button>
       </div>
     </PageShell>
   );

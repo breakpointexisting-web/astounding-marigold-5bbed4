@@ -105,9 +105,9 @@ const STATUS_PRESENTATION: Record<string, { label: string; dot: string; badge: s
   },
   rented: {
     label: "Loué",
-    dot: "bg-[#3B82F6]",
+    dot: "bg-info-strong",
     badge: "border-blue-100 bg-blue-50 text-blue-700",
-    active: "border-blue-500 bg-[#3B82F6] text-white",
+    active: "border-blue-500 bg-info-strong text-white",
   },
   maintenance: {
     label: "En maintenance",
@@ -381,7 +381,7 @@ export function FleetManagementView({
         <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-9 gap-2 border border-stone-200/60 bg-white px-3 text-xs text-stone-700 shadow-sm hover:bg-stone-50 lg:inline-flex">
           <Tags className="size-4" /> Tarifs & catégories
         </Button>
-        <Button type="button" onClick={addVehicle} className="hidden h-9 gap-2 rounded-lg bg-[#C41230] px-3 text-xs font-semibold text-white shadow-sm hover:bg-[#A40F27] lg:inline-flex">
+        <Button type="button" onClick={addVehicle} className="hidden h-9 gap-2 rounded-lg bg-brand px-3 text-xs font-semibold text-brand-foreground shadow-sm hover:bg-brand-hover lg:inline-flex">
           <Plus className="size-4" /> Ajouter un véhicule
         </Button>
       </>}
@@ -420,7 +420,7 @@ export function FleetManagementView({
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Rechercher un véhicule…"
               aria-label="Rechercher un véhicule"
-              className="h-11 rounded-xl border border-stone-200/60 bg-white pl-10 text-sm shadow-sm placeholder:text-stone-400 focus-visible:ring-[#C41230]/20"
+              className="h-11 rounded-xl border border-stone-200/60 bg-white pl-10 text-sm shadow-sm placeholder:text-stone-400 focus-visible:ring-brand/20"
             />
           </div>
           <Button
@@ -432,7 +432,7 @@ export function FleetManagementView({
             className="relative size-11 shrink-0 rounded-xl border border-stone-200/60 bg-white text-stone-700 shadow-sm hover:bg-stone-50"
           >
             <SlidersHorizontal className="size-4" />
-            {activeAdvancedFilters > 0 && <span className="absolute -right-1 -top-1 flex size-[17px] items-center justify-center rounded-full bg-[#C41230] text-[10px] font-bold text-white">{activeAdvancedFilters}</span>}
+            {activeAdvancedFilters > 0 && <span className="absolute -right-1 -top-1 flex size-[17px] items-center justify-center rounded-full bg-brand text-[10px] font-bold text-brand-foreground">{activeAdvancedFilters}</span>}
           </Button>
         </div>
       </div>
@@ -447,7 +447,7 @@ export function FleetManagementView({
         </Tabs>
         <div className="relative min-w-[190px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="h-10 rounded-xl border border-stone-200/60 bg-white pl-10 text-sm shadow-none placeholder:text-stone-400 focus-visible:ring-[#C41230]/20" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="h-10 rounded-xl border border-stone-200/60 bg-white pl-10 text-sm shadow-none placeholder:text-stone-400 focus-visible:ring-brand/20" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="h-10 w-[155px] shrink-0 rounded-xl border border-stone-200/60 bg-white text-xs shadow-none"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
@@ -488,7 +488,7 @@ export function FleetManagementView({
           <span className="flex size-14 items-center justify-center rounded-2xl bg-stone-100 text-stone-500"><CarFront className="size-7" /></span>
           <h2 className="mt-3 text-sm font-bold text-stone-900">{vehicles.length === 0 ? "Votre flotte est prête à démarrer" : "Aucun véhicule trouvé"}</h2>
           <p className="mt-1 max-w-sm text-sm text-stone-500">{vehicles.length === 0 ? "Ajoutez votre premier véhicule pour commencer à gérer votre parc." : "Essayez une autre recherche ou ajustez les filtres sélectionnés."}</p>
-          <Button type="button" onClick={vehicles.length === 0 ? addVehicle : clearFilters} className="mt-5 gap-2 rounded-xl bg-[#C41230] px-4 text-white hover:bg-[#A40F27]">
+          <Button type="button" onClick={vehicles.length === 0 ? addVehicle : clearFilters} className="mt-5 gap-2 rounded-xl bg-brand px-4 text-brand-foreground hover:bg-brand-hover">
             {vehicles.length === 0 ? <><Plus className="size-4" /> Ajouter un véhicule</> : <><RotateCcw className="size-4" /> Effacer les filtres</>}
           </Button>
         </div>
@@ -555,7 +555,7 @@ export function FleetManagementView({
       </Sheet>
 
       <div className="fixed bottom-[calc(5.25rem_+_env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 lg:hidden">
-        <Button type="button" onClick={addVehicle} className="h-12 gap-2 rounded-full bg-[#C41230] px-5 text-sm font-semibold text-white shadow-[0_8px_24px_rgba(196,18,48,.25)] hover:bg-[#A40F27]"><Plus className="size-4" /> Ajouter</Button>
+        <Button type="button" onClick={addVehicle} className="h-12 gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-brand-foreground shadow-[0_8px_24px_rgba(15,35,66,.25)] hover:bg-brand-hover"><Plus className="size-4" /> Ajouter</Button>
       </div>
 
       {showForm && <VehicleFormDialog vehicle={editingVehicle} categories={categories} onClose={() => setShowForm(false)} onSaved={() => { setShowForm(false); void loadData(); }} />}
@@ -630,7 +630,7 @@ function DesktopFleetKpis({
             onClick={() => onSelect(active ? "all" : stat.key)}
             aria-pressed={active}
             className={cn(
-              "flex min-w-0 items-center justify-between rounded-xl border border-stone-200/60 border-l-4 bg-white px-4 py-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C41230]/30",
+              "flex min-w-0 items-center justify-between rounded-xl border border-stone-200/60 border-l-4 bg-white px-4 py-3.5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
               active ? borderColor : "border-l-transparent",
               active && stat.key === "all" && "ring-1 ring-stone-300",
             )}
@@ -648,7 +648,7 @@ function DesktopFleetKpis({
           <span className="text-xs font-medium text-stone-500">Taux d'occupation</span>
           <span className="text-[19px] font-bold tabular-nums text-stone-900">{occupancy}%</span>
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-[#3B82F6] transition-[width]" style={{ width: `${occupancy}%` }} /></div>
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-info-strong transition-[width]" style={{ width: `${occupancy}%` }} /></div>
         <span className="mt-1.5 text-[10px] text-stone-400">{rentedCount} véhicule{rentedCount === 1 ? "" : "s"} sur {total}</span>
       </div>
     </section>
@@ -657,14 +657,14 @@ function DesktopFleetKpis({
 
 function statusChipActiveClass(key: string) {
   if (key === "available") return "border-emerald-500 bg-[#10B981] text-white";
-  if (key === "rented") return "border-blue-500 bg-[#3B82F6] text-white";
+  if (key === "rented") return "border-blue-500 bg-info-strong text-white";
   if (key === "maintenance") return "border-amber-500 bg-amber-500 text-white";
   return "border-stone-900 bg-stone-900 text-white";
 }
 
 function statusChipDotClass(key: string) {
   if (key === "available") return "bg-[#10B981]";
-  if (key === "rented") return "bg-[#3B82F6]";
+  if (key === "rented") return "bg-info-strong";
   if (key === "maintenance") return "bg-amber-500";
   return "bg-stone-400";
 }
@@ -749,7 +749,7 @@ function FleetVehicleCard({
 
   return (
     <Card className="group relative gap-0 overflow-hidden rounded-xl border border-stone-200/60 bg-white p-0 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-stone-300 hover:shadow-md">
-      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C41230]/50">
+      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50">
         <div className="relative aspect-[16/9] overflow-hidden bg-stone-100 lg:aspect-[16/10]">
           <VehicleImage
             vehicle={vehicle}
@@ -845,7 +845,7 @@ function FleetVehicleTable({
                 onClick={() => onView(vehicle)}
                 onKeyDown={(event) => { if (event.key === "Enter" && event.target === event.currentTarget) onView(vehicle); }}
                 tabIndex={0}
-                className={cn("h-[68px] cursor-pointer border-b border-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#C41230]/30", vehicle.status === "rented" && "bg-blue-50/50 hover:bg-blue-50")}
+                className={cn("h-[68px] cursor-pointer border-b border-stone-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/30", vehicle.status === "rented" && "bg-blue-50/50 hover:bg-blue-50")}
               >
                 <TableCell className="pl-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -997,7 +997,7 @@ function VehicleDetailSheet({
         <SheetFooter className="border-t border-stone-200/60 bg-white px-4 py-3 sm:px-5">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             <Button type="button" variant="outline" onClick={onEdit} className="h-10 rounded-xl border-stone-200/60 bg-white text-stone-700"><Pencil className="size-4" /> Modifier</Button>
-            <Button type="button" onClick={onCreateReservation} className="h-10 rounded-xl bg-[#C41230] text-white hover:bg-[#A40F27]"><Plus className="size-4" /> Créer une réservation</Button>
+            <Button type="button" onClick={onCreateReservation} className="h-10 rounded-xl bg-brand text-brand-foreground hover:bg-brand-hover"><Plus className="size-4" /> Créer une réservation</Button>
             <Button type="button" variant="outline" onClick={onMarkMaintenance} disabled={savingStatus || vehicle.status === "maintenance"} className="col-span-2 h-10 rounded-xl border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 sm:col-span-1"><Wrench className="size-4" /> {savingStatus ? "Mise à jour…" : vehicle.status === "maintenance" ? "En maintenance" : "Mettre en maintenance"}</Button>
             <Button type="button" variant="ghost" onClick={onDelete} className="col-span-2 h-9 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 sm:col-span-3">Supprimer ce véhicule</Button>
           </div>
@@ -1062,7 +1062,7 @@ function AvailabilityCalendar({
               className={cn(
                 "mx-auto flex size-8 items-center justify-center rounded-full text-xs tabular-nums",
                 reserved ? "bg-blue-100 font-bold text-blue-700" : past ? "text-stone-300" : status === "maintenance" ? "bg-amber-50 text-amber-700" : "bg-emerald-50 text-emerald-700",
-                isToday && "ring-2 ring-inset ring-[#C41230]",
+                isToday && "ring-2 ring-inset ring-brand",
               )}
             >{date.getDate()}</span>
           );

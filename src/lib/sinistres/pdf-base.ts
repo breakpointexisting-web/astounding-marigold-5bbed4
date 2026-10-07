@@ -27,13 +27,13 @@ import { segmentsVisuels } from "@/lib/sinistres/bidi";
 // Jetons graphiques — repris de DESIGN-SYSTEM.md (thème clair).
 // ----------------------------------------------------------------------------
 export const COULEURS = {
-  marque: "#B5122B", // --brand-base
-  marqueTexte: "#981024", // --brand-text
-  encre: "#061B31", // --neutral-900
-  texte: "#273951", // --neutral-800
-  attenue: "#5F6F88", // --neutral-600
-  bordure: "#E5EDF5", // --border
-  surface: "#F6F9FC", // --neutral-100
+  marque: "#0F2342", // --brand (Midnight Navy)
+  marqueTexte: "#0F2342", // --brand-text
+  encre: "#1C1917", // --neutral-900 (stone-900)
+  texte: "#44403C", // --neutral-800 (stone-700)
+  attenue: "#78716C", // --neutral-600 (stone-500)
+  bordure: "#E7E5E4", // --border (stone-200)
+  surface: "#F9F8F6", // --neutral-100 (canevas chaud)
   blanc: "#FFFFFF",
   succesFond: "#DEF6E7",
   succesTexte: "#0A7D4E",
