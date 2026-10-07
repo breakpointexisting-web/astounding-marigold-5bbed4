@@ -193,7 +193,7 @@ export function AuditView() {
       {loading ? (
         <div className="space-y-2">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Card key={i} className="h-16 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-16 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : logs.length === 0 ? (
@@ -214,7 +214,7 @@ export function AuditView() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.2, delay: Math.min(idx * 0.02, 0.5) }}
               >
-                <Card className="transition-colors hover:bg-surface-hover dark:hover:bg-muted/30">
+                <Card className="transition-colors hover:bg-surface-hover dark:hover:bg-surface-card">
                   <CardContent className="flex items-center gap-3 p-3">
                     {/* Icône action */}
                     <AppIconPill name={actionIcon} tone={actionTone} pill="sm" size="sm" />

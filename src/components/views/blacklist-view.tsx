@@ -125,7 +125,7 @@ export function BlacklistView() {
       />
 
       {/* Alerte */}
-      <Card className="border-destructive/25 bg-destructive/10">
+      <Card className="bg-destructive/10">
         <CardContent className="flex items-start gap-3 p-4">
           <AppIcon name="attention" tone="danger" size="md" className="mt-0.5 shrink-0" />
           <div>
@@ -156,7 +156,7 @@ export function BlacklistView() {
       {loading ? (
         <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="h-40 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : clients.length === 0 ? (
@@ -237,7 +237,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
 
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="border-destructive/40">
+      <Card className="">
         <CardContent className="p-5">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-sm font-bold text-danger-foreground">
@@ -265,7 +265,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           </div>
 
           {/* Motif */}
-          <div className="mt-3 rounded-lg border border-destructive/25 bg-destructive/[0.06] p-3">
+          <div className="mt-3 rounded-lg bg-destructive/[0.06] p-3">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
               <AppIcon name="blacklist" size="sm" /> Motif du blocage
             </p>
@@ -286,7 +286,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           <Button
             variant="outline"
             size="sm"
-            className="mt-3 w-full gap-1.5 border-success/30 text-success hover:bg-success/10 dark:border-success/30"
+            className="mt-3 w-full gap-1.5 text-success hover:bg-success/10"
             onClick={onUnblock}
           >
             <AppIcon name="unlock" size="sm" /> Débloquer ce client

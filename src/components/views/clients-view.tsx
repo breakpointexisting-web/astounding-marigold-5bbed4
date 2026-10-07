@@ -233,7 +233,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       {loading ? (
         <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="h-40 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : clients.length === 0 ? (
@@ -281,8 +281,8 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card
         className={cn(
-          "cursor-pointer transition-all hover:border-foreground/15 hover:shadow-(--shadow-card-hover)",
-          c.blacklisted && "border-destructive/40"
+          "cursor-pointer transition-all hover:shadow-(--shadow-card-hover)",
+          c.blacklisted && ""
         )}
         onClick={onClick}
       >
@@ -336,7 +336,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
           </div>
 
           {c._count && (
-            <p className="h-meta mt-3 border-t border-border/60 pt-2">
+            <p className="h-meta mt-3 pt-2">
               <span className="h-data-2 tabular-nums">{c._count.reservations}</span> réservation(s)
             </p>
           )}
@@ -420,7 +420,7 @@ function ClientDetailDialog({
 
         {/* Blacklist reason */}
         {c.blacklisted && c.blacklistReason && (
-          <div className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 dark:border-destructive/30 dark:bg-destructive/15">
+          <div className="rounded-lg bg-destructive/10 p-3 dark:bg-destructive/15">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
               <AppIcon name="blacklist" size="sm" /> Motif du blacklist
             </p>
@@ -430,7 +430,7 @@ function ClientDetailDialog({
 
         {/* Notes */}
         {c.notes && (
-          <div className="rounded-lg border border-border p-3">
+          <div className="rounded-lg p-3 bg-surface-card">
             <p className="h-eyebrow">Notes</p>
             <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">{c.notes}</p>
           </div>
@@ -445,7 +445,7 @@ function ClientDetailDialog({
             </p>
             <div className="space-y-2">
               {(showAllReservations ? c.reservations : c.reservations.slice(0, 3)).map((r: any) => (
-                <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg border p-2.5">
+                <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg p-2.5 bg-surface-card">
                   <div className="min-w-0">
                     <p className="h-data-2 truncate">{r.vehicle.brand} {r.vehicle.model}</p>
                     <p className="h-meta mt-0.5 tabular-nums">
@@ -488,7 +488,7 @@ function ClientDetailDialog({
           </div>
 
           {infractions.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border p-4 text-center">
+            <div className="rounded-lg p-4 text-center bg-surface-card">
               <p className="h-meta text-muted-foreground">Aucune infraction enregistrée</p>
             </div>
           ) : (
@@ -498,7 +498,7 @@ function ClientDetailDialog({
                   INFRACTION_STATUS_LABELS[inf.status as InfractionStatus] || inf.status;
                 const statusColor =
                   INFRACTION_STATUS_COLORS[inf.status as InfractionStatus] ||
-                  "bg-muted text-muted-foreground";
+                  "bg-surface-field text-muted-foreground";
                 const typeLabel =
                   INFRACTION_TYPE_LABELS[inf.type as InfractionType] || inf.type;
                 return (
@@ -506,7 +506,7 @@ function ClientDetailDialog({
                     key={inf.id}
                     type="button"
                     onClick={() => setSelectedInfraction(inf)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-border p-2.5 text-left transition-colors hover:border-foreground/15 hover:bg-surface-hover dark:hover:bg-muted/40"
+                    className="flex w-full items-center justify-between gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-surface-card-hover"
                   >
                     <div className="min-w-0">
                       <p className="h-data-2 truncate">{typeLabel}</p>
@@ -573,7 +573,7 @@ function ClientDetailDialog({
 
 function InfoRow({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border p-3">
+    <div className="flex items-start gap-3 rounded-lg p-3 bg-surface-card">
       <AppIcon name={icon} tone="neutral" size="sm" className="mt-0.5" />
       <div className="min-w-0">
         <p className="h-eyebrow">{label}</p>
@@ -711,7 +711,7 @@ function ClientFormDialog({
               id="nationality"
               name="nationality"
               defaultValue={client?.nationality || "Marocaine"}
-              className="flex h-10 w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm"
+              className="flex h-10 w-full rounded-md bg-surface-field px-3 py-2 text-sm"
             >
               <option value="Marocaine">Marocaine</option>
               <option value="Française">Française</option>

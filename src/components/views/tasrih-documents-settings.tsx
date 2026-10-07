@@ -161,7 +161,7 @@ export function TasrihDocumentsSettings() {
               <Label htmlFor="tasrih-pre-declaration-note">Note justificatif déclaration préalable (facultative)</Label>
               <Input id="tasrih-pre-declaration-note" value={preDeclarationDocNote} onChange={(e) => setPreDeclarationDocNote(e.target.value)} placeholder="Type de pièce justificative non précisé dans le guide : à vérifier avec NARSA" maxLength={500} />
             </div>
-            <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-xs leading-relaxed text-muted-foreground">
+            <p className="flex items-start gap-2 rounded-lg bg-surface-card-hover p-3 text-xs leading-relaxed text-muted-foreground">
               <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
               <span>
                 {ar

@@ -183,7 +183,7 @@ export function CalendarView() {
             <div className="grid grid-cols-7 gap-1 sm:gap-2">
               {/* Cases vides début */}
               {emptyStart.map((_, i) => (
-                <div key={`empty-${i}`} className="min-h-[60px] sm:min-h-[90px] rounded-lg bg-surface-hover dark:bg-muted/20" />
+                <div key={`empty-${i}`} className="min-h-[60px] sm:min-h-[90px] rounded-lg bg-surface-hover dark:bg-surface-field/20" />
               ))}
 
               {/* Jours du mois */}
@@ -196,10 +196,10 @@ export function CalendarView() {
                     key={day}
                     onClick={() => setSelectedDay(selectedDay === day ? null : day)}
                     className={cn(
-                      "min-h-[60px] sm:min-h-[90px] rounded-lg border p-1 sm:p-1.5 text-left transition-all",
-                      "hover:shadow-md hover:border-primary/30",
-                      today_ ? "border-primary bg-primary/5" : "border-border/50",
-                      selectedDay === day ? "ring-2 ring-primary/30" : ""
+                      "min-h-[60px] sm:min-h-[90px] rounded-lg p-1 sm:p-1.5 text-left transition-colors duration-150 bg-surface-card",
+                      "hover:bg-surface-card-hover",
+                      today_ ? "bg-primary/5" : "",
+                      selectedDay === day ? "bg-surface-selected" : ""
                     )}
                   >
                     <div className={cn(
@@ -213,7 +213,7 @@ export function CalendarView() {
                       {dayBlocks.slice(0, 1).map((block) => (
                         <div
                           key={`block-${block.id}`}
-                          className="truncate rounded border border-destructive/30 bg-destructive/10 px-1 py-0.5 text-[8px] font-semibold text-destructive sm:text-[10px]"
+                          className="truncate rounded bg-destructive/10 px-1 py-0.5 text-[8px] font-semibold text-destructive sm:text-[10px]"
                           title={`${tx("Immobilisé", "متوقفة")} · ${block.vehicle.plate} · ${block.reference}`}
                         >
                           ⛔ <span className="hidden sm:inline">{block.vehicle.plate}</span>
@@ -223,8 +223,8 @@ export function CalendarView() {
                         <div
                           key={e.id}
                           className={cn(
-                            "truncate rounded px-1 py-0.5 text-[8px] sm:text-[10px] font-medium border",
-                            STATUS_COLORS[e.status] || "bg-muted text-muted-foreground border-border"
+                            "truncate rounded px-1 py-0.5 text-[8px] sm:text-[10px] font-medium bg-surface-card",
+                            STATUS_COLORS[e.status] || "bg-surface-field text-muted-foreground"
                           )}
                           title={`${e.vehicle.brand} ${e.vehicle.model} - ${e.client.name}`}
                         >
@@ -272,7 +272,7 @@ export function CalendarView() {
             ) : (
               <div className="space-y-2">
                 {selectedDayBlocks.map((block) => (
-                  <div key={`block-${block.id}`} className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+                  <div key={`block-${block.id}`} className="rounded-lg bg-destructive/5 p-3">
                     <div className="flex items-center justify-between gap-2">
                       <p className="h-data-1">{block.vehicle.brand} {block.vehicle.model}</p>
                       <span className="status-chip h-badge tone-danger">{tx("Immobilisé", "متوقفة")}</span>
@@ -284,7 +284,7 @@ export function CalendarView() {
                   </div>
                 ))}
                 {(showAllDayEvents ? selectedDayEvents : selectedDayEvents.slice(0, 3)).map((e) => (
-                  <div key={e.id} className="rounded-lg border border-border/60 p-3 hover:bg-surface-hover dark:hover:bg-muted/40 transition-colors">
+                  <div key={e.id} className="rounded-lg p-3 hover:bg-surface-card-hover transition-colors">
                     <div className="flex items-center justify-between gap-2">
                       <p className="h-data-1 truncate">{e.vehicle.brand} {e.vehicle.model}</p>
                       <ReservationStatusBadge status={e.status as keyof typeof RESERVATION_STATUS} />

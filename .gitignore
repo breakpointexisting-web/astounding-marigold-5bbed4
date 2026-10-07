@@ -15,3 +15,6 @@ dev.log
 .env
 .env.local
 .env.production
+
+# Captures et relevés QA (avant/après) — volumineux, régénérables.
+/qa/

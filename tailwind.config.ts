@@ -61,6 +61,14 @@ const config: Config = {
           raised: cssVar("surface-raised"),
           secondary: cssVar("surface-secondary"),
           hover: cssVar("surface-hover"),
+          // Paliers du modèle « feuille » (source : globals.css, @theme inline)
+          canvas: cssVar("surface-canvas"),
+          sheet: cssVar("surface-sheet"),
+          card: cssVar("surface-card"),
+          "card-hover": cssVar("surface-card-hover"),
+          selected: cssVar("surface-selected"),
+          field: cssVar("surface-field"),
+          overlay: cssVar("surface-overlay"),
         },
         brand: {
           DEFAULT: cssVar("brand"),
@@ -95,6 +103,8 @@ const config: Config = {
         },
       },
       borderRadius: {
+        card: "var(--radius-card)",
+        sheet: "var(--radius-sheet)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

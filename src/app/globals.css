@@ -77,6 +77,15 @@
   --color-surface-raised: var(--surface-raised);
   --color-surface-secondary: var(--surface-secondary);
   --color-surface-hover: var(--surface-hover);
+  /* Paliers de surface du modèle « feuille » — consommés par les
+     composants via `bg-surface-canvas`, `bg-surface-sheet`, … */
+  --color-surface-canvas: var(--surface-canvas);
+  --color-surface-sheet: var(--surface-sheet);
+  --color-surface-card: var(--surface-card);
+  --color-surface-card-hover: var(--surface-card-hover);
+  --color-surface-selected: var(--surface-selected);
+  --color-surface-field: var(--surface-field);
+  --color-surface-overlay: var(--surface-overlay);
   --color-separator: var(--separator);
   --color-form-background: var(--form-background);
   --color-form-border: var(--form-border);
@@ -243,6 +252,8 @@
   --radius-lg: var(--radius-control);  /* clair 8 px · sombre 12 px */
   --radius-xl: 0.875rem;  /* 14 px — cartes (Airbnb property-card), partagé */
   --radius-2xl: 1.25rem;  /* 20 px — grands conteneurs (booking panel), partagé */
+  --radius-card: 1rem;    /* 16 px — cartes, panneaux, tuiles KPI (modèle feuille) */
+  --radius-sheet: 1.25rem;/* 20 px — feuille centrale et grandes surfaces */
 
   /* === Élévations — les utilitaires `shadow-*` consomment les tokens ===
      Avant cette mise à jour, `shadow-sm`/`shadow-md`/`shadow-lg` (repos,
@@ -324,16 +335,42 @@
   --ink-soft: var(--text-body);  /* niveau 2 : sous-titres / données secondaires */
   --ink-mute: var(--text-subtitle); /* niveau 3 : paragraphes, libellés */
 
-  /* Palette claire centralisée : page #F5F5F7 (canvas quasi-blanc,
-     référence Apple) — les cartes #FFFFFF s'en détachent par le filet
-     et l'ombre, pas par un fond gris. */
-  --paper: #f5f5f7;               /* fond général — canvas quasi-blanc (réf. Apple) */
-  --paper-raised: #ffffff;        /* cartes, en-tête, modales, popovers */
-  --paper-deep: #ffffff;          /* surfaces secondaires : champs et panneaux */
-  --surface-hover: #f0f0f2;       /* survol listes/tableaux, cases discrètes */
-  --separator: #ececee;           /* séparateurs internes */
-  --form-background: #ffffff;
+  /* ════════════════════════════════════════════════════════════
+     SURFACES SÉMANTIQUES — modèle « feuille » (réf. Gmail web)
+     ------------------------------------------------------------
+     Une seule référence : le CANEVAS. Tout le reste se définit par
+     rapport à lui, par PALIERS DE TON (jamais par un filet) :
+
+       canvas  → page (sidebar + en-tête nus)
+       sheet   → grande feuille centrale, la plus claire en thème clair
+       card    → cartes/panneaux posés SUR la feuille (un cran en arrière)
+       field   → champs, contrôles et zones creusées
+       overlay → dialogues, tiroirs, menus, infobulles, toasts
+
+     Chaque palier adjacent est écarté d'environ 3,5–5 points de
+     clarté Lab — lisible sur un écran de portable ordinaire, pas
+     seulement sur un moniteur calibré. Ordre de clarté (clair) :
+     field < canvas < hover < card < sheet(=blanc).
+     Aucune valeur de TEXTE ne change : les contrastes AA sont
+     conservés (cf. qa/ notes du rapport). */
+  --paper: #edf0f5;               /* canevas — fond général de la page */
+  --paper-raised: #ffffff;        /* feuille + surfaces surélevées */
+  --paper-deep: #eff1f6;          /* surface des champs (creusée) */
+  --surface-hover: #dfe4ec;       /* survol listes/tableaux */
+  --separator: #e6eaf0;           /* filet résiduel (fallback contrastes) */
+  --form-background: var(--paper-deep);
   --form-border: #d7d7db;
+
+  /* --- Paliers de surface canoniques (vocabulaire du design system) --- */
+  --surface-canvas: var(--paper);
+  --surface-sheet: #ffffff;
+  --surface-card: #f5f7fa;
+  --surface-card-hover: #eaeef3;
+  --surface-field: var(--paper-deep);
+  --surface-overlay: #ffffff;
+  /* État sélectionné / actif : accent de marque à 14 % sur son parent.
+     En clair le texte de marque reste AA (6,7:1) sur cette teinte. */
+  --surface-selected: color-mix(in srgb, var(--brand) 14%, var(--surface-sheet));
 
   /* Alias historiques — tous reliés aux surfaces canoniques */
   --ivory: var(--paper-deep);
@@ -506,9 +543,9 @@
   --info-soft: var(--info-tint);
   --neutral: var(--neutral-status);
   --neutral-soft: var(--neutral-tint);
-  --surface: var(--card);
-  --surface-raised: var(--popover);
-  --surface-secondary: var(--paper-deep);
+  --surface: var(--surface-card);
+  --surface-raised: var(--surface-overlay);
+  --surface-secondary: var(--surface-field);
   --text: var(--foreground);
   --text-secondary: var(--ink-mute);
   --text-muted: var(--muted-foreground);
@@ -528,11 +565,17 @@
      profondeur chromatique, jamais d'ombre grise neutre. */
   --shadow-input: 0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent);
   --shadow-tab: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+  /* Feuille centrale : ombre très diffuse et peu opaque, thème clair
+     uniquement (en sombre, seul l'écart de ton sépare la feuille). */
+  --elevation-sheet: 0 18px 40px -28px color-mix(in srgb, var(--ink) 22%, transparent);
+
+  /* Grille et axes des graphiques (exception autorisée) : ≈ 7 % de
+     contraste — une indication de lecture, jamais un filet de structure. */
+  --chart-grid: color-mix(in srgb, var(--ink) 8%, transparent);
   --shadow-popover:
     0 30px 45px -30px color-mix(in srgb, var(--ink) 25%, transparent),
     0 18px 36px -18px color-mix(in srgb, var(--ink) 10%, transparent);
   --shadow-card-hover:
-    0 0 0 1px color-mix(in srgb, var(--ink) 2%, transparent),
     0 4px 12px 0 color-mix(in srgb, var(--ink) 8%, transparent),
     0 8px 16px -6px color-mix(in srgb, var(--ink) 12%, transparent);
 
@@ -550,13 +593,11 @@
     0 1px 2px 0 color-mix(in srgb, var(--ink) 5%, transparent),
     0 1px 3px -1px color-mix(in srgb, var(--ink) 7%, transparent);
   --elevation-sm:
-    0 0 0 1px color-mix(in srgb, var(--ink) 2%, transparent),
-    0 2px 6px 0 color-mix(in srgb, var(--ink) 4%, transparent),
+    0 2px 6px 0 color-mix(in srgb, var(--ink) 5%, transparent),
     0 4px 8px -2px color-mix(in srgb, var(--ink) 7%, transparent);
   --elevation-md:
-    0 0 0 1px color-mix(in srgb, var(--ink) 2%, transparent),
-    0 2px 6px 0 color-mix(in srgb, var(--ink) 4%, transparent),
-    0 4px 8px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+    0 4px 10px 0 color-mix(in srgb, var(--ink) 6%, transparent),
+    0 8px 20px -6px color-mix(in srgb, var(--ink) 12%, transparent);
   --elevation-lg:
     0 14px 21px -14px color-mix(in srgb, var(--ink) 25%, transparent),
     0 8px 17px -8px color-mix(in srgb, var(--ink) 10%, transparent);
@@ -665,13 +706,27 @@
   --text-faint: var(--muted-foreground);
   --text-disabled: #6f6a65;
 
-  --paper: #11100f;
-  --paper-raised: #1a1918;
+  --paper: #100f0e;
+  --paper-raised: #1c1a18;
   --paper-deep: #242220;
   --surface-hover: #2d2a27;
   --separator: var(--border);
   --form-background: var(--paper-deep);
   --form-border: #514c47;
+
+  /* Paliers de surface (thème sombre) — même vocabulaire qu'en clair.
+     En sombre la feuille est PLUS CLAIRE que le canevas ; l'ordre de
+     clarté est inversé, comme dans Gmail web :
+     canvas < sheet < card < field < hover. */
+  --surface-canvas: var(--paper);
+  --surface-sheet: var(--paper-raised);
+  --surface-card: var(--paper-deep);
+  --surface-card-hover: var(--surface-hover);
+  --surface-field: #332f2c;
+  --surface-overlay: #242220;
+  /* Accent de marque à 16 % sur son parent — texte de marque lisible
+     (4,0–4,2:1 : AA pour un libellé de nav en 14 px/600). */
+  --surface-selected: color-mix(in srgb, var(--brand) 16%, var(--surface-sheet));
 
   --ivory: var(--paper-deep);
   --ivory-deep: #2d2a27;
@@ -801,9 +856,9 @@
   --info-soft: var(--info-tint);
   --neutral: var(--neutral-status);
   --neutral-soft: var(--neutral-tint);
-  --surface: var(--card);
-  --surface-raised: var(--popover);
-  --surface-secondary: var(--paper-deep);
+  --surface: var(--surface-card);
+  --surface-raised: var(--surface-overlay);
+  --surface-secondary: var(--surface-field);
   --text: var(--foreground);
   --text-secondary: var(--ink-mute);
   --text-muted: var(--muted-foreground);
@@ -837,14 +892,23 @@
   --elevation-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
   --elevation-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
   --elevation-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  /* Thème sombre : la feuille se détache par le TON seul. */
+  --elevation-sheet: 0 0 0 0 transparent;
+  --chart-grid: color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 /* ============================================================
    BASE
    ============================================================ */
 @layer base {
+  /* NOTE — l'ancien `* { @apply border-border outline-ring/40 }` posait une
+     couleur de bordure ET un outline sur CHAQUE élément : toute classe
+     `border` sans couleur explicite dessinait un filet, et le moindre
+     élément focusé héritait d'un anneau sans rapport. Le modèle « feuille »
+     supprime les filets : on ne pose plus rien globalement, chaque
+     primitive déclare sa surface. */
   * {
-    @apply border-border outline-ring/40;
+    outline-color: var(--ring);
   }
 
   html {
@@ -937,18 +1001,25 @@
     color: var(--ink);
   }
 
+  /* Barres de défilement : pouce tonal, piste transparente — aucun
+     filet, jamais de contraste dur sur la feuille. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
+  }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, var(--ink) 18%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 22%, transparent);
     border-radius: 999px;
-    border: 2px solid transparent;
-    background-clip: padding-box;
+    /* Pouce plein : l'ancien `border: 2px transparent` (astuce d'inset) est
+       supprimé — aucune bordure transparente ne doit subsister. */
   }
   ::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in srgb, var(--brand) 35%, transparent);
+    background-color: color-mix(in srgb, var(--ink) 34%, transparent);
     background-clip: padding-box;
   }
+  ::-webkit-scrollbar-corner { background: transparent; }
 }
 
 /* ============================================================
@@ -1063,7 +1134,7 @@
     align-items: center;
     gap: 0.3125rem;
     border-radius: var(--radius-sm); /* 4 px — badge Stripe, pas de pilule */
-    border: 1px solid transparent;
+    /* Aucun filet : la pastille est un APLAT teinté (modèle feuille). */
     /* 2px 6px — badge Stripe (docs/design/stripe.md §4 : success badge
        padding 1px 6px, radius 4px, texte 10-11 px) et chips Airbnb à
        4 px : fond pâle + texte soutenu de la même teinte, jamais de
@@ -1111,8 +1182,7 @@
     display: inline-flex;
     align-items: center;
     border-radius: 0.375rem;
-    border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
-    background: color-mix(in srgb, var(--ink) 4%, transparent);
+    background: color-mix(in srgb, var(--ink) 7%, transparent);
     padding: 0.125rem 0.375rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
@@ -1124,8 +1194,7 @@
     font-feature-settings: "tnum" 1, "zero" 1;
   }
   .dark .plate-chip {
-    border-color: color-mix(in srgb, var(--ink) 14%, transparent);
-    background: color-mix(in srgb, var(--ink) 6%, transparent);
+    background: color-mix(in srgb, var(--ink) 9%, transparent);
   }
 
   /* ============================================================
@@ -1273,52 +1342,83 @@
      imperceptible — la profondeur vient de la matière, pas du dégradé. */
   .bg-gradient-primary {
     background-color: var(--ink);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--paper-raised) 8%, transparent);
   }
   .dark .bg-gradient-primary {
     background-color: var(--ink);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 20%, transparent);
   }
 
   /* Alias historiques de surface secondaire.
      Les noms sont conservés pour ne pas casser les vues existantes ; ils
      utilisent la même valeur `--paper-deep` que les champs et supports,
      sans introduire de nouvelle couleur locale. */
+  /* Surface d'accent douce : aplat de marque, sans liseré interne.
+     Les vues l'utilisent pour les bandeaux « flash » (survol d'une
+     échéance) — la teinte seule porte le signal. */
   .bg-gradient-primary-soft,
   .surface-ivory {
-    background-color: var(--ivory);
-    box-shadow: inset 0 0 0 1px var(--ivory-border);
+    background-color: color-mix(in srgb, var(--brand) 8%, var(--surface-card));
   }
   .dark .bg-gradient-primary-soft,
   .dark .surface-ivory {
-    background-color: var(--ivory);
-    box-shadow: inset 0 0 0 1px var(--ivory-border);
+    background-color: color-mix(in srgb, var(--brand) 12%, var(--surface-card));
   }
 
   .bg-gradient-gold { background-color: var(--brass-soft); }
   .text-gradient-gold { color: var(--brass); }
 
-  .border-gold { border-color: color-mix(in srgb, var(--brass) 45%, var(--border)); }
+  .border-gold { background-color: color-mix(in srgb, var(--brass) 10%, transparent); }
 
+  /* Un aplat tonal, jamais un halo. */
   .glow-gold {
-    box-shadow:
-      0 0 0 1px color-mix(in srgb, var(--brass) 25%, transparent),
-      0 12px 28px -12px color-mix(in srgb, var(--ink) 25%, transparent);
+    background-color: color-mix(in srgb, var(--brass) 10%, var(--surface-card));
   }
 
-  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 18%, transparent) transparent; }
-  .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+  /* Puce de filtre retenue (`data-active`) : la teinte du statut se densifie
+     au lieu de dessiner un anneau — `currentColor` porte déjà la teinte du
+     statut, on la mélange au fond de la feuille (modèle tonal, sans filet). */
+  .status-chip[data-active] {
+    background-color: color-mix(in srgb, currentColor 16%, var(--surface-sheet));
+  }
+  .dark .status-chip[data-active] {
+    background-color: color-mix(in srgb, currentColor 22%, var(--surface-sheet));
+  }
+
+  /* Barre de défilement fine : pouce tonal, piste transparente. */
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; }
+  .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--ink) 16%, transparent); border-radius: 999px; }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--brand) 35%, transparent); }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 999px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 34%, transparent); }
 
+  /* Anneau de focus clavier partagé (exception : concentrique, 2 px, accent). */
   .focus-ring {
-    @apply outline-none ring-2 ring-ring/40 ring-offset-2 ring-offset-background;
+    @apply outline-none ring-2 ring-ring/60 ring-offset-2 ring-offset-surface-sheet;
   }
 
-  /* Liseré rouge de marque — signature unique, jamais dupliquée */
+  /* Marqueur de marque : aplat plein (plus de « liseré »). */
   .brand-rule {
     background-color: var(--brand);
+  }
+
+  /* ============================================================
+     FEUILLE CENTRALE (« sheet ») — modèle Gmail web.
+     Sous ≥ 1024 px : inset logique, coins 20 px, défilement interne.
+     Sous ce seuil : pleine largeur, aucun rayon, aucun inset.
+     ============================================================ */
+  .app-sheet {
+    background-color: var(--surface-sheet);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  @media (min-width: 1024px) {
+    .app-sheet {
+      border-radius: var(--radius-sheet);   /* 20 px */
+      margin-inline-end: 0.625rem;          /* 10 px — inset côté fin */
+      margin-block-end: 0.625rem;           /* 10 px — inset bas */
+      /* Ombre très diffuse, thème clair uniquement : la feuille blanche
+         se pose sur le canevas sans jamais dessiner de contour. */
+      box-shadow: var(--elevation-sheet);
+    }
   }
 }
 
@@ -2246,9 +2346,6 @@
     width: 100vw !important;
     max-width: 100vw !important;
     border-radius: 1rem 1rem 0 0 !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    border-right: none !important;
     max-height: min(90vh, 100dvh);
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
     animation: sheet-in-transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -2267,8 +2364,7 @@
     height: 0.25rem;
     margin: 0 auto 0.75rem;
     border-radius: 999px;
-    background: var(--input);
-    opacity: 0.65;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
   }
   [data-slot="dialog-overlay"] {
     animation: fade-in 200ms ease-out !important;
@@ -2281,8 +2377,9 @@
     margin-inline: -1rem;
     margin-bottom: calc(-1 * (1rem + env(safe-area-inset-bottom, 0px)));
     padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-    background: var(--background);
-    border-top: 1px solid var(--border);
+    /* Pied collant : aplat de la feuille + ombre de passage, aucun filet. */
+    background: var(--surface-overlay);
+    box-shadow: 0 -10px 18px -14px color-mix(in srgb, var(--ink) 30%, transparent);
   }
 
   /* --- Sélecteurs (Select) → feuille depuis le bas --- */
@@ -2296,9 +2393,6 @@
     max-width: 100vw !important;
     transform: none !important;
     border-radius: 1rem 1rem 0 0 !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    border-right: none !important;
     max-height: min(70vh, 100dvh) !important;
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
     animation: sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
@@ -2311,8 +2405,7 @@
     height: 0.25rem;
     margin: 0.5rem auto 0.25rem;
     border-radius: 999px;
-    background: var(--input);
-    opacity: 0.65;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
   }
   [data-slot="select-item"] {
     min-height: 2.75rem; /* 44 px */
@@ -2372,9 +2465,6 @@
     max-width: 100vw !important;
     transform: none !important;
     border-radius: 1rem 1rem 0 0 !important;
-    border-bottom: none !important;
-    border-left: none !important;
-    border-right: none !important;
     max-height: min(85vh, 100dvh);
     overflow-y: auto;
     padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)) !important;
@@ -2389,8 +2479,7 @@
     height: 0.25rem;
     margin: 0.5rem auto 0.75rem;
     border-radius: 999px;
-    background: var(--input);
-    opacity: 0.65;
+    background: color-mix(in srgb, var(--ink) 22%, transparent);
   }
   [data-slot="dropdown-menu-item"] {
     min-height: 2.75rem;
@@ -2570,4 +2659,78 @@ html[lang="ar"] body {
    connexion. Vérifiable par getComputedStyle(…).letterSpacing = "0px". */
 html[lang="ar"] body * {
   letter-spacing: 0 !important;
+}
+
+/* ============================================================
+   ACCESSIBILITÉ — REPLI DES SURFACES SANS FILET
+   ------------------------------------------------------------
+   Le modèle « feuille » remplace les filets par des paliers de ton.
+   Deux contextes ne peuvent pas s'appuyer sur la nuance :
+     • `forced-colors: active` (Windows contraste élevé) : le système
+       réécrit les couleurs de fond, les paliers disparaissent ;
+     • `prefers-contrast: more` : l'utilisateur demande explicitement
+       des contours francs.
+   Dans ces deux cas (et EUX SEULS) on restaure un filet 1 px sur la
+   feuille, les cartes, les champs et les éléments de navigation.
+   ============================================================ */
+@media (prefers-contrast: more) {
+  .app-sheet {
+    border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .app-sheet [data-slot="card"],
+  .app-sheet [data-slot="dialog-content"],
+  .app-sheet [data-slot="popover-content"],
+  .app-sheet [data-slot="dropdown-menu-content"],
+  .app-sheet [data-slot="select-content"],
+  .app-sheet [data-slot="field"],
+  .app-sheet td,
+  .app-sheet th {
+    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  }
+  .app-sheet input,
+  .app-sheet select,
+  .app-sheet textarea,
+  .app-sheet [data-slot="select-trigger"] {
+    border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+  }
+  .app-sheet nav button,
+  .app-sheet aside button,
+  .app-sheet [role="tab"] {
+    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  }
+}
+
+/* Contrastes forcés (Windows) : les paliers de ton sont réécrits par le
+   système — on rétablit des contours système, jamais des couleurs figées. */
+@media (forced-colors: active) {
+  .app-sheet {
+    border: 1px solid CanvasText;
+  }
+  .app-sheet [data-slot="card"],
+  .app-sheet [data-slot="dialog-content"],
+  .app-sheet [data-slot="popover-content"],
+  .app-sheet [data-slot="dropdown-menu-content"],
+  .app-sheet [data-slot="select-content"],
+  .app-sheet [data-slot="field"],
+  .app-sheet td,
+  .app-sheet th {
+    border: 1px solid CanvasText;
+  }
+  .app-sheet input,
+  .app-sheet select,
+  .app-sheet textarea,
+  .app-sheet [data-slot="select-trigger"] {
+    border: 1px solid CanvasText;
+  }
+  .app-sheet nav button,
+  .app-sheet aside button,
+  .app-sheet [role="tab"] {
+    border: 1px solid CanvasText;
+  }
+  /* L'état sélectionné ne peut plus reposer sur la teinte : on le dessine. */
+  .app-sheet [aria-current="page"],
+  .app-sheet [data-state="active"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }

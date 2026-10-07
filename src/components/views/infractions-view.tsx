@@ -308,7 +308,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -409,7 +409,7 @@ function InfractionCard({
 }) {
   const typeIcon = TYPE_ICONS[i.type] ?? "help";
   const status = INFRACTION_STATUS_LABELS[i.status as InfractionStatus] || i.status;
-  const statusColor = INFRACTION_STATUS_COLORS[i.status as InfractionStatus] || "bg-muted text-muted-foreground";
+  const statusColor = INFRACTION_STATUS_COLORS[i.status as InfractionStatus] || "bg-surface-field text-muted-foreground";
   const typeLabel = INFRACTION_TYPE_LABELS[i.type as InfractionType] || i.type;
   const days = i.dueDate ? daysUntil(i.dueDate) : null;
   const open = !["CLOSED", "CANCELLED", "PAID"].includes(i.status);
@@ -419,7 +419,7 @@ function InfractionCard({
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card
-        className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
+        className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover"
         onClick={onClick}
       >
         <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
@@ -434,7 +434,7 @@ function InfractionCard({
                 <span className="status-dot" />
                 {status}
               </span>
-              <span className="status-chip h-badge bg-muted text-muted-foreground">{typeLabel}</span>
+              <span className="status-chip h-badge bg-surface-field text-muted-foreground">{typeLabel}</span>
               {i.driverClientId === null && open && (
                 <IndicatorIcon name="client" label="Conducteur à identifier" tone="danger" />
               )}

@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 const buttonVariants = cva(
   // États communs : repos · survol · focus (anneau 2 px décalé) ·
   // désactivé (opacité 50 %, curseur interdit, aucun survol).
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] aria-invalid:ring-destructive/20 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-sheet active:scale-[0.985] aria-invalid:ring-2 aria-invalid:ring-destructive/40",
   {
     variants: {
       variant: {
@@ -16,10 +16,10 @@ const buttonVariants = cva(
         // L'aplat passe par --brand-solid : en sombre il est assombri à
         // #C23346 (blanc 5,45:1 AA) car le texte blanc est en 14 px/500.
         default:
-          "bg-brand-solid text-brand-foreground shadow-xs hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/40",
+          "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/60",
         // Alias explicite du bouton principal (rouge de marque)
         brand:
-          "bg-brand-solid text-brand-foreground shadow-xs hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/40",
+          "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/60",
         // Action neutre forte — noir graphite. Utilisée pour les actions
         // opérationnelles (états des lieux) qui ne sont ni de la marque,
         // ni destructives.
@@ -29,16 +29,17 @@ const buttonVariants = cva(
         // confirmations définitives.
         destructive:
           "bg-danger text-danger-foreground hover:bg-danger/90 focus-visible:ring-danger/30",
-        // Destruction discrète — contour danger, pour les barres d'actions
-        // où le rouge plein entrerait en concurrence avec la marque.
+        // Destruction discrète — aplat danger teinté (tonal), sans contour :
+        // pour les barres d'actions où le rouge plein concurrencerait la marque.
         "destructive-outline":
-          "border border-danger/35 bg-transparent text-danger hover:bg-danger-soft hover:border-danger/50 focus-visible:ring-danger/30",
-        // Secondaire : contour 1 px, fond carte, survol neutre très léger.
+          "bg-danger-soft text-danger hover:bg-danger/20 focus-visible:ring-2 focus-visible:ring-danger/50",
+        // Secondaire : aplat tonal (un cran sous la surface parente), aucun
+        // filet. Le survol change UNIQUEMENT le fond.
         outline:
-          "border border-input bg-card text-text-body hover:bg-n100 hover:border-n400 hover:text-text-title active:bg-n200",
+          "bg-surface-field text-text-body hover:bg-surface-card-hover hover:text-text-title active:bg-surface-card-hover",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/70",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-surface-field text-secondary-foreground hover:bg-surface-card-hover",
+        ghost: "text-text-subtitle hover:bg-surface-card hover:text-text-title",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

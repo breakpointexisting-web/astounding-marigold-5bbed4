@@ -71,7 +71,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
 
   return (
     <div
-      className="space-y-3 rounded-lg border border-info/25 bg-info/5 p-3"
+      className="space-y-3 rounded-lg bg-info/5 p-3"
       dir={ar ? "rtl" : "ltr"}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -117,7 +117,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
       </p>
 
       {/* Plaque au format du portail (copiable) */}
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-card px-3 py-2">
+      <div className="flex items-center gap-2 rounded-lg bg-surface-card px-3 py-2">
         <div className="min-w-0 flex-1">
           <p className="text-[11px] text-muted-foreground">
             {ar ? "اللوحة (تنسيق البوابة)" : "Plaque (format portail)"}
@@ -130,7 +130,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
           <button
             type="button"
             onClick={copyPlate}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover dark:hover:bg-muted hover:text-foreground"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover dark:hover:bg-surface-field hover:text-foreground"
             aria-label={ar ? "نسخ اللوحة" : "Copier la plaque"}
             title={ar ? "نسخ اللوحة" : "Copier la plaque"}
           >

@@ -135,10 +135,10 @@ export function SignaturePad({ onChange, initialSignature }: SignaturePadProps) 
 
   return (
     <div className="box-border w-full min-w-0">
-      <div className="relative box-border w-full min-w-0 overflow-hidden rounded-lg border-2 border-border bg-paper-raised">
+      <div className="relative box-border w-full min-w-0 overflow-hidden rounded-xl bg-surface-field">
         <canvas
           ref={canvasRef}
-          className="block h-32 w-full min-w-0 touch-none cursor-crosshair bg-paper-raised text-ink"
+          className="block h-32 w-full min-w-0 touch-none cursor-crosshair bg-surface-field text-ink"
           onPointerDown={startDrawing}
           onPointerMove={draw}
           onPointerUp={stopDrawing}

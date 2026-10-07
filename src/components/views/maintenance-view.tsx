@@ -161,7 +161,7 @@ export function MaintenanceView() {
               if (data.created > 0) { toast.success(`${data.created} maintenance(s) AdBlue générée(s) automatiquement`); loadData(); }
               else { toast.info(`Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`); }
             }
-          }} className="flex-1 gap-2 border-info/30 text-info hover:bg-info/10 sm:flex-none">
+          }} className="flex-1 gap-2 text-info hover:bg-info/10 sm:flex-none">
             <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
           </Button>
           <Button onClick={() => { setEditing(null); setShowForm(true); }} className="flex-1 gap-2 sm:flex-none" variant="brand">
@@ -206,7 +206,7 @@ export function MaintenanceView() {
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : records.length === 0 ? (
@@ -223,8 +223,8 @@ export function MaintenanceView() {
               <motion.div key={r.id} initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
                 <Card
                   className={cn(
-                    "cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40",
-                    isOverdue && "border-destructive/40"
+                    "cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover",
+                    isOverdue && ""
                   )}
                   onClick={() => setSelected(r)}
                 >
@@ -364,7 +364,7 @@ function MaintenanceDetailDialog({
           {/* Véhicule */}
           <Card className="p-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-muted">
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
                 <VehicleImage
                   vehicle={r.vehicle}
                   alt={`${r.vehicle.brand} ${r.vehicle.model}`}
@@ -380,7 +380,7 @@ function MaintenanceDetailDialog({
 
           {/* Dates */}
           <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-lg border border-border p-3">
+            <div className="rounded-lg p-3 bg-surface-card">
               <p className="h-eyebrow flex items-center gap-1.5">
                 <AppIcon name="calendar" size="sm" /> Date prévue
               </p>
@@ -391,7 +391,7 @@ function MaintenanceDetailDialog({
                 </span>
               )}
             </div>
-            <div className="rounded-lg border border-border p-3">
+            <div className="rounded-lg p-3 bg-surface-card">
               <p className="h-eyebrow flex items-center gap-1.5">
                 <AppIcon name="success" size="sm" /> Date de réalisation
               </p>
@@ -401,7 +401,7 @@ function MaintenanceDetailDialog({
 
           {/* Détails */}
           {r.description && (
-            <div className="rounded-lg border border-border p-3">
+            <div className="rounded-lg p-3 bg-surface-card">
               <p className="h-eyebrow">Description</p>
               <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">{r.description}</p>
             </div>
@@ -409,19 +409,19 @@ function MaintenanceDetailDialog({
 
           <div className="grid grid-cols-2 gap-3">
             {r.providerName && (
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg p-3 bg-surface-card">
                 <p className="h-eyebrow">Prestataire</p>
                 <p className="h-data-2 mt-1.5">{r.providerName}</p>
               </div>
             )}
             {r.costHT && (
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg p-3 bg-surface-card">
                 <p className="h-eyebrow">Coût HT</p>
                 <p className="h-amount-md mt-1.5">{formatMAD(r.costHT)}</p>
               </div>
             )}
             {r.mileageAtService && (
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg p-3 bg-surface-card">
                 <p className="h-eyebrow">Kilométrage</p>
                 <p className="h-data-2 mt-1.5 tabular-nums">{formatNumber(r.mileageAtService)} km</p>
               </div>

@@ -123,8 +123,8 @@ function CopyField({
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-lg border bg-card px-3 py-2",
-        invalid ? "border-destructive/40 bg-destructive/5" : "border-border"
+        "flex items-center gap-2 rounded-lg bg-surface-card px-3 py-2",
+        invalid ? "bg-destructive/5" : ""
       )}
     >
       <div className="min-w-0 flex-1">
@@ -209,14 +209,14 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-border p-4 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2 rounded-xl p-4 text-sm text-muted-foreground bg-surface-card">
         <AppIcon name="loading" size="sm" className="animate-spin" /> Chargement…
       </div>
     );
   }
   if (!data) {
     return (
-      <div className="rounded-xl border border-border p-4 text-sm text-muted-foreground">
+      <div className="rounded-xl p-4 text-sm text-muted-foreground bg-surface-card">
         Déclaration préalable indisponible.
       </div>
     );
@@ -476,7 +476,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       </div>
 
       {/* Unique emplacement du rappel « non synchronisé » : l'encadré gris. */}
-      <p className="flex items-start gap-2 rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">
+      <p className="flex items-start gap-2 rounded-lg bg-surface-card-hover p-3 text-xs text-muted-foreground">
         <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_UNSYNCED_NOTICE_AR : TASRIH_UNSYNCED_NOTICE}. {ar ? "المساطر تتم يدويًا على البوابة الرسمية." : "La saisie se fait manuellement sur le portail officiel."}{" "}
@@ -487,7 +487,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       </p>
 
       {declaration?.periodNeedsUpdate && (
-        <div className="flex flex-col gap-2 rounded-lg border border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/10 p-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
           <span className="font-medium">{ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}</span>
           {data.canEdit && (
             <Button size="sm" variant="outline" onClick={syncPeriod} disabled={busy}>
@@ -531,7 +531,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       </div>
 
       {declaration && (
-        <div className="space-y-3 rounded-xl border border-border p-3">
+        <div className="space-y-3 rounded-xl p-3 bg-surface-card">
           <div className="space-y-1.5">
             <Label htmlFor="tasrih-ref">{ar ? "مرجع البوابة" : "Référence du portail"}</Label>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -595,7 +595,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           Le portail demande une pièce justificative à téléverser. Le type
           n'est PAS précisé dans le guide : contrat de location par défaut,
           point marqué « à vérifier avec NARSA » (voir la checklist). */}
-      <div className="rounded-xl border border-border p-3">
+      <div className="rounded-xl p-3 bg-surface-card">
         <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold normal-case tracking-normal text-foreground">
           <AppIcon name="attention" tone="info" size="sm" className="shrink-0" />
           {ar ? "الوثيقة الإثباتية (للرفع على البوابة)" : "Pièce justificative (à téléverser sur le portail)"}
@@ -623,8 +623,8 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
             {([["contract", "Contrat de location signé (coché par défaut)"], ["identity", "Pièce d'identité du conducteur"], ["license", "Permis du conducteur"]] as const).map(([key, text]) => (
               <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bundleSelection[key]} onChange={(e) => setBundleSelection((s) => ({ ...s, [key]: e.target.checked }))} />{text}</label>
             ))}
-            <p className="rounded-lg bg-muted/60 p-3 text-xs text-muted-foreground">Page de garde : plaque, période, nom du déclaré et pièces sélectionnées avec numéro de page. Aucun numéro de pièce ni de permis n'est imprimé.</p>
-            {bundleWarning && <p className="rounded-lg border border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/10 p-3 text-sm text-warning">{bundleWarning}</p>}
+            <p className="rounded-lg bg-surface-card-hover p-3 text-xs text-muted-foreground">Page de garde : plaque, période, nom du déclaré et pièces sélectionnées avec numéro de page. Aucun numéro de pièce ni de permis n'est imprimé.</p>
+            {bundleWarning && <p className="rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-sm text-warning">{bundleWarning}</p>}
             <Button onClick={() => generatePreDeclarationBundle()} disabled={bundleBusy}>Récapituler et générer</Button>
           </div>
         </DialogContent>

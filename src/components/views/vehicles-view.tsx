@@ -268,7 +268,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
                   "status-chip h-badge min-h-9 gap-2 px-3 py-1.5 transition-colors",
-                  active ? "border-brand-solid bg-brand-solid text-brand-foreground" : cn(v.color, "hover:opacity-90")
+                  active ? "bg-brand-solid text-brand-foreground" : cn(v.color, "hover:opacity-90")
                 )}
               >
                 <span className={cn("status-dot", active ? "bg-brand-foreground" : v.dot)} />
@@ -329,7 +329,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
       {loading ? (
         <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Card key={i} className="h-72 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-72 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : vehicles.length === 0 ? (
@@ -394,7 +394,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
               action est irréversible.
             </p>
             {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses > 0) && (
-              <div className="rounded-lg border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-3 text-sm">
+              <div className="rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-sm">
                 <p className="font-medium text-warning">
                   Ce véhicule a un historique :
                 </p>
@@ -502,7 +502,7 @@ function VehicleDetailDialog({
                 contrat, dates et statut portail saisi manuellement. */}
             <TasrihVehicleInfoBlock vehicle={vehicle} />
 
-            <Card className="bg-gradient-primary-soft dark:bg-accent/30">
+            <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="h-eyebrow">Tarification journalière</p>
@@ -518,12 +518,12 @@ function VehicleDetailDialog({
                   <p className="h-ref mt-1">Tarif catégorie {vehicle.category.name} : {formatMAD(vehicle.category.basePriceDay)} — remplacé par ce tarif spécifique.</p>
                 )}
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
-                  <div className="rounded bg-secondary/60 p-2 dark:bg-card/40">
+                  <div className="rounded bg-surface-field p-2 dark:bg-surface-card/60">
                     <span className="h-meta">3-6 jours : </span>
                     <span className="h-amount-sm">{formatMAD(vehicle.price3to6Days ?? vehicle.category.price3to6Days)}</span>
                     {vehicle.price3to6Days != null && <span className="h-ref ml-1">(spécifique)</span>}
                   </div>
-                  <div className="rounded bg-secondary/60 p-2 dark:bg-card/40">
+                  <div className="rounded bg-surface-field p-2 dark:bg-surface-card/60">
                     <span className="h-meta">7+ jours : </span>
                     <span className="h-amount-sm">{formatMAD(vehicle.price7plusDays ?? vehicle.category.price7plusDays)}</span>
                     {vehicle.price7plusDays != null && <span className="h-ref ml-1">(spécifique)</span>}
@@ -536,7 +536,7 @@ function VehicleDetailDialog({
             </Card>
 
             {vehicle.purchaseDate && (
-              <div className="flex items-center justify-between rounded-lg border border-border p-3 text-sm">
+              <div className="flex items-center justify-between rounded-lg p-3 text-sm bg-surface-card">
                 <div className="flex items-center gap-2">
                   <AppIcon name="receipt" tone="neutral" size="sm" />
                   <span className="h-meta">Achat</span>
@@ -600,7 +600,7 @@ function VehicleDetailDialog({
               {vehicle.reservations?.length ? (
                 <PeekList items={vehicle.reservations}>
                   {(r: any) => (
-                    <div className="flex items-center justify-between rounded-lg border p-3 text-xs hover:bg-surface-hover dark:hover:bg-accent/30">
+                    <div className="flex items-center justify-between rounded-lg p-3 text-xs hover:bg-surface-card-hover dark:hover:bg-surface-card-hover">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                           <p className="h-data-2 truncate">
@@ -626,7 +626,7 @@ function VehicleDetailDialog({
                   )}
                 </PeekList>
               ) : (
-                <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                <p className="rounded-lg p-4 text-center text-xs text-muted-foreground bg-surface-card">
                   Aucune location enregistrée
                 </p>
               )}
@@ -643,7 +643,7 @@ function VehicleDetailDialog({
                     const type = MAINTENANCE_TYPES[m.type as keyof typeof MAINTENANCE_TYPES];
                     const mStatus = MAINTENANCE_STATUS[m.status as keyof typeof MAINTENANCE_STATUS];
                     return (
-                      <div key={m.id} className="flex items-start justify-between rounded-lg border border-border p-3 text-xs hover:bg-surface-hover dark:hover:bg-accent/30">
+                      <div key={m.id} className="flex items-start justify-between rounded-lg p-3 text-xs hover:bg-surface-card-hover dark:hover:bg-surface-card-hover">
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <p className="h-data-2">{m.title}</p>
@@ -672,7 +672,7 @@ function VehicleDetailDialog({
                   }}
                 </PeekList>
               ) : (
-                <p className="rounded-lg border border-dashed border-border p-4 text-center text-xs text-muted-foreground">
+                <p className="rounded-lg p-4 text-center text-xs text-muted-foreground bg-surface-card">
                   Aucune maintenance enregistrée
                 </p>
               )}
@@ -680,34 +680,34 @@ function VehicleDetailDialog({
 
             {/* Section AdBlue (si véhicule diesel avec AdBlue) */}
             {vehicle.hasAdBlue && (
-              <div className="rounded-lg border-2 border-info/25 bg-info/10 p-4">
+              <div className="rounded-lg bg-info/10 p-4">
                 <h4 className="h-data-2 mb-3 flex items-center gap-2 text-info">
                   <AppIcon name="adblue" size="sm" /> Suivi AdBlue (par kilométrage)
                 </h4>
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
-                  <div className="rounded-md border border-info/25 bg-card p-3 dark:border-info/30">
+                  <div className="rounded-md bg-surface-card p-3">
                     <p className="h-eyebrow">Dernier remplissage</p>
                     <p className="h-amount-md mt-1 tabular-nums">{vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.lastAdBlueFillMileage)} km` : "—"}</p>
                   </div>
-                  <div className="rounded-md border border-info/25 bg-card p-3 dark:border-info/30">
+                  <div className="rounded-md bg-surface-card p-3">
                     <p className="h-eyebrow">Intervalle configuré</p>
                     <p className="h-amount-md mt-1 tabular-nums text-info">
                       {vehicle.adBlueIntervalKm ? `${formatNumber(vehicle.adBlueIntervalKm)} km` : "10 000 km"}
                     </p>
                   </div>
-                  <div className="rounded-md border border-info/25 bg-card p-3 dark:border-info/30">
+                  <div className="rounded-md bg-surface-card p-3">
                     <p className="h-eyebrow">Km parcourus</p>
                     <p className="h-amount-md mt-1 tabular-nums">
                       {vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.mileage - vehicle.lastAdBlueFillMileage)} km` : "—"}
                     </p>
                   </div>
                   <div className={cn(
-                    "rounded-md border p-3",
+                    "rounded-md p-3 bg-surface-card",
                     vehicle.lastAdBlueFillMileage && (vehicle.mileage - vehicle.lastAdBlueFillMileage) >= (vehicle.adBlueIntervalKm || 10000)
-                      ? "border-destructive/30 bg-destructive/10 dark:border-destructive/30 dark:bg-destructive/15"
+                      ? "bg-destructive/10 dark:bg-destructive/15"
                       : vehicle.lastAdBlueFillMileage && ((vehicle.adBlueIntervalKm || 10000) - (vehicle.mileage - vehicle.lastAdBlueFillMileage)) <= 500
-                      ? "border-warning-border bg-warning-bg dark:border-warning/30 dark:bg-warning/15"
-                      : "border-success/25 bg-success/10 dark:border-success/30 dark:bg-success/15"
+                      ? "bg-warning-bg dark:bg-warning/15"
+                      : "bg-success/10 dark:bg-success/15"
                   )}>
                     <p className="h-eyebrow">Reste avant seuil</p>
                     {(() => {
@@ -760,7 +760,7 @@ function VehicleDetailDialog({
 
 function InfoTile({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
   return (
-    <div className="rounded-lg border border-border p-3">
+    <div className="rounded-lg p-3 bg-surface-card">
       <div className="h-eyebrow flex items-center gap-1.5">
         <AppIcon name={icon} size="sm" />
         {label}
@@ -773,7 +773,7 @@ function InfoTile({ icon, label, value }: { icon: AppIconName; label: string; va
 function DocumentTile({ icon, label, date, critical }: { icon: AppIconName; label: string; date?: Date | string | null; critical?: boolean }) {
   const days = daysUntil(date);
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border p-3">
+    <div className="flex items-center justify-between rounded-lg p-3 bg-surface-card">
       <div className="flex items-center gap-3">
         {/* Pastille de document : ton d'échéance porté par le système d'icônes. */}
         <AppIconPill name={icon} tone={days !== null && days <= 30 ? "warning" : "neutral"} pill="sm" size="sm" />
@@ -1008,7 +1008,7 @@ function VehicleFormDialog({
           </div>
 
           {/* Tarification spécifique (libre) — sinon héritée de la catégorie */}
-          <div className="rounded-lg border border-border bg-muted/30 p-3">
+          <div className="rounded-lg bg-surface-card p-3">
             <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tarifs de ce véhicule (MAD HT)</p>
             <p className="mb-3 text-[11px] text-muted-foreground">
               Laissez vide pour appliquer le tarif de la catégorie. Renseignez un prix pour le changer librement — le site public l'affiche immédiatement.
@@ -1092,7 +1092,7 @@ function VehicleFormDialog({
           </div>
 
           {/* Documents */}
-          <div className="rounded-lg border border-border bg-muted/30 p-3">
+          <div className="rounded-lg bg-surface-card p-3">
             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Documents & échéances</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
@@ -1111,12 +1111,12 @@ function VehicleFormDialog({
           </div>
 
           {/* AdBlue (si véhicule diesel) */}
-          <div className="rounded-lg border border-info/25 bg-info/10 p-3 space-y-3">
+          <div className="rounded-lg bg-info/10 p-3 space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-info">Configuration AdBlue (véhicules diesel)</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="hasAdBlue" className="text-xs">AdBlue actif</Label>
-                <select id="hasAdBlue" name="hasAdBlue" className="flex h-9 w-full rounded-md border border-input bg-secondary px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
+                <select id="hasAdBlue" name="hasAdBlue" className="flex h-9 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
                   <option value="false">Non</option>
                   <option value="true">Oui</option>
                 </select>
@@ -1171,7 +1171,7 @@ function VehicleFormDialog({
 
 function HistoryStat({ label, value, icon, tone }: { label: string; value: string; icon: AppIconName; tone: "neutral" | "success" | "info" | "warning" }) {
   return (
-    <div className="rounded-lg border p-3">
+    <div className="rounded-lg p-3 bg-surface-card">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
@@ -1262,7 +1262,7 @@ function VehiclePhotoInput({
   return (
     <div className="flex items-center gap-3">
       {preview ? (
-        <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg border border-border">
+        <div className="relative h-16 w-24 shrink-0 overflow-hidden rounded-lg">
           {/* onError : l'aperçu initial pointe vers /api/vehicles/[id]/image —
               si le véhicule n'a pas de photo (404), on repasse sur le bouton
               d'import au lieu d'une vignette cassée. */}
@@ -1282,7 +1282,7 @@ function VehiclePhotoInput({
           type="button"
           onClick={openPicker}
           aria-label="Importer une photo du véhicule"
-          className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border-2 border-dashed border-border bg-muted/30 transition-colors hover:border-primary/40 hover:bg-surface-hover dark:hover:bg-muted/50"
+          className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg bg-surface-card transition-colors hover:bg-surface-card-hover"
         >
           <AppIcon name="vehicle" tone="neutral" size="lg" />
         </button>
@@ -1358,21 +1358,21 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
     else { toast.error("Erreur"); }
   };
 
-  if (loading) return <div className="h-40 animate-pulse rounded-xl bg-muted" />;
+  if (loading) return <div className="h-40 animate-pulse rounded-xl bg-surface-field" />;
 
   return (
     <div className="space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
-        <div className="rounded-lg border border-border p-2.5 sm:p-3">
+        <div className="rounded-lg p-2.5 sm:p-3 bg-surface-card">
           <p className="text-[10px] uppercase text-muted-foreground">Total dépenses HT</p>
           <p className="mt-1 text-lg font-bold">{formatMAD(stats.totalHT)}</p>
         </div>
-        <div className="rounded-lg border border-border p-3">
+        <div className="rounded-lg p-3 bg-surface-card">
           <p className="text-[10px] uppercase text-muted-foreground">Total TTC</p>
           <p className="mt-1 text-lg font-bold">{formatMAD(stats.totalTTC)}</p>
         </div>
-        <div className="rounded-lg border border-border p-3">
+        <div className="rounded-lg p-3 bg-surface-card">
           <p className="text-[10px] uppercase text-muted-foreground">Nombre</p>
           <p className="mt-1 text-lg font-bold">{stats.count}</p>
         </div>
@@ -1388,11 +1388,11 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
       </div>
 
       {showForm && (
-        <form onSubmit={handleSubmit} className="space-y-3 rounded-lg border border-border p-4">
+        <form onSubmit={handleSubmit} className="space-y-3 rounded-lg p-4 bg-surface-card">
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="exp-type">Type</Label>
-              <select id="exp-type" name="type" className="flex h-9 w-full rounded-md border border-input bg-secondary px-3 text-sm" defaultValue="fuel">
+              <select id="exp-type" name="type" className="flex h-9 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue="fuel">
                 {Object.entries(EXPENSE_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
             </div>
@@ -1414,7 +1414,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="exp-tva">Taux TVA</Label>
-              <select id="exp-tva" name="tvaRate" className="flex h-9 w-full rounded-md border border-input bg-secondary px-3 text-sm" defaultValue="0.2">
+              <select id="exp-tva" name="tvaRate" className="flex h-9 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue="0.2">
                 <option value="0.2">20%</option>
                 <option value="0.14">14%</option>
                 <option value="0.1">10%</option>
@@ -1435,7 +1435,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
       )}
 
       {expenses.length === 0 ? (
-        <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+        <p className="rounded-lg p-6 text-center text-xs text-muted-foreground bg-surface-card">
           Aucune dépense enregistrée
         </p>
       ) : (
@@ -1443,7 +1443,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
           {(e) => {
             const type = EXPENSE_TYPES[e.type as keyof typeof EXPENSE_TYPES];
             return (
-              <div className="flex items-center gap-3 rounded-lg border border-border/60 p-3 hover:bg-surface-hover dark:hover:bg-muted/40">
+              <div className="flex items-center gap-3 rounded-lg p-3 hover:bg-surface-card-hover">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover dark:bg-[var(--neutral-tint)]">
                   {type && <AppIcon name={type.icon} tone="neutral" size="sm" />}
                 </div>
@@ -1500,7 +1500,7 @@ function CategoriesDialog({
             <CategoryRow key={c.id} category={c} onChanged={onChanged} />
           ))}
           {categories.length === 0 && (
-            <p className="rounded-lg border border-dashed border-border p-6 text-center text-xs text-muted-foreground">
+            <p className="rounded-lg p-6 text-center text-xs text-muted-foreground bg-surface-card">
               Aucune catégorie — créez la première ci-dessous.
             </p>
           )}
@@ -1572,7 +1572,7 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
   };
 
   return (
-    <form onSubmit={save} className="rounded-lg border border-border p-3">
+    <form onSubmit={save} className="rounded-lg p-3 bg-surface-card">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         <div className="space-y-1.5 sm:col-span-2">
           <Label className="text-xs">Nom</Label>
@@ -1663,7 +1663,7 @@ function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
   }
 
   return (
-    <form onSubmit={create} className="rounded-lg border-2 border-dashed border-border p-3">
+    <form onSubmit={create} className="rounded-lg p-3 bg-surface-card">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
         <div className="space-y-1.5 sm:col-span-2">
           <Label className="text-xs">Nom *</Label>

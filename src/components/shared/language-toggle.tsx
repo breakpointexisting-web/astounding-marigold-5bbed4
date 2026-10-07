@@ -14,7 +14,7 @@ export function LanguageToggle() {
       variant="ghost"
       size="sm"
       onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-      className="gap-1.5 text-xs font-medium"
+      className="gap-1.5 rounded-full px-3 text-xs font-medium text-text-subtitle hover:text-text-title"
       title={lang === "fr" ? "العربية" : "Français"}
     >
       <AppIcon name="language" size="sm" />

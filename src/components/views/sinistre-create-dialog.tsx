@@ -486,7 +486,7 @@ function CaseCoche({
   libelle: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 text-sm transition-colors hover:bg-surface-hover">
+    <label className="flex cursor-pointer items-center gap-3 rounded-lg p-3 text-sm transition-colors hover:bg-surface-card-hover">
       <Checkbox checked={coche} onCheckedChange={(v) => onChange(v === true)} />
       <span>{libelle}</span>
     </label>

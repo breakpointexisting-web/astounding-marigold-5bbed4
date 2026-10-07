@@ -166,7 +166,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
         </Card>
 
         {chargement ? (
-          <div className="h-64 animate-pulse rounded-xl bg-muted/40" />
+          <div className="h-64 animate-pulse rounded-xl bg-surface-card-hover" />
         ) : (
           <>
             {/* Avancement + état de signature */}
@@ -176,7 +176,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                   <span className="h-eyebrow">{tx("Remplissage", "نسبة الإكمال")}</span>
                   <span className="h-data-2 tabular-nums">{progression}%</span>
                 </div>
-                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-field">
                   <div
                     className={cn(
                       "h-full rounded-full transition-all",
@@ -362,7 +362,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                   )}
                 </p>
 
-                <div className="overflow-hidden rounded-xl border border-border">
+                <div className="overflow-hidden rounded-xl">
                   <div className="grid grid-cols-[48px_1fr_48px] items-center bg-ink px-2 py-2 text-xs font-bold text-white">
                     <span className="text-center">A</span>
                     <span className="text-center">{tx("Circonstances", "الظروف")}</span>
@@ -375,7 +375,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                       <div
                         key={c.id}
                         className={cn(
-                          "grid grid-cols-[48px_1fr_48px] items-center gap-1 border-t border-border px-2 py-1.5",
+                          "grid grid-cols-[48px_1fr_48px] items-center gap-1 px-2 py-1.5",
                           i % 2 === 1 && "bg-surface-hover"
                         )}
                       >
@@ -392,7 +392,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                       </div>
                     );
                   })}
-                  <div className="grid grid-cols-[48px_1fr_48px] items-center border-t-2 border-border bg-surface-hover px-2 py-2 text-sm font-bold">
+                  <div className="grid grid-cols-[48px_1fr_48px] items-center rounded-lg bg-surface-card-hover px-2 py-2 text-sm font-bold">
                     <span className="text-center tabular-nums text-brand-text">
                       {nombreCasesCochees(donnees.A)}
                     </span>
@@ -502,7 +502,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
             )}
 
             {/* ----------------------------- Actions ----------------------------- */}
-            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+            <div className="flex flex-wrap items-center gap-2 pt-3">
               <Button onClick={enregistrer} disabled={enregistrement}>
                 <AppIcon
                   name={enregistrement ? "loading" : "save"}
@@ -701,7 +701,7 @@ function Bloc({
   children: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-border p-3">
+    <div className="rounded-xl p-3 bg-surface-card">
       <div className="mb-2.5 flex items-center gap-2">
         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-solid text-xs font-bold text-white">
           {numero}
@@ -738,14 +738,14 @@ function Bascule({
       type="button"
       onClick={() => onChange(!valeur)}
       className={cn(
-        "flex items-center gap-3 rounded-xl border p-3 text-start transition-colors",
-        valeur ? "border-brand bg-brand/5" : "border-border hover:bg-surface-hover"
+        "flex items-center gap-3 rounded-xl p-3 text-start transition-colors bg-surface-card",
+        valeur ? "bg-brand/5" : "hover:bg-surface-card-hover"
       )}
     >
       <span
         className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold",
-          valeur ? "bg-brand-solid text-white" : "bg-muted text-muted-foreground"
+          valeur ? "bg-brand-solid text-white" : "bg-surface-field text-muted-foreground"
         )}
       >
         {numero}
@@ -774,8 +774,8 @@ function CaseCoche({ coche, onClick }: { coche: boolean; onClick: () => void }) 
         }
       }}
       className={cn(
-        "mx-auto flex h-6 w-6 cursor-pointer items-center justify-center rounded-md border-2 transition-colors",
-        coche ? "border-success bg-success text-white" : "border-border bg-white hover:border-brand"
+        "mx-auto flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors",
+        coche ? "bg-success text-white" : "bg-white"
       )}
     >
       {coche && <AppIcon name="check" size="sm" />}

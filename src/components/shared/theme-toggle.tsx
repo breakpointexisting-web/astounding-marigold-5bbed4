@@ -30,7 +30,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         variant="ghost"
         size="icon"
         aria-label="Changer de thème"
-        className={cn("relative text-muted-foreground", className)}
+        className={cn("relative rounded-full text-text-subtitle", className)}
       />
     );
   }
@@ -44,7 +44,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       onClick={() => setTheme(isDark ? "light" : "dark")}
       aria-label={isDark ? "Passer en thème clair" : "Passer en thème sombre"}
       title={isDark ? "Passer en thème clair" : "Passer en thème sombre"}
-      className={cn("relative text-muted-foreground hover:text-foreground", className)}
+      className={cn("relative rounded-full text-text-subtitle hover:text-text-title", className)}
     >
       <AppIcon name="theme-light" size="md" className={cn( "transition-all duration-300", isDark ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100" )} />
       <AppIcon name="theme-dark" size="md" className={cn( "absolute transition-all duration-300", isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0" )} />

@@ -127,12 +127,12 @@ function StatusCountChip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
+      data-active={active || undefined}
       className={cn(
         "status-chip h-badge min-h-8 shrink-0 snap-start gap-2 px-3 py-1.5 transition-all",
         colorClass,
-        active
-          ? "ring-1 ring-current/25"
-          : "opacity-85 hover:opacity-100"
+        // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
+        active ? "opacity-100" : "opacity-85 hover:opacity-100"
       )}
     >
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" />
@@ -162,10 +162,10 @@ function AttentionCard({
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+        "flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 bg-surface-card",
         danger
-          ? "border-destructive/30 bg-destructive/5"
-          : "border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/5"
+          ? "bg-destructive/5"
+          : "bg-warning-bg dark:bg-warning/5"
       )}
     >
       <div className="min-w-0">
@@ -183,8 +183,8 @@ function AttentionCard({
         className={cn(
           "w-full shrink-0 gap-1.5 sm:w-auto",
           danger
-            ? "border-destructive/30 text-destructive hover:bg-destructive/10"
-            : "border-warning-border dark:border-warning/30 text-warning hover:bg-warning-bg dark:hover:bg-warning/10"
+            ? "text-destructive hover:bg-destructive/10"
+            : "text-warning hover:bg-warning-bg dark:hover:bg-warning/10"
         )}
       >
         <AppIcon name="attention" size="sm" />
@@ -325,7 +325,7 @@ export function TasrihDeclarationsView() {
         <StatusCountChip
           label={ar ? "الكل" : "Tous"}
           count={totalCount}
-          colorClass="bg-muted text-foreground"
+          colorClass="bg-surface-field text-foreground"
           active={status === "all"}
           onClick={() => setStatus("all")}
         />
@@ -403,7 +403,7 @@ export function TasrihDeclarationsView() {
           <Card className="hidden overflow-hidden p-0 lg:block">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/40">
+                <TableRow className="bg-surface-card-hover">
                   <TableHead className="text-start normal-case tracking-normal">
                     {ar ? "الحجز" : "Réservation"}
                   </TableHead>
@@ -484,7 +484,7 @@ export function TasrihDeclarationsView() {
             {items.map((d) => (
               <Card
                 key={d.id}
-                className="cursor-pointer p-4 transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
+                className="cursor-pointer p-4 transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover"
                 onClick={() => d.reservation && setOpenReservation(d.reservation.id)}
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

@@ -219,7 +219,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
                   "status-chip h-badge min-h-9 gap-2 px-3 py-1.5 transition-colors",
-                  active ? "border-brand-solid bg-brand-solid text-brand-foreground" : cn(v.color, "hover:opacity-90")
+                  active ? "bg-brand-solid text-brand-foreground" : cn(v.color, "hover:opacity-90")
                 )}
               >
                 {v.label}
@@ -270,7 +270,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : reservations.length === 0 ? (
@@ -328,16 +328,17 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
     >
       <Card
         className={cn(
-          "cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40",
-          // Nouvelle réservation : liseré ambre secondaire, jamais un statut de marque.
-          isNew && "border-s-[3px] border-s-amber dark:border-s-info"
+          "cursor-pointer transition-colors duration-150 hover:bg-surface-card-hover",
+          // Nouvelle réservation : teinte de ligne ambre (jamais une barre
+          // verticale ni un filet) — même lecture que « non lu ».
+          isNew && "bg-warning-bg/70 dark:bg-warning/10"
         )}
         onClick={onClick}
       >
         <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
           {/* Miniature du véhicule — photo réelle, sinon tuile teintée
               avec icône voiture (jamais d'initiales sur aplat sombre). */}
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted sm:h-16 sm:w-16">
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-field sm:h-16 sm:w-16">
             <VehicleImage
               vehicle={r.vehicle}
               alt={`${r.vehicle.brand} ${r.vehicle.model}`}
@@ -390,7 +391,7 @@ function ReservationRow({ reservation: r, onClick }: { reservation: Reservation;
               <span className="h-ref">{timeAgoLabel(r.createdAt)}</span>
             </p>
             {sinistreAlert && (
-              <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-md border border-destructive/30 bg-destructive/5 px-2 py-1 text-xs font-semibold text-destructive">
+              <p className="mt-2 inline-flex max-w-full items-center gap-1.5 rounded-md bg-destructive/5 px-2 py-1 text-xs font-semibold text-destructive">
                 <AppIcon name="warning" size="sm" className="shrink-0" />
                 <span className="truncate">{tx("Véhicule immobilisé — réservation à réaffecter", "المركبة متوقفة — يجب إعادة تخصيص الحجز")} · {sinistreAlert.reference}</span>
               </p>
@@ -527,7 +528,7 @@ function ReservationDetailDialog({
               <AppIcon name="vehicle" size="sm" /> Véhicule
             </div>
             <div className="mt-2 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-muted">
+              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
                 <VehicleImage
                   vehicle={r.vehicle}
                   alt={`${r.vehicle.brand} ${r.vehicle.model}`}
@@ -559,12 +560,12 @@ function ReservationDetailDialog({
               <p className="h-eyebrow">Départ</p>
               <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.startDate)}</p>
             </div>
-            <div className="flex-1 mx-4 h-px bg-border" />
+            <div className="flex-1 mx-4" />
             <div className="text-center">
               <p className="h-amount-xl tabular-nums">{r.days}</p>
               <p className="h-eyebrow mt-0.5">jours</p>
             </div>
-            <div className="flex-1 mx-4 h-px bg-border" />
+            <div className="flex-1 mx-4" />
             <div className="text-right">
               <p className="h-eyebrow">Retour</p>
               <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.endDate)}</p>
@@ -573,7 +574,7 @@ function ReservationDetailDialog({
         </Card>
 
         {/* Pricing */}
-        <Card className="bg-gradient-primary-soft dark:bg-accent/30">
+        <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Tarif journalier HT</span>
@@ -589,7 +590,7 @@ function ReservationDetailDialog({
               </span>
               <span className="h-amount-sm tabular-nums">{formatMAD(r.tvaAmount)}</span>
             </div>
-            <div className="border-t border-border pt-2.5 flex items-baseline justify-between gap-3">
+            <div className="pt-2.5 flex items-baseline justify-between gap-3">
               <span className="h-eyebrow">Total TTC</span>
               <span className="h-amount-xl">{formatMAD(r.totalTTC)}</span>
             </div>
@@ -612,7 +613,7 @@ function ReservationDetailDialog({
             {r.options && (() => {
               const opts = parseBookingOptions(r.options);
               return (
-                <div className="rounded-lg border border-border p-3">
+                <div className="rounded-lg p-3 bg-surface-card">
                   <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     <AppIcon name="document" size="sm" /> Options
                   </p>
@@ -636,7 +637,7 @@ function ReservationDetailDialog({
 
                   {/* Lieux transmis par le site public (encodés dans options) */}
                   {(opts.pickupLocation || opts.dropoffLocation) && (
-                    <div className="mt-2 space-y-0.5 border-t border-border pt-2 text-sm">
+                    <div className="mt-2 space-y-0.5 pt-2 text-sm">
                       {opts.pickupLocation && (
                         <p><span className="text-muted-foreground">Prise en charge :</span> {opts.pickupLocation}</p>
                       )}
@@ -656,7 +657,7 @@ function ReservationDetailDialog({
               );
             })()}
             {r.checkoutNotes && (
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg p-3 bg-surface-card">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <AppIcon name="document" size="sm" /> État des lieux de départ
                 </p>
@@ -664,7 +665,7 @@ function ReservationDetailDialog({
               </div>
             )}
             {r.checkinNotes && (
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg p-3 bg-surface-card">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <AppIcon name="document" size="sm" /> État des lieux de retour
                 </p>
@@ -675,7 +676,7 @@ function ReservationDetailDialog({
         )}
 
         {/* Section États des lieux */}
-        <div className="rounded-lg border border-border p-4 bg-muted/20">
+        <div className="rounded-lg p-4 bg-surface-field/20">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <AppIcon name="checklist-done" tone="brand" size="sm" /> États des lieux
@@ -688,8 +689,8 @@ function ReservationDetailDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* État des lieux de départ */}
             <div className={cn(
-              "rounded-md border p-3",
-              checkout ? "border-success/30 bg-success/10" : "border-dashed"
+              "rounded-md p-3 bg-surface-card",
+              checkout ? "bg-success/10" : ""
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
@@ -739,8 +740,8 @@ function ReservationDetailDialog({
 
             {/* État des lieux de retour */}
             <div className={cn(
-              "rounded-md border p-3",
-              checkin ? "border-success/30 bg-success/10" : "border-dashed"
+              "rounded-md p-3 bg-surface-card",
+              checkin ? "bg-success/10" : ""
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
@@ -816,7 +817,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+            className="gap-1.5 text-primary hover:bg-primary/5"
             onClick={() => window.open(`/api/reservations/${r.id}/contract`, "_blank")}
           >
             <AppIcon name="document" size="sm" /> Contrat PDF
@@ -829,7 +830,7 @@ function ReservationDetailDialog({
             className={cn(
               "gap-1.5",
               r.signedAt
-                ? "border-success/30 text-success hover:bg-success/10"
+                ? "text-success hover:bg-success/10"
                 : ""
             )}
             onClick={() => setShowSignDialog(true)}
@@ -848,7 +849,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
+            className="gap-1.5 text-info hover:bg-info/10 dark:hover:bg-info/15"
             onClick={handleSendSignLink}
             disabled={sendingLink}
           >
@@ -874,7 +875,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-success/30 text-success hover:bg-success/10 dark:hover:bg-success/15"
+            className="gap-1.5 text-success hover:bg-success/10 dark:hover:bg-success/15"
             onClick={async () => {
               const res = await fetch("/api/invoices/from-reservation", {
                 method: "POST",
@@ -897,7 +898,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-warning-border text-warning hover:bg-warning-bg dark:border-warning/30 dark:hover:bg-warning/15"
+              className="gap-1.5 text-warning hover:bg-warning-bg dark:hover:bg-warning/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
             >
               <AppIcon name="security" size="sm" /> Reçu caution (prise)
@@ -908,7 +909,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
+              className="gap-1.5 text-info hover:bg-info/10 dark:hover:bg-info/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
             >
               <AppIcon name="security" size="sm" /> Reçu caution (retour)
@@ -917,7 +918,7 @@ function ReservationDetailDialog({
         </div>
 
         {/* Déclaration préalable Tasrih-Saeq (saisie manuelle sur le portail) */}
-        <div className="mt-4 rounded-xl border border-border p-4">
+        <div className="mt-4 rounded-xl p-4 bg-surface-card">
           <TasrihPreDeclarationPanel reservationId={r.id} />
         </div>
 
@@ -1155,7 +1156,7 @@ function ReservationFormDialog({
 
           {/* Aperçu pricing */}
           {preview && (
-            <Card className="bg-gradient-primary-soft dark:bg-accent/30">
+            <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <AppIcon name="wallet" size="sm" /> Aperçu tarification (calculé)
@@ -1175,7 +1176,7 @@ function ReservationFormDialog({
                     </span>
                     <span className="font-medium">{formatMAD(preview.tvaAmount)}</span>
                   </div>
-                  <div className="border-t border-border pt-1.5 flex justify-between">
+                  <div className="pt-1.5 flex justify-between">
                     <span className="font-semibold">Total TTC</span>
                     <span className="text-lg font-bold">{formatMAD(preview.totalTTC)}</span>
                   </div>

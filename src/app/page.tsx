@@ -170,7 +170,10 @@ export default function Home() {
   const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
 
   return (
-    <div className="flex min-h-screen bg-background">
+    /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
+       et la barre latérale restent en place. Le canevas est LE fond de
+       référence : tout le reste s'y définit par palier de ton. */
+    <div className="flex h-dvh overflow-hidden bg-surface-canvas">
       {/* Sidebar mobile overlay */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -179,7 +182,7 @@ export default function Home() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-40 bg-overlay backdrop-blur-sm lg:hidden"
+            className="fixed inset-0 z-40 bg-overlay lg:hidden"
           />
         )}
       </AnimatePresence>
@@ -193,7 +196,7 @@ export default function Home() {
           uniquement sous `lg` (comportement tiroir mobile). */}
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-50 flex w-[85vw] max-w-[272px] flex-col border-e border-sidebar-border bg-sidebar transition-transform duration-300 lg:translate-x-0",
+          "fixed inset-y-0 start-0 z-50 flex w-[85vw] max-w-[272px] flex-col bg-transparent transition-transform duration-300 lg:translate-x-0",
           sidebarOpen
             ? "translate-x-0"
             : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
@@ -202,7 +205,7 @@ export default function Home() {
         {/* Logo */}
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg border bg-card">
+            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-surface-card">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div>
@@ -222,16 +225,14 @@ export default function Home() {
           </Button>
         </div>
 
-        <div className="h-px shrink-0 bg-sidebar-border" />
-
         {/* Navigation — groupes discrets en minuscules */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin">
           {(() => {
             const groups: string[] = [];
             NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
             return groups.map((group) => (
-              <div key={group} className="mb-1">
-                <p className="drawer-label pb-1.5 pt-3">{t(group)}</p>
+              <div key={group} className="mb-3 last:mb-0">
+                <p className="drawer-label pb-2 pt-1">{t(group)}</p>
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
                   const isActive = effectiveTab === item.id;
                   return (
@@ -240,22 +241,15 @@ export default function Home() {
                       onClick={() => handleNavigate(item.id)}
                       aria-current={isActive ? "page" : undefined}
                       className={cn(
-                        "group relative flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-all duration-200",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-1 focus-visible:ring-offset-sidebar",
+                        "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-150",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-canvas",
                         isActive
-                          ? // Actif : texte et icône en rouge de marque sur le fond léger de marque
-                            "bg-brand-bg font-semibold text-brand-text"
-                          : // Repos : neutre ; survol clair → surface hover (sombre conservé)
-                            "font-medium text-text-subtitle hover:bg-surface-hover hover:text-text-title dark:hover:bg-brand-bg dark:hover:text-brand-text"
+                          ? // Actif : pilule plate, aplat de marque — aucun liseré, dégradé ni halo
+                            "bg-surface-selected font-semibold text-brand-text"
+                          : // Repos : neutre ; survol → simple remplissage tonal
+                            "font-medium text-text-subtitle hover:bg-surface-card hover:text-text-title"
                       )}
                     >
-                      {/* Liseré rouge — marqueur de position, signature de la marque */}
-                      <span
-                        className={cn(
-                          "absolute start-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-full bg-brand transition-all duration-200",
-                          isActive ? "opacity-100" : "opacity-0"
-                        )}
-                      />
                       {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
                       {/* Menu desktop/mobile : ton neutral au repos,
                           brand au survol et à l'état actif. */}
@@ -284,17 +278,17 @@ export default function Home() {
         {/* Préférences d'affichage — mobile uniquement (langue et thème
             vivent dans le drawer ; l'en-tête mobile ne garde que
             menu · titre · cloche · avatar). */}
-        <div className="border-t border-sidebar-border px-4 py-3 lg:hidden" aria-label={t("header.preferences")}>
+        <div className="mt-2 px-4 py-3 lg:hidden" aria-label={t("header.preferences")}>
           <p className="drawer-label px-0 pb-2">{t("header.preferences")}</p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-sidebar-accent hover:text-ink"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-surface-card hover:text-ink"
             >
               <AppIcon name="language" size="md" className="shrink-0" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
-              <span className="rounded-full bg-secondary px-2 py-0.5 text-[11px] font-bold text-secondary-foreground">
+              <span className="rounded-full bg-surface-field px-2 py-0.5 text-[11px] font-bold text-secondary-foreground">
                 {lang === "fr" ? "AR" : "FR"}
               </span>
             </button>
@@ -305,22 +299,22 @@ export default function Home() {
         </div>
 
         {/* Bandeau réglementaire — une ligne, contexte discret */}
-        <div className="space-y-3 border-t border-sidebar-border p-4">
+        <div className="space-y-3 p-4">
           <p className="h-meta flex items-center gap-2">
             <AppIcon name="tax" tone="neutral" size="sm" className="shrink-0" />
             {t("drawer.tva_line")}
           </p>
           {/* Déconnexion toujours accessible, y compris sur mobile (le menu
               utilisateur du bandeau reste le chemin principal). */}
-          <LogoutButton className="bg-sidebar" />
+          <LogoutButton />
         </div>
       </aside>
 
       {/* Main content */}
-      <div className="flex min-h-screen flex-1 flex-col overflow-hidden lg:overflow-visible lg:ps-[272px]">
+      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden lg:ps-[272px]">
         {/* Top bar — mobile : menu · titre de page · recherche (icône) ·
             cloche · avatar. Desktop : fil d'ariane + recherche + actions. */}
-        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-card px-3 backdrop-blur-md dark:bg-card/90 sm:px-4 lg:px-6">
+        <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 bg-transparent px-3 sm:px-4 lg:px-6">
           <Button
             variant="ghost"
             size="icon"
@@ -345,8 +339,7 @@ export default function Home() {
               Un résultat choisi ouvre la section et pré-remplit sa recherche. */}
           <GlobalSearch
             onSelect={handleSearchSelect}
-            wrapperClassName="hidden max-w-md flex-1 sm:block lg:ml-4"
-            inputClassName="bg-card"
+            wrapperClassName="hidden max-w-md flex-1 sm:block lg:ms-4"
           />
 
           <div className="flex flex-1 items-center justify-end gap-2 md:flex-none">
@@ -386,7 +379,7 @@ export default function Home() {
           {/* Champ de recherche mobile — remplace la barre à l'ouverture.
               Même recherche globale que sur desktop. */}
           {mobileSearchOpen && (
-            <div className="absolute inset-x-0 top-0 z-40 flex h-16 items-center gap-2 border-b bg-card px-3 sm:hidden">
+            <div className="absolute inset-x-0 top-0 z-40 flex h-16 items-center gap-2 bg-surface-canvas px-3 sm:hidden">
               <GlobalSearch
                 autoFocus
                 onSelect={handleSearchSelect}
@@ -404,9 +397,13 @@ export default function Home() {
           )}
         </header>
 
-        {/* Page content — padding-bottom ≥ barre du bas + bouton « + »,
-            jamais de contenu dessous, zone de sécurité iOS incluse. */}
-        <main className="page-bottom-safe flex-1 p-4 lg:p-8 lg:pb-8">
+        {/* === LA FEUILLE ===
+            Un seul grand plan qui se détache du canevas par son TON, avec
+            coins 20 px et inset logique (10 px côté fin et en bas) au-delà
+            de 1024 px. Elle défile EN ELLE-MÊME : l'en-tête et la barre
+            latérale ne bougent jamais. Sous 1024 px elle est pleine largeur
+            (aucun inset, aucun rayon). Padding intérieur inchangé. */}
+        <main className="app-sheet page-bottom-safe min-h-0 flex-1 p-4 lg:p-8">
           <AnimatePresence mode="wait">
             <motion.div
               key={effectiveTab}
@@ -432,8 +429,9 @@ export default function Home() {
           </AnimatePresence>
         </main>
 
-        {/* Footer — desktop only */}
-        <footer className="hidden lg:block border-t border-border bg-card px-6 py-4 text-center text-xs text-muted-foreground dark:bg-card/50">
+        {/* Pied de page — dernier élément de la feuille, sans filet :
+            la séparation vient de l'espace et du ton. */}
+        <footer className="hidden px-8 pb-6 pt-2 text-center text-xs text-text-faint lg:block">
           AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>
@@ -442,7 +440,7 @@ export default function Home() {
           Barre claire, éléments neutres ; seul l'élément actif passe au
           rouge de marque. Le « + » central reste le point rouge de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
-      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t bg-card backdrop-blur-md dark:bg-card/95 lg:hidden">
+      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around bg-surface-card lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}
