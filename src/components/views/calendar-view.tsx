@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatDate } from "@/lib/format";
@@ -9,9 +9,16 @@ import { RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
 
 import { AppIcon } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { useI18n } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import {
   Drawer,
   DrawerContent,
@@ -395,38 +402,36 @@ export function CalendarView() {
   ];
 
   return (
-    <div className="space-y-6" dir={dir}>
-      <PageHeader
-        title={tx("Calendrier", "التقويم")}
-        description={tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")}
-        actions={<div className="flex w-full flex-wrap items-center justify-between gap-2 sm:w-auto sm:justify-end">
-          <Button variant="outline" size="sm" onClick={goToday}>{tx("Aujourd'hui", "اليوم")}</Button>
-        </div>}
-      />
-
+    <PageShell
+      dir={dir}
+      title={tx("Calendrier", "التقويم")}
+      description={tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")}
+      actions={<Button variant="outline" size="sm" onClick={goToday}>{tx("Aujourd'hui", "اليوم")}</Button>}
+    >
       {/* Stats rapides */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
-        <Card className="p-4">
+        <Card className="p-3">
           <p className="h-eyebrow">{tx("Réservations", "الحجوزات")}</p>
           <p className="h-amount-lg mt-1 tabular-nums">{events.length}</p>
         </Card>
-        <Card className="p-4">
+        <Card className="p-3">
           <p className="h-eyebrow">{tx("En cours", "جارية")}</p>
           <p className="h-amount-lg mt-1 tabular-nums text-success">{activeCount}</p>
         </Card>
-        <Card className="p-4">
+        <Card className="p-3">
           <p className="h-eyebrow">{tx("Revenus mois", "مداخيل الشهر")}</p>
           <p className="h-amount-lg mt-1">{formatMAD(monthRevenue)}</p>
         </Card>
-        <Card className="p-4">
+        <Card className="p-3">
           <p className="h-eyebrow">{tx("Immobilisés", "متوقفة")}</p>
           <p className="h-amount-lg mt-1 tabular-nums text-destructive">{blocks.filter((b) => b.active).length}</p>
         </Card>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-4">
-        {/* Frise horizontale : lignes = véhicules, colonnes = jours */}
-        <div className="lg:col-span-3">
+      {/* Frise horizontale pleine largeur : lignes = véhicules, colonnes = jours.
+          Les détails du jour ne réservent plus 25 % de l'écran : ils s'ouvrent
+          dans un panneau latéral coulissant (desktop) ou un tiroir (mobile). */}
+      <div>
           <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
             <div className="flex flex-col gap-2 border-b border-slate-200 p-3 sm:p-4">
@@ -659,29 +664,32 @@ export function CalendarView() {
               {tx("Faites glisser pour parcourir les jours", "اسحب لعرض الأيام")} →
             </p>
           </div>
-        </div>
+      </div>
 
-        {/* Panneau latéral — détails du jour (desktop) */}
-        <Card className="hidden lg:flex lg:flex-col">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">
+      {/* Panneau latéral coulissant — détails du jour (desktop et tablette).
+          Masqué par défaut : aucune place réservée dans la mise en page.
+          Il s'ouvre au clic sur un jour, avec voile et bouton de fermeture. */}
+      <Sheet open={!isMobile && selectedDay !== null} onOpenChange={(o) => { if (!o) setSelectedDay(null); }}>
+        <SheetContent side="right" className="w-[340px] gap-0 overflow-y-auto p-0 sm:max-w-[340px]">
+          <SheetHeader className="border-b border-slate-100 p-4 pe-12 text-start">
+            <SheetTitle className="text-sm">
               {selectedDay ? formatDate(new Date(year, month, selectedDay)) : tx("Sélectionnez un jour", "اختر يوماً")}
-            </CardTitle>
-            <CardDescription className="text-xs">
+            </SheetTitle>
+            <SheetDescription className="text-xs">
               {selectedDay
                 ? `${selectedDayEvents.length} ${tx("réservation(s)", "حجز")} · ${selectedDayBlocks.length} ${tx("immobilisation(s)", "توقف")}`
                 : tx("Cliquez sur un jour du calendrier", "انقر على يوم في التقويم")}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">{detailBody}</CardContent>
-        </Card>
-      </div>
+            </SheetDescription>
+          </SheetHeader>
+          <div className="p-3">{detailBody}</div>
+        </SheetContent>
+      </Sheet>
 
       {/* Tiroir mobile — mêmes détails, logique existante (selectedDay) */}
       <Drawer open={isMobile && selectedDay !== null} onOpenChange={(o) => { if (!o) setSelectedDay(null); }}>
         <DrawerContent>
           <DrawerHeader>
-            <DrawerTitle className="text-base">
+            <DrawerTitle className="text-sm">
               {selectedDay ? formatDate(new Date(year, month, selectedDay)) : tx("Sélectionnez un jour", "اختر يوماً")}
             </DrawerTitle>
             <DrawerDescription className="text-xs">
@@ -693,6 +701,6 @@ export function CalendarView() {
           <div className="max-h-[60vh] overflow-y-auto px-4 pb-6">{detailBody}</div>
         </DrawerContent>
       </Drawer>
-    </div>
+    </PageShell>
   );
 }

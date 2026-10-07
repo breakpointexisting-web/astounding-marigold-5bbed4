@@ -33,6 +33,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageShell } from "@/components/ui/PageShell";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -621,7 +622,7 @@ function CalendarMonthView({
     <Card className="hidden overflow-hidden rounded-xl lg:block">
       <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
-          <CardTitle className="text-base font-bold">Calendrier des locations</CardTitle>
+          <CardTitle className="text-sm font-bold">Calendrier des locations</CardTitle>
           <p className="mt-1 text-xs text-slate-500">Les périodes sont colorées selon le statut de réservation.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -718,7 +719,7 @@ function PlanningWeekView({
     <Card className="hidden overflow-hidden rounded-xl lg:block">
       <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
         <div>
-          <CardTitle className="text-base font-bold">Planning de flotte</CardTitle>
+          <CardTitle className="text-sm font-bold">Planning de flotte</CardTitle>
           <p className="mt-1 text-xs text-slate-500">Vue hebdomadaire · chaque ligne représente une réservation.</p>
         </div>
         <div className="flex items-center gap-2">
@@ -939,19 +940,17 @@ export function ReservationsView({
   const headerSubtitle = `${allReservations.length} réservation${allReservations.length === 1 ? "" : "s"} · ${newCount} nouvelle${newCount === 1 ? "" : "s"} (48h) · Triées par ${SORT_OPTIONS[sortBy].hint}`;
 
   return (
-    <div className="reservations-ui -m-4 min-h-full space-y-5 bg-[#F8FAFC] p-4 pb-8 text-slate-900 lg:-m-8 lg:space-y-6 lg:p-8">
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="text-[25px] font-bold tracking-tight text-slate-950 sm:text-[28px]">Réservations</h1>
-          <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">{headerSubtitle}</p>
-        </div>
-        <Button onClick={() => openForm()} className="hidden h-10 gap-2 rounded-lg bg-[#C41230] px-4 text-sm font-semibold text-white shadow-sm hover:bg-[#a40f27] lg:inline-flex">
-          <Plus className="size-4" /> Nouvelle réservation
-        </Button>
-      </header>
+    <PageShell
+      className="reservations-ui -m-3 min-h-full bg-[#F8FAFC] p-3 pb-8 text-slate-900 lg:pb-3"
+      title={<span className="text-slate-950">Réservations</span>}
+      description={<span className="text-slate-500">{headerSubtitle}</span>}
+      actions={<Button onClick={() => openForm()} className="hidden h-9 gap-2 rounded-lg bg-[#C41230] px-3 text-xs font-semibold text-white shadow-sm hover:bg-[#a40f27] lg:inline-flex">
+        <Plus className="size-4" /> Nouvelle réservation
+      </Button>}
+    >
 
       {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
-      <div className="sticky top-0 z-30 -mx-4 space-y-3 border-b border-slate-200/70 bg-[#F8FAFC]/95 px-4 pb-3 pt-2 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-slate-200/70 bg-[#F8FAFC]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
         {pendingCount > 0 && (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-950 shadow-sm">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -961,14 +960,14 @@ export function ReservationsView({
             <Button type="button" size="sm" className="h-8 shrink-0 rounded-lg bg-amber-500 px-3 text-xs font-bold text-amber-950 hover:bg-amber-400" onClick={() => setStatusFilter("pending")}>Traiter</Button>
           </div>
         )}
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 scrollbar-hide" aria-label="Filtres par statut">
+        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtres par statut">
           {KPI_STATUS_KEYS.map((status) => (
             <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />
           ))}
         </div>
       </div>
 
-      <div className="hidden items-center justify-between gap-4 lg:flex lg:flex-wrap xl:flex-nowrap">
+      <div className="hidden items-center justify-between gap-3 lg:flex lg:flex-wrap xl:flex-nowrap">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           {KPI_STATUS_KEYS.map((status) => (
             <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />
@@ -976,7 +975,7 @@ export function ReservationsView({
         </div>
         <div className="ms-auto flex shrink-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
           <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Wallet className="size-[18px]" /></span>
-          <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Total CA</p><p className="text-base font-extrabold tabular-nums text-slate-900">{formatMAD(totalRevenue)}</p></div>
+          <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Total CA</p><p className="text-sm font-extrabold tabular-nums text-slate-900">{formatMAD(totalRevenue)}</p></div>
         </div>
       </div>
 
@@ -1032,7 +1031,7 @@ export function ReservationsView({
           {viewMode === "list" && (
             <>
               <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
-              <div className="space-y-5 lg:hidden">
+              <div className="space-y-3 lg:hidden">
                 {[
                   { key: "pending", label: "EN ATTENTE", rows: reservations.filter((r) => r.status === "pending") },
                   { key: "active", label: "EN COURS AUJOURD'HUI", rows: reservations.filter((r) => r.status === "active") },
@@ -1060,10 +1059,10 @@ export function ReservationsView({
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <SheetContent side="bottom" className="max-h-[88vh] rounded-t-2xl border-t border-slate-200 bg-white p-0">
           <SheetHeader className="border-b border-slate-100 px-5 py-4 text-left">
-            <SheetTitle className="text-base font-bold text-slate-900">Filtres des réservations</SheetTitle>
+            <SheetTitle className="text-sm font-bold text-slate-900">Filtres des réservations</SheetTitle>
             <SheetDescription className="text-xs text-slate-500">Affinez la liste par statut et par ordre d'affichage.</SheetDescription>
           </SheetHeader>
-          <div className="space-y-5 overflow-y-auto px-5 py-5">
+          <div className="space-y-4 overflow-y-auto px-4 py-4">
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-slate-700">Statut</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -1120,7 +1119,7 @@ export function ReservationsView({
       <div className="fixed bottom-[calc(5rem_+_env(safe-area-inset-bottom))] left-1/2 z-40 -translate-x-1/2 lg:hidden">
         <Button type="button" onClick={() => openForm()} aria-label="Nouvelle réservation" title="Nouvelle réservation" className="size-14 rounded-full bg-[#C41230] p-0 text-white shadow-[0_8px_24px_rgba(196,18,48,.28)] hover:bg-[#a40f27]"><Plus className="size-6" /><span className="sr-only">Nouvelle réservation</span></Button>
       </div>
-    </div>
+    </PageShell>
   );
 }
 

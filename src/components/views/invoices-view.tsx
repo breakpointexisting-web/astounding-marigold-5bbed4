@@ -20,7 +20,7 @@ import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -165,19 +165,18 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Factures"
-        description={<><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>}
-        actions={<>
-          <Button variant="outline" onClick={handleExport} className="flex-1 gap-2 sm:flex-none">
-            <AppIcon name="spreadsheet" size="sm" /> Export CSV
-          </Button>
-          <Button onClick={() => setShowForm(true)} className="flex-1 gap-2 sm:flex-none" variant="brand">
-            <AppIcon name="add" size="sm" /> Nouvelle facture
-          </Button>
-        </>}
-      />
+    <PageShell
+      title="Factures"
+      description={<><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>}
+      actions={<>
+        <Button variant="outline" onClick={handleExport} className="flex-1 gap-2 sm:flex-none">
+          <AppIcon name="spreadsheet" size="sm" /> Export CSV
+        </Button>
+        <Button onClick={() => setShowForm(true)} className="flex-1 gap-2 sm:flex-none" variant="brand">
+          <AppIcon name="add" size="sm" /> Nouvelle facture
+        </Button>
+      </>}
+    >
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
@@ -259,13 +258,13 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
           onMarkPaid={() => handleMarkPaid(selected)}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
 function StatCard({ label, value, icon, tone }: { label: string; value: string; icon: AppIconName; tone: "neutral" | "success" | "warning" | "danger" }) {
   return (
-    <Card className="p-4">
+    <Card className="p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
@@ -283,7 +282,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover" onClick={onClick}>
-        <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+        <CardContent className="flex items-center gap-3 p-3">
           {/* IconTile */}
           <IconTile name="invoice" tone={i.paymentStatus === "unpaid" ? "danger" : "neutral"} />
 
@@ -368,7 +367,7 @@ function InvoiceDetailDialog({
         </DialogHeader>
 
         {/* Client */}
-        <Card className="p-4">
+        <Card className="p-3">
           <div className="h-eyebrow flex items-center gap-1.5">
             <AppIcon name="client" size="sm" /> Client facturé
           </div>
@@ -394,7 +393,7 @@ function InvoiceDetailDialog({
         {(i.vehicleLabel || i.startDate) && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {i.vehicleLabel && (
-              <Card className="p-4">
+              <Card className="p-3">
                 <div className="h-eyebrow flex items-center gap-1.5">
                   <AppIcon name="vehicle" size="sm" /> Véhicule
                 </div>
@@ -402,7 +401,7 @@ function InvoiceDetailDialog({
               </Card>
             )}
             {i.startDate && (
-              <Card className="p-4">
+              <Card className="p-3">
                 <div className="h-eyebrow flex items-center gap-1.5">
                   <AppIcon name="calendar" size="sm" /> Période
                 </div>
@@ -435,7 +434,7 @@ function InvoiceDetailDialog({
 
         {/* Totaux */}
         <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
-          <CardContent className="space-y-2 p-4">
+          <CardContent className="space-y-2 p-3">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Sous-total HT</span>
               <span className="h-amount-sm">{formatMAD(i.subtotalHT)}</span>

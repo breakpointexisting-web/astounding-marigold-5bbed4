@@ -35,7 +35,7 @@ import {
 import { TasrihVehicleInfoBlock } from "@/components/views/tasrih-vehicle-info";
 
 import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -237,8 +237,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
+    <PageShell
         title="Flotte de véhicules"
         description={<><span className="h-subtitle-data">{vehicles.length} véhicules</span> · Gérez votre parc automobile et les documents associés</>}
         actions={<>
@@ -253,7 +252,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             <AppIcon name="add" size="sm" /> Ajouter un véhicule
           </Button>
         </>}
-      />
+    >
 
       {/* Bandeau statuts — vue d'ensemble rapide, cliquable pour filtrer */}
       {!loading && vehicles.length > 0 && (
@@ -425,7 +424,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -1440,7 +1439,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
       )}
 
       {expenses.length === 0 ? (
-        <p className="rounded-lg p-6 text-center text-xs text-muted-foreground bg-surface-card">
+        <p className="rounded-lg bg-surface-card p-4 text-center text-xs text-muted-foreground">
           Aucune dépense enregistrée
         </p>
       ) : (
@@ -1505,7 +1504,7 @@ export function CategoriesDialog({
             <CategoryRow key={c.id} category={c} onChanged={onChanged} />
           ))}
           {categories.length === 0 && (
-            <p className="rounded-lg p-6 text-center text-xs text-muted-foreground bg-surface-card">
+            <p className="rounded-lg bg-surface-card p-4 text-center text-xs text-muted-foreground">
               Aucune catégorie — créez la première ci-dessous.
             </p>
           )}

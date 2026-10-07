@@ -15,7 +15,7 @@ import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
 import { AppIcon } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -117,16 +117,15 @@ export function BlacklistView() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={<span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="lg" /> Liste noire</span>}
-        description={<><span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>}
-        actions={<Button onClick={() => setShowAddDialog(true)} className="w-full gap-2 sm:w-auto" variant="destructive"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>}
-      />
+    <PageShell
+      title={<span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="md" /> Liste noire</span>}
+      description={<><span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>}
+      actions={<Button onClick={() => setShowAddDialog(true)} className="w-full gap-2 sm:w-auto" variant="destructive"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>}
+    >
 
       {/* Alerte */}
       <Card className="bg-destructive/10">
-        <CardContent className="flex items-start gap-3 p-4">
+        <CardContent className="flex items-start gap-3 p-3">
           <AppIcon name="attention" tone="danger" size="md" className="mt-0.5 shrink-0" />
           <div>
             <p className="h-data-2 text-destructive">
@@ -154,7 +153,7 @@ export function BlacklistView() {
 
       {/* Liste */}
       {loading ? (
-        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
           ))}
@@ -162,7 +161,7 @@ export function BlacklistView() {
       ) : clients.length === 0 ? (
         <EmptyState icon="client-verified" title="Aucun client sur liste noire" description="Tous les clients sont en règle" />
       ) : (
-        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((c) => (
             <BlacklistCard key={c.id} client={c} onUnblock={() => handleUnblock(c)} />
           ))}
@@ -224,7 +223,7 @@ export function BlacklistView() {
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -238,7 +237,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card className="">
-        <CardContent className="p-5">
+        <CardContent className="p-3">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-sm font-bold text-danger-foreground">
               {initials}

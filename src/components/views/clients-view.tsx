@@ -29,7 +29,7 @@ import {
 import { InfractionDetailDialog } from "@/components/views/infraction-detail-dialog";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -183,16 +183,15 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Clients"
-        description={<><span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>}
-        actions={
-          <Button onClick={() => { setEditing(null); setShowForm(true); }} className="w-full gap-2 sm:w-auto" variant="brand">
-            <AppIcon name="add" size="sm" /> Ajouter un client
-          </Button>
-        }
-      />
+    <PageShell
+      title="Clients"
+      description={<><span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>}
+      actions={
+        <Button onClick={() => { setEditing(null); setShowForm(true); }} className="w-full gap-2 sm:w-auto" variant="brand">
+          <AppIcon name="add" size="sm" /> Ajouter un client
+        </Button>
+      }
+    >
 
       {/* Bandeau KYC — vue d'ensemble rapide */}
       {!loading && clients.length > 0 && (
@@ -231,7 +230,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
 
       {/* Liste */}
       {loading ? (
-        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
           ))}
@@ -239,7 +238,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       ) : clients.length === 0 ? (
         <EmptyState icon="clients" title="Aucun client trouvé" description="Modifiez votre recherche ou ajoutez un nouveau client." />
       ) : (
-        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((c) => (
             <ClientCard key={c.id} client={c} onClick={() => handleView(c)} />
           ))}
@@ -265,7 +264,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           onInfractionsChanged={() => refreshClientInfractions(selected.id)}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -286,7 +285,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
         )}
         onClick={onClick}
       >
-        <CardContent className="p-5">
+        <CardContent className="p-3">
           <div className="flex items-start gap-3">
             {/* Avatar — couleur douce stable par client (6 teintes),
                 jamais d'avatar noir. Le blacklisté garde le rouge. */}

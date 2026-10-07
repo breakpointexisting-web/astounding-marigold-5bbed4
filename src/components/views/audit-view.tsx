@@ -11,7 +11,7 @@ import { formatDateTime } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
 import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 import type { IconTone } from "@/lib/icon-tokens";
@@ -147,12 +147,11 @@ export function AuditView() {
   };
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Journal d'audit"
-        description="Traçabilité de toutes les actions effectuées dans l'application"
-        actions={<Button variant="destructive-outline" onClick={handleClear} className="w-full gap-2 sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>}
-      />
+    <PageShell
+      title="Journal d'audit"
+      description="Traçabilité de toutes les actions effectuées dans l'application"
+      actions={<Button variant="destructive-outline" onClick={handleClear} className="w-full gap-2 sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>}
+    >
 
       {/* Filtres */}
       <FilterBar>
@@ -264,6 +263,6 @@ export function AuditView() {
           {logs.length} entrée(s) affichée(s)
         </p>
       )}
-    </div>
+    </PageShell>
   );
 }

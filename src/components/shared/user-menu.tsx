@@ -134,10 +134,13 @@ export function LogoutButton({
   onSignedOut,
   redirectTo = "/login",
   className,
+  labelClassName,
 }: {
   onSignedOut?: () => void;
   redirectTo?: string;
   className?: string;
+  /** Classes du libellé — permet de le masquer (barre repliée : icône seule). */
+  labelClassName?: string;
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -165,7 +168,7 @@ export function LogoutButton({
       )}
     >
       {busy ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="logout" size="sm" />}
-      {busy ? "Déconnexion…" : "Déconnexion"}
+      <span className={cn("truncate", labelClassName)}>{busy ? "Déconnexion…" : "Déconnexion"}</span>
     </Button>
   );
 }

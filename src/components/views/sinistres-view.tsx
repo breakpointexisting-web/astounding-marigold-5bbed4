@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { PageShell } from "@/components/ui/PageShell";
 import { AppIcon } from "@/components/shared/app-icon";
 import { IconTile } from "@/components/shared/icon-tile";
 import { cn } from "@/lib/utils";
@@ -95,18 +96,16 @@ export function SinistresView() {
   const canCreate = canModify(role, "sinistres");
   const filtresActifs = Boolean(filters.q) || filters.statut !== "all" || filters.vehicleId !== "all" || filters.assureurId !== "all" || Boolean(filters.du) || Boolean(filters.au);
 
-  return <div className="space-y-6" dir={dir}>
-    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 className="h-title">{tx("Sinistres", "الحوادث")}</h1>
-        <p className="h-subtitle">{tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99")}</p>
-      </div>
-      {canCreate && <Button variant="brand" className="w-full gap-2 sm:w-auto" onClick={() => setShowCreate(true)}>
-        <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
-      </Button>}
-    </div>
+  return <PageShell
+    dir={dir}
+    title={tx("Sinistres", "الحوادث")}
+    description={tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99")}
+    actions={canCreate ? <Button variant="brand" className="w-full gap-2 sm:w-auto" onClick={() => setShowCreate(true)}>
+      <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
+    </Button> : undefined}
+  >
 
-    <Card className="p-4"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+    <Card className="p-3"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
       <div className="relative md:col-span-2 xl:col-span-2"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
       <Filter value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
       <Filter value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
@@ -116,7 +115,7 @@ export function SinistresView() {
 
     {loading ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-surface-card-hover"/>)}</div> : items.length === 0 ?
       <Card className="p-12 text-center"><AppIcon name="claims" tone="neutral" size="xl" className="mx-auto mb-3"/><p className="font-medium">{tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")}</p><p className="h-meta mt-1">{tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")}</p>{canCreate && !filtresActifs && <Button variant="outline" className="mt-4 gap-2" onClick={() => setShowCreate(true)}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button>}</Card> :
-      <div className="space-y-3">{items.map(s => <Card key={s.id} className="cursor-pointer transition-colors hover:bg-surface-hover" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-4 p-4">
+      <div className="space-y-3">{items.map(s => <Card key={s.id} className="cursor-pointer transition-colors hover:bg-surface-hover" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-3 p-3">
         <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><span className={cn("status-chip h-badge", STATUS[s.statut]?.cls)}>{STATUS[s.statut]?.[lang]}</span>{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <span className="status-chip h-badge tone-danger">{tx("Blessé(s)", "إصابات")}</span>}</div><p className="mt-1 flex flex-wrap items-center gap-2"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><span className="plate-chip" dir="ltr">{s.vehicle.plate}</span><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{money(s.montantEstime)}</p></div>
         <Button variant="outline" size="sm" className="hidden shrink-0 lg:inline-flex" onClick={e => { e.stopPropagation(); openWizard(s.id); }}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Déclaration", "التصريح") : tx("Déclarer", "تصريح")}</Button>
         <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
@@ -126,7 +125,7 @@ export function SinistresView() {
     {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} onDeclare={() => { setWizard(selected); setSelected(null); }} onConstat={() => { setConstat(selected); setSelected(null); }} onDocsChange={load} />}
     {constat && <SinistreConstatDialog open claim={constat} lang={lang} onClose={() => setConstat(null)} onSaved={load} />}
     {wizard && <SinistreDeclarationWizard open claim={wizard} lang={lang} agence={agence} onClose={() => setWizard(null)} onSaved={updated => { if (updated) setWizard((w: Item) => w ? { ...w, ...updated } : w); load(); }} />}
-  </div>;
+  </PageShell>;
 }
 
 function Filter({value,onChange,placeholder,all,options}:{value:string;onChange:(v:string)=>void;placeholder:string;all:string;options:{id:string;label:string}[]}) {
@@ -176,7 +175,7 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
       {/* Phase 3 — constat amiable numérique, exportable en PDF bilingue. */}
       <Button variant="outline" onClick={onConstat}><AppIcon name="document-signed" size="sm" className="me-1.5"/>{s.constatSigneLe ? tx("Constat amiable (signé)","المحضر الودي (موقع)") : tx("Constat amiable","المحضر الودي")}</Button>
     </div>
-    <div className="grid gap-4 md:grid-cols-2"><Section title={tx("Dossier","الملف")}><Line label={tx("Statut","الحالة")} value={STATUS[s.statut]?.[lang]}/><Line label={tx("Véhicule","المركبة")} value={`${s.vehicle.brand} ${s.vehicle.model} · ${s.vehicle.plate}`}/><Line label={tx("Réservation","الحجز")} value={s.reservation?.reference}/><Line label={tx("Client / conducteur","العميل / السائق")} value={s.client?`${s.client.firstName} ${s.client.lastName}`:s.conducteurNom}/><Line label={tx("Responsabilité","المسؤولية")} value={RESPONSIBILITY[s.responsabilite]?.[lang]}/><Line label={tx("Déclaré le","تاريخ التصريح")} value={s.dateDeclaration?date(s.dateDeclaration):tx("Non déclaré","لم يتم التصريح")}/><Line label={tx("Canal","القناة")} value={s.canalDeclaration?CANAUX[s.canalDeclaration]?.[lang]:null}/><Line label={tx("Accusé de réception","وصل التوصل")} value={s.accuseReception}/></Section>
+    <div className="grid gap-3 md:grid-cols-2"><Section title={tx("Dossier","الملف")}><Line label={tx("Statut","الحالة")} value={STATUS[s.statut]?.[lang]}/><Line label={tx("Véhicule","المركبة")} value={`${s.vehicle.brand} ${s.vehicle.model} · ${s.vehicle.plate}`}/><Line label={tx("Réservation","الحجز")} value={s.reservation?.reference}/><Line label={tx("Client / conducteur","العميل / السائق")} value={s.client?`${s.client.firstName} ${s.client.lastName}`:s.conducteurNom}/><Line label={tx("Responsabilité","المسؤولية")} value={RESPONSIBILITY[s.responsabilite]?.[lang]}/><Line label={tx("Déclaré le","تاريخ التصريح")} value={s.dateDeclaration?date(s.dateDeclaration):tx("Non déclaré","لم يتم التصريح")}/><Line label={tx("Canal","القناة")} value={s.canalDeclaration?CANAUX[s.canalDeclaration]?.[lang]:null}/><Line label={tx("Accusé de réception","وصل التوصل")} value={s.accuseReception}/></Section>
     <Section title={tx("Constat et autorités","المعاينة والسلطات")}><Line label={tx("Lieu","المكان")} value={[s.ville,s.adresse].filter(Boolean).join(" · ")}/><Line label={tx("Blessés","الإصابات")} value={s.blesses?tx("Oui","نعم"):tx("Non","لا")}/><Line label={tx("PV","المحضر")} value={s.pvPolice?`${s.pvAutorite||""} · ${s.pvNumero||""}`:tx("Non","لا")}/><Line label={tx("Constat amiable","المعاينة الودية")} value={s.constatAmiable?tx("Oui","نعم"):tx("Non","لا")}/></Section>
     <Section title={tx("Assurance et montants","التأمين والمبالغ")}><Line label={tx("Assureur","شركة التأمين")} value={(ar&&s.assureur?.nomAr)||s.assureur?.nom}/><Line label={tx("Police","رقم الوثيقة")} value={s.numeroPolice}/><Line label={tx("Dossier assureur","ملف شركة التأمين")} value={s.numeroDossierAssureur}/><Line label={tx("Franchise","التحمل")} value={money(s.franchise)}/><Line label={tx("Estimé / indemnisé","المقدر / المعوض")} value={`${money(s.montantEstime)} / ${money(s.montantIndemnise)}`}/><Line label={tx("Charge client","على عاتق العميل")} value={money(s.montantChargeClient)}/></Section>
     <Section title={tx("Tiers et description","الأطراف والوصف")}><Line label={tx("Tiers impliqués","الأطراف المعنية")} value={String(s.parties?.length||0)}/><Line label={tx("Constat amiable signé","المحضر الودي موقع")} value={s.constatSigneLe?date(s.constatSigneLe):tx("Non","لا")}/>{s.description&&<p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}</Section></div>
@@ -223,5 +222,5 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
     <Section title={tx("Chronologie","التسلسل الزمني")}><div className="space-y-0">{history.map((h:any)=><div key={h.id} className="relative flex gap-3 pb-5 last:pb-0"><div className="relative z-10 mt-1 h-3 w-3 shrink-0 rounded-full bg-brand"/><div className="-ms-[19px] mt-3 w-px bg-surface-card-hover"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{h.action}</p>{h.commentaire&&<p className="h-meta mt-1">{h.commentaire}</p>}<p className="h-ref mt-1">{date(h.createdAt)}</p></div></div>)}</div></Section>
   </DialogContent></Dialog>;
 }
-function Section({title,children}:{title:string;children:React.ReactNode}) { return <div className="rounded-xl p-4 bg-surface-card"><h3 className="h-eyebrow mb-3 text-brand-text">{title}</h3>{children}</div>; }
-function Line({label,value}:{label:string;value?:string|null}) { return <div className="flex justify-between gap-4 py-1.5"><span className="h-meta">{label}</span><span className="text-end text-sm font-medium">{value||"—"}</span></div>; }
+function Section({title,children}:{title:string;children:React.ReactNode}) { return <div className="rounded-lg bg-surface-card p-3"><h3 className="h-eyebrow mb-3 text-brand-text">{title}</h3>{children}</div>; }
+function Line({label,value}:{label:string;value?:string|null}) { return <div className="flex justify-between gap-3 py-1.5"><span className="h-meta">{label}</span><span className="text-end text-sm font-medium">{value||"—"}</span></div>; }

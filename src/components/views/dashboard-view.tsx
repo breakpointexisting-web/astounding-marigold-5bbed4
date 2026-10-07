@@ -14,7 +14,7 @@ import { ReservationStatusBadge } from "@/components/shared/badges";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -120,13 +120,13 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
   if (loading || !data) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-3">
         <div className="h-24 animate-pulse rounded-xl bg-surface-field" />
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-surface-field" />)}
         </div>
         {/* Même gabarit que la vue chargée : statuts (7) + alertes (5). */}
-        <div className="grid gap-4 lg:grid-cols-12">
+        <div className="grid gap-3 lg:grid-cols-12">
           <div className="h-80 animate-pulse rounded-xl bg-surface-field lg:col-span-7" />
           <div className="h-56 animate-pulse rounded-xl bg-surface-field lg:col-span-5" />
         </div>
@@ -175,20 +175,20 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     : "Aucune urgence signalée — la flotte tourne normalement aujourd'hui.";
 
   return (
-    <div className="dashboard-view space-y-6">
+    <PageShell
+      className="dashboard-view"
+      title={greeting}
+      description={<>
+        {contextSentence}<span className="h-ref ms-2 inline-block">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
+      </>}
+      actions={<Button onClick={() => onNavigate?.("reservations")} className="w-full gap-2 sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle réservation</Button>}
+    >
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
-      <PageHeader
-        title={greeting}
-        description={<>
-          {contextSentence}<span className="h-ref ms-2 inline-block">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
-        </>}
-        actions={<Button onClick={() => onNavigate?.("reservations")} className="w-full gap-2 sm:w-auto" size="lg" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle réservation</Button>}
-      />
 
       {/* ============ 2. NÉCESSITE VOTRE ATTENTION — pleine largeur ============ */}
       <Card className="gap-0">
         {hasAlerts ? (
-          <CardContent className="py-4 sm:py-5">
+          <CardContent className="py-3">
             <div className="flex items-center gap-2.5">
               <IconTile name="attention" tone="info" />
               <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
@@ -198,7 +198,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("invoices")}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-2 py-3 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
                     <span className="h-data-2 flex-1">{kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}</span>
@@ -210,7 +210,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("maintenance")}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-2 py-3 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
                     <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
@@ -222,7 +222,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-2 py-3 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
                     <span className="h-data-2 flex-1">{overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard</span>
@@ -234,7 +234,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-2 py-3 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
                     <span className="h-data-2 flex-1">{urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}</span>
@@ -246,7 +246,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-xl px-2 py-3 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
                     <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
                     <span className="h-data-2 flex-1">{pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer</span>
@@ -257,7 +257,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             </ul>
           </CardContent>
         ) : (
-          <CardContent className="py-4 sm:py-5">
+          <CardContent className="py-3">
             <div className="flex items-center gap-2.5">
               <IconTile name="attention" tone="info" />
               <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
@@ -271,7 +271,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 3. RETOURS PRÉVUS — uniquement les retards ============ */}
       <Card>
-        <CardHeader className="pt-5 pb-3 sm:pt-6">
+        <CardHeader className="pt-3 pb-2">
           <SectionEyebrow
             icon="clock"
             label="Retours prévus"
@@ -280,7 +280,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             onAction={() => onNavigate?.("reservations")}
           />
         </CardHeader>
-        <CardContent className="pt-0 pb-5 sm:pb-6">
+        <CardContent className="pt-0 pb-3">
           {overdueReturns.length > 0 ? (
             <div className="space-y-2">
               {/* 3 éléments maximum — pas de défilement interne à la carte,
@@ -372,7 +372,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               )}
             </div>
           ) : (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
+            <div className="flex flex-col items-center justify-center py-5 text-center">
               <AppIcon name="success" tone="success" size="xl" className="mb-2" />
               <p className="h-data-2">Aucun retour en retard</p>
               <p className="h-meta mt-1">Aucun retard à traiter pour le moment.</p>
@@ -382,9 +382,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       </Card>
 
       {/* ============ 4. KPI — Impayés + Disponibles en première ligne mobile ============ */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Impayés</p>
               <IconTile name="blacklist" tone="danger" />
@@ -396,7 +396,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Disponibles</p>
               <IconTile name="available" tone="success" />
@@ -408,7 +408,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Revenus du mois</p>
               <IconTile name="wallet" tone="success" />
@@ -426,7 +426,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </CardContent>
         </Card>
         <Card>
-          <CardContent className="flex h-full flex-col justify-between gap-3 px-5 py-4 sm:px-6 sm:py-5">
+          <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Paiements</p>
               <IconTile name="payment" tone="info" />
@@ -455,21 +455,21 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 7. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
-        <h2 className="h-data-1 px-5 sm:px-6">Flotte</h2>
-        <div className="grid gap-4 lg:grid-cols-3">
+        <h2 className="h-data-1">Flotte</h2>
+        <div className="grid gap-3 lg:grid-cols-3">
           <Card>
-            <CardHeader className="pt-5 pb-2 sm:pt-6">
+            <CardHeader className="pt-3 pb-1">
               <CardTitle className="h-data-1">État de la flotte</CardTitle>
               <CardDescription className="h-meta">Répartition par statut</CardDescription>
             </CardHeader>
-            <CardContent className="pt-2 pb-5 sm:pb-6">
+            <CardContent className="pt-1 pb-3">
               <div className="space-y-3">
                 <FleetBar label="Disponibles" count={kpis.availableVehicles} total={kpis.totalVehicles} color="bg-success-strong" />
                 <FleetBar label="Loués" count={kpis.rentedVehicles} total={kpis.totalVehicles} color="bg-info" />
                 <FleetBar label="En maintenance" count={kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-warning-strong" />
                 <FleetBar label="Indisponibles" count={kpis.totalVehicles - kpis.availableVehicles - kpis.rentedVehicles - kpis.maintenanceVehicles} total={kpis.totalVehicles} color="bg-danger" />
               </div>
-              <div className="mt-5 grid grid-cols-2 gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-2">
                 <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => onNavigate?.("vehicles")}>
                   <AppIcon name="vehicle" size="sm" /> Gérer flotte
                 </Button>
@@ -486,7 +486,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 8. REVENUS — évolution ============ */}
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pt-5 pb-4 sm:pt-6">
+        <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pt-3 pb-2">
           <div className="min-w-0">
             <CardTitle className="h-data-1">Évolution des revenus</CardTitle>
             <CardDescription className="h-meta">6 derniers mois — HT vs TVA (MAD)</CardDescription>
@@ -495,7 +495,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             <AppIcon name="tax" size="sm" /> TVA 20%
           </Badge>
         </CardHeader>
-        <CardContent className="pt-0 pb-5 sm:pb-6">
+        <CardContent className="pt-0 pb-3">
           <ResponsiveContainer width="100%" height={260}>
             <AreaChart data={data.monthlyRevenue} margin={{ top: 5, right: 8, left: 0, bottom: 0 }}>
               <defs>
@@ -520,7 +520,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-dashboard-secondary)" strokeWidth={2} fill="url(#gradTva)" activeDot={{ r: 4 }} />
             </AreaChart>
           </ResponsiveContainer>
-          <div className="h-meta mt-3 flex items-center gap-4">
+          <div className="h-meta mt-2 flex items-center gap-3">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-dashboard-primary" /> Revenu HT</span>
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-dashboard-secondary" /> TVA collectée</span>
           </div>
@@ -529,7 +529,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 9. FINANCE — indicateurs + évolution + détails ============ */}
       <FinanceSection />
-    </div>
+    </PageShell>
   );
 }
 
@@ -560,7 +560,7 @@ function NewReservationsCard({
 
   return (
     <Card className="gap-0">
-      <CardHeader className="pt-5 pb-3 sm:pt-6">
+      <CardHeader className="pt-3 pb-2">
         <SectionEyebrow
           icon="new"
           label="Dernières réservations"
@@ -574,9 +574,9 @@ function NewReservationsCard({
           tone="info"
         />
       </CardHeader>
-      <CardContent className="pt-0 pb-5 sm:pb-6">
+      <CardContent className="pt-0 pb-3">
         {reservations.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-center">
+          <div className="flex flex-col items-center justify-center py-5 text-center">
             <AppIcon name="reservation" tone="neutral" size="xl" className="mb-2" />
             <p className="h-data-2">Aucune réservation enregistrée</p>
             <p className="h-meta mt-1">Les nouvelles réservations apparaîtront ici, datées.</p>
@@ -698,7 +698,7 @@ function MaintenanceHierarchyCard({
 
   return (
     <Card className="lg:col-span-2">
-      <CardHeader className="pt-5 pb-2 sm:pt-6">
+      <CardHeader className="pt-3 pb-1">
         <SectionEyebrow
           icon="warning"
           label="Maintenance"
@@ -708,11 +708,11 @@ function MaintenanceHierarchyCard({
           tone={buckets.late.length > 0 ? "danger" : "warning"}
         />
       </CardHeader>
-      <CardContent className="pt-2 pb-5 sm:pb-6">
+      <CardContent className="pt-1 pb-3">
         {total === 0 ? (
-          <p className="py-8 text-center text-sm text-muted-foreground">Aucune maintenance à venir</p>
+          <p className="py-5 text-center text-sm text-muted-foreground">Aucune maintenance à venir</p>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-3">
             {sections.map(({ key, label, tone, dot }) => {
               const items = buckets[key];
               if (items.length === 0) return null;
@@ -795,12 +795,12 @@ function FinanceSection() {
   };
 
   return (
-    <div className="space-y-4">
-      <h2 className="h-data-1 px-5 sm:px-6">Finance</h2>
+    <div className="space-y-3">
+      <h2 className="h-data-1">Finance</h2>
 
       <Card>
         {/* INDICATEURS */}
-        <CardContent className="grid grid-cols-2 gap-3 py-5 sm:grid-cols-4">
+        <CardContent className="grid grid-cols-2 gap-3 py-3 sm:grid-cols-4">
           <FinanceStat label="Total HT" value={formatMAD(accounting.summary.totalHT)} />
           <FinanceStat label="TVA 20%" value={formatMAD(accounting.summary.totalTVA)} />
           <FinanceStat label="Total TTC" value={formatMAD(accounting.summary.totalTTC)} />
@@ -808,7 +808,7 @@ function FinanceSection() {
         </CardContent>
 
         {/* ÉVOLUTION — séparée par l'espace, sans filet */}
-        <CardContent className="py-5">
+        <CardContent className="py-3">
           <div className="mb-3 flex items-center justify-between gap-3">
             <div className="min-w-0">
               <p className="h-data-2">Comptabilité {accounting.year}</p>
@@ -839,14 +839,14 @@ function FinanceSection() {
         </CardContent>
 
         {/* DÉTAILS — séparés par l'espace, sans filet */}
-        <CardContent className="grid gap-6 py-5 lg:grid-cols-2">
+        <CardContent className="grid gap-3 py-3 lg:grid-cols-2">
           <div>
             <div className="mb-3 flex items-center justify-between">
               <p className="h-data-2">Dépenses par véhicule</p>
               <p className="h-amount-md">{formatMAD(expenses.grandTotalTTC)}</p>
             </div>
             {expenses.byVehicle.length === 0 ? (
-              <p className="py-6 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
+              <p className="py-4 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
             ) : (
               <div className="space-y-2">
                 {/* 3 éléments dépliés — pas de défilement interne à la carte. */}
@@ -910,7 +910,7 @@ function FinanceSection() {
             </div>
 
             {accounting.topClients.length > 0 && (
-              <div className="mt-5">
+              <div className="mt-3">
                 <p className="h-eyebrow mb-2">Top clients</p>
                 <div className="space-y-1.5">
                   {accounting.topClients.slice(0, 4).map((c: any, idx: number) => (
@@ -965,7 +965,7 @@ function ReservationsByStatusCard({
     // Fond identique aux autres blocs du tableau de bord (carte blanche,
     // filet standard) : seule la pastille d'icône porte le ton « info ».
     <Card className="@container/status h-full">
-      <CardHeader className="pt-5 pb-2 sm:pt-6">
+      <CardHeader className="pt-3 pb-1">
         <SectionEyebrow
           icon="reservation"
           label="Réservations par statut"
@@ -975,9 +975,9 @@ function ReservationsByStatusCard({
           tone="info"
         />
       </CardHeader>
-      <CardContent className="pt-2 pb-5 sm:pb-6">
+      <CardContent className="pt-1 pb-3">
         {total === 0 ? (
-          <div className="flex flex-col items-center justify-center py-8 text-center">
+          <div className="flex flex-col items-center justify-center py-5 text-center">
             <AppIcon name="reservation" tone="neutral" size="xl" className="mb-2" />
             <p className="h-data-2">Aucune réservation</p>
             <p className="h-meta mt-1">Créez une réservation pour voir la répartition par statut.</p>
@@ -985,7 +985,7 @@ function ReservationsByStatusCard({
         ) : (
           // Donut + légende côte à côte seulement si la carte est assez large
           // (≥ 32rem) ; sinon la légende passe sous le donut.
-          <div className="grid gap-6 @lg/status:grid-cols-2">
+          <div className="grid gap-3 @lg/status:grid-cols-2">
             <div className="relative">
               <ResponsiveContainer width="100%" height={200}>
                 <PieChart>
@@ -1024,7 +1024,7 @@ function ReservationsByStatusCard({
                   <button
                     key={s.status}
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex items-center justify-between gap-2 rounded-xl px-3 py-3 text-start transition-colors duration-150 hover:bg-surface-card-hover"
+                    className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-start transition-colors duration-150 hover:bg-surface-card-hover"
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color }} />

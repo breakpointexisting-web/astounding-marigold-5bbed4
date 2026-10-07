@@ -19,7 +19,7 @@ import { TasrihLetterMapTab } from "@/components/views/tasrih-letter-map-tab";
 import { TasrihDocumentsSettings } from "@/components/views/tasrih-documents-settings";
 
 import { AppIcon } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
 // fiscal (violet). L'état « inactif » reste le seul signal rouge.
@@ -43,11 +43,10 @@ interface UserItem {
 
 export function SettingsView() {
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Paramètres"
-        description="Gérez les informations de l'agence et les comptes utilisateurs"
-      />
+    <PageShell
+      title="Paramètres"
+      description="Gérez les informations de l'agence et les comptes utilisateurs"
+    >
 
       <Tabs defaultValue="agency">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
@@ -72,7 +71,7 @@ export function SettingsView() {
           <BackupTab />
         </TabsContent>
       </Tabs>
-    </div>
+    </PageShell>
   );
 }
 
@@ -117,7 +116,7 @@ function AgencyTab() {
     <form onSubmit={handleSave} className="space-y-4">
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Informations générales</CardTitle>
+          <CardTitle className="text-sm">Informations générales</CardTitle>
           <CardDescription className="text-xs">Ces informations apparaissent sur tous les documents PDF</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -148,7 +147,7 @@ function AgencyTab() {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Informations fiscales</CardTitle>
+          <CardTitle className="text-sm">Informations fiscales</CardTitle>
           <CardDescription className="text-xs">Identifiants légaux marocains</CardDescription>
         </CardHeader>
         <CardContent>
@@ -418,7 +417,7 @@ function BackupTab() {
               <AppIcon name="database" tone="info" size="sm" />
             </div>
             <div>
-              <CardTitle className="text-base">Sauvegardes de la base de données</CardTitle>
+              <CardTitle className="text-sm">Sauvegardes de la base de données</CardTitle>
               <CardDescription className="text-xs">Protégez vos données contre les pertes</CardDescription>
             </div>
           </div>

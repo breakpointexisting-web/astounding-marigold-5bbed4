@@ -26,7 +26,7 @@ import { InfractionDetailDialog } from "@/components/views/infraction-detail-dia
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -200,12 +200,11 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const canPay = role === "admin" || role === "comptable";
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Infractions"
-        description="Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements"
-        actions={canCreate ? <Button onClick={() => setShowForm(true)} className="w-full gap-2 sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined}
-      />
+    <PageShell
+      title="Infractions"
+      description="Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements"
+      actions={canCreate ? <Button onClick={() => setShowForm(true)} className="w-full gap-2 sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined}
+    >
 
       {/* KPI (données réelles de la base, via /api/dashboard) */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
@@ -365,7 +364,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           onNavigate={onNavigate}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -422,7 +421,7 @@ function InfractionCard({
         className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover"
         onClick={onClick}
       >
-        <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+        <div className="flex items-center gap-3 p-3">
           {/* Icône type */}
           <IconTile name={typeIcon} tone="neutral" />
 

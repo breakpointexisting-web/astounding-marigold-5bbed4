@@ -135,6 +135,8 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "header.open_search": { fr: "Ouvrir la recherche", ar: "فتح البحث" },
   "header.close_search": { fr: "Fermer la recherche", ar: "إغلاق البحث" },
   "header.search_label": { fr: "Recherche", ar: "البحث" },
+  "header.expand_sidebar": { fr: "Déplier le menu", ar: "توسيع القائمة" },
+  "header.collapse_sidebar": { fr: "Replier le menu", ar: "طي القائمة" },
 
   // Recherche globale de l'en-tête (menu déroulant de résultats)
   "search.group.vehicles": { fr: "Véhicules", ar: "المركبات" },

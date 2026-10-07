@@ -37,7 +37,7 @@ import { MAINTENANCE_STATUS, MAINTENANCE_TYPES } from "@/lib/constants";
 import { MaintenanceTypeChip } from "@/components/shared/badges";
 import { IconTile, type StatusTone } from "@/components/shared/icon-tile";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { EmptyState } from "@/components/shared/empty-state";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
@@ -435,7 +435,7 @@ function DetailSheet({
           </div>
         </SheetHeader>
 
-        <div className="space-y-5 p-5">
+        <div className="space-y-4 p-4">
           {/* Vehicle */}
           <div className="rounded-xl border border-slate-200 p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
@@ -651,7 +651,7 @@ function FilterContent({
     statusFilter !== "all" || typeFilter !== "all" || vehicleFilter !== "all" || search !== "";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* Search */}
       <div>
         <label className="h-eyebrow mb-2 block">Rechercher</label>
@@ -997,11 +997,9 @@ export function MaintenanceView() {
   /* ---- RENDER ---- */
 
   return (
-    <div className="space-y-5">
-      {/* ───────────────── HEADER ───────────────── */}
-      <PageHeader
-        title="Maintenance"
-        description="Planning et historique des interventions sur la flotte"
+    <PageShell
+      title="Maintenance"
+      description="Planning et historique des interventions sur la flotte"
         actions={
           <>
             <Button
@@ -1038,7 +1036,7 @@ export function MaintenanceView() {
             </Button>
           </>
         }
-      />
+    >
 
       {/* ───────────────── KPI ROW ───────────────── */}
 
@@ -1072,7 +1070,7 @@ export function MaintenanceView() {
       </div>
 
       {/* Mobile: horizontally scrollable KPI chips — sticky */}
-      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:hidden">
+      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 md:hidden">
         <KpiChip label="Planifiées" value={stats.scheduled} icon="clock" tone="info" />
         <KpiChip label="En cours" value={stats.inProgress} icon="maintenance" tone="warning" />
         <KpiChip label="Terminées" value={stats.completed} icon="success" tone="success" />
@@ -1080,11 +1078,11 @@ export function MaintenanceView() {
       </div>
 
       {/* ───────────────── 3-COLUMN LAYOUT (DESKTOP) ───────────────── */}
-      <div className="hidden gap-4 lg:flex">
+      <div className="hidden gap-3 lg:flex">
         {/* ─── Left Filter Sidebar [280px] ─── */}
         <div className="w-[280px] shrink-0">
-          <Card className="sticky top-4 p-5">
-            <div className="mb-4 flex items-center gap-2">
+          <Card className="sticky top-3 p-4">
+            <div className="mb-3 flex items-center gap-2">
               <AppIcon name="filter" size="sm" tone="neutral" />
               <h3 className="h-data-2 font-semibold">Filtres</h3>
             </div>
@@ -1417,7 +1415,7 @@ export function MaintenanceView() {
           }}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
