@@ -183,19 +183,19 @@ const STATUS_VISUALS: Record<string, {
   },
   completed: {
     label: "Terminée",
-    dot: "bg-slate-400",
-    badge: "border-slate-200 bg-slate-100 text-slate-600",
-    solid: "border-slate-600 bg-slate-600 text-white",
-    calendar: "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200",
-    bar: "bg-slate-400",
+    dot: "bg-stone-400",
+    badge: "border-stone-200/60 bg-stone-100 text-stone-600",
+    solid: "border-stone-600 bg-stone-600 text-white",
+    calendar: "border-stone-200/60 bg-stone-100 text-stone-700 hover:bg-stone-200",
+    bar: "bg-stone-400",
   },
   cancelled: {
     label: "Annulée",
-    dot: "bg-slate-400",
-    badge: "border-slate-200 bg-slate-100 text-slate-600",
-    solid: "border-slate-600 bg-slate-600 text-white",
-    calendar: "border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200",
-    bar: "bg-slate-400",
+    dot: "bg-stone-400",
+    badge: "border-stone-200/60 bg-stone-100 text-stone-600",
+    solid: "border-stone-600 bg-stone-600 text-white",
+    calendar: "border-stone-200/60 bg-stone-100 text-stone-700 hover:bg-stone-200",
+    bar: "bg-stone-400",
   },
   no_show: {
     label: "Absent",
@@ -290,15 +290,15 @@ function StatusFilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2",
+        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2",
         active
           ? visual.solid
-          : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50",
+          : "border-stone-200/60 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50",
       )}
     >
       <span className={cn("size-2 rounded-full", active ? (status === "pending" ? "bg-[#6b3b00]" : "bg-white/90") : visual.dot, status === "pending" && !active && "animate-pulse")} />
       <span>{visual.label}</span>
-      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", active ? "bg-black/10" : "bg-slate-100 text-slate-600")}>{count}</span>
+      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", active ? "bg-black/10" : "bg-stone-100 text-stone-600")}>{count}</span>
     </button>
   );
 }
@@ -344,9 +344,9 @@ function SortableHead({
 }) {
   return (
     <TableHead className={className} aria-sort={active ? (direction === "asc" ? "ascending" : "descending") : "none"}>
-      <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-left transition-colors hover:text-slate-900" aria-label={`Trier par ${label}`}>
+      <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-left transition-colors hover:text-stone-900" aria-label={`Trier par ${label}`}>
         {label}
-        <ArrowDownUp className={cn("size-3.5", active ? "text-slate-800" : "text-slate-300", active && direction === "asc" && "rotate-180")} />
+        <ArrowDownUp className={cn("size-3.5", active ? "text-stone-800" : "text-stone-300", active && direction === "asc" && "rotate-180")} />
       </button>
     </TableHead>
   );
@@ -358,10 +358,10 @@ function PeriodTimeline({ status, days }: { status: string; days: number }) {
   const visual = STATUS_VISUALS[status] || STATUS_VISUALS.completed;
   return (
     <div className="mt-2 flex items-center gap-2" aria-label={`Durée ${days} jours`}>
-      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-100">
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-stone-100">
         <div className={cn("h-full rounded-full", visual.bar)} style={{ width: `${width}%` }} />
       </div>
-      <span className="text-[10px] font-medium text-slate-400">{days}j</span>
+      <span className="text-[10px] font-medium text-stone-400">{days}j</span>
     </div>
   );
 }
@@ -424,7 +424,7 @@ function ReservationTable({
   if (loading) {
     return (
       <Card className="hidden overflow-hidden rounded-xl lg:block">
-        <div className="space-y-0 divide-y divide-slate-100">
+        <div className="space-y-0 divide-y divide-stone-100">
           {Array.from({ length: 7 }).map((_, i) => <div key={i} className="h-[74px] animate-pulse bg-white" />)}
         </div>
       </Card>
@@ -435,7 +435,7 @@ function ReservationTable({
     <Card className="hidden overflow-hidden rounded-xl lg:block">
       <Table containerClassName="max-h-[calc(100dvh_-_360px)] min-h-[320px] overflow-auto">
         <TableHeader className="sticky top-0 z-20 bg-white [&_tr]:bg-white [&_tr:hover]:bg-white">
-          <TableRow className="h-11 border-b border-slate-100 hover:bg-white">
+          <TableRow className="h-11 border-b border-stone-100 hover:bg-white">
             <SortableHead label="Véhicule" active={sortBy === "vehicle_asc" || sortBy === "vehicle_desc"} direction={sortBy === "vehicle_desc" ? "desc" : "asc"} onClick={() => requestSort("vehicle")} />
             <SortableHead label="Client" active={sortBy === "client_asc" || sortBy === "client_desc"} direction={sortBy === "client_desc" ? "desc" : "asc"} onClick={() => requestSort("client")} />
             <SortableHead label="Référence" active={sortBy === "reference_asc" || sortBy === "reference_desc"} direction={sortBy === "reference_desc" ? "desc" : "asc"} onClick={() => requestSort("reference")} />
@@ -462,37 +462,37 @@ function ReservationTable({
                     onOpen(r);
                   }
                 }}
-                className={cn("h-[76px] cursor-pointer border-b border-slate-100 bg-white outline-none hover:bg-slate-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-slate-400", pending && "border-l-4 border-l-[#F59E0B] bg-amber-50 hover:bg-amber-100/70")}
+                className={cn("h-[76px] cursor-pointer border-b border-stone-100 bg-white outline-none hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stone-400", pending && "border-l-4 border-l-[#F59E0B] bg-amber-50 hover:bg-amber-100/70")}
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                    <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-stone-100">
                       <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
                     </div>
                     <div className="min-w-0">
-                      <p className="max-w-40 truncate text-[13px] font-semibold text-slate-900">{r.vehicle.brand} {r.vehicle.model}</p>
-                      <p className="mt-1 font-mono text-[11px] tracking-wide text-slate-500">{r.vehicle.plate}</p>
+                      <p className="max-w-40 truncate text-[13px] font-semibold text-stone-900">{r.vehicle.brand} {r.vehicle.model}</p>
+                      <p className="mt-1 font-mono text-[11px] tracking-wide text-stone-500">{r.vehicle.plate}</p>
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="flex max-w-44 items-center gap-2 text-[13px] font-medium text-slate-700">
-                    <UserRound className="size-4 shrink-0 text-slate-400" />
+                  <div className="flex max-w-44 items-center gap-2 text-[13px] font-medium text-stone-700">
+                    <UserRound className="size-4 shrink-0 text-stone-400" />
                     <span className="truncate">{client}</span>
                   </div>
                 </TableCell>
-                <TableCell><span className="font-mono text-[11px] font-semibold tracking-wide text-slate-500">{r.reference}</span></TableCell>
+                <TableCell><span className="font-mono text-[11px] font-semibold tracking-wide text-stone-500">{r.reference}</span></TableCell>
                 <TableCell>
-                  <p className="text-xs font-medium text-slate-700">{formatDate(r.startDate)} <span className="text-slate-400">→</span> {formatDate(r.endDate)}</p>
+                  <p className="text-xs font-medium text-stone-700">{formatDate(r.startDate)} <span className="text-stone-400">→</span> {formatDate(r.endDate)}</p>
                   <PeriodTimeline status={r.status} days={reservationDays(r)} />
                 </TableCell>
                 <TableCell>
-                  <p className="whitespace-nowrap text-xs font-medium text-slate-700">{formatDate(r.createdAt)}</p>
-                  <p className="mt-1 whitespace-nowrap text-[10px] text-slate-400">{timeAgoLabel(r.createdAt)}</p>
+                  <p className="whitespace-nowrap text-xs font-medium text-stone-700">{formatDate(r.createdAt)}</p>
+                  <p className="mt-1 whitespace-nowrap text-[10px] text-stone-400">{timeAgoLabel(r.createdAt)}</p>
                 </TableCell>
                 <TableCell className="text-right">
-                  <p className="whitespace-nowrap text-sm font-bold tabular-nums text-slate-900">{formatMAD(r.totalTTC)}</p>
-                  <p className="mt-1 whitespace-nowrap text-[10px] text-slate-400">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+                  <p className="whitespace-nowrap text-sm font-bold tabular-nums text-stone-900">{formatMAD(r.totalTTC)}</p>
+                  <p className="mt-1 whitespace-nowrap text-[10px] text-stone-400">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
                 </TableCell>
                 <TableCell><StatusPill status={r.status} /></TableCell>
                 <TableCell>
@@ -509,7 +509,7 @@ function ReservationTable({
           })}
         </TableBody>
       </Table>
-      <div className="flex items-center justify-between border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+      <div className="flex items-center justify-between border-t border-stone-100 px-4 py-3 text-xs text-stone-500">
         <span>{reservations.length} réservation{reservations.length > 1 ? "s" : ""}</span>
         <span>Montants exprimés en MAD · TTC</span>
       </div>
@@ -551,39 +551,39 @@ function MobileReservationCard({
         onClick={() => { if (swipeOpen) setSwipeOpen(false); else onOpen(); }}
         onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
         onTouchEnd={(event) => handleSwipeEnd(event.changedTouches[0]?.clientX ?? 0)}
-        className={cn("relative z-10 cursor-pointer rounded-xl border border-slate-200 bg-white shadow-sm transition-transform duration-200", pending && "border-l-4 border-l-[#F59E0B] bg-amber-50", swipeOpen && pending && "-translate-x-28")}
+        className={cn("relative z-10 cursor-pointer rounded-xl border border-stone-200/60 bg-white shadow-sm transition-transform duration-200", pending && "border-l-4 border-l-[#F59E0B] bg-amber-50", swipeOpen && pending && "-translate-x-28")}
       >
         <CardContent className="p-3.5">
           <div className="flex gap-3">
-            <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+            <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-stone-100">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-[14px] font-bold leading-5 text-slate-900">{r.vehicle.brand} {r.vehicle.model}</p>
-                  <p className="mt-0.5 font-mono text-[10px] tracking-wide text-slate-500">{r.vehicle.plate}</p>
+                  <p className="truncate text-[14px] font-bold leading-5 text-stone-900">{r.vehicle.brand} {r.vehicle.model}</p>
+                  <p className="mt-0.5 font-mono text-[10px] tracking-wide text-stone-500">{r.vehicle.plate}</p>
                 </div>
                 <StatusPill status={r.status} className="mt-0.5 px-2 text-[10px]" />
               </div>
-              <p className="mt-2 flex min-w-0 items-center gap-1.5 truncate text-xs font-medium text-slate-700"><UserRound className="size-3.5 shrink-0 text-slate-400" /><span className="truncate">{client}</span></p>
-              <p className="mt-1 font-mono text-[10px] tracking-wide text-slate-400">{r.reference}</p>
+              <p className="mt-2 flex min-w-0 items-center gap-1.5 truncate text-xs font-medium text-stone-700"><UserRound className="size-3.5 shrink-0 text-stone-400" /><span className="truncate">{client}</span></p>
+              <p className="mt-1 font-mono text-[10px] tracking-wide text-stone-400">{r.reference}</p>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 text-xs text-slate-600">
-            <CalendarDays className="size-4 shrink-0 text-slate-400" />
-            <span className="min-w-0 truncate">{formatDate(r.startDate)} <span className="text-slate-400">→</span> {formatDate(r.endDate)}</span>
-            <span className="ml-auto shrink-0 rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">{reservationDays(r)}j</span>
+          <div className="mt-3 flex items-center gap-2 text-xs text-stone-600">
+            <CalendarDays className="size-4 shrink-0 text-stone-400" />
+            <span className="min-w-0 truncate">{formatDate(r.startDate)} <span className="text-stone-400">→</span> {formatDate(r.endDate)}</span>
+            <span className="ml-auto shrink-0 rounded-full bg-stone-100 px-2 py-1 text-[10px] font-semibold text-stone-600">{reservationDays(r)}j</span>
           </div>
-          <div className="mt-3 flex items-end justify-between gap-3 border-t border-slate-100/80 pt-3">
+          <div className="mt-3 flex items-end justify-between gap-3 border-t border-stone-100/80 pt-3">
             <div className="min-w-0">
-              <p className="truncate text-[10px] text-slate-400">{createdAtLabel(r.createdAt)}</p>
-              <p className="mt-0.5 text-[10px] text-slate-400">{timeAgoLabel(r.createdAt)}</p>
+              <p className="truncate text-[10px] text-stone-400">{createdAtLabel(r.createdAt)}</p>
+              <p className="mt-0.5 text-[10px] text-stone-400">{timeAgoLabel(r.createdAt)}</p>
             </div>
             <div className="shrink-0 text-right">
-              <p className="text-[10px] font-medium uppercase tracking-wide text-slate-400">Total TTC</p>
-              <p className="text-xl font-extrabold leading-6 tracking-tight tabular-nums text-slate-900">{formatMAD(r.totalTTC)}</p>
-              <p className="text-[10px] text-slate-400">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+              <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">Total TTC</p>
+              <p className="text-xl font-extrabold leading-6 tracking-tight tabular-nums text-stone-900">{formatMAD(r.totalTTC)}</p>
+              <p className="text-[10px] text-stone-400">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
             </div>
           </div>
           {pending && (
@@ -620,19 +620,19 @@ function CalendarMonthView({
 
   return (
     <Card className="hidden overflow-hidden rounded-xl lg:block">
-      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-stone-100 px-5 py-4">
         <div>
           <CardTitle className="text-sm font-bold">Calendrier des locations</CardTitle>
-          <p className="mt-1 text-xs text-slate-500">Les périodes sont colorées selon le statut de réservation.</p>
+          <p className="mt-1 text-xs text-stone-500">Les périodes sont colorées selon le statut de réservation.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="icon" aria-label="Mois précédent" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="size-4" /></Button>
-          <p className="min-w-36 text-center text-sm font-semibold text-slate-800">{titleCase(month.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }))}</p>
+          <p className="min-w-36 text-center text-sm font-semibold text-stone-800">{titleCase(month.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }))}</p>
           <Button type="button" variant="outline" size="icon" aria-label="Mois suivant" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4" /></Button>
         </div>
       </CardHeader>
-      <div className="grid grid-cols-7 border-b border-slate-100 bg-slate-50/80">
-        {weekdays.map((weekday) => <div key={weekday} className="px-3 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">{weekday}</div>)}
+      <div className="grid grid-cols-7 border-b border-stone-100 bg-stone-50/80">
+        {weekdays.map((weekday) => <div key={weekday} className="px-3 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">{weekday}</div>)}
       </div>
       <div>
         {Array.from({ length: weekCount }, (_, weekIndex) => {
@@ -655,15 +655,15 @@ function CalendarMonthView({
             segment.lane = lane;
           }
           return (
-            <div key={`${weekStart.toISOString()}-${weekIndex}`} className="relative border-b border-slate-100 last:border-b-0" style={{ paddingBottom: `${Math.max(segments.length ? laneEnds.length * 29 : 12, 14)}px` }}>
+            <div key={`${weekStart.toISOString()}-${weekIndex}`} className="relative border-b border-stone-100 last:border-b-0" style={{ paddingBottom: `${Math.max(segments.length ? laneEnds.length * 29 : 12, 14)}px` }}>
               <div className="grid grid-cols-7">
                 {weekDays.map((day) => {
                   const isCurrentMonth = day.getMonth() === month.getMonth();
                   const today = new Date();
                   const isToday = day.toDateString() === today.toDateString();
                   return (
-                    <div key={day.toISOString()} className={cn("h-[48px] border-r border-slate-100 px-2 py-1.5 last:border-r-0", !isCurrentMonth && "bg-slate-50/50")}>
-                      <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-xs font-medium", isToday ? "bg-slate-900 font-bold text-white" : isCurrentMonth ? "text-slate-700" : "text-slate-300")}>{day.getDate()}</span>
+                    <div key={day.toISOString()} className={cn("h-[48px] border-r border-stone-100 px-2 py-1.5 last:border-r-0", !isCurrentMonth && "bg-stone-50/50")}>
+                      <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-xs font-medium", isToday ? "bg-stone-900 font-bold text-white" : isCurrentMonth ? "text-stone-700" : "text-stone-300")}>{day.getDate()}</span>
                     </div>
                   );
                 })}
@@ -690,8 +690,8 @@ function CalendarMonthView({
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-slate-600"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-stone-100 px-5 py-3">
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-stone-600"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
       </div>
     </Card>
   );
@@ -717,18 +717,18 @@ function PlanningWeekView({
 
   return (
     <Card className="hidden overflow-hidden rounded-xl lg:block">
-      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-slate-100 px-5 py-4">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-stone-100 px-5 py-4">
         <div>
           <CardTitle className="text-sm font-bold">Planning de flotte</CardTitle>
-          <p className="mt-1 text-xs text-slate-500">Vue hebdomadaire · chaque ligne représente une réservation.</p>
+          <p className="mt-1 text-xs text-stone-500">Vue hebdomadaire · chaque ligne représente une réservation.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="icon" aria-label="Semaine précédente" onClick={() => onWeekChange(addDays(weekStart, -7))}><ChevronLeft className="size-4" /></Button>
-          <p className="min-w-36 text-center text-sm font-semibold text-slate-800">{periodLabel}</p>
+          <p className="min-w-36 text-center text-sm font-semibold text-stone-800">{periodLabel}</p>
           <Button type="button" variant="outline" size="icon" aria-label="Semaine suivante" onClick={() => onWeekChange(addDays(weekStart, 7))}><ChevronRight className="size-4" /></Button>
           <Popover>
             <PopoverTrigger asChild><Button type="button" variant="outline" size="icon" aria-label="Choisir une date"><CalendarDays className="size-4" /></Button></PopoverTrigger>
-            <PopoverContent align="end" className="w-auto border-slate-200 bg-white p-2">
+            <PopoverContent align="end" className="w-auto border-stone-200/60 bg-white p-2">
               <Calendar mode="single" selected={weekDate} onSelect={(date) => date && onWeekChange(date)} />
             </PopoverContent>
           </Popover>
@@ -736,9 +736,9 @@ function PlanningWeekView({
       </CardHeader>
       <div className="overflow-x-auto">
         <div className="min-w-[1020px]">
-          <div className="grid grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-slate-100 bg-slate-50/80">
-            <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-500">Véhicule · réservation</div>
-            {days.map((day) => <div key={day.toISOString()} className="border-l border-slate-100 px-2 py-2 text-center"><p className="text-[10px] font-semibold uppercase text-slate-500">{day.toLocaleDateString("fr-FR", { weekday: "short" })}</p><p className="mt-0.5 text-xs font-bold text-slate-800">{day.getDate()} {day.toLocaleDateString("fr-FR", { month: "short" })}</p></div>)}
+          <div className="grid grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-stone-100 bg-stone-50/80">
+            <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">Véhicule · réservation</div>
+            {days.map((day) => <div key={day.toISOString()} className="border-l border-stone-100 px-2 py-2 text-center"><p className="text-[10px] font-semibold uppercase text-stone-500">{day.toLocaleDateString("fr-FR", { weekday: "short" })}</p><p className="mt-0.5 text-xs font-bold text-stone-800">{day.getDate()} {day.toLocaleDateString("fr-FR", { month: "short" })}</p></div>)}
           </div>
           {rows.length ? rows.map((r) => {
             const start = Math.max(0, dateDiffInDays(days[0], localDate(r.startDate)));
@@ -748,12 +748,12 @@ function PlanningWeekView({
             const spanRatio = span / 7;
             const visual = STATUS_VISUALS[r.status] || STATUS_VISUALS.completed;
             return (
-              <div key={r.id} className="relative grid min-h-[64px] grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-slate-100 last:border-b-0">
+              <div key={r.id} className="relative grid min-h-[64px] grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-stone-100 last:border-b-0">
                 <div className="z-[1] flex min-w-0 items-center gap-2.5 bg-white px-3 py-2">
-                  <div className="size-9 shrink-0 overflow-hidden rounded-md bg-slate-100"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /></div>
-                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-slate-800">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-[10px] text-slate-400">{r.reference}</p></div>
+                  <div className="size-9 shrink-0 overflow-hidden rounded-md bg-stone-100"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /></div>
+                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-stone-800">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-[10px] text-stone-400">{r.reference}</p></div>
                 </div>
-                {days.map((day) => <div key={day.toISOString()} className="border-l border-slate-100 bg-white" />)}
+                {days.map((day) => <div key={day.toISOString()} className="border-l border-stone-100 bg-white" />)}
                 <button
                   type="button"
                   onClick={() => onOpen(r)}
@@ -770,12 +770,12 @@ function PlanningWeekView({
               </div>
             );
           }) : (
-            <div className="px-5 py-14 text-center text-sm text-slate-500">Aucune location planifiée sur cette semaine.</div>
+            <div className="px-5 py-14 text-center text-sm text-stone-500">Aucune location planifiée sur cette semaine.</div>
           )}
         </div>
       </div>
-      <div className="flex items-center gap-5 border-t border-slate-100 px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-slate-600"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
+      <div className="flex items-center gap-5 border-t border-stone-100 px-5 py-3">
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-stone-600"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
       </div>
     </Card>
   );
@@ -783,10 +783,10 @@ function PlanningWeekView({
 
 function ReservationEmptyState({ onReset }: { onReset: () => void }) {
   return (
-    <Card className="rounded-xl border-dashed border-slate-300 bg-white py-12 text-center shadow-sm">
-      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><Search className="size-5" /></div>
-      <h3 className="mt-4 text-sm font-bold text-slate-900">Aucune réservation trouvée</h3>
-      <p className="mx-auto mt-1 max-w-sm text-sm text-slate-500">Modifiez vos filtres ou votre recherche pour afficher les réservations correspondantes.</p>
+    <Card className="rounded-xl border-dashed border-stone-300 bg-white py-12 text-center shadow-sm">
+      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-stone-100 text-stone-500"><Search className="size-5" /></div>
+      <h3 className="mt-4 text-sm font-bold text-stone-900">Aucune réservation trouvée</h3>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-stone-500">Modifiez vos filtres ou votre recherche pour afficher les réservations correspondantes.</p>
       <Button type="button" variant="outline" className="mt-5" onClick={onReset}>Effacer les filtres</Button>
     </Card>
   );
@@ -941,16 +941,16 @@ export function ReservationsView({
 
   return (
     <PageShell
-      className="reservations-ui -m-3 min-h-full bg-[#F8FAFC] p-3 pb-8 text-slate-900 lg:pb-3"
-      title={<span className="text-slate-950">Réservations</span>}
-      description={<span className="text-slate-500">{headerSubtitle}</span>}
+      className="reservations-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-8 text-stone-900 lg:pb-3"
+      title={<span className="text-stone-950">Réservations</span>}
+      description={<span className="text-stone-500">{headerSubtitle}</span>}
       actions={<Button onClick={() => openForm()} className="hidden h-9 gap-2 rounded-lg bg-[#C41230] px-3 text-xs font-semibold text-white shadow-sm hover:bg-[#a40f27] lg:inline-flex">
         <Plus className="size-4" /> Nouvelle réservation
       </Button>}
     >
 
       {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
-      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-slate-200/70 bg-[#F8FAFC]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-stone-200/60 bg-[#F9F8F6]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
         {pendingCount > 0 && (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-950 shadow-sm">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -973,49 +973,49 @@ export function ReservationsView({
             <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />
           ))}
         </div>
-        <div className="ms-auto flex shrink-0 items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
+        <div className="ms-auto flex shrink-0 items-center gap-3 rounded-xl border border-stone-200/60 bg-white px-4 py-2.5 shadow-sm">
           <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Wallet className="size-[18px]" /></span>
-          <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">Total CA</p><p className="text-sm font-extrabold tabular-nums text-slate-900">{formatMAD(totalRevenue)}</p></div>
+          <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400">Total CA</p><p className="text-sm font-extrabold tabular-nums text-stone-900">{formatMAD(totalRevenue)}</p></div>
         </div>
       </div>
 
       {/* Outils de recherche / affichage. */}
-      <div className="hidden items-center gap-3 rounded-xl border border-slate-200 bg-white p-2 shadow-sm lg:flex lg:flex-wrap xl:flex-nowrap">
+      <div className="hidden items-center gap-3 rounded-xl border border-stone-200/60 bg-white p-2 shadow-sm lg:flex lg:flex-wrap xl:flex-nowrap">
         <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
-          <TabsList className="h-10 rounded-lg bg-slate-100 p-1">
+          <TabsList className="h-10 rounded-lg bg-stone-100 p-1">
             <TabsTrigger value="list" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm"><List className="size-3.5" />Liste</TabsTrigger>
             <TabsTrigger value="calendar" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
             <TabsTrigger value="planning" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="relative min-w-[9rem] flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-slate-50 pl-9 shadow-none placeholder:text-slate-400 focus-visible:ring-1 focus-visible:ring-slate-300" />
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-stone-50 pl-9 shadow-none placeholder:text-stone-400 focus-visible:ring-1 focus-visible:ring-stone-300" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="h-10 w-40 shrink-0 border-slate-200 bg-white text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+          <SelectTrigger className="h-10 w-40 shrink-0 border-stone-200/60 bg-white text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous les statuts</SelectItem>
             {Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-          <SelectTrigger className="h-10 w-48 shrink-0 border-slate-200 bg-white text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="mr-1 size-3.5 text-slate-400" /><span className="text-slate-500">Trier :</span><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-10 w-48 shrink-0 border-stone-200/60 bg-white text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="mr-1 size-3.5 text-stone-400" /><span className="text-stone-500">Trier :</span><SelectValue /></SelectTrigger>
           <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>Trier : {value.label}</SelectItem>)}</SelectContent>
         </Select>
       </div>
 
       <div className="flex gap-2 lg:hidden">
         <div className="relative min-w-0 flex-1">
-          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher une réservation…" className="h-11 rounded-xl border-slate-200 bg-white pl-9 shadow-sm placeholder:text-slate-400" />
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher une réservation…" className="h-11 rounded-xl border-stone-200/60 bg-white pl-9 shadow-sm placeholder:text-stone-400" />
         </div>
-        <Button type="button" variant="outline" size="icon" aria-label="Ouvrir les filtres" onClick={() => setFiltersOpen(true)} className="size-11 shrink-0 rounded-xl border-slate-200 bg-white shadow-sm"><SlidersHorizontal className="size-4" /><span className="sr-only">Filtres</span></Button>
+        <Button type="button" variant="outline" size="icon" aria-label="Ouvrir les filtres" onClick={() => setFiltersOpen(true)} className="size-11 shrink-0 rounded-xl border-stone-200/60 bg-white shadow-sm"><SlidersHorizontal className="size-4" /><span className="sr-only">Filtres</span></Button>
       </div>
 
-      <div className="grid grid-cols-4 gap-1 rounded-xl bg-slate-100 p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
+      <div className="grid grid-cols-4 gap-1 rounded-xl bg-stone-100 p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
         {SEGMENTS.map((segment) => (
-          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(statusFilter === segment.key ? "all" : segment.key)} className={cn("min-h-10 rounded-lg px-1 text-[10px] font-semibold transition-colors sm:text-xs", statusFilter === segment.key ? "bg-white text-slate-900 shadow-sm" : "text-slate-500 hover:text-slate-800")}>{segment.label}</button>
+          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(statusFilter === segment.key ? "all" : segment.key)} className={cn("min-h-10 rounded-lg px-1 text-[10px] font-semibold transition-colors sm:text-xs", statusFilter === segment.key ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800")}>{segment.label}</button>
         ))}
       </div>
 
@@ -1040,8 +1040,8 @@ export function ReservationsView({
                 ].filter((group) => group.rows.length > 0).map((group) => (
                   <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
                     <div className="mb-2 flex items-center justify-between px-0.5">
-                      <h2 id={`reservation-group-${group.key}`} className="text-[10px] font-extrabold tracking-[0.14em] text-slate-500">{group.label}</h2>
-                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tabular-nums text-slate-500">{group.rows.length}</span>
+                      <h2 id={`reservation-group-${group.key}`} className="text-[10px] font-extrabold tracking-[0.14em] text-stone-500">{group.label}</h2>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tabular-nums text-stone-500">{group.rows.length}</span>
                     </div>
                     <div className="space-y-3">
                       {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
@@ -1057,31 +1057,31 @@ export function ReservationsView({
       )}
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <SheetContent side="bottom" className="max-h-[88vh] rounded-t-2xl border-t border-slate-200 bg-white p-0">
-          <SheetHeader className="border-b border-slate-100 px-5 py-4 text-left">
-            <SheetTitle className="text-sm font-bold text-slate-900">Filtres des réservations</SheetTitle>
-            <SheetDescription className="text-xs text-slate-500">Affinez la liste par statut et par ordre d'affichage.</SheetDescription>
+        <SheetContent side="bottom" className="max-h-[88vh] rounded-t-2xl border-t border-stone-200/60 bg-white p-0">
+          <SheetHeader className="border-b border-stone-100 px-5 py-4 text-left">
+            <SheetTitle className="text-sm font-bold text-stone-900">Filtres des réservations</SheetTitle>
+            <SheetDescription className="text-xs text-stone-500">Affinez la liste par statut et par ordre d'affichage.</SheetDescription>
           </SheetHeader>
           <div className="space-y-4 overflow-y-auto px-4 py-4">
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-slate-700">Statut</Label>
+              <Label className="text-xs font-semibold text-stone-700">Statut</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="h-11 w-full border-slate-200 bg-white"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+                <SelectTrigger className="h-11 w-full border-stone-200/60 bg-white"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
                 <SelectContent><SelectItem value="all">Tous les statuts</SelectItem>{Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-slate-700">Trier par</Label>
+              <Label className="text-xs font-semibold text-stone-700">Trier par</Label>
               <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-                <SelectTrigger className="h-11 w-full border-slate-200 bg-white"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="h-11 w-full border-stone-200/60 bg-white"><SelectValue /></SelectTrigger>
                 <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
-          <SheetFooter className="border-t border-slate-100 bg-white px-5 py-4">
+          <SheetFooter className="border-t border-stone-100 bg-white px-5 py-4">
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" className="h-11" onClick={clearFilters}>Effacer</Button>
-              <Button type="button" className="h-11 bg-slate-900 text-white hover:bg-slate-800" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
+              <Button type="button" className="h-11 bg-stone-900 text-white hover:bg-stone-800" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
             </div>
           </SheetFooter>
         </SheetContent>
@@ -1134,14 +1134,14 @@ function ReservationStatusTimeline({ status }: { status: string }) {
   const cancelled = status === "cancelled" || status === "no_show";
 
   if (cancelled) {
-    return <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs font-semibold text-slate-600"><CircleX className="size-4 text-slate-400" />Réservation {STATUS_VISUALS[status]?.label.toLocaleLowerCase("fr-FR") || "clôturée"}</div>;
+    return <div className="flex items-center gap-2 rounded-xl border border-stone-200/60 bg-stone-50 px-4 py-3 text-xs font-semibold text-stone-600"><CircleX className="size-4 text-stone-400" />Réservation {STATUS_VISUALS[status]?.label.toLocaleLowerCase("fr-FR") || "clôturée"}</div>;
   }
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white px-4 py-4">
+    <div className="rounded-xl border border-stone-200/60 bg-white px-4 py-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-xs font-bold text-slate-800">Suivi de la réservation</p>
-        <span className="text-[10px] font-medium text-slate-400">Étape {Math.max(1, currentIndex + 1)} sur 4</span>
+        <p className="text-xs font-bold text-stone-800">Suivi de la réservation</p>
+        <span className="text-[10px] font-medium text-stone-400">Étape {Math.max(1, currentIndex + 1)} sur 4</span>
       </div>
       <div className="grid grid-cols-4 gap-1">
         {steps.map((step, index) => {
@@ -1149,11 +1149,11 @@ function ReservationStatusTimeline({ status }: { status: string }) {
           const current = index === currentIndex;
           return (
             <div key={step.key} className="relative flex min-w-0 flex-col items-center gap-2 text-center">
-              {index < steps.length - 1 && <span className={cn("absolute left-1/2 top-3 h-0.5 w-full", index < currentIndex ? "bg-emerald-400" : "bg-slate-100")} />}
-              <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-white", done ? "border-emerald-500 bg-emerald-500 text-white" : current ? "border-amber-500 text-amber-700" : "border-slate-200 text-slate-300")}>
-                {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-amber-500" : "bg-slate-200")} />}
+              {index < steps.length - 1 && <span className={cn("absolute left-1/2 top-3 h-0.5 w-full", index < currentIndex ? "bg-emerald-400" : "bg-stone-100")} />}
+              <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-white", done ? "border-emerald-500 bg-emerald-500 text-white" : current ? "border-amber-500 text-amber-700" : "border-stone-200/60 text-stone-300")}>
+                {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-amber-500" : "bg-stone-200")} />}
               </span>
-              <span className={cn("max-w-full truncate text-[9px] font-semibold sm:text-[10px]", current ? "text-slate-900" : done ? "text-emerald-700" : "text-slate-400")}>{step.label}</span>
+              <span className={cn("max-w-full truncate text-[9px] font-semibold sm:text-[10px]", current ? "text-stone-900" : done ? "text-emerald-700" : "text-stone-400")}>{step.label}</span>
             </div>
           );
         })}
@@ -1242,13 +1242,13 @@ function ReservationDetailDialog({
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-l border-slate-200 bg-white p-0 scrollbar-thin sm:max-w-[620px]">
-        <SheetHeader className="border-b border-slate-100 px-5 py-4 pr-14 text-left">
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-l border-stone-200/60 bg-white p-0 scrollbar-thin sm:max-w-[620px]">
+        <SheetHeader className="border-b border-stone-100 px-5 py-4 pr-14 text-left">
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">
-              <SheetTitle className="truncate text-xl font-bold text-slate-950">Réservation</SheetTitle>
-              <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
-                <span className="font-mono font-semibold text-slate-700">{r.reference}</span>
+              <SheetTitle className="truncate text-xl font-bold text-stone-950">Réservation</SheetTitle>
+              <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500">
+                <span className="font-mono font-semibold text-stone-700">{r.reference}</span>
                 <span aria-hidden="true">·</span>
                 <span>{createdAtLabel(r.createdAt)}</span>
               </SheetDescription>
@@ -1258,10 +1258,10 @@ function ReservationDetailDialog({
         </SheetHeader>
 
         <div className="space-y-4 px-5 py-5">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
-            <div className="relative h-48 overflow-hidden bg-gradient-to-br from-slate-100 to-slate-200 sm:h-56">
-              <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-slate-400" />} />
-              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/5 to-transparent" />
+          <div className="overflow-hidden rounded-xl border border-stone-200/60 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <div className="relative h-48 overflow-hidden bg-gradient-to-br from-stone-100 to-stone-200 sm:h-56">
+              <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-stone-400" />} />
+              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/5 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
                 <div className="min-w-0">
                   <p className="truncate text-xl font-bold tracking-tight">{r.vehicle.brand} {r.vehicle.model}</p>
@@ -1271,26 +1271,26 @@ function ReservationDetailDialog({
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
-              <span className="text-xs font-medium text-slate-500">{r.vehicle.category.name} · {fuelLabel(r.vehicle.fuelType)}</span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600"><CarFront className="size-3.5" /> {formatNumber(r.vehicle.mileage)} km</span>
+              <span className="text-xs font-medium text-stone-500">{r.vehicle.category.name} · {fuelLabel(r.vehicle.fuelType)}</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600"><CarFront className="size-3.5" /> {formatNumber(r.vehicle.mileage)} km</span>
             </div>
           </div>
 
           <ReservationStatusTimeline status={r.status} />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Card className="rounded-xl border-slate-200 p-4 shadow-none">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400"><UserRound className="size-3.5" /> Client</div>
-              <p className="mt-2 truncate text-sm font-bold text-slate-900">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
-              <a href={`tel:${r.client.phone}`} className="mt-1.5 flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900"><Phone className="size-3.5" />{r.client.phone}</a>
-              {r.client.email && <a href={`mailto:${r.client.email}`} className="mt-1 flex items-center gap-1.5 truncate text-xs text-slate-500 hover:text-slate-800"><Mail className="size-3.5 shrink-0" /><span className="truncate">{r.client.email}</span></a>}
-              {r.client.cin && <p className="mt-1.5 font-mono text-[10px] text-slate-400">CIN · {r.client.cin}</p>}
+            <Card className="rounded-xl border-stone-200/60 p-4 shadow-none">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400"><UserRound className="size-3.5" /> Client</div>
+              <p className="mt-2 truncate text-sm font-bold text-stone-900">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
+              <a href={`tel:${r.client.phone}`} className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-600 hover:text-stone-900"><Phone className="size-3.5" />{r.client.phone}</a>
+              {r.client.email && <a href={`mailto:${r.client.email}`} className="mt-1 flex items-center gap-1.5 truncate text-xs text-stone-500 hover:text-stone-800"><Mail className="size-3.5 shrink-0" /><span className="truncate">{r.client.email}</span></a>}
+              {r.client.cin && <p className="mt-1.5 font-mono text-[10px] text-stone-400">CIN · {r.client.cin}</p>}
             </Card>
-            <Card className="rounded-xl border-slate-200 p-4 shadow-none">
-              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400"><CalendarDays className="size-3.5" /> Période de location</div>
-              <p className="mt-2 text-sm font-bold text-slate-900">{formatDate(r.startDate)} → {formatDate(r.endDate)}</p>
-              <p className="mt-1 text-xs text-slate-500">{formatDateTime(r.startDate)} au {formatDateTime(r.endDate)}</p>
-              <span className="mt-2 inline-flex rounded-full bg-slate-100 px-2 py-1 text-[10px] font-semibold text-slate-600">{reservationDays(r)} jours</span>
+            <Card className="rounded-xl border-stone-200/60 p-4 shadow-none">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400"><CalendarDays className="size-3.5" /> Période de location</div>
+              <p className="mt-2 text-sm font-bold text-stone-900">{formatDate(r.startDate)} → {formatDate(r.endDate)}</p>
+              <p className="mt-1 text-xs text-stone-500">{formatDateTime(r.startDate)} au {formatDateTime(r.endDate)}</p>
+              <span className="mt-2 inline-flex rounded-full bg-stone-100 px-2 py-1 text-[10px] font-semibold text-stone-600">{reservationDays(r)} jours</span>
             </Card>
           </div>
 
@@ -1653,7 +1653,7 @@ function ReservationDetailDialog({
           <TasrihPreDeclarationPanel reservationId={r.id} />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <AppIcon name="delete" size="sm" /> Supprimer
           </Button>
@@ -1662,7 +1662,7 @@ function ReservationDetailDialog({
           </Button>
         </div>
       </div>
-      <SheetFooter className="sticky bottom-0 z-10 border-t border-slate-200 bg-white/95 px-5 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] backdrop-blur">
+      <SheetFooter className="sticky bottom-0 z-10 border-t border-stone-200/60 bg-white/95 px-5 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] backdrop-blur">
         {r.status === "pending" ? (
           <div className="grid grid-cols-[0.8fr_1.5fr] gap-2">
             <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />Annuler</Button>
@@ -1676,7 +1676,7 @@ function ReservationDetailDialog({
             ) : r.status === "active" ? (
               <Button type="button" className="h-11 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
             ) : (
-              <Button type="button" className="h-11 gap-1.5 bg-slate-900 text-white hover:bg-slate-800" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-stone-900 text-white hover:bg-stone-800" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
             )}
           </div>
         )}

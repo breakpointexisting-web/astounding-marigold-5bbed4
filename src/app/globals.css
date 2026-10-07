@@ -6,18 +6,25 @@
 /* ============================================================
    AHMED RED CARS — SYSTÈME VISUEL PROPRIÉTAIRE
    ------------------------------------------------------------
-   Direction artistique : « Premium bright automotive SaaS ».
-   Gris perle comme base, surfaces secondaires très claires, graphite
-   pour la structure et la typographie, rouge automotive comme signature
-   rare, couleurs sémantiques et data nettes et modernes.
+   Direction artistique : « Premium chaleureux automotive SaaS ».
+   Le thème clair ne contient AUCUN gris froid : toute la neutralité
+   descend de l'échelle PIERRE (stone) de Tailwind — un blanc cassé
+   chaud en fond, des surfaces blanches ourlées d'un filet stone à 60 %,
+   une ombre de contact très basse, et une typographie stone du titre
+   (900) au libellé de colonne (400 en majuscules).
+   Sur ce fond chaud, le rouge de marque (`--brand`) et les barres de
+   réservation orange sont les SEULES couleurs saturées : plus aucun
+   gris bleuté ne vient les refroidir.
 
    Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND          `--paper`        (#F1F5F9) → fond général
+   1. FOND          `--paper`        (#F9F8F6) → fond général, blanc cassé chaud
    2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
-   3. SECONDAIRE    `--paper-deep`   (#F8F7FA) → champs, zones secondaires
-   4. BORDURE       `--border`       (#DDDCE1) → séparateurs et contours
-   5. TEXTE         `--ink`          (#17171A) → titres et données clés
-   6. MARQUE        `--brand`        (#B5122B) → CTA, actif, identité seulement
+   3. SECONDAIRE    `--paper-deep`   (#F5F5F4) → champs, zones secondaires
+   4. BORDURE       `--border`       (#E7E5E4) → séparateurs et contours
+                                                (écrits `border-stone-200/60`)
+   5. GRILLE        `--neutral-200`  (#F5F5F4) → grilles internes calendrier/table
+   6. TEXTE         `--ink`          (#1C1917) → titres et données clés
+   7. MARQUE        `--brand`        (#B5122B) → CTA, actif, identité seulement
 
    Principes fonctionnels :
    - Le rouge de marque ne véhicule jamais un statut d'erreur.
@@ -284,30 +291,33 @@
   /* ════════════════════════════════════════════════════════════
      1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
      ------------------------------------------------------------
+     Échelle CHAUDE, alignée sur les pierres (stone) de Tailwind :
+     aucune composante bleutée, tout est légèrement ocré (R > G > B).
+     C'est elle qui donne le rendu « premium chaleureux » (Apple /
+     Airbnb / Stripe) et empêche l'écran de paraître clinique.
      Deux zones distinctes :
-     • Chrome (100–400) : gris QUASI-BLANCS neutres, référence Apple —
-       canevas slate-100 #f1f5f9, filets #e4e4e7. À cette luminosité la nuance est
-       imperceptible en tant que « gris » : le fond lit comme un blanc
-       doux, et les cartes #ffffff se détachent par leur filet + ombre
-       (technique apple.com), jamais par un fond assombri.
-     • Texte (500–900) : gris ardoise teintés marine, sur le modèle
-       Stripe — titres Deep Navy #061b31, Label #273951, Body slate
-       #64748d, jamais de noir pur. Le niveau 600 reste AA (≥ 4,5:1)
-       sur le blanc ET sur le canevas. La hiérarchie continue d'être
-       portée par cinq tokens sémantiques (`--text-title` à
+     • Chrome (100–400) : blancs cassés chauds — canevas #f9f8f6,
+       grilles internes stone-100 #f5f5f4, contours stone-200 #e7e5e4.
+       Les cartes #ffffff se détachent par leur filet doux + une ombre
+       très basse (rgba(16,24,40,.04)), jamais par un fond assombri.
+     • Texte (500–900) : pierres chaudes — titres stone-900 #1c1917,
+       body stone-700 #44403c, sous-titres stone-500 #78716c, jamais
+       de noir pur. Le niveau 600 (stone-500) reste AA (4,5:1) sur le
+       blanc ET sur le canevas. La hiérarchie continue d'être portée
+       par cinq tokens sémantiques (`--text-title` à
        `--text-disabled`) plutôt que par des utilitaires de gris
        écrits dans les composants.
      ════════════════════════════════════════════════════════════ */
-  --neutral-50:  #ffffff; /* surface pure — cartes */
-  --neutral-100: #f5f5f7; /* palier de neutre quasi-blanc */
-  --neutral-200: #ececee; /* séparateurs */
-  --neutral-300: #e4e4e7; /* bordures de surface — filet neutre */
-  --neutral-400: #d7d7db; /* bordures de champs */
-  --neutral-500: #8794a8; /* référence atténuée de la palette */
-  --neutral-600: #5f6f88; /* texte atténué AA sur blanc, page et survol */
-  --neutral-700: #42536b; /* sous-titres, libellés */
-  --neutral-800: #273951; /* texte courant — Label Stripe */
-  --neutral-900: #061b31; /* titres, chiffres clés — Deep Navy Stripe — jamais #000 */
+  --neutral-50:  #ffffff; /* surface pure — cartes, en-tête, barre latérale */
+  --neutral-100: #F9F8F6; /* canevas — blanc cassé chaud (stone-50 étendu) */
+  --neutral-200: #f5f5f4; /* grilles internes, séparateurs — stone-100 */
+  --neutral-300: #e7e5e4; /* contours de surface — stone-200 */
+  --neutral-400: #d6d3d1; /* contours de champs — stone-300 */
+  --neutral-500: #a8a29e; /* stone-400 — icônes discrètes, texte désactivé */
+  --neutral-600: #78716c; /* stone-500 — texte atténué AA (4,5:1) partout */
+  --neutral-700: #57534e; /* stone-600 — sous-titres, libellés */
+  --neutral-800: #44403c; /* stone-700 — texte courant, données */
+  --neutral-900: #1c1917; /* stone-900 — titres, chiffres clés — jamais #000 */
 
   /* ════════════════════════════════════════════════════════════
      2. MARQUE — 5 nuances issues du rouge du site public #AD302C
@@ -322,13 +332,13 @@
   --brand-text:   #981024; /* texte et icônes de marque */
 
   /* ════════════════════════════════════════════════════════════
-     3. TEXTE — 5 niveaux de hiérarchie
+     3. TEXTE — 5 niveaux de hiérarchie (pierres chaudes)
      ════════════════════════════════════════════════════════════ */
-  --text-title:    var(--neutral-900); /* titres de page et de carte */
-  --text-subtitle: var(--neutral-700); /* sous-titres, libellés de section */
-  --text-body:     var(--neutral-800); /* texte courant, données */
-  --text-faint:    var(--neutral-600); /* métadonnées, aides, horodatages */
-  --text-disabled: var(--neutral-400); /* champs et actions inactifs */
+  --text-title:    var(--neutral-900); /* titres — stone-900 */
+  --text-subtitle: var(--neutral-600); /* sous-titres, libellés — stone-500 */
+  --text-body:     var(--neutral-800); /* texte courant, données — stone-700 */
+  --text-faint:    var(--neutral-600); /* métadonnées, aides — stone-500 (AA) */
+  --text-disabled: var(--neutral-500); /* champs et actions inactifs — stone-400 */
 
   /* Typographie — alias historiques branchés sur l'échelle ci-dessus */
   --ink: var(--neutral-900);     /* niveau 1 : titres, chiffres, texte principal */
@@ -353,19 +363,19 @@
      field < canvas < hover < card < sheet(=blanc).
      Aucune valeur de TEXTE ne change : les contrastes AA sont
      conservés (cf. qa/ notes du rapport). */
-  --paper: #f1f5f9;               /* canevas — fond général slate-100 */
+  --paper: #F9F8F6;               /* canevas — blanc cassé CHAUD (stone-50 étendu) */
   --paper-raised: #ffffff;        /* feuille + surfaces surélevées */
-  --paper-deep: #eff1f6;          /* surface des champs (creusée) */
-  --surface-hover: #dfe4ec;       /* survol listes/tableaux */
-  --separator: #e6eaf0;           /* filet résiduel (fallback contrastes) */
+  --paper-deep: #f5f5f4;          /* surface des champs (creusée) — stone-100 */
+  --surface-hover: #efeeea;       /* survol listes/tableaux — pierre chaude */
+  --separator: #e7e5e4;           /* filet résiduel (fallback contrastes) — stone-200 */
   --form-background: var(--paper-deep);
-  --form-border: #d7d7db;
+  --form-border: #d6d3d1;
 
   /* --- Paliers de surface canoniques (vocabulaire du design system) --- */
   --surface-canvas: var(--paper);
   --surface-sheet: #ffffff;
   --surface-card: #ffffff;
-  --surface-card-hover: #eaeef3;
+  --surface-card-hover: #efeeea; /* survol / pression — un cran sous le champ */
   --surface-field: var(--paper-deep);
   --surface-overlay: #ffffff;
   /* État sélectionné / actif : accent de marque à 14 % sur son parent.
@@ -412,10 +422,11 @@
   --accent-foreground: var(--ink);
 
   /* Lignes — bordures de surfaces, séparateurs et champs.
-     Valeur = filet neutre #e4e4e7 (échelle gray shadcn/Radix) : c'est
-     LUI qui détache les cartes du canvas quasi-blanc, avec l'ombre
-     --elevation-* — jamais un fond assombri (principe apple.com). */
-  --border: #e4e4e7;
+     Valeur = filet pierre stone-200 #e7e5e4 (les composants l'écrivent
+     `border-stone-200/60`, plus doux encore) : c'est LUI qui détache les
+     cartes du canevas chaud, avec l'ombre --elevation-* — jamais un fond
+     assombri (principe apple.com). Grilles internes : stone-100 #f5f5f4. */
+  --border: #e7e5e4;
   --input: var(--form-border);
   --ring: var(--brand);
 
@@ -522,7 +533,7 @@
   --chart-3: #16a34a; /* vert data */
   --chart-4: var(--accent-amber); /* ambre data */
   --chart-5: #8b5cf6; /* violet */
-  --chart-6: #94a3b8; /* ardoise */
+  --chart-6: #a8a29e; /* pierre — 6e série data, jamais bleutée */
   --chart-positive: var(--success-strong);
   --chart-negative: var(--destructive);
   --chart-dashboard-primary: var(--brand);
@@ -558,49 +569,47 @@
   --whatsapp-deep: #128c7e;
 
   /* Élévations nommées — remplacent les box-shadow rgba() en dur.
-     Popover : recette « Elevated » de Stripe (docs/design/stripe.md §6) —
-     couche lointaine large et teintée + couche proche courte, offsets
-     négatifs pour une élévation verticale contrôlée ; l'encre navy
-     (ex-navy #061b31) joue le rôle du bleu #32325d de Stripe : une
-     profondeur chromatique, jamais d'ombre grise neutre. */
-  --shadow-input: 0 1px 2px color-mix(in srgb, var(--ink) 3%, transparent);
-  --shadow-tab: 0 1px 2px color-mix(in srgb, var(--ink) 6%, transparent);
+     Recette de contact « flottant doux » : `0 1px 2px rgba(16,24,40,.04)`
+     pour les surfaces au repos (cartes, en-tête, barres latérales), puis
+     portée élargie et opacité légèrement supérieure pour le survol et les
+     surfaces flottantes. Aucune ombre grise neutre, aucun noir pur. */
+  --shadow-input: 0 1px 2px 0 rgba(16, 24, 40, 0.04);
+  --shadow-tab: 0 1px 2px 0 rgba(16, 24, 40, 0.06);
   /* Feuille centrale : ombre très diffuse et peu opaque, thème clair
      uniquement (en sombre, seul l'écart de ton sépare la feuille). */
-  --elevation-sheet: 0 18px 40px -28px color-mix(in srgb, var(--ink) 22%, transparent);
+  --elevation-sheet: 0 18px 40px -28px color-mix(in srgb, var(--ink) 14%, transparent);
 
   /* Grille et axes des graphiques (exception autorisée) : ≈ 7 % de
      contraste — une indication de lecture, jamais un filet de structure. */
   --chart-grid: color-mix(in srgb, var(--ink) 8%, transparent);
+  /* Surfaces flottantes (menus, infobulles, dialogues) — même famille de
+     teinte que les élévations, portée plus large. */
   --shadow-popover:
-    0 30px 45px -30px color-mix(in srgb, var(--ink) 25%, transparent),
-    0 18px 36px -18px color-mix(in srgb, var(--ink) 10%, transparent);
+    0 24px 48px -24px rgba(16, 24, 40, 0.18),
+    0 8px 16px -8px rgba(16, 24, 40, 0.06);
   --shadow-card-hover:
-    0 4px 12px 0 color-mix(in srgb, var(--ink) 8%, transparent),
-    0 8px 16px -6px color-mix(in srgb, var(--ink) 12%, transparent);
+    0 6px 16px -4px rgba(16, 24, 40, 0.08),
+    0 2px 6px -2px rgba(16, 24, 40, 0.04);
 
   /* Ombres claires — l'échelle canonique est `--elevation-*` (consommée
      par les utilitaires `shadow-*` via `@theme inline`, cf. haut de
-     fichier). `--elevation-sm` (repos des cartes, dont les cartes
-     véhicule) reprend la recette à trois couches du panneau de
-     réservation Airbnb (docs/design/airbnb.md §4 : cerne hairline 1 px
-     quasi invisible + deux portées courtes) et `--elevation-md` (survol)
-     en est la version exacte ; `--elevation-lg` suit la recette « Deep »
-     de Stripe pour les modales. Teinte encre navy partout, jamais de
-     noir pur (principe Stripe §6 : « always tint »). */
-  --elevation-2xs: 0 1px 2px 0 color-mix(in srgb, var(--ink) 4%, transparent);
-  --elevation-xs:
-    0 1px 2px 0 color-mix(in srgb, var(--ink) 5%, transparent),
-    0 1px 3px -1px color-mix(in srgb, var(--ink) 7%, transparent);
+     fichier). Recette « flottant doux » : une ombre de contact très
+     basse, teintée encre chaude (rgba(16,24,40,·) — jamais de noir pur,
+     principe Stripe §6), exactement `0 1px 2px rgba(16,24,40,0.04)` aux
+     deux premiers paliers (repos des surfaces : cartes, en-tête, barres).
+     Les paliers suivants ne font qu'élargir la portée et l'opacité, en
+     gardant la même famille de teinte. */
+  --elevation-2xs: 0 1px 2px 0 rgba(16, 24, 40, 0.04);
+  --elevation-xs: 0 1px 2px 0 rgba(16, 24, 40, 0.04);
   --elevation-sm:
-    0 2px 6px 0 color-mix(in srgb, var(--ink) 5%, transparent),
-    0 4px 8px -2px color-mix(in srgb, var(--ink) 7%, transparent);
+    0 1px 2px 0 rgba(16, 24, 40, 0.04),
+    0 1px 3px -1px rgba(16, 24, 40, 0.03);
   --elevation-md:
-    0 4px 10px 0 color-mix(in srgb, var(--ink) 6%, transparent),
-    0 8px 20px -6px color-mix(in srgb, var(--ink) 12%, transparent);
+    0 4px 12px -2px rgba(16, 24, 40, 0.06),
+    0 2px 4px -2px rgba(16, 24, 40, 0.04);
   --elevation-lg:
-    0 14px 21px -14px color-mix(in srgb, var(--ink) 25%, transparent),
-    0 8px 17px -8px color-mix(in srgb, var(--ink) 10%, transparent);
+    0 12px 32px -8px rgba(16, 24, 40, 0.10),
+    0 4px 12px -4px rgba(16, 24, 40, 0.05);
   /* Alias historiques — consommés par la syntaxe `shadow-(--shadow-*)` */
   --shadow-2xs: var(--elevation-2xs);
   --shadow-xs: var(--elevation-xs);
@@ -1268,11 +1277,15 @@
   .drawer-label {
     display: block;
     padding: 0 0.75rem;
-    font-size: 0.75rem;
-    line-height: 1.2;
+    /* Recette « libellé de colonne » : stone-400, 11 px, majuscules,
+       interlettrage large — le repère discret commun aux tableaux, au
+       calendrier et aux groupes de navigation. */
+    font-size: var(--fs-2xs);
+    line-height: var(--lh-eyebrow);
     font-weight: 600;
-    letter-spacing: 0.01em;
-    color: var(--muted-foreground);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--neutral-500);
   }
 
   /* ============================================================
@@ -1458,7 +1471,7 @@
   padding: 1rem;
   background:
     radial-gradient(circle at 14% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 35rem),
-    linear-gradient(145deg, #141518 0%, #090a0c 52%, #050506 100%);
+    linear-gradient(145deg, #161412 0%, #0d0b09 52%, #080706 100%);
   color: #f7f7f5;
   color-scheme: dark;
 }
@@ -1468,14 +1481,14 @@
   --login-red-hover: var(--brand-hover);
   --login-button: var(--brand-solid);
   --login-button-hover: var(--brand-solid-hover);
-  --login-red-soft: color-mix(in srgb, var(--brand) 18%, #101114);
-  --login-red-border: color-mix(in srgb, var(--brand) 38%, #101114);
-  --login-card: #17181b;
+  --login-red-soft: color-mix(in srgb, var(--brand) 18%, #100f0e);
+  --login-red-border: color-mix(in srgb, var(--brand) 38%, #100f0e);
+  --login-card: #1c1a18;
   --login-card-text: #f7f7f5;
-  --login-card-muted: #b0b2b7;
-  --login-card-line: #303238;
-  --login-input: #111215;
-  --login-input-border: #44474f;
+  --login-card-muted: #b3aca5;
+  --login-card-line: #2d2a27;
+  --login-input: #141210;
+  --login-input-border: #514c47;
   --login-shadow: 0 34px 90px -28px rgba(0, 0, 0, 0.92),
     0 12px 30px -18px rgba(0, 0, 0, 0.82);
 }
@@ -1525,7 +1538,7 @@
   gap: 0.4rem;
   border: 1px solid rgba(255, 255, 255, 0.14) !important;
   border-radius: 999px !important;
-  background: rgba(15, 16, 18, 0.72) !important;
+  background: rgba(16, 14, 12, 0.72) !important;
   color: rgba(255, 255, 255, 0.82) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   backdrop-filter: blur(14px);
@@ -1552,7 +1565,7 @@
 .login-language-toggle:hover,
 .login-theme-toggle:hover {
   border-color: color-mix(in srgb, var(--brand) 62%, transparent) !important;
-  background: rgba(31, 18, 21, 0.92) !important;
+  background: rgba(29, 16, 16, 0.92) !important;
   color: #ffffff !important;
 }
 
@@ -2135,7 +2148,7 @@
     min-height: 100vh;
     min-height: 100svh;
     overflow: hidden;
-    background: #090a0c;
+    background: #0d0b09;
   }
 
   .login-brand-panel::after {
@@ -2242,7 +2255,7 @@
     padding: 5.75rem clamp(2rem, 4.2vw, 4.75rem) 2rem;
     background:
       radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--brand) 11%, transparent), transparent 23rem),
-      linear-gradient(160deg, #111216 0%, #090a0c 72%);
+      linear-gradient(160deg, #141210 0%, #0d0b09 72%);
   }
 
   .login-card {
@@ -2305,14 +2318,14 @@
     --login-red-hover: var(--brand-hover);
     --login-button: var(--brand-solid);
     --login-button-hover: var(--brand-solid-hover);
-    --login-red-soft: color-mix(in srgb, var(--brand) 18%, #101114);
-    --login-red-border: color-mix(in srgb, var(--brand) 38%, #101114);
-    --login-card: #17181b;
+    --login-red-soft: color-mix(in srgb, var(--brand) 18%, #100f0e);
+    --login-red-border: color-mix(in srgb, var(--brand) 38%, #100f0e);
+    --login-card: #1c1a18;
     --login-card-text: #f7f7f5;
-    --login-card-muted: #b0b2b7;
-    --login-card-line: #303238;
-    --login-input: #111215;
-    --login-input-border: #44474f;
+    --login-card-muted: #b3aca5;
+    --login-card-line: #2d2a27;
+    --login-input: #141210;
+    --login-input-border: #514c47;
     --login-shadow: 0 34px 90px -28px rgba(0, 0, 0, 0.92),
       0 12px 30px -18px rgba(0, 0, 0, 0.82);
   }
@@ -2680,6 +2693,13 @@ html[lang="ar"] body * {
    feuille, les cartes, les champs et les éléments de navigation.
    ============================================================ */
 @media (prefers-contrast: more) {
+  /* Les libellés de colonnes sont posés en stone-400 (repère discret) :
+     à la demande explicite de l'utilisateur, ils repassent en pierre
+     foncée AA (stone-600) — le reste de la feuille est inchangé. */
+  [data-slot="table-head"],
+  .drawer-label {
+    color: var(--text-subtitle);
+  }
   .app-sheet {
     border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
   }

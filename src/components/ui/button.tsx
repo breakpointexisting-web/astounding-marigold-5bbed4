@@ -39,7 +39,7 @@ const buttonVariants = cva(
           "bg-surface-field text-text-body hover:bg-surface-card-hover hover:text-text-title active:bg-surface-card-hover",
         secondary:
           "bg-surface-field text-secondary-foreground hover:bg-surface-card-hover",
-        ghost: "text-text-subtitle hover:bg-surface-card hover:text-text-title",
+        ghost: "text-text-subtitle hover:bg-stone-100 hover:text-text-title dark:hover:bg-surface-card",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

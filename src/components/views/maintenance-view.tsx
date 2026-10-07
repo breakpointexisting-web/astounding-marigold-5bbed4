@@ -208,7 +208,7 @@ function DesktopRow({
       animate={{ opacity: 1, y: 0 }}
       onClick={onClick}
       className={cn(
-        "group cursor-pointer border-b border-slate-100 transition-colors hover:bg-surface-card-hover",
+        "group cursor-pointer border-b border-stone-100 transition-colors hover:bg-surface-card-hover",
         isOverdue && "border-l-2 border-l-danger bg-danger-soft/30"
       )}
     >
@@ -437,7 +437,7 @@ function DetailSheet({
 
         <div className="space-y-4 p-4">
           {/* Vehicle */}
-          <div className="rounded-xl border border-slate-200 p-4 dark:border-surface-card-hover">
+          <div className="rounded-xl border border-stone-200/60 p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
                 <VehicleImage
@@ -1107,7 +1107,7 @@ export function MaintenanceView() {
         <div className="min-w-0 flex-1">
           <Card className="overflow-hidden p-0">
             {/* Tabs header */}
-            <div className="flex items-center gap-1 border-b border-slate-100 px-5 pb-0 pt-4">
+            <div className="flex items-center gap-1 border-b border-stone-100 px-5 pb-0 pt-4">
               {[
                 { key: "tous", label: "Tous", count: records.length, tone: "neutral" as StatusTone },
                 { key: "en_retard", label: "En retard", count: stats.overdue, tone: "danger" as StatusTone },
@@ -1172,7 +1172,7 @@ export function MaintenanceView() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-slate-100 text-left">
+                    <tr className="border-b border-stone-100 text-left">
                       <th className="px-5 py-3 h-eyebrow">Tâche</th>
                       <th className="px-4 py-3 h-eyebrow">Véhicule</th>
                       <th className="px-4 py-3 h-eyebrow">Catégorie</th>

@@ -183,8 +183,10 @@ export default function Home() {
   return (
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
        et la barre latérale restent en place. Le canevas est LE fond de
-       référence : tout le reste s'y définit par palier de ton. */
-    <div className="flex h-dvh overflow-hidden bg-surface-canvas">
+       référence : tout le reste s'y définit par palier de ton.
+       #F9F8F6 = blanc cassé CHAUD (stone-50 étendu, alias `--paper`) —
+       jamais un gris bleuté. */
+    <div className="flex h-dvh overflow-hidden bg-[#F9F8F6] dark:bg-surface-canvas">
       {/* Sidebar mobile overlay */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -207,8 +209,11 @@ export default function Home() {
           (`max-lg:`), sinon il écrase la position desktop (cf. historique). */}
       <aside
         className={cn(
-          "flex shrink-0 flex-col border-e border-slate-200 bg-white transition-[width,transform] duration-200 dark:border-surface-card-hover dark:bg-surface-sheet",
-          "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-xl",
+          // Surface blanche ourlée d'un filet pierre à 60 %. En tiroir
+          // mobile, elle flotte au-dessus du contenu (ombre chaude diffuse) ;
+          // sur desktop elle est dans le flux, donc plate (lg:shadow-none).
+          "flex shrink-0 flex-col border-e border-stone-200/60 bg-white transition-[width,transform] duration-200 dark:border-surface-card-hover dark:bg-surface-sheet",
+          "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)]",
           sidebarOpen
             ? "translate-x-0"
             : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full",
@@ -268,7 +273,7 @@ export default function Home() {
                           ? // Actif : pilule plate, aplat de marque — aucun liseré, dégradé ni halo
                             "bg-surface-selected font-semibold text-brand-text"
                           : // Repos : neutre ; survol → simple remplissage tonal
-                            "font-medium text-text-subtitle hover:bg-surface-card hover:text-text-title"
+                            "font-medium text-text-subtitle hover:bg-stone-100 hover:text-text-title dark:hover:bg-surface-card"
                       )}
                     >
                       {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
@@ -315,7 +320,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-surface-card hover:text-ink"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-stone-100 hover:text-ink dark:hover:bg-surface-card"
             >
               <AppIcon name="language" size="md" className="shrink-0" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
@@ -348,10 +353,13 @@ export default function Home() {
           cette colonne prend tout l'espace restant (80-85 % de l'écran). */}
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         {/* En-tête compact 52 px, une seule ligne.
+            Surface de verre chaud : bg-white/80 + backdrop-blur-md, ourlée
+            d'un filet pierre à 60 % et d'une ombre de contact très basse —
+            l'en-tête « flotte » au-dessus du canevas #F9F8F6.
             Mobile : menu · titre de page · recherche (icône) · cloche · avatar.
             Desktop : hamburger (replier/déplier) · fil d'ariane + recherche
             à gauche · notifications + langue + thème + avatar à droite. */}
-        <header className="relative z-30 flex h-[52px] shrink-0 items-center gap-2 bg-transparent px-4 py-2">
+        <header className="relative z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-stone-200/60 bg-white/80 px-4 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur-md dark:border-surface-card-hover dark:bg-surface-sheet/80">
           <Button
             variant="ghost"
             size="icon"
@@ -429,7 +437,7 @@ export default function Home() {
           {/* Champ de recherche mobile — remplace la barre à l'ouverture.
               Même recherche globale que sur desktop. */}
           {mobileSearchOpen && (
-            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-surface-canvas px-3 sm:hidden">
+            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-white/80 px-3 backdrop-blur-md sm:hidden">
               <GlobalSearch
                 autoFocus
                 onSelect={handleSearchSelect}
@@ -452,7 +460,7 @@ export default function Home() {
             l'en-tête et la barre latérale ne bougent jamais. Densité compacte
             (`p-3`) : la zone de données utile couvre 80-85 % de l'écran.
             Sur mobile, le bas dégage la barre de navigation inférieure. */}
-        <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#f8f9fa] p-3 pb-28 dark:bg-surface-canvas lg:pb-3">
+        <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#F9F8F6] p-3 pb-28 dark:bg-surface-canvas lg:pb-3">
           <AnimatePresence mode="wait">
             <motion.div
               key={effectiveTab}
@@ -479,7 +487,7 @@ export default function Home() {
         </main>
 
         {/* Pied de page minimal — 24 px, une ligne centrée. */}
-        <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-text-faint lg:block">
+        <footer className="hidden shrink-0 bg-[#F9F8F6] py-1 text-center text-[10px] leading-4 text-stone-400 dark:bg-surface-canvas lg:block">
           AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>
@@ -488,7 +496,7 @@ export default function Home() {
           Barre claire, éléments neutres ; seul l'élément actif passe au
           rouge de marque. Le « + » central reste le point rouge de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
-      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around bg-surface-card lg:hidden">
+      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-stone-200/60 bg-white/90 backdrop-blur-md dark:border-surface-card-hover dark:bg-surface-card/90 lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}

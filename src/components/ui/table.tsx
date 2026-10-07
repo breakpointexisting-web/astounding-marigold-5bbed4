@@ -19,14 +19,22 @@ function Table({ className, containerClassName, ...props }: React.ComponentProps
   )
 }
 
-/** En-tête de tableau — bande TONALE en petites capitales ; le tableau
-    n'a plus aucune règle de ligne (ni en-tête, ni pied, ni entre lignes) :
-    la séparation vient de la hauteur de ligne, du survol et de la teinte. */
+/** En-tête de tableau — bande TONALE ; sous la bande, un unique filet
+    stone-100 (la « grille interne » du tableau, version la plus douce de
+    l'échelle) sépare les libellés des données. Entre les lignes, la
+    séparation reste TONALE (hauteur de ligne + survol) : aucune grille
+    lourde, jamais de gris froid. */
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:bg-surface-card [&_tr:hover]:bg-surface-card", className)}
+      className={cn(
+        "[&_tr]:bg-surface-card [&_tr:hover]:bg-surface-card",
+        // Grille interne : un filet stone-100 (le plus doux de l'échelle)
+        // sous la bande de libellés — jamais de gris froid.
+        "[&_tr]:border-b [&_tr]:border-stone-100 dark:[&_tr]:border-surface-card-hover",
+        className
+      )}
       {...props}
     />
   )
@@ -53,8 +61,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        // 48–56 px de haut (posé par les vues), survol et sélection par
-        // simple teinte — plus aucune règle de ligne.
+        // 48–56 px de haut (posé par les vues) : survol et sélection par
+        // simple teinte — la séparation entre lignes reste tonale, elle ne
+        // vient jamais d'une grille lourde.
         "hover:bg-surface-card-hover data-[state=selected]:bg-surface-selected transition-colors duration-150",
         className
       )}
@@ -68,7 +77,9 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "text-muted-foreground h-9 px-3 text-left align-middle text-xs font-semibold uppercase tracking-wider whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        // Libellé de colonne : stone-400, 11 px, majuscules, interlettrage
+        // large — le repère discret du design system (identique partout).
+        "text-stone-400 h-9 px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}
@@ -96,7 +107,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("text-muted-foreground mt-4 text-sm", className)}
+      className={cn("mt-4 text-sm text-stone-500 dark:text-text-faint", className)}
       {...props}
     />
   )
