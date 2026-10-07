@@ -11,13 +11,13 @@ vues utilisent des tokens Tailwind ou les classes sémantiques centralisées.
 
 | Rôle | Token | Valeur claire |
 |---|---|---:|
-| Background global | `--background` / `--paper` | `#F8FAFC` |
+| Background global | `--background` / `--paper` | `#F5F4F2` |
 | Carte | `--card` / `--paper-raised` | `#FFFFFF` |
 | Surface secondaire | `--surface-secondary` / `--paper-deep` | `#F8F8F7` |
-| Bordure | `--border` | `#E2E8F0` |
-| Texte principal | `--foreground` / `--ink` | `#0F172A` |
-| Texte secondaire | `--muted-foreground` | `#64748B` |
-| Marque | `--brand` / `--primary` | `#D90429` (rouge AHMED RED — aucun bleu vif) |
+| Bordure | `--border` | `#E5E3E0` |
+| Texte principal | `--foreground` / `--ink` | `#171717` |
+| Texte secondaire | `--muted-foreground` | `#6B6B6B` |
+| Marque | `--brand` / `--primary` | `#B5122B` |
 
 Les thèmes clair et sombre déclarent les mêmes rôles. Aucun composant de vue ne
 redéfinit ces valeurs.
@@ -40,13 +40,13 @@ redéfinit ces valeurs.
 
 | Fonctionnalité | Règle vérifiée |
 |---|---|
-| Flotte | disponible vert, loué/réservé sarcelle, maintenance ambre, hors service rouge |
-| Réservations | confirmée/terminée vert, attente ambre, en cours/nouvelle sarcelle, annulée gris |
+| Flotte | disponible vert, loué/réservé bleu, maintenance ambre, hors service rouge |
+| Réservations | confirmée/terminée vert, attente ambre, en cours/nouvelle bleu, annulée gris |
 | Paiements / factures | payé vert, partiel ambre, impayé rouge, annulation gris |
-| Maintenance | en retard rouge, urgent ambre, à venir sarcelle, planifiée grise, terminée verte |
+| Maintenance | en retard rouge, urgent ambre, à venir bleu, planifiée grise, terminée verte |
 | Liste noire / dommages | danger rouge, y compris les actions de blocage et suppression |
 | Revenus / statistiques | hausse verte, baisse et impayé rouges ; séries de graphiques indépendantes de la marque |
-| Navigation / CTA | rouge AHMED RED réservé à l’identité, l’élément actif (lavis blanc 8 % + liseré 3 px) et l’action principale |
+| Navigation / CTA | rouge de marque réservé à l’identité, l’élément actif et l’action principale |
 
 ## Exceptions intentionnelles
 

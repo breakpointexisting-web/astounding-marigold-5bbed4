@@ -18,18 +18,15 @@ Le thème clair est aligné sur deux fiches de référence rangées dans
 rayons conservateurs) et `airbnb.md` (cartes véhicule : rayon 14 px, recette
 d’élévation à trois couches).
 
-> **Direction actuelle — AHMED RED · ardoise.** La marque est le rouge
-> `#D90429` ; les neutres sont ardoise (canevas `#F8FAFC`, cartes blanches à
-> filet `#E2E8F0`, titres `#0F172A`, sous-titres `#64748B`). **Le bleu vif est
-> banni** : ni `blue-*`, ni `sky-*`, ni `indigo-*`, ni leurs hex (`#2563EB`,
-> `#1E3A8A`, `#3B82F6`, `#EFF6FF`…). « En cours / loué » passe à la sarcelle,
-> la palette data au violet/fuchsia, et la barre latérale `#0F172A` marque son
-> état actif par un simple lavis blanc à 8 % plus un liseré rouge de 3 px.
-> Le tableau de bord ouvre sur le Hero Banner « AHMED RED CARS Overview »
-> (dégradé `#FFF1F2 → blanc`, filet `#FFE4E6`, rayon 24 px, `p-8`).
-> Les sections ci-dessous décrivent l’historique « pierre chaude / Midnight
-> Navy » : seules les valeurs rappelées ici font foi. Le garde-fou est
-> `tests/color-system.test.ts`.
+> **Direction actuelle — thème CHAUD (stone).** Aucun gris froid ne subsiste
+> dans l’interface : le canevas est un blanc cassé chaud `#F9F8F6`, les
+> surfaces sont blanches avec un filet `stone-200/60`, les grilles internes
+> (tableaux, calendrier) sont en `stone-100`, et la typographie descend de
+> l’échelle pierre (`stone-900` titres → `stone-400` libellés de colonnes).
+> Les couleurs saturées restent réservées au navy de marque, aux barres de
+> réservation orange et aux statuts sémantiques. Toute introduction de `slate-*`, `gray-*`,
+> `zinc-*` ou d’un hex bleuté est un défaut, et le test
+> `tests/color-system.test.ts` échoue dans ce cas.
 
 ---
 
@@ -138,31 +135,32 @@ surfaces de saisie sont définis par tokens dans `globals.css`.
 
 ---
 
-## 2. Marque — ROUGE AHMED RED `#D90429`
+## 2. Marque — MIDNIGHT NAVY `#0F2342`
 
-Le rouge AHMED RED `#D90429` est la **seule** couleur d’accent de l’interface
-(les 10 % de la règle 60-30-10), complétée par un accent secondaire jaune
-`#F5B301` (`--accent-secondary*`, mise en avant non sémantique uniquement) et
-par les **barres de réservation orange**, qui restent la signature de la frise
-et contrastent avec le rouge.
+Le navy remplace l’ancien rouge de marque depuis la refonte « Midnight Navy ».
+C’est la **seule** couleur d’accent de l’interface (les 10 % de la règle
+60-30-10), complétée par un accent secondaire jaune `#F5B301`
+(`--accent-secondary*`, mise en avant non sémantique uniquement) et par les
+**barres de réservation orange**, qui restent la signature chaude de la frise
+et contrastent avec le navy.
 
 | Token | Valeur | Rôle |
 |---|---:|---|
-| `--brand` (DEFAULT) | `#D90429` | normal : CTA plein, texte et icônes de marque, liseré actif, identité — 4,9:1 sur blanc |
-| `--brand-hover` | `#B8001F` | survol d’un aplat de marque (blanc 6,2:1) |
-| `--brand-light` | `#FFF1F2` | fond léger : pastille de marque, hero banner |
+| `--brand` (DEFAULT) | `#0F2342` | normal : CTA plein, texte et icônes de marque, liseré actif, identité — 15,7:1 sur blanc |
+| `--brand-hover` | `#1A365D` | survol d’un aplat de marque (blanc 12,1:1) |
+| `--brand-light` | `#EFF6FF` | fond léger : navigation active, pastille de marque (navy 14,4:1) |
 | `--brand-foreground` | `#FFFFFF` | texte posé sur un aplat de marque |
-| `--brand-active` / `--brand-deep` | `#9E0019` | pression / état actif (blanc 7,4:1) |
-| `--brand-border` | `#FFE4E6` | liseré de marque sur fond clair (hero banner) |
-| `--brand-solid` / `-hover` / `-active` | `#D90429` / `#B8001F` / `#9E0019` | aplats porteurs de texte blanc |
+| `--brand-active` / `--brand-deep` | `#0A1A33` | pression / état actif |
+| `--brand-border` | `#C9DBF3` | liseré de marque sur fond clair |
+| `--brand-solid` / `-hover` / `-active` | `#0F2342` / `#1A365D` / `#0A1A33` | aplats porteurs de texte blanc |
 
 Alias historiques (`--brand-bg`, `--brand-base`, `--brand-text`, `--brand-soft`)
 branchés sur les mêmes valeurs — aucune couleur locale.
 
-**Thème sombre** : `--brand` = `#FF8095` (ton texte/icône, 7,1:1 sur la carte),
-`--brand-solid` = `#B8001F` (aplat porteur de texte blanc, 6,2:1).
+**Thème sombre** : `--brand` = `#9EC0EA` (ton texte/icône, 9,2:1 sur la carte),
+`--brand-solid` = `#2E4F7E` (aplat porteur de texte blanc, 8,28:1).
 
-Le rouge de marque ne signifie **ni erreur, ni impayé, ni maintenance en retard,
+Le navy de marque ne signifie **ni erreur, ni impayé, ni maintenance en retard,
 ni indisponibilité** : ces statuts gardent la famille `danger` rouge
 (`#C13515`), sémantiquement distincte. Les actions destructives utilisent
 `danger`, jamais `brand`.
@@ -199,9 +197,9 @@ teinté**. Le vert succès suit la famille « Success Green » de Stripe
 | Succès | `--success-bg` `#DEF6E7` | `--success-text` `#0A7D4E` | `--success-border` `#A1E5BA` | 5.18 | 4.90 | 4.55 |
 | Alerte | `--warning-bg` `#FFF8E1` | `--warning-text` `#8A5A00` | `--warning-border` `#FFE29A` | 5.93 | 5.61 | 5.58 |
 | Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C13515` | `--danger-border` `#F5C7C1` | 5.54 | 5.25 | 4.88 |
-| Info | `--info-bg` `#E6F7F4` | `--info-text` `#0F766E` | `--info-border` `#A9E3DB` | 5.10 | 4.60 | 4.92 |
+| Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 6.34 | 5.92 |
 
-Ces quatre familles servent **uniquement aux statuts**. Le rouge de marque n’est
+Ces quatre familles servent **uniquement aux statuts**. Le navy de marque n’est
 jamais un statut, et un statut n’est jamais la couleur de marque.
 
 | Rôle | Token texte (clair) | Aplat vif (clair) | Signification stable |
@@ -209,7 +207,7 @@ jamais un statut, et un statut n’est jamais la couleur de marque.
 | Succès / vert | `--success` `#0A7D4E` | `--success-strong` `#15BE53` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
 | Attention / ambre | `--warning` `#8A5A00` | `--warning-strong` `#F5B301` | urgent, échéance proche, en attente, action bientôt requise |
 | Danger / rouge | `--destructive` `#C13515` | `--destructive-strong` `#E04334` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
-| Information / sarcelle | `--info` `#0F766E` | `--info-strong` `#14B8A6` | réservation, nouvelle information, location en cours, planification |
+| Information / bleu | `--info` `#1D4ED8` | `--info-strong` `#3B82F6` | réservation, nouvelle information, location en cours, planification |
 | Neutre / gris | `--neutral-status` `#5F6F88` | `--neutral-strong` `#8794A8` | annulé, archivé, secondaire, sans priorité |
 | Administratif / violet | `--admin` / `--violet` `#7C3AED` | `--violet-strong` `#8B5CF6` | obligation réglementaire seulement (vignette, assurance, CT) |
 | Paiement / teal | `--teal` `#0D7C73` | `--teal-strong` `#0E968C` | repère de paiement lorsqu’un accent complémentaire est nécessaire |
@@ -219,8 +217,8 @@ jamais un statut, et un statut n’est jamais la couleur de marque.
 | Statut véhicule | Ton |
 |---|---|
 | Disponible | `success` / vert |
-| Loué | `info` / sarcelle |
-| Réservé | `info` / sarcelle |
+| Loué | `info` / bleu |
+| Réservé | `info` / bleu |
 | En maintenance | `warning` / ambre |
 | Hors service / indisponible | `danger` / rouge |
 
@@ -375,10 +373,10 @@ couleur locale pour différencier un écran.
 | Ton | Icône | Pastille | Usage |
 |---|---|---|---|
 | `neutral` | `#6B7688` | — | menu au repos, icônes secondaires |
-| `brand` | `#D90429` | `#FFF1F2` | menu actif, survol, actions principales |
+| `brand` | `#0F2342` | `#EFF6FF` | menu actif, survol, actions principales |
 | `success` | `#1E8E5A` | `#E8F7EF` | terminé, disponible, payé |
 | `warning` | `#8A5A00` | `#FFF8E1` | en attente, échéance proche, en cours |
-| `info` | `#0F766E` | `#E6F7F4` | planifié, loué, information |
+| `info` | `#2563EB` | `#EAF2FF` | planifié, loué, information |
 | `danger` | `#C62828` | `#FDECEC` | erreur, retard, réparation, impayé |
 
 `current` (ton par défaut) fait hériter l'icône de la couleur du texte : c'est

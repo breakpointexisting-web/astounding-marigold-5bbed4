@@ -98,7 +98,7 @@ export function daysUntil(date: Date | string | null | undefined): number | null
 
 // Classe CSS selon échéance — le rôle reste stable sur tout le dashboard :
 // retard = danger rouge ; 0–7 jours = urgence ambre ; à venir = information
-// sarcelle ; échéance lointaine = neutre. Le vert reste réservé aux états réussis.
+// bleue ; échéance lointaine = neutre. Le vert reste réservé aux états réussis.
 export function urgencyClass(days: number | null): string {
   if (days === null) return "tone-neutral";
   if (days < 0) return "tone-danger";

@@ -176,9 +176,9 @@ const STATUS_VISUALS: Record<string, {
   active: {
     label: "En cours",
     dot: "bg-info-strong",
-    badge: "border-teal-200 bg-teal-50 text-teal-800",
-    solid: "border-teal-700 bg-teal-700 text-white",
-    calendar: "border-teal-200 bg-teal-100 text-teal-900 hover:bg-teal-200",
+    badge: "border-blue-200 bg-blue-50 text-blue-800",
+    solid: "border-blue-600 bg-blue-600 text-white",
+    calendar: "border-blue-200 bg-blue-100 text-blue-900 hover:bg-blue-200",
     bar: "bg-info-strong",
   },
   completed: {
@@ -941,7 +941,7 @@ export function ReservationsView({
 
   return (
     <PageShell
-      className="reservations-ui -m-3 min-h-full bg-[#F8FAFC] p-3 pb-8 text-stone-900 lg:pb-3"
+      className="reservations-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-8 text-stone-900 lg:pb-3"
       title={<span className="text-stone-950">Réservations</span>}
       description={<span className="text-stone-500">{headerSubtitle}</span>}
       actions={<Button onClick={() => openForm()} className="hidden h-9 gap-2 rounded-lg bg-brand px-3 text-xs font-semibold text-brand-foreground shadow-sm hover:bg-brand-hover lg:inline-flex">
@@ -950,7 +950,7 @@ export function ReservationsView({
     >
 
       {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
-      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-stone-200/60 bg-[#F8FAFC]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-stone-200/60 bg-[#F9F8F6]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
         {pendingCount > 0 && (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-950 shadow-sm">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -1672,7 +1672,7 @@ function ReservationDetailDialog({
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>Fermer</Button>
             {r.status === "confirmed" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-teal-700 text-white hover:bg-teal-800" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-blue-600 text-white hover:bg-blue-700" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
             ) : r.status === "active" ? (
               <Button type="button" className="h-11 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
             ) : (

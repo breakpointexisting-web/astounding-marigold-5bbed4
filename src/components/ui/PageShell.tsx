@@ -24,9 +24,7 @@ export function PageShell({
   actionsClassName,
   ...rest
 }: {
-  /** Vide → aucun en-tête n'est rendu : la vue fournit son propre bandeau
-      d'accueil (cf. le Hero « AHMED RED CARS Overview » du tableau de bord). */
-  title?: React.ReactNode;
+  title: React.ReactNode;
   description?: React.ReactNode;
   actions?: React.ReactNode;
   children: React.ReactNode;
@@ -34,38 +32,35 @@ export function PageShell({
   headerClassName?: string;
   actionsClassName?: string;
 } & Omit<React.ComponentProps<"div">, "title" | "children">) {
-  const hasHeader = title !== undefined && title !== null && title !== "";
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", className)} {...rest}>
-      {hasHeader ? (
-        <div
-          className={cn(
-            "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
-            headerClassName,
-          )}
-        >
-          <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold tracking-tight text-stone-900 dark:text-text-title">
-              {title}
-            </h1>
-            {description ? (
-              <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-text-subtitle">
-                {description}
-              </div>
-            ) : null}
-          </div>
-          {actions ? (
-            <div
-              className={cn(
-                "flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end",
-                actionsClassName,
-              )}
-            >
-              {actions}
+      <div
+        className={cn(
+          "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
+          headerClassName,
+        )}
+      >
+        <div className="min-w-0">
+          <h1 className="truncate text-lg font-bold tracking-tight text-stone-900 dark:text-text-title">
+            {title}
+          </h1>
+          {description ? (
+            <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-text-subtitle">
+              {description}
             </div>
           ) : null}
         </div>
-      ) : null}
+        {actions ? (
+          <div
+            className={cn(
+              "flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end",
+              actionsClassName,
+            )}
+          >
+            {actions}
+          </div>
+        ) : null}
+      </div>
       {children}
     </div>
   );

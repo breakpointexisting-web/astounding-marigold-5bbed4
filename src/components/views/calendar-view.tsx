@@ -32,12 +32,12 @@ import {
    La logique métier (fetch /api/calendar, statuts, handlers) est inchangée :
    RESERVATION_STATUS reste la source de vérité pour les libellés ; la palette
    ci-dessous ne concerne QUE les barres de la frise : orange pour les
-   locations en cours (signature chaude, contraste avec le rouge de marque),
+   locations en cours (signature chaude, contraste avec le navy de marque),
    bleu/émeraude pour les autres états, rouge réservé aux alertes (retard,
    immobilisation).
    ------------------------------------------------------------------ */
 const BAR_TONES: Record<string, string> = {
-  confirmed: "bg-teal-500 hover:bg-teal-600",
+  confirmed: "bg-blue-500 hover:bg-blue-600",
   active: "bg-orange-500 hover:bg-orange-600",
   completed: "bg-emerald-500 hover:bg-emerald-600",
   pending: "bg-stone-400 hover:bg-stone-500",
@@ -396,7 +396,7 @@ export function CalendarView() {
   );
 
   const legendItems = [
-    { label: tx("Confirmée", "مؤكدة"), dot: "bg-teal-500", hatch: false },
+    { label: tx("Confirmée", "مؤكدة"), dot: "bg-blue-500", hatch: false },
     { label: tx("En cours", "جارية"), dot: "bg-orange-500", hatch: false },
     { label: tx("En retard", "متأخرة"), dot: "bg-red-500", hatch: false },
     { label: tx("Terminée", "منتهية"), dot: "bg-emerald-500", hatch: false },

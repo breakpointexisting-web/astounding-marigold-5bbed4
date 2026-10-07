@@ -39,7 +39,7 @@ export const RESERVATION_STATUS = {
 export const RESERVATION_STATUS_CHART_COLORS: Record<keyof typeof RESERVATION_STATUS, string> = {
   pending: "var(--chart-4)",    // ambre — en attente
   confirmed: "var(--chart-2)",  // sarcelle — confirmée
-  active: "var(--chart-1)",     // violet — en cours
+  active: "var(--chart-1)",     // bleu — en cours
   completed: "var(--chart-3)",  // vert — terminée
   cancelled: "var(--chart-6)",  // ardoise — annulée
   no_show: "var(--destructive)", // rouge — no-show
@@ -135,7 +135,7 @@ export const CLIENT_KYC_STATUS = {
 // couleur d'un écran à l'autre et d'une session à l'autre.
 // ============================================================
 export const CATEGORY_COLORS: Record<string, string> = {
-  citadine: "var(--chart-1)",   // violet data
+  citadine: "var(--chart-1)",   // blue
   berline: "var(--chart-2)",    // teal data
   suv: "var(--chart-3)",        // green
   premium: "var(--chart-5)",    // violet
@@ -145,7 +145,7 @@ export const CATEGORY_COLORS: Record<string, string> = {
 
 // Repli : les 6 couleurs de la palette data, dans un ordre stable.
 export const DATA_PALETTE = [
-  "var(--chart-1)", // violet
+  "var(--chart-1)", // blue
   "var(--chart-2)", // teal
   "var(--chart-3)", // green
   "var(--chart-5)", // violet

@@ -7,15 +7,8 @@ import {
   VEHICLE_STATUS,
 } from "@/lib/constants";
 import { urgencyClass } from "@/lib/format";
-import { ICON_TONES } from "@/lib/icon-tokens";
 
 const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
-const appPage = readFileSync(resolve(process.cwd(), "src/app/page.tsx"), "utf8");
-const dashboard = readFileSync(
-  resolve(process.cwd(), "src/components/views/dashboard-view.tsx"),
-  "utf8",
-);
-const button = readFileSync(resolve(process.cwd(), "src/components/ui/button.tsx"), "utf8");
 
 /** Tous les composants de l'application (hors modules de test). */
 function appSources(): { file: string; content: string }[] {
@@ -29,87 +22,81 @@ function appSources(): { file: string; content: string }[] {
     }));
 }
 
-/** Utilitaires bleu vif interdits (Tailwind) — une seule source de vérité. */
-const VIVID_BLUE_UTILITY =
-  /(?<![\w-])(bg|text|border|ring|divide|from|via|to|fill|stroke|placeholder|decoration|outline)-(blue|sky|indigo)-\d{2,3}/;
-
-/** Hex bleu vif interdits : l'ancienne couche « Blue Navy » et ses dérivés. */
-const VIVID_BLUE_HEX = /#2563eb|#1e3a8a|#3b82f6|#1d4ed8|#eff6ff|#dbeafe|#bfdbfe|#60a5fa/i;
-
-describe("système de couleurs sémantique — AHMED RED (sans bleu vif)", () => {
-  it("fixe les surfaces, la marque rouge et la barre latérale sombre", () => {
-    // Neutres ardoise : canevas #F8FAFC, cartes blanches, filets #E2E8F0,
-    // titres #0F172A, sous-titres #64748B.
-    expect(globalStyles).toContain("--paper: #F8FAFC");
-    expect(globalStyles).toContain("--surface-card: #FFFFFF");
-    expect(globalStyles).toContain("--border: #E2E8F0");
-    expect(globalStyles).toContain("--text-title: #0F172A");
-    expect(globalStyles).toContain("--text-subtitle: #64748B");
-    // Marque : rouge AHMED RED #D90429 (CTA, actif, identité).
-    expect(globalStyles).toMatch(/--brand:\s*#D90429/);
-    expect(globalStyles).toMatch(/--brand-solid:\s*#D90429/);
-    expect(globalStyles).toMatch(/--brand-hover:\s*#B8001F/);
-    expect(globalStyles).toMatch(/--brand-light:\s*#FFF1F2/);
-    expect(globalStyles).toMatch(/--primary:\s*#D90429/);
-    // Barre latérale : fond #0F172A conservé, actif en lavis blanc 8 %.
-    expect(globalStyles).toMatch(/--sidebar:\s*#0F172A/);
-    expect(globalStyles).toContain("--sidebar-accent: rgb(255 255 255 / 0.08)");
-    // Plus aucun bleu vif dans la source de vérité.
-    expect(globalStyles).not.toMatch(VIVID_BLUE_HEX);
+describe("système de couleurs sémantique", () => {
+  it("fixe les surfaces CHAUDES demandées dans la source de vérité", () => {
+    // Thème clair : canevas blanc cassé CHAUD #F9F8F6 — un blanc cassé
+    // stone, jamais un gris bleuté type #f8f9fa/#f1f5f9. L'échelle de
+    // neutres entière est alignée sur les pierres (stone) de Tailwind :
+    // contours stone-200 #e7e5e4, grilles internes stone-100 #f5f5f4.
+    expect(globalStyles).toContain("--paper: #F9F8F6");
+    expect(globalStyles).toContain("--neutral-100: #F9F8F6");
+    expect(globalStyles).toContain("--neutral-200: #f5f5f4");
+    expect(globalStyles).toContain("--neutral-300: #e7e5e4");
+    expect(globalStyles).toContain("--neutral-500: #a8a29e");
+    expect(globalStyles).toContain("--neutral-600: #78716c");
+    expect(globalStyles).toContain("--neutral-800: #44403c");
+    expect(globalStyles).toContain("--neutral-900: #1c1917");
+    // Surfaces blanches + filet pierre + ombre de contact très basse.
+    expect(globalStyles).toContain("--paper-raised: #ffffff");
+    expect(globalStyles).toContain("--surface-card: #ffffff");
+    expect(globalStyles).toContain("--border: #e7e5e4");
+    expect(globalStyles).toContain("0 1px 2px 0 rgba(16, 24, 40, 0.04)");
+    // Typographie : titres stone-900, sous-titres stone-500 (AA), libellés
+    // de colonnes stone-400, texte désactivé stone-400.
+    expect(globalStyles).toContain("--text-title:    var(--neutral-900)");
+    expect(globalStyles).toContain("--text-subtitle: var(--neutral-600)");
+    expect(globalStyles).toContain("--text-disabled: var(--neutral-500)");
+    // Accents imposés : marque MIDNIGHT NAVY, jaune #F5B301 secondaire.
+    expect(globalStyles).toMatch(/--brand:\s*#0f2342/);
+    expect(globalStyles).toMatch(/--brand-hover:\s*#1a365d/);
+    expect(globalStyles).toMatch(/--brand-light:\s*#eff6ff/);
+    expect(globalStyles).toMatch(/--brand-foreground:\s*#ffffff/);
+    expect(globalStyles).toContain("--accent-amber: #f5b301");
+    expect(globalStyles).toContain("--accent-secondary: var(--accent-amber)");
+    // Aucun neutre froid ne subsiste dans la source de vérité.
+    expect(globalStyles).not.toMatch(
+      /#f1f5f9|#f8f9fa|#e4e4e7|#f5f5f7|#eff1f6|#ececee|#d7d7db|#8794a8|#5f6f88|#42536b|#273951|#061b31/i,
+    );
   });
 
-  it("n'expose plus aucun bleu vif dans les composants", () => {
-    // `globals.css` conserve seulement les sélecteurs hérités `.bg-blue-50` /
-    // `.text-blue-800`, re-pointés sur la sarcelle : ils ne sont pas comptés
-    // comme des utilitaires bleus, seuls leurs hex le sont (test ci-dessus).
+  it("n'expose aucun gris froid (slate/gray) dans les composants", () => {
+    // Le thème chaud interdit les utilitaires de la palette froide :
+    // les neutres passent par stone-* ou par les tokens de surface.
+    // (`translate-*` contient la suite de caractères « slate- » : le motif
+    //  n'ancre donc que sur un préfixe d'utilitaire Tailwind.)
+    const coldUtility = /(?<![\w-])(bg|text|border|ring|divide|from|via|to|fill|stroke|placeholder|shadow|decoration|outline)-(slate|gray|zinc)-\d{2,3}/;
     const offenders = appSources()
-      .filter(({ file }) => !file.endsWith("globals.css"))
-      .filter(({ content }) => VIVID_BLUE_UTILITY.test(content) || VIVID_BLUE_HEX.test(content))
+      .filter(({ content }) => coldUtility.test(content))
       .map(({ file }) => file);
     expect(offenders).toEqual([]);
-    // Les tons d'icônes non plus (ils étaient tous bleus dans la couche navy).
-    expect(JSON.stringify(ICON_TONES)).not.toMatch(VIVID_BLUE_HEX);
-    expect(ICON_TONES.brand.fg).toBe("#D90429");
   });
 
-  it("garde l'état actif de la barre latérale subtil (lavis 8 % + liseré rouge)", () => {
-    // Le bouton : lavis blanc à 8 % + liseré de marque à 3 px sur le bord
-    // logique d'ouverture (bord gauche en français, bord droit en arabe).
-    expect(appPage).toContain("bg-white/[0.08]");
-    expect(appPage).toContain("border-[#D90429]");
-    expect(appPage).toContain("border-s-[3px]");
-    expect(appPage).not.toContain("bg-blue-600");
-    expect(appPage).not.toContain("#1E3A8A");
-    // Et la couche CSS ne réintroduit aucun aplat bleu, y compris au survol.
-    expect(globalStyles).toContain(
-      '.app-sidebar [aria-current="page"] { background: rgb(255 255 255 / 0.08) !important; border-color: #D90429 !important;',
+  it("n'expose plus l'ancien rouge de marque (navy uniquement)", () => {
+    // Le rouge de marque #B5122B / #C41230 a été remplacé par le navy
+    // #0F2342 dans TOUTE l'application. Seules exceptions volontaires :
+    //  - la famille sémantique `danger` (erreur, retard, hors service),
+    //  - les barres de réservation orange, qui doivent contraster.
+    // Aucun des deux ne réutilise les anciens hex de marque.
+    const legacyBrand = /#b5122b|#c41230|#a40f27|#981024|#7f0d1e|#d85062|#c23346|#fdf0f0|#f3c9cf/i;
+    const offenders = appSources()
+      .filter(({ content }) => legacyBrand.test(content))
+      .map(({ file }) => file);
+    expect(offenders).toEqual([]);
+  });
+
+  it("garde les barres de réservation orange et le fond chaud intacts", () => {
+    // La frise des réservations reste orange : elle doit contraster avec le
+    // navy. Le canevas chaud #F9F8F6 et les surfaces blanches à filet pierre
+    // ne sont pas touchés par le changement de marque.
+    const calendar = readFileSync(
+      resolve(process.cwd(), "src/components/views/calendar-view.tsx"),
+      "utf8",
     );
-    expect(globalStyles).not.toMatch(/\.app-sidebar[^;]*#1E3A8A/i);
-  });
-
-  it("conserve une barre de navigation supérieure blanche", () => {
-    expect(appPage).toMatch(/<header className="[^"]*bg-white[ "]/);
-    expect(appPage).not.toMatch(/<header[^>]*backdrop-blur/);
-  });
-
-  it("porte le Hero Banner « AHMED RED CARS Overview » en haut du tableau de bord", () => {
-    // Bandeau : dégradé rosé → blanc, filet #FFE4E6, rayon 24 px, p-8.
-    expect(dashboard).toContain("border-[#FFE4E6] bg-gradient-to-br from-[#FFF1F2] to-white p-8");
-    expect(dashboard).toContain("rounded-[24px]");
-    // Titre ardoise font-black, sous-titre #64748B.
-    expect(dashboard).toContain("font-black");
-    expect(dashboard).toContain('text-[#0F172A]');
-    expect(dashboard).toContain('text-[#64748B]');
-    expect(dashboard).toContain("AHMED RED CARS Overview");
-    // Les trois actions : primaire rouge, secondaires blanches à filet.
-    expect(dashboard).toContain("Nouvelle réservation");
-    expect(dashboard).toContain("Ajouter Véhicule");
-    expect(dashboard).toContain("Voir Rapports");
-    expect(dashboard).toContain("rounded-[12px] border border-[#E2E8F0] bg-white");
-    expect(button).toContain("bg-[#D90429]");
-    // Le hero est le premier bloc rendu par la vue.
-    expect(dashboard).toContain("<PageShell className=\"dashboard-view\">");
-    expect(dashboard.indexOf("<DashboardHero")).toBeLessThan(dashboard.indexOf("Nécessite votre attention"));
+    expect(calendar).toContain("bg-orange-500 hover:bg-orange-600");
+    expect(globalStyles).toMatch(/--paper:\s*#F9F8F6/);
+    expect(readFileSync(resolve(process.cwd(), "src/components/ui/card.tsx"), "utf8")).toContain(
+      "border-stone-200/60",
+    );
   });
 
   it("conserve les quatre états de la flotte immédiatement lisibles", () => {
