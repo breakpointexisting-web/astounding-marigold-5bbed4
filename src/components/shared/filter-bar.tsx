@@ -18,8 +18,8 @@ export function FilterBar({
   contentClassName?: string;
 }) {
   return (
-    <Card className={cn("p-4", className)}>
-      <div className={cn(contentClassName ?? "flex flex-col gap-3 md:flex-row md:items-center")}>
+    <Card className={cn("p-3", className)}>
+      <div className={cn(contentClassName ?? "flex flex-col gap-2 md:flex-row md:items-center")}>
         {children}
       </div>
     </Card>

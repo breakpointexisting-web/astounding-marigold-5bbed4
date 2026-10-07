@@ -22,7 +22,7 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <Card className={cn("p-8 text-center sm:p-12", className)}>
+    <Card className={cn("p-6 text-center", className)}>
       <AppIcon name={icon} tone="neutral" size="xl" className="mx-auto mb-3" />
       <p className="h-data-1">{title}</p>
       {description ? <p className="h-meta mt-1">{description}</p> : null}

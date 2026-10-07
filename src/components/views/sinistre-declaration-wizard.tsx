@@ -578,7 +578,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
             </p>
 
             {tiers.length === 0 && (
-              <Card className="p-8 text-center">
+              <Card className="p-4 text-center">
                 <AppIcon name="clients" tone="neutral" size="xl" className="mx-auto mb-2" />
                 <p className="h-meta">
                   {tx("Aucun tiers ni témoin enregistré.", "لا يوجد أي طرف أو شاهد مسجل.")}

@@ -65,6 +65,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageShell } from "@/components/ui/PageShell";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -366,34 +367,31 @@ export function FleetManagementView({
   };
 
   return (
-    <div className="fleet-ui -m-4 min-h-full space-y-5 bg-[#F8FAFC] p-4 pb-28 text-slate-900 lg:-m-8 lg:space-y-6 lg:p-8">
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="min-w-0">
-          <p className="mb-1.5 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Parc automobile · Maroc</p>
-          <h1 className="text-[25px] font-bold tracking-tight text-slate-950 sm:text-[28px]">Flotte de véhicules</h1>
-          <p className="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
-            <span className="font-semibold text-slate-700">{vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}</span>
-            {" · Gérez votre parc automobile et les documents associés"}
-          </p>
-        </div>
-        <div className="hidden shrink-0 flex-wrap items-center gap-2 lg:flex">
-          <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="h-10 gap-2 px-3 text-slate-600 hover:bg-white">
-            <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
-          </Button>
-          <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="h-10 gap-2 border border-slate-200 bg-white px-3 text-slate-700 shadow-sm hover:bg-slate-50">
-            <Tags className="size-4" /> Tarifs & catégories
-          </Button>
-          <Button type="button" onClick={addVehicle} className="h-10 gap-2 rounded-xl bg-[#C41230] px-4 font-semibold text-white shadow-sm hover:bg-[#A40F27]">
-            <Plus className="size-4" /> Ajouter un véhicule
-          </Button>
-        </div>
-      </header>
+    <PageShell
+      className="fleet-ui -m-3 min-h-full bg-[#F8FAFC] p-3 pb-28 text-slate-900 lg:pb-3"
+      title={<span className="text-slate-950">Flotte de véhicules</span>}
+      description={<span className="text-slate-500">
+        <span className="font-semibold text-slate-700">{vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}</span>
+        {" · Gérez votre parc automobile et les documents associés"}
+      </span>}
+      actions={<>
+        <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-9 gap-2 px-3 text-xs text-slate-600 hover:bg-white lg:inline-flex">
+          <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
+        </Button>
+        <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-9 gap-2 border border-slate-200 bg-white px-3 text-xs text-slate-700 shadow-sm hover:bg-slate-50 lg:inline-flex">
+          <Tags className="size-4" /> Tarifs & catégories
+        </Button>
+        <Button type="button" onClick={addVehicle} className="hidden h-9 gap-2 rounded-lg bg-[#C41230] px-3 text-xs font-semibold text-white shadow-sm hover:bg-[#A40F27] lg:inline-flex">
+          <Plus className="size-4" /> Ajouter un véhicule
+        </Button>
+      </>}
+    >
 
       <DesktopFleetKpis stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={vehicles.length} onSelect={setStatusFilter} />
 
       {/* KPI mobiles : filtres instantanés, puis recherche collée sous l'en-tête. */}
-      <div className="sticky top-0 z-30 -mx-4 space-y-3 border-b border-slate-200/80 bg-[#F8FAFC]/95 px-4 pb-3 pt-2 backdrop-blur lg:hidden">
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
+      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-slate-200/80 bg-[#F8FAFC]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
+        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
           {statCards.map((stat) => {
             const active = statusFilter === stat.key;
             return (
@@ -482,13 +480,13 @@ export function FleetManagementView({
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, index) => <Card key={index} className="h-[390px] animate-pulse rounded-xl border border-slate-200 bg-white shadow-sm" />)}
         </div>
       ) : filteredVehicles.length === 0 ? (
         <div className="flex min-h-[320px] flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center shadow-sm">
           <span className="flex size-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><CarFront className="size-7" /></span>
-          <h2 className="mt-4 text-base font-bold text-slate-900">{vehicles.length === 0 ? "Votre flotte est prête à démarrer" : "Aucun véhicule trouvé"}</h2>
+          <h2 className="mt-3 text-sm font-bold text-slate-900">{vehicles.length === 0 ? "Votre flotte est prête à démarrer" : "Aucun véhicule trouvé"}</h2>
           <p className="mt-1 max-w-sm text-sm text-slate-500">{vehicles.length === 0 ? "Ajoutez votre premier véhicule pour commencer à gérer votre parc." : "Essayez une autre recherche ou ajustez les filtres sélectionnés."}</p>
           <Button type="button" onClick={vehicles.length === 0 ? addVehicle : clearFilters} className="mt-5 gap-2 rounded-xl bg-[#C41230] px-4 text-white hover:bg-[#A40F27]">
             {vehicles.length === 0 ? <><Plus className="size-4" /> Ajouter un véhicule</> : <><RotateCcw className="size-4" /> Effacer les filtres</>}
@@ -497,11 +495,11 @@ export function FleetManagementView({
       ) : (
         <>
           {/* La liste mobile reste mono-colonne quel que soit le mode desktop. */}
-          <div className="grid grid-cols-1 gap-4 lg:hidden">
+          <div className="grid grid-cols-1 gap-3 lg:hidden">
             {filteredVehicles.map((vehicle) => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
           </div>
           {viewMode === "grid" && (
-            <div className="hidden gap-4 lg:grid lg:grid-cols-3 xl:grid-cols-4">
+            <div className="hidden gap-3 lg:grid lg:grid-cols-3 xl:grid-cols-4">
               {filteredVehicles.map((vehicle) => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
             </div>
           )}
@@ -521,12 +519,12 @@ export function FleetManagementView({
 
       <Sheet open={filterSheetOpen} onOpenChange={setFilterSheetOpen}>
         <SheetContent side="bottom" className="max-h-[90vh] gap-0 rounded-t-3xl border-t border-slate-200 bg-white p-0">
-          <SheetHeader className="border-b border-slate-100 px-5 py-4 pr-12 text-left">
-            <SheetTitle className="text-base font-bold text-slate-950">Filtres avancés</SheetTitle>
+          <SheetHeader className="border-b border-slate-100 px-4 py-3 pr-12 text-left">
+            <SheetTitle className="text-sm font-bold text-slate-950">Filtres avancés</SheetTitle>
             <SheetDescription className="text-xs text-slate-500">Affinez la flotte par statut, catégorie et caractéristiques.</SheetDescription>
           </SheetHeader>
-          <div className="space-y-5 overflow-y-auto px-5 py-5">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="space-y-4 overflow-y-auto px-4 py-4">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FilterSelect label="Statut" value={statusFilter} onValueChange={setStatusFilter} placeholder="Tous les statuts">
                 <SelectItem value="all">Tous les statuts</SelectItem>
                 {Object.entries(VEHICLE_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
@@ -547,7 +545,7 @@ export function FleetManagementView({
             <RangeFilter title="Prix HT / jour" suffix="MAD" min={0} max={1200} step={50} range={priceRange} onChange={(value) => setPriceRange(value as [number, number])} />
             <RangeFilter title="Kilométrage" suffix="km" min={0} max={100000} step={5000} range={mileageRange} onChange={(value) => setMileageRange(value as [number, number])} />
           </div>
-          <SheetFooter className="border-t border-slate-100 bg-white px-5 py-4">
+          <SheetFooter className="border-t border-slate-100 bg-white px-4 py-3">
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" onClick={clearFilters} className="h-11 rounded-xl border-slate-200 bg-white">Effacer</Button>
               <Button type="button" onClick={() => setFilterSheetOpen(false)} className="h-11 rounded-xl bg-slate-900 text-white hover:bg-slate-800">Afficher {filteredVehicles.length} résultat{filteredVehicles.length === 1 ? "" : "s"}</Button>
@@ -599,7 +597,7 @@ export function FleetManagementView({
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </PageShell>
   );
 }
 

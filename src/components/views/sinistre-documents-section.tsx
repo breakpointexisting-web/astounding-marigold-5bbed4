@@ -221,7 +221,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
   }
   if (!etat) {
     return (
-      <Card className="p-6 text-center">
+      <Card className="p-4 text-center">
         <p className="h-meta">{tx("Pièces indisponibles.", "الوثائق غير متوفرة.")}</p>
       </Card>
     );

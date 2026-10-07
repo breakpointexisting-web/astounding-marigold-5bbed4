@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
 import { DashboardView } from "@/components/views/dashboard-view";
@@ -61,7 +62,7 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: AppIconName; roles?: Rol
 ];
 
 export default function Home() {
-  const { t, lang, setLang } = useI18n();
+  const { t, lang, setLang, dir } = useI18n();
   // Utilisateur réel de la session (vérifiée par le middleware).
   // Le repli n'est utilisé que le temps du chargement.
   const [user, setUser] = useState<SessionUser>({
@@ -111,6 +112,10 @@ export default function Home() {
     return () => { cancelled = true; };
   }, []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  // Barre latérale desktop : repliée (icônes seules, 64 px) par défaut,
+  // dépliée (240 px) au clic sur le hamburger de l'en-tête. Sur mobile,
+  // la barre reste un tiroir superposé piloté par `sidebarOpen`.
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
   const [alertsCount, setAlertsCount] = useState(0);
   const [infractionsCount, setInfractionsCount] = useState(0);
   // Sur mobile, la recherche de l'en-tête devient une icône qui ouvre un champ.
@@ -193,28 +198,34 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Sidebar — panneau clair (blanc chaud) : texte graphite, actif rouge.
-          ⚠️ Cascade Tailwind v4 : le repli hors écran (`ltr:/rtl:-translate-x-full`)
-          est émis APRÈS `lg:translate-x-0` dans la couche utilities, avec la même
-          spécificité (le :where() de ltr:/rtl: compte pour zéro). Sans `max-lg:`,
-          `ltr:-translate-x-full` écrase donc `lg:translate-x-0` sur desktop et la
-          barre reste invisible (colonne vide de 272 px). Le repli doit vivre
-          uniquement sous `lg` (comportement tiroir mobile). */}
+      {/* Barre latérale — panneau clair (blanc chaud) : texte graphite, actif rouge.
+          Desktop : dans le flux (`lg:static`), repliée à 64 px (icônes seules)
+          par défaut, dépliée à 240 px au clic sur le hamburger de l'en-tête ;
+          une infobulle nomme chaque entrée en mode replié. Mobile : tiroir
+          superposé piloté par `sidebarOpen`.
+          ⚠️ Cascade Tailwind v4 : le repli hors écran vit uniquement sous `lg`
+          (`max-lg:`), sinon il écrase la position desktop (cf. historique). */}
       <aside
         className={cn(
-          "fixed inset-y-0 start-0 z-50 flex w-[85vw] max-w-[272px] flex-col border-e border-slate-200 bg-white shadow-xl transition-transform duration-300 dark:border-surface-card-hover dark:bg-surface-sheet lg:translate-x-0",
+          "flex shrink-0 flex-col border-e border-slate-200 bg-white transition-[width,transform] duration-200 dark:border-surface-card-hover dark:bg-surface-sheet",
+          "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-xl",
           sidebarOpen
             ? "translate-x-0"
-            : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full"
+            : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full",
+          "lg:static lg:z-auto lg:shadow-none lg:translate-x-0",
+          sidebarCollapsed ? "lg:w-16" : "lg:w-60"
         )}
       >
-        {/* Logo */}
-        <div className="flex h-16 shrink-0 items-center justify-between px-5">
-          <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-lg bg-surface-card">
+        {/* Logo — 52 px, aligné sur l'en-tête compact */}
+        <div className={cn(
+          "flex h-[52px] shrink-0 items-center gap-2 px-2",
+          sidebarCollapsed ? "lg:justify-center lg:px-0" : "lg:px-3"
+        )}>
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-surface-card">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
-            <div>
+            <div className={cn(sidebarCollapsed && "lg:hidden")}>
               <p className="text-[13px] font-extrabold leading-tight tracking-tight text-text-title">
                 AHMED<span className="text-brand-text"> RED </span>CARS
               </p>
@@ -224,7 +235,7 @@ export default function Home() {
           <Button
             variant="ghost"
             size="icon"
-            className="text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
+            className="ms-auto text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <AppIcon name="close" size="sm" />
@@ -232,22 +243,26 @@ export default function Home() {
         </div>
 
         {/* Navigation — groupes discrets en minuscules */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 scrollbar-thin">
+        <nav className="flex-1 overflow-y-auto px-2 py-2 scrollbar-thin">
           {(() => {
             const groups: string[] = [];
             NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
             return groups.map((group) => (
-              <div key={group} className="mb-3 last:mb-0">
-                <p className="drawer-label pb-2 pt-1">{t(group)}</p>
+              <div key={group} className="mb-2 last:mb-0">
+                <p className={cn("drawer-label px-2 pb-1 pt-1", sidebarCollapsed && "lg:hidden")}>{t(group)}</p>
+                <div className="flex flex-col gap-1">
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
                   const isActive = effectiveTab === item.id;
-                  return (
+                  const label = t(item.labelKey);
+                  const badge = item.id === "maintenance" ? alertsCount : item.id === "infractions" ? infractionsCount : 0;
+                  const button = (
                     <button
-                      key={item.id}
                       onClick={() => handleNavigate(item.id)}
                       aria-current={isActive ? "page" : undefined}
+                      aria-label={label}
                       className={cn(
-                        "group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors duration-150",
+                        "group relative flex w-full items-center gap-2 rounded-lg px-2 py-2 text-[13px] transition-colors duration-150",
+                        sidebarCollapsed && "lg:justify-center lg:px-0",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-canvas",
                         isActive
                           ? // Actif : pilule plate, aplat de marque — aucun liseré, dégradé ni halo
@@ -257,25 +272,35 @@ export default function Home() {
                       )}
                     >
                       {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
-                      {/* Menu desktop/mobile : ton neutral au repos,
-                          brand au survol et à l'état actif. */}
                       <AppIcon
                         name={item.icon}
                         size="md"
                         tone={isActive ? "brand" : "neutral"}
                         hoverTone="brand"
-                        className="transition-colors"
+                        className="shrink-0 transition-colors"
                       />
-                      <span className="flex-1 truncate text-start">{t(item.labelKey)}</span>
-                      {item.id === "maintenance" && alertsCount > 0 && (
-                        <span className="rounded-full bg-brand-solid px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground">{alertsCount}</span>
-                      )}
-                      {item.id === "infractions" && infractionsCount > 0 && (
-                        <span className="rounded-full bg-brand-solid px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground">{infractionsCount}</span>
+                      <span className={cn("flex-1 truncate text-start", sidebarCollapsed && "lg:hidden")}>{label}</span>
+                      {badge > 0 && (
+                        <span className={cn(
+                          "rounded-full bg-brand-solid px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
+                          sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px lg:text-[10px]"
+                        )}>{badge}</span>
                       )}
                     </button>
                   );
+                  // Mode replié (desktop) : infobulle au survol — le tiroir
+                  // mobile affiche toujours les libellés en clair.
+                  if (!sidebarCollapsed) return <div key={item.id}>{button}</div>;
+                  return (
+                    <Tooltip key={item.id}>
+                      <TooltipTrigger asChild>{button}</TooltipTrigger>
+                      <TooltipContent side={dir === "rtl" ? "left" : "right"} sideOffset={8}>
+                        {label}
+                      </TooltipContent>
+                    </Tooltip>
+                  );
                 })}
+                </div>
               </div>
             ));
           })()}
@@ -305,37 +330,56 @@ export default function Home() {
         </div>
 
         {/* Bandeau réglementaire — une ligne, contexte discret */}
-        <div className="space-y-3 p-4">
-          <p className="h-meta flex items-center gap-2">
+        <div className={cn("space-y-2 p-2", sidebarCollapsed && "lg:flex lg:flex-col lg:items-center")}>
+          <p className={cn("h-meta flex items-center gap-2", sidebarCollapsed && "lg:hidden")}>
             <AppIcon name="tax" tone="neutral" size="sm" className="shrink-0" />
             {t("drawer.tva_line")}
           </p>
           {/* Déconnexion toujours accessible, y compris sur mobile (le menu
               utilisateur du bandeau reste le chemin principal). */}
-          <LogoutButton />
+          <LogoutButton
+            className={cn(sidebarCollapsed && "lg:w-10 lg:gap-0 lg:px-0")}
+            labelClassName={cn(sidebarCollapsed && "lg:hidden")}
+          />
         </div>
       </aside>
 
-      {/* Main content */}
-      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden lg:ps-[272px]">
-        {/* Top bar — mobile : menu · titre de page · recherche (icône) ·
-            cloche · avatar. Desktop : fil d'ariane + recherche + actions. */}
-        <header className="relative z-30 flex h-16 shrink-0 items-center gap-2 bg-transparent px-3 sm:px-4 lg:px-6">
+      {/* Main content — la barre latérale desktop est dans le flux :
+          cette colonne prend tout l'espace restant (80-85 % de l'écran). */}
+      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
+        {/* En-tête compact 52 px, une seule ligne.
+            Mobile : menu · titre de page · recherche (icône) · cloche · avatar.
+            Desktop : hamburger (replier/déplier) · fil d'ariane + recherche
+            à gauche · notifications + langue + thème + avatar à droite. */}
+        <header className="relative z-30 flex h-[52px] shrink-0 items-center gap-2 bg-transparent px-4 py-2">
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="h-8 w-8 lg:hidden"
             onClick={() => setSidebarOpen(true)}
             aria-label={t("nav.more")}
           >
             <AppIcon name="menu" size="md" />
           </Button>
 
+          {/* Hamburger desktop : replie / déplie la barre latérale */}
+          <Button
+            variant="ghost"
+            size="icon"
+            className="hidden h-8 w-8 lg:inline-flex"
+            onClick={() => setSidebarCollapsed((v) => !v)}
+            aria-label={sidebarCollapsed ? t("header.expand_sidebar") : t("header.collapse_sidebar")}
+            aria-expanded={!sidebarCollapsed}
+            title={sidebarCollapsed ? t("header.expand_sidebar") : t("header.collapse_sidebar")}
+          >
+            <AppIcon name="menu" size="md" />
+          </Button>
+
           {/* Titre de la page — mobile */}
-          <p className="h-data-1 min-w-0 truncate lg:hidden">{activeLabel}</p>
+          <p className="h-data-1 min-w-0 flex-1 truncate lg:hidden">{activeLabel}</p>
 
           {/* Fil d'ariane discret — desktop uniquement */}
-          <div className="hidden items-center gap-1.5 text-sm text-muted-foreground lg:flex">
+          <div className="hidden items-center gap-1.5 text-[13px] text-muted-foreground lg:flex">
             <span className="font-medium text-foreground/70">AHMED RED CARS</span>
             <AppIcon name="chevron-right" size="sm" />
             <span className="font-semibold text-foreground">{activeLabel}</span>
@@ -345,10 +389,10 @@ export default function Home() {
               Un résultat choisi ouvre la section et pré-remplit sa recherche. */}
           <GlobalSearch
             onSelect={handleSearchSelect}
-            wrapperClassName="hidden max-w-md flex-1 sm:block lg:ms-4"
+            wrapperClassName="hidden w-[280px] shrink-0 md:block lg:ms-2"
           />
 
-          <div className="flex flex-1 items-center justify-end gap-2 md:flex-none">
+          <div className="flex flex-1 items-center justify-end gap-1.5 md:flex-none">
             {/* Recherche mobile — icône qui ouvre un champ plein écran */}
             {!mobileSearchOpen && (
               <Button
@@ -385,7 +429,7 @@ export default function Home() {
           {/* Champ de recherche mobile — remplace la barre à l'ouverture.
               Même recherche globale que sur desktop. */}
           {mobileSearchOpen && (
-            <div className="absolute inset-x-0 top-0 z-40 flex h-16 items-center gap-2 bg-surface-canvas px-3 sm:hidden">
+            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-surface-canvas px-3 sm:hidden">
               <GlobalSearch
                 autoFocus
                 onSelect={handleSearchSelect}
@@ -403,13 +447,12 @@ export default function Home() {
           )}
         </header>
 
-        {/* === LA FEUILLE ===
-            Un seul grand plan qui se détache du canevas par son TON, avec
-            coins 20 px et inset logique (10 px côté fin et en bas) au-delà
-            de 1024 px. Elle défile EN ELLE-MÊME : l'en-tête et la barre
-            latérale ne bougent jamais. Sous 1024 px elle est pleine largeur
-            (aucun inset, aucun rayon). Padding intérieur inchangé. */}
-        <main className="app-sheet page-bottom-safe min-h-0 flex-1 bg-slate-100 p-4 pb-28 lg:p-8">
+        {/* === ZONE DE CONTENU ===
+            Elle prend tout l'espace restant (flex-1) et défile EN ELLE-MÊME :
+            l'en-tête et la barre latérale ne bougent jamais. Densité compacte
+            (`p-3`) : la zone de données utile couvre 80-85 % de l'écran.
+            Sur mobile, le bas dégage la barre de navigation inférieure. */}
+        <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#f8f9fa] p-3 pb-28 dark:bg-surface-canvas lg:pb-3">
           <AnimatePresence mode="wait">
             <motion.div
               key={effectiveTab}
@@ -435,9 +478,8 @@ export default function Home() {
           </AnimatePresence>
         </main>
 
-        {/* Pied de page — dernier élément de la feuille, sans filet :
-            la séparation vient de l'espace et du ton. */}
-        <footer className="hidden px-8 pb-6 pt-2 text-center text-xs text-text-faint lg:block">
+        {/* Pied de page minimal — 24 px, une ligne centrée. */}
+        <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-text-faint lg:block">
           AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>

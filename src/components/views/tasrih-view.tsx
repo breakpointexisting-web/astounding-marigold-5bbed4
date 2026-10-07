@@ -14,7 +14,7 @@ import { useState } from "react";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { useI18n } from "@/lib/i18n";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { PageHeader } from "@/components/shared/page-header";
+import { PageShell } from "@/components/ui/PageShell";
 import { TasrihDeclarationsView } from "@/components/views/tasrih-declarations-view";
 import { TasrihVehiclesView } from "@/components/views/tasrih-vehicles-view";
 
@@ -37,11 +37,11 @@ export function TasrihView() {
   ];
 
   return (
-    <div className="space-y-6" dir={ar ? "rtl" : "ltr"}>
-      <PageHeader
-        title="Tasrih-Saeq"
-        description={ar ? "إدارة الإجراءات اليدوية والوثائق الخاصة بالبوابة" : "Gestion des procédures manuelles et documents du portail"}
-      />
+    <PageShell
+      dir={ar ? "rtl" : "ltr"}
+      title="Tasrih-Saeq"
+      description={ar ? "إدارة الإجراءات اليدوية والوثائق الخاصة بالبوابة" : "Gestion des procédures manuelles et documents du portail"}
+    >
       <Tabs value={tab} onValueChange={(value) => setTab(value as "declarations" | "vehicles")}>
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit" aria-label={ar ? "أقسام Tasrih-Saeq" : "Sections Tasrih-Saeq"}>
           {tabs.map(({ id, label, icon }) => (
@@ -54,6 +54,6 @@ export function TasrihView() {
         <TabsContent value="declarations" className="pt-2"><TasrihDeclarationsView /></TabsContent>
         <TabsContent value="vehicles" className="pt-2"><TasrihVehiclesView /></TabsContent>
       </Tabs>
-    </div>
+    </PageShell>
   );
 }

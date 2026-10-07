@@ -290,7 +290,7 @@ export function TasrihVehiclesView() {
       : "—";
 
   return (
-    <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+    <div className="flex flex-col gap-3" dir={ar ? "rtl" : "ltr"}>
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
@@ -614,7 +614,7 @@ export function TasrihVehiclesView() {
                 : "Modèle du portail : mêmes colonnes, même ordre. L'import se fait manuellement sur le portail."}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Périmètre : véhicules affichés (filtres et recherche actifs) */}
             {(statusFilter !== "all" || completenessFilter !== "all" || search.trim()) && (
               <p className="flex items-start gap-1.5 rounded-md bg-surface-card-hover p-2.5 text-[11px] text-muted-foreground">

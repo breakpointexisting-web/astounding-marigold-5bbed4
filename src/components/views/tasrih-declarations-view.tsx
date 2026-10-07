@@ -298,7 +298,7 @@ export function TasrihDeclarationsView() {
   const windowHours = settings?.attentionWindowHours ?? 24;
 
   return (
-    <div className="space-y-6" dir={ar ? "rtl" : "ltr"}>
+    <div className="flex flex-col gap-3" dir={ar ? "rtl" : "ltr"}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <h2 className="h-data-1 flex items-center gap-2">
@@ -354,7 +354,7 @@ export function TasrihDeclarationsView() {
             ? `حجوزات جارية أو تبدأ خلال ${windowHours} ساعة بدون تصريح نشط (المدة قابلة للضبط).`
             : `Locations en cours ou qui commencent dans les ${windowHours} h sans déclaration Active (délai paramétrable).`}
         </p>
-        <div className="mt-3 space-y-4">
+        <div className="mt-2 space-y-3">
           {attentionCount === 0 && (
             <p className="text-sm text-muted-foreground">{ar ? "لا شيء" : "Rien à signaler."}</p>
           )}
