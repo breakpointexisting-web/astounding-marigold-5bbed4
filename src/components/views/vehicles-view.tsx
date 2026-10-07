@@ -39,7 +39,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
-interface Vehicle {
+export interface Vehicle {
   id: string;
   plate: string;
   brand: string;
@@ -88,7 +88,7 @@ interface Vehicle {
   maintenanceRecords?: any[];
 }
 
-interface Category {
+export interface Category {
   id: string;
   name: string;
   description?: string | null;
@@ -760,7 +760,7 @@ function VehicleDetailDialog({
   );
 }
 
-function InfoTile({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
+export function InfoTile({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
   return (
     <div className="rounded-lg p-3 bg-surface-card">
       <div className="h-eyebrow flex items-center gap-1.5">
@@ -772,7 +772,7 @@ function InfoTile({ icon, label, value }: { icon: AppIconName; label: string; va
   );
 }
 
-function DocumentTile({ icon, label, date, critical }: { icon: AppIconName; label: string; date?: Date | string | null; critical?: boolean }) {
+export function DocumentTile({ icon, label, date, critical }: { icon: AppIconName; label: string; date?: Date | string | null; critical?: boolean }) {
   const days = daysUntil(date);
   return (
     <div className="flex items-center justify-between rounded-lg p-3 bg-surface-card">
@@ -796,7 +796,7 @@ function DocumentTile({ icon, label, date, critical }: { icon: AppIconName; labe
 }
 
 // =================== Formulaire création/édition ===================
-function VehicleFormDialog({
+export function VehicleFormDialog({
   vehicle,
   categories,
   onClose,
@@ -1338,7 +1338,10 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
     } finally { setLoading(false); }
   }, [vehicleId]);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  useEffect(() => {
+    const timeout = window.setTimeout(() => { void loadData(); }, 0);
+    return () => window.clearTimeout(timeout);
+  }, [loadData]);
 
   const handleDelete = async (expenseId: string) => {
     if (!confirm("Supprimer cette dépense ?")) return;
@@ -1476,7 +1479,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
 // Les tarifs de catégorie s'appliquent aux véhicules qui n'ont pas de tarif
 // spécifique. Toute modification est répercutée immédiatement sur le site
 // public (purge des caches + pages relues en continu depuis la base).
-function CategoriesDialog({
+export function CategoriesDialog({
   categories,
   onClose,
   onChanged,

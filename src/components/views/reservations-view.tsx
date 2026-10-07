@@ -791,7 +791,15 @@ function ReservationEmptyState({ onReset }: { onReset: () => void }) {
   );
 }
 
-export function ReservationsView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
+export function ReservationsView({
+  initialSearch,
+  createForVehicle,
+  onCreateForVehicleHandled,
+}: {
+  initialSearch?: { query: string; nonce: number };
+  createForVehicle?: { vehicleId: string; nonce: number } | null;
+  onCreateForVehicleHandled?: () => void;
+} = {}) {
   const [allReservations, setAllReservations] = useState<Reservation[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
@@ -802,6 +810,8 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
   const [selected, setSelected] = useState<Reservation | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Reservation | null>(null);
+  const [formVehicleId, setFormVehicleId] = useState("");
+  const intentHandledRef = useRef<number | null>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => {
@@ -841,6 +851,15 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
     const timer = window.setTimeout(() => { void loadData(); }, 120);
     return () => window.clearTimeout(timer);
   }, [loadData]);
+
+  useEffect(() => {
+    if (!createForVehicle || intentHandledRef.current === createForVehicle.nonce) return;
+    intentHandledRef.current = createForVehicle.nonce;
+    setEditing(null);
+    setFormVehicleId(createForVehicle.vehicleId);
+    setShowForm(true);
+    onCreateForVehicleHandled?.();
+  }, [createForVehicle, onCreateForVehicleHandled]);
 
   const reservations = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase("fr-FR");
@@ -911,8 +930,9 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
     setSortBy("recent");
   };
 
-  const openForm = (reservation: Reservation | null = null) => {
+  const openForm = (reservation: Reservation | null = null, vehicleId = "") => {
     setEditing(reservation);
+    setFormVehicleId(vehicleId || reservation?.vehicleId || "");
     setShowForm(true);
   };
 
@@ -1071,6 +1091,7 @@ export function ReservationsView({ initialSearch }: { initialSearch?: { query: s
       {showForm && (
         <ReservationFormDialog
           reservation={editing}
+          initialVehicleId={formVehicleId}
           vehicles={vehicles}
           clients={clients}
           onClose={() => setShowForm(false)}
@@ -1707,19 +1728,21 @@ function ReservationDetailDialog({
 
 function ReservationFormDialog({
   reservation,
+  initialVehicleId,
   vehicles,
   clients,
   onClose,
   onSaved,
 }: {
   reservation: Reservation | null;
+  initialVehicleId?: string;
   vehicles: any[];
   clients: any[];
   onClose: () => void;
   onSaved: () => void;
 }) {
   const [saving, setSaving] = useState(false);
-  const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || "");
+  const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || initialVehicleId || "");
   const [startDate, setStartDate] = useState(
     reservation ? new Date(reservation.startDate).toISOString().slice(0, 16) : ""
   );

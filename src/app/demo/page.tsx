@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { DashboardView } from "@/components/views/dashboard-view";
-import { VehiclesView } from "@/components/views/vehicles-view";
+import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
 import { ClientsView } from "@/components/views/clients-view";
 import { InvoicesView } from "@/components/views/invoices-view";
@@ -219,10 +219,21 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
   if (p === "/api/vehicles") {
     const cat = q("categoryId");
     const list = cat && cat !== "all" ? VEHICLES.filter((v) => v.categoryId === cat) : VEHICLES;
-    return Promise.resolve(okJson(list));
+    return Promise.resolve(okJson(list.map((vehicle) => ({
+      ...vehicle,
+      reservations: RESERVATIONS.filter((reservation) => reservation.vehicleId === vehicle.id && reservation.status === "active")
+        .slice(0, 1)
+        .map(({ status, endDate }) => ({ status, endDate })),
+    }))));
   }
   let m = p.match(/^\/api\/vehicles\/([^/]+)$/);
-  if (m) return Promise.resolve(okJson(VEHICLES.find((v) => v.id === m![1]) || null));
+  if (m) {
+    const vehicle = VEHICLES.find((item) => item.id === m![1]);
+    return Promise.resolve(okJson(vehicle ? {
+      ...vehicle,
+      reservations: RESERVATIONS.filter((reservation) => reservation.vehicleId === vehicle.id),
+    } : null));
+  }
   m = p.match(/^\/api\/vehicles\/([^/]+)\/expenses$/);
   if (m) {
     const list = M.EXPENSES.filter((e) => e.vehicleId === m![1]);
@@ -306,7 +317,8 @@ const TABS = [
 type TabId = (typeof TABS)[number]["id"];
 
 export default function DemoPage() {
-  const [tab, setTab] = useState<TabId>("reservations");
+  const [tab, setTab] = useState<TabId>("vehicles");
+  const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
 
   return (
     <div className="min-h-dvh bg-surface-canvas">
@@ -356,8 +368,8 @@ export default function DemoPage() {
       <main className="mx-auto max-w-7xl px-4 pb-6 lg:px-6 lg:pb-8">
         <div className="rounded-sheet bg-surface-sheet p-4 lg:p-6">
           {tab === "dashboard" && <DashboardView onNavigate={(t) => setTab(t as TabId)} />}
-          {tab === "vehicles" && <VehiclesView />}
-          {tab === "reservations" && <ReservationsView />}
+          {tab === "vehicles" && <FleetManagementView onCreateReservation={(vehicleId) => { setFleetReservationIntent({ vehicleId, nonce: Date.now() }); setTab("reservations"); }} />}
+          {tab === "reservations" && <ReservationsView createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} />}
           {tab === "clients" && <ClientsView />}
           {tab === "invoices" && <InvoicesView />}
           {tab === "maintenance" && <MaintenanceView />}
