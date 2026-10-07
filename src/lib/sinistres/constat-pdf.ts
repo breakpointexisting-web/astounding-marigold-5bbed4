@@ -149,7 +149,7 @@ export async function genererPdfConstat(
   // PAGE 1 — en-tête, contexte, véhicules A et B
   // --------------------------------------------------------------------------
 
-  // En-tête de marque (rouge AHMED RED).
+  // En-tête de marque (Midnight Navy).
   const hEnTete = 62;
   doc.rect(0, 0, G, hEnTete).fill(COULEURS.marque);
   doc.rect(0, hEnTete, G, 3).fill(COULEURS.accent);

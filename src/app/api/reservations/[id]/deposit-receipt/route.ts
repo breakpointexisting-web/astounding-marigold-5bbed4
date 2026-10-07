@@ -31,8 +31,8 @@ export async function GET(
   }
 
   const isReturn = action === "return";
-  const accentColor = isReturn ? "#0F766E" : "#8A5A00"; // sarcelle pour retour, ambre pour prise
-  const accentLight = isReturn ? "#E6F7F4" : "#FFF8E1";
+  const accentColor = isReturn ? "#0369a1" : "#8A5A00"; // cyan pour retour, ambre pour prise
+  const accentLight = isReturn ? "#e3f1f9" : "#FFF8E1";
 
   const agency = await getAgencySettings();
 

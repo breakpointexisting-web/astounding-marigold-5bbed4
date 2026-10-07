@@ -2,12 +2,12 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * CARTE — surface blanche posée sur le canevas ardoise.
+ * CARTE — surface blanche posée sur le canevas chaud.
  *
  * Recette unique du design system (cf. globals.css) : fond blanc, filet
- * `stone-200/60` (re-pointé sur #E2E8F0) — rayon `xl` et ombre de contact
- * très basse `0 1px 2px rgba(16,24,40,0.04)` : la carte « flotte » doucement
- * sur le canevas #F8FAFC sans jamais le durcir.
+ * `stone-200/60` — plus doux qu'un gris froid — rayon `xl` et ombre de
+ * contact très basse `0 1px 2px rgba(16,24,40,0.04)` : la carte « flotte »
+ * doucement sur le blanc cassé #F9F8F6 sans jamais le durcir.
  * Le thème sombre conserve ses surfaces dédiées (paliers de ton).
  */
 function Card({ className, ...props }: React.ComponentProps<"div">) {
