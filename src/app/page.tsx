@@ -186,7 +186,7 @@ export default function Home() {
        référence : tout le reste s'y définit par palier de ton.
        #F9F8F6 = blanc cassé CHAUD (stone-50 étendu, alias `--paper`) —
        jamais un gris bleuté. */
-    <div className="flex h-dvh overflow-hidden bg-[#F9F8F6] dark:bg-surface-canvas">
+    <div className="app-shell flex h-dvh overflow-hidden bg-background dark:bg-surface-canvas">
       {/* Sidebar mobile overlay */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -212,7 +212,7 @@ export default function Home() {
           // Surface blanche ourlée d'un filet pierre à 60 %. En tiroir
           // mobile, elle flotte au-dessus du contenu (ombre chaude diffuse) ;
           // sur desktop elle est dans le flux, donc plate (lg:shadow-none).
-          "flex shrink-0 flex-col border-e border-stone-200/60 bg-white transition-[width,transform] duration-200 dark:border-surface-card-hover dark:bg-surface-sheet",
+          "app-sidebar flex shrink-0 flex-col border-e border-slate-800 bg-[#0F172A] transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-[#0F172A]",
           "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)]",
           sidebarOpen
             ? "translate-x-0"
@@ -227,7 +227,7 @@ export default function Home() {
           sidebarCollapsed ? "lg:justify-center lg:px-0" : "lg:px-3"
         )}>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-surface-card">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-white/10">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div className={cn(sidebarCollapsed && "lg:hidden")}>
@@ -280,9 +280,9 @@ export default function Home() {
                           ? // Actif : lavis navy + libellé navy + liseré de marque
                             // (en sombre, --brand-light et --brand basculent
                             //  automatiquement sur leurs nuances navy claires)
-                            "border-brand bg-brand-light font-semibold text-brand"
+                            "border-[#1E3A8A] bg-[#1E3A8A] font-semibold text-white"
                           : // Repos : neutre ; survol → simple remplissage tonal
-                            "border-transparent font-medium text-text-subtitle hover:bg-stone-100 hover:text-text-title dark:hover:bg-surface-card"
+                            "border-transparent font-medium text-[#94A3B8] hover:bg-[#1E3A8A] hover:text-white"
                       )}
                     >
                       {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
@@ -469,7 +469,7 @@ export default function Home() {
             l'en-tête et la barre latérale ne bougent jamais. Densité compacte
             (`p-3`) : la zone de données utile couvre 80-85 % de l'écran.
             Sur mobile, le bas dégage la barre de navigation inférieure. */}
-        <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#F9F8F6] p-3 pb-28 dark:bg-surface-canvas lg:pb-3">
+        <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-background p-3 pb-28 dark:bg-surface-canvas lg:pb-3">
           <AnimatePresence mode="wait">
             <motion.div
               key={effectiveTab}
