@@ -33,6 +33,17 @@ const buttonVariants = cva(
         // pour les barres d'actions où le rouge plein concurrencerait la marque.
         "destructive-outline":
           "bg-danger-soft text-danger hover:bg-danger/20 focus-visible:ring-2 focus-visible:ring-danger/50",
+        // APPEL À L'ACTION PRINCIPAL — rouge « AHMED RED » #D90429.
+        // Réservé à l'action n° 1 d'un écran (aujourd'hui : « Nouvelle
+        // réservation » du tableau de bord) : aplat plein, texte blanc
+        // 600, ombre portée. Au survol le rouge s'assombrit (#B8001F),
+        // l'ombre se resserre (shadow-md) et le bouton s'enfonce de 2 %
+        // (scale 0.98) — le seul CTA qui « répond » physiquement.
+        // Dimensions portées par la variante (px-6 py-3, 12 px de rayon) :
+        // l'utiliser avec `size="none"` pour ne pas hériter d'une hauteur
+        // fixe qui écraserait le rembourrage.
+        cta:
+          "rounded-[12px] bg-[#D90429] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:scale-[0.98] hover:bg-[#B8001F] hover:shadow-md active:scale-[0.98] focus-visible:ring-[#D90429]/45",
         // Secondaire : aplat tonal (un cran sous la surface parente), aucun
         // filet. Le survol change UNIQUEMENT le fond.
         outline:
@@ -43,6 +54,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
+        // Taille neutre : aucune dimension n'est imposée, la variante
+        // décide (cf. `cta` : px-6 py-3).
+        none: "",
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
         sm: "h-8 rounded-lg gap-1.5 px-3 has-[>svg]:px-2.5 text-[13px]",
         lg: "h-10 rounded-lg px-6 has-[>svg]:px-4",

@@ -57,6 +57,9 @@ interface DashboardData {
   pendingToConfirm?: number;
 }
 
+/** Une location en cours — la donnée des cartes « Retours prévus ». */
+type ActiveRental = NonNullable<DashboardData["activeRentals"]>[number];
+
 type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit";
 
 // Petites étiquettes de section — remplacent la répétition de cartes
@@ -67,6 +70,7 @@ function SectionEyebrow({
   description,
   action,
   onAction,
+  actionClassName,
   tone = "default",
 }: {
   icon: AppIconName;
@@ -74,6 +78,8 @@ function SectionEyebrow({
   description?: string;
   action?: string;
   onAction?: () => void;
+  /** Classes du bouton d'action (ex. style « secondaire encadré »). */
+  actionClassName?: string;
   tone?: "default" | "info" | "warning" | "amber" | "danger";
 }) {
   const iconTone = tone === "info" || tone === "warning" || tone === "amber" || tone === "danger" ? tone : "neutral";
@@ -87,10 +93,153 @@ function SectionEyebrow({
         </div>
       </div>
       {action && (
-        <Button variant="ghost" size="sm" className="shrink-0 gap-1 text-xs" onClick={onAction}>
+        <Button variant="ghost" size="sm" className={cn("shrink-0 gap-1 text-xs", actionClassName)} onClick={onAction}>
           {action} <AppIcon name="chevron-right" size="sm" />
         </Button>
       )}
+    </div>
+  );
+}
+
+/* ============================================================
+   CTA PRINCIPAL — « Nouvelle réservation »
+   ------------------------------------------------------------
+   Action n° 1 de l'écran : aplat rouge AHMED RED (#D90429),
+   texte blanc, icône Plus (lucide, via <AppIcon name="add" />)
+   à gauche. En ≥ 640 px il vit dans l'en-tête de page ; en
+   dessous, la vue monte une barre collante en bas de l'écran
+   (cf. la fin du corps de DashboardView) : pleine largeur,
+   toujours sous le pouce, au-dessus de la barre de navigation.
+   ============================================================ */
+function NewReservationCta({ onClick, className }: { onClick?: () => void; className?: string }) {
+  return (
+    <Button
+      variant="cta"
+      size="none"
+      onClick={onClick}
+      className={cn("w-full sm:w-auto", className)}
+    >
+      <AppIcon name="add" size="sm" />
+      Nouvelle réservation
+    </Button>
+  );
+}
+
+/* ============================================================
+   CARTE « RETOUR PRÉVU » — un véhicule, un état, une couleur.
+   ------------------------------------------------------------
+   Le liseré gauche (4 px) est la SEULE couleur de la carte :
+     • en retard          → #DC2626 (rouge)
+     • retour aujourd'hui → #F59E0B (ambre)
+     • à l'heure          → #16A34A (vert)
+   Tout le reste est neutre : fond blanc, filet 1 px #E2E8F0,
+   véhicule #0F172A (gras), plaque / client / échéance #64748B,
+   pastille de statut pilule (px-3 py-1, 12 px, 600).
+   ============================================================ */
+type ReturnState = "late" | "today" | "ok";
+
+/** Retard (< 0) · retour aujourd'hui (même jour ou < 6 h) · à l'heure. */
+function returnStateOf(endMs: number, nowMs: number): ReturnState {
+  if (endMs < nowMs) return "late";
+  const end = new Date(endMs);
+  const now = new Date(nowMs);
+  const sameDay =
+    end.getFullYear() === now.getFullYear() &&
+    end.getMonth() === now.getMonth() &&
+    end.getDate() === now.getDate();
+  return sameDay || endMs - nowMs <= 6 * 60 * 60 * 1000 ? "today" : "ok";
+}
+
+/** Grammaire visuelle des trois états de retour (liseré + pastille). */
+const RETURN_STATE_STYLE: Record<
+  ReturnState,
+  { rail: string; badge: string; icon: AppIconName; iconColor: string }
+> = {
+  late: { rail: "border-s-[#DC2626]", badge: "bg-[#FEF2F2] text-[#DC2626]", icon: "warning", iconColor: "#DC2626" },
+  today: { rail: "border-s-[#F59E0B]", badge: "bg-[#FFFBEB] text-[#B45309]", icon: "clock", iconColor: "#F59E0B" },
+  ok: { rail: "border-s-[#16A34A]", badge: "bg-[#F0FDF4] text-[#16A34A]", icon: "success", iconColor: "#16A34A" },
+};
+
+function ReturnCard({ rental, onOpen }: { rental: ActiveRental; onOpen?: () => void }) {
+  const endMs = new Date(rental.endDate).getTime();
+  const nowMs = Date.now();
+  const state = returnStateOf(endMs, nowMs);
+  const style = RETURN_STATE_STYLE[state];
+
+  // Temps restant (ou retard) — « 6h », « 5j », « 5j 4h », jamais « 0j 6h ».
+  const diffHours = Math.round((endMs - nowMs) / (60 * 60 * 1000));
+  const span = (h: number) => {
+    const days = Math.floor(h / 24);
+    const hours = h % 24;
+    return days === 0 ? `${hours}h` : hours === 0 ? `${days}j` : `${days}j ${hours}h`;
+  };
+  const timeLabel =
+    state === "late"
+      ? `En retard de ${span(Math.abs(diffHours))}`
+      : diffHours <= 6
+        ? `Dans ${diffHours}h`
+        : `Dans ${span(diffHours)}`;
+
+  const clientName = rental.client.companyName || `${rental.client.firstName} ${rental.client.lastName}`;
+  const returnTime = new Date(rental.endDate).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+  return (
+    <div
+      className={cn(
+        // `p-4` + filet 1 px #E2E8F0 + liseré de 4 px à l'ouverture logique :
+        // en arabe (RTL) le liseré passe à droite, jamais de `border-l-*`.
+        // Mobile : colonne (statut SOUS les informations) · ≥ 640 px : rangée
+        // (photo à gauche, informations au centre, statut à droite).
+        "group relative flex flex-col gap-3 rounded-[16px] border border-[#E2E8F0] border-s-[4px] bg-white p-4 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center",
+        style.rail
+      )}
+    >
+      {/* Photo 48 × 48 puis informations véhicule / client / échéance */}
+      <div className="flex min-w-0 items-center gap-3 sm:flex-1">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
+          <VehicleImage
+            vehicle={rental.vehicle}
+            alt=""
+            className="h-full w-full object-cover"
+            fallback={<AppIcon name="vehicle" tone="neutral" size="md" />}
+          />
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            {/* Nom du véhicule — gras, #0F172A (posé par .h-data-1) */}
+            <span className="h-data-1 truncate font-bold">
+              {rental.vehicle.brand} {rental.vehicle.model}
+            </span>
+            {/* Plaque — mono, #64748B */}
+            <span className="plate-chip text-[#64748B]">{rental.vehicle.plate}</span>
+          </div>
+          <p className="h-data-2 mt-0.5 truncate">
+            {clientName} <span className="h-meta font-normal tabular-nums">· {rental.client.phone}</span>
+          </p>
+          <p className="h-meta mt-0.5 tabular-nums">
+            Retour prévu : {formatDate(rental.endDate)} à {returnTime}
+          </p>
+        </div>
+      </div>
+
+      {/* Statut (pastille pilule + icône) · référence — SOUS les
+          informations sur mobile, colonne alignée à droite au-delà. */}
+      <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold", style.badge)}>
+          <AppIcon name={style.icon} size="sm" style={{ color: style.iconColor }} />
+          {timeLabel}
+        </span>
+        <span className="h-ref">{rental.reference}</span>
+      </div>
+
+      {/* Calque cliquable : toute la carte ouvre les réservations. */}
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`Voir la réservation ${rental.reference} — ${rental.vehicle.brand} ${rental.vehicle.model}`}
+        className="absolute inset-0 rounded-[16px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]/45 focus-visible:ring-offset-2"
+      />
     </div>
   );
 }
@@ -157,6 +306,13 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   const recentReservations = data.recentReservations || [];
   const newReservationsCount = data.newReservationsCount ?? 0;
   const pendingToConfirm = data.pendingToConfirm ?? 0;
+  // Retours prévus — TOUTES les locations en cours, pas seulement les
+  // retards : c'est ce qui donne un sens au liseré conditionnel des cartes
+  // (retard / aujourd'hui / à l'heure). Tri chronologique : les retards,
+  // dont l'échéance est la plus ancienne, remontent naturellement en tête.
+  const plannedReturns = [...(data.activeRentals || [])].sort(
+    (a, b) => new Date(a.endDate).getTime() - new Date(b.endDate).getTime()
+  );
   const hasAlerts =
     overdueMaintenance.length > 0 || overdueReturns.length > 0 || urgentReturns.length > 0 || kpis.unpaidCount > 0 || pendingToConfirm > 0;
 
@@ -181,7 +337,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       description={<>
         {contextSentence}<span className="h-ref ms-2 inline-block">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
       </>}
-      actions={<Button onClick={() => onNavigate?.("reservations")} className="w-full gap-2 sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle réservation</Button>}
+      actions={<NewReservationCta onClick={() => onNavigate?.("reservations")} className="hidden sm:inline-flex" />}
     >
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
 
@@ -208,13 +364,22 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               )}
               {overdueMaintenance.length > 0 && (
                 <li>
+                  {/* Maintenance — clé à molette orange (#F59E0B) : ce n'est
+                      pas une erreur (l'impayé, lui, garde le point rouge).
+                      Au survol la ligne s'éclaire en ambre (#FFFBEB) et le
+                      chevron de renvoi apparaît. */}
                   <button
                     onClick={() => onNavigate?.("maintenance")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-[#FFFBEB]"
                   >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                    <AppIcon name="maintenance" size="sm" className="shrink-0" style={{ color: "#F59E0B" }} />
                     <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
-                    <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
+                    <AppIcon
+                      name="chevron-right"
+                      tone="neutral"
+                      size="sm"
+                      className="shrink-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                    />
                   </button>
                 </li>
               )}
@@ -269,7 +434,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         )}
       </Card>
 
-      {/* ============ 3. RETOURS PRÉVUS — uniquement les retards ============ */}
+      {/* ============ 3. RETOURS PRÉVUS — un état par véhicule ============
+          Trois états, trois liserés : EN RETARD (#DC2626), RETOUR
+          AUJOURD'HUI (#F59E0B), À L'HEURE (#16A34A). Les cartes sont
+          triées par échéance : les retards arrivent donc en tête. */}
       <Card>
         <CardHeader className="pt-3 pb-2">
           <SectionEyebrow
@@ -281,101 +449,29 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           />
         </CardHeader>
         <CardContent className="pt-0 pb-3">
-          {overdueReturns.length > 0 ? (
+          {plannedReturns.length > 0 ? (
             <div className="space-y-2">
               {/* 3 éléments maximum — pas de défilement interne à la carte,
                   le reste est accessible via « Voir tout ». */}
-              {overdueReturns.slice(0, 3).map((rental: any) => {
-                const endDate = new Date(rental.endDate);
-                const now = new Date();
-                const diffMs = endDate.getTime() - now.getTime();
-                const diffHours = Math.round(diffMs / (1000 * 60 * 60));
-                const diffDays = Math.floor(diffHours / 24);
-                const remainingHours = diffHours % 24;
-
-                let timeLabel: string;
-                let urgencyColor: string;
-                let statusIcon: AppIconName;
-
-                if (diffMs < 0) {
-                  timeLabel = `En retard de ${Math.abs(diffDays)}j ${Math.abs(remainingHours)}h`;
-                  urgencyColor = "tone-danger";
-                  statusIcon = "warning";
-                } else if (diffHours <= 6) {
-                  timeLabel = `Dans ${diffHours}h`;
-                  urgencyColor = "tone-warning";
-                  statusIcon = "clock";
-                } else if (diffDays === 0) {
-                  timeLabel = `Aujourd'hui dans ${remainingHours}h`;
-                  urgencyColor = "tone-warning";
-                  statusIcon = "clock";
-                } else {
-                  timeLabel = `Dans ${diffDays}j ${remainingHours}h`;
-                  urgencyColor = "tone-success";
-                  statusIcon = "success";
-                }
-
-                const clientName = rental.client.companyName || `${rental.client.firstName} ${rental.client.lastName}`;
-
-                return (
-                  <div key={rental.id} className="flex items-center gap-3 rounded-xl border-l-4 border-red-500 bg-red-50 p-3 dark:bg-red-950/30">
-                    {/* Vehicle mini avatar (photo via /api/vehicles/[id]/image ;
-                        icône si le véhicule n'a pas de photo) */}
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
-                      <VehicleImage
-                        vehicle={rental.vehicle}
-                        alt=""
-                        className="h-full w-full object-cover"
-                        fallback={<AppIcon name="vehicle" tone="neutral" size="md" />}
-                      />
-                    </div>
-
-                    {/* Vehicle + client info */}
-                    <div className="min-w-0 flex-1">
-                      {/* N2 véhicule · N6 plaque */}
-                      <div className="flex items-center gap-2">
-                        <p className="h-data-1 truncate">
-                          {rental.vehicle.brand} {rental.vehicle.model}
-                        </p>
-                        <span className="plate-chip">{rental.vehicle.plate}</span>
-                      </div>
-                      {/* N3 client */}
-                      <p className="h-data-2 mt-0.5 truncate">
-                        {clientName} <span className="h-meta font-normal tabular-nums">· {rental.client.phone}</span>
-                      </p>
-                      {/* N4 échéance */}
-                      <p className="h-meta mt-0.5 tabular-nums">
-                        Retour prévu : {formatDate(rental.endDate)} à {new Date(rental.endDate).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}
-                      </p>
-                    </div>
-
-                    {/* Time remaining badge */}
-                    <div className="shrink-0 text-right">
-                      <span className={`status-chip h-badge ${urgencyColor}`}>
-                        <AppIcon name={statusIcon} size="sm" />
-                        {timeLabel}
-                      </span>
-                      <p className="h-ref mt-1">{rental.reference}</p>
-                    </div>
-                  </div>
-                );
-              })}
-              {overdueReturns.length > 3 && (
+              {plannedReturns.slice(0, 3).map((rental) => (
+                <ReturnCard key={rental.id} rental={rental} onOpen={() => onNavigate?.("reservations")} />
+              ))}
+              {plannedReturns.length > 3 && (
                 <Button
                   variant="ghost"
                   size="sm"
                   className="w-full gap-1 text-xs text-muted-foreground"
                   onClick={() => onNavigate?.("reservations")}
                 >
-                  Voir tout ({overdueReturns.length}) <AppIcon name="chevron-right" size="sm" />
+                  Voir tout ({plannedReturns.length}) <AppIcon name="chevron-right" size="sm" />
                 </Button>
               )}
             </div>
           ) : (
             <div className="flex flex-col items-center justify-center py-5 text-center">
               <AppIcon name="success" tone="success" size="xl" className="mb-2" />
-              <p className="h-data-2">Aucun retour en retard</p>
-              <p className="h-meta mt-1">Aucun retard à traiter pour le moment.</p>
+              <p className="h-data-2">Aucun retour prévu</p>
+              <p className="h-meta mt-1">Aucun véhicule en location pour le moment.</p>
             </div>
           )}
         </CardContent>
@@ -529,6 +625,21 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 9. FINANCE — indicateurs + évolution + détails ============ */}
       <FinanceSection />
+
+      {/* === CTA MOBILE — barre collante en bas de l'écran ===
+          Moins de 640 px : « Nouvelle réservation » quitte l'en-tête et
+          devient une barre pleine largeur collée au bas de la zone de
+          défilement (position: sticky — insensible aux transformations du
+          parent animé, contrairement à `fixed`). Le décalage la place
+          AU-DESSUS de la barre de navigation inférieure (h-16) et respecte
+          la zone de sécurité iOS. */}
+      <div
+        className="sticky z-30 -mx-3 -mb-3 mt-1 px-3 pb-3 pt-2 sm:hidden"
+        style={{ bottom: "calc(4rem + env(safe-area-inset-bottom, 0px))" }}
+      >
+        <div className="pointer-events-none absolute inset-0 bg-[#F8FAFC]/95 backdrop-blur-sm" aria-hidden="true" />
+        <NewReservationCta onClick={() => onNavigate?.("reservations")} className="relative" />
+      </div>
     </PageShell>
   );
 }
@@ -705,6 +816,9 @@ function MaintenanceHierarchyCard({
           description={`${total} intervention(s) sous 30 jours`}
           action="Voir tout"
           onAction={() => onNavigate?.("maintenance")}
+          // Action de maintenance : style secondaire encadré (cf. lignes
+          // ci-dessous) — filet #E2E8F0 puis rouge AHMED RED au survol.
+          actionClassName="border border-[#E2E8F0] font-semibold text-[#0F172A] hover:border-[#D90429] hover:bg-transparent hover:text-[#D90429]"
           tone={buckets.late.length > 0 ? "danger" : "warning"}
         />
       </CardHeader>
@@ -731,12 +845,18 @@ function MaintenanceHierarchyCard({
                         <button
                           key={m.id}
                           onClick={() => onNavigate?.("maintenance")}
-                          className="flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2.5 text-start transition-colors duration-150 hover:bg-surface-card-hover"
+                          // Action de maintenance : bouton secondaire ENCADRÉ —
+                          // filet #E2E8F0, texte #0F172A ; au survol le filet
+                          // et le libellé passent au rouge AHMED RED.
+                          // (Les tailles sont écrites en utilitaires plutôt
+                          //  qu'en .h-data-2 / .h-meta : ces classes figent la
+                          //  couleur en #0F172A, qui bloquerait le survol.)
+                          className="flex w-full items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-2.5 text-start text-[#0F172A] transition-colors duration-150 hover:border-[#D90429] hover:text-[#D90429]"
                         >
                           <AppIcon name="maintenance" tone="neutral" size="sm" className="shrink-0" />
-                          <span className="min-w-0 flex-1 truncate">
-                            <span className="h-data-2">{m.vehicle.brand} {m.vehicle.model}</span>
-                            <span className="h-meta"> · {type?.label}</span>
+                          <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                            {m.vehicle.brand} {m.vehicle.model}
+                            {type?.label ? <span className="text-xs font-normal"> · {type.label}</span> : null}
                           </span>
                           <span className={cn("status-chip h-badge shrink-0", urgencyClass(days))}>{urgencyLabel(days)}</span>
                         </button>
