@@ -296,8 +296,14 @@ export default function Home() {
                       <span className={cn("flex-1 truncate text-start", sidebarCollapsed && "lg:hidden")}>{label}</span>
                       {badge > 0 && (
                         <span className={cn(
-                          "rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
-                          sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px lg:text-[10px]"
+                          // Maintenance : compteur ROUGE AHMED RED (#D90429)
+                          // qui pulse doucement — c'est le seul signal de la
+                          // barre latérale qui appelle une action. Les autres
+                          // compteurs (infractions) restent au navy de marque.
+                          item.id === "maintenance"
+                            ? "animate-pulse rounded-full bg-[#D90429] px-1.5 py-0.5 text-xs font-bold tabular-nums text-white motion-reduce:animate-none"
+                            : "rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
+                          sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px"
                         )}>{badge}</span>
                       )}
                     </button>
