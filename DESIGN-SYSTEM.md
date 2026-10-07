@@ -14,9 +14,19 @@ La source de vérité technique est `src/app/globals.css` : les tokens de `:root
 page du dashboard ne définit sa propre palette.
 
 Le thème clair est aligné sur deux fiches de référence rangées dans
-`docs/design/` : `stripe.md` (référence principale : neutres navy, hiérarchie
-de texte, badges, ombres chromatiques, rayons conservateurs) et `airbnb.md`
-(cartes véhicule : rayon 14 px, recette d’élévation à trois couches).
+`docs/design/` : `stripe.md` (hiérarchie de texte, badges, ombres chromatiques,
+rayons conservateurs) et `airbnb.md` (cartes véhicule : rayon 14 px, recette
+d’élévation à trois couches).
+
+> **Direction actuelle — thème CHAUD (stone).** Aucun gris froid ne subsiste
+> dans l’interface : le canevas est un blanc cassé chaud `#F9F8F6`, les
+> surfaces sont blanches avec un filet `stone-200/60`, les grilles internes
+> (tableaux, calendrier) sont en `stone-100`, et la typographie descend de
+> l’échelle pierre (`stone-900` titres → `stone-400` libellés de colonnes).
+> Les couleurs saturées restent réservées au navy de marque, aux barres de
+> réservation orange et aux statuts sémantiques. Toute introduction de `slate-*`, `gray-*`,
+> `zinc-*` ou d’un hex bleuté est un défaut, et le test
+> `tests/color-system.test.ts` échoue dans ce cas.
 
 ---
 
@@ -24,23 +34,69 @@ de texte, badges, ombres chromatiques, rayons conservateurs) et `airbnb.md`
 
 ### 1.1 Échelle de neutres — 10 niveaux
 
-Tous les gris du thème clair descendent d’une seule échelle ardoise, **teintée
-vers le bleu marine** sur le modèle Stripe (dont les neutres penchent vers le
-navy `#061B31` des titres — `docs/design/stripe.md` §2). Le niveau le plus
-foncé est `#061B31` : **aucun noir pur (#000)** dans l’interface.
+Tous les gris du thème clair descendent d’une seule échelle **pierre (stone)**,
+**teintée chaud** (R > G > B) : c’est elle qui donne le rendu premium
+chaleureux façon Apple / Airbnb / Stripe et empêche l’écran de paraître
+clinique. Le niveau le plus foncé est `#1C1917` : **aucun noir pur (#000)**
+dans l’interface.
 
 | Token | Valeur | Contraste / blanc | Contraste / canevas | Usage |
 |---|---:|---:|---:|---|
-| `--neutral-50` | `#FFFFFF` | 1.00 | 1.06 | surface pure (canvas Stripe) |
-| `--neutral-100` | `#F6F9FC` | 1.06 | 1.00 | canevas (les 60 %) — canvas-soft Stripe |
-| `--neutral-200` | `#EDF2F8` | 1.13 | 1.07 | séparateurs |
-| `--neutral-300` | `#E5EDF5` | 1.18 | 1.12 | bordures de surface — Border Default Stripe |
-| `--neutral-400` | `#D7E0EB` | 1.33 | 1.26 | contours de saisie, texte désactivé |
-| `--neutral-500` | `#8794A8` | 3.07 | 2.91 | placeholders graphiques, icônes de détail |
-| `--neutral-600` | `#5F6F88` | **5.10** | **4.83** | texte atténué — AA sur blanc **et** sur le canevas |
-| `--neutral-700` | `#42536B` | **7.83** | **7.41** | sous-titres, libellés |
-| `--neutral-800` | `#273951` | **11.73** | **11.10** | texte courant — Label Stripe |
-| `--neutral-900` | `#061B31` | **17.37** | **16.44** | titres, chiffres clés — Deep Navy Stripe |
+| `--neutral-50` | `#FFFFFF` | 1.00 | 1.06 | surface pure — cartes, en-tête, barre latérale |
+| `--neutral-100` | `#F9F8F6` | 1.06 | 1.00 | canevas chaud (les 60 %) — `bg-[#F9F8F6]` |
+| `--neutral-200` | `#F5F5F4` | 1.09 | 1.03 | grilles internes tableau/calendrier, séparateurs |
+| `--neutral-300` | `#E7E5E4` | 1.26 | 1.18 | contours de surface — écrits `stone-200/60` |
+| `--neutral-400` | `#D6D3D1` | 1.49 | 1.40 | contours de saisie |
+| `--neutral-500` | `#A8A29E` | 2.52 | 2.38 | libellés de colonnes (`stone-400`), texte désactivé |
+| `--neutral-600` | `#78716C` | **4.80** | **4.52** | texte atténué / sous-titres — AA sur blanc **et** canevas |
+| `--neutral-700` | `#57534E` | **7.63** | **7.19** | libellés de section |
+| `--neutral-800` | `#44403C` | **10.27** | **9.68** | texte courant, données |
+| `--neutral-900` | `#1C1917` | **17.49** | **16.48** | titres, chiffres clés |
+
+### 1.2 Surfaces (règle 60-30-10)
+
+| Rôle | Token | Valeur claire | Part |
+|---|---|---:|---|
+| Background général (body, main) | `--background` / `--paper` | `#F9F8F6` | **60 %** blanc cassé chaud |
+| Barre latérale | `--sidebar` | `#FFFFFF` | filet `stone-200/60` |
+| Carte / en-tête / tableau | `--card` / `--paper-raised` | `#FFFFFF` | **30 %** blanc, rayon `xl` |
+| Surface secondaire (champs) | `--surface-secondary` / `--paper-deep` | `#F5F5F4` | support |
+| Survol / pression | `--surface-hover` | `#EFEEEA` | un cran sous le champ |
+| Bordure de surface | `--border` | `#E7E5E4` | filet `stone-200/60` |
+| Grille interne | `--neutral-200` | `#F5F5F4` | `stone-100` — tableau et calendrier |
+| Contour de saisie | `--input` | `#D6D3D1` | contrôles |
+| Voile de modale | `--overlay` | `--neutral-900` à 55 % | jamais `#000` |
+
+### 1.3 Hiérarchie de texte — 5 niveaux
+
+| Rôle | Token | Valeur | Contraste / blanc | Contraste / canevas |
+|---|---|---:|---:|---:|
+| Titre | `--text-title` | `--neutral-900` `#1C1917` | 17.49:1 | 16.48:1 |
+| Sous-titre | `--text-subtitle` | `--neutral-600` `#78716C` | 4.80:1 | **4.52:1** |
+| Texte normal | `--text-body` | `--neutral-800` `#44403C` | 10.27:1 | 9.68:1 |
+| Texte atténué | `--text-faint` | `--neutral-600` `#78716C` | 4.80:1 | **4.52:1** |
+| Désactivé | `--text-disabled` | `--neutral-500` `#A8A29E` | décoratif | décoratif |
+
+Les alias historiques `--ink`, `--ink-soft`, `--ink-mute` et
+`--muted-foreground` pointent vers ces cinq niveaux.
+
+**Libellés de colonnes** (tableaux, calendrier, groupes de navigation) :
+`stone-400` `#A8A29E`, 11 px, majuscules, interlettrage large. Ce ton est
+décoratif (2,52:1) ; à la demande explicite de l’utilisateur
+(`prefers-contrast: more`), il remonte automatiquement à `--text-subtitle`
+(AA) — cf. §6.
+
+La profondeur provient d’abord de la juxtaposition du canevas `#F9F8F6` et des
+cartes blanches (contraste de surface **1.06:1**), puis du filet
+`stone-200/60` et de l’**ombre de contact très basse**
+`0 1px 2px rgba(16,24,40,0.04)` : les surfaces « flottent » doucement sur le
+blanc cassé sans jamais le durcir. Les paliers supérieurs (`md` survol, `lg`
+modales, `popover` menus) ne font qu’élargir la portée de la même teinte
+chaude — jamais de noir pur, jamais d’ombre grise neutre. Le thème sombre
+conserve son élévation historique. Les ombres, focus, états hover et surfaces
+de saisie sont définis par tokens dans `globals.css`.
+
+---
 
 ### 1.2 Surfaces (règle 60-30-10)
 
@@ -79,24 +135,35 @@ surfaces de saisie sont définis par tokens dans `globals.css`.
 
 ---
 
-## 2. Rouge de marque — 5 nuances
+## 2. Marque — MIDNIGHT NAVY `#0F2342`
 
-Le rouge vient du site public (`site-public`). C’est la **seule** couleur
-d’accent de l’interface (les 10 % de la règle 60-30-10), complétée par un
-accent secondaire jaune `#F5B301` (`--accent-secondary*`, mise en avant non
-sémantique uniquement).
+Le navy remplace l’ancien rouge de marque depuis la refonte « Midnight Navy ».
+C’est la **seule** couleur d’accent de l’interface (les 10 % de la règle
+60-30-10), complétée par un accent secondaire jaune `#F5B301`
+(`--accent-secondary*`, mise en avant non sémantique uniquement) et par les
+**barres de réservation orange**, qui restent la signature chaude de la frise
+et contrastent avec le navy.
 
 | Token | Valeur | Rôle |
 |---|---:|---|
-| `--brand-bg` | `#FDF0F0` | fond léger : navigation active, survol de menu, pastille de marque |
-| `--brand-hover` | `#981024` | survol d’un aplat de marque |
-| `--brand-base` / `--brand` | `#B5122B` | normal : CTA plein, liseré actif, identité |
-| `--brand-active` / `--brand-deep` | `#7F0D1E` | pression / état actif |
-| `--brand-text` | `#981024` | texte et icônes de marque — 8.6:1 sur blanc |
+| `--brand` (DEFAULT) | `#0F2342` | normal : CTA plein, texte et icônes de marque, liseré actif, identité — 15,7:1 sur blanc |
+| `--brand-hover` | `#1A365D` | survol d’un aplat de marque (blanc 12,1:1) |
+| `--brand-light` | `#EFF6FF` | fond léger : navigation active, pastille de marque (navy 14,4:1) |
+| `--brand-foreground` | `#FFFFFF` | texte posé sur un aplat de marque |
+| `--brand-active` / `--brand-deep` | `#0A1A33` | pression / état actif |
+| `--brand-border` | `#C9DBF3` | liseré de marque sur fond clair |
+| `--brand-solid` / `-hover` / `-active` | `#0F2342` / `#1A365D` / `#0A1A33` | aplats porteurs de texte blanc |
 
-Le rouge de marque ne signifie **ni erreur, ni impayé, ni maintenance en
-retard, ni indisponibilité**. Les actions destructives utilisent `danger`, pas
-`brand`.
+Alias historiques (`--brand-bg`, `--brand-base`, `--brand-text`, `--brand-soft`)
+branchés sur les mêmes valeurs — aucune couleur locale.
+
+**Thème sombre** : `--brand` = `#9EC0EA` (ton texte/icône, 9,2:1 sur la carte),
+`--brand-solid` = `#2E4F7E` (aplat porteur de texte blanc, 8,28:1).
+
+Le navy de marque ne signifie **ni erreur, ni impayé, ni maintenance en retard,
+ni indisponibilité** : ces statuts gardent la famille `danger` rouge
+(`#C13515`), sémantiquement distincte. Les actions destructives utilisent
+`danger`, jamais `brand`.
 
 ---
 
@@ -132,7 +199,7 @@ teinté**. Le vert succès suit la famille « Success Green » de Stripe
 | Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C13515` | `--danger-border` `#F5C7C1` | 5.54 | 5.25 | 4.88 |
 | Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 6.34 | 5.92 |
 
-Ces quatre familles servent **uniquement aux statuts**. Le rouge de marque n’est
+Ces quatre familles servent **uniquement aux statuts**. Le navy de marque n’est
 jamais un statut, et un statut n’est jamais la couleur de marque.
 
 | Rôle | Token texte (clair) | Aplat vif (clair) | Signification stable |
@@ -188,7 +255,7 @@ le premier, ambre pour le second.
 ## 4. Données, revenus et graphiques
 
 Les séries de données sont distinctes uniquement lorsqu’elles représentent des
-mesures ou catégories différentes. Elles ne recyclent ni le rouge de marque ni
+mesures ou catégories différentes. Elles ne recyclent ni le navy de marque ni
 le rouge danger simplement pour décorer un graphique.
 
 Une part de donut ou une aire n’est jamais du texte : la palette data est donc
@@ -207,7 +274,7 @@ pour rester distinguables entre elles.
 | Négatif | `--chart-negative` | tendance négative = rouge danger |
 
 `CATEGORY_COLORS` dans `src/lib/constants.ts` garde une couleur stable par
-catégorie d’un écran à l’autre. Les revenus n’emploient pas le rouge de marque :
+catégorie d’un écran à l’autre. Les revenus n’emploient pas le navy de marque :
 une baisse est explicitement danger, une hausse explicitement succès.
 
 ---
@@ -234,13 +301,17 @@ jamais son poids ni sa taille.
 
 - **Hover** : le CTA marque s’assombrit avec `--brand-hover`; les surfaces
   secondaires utilisent `--accent`; les actions destructives restent danger.
-- **Focus** : `--ring` est le rouge de marque, visible avec un offset sur les
+- **Focus** : `--ring` est le navy de marque, visible avec un offset sur les
   cartes et le fond chaud.
 - **Disabled** : opacity et curseur désactivé sont appliqués par les primitives
   UI ; aucun nouvel état coloré ambigu n’est créé.
 - **Contraste** : les badges utilisent un texte sémantique soutenu sur une teinte
   claire, les CTA emploient un premier plan blanc, et les métadonnées restent
-  sur `--muted-foreground`.
+  sur `--muted-foreground` (pierre `#78716C`, AA sur blanc **et** sur le
+  canevas chaud).
+- **Libellés de colonnes** : posés en `stone-400` (repère discret). Sous
+  `prefers-contrast: more` (et en contrastes forcés), ils repassent
+  automatiquement au palier AA `--text-subtitle`.
 - **Mobile** : la barre basse, les drawers et les feuilles utilisent les mêmes
   tokens `card`, `background`, `border` et `input`; le fond chaud ne change pas
   selon la largeur de l’écran.
@@ -302,7 +373,7 @@ couleur locale pour différencier un écran.
 | Ton | Icône | Pastille | Usage |
 |---|---|---|---|
 | `neutral` | `#6B7688` | — | menu au repos, icônes secondaires |
-| `brand` | `#B5122B` | `#FDF0F0` | menu actif, survol, actions principales |
+| `brand` | `#0F2342` | `#EFF6FF` | menu actif, survol, actions principales |
 | `success` | `#1E8E5A` | `#E8F7EF` | terminé, disponible, payé |
 | `warning` | `#8A5A00` | `#FFF8E1` | en attente, échéance proche, en cours |
 | `info` | `#2563EB` | `#EAF2FF` | planifié, loué, information |

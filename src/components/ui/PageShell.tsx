@@ -6,7 +6,8 @@ import { cn } from "@/lib/utils";
  *
  * Chaque vue métier (Tableau de bord, Flotte, Réservations, Calendrier,
  * Clients, Liste noire, Factures, …) l'utilise comme racine :
- *  - en-tête compact sur une ligne : titre `text-lg` à gauche, actions à droite ;
+ *  - en-tête compact sur une ligne : titre `text-lg` stone-900 à gauche,
+ *    sous-titre stone-500, actions à droite ;
  *  - corps en colonne avec `gap-3` (aucun `space-y-6` / `p-6` / `gap-6`) ;
  *  - aucun padding propre : le `p-3` est fourni par la zone de contenu
  *    principale (`main`), pour éviter tout double padding.
@@ -40,11 +41,11 @@ export function PageShell({
         )}
       >
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold tracking-tight text-text-title">
+          <h1 className="truncate text-lg font-bold tracking-tight text-stone-900 dark:text-text-title">
             {title}
           </h1>
           {description ? (
-            <div className="mt-0.5 truncate text-xs text-text-subtitle">
+            <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-text-subtitle">
               {description}
             </div>
           ) : null}

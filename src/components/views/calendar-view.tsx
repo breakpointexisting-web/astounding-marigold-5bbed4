@@ -31,14 +31,17 @@ import {
    FRISE (timeline) — refonte visuelle uniquement.
    La logique métier (fetch /api/calendar, statuts, handlers) est inchangée :
    RESERVATION_STATUS reste la source de vérité pour les libellés ; la palette
-   ci-dessous ne concerne QUE les barres de la frise (bleu/orange/rouge/émeraude).
+   ci-dessous ne concerne QUE les barres de la frise : orange pour les
+   locations en cours (signature chaude, contraste avec le navy de marque),
+   bleu/émeraude pour les autres états, rouge réservé aux alertes (retard,
+   immobilisation).
    ------------------------------------------------------------------ */
 const BAR_TONES: Record<string, string> = {
   confirmed: "bg-blue-500 hover:bg-blue-600",
   active: "bg-orange-500 hover:bg-orange-600",
   completed: "bg-emerald-500 hover:bg-emerald-600",
-  pending: "bg-slate-400 hover:bg-slate-500",
-  no_show: "bg-slate-600 hover:bg-slate-700",
+  pending: "bg-stone-400 hover:bg-stone-500",
+  no_show: "bg-stone-600 hover:bg-stone-700",
   overdue: "bg-red-500 hover:bg-red-600",
 };
 
@@ -96,7 +99,7 @@ function Segmented<T extends string>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-100 p-0.5"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-stone-200/60 bg-stone-100 p-0.5"
     >
       {options.map((o) => (
         <button
@@ -106,8 +109,8 @@ function Segmented<T extends string>({
           className={cn(
             "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
             value === o.value
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-500 hover:text-slate-800"
+              ? "bg-white text-stone-900 shadow-sm"
+              : "text-stone-500 hover:text-stone-800"
           )}
         >
           {o.label}
@@ -397,7 +400,7 @@ export function CalendarView() {
     { label: tx("En cours", "جارية"), dot: "bg-orange-500", hatch: false },
     { label: tx("En retard", "متأخرة"), dot: "bg-red-500", hatch: false },
     { label: tx("Terminée", "منتهية"), dot: "bg-emerald-500", hatch: false },
-    { label: tx("En attente", "قيد الانتظار"), dot: "bg-slate-400", hatch: false },
+    { label: tx("En attente", "قيد الانتظار"), dot: "bg-stone-400", hatch: false },
     { label: tx("Immobilisé", "متوقفة"), dot: "bg-red-500", hatch: true },
   ];
 
@@ -432,9 +435,9 @@ export function CalendarView() {
           Les détails du jour ne réservent plus 25 % de l'écran : ils s'ouvrent
           dans un panneau latéral coulissant (desktop) ou un tiroir (mobile). */}
       <div>
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="overflow-hidden rounded-xl border border-stone-200/60 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
-            <div className="flex flex-col gap-2 border-b border-slate-200 p-3 sm:p-4">
+            <div className="flex flex-col gap-2 border-b border-stone-200/60 p-3 sm:p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:justify-start">
                   <Button variant="outline" size="sm" onClick={goPrev} aria-label={prevLabel}>
@@ -507,9 +510,11 @@ export function CalendarView() {
                     sinon gabarit 900 / 1100 px avec défilement horizontal. */}
                 <div className={cn("min-w-[900px] md:min-w-[1100px]", isMobile && mode === "week" && "min-w-0")}>
                   {/* En-tête des jours */}
-                  <div className="sticky top-0 z-30 flex border-b border-slate-200 bg-white">
-                    <div className="sticky left-0 z-20 flex h-12 w-[140px] shrink-0 items-center border-r border-slate-200 bg-white px-3 md:w-[220px]">
-                      <span className="h-eyebrow">{tx("Véhicule", "المركبة")}</span>
+                  <div className="sticky top-0 z-30 flex border-b border-stone-200/60 bg-white">
+                    <div className="sticky left-0 z-20 flex h-12 w-[140px] shrink-0 items-center border-r border-stone-200/60 bg-white px-3 md:w-[220px]">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-stone-400">
+                        {tx("Véhicule", "المركبة")}
+                      </span>
                     </div>
                     <div className="flex flex-1">
                       {windowDays.map((d) => {
@@ -518,14 +523,14 @@ export function CalendarView() {
                           <div
                             key={d}
                             className={cn(
-                              "flex h-12 min-w-[48px] flex-1 flex-col items-center justify-center border-l border-slate-100 md:min-w-[56px]",
-                              t && "border-l-2 border-l-blue-500 bg-blue-50"
+                              "flex h-12 min-w-[48px] flex-1 flex-col items-center justify-center border-l border-stone-100 md:min-w-[56px]",
+                              t && "border-l-2 border-l-amber-400 bg-amber-50/80"
                             )}
                           >
-                            <span className={cn("text-[10px] font-medium uppercase", t ? "text-blue-700" : "text-slate-400")}>
+                            <span className={cn("text-[11px] font-semibold uppercase tracking-wider", t ? "text-amber-700" : "text-stone-400")}>
                               {weekdayFmt.format(new Date(year, month, d))}
                             </span>
-                            <span className={cn("text-sm font-semibold tabular-nums", t ? "text-blue-700" : "text-slate-700")}>
+                            <span className={cn("text-sm font-semibold tabular-nums", t ? "text-amber-800" : "text-stone-700")}>
                               {d}
                             </span>
                           </div>
@@ -541,14 +546,14 @@ export function CalendarView() {
                     const busy = new Set<number>();
                     for (const s of segs) for (let i = s.first; i <= s.last; i++) busy.add(windowDays[i]);
                     return (
-                      <div key={row.plate} className={cn("flex border-b border-slate-100", compact ? "h-[48px]" : "h-[64px]")}>
+                      <div key={row.plate} className={cn("flex border-b border-stone-100", compact ? "h-[48px]" : "h-[64px]")}>
                         {/* Colonne véhicule collante */}
-                        <div className="sticky left-0 z-20 flex w-[140px] shrink-0 flex-col justify-center border-r border-slate-200 bg-white px-3 md:w-[220px]">
-                          <p className="truncate text-sm font-medium text-slate-800">
+                        <div className="sticky left-0 z-20 flex w-[140px] shrink-0 flex-col justify-center border-r border-stone-200/60 bg-white px-3 md:w-[220px]">
+                          <p className="truncate text-sm font-medium text-stone-800">
                             {row.brand} {row.model}
                           </p>
                           {!compact && (
-                            <p className="truncate text-[11px] text-slate-500" dir="ltr">{row.plate}</p>
+                            <p className="truncate text-[11px] text-stone-500" dir="ltr">{row.plate}</p>
                           )}
                         </div>
                         {/* Piste des jours + barres */}
@@ -563,13 +568,13 @@ export function CalendarView() {
                                 onClick={() => setSelectedDay(selectedDay === d ? null : d)}
                                 title={free ? tx("Libre", "متاح") : undefined}
                                 className={cn(
-                                  "group relative min-w-[48px] flex-1 border-l border-slate-100 bg-white transition-colors hover:bg-slate-50 md:min-w-[56px]",
-                                  t && "border-l-2 border-l-blue-500 bg-blue-50/60",
-                                  selectedDay === d && "bg-blue-100/50"
+                                  "group relative min-w-[48px] flex-1 border-l border-stone-100 bg-white transition-colors hover:bg-stone-50 md:min-w-[56px]",
+                                  t && "border-l-2 border-l-amber-400 bg-amber-50/50",
+                                  selectedDay === d && "bg-amber-100/50"
                                 )}
                               >
                                 {free && (
-                                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[10px] text-slate-300 opacity-0 transition-opacity group-hover:opacity-100">
+                                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[10px] text-stone-300 opacity-0 transition-opacity group-hover:opacity-100">
                                     {tx("Libre", "متاح")}
                                   </span>
                                 )}
@@ -648,19 +653,19 @@ export function CalendarView() {
             </div>
 
             {/* Légende */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-slate-100 px-3 py-2 sm:px-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-stone-100 px-3 py-2 sm:px-4">
               <span className="h-eyebrow">{tx("Légende", "مفتاح")} :</span>
               {legendItems.map((item) => (
-                <span key={item.label} className="flex items-center gap-1.5 text-[11px] font-medium text-slate-600">
+                <span key={item.label} className="flex items-center gap-1.5 text-[11px] font-medium text-stone-600">
                   <span className={cn("h-2.5 w-2.5 rounded-full", item.dot)} style={item.hatch ? { backgroundImage: HATCH } : undefined} />
                   {item.label}
                 </span>
               ))}
-              <span className="ml-auto hidden text-[10px] text-slate-400 md:block">
+              <span className="ml-auto hidden text-[10px] text-stone-400 md:block">
                 {tx("Glissez horizontalement pour voir plus de jours", "اسحب أفقياً لعرض المزيد من الأيام")}
               </span>
             </div>
-            <p className="flex items-center justify-center gap-1 border-t border-slate-100 py-1.5 text-[10px] text-slate-400 md:hidden">
+            <p className="flex items-center justify-center gap-1 border-t border-stone-100 py-1.5 text-[10px] text-stone-400 md:hidden">
               {tx("Faites glisser pour parcourir les jours", "اسحب لعرض الأيام")} →
             </p>
           </div>
@@ -671,7 +676,7 @@ export function CalendarView() {
           Il s'ouvre au clic sur un jour, avec voile et bouton de fermeture. */}
       <Sheet open={!isMobile && selectedDay !== null} onOpenChange={(o) => { if (!o) setSelectedDay(null); }}>
         <SheetContent side="right" className="w-[340px] gap-0 overflow-y-auto p-0 sm:max-w-[340px]">
-          <SheetHeader className="border-b border-slate-100 p-4 pe-12 text-start">
+          <SheetHeader className="border-b border-stone-100 p-4 pe-12 text-start">
             <SheetTitle className="text-sm">
               {selectedDay ? formatDate(new Date(year, month, selectedDay)) : tx("Sélectionnez un jour", "اختر يوماً")}
             </SheetTitle>

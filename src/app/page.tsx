@@ -183,8 +183,10 @@ export default function Home() {
   return (
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
        et la barre latérale restent en place. Le canevas est LE fond de
-       référence : tout le reste s'y définit par palier de ton. */
-    <div className="flex h-dvh overflow-hidden bg-surface-canvas">
+       référence : tout le reste s'y définit par palier de ton.
+       #F9F8F6 = blanc cassé CHAUD (stone-50 étendu, alias `--paper`) —
+       jamais un gris bleuté. */
+    <div className="flex h-dvh overflow-hidden bg-[#F9F8F6] dark:bg-surface-canvas">
       {/* Sidebar mobile overlay */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -198,7 +200,7 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Barre latérale — panneau clair (blanc chaud) : texte graphite, actif rouge.
+      {/* Barre latérale — panneau clair (blanc chaud) : texte pierre, actif navy.
           Desktop : dans le flux (`lg:static`), repliée à 64 px (icônes seules)
           par défaut, dépliée à 240 px au clic sur le hamburger de l'en-tête ;
           une infobulle nomme chaque entrée en mode replié. Mobile : tiroir
@@ -207,8 +209,11 @@ export default function Home() {
           (`max-lg:`), sinon il écrase la position desktop (cf. historique). */}
       <aside
         className={cn(
-          "flex shrink-0 flex-col border-e border-slate-200 bg-white transition-[width,transform] duration-200 dark:border-surface-card-hover dark:bg-surface-sheet",
-          "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-xl",
+          // Surface blanche ourlée d'un filet pierre à 60 %. En tiroir
+          // mobile, elle flotte au-dessus du contenu (ombre chaude diffuse) ;
+          // sur desktop elle est dans le flux, donc plate (lg:shadow-none).
+          "flex shrink-0 flex-col border-e border-stone-200/60 bg-white transition-[width,transform] duration-200 dark:border-surface-card-hover dark:bg-surface-sheet",
+          "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)]",
           sidebarOpen
             ? "translate-x-0"
             : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full",
@@ -226,8 +231,10 @@ export default function Home() {
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div className={cn(sidebarCollapsed && "lg:hidden")}>
-              <p className="text-[13px] font-extrabold leading-tight tracking-tight text-text-title">
-                AHMED<span className="text-brand-text"> RED </span>CARS
+              {/* Logo : l'identité entière est en navy — le mot « RED »
+                  n'est plus coloré, il reste dans le nom de l'agence. */}
+              <p className="text-[13px] font-extrabold leading-tight tracking-tight text-brand">
+                AHMED<span className="text-brand"> RED </span>CARS
               </p>
               <p className="text-[11px] font-medium tracking-wide text-text-faint">Agence de location · Maroc</p>
             </div>
@@ -261,14 +268,21 @@ export default function Home() {
                       aria-current={isActive ? "page" : undefined}
                       aria-label={label}
                       className={cn(
-                        "group relative flex w-full items-center gap-2 rounded-lg px-2 py-2 text-[13px] transition-colors duration-150",
-                        sidebarCollapsed && "lg:justify-center lg:px-0",
+                        // Liseré de marque à 2 px : posé sur TOUS les états
+                        // (transparent au repos) pour que l'entrée active ne
+                        // décale jamais le libellé d'un seul pixel.
+                        // `border-s-*` = bord logique : le liseré passe à
+                        // droite en arabe (RTL), jamais `border-l-*`.
+                        "group relative flex w-full items-center gap-2 rounded-lg border-s-2 px-2 py-2 text-[13px] transition-colors duration-150",
+                        sidebarCollapsed && "lg:justify-center lg:px-0 lg:border-s-0",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-canvas",
                         isActive
-                          ? // Actif : pilule plate, aplat de marque — aucun liseré, dégradé ni halo
-                            "bg-surface-selected font-semibold text-brand-text"
+                          ? // Actif : lavis navy + libellé navy + liseré de marque
+                            // (en sombre, --brand-light et --brand basculent
+                            //  automatiquement sur leurs nuances navy claires)
+                            "border-brand bg-brand-light font-semibold text-brand"
                           : // Repos : neutre ; survol → simple remplissage tonal
-                            "font-medium text-text-subtitle hover:bg-surface-card hover:text-text-title"
+                            "border-transparent font-medium text-text-subtitle hover:bg-stone-100 hover:text-text-title dark:hover:bg-surface-card"
                       )}
                     >
                       {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
@@ -282,7 +296,7 @@ export default function Home() {
                       <span className={cn("flex-1 truncate text-start", sidebarCollapsed && "lg:hidden")}>{label}</span>
                       {badge > 0 && (
                         <span className={cn(
-                          "rounded-full bg-brand-solid px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
+                          "rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
                           sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px lg:text-[10px]"
                         )}>{badge}</span>
                       )}
@@ -315,7 +329,7 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-surface-card hover:text-ink"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-stone-100 hover:text-ink dark:hover:bg-surface-card"
             >
               <AppIcon name="language" size="md" className="shrink-0" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
@@ -348,10 +362,13 @@ export default function Home() {
           cette colonne prend tout l'espace restant (80-85 % de l'écran). */}
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         {/* En-tête compact 52 px, une seule ligne.
+            Surface de verre chaud : bg-white/80 + backdrop-blur-md, ourlée
+            d'un filet pierre à 60 % et d'une ombre de contact très basse —
+            l'en-tête « flotte » au-dessus du canevas #F9F8F6.
             Mobile : menu · titre de page · recherche (icône) · cloche · avatar.
             Desktop : hamburger (replier/déplier) · fil d'ariane + recherche
             à gauche · notifications + langue + thème + avatar à droite. */}
-        <header className="relative z-30 flex h-[52px] shrink-0 items-center gap-2 bg-transparent px-4 py-2">
+        <header className="relative z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-stone-200/60 bg-white/80 px-4 py-2 shadow-[0_1px_2px_rgba(16,24,40,0.04)] backdrop-blur-md dark:border-surface-card-hover dark:bg-surface-sheet/80">
           <Button
             variant="ghost"
             size="icon"
@@ -429,7 +446,7 @@ export default function Home() {
           {/* Champ de recherche mobile — remplace la barre à l'ouverture.
               Même recherche globale que sur desktop. */}
           {mobileSearchOpen && (
-            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-surface-canvas px-3 sm:hidden">
+            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-white/80 px-3 backdrop-blur-md sm:hidden">
               <GlobalSearch
                 autoFocus
                 onSelect={handleSearchSelect}
@@ -452,7 +469,7 @@ export default function Home() {
             l'en-tête et la barre latérale ne bougent jamais. Densité compacte
             (`p-3`) : la zone de données utile couvre 80-85 % de l'écran.
             Sur mobile, le bas dégage la barre de navigation inférieure. */}
-        <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#f8f9fa] p-3 pb-28 dark:bg-surface-canvas lg:pb-3">
+        <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-[#F9F8F6] p-3 pb-28 dark:bg-surface-canvas lg:pb-3">
           <AnimatePresence mode="wait">
             <motion.div
               key={effectiveTab}
@@ -479,16 +496,16 @@ export default function Home() {
         </main>
 
         {/* Pied de page minimal — 24 px, une ligne centrée. */}
-        <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-text-faint lg:block">
+        <footer className="hidden shrink-0 bg-[#F9F8F6] py-1 text-center text-[10px] leading-4 text-stone-400 dark:bg-surface-canvas lg:block">
           AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>
 
       {/* === Bottom Navigation — Mobile only ===
           Barre claire, éléments neutres ; seul l'élément actif passe au
-          rouge de marque. Le « + » central reste le point rouge de
+          navy de marque. Le « + » central reste le point de marque de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
-      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around bg-surface-card lg:hidden">
+      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-stone-200/60 bg-white/90 backdrop-blur-md dark:border-surface-card-hover dark:bg-surface-card/90 lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}
@@ -512,7 +529,7 @@ export default function Home() {
           <button
             onClick={() => handleNavigate("reservations")}
             aria-label={t("nav.reservations")}
-            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand-solid text-brand-foreground"
+            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground transition-colors hover:bg-brand-hover"
           >
             <AppIcon name="add" size="lg" tone="current" />
           </button>

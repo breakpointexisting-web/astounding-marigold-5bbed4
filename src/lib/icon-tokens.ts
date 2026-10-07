@@ -61,15 +61,15 @@ export const ICON_TONES = {
   },
   /** Menu au repos, icônes secondaires, métadonnées. */
   neutral: {
-    fg: "#6B7688",
+    fg: "#78716C",
     bg: null,
     fgDark: "var(--text-faint)",
     bgDark: null,
   },
   /** Menu actif, survol, actions principales, identité. */
   brand: {
-    fg: "#B5122B",
-    bg: "#FDF0F0",
+    fg: "#0F2342",
+    bg: "#EFF6FF",
     fgDark: "var(--brand-text)",
     bgDark: "var(--brand-bg)",
   },
