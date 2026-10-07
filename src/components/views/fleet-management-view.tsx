@@ -369,9 +369,9 @@ export function FleetManagementView({
   return (
     <PageShell
       className="fleet-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-28 text-stone-900 lg:pb-3"
-      title={<span className="text-stone-950">Flotte de véhicules</span>}
-      description={<span className="text-stone-500">
-        <span className="font-semibold text-stone-700">{vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}</span>
+      title={<span className="text-[24px] font-bold text-[#0F172A]">Flotte de véhicules</span>}
+      description={<span className="text-[14px] font-normal text-[#64748B]">
+        {vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}
         {" · Gérez votre parc automobile et les documents associés"}
       </span>}
       actions={<>
@@ -636,8 +636,8 @@ function DesktopFleetKpis({
             )}
           >
             <div className="min-w-0">
-              <p className="truncate text-xs font-medium text-stone-500">{stat.label}</p>
-              <p className="mt-1 text-[25px] font-bold leading-none tabular-nums tracking-tight text-stone-950">{stat.count}</p>
+              <p className="truncate text-[12px] font-normal uppercase text-[#64748B]">{stat.label}</p>
+              <p className="mt-1 text-[28px] font-extrabold leading-none tabular-nums tracking-tight text-[#0F172A]">{stat.count}</p>
             </div>
             <span className={cn("ml-2 flex size-9 shrink-0 items-center justify-center rounded-xl", iconColor)}><Icon className="size-4" /></span>
           </button>
@@ -645,8 +645,8 @@ function DesktopFleetKpis({
       })}
       <div className="flex min-w-0 flex-col justify-center rounded-xl border border-stone-200/60 bg-white px-4 py-3 shadow-sm">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-stone-500">Taux d'occupation</span>
-          <span className="text-[19px] font-bold tabular-nums text-stone-900">{occupancy}%</span>
+          <span className="text-[12px] font-normal uppercase text-[#64748B]">Taux d'occupation</span>
+          <span className="text-[28px] font-extrabold tabular-nums text-[#0F172A]">{occupancy}%</span>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-stone-100"><div className="h-full rounded-full bg-info-strong transition-[width]" style={{ width: `${occupancy}%` }} /></div>
         <span className="mt-1.5 text-[10px] text-stone-400">{rentedCount} véhicule{rentedCount === 1 ? "" : "s"} sur {total}</span>
@@ -763,10 +763,10 @@ function FleetVehicleCard({
         </div>
         <div className="p-4">
           <div className="flex min-w-0 items-center justify-between gap-2">
-            <h3 className="min-w-0 truncate text-[16px] font-bold leading-5 tracking-tight text-stone-950">{vehicle.brand} {vehicle.model}</h3>
+            <h3 className="min-w-0 truncate text-[16px] font-bold leading-5 tracking-tight text-[#0F172A]">{vehicle.brand} {vehicle.model}</h3>
             <span className="max-w-[44%] shrink-0 truncate rounded-md bg-stone-100 px-2 py-1 font-mono text-[10px] font-semibold tracking-tight text-stone-600">{vehicle.plate}</span>
           </div>
-          <p className="mt-1 truncate text-xs font-medium text-stone-500">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
+          <p className="mt-1 truncate text-[13px] font-normal text-[#64748B]">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
           <div className="mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-[11px] font-medium text-stone-600 scrollbar-hide lg:grid lg:grid-cols-2 lg:gap-x-2 lg:gap-y-2 lg:overflow-visible">
             {specs.map(({ label, Icon }, index) => (
               <div key={`${label}-${index}`} className="flex shrink-0 items-center gap-1.5">
