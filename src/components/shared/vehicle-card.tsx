@@ -50,10 +50,9 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
     <div
       onClick={onClick}
       className={cn(
-        // Carte véhicule : photo arrondie, filet 1 px, double ombre courte qui
-        // se renforce légèrement au survol (référence Airbnb). Le sombre garde
-        // son élévation historique.
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:shadow-xs transition-all duration-200 hover:border-n300 hover:shadow-md",
+        // Carte véhicule : aplat tonal, AUCUN filet ni ombre de contour.
+        // Le survol ne change que le fond (modèle feuille).
+        "group relative cursor-pointer overflow-hidden rounded-card bg-surface-card transition-colors duration-150 hover:bg-surface-card-hover",
         "flex flex-col"
       )}
     >
@@ -119,7 +118,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         </div>
 
         {/* Kilométrage — N4 avec valeur N3 */}
-        <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-3">
+        <div className="mt-3 flex items-center gap-1.5 pt-3">
           <AppIcon name="calendar" tone="neutral" size="sm" />
           <span className="h-meta">Kilométrage :</span>
           <span className="h-data-2 tabular-nums">{formatNumber(vehicle.mileage)} km</span>

@@ -177,7 +177,7 @@ export function SinistreCroquis({ valeur, onChange, lang, lectureSeule }: Props)
 
   return (
     <div className="space-y-2">
-      <div className="relative overflow-hidden rounded-xl border border-border bg-white">
+      <div className="relative overflow-hidden rounded-xl bg-white">
         <canvas
           ref={canvasRef}
           className={cnTouch(lectureSeule)}

@@ -199,7 +199,7 @@ export function NotificationsMenu({
         <Button
           variant="ghost"
           size="icon"
-          className={cn("relative", className)}
+          className={cn("relative rounded-full", className)}
           title={
             unreadCount > 0
               ? `${unreadCount} nouvel(le)s événement(s)`
@@ -217,7 +217,7 @@ export function NotificationsMenu({
           {unreadCount > 0 ? (
             // Nombre exact jusqu'à 99, puis « 99+ » (l'ancien plafond « 9+ »
             // masquait toute évolution du compteur).
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-info px-1 text-[10px] font-bold tabular-nums text-info-foreground ring-2 ring-card">
+            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-info px-1 text-[10px] font-bold tabular-nums text-info-foreground">
               {unreadCount > BADGE_MAX ? `${BADGE_MAX}+` : unreadCount}
             </span>
           ) : (
@@ -236,7 +236,7 @@ export function NotificationsMenu({
         className="notification-popover w-[min(26rem,calc(100vw-1.5rem))] overflow-hidden p-0"
       >
         {/* En-tête */}
-        <div className="flex items-start justify-between gap-2 border-b border-border/70 px-4 py-3">
+        <div className="flex items-start justify-between gap-2 px-4 pb-2 pt-3">
           <div>
             <p className="h-data-1">Notifications</p>
             <p className="h-meta mt-0.5">
@@ -281,7 +281,7 @@ export function NotificationsMenu({
           {loading && items.length === 0 ? (
             <div className="space-y-2 p-3">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-16 animate-pulse rounded-lg bg-muted/60" />
+                <div key={i} className="h-16 animate-pulse rounded-lg bg-surface-card-hover" />
               ))}
             </div>
           ) : items.length === 0 ? (
@@ -321,7 +321,7 @@ export function NotificationsMenu({
         </div>
 
         {/* Pied */}
-        <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-muted/30 px-4 py-2">
+        <div className="flex items-center justify-between gap-2 bg-surface-card px-4 py-2.5">
           <span className="h-ref">
             {generatedAt
               ? `Actualisé à ${new Date(generatedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
@@ -385,8 +385,8 @@ function NotificationRow({
     <button
       onClick={() => onSelect(n)}
       className={cn(
-        "flex w-full gap-3 rounded-lg border border-transparent px-2 py-2.5 text-left transition-colors hover:border-border/60 hover:bg-surface-hover dark:hover:bg-muted/50",
-        unread && "bg-info/5"
+        "flex w-full gap-3 rounded-xl bg-surface-card px-2 py-2.5 text-start transition-colors duration-150 hover:bg-surface-card-hover",
+        unread && "bg-info/10 hover:bg-info/15"
       )}
     >
       {/* Pastille de statut — ton porté par le système d'icônes. */}

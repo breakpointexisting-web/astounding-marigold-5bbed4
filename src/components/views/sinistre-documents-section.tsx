@@ -217,7 +217,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
   }
 
   if (chargement) {
-    return <Card className="h-40 animate-pulse bg-muted/40" />;
+    return <Card className="h-40 animate-pulse bg-surface-card-hover" />;
   }
   if (!etat) {
     return (

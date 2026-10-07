@@ -102,13 +102,13 @@ export function SinistreDeadlineBanner({
   const ar = props.lang === "ar";
   const fond =
     e.tone === "danger"
-      ? "border-destructive/30 bg-destructive/5"
+      ? "bg-destructive/5"
       : e.tone === "warning"
-        ? "border-warning/40 bg-warning/5"
-        : "border-success/30 bg-success/5";
+        ? "bg-warning/5"
+        : "bg-success/5";
 
   return (
-    <div className={cn("rounded-xl border p-4", fond, className)}>
+    <div className={cn("rounded-xl p-4 bg-surface-card", fond, className)}>
       <div className="flex items-start gap-3">
         <AppIcon name={ICONE[e.etat]} tone={e.tone} size="lg" className="mt-0.5 shrink-0" />
         <div className="min-w-0 flex-1">

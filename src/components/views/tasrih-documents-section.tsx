@@ -432,7 +432,7 @@ export function TasrihDocumentsSection({
   return (
     <div className="space-y-3" dir={ar ? "rtl" : "ltr"}>
       {/* ===== Pièces obligatoires (checklist) ===== */}
-      <Card className={cn("p-4", checklist.complete ? "border-success/30" : "border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/5")}>
+      <Card className={cn("p-4", checklist.complete ? "" : "bg-warning-bg dark:bg-warning/5")}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="h-eyebrow flex items-center gap-1.5">
             <AppIcon name="document-signed" size="sm" />
@@ -482,7 +482,7 @@ export function TasrihDocumentsSection({
           })}
         </ul>
         {checklistMode === "preDeclaration" && (
-          <p className="mt-3 flex items-start gap-2 rounded-lg bg-muted/60 p-2.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 flex items-start gap-2 rounded-lg bg-surface-card-hover p-2.5 text-[11px] leading-relaxed text-muted-foreground">
             <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
             <span>{ar ? TASRIH_PRE_DECLARATION_DOC_NOTICE_AR : TASRIH_PRE_DECLARATION_DOC_NOTICE}</span>
           </p>
@@ -491,7 +491,7 @@ export function TasrihDocumentsSection({
 
       {/* ===== Accès refusé (permission dédiée requise) ===== */}
       {forbidden && (
-        <Card className="border-border p-4">
+        <Card className="p-4">
           <p className="h-meta flex items-start gap-2 text-muted-foreground">
             <AppIcon name="attention" size="sm" className="mt-0.5 shrink-0" />
             {ar
@@ -544,10 +544,10 @@ export function TasrihDocumentsSection({
                 const hasHistory = lineage.versions.length > 1;
                 const isOpen = expanded.has(lineage.rootId);
                 return (
-                  <div key={lineage.rootId} className="rounded-lg border border-border p-3">
+                  <div key={lineage.rootId} className="rounded-lg p-3 bg-surface-card">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className={cn("status-chip h-badge mb-1.5 inline-flex", TASRIH_DOCUMENT_KIND_COLORS[latest.kind] || "bg-muted text-muted-foreground")}>
+                        <span className={cn("status-chip h-badge mb-1.5 inline-flex", TASRIH_DOCUMENT_KIND_COLORS[latest.kind] || "bg-surface-field text-muted-foreground")}>
                           {kindLabel(latest.kind)}
                         </span>
                         {latest.identityType && (
@@ -560,7 +560,7 @@ export function TasrihDocumentsSection({
                           {formatBytes(latest.sizeBytes)} · v{latest.version} · {formatDate(latest.createdAt)}
                         </p>
                       </div>
-                      <span className="status-chip h-badge shrink-0 bg-muted text-muted-foreground">
+                      <span className="status-chip h-badge shrink-0 bg-surface-field text-muted-foreground">
                         v{latest.version}
                       </span>
                     </div>
@@ -616,7 +616,7 @@ export function TasrihDocumentsSection({
                     </div>
 
                     {hasHistory && isOpen && (
-                      <div className="mt-2 space-y-1 border-t border-border pt-2">
+                      <div className="mt-2 space-y-1 pt-2">
                         {lineage.versions.map((v) => (
                           <div key={v.id} className="flex items-center justify-between gap-2 text-xs">
                             <span className={cn("text-muted-foreground", v.id === latest.id && "font-medium text-foreground")}>
@@ -666,7 +666,7 @@ export function TasrihDocumentsSection({
           </p>
 
           {bundleWarning ? (
-            <div className="mb-3 rounded-lg border border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/10 p-3">
+            <div className="mb-3 rounded-lg bg-warning-bg dark:bg-warning/10 p-3">
               <p className="h-data-2 flex items-start gap-2 text-warning">
                 <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
                 {ar
@@ -710,7 +710,7 @@ export function TasrihDocumentsSection({
             .filter((l) => l.latest.kind === "DOSSIER_UNIQUE")
             .slice(0, 1)
             .map((l) => (
-              <div key={l.rootId} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-border p-2.5">
+              <div key={l.rootId} className="mt-3 flex flex-wrap items-center gap-2 rounded-lg p-2.5 bg-surface-card">
                 <span className="h-data-2">{ar ? "آخر ملف موحد" : "Dernier dossier généré"}</span>
                 <span className="h-meta text-muted-foreground">
                   {formatBytes(l.latest.sizeBytes)} · v{l.latest.version} · {formatDate(l.latest.createdAt)}

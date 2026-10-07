@@ -55,9 +55,11 @@ function PaginationLink({
       data-active={isActive}
       className={cn(
         buttonVariants({
-          variant: isActive ? "outline" : "ghost",
+          // Page courante : pilule tonale (aplat de marque), jamais un filet.
+          variant: isActive ? "secondary" : "ghost",
           size,
         }),
+        isActive && "bg-surface-selected text-brand-text hover:bg-surface-selected",
         className
       )}
       {...props}

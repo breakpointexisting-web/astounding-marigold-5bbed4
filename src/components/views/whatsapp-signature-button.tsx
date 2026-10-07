@@ -64,7 +64,7 @@ export function WhatsAppSignatureActions({
     return (
       <span
         className={cn(
-          "inline-flex min-h-11 items-center gap-1.5 rounded-md border border-success/30 bg-success/10 px-3 text-xs font-medium text-success",
+          "inline-flex min-h-11 items-center gap-1.5 rounded-md bg-success/10 px-3 text-xs font-medium text-success",
           className
         )}
       >
@@ -157,7 +157,7 @@ export function WhatsAppSignatureActions({
         className={cn(
           // Couleurs officielles WhatsApp — centralisées dans les tokens
           // (--whatsapp / --whatsapp-deep), pas de hex dispersé ici.
-          "min-h-11 gap-1.5 border-whatsapp/50 text-whatsapp-deep hover:bg-whatsapp/10 dark:text-whatsapp dark:hover:bg-whatsapp/15",
+          "min-h-11 gap-1.5 text-whatsapp-deep hover:bg-whatsapp/12 dark:text-whatsapp dark:hover:bg-whatsapp/15",
           className
         )}
       >

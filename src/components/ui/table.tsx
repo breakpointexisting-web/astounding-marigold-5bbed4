@@ -19,11 +19,14 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   )
 }
 
+/** En-tête de tableau — bande TONALE en petites capitales ; le tableau
+    n'a plus aucune règle de ligne (ni en-tête, ni pied, ni entre lignes) :
+    la séparation vient de la hauteur de ligne, du survol et de la teinte. */
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
-      className={cn("[&_tr]:border-b [&_tr]:border-border/80", className)}
+      className={cn("[&_tr]:bg-surface-card [&_tr:hover]:bg-surface-card", className)}
       {...props}
     />
   )
@@ -31,11 +34,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
 
 function TableBody({ className, ...props }: React.ComponentProps<"tbody">) {
   return (
-    <tbody
-      data-slot="table-body"
-      className={cn("[&_tr:last-child]:border-0", className)}
-      {...props}
-    />
+    <tbody data-slot="table-body" className={cn(className)} {...props} />
   )
 }
 
@@ -43,10 +42,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn(
-        "bg-muted/50 border-t font-medium [&>tr]:last:border-b-0",
-        className
-      )}
+      className={cn("bg-surface-card font-medium [&>tr:hover]:bg-surface-card", className)}
       {...props}
     />
   )
@@ -57,7 +53,9 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        "hover:bg-surface-hover data-[state=selected]:hover:bg-surface-hover border-b border-border/60 transition-colors dark:hover:bg-muted/50 dark:data-[state=selected]:hover:bg-muted/60",
+        // 48–56 px de haut (posé par les vues), survol et sélection par
+        // simple teinte — plus aucune règle de ligne.
+        "hover:bg-surface-card-hover data-[state=selected]:bg-surface-selected transition-colors duration-150",
         className
       )}
       {...props}

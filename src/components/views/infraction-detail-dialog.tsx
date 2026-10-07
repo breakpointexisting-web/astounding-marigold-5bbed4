@@ -232,8 +232,8 @@ export function InfractionDetailDialog({
       <Dialog open onOpenChange={(o) => !o && onClose()}>
         <DialogContent className="max-w-3xl w-[95vw] sm:w-auto">
           <div className="space-y-3 py-6">
-            <Card className="h-16 animate-pulse bg-muted/40" />
-            <Card className="h-16 animate-pulse bg-muted/40" />
+            <Card className="h-16 animate-pulse bg-surface-card-hover" />
+            <Card className="h-16 animate-pulse bg-surface-card-hover" />
           </div>
         </DialogContent>
       </Dialog>
@@ -241,7 +241,7 @@ export function InfractionDetailDialog({
   }
 
   const status = INFRACTION_STATUS_LABELS[data.status as InfractionStatus] || data.status;
-  const statusColor = INFRACTION_STATUS_COLORS[data.status as InfractionStatus] || "bg-muted text-muted-foreground";
+  const statusColor = INFRACTION_STATUS_COLORS[data.status as InfractionStatus] || "bg-surface-field text-muted-foreground";
   const typeLabel = INFRACTION_TYPE_LABELS[data.type as InfractionType] || data.type;
   const tasrih = data.tasrihDeclaration;
   const remaining = data.amount - data.amountPaid;
@@ -265,7 +265,7 @@ export function InfractionDetailDialog({
               <span className="status-dot" />
               {status}
             </span>
-            <span className="status-chip h-badge bg-muted text-muted-foreground">{typeLabel}</span>
+            <span className="status-chip h-badge bg-surface-field text-muted-foreground">{typeLabel}</span>
           </div>
           <DialogDescription>
             Dossier d'infraction — véhicule, conducteur, contrat, Tasrih Saeq, documents et paiement.
@@ -275,7 +275,7 @@ export function InfractionDetailDialog({
         <div className="space-y-3">
           {/* ===== Correspondance à confirmer ===== */}
           {!data.reservationId && contractState && (
-            <Card className="border-warning-border dark:border-warning/40 bg-warning-bg dark:bg-warning/5 p-4">
+            <Card className="bg-warning-bg dark:bg-warning/5 p-4">
               <div className="flex items-start gap-2">
                 <AppIcon name="warning" tone="warning" size="sm" className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
@@ -288,7 +288,7 @@ export function InfractionDetailDialog({
                   {contractState.candidates.length > 0 && (
                     <div className="mt-3 space-y-2">
                       {contractState.candidates.map((c: any) => (
-                        <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-3 has-[:checked]:border-warning has-[:checked]:bg-warning-bg dark:has-[:checked]:bg-warning/10">
+                        <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-3 has-[:checked]:bg-warning-bg dark:has-[:checked]:bg-warning/10">
                           <input
                             type="radio"
                             name="contract-choice"
@@ -488,7 +488,7 @@ export function InfractionDetailDialog({
                 <AppIcon name="document-signed" size="sm" /> Déclaration Tasrih Saeq
               </p>
               {tasrih && (
-                <span className={cn("status-chip h-badge", TASRIH_STATUS_COLORS[tasrih.status as TasrihStatus] || "bg-muted text-muted-foreground")}>
+                <span className={cn("status-chip h-badge", TASRIH_STATUS_COLORS[tasrih.status as TasrihStatus] || "bg-surface-field text-muted-foreground")}>
                   <span className="status-dot" />
                   {TASRIH_STATUS_LABELS[tasrih.status as TasrihStatus] || tasrih.status}
                 </span>
@@ -502,7 +502,7 @@ export function InfractionDetailDialog({
 
             {/* Données préparées */}
             {preparedData && (
-              <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg border bg-muted/30 p-3 sm:grid-cols-3">
+              <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-surface-card p-3 sm:grid-cols-3">
                 <PreparedField label="Véhicule" value={preparedData.vehicle} />
                 <PreparedField label="Plaque" value={preparedData.plate} />
                 <PreparedField label="Conducteur" value={preparedData.driverFullName} />
@@ -514,7 +514,7 @@ export function InfractionDetailDialog({
 
             {/* Déclaration effectuée */}
             {tasrih?.status === "DECLARED" && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-success/30 bg-success/5 p-3">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-success/5 p-3">
                 <AppIcon name="success" tone="success" size="sm" />
                 <span className="h-data-2">Déclarée le {tasrih.declaredAt ? formatDate(tasrih.declaredAt) : "—"}</span>
                 {tasrih.reference && <span className="h-ref">{tasrih.reference}</span>}
@@ -550,7 +550,7 @@ export function InfractionDetailDialog({
                 href="https://www.narsa.ma"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-3 py-1.5 text-xs font-medium transition-colors hover:bg-accent"
+                className="inline-flex items-center gap-1.5 rounded-md bg-surface-card px-3 py-1.5 text-xs font-medium transition-colors hover:bg-surface-card-hover"
               >
                 <AppIcon name="external-link" size="sm" /> Ouvrir Tasrih Saeq (portail officiel)
               </a>
@@ -621,7 +621,7 @@ export function InfractionDetailDialog({
             ) : (
               <div className="space-y-2">
                 {history.map((h) => (
-                  <div key={h.id} className="flex items-start gap-3 border-b border-border/60 pb-2 last:border-0 last:pb-0">
+                  <div key={h.id} className="flex items-start gap-3 pb-2 last:pb-0">
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-n500" />
                     <div className="min-w-0 flex-1">
                       <p className="h-data-2 font-medium">{h.details || h.action}</p>
@@ -639,7 +639,7 @@ export function InfractionDetailDialog({
 
         {/* ===== Actions de statut ===== */}
         {open && (
-          <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+          <div className="flex flex-wrap items-center gap-2 pt-3">
             {can("changeStatus") && (
               <div className="flex flex-wrap items-center gap-2">
                 <span className="h-meta text-muted-foreground">Passer à :</span>

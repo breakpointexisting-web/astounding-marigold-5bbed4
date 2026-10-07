@@ -114,7 +114,7 @@ export function SinistresView() {
       <div className="grid grid-cols-2 gap-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
     </div></Card>
 
-    {loading ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-muted/40"/>)}</div> : items.length === 0 ?
+    {loading ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-surface-card-hover"/>)}</div> : items.length === 0 ?
       <Card className="p-12 text-center"><AppIcon name="claims" tone="neutral" size="xl" className="mx-auto mb-3"/><p className="font-medium">{tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")}</p><p className="h-meta mt-1">{tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")}</p>{canCreate && !filtresActifs && <Button variant="outline" className="mt-4 gap-2" onClick={() => setShowCreate(true)}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button>}</Card> :
       <div className="space-y-3">{items.map(s => <Card key={s.id} className="cursor-pointer transition-colors hover:bg-surface-hover" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-4 p-4">
         <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><span className={cn("status-chip h-badge", STATUS[s.statut]?.cls)}>{STATUS[s.statut]?.[lang]}</span>{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <span className="status-chip h-badge tone-danger">{tx("Blessé(s)", "إصابات")}</span>}</div><p className="mt-1 flex flex-wrap items-center gap-2"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><span className="plate-chip" dir="ltr">{s.vehicle.plate}</span><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{money(s.montantEstime)}</p></div>
@@ -207,21 +207,21 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
           )}
         </div>
         {immobilisationError && <p className="text-sm font-medium text-destructive">{immobilisationError}</p>}
-        {immobilise && <div className="rounded-lg border border-destructive/30 bg-destructive/5 p-3">
+        {immobilise && <div className="rounded-lg bg-destructive/5 p-3">
           <p className="text-sm font-semibold text-destructive">{tx("Véhicule immobilisé et bloqué dans le calendrier","المركبة متوقفة ومحجوزة في التقويم")}</p>
           <p className="h-meta mt-1 tabular-nums">{dateOnly(s.immobilisationDebut)} → {s.immobilisationFinPrevue?dateOnly(s.immobilisationFinPrevue):tx("durée indéterminée","مدة غير محددة")}</p>
         </div>}
         {(s.reservationsImpactees?.length ?? 0) > 0 && <div>
           <p className="text-sm font-semibold">{tx("Réservations à réaffecter","حجوزات يجب إعادة تخصيصها")} ({s.reservationsImpactees.length})</p>
-          <div className="mt-2 space-y-2">{s.reservationsImpactees.map((r:any)=><div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border p-2.5 text-sm"><span className="font-semibold">{r.reference} · {r.client.companyName||`${r.client.firstName} ${r.client.lastName}`}</span><span className="h-meta tabular-nums">{dateOnly(r.startDate)} → {dateOnly(r.endDate)}</span></div>)}</div>
+          <div className="mt-2 space-y-2">{s.reservationsImpactees.map((r:any)=><div key={r.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg p-2.5 text-sm bg-surface-card"><span className="font-semibold">{r.reference} · {r.client.companyName||`${r.client.firstName} ${r.client.lastName}`}</span><span className="h-meta tabular-nums">{dateOnly(r.startDate)} → {dateOnly(r.endDate)}</span></div>)}</div>
         </div>}
       </div>
     </Section>
 
     {/* Phase 3 — pièces réellement téléversées + indicateur « dossier complet ». */}
     <Section title={tx("Pièces du dossier","وثائق الملف")}><SinistreDocumentsSection sinistreId={s.id} lang={lang as "fr"|"ar"} onChange={onDocsChange}/></Section>
-    <Section title={tx("Chronologie","التسلسل الزمني")}><div className="space-y-0">{history.map((h:any)=><div key={h.id} className="relative flex gap-3 pb-5 last:pb-0"><div className="relative z-10 mt-1 h-3 w-3 shrink-0 rounded-full bg-brand ring-4 ring-brand/10"/><div className="-ms-[19px] mt-3 w-px bg-border"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{h.action}</p>{h.commentaire&&<p className="h-meta mt-1">{h.commentaire}</p>}<p className="h-ref mt-1">{date(h.createdAt)}</p></div></div>)}</div></Section>
+    <Section title={tx("Chronologie","التسلسل الزمني")}><div className="space-y-0">{history.map((h:any)=><div key={h.id} className="relative flex gap-3 pb-5 last:pb-0"><div className="relative z-10 mt-1 h-3 w-3 shrink-0 rounded-full bg-brand"/><div className="-ms-[19px] mt-3 w-px bg-surface-card-hover"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{h.action}</p>{h.commentaire&&<p className="h-meta mt-1">{h.commentaire}</p>}<p className="h-ref mt-1">{date(h.createdAt)}</p></div></div>)}</div></Section>
   </DialogContent></Dialog>;
 }
-function Section({title,children}:{title:string;children:React.ReactNode}) { return <div className="rounded-xl border border-border p-4"><h3 className="h-eyebrow mb-3 text-brand-text">{title}</h3>{children}</div>; }
-function Line({label,value}:{label:string;value?:string|null}) { return <div className="flex justify-between gap-4 border-b border-border/60 py-1.5 last:border-0"><span className="h-meta">{label}</span><span className="text-end text-sm font-medium">{value||"—"}</span></div>; }
+function Section({title,children}:{title:string;children:React.ReactNode}) { return <div className="rounded-xl p-4 bg-surface-card"><h3 className="h-eyebrow mb-3 text-brand-text">{title}</h3>{children}</div>; }
+function Line({label,value}:{label:string;value?:string|null}) { return <div className="flex justify-between gap-4 py-1.5"><span className="h-meta">{label}</span><span className="text-end text-sm font-medium">{value||"—"}</span></div>; }

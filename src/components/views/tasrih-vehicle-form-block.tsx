@@ -219,7 +219,7 @@ export function TasrihVehicleFormBlock({
 
   return (
     <div
-      className="space-y-3 rounded-lg border border-info/25 bg-info/5 p-3"
+      className="space-y-3 rounded-lg bg-info/5 p-3"
       dir={ar ? "rtl" : "ltr"}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -262,7 +262,7 @@ export function TasrihVehicleFormBlock({
       </p>
 
       {/* Avertissement : formats de plaque actuels = données de test */}
-      <p className="flex items-start gap-1.5 rounded-md border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
+      <p className="flex items-start gap-1.5 rounded-md bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
         <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
@@ -322,7 +322,7 @@ export function TasrihVehicleFormBlock({
 
       {/* Préremplissage depuis la plaque actuelle + suggestion de lettre */}
       {parsedPlate && (
-        <div className="space-y-1.5 rounded-md border border-border bg-card p-2">
+        <div className="space-y-1.5 rounded-md bg-surface-card p-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="text-[11px] text-muted-foreground">
               {ar

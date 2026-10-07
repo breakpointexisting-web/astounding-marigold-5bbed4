@@ -435,12 +435,12 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                   type="button"
                   onClick={() => setEtape(i)}
                   className={cn(
-                    "flex w-full items-center gap-2 rounded-lg border px-3 py-2 text-start transition-colors",
+                    "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start transition-colors bg-surface-card",
                     actif
-                      ? "border-brand bg-brand/5"
+                      ? "bg-brand/5"
                       : fait
-                        ? "border-success/40 bg-success/5"
-                        : "border-border hover:bg-surface-hover"
+                        ? "bg-success/5"
+                        : "hover:bg-surface-card-hover"
                   )}
                 >
                   <AppIcon
@@ -699,7 +699,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
         {etape === 3 && (
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
-              <div className="rounded-xl border border-border p-3">
+              <div className="rounded-xl p-3 bg-surface-card">
                 <p className="h-eyebrow mb-2 text-brand-text">{tx("Dossier", "الملف")}</p>
                 <Ligne label={tx("Véhicule", "المركبة")} value={`${claim?.vehicle?.brand ?? ""} ${claim?.vehicle?.model ?? ""} · ${claim?.vehicle?.plate ?? ""}`} />
                 <Ligne label={tx("Nature", "الطبيعة")} value={libelleOption(TYPES_SINISTRE, claim?.type, lang)} />
@@ -711,7 +711,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                 />
               </div>
 
-              <div className="space-y-3 rounded-xl border border-border p-3">
+              <div className="space-y-3 rounded-xl p-3 bg-surface-card">
                 <p className="h-eyebrow text-brand-text">{tx("Déclaration pré-remplie", "تصريح مُعبأ مسبقاً")}</p>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="outline" size="sm">
@@ -821,7 +821,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
 
 function Ligne({ label, value }: { label: string; value?: string | null }) {
   return (
-    <div className="flex justify-between gap-4 border-b border-border/60 py-1.5 last:border-0">
+    <div className="flex justify-between gap-4 py-1.5">
       <span className="h-meta">{label}</span>
       <span className="text-end text-sm font-medium">{value || "—"}</span>
     </div>
