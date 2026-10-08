@@ -182,6 +182,12 @@ export function UserMenu({
   onSignedOut,
   redirectTo = "/login",
   className,
+  /**
+   * Posé sur la barre bleue de l'en-tête (AppHeader, mobile) : avatar seul,
+   * cerclé de blanc translucide, sur fond transparent — le menu déroulant
+   * reste strictement inchangé.
+   */
+  onBrand = false,
 }: {
   user: MenuUser;
   /** Appelé après une modification du profil (rafraîchit le bandeau). */
@@ -190,6 +196,7 @@ export function UserMenu({
   onSignedOut?: () => void;
   redirectTo?: string;
   className?: string;
+  onBrand?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -219,12 +226,20 @@ export function UserMenu({
             title={`${user.name} · ${label}`}
             aria-label="Compte utilisateur"
             className={cn(
-              // Bloc utilisateur : aplat tonal, AUCUN filet.
-              "flex items-center gap-2 rounded-full bg-surface-card px-1.5 py-1 transition-colors duration-150 hover:bg-surface-card-hover sm:px-2.5 sm:py-1.5",
+              // Bloc utilisateur : aplat tonal, AUCUN filet. Sur la barre
+              // bleue de l'en-tête (onBrand) : avatar seul 44 px, cerclé
+              // de blanc translucidé, aucun aplat clair.
+              onBrand
+                ? "flex h-11 w-11 items-center justify-center rounded-full bg-transparent p-0 text-white transition-colors duration-150 hover:bg-white/15 focus-visible:ring-white/70 [&>div]:!hidden"
+                : "flex items-center gap-2 rounded-full bg-surface-card px-1.5 py-1 transition-colors duration-150 hover:bg-surface-card-hover sm:px-2.5 sm:py-1.5",
               className,
             )}
           >
-            <UserAvatar user={user} size={28} />
+            <UserAvatar
+              user={user}
+              size={28}
+              className={onBrand ? "ring-2 ring-white/30" : undefined}
+            />
             <div className="hidden text-left sm:block">
               <p className="max-w-[130px] truncate text-xs font-semibold leading-tight">{user.name}</p>
               <p className="max-w-[130px] truncate text-[10px] text-muted-foreground">
