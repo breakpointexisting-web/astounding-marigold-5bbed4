@@ -333,7 +333,6 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   return (
     <PageShell
       className="dashboard-view"
-      headerClassName="bg-gradient-to-br from-[#0B1F4D] via-[#12338A] to-[#1D4ED8] dark:from-[#0B1F4D] dark:via-[#12338A] dark:to-[#1D4ED8] text-white [&_h1]:!text-white"
       size="large"
       title={greeting}
       description={<>
