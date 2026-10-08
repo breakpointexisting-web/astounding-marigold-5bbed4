@@ -209,10 +209,7 @@ export default function Home() {
           (`max-lg:`), sinon il écrase la position desktop (cf. historique). */}
       <aside
         className={cn(
-          // Surface blanche ourlée d'un filet pierre à 60 %. En tiroir
-          // mobile, elle flotte au-dessus du contenu (ombre chaude diffuse) ;
-          // sur desktop elle est dans le flux, donc plate (lg:shadow-none).
-          "app-sidebar flex shrink-0 flex-col border-e border-slate-800 bg-[#0F172A] transition-[width,transform] duration-200 dark:border-slate-800 dark:bg-[#0F172A]",
+          "app-sidebar flex shrink-0 flex-col border-r border-white/10 bg-gradient-to-b from-[#0B1F4D] to-[#0A1633] transition-[width,transform] duration-200",
           "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)]",
           sidebarOpen
             ? "translate-x-0"
@@ -227,22 +224,20 @@ export default function Home() {
           sidebarCollapsed ? "lg:justify-center lg:px-0" : "lg:px-3"
         )}>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-white/10">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-white/10 border border-white/10">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div className={cn(sidebarCollapsed && "lg:hidden")}>
-              {/* Logo : l'identité entière est en navy — le mot « RED »
-                  n'est plus coloré, il reste dans le nom de l'agence. */}
-              <p className="text-[13px] font-extrabold leading-tight tracking-tight text-brand">
-                AHMED<span className="text-brand"> RED </span>CARS
+              <p className="text-[13px] font-extrabold leading-tight tracking-tight !text-white">
+                AHMED<span className="!text-white"> RED </span>CARS
               </p>
-              <p className="text-[11px] font-medium tracking-wide text-text-faint">Agence de location · Maroc</p>
+              <p className="text-[11px] font-medium tracking-wide !text-white/60">Agence de location · Maroc</p>
             </div>
           </div>
           <Button
             variant="ghost"
             size="icon"
-            className="ms-auto text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground lg:hidden"
+            className="ms-auto !text-white/70 hover:!text-white hover:!bg-white/10 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <AppIcon name="close" size="sm" />
@@ -256,7 +251,7 @@ export default function Home() {
             NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
             return groups.map((group) => (
               <div key={group} className="mb-2 last:mb-0">
-                <p className={cn("drawer-label px-2 pb-1 pt-1", sidebarCollapsed && "lg:hidden")}>{t(group)}</p>
+                <p className={cn("drawer-label px-2 pb-1 pt-1 !text-[#94A3B8] uppercase tracking-wider", sidebarCollapsed && "lg:hidden")}>{t(group)}</p>
                 <div className="flex flex-col gap-1">
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
                   const isActive = effectiveTab === item.id;
@@ -268,30 +263,20 @@ export default function Home() {
                       aria-current={isActive ? "page" : undefined}
                       aria-label={label}
                       className={cn(
-                        // Liseré de marque à 2 px : posé sur TOUS les états
-                        // (transparent au repos) pour que l'entrée active ne
-                        // décale jamais le libellé d'un seul pixel.
-                        // `border-s-*` = bord logique : le liseré passe à
-                        // droite en arabe (RTL), jamais `border-l-*`.
                         "group relative flex w-full items-center gap-2 rounded-lg border-s-2 px-2 py-2 text-[13px] transition-colors duration-150",
                         sidebarCollapsed && "lg:justify-center lg:px-0 lg:border-s-0",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-canvas",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F4D]",
                         isActive
-                          ? // Actif : lavis navy + libellé navy + liseré de marque
-                            // (en sombre, --brand-light et --brand basculent
-                            //  automatiquement sur leurs nuances navy claires)
-                            "border-[#1E3A8A] bg-[#1E3A8A] font-semibold text-white"
-                          : // Repos : neutre ; survol → simple remplissage tonal
-                            "border-transparent font-medium text-[#94A3B8] hover:bg-[#1E3A8A] hover:text-white"
+                          ? "border-[#2563EB] bg-[#2563EB] font-semibold !text-white shadow-sm"
+                          : "border-transparent font-medium !text-white/85 hover:!bg-white/10 hover:!text-white"
                       )}
                     >
-                      {/* Menu : neutre au repos, marque au survol et à l'état actif. */}
                       <AppIcon
                         name={item.icon}
                         size="md"
-                        tone={isActive ? "brand" : "neutral"}
-                        hoverTone="brand"
-                        className="shrink-0 transition-colors"
+                        tone="current"
+                        hoverTone="current"
+                        className={cn("shrink-0 transition-colors", isActive ? "!text-white" : "!text-white/85 group-hover:!text-white")}
                       />
                       <span className={cn("flex-1 truncate text-start", sidebarCollapsed && "lg:hidden")}>{label}</span>
                       {badge > 0 && (
@@ -330,29 +315,29 @@ export default function Home() {
             vivent dans le drawer ; l'en-tête mobile ne garde que
             menu · titre · cloche · avatar). */}
         <div className="mt-2 px-4 py-3 lg:hidden" aria-label={t("header.preferences")}>
-          <p className="drawer-label px-0 pb-2">{t("header.preferences")}</p>
+          <p className="drawer-label px-0 pb-2 !text-[#94A3B8] uppercase tracking-wider">{t("header.preferences")}</p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium text-ink-mute transition-colors hover:bg-stone-100 hover:text-ink dark:hover:bg-surface-card"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium !text-white/85 transition-colors hover:!bg-white/10 hover:!text-white"
             >
-              <AppIcon name="language" size="md" className="shrink-0" />
+              <AppIcon name="language" size="md" tone="current" className="shrink-0 !text-white/85" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
-              <span className="rounded-full bg-surface-field px-2 py-0.5 text-[11px] font-bold text-secondary-foreground">
+              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0B1F4D]">
                 {lang === "fr" ? "AR" : "FR"}
               </span>
             </button>
             <div className="flex h-11 items-center rounded-lg px-1">
-              <ThemeToggle />
+              <ThemeToggle className="!text-white/80 hover:!text-white hover:!bg-white/10" />
             </div>
           </div>
         </div>
 
         {/* Bandeau réglementaire — une ligne, contexte discret */}
         <div className={cn("space-y-2 p-2", sidebarCollapsed && "lg:flex lg:flex-col lg:items-center")}>
-          <p className={cn("h-meta flex items-center gap-2", sidebarCollapsed && "lg:hidden")}>
-            <AppIcon name="tax" tone="neutral" size="sm" className="shrink-0" />
+          <p className={cn("h-meta flex items-center gap-2 !text-white/60", sidebarCollapsed && "lg:hidden")}>
+            <AppIcon name="tax" tone="current" size="sm" className="shrink-0 !text-white/60" />
             {t("drawer.tva_line")}
           </p>
           {/* Déconnexion toujours accessible, y compris sur mobile (le menu
