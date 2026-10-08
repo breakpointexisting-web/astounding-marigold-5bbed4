@@ -24,7 +24,8 @@ import { AppIcon } from "@/components/shared/app-icon";
          (recherche · cloche · avatar) et l'ouverture du tiroir sont
          fournis par la coque via AppHeaderChromeProvider — les
          mêmes instances/handlers qu'avant.
-     (b) bloc titre : dégradé #0B1F4D → #12338A → #1D4ED8, arrondi bas
+     (b) bloc titre : dégradé adouci #0B1F4D → #14307F (deux arrêts
+         seulement, sans l'arrivée saturée #1D4ED8), arrondi bas
          24 px, AUCUNE marge latérale, bordure ou ombre externe. Le
          bloc est « plein bord » : il annule le p-3 horizontal du
          conteneur (`-mx-3`, valeur portée par BLEED). Le bord haut, lui,
@@ -38,7 +39,8 @@ import { AppIcon } from "@/components/shared/app-icon";
 
    DESKTOP (≥ lg) : la Navbar reste une barre séparée (page.tsx).
    AppHeader rend ici la bannière de page — même largeur que les cartes
-   dessous, rounded-2xl, dégradé diagonal, UN seul halo décoratif
+   dessous, rounded-2xl, dégradé diagonal sur la même palette adoucie
+   (#0B1F4D → #14307F), UN seul halo décoratif
    (desktop uniquement : pas de blur sur mobile).
 
    VARIANTES
@@ -65,11 +67,24 @@ import { AppIcon } from "@/components/shared/app-icon";
 const HEADER_TOKENS = {
   /** Aplat de la barre du haut = première couleur du dégradé. */
   barBg: "bg-[#0B1F4D]",
-  /** Dégradé vertical du bloc titre (mobile). */
-  gradientDown: "bg-gradient-to-b from-[#0B1F4D] via-[#12338A] to-[#1D4ED8]",
-  /** Dégradé diagonal de la bannière (desktop). */
+  /** Dégradé vertical adouci du bloc titre (mobile) : deux arrêts, pas de
+      passage par le bleu saturé #1D4ED8 — le bas reste profond (#14307F). */
+  gradientDown: "bg-gradient-to-b from-[#0B1F4D] to-[#14307F]",
+  /** Même palette, en diagonal, pour la bannière desktop. */
   gradientDiagonal:
-    "lg:bg-gradient-to-br lg:from-[#0B1F4D] lg:via-[#12338A] lg:to-[#1D4ED8]",
+    "lg:bg-gradient-to-br lg:from-[#0B1F4D] lg:to-[#14307F]",
+  /**
+   * Lueur décorative très discrète — DEUXIÈME `background-image` superposé
+   * au dégradé, SANS blur (donc sans coût ni halo flou sur mobile).
+   * `linear-gradient(var(--tw-gradient-stops))` reprend mot pour mot la
+   * déclaration émise par les classes `bg-gradient-to-*` + `from-/to-`
+   * ci-dessus : la lueur n'écrase donc pas le dégradé et suit sa direction
+   * (verticale sous lg, diagonale au-delà) sans la dupliquer.
+   */
+  glowStyle: {
+    backgroundImage:
+      "radial-gradient(circle at 85% 0%, rgba(59,130,246,0.16), transparent 55%), linear-gradient(var(--tw-gradient-stops))",
+  } as React.CSSProperties,
   /** Texte principal / secondaire / libellés (plancher white/75). */
   fg: "!text-white",
   fgSecondary: "!text-white/80",
@@ -234,8 +249,12 @@ export function AppHeader({
         </div>
       ) : null}
 
-      {/* ========== (b) Bloc titre — la surface dégradée ========== */}
+      {/* ========== (b) Bloc titre — la surface dégradée ==========
+          Le `style` superpose la lueur radiale au dégradé porté par les
+          classes ci-dessous (cf. HEADER_TOKENS.glowStyle) : mêmes deux
+          variantes (hero et page), aucun blur, aucune boîte ajoutée. */}
       <div
+        style={HEADER_TOKENS.glowStyle}
         className={cn(
           "relative overflow-hidden",
           HEADER_TOKENS.bleed,
