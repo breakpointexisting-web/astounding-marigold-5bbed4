@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
+import { AppHeaderChromeProvider } from "@/components/shared/app-header";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -214,6 +215,68 @@ export default function Home() {
 
   const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
 
+  // Sections migrées vers l'en-tête unifié (AppHeader) — phase 1 :
+  // Tableau de bord et Flotte. Sur ces onglets, la barre mobile claire
+  // ci-dessous se retire : AppHeader fournit la barre bleue ET le bloc
+  // titre, dans la zone de défilement. La Navbar desktop reste ici.
+  const headerMigrated = effectiveTab === "dashboard" || effectiveTab === "vehicles";
+
+  // Contrôles de la barre mobile de AppHeader — mêmes composants et mêmes
+  // handlers que la navbar d'origine (recherche plein écran, cloche, avatar).
+  const headerChrome = {
+    title: activeLabel,
+    onMenu: () => setSidebarOpen(true),
+    controls: (
+      <>
+        {/* Recherche mobile — icône qui ouvre un champ plein-bar. */}
+        <button
+          type="button"
+          onClick={() => setMobileSearchOpen(true)}
+          aria-label={t("header.open_search")}
+          className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 active:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+        >
+          <AppIcon name="search" size="md" />
+        </button>
+
+        {/* Centre de notifications — mêmes données et mêmes handlers. */}
+        <NotificationsMenu
+          onBrand
+          onNavigate={(tab) => handleNavigate(tab as Tab)}
+          className="h-11 w-11"
+        />
+
+        {/* Menu utilisateur — avatar seul sur la barre mobile. */}
+        <UserMenu
+          onBrand
+          user={user}
+          onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))}
+          className="relative z-10"
+        />
+      </>
+    ),
+    // Champ de recherche mobile — remplace la barre à l'ouverture.
+    // Même recherche globale que sur desktop ; pose claire pour la
+    // lisibilité du champ, au-dessus de la barre bleue.
+    overlay: mobileSearchOpen ? (
+      <div className="absolute inset-x-0 top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center gap-2 bg-white/95 px-3 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md lg:hidden">
+        <GlobalSearch
+          autoFocus
+          onSelect={handleSearchSelect}
+          wrapperClassName="min-w-0 flex-1"
+        />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-11 w-11 shrink-0"
+          onClick={() => setMobileSearchOpen(false)}
+          aria-label={t("header.close_search")}
+        >
+          <AppIcon name="close" size="md" />
+        </Button>
+      </div>
+    ) : null,
+  };
+
   return (
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
        et la barre latérale restent en place. Le canevas est LE fond de
@@ -252,9 +315,10 @@ export default function Home() {
           sidebarCollapsed ? "lg:w-16" : "lg:w-60"
         )}
       >
-        {/* Logo — 52 px, aligné sur l'en-tête compact */}
+        {/* Logo — 52 px sur mobile ; 64 px sur desktop, aligné sur la
+            navbar h-16 (le drawer mobile garde sa hauteur d'origine). */}
         <div className={cn(
-          "flex h-[52px] shrink-0 items-center gap-2 px-2",
+          "flex h-[52px] shrink-0 items-center gap-2 px-2 lg:h-16",
           sidebarCollapsed ? "lg:justify-center lg:px-0" : "lg:px-3"
         )}>
           <div className="flex items-center gap-2">
@@ -379,17 +443,34 @@ export default function Home() {
       </aside>
 
       {/* Main content — la barre latérale desktop est dans le flux :
-          cette colonne prend tout l'espace restant (80-85 % de l'écran). */}
+          cette colonne prend tout l'espace restant (80-85 % de l'écran).
+          Le fournisseur ci-dessous alimente la barre mobile de AppHeader
+          (titre, tiroir, recherche, cloche, avatar) dans les vues migrées. */}
+      <AppHeaderChromeProvider value={headerChrome}>
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
-        {/* En-tête compact 52 px, une seule ligne.
-            Effet bannière subtile FleetPro : dégradé très clair
-            from-[#EFF6FF] via-[#F8FAFC] to-white, ourlé d'un filet
-            #E2E8F0 et d'une ombre douce + flou léger — l'en-tête
-            « flotte » au-dessus du canevas #F8FAFC.
-            Mobile : menu · titre de page · recherche (icône) · cloche · avatar.
-            Desktop : hamburger (replier/déplier) · fil d'ariane + recherche
-            à gauche · notifications + langue + thème + avatar à droite. */}
-        <header className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-[#E2E8F0] bg-gradient-to-r from-[#EFF6FF] via-[#F8FAFC] to-white px-4 py-2 shadow-sm backdrop-blur-sm dark:border-surface-card-hover dark:from-surface-sheet dark:via-surface-sheet dark:to-surface-sheet">
+        {/* Navbar desktop +, le temps de la migration, barre mobile des
+            onglets non migrés.
+            Desktop (≥ lg) — barre claire unifiée : 64 px, verre blanc
+            bg-white/80 + flou, filet #E2E8F0, texte #0F172A / #64748B ;
+            hamburger (replier/déplier) · fil d'ariane + recherche à gauche ·
+            notifications + langue + thème + avatar à droite.
+            Mobile (< lg) — onglets NON migrés : ancienne barre claire
+            52 px (menu · titre · recherche · cloche · avatar), inchangée ;
+            onglets MIGRÉS (Tableau de bord, Flotte) : retirée — AppHeader
+            fournit la barre bleue ET le bloc titre dans la zone de
+            défilement. */}
+        <header
+          className={cn(
+            "sticky top-0 z-30 flex shrink-0 items-center gap-2 px-4 py-2",
+            // Desktop : verre blanc, filet #E2E8F0, focus bleu #2563EB.
+            "lg:h-16 lg:border-b lg:border-[#E2E8F0] lg:bg-white/80 lg:bg-none lg:shadow-none lg:backdrop-blur-md lg:focus-visible:ring-2 lg:focus-visible:ring-[#2563EB] dark:lg:border-surface-card-hover dark:lg:bg-surface-sheet/80",
+            headerMigrated
+              ? // Migré : la barre mobile vit dans AppHeader (la vue).
+                "max-lg:hidden"
+              : // Non migré : ancienne barre mobile claire, inchangée.
+                "h-[52px] border-b border-[#E2E8F0] bg-gradient-to-r from-[#EFF6FF] via-[#F8FAFC] to-white shadow-sm backdrop-blur-sm dark:border-surface-card-hover dark:from-surface-sheet dark:via-surface-sheet dark:to-surface-sheet",
+          )}
+        >
           <Button
             variant="ghost"
             size="icon"
@@ -521,6 +602,7 @@ export default function Home() {
           AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>
+      </AppHeaderChromeProvider>
 
       {/* === Bottom Navigation — Mobile only ===
           Barre claire, éléments neutres ; seul l'élément actif passe au

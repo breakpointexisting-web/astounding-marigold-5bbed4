@@ -66,6 +66,7 @@ import {
 } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader } from "@/components/shared/app-header";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -390,29 +391,34 @@ export function FleetManagementView({
 
   return (
     <PageShell
-      className="fleet-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-28 text-stone-900 lg:pb-3"
-      title="Flotte de véhicules"
-      description={<>
-        {vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}
-        {" · Gérez votre parc automobile et les documents associés"}
-      </>}
-      actions={<>
-        <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-11 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white lg:inline-flex">
-          <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
-        </Button>
-        <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-11 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white lg:inline-flex">
-          <Tags className="size-4" /> Tarifs & catégories
-        </Button>
-        <Button type="button" onClick={addVehicle} className="hidden h-11 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] lg:inline-flex">
-          <Plus className="size-4" /> Ajouter un véhicule
-        </Button>
-      </>}
+      className="fleet-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-28 text-stone-900 gap-4 lg:gap-3 lg:pb-3"
+      header={
+        <AppHeader
+          title="Flotte de véhicules"
+          subtitle={<>
+            {vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}
+            {" · Gérez votre parc automobile et les documents associés"}
+          </>}
+          actions={<>
+            <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-10 gap-2 rounded-xl border border-white/20 bg-white/10 px-4 font-semibold !text-white hover:bg-white/15 hover:!text-white active:bg-white/10 lg:inline-flex">
+              <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-10 gap-2 rounded-xl border border-white/20 bg-white/10 px-4 font-semibold !text-white hover:bg-white/15 hover:!text-white active:bg-white/10 lg:inline-flex">
+              <Tags className="size-4" /> Tarifs & catégories
+            </Button>
+            <Button type="button" onClick={addVehicle} className="hidden h-10 gap-2 rounded-xl bg-white px-4 font-semibold !text-[#0B1F4D] hover:bg-white/90 active:bg-white/90 lg:inline-flex">
+              <Plus className="size-4" /> Ajouter un véhicule
+            </Button>
+          </>}
+        />
+      }
     >
 
       <DesktopFleetKpis stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={vehicles.length} onSelect={setStatusFilter} />
 
-      {/* KPI mobiles : filtres instantanés, puis recherche collée sous l'en-tête. */}
-      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-stone-200/60 bg-[#F9F8F6]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
+      {/* KPI mobiles : filtres instantanés, puis recherche collée SOUS la
+          barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30). */}
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 -mx-3 space-y-3 border-b border-stone-200/60 bg-[#F9F8F6]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
           {statCards.map((stat) => {
             const active = statusFilter === stat.key;

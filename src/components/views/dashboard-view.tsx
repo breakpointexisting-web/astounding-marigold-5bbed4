@@ -15,6 +15,7 @@ import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifica
 import { onCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, AppHeaderStat } from "@/components/shared/app-header";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -248,26 +249,51 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     return () => { cancelled = true; offRefresh(); };
   }, []);
 
+  // Salutation + date : disponibles avant même le chargement des données —
+  // le hero garde exactement la même hauteur avant/après le fetch.
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
+  const todayLabel = new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+
+  // Action du hero — identique avant/après chargement (aucune donnée).
+  const heroAction = (
+    <Button
+      onClick={() => onNavigate?.("reservations")}
+      className="hidden h-10 gap-2 rounded-xl bg-white px-4 font-semibold !text-[#0B1F4D] hover:bg-white/90 active:bg-white/90 lg:inline-flex"
+    >
+      <AppIcon name="add" size="sm" />
+      Nouvelle réservation
+    </Button>
+  );
+
   if (loading || !data) {
     return (
-      <div className="space-y-3">
-        <div className="h-24 animate-pulse rounded-xl bg-surface-field" />
+      <PageShell
+        className="dashboard-view gap-4 lg:gap-3"
+        header={
+          <AppHeader
+            variant="hero"
+            eyebrow={todayLabel}
+            title={greeting}
+            loading
+            actions={heroAction}
+          />
+        }
+      >
+        {/* Même gabarit que la vue chargée : KPI (4) + statuts (7) + alertes (5). */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-surface-field" />)}
         </div>
-        {/* Même gabarit que la vue chargée : statuts (7) + alertes (5). */}
         <div className="grid gap-3 lg:grid-cols-12">
           <div className="h-80 animate-pulse rounded-xl bg-surface-field lg:col-span-7" />
           <div className="h-56 animate-pulse rounded-xl bg-surface-field lg:col-span-5" />
         </div>
-      </div>
+      </PageShell>
     );
   }
 
   const { kpis } = data;
   const revenueUp = kpis.revenueDelta >= 0;
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
 
   // === Alertes & actions requises ===
   const overdueMaintenance = data.maintenanceDue.filter((m) => {
@@ -313,44 +339,24 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
   return (
     <PageShell
-      className="dashboard-view"
-      size="large"
-      title={greeting}
-      description={<>
-        <span className="!text-white/85">{contextSentence}</span><span className="h-ref ms-2 inline-block !text-white/60">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
-      </>}
-      actions={
-        <Button
-          onClick={() => onNavigate?.("reservations")}
-          className="hidden h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:inline-flex"
-        >
-          <AppIcon name="add" size="sm" />
-          Nouvelle réservation
-        </Button>
-      }
-      aside={
-        <div className="w-full rounded-2xl border border-white/15 bg-white/10 px-5 py-4 backdrop-blur-sm md:w-64">
-          <p className="text-xs font-semibold uppercase tracking-wide text-white/70">
-            Revenus du mois
-          </p>
-          <p className="mt-1 text-2xl font-extrabold tabular-nums text-white !text-white">
-            {formatMAD(kpis.revenueThisMonth)}
-          </p>
-          <p className="mt-1.5 flex items-center gap-2 text-xs font-medium text-white/70">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
-                revenueUp
-                  ? "bg-emerald-50 text-emerald-700"
-                  : "bg-white/15 text-white/85",
-              )}
-            >
-              <AppIcon name={revenueUp ? "arrow-up-right" : "arrow-down-right"} size="sm" />
-              {Math.abs(kpis.revenueDelta)}%
-            </span>
-            vs mois dernier
-          </p>
-        </div>
+      className="dashboard-view gap-4 lg:gap-3"
+      header={
+        <AppHeader
+          variant="hero"
+          eyebrow={todayLabel}
+          title={greeting}
+          subtitle={contextSentence}
+          actions={heroAction}
+          highlight={
+            <AppHeaderStat
+              label="Revenus du mois"
+              amount={formatMAD(kpis.revenueThisMonth)}
+              delta={`${Math.abs(kpis.revenueDelta)}%`}
+              up={revenueUp}
+              caption="vs mois dernier"
+            />
+          }
+        />
       }
     >
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}

@@ -102,9 +102,15 @@ function persistReadIds(ids: Set<string>): void {
 export function NotificationsMenu({
   onNavigate,
   className,
+  /**
+   * Posé sur la barre bleue de l'en-tête (AppHeader, mobile) : icône et
+   * pastille blanches — le panneau, lui, reste strictement inchangé.
+   */
+  onBrand = false,
 }: {
   onNavigate?: (tab: string) => void;
   className?: string;
+  onBrand?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
@@ -238,7 +244,14 @@ export function NotificationsMenu({
         <Button
           variant="ghost"
           size="icon"
-          className={cn("relative rounded-full", className)}
+          className={cn(
+            "relative rounded-full",
+            onBrand &&
+              // 44 px sur toute la plage mobile (< lg) : `sm:h/w` neutralise
+              // le `sm:size-9` de la variante `size="icon"` du Button.
+              "h-11 w-11 sm:h-11 sm:w-11 text-white hover:bg-white/15 hover:text-white active:bg-white/15 focus-visible:ring-white/70",
+            className,
+          )}
           title={
             unreadCount > 0
               ? `${unreadCount} nouvel(le)s événement(s)`
@@ -255,15 +268,28 @@ export function NotificationsMenu({
           <AppIcon name="notification" size="sm" />
           {unreadCount > 0 ? (
             // Nombre exact jusqu'à 99, puis « 99+ » (l'ancien plafond « 9+ »
-            // masquait toute évolution du compteur).
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-info px-1 text-[10px] font-bold tabular-nums text-info-foreground">
+            // masquait toute évolution du compteur). Sur la barre bleue :
+            // pastille blanche cerclée du navy de la barre (token AppHeader).
+            <span
+              className={cn(
+                "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-bold tabular-nums",
+                onBrand
+                  ? "bg-white text-[11px] !text-[#0B1F4D] ring-2 ring-[#0B1F4D]"
+                  : "bg-info text-[10px] text-info-foreground",
+              )}
+            >
               {unreadCount > BADGE_MAX ? `${BADGE_MAX}+` : unreadCount}
             </span>
           ) : (
             // Tout est lu mais des dossiers restent ouverts : point discret,
             // la cloche ne paraît jamais « vide » quand il reste du travail.
             items.length > 0 && (
-              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-n500" />
+              <span
+                className={cn(
+                  "absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full",
+                  onBrand ? "bg-white/70" : "bg-n500",
+                )}
+              />
             )
           )}
         </Button>
