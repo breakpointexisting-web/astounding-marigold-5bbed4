@@ -26,8 +26,11 @@ import { AppIcon } from "@/components/shared/app-icon";
          mêmes instances/handlers qu'avant.
      (b) bloc titre : dégradé #0B1F4D → #12338A → #1D4ED8, arrondi bas
          24 px, AUCUNE marge latérale, bordure ou ombre externe. Le
-         bloc est « plein bord » : il annule le p-3 du conteneur
-         (`-mx-3 -mt-3`, valeur portée par BLEED).
+         bloc est « plein bord » : il annule le p-3 horizontal du
+         conteneur (`-mx-3`, valeur portée par BLEED). Le bord haut, lui,
+         est porté par la coque : `main` retire son padding-top sous lg
+         (un `sticky` ne peut pas remonter au-dessus de son bloc
+         conteneur avec une marge négative — cf. HEADER_TOKENS.bleedBar).
    Le <header> porteur est en `display: contents` : la barre sticky n'est
    plus limitée par la hauteur du bloc titre et reste collée pendant
    toute la page, tout en gardant (a) et (b) dans le même élément
@@ -71,9 +74,19 @@ const HEADER_TOKENS = {
   fg: "!text-white",
   fgSecondary: "!text-white/80",
   fgLabel: "!text-white/75",
-  /** Plein bord mobile : annule le p-3 de la zone de contenu. */
+  /** Plein bord mobile : annule le p-3 horizontal de la zone de contenu. */
   bleed: "-mx-3 lg:mx-0",
-  bleedBar: "-mx-3 -mt-3 -mb-4 lg:hidden",
+  /**
+   * Barre mobile : plein bord horizontal (`-mx-3`) + jonction continue avec
+   * le bloc titre (`-mb-4` = annulation du gap-4 du conteneur).
+   * VOLONTAIREMENT SANS `-mt-*` : un élément `sticky` est borné par son bloc
+   * conteneur (le padding-top de la zone de défilement). Une marge négative
+   * haute ne remonterait donc pas la barre — elle ne ferait que décaler le
+   * bloc titre de 12 px SOUS la barre (haut du texte rogné) tout en laissant
+   * une bande claire au-dessus. Le bord haut est porté par la coque :
+   * `main` retire son padding-top sous lg (cf. page.tsx).
+   */
+  bleedBar: "-mx-3 -mb-4 lg:hidden",
   /** Arrondis : bas de bloc 24 px (mobile), carte 16 px (desktop). */
   radius: "rounded-b-[24px] lg:rounded-2xl",
   /** Anneaux de focus clavier. */
@@ -175,7 +188,9 @@ export function AppHeader({
       {/* ========== (a) Barre du haut — mobile uniquement ==========
           Aplat #0B1F4D = première couleur du dégradé : jonction invisible.
           `-mb-4` neutralise le gap-4 du conteneur (PageShell migré) pour
-          une surface continue ; `-mt-3` annule le padding du scrollport. */}
+          une surface continue — le bloc titre commence donc exactement au
+          bord bas de la barre, sans chevauchement. Aucune marge négative
+          haute : le bord haut vient du `padding-top` retiré sur `main`. */}
       {chrome ? (
         <div
           className={cn(

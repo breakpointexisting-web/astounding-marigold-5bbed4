@@ -571,7 +571,18 @@ export default function Home() {
             l'en-tête et la barre latérale ne bougent jamais. Densité compacte
             (`p-3`) : la zone de données utile couvre 80-85 % de l'écran.
             Sur mobile, le bas dégage la barre de navigation inférieure. */}
-        <main className="min-h-0 min-w-0 flex-1 overflow-auto bg-background p-3 pb-28 dark:bg-surface-canvas lg:pb-3">
+        <main
+          className={cn(
+            "min-h-0 min-w-0 flex-1 overflow-auto bg-background p-3 pb-28 dark:bg-surface-canvas lg:pb-3",
+            // Onglets migrés : la barre bleue de AppHeader est `sticky top-0`
+            // et doit toucher le bord haut de la zone de défilement. Comme un
+            // `sticky` est borné par son bloc conteneur, une marge négative
+            // sur la barre ne la remonterait pas : on retire ici le
+            // padding-top du scrollport (le plein bord horizontal reste fait
+            // par `-mx-3` dans AppHeader). Desktop inchangé.
+            headerMigrated && "max-lg:pt-0",
+          )}
+        >
           <AnimatePresence mode="wait">
             <motion.div
               key={effectiveTab}
