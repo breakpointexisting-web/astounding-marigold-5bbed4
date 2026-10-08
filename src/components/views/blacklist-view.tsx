@@ -120,7 +120,7 @@ export function BlacklistView() {
     <PageShell
       title={<span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="md" /> Liste noire</span>}
       description={<><span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>}
-      actions={<Button onClick={() => setShowAddDialog(true)} className="w-full gap-2 sm:w-auto" variant="destructive"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>}
+      actions={<Button onClick={() => setShowAddDialog(true)} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="default"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>}
     >
 
       {/* Alerte */}

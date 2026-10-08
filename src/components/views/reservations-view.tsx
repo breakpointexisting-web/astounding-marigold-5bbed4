@@ -942,9 +942,9 @@ export function ReservationsView({
   return (
     <PageShell
       className="reservations-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-8 text-stone-900 lg:pb-3"
-      title={<span className="text-stone-950">Réservations</span>}
-      description={<span className="text-stone-500">{headerSubtitle}</span>}
-      actions={<Button onClick={() => openForm()} className="hidden h-9 gap-2 rounded-lg bg-brand px-3 text-xs font-semibold text-brand-foreground shadow-sm hover:bg-brand-hover lg:inline-flex">
+      title="Réservations"
+      description={headerSubtitle}
+      actions={<Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] lg:inline-flex">
         <Plus className="size-4" /> Nouvelle réservation
       </Button>}
     >

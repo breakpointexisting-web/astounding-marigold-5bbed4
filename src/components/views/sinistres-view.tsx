@@ -100,7 +100,7 @@ export function SinistresView() {
     dir={dir}
     title={tx("Sinistres", "الحوادث")}
     description={tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99")}
-    actions={canCreate ? <Button variant="brand" className="w-full gap-2 sm:w-auto" onClick={() => setShowCreate(true)}>
+    actions={canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" onClick={() => setShowCreate(true)}>
       <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
     </Button> : undefined}
   >

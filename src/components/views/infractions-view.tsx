@@ -203,7 +203,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
     <PageShell
       title="Infractions"
       description="Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements"
-      actions={canCreate ? <Button onClick={() => setShowForm(true)} className="w-full gap-2 sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined}
+      actions={canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined}
     >
 
       {/* KPI (données réelles de la base, via /api/dashboard) */}

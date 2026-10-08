@@ -150,7 +150,7 @@ export function AuditView() {
     <PageShell
       title="Journal d'audit"
       description="Traçabilité de toutes les actions effectuées dans l'application"
-      actions={<Button variant="destructive-outline" onClick={handleClear} className="w-full gap-2 sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>}
+      actions={<Button variant="outline" onClick={handleClear} className="h-11 w-full gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>}
     >
 
       {/* Filtres */}
