@@ -2846,18 +2846,14 @@ html[lang="ar"] body * {
 .border-stone-100, .border-stone-200, .border-stone-300, .border-stone-200\/60 { border-color: #E2E8F0 !important; }
 .divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: #E2E8F0 !important; }
 
-/* The sidebar is the dark premium anchor of the 60-30-10 composition. */
-.app-sidebar { background: #0F172A !important; border-color: #1E3A8A !important; }
-.app-sidebar .drawer-label,
-.app-sidebar [class*="text-text"],
-.app-sidebar .app-icon { color: #94A3B8; }
-.app-sidebar .app-icon { --ai-fg: #94A3B8 !important; --ai-fg-dark: #94A3B8 !important; }
-.app-sidebar [aria-current="page"] { background: #1E3A8A !important; border-color: #1E3A8A !important; color: #FFFFFF !important; }
+/* Sidebar — bleu marine net bg-gradient-to-b from-[#0B1F4D] to-[#0A1633], bordure border-white/10 */
+.app-sidebar { background: linear-gradient(to bottom, #0B1F4D, #0A1633) !important; border-color: rgba(255,255,255,0.1) !important; }
+.app-sidebar .drawer-label { color: #94A3B8 !important; }
+.app-sidebar [aria-current="page"] { background: #2563EB !important; border-color: #2563EB !important; color: #FFFFFF !important; box-shadow: 0 1px 2px rgba(0,0,0,0.12) !important; }
 .app-sidebar [aria-current="page"] .app-icon { --ai-fg: #FFFFFF !important; --ai-fg-dark: #FFFFFF !important; color: #FFFFFF !important; }
-.app-sidebar button:hover { background: #1E3A8A !important; color: #FFFFFF !important; }
-.app-sidebar button:hover .app-icon { --ai-fg: #FFFFFF !important; color: #FFFFFF !important; }
-.app-sidebar .text-brand, .app-sidebar .text-text-faint { color: #FFFFFF !important; }
-.app-sidebar .text-text-faint { color: #94A3B8 !important; }
+.app-sidebar nav button:hover { background: rgba(255,255,255,0.1) !important; color: #FFFFFF !important; }
+.app-sidebar nav button:hover .app-icon { --ai-fg: #FFFFFF !important; --ai-fg-dark: #FFFFFF !important; color: #FFFFFF !important; }
+.app-sidebar .text-brand { color: #FFFFFF !important; }
 
 /* Surface rhythm: cards and tables are white, separated with slate-200. */
 [data-slot="card"], [data-slot="table-container"], table { border-color: #E2E8F0; }
@@ -2879,7 +2875,5 @@ html[lang="ar"] body * {
 .text-text-disabled { color: #94A3B8; }
 
 @media (prefers-color-scheme: dark) {
-  /* The product palette remains intentional in dark mode too: navy sidebar,
-     white cards, and the same accessible text hierarchy. */
-  .dark .app-sidebar { background: #0F172A !important; }
+  .dark .app-sidebar { background: linear-gradient(to bottom, #0B1F4D, #0A1633) !important; border-color: rgba(255,255,255,0.1) !important; }
 }
