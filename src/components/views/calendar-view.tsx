@@ -409,7 +409,7 @@ export function CalendarView() {
       dir={dir}
       title={tx("Calendrier", "التقويم")}
       description={tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")}
-      actions={<Button variant="outline" size="sm" onClick={goToday}>{tx("Aujourd'hui", "اليوم")}</Button>}
+      actions={<Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white">{tx("Aujourd'hui", "اليوم")}</Button>}
     >
       {/* Stats rapides */}
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">

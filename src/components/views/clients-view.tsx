@@ -187,7 +187,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       title="Clients"
       description={<><span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>}
       actions={
-        <Button onClick={() => { setEditing(null); setShowForm(true); }} className="w-full gap-2 sm:w-auto" variant="brand">
+        <Button onClick={() => { setEditing(null); setShowForm(true); }} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
           <AppIcon name="add" size="sm" /> Ajouter un client
         </Button>
       }

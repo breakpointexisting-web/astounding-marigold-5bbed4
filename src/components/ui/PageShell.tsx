@@ -1,13 +1,14 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { PageHeaderBanner } from "@/components/shared/page-header-banner";
 
 /**
  * Coquille de page compacte — système de densité global.
  *
  * Chaque vue métier (Tableau de bord, Flotte, Réservations, Calendrier,
  * Clients, Liste noire, Factures, …) l'utilise comme racine :
- *  - en-tête compact sur une ligne : titre `text-lg` stone-900 à gauche,
- *    sous-titre stone-500, actions à droite ;
+ *  - en-tête « bannière bleue subtile » (PageHeaderBanner) : titre,
+ *    sous-titre, label et actions ;
  *  - corps en colonne avec `gap-3` (aucun `space-y-6` / `p-6` / `gap-6`) ;
  *  - aucun padding propre : le `p-3` est fourni par la zone de contenu
  *    principale (`main`), pour éviter tout double padding.
@@ -22,6 +23,9 @@ export function PageShell({
   className,
   headerClassName,
   actionsClassName,
+  label,
+  aside,
+  size,
   ...rest
 }: {
   title: React.ReactNode;
@@ -31,36 +35,25 @@ export function PageShell({
   className?: string;
   headerClassName?: string;
   actionsClassName?: string;
+  /** Petit texte avec icône au-dessus du titre (optionnel). */
+  label?: React.ReactNode;
+  /** Bloc de droite optionnel (carte de revenu du Tableau de bord). */
+  aside?: React.ReactNode;
+  /** `compact` : pages internes · `large` : Tableau de bord. */
+  size?: "compact" | "large";
 } & Omit<React.ComponentProps<"div">, "title" | "children">) {
   return (
     <div className={cn("flex min-w-0 flex-col gap-3", className)} {...rest}>
-      <div
-        className={cn(
-          "flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between",
-          headerClassName,
-        )}
-      >
-        <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold tracking-tight text-stone-900 dark:text-text-title">
-            {title}
-          </h1>
-          {description ? (
-            <div className="mt-0.5 truncate text-xs text-stone-500 dark:text-text-subtitle">
-              {description}
-            </div>
-          ) : null}
-        </div>
-        {actions ? (
-          <div
-            className={cn(
-              "flex w-full flex-wrap items-center gap-2 sm:w-auto sm:justify-end",
-              actionsClassName,
-            )}
-          >
-            {actions}
-          </div>
-        ) : null}
-      </div>
+      <PageHeaderBanner
+        title={title}
+        subtitle={description}
+        label={label}
+        actions={actions}
+        aside={aside}
+        size={size}
+        className={headerClassName}
+        actionsClassName={actionsClassName}
+      />
       {children}
     </div>
   );

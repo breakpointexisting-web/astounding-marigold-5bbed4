@@ -369,19 +369,19 @@ export function FleetManagementView({
   return (
     <PageShell
       className="fleet-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-28 text-stone-900 lg:pb-3"
-      title={<span className="text-[24px] font-bold text-[#0F172A]">Flotte de véhicules</span>}
-      description={<span className="text-[14px] font-normal text-[#64748B]">
+      title="Flotte de véhicules"
+      description={<>
         {vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}
         {" · Gérez votre parc automobile et les documents associés"}
-      </span>}
+      </>}
       actions={<>
-        <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-9 gap-2 px-3 text-xs text-stone-600 hover:bg-white lg:inline-flex">
+        <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-11 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white lg:inline-flex">
           <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
         </Button>
-        <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-9 gap-2 border border-stone-200/60 bg-white px-3 text-xs text-stone-700 shadow-sm hover:bg-stone-50 lg:inline-flex">
+        <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-11 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white lg:inline-flex">
           <Tags className="size-4" /> Tarifs & catégories
         </Button>
-        <Button type="button" onClick={addVehicle} className="hidden h-9 gap-2 rounded-lg bg-brand px-3 text-xs font-semibold text-brand-foreground shadow-sm hover:bg-brand-hover lg:inline-flex">
+        <Button type="button" onClick={addVehicle} className="hidden h-11 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] lg:inline-flex">
           <Plus className="size-4" /> Ajouter un véhicule
         </Button>
       </>}

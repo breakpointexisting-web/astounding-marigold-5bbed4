@@ -106,10 +106,10 @@ function SectionEyebrow({
    ------------------------------------------------------------
    Action n° 1 de l'écran : aplat rouge AHMED RED (#D90429),
    texte blanc, icône Plus (lucide, via <AppIcon name="add" />)
-   à gauche. En ≥ 640 px il vit dans l'en-tête de page ; en
-   dessous, la vue monte une barre collante en bas de l'écran
-   (cf. la fin du corps de DashboardView) : pleine largeur,
+   à gauche. Il vit dans la barre collante en bas de l'écran sur
+   mobile (cf. la fin du corps de DashboardView) : pleine largeur,
    toujours sous le pouce, au-dessus de la barre de navigation.
+   L'en-tête de page (bannière bleue) utilise son propre bouton bleu.
    ============================================================ */
 function NewReservationCta({ onClick, className }: { onClick?: () => void; className?: string }) {
   return (
@@ -333,11 +333,44 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   return (
     <PageShell
       className="dashboard-view"
+      size="large"
       title={greeting}
       description={<>
         {contextSentence}<span className="h-ref ms-2 inline-block">{new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}</span>
       </>}
-      actions={<NewReservationCta onClick={() => onNavigate?.("reservations")} className="hidden sm:inline-flex" />}
+      actions={
+        <Button
+          onClick={() => onNavigate?.("reservations")}
+          className="hidden h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:inline-flex"
+        >
+          <AppIcon name="add" size="sm" />
+          Nouvelle réservation
+        </Button>
+      }
+      aside={
+        <div className="w-full rounded-2xl border border-[#DBE6F7] bg-white/70 px-5 py-4 backdrop-blur-sm dark:border-white/10 dark:bg-white/5 md:w-64">
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#475569] dark:text-slate-300">
+            Revenus du mois
+          </p>
+          <p className="mt-1 text-2xl font-extrabold tabular-nums text-[#0F172A] dark:text-white">
+            {formatMAD(kpis.revenueThisMonth)}
+          </p>
+          <p className="mt-1.5 flex items-center gap-2 text-xs font-medium text-[#475569] dark:text-slate-300">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                revenueUp
+                  ? "bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
+                  : "bg-slate-100 text-slate-600 dark:bg-white/10 dark:text-slate-300",
+              )}
+            >
+              <AppIcon name={revenueUp ? "arrow-up-right" : "arrow-down-right"} size="sm" />
+              {Math.abs(kpis.revenueDelta)}%
+            </span>
+            vs mois dernier
+          </p>
+        </div>
+      }
     >
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
 

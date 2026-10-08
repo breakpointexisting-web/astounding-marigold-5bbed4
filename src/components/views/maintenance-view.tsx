@@ -1029,7 +1029,7 @@ export function MaintenanceView() {
                 setEditing(null);
                 setShowForm(true);
               }}
-              className="flex-1 gap-2 sm:flex-none"
+              className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none"
               variant="brand"
             >
               <AppIcon name="add" size="sm" /> Planifier une maintenance
