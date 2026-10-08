@@ -38,6 +38,7 @@ import { MaintenanceTypeChip } from "@/components/shared/badges";
 import { IconTile, type StatusTone } from "@/components/shared/icon-tile";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
@@ -996,46 +997,52 @@ export function MaintenanceView() {
 
   /* ---- RENDER ---- */
 
+  const headerSubtitle = "Planning et historique des interventions sur la flotte";
+  const headerActions = <>
+    <Button
+      variant="outline"
+      onClick={async () => {
+        const res = await fetch("/api/maintenance/check-adblue", { method: "POST" });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.created > 0) {
+            toast.success(
+              `${data.created} maintenance(s) AdBlue générée(s) automatiquement`
+            );
+            loadData();
+          } else {
+            toast.info(
+              `Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`
+            );
+          }
+        }
+      }}
+      className="flex-1 gap-2 text-info hover:bg-info/10 sm:flex-none"
+    >
+      <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
+    </Button>
+    <Button
+      onClick={() => {
+        setEditing(null);
+        setShowForm(true);
+      }}
+      className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none"
+      variant="brand"
+    >
+      <AppIcon name="add" size="sm" /> Planifier une maintenance
+    </Button>
+  </>;
+
   return (
     <PageShell
-      title="Maintenance"
-      description="Planning et historique des interventions sur la flotte"
-        actions={
-          <>
-            <Button
-              variant="outline"
-              onClick={async () => {
-                const res = await fetch("/api/maintenance/check-adblue", { method: "POST" });
-                if (res.ok) {
-                  const data = await res.json();
-                  if (data.created > 0) {
-                    toast.success(
-                      `${data.created} maintenance(s) AdBlue générée(s) automatiquement`
-                    );
-                    loadData();
-                  } else {
-                    toast.info(
-                      `Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`
-                    );
-                  }
-                }
-              }}
-              className="flex-1 gap-2 text-info hover:bg-info/10 sm:flex-none"
-            >
-              <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
-            </Button>
-            <Button
-              onClick={() => {
-                setEditing(null);
-                setShowForm(true);
-              }}
-              className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none"
-              variant="brand"
-            >
-              <AppIcon name="add" size="sm" /> Planifier une maintenance
-            </Button>
-          </>
-        }
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Maintenance" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Maintenance" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
     >
 
       {/* ───────────────── KPI ROW ───────────────── */}

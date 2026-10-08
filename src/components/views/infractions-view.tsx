@@ -27,6 +27,7 @@ import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -199,11 +200,19 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const canCreate = role === "admin" || role === "agent";
   const canPay = role === "admin" || role === "comptable";
 
+  const headerSubtitle = "Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements";
+  const headerActions = canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
+
   return (
     <PageShell
-      title="Infractions"
-      description="Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements"
-      actions={canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined}
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Infractions" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Infractions" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
     >
 
       {/* KPI (données réelles de la base, via /api/dashboard) */}

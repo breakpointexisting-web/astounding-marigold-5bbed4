@@ -20,6 +20,7 @@ import { TasrihDocumentsSettings } from "@/components/views/tasrih-documents-set
 
 import { AppIcon } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
 // fiscal (violet). L'état « inactif » reste le seul signal rouge.
@@ -42,10 +43,18 @@ interface UserItem {
 }
 
 export function SettingsView() {
+  const headerSubtitle = "Gérez les informations de l'agence et les comptes utilisateurs";
+
   return (
     <PageShell
-      title="Paramètres"
-      description="Gérez les informations de l'agence et les comptes utilisateurs"
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Paramètres" subtitle={headerSubtitle} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Paramètres" subtitle={headerSubtitle} />
+        </div>
+      </>}
     >
 
       <Tabs defaultValue="agency">

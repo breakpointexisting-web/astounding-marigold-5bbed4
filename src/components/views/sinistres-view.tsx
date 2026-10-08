@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { AppIcon } from "@/components/shared/app-icon";
 import { IconTile } from "@/components/shared/icon-tile";
 import { cn } from "@/lib/utils";
@@ -96,13 +97,22 @@ export function SinistresView() {
   const canCreate = canModify(role, "sinistres");
   const filtresActifs = Boolean(filters.q) || filters.statut !== "all" || filters.vehicleId !== "all" || filters.assureurId !== "all" || Boolean(filters.du) || Boolean(filters.au);
 
+  const headerTitle = tx("Sinistres", "الحوادث");
+  const headerSubtitle = tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99");
+  const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" onClick={() => setShowCreate(true)}>
+    <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
+  </Button> : undefined;
+
   return <PageShell
     dir={dir}
-    title={tx("Sinistres", "الحوادث")}
-    description={tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99")}
-    actions={canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" onClick={() => setShowCreate(true)}>
-      <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
-    </Button> : undefined}
+    header={<>
+      <div className="contents lg:hidden">
+        <AppHeader variant="page" title={headerTitle} subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+      </div>
+      <div className="hidden lg:contents">
+        <PageHeaderBanner title={headerTitle} subtitle={headerSubtitle} actions={headerActions} />
+      </div>
+    </>}
   >
 
     <Card className="p-3"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">

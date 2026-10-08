@@ -34,6 +34,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -959,15 +960,28 @@ export function ReservationsView({
   };
 
   const headerSubtitle = `${allReservations.length} réservation${allReservations.length === 1 ? "" : "s"} · ${newCount} nouvelle${newCount === 1 ? "" : "s"} (48h) · Triées par ${SORT_OPTIONS[sortBy].hint}`;
+  const headerActions = <Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] lg:inline-flex">
+    <Plus className="size-4" /> Nouvelle réservation
+  </Button>;
 
   return (
     <PageShell
-      className="reservations-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-8 text-stone-900 lg:pb-3"
-      title="Réservations"
-      description={headerSubtitle}
-      actions={<Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] lg:inline-flex">
-        <Plus className="size-4" /> Nouvelle réservation
-      </Button>}
+      // Les puces restent collantes sous la barre mobile, désormais dans main.
+      className="reservations-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-8 text-stone-900 lg:pb-3 max-lg:[&>div.sticky]:top-[calc(3.5rem+env(safe-area-inset-top,0px))]"
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader
+            variant="page"
+            title="Réservations"
+            subtitle={headerSubtitle}
+            // Compense uniquement le gap-3 de PageShell (AppHeader attend gap-4).
+            className="max-lg:mt-1"
+          />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Réservations" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
     >
 
       {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
