@@ -12,6 +12,7 @@ import { toast } from "@/lib/sonner-util";
 
 import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 import type { IconTone } from "@/lib/icon-tokens";
@@ -146,11 +147,19 @@ export function AuditView() {
     }
   };
 
+  const headerSubtitle = "Traçabilité de toutes les actions effectuées dans l'application";
+  const headerActions = <Button variant="outline" onClick={handleClear} className="h-11 w-full gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>;
+
   return (
     <PageShell
-      title="Journal d'audit"
-      description="Traçabilité de toutes les actions effectuées dans l'application"
-      actions={<Button variant="outline" onClick={handleClear} className="h-11 w-full gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>}
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Journal d'audit" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Journal d'audit" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
     >
 
       {/* Filtres */}

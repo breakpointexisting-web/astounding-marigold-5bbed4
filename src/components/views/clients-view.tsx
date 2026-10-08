@@ -30,6 +30,7 @@ import { InfractionDetailDialog } from "@/components/views/infraction-detail-dia
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -182,15 +183,23 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     }
   };
 
+  const headerSubtitle = <><span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>;
+  const headerActions = (
+    <Button onClick={() => { setEditing(null); setShowForm(true); }} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
+      <AppIcon name="add" size="sm" /> Ajouter un client
+    </Button>
+  );
+
   return (
     <PageShell
-      title="Clients"
-      description={<><span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>}
-      actions={
-        <Button onClick={() => { setEditing(null); setShowForm(true); }} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
-          <AppIcon name="add" size="sm" /> Ajouter un client
-        </Button>
-      }
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Clients" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Clients" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
     >
 
       {/* Bandeau KYC — vue d'ensemble rapide */}

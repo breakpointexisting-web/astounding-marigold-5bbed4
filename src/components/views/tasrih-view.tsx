@@ -15,6 +15,7 @@ import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { useI18n } from "@/lib/i18n";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { TasrihDeclarationsView } from "@/components/views/tasrih-declarations-view";
 import { TasrihVehiclesView } from "@/components/views/tasrih-vehicles-view";
 
@@ -36,11 +37,19 @@ export function TasrihView() {
     },
   ];
 
+  const headerSubtitle = ar ? "إدارة الإجراءات اليدوية والوثائق الخاصة بالبوابة" : "Gestion des procédures manuelles et documents du portail";
+
   return (
     <PageShell
       dir={ar ? "rtl" : "ltr"}
-      title="Tasrih-Saeq"
-      description={ar ? "إدارة الإجراءات اليدوية والوثائق الخاصة بالبوابة" : "Gestion des procédures manuelles et documents du portail"}
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Tasrih-Saeq" subtitle={headerSubtitle} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Tasrih-Saeq" subtitle={headerSubtitle} />
+        </div>
+      </>}
     >
       <Tabs value={tab} onValueChange={(value) => setTab(value as "declarations" | "vehicles")}>
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit" aria-label={ar ? "أقسام Tasrih-Saeq" : "Sections Tasrih-Saeq"}>

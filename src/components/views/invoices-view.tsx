@@ -21,6 +21,7 @@ import { emitCountersRefresh } from "@/lib/refresh-bus";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -164,17 +165,25 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
     unpaid: invoices.filter(i => i.paymentStatus === "unpaid").length,
   };
 
+  const headerSubtitle = <><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>;
+  const headerActions = <>
+    <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white sm:flex-none">
+      <AppIcon name="spreadsheet" size="sm" /> Export CSV
+    </Button>
+    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none" variant="brand">
+      <AppIcon name="add" size="sm" /> Nouvelle facture
+    </Button>
+  </>;
+
   return (
     <PageShell
-      title="Factures"
-      description={<><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>}
-      actions={<>
-        <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white sm:flex-none">
-          <AppIcon name="spreadsheet" size="sm" /> Export CSV
-        </Button>
-        <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none" variant="brand">
-          <AppIcon name="add" size="sm" /> Nouvelle facture
-        </Button>
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Factures" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Factures" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
       </>}
     >
 

@@ -215,16 +215,20 @@ export default function Home() {
 
   const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
 
-  // Sections migrées vers l'en-tête unifié (AppHeader) — phase 1 :
-  // Tableau de bord et Flotte. Sur ces onglets, la barre mobile claire
-  // ci-dessous se retire : AppHeader fournit la barre bleue ET le bloc
-  // titre, dans la zone de défilement. La Navbar desktop reste ici.
-  const headerMigrated = effectiveTab === "dashboard" || effectiveTab === "vehicles";
+  // Sections migrées vers l'en-tête unifié (AppHeader). Sur ces onglets,
+  // la barre mobile claire ci-dessous se retire : AppHeader fournit la
+  // barre bleue ET le bloc titre, dans la zone de défilement.
+  // La Navbar desktop reste ici, inchangée.
+  const headerMigrated = [
+    "dashboard", "vehicles", "reservations", "calendar", "clients", "blacklist",
+    "invoices", "maintenance", "sinistres", "infractions", "tasrih", "settings", "audit",
+  ].includes(effectiveTab);
 
   // Contrôles de la barre mobile de AppHeader — mêmes composants et mêmes
   // handlers que la navbar d'origine (recherche plein écran, cloche, avatar).
   const headerChrome = {
-    title: activeLabel,
+    // Même titre que la bannière du module, lisible en entier à 360 px.
+    title: effectiveTab === "tasrih" ? "Tasrih-Saeq" : activeLabel,
     onMenu: () => setSidebarOpen(true),
     controls: (
       <>
@@ -456,7 +460,7 @@ export default function Home() {
             notifications + langue + thème + avatar à droite.
             Mobile (< lg) — onglets NON migrés : ancienne barre claire
             52 px (menu · titre · recherche · cloche · avatar), inchangée ;
-            onglets MIGRÉS (Tableau de bord, Flotte) : retirée — AppHeader
+            onglets MIGRÉS : retirée — AppHeader
             fournit la barre bleue ET le bloc titre dans la zone de
             défilement. */}
         <header

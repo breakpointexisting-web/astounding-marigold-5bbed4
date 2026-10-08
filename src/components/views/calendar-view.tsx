@@ -10,6 +10,7 @@ import { ReservationStatusBadge } from "@/components/shared/badges";
 
 import { AppIcon } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useI18n } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CalendarMobile } from "@/components/views/calendar-mobile";
@@ -405,12 +406,21 @@ export function CalendarView() {
     { label: tx("Immobilisé", "متوقفة"), dot: "bg-red-500", hatch: true },
   ];
 
+  const headerTitle = tx("Calendrier", "التقويم");
+  const headerSubtitle = tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات");
+  const headerActions = <Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white">{tx("Aujourd'hui", "اليوم")}</Button>;
+
   return (
     <PageShell
       dir={dir}
-      title={tx("Calendrier", "التقويم")}
-      description={tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")}
-      actions={<Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white">{tx("Aujourd'hui", "اليوم")}</Button>}
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title={headerTitle} subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title={headerTitle} subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
     >
       {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}
       <div className="hidden gap-3 lg:grid lg:grid-cols-4">
