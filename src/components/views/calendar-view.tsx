@@ -12,6 +12,7 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { useI18n } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { CalendarMobile } from "@/components/views/calendar-mobile";
 import {
   Sheet,
   SheetContent,
@@ -36,7 +37,7 @@ import {
    bleu/émeraude pour les autres états, rouge réservé aux alertes (retard,
    immobilisation).
    ------------------------------------------------------------------ */
-const BAR_TONES: Record<string, string> = {
+export const BAR_TONES: Record<string, string> = {
   confirmed: "bg-blue-500 hover:bg-blue-600",
   active: "bg-orange-500 hover:bg-orange-600",
   completed: "bg-emerald-500 hover:bg-emerald-600",
@@ -411,8 +412,8 @@ export function CalendarView() {
       description={tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات")}
       actions={<Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white">{tx("Aujourd'hui", "اليوم")}</Button>}
     >
-      {/* Stats rapides */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+      {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}
+      <div className="hidden gap-3 lg:grid lg:grid-cols-4">
         <Card className="p-3">
           <p className="h-eyebrow">{tx("Réservations", "الحجوزات")}</p>
           <p className="h-amount-lg mt-1 tabular-nums">{events.length}</p>
@@ -431,10 +432,38 @@ export function CalendarView() {
         </Card>
       </div>
 
-      {/* Frise horizontale pleine largeur : lignes = véhicules, colonnes = jours.
-          Les détails du jour ne réservent plus 25 % de l'écran : ils s'ouvrent
-          dans un panneau latéral coulissant (desktop) ou un tiroir (mobile). */}
-      <div>
+      {/* Vue mobile (< lg) : Agenda / Véhicules — mêmes données, mêmes handlers,
+          réutilise notamment setSelectedDay (identique au clic sur une barre). */}
+      <CalendarMobile
+        tx={tx}
+        ar={ar}
+        events={events}
+        blocks={blocks}
+        rows={rows}
+        year={year}
+        month={month}
+        daysInMonth={daysInMonth}
+        currentDate={currentDate}
+        setCurrentDate={setCurrentDate}
+        onToday={goToday}
+        setSelectedDay={setSelectedDay}
+        getEventsForDay={getEventsForDay}
+        getBlocksForDay={getBlocksForDay}
+        barTone={barTone}
+        stats={{
+          total: events.length,
+          active: activeCount,
+          revenue: monthRevenue,
+          blocked: blocks.filter((b) => b.active).length,
+        }}
+      />
+
+      {/* Frise horizontale (desktop uniquement, cf. CalendarMobile ci-dessus) :
+          lignes = véhicules, colonnes = jours. Largeur resserrée (plus de
+          pleine largeur) pour rester lisible sur grand écran. Les détails du
+          jour ne réservent plus 25 % de l'écran : ils s'ouvrent dans un
+          panneau latéral coulissant. */}
+      <div className="hidden lg:block lg:mx-auto lg:w-full lg:max-w-5xl">
           <div className="overflow-hidden rounded-xl border border-stone-200/60 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
             <div className="flex flex-col gap-2 border-b border-stone-200/60 p-3 sm:p-4">
