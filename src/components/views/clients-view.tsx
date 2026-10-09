@@ -184,17 +184,47 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   };
 
   const headerSubtitle = <><span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>;
+  const mobileHeaderSubtitle = <span className="h-subtitle-data tabular-nums">{clients.length} clients</span>;
+  const handleAddClient = () => { setEditing(null); setShowForm(true); };
   const headerActions = (
-    <Button onClick={() => { setEditing(null); setShowForm(true); }} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
+    <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
+      <AppIcon name="add" size="sm" /> Ajouter un client
+    </Button>
+  );
+  const mobileHeaderActions = (
+    <Button
+      onClick={handleAddClient}
+      variant="ghost"
+      className="h-10 w-auto gap-2 rounded-full border-0 bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] [&&&]:!h-10 [&&&]:!min-h-10 [&&&]:!w-auto [&&&]:!rounded-full [&&&]:!border-transparent [&&&]:!bg-[#2563EB] [&&&]:!text-white [&&&]:hover:!bg-[#1D4ED8]"
+    >
       <AppIcon name="add" size="sm" /> Ajouter un client
     </Button>
   );
 
+  const kycOverview = [
+    {
+      label: "KYC en attente",
+      count: clients.filter((client) => client.kycStatus === "pending").length,
+      dotClass: "bg-amber-500",
+    },
+    {
+      label: "KYC vérifié",
+      count: clients.filter((client) => client.kycStatus === "verified").length,
+      dotClass: "bg-emerald-500",
+    },
+    {
+      label: "Blacklistés",
+      count: clients.filter((client) => client.blacklisted).length,
+      dotClass: "bg-[#DC2626]",
+    },
+  ];
+
   return (
     <PageShell
+      className="max-lg:gap-4"
       header={<>
         <div className="contents lg:hidden">
-          <AppHeader variant="page" title="Clients" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+          <AppHeader variant="page" title="Clients" subtitle={mobileHeaderSubtitle} mobileActions={mobileHeaderActions} className="max-lg:pb-0" />
         </div>
         <div className="hidden lg:contents">
           <PageHeaderBanner title="Clients" subtitle={headerSubtitle} actions={headerActions} />
@@ -202,30 +232,56 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       </>}
     >
 
-      {/* Bandeau KYC — vue d'ensemble rapide */}
+      {/* Résumé KYC mobile : les pastilles restent informatives, comme avant. */}
       {!loading && clients.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(CLIENT_KYC_STATUS).map(([k, v]) => {
-            const count = clients.filter((c) => c.kycStatus === k).length;
-            if (count === 0) return null;
-            return (
-              <span key={k} className={cn("status-chip h-badge gap-2 px-3 py-1.5", v.color)}>
-                <span className="status-dot" /> KYC {v.label}
-                <span className="font-semibold tabular-nums">{count}</span>
+        <>
+          <div className="-mx-3 flex gap-2 overflow-x-auto px-4 scrollbar-hide lg:hidden" aria-label="Résumé KYC">
+            {kycOverview.map((item) => (
+              <span
+                key={item.label}
+                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#E5EAF2] bg-white px-3 text-sm text-[#64748B]"
+              >
+                <span className={cn("size-1.5 rounded-full", item.dotClass)} aria-hidden="true" />
+                <span>{item.label}</span>
+                <span className="font-semibold tabular-nums text-[#0F172A]">{item.count}</span>
               </span>
-            );
-          })}
-          {clients.some((c) => c.blacklisted) && (
-            <span className="status-chip h-badge tone-danger gap-2 px-3 py-1.5">
-              <AppIcon name="blacklist" size="sm" /> Blacklistés
-              <span className="font-semibold tabular-nums">{clients.filter((c) => c.blacklisted).length}</span>
-            </span>
-          )}
-        </div>
+            ))}
+          </div>
+          {/* Présentation historique conservée à l'identique sur desktop. */}
+          <div className="hidden flex-wrap gap-2 lg:flex">
+            {Object.entries(CLIENT_KYC_STATUS).map(([k, v]) => {
+              const count = clients.filter((c) => c.kycStatus === k).length;
+              if (count === 0) return null;
+              return (
+                <span key={k} className={cn("status-chip h-badge gap-2 px-3 py-1.5", v.color)}>
+                  <span className="status-dot" /> KYC {v.label}
+                  <span className="font-semibold tabular-nums">{count}</span>
+                </span>
+              );
+            })}
+            {clients.some((c) => c.blacklisted) && (
+              <span className="status-chip h-badge tone-danger gap-2 px-3 py-1.5">
+                <AppIcon name="blacklist" size="sm" /> Blacklistés
+                <span className="font-semibold tabular-nums">{clients.filter((c) => c.blacklisted).length}</span>
+              </span>
+            )}
+          </div>
+        </>
       )}
 
-      {/* Recherche */}
-      <FilterBar contentClassName="block">
+      {/* Recherche mobile : champ direct, sans carte. */}
+      <div className="relative mx-1 lg:hidden">
+        <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
+        <Input
+          placeholder="Rechercher (nom, CIN, téléphone, email)..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="h-11 !min-h-11 rounded-xl border border-[#E5EAF2] bg-white ps-10 text-sm shadow-none placeholder:text-[#94A3B8] hover:!bg-white focus-visible:ring-[#2563EB]/20"
+        />
+      </div>
+
+      {/* Recherche desktop : inchangée. */}
+      <FilterBar className="hidden lg:block" contentClassName="block">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -237,21 +293,48 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         </div>
       </FilterBar>
 
-      {/* Liste */}
+      {/* Liste : lignes compactes dans une seule surface sur mobile. */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
-          ))}
-        </div>
+        <>
+          <div className="mx-1 lg:hidden">
+            <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white divide-y divide-[#E5EAF2]">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="flex min-h-[72px] items-center gap-3 px-4 py-3">
+                  <div className="size-10 shrink-0 animate-pulse rounded-full bg-slate-100" />
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <div className="h-3.5 w-3/5 animate-pulse rounded bg-slate-100" />
+                    <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100" />
+                    <div className="h-2.5 w-2/3 animate-pulse rounded bg-slate-100" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
+            ))}
+          </div>
+        </>
       ) : clients.length === 0 ? (
         <EmptyState icon="clients" title="Aucun client trouvé" description="Modifiez votre recherche ou ajoutez un nouveau client." />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {clients.map((c) => (
-            <ClientCard key={c.id} client={c} onClick={() => handleView(c)} />
-          ))}
-        </div>
+        <>
+          <div className="mx-1 lg:hidden">
+            <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white">
+              <div className="divide-y divide-[#E5EAF2]">
+                {clients.map((client) => (
+                  <MobileClientRow key={client.id} client={client} onClick={() => handleView(client)} />
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
+            {clients.map((c) => (
+              <ClientCard key={c.id} client={c} onClick={() => handleView(c)} />
+            ))}
+          </div>
+        </>
       )}
 
       {/* Modales */}
@@ -274,6 +357,81 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         />
       )}
     </PageShell>
+  );
+}
+
+function formatDisplayWords(value: string) {
+  return value
+    .trim()
+    .toLocaleLowerCase("fr-MA")
+    .replace(/(^|[\s'’-])([a-zà-ÿ])/g, (_, separator: string, letter: string) => `${separator}${letter.toLocaleUpperCase("fr-MA")}`);
+}
+
+function getClientDisplayName(client: Client) {
+  if (client.type === "company") return formatDisplayWords(client.companyName || "");
+  return [formatDisplayWords(client.firstName || ""), formatDisplayWords(client.lastName || "")]
+    .filter(Boolean)
+    .join(" ");
+}
+
+function formatPhoneForDisplay(phone: string) {
+  const trimmedPhone = phone.trim();
+  if (!/^\+?212/.test(trimmedPhone)) return phone;
+
+  let nationalNumber = trimmedPhone.replace(/^\+?212/, "").replace(/\D/g, "");
+  if (nationalNumber.length === 10 && nationalNumber.startsWith("0")) {
+    nationalNumber = nationalNumber.slice(1);
+  }
+
+  if (!nationalNumber) return "+212";
+  const [firstDigit, ...rest] = nationalNumber;
+  const groups = rest.join("").match(/.{1,2}/g) || [];
+  return `+212 ${[firstDigit, ...groups].filter(Boolean).join(" ")}`;
+}
+
+function MobileClientRow({ client, onClick }: { client: Client; onClick: () => void }) {
+  const name = getClientDisplayName(client);
+  const isCompany = client.type === "company";
+  const initials = isCompany
+    ? (client.companyName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toLocaleUpperCase("fr-MA")
+    : `${client.firstName?.trim()[0] || ""}${client.lastName?.trim()[0] || ""}`.toLocaleUpperCase("fr-MA");
+  const status = CLIENT_KYC_STATUS[client.kycStatus as keyof typeof CLIENT_KYC_STATUS];
+  const statusLabel = client.blacklisted ? "Blacklisté" : status?.label || client.kycStatus;
+  const statusClass = client.blacklisted || client.kycStatus === "rejected"
+    ? "bg-red-50 text-[#DC2626]"
+    : client.kycStatus === "verified"
+      ? "bg-emerald-50 text-emerald-700"
+      : "bg-amber-50 text-amber-700";
+  const reservationCount = client._count?.reservations ?? 0;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Voir la fiche de ${name}`}
+      className={cn(
+        "flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F6F8FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB]",
+        client.blacklisted && "border-l-[3px] border-l-[#DC2626]",
+      )}
+    >
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-[#475569]" aria-hidden="true">
+        {initials || "?"}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="flex min-w-0 items-center justify-between gap-2 text-sm leading-4">
+          <span className="truncate font-semibold text-[#0F172A]">{name}</span>
+          <span className={cn("inline-flex h-5 shrink-0 items-center rounded-full px-2.5 text-xs font-medium", statusClass)}>
+            {statusLabel}
+          </span>
+        </span>
+        <span className="block truncate text-sm leading-[14px] text-[#64748B] tabular-nums">
+          {formatPhoneForDisplay(client.phone)}{client.city ? ` · ${formatDisplayWords(client.city)}` : ""}
+        </span>
+        <span className="block truncate text-xs leading-3 text-[#94A3B8] tabular-nums">
+          CIN {client.cin?.trim() || "—"} · {reservationCount} {reservationCount <= 1 ? "réservation" : "réservations"}
+        </span>
+      </span>
+    </button>
   );
 }
 
