@@ -411,11 +411,15 @@ export function FleetManagementView({
          (main) reste. Desktop inchangé. */
       className="fleet-ui -m-3 min-h-full  px-4 py-3 text-th-ink gap-4 max-lg:bg-transparent lg:px-3 lg:gap-3 lg:pb-3"
       header={
-        /* Le conteneur de page passe en px-4 sur mobile : l'en-tête déborde
-           de 4 px de plus (-mx-1) pour rester plein bord, comme avant. */
-        <div className="flex flex-col gap-4 max-lg:-mx-1 lg:contents">
+        /* Conteneur `contents` : la barre sticky du haut doit être bornée par
+           la PAGE entière (PageShell), pas par le seul bloc titre — sinon elle
+           sort de l'écran au premier défilement. Le plein bord mobile (-mx-4,
+           le px-4 de PageShell) est passé à la barre et au bloc titre. */
+        <div className="contents">
         <AppHeader
           title="Flotte de véhicules"
+          mobileBarClassName="max-lg:-mx-4 bg-th-surface dark:bg-th-app"
+          className="max-lg:-mx-4"
           subtitle={
             <>
               {/* Mobile : le compte seul — jamais tronqué. Desktop : le
@@ -446,7 +450,7 @@ export function FleetManagementView({
           barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30).
           Le trait pleine largeur sous la recherche est supprimé ; le bandeau
           reprend le fond de page #F6F8FB (verre) pour fondre avec le reste. */}
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 -mx-4 space-y-3 bg-th-app/95 px-4 pb-3 pt-2 backdrop-blur lg:hidden">
+      <div className="sticky top-[var(--app-header-h)] z-20 -mx-4 space-y-3 border-b border-th-line bg-th-app px-4 pb-3 pt-2 lg:hidden">
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
           {statCards.map((stat) => {
             const active = statusFilter === stat.key;
