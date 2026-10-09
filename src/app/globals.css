@@ -29,6 +29,25 @@
    - Les surfaces restent chaudes et sobres pour un usage prolongé.
    ============================================================ */
 
+/* Tokens du passage de finition — page Maintenance (mobile-first).
+   Namespaced (préfixe --maint-) pour ne pas affecter le reste de l'app :
+   canvas bg #F6F8FB, surface #FFFFFF, filet #E5EAF2, texte #0F172A,
+   méta #64748B, marque #2563EB. */
+:root {
+  --maint-bg: #F6F8FB;
+  --maint-surface: #FFFFFF;
+  --maint-border: #E5EAF2;
+  --maint-text: #0F172A;
+  --maint-muted: #64748B;
+  --maint-brand: #2563EB;
+}
+
+/* Filet gauche droit 3 px des cartes maintenance : rouge si en retard,
+   orange si prévu sous 7 jours, rien sinon (couleur par défaut du Token). */
+.maint-card { border-left: 3px solid transparent; }
+.maint-card[data-filet="danger"] { border-left-color: #DC2626; }
+.maint-card[data-filet="warn"]   { border-left-color: #F59E0B; }
+
 @theme inline {
   --font-sans: "Plus Jakarta Sans Variable", "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-display: "Plus Jakarta Sans Variable", "Manrope Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
