@@ -341,6 +341,14 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     <PageShell
       className="dashboard-view gap-4 lg:gap-3"
       header={
+        /* Hero mobile (rendu par AppHeader, variant="hero") : eyebrow
+           (date) + salutation + résumé, puis UNE carte revenu marine
+           (#0B1F4D, halo radial sans blur) — libellé « REVENUS DU MOIS »,
+           montant text-4xl tabular-nums, badge de variation + « vs mois
+           dernier ». Pas de mini-courbe des 30 derniers jours : aucune
+           donnée journalière n'existe dans /api/dashboard — la courbe
+           n'est ajoutée que si la donnée existe déjà. Desktop inchangé
+           (panneau verre dans la bannière). */
         <AppHeader
           variant="hero"
           eyebrow={todayLabel}

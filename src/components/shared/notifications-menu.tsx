@@ -24,6 +24,7 @@ import {
   AppIconPill,
   type AppIconName,
 } from "@/components/shared/app-icon";
+import { HEADER_BAR_CONTROL } from "@/components/shared/app-header";
 
 /* ============================================================
    Centre de notifications (bouton cloche de l'en-tête).
@@ -103,8 +104,9 @@ export function NotificationsMenu({
   onNavigate,
   className,
   /**
-   * Posé sur la barre bleue de l'en-tête (AppHeader, mobile) : icône et
-   * pastille blanches — le panneau, lui, reste strictement inchangé.
+   * Posé sur la barre du haut de l'en-tête (AppHeader, mobile) : icône
+   * #0F172A sur verre clair, pastille bleue à filet du fond de barre —
+   * le panneau, lui, reste strictement inchangé.
    */
   onBrand = false,
 }: {
@@ -249,7 +251,8 @@ export function NotificationsMenu({
             onBrand &&
               // 44 px sur toute la plage mobile (< lg) : `sm:h/w` neutralise
               // le `sm:size-9` de la variante `size="icon"` du Button.
-              "h-11 w-11 sm:h-11 sm:w-11 text-white hover:bg-white/15 hover:text-white active:bg-white/15 focus-visible:ring-white/70",
+              // États partagés avec la barre (un seul endroit : AppHeader).
+              cn("h-11 w-11 sm:h-11 sm:w-11", HEADER_BAR_CONTROL),
             className,
           )}
           title={
@@ -268,13 +271,13 @@ export function NotificationsMenu({
           <AppIcon name="notification" size="sm" />
           {unreadCount > 0 ? (
             // Nombre exact jusqu'à 99, puis « 99+ » (l'ancien plafond « 9+ »
-            // masquait toute évolution du compteur). Sur la barre bleue :
-            // pastille blanche cerclée du navy de la barre (token AppHeader).
+            // masquait toute évolution du compteur). Sur la barre claire :
+            // pastille bleue à texte blanc, cerclée du fond de la barre.
             <span
               className={cn(
                 "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-bold tabular-nums",
                 onBrand
-                  ? "bg-white text-[11px] !text-[#0B1F4D] ring-2 ring-[#0B1F4D]"
+                  ? "bg-[#2563EB] text-[11px] text-white ring-2 ring-[#F6F8FB] dark:ring-surface-sheet"
                   : "bg-info text-[10px] text-info-foreground",
               )}
             >
@@ -287,7 +290,7 @@ export function NotificationsMenu({
               <span
                 className={cn(
                   "absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full",
-                  onBrand ? "bg-white/70" : "bg-n500",
+                  onBrand ? "bg-[#2563EB]" : "bg-n500",
                 )}
               />
             )
