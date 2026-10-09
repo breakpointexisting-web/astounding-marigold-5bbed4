@@ -590,12 +590,13 @@ export default function Home() {
             // par `-mx-3` dans AppHeader). Desktop inchangé.
             headerMigrated && "max-lg:pt-0",
             // Fond mobile #F6F8FB pour le Tableau de bord, la Flotte, la
-            // Maintenance et la finition Clients ; les autres onglets et le
+            // Maintenance, les Clients et les Sinistres ; les autres onglets et le
             // desktop gardent leur fond d'origine.
             (effectiveTab === "dashboard" ||
               effectiveTab === "vehicles" ||
               effectiveTab === "maintenance" ||
-              effectiveTab === "clients") &&
+              effectiveTab === "clients" ||
+              effectiveTab === "sinistres") &&
               "max-lg:bg-[#F6F8FB]",
           )}
         >
