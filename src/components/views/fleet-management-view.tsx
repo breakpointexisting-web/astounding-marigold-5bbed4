@@ -67,6 +67,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -184,6 +185,7 @@ export function FleetManagementView({
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  useNavigationReady(!loading);
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState<FleetStatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -418,7 +420,6 @@ export function FleetManagementView({
         <div className="contents">
         <AppHeader
           title="Flotte de véhicules"
-          mobileBarClassName="max-lg:-mx-4 bg-th-surface dark:bg-th-app"
           className="max-lg:-mx-4"
           subtitle={
             <>

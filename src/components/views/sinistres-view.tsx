@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { AppIcon } from "@/components/shared/app-icon";
 import { IconTile } from "@/components/shared/icon-tile";
 import { FilterSheet } from "@/components/shared/filter-sheet";
@@ -58,6 +59,7 @@ export function SinistresView() {
   const [filters, setFilters] = useState({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  useNavigationReady(!loading);
   const [selected, setSelected] = useState<Item | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   // L'assistant de déclaration (phase 2) s'ouvre depuis la carte comme

@@ -2993,6 +2993,20 @@ html[lang="ar"] body * {
   --th-plate-text: var(--th-ink);
 }
 
+/* Le canevas est peint sur html, avant que body ou React ne soient montés.
+   Cela évite l'éclair blanc lorsque le script de thème choisit le sombre. */
+html {
+  background-color: var(--th-app);
+  color: var(--th-ink);
+  color-scheme: light;
+}
+
+html.dark {
+  background-color: var(--th-app);
+  color: var(--th-ink);
+  color-scheme: dark;
+}
+
 /* Sidebar (sombre) — fond #080D18, bordure line. Le clair garde son
    dégradé marine. `!important` : le bloc « legacy » non layeré de ce
    fichier force déjà le dégradé sur `.app-sidebar`. */

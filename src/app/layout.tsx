@@ -21,6 +21,25 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
 };
 
+/*
+ * Applique la préférence mémorisée AVANT que le navigateur ne peigne le
+ * document. `next-themes` réconcilie ensuite le même état côté React, mais son
+ * script rendu dans le body peut arriver après le premier paint sur mobile.
+ */
+const themeInitializationScript = `(() => {
+  try {
+    const root = document.documentElement;
+    const savedTheme = localStorage.getItem("theme");
+    const isDark = savedTheme === "dark" || (
+      savedTheme !== "light" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
+    );
+    root.classList.remove("light", "dark");
+    root.classList.add(isDark ? "dark" : "light");
+    root.style.colorScheme = isDark ? "dark" : "light";
+  } catch (_) {}
+})();`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -28,6 +47,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" suppressHydrationWarning className="bg-th-app text-th-ink">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
+      </head>
       {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
           bg-th-app (clair #F6F8FB · sombre #0B0F19) et text-th-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}

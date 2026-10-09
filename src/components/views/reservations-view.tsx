@@ -35,6 +35,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -824,6 +825,7 @@ export function ReservationsView({
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  useNavigationReady(!loading);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortKey>("recent");
   const [search, setSearch] = useInitialSearch(initialSearch);
@@ -994,7 +996,7 @@ export function ReservationsView({
     >
 
       {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
-      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-th-line/60 /95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
+      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-th-line/60 bg-th-surface/95 px-3 pb-3 pt-2 dark:bg-th-surface/95 lg:hidden">
         {pendingCount > 0 && (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-th-warning/30 bg-th-warning-soft px-3 py-2.5 text-th-warning shadow-sm dark:shadow-none">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -1707,7 +1709,7 @@ function ReservationDetailDialog({
           </Button>
         </div>
       </div>
-      <SheetFooter className="sticky bottom-0 z-10 border-t border-th-line/60 bg-th-surface/95 px-5 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] backdrop-blur">
+      <SheetFooter className="sticky bottom-0 z-10 border-t border-th-line/60 bg-th-surface/95 px-5 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] dark:bg-th-surface/95">
         {r.status === "pending" ? (
           <div className="grid grid-cols-[0.8fr_1.5fr] gap-2">
             <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />Annuler</Button>

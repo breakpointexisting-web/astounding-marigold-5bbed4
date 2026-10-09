@@ -22,6 +22,7 @@ import { emitCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -74,6 +75,7 @@ const DEPOSIT_STATUS = {
 export function InvoicesView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
+  useNavigationReady(!loading);
   // Pré-rempli par la recherche globale de l'en-tête (numéro de facture choisi).
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState("all");
