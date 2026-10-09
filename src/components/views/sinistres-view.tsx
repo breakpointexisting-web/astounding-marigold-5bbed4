@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -10,11 +10,13 @@ import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { AppIcon } from "@/components/shared/app-icon";
 import { IconTile } from "@/components/shared/icon-tile";
+import { FilterSheet } from "@/components/shared/filter-sheet";
+import { SlidersHorizontal } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { canModify } from "@/lib/permissions";
 import { SinistreCreateDialog } from "@/components/views/sinistre-create-dialog";
-import { SinistreDeadlineBanner, SinistreDeadlineChip } from "@/components/views/sinistre-deadline";
+import { SinistreDeadlineBanner, SinistreDeadlineChip, evaluerDelaiSinistre } from "@/components/views/sinistre-deadline";
 import { SinistreDeclarationWizard } from "@/components/views/sinistre-declaration-wizard";
 import { SinistreDocumentsSection } from "@/components/views/sinistre-documents-section";
 import { SinistreConstatDialog } from "@/components/views/sinistre-constat-dialog";
@@ -54,6 +56,7 @@ export function SinistresView() {
   const [items, setItems] = useState<Item[]>([]);
   const [options, setOptions] = useState<{ vehicles: Option[]; assureurs: Option[] }>({ vehicles: [], assureurs: [] });
   const [filters, setFilters] = useState({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selected, setSelected] = useState<Item | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -97,6 +100,21 @@ export function SinistresView() {
   const canCreate = canModify(role, "sinistres");
   const filtresActifs = Boolean(filters.q) || filters.statut !== "all" || filters.vehicleId !== "all" || filters.assureurId !== "all" || Boolean(filters.du) || Boolean(filters.au);
 
+  const activeFilters: { key: keyof typeof filters; label: string; empty: string }[] = [
+    ...(filters.q ? [{ key: "q" as const, label: `${tx("Recherche", "البحث")} : ${filters.q}`, empty: "" }] : []),
+    ...(filters.statut !== "all" ? [{ key: "statut" as const, label: STATUS[filters.statut]?.[lang] || filters.statut, empty: "all" }] : []),
+    ...(filters.vehicleId !== "all" ? [{ key: "vehicleId" as const, label: options.vehicles.find(v => v.id === filters.vehicleId)?.plate || filters.vehicleId, empty: "all" }] : []),
+    ...(filters.assureurId !== "all" ? [{ key: "assureurId" as const, label: options.assureurs.map(v => ({ id: v.id, label: (ar && v.nomAr) || v.nom || "" })).find(v => v.id === filters.assureurId)?.label || filters.assureurId, empty: "all" }] : []),
+    ...(filters.du ? [{ key: "du" as const, label: `${tx("Du", "من")} : ${displayFilterDate(filters.du)}`, empty: "" }] : []),
+    ...(filters.au ? [{ key: "au" as const, label: `${tx("Au", "إلى")} : ${displayFilterDate(filters.au)}`, empty: "" }] : []),
+  ];
+  const resetFilters = () => setFilters({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
+  const mobileHeaderActions = canCreate ? (
+    <Button type="button" variant="brand" data-compact="true" className="mt-3 h-10 gap-2 rounded-full bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8]" onClick={() => setShowCreate(true)}>
+      <AppIcon name="add" size="sm" /> {tx("Nouveau sinistre", "حادث جديد")}
+    </Button>
+  ) : undefined;
+
   const headerTitle = tx("Sinistres", "الحوادث");
   const headerSubtitle = tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99");
   const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" onClick={() => setShowCreate(true)}>
@@ -105,9 +123,10 @@ export function SinistresView() {
 
   return <PageShell
     dir={dir}
+    className="max-lg:pb-[calc(1rem+env(safe-area-inset-bottom,0px))]"
     header={<>
       <div className="contents lg:hidden">
-        <AppHeader variant="page" title={headerTitle} subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+        <AppHeader variant="page" title={headerTitle} subtitle={tx(`${items.length} sinistres · Loi 17-99`, `${items.length} حوادث · القانون 17-99`)} actions={mobileHeaderActions} className="max-lg:mt-1" />
       </div>
       <div className="hidden lg:contents">
         <PageHeaderBanner title={headerTitle} subtitle={headerSubtitle} actions={headerActions} />
@@ -115,7 +134,67 @@ export function SinistresView() {
     </>}
   >
 
-    <Card className="p-3"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+    <div className="space-y-2 px-1 lg:hidden">
+      <div className="flex items-center gap-2">
+        <div className="relative min-w-0 flex-1">
+          <AppIcon name="search" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-[#94A3B8]" />
+          <Input
+            value={filters.q}
+            onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}
+            placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}
+            aria-label={tx("Rechercher un sinistre", "البحث عن حادث")}
+            className="h-11 !min-h-11 rounded-xl border border-[#E5EAF2] bg-white ps-9 text-[#0F172A] shadow-none placeholder:text-[#94A3B8] hover:bg-white"
+          />
+        </div>
+        <FilterSheet
+          open={filterSheetOpen}
+          onOpenChange={setFilterSheetOpen}
+          title={tx("Filtres", "الفلاتر")}
+          dir={dir}
+          onReset={resetFilters}
+          resetLabel={tx("Réinitialiser", "إعادة التعيين")}
+          applyLabel={tx("Appliquer", "تطبيق")}
+          closeLabel={tx("Fermer", "إغلاق")}
+          trigger={
+            <Button type="button" variant="outline" size="icon" aria-label={tx("Filtres", "الفلاتر")} className="relative size-11 shrink-0 rounded-xl border border-[#E5EAF2] bg-white text-[#0F172A] shadow-none hover:bg-white sm:size-11">
+              <SlidersHorizontal className="size-4" />
+              {filtresActifs && <span aria-hidden="true" data-active-filter-dot className="absolute end-2 top-2 size-1.5 rounded-full bg-[#2563EB]" />}
+            </Button>
+          }
+        >
+          <div className="space-y-1.5">
+            <label htmlFor="sinistres-statut" className="block text-xs font-semibold text-[#64748B]">{tx("Statut", "الحالة")}</label>
+            <Filter id="sinistres-statut" className="h-11 w-full rounded-xl border border-[#E5EAF2] bg-white text-[#0F172A] !h-11" value={filters.statut} onChange={v => setFilters(f => ({ ...f, statut: v }))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))} />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="sinistres-vehicle" className="block text-xs font-semibold text-[#64748B]">{tx("Véhicule", "المركبة")}</label>
+            <Filter id="sinistres-vehicle" className="h-11 w-full rounded-xl border border-[#E5EAF2] bg-white text-[#0F172A] !h-11" value={filters.vehicleId} onChange={v => setFilters(f => ({ ...f, vehicleId: v }))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id: v.id, label: `${v.plate} · ${v.brand} ${v.model}` }))} />
+          </div>
+          <div className="space-y-1.5">
+            <label htmlFor="sinistres-assureur" className="block text-xs font-semibold text-[#64748B]">{tx("Assureur", "شركة التأمين")}</label>
+            <Filter id="sinistres-assureur" className="h-11 w-full rounded-xl border border-[#E5EAF2] bg-white text-[#0F172A] !h-11" value={filters.assureurId} onChange={v => setFilters(f => ({ ...f, assureurId: v }))} placeholder={tx("Assureur", "شركة التأمين")} all={tx("Tous les assureurs", "كل شركات التأمين")} options={options.assureurs.map(v => ({ id: v.id, label: (ar && v.nomAr) || v.nom || "" }))} />
+          </div>
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-xs font-semibold text-[#64748B]">{tx("Période", "الفترة")}</legend>
+            <div className="grid grid-cols-2 gap-3">
+              <FilterDate id="sinistres-du" label={tx("Du", "من")} emptyLabel={tx("Début", "البداية")} value={filters.du} onChange={value => setFilters(f => ({ ...f, du: value }))} />
+              <FilterDate id="sinistres-au" label={tx("Au", "إلى")} emptyLabel={tx("Fin", "النهاية")} value={filters.au} onChange={value => setFilters(f => ({ ...f, au: value }))} />
+            </div>
+          </fieldset>
+        </FilterSheet>
+      </div>
+      {activeFilters.length > 0 && (
+        <div className="flex flex-wrap gap-2" aria-label={tx("Filtres actifs", "الفلاتر النشطة")}>
+          {activeFilters.map(filter => (
+            <button key={filter.key} type="button" onClick={() => setFilters(f => ({ ...f, [filter.key]: filter.empty }))} aria-label={`${tx("Supprimer le filtre", "حذف الفلتر")} ${filter.label}`} className="inline-flex min-h-8 max-w-full items-center gap-1.5 rounded-full border border-[#E5EAF2] bg-white px-2.5 py-1 text-xs font-medium text-[#64748B] tabular-nums focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:outline-none">
+              <span className="truncate">{filter.label}</span><AppIcon name="close" size="sm" />
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <Card className="hidden p-3 lg:block"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
       <div className="relative md:col-span-2 xl:col-span-2"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
       <Filter value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
       <Filter value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
@@ -125,11 +204,16 @@ export function SinistresView() {
 
     {loading ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-surface-card-hover"/>)}</div> : items.length === 0 ?
       <Card className="p-12 text-center"><AppIcon name="claims" tone="neutral" size="xl" className="mx-auto mb-3"/><p className="font-medium">{tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")}</p><p className="h-meta mt-1">{tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")}</p>{canCreate && !filtresActifs && <Button variant="outline" className="mt-4 gap-2" onClick={() => setShowCreate(true)}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button>}</Card> :
-      <div className="space-y-3">{items.map(s => <Card key={s.id} className="cursor-pointer transition-colors hover:bg-surface-hover" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-3 p-3">
+      <>
+        <div className="space-y-3 px-1 lg:hidden">
+          {items.map(s => <SinistreMobileCard key={s.id} claim={s} lang={lang} detailLoading={detailLoading} onOpen={() => openDetail(s.id)} />)}
+        </div>
+        <div className="hidden space-y-3 lg:block">{items.map(s => <Card key={s.id} className="cursor-pointer transition-colors hover:bg-surface-hover" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-3 p-3">
         <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><span className={cn("status-chip h-badge", STATUS[s.statut]?.cls)}>{STATUS[s.statut]?.[lang]}</span>{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <span className="status-chip h-badge tone-danger">{tx("Blessé(s)", "إصابات")}</span>}</div><p className="mt-1 flex flex-wrap items-center gap-2"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><span className="plate-chip" dir="ltr">{s.vehicle.plate}</span><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{money(s.montantEstime)}</p></div>
         <Button variant="outline" size="sm" className="hidden shrink-0 lg:inline-flex" onClick={e => { e.stopPropagation(); openWizard(s.id); }}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Déclaration", "التصريح") : tx("Déclarer", "تصريح")}</Button>
         <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
-      </CardContent></Card>)}</div>}
+      </CardContent></Card>)}</div>
+      </>}
 
     {showCreate && <SinistreCreateDialog open lang={lang} vehicles={options.vehicles} assureurs={options.assureurs} onClose={() => setShowCreate(false)} onCreated={created => { setShowCreate(false); load(); if (created?.id) openDetail(created.id); }} />}
     {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} onDeclare={() => { setWizard(selected); setSelected(null); }} onConstat={() => { setConstat(selected); setSelected(null); }} onDocsChange={load} />}
@@ -138,8 +222,101 @@ export function SinistresView() {
   </PageShell>;
 }
 
-function Filter({value,onChange,placeholder,all,options}:{value:string;onChange:(v:string)=>void;placeholder:string;all:string;options:{id:string;label:string}[]}) {
-  return <Select value={value} onValueChange={onChange}><SelectTrigger><SelectValue placeholder={placeholder}/></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent></Select>;
+/** Format d'affichage seulement : la valeur YYYY-MM-DD du filtre reste intacte. */
+function displayFilterDate(value: string) {
+  const [year, month, day] = value.split("-");
+  return `${day}/${month}/${year}`;
+}
+
+function FilterDate({ id, label, emptyLabel, value, onChange }: { id: string; label: string; emptyLabel: string; value: string; onChange: (value: string) => void }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const openPicker = () => {
+    const input = inputRef.current;
+    if (!input) return;
+    try {
+      if (typeof input.showPicker === "function") {
+        input.showPicker();
+        return;
+      }
+    } catch {
+      // Safari / WebView : le champ reste focalisable pour le sélecteur natif.
+    }
+    input.focus({ preventScroll: true });
+  };
+
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={id} className="block text-xs font-semibold text-[#64748B]">{label}</label>
+      <div className="relative">
+        <button id={id} type="button" onClick={openPicker} className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-[#E5EAF2] bg-white px-3 text-sm text-[#0F172A] tabular-nums focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:outline-none">
+          <span dir="ltr">{value ? displayFilterDate(value) : emptyLabel}</span>
+          <AppIcon name="calendar" size="sm" className="text-[#94A3B8]" />
+        </button>
+        <input ref={inputRef} type="date" lang="fr" tabIndex={-1} aria-hidden="true" value={value} onChange={e => onChange(e.target.value)} className="pointer-events-none absolute bottom-0 start-0 h-px w-px opacity-0" />
+      </div>
+    </div>
+  );
+}
+
+function SinistreMobileCard({ claim: s, lang, detailLoading, onOpen }: { claim: Item; lang: "fr" | "ar"; detailLoading: boolean; onOpen: () => void }) {
+  const ar = lang === "ar";
+  const deadline = evaluerDelaiSinistre({ dateHeure: s.dateHeure, type: s.type, dateDeclaration: s.dateDeclaration, lang });
+  // Seuils VISUELS uniquement : ni le calcul légal ni les libellés ne changent.
+  const red = !deadline.declare && deadline.joursRestants !== null && deadline.joursRestants <= 1;
+  const amber = !deadline.declare && !red && deadline.joursRestants !== null && deadline.joursRestants <= 3;
+  const insurer = (ar && s.assureur?.nomAr) || s.assureur?.nom;
+  const dateLabel = new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(s.dateHeure));
+
+  return (
+    <button
+      type="button"
+      data-sinistre-card
+      onClick={onOpen}
+      className={cn(
+        "block w-full rounded-2xl border border-[#E5EAF2] bg-white p-4 text-start font-sans text-[#0F172A] tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:ring-offset-2 focus-visible:outline-none",
+        red && "border-l-[3px] border-l-[#DC2626]",
+        amber && "border-l-[3px] border-l-[#B45309]",
+      )}
+    >
+      <span className="flex items-start justify-between gap-2">
+        <span className="min-w-0 text-sm font-semibold text-[#0F172A]">{s.reference}</span>
+        <span className={cn("status-chip h-badge max-w-[55%] justify-center rounded-full px-2 py-0.5 text-center whitespace-normal", STATUS[s.statut]?.cls)}>{STATUS[s.statut]?.[lang]}</span>
+      </span>
+      <span className="mt-2 flex items-center justify-between gap-2">
+        <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <span className="text-sm font-medium">{s.vehicle.brand} {s.vehicle.model}</span>
+          <span className="rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide text-[#475569]" dir="ltr">{s.vehicle.plate}</span>
+        </span>
+        <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn("text-[#94A3B8]", ar && "rotate-180", detailLoading && "animate-spin")} />
+      </span>
+      <span className="mt-2 block text-sm text-[#64748B]">{[TYPES[s.type]?.[lang], s.ville].filter(Boolean).join(" · ")}</span>
+      {(deadline.declare || insurer || s.blesses) && (
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748B]">
+          {(deadline.declare || insurer) && <span>{ar ? "شركة التأمين" : "Assureur"} : {[deadline.declare ? deadline.label[lang] : null, insurer].filter(Boolean).join(" · ")}</span>}
+          {s.blesses && <span className="text-[var(--danger-text)]">{ar ? "إصابات" : "Blessé(s)"}</span>}
+        </span>
+      )}
+      <span className="mt-3 flex items-start justify-between gap-2">
+        <time dateTime={s.dateHeure} className="shrink-0 pt-1 text-xs text-[#94A3B8]" dir="ltr">{dateLabel}</time>
+        {!deadline.declare && (
+          <span
+            title={`${ar ? "آخر أجل" : "Échéance"} : ${new Intl.DateTimeFormat("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(deadline.dateLimite)}`}
+            className={cn(
+              "inline-flex min-w-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold leading-4",
+              red ? "bg-red-50 text-[#DC2626]" : amber ? "bg-amber-50 text-[#B45309]" : "text-[var(--success-text)]",
+            )}
+          >
+            <AppIcon name="clock" size="sm" />
+            <span>{deadline.label[lang]}</span>
+          </span>
+        )}
+      </span>
+    </button>
+  );
+}
+
+function Filter({value,onChange,placeholder,all,options,className,id}:{value:string;onChange:(v:string)=>void;placeholder:string;all:string;options:{id:string;label:string}[];className?:string;id?:string}) {
+  return <Select value={value} onValueChange={onChange}><SelectTrigger id={id} className={className}><SelectValue placeholder={placeholder}/></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent></Select>;
 }
 
 function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:any;ar:boolean;close:()=>void;onDeclare:()=>void;onConstat:()=>void;onDocsChange:()=>void}) {
