@@ -243,7 +243,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
         <div className="min-w-0 flex-1">
           <p className="h-data-1">{resume.titre}</p>
           <p className="h-meta mt-0.5">{resume.detail}</p>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/10">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-th-line">
             <div
               className="h-full rounded-full bg-current transition-all"
               style={{ width: `${dossier.progression}%` }}

@@ -256,8 +256,8 @@ export function GlobalSearch({
         // sans filet. Au focus elle se soulève (aplat de superposition +
         // ombre douce) et garde l'anneau d'accent hérité de <Input>.
         className={cn(
-          "ps-8 rounded-full h-8 bg-stone-100 py-1.5 text-xs dark:bg-surface-field",
-          "hover:bg-stone-100 dark:hover:bg-surface-field",
+          "ps-8 rounded-full h-8 bg-th-hover py-1.5 text-xs dark:bg-surface-field",
+          "hover:bg-th-hover dark:hover:bg-surface-field",
           "focus-visible:bg-surface-overlay",
           "transition-[background-color,box-shadow] duration-150",
           inputClassName

@@ -7,7 +7,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       type={type}
       data-slot="input"
       className={cn(
-        "file:text-foreground placeholder:text-text-faint selection:bg-brand/20 selection:text-foreground",
+        "file:text-foreground placeholder:text-text-faint selection:bg-th-brand/20 selection:text-foreground",
         // Champ REMPLI : aplat `--surface-field`, un palier d'écart avec son
         // parent — aucun filet. Le focus ajoute l'anneau d'accent.
         "flex h-9 w-full min-w-0 rounded-lg bg-surface-field px-3 py-1 text-sm",

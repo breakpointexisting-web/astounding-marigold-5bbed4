@@ -280,7 +280,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
       )}
 
       {/* Filtres */}
-      <FilterBar className="sticky top-0 z-20 bg-white dark:bg-surface-card">
+      <FilterBar className="sticky top-0 z-20 bg-th-surface dark:bg-surface-card">
         <div className="relative min-w-0 flex-1">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -292,7 +292,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
         <div className="flex min-w-0 gap-2 overflow-x-auto whitespace-nowrap scrollbar-hide md:contents">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-stone-200/60 bg-white shadow-sm dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent>
@@ -303,7 +303,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             </SelectContent>
           </Select>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-stone-200/60 bg-white shadow-sm dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
               <SelectValue placeholder="Catégorie" />
             </SelectTrigger>
             <SelectContent>
@@ -1273,7 +1273,7 @@ function VehiclePhotoInput({
             aria-label="Retirer la photo"
             title="Retirer la photo"
             onClick={removePhoto}
-            className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-ink/60 text-paper-raised"
+            className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
           >
             <AppIcon name="close" size="sm" />
           </button>

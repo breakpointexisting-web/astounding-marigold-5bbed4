@@ -173,7 +173,7 @@ function DesktopRow({
       animate={{ opacity: 1, y: 0 }}
       onClick={onClick}
       className={cn(
-        "group cursor-pointer border-b border-stone-100 transition-colors hover:bg-surface-card-hover",
+        "group cursor-pointer border-b border-th-line transition-colors hover:bg-surface-card-hover",
         isOverdue && "border-l-2 border-l-danger bg-danger-soft/30"
       )}
     >
@@ -265,12 +265,12 @@ function DesktopRow({
     utilitaires froids `*-slate-*` sont interdits par
     tests/color-system.test.ts. */
 const MOBILE_PLATE_CHIP =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-[#475569]";
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-th-muted";
 
 /** Pastille « En retard de N j » — rouge #DC2626 sur #FEF2F2
     (red-50). Même silhouette que les autres pastilles de statut
     (`.status-chip`), teinte posée en dur pour rester au token. */
-const MOBILE_OVERDUE_CHIP = "status-chip h-badge shrink-0 bg-[#FEF2F2] text-[#DC2626]";
+const MOBILE_OVERDUE_CHIP = "status-chip h-badge shrink-0 bg-th-danger-soft text-th-danger";
 
 function MobileCard({
   record,
@@ -300,7 +300,7 @@ function MobileCard({
       <div
         className={cn(
           "absolute inset-0 flex items-center justify-end gap-2 rounded-2xl px-4 transition-opacity",
-          "bg-danger",
+          "bg-danger dark:bg-[#B91C1C]",
           swiped ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       >
@@ -311,11 +311,11 @@ function MobileCard({
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
         className={cn(
-          "relative rounded-2xl border border-[#E5EAF2] bg-white shadow-none transition-transform dark:border-surface-card-hover dark:bg-surface-card",
+          "relative rounded-2xl border border-th-line bg-th-surface shadow-none transition-transform dark:border-surface-card-hover dark:bg-surface-card",
           swiped ? "-translate-x-24" : "translate-x-0",
           // Filet droit 3 px : rouge (retard) · orange (< 7 j) · absent.
-          isOverdue && "border-s-[3px] border-s-[#DC2626]",
-          isDueSoon && "border-s-[3px] border-s-[#F59E0B]"
+          isOverdue && "border-s-[3px] border-s-th-danger",
+          isDueSoon && "border-s-[3px] border-s-th-warning"
         )}
         onClick={onClick}
         onTouchStart={(e) => setTouchStart(e.targetTouches[0].clientX)}
@@ -352,7 +352,7 @@ function MobileCard({
 
             {/* Ligne 2 : véhicule + plaque */}
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="h-meta truncate font-medium text-[#0F172A]">
+              <span className="h-meta truncate font-medium text-th-ink">
                 {record.vehicle.brand} {record.vehicle.model}
               </span>
               <span className={MOBILE_PLATE_CHIP} dir="ltr">
@@ -374,7 +374,7 @@ function MobileCard({
                 )}
               </span>
               {record.costHT ? (
-                <span className="h-amount-sm ms-auto shrink-0 font-semibold tabular-nums text-[#0F172A]">
+                <span className="h-amount-sm ms-auto shrink-0 font-semibold tabular-nums text-th-ink">
                   {formatMAD(record.costHT)}
                 </span>
               ) : null}
@@ -443,7 +443,7 @@ function DetailSheet({
 
         <div className="space-y-4 p-4">
           {/* Vehicle */}
-          <div className="rounded-xl border border-stone-200/60 p-4 dark:border-surface-card-hover">
+          <div className="rounded-xl border border-th-line/60 p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
                 <VehicleImage
@@ -1071,7 +1071,7 @@ export function MaintenanceView() {
     </Button>
     <Button
       onClick={openNewRecord}
-      className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none"
+      className="h-11 flex-1 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] sm:flex-none"
       variant="brand"
     >
       <AppIcon name="add" size="sm" /> Planifier une maintenance
@@ -1084,7 +1084,7 @@ export function MaintenanceView() {
      libellés.
 
      La rangée `mobileActions` de <AppHeader /> repeint tous ses boutons
-     en pilule blanche (`[&_button]:!bg-white` — spécificité 0,1,1,
+     en pilule blanche (`[&_button]:!bg-th-surface` — spécificité 0,1,1,
      !important). Les classes marqueuses `maintenance-hdr-btn` /
      `maintenance-hdr-primary` portées par les boutons remontent la
      spécificité à 0,2,0 pour imposer la largeur pleine et le bleu du
@@ -1094,11 +1094,11 @@ export function MaintenanceView() {
       variant="brand"
       onClick={openNewRecord}
       className={cn(
-        "maintenance-hdr-btn maintenance-hdr-primary h-10 gap-2 rounded-full bg-[#2563EB] px-4 font-semibold text-white",
+        "maintenance-hdr-btn maintenance-hdr-primary h-10 gap-2 rounded-full bg-th-brand px-4 font-semibold text-white",
         "[&.maintenance-hdr-btn]:!w-full",
-        "[&.maintenance-hdr-primary]:!border-[#2563EB] [&.maintenance-hdr-primary]:!bg-[#2563EB] [&.maintenance-hdr-primary]:!text-white",
-        "[&.maintenance-hdr-primary]:hover:!bg-[#1D4ED8]",
-        "[&.maintenance-hdr-primary]:dark:!bg-[#2563EB] [&.maintenance-hdr-primary]:dark:!text-white"
+        "[&.maintenance-hdr-primary]:!border-th-brand-text [&.maintenance-hdr-primary]:!bg-th-brand [&.maintenance-hdr-primary]:!text-white",
+        "[&.maintenance-hdr-primary]:hover:!bg-[#1A365D] [&.maintenance-hdr-primary]:dark:hover:!bg-[#1D4ED8]",
+        "[&.maintenance-hdr-primary]:dark:!bg-th-brand [&.maintenance-hdr-primary]:dark:!text-white"
       )}
     >
       <AppIcon name="add" size="sm" tone="current" /> Planifier une maintenance
@@ -1107,7 +1107,7 @@ export function MaintenanceView() {
       variant="outline"
       onClick={handleCheckAdBlue}
       className={cn(
-        "maintenance-hdr-btn h-10 gap-2 rounded-full border border-[#E5EAF2] bg-white px-4 text-[13px] font-semibold text-[#0F172A] hover:bg-[#F6F8FB]",
+        "maintenance-hdr-btn h-10 gap-2 rounded-full border border-th-line bg-th-surface px-4 text-[13px] font-semibold text-th-ink hover:bg-th-app",
         "[&.maintenance-hdr-btn]:!w-full",
         "dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground"
       )}
@@ -1192,7 +1192,7 @@ export function MaintenanceView() {
         <div className="min-w-0 flex-1">
           <Card className="overflow-hidden p-0">
             {/* Tabs header */}
-            <div className="flex items-center gap-1 border-b border-stone-100 px-5 pb-0 pt-4">
+            <div className="flex items-center gap-1 border-b border-th-line px-5 pb-0 pt-4">
               {[
                 { key: "tous", label: "Tous", count: records.length, tone: "neutral" as StatusTone },
                 { key: "en_retard", label: "En retard", count: stats.overdue, tone: "danger" as StatusTone },
@@ -1257,7 +1257,7 @@ export function MaintenanceView() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-stone-100 text-left">
+                    <tr className="border-b border-th-line text-left">
                       <th className="px-5 py-3 h-eyebrow">Tâche</th>
                       <th className="px-4 py-3 h-eyebrow">Véhicule</th>
                       <th className="px-4 py-3 h-eyebrow">Catégorie</th>
@@ -1304,14 +1304,14 @@ export function MaintenanceView() {
               className={cn(
                 "relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[13px] font-semibold transition-colors",
                 mobileTab === tab.key
-                  ? "bg-white text-[#0F172A] shadow-sm dark:bg-surface-sheet dark:text-foreground"
-                  : "text-[#64748B]"
+                  ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none dark:bg-surface-sheet dark:text-foreground"
+                  : "text-th-muted"
               )}
             >
               {tab.alert && (
                 <span
                   aria-hidden="true"
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#DC2626]"
+                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-th-danger"
                 />
               )}
               <span className="truncate">{tab.label}</span>
@@ -1334,7 +1334,7 @@ export function MaintenanceView() {
               placeholder="Rechercher..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-11 rounded-xl border border-[#E5EAF2] bg-white ps-9 shadow-none hover:bg-white dark:border-surface-card-hover dark:bg-surface-card dark:hover:bg-surface-card"
+              className="h-11 rounded-xl border border-th-line bg-th-surface ps-9 shadow-none hover:bg-th-surface dark:border-surface-card-hover dark:bg-surface-card dark:hover:bg-surface-card"
             />
             {search && (
               <button
@@ -1350,7 +1350,7 @@ export function MaintenanceView() {
             variant="outline"
             size="icon"
             aria-label="Filtres"
-            className="h-11 w-11 shrink-0 rounded-xl border border-[#E5EAF2] bg-white text-[#0F172A] shadow-none hover:bg-[#F6F8FB] dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
+            className="h-11 w-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-none hover:bg-th-app dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
             onClick={() => setMobileFilterOpen(true)}
           >
             <AppIcon name="filter" size="sm" tone="current" />
@@ -1400,11 +1400,11 @@ export function MaintenanceView() {
                 {group.alert && (
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#DC2626]"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-th-danger"
                   />
                 )}
                 {group.label}
-                <span className="tabular-nums text-[#64748B]">
+                <span className="tabular-nums text-th-muted">
                   ({group.records.length})
                 </span>
               </h3>
@@ -1468,7 +1468,7 @@ export function MaintenanceView() {
               onReset={resetFilters}
             />
           </div>
-          <div className="sticky bottom-0 border-t border-separator bg-white p-4 dark:bg-surface-sheet">
+          <div className="sticky bottom-0 border-t border-separator bg-th-surface p-4 dark:bg-surface-sheet">
             <Button
               variant="brand"
               className="w-full"

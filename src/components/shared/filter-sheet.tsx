@@ -58,19 +58,19 @@ export function FilterSheet({
           data-slot="filter-sheet-content"
           aria-describedby={undefined}
           dir={dir}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-3xl border-t border-[#E5EAF2] bg-white font-sans text-[#0F172A] tabular-nums outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom duration-200 lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-3xl border-t border-th-line bg-th-surface font-sans text-th-ink tabular-nums outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom duration-200 lg:hidden"
         >
           <div className="shrink-0 px-4 pt-3">
-            <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-[#E5EAF2]" />
+            <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-th-line" />
             <div className="mt-2 flex items-center justify-between gap-3">
-              <DialogPrimitive.Title className="text-base font-semibold text-[#0F172A]">
+              <DialogPrimitive.Title className="text-base font-semibold text-th-ink">
                 {title}
               </DialogPrimitive.Title>
               <DialogPrimitive.Close asChild>
                 <button
                   type="button"
                   aria-label={closeLabel}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-[#64748B] hover:bg-[#F6F8FB] focus-visible:ring-2 focus-visible:ring-[#2563EB] focus-visible:outline-none"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-th-muted hover:bg-th-app focus-visible:ring-2 focus-visible:ring-th-brand-text focus-visible:outline-none"
                 >
                   <AppIcon name="close" size="sm" />
                 </button>
@@ -80,12 +80,12 @@ export function FilterSheet({
           <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain px-4 pb-5 pt-2">
             {children}
           </div>
-          <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-[#E5EAF2] px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
+          <div className="grid shrink-0 grid-cols-2 gap-3 border-t border-th-line px-4 pt-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
             <Button
               type="button"
               variant="outline"
               onClick={onReset}
-              className="h-11 rounded-xl border border-[#E5EAF2] bg-white text-[#0F172A] hover:bg-[#F6F8FB]"
+              className="h-11 rounded-xl border border-th-line bg-th-surface text-th-ink hover:bg-th-app"
             >
               {resetLabel}
             </Button>
@@ -93,7 +93,7 @@ export function FilterSheet({
               <Button
                 type="button"
                 variant="brand"
-                className="h-11 rounded-xl bg-[#2563EB] text-white hover:bg-[#1D4ED8]"
+                className="h-11 rounded-xl bg-th-brand text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8]"
               >
                 {applyLabel}
               </Button>

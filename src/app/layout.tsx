@@ -27,11 +27,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" suppressHydrationWarning>
-      {/* Fond global : blanc cassé CHAUD #F9F8F6 (alias `--paper`) — c'est la
-          même valeur que le canevas de la coque applicative, pour qu'aucune
-          bande grise bleutée n'apparaisse au-delà du viewport. */}
-      <body className="antialiased bg-[#F9F8F6] text-foreground font-sans dark:bg-background">
+    <html lang="fr" suppressHydrationWarning className="bg-th-app text-th-ink">
+      {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
+          bg-th-app (clair #F6F8FB · sombre #0B0F19) et text-th-ink.
+          Aucune page ne doit redéfinir son propre fond de page. */}
+      <body className="antialiased bg-th-app text-th-ink font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>

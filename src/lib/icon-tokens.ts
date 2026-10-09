@@ -9,13 +9,15 @@ export type PillSize = keyof typeof PILL_SIZES;
 
 export interface IconToneTokens { fg: string; bg: string | null; fgDark: string; bgDark: string | null; }
 export const ICON_TONES = {
+  // Couleurs = tokens th-* (clair = valeurs d'origine · sombre = tokens sombres).
+  // En sombre, plus aucun carré clair : fond teinté `brand-soft`, icône `brand-text`.
   current: { fg: "currentColor", bg: null, fgDark: "currentColor", bgDark: null },
-  neutral: { fg: "#94A3B8", bg: null, fgDark: "#94A3B8", bgDark: null },
-  brand: { fg: "#2563EB", bg: "#EFF6FF", fgDark: "#FFFFFF", bgDark: "#1E3A8A" },
-  success: { fg: "#2563EB", bg: "#EFF6FF", fgDark: "#2563EB", bgDark: "#EFF6FF" },
-  warning: { fg: "#2563EB", bg: "#EFF6FF", fgDark: "#2563EB", bgDark: "#EFF6FF" },
-  info: { fg: "#2563EB", bg: "#EFF6FF", fgDark: "#2563EB", bgDark: "#EFF6FF" },
-  danger: { fg: "#0F172A", bg: "#F1F5F9", fgDark: "#0F172A", bgDark: "#F1F5F9" },
+  neutral: { fg: "var(--th-faint)", bg: null, fgDark: "var(--th-faint)", bgDark: null },
+  brand: { fg: "var(--th-brand-text)", bg: "var(--th-brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
+  success: { fg: "var(--th-brand-text)", bg: "var(--th-brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
+  warning: { fg: "var(--th-brand-text)", bg: "var(--th-brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
+  info: { fg: "var(--th-brand-text)", bg: "var(--th-brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
+  danger: { fg: "var(--th-ink)", bg: "var(--th-hover)", fgDark: "var(--th-ink)", bgDark: "var(--th-hover)" },
 } as const satisfies Record<string, IconToneTokens>;
 export type IconTone = keyof typeof ICON_TONES;
 export const TONE_ALIASES: Record<string, IconTone> = {

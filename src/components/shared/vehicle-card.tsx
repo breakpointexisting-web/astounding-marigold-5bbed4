@@ -52,7 +52,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
       className={cn(
         // Carte véhicule — surface blanche, filet pierre à 60 %, rayon xl et
         // ombre de contact très basse (recette unique du design system).
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-stone-200/60 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors duration-150 hover:bg-surface-card-hover dark:border-surface-card-hover dark:bg-surface-card",
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none transition-colors duration-150 hover:bg-surface-card-hover dark:border-surface-card-hover dark:bg-surface-card",
         "flex flex-col"
       )}
     >
@@ -73,7 +73,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         </div>
         {/* Catégorie — contexte discret sur l'image */}
         <div className="absolute right-3 top-3">
-          <span className="rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-paper-raised/95 backdrop-blur">
+          <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
             {vehicle.category.name}
           </span>
         </div>

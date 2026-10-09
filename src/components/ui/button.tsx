@@ -37,20 +37,20 @@ const buttonVariants = cva(
         // Réservé à l'action n° 1 d'un écran (aujourd'hui : « Nouvelle
         // réservation » du tableau de bord) : aplat plein, texte blanc
         // 600, ombre portée. Au survol le rouge s'assombrit (#B8001F),
-        // l'ombre se resserre (shadow-md) et le bouton s'enfonce de 2 %
+        // l'ombre se resserre (shadow-md dark:shadow-none) et le bouton s'enfonce de 2 %
         // (scale 0.98) — le seul CTA qui « répond » physiquement.
         // Dimensions portées par la variante (px-6 py-3, 12 px de rayon) :
         // l'utiliser avec `size="none"` pour ne pas hériter d'une hauteur
         // fixe qui écraserait le rembourrage.
         cta:
-          "rounded-[12px] bg-[#D90429] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:scale-[0.98] hover:bg-[#B8001F] hover:shadow-md active:scale-[0.98] focus-visible:ring-[#D90429]/45",
+          "rounded-[12px] bg-[#D90429] px-6 py-3 text-sm font-semibold text-white shadow-lg dark:shadow-none transition-all duration-200 hover:scale-[0.98] hover:bg-[#B8001F] hover:shadow-md dark:hover:shadow-none active:scale-[0.98] focus-visible:ring-[#D90429]/45",
         // Secondaire : aplat tonal (un cran sous la surface parente), aucun
         // filet. Le survol change UNIQUEMENT le fond.
         outline:
           "bg-surface-field text-text-body hover:bg-surface-card-hover hover:text-text-title active:bg-surface-card-hover",
         secondary:
           "bg-surface-field text-secondary-foreground hover:bg-surface-card-hover",
-        ghost: "text-text-subtitle hover:bg-stone-100 hover:text-text-title dark:hover:bg-surface-card",
+        ghost: "text-text-subtitle hover:bg-th-hover hover:text-text-title dark:hover:bg-surface-card",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

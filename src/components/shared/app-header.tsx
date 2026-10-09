@@ -17,8 +17,8 @@ import { AppIcon } from "@/components/shared/app-icon";
    MOBILE (< lg) — finition Linear / Stripe / Mercury, fond de page
    clair, AUCUN bloc bleu :
      (a) barre du haut : sticky top-0 z-30, h-14, verre clair
-         `bg-[#F6F8FB]/85 backdrop-blur-md` — sans bordure au repos,
-         `border-b border-[#E5EAF2]` une fois la page défilée (la bordure
+         `bg-th-app/85 backdrop-blur-md` — sans bordure au repos,
+         `border-b border-th-line` une fois la page défilée (la bordure
          est toujours posée, transparente au repos : aucun décalage quand
          le filet apparaît). Boutons 44 px `rounded-full`, icônes
          #0F172A, état actif slate-200/60 (notation hex — les utilitaires
@@ -33,7 +33,7 @@ import { AppIcon } from "@/components/shared/app-icon";
          titre 28 px `tracking-tight` #0F172A, sous-titre `text-sm`
          #64748B `line-clamp-1`, conteneur `px-4 pt-1 pb-4`. Les actions
          existantes restent dans une rangée sous le sous-titre, en pilules
-         `h-10 rounded-full bg-white border border-[#E5EAF2]`. Hero
+         `h-10 rounded-full bg-th-surface border border-th-line`. Hero
          (Tableau de bord) : eyebrow (date) #64748B, salutation 28 px,
          résumé #64748B, puis UNE carte revenu marine (#0B1F4D) —
          `mx-4 mt-4 rounded-3xl p-5` + halo radial sans blur.
@@ -72,21 +72,21 @@ import { AppIcon } from "@/components/shared/app-icon";
    ------------------------------------------------------------ */
 const HEADER_TOKENS = {
   /** Barre du haut : verre clair — #F6F8FB à 85 % + flou (fond de page). */
-  barBg: "bg-[#F6F8FB]/85 backdrop-blur-md dark:bg-th-app/85",
+  barBg: "bg-th-app/85 backdrop-blur-md dark:bg-th-app/85",
   /** Bordure de la barre : transparente au repos (toujours posée, donc
       aucun décalage à l'apparition du filet), #E5EAF2 une fois défilée. */
   barBorderRest: "border-transparent",
-  barBorderScrolled: "border-[#E5EAF2] dark:border-th-line",
+  barBorderScrolled: "border-th-line dark:border-th-line",
   /** Boutons de la barre : 44 px, icônes #0F172A. */
   barButton: "flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
   /** Titre en fondu dans la barre (mobile uniquement — la barre est lg:hidden). */
-  barTitle: "text-[#0F172A] dark:text-th-ink",
+  barTitle: "text-th-ink dark:text-th-ink",
   /** Grand titre du bloc (mobile : fond clair · desktop : bannière marine). */
-  fgTitle: "text-[#0F172A] max-lg:dark:!text-th-ink lg:!text-white",
+  fgTitle: "text-th-ink max-lg:dark:!text-th-ink lg:!text-white",
   /** Sous-titre, résumé, eyebrow — #64748B sur fond clair. */
-  fgMuted: "text-[#64748B] dark:text-th-muted lg:!text-white/80",
+  fgMuted: "text-th-muted dark:text-th-muted lg:!text-white/80",
   /** Libellé discret (eyebrow hero) — blanc/75 sur la bannière desktop. */
-  fgFaint: "text-[#64748B] dark:text-th-muted lg:!text-white/75",
+  fgFaint: "text-th-muted dark:text-th-muted lg:!text-white/75",
   /** Plein bord mobile : annule le p-3 horizontal de la zone de contenu. */
   bleed: "-mx-3 lg:mx-0",
   /**
@@ -129,7 +129,7 @@ const HEADER_TOKENS = {
  * exactement les mêmes états (un seul endroit).
  */
 export const HEADER_BAR_CONTROL =
-  "text-[#0F172A] transition-colors hover:bg-[#0F172A]/5 active:bg-[#E2E8F0]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] max-lg:dark:text-th-ink dark:lg:text-foreground dark:hover:bg-white/5";
+  "text-th-ink transition-colors hover:bg-th-ink/5 active:bg-th-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text max-lg:dark:text-th-ink dark:lg:text-foreground dark:hover:bg-th-surface/5";
 
 /* ------------------------------------------------------------
    Chrome — la coque (page.tsx) fournit la barre mobile : mêmes
@@ -336,7 +336,7 @@ export function AppHeader({
                (zéro décalage) ; le squelette est posé dans ce réservoir. */
             <div className="mt-1 min-h-10 lg:mt-1">
               {loading ? (
-                <div className="h-4 w-3/4 max-w-56 animate-pulse rounded bg-neutral-300 lg:bg-white/10 motion-reduce:animate-none" />
+                <div className="h-4 w-3/4 max-w-56 animate-pulse rounded bg-th-line-strong lg:bg-th-surface/10 motion-reduce:animate-none" />
               ) : (
                 subtitle && (
                   <div
@@ -366,14 +366,14 @@ export function AppHeader({
 
           {/* Actions visibles sur mobile — pilules blanches sous le sous-titre.
               Les boutons existants des vues sont gardés (mêmes handlers) ;
-              la rangée les présente en pilules `h-10 rounded-full bg-white
-              border border-[#E5EAF2]`. Les `!` neutralisent la règle non
+              la rangée les présente en pilules `h-10 rounded-full bg-th-surface
+              border border-th-line`. Les `!` neutralisent la règle non
               layerée de globals.css qui force le bleu des boutons marque. */}
           {mobileActions ? (
             <div
               className={cn(
                 "mt-3 flex flex-wrap gap-2",
-                "[&_button]:h-10 [&_button]:w-auto [&_button]:flex-none [&_button]:rounded-full [&_button]:border [&_button]:border-[#E5EAF2] [&_button]:!bg-white [&_button]:!text-[#0F172A] [&_button]:hover:!bg-[#F6F8FB] [&_button]:active:!bg-[#E2E8F0]/60",
+                "[&_button]:h-10 [&_button]:w-auto [&_button]:flex-none [&_button]:rounded-full [&_button]:border [&_button]:border-th-line [&_button]:!bg-th-surface [&_button]:!text-th-ink [&_button]:hover:!bg-th-app [&_button]:active:!bg-th-line/60",
                 "dark:[&_button]:!bg-th-surface dark:[&_button]:!border-th-line dark:[&_button]:!text-th-ink dark:[&_button]:hover:!bg-th-hover",
               )}
             >
@@ -399,7 +399,7 @@ export function AppHeader({
           <div
             className={cn(
               "relative mx-4 mt-4 max-lg:overflow-hidden rounded-3xl bg-[#0B1F4D] p-5 dark:bg-[#0E2158] dark:bg-gradient-to-br dark:from-[#16337A] dark:to-[#0E2158] max-lg:dark:border max-lg:dark:border-white/10",
-              "lg:mx-0 lg:mt-0 lg:min-w-[280px] lg:rounded-2xl lg:border lg:border-white/15 lg:bg-white/10 lg:p-5",
+              "lg:mx-0 lg:mt-0 lg:min-w-[280px] lg:rounded-2xl lg:border lg:border-white/15 lg:bg-th-surface/10 lg:p-5",
             )}
           >
             {/* Halo radial (mobile seul, sans blur) — derrière le contenu. */}
@@ -411,9 +411,9 @@ export function AppHeader({
             <div className="relative">
               {loading ? (
                 <div>
-                  <div className="h-5 w-28 animate-pulse rounded bg-white/10 motion-reduce:animate-none" />
-                  <div className="mt-1 h-9 w-44 animate-pulse rounded bg-white/10 motion-reduce:animate-none lg:h-[34px]" />
-                  <div className="mt-1.5 h-5 w-36 animate-pulse rounded bg-white/10 motion-reduce:animate-none" />
+                  <div className="h-5 w-28 animate-pulse rounded bg-th-surface/10 motion-reduce:animate-none" />
+                  <div className="mt-1 h-9 w-44 animate-pulse rounded bg-th-surface/10 motion-reduce:animate-none lg:h-[34px]" />
+                  <div className="mt-1.5 h-5 w-36 animate-pulse rounded bg-th-surface/10 motion-reduce:animate-none" />
                 </div>
               ) : (
                 highlight
@@ -433,7 +433,7 @@ export function AppHeader({
             comme avant). */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 hidden h-64 w-64 rounded-full bg-white/10 blur-3xl lg:block"
+          className="pointer-events-none absolute -top-24 right-0 hidden h-64 w-64 rounded-full bg-th-surface/10 blur-3xl lg:block"
         />
 
         {/* Sentinelle « large title » — bord inférieur du bloc titre. */}
@@ -497,7 +497,7 @@ export function AppHeaderStat({
                 "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
                 up
                   ? "bg-emerald-400/15 !text-emerald-300 ring-1 ring-emerald-300/30 dark:bg-th-success-soft dark:!text-th-success"
-                  : "bg-white/10 !text-white/85 ring-1 ring-white/20",
+                  : "bg-th-surface/10 !text-white/85 ring-1 ring-white/20",
               )}
             >
               <AppIcon name={up ? "arrow-up-right" : "arrow-down-right"} size="sm" />
@@ -548,7 +548,7 @@ export function PageHeaderBanner({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0C2560] via-[#154396] to-[#1A4EBE] text-white shadow-sm",
+        "relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0C2560] via-[#154396] to-[#1A4EBE] text-white shadow-sm dark:shadow-none",
         large ? "p-6 md:p-10" : "p-5 md:p-8",
         "dark:border-white/10 dark:from-[#0C2560] dark:via-[#154396] dark:to-[#1A4EBE]",
         className,
@@ -557,7 +557,7 @@ export function PageHeaderBanner({
       {/* Lueur décorative — purement visuelle, jamais interactive. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-white/15 blur-3xl"
+        className="pointer-events-none absolute -top-20 -left-20 h-56 w-56 rounded-full bg-th-surface/15 blur-3xl"
       />
       {/* Une seule colonne sur mobile, texte + actions côte à côte sur desktop. */}
       <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

@@ -138,8 +138,8 @@ function StatusCountChip({
         active ? "opacity-100" : "opacity-85 hover:opacity-100",
         "max-lg:h-9 max-lg:min-h-9 max-lg:rounded-full max-lg:border max-lg:px-4 max-lg:py-0",
         active
-          ? "max-lg:!border-[#0B1F4D] max-lg:!bg-[#0B1F4D] max-lg:!text-white"
-          : "max-lg:!border-[#E5EAF2] max-lg:!bg-white max-lg:!text-[#0F172A]"
+          ? "max-lg:!border-[#0B1F4D] max-lg:!bg-[#0B1F4D] max-lg:!text-white dark:!border-th-brand dark:!bg-th-brand"
+          : "max-lg:!border-th-line max-lg:!bg-th-surface max-lg:!text-th-ink"
       )}
     >
       <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70", !active && dotTone)} />
@@ -189,37 +189,37 @@ function MobileAttentionGroup({
   if (items.length === 0) return null;
   const danger = tone === "danger";
   return (
-    <div className="border-t border-[#E5EAF2]">
+    <div className="border-t border-th-line">
       <div className="px-4 pt-3">
-        <p className="flex items-center gap-2 text-sm font-semibold text-[#0F172A]">
+        <p className="flex items-center gap-2 text-sm font-semibold text-th-ink">
           <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", danger ? "bg-[#DC2626]" : "bg-[#F59E0B]")} />
           {title} <span className="tabular-nums">({items.length})</span>
         </p>
-        <p className="ps-4 text-xs text-[#64748B]">{hint}</p>
+        <p className="ps-4 text-xs text-th-muted">{hint}</p>
       </div>
-      <ul className="divide-y divide-[#E5EAF2]">
+      <ul className="divide-y divide-th-line">
         {items.map((item) => {
           const started = new Date(item.startDate).getTime() <= now.getTime();
           return (
             <li key={item.reservationId}>
               <div className={cn("border-l-[3px] px-4 py-3", danger ? "border-[#DC2626]" : "border-[#F59E0B]")}>
                 <div className="flex items-center justify-between gap-3">
-                  <p className="min-w-0 truncate font-semibold text-[#0F172A]">{clientName(item.client)}</p>
+                  <p className="min-w-0 truncate font-semibold text-th-ink">{clientName(item.client)}</p>
                   <button
                     type="button"
                     onClick={() => onDeclare(item.reservationId)}
-                    className="inline-flex h-9 shrink-0 items-center rounded-full bg-[#2563EB] px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60"
+                    className="inline-flex h-9 shrink-0 items-center rounded-full bg-th-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
                   >
                     {ar ? "تصريح" : "Déclarer"}
                   </button>
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide text-[#475569]">
+                  <span className="rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide text-th-muted">
                     {plateLabel(item.vehicle)}
                   </span>
-                  <span className="text-xs text-[#94A3B8]">{item.reference}</span>
+                  <span className="text-xs text-th-faint">{item.reference}</span>
                 </div>
-                <p className="mt-1 text-xs text-[#64748B]">
+                <p className="mt-1 text-xs text-th-muted">
                   {ar ? "البداية" : "Début"} {shortDateTime(item.startDate)}
                   {started ? ` · ${ar ? "جارية منذ" : "en cours depuis"} ${daysSince(item.startDate, now)} j` : ""}
                 </p>
@@ -255,13 +255,13 @@ function MobileAttentionPanel({
   return (
     <section
       aria-labelledby="tasrih-attention-title"
-      className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white lg:hidden"
+      className="overflow-hidden rounded-2xl border border-th-line bg-th-surface lg:hidden"
     >
       <div className="flex items-center gap-2 ps-4 pe-2">
-        <h3 id="tasrih-attention-title" className="flex min-w-0 items-center gap-2 py-3 text-sm font-semibold text-[#0F172A]">
+        <h3 id="tasrih-attention-title" className="flex min-w-0 items-center gap-2 py-3 text-sm font-semibold text-th-ink">
           <AppIcon name="warning" tone="warning" size="sm" />
           <span className="truncate">{ar ? "يتطلب انتباهكم" : "Nécessite votre attention"}</span>
-          <span className="rounded-full bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tabular-nums text-[#475569]">
+          <span className="rounded-full bg-th-hover px-2 py-0.5 text-xs font-semibold tabular-nums text-th-muted">
             {count}
           </span>
         </h3>
@@ -271,17 +271,17 @@ function MobileAttentionPanel({
           aria-controls="tasrih-attention-rule"
           aria-label={ar ? "قاعدة الاحتساب" : "Règle de calcul"}
           onClick={() => setRuleOpen((v) => !v)}
-          className="ms-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#64748B] transition-colors hover:bg-[#F6F8FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]/60"
+          className="ms-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-th-muted transition-colors hover:bg-th-app focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
         >
           <AppIcon name="info" size="sm" />
         </button>
       </div>
-      <p id="tasrih-attention-rule" hidden={!ruleOpen} className="px-4 pb-3 text-xs text-[#64748B]">
+      <p id="tasrih-attention-rule" hidden={!ruleOpen} className="px-4 pb-3 text-xs text-th-muted">
         {ar
           ? `حجوزات جارية أو تبدأ خلال ${windowHours} ساعة بدون تصريح نشط (المدة قابلة للضبط).`
           : `Locations en cours ou qui commencent dans les ${windowHours} h sans déclaration Active (délai paramétrable).`}
       </p>
-      {count === 0 && <p className="border-t border-[#E5EAF2] px-4 py-3 text-sm text-[#64748B]">{ar ? "لا شيء" : "Rien à signaler."}</p>}
+      {count === 0 && <p className="border-t border-th-line px-4 py-3 text-sm text-th-muted">{ar ? "لا شيء" : "Rien à signaler."}</p>}
       <MobileAttentionGroup
         title={ar ? "جارية بالفعل" : "Déjà en cours"}
         hint={ar ? "المركبة تسير بدون تصريح نشط" : "Le véhicule roule sans déclaration Active"}
@@ -559,7 +559,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
       <FilterBar contentClassName="block" className="max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 max-lg:start-4" />
-          <Input className="ps-9 max-lg:h-11 max-lg:rounded-xl max-lg:border max-lg:border-[#E5EAF2] max-lg:bg-white max-lg:px-4 max-lg:ps-10 max-lg:text-[#0F172A] max-lg:hover:bg-white" placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input className="ps-9 max-lg:h-11 max-lg:rounded-xl max-lg:border max-lg:border-th-line max-lg:bg-th-surface max-lg:px-4 max-lg:ps-10 max-lg:text-th-ink max-lg:hover:bg-th-surface" placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       </FilterBar>
 
@@ -656,25 +656,25 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
           </Card>
 
           {/* Mobile : UNE carte, lignes séparées (toute la ligne est tappable) */}
-          <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white lg:hidden">
-            <ul className="divide-y divide-[#E5EAF2]">
+          <div className="overflow-hidden rounded-2xl border border-th-line bg-th-surface lg:hidden">
+            <ul className="divide-y divide-th-line">
               {items.map((d) => (
                 <li key={d.id}>
                   <button
                     type="button"
                     className={cn(
-                      "flex w-full flex-col gap-1.5 px-4 py-3 text-start transition-colors hover:bg-[#F6F8FB] active:bg-[#F1F5F9]",
+                      "flex w-full flex-col gap-1.5 px-4 py-3 text-start transition-colors hover:bg-th-app active:bg-th-hover",
                       d.reservation ? "cursor-pointer" : "cursor-default"
                     )}
                     onClick={() => d.reservation && setOpenReservation(d.reservation.id)}
                   >
                     <span className="flex items-center justify-between gap-3">
-                      <span className="min-w-0 truncate font-semibold text-[#0F172A]">{clientName(d.client)}</span>
+                      <span className="min-w-0 truncate font-semibold text-th-ink">{clientName(d.client)}</span>
                       <span
                         className={cn(
                           "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
                           d.status === "A_DECLARER"
-                            ? "bg-blue-50 text-[#2563EB]"
+                            ? "bg-th-brand-soft text-th-brand-text"
                             : PRE_DECLARATION_STATUS_COLORS[d.status]
                         )}
                       >
@@ -682,12 +682,12 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
                       </span>
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide text-[#475569]">
+                      <span className="rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide text-th-muted">
                         {plateLabel(d.vehicle)}
                       </span>
-                      <span className="text-xs text-[#94A3B8]">{d.reservation?.reference || "—"}</span>
+                      <span className="text-xs text-th-faint">{d.reservation?.reference || "—"}</span>
                     </span>
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#64748B]">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-th-muted">
                       <span>
                         {formatDate(d.periodStart)} → {formatDate(d.periodEnd)}
                       </span>

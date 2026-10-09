@@ -95,7 +95,7 @@ export function UserAvatar({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-ink font-bold uppercase text-primary-foreground",
+        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-th-ink font-bold uppercase text-th-surface",
         className,
       )}
       style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
@@ -163,7 +163,7 @@ export function LogoutButton({
       disabled={busy}
       className={cn(
         // Bouton neutre assorti au fond sombre de la barre latérale.
-        "w-full justify-center gap-2 bg-white/10 text-white/85 hover:bg-white/15 hover:text-white",
+        "w-full justify-center gap-2 bg-th-surface/10 text-white/85 hover:bg-th-surface/15 hover:text-white",
         className,
       )}
     >
