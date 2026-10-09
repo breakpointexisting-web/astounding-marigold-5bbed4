@@ -2935,6 +2935,9 @@ html[lang="ar"] body * {
    ============================================================ */
 :root {
   color-scheme: light;
+  /* Hauteur réelle de la barre du haut mobile (AppHeader : safe-area + h-14).
+     Source unique : les barres collées des vues (Flotte…) s'y calent. */
+  --app-header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
   --th-app: #F2F5FA;
   --th-surface: #FFFFFF;
   --th-raised: #FFFFFF;

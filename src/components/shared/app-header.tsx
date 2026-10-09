@@ -180,6 +180,7 @@ export function AppHeader({
   loading = false,
   className,
   subtitleClassName,
+  mobileBarClassName,
 }: {
   /** Titre de la page (h1 unique — jamais doublé par la barre). */
   title: React.ReactNode;
@@ -201,6 +202,9 @@ export function AppHeader({
   className?: string;
   /** Surcharge du sous-titre mobile (ex. `line-clamp-2`) — défaut : 1 ligne. */
   subtitleClassName?: string;
+  /** Surcharge de la barre du haut mobile (ex. plein bord quand le conteneur
+      n'est pas le padding de `main`). Défaut : aucune surcharge. */
+  mobileBarClassName?: string;
 }) {
   const { t } = useI18n();
   const chrome = React.useContext(AppHeaderChromeContext);
@@ -241,6 +245,7 @@ export function AppHeader({
             "sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]",
             HEADER_TOKENS.barBg,
             HEADER_TOKENS.bleedBar,
+            mobileBarClassName,
           )}
         >
           <div
