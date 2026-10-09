@@ -201,7 +201,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const canPay = role === "admin" || role === "comptable";
 
   const headerSubtitle = "Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements";
-  const headerActions = canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
+  const headerActions = canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
 
   return (
     <PageShell

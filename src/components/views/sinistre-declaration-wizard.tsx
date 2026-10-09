@@ -437,7 +437,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                   className={cn(
                     "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start transition-colors bg-surface-card",
                     actif
-                      ? "bg-brand/5"
+                      ? "bg-th-brand/5"
                       : fait
                         ? "bg-success/5"
                         : "hover:bg-surface-card-hover"

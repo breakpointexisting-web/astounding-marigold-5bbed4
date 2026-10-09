@@ -237,7 +237,7 @@ export function ContractSignDialog({
               size="sm"
               onClick={handleRemoveClient}
               disabled={saving}
-              className="mt-2 gap-1.5 text-xs text-brand hover:bg-brand-soft"
+              className="mt-2 gap-1.5 text-xs text-th-brand-text hover:bg-brand-soft"
             >
               <AppIcon name="delete" size="sm" /> Supprimer la signature client
             </Button>
@@ -266,7 +266,7 @@ export function ContractSignDialog({
               size="sm"
               onClick={handleRemoveOwner}
               disabled={saving}
-              className="mt-2 gap-1.5 text-xs text-brand hover:bg-brand-soft"
+              className="mt-2 gap-1.5 text-xs text-th-brand-text hover:bg-brand-soft"
             >
               <AppIcon name="delete" size="sm" /> Supprimer la signature propriétaire
             </Button>

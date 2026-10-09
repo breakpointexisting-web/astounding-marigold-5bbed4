@@ -2809,63 +2809,64 @@ html[lang="ar"] body * {
 /* BLUE NAVY DESIGN SYSTEM — Ahmed Red Cars
    This layer intentionally supersedes the former warm stone palette. */
 :root {
-  --paper: #F8FAFC;
+  --paper: #F9F8F6;
   --paper-raised: #FFFFFF;
-  --paper-deep: #F8FAFC;
-  --surface-canvas: #F8FAFC;
+  --paper-deep: #F5F5F4;
+  --surface-canvas: #F9F8F6;
   --surface-sheet: #FFFFFF;
   --surface-card: #FFFFFF;
-  --surface-card-hover: #EFF6FF;
-  --surface-field: #F8FAFC;
-  --separator: #E2E8F0;
-  --border: #E2E8F0;
-  --form-border: #E2E8F0;
-  --neutral-400: #94A3B8;
-  --neutral-500: #94A3B8;
-  --neutral-600: #64748B;
-  --neutral-700: #64748B;
-  --neutral-800: #0F172A;
-  --neutral-900: #0F172A;
-  --ink: #0F172A;
-  --ink-soft: #0F172A;
-  --ink-mute: #64748B;
-  --text-title: #0F172A;
-  --text-subtitle: #64748B;
-  --text-body: #0F172A;
-  --text-faint: #64748B;
-  --text-disabled: #94A3B8;
-  --brand: #1E3A8A;
-  --brand-solid: #2563EB;
-  --brand-solid-hover: #1E3A8A;
-  --brand-solid-active: #1E3A8A;
+  --surface-card-hover: #EFEEEA;
+  --surface-field: #F5F5F4;
+  --separator: #E7E5E4;
+  --border: #E7E5E4;
+  --form-border: #D6D3D1;
+  --neutral-400: #D6D3D1;
+  --neutral-500: #A8A29E;
+  --neutral-600: #78716C;
+  --neutral-700: #57534E;
+  --neutral-800: #44403C;
+  --neutral-900: #1C1917;
+  --ink: #1C1917;
+  --ink-soft: #44403C;
+  --ink-mute: #78716C;
+  --text-title: #1C1917;
+  --text-subtitle: #78716C;
+  --text-body: #44403C;
+  --text-faint: #78716C;
+  --text-disabled: #A8A29E;
+  --brand: #0F2342;
+  --brand-solid: #0F2342;
+  --brand-solid-hover: #1A365D;
+  --brand-solid-active: #0A1A33;
   --brand-light: #EFF6FF;
-  --brand-hover: #1E3A8A;
-  --brand-active: #1E3A8A;
-  --brand-text: #2563EB;
-  --primary: #2563EB;
+  --brand-hover: #1A365D;
+  --brand-active: #0A1A33;
+  --brand-text: #0F2342;
+  --primary: #0F2342;
   --primary-foreground: #FFFFFF;
-  --background: #F8FAFC;
-  --foreground: #0F172A;
+  --background: #F9F8F6;
+  --foreground: #1C1917;
   --card: #FFFFFF;
-  --card-foreground: #0F172A;
+  --card-foreground: #1C1917;
   --popover: #FFFFFF;
-  --popover-foreground: #0F172A;
-  --muted-foreground: #64748B;
-  --sidebar: #0F172A;
-  --sidebar-foreground: #94A3B8;
-  --sidebar-primary: #1E3A8A;
-  --sidebar-accent: #1E3A8A;
+  --popover-foreground: #1C1917;
+  --muted-foreground: #78716C;
+  --sidebar: #0F2342;
+  --sidebar-foreground: #D6D3D1;
+  --sidebar-primary: #0F2342;
+  --sidebar-accent: #1A365D;
   --sidebar-accent-foreground: #FFFFFF;
-  --sidebar-border: #1E3A8A;
+  --sidebar-border: #1A365D;
 }
 
 /* Make the contract explicit for legacy utility classes still present in views. */
-.text-stone-950, .text-stone-900, .text-stone-800, .text-stone-700, .text-stone-600 { color: #0F172A !important; }
-.text-stone-500, .text-stone-400 { color: #64748B !important; }
-.text-stone-300 { color: #94A3B8 !important; }
-.bg-stone-50, .bg-stone-100, .bg-stone-200 { background-color: #F8FAFC !important; }
-.border-stone-100, .border-stone-200, .border-stone-300, .border-stone-200\/60 { border-color: #E2E8F0 !important; }
-.divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: #E2E8F0 !important; }
+.text-stone-950, .text-stone-900, .text-stone-800, .text-stone-700, .text-stone-600 { color: var(--th-ink) !important; }
+.text-stone-500, .text-stone-400 { color: var(--th-muted) !important; }
+.text-stone-300 { color: var(--th-faint) !important; }
+.bg-stone-50 { background-color: var(--th-app) !important; }
+.bg-stone-100, .bg-stone-200 { background-color: var(--th-hover) !important; }
+.border-stone-100, .border-stone-200, .border-stone-300, .border-stone-200\/60 { border-color: var(--th-line) !important; }
+.divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--th-line) !important; }
 
 /* Sidebar — bleu marine net bg-gradient-to-b from-[#0B1F4D] to-[#0A1633], bordure border-white/10 */
 .app-sidebar { background: linear-gradient(to bottom, #0B1F4D, #0A1633) !important; border-color: rgba(255,255,255,0.1) !important; }
@@ -2877,23 +2878,23 @@ html[lang="ar"] body * {
 .app-sidebar .text-brand { color: #FFFFFF !important; }
 
 /* Surface rhythm: cards and tables are white, separated with slate-200. */
-[data-slot="card"], [data-slot="table-container"], table { border-color: #E2E8F0; }
-[data-slot="card"] { background-color: #FFFFFF; box-shadow: 0 1px 3px rgb(15 23 42 / 0.06); }
-[data-slot="card-title"], h1, h2, h3, h4 { color: #0F172A; font-weight: 700; }
-[data-slot="card-description"], .text-muted-foreground { color: #64748B; }
+[data-slot="card"], [data-slot="table-container"], table { border-color: var(--th-line); }
+[data-slot="card"] { background-color: var(--th-surface); box-shadow: 0 1px 3px rgb(15 23 42 / 0.06); }
+[data-slot="card-title"], h1, h2, h3, h4 { color: var(--th-ink); font-weight: 700; }
+[data-slot="card-description"], .text-muted-foreground { color: var(--th-muted); }
 
 /* Required reservation states. */
-.bg-blue-50, .bg-info-bg { background-color: #EFF6FF !important; }
-.text-blue-800, .text-blue-700, .text-info-text { color: #1D4ED8 !important; }
-.bg-stone-100.text-stone-600, .bg-stone-100.text-stone-700 { background-color: #F1F5F9 !important; color: #64748B !important; }
+.bg-blue-50, .bg-info-bg { background-color: var(--th-brand-soft) !important; }
+.text-blue-800, .text-blue-700, .text-info-text { color: var(--th-info) !important; }
+.bg-stone-100.text-stone-600, .bg-stone-100.text-stone-700 { background-color: var(--th-hover) !important; color: var(--th-muted) !important; }
 
 /* Main CTA: blue-600 with white text. */
-[data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: #2563EB !important; color: #FFFFFF !important; }
+[data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: var(--th-brand) !important; color: #FFFFFF !important; }
 
 /* Keep titles and key numbers dark even when older view classes are specific. */
-.font-bold.text-stone-900, .font-bold.text-stone-950, .font-extrabold, .h-data-1, .h-data-2 { color: #0F172A; }
-.text-text-subtitle, .h-meta { color: #64748B; }
-.text-text-disabled { color: #94A3B8; }
+.font-bold.text-stone-900, .font-bold.text-stone-950, .font-extrabold, .h-data-1, .h-data-2 { color: var(--th-ink); }
+.text-text-subtitle, .h-meta { color: var(--th-muted); }
+.text-text-disabled { color: var(--th-faint); }
 
 
 /* ============================================================
@@ -2909,26 +2910,26 @@ html[lang="ar"] body * {
    ============================================================ */
 :root {
   color-scheme: light;
-  --th-app: #F6F8FB;
+  --th-app: #F9F8F6;
   --th-surface: #FFFFFF;
   --th-raised: #FFFFFF;
-  --th-hover: #F1F5F9;
-  --th-line: #E5EAF2;
-  --th-line-strong: #CBD5E1;
-  --th-ink: #0F172A;
-  --th-muted: #64748B;
-  --th-faint: #94A3B8;
-  --th-brand: #2563EB;
-  --th-brand-text: #2563EB;
+  --th-hover: #EFEEEA;
+  --th-line: #E7E5E4;
+  --th-line-strong: #D6D3D1;
+  --th-ink: #1C1917;
+  --th-muted: #78716C;
+  --th-faint: #A8A29E;
+  --th-brand: #0F2342;
+  --th-brand-text: #0F2342;
   --th-brand-soft: #EFF6FF;
-  --th-success: #047857;
-  --th-success-soft: #ECFDF5;
-  --th-warning: #B45309;
-  --th-warning-soft: #FFFBEB;
-  --th-danger: #DC2626;
-  --th-danger-soft: #FEF2F2;
-  --th-info: #2563EB;
-  --th-info-soft: #EFF6FF;
+  --th-success: #0A7D4E;
+  --th-success-soft: #DEF6E7;
+  --th-warning: #8A5A00;
+  --th-warning-soft: #FFF8E1;
+  --th-danger: #C13515;
+  --th-danger-soft: #FDEDEB;
+  --th-info: #1D4ED8;
+  --th-info-soft: #EBF1FE;
 }
 
 .dark {
@@ -3008,4 +3009,64 @@ html[lang="ar"] body * {
 }
 .dark .dashboard-view :is([data-slot="card-description"], .text-muted-foreground, .h-meta, .text-text-subtitle) {
   color: var(--th-muted);
+}
+
+/* ============================================================
+   THÈME SOMBRE — VARIABLES LEGACY ALIGNÉES SUR LES TOKENS `th-*`
+   ------------------------------------------------------------
+   Le bloc « BLUE NAVY » (`:root`, non layeré) est placé APRÈS `.dark` et
+   réécrit en valeurs CLAIRES des variables partagées (fonds, cartes,
+   encres, marque…) : en sombre, ces variables restaient claires, d'où les
+   fonds blancs et les titres invisibles. Ce bloc, placé en dernier, les
+   ramène aux tokens sombres `th-*`. Le clair n'est pas modifié : `:root`
+   garde ses valeurs, et ce bloc ne s'applique qu'avec la classe `.dark`.
+   ============================================================ */
+.dark {
+  --paper: var(--th-app);
+  --paper-raised: var(--th-raised);
+  --paper-deep: var(--th-surface);
+  --surface-canvas: var(--th-app);
+  --surface-sheet: var(--th-raised);
+  --surface-card: var(--th-surface);
+  --surface-card-hover: var(--th-hover);
+  --surface-field: var(--th-raised);
+  --separator: var(--th-line);
+  --border: var(--th-line);
+  --form-border: var(--th-line-strong);
+  --neutral-400: var(--th-faint);
+  --neutral-500: var(--th-faint);
+  --neutral-600: var(--th-muted);
+  --neutral-700: var(--th-muted);
+  --neutral-800: var(--th-ink);
+  --neutral-900: var(--th-ink);
+  --ink: var(--th-ink);
+  --ink-soft: var(--th-ink);
+  --ink-mute: var(--th-muted);
+  --text-title: var(--th-ink);
+  --text-subtitle: var(--th-muted);
+  --text-body: var(--th-ink);
+  --text-faint: var(--th-muted);
+  --text-disabled: var(--th-faint);
+  --brand: var(--th-brand-text);
+  --brand-solid: var(--th-brand);
+  --brand-solid-hover: var(--th-brand);
+  --brand-solid-active: var(--th-brand);
+  --brand-light: var(--th-brand-soft);
+  --brand-hover: var(--th-brand-text);
+  --brand-active: var(--th-brand-text);
+  --brand-text: var(--th-brand-text);
+  --primary: var(--th-brand);
+  --background: var(--th-app);
+  --foreground: var(--th-ink);
+  --card: var(--th-surface);
+  --card-foreground: var(--th-ink);
+  --popover: var(--th-raised);
+  --popover-foreground: var(--th-ink);
+  --muted-foreground: var(--th-muted);
+}
+
+/* Cartes et tableaux : pas d'ombre en sombre (la profondeur vient de la luminosité). */
+.dark [data-slot="card"],
+.dark [data-slot="table-container"] {
+  box-shadow: none;
 }

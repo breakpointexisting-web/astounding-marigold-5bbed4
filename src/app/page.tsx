@@ -266,7 +266,7 @@ export default function Home() {
     // Même recherche globale que sur desktop ; pose claire pour la
     // lisibilité du champ, au-dessus de la barre.
     overlay: mobileSearchOpen ? (
-      <div className="absolute inset-x-0 top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center gap-2 bg-white/95 px-3 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md lg:hidden">
+      <div className="absolute inset-x-0 top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center gap-2 bg-th-surface/95 px-3 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md lg:hidden">
         <GlobalSearch
           autoFocus
           onSelect={handleSearchSelect}
@@ -291,7 +291,7 @@ export default function Home() {
        référence : tout le reste s'y définit par palier de ton.
        #F9F8F6 = blanc cassé CHAUD (stone-50 étendu, alias `--paper`) —
        jamais un gris bleuté. */
-    <div className="app-shell flex h-dvh overflow-hidden bg-background dark:bg-surface-canvas">
+    <div className="app-shell flex h-dvh overflow-hidden">
       {/* Sidebar mobile overlay */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -330,7 +330,7 @@ export default function Home() {
           sidebarCollapsed ? "lg:justify-center lg:px-0" : "lg:px-3"
         )}>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-white/10 border border-white/10">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-th-surface/10 border border-white/10">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div className={cn(sidebarCollapsed && "lg:hidden")}>
@@ -343,7 +343,7 @@ export default function Home() {
           <Button
             variant="ghost"
             size="icon"
-            className="ms-auto !text-white/70 hover:!text-white hover:!bg-white/10 lg:hidden"
+            className="ms-auto !text-white/70 hover:!text-white hover:!bg-th-surface/10 lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <AppIcon name="close" size="sm" />
@@ -357,7 +357,7 @@ export default function Home() {
             NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
             return groups.map((group) => (
               <div key={group} className="mb-2 last:mb-0">
-                <p className={cn("drawer-label px-2 pb-1 pt-1 !text-[#94A3B8] dark:!text-th-faint uppercase tracking-wider", sidebarCollapsed && "lg:hidden")}>{t(group)}</p>
+                <p className={cn("drawer-label px-2 pb-1 pt-1 !text-th-faint dark:!text-th-faint uppercase tracking-wider", sidebarCollapsed && "lg:hidden")}>{t(group)}</p>
                 <div className="flex flex-col gap-1">
                 {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
                   const isActive = effectiveTab === item.id;
@@ -373,8 +373,8 @@ export default function Home() {
                         sidebarCollapsed && "lg:justify-center lg:px-0 lg:border-s-0",
                         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F4D] dark:focus-visible:ring-offset-[#080D18]",
                         isActive
-                          ? "border-[#2563EB] bg-[#2563EB] font-semibold !text-white shadow-sm"
-                          : "border-transparent font-medium !text-white/85 dark:!text-th-ink/85 hover:!bg-white/10 hover:!text-white"
+                          ? "border-th-brand-text bg-th-brand font-semibold !text-white shadow-sm dark:shadow-none"
+                          : "border-transparent font-medium !text-white/85 dark:!text-th-ink/85 hover:!bg-th-surface/10 hover:!text-white"
                       )}
                     >
                       <AppIcon
@@ -393,7 +393,7 @@ export default function Home() {
                           // compteurs (infractions) restent au navy de marque.
                           item.id === "maintenance"
                             ? "animate-pulse rounded-full bg-[#D90429] px-1.5 py-0.5 text-xs font-bold tabular-nums text-white motion-reduce:animate-none"
-                            : "rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
+                            : "rounded-full bg-th-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
                           sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px"
                         )}>{badge}</span>
                       )}
@@ -421,21 +421,21 @@ export default function Home() {
             vivent dans le drawer ; l'en-tête mobile ne garde que
             menu · titre · cloche · avatar). */}
         <div className="mt-2 px-4 py-3 lg:hidden" aria-label={t("header.preferences")}>
-          <p className="drawer-label px-0 pb-2 !text-[#94A3B8] dark:!text-th-faint uppercase tracking-wider">{t("header.preferences")}</p>
+          <p className="drawer-label px-0 pb-2 !text-th-faint dark:!text-th-faint uppercase tracking-wider">{t("header.preferences")}</p>
           <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium !text-white/85 dark:!text-th-ink/85 transition-colors hover:!bg-white/10 hover:!text-white"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium !text-white/85 dark:!text-th-ink/85 transition-colors hover:!bg-th-surface/10 hover:!text-white"
             >
               <AppIcon name="language" size="md" tone="current" className="shrink-0 !text-white/85 dark:!text-th-ink/85" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
-              <span className="rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-[#0B1F4D] dark:bg-th-raised dark:text-th-ink">
+              <span className="rounded-full bg-th-surface px-2 py-0.5 text-[11px] font-semibold text-[#0B1F4D] dark:bg-th-raised dark:text-th-ink">
                 {lang === "fr" ? "AR" : "FR"}
               </span>
             </button>
             <div className="flex h-11 items-center rounded-lg px-1">
-              <ThemeToggle className="!text-white/80 hover:!text-white hover:!bg-white/10" />
+              <ThemeToggle className="!text-white/80 hover:!text-white hover:!bg-th-surface/10" />
             </div>
           </div>
         </div>
@@ -459,7 +459,7 @@ export default function Home() {
         {/* Navbar desktop +, le temps de la migration, barre mobile des
             onglets non migrés.
             Desktop (≥ lg) — barre claire unifiée : 64 px, verre blanc
-            bg-white/80 + flou, filet #E2E8F0, texte #0F172A / #64748B ;
+            bg-th-surface/80 + flou, filet #E2E8F0, texte #0F172A / #64748B ;
             hamburger (replier/déplier) · fil d'ariane + recherche à gauche ·
             notifications + langue + thème + avatar à droite.
             Mobile (< lg) — onglets NON migrés : ancienne barre claire
@@ -471,12 +471,12 @@ export default function Home() {
           className={cn(
             "sticky top-0 z-30 flex shrink-0 items-center gap-2 px-4 py-2",
             // Desktop : verre blanc, filet #E2E8F0, focus bleu #2563EB.
-            "lg:h-16 lg:border-b lg:border-[#E2E8F0] lg:bg-white/80 lg:bg-none lg:shadow-none lg:backdrop-blur-md lg:focus-visible:ring-2 lg:focus-visible:ring-[#2563EB] dark:lg:border-surface-card-hover dark:lg:bg-surface-sheet/80",
+            "lg:h-16 lg:border-b lg:border-th-line lg:bg-th-surface/80 lg:bg-none lg:shadow-none lg:backdrop-blur-md lg:focus-visible:ring-2 lg:focus-visible:ring-th-brand-text dark:lg:border-surface-card-hover dark:lg:bg-surface-sheet/80",
             headerMigrated
               ? // Migré : la barre mobile vit dans AppHeader (la vue).
                 "max-lg:hidden"
               : // Non migré : ancienne barre mobile claire, inchangée.
-                "h-[52px] border-b border-[#E2E8F0] bg-gradient-to-r from-[#EFF6FF] via-[#F8FAFC] to-white shadow-sm backdrop-blur-sm dark:border-surface-card-hover dark:from-surface-sheet dark:via-surface-sheet dark:to-surface-sheet",
+                "h-[52px] border-b border-th-line bg-gradient-to-r from-th-brand-soft via-th-app to-th-surface shadow-sm dark:shadow-none backdrop-blur-sm dark:border-surface-card-hover dark:from-surface-sheet dark:via-surface-sheet dark:to-surface-sheet",
           )}
         >
           <Button
@@ -556,7 +556,7 @@ export default function Home() {
           {/* Champ de recherche mobile — remplace la barre à l'ouverture.
               Même recherche globale que sur desktop. */}
           {mobileSearchOpen && (
-            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-white/80 px-3 backdrop-blur-md sm:hidden">
+            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-th-surface/80 px-3 backdrop-blur-md sm:hidden">
               <GlobalSearch
                 autoFocus
                 onSelect={handleSearchSelect}
@@ -581,7 +581,7 @@ export default function Home() {
             Sur mobile, le bas dégage la barre de navigation inférieure. */}
         <main
           className={cn(
-            "min-h-0 min-w-0 flex-1 overflow-auto bg-background p-3 pb-28 lg:pb-3",
+            "min-h-0 min-w-0 flex-1 overflow-auto p-3 pb-28 lg:pb-3",
             // Onglets migrés : la barre de AppHeader est `sticky top-0`
             // et doit toucher le bord haut de la zone de défilement. Comme un
             // `sticky` est borné par son bloc conteneur, une marge négative
@@ -600,7 +600,7 @@ export default function Home() {
               effectiveTab === "maintenance" ||
               effectiveTab === "clients" ||
               effectiveTab === "sinistres") &&
-              "max-lg:bg-[#F6F8FB]",
+              "max-lg:bg-th-app",
           )}
         >
           <AnimatePresence mode="wait">
@@ -629,7 +629,7 @@ export default function Home() {
         </main>
 
         {/* Pied de page minimal — 24 px, une ligne centrée. */}
-        <footer className="hidden shrink-0 bg-[#F9F8F6] py-1 text-center text-[10px] leading-4 text-stone-400 dark:bg-surface-canvas lg:block">
+        <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-th-muted lg:block">
           AHMED RED CARS · {t("nav.tva")}
         </footer>
       </div>
@@ -639,7 +639,7 @@ export default function Home() {
           Barre claire, éléments neutres ; seul l'élément actif passe au
           navy de marque. Le « + » central reste le point de marque de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
-      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-stone-200/60 bg-white/90 backdrop-blur-md dark:!border-th-line dark:bg-th-surface/95 lg:hidden">
+      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-th-line/60 bg-th-surface/90 backdrop-blur-md dark:!border-th-line dark:bg-th-surface/95 lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}
@@ -668,7 +668,7 @@ export default function Home() {
             aria-label={t("quickadd.trigger")}
             aria-haspopup="dialog"
             aria-expanded={quickAddOpen}
-            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-brand text-brand-foreground transition-colors hover:bg-brand-hover dark:bg-th-brand dark:text-white dark:hover:bg-th-brand"
+            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-th-brand text-brand-foreground transition-colors hover:bg-brand-hover dark:bg-th-brand dark:text-white dark:hover:bg-th-brand"
           >
             <AppIcon
               name="add"
@@ -731,29 +731,29 @@ export default function Home() {
             animate={{ y: 0 }}
             exit={{ y: "100%" }}
             transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-x-0 bottom-0 z-[61] rounded-t-3xl bg-white p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl dark:bg-th-raised dark:shadow-none lg:hidden"
+            className="fixed inset-x-0 bottom-0 z-[61] rounded-t-3xl bg-th-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl dark:bg-th-raised dark:shadow-none lg:hidden"
           >
             {/* Poignée de préhension — slate-300 écrit en hexadécimal :
                 le projet interdit les utilitaires froids `*-slate-*`
                 (tests/color-system.test.ts) mais utilise déjà ces mêmes
                 valeurs en notation arbitraire (#E2E8F0, #64748B…). */}
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-[#CBD5E1] dark:bg-th-line-strong" aria-hidden="true" />
+            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-th-line-strong dark:bg-th-line-strong" aria-hidden="true" />
 
-            <h2 className="text-lg font-bold text-[#0F172A] dark:!text-th-ink">{t("quickadd.title")}</h2>
+            <h2 className="text-lg font-bold text-th-ink dark:!text-th-ink">{t("quickadd.title")}</h2>
 
             <div className="mt-4 flex flex-col gap-3">
               {perms?.canView.includes("reservations") && (
                 <button
                   type="button"
                   onClick={openReservationForm}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-[#E2E8F0] p-4 text-start transition-colors hover:bg-[#EFF6FF] active:bg-[#EFF6FF] dark:border-th-line dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-th-line p-4 text-start transition-colors hover:bg-th-brand-soft active:bg-th-brand-soft dark:border-th-line dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
                 >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] dark:bg-th-brand-soft dark:text-th-brand-text">
+                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-th-brand-soft text-th-brand-text dark:bg-th-brand-soft dark:text-th-brand-text">
                     <AppIcon name="calendar-add" size="lg" tone="current" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-[#0F172A] dark:text-th-ink">{t("quickadd.reservation.title")}</span>
-                    <span className="block text-sm text-[#64748B] dark:text-th-muted">{t("quickadd.reservation.subtitle")}</span>
+                    <span className="block font-semibold text-th-ink dark:text-th-ink">{t("quickadd.reservation.title")}</span>
+                    <span className="block text-sm text-th-muted dark:text-th-muted">{t("quickadd.reservation.subtitle")}</span>
                   </span>
                   <AppIcon name="chevron-right" size="md" tone="neutral" className="shrink-0 rtl:rotate-180" />
                 </button>
@@ -762,18 +762,18 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={openVehicleForm}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-[#E2E8F0] p-4 text-start transition-colors hover:bg-[#EFF6FF] active:bg-[#EFF6FF] dark:border-th-line dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
+                  className="flex w-full items-center gap-3 rounded-2xl border border-th-line p-4 text-start transition-colors hover:bg-th-brand-soft active:bg-th-brand-soft dark:border-th-line dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
                 >
-                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] dark:bg-th-brand-soft dark:text-th-brand-text">
+                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-th-brand-soft text-th-brand-text dark:bg-th-brand-soft dark:text-th-brand-text">
                     <AppIcon name="fleet" size="lg" tone="current" />
                     {/* Le « + » qui transforme la voiture en « ajouter un véhicule » */}
-                    <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2563EB] text-white ring-2 ring-white dark:ring-th-raised">
+                    <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-th-brand text-white ring-2 ring-th-surface dark:ring-th-raised">
                       <AppIcon name="add" size="sm" tone="current" style={{ width: 12, height: 12 }} />
                     </span>
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-[#0F172A] dark:text-th-ink">{t("quickadd.vehicle.title")}</span>
-                    <span className="block text-sm text-[#64748B] dark:text-th-muted">{t("quickadd.vehicle.subtitle")}</span>
+                    <span className="block font-semibold text-th-ink dark:text-th-ink">{t("quickadd.vehicle.title")}</span>
+                    <span className="block text-sm text-th-muted dark:text-th-muted">{t("quickadd.vehicle.subtitle")}</span>
                   </span>
                   <AppIcon name="chevron-right" size="md" tone="neutral" className="shrink-0 rtl:rotate-180" />
                 </button>

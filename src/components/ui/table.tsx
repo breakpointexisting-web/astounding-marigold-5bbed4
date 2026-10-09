@@ -32,7 +32,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
         "[&_tr]:bg-surface-card [&_tr:hover]:bg-surface-card",
         // Grille interne : un filet stone-100 (le plus doux de l'échelle)
         // sous la bande de libellés — jamais de gris froid.
-        "[&_tr]:border-b [&_tr]:border-stone-100 dark:[&_tr]:border-surface-card-hover",
+        "[&_tr]:border-b [&_tr]:border-th-line dark:[&_tr]:border-surface-card-hover",
         className
       )}
       {...props}
@@ -79,7 +79,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       className={cn(
         // Libellé de colonne : stone-400, 11 px, majuscules, interlettrage
         // large — le repère discret du design system (identique partout).
-        "text-stone-400 h-9 px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "text-th-muted h-9 px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}
@@ -107,7 +107,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-sm text-stone-500 dark:text-text-faint", className)}
+      className={cn("mt-4 text-sm text-th-muted dark:text-text-faint", className)}
       {...props}
     />
   )

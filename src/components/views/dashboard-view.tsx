@@ -124,7 +124,7 @@ function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; da
       <span
         className={cn(
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg lg:hidden",
-          danger ? "bg-[#FEF2F2] text-[#DC2626] dark:bg-th-danger-soft dark:text-th-danger" : "bg-[#FFFBEB] text-[#B45309] dark:bg-th-warning-soft dark:text-th-warning",
+          danger ? "bg-th-danger-soft text-th-danger dark:bg-th-danger-soft dark:text-th-danger" : "bg-th-warning-soft text-th-warning dark:bg-th-warning-soft dark:text-th-warning",
         )}
         aria-hidden="true"
       >
@@ -165,9 +165,9 @@ const RETURN_STATE_STYLE: Record<
   ReturnState,
   { rail: string; badge: string; icon: AppIconName; iconColor: string }
 > = {
-  late: { rail: "lg:border-s-[#DC2626]", badge: "bg-[#FEF2F2] text-[#DC2626] dark:bg-th-danger-soft dark:text-th-danger", icon: "warning", iconColor: "#DC2626" },
-  today: { rail: "lg:border-s-[#F59E0B]", badge: "bg-[#FFFBEB] text-[#B45309] dark:bg-th-warning-soft dark:text-th-warning", icon: "clock", iconColor: "#F59E0B" },
-  ok: { rail: "lg:border-s-[#16A34A]", badge: "bg-[#F0FDF4] text-[#16A34A] dark:bg-th-success-soft dark:text-th-success", icon: "success", iconColor: "#16A34A" },
+  late: { rail: "lg:border-s-th-danger", badge: "bg-th-danger-soft text-th-danger dark:bg-th-danger-soft dark:text-th-danger", icon: "warning", iconColor: "var(--th-danger)" },
+  today: { rail: "lg:border-s-th-warning", badge: "bg-th-warning-soft text-th-warning dark:bg-th-warning-soft dark:text-th-warning", icon: "clock", iconColor: "var(--th-warning)" },
+  ok: { rail: "lg:border-s-th-success", badge: "bg-th-success-soft text-th-success dark:bg-th-success-soft dark:text-th-success", icon: "success", iconColor: "var(--th-success)" },
 };
 
 /** Pastille de plaque — police principale (jamais mono), chiffres
@@ -175,7 +175,7 @@ const RETURN_STATE_STYLE: Record<
     utilitaires froids `*-slate-*` sont interdits par
     tests/color-system.test.ts. */
 const PLATE_CHIP_CLASS =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-[#475569] dark:bg-white/10 dark:text-th-muted";
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-th-muted dark:bg-th-surface/10 dark:text-th-muted";
 
 function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental; onOpen?: () => void; isFirst?: boolean }) {
   const endMs = new Date(rental.endDate).getTime();
@@ -209,10 +209,10 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
         /* Mobile : ligne plate dans la carte — filet #E5EAF2 entre les
            lignes (pas sur la première). */
         "group relative flex items-center gap-3 py-3",
-        !isFirst && "max-lg:border-t max-lg:border-[#E5EAF2] dark:max-lg:border-th-line",
+        !isFirst && "max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line",
         /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E2E8F0
            + liseré 4 px + ombre de contact. */
-        "lg:rounded-[16px] lg:border lg:border-[#E2E8F0] lg:border-s-[4px] lg:bg-white lg:p-4 lg:shadow-sm lg:transition lg:hover:shadow-md dark:lg:border-t-th-line dark:lg:border-b-th-line dark:lg:border-e-th-line dark:lg:bg-th-raised dark:lg:shadow-none dark:lg:hover:shadow-none",
+        "lg:rounded-[16px] lg:border lg:border-th-line lg:border-s-[4px] lg:bg-th-surface lg:p-4 lg:shadow-sm dark:lg:shadow-none lg:transition lg:hover:shadow-md dark:lg:hover:shadow-none dark:lg:border-t-th-line dark:lg:border-b-th-line dark:lg:border-e-th-line dark:lg:bg-th-raised dark:lg:shadow-none dark:lg:hover:shadow-none",
         style.rail
       )}
     >
@@ -307,7 +307,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   const heroAction = (
     <Button
       onClick={() => onNavigate?.("reservations")}
-      className="hidden h-10 gap-2 rounded-xl bg-white px-4 font-semibold !text-[#0B1F4D] hover:bg-white/90 active:bg-white/90 lg:inline-flex"
+      className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-[#0B1F4D] dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex"
     >
       <AppIcon name="add" size="sm" />
       Nouvelle réservation
@@ -444,7 +444,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("invoices")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
                   >
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="invoice" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
@@ -462,9 +462,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                       toujours visible sur mobile). */}
                   <button
                     onClick={() => onNavigate?.("maintenance")}
-                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-[#FFFBEB] dark:hover:bg-th-warning-soft"
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-th-warning-soft dark:hover:bg-th-warning-soft"
                   >
-                    <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "#F59E0B" }} />} />
+                    <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "var(--th-warning)" }} />} />
                     <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
                     <AppIcon
                       name="chevron-right"
@@ -479,7 +479,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
                   >
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="warning" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
@@ -492,7 +492,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
                   >
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="clock" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
@@ -505,7 +505,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
                   >
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="reservation" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
@@ -558,7 +558,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <ReturnCard key={rental.id} rental={rental} onOpen={() => onNavigate?.("reservations")} isFirst={index === 0} />
               ))}
               {plannedReturns.length > 3 && (
-                <div className="max-lg:border-t max-lg:border-[#E5EAF2] dark:max-lg:border-th-line">
+                <div className="max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line">
                   <Button
                     variant="ghost"
                     size="sm"
@@ -912,7 +912,7 @@ function MaintenanceHierarchyCard({
           onAction={() => onNavigate?.("maintenance")}
           // Action de maintenance : style secondaire encadré (cf. lignes
           // ci-dessous) — filet #E2E8F0 puis rouge AHMED RED au survol.
-          actionClassName="border border-[#E2E8F0] font-semibold text-[#0F172A] hover:border-[#D90429] hover:bg-transparent hover:text-[#D90429]"
+          actionClassName="border border-th-line font-semibold text-th-ink hover:border-[#D90429] hover:bg-transparent hover:text-[#D90429]"
           tone={buckets.late.length > 0 ? "danger" : "warning"}
         />
       </CardHeader>
@@ -945,7 +945,7 @@ function MaintenanceHierarchyCard({
                           // (Les tailles sont écrites en utilitaires plutôt
                           //  qu'en .h-data-2 / .h-meta : ces classes figent la
                           //  couleur en #0F172A, qui bloquerait le survol.)
-                          className="flex w-full items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-2.5 text-start text-[#0F172A] transition-colors duration-150 hover:border-[#D90429] hover:text-[#D90429]"
+                          className="flex w-full items-center gap-2.5 rounded-xl border border-th-line bg-th-surface px-2.5 py-2.5 text-start text-th-ink transition-colors duration-150 hover:border-[#D90429] hover:text-[#D90429]"
                         >
                           <AppIcon name="maintenance" tone="neutral" size="sm" className="shrink-0" />
                           <span className="min-w-0 flex-1 truncate text-[13px] font-medium">

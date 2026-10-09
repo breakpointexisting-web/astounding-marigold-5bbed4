@@ -68,7 +68,7 @@ export function TasrihView() {
                   href={portalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[#E5EAF2] bg-white px-4 text-sm font-semibold text-[#0F172A] transition-colors hover:bg-[#F6F8FB] active:bg-[#E2E8F0]/60"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-th-line bg-th-surface px-4 text-sm font-semibold text-th-ink transition-colors hover:bg-th-app active:bg-th-line/60"
                 >
                   <AppIcon name="external-link" size="sm" />
                   {ar ? "فتح البوابة" : "Ouvrir le portail"}
@@ -87,14 +87,14 @@ export function TasrihView() {
         {/* Mobile : segmented control pleine largeur (2 options égales, h-11).
             Ordinateur : onglets d'origine, inchangés. */}
         <TabsList
-          className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit max-lg:mx-1 max-lg:grid max-lg:h-11 max-lg:grid-cols-2 max-lg:gap-0 max-lg:rounded-full max-lg:bg-[#F1F5F9] max-lg:p-1"
+          className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit max-lg:mx-1 max-lg:grid max-lg:h-11 max-lg:grid-cols-2 max-lg:gap-0 max-lg:rounded-full max-lg:bg-th-hover max-lg:p-1"
           aria-label={ar ? "أقسام Tasrih-Saeq" : "Sections Tasrih-Saeq"}
         >
           {tabs.map(({ id, label, icon }) => (
             <TabsTrigger
               key={id}
               value={id}
-              className="min-h-8 flex-none max-lg:h-9 max-lg:min-h-9 max-lg:w-full max-lg:rounded-full max-lg:text-[#64748B] max-lg:hover:text-[#64748B] max-lg:data-[state=active]:bg-white max-lg:data-[state=active]:text-[#0F172A] max-lg:data-[state=active]:shadow-sm max-lg:data-[state=active]:hover:bg-white max-lg:data-[state=active]:hover:text-[#0F172A]"
+              className="min-h-8 flex-none max-lg:h-9 max-lg:min-h-9 max-lg:w-full max-lg:rounded-full max-lg:text-th-muted max-lg:hover:text-th-muted max-lg:data-[state=active]:bg-th-surface max-lg:data-[state=active]:text-th-ink max-lg:data-[state=active]:shadow-sm dark:max-lg:data-[state=active]:shadow-none max-lg:data-[state=active]:hover:bg-th-surface max-lg:data-[state=active]:hover:text-th-ink"
             >
               <AppIcon name={icon} size="sm" />
               {label}

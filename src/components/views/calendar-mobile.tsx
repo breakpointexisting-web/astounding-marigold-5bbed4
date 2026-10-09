@@ -167,7 +167,7 @@ export function CalendarMobile({
       <div className="grid grid-cols-2 gap-3">
         <Card className="p-3">
           <p className="h-eyebrow">{tx("Réservations", "الحجوزات")}</p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-[#0F172A]">{stats.total}</p>
+          <p className="mt-1 text-lg font-bold tabular-nums text-th-ink">{stats.total}</p>
         </Card>
         <Card className="p-3">
           <p className="h-eyebrow">{tx("En cours", "جارية")}</p>
@@ -175,7 +175,7 @@ export function CalendarMobile({
         </Card>
         <Card className="p-3">
           <p className="h-eyebrow">{tx("Revenus mois", "مداخيل الشهر")}</p>
-          <p className="mt-1 text-lg font-bold text-[#0F172A]">{formatMAD(stats.revenue)}</p>
+          <p className="mt-1 text-lg font-bold text-th-ink">{formatMAD(stats.revenue)}</p>
         </Card>
         <Card className="p-3">
           <p className="h-eyebrow">{tx("Immobilisés", "متوقفة")}</p>
@@ -184,13 +184,13 @@ export function CalendarMobile({
       </div>
 
       {/* b. Contrôle de vue — Agenda / Véhicules */}
-      <div className="flex items-center gap-1 rounded-full bg-slate-100 p-1" role="group" aria-label={tx("Vue du calendrier", "عرض التقويم")}>
+      <div className="flex items-center gap-1 rounded-full bg-th-hover p-1" role="group" aria-label={tx("Vue du calendrier", "عرض التقويم")}>
         <button
           type="button"
           onClick={() => setTab("agenda")}
           className={cn(
             "min-h-[40px] flex-1 rounded-full text-sm font-semibold transition-colors",
-            tab === "agenda" ? "bg-white text-[#0F172A] shadow-sm" : "text-[#64748B]"
+            tab === "agenda" ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted"
           )}
         >
           {tx("Agenda", "الأجندة")}
@@ -200,7 +200,7 @@ export function CalendarMobile({
           onClick={() => setTab("vehicles")}
           className={cn(
             "min-h-[40px] flex-1 rounded-full text-sm font-semibold transition-colors",
-            tab === "vehicles" ? "bg-white text-[#0F172A] shadow-sm" : "text-[#64748B]"
+            tab === "vehicles" ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted"
           )}
         >
           {tx("Véhicules", "المركبات")}
@@ -215,16 +215,16 @@ export function CalendarMobile({
               type="button"
               aria-label={tx("Semaine précédente", "الأسبوع السابق")}
               onClick={goPrevWeek}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#475569] active:bg-slate-100"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-th-muted active:bg-th-hover"
             >
               <AppIcon name="chevron-left" size="sm" />
             </button>
-            <span className="min-w-0 truncate text-sm font-semibold tabular-nums text-[#0F172A]">{headerLabel}</span>
+            <span className="min-w-0 truncate text-sm font-semibold tabular-nums text-th-ink">{headerLabel}</span>
             <button
               type="button"
               aria-label={tx("Semaine suivante", "الأسبوع التالي")}
               onClick={goNextWeek}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#475569] active:bg-slate-100"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-th-muted active:bg-th-hover"
             >
               <AppIcon name="chevron-right" size="sm" />
             </button>
@@ -233,7 +233,7 @@ export function CalendarMobile({
             <button
               type="button"
               onClick={onToday}
-              className="flex h-11 items-center rounded-full border border-[#E2E8F0] bg-white px-3 text-xs font-semibold text-[#0F172A] active:bg-slate-50"
+              className="flex h-11 items-center rounded-full border border-th-line bg-th-surface px-3 text-xs font-semibold text-th-ink active:bg-th-app"
             >
               {tx("Aujourd'hui", "اليوم")}
             </button>
@@ -241,7 +241,7 @@ export function CalendarMobile({
               type="button"
               aria-label={tx("Ouvrir le calendrier mensuel", "فتح التقويم الشهري")}
               onClick={() => setMonthSheetOpen(true)}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#475569] active:bg-slate-100"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-th-muted active:bg-th-hover"
             >
               <AppIcon name="calendar" size="sm" />
             </button>
@@ -261,17 +261,17 @@ export function CalendarMobile({
                 onClick={() => setSelectedDayAgenda(d)}
                 className={cn(
                   "flex min-h-[56px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-2xl py-1.5 transition-colors",
-                  selected ? "bg-[#2563EB] text-white" : "text-[#0F172A] hover:bg-slate-50",
-                  !selected && todayDot && "ring-2 ring-[#2563EB]"
+                  selected ? "bg-th-brand text-white" : "text-th-ink hover:bg-th-app",
+                  !selected && todayDot && "ring-2 ring-th-brand-text"
                 )}
               >
-                <span className={cn("text-[10px] font-semibold uppercase tracking-wide", selected ? "text-white/80" : "text-[#64748B]")}>
+                <span className={cn("text-[10px] font-semibold uppercase tracking-wide", selected ? "text-white/80" : "text-th-muted")}>
                   {weekdayShortFmt.format(new Date(year, month, d))}
                 </span>
                 <span className="text-sm font-semibold tabular-nums">{d}</span>
                 <span className="flex h-1.5 items-center gap-0.5">
                   {dots.map((dot, i) => (
-                    <span key={i} className={cn("h-1.5 w-1.5 rounded-full", selected ? "bg-white/80" : dot)} />
+                    <span key={i} className={cn("h-1.5 w-1.5 rounded-full", selected ? "bg-th-surface/80" : dot)} />
                   ))}
                 </span>
               </button>
@@ -284,7 +284,7 @@ export function CalendarMobile({
       {tab === "agenda" && (
         <div className="flex flex-col gap-4">
           {noMovement ? (
-            <p className="py-10 text-center text-[#64748B]">{tx("Aucun mouvement ce jour", "لا حركة في هذا اليوم")}</p>
+            <p className="py-10 text-center text-th-muted">{tx("Aucun mouvement ce jour", "لا حركة في هذا اليوم")}</p>
           ) : (
             <>
               <AgendaSection
@@ -325,13 +325,13 @@ export function CalendarMobile({
                       type="button"
                       key={b.id}
                       onClick={() => setSelectedDay(selectedDayAgenda)}
-                      className="flex items-start justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-start active:bg-slate-50"
+                      className="flex items-start justify-between gap-3 rounded-2xl border border-th-line bg-th-surface p-4 text-start active:bg-th-app"
                     >
                       <div className="min-w-0">
-                        <p className="truncate font-semibold text-[#0F172A]">
+                        <p className="truncate font-semibold text-th-ink">
                           {b.vehicle.brand} {b.vehicle.model} <span dir="ltr">· {b.vehicle.plate}</span>
                         </p>
-                        <p className="mt-1 text-sm tabular-nums text-[#475569]" dir="ltr">
+                        <p className="mt-1 text-sm tabular-nums text-th-muted" dir="ltr">
                           {shortDateFmt.format(new Date(b.startDate))} → {b.openEnded ? tx("indéterminée", "غير محددة") : shortDateFmt.format(new Date(b.endDate))}
                         </p>
                       </div>
@@ -349,7 +349,7 @@ export function CalendarMobile({
       {tab === "vehicles" && (
         <div className="flex flex-col gap-2">
           {rows.length === 0 ? (
-            <p className="py-10 text-center text-[#64748B]">{tx("Aucun véhicule sur cette période", "لا مركبات في هذه الفترة")}</p>
+            <p className="py-10 text-center text-th-muted">{tx("Aucun véhicule sur cette période", "لا مركبات في هذه الفترة")}</p>
           ) : (
             rows.map((row) => {
               const activeBlock = row.blocks.find((b) => dayBlockIds.has(b.id));
@@ -359,10 +359,10 @@ export function CalendarMobile({
                 return (
                   <Card key={row.plate} className="flex flex-row items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#0F172A]">
-                        {row.brand} {row.model} <span className="font-normal text-[#94A3B8]" dir="ltr">· {row.plate}</span>
+                      <p className="truncate font-semibold text-th-ink">
+                        {row.brand} {row.model} <span className="font-normal text-th-faint" dir="ltr">· {row.plate}</span>
                       </p>
-                      <p className="mt-0.5 text-sm text-[#475569]" dir="ltr">
+                      <p className="mt-0.5 text-sm text-th-muted" dir="ltr">
                         {tx("jusqu'au", "حتى")} {activeBlock.openEnded ? tx("durée indéterminée", "مدة غير محددة") : shortDateFmt.format(new Date(activeBlock.endDate))}
                       </p>
                     </div>
@@ -375,11 +375,11 @@ export function CalendarMobile({
                 return (
                   <Card key={row.plate} className="flex flex-row items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
-                      <p className="truncate font-semibold text-[#0F172A]">
-                        {row.brand} {row.model} <span className="font-normal text-[#94A3B8]" dir="ltr">· {row.plate}</span>
+                      <p className="truncate font-semibold text-th-ink">
+                        {row.brand} {row.model} <span className="font-normal text-th-faint" dir="ltr">· {row.plate}</span>
                       </p>
-                      <p className="mt-0.5 truncate text-sm text-[#475569]">{activeEvent.client.name}</p>
-                      <p className="mt-0.5 text-sm text-[#475569]">
+                      <p className="mt-0.5 truncate text-sm text-th-muted">{activeEvent.client.name}</p>
+                      <p className="mt-0.5 text-sm text-th-muted">
                         {tx("jusqu'au", "حتى")} {shortDateFmt.format(new Date(activeEvent.endDate))}
                       </p>
                     </div>
@@ -395,10 +395,10 @@ export function CalendarMobile({
               return (
                 <Card key={row.plate} className="flex flex-row items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
-                    <p className="truncate font-semibold text-[#0F172A]">
-                      {row.brand} {row.model} <span className="font-normal text-[#94A3B8]" dir="ltr">· {row.plate}</span>
+                    <p className="truncate font-semibold text-th-ink">
+                      {row.brand} {row.model} <span className="font-normal text-th-faint" dir="ltr">· {row.plate}</span>
                     </p>
-                    <p className="mt-0.5 text-sm text-[#475569]">
+                    <p className="mt-0.5 text-sm text-th-muted">
                       {next
                         ? `${tx("Prochaine réservation le", "الحجز القادم بتاريخ")} ${shortDateFmt.format(new Date(next.startDate))}`
                         : tx("Aucune réservation à venir", "لا حجز قادم")}
@@ -478,18 +478,18 @@ function AgendaSection({
             type="button"
             key={e.id}
             onClick={onSelect}
-            className="flex items-start justify-between gap-3 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-start transition-colors active:bg-slate-50"
+            className="flex items-start justify-between gap-3 rounded-2xl border border-th-line bg-th-surface p-4 text-start transition-colors active:bg-th-app"
           >
             <div className="min-w-0">
-              <p className="truncate font-semibold text-[#0F172A]">
+              <p className="truncate font-semibold text-th-ink">
                 {e.vehicle.brand} {e.vehicle.model} <span dir="ltr">· {e.vehicle.plate}</span>
               </p>
-              <p className="mt-0.5 truncate text-sm text-[#475569]">{e.client.name}</p>
-              <p className="mt-1 text-sm tabular-nums text-[#475569]" dir="ltr">
+              <p className="mt-0.5 truncate text-sm text-th-muted">{e.client.name}</p>
+              <p className="mt-1 text-sm tabular-nums text-th-muted" dir="ltr">
                 {shortDateFmt.format(new Date(e.startDate))} → {shortDateFmt.format(new Date(e.endDate))} · {e.days} j
               </p>
               {timeLabel && (
-                <p className="mt-0.5 text-xs tabular-nums text-[#64748B]" dir="ltr">
+                <p className="mt-0.5 text-xs tabular-nums text-th-muted" dir="ltr">
                   {timeLabel}
                 </p>
               )}
@@ -536,7 +536,7 @@ function MonthGrid({
 
   return (
     <div className="px-4 pb-6">
-      <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wide text-[#94A3B8]">
+      <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold uppercase tracking-wide text-th-faint">
         {weekdayLabels.map((w, i) => (
           <span key={i}>{w}</span>
         ))}
@@ -554,14 +554,14 @@ function MonthGrid({
               onClick={() => onPick(d)}
               className={cn(
                 "flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-medium transition-colors",
-                selected ? "bg-[#2563EB] text-white" : "text-[#0F172A] hover:bg-slate-50",
-                !selected && todayDot && "ring-2 ring-[#2563EB]"
+                selected ? "bg-th-brand text-white" : "text-th-ink hover:bg-th-app",
+                !selected && todayDot && "ring-2 ring-th-brand-text"
               )}
             >
               <span className="tabular-nums">{d}</span>
               <span className="flex h-1.5 items-center gap-0.5">
                 {dots.map((dot, j) => (
-                  <span key={j} className={cn("h-1.5 w-1.5 rounded-full", selected ? "bg-white/80" : dot)} />
+                  <span key={j} className={cn("h-1.5 w-1.5 rounded-full", selected ? "bg-th-surface/80" : dot)} />
                 ))}
               </span>
             </button>

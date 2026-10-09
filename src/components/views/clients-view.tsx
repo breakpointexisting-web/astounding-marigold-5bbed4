@@ -187,7 +187,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   const mobileHeaderSubtitle = <span className="h-subtitle-data tabular-nums">{clients.length} clients</span>;
   const handleAddClient = () => { setEditing(null); setShowForm(true); };
   const headerActions = (
-    <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
+    <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
       <AppIcon name="add" size="sm" /> Ajouter un client
     </Button>
   );
@@ -195,7 +195,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     <Button
       onClick={handleAddClient}
       variant="ghost"
-      className="h-10 w-auto gap-2 rounded-full border-0 bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] [&&&]:!h-10 [&&&]:!min-h-10 [&&&]:!w-auto [&&&]:!rounded-full [&&&]:!border-transparent [&&&]:!bg-[#2563EB] [&&&]:!text-white [&&&]:hover:!bg-[#1D4ED8]"
+      className="h-10 w-auto gap-2 rounded-full border-0 bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] [&&&]:!h-10 [&&&]:!min-h-10 [&&&]:!w-auto [&&&]:!rounded-full [&&&]:!border-transparent [&&&]:!bg-th-brand [&&&]:!text-white [&&&]:hover:!bg-[#1A365D] [&&&]:dark:hover:!bg-[#1D4ED8]"
     >
       <AppIcon name="add" size="sm" /> Ajouter un client
     </Button>
@@ -205,17 +205,17 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     {
       label: "KYC en attente",
       count: clients.filter((client) => client.kycStatus === "pending").length,
-      dotClass: "bg-amber-500",
+      dotClass: "bg-amber-500 dark:bg-amber-400",
     },
     {
       label: "KYC vérifié",
       count: clients.filter((client) => client.kycStatus === "verified").length,
-      dotClass: "bg-emerald-500",
+      dotClass: "bg-emerald-500 dark:bg-emerald-400",
     },
     {
       label: "Blacklistés",
       count: clients.filter((client) => client.blacklisted).length,
-      dotClass: "bg-[#DC2626]",
+      dotClass: "bg-th-danger",
     },
   ];
 
@@ -239,11 +239,11 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
             {kycOverview.map((item) => (
               <span
                 key={item.label}
-                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-[#E5EAF2] bg-white px-3 text-sm text-[#64748B]"
+                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-th-line bg-th-surface px-3 text-sm text-th-muted"
               >
                 <span className={cn("size-1.5 rounded-full", item.dotClass)} aria-hidden="true" />
                 <span>{item.label}</span>
-                <span className="font-semibold tabular-nums text-[#0F172A]">{item.count}</span>
+                <span className="font-semibold tabular-nums text-th-ink">{item.count}</span>
               </span>
             ))}
           </div>
@@ -276,7 +276,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           placeholder="Rechercher (nom, CIN, téléphone, email)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-11 !min-h-11 rounded-xl border border-[#E5EAF2] bg-white ps-10 text-sm shadow-none placeholder:text-[#94A3B8] hover:!bg-white focus-visible:ring-[#2563EB]/20"
+          className="h-11 !min-h-11 rounded-xl border border-th-line bg-th-surface ps-10 text-sm shadow-none placeholder:text-th-faint hover:!bg-th-surface focus-visible:ring-th-brand-text/20"
         />
       </div>
 
@@ -297,14 +297,14 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       {loading ? (
         <>
           <div className="mx-1 lg:hidden">
-            <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white divide-y divide-[#E5EAF2]">
+            <div className="overflow-hidden rounded-2xl border border-th-line bg-th-surface divide-y divide-th-line">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="flex min-h-[72px] items-center gap-3 px-4 py-3">
-                  <div className="size-10 shrink-0 animate-pulse rounded-full bg-slate-100" />
+                  <div className="size-10 shrink-0 animate-pulse rounded-full bg-th-hover" />
                   <div className="min-w-0 flex-1 space-y-2">
-                    <div className="h-3.5 w-3/5 animate-pulse rounded bg-slate-100" />
-                    <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100" />
-                    <div className="h-2.5 w-2/3 animate-pulse rounded bg-slate-100" />
+                    <div className="h-3.5 w-3/5 animate-pulse rounded bg-th-hover" />
+                    <div className="h-3 w-4/5 animate-pulse rounded bg-th-hover" />
+                    <div className="h-2.5 w-2/3 animate-pulse rounded bg-th-hover" />
                   </div>
                 </div>
               ))}
@@ -321,8 +321,8 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       ) : (
         <>
           <div className="mx-1 lg:hidden">
-            <div className="overflow-hidden rounded-2xl border border-[#E5EAF2] bg-white">
-              <div className="divide-y divide-[#E5EAF2]">
+            <div className="overflow-hidden rounded-2xl border border-th-line bg-th-surface">
+              <div className="divide-y divide-th-line">
                 {clients.map((client) => (
                   <MobileClientRow key={client.id} client={client} onClick={() => handleView(client)} />
                 ))}
@@ -398,10 +398,10 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
   const status = CLIENT_KYC_STATUS[client.kycStatus as keyof typeof CLIENT_KYC_STATUS];
   const statusLabel = client.blacklisted ? "Blacklisté" : status?.label || client.kycStatus;
   const statusClass = client.blacklisted || client.kycStatus === "rejected"
-    ? "bg-red-50 text-[#DC2626]"
+    ? "bg-th-danger-soft text-th-danger"
     : client.kycStatus === "verified"
-      ? "bg-emerald-50 text-emerald-700"
-      : "bg-amber-50 text-amber-700";
+      ? "bg-th-success-soft text-th-success"
+      : "bg-th-warning-soft text-th-warning";
   const reservationCount = client._count?.reservations ?? 0;
 
   return (
@@ -410,24 +410,24 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
       onClick={onClick}
       aria-label={`Voir la fiche de ${name}`}
       className={cn(
-        "flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-[#F6F8FB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#2563EB]",
-        client.blacklisted && "border-l-[3px] border-l-[#DC2626]",
+        "flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-th-app focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-th-brand-text",
+        client.blacklisted && "border-l-[3px] border-l-th-danger",
       )}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-semibold text-[#475569]" aria-hidden="true">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-th-hover text-sm font-semibold text-th-muted" aria-hidden="true">
         {initials || "?"}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center justify-between gap-2 text-sm leading-4">
-          <span className="truncate font-semibold text-[#0F172A]">{name}</span>
+          <span className="truncate font-semibold text-th-ink">{name}</span>
           <span className={cn("inline-flex h-5 shrink-0 items-center rounded-full px-2.5 text-xs font-medium", statusClass)}>
             {statusLabel}
           </span>
         </span>
-        <span className="block truncate text-sm leading-[14px] text-[#64748B] tabular-nums">
+        <span className="block truncate text-sm leading-[14px] text-th-muted tabular-nums">
           {formatPhoneForDisplay(client.phone)}{client.city ? ` · ${formatDisplayWords(client.city)}` : ""}
         </span>
-        <span className="block truncate text-xs leading-3 text-[#94A3B8] tabular-nums">
+        <span className="block truncate text-xs leading-3 text-th-faint tabular-nums">
           CIN {client.cin?.trim() || "—"} · {reservationCount} {reservationCount <= 1 ? "réservation" : "réservations"}
         </span>
       </span>
