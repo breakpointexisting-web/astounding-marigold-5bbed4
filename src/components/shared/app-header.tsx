@@ -72,21 +72,21 @@ import { AppIcon } from "@/components/shared/app-icon";
    ------------------------------------------------------------ */
 const HEADER_TOKENS = {
   /** Barre du haut : verre clair — #F6F8FB à 85 % + flou (fond de page). */
-  barBg: "bg-[#F6F8FB]/85 backdrop-blur-md dark:bg-surface-sheet/80",
+  barBg: "bg-[#F6F8FB]/85 backdrop-blur-md dark:bg-th-app/85",
   /** Bordure de la barre : transparente au repos (toujours posée, donc
       aucun décalage à l'apparition du filet), #E5EAF2 une fois défilée. */
   barBorderRest: "border-transparent",
-  barBorderScrolled: "border-[#E5EAF2] dark:border-surface-card-hover",
+  barBorderScrolled: "border-[#E5EAF2] dark:border-th-line",
   /** Boutons de la barre : 44 px, icônes #0F172A. */
   barButton: "flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
   /** Titre en fondu dans la barre (mobile uniquement — la barre est lg:hidden). */
-  barTitle: "text-[#0F172A] dark:text-foreground",
+  barTitle: "text-[#0F172A] dark:text-th-ink",
   /** Grand titre du bloc (mobile : fond clair · desktop : bannière marine). */
-  fgTitle: "text-[#0F172A] max-lg:dark:!text-foreground lg:!text-white",
+  fgTitle: "text-[#0F172A] max-lg:dark:!text-th-ink lg:!text-white",
   /** Sous-titre, résumé, eyebrow — #64748B sur fond clair. */
-  fgMuted: "text-[#64748B] dark:text-text-subtitle lg:!text-white/80",
+  fgMuted: "text-[#64748B] dark:text-th-muted lg:!text-white/80",
   /** Libellé discret (eyebrow hero) — blanc/75 sur la bannière desktop. */
-  fgFaint: "text-[#64748B] dark:text-text-subtitle lg:!text-white/75",
+  fgFaint: "text-[#64748B] dark:text-th-muted lg:!text-white/75",
   /** Plein bord mobile : annule le p-3 horizontal de la zone de contenu. */
   bleed: "-mx-3 lg:mx-0",
   /**
@@ -129,7 +129,7 @@ const HEADER_TOKENS = {
  * exactement les mêmes états (un seul endroit).
  */
 export const HEADER_BAR_CONTROL =
-  "text-[#0F172A] transition-colors hover:bg-[#0F172A]/5 active:bg-[#E2E8F0]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] dark:text-foreground";
+  "text-[#0F172A] transition-colors hover:bg-[#0F172A]/5 active:bg-[#E2E8F0]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB] max-lg:dark:text-th-ink dark:lg:text-foreground dark:hover:bg-white/5";
 
 /* ------------------------------------------------------------
    Chrome — la coque (page.tsx) fournit la barre mobile : mêmes
@@ -374,7 +374,7 @@ export function AppHeader({
               className={cn(
                 "mt-3 flex flex-wrap gap-2",
                 "[&_button]:h-10 [&_button]:w-auto [&_button]:flex-none [&_button]:rounded-full [&_button]:border [&_button]:border-[#E5EAF2] [&_button]:!bg-white [&_button]:!text-[#0F172A] [&_button]:hover:!bg-[#F6F8FB] [&_button]:active:!bg-[#E2E8F0]/60",
-                "dark:[&_button]:!bg-surface-card dark:[&_button]:!border-surface-card-hover dark:[&_button]:!text-foreground dark:[&_button]:hover:!bg-surface-card-hover",
+                "dark:[&_button]:!bg-th-surface dark:[&_button]:!border-th-line dark:[&_button]:!text-th-ink dark:[&_button]:hover:!bg-th-hover",
               )}
             >
               {mobileActions}
@@ -398,7 +398,7 @@ export function AppHeader({
         {hero && (highlight || loading) ? (
           <div
             className={cn(
-              "relative mx-4 mt-4 max-lg:overflow-hidden rounded-3xl bg-[#0B1F4D] p-5",
+              "relative mx-4 mt-4 max-lg:overflow-hidden rounded-3xl bg-[#0B1F4D] p-5 dark:bg-[#0E2158] dark:bg-gradient-to-br dark:from-[#16337A] dark:to-[#0E2158] max-lg:dark:border max-lg:dark:border-white/10",
               "lg:mx-0 lg:mt-0 lg:min-w-[280px] lg:rounded-2xl lg:border lg:border-white/15 lg:bg-white/10 lg:p-5",
             )}
           >
@@ -496,7 +496,7 @@ export function AppHeaderStat({
               className={cn(
                 "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
                 up
-                  ? "bg-emerald-400/15 !text-emerald-300 ring-1 ring-emerald-300/30"
+                  ? "bg-emerald-400/15 !text-emerald-300 ring-1 ring-emerald-300/30 dark:bg-th-success-soft dark:!text-th-success"
                   : "bg-white/10 !text-white/85 ring-1 ring-white/20",
               )}
             >

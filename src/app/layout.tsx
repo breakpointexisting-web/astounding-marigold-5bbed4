@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
@@ -13,6 +13,12 @@ export const metadata: Metadata = {
   title: "AHMED RED CARS — Gestion d'agence de location automobile",
   description: "Système de gestion d'agence de location de voitures conforme aux standards du marché marocain.",
   keywords: ["location voiture", "Maroc", "agence", "flotte", "réservations", "maintenance"],
+};
+
+/* color-scheme : champs, sélecteurs et barres de défilement natifs suivent le
+   thème, et Chrome ne ré-inverse pas les couleurs (le CSS fixe light / dark). */
+export const viewport: Viewport = {
+  colorScheme: "light dark",
 };
 
 export default function RootLayout({
