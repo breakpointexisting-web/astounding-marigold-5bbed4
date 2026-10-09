@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
-import { AppHeaderChromeProvider } from "@/components/shared/app-header";
+import { AppHeaderChromeProvider, HEADER_BAR_CONTROL } from "@/components/shared/app-header";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -216,8 +216,8 @@ export default function Home() {
   const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
 
   // Sections migrées vers l'en-tête unifié (AppHeader). Sur ces onglets,
-  // la barre mobile claire ci-dessous se retire : AppHeader fournit la
-  // barre bleue ET le bloc titre, dans la zone de défilement.
+  // la barre mobile ci-dessous se retire : AppHeader fournit la barre
+  // (verre clair) ET le bloc titre, dans la zone de défilement.
   // La Navbar desktop reste ici, inchangée.
   const headerMigrated = [
     "dashboard", "vehicles", "reservations", "calendar", "clients", "blacklist",
@@ -226,6 +226,7 @@ export default function Home() {
 
   // Contrôles de la barre mobile de AppHeader — mêmes composants et mêmes
   // handlers que la navbar d'origine (recherche plein écran, cloche, avatar).
+  // États visuels partagés avec la barre (un seul endroit : AppHeader).
   const headerChrome = {
     // Même titre que la bannière du module, lisible en entier à 360 px.
     title: effectiveTab === "tasrih" ? "Tasrih-Saeq" : activeLabel,
@@ -237,7 +238,10 @@ export default function Home() {
           type="button"
           onClick={() => setMobileSearchOpen(true)}
           aria-label={t("header.open_search")}
-          className="flex h-11 w-11 items-center justify-center rounded-full text-white transition-colors hover:bg-white/10 active:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+          className={cn(
+            "flex h-11 w-11 items-center justify-center rounded-full",
+            HEADER_BAR_CONTROL,
+          )}
         >
           <AppIcon name="search" size="md" />
         </button>
@@ -260,7 +264,7 @@ export default function Home() {
     ),
     // Champ de recherche mobile — remplace la barre à l'ouverture.
     // Même recherche globale que sur desktop ; pose claire pour la
-    // lisibilité du champ, au-dessus de la barre bleue.
+    // lisibilité du champ, au-dessus de la barre.
     overlay: mobileSearchOpen ? (
       <div className="absolute inset-x-0 top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center gap-2 bg-white/95 px-3 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md lg:hidden">
         <GlobalSearch
@@ -461,7 +465,7 @@ export default function Home() {
             Mobile (< lg) — onglets NON migrés : ancienne barre claire
             52 px (menu · titre · recherche · cloche · avatar), inchangée ;
             onglets MIGRÉS : retirée — AppHeader
-            fournit la barre bleue ET le bloc titre dans la zone de
+            fournit la barre ET le bloc titre dans la zone de
             défilement. */}
         <header
           className={cn(
@@ -578,7 +582,7 @@ export default function Home() {
         <main
           className={cn(
             "min-h-0 min-w-0 flex-1 overflow-auto bg-background p-3 pb-28 dark:bg-surface-canvas lg:pb-3",
-            // Onglets migrés : la barre bleue de AppHeader est `sticky top-0`
+            // Onglets migrés : la barre de AppHeader est `sticky top-0`
             // et doit toucher le bord haut de la zone de défilement. Comme un
             // `sticky` est borné par son bloc conteneur, une marge négative
             // sur la barre ne la remonterait pas : on retire ici le
