@@ -175,6 +175,7 @@ export function AppHeader({
   variant = "page",
   loading = false,
   className,
+  subtitleClassName,
 }: {
   /** Titre de la page (h1 unique — jamais doublé par la barre). */
   title: React.ReactNode;
@@ -194,6 +195,8 @@ export function AppHeader({
   /** Pendant le chargement : squelettes réservés (zéro décalage). */
   loading?: boolean;
   className?: string;
+  /** Surcharge du sous-titre mobile (ex. `line-clamp-2`) — défaut : 1 ligne. */
+  subtitleClassName?: string;
 }) {
   const { t } = useI18n();
   const chrome = React.useContext(AppHeaderChromeContext);
@@ -353,6 +356,7 @@ export function AppHeader({
                 className={cn(
                   "mt-1 line-clamp-1 text-sm lg:max-w-xl lg:line-clamp-none",
                   HEADER_TOKENS.fgMuted,
+                  subtitleClassName,
                 )}
               >
                 {subtitle}
