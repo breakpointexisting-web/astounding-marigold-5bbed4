@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useTransition } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
-import { AppHeaderChromeProvider, HEADER_BAR_CONTROL } from "@/components/shared/app-header";
+import { AppHeaderChromeProvider, AppHeaderMobileBar, HEADER_BAR_CONTROL } from "@/components/shared/app-header";
+import { PendingNavigationProvider } from "@/components/shared/navigation-readiness";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -31,6 +32,12 @@ import { PERMISSIONS, type Role } from "@/lib/permissions";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions" | "tasrih" | "sinistres";
+
+// Ces écrans affichent un état de chargement au montage. Ils sont donc
+// préchargés hors champ pour conserver l'écran précédent jusqu'aux données.
+const PRELOADED_TABS = new Set<Tab>([
+  "dashboard", "vehicles", "reservations", "clients", "invoices", "sinistres", "maintenance",
+]);
 
 interface SessionUser {
   id: string;
@@ -93,6 +100,10 @@ export default function Home() {
     return () => { cancelled = true; };
   }, []);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  // La vue demandée est préchargée hors champ : l'écran courant reste visible
+  // jusqu'à la fin de son premier chargement (aucun flash de squelette).
+  const [pendingTab, setPendingTab] = useState<Tab | null>(null);
+  const [, startNavigationTransition] = useTransition();
   // Lien profond « ?tab=clients&client=<id> » : utilisé par les écrans qui
   // renvoient vers une fiche à corriger (ex. GSM invalide dans la
   // déclaration préalable). Lu une seule fois, au montage.
@@ -175,12 +186,34 @@ export default function Home() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [quickAddOpen]);
 
+  const requestTab = (tab: Tab) => {
+    // La vue active reste affichée pendant le premier fetch de la cible.
+    // Cliquer sur la section déjà visible annule seulement un préchargement.
+    if (tab === effectiveTab) {
+      setPendingTab(null);
+      return;
+    }
+
+    if (PRELOADED_TABS.has(tab)) {
+      setPendingTab(tab);
+      return;
+    }
+
+    // Les autres écrans ne possèdent pas de squelette de navigation : on
+    // conserve leur comportement instantané existant plutôt que de les
+    // laisser attendre un signal de disponibilité absent.
+    startNavigationTransition(() => {
+      setPendingTab(null);
+      setActiveTab(tab);
+    });
+  };
+
   const handleNavigate = (tab: Tab) => {
     // Navigation manuelle : tout pré-remplissage issu d'une recherche
     // précédente est effacé, sinon une ancienne recherche refiltrerait la
     // section à la prochaine visite.
     setSearchFocus(null);
-    setActiveTab(tab);
+    requestTab(tab);
     setSidebarOpen(false);
     setQuickAddOpen(false);
   };
@@ -207,7 +240,7 @@ export default function Home() {
   // pré-remplit sa recherche interne (qui isole la fiche exacte).
   const handleSearchSelect = ({ tab, query }: SearchSelection) => {
     setSearchFocus({ tab, query, nonce: Date.now() });
-    setActiveTab(tab);
+    requestTab(tab);
     setSidebarOpen(false);
     setMobileSearchOpen(false);
     setQuickAddOpen(false);
@@ -266,7 +299,7 @@ export default function Home() {
     // Même recherche globale que sur desktop ; pose claire pour la
     // lisibilité du champ, au-dessus de la barre.
     overlay: mobileSearchOpen ? (
-      <div className="absolute inset-x-0 top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center gap-2 bg-th-surface/95 px-3 pt-[env(safe-area-inset-top,0px)] backdrop-blur-md lg:hidden">
+      <div className="absolute inset-x-0 top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center gap-2 bg-th-surface/95 px-3 pt-[env(safe-area-inset-top,0px)] lg:hidden">
         <GlobalSearch
           autoFocus
           onSelect={handleSearchSelect}
@@ -284,6 +317,36 @@ export default function Home() {
       </div>
     ) : null,
   };
+
+  const renderTab = (tab: Tab) => (
+    <>
+      {tab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
+      {tab === "vehicles" && <FleetManagementView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={createReservationForVehicle} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
+      {tab === "reservations" && <ReservationsView initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
+      {tab === "tasrih" && <TasrihView />}
+      {tab === "calendar" && <CalendarView />}
+      {tab === "maintenance" && <MaintenanceView />}
+      {tab === "sinistres" && <SinistresView />}
+      {tab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
+      {tab === "invoices" && <InvoicesView initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
+      {tab === "blacklist" && <BlacklistView />}
+      {tab === "settings" && <SettingsView />}
+      {tab === "audit" && <AuditView />}
+      {tab === "infractions" && <InfractionsView onNavigate={handleNavigate} />}
+    </>
+  );
+
+  const commitPendingTab = (tab: Tab) => {
+    if (pendingTab !== tab) return;
+    startNavigationTransition(() => {
+      setActiveTab(tab);
+      setPendingTab(null);
+    });
+  };
+
+  const renderedTabs = pendingTab && pendingTab !== effectiveTab
+    ? [effectiveTab, pendingTab]
+    : [effectiveTab];
 
   return (
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
@@ -476,7 +539,7 @@ export default function Home() {
               ? // Migré : la barre mobile vit dans AppHeader (la vue).
                 "max-lg:hidden"
               : // Non migré : ancienne barre mobile claire, inchangée.
-                "h-[52px] border-b border-th-line bg-gradient-to-r from-th-brand-soft via-th-app to-th-surface shadow-sm dark:shadow-none backdrop-blur-sm dark:border-surface-card-hover dark:from-surface-sheet dark:via-surface-sheet dark:to-surface-sheet",
+                "h-[52px] border-b border-th-line bg-gradient-to-r from-th-brand-soft via-th-app to-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:from-surface-sheet dark:via-surface-sheet dark:to-surface-sheet",
           )}
         >
           <Button
@@ -556,7 +619,7 @@ export default function Home() {
           {/* Champ de recherche mobile — remplace la barre à l'ouverture.
               Même recherche globale que sur desktop. */}
           {mobileSearchOpen && (
-            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-th-surface/80 px-3 backdrop-blur-md sm:hidden">
+            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-th-surface/95 px-3 sm:hidden">
               <GlobalSearch
                 autoFocus
                 onSelect={handleSearchSelect}
@@ -581,13 +644,10 @@ export default function Home() {
             Sur mobile, le bas dégage la barre de navigation inférieure. */}
         <main
           className={cn(
-            "min-h-0 min-w-0 flex-1 overflow-auto p-3 pb-28 lg:pb-3",
-            // Onglets migrés : la barre de AppHeader est `sticky top-0`
-            // et doit toucher le bord haut de la zone de défilement. Comme un
-            // `sticky` est borné par son bloc conteneur, une marge négative
-            // sur la barre ne la remonterait pas : on retire ici le
-            // padding-top du scrollport (le plein bord horizontal reste fait
-            // par `-mx-3` dans AppHeader). Desktop inchangé.
+            "relative min-h-0 min-w-0 flex-1 overflow-auto p-3 pb-28 lg:pb-3",
+            // La barre mobile partagée est le premier enfant de ce scrollport.
+            // Aucun padding haut sur les vues migrées : elle reste collée au
+            // bord de la zone de défilement, comme avant.
             headerMigrated && "max-lg:pt-0",
             // Sombre : fond bg-app (th-app) sur le Tableau de bord ; les
             // autres onglets gardent leur fond sombre d'origine.
@@ -603,29 +663,26 @@ export default function Home() {
               "max-lg:bg-th-app",
           )}
         >
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={effectiveTab}
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.18 }}
-            >
-              {effectiveTab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
-              {effectiveTab === "vehicles" && <FleetManagementView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={createReservationForVehicle} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
-              {effectiveTab === "reservations" && <ReservationsView initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
-              {effectiveTab === "tasrih" && <TasrihView />}
-              {effectiveTab === "calendar" && <CalendarView />}
-              {effectiveTab === "maintenance" && <MaintenanceView />}
-              {effectiveTab === "sinistres" && <SinistresView />}
-              {effectiveTab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
-              {effectiveTab === "invoices" && <InvoicesView initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
-              {effectiveTab === "blacklist" && <BlacklistView />}
-              {effectiveTab === "settings" && <SettingsView />}
-              {effectiveTab === "audit" && <AuditView />}
-              {effectiveTab === "infractions" && <InfractionsView onNavigate={handleNavigate} />}
-            </motion.div>
-          </AnimatePresence>
+          <AppHeaderMobileBar />
+          {renderedTabs.map((tab) => {
+            const isIncoming = tab === pendingTab && tab !== effectiveTab;
+            const content = renderTab(tab);
+
+            return (
+              <div
+                key={tab}
+                aria-hidden={isIncoming || undefined}
+                className={isIncoming ? "pointer-events-none invisible absolute inset-0 overflow-hidden" : "min-w-0"}
+              >
+                <PendingNavigationProvider
+                  preloading={isIncoming}
+                  onReady={isIncoming ? () => commitPendingTab(tab) : () => {}}
+                >
+                  {content}
+                </PendingNavigationProvider>
+              </div>
+            );
+          })}
         </main>
 
         {/* Pied de page minimal — 24 px, une ligne centrée. */}
@@ -639,7 +696,7 @@ export default function Home() {
           Barre claire, éléments neutres ; seul l'élément actif passe au
           navy de marque. Le « + » central reste le point de marque de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
-      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-th-line/60 bg-th-surface/90 backdrop-blur-md dark:!border-th-line dark:bg-th-surface/95 lg:hidden">
+      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-th-line/60 bg-th-surface/95 dark:!border-th-line dark:bg-th-surface/95 lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}

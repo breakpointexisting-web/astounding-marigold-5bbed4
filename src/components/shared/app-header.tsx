@@ -4,20 +4,21 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { AppIcon } from "@/components/shared/app-icon";
+import { useIsPreloadingNavigation } from "@/components/shared/navigation-readiness";
 
 /* ============================================================
    <AppHeader /> — EN-TÊTE UNIQUE DE L'APPLICATION
    (ex-PageHeaderBanner, évolué en place — aucun second composant)
    ------------------------------------------------------------
 
-   La barre mobile du haut (menu · recherche · cloche · avatar) et le
-   bloc titre fusionnent en UN SEUL composant, posé au début du contenu
-   qui défile (`main`).
+   La barre mobile du haut (menu · recherche · cloche · avatar) est portée
+   par `AppHeaderMobileBar`, montée une seule fois par la coque au début du
+   scrollport (`main`). `AppHeader` rend le bloc titre de chaque vue.
 
    MOBILE (< lg) — finition Linear / Stripe / Mercury, EN-TÊTE BLANC
    net détaché du canevas (règle DS « clair net ») :
-     (a) barre du haut : sticky top-0 z-30, h-14, verre clair
-         `bg-th-surface/95 backdrop-blur-md` — sans bordure au repos,
+     (a) barre du haut : sticky top-0 z-30, h-14, surface à 95 %
+         `bg-th-surface/95` (sans backdrop blur sur mobile) — sans bordure au repos,
          `border-b border-th-line` une fois la page défilée (la bordure
          est toujours posée, transparente au repos : aucun décalage quand
          le filet apparaît). Boutons 44 px `rounded-full`, icônes #0F172A.
@@ -37,10 +38,8 @@ import { AppIcon } from "@/components/shared/app-icon";
          (Tableau de bord) : eyebrow (date) #64748B, salutation 28 px,
          résumé #64748B, puis UNE carte revenu marine (#0B1F4D) —
          `mx-4 mt-4 rounded-3xl p-5` + halo radial sans blur.
-   Le <header> porteur est en `display: contents` : la barre sticky n'est
-   plus limitée par la hauteur du bloc titre et reste collée pendant
-   toute la page, tout en gardant (a) et (b) dans le même élément
-   sémantique.
+   Le <header> porteur du bloc titre est en `display: contents` : il ne
+   crée pas de boîte supplémentaire dans la feuille qui défile.
 
    DESKTOP (≥ lg) — INCHANGÉ : la Navbar reste une barre séparée
    (page.tsx). AppHeader rend ici la bannière de page — même largeur que
@@ -73,8 +72,8 @@ import { AppIcon } from "@/components/shared/app-icon";
    brand #2563EB · navy #0B1F4D (bannière desktop, inchangée).
    ------------------------------------------------------------ */
 const HEADER_TOKENS = {
-  /** Barre du haut : verre clair SURFACE — #FFFFFF à 95 % + flou. */
-  barBg: "bg-th-surface/95 backdrop-blur-md dark:bg-th-app/85",
+  /** Barre du haut : surface opaque à 95 % sur mobile (sans blur), verre conservé au desktop. */
+  barBg: "bg-th-surface/95 dark:bg-th-app/95 lg:bg-th-surface/80 lg:backdrop-blur-md dark:lg:bg-surface-sheet/80",
   /** Bordure de la barre : transparente au repos (toujours posée, donc
       aucun décalage à l'apparition du filet), #E5EAF2 une fois défilée. */
   barBorderRest: "border-transparent",
@@ -91,12 +90,6 @@ const HEADER_TOKENS = {
   fgFaint: "text-th-muted dark:text-th-muted lg:!text-white/75",
   /** Plein bord mobile : annule le p-3 horizontal de la zone de contenu. */
   bleed: "-mx-3 lg:mx-0",
-  /**
-   * Barre mobile : plein bord horizontal (`-mx-3`) + jonction continue avec
-   * le bloc titre (`-mb-4` = annulation du gap du conteneur ; les vues
-   * posent `max-lg:mt-1` pour les conteneurs en gap-3).
-   */
-  bleedBar: "-mx-3 -mb-4 lg:hidden",
   /** Arrondis : bannière 16 px (desktop). Sur mobile la barre + le bloc
       titre forment UNE surface blanche pleine largeur (sans rayon),
       refermée par le filet bas --th-line. */
@@ -151,7 +144,12 @@ type AppHeaderChrome = {
   overlay?: React.ReactNode;
 };
 
-const AppHeaderChromeContext = React.createContext<AppHeaderChrome | null>(
+type AppHeaderChromeContextValue = AppHeaderChrome & {
+  titleScrolledAway: boolean;
+  setTitleScrolledAway: React.Dispatch<React.SetStateAction<boolean>>;
+};
+
+const AppHeaderChromeContext = React.createContext<AppHeaderChromeContextValue | null>(
   null,
 );
 
@@ -162,10 +160,73 @@ export function AppHeaderChromeProvider({
   value: AppHeaderChrome;
   children: React.ReactNode;
 }) {
+  const [titleScrolledAway, setTitleScrolledAway] = React.useState(false);
+  const contextValue = React.useMemo(
+    () => ({ ...value, titleScrolledAway, setTitleScrolledAway }),
+    [value, titleScrolledAway],
+  );
+
   return (
-    <AppHeaderChromeContext.Provider value={value}>
+    <AppHeaderChromeContext.Provider value={contextValue}>
       {children}
     </AppHeaderChromeContext.Provider>
+  );
+}
+
+/**
+ * Barre mobile persistante : elle est montée une seule fois par la coque,
+ * hors des vues qui changent à la navigation. Les pages ne rendent plus que
+ * leur bloc titre et pilotent l'état du titre compact via la sentinelle.
+ */
+export function AppHeaderMobileBar() {
+  const { t } = useI18n();
+  const chrome = React.useContext(AppHeaderChromeContext);
+
+  if (!chrome) return null;
+
+  return (
+    <div
+      className={cn(
+        "sticky top-0 z-30 -mx-3 pt-[env(safe-area-inset-top,0px)] lg:hidden",
+        HEADER_TOKENS.barBg,
+      )}
+    >
+      <div
+        className={cn(
+          "flex h-14 items-center gap-1 border-b px-2",
+          chrome.titleScrolledAway
+            ? HEADER_TOKENS.barBorderScrolled
+            : HEADER_TOKENS.barBorderRest,
+        )}
+      >
+        <button
+          type="button"
+          onClick={chrome.onMenu}
+          aria-label={t("nav.more")}
+          className={cn(HEADER_TOKENS.barButton, HEADER_BAR_CONTROL)}
+        >
+          <AppIcon name="menu" size="md" />
+        </button>
+
+        <p
+          aria-hidden={!chrome.titleScrolledAway}
+          className={cn(
+            "min-w-0 flex-1 truncate text-[15px] font-semibold tracking-tight",
+            HEADER_TOKENS.barTitle,
+            "transition-opacity duration-150 motion-reduce:transition-none",
+            chrome.titleScrolledAway ? "opacity-100" : "opacity-0",
+          )}
+        >
+          {chrome.title}
+        </p>
+
+        <div className="flex shrink-0 items-center gap-1">
+          {chrome.controls}
+        </div>
+      </div>
+
+      {chrome.overlay}
+    </div>
   );
 }
 
@@ -180,7 +241,6 @@ export function AppHeader({
   loading = false,
   className,
   subtitleClassName,
-  mobileBarClassName,
 }: {
   /** Titre de la page (h1 unique — jamais doublé par la barre). */
   title: React.ReactNode;
@@ -202,12 +262,10 @@ export function AppHeader({
   className?: string;
   /** Surcharge du sous-titre mobile (ex. `line-clamp-2`) — défaut : 1 ligne. */
   subtitleClassName?: string;
-  /** Surcharge de la barre du haut mobile (ex. plein bord quand le conteneur
-      n'est pas le padding de `main`). Défaut : aucune surcharge. */
-  mobileBarClassName?: string;
 }) {
-  const { t } = useI18n();
   const chrome = React.useContext(AppHeaderChromeContext);
+  const setTitleScrolledAway = chrome?.setTitleScrolledAway;
+  const isPreloadingNavigation = useIsPreloadingNavigation();
   const hero = variant === "hero";
 
   /* Pattern « large title » : la sentinelle est posée au bord inférieur
@@ -215,78 +273,31 @@ export function AppHeader({
      titre n'est plus visible => fondu du titre dans la barre + filet.
      IntersectionObserver sur l'ancêtre scrollable — aucun écouteur scroll. */
   const sentinelRef = React.useRef<HTMLDivElement | null>(null);
-  const [titleScrolledAway, setTitleScrolledAway] = React.useState(false);
   React.useEffect(() => {
+    // Une vue préchargée est invisible : elle ne doit pas piloter le titre
+    // de la barre qui affiche encore la vue courante.
+    if (isPreloadingNavigation) return;
+    /* Chaque nouveau bloc titre remet la barre persistante à son état repos. */
+    setTitleScrolledAway?.(false);
     const el = sentinelRef.current;
     if (!el || typeof IntersectionObserver === "undefined") return;
     const root = (el.closest("main") as HTMLElement | null) ?? null;
     const io = new IntersectionObserver(
-      (entries) => setTitleScrolledAway(!entries[0]?.isIntersecting),
+      (entries) => setTitleScrolledAway?.(!entries[0]?.isIntersecting),
       { root, rootMargin: "0px", threshold: 0 },
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [isPreloadingNavigation, setTitleScrolledAway]);
 
   return (
     /* display: contents — le <header> reste le parent sémantique unique de
        (a) et (b), mais ne crée pas de boîte : la barre sticky n'est plus
        bornée par la hauteur du bloc titre et tient pendant toute la page. */
     <header className="contents">
-      {/* ========== (a) Barre du haut — mobile uniquement ==========
-          Verre clair #F6F8FB/85 + flou. Le filet du bas est posé sur la
-          rangée h-14 (toujours présent, transparent au repos) : la barre
-          garde exactement sa hauteur — aucun décalage au défilement, et
-          les barres collées des vues (top 3.5rem + safe-area) restent
-          alignées. */}
-      {chrome ? (
-        <div
-          className={cn(
-            "sticky top-0 z-30 pt-[env(safe-area-inset-top,0px)]",
-            HEADER_TOKENS.barBg,
-            HEADER_TOKENS.bleedBar,
-            mobileBarClassName,
-          )}
-        >
-          <div
-            className={cn(
-              "flex h-14 items-center gap-1 border-b px-2",
-              titleScrolledAway
-                ? HEADER_TOKENS.barBorderScrolled
-                : HEADER_TOKENS.barBorderRest,
-            )}
-          >
-            <button
-              type="button"
-              onClick={chrome.onMenu}
-              aria-label={t("nav.more")}
-              className={cn(HEADER_TOKENS.barButton, HEADER_BAR_CONTROL)}
-            >
-              <AppIcon name="menu" size="md" />
-            </button>
-
-            {/* Titre en fondu — masqué tant que le grand titre est à l'écran. */}
-            <p
-              aria-hidden={!titleScrolledAway}
-              className={cn(
-                "min-w-0 flex-1 truncate text-[15px] font-semibold tracking-tight",
-                HEADER_TOKENS.barTitle,
-                "transition-opacity duration-150 motion-reduce:transition-none",
-                titleScrolledAway ? "opacity-100" : "opacity-0",
-              )}
-            >
-              {chrome.title}
-            </p>
-
-            <div className="flex shrink-0 items-center gap-1">
-              {chrome.controls}
-            </div>
-          </div>
-
-          {/* Champ de recherche mobile (fourni par la coque) — recouvre la barre. */}
-          {chrome.overlay}
-        </div>
-      ) : null}
+      {/* La barre mobile persistante est rendue par la coque (`AppHeaderMobileBar`).
+          Cette vue ne contient plus que son bloc titre, afin qu'un changement
+          d'onglet ne démonte jamais le chrome visible. */}
 
       {/* ========== (b) Bloc titre ==========
           MOBILE — posé sur la SURFACE blanche (bg-th-surface) et refermé

@@ -16,6 +16,7 @@ import { onCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, AppHeaderStat } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -277,6 +278,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
 export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void }) {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
+  useNavigationReady(!loading);
 
   useEffect(() => {
     let cancelled = false;

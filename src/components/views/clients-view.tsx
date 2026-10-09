@@ -31,6 +31,7 @@ import { InfractionDetailDialog } from "@/components/views/infraction-detail-dia
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -78,6 +79,7 @@ interface Client {
 export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: string | null; initialSearch?: { query: string; nonce: number } } = {}) {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
+  useNavigationReady(!loading);
   // Pré-rempli par la recherche globale de l'en-tête (client choisi).
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [selected, setSelected] = useState<Client | null>(null);
