@@ -139,6 +139,15 @@ function getStatusPresentation(status: string) {
   };
 }
 
+/**
+ * Pastille de plaque — police principale (jamais mono), chiffres tabulaires.
+ * La teinte slate-100 s'écrit #F1F5F9 en hex : les utilitaires froids
+ * `*-slate-*` sont interdits par tests/color-system.test.ts. Le texte
+ * #475569 est la teinte demandée (slate-600).
+ */
+const PLATE_CHIP_CLASS =
+  "rounded-md bg-[#F1F5F9] px-2 py-1 text-xs font-semibold tracking-wide tabular-nums text-[#475569]";
+
 function effectivePrice(vehicle: Vehicle) {
   return vehicle.priceDay ?? vehicle.category?.basePriceDay ?? 0;
 }
@@ -264,6 +273,10 @@ export function FleetManagementView({
 
   const activeAdvancedFilters = Number(fuelFilter !== "all") + Number(transmissionFilter !== "all") +
     Number(priceRange[0] > 0 || priceRange[1] < 1200) + Number(mileageRange[0] > 0 || mileageRange[1] < 100000);
+  // Un filtre ou une recherche est-il actif ? Sert au bouton « Réinitialiser »
+  // et, sur mobile, à masquer « N véhicules affichés » quand il n'y a rien à
+  // filtrer (le compteur n'apporte alors aucune information).
+  const hasActiveFilterOrSearch = Boolean(search) || statusFilter !== "all" || categoryFilter !== "all" || activeAdvancedFilters > 0;
   const occupancy = vehicles.length ? Math.floor((statusCounts.rented / vehicles.length) * 100) : 0;
 
   const statCards = [
@@ -391,14 +404,27 @@ export function FleetManagementView({
 
   return (
     <PageShell
-      className="fleet-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-28 text-stone-900 gap-4 lg:gap-3 lg:pb-3"
+      /* Mobile : plus de fond propre à la vue — la page hérite du #F6F8FB
+         peint par la zone principale (main), identique derrière l'en-tête
+         (transparent) et derrière le contenu. px-4 sur les côtés (le -m-3
+         annule le p-3 de main) ; le double vide de bas (pb-28 de la vue +
+         pb-28 de main) est supprimé — seul le dégagement de la barre du bas
+         (main) reste. Desktop inchangé. */
+      className="fleet-ui -m-3 min-h-full bg-[#F9F8F6] px-4 py-3 text-stone-900 gap-4 max-lg:bg-transparent lg:px-3 lg:gap-3 lg:pb-3"
       header={
+        /* Le conteneur de page passe en px-4 sur mobile : l'en-tête déborde
+           de 4 px de plus (-mx-1) pour rester plein bord, comme avant. */
+        <div className="flex flex-col gap-4 max-lg:-mx-1 lg:contents">
         <AppHeader
           title="Flotte de véhicules"
-          subtitle={<>
-            {vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}
-            {" · Gérez votre parc automobile et les documents associés"}
-          </>}
+          subtitle={
+            <>
+              {/* Mobile : le compte seul — jamais tronqué. Desktop : le
+                  sous-titre descriptif historique est conservé. */}
+              <span className="lg:hidden">{vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"}</span>
+              <span className="hidden lg:inline">{vehicles.length} véhicule{vehicles.length === 1 ? "" : "s"} · Gérez votre parc automobile et les documents associés</span>
+            </>
+          }
           actions={<>
             <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-10 gap-2 rounded-xl border border-white/20 bg-white/10 px-4 font-semibold !text-white hover:bg-white/15 hover:!text-white active:bg-white/10 lg:inline-flex">
               <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
@@ -411,15 +437,18 @@ export function FleetManagementView({
             </Button>
           </>}
         />
+        </div>
       }
     >
 
       <DesktopFleetKpis stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={vehicles.length} onSelect={setStatusFilter} />
 
       {/* KPI mobiles : filtres instantanés, puis recherche collée SOUS la
-          barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30). */}
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 -mx-3 space-y-3 border-b border-stone-200/60 bg-[#F9F8F6]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
-        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
+          barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30).
+          Le trait pleine largeur sous la recherche est supprimé ; le bandeau
+          reprend le fond de page #F6F8FB (verre) pour fondre avec le reste. */}
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top,0px))] z-20 -mx-4 space-y-3 bg-[#F6F8FB]/95 px-4 pb-3 pt-2 backdrop-blur lg:hidden">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
           {statCards.map((stat) => {
             const active = statusFilter === stat.key;
             return (
@@ -498,11 +527,12 @@ export function FleetManagementView({
       </div>
 
       <div className="flex items-center justify-between gap-3 px-0.5 text-xs text-stone-500">
-        <p aria-live="polite">
+        {/* Mobile : masqué quand aucun filtre ni recherche n'est actif. */}
+        <p aria-live="polite" className={cn(!hasActiveFilterOrSearch && "hidden lg:block")}>
           {loading ? "Chargement de la flotte…" : `${filteredVehicles.length} véhicule${filteredVehicles.length === 1 ? "" : "s"} affiché${filteredVehicles.length === 1 ? "" : "s"}`}
           {!loading && filteredVehicles.length !== vehicles.length && <span> sur {vehicles.length}</span>}
         </p>
-        {(search || statusFilter !== "all" || categoryFilter !== "all" || activeAdvancedFilters > 0) && (
+        {hasActiveFilterOrSearch && (
           <Button type="button" variant="ghost" size="sm" onClick={clearFilters} className="h-8 gap-1.5 px-2 text-xs text-stone-500 hover:text-stone-900"><RotateCcw className="size-3.5" /> Réinitialiser</Button>
         )}
       </div>
@@ -688,7 +718,8 @@ function statusChipActiveClass(key: string) {
   if (key === "available") return "border-emerald-500 bg-[#10B981] text-white";
   if (key === "rented") return "border-blue-500 bg-info-strong text-white";
   if (key === "maintenance") return "border-amber-500 bg-amber-500 text-white";
-  return "border-stone-900 bg-stone-900 text-white";
+  // Chip « Total » actif : navy #0B1F4D, texte blanc.
+  return "border-[#0B1F4D] bg-[#0B1F4D] text-white";
 }
 
 function statusChipDotClass(key: string) {
@@ -793,7 +824,7 @@ function FleetVehicleCard({
         <div className="p-4">
           <div className="flex min-w-0 items-center justify-between gap-2">
             <h3 className="min-w-0 truncate text-[16px] font-bold leading-5 tracking-tight text-[#0F172A]">{vehicle.brand} {vehicle.model}</h3>
-            <span className="max-w-[44%] shrink-0 truncate rounded-md bg-stone-100 px-2 py-1 font-mono text-[10px] font-semibold tracking-tight text-stone-600">{vehicle.plate}</span>
+            <span className={cn(PLATE_CHIP_CLASS, "max-w-[44%] shrink-0 truncate")}>{vehicle.plate}</span>
           </div>
           <p className="mt-1 truncate text-[13px] font-normal text-[#64748B]">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
           <div className="mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-[11px] font-medium text-stone-600 scrollbar-hide lg:grid lg:grid-cols-2 lg:gap-x-2 lg:gap-y-2 lg:overflow-visible">
@@ -882,7 +913,7 @@ function FleetVehicleTable({
                     <div className="min-w-0"><p className="truncate text-sm font-semibold text-stone-900">{vehicle.brand} {vehicle.model}</p><p className="mt-0.5 truncate text-[11px] text-stone-500">{vehicle.year} · {vehicle.color || "Couleur non renseignée"}</p></div>
                   </div>
                 </TableCell>
-                <TableCell><span className="rounded-md bg-stone-100 px-2 py-1 font-mono text-[11px] font-semibold text-stone-600">{vehicle.plate}</span></TableCell>
+                <TableCell><span className={PLATE_CHIP_CLASS}>{vehicle.plate}</span></TableCell>
                 <TableCell><Badge variant="secondary" className="rounded-full bg-stone-100 px-2.5 text-[11px] font-semibold text-stone-700">{vehicle.category?.name ?? "—"}</Badge></TableCell>
                 <TableCell><FleetStatusBadge status={vehicle.status} /></TableCell>
                 <TableCell><span className="font-semibold tabular-nums text-stone-800">{formatNumber(vehicle.mileage)} km</span></TableCell>
@@ -942,7 +973,7 @@ function VehicleDetailSheet({
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-stone-400">Fiche du véhicule</p>
           <div className="flex flex-wrap items-center gap-2"><SheetTitle className="text-xl font-bold tracking-tight text-stone-950">{vehicle.brand} {vehicle.model}</SheetTitle><FleetStatusBadge status={vehicle.status} /></div>
           <SheetDescription className="flex flex-wrap items-center gap-2 text-xs text-stone-500">
-            <span className="rounded-md bg-stone-100 px-2 py-1 font-mono font-semibold text-stone-600">{vehicle.plate}</span>
+            <span className={PLATE_CHIP_CLASS}>{vehicle.plate}</span>
             <span>{vehicle.year} · {vehicle.color || "Couleur non renseignée"}</span><span>·</span><span>{vehicle.category?.name ?? "Sans catégorie"}</span>
           </SheetDescription>
         </SheetHeader>

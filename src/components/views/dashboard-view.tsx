@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -108,41 +108,76 @@ function SectionEyebrow({
    (cf. src/app/page.tsx). La bannière d'en-tête conserve son bouton bleu. */
 
 /* ============================================================
-   CARTE « RETOUR PRÉVU » — un véhicule, un état, une couleur.
+   « NÉCESSITE VOTRE ATTENTION » — LIGNE UNIFORME
    ------------------------------------------------------------
-   Le liseré gauche (4 px) est la SEULE couleur de la carte :
-     • en retard          → #DC2626 (rouge)
-     • retour aujourd'hui → #F59E0B (ambre)
-     • à l'heure          → #16A34A (vert)
-   Tout le reste est neutre : fond blanc, filet 1 px #E2E8F0,
-   véhicule #0F172A (gras), plaque / client / échéance #64748B,
-   pastille de statut pilule (px-3 py-1, 12 px, 600).
+   Chaque ligne a la même structure : icône, texte, chevron à droite
+   (toutes les lignes mènent quelque part). Mobile : l'icône est dans
+   un carré de 36 px teinté — rouge clair (#FEF2F2 / #DC2626) pour les
+   impayés et les retards, orange clair (#FFFBEB / #B45309) pour la
+   maintenance. Desktop : le repère historique (point coloré ou clé
+   orange) est conservé tel quel.
+   ============================================================ */
+function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; danger?: boolean; legacy: ReactNode }) {
+  return (
+    <>
+      {/* Carré 36 px teinté — mobile uniquement. */}
+      <span
+        className={cn(
+          "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg lg:hidden",
+          danger ? "bg-[#FEF2F2] text-[#DC2626]" : "bg-[#FFFBEB] text-[#B45309]",
+        )}
+        aria-hidden="true"
+      >
+        <AppIcon name={name} size="sm" />
+      </span>
+      {/* Repère desktop historique — masqué sur mobile. */}
+      <span className="hidden shrink-0 lg:flex" aria-hidden="true">{legacy}</span>
+    </>
+  );
+}
+
+/* ============================================================
+   LIGNE « RETOUR PRÉVU » — un véhicule, un état, une couleur.
+   ------------------------------------------------------------
+   MOBILE (< lg) — une LIGNE plate dans la carte « Retours prévus » :
+   pas de carte imbriquée, pas de liseré coloré ; les lignes sont
+   séparées par un filet #E5EAF2. Vignette 48 px rounded-xl,
+   véhicule + plaque (pastille), client, « Retour 19/10 à 15:33 »,
+   et à droite une pastille de statut :
+     • en retard        → #DC2626 (rouge)
+     • retour sous 48 h → #F59E0B (orange)
+     • plus loin        → #16A34A (vert)
+   DESKTOP (≥ lg) — inchangé : carte imbriquée (fond blanc, filet
+   1 px #E2E8F0, liseré 4 px à l'ouverture logique — en arabe (RTL)
+   le liseré passe à droite, jamais de `border-l-*`), téléphone et
+   référence affichés, libellé « Retour prévu : 19/10/2026 à 15:33 ».
    ============================================================ */
 type ReturnState = "late" | "today" | "ok";
 
-/** Retard (< 0) · retour aujourd'hui (même jour ou < 6 h) · à l'heure. */
+/** Retard (< 0) · retour sous 48 h (orange) · plus loin (vert). */
 function returnStateOf(endMs: number, nowMs: number): ReturnState {
   if (endMs < nowMs) return "late";
-  const end = new Date(endMs);
-  const now = new Date(nowMs);
-  const sameDay =
-    end.getFullYear() === now.getFullYear() &&
-    end.getMonth() === now.getMonth() &&
-    end.getDate() === now.getDate();
-  return sameDay || endMs - nowMs <= 6 * 60 * 60 * 1000 ? "today" : "ok";
+  return endMs - nowMs <= 48 * 60 * 60 * 1000 ? "today" : "ok";
 }
 
-/** Grammaire visuelle des trois états de retour (liseré + pastille). */
+/** Grammaire visuelle des trois états de retour (liseré desktop + pastille). */
 const RETURN_STATE_STYLE: Record<
   ReturnState,
   { rail: string; badge: string; icon: AppIconName; iconColor: string }
 > = {
-  late: { rail: "border-s-[#DC2626]", badge: "bg-[#FEF2F2] text-[#DC2626]", icon: "warning", iconColor: "#DC2626" },
-  today: { rail: "border-s-[#F59E0B]", badge: "bg-[#FFFBEB] text-[#B45309]", icon: "clock", iconColor: "#F59E0B" },
-  ok: { rail: "border-s-[#16A34A]", badge: "bg-[#F0FDF4] text-[#16A34A]", icon: "success", iconColor: "#16A34A" },
+  late: { rail: "lg:border-s-[#DC2626]", badge: "bg-[#FEF2F2] text-[#DC2626]", icon: "warning", iconColor: "#DC2626" },
+  today: { rail: "lg:border-s-[#F59E0B]", badge: "bg-[#FFFBEB] text-[#B45309]", icon: "clock", iconColor: "#F59E0B" },
+  ok: { rail: "lg:border-s-[#16A34A]", badge: "bg-[#F0FDF4] text-[#16A34A]", icon: "success", iconColor: "#16A34A" },
 };
 
-function ReturnCard({ rental, onOpen }: { rental: ActiveRental; onOpen?: () => void }) {
+/** Pastille de plaque — police principale (jamais mono), chiffres
+    tabulaires. La teinte slate-100 s'écrit #F1F5F9 en hex : les
+    utilitaires froids `*-slate-*` sont interdits par
+    tests/color-system.test.ts. */
+const PLATE_CHIP_CLASS =
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-[#475569]";
+
+function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental; onOpen?: () => void; isFirst?: boolean }) {
   const endMs = new Date(rental.endDate).getTime();
   const nowMs = Date.now();
   const state = returnStateOf(endMs, nowMs);
@@ -163,22 +198,28 @@ function ReturnCard({ rental, onOpen }: { rental: ActiveRental; onOpen?: () => v
         : `Dans ${span(diffHours)}`;
 
   const clientName = rental.client.companyName || `${rental.client.firstName} ${rental.client.lastName}`;
-  const returnTime = new Date(rental.endDate).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const endDate = new Date(rental.endDate);
+  const returnTime = endDate.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  // « 19/10 » — échéance courte de la ligne mobile (« Retour 19/10 à 15:33 »).
+  const returnDay = endDate.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" });
 
   return (
     <div
       className={cn(
-        // `p-4` + filet 1 px #E2E8F0 + liseré de 4 px à l'ouverture logique :
-        // en arabe (RTL) le liseré passe à droite, jamais de `border-l-*`.
-        // Mobile : colonne (statut SOUS les informations) · ≥ 640 px : rangée
-        // (photo à gauche, informations au centre, statut à droite).
-        "group relative flex flex-col gap-3 rounded-[16px] border border-[#E2E8F0] border-s-[4px] bg-white p-4 shadow-sm transition hover:shadow-md sm:flex-row sm:items-center",
+        /* Mobile : ligne plate dans la carte — filet #E5EAF2 entre les
+           lignes (pas sur la première). */
+        "group relative flex items-center gap-3 py-3",
+        !isFirst && "max-lg:border-t max-lg:border-[#E5EAF2]",
+        /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E2E8F0
+           + liseré 4 px + ombre de contact. */
+        "lg:rounded-[16px] lg:border lg:border-[#E2E8F0] lg:border-s-[4px] lg:bg-white lg:p-4 lg:shadow-sm lg:transition lg:hover:shadow-md",
         style.rail
       )}
     >
-      {/* Photo 48 × 48 puis informations véhicule / client / échéance */}
-      <div className="flex min-w-0 items-center gap-3 sm:flex-1">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
+      {/* Vignette 48 × 48 (rounded-xl sur mobile) + informations
+          véhicule / client / échéance */}
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-field lg:rounded-lg">
           <VehicleImage
             vehicle={rental.vehicle}
             alt=""
@@ -193,34 +234,41 @@ function ReturnCard({ rental, onOpen }: { rental: ActiveRental; onOpen?: () => v
             <span className="h-data-1 truncate font-bold">
               {rental.vehicle.brand} {rental.vehicle.model}
             </span>
-            {/* Plaque — mono, #64748B */}
-            <span className="plate-chip text-[#64748B]">{rental.vehicle.plate}</span>
+            {/* Plaque — pastille, police principale (jamais mono) */}
+            <span className={PLATE_CHIP_CLASS}>{rental.vehicle.plate}</span>
           </div>
           <p className="h-data-2 mt-0.5 truncate">
-            {clientName} <span className="h-meta font-normal tabular-nums">· {rental.client.phone}</span>
+            {clientName}
+            {/* Téléphone : desktop uniquement (la ligne mobile ne garde
+                que le client). */}
+            <span className="h-meta font-normal tabular-nums max-lg:hidden"> · {rental.client.phone}</span>
           </p>
           <p className="h-meta mt-0.5 tabular-nums">
-            Retour prévu : {formatDate(rental.endDate)} à {returnTime}
+            {/* Mobile : « Retour 19/10 à 15:33 » · desktop : « Retour prévu :
+                19/10/2026 à 15:33 » (inchangé). */}
+            <span className="lg:hidden">Retour {returnDay} à {returnTime}</span>
+            <span className="max-lg:hidden">Retour prévu : {formatDate(rental.endDate)} à {returnTime}</span>
           </p>
         </div>
       </div>
 
-      {/* Statut (pastille pilule + icône) · référence — SOUS les
-          informations sur mobile, colonne alignée à droite au-delà. */}
-      <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-col sm:items-end">
+      {/* Pastille de statut — seule à droite sur mobile (l'icône décorative
+          n'est gardée qu'en desktop, la couleur porte le statut) ; au-dessus
+          de la référence (desktop) au-delà de lg. */}
+      <div className="flex shrink-0 items-center lg:flex-col lg:items-end lg:gap-2">
         <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold", style.badge)}>
-          <AppIcon name={style.icon} size="sm" style={{ color: style.iconColor }} />
+          <AppIcon name={style.icon} size="sm" style={{ color: style.iconColor }} className="max-lg:hidden" />
           {timeLabel}
         </span>
-        <span className="h-ref">{rental.reference}</span>
+        <span className="h-ref font-sans max-lg:hidden">{rental.reference}</span>
       </div>
 
-      {/* Calque cliquable : toute la carte ouvre les réservations. */}
+      {/* Calque cliquable : toute la ligne ouvre les réservations. */}
       <button
         type="button"
         onClick={onOpen}
         aria-label={`Voir la réservation ${rental.reference} — ${rental.vehicle.brand} ${rental.vehicle.model}`}
-        className="absolute inset-0 rounded-[16px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]/45 focus-visible:ring-offset-2"
+        className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]/45 focus-visible:ring-offset-2 lg:rounded-[16px]"
       />
     </div>
   );
@@ -269,15 +317,22 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   if (loading || !data) {
     return (
       <PageShell
-        className="dashboard-view gap-4 lg:gap-3"
+        /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone
+           principale) ; le fond #F6F8FB est peint par main, identique
+           derrière l'en-tête et le contenu. Desktop inchangé. */
+        className="dashboard-view gap-4 max-lg:-mx-3 max-lg:px-4 lg:gap-3"
         header={
-          <AppHeader
-            variant="hero"
-            eyebrow={todayLabel}
-            title={greeting}
-            loading
-            actions={heroAction}
-          />
+          /* Conteneur en px-4 sur mobile : l'en-tête déborde de 4 px de
+             plus (-mx-1) pour rester plein bord, comme avant. */
+          <div className="flex flex-col gap-4 max-lg:-mx-1 lg:contents">
+            <AppHeader
+              variant="hero"
+              eyebrow={todayLabel}
+              title={greeting}
+              loading
+              actions={heroAction}
+            />
+          </div>
         }
       >
         {/* Même gabarit que la vue chargée : KPI (4) + statuts (7) + alertes (5). */}
@@ -339,16 +394,22 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
   return (
     <PageShell
-      className="dashboard-view gap-4 lg:gap-3"
+      /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone
+         principale) ; le fond #F6F8FB est peint par main, identique
+         derrière l'en-tête et le contenu. Desktop inchangé. */
+      className="dashboard-view gap-4 max-lg:-mx-3 max-lg:px-4 lg:gap-3"
       header={
-        /* Hero mobile (rendu par AppHeader, variant="hero") : eyebrow
+        /* Conteneur en px-4 sur mobile : l'en-tête déborde de 4 px de
+           plus (-mx-1) pour rester plein bord, comme avant. */
+        <div className="flex flex-col gap-4 max-lg:-mx-1 lg:contents">
+        {/* Hero mobile (rendu par AppHeader, variant="hero") : eyebrow
            (date) + salutation + résumé, puis UNE carte revenu marine
            (#0B1F4D, halo radial sans blur) — libellé « REVENUS DU MOIS »,
            montant text-4xl tabular-nums, badge de variation + « vs mois
            dernier ». Pas de mini-courbe des 30 derniers jours : aucune
            donnée journalière n'existe dans /api/dashboard — la courbe
            n'est ajoutée que si la donnée existe déjà. Desktop inchangé
-           (panneau verre dans la bannière). */
+           (panneau verre dans la bannière). */}
         <AppHeader
           variant="hero"
           eyebrow={todayLabel}
@@ -365,6 +426,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             />
           }
         />
+        </div>
       }
     >
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
@@ -384,7 +446,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     onClick={() => onNavigate?.("invoices")}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                    {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
+                    <AttentionIcon name="invoice" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
                     <span className="h-data-2 flex-1">{kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}</span>
                     <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                   </button>
@@ -392,21 +455,22 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               )}
               {overdueMaintenance.length > 0 && (
                 <li>
-                  {/* Maintenance — clé à molette orange (#F59E0B) : ce n'est
-                      pas une erreur (l'impayé, lui, garde le point rouge).
-                      Au survol la ligne s'éclaire en ambre (#FFFBEB) et le
-                      chevron de renvoi apparaît. */}
+                  {/* Maintenance — mobile : carré 36 px orange clair avec clé
+                      à molette ; desktop : clé orange historique. Au survol
+                      desktop la ligne s'éclaire en ambre (#FFFBEB) et le
+                      chevron de renvoi apparaît (révélation conservée en ≥ lg,
+                      toujours visible sur mobile). */}
                   <button
                     onClick={() => onNavigate?.("maintenance")}
                     className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-[#FFFBEB]"
                   >
-                    <AppIcon name="maintenance" size="sm" className="shrink-0" style={{ color: "#F59E0B" }} />
+                    <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "#F59E0B" }} />} />
                     <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
                     <AppIcon
                       name="chevron-right"
                       tone="neutral"
                       size="sm"
-                      className="shrink-0 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+                      className="shrink-0 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100"
                     />
                   </button>
                 </li>
@@ -417,7 +481,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     onClick={() => onNavigate?.("reservations")}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" aria-hidden="true" />
+                    {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
+                    <AttentionIcon name="warning" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
                     <span className="h-data-2 flex-1">{overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard</span>
                     <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                   </button>
@@ -429,7 +494,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     onClick={() => onNavigate?.("reservations")}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
+                    {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
+                    <AttentionIcon name="clock" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
                     <span className="h-data-2 flex-1">{urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}</span>
                     <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                   </button>
@@ -441,7 +507,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     onClick={() => onNavigate?.("reservations")}
                     className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
                   >
-                    <span className="h-2 w-2 shrink-0 rounded-full bg-warning-strong" aria-hidden="true" />
+                    {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
+                    <AttentionIcon name="reservation" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
                     <span className="h-data-2 flex-1">{pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer</span>
                     <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                   </button>
@@ -462,11 +529,15 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         )}
       </Card>
 
-      {/* ============ 3. RETOURS PRÉVUS — un état par véhicule ============
-          Trois états, trois liserés : EN RETARD (#DC2626), RETOUR
-          AUJOURD'HUI (#F59E0B), À L'HEURE (#16A34A). Les cartes sont
-          triées par échéance : les retards arrivent donc en tête. */}
-      <Card>
+      {/* ============ 3. RETOURS PRÉVUS — une ligne par véhicule ============
+          Mobile : chaque retour est une LIGNE de la carte (vignette 48 px,
+          véhicule + plaque, client, « Retour 19/10 à 15:33 », pastille de
+          statut à droite), séparée par un filet #E5EAF2 — plus de cartes
+          imbriquées ni de liseré épais. Trois états de pastille : EN
+          RETARD (#DC2626), SOUS 48 H (#F59E0B), À L'HEURE (#16A34A).
+          Desktop : cartes imbriquées historiques, inchangées. Les retours
+          sont triés par échéance : les retards arrivent en tête. */}
+      <Card className="max-lg:gap-0">
         <CardHeader className="pt-3 pb-2">
           <SectionEyebrow
             icon="clock"
@@ -478,21 +549,25 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         </CardHeader>
         <CardContent className="pt-0 pb-3">
           {plannedReturns.length > 0 ? (
-            <div className="space-y-2">
+            /* Mobile : les lignes se suivent sans espacement (le filet
+               #E5EAF2 les sépare) ; desktop : cartes espacées de 8 px. */
+            <div className="lg:space-y-2">
               {/* 3 éléments maximum — pas de défilement interne à la carte,
                   le reste est accessible via « Voir tout ». */}
-              {plannedReturns.slice(0, 3).map((rental) => (
-                <ReturnCard key={rental.id} rental={rental} onOpen={() => onNavigate?.("reservations")} />
+              {plannedReturns.slice(0, 3).map((rental, index) => (
+                <ReturnCard key={rental.id} rental={rental} onOpen={() => onNavigate?.("reservations")} isFirst={index === 0} />
               ))}
               {plannedReturns.length > 3 && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="w-full gap-1 text-xs text-muted-foreground"
-                  onClick={() => onNavigate?.("reservations")}
-                >
-                  Voir tout ({plannedReturns.length}) <AppIcon name="chevron-right" size="sm" />
-                </Button>
+                <div className="max-lg:border-t max-lg:border-[#E5EAF2]">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full gap-1 text-xs text-muted-foreground"
+                    onClick={() => onNavigate?.("reservations")}
+                  >
+                    Voir tout ({plannedReturns.length}) <AppIcon name="chevron-right" size="sm" />
+                  </Button>
+                </div>
               )}
             </div>
           ) : (
@@ -738,7 +813,7 @@ function NewReservationsCard({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                       <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
-                      <span className="plate-chip">{r.vehicle.plate}</span>
+                      <span className={PLATE_CHIP_CLASS}>{r.vehicle.plate}</span>
                       {/* Règle « 2 badges max » : statut principal + icônes. */}
                       <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                       {fresh && (
@@ -755,13 +830,13 @@ function NewReservationsCard({
                       <span className="h-meta tabular-nums">
                         Location du {formatDate(r.startDate)} au {formatDate(r.endDate)} · {r.days} j
                       </span>
-                      <span className="h-ref">{r.reference}</span>
+                      <span className="h-ref font-sans">{r.reference}</span>
                     </p>
                   </div>
 
                   <div className="hidden shrink-0 text-right sm:block">
                     <p className="h-amount-lg">{formatMAD(r.totalTTC)}</p>
-                    <p className="h-ref mt-0.5">{timeAgoLabel(r.createdAt, now)}</p>
+                    <p className="h-ref font-sans mt-0.5">{timeAgoLabel(r.createdAt, now)}</p>
                   </div>
                   <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                 </button>
@@ -854,7 +929,7 @@ function MaintenanceHierarchyCard({
                   <div className="mb-1.5 flex items-center gap-2">
                     <span className={cn("h-1.5 w-1.5 rounded-full", dot)} />
                     <span className={cn("h-eyebrow", tone)}>{label}</span>
-                    <span className="h-ref">({items.length})</span>
+                    <span className="h-ref font-sans">({items.length})</span>
                   </div>
                   <div className="space-y-1.5">
                     {items.slice(0, 3).map((m) => {
@@ -1037,7 +1112,7 @@ function FinanceSection() {
                       </span>
                       <div className="flex items-center gap-2">
                         <span className="h-amount-sm">{formatMAD(t.totalTTC)}</span>
-                        <span className="h-ref">{pct}%</span>
+                        <span className="h-ref font-sans">{pct}%</span>
                       </div>
                     </div>
                     <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-field">
@@ -1171,7 +1246,7 @@ function ReservationsByStatusCard({
                     </div>
                     <div className="flex shrink-0 items-center gap-2">
                       <span className="h-data-2 tabular-nums">{s.count}</span>
-                      <span className="h-ref">{pct}%</span>
+                      <span className="h-ref font-sans">{pct}%</span>
                     </div>
                   </button>
                 );

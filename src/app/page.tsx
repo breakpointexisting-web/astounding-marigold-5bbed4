@@ -589,6 +589,12 @@ export default function Home() {
             // padding-top du scrollport (le plein bord horizontal reste fait
             // par `-mx-3` dans AppHeader). Desktop inchangé.
             headerMigrated && "max-lg:pt-0",
+            // Finition mobile du Tableau de bord et de la Flotte : fond de
+            // page #F6F8FB peint ici, identique derrière l'en-tête (bloc
+            // titre transparent) et derrière le contenu — aucune différence
+            // de teinte, y compris dans le dégagement de la barre du bas.
+            // Les autres onglets et le desktop gardent le fond d'origine.
+            (effectiveTab === "dashboard" || effectiveTab === "vehicles") && "max-lg:bg-[#F6F8FB]",
           )}
         >
           <AnimatePresence mode="wait">
