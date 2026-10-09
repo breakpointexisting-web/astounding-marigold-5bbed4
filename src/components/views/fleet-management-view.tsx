@@ -133,20 +133,19 @@ const STATUS_PRESENTATION: Record<string, { label: string; dot: string; badge: s
 function getStatusPresentation(status: string) {
   return STATUS_PRESENTATION[status] ?? {
     label: VEHICLE_STATUS[status as keyof typeof VEHICLE_STATUS]?.label ?? "Statut inconnu",
-    dot: "bg-stone-400 dark:bg-stone-300",
+    dot: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    active: "border-stone-700 bg-stone-800 text-white",
+    active: "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-[#57534E] dark:bg-[#44403C] dark:text-white dark:ring-0",
   };
 }
 
 /**
  * Pastille de plaque — police principale (jamais mono), chiffres tabulaires.
- * La teinte slate-100 s'écrit #F1F5F9 en hex : les utilitaires froids
- * `*-slate-*` sont interdits par tests/color-system.test.ts. Le texte
- * #475569 est la teinte demandée (slate-600).
+ * Règle DS « plaques neutres » (clair) : fond #E8ECF3, texte #334155,
+ * font-semibold. Le sombre conserve fond/teinte historiques.
  */
 const PLATE_CHIP_CLASS =
-  "rounded-md bg-th-hover px-2 py-1 text-xs font-semibold tracking-wide tabular-nums text-th-muted";
+  "rounded-md bg-th-plate-bg dark:bg-th-hover px-2 py-1 text-xs font-semibold tracking-wide tabular-nums text-th-plate-text dark:text-th-muted";
 
 function effectivePrice(vehicle: Vehicle) {
   return vehicle.priceDay ?? vehicle.category?.basePriceDay ?? 0;
@@ -462,9 +461,9 @@ export function FleetManagementView({
                   active ? statusChipActiveClass(stat.key) : "border-th-line/60 bg-th-surface text-th-ink",
                 )}
               >
-                <span className={cn("size-1.5 rounded-full", active ? "bg-th-surface" : statusChipDotClass(stat.key))} />
+                <span className={cn("size-1.5 rounded-full", active ? "bg-th-brand/60 dark:bg-th-surface" : statusChipDotClass(stat.key))} />
                 {stat.key === "maintenance" ? "Maintenance" : stat.label}
-                <span className={cn("tabular-nums", active ? "text-white/85" : "text-th-muted")}>{stat.count}</span>
+                <span className={cn("tabular-nums", active ? "text-th-chip-active-text dark:text-white/85" : "text-th-muted")}>{stat.count}</span>
               </button>
             );
           })}
@@ -679,7 +678,7 @@ function DesktopFleetKpis({
     <section aria-label="Indicateurs de la flotte" className="hidden gap-3 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(180px,0.95fr)]">
       {stats.map((stat) => {
         const active = selectedStatus === stat.key;
-        const borderColor = stat.key === "available" ? "border-l-emerald-500" : stat.key === "rented" ? "border-l-blue-500" : stat.key === "maintenance" ? "border-l-amber-500" : "border-l-stone-800";
+        const borderColor = stat.key === "available" ? "border-l-emerald-500" : stat.key === "rented" ? "border-l-blue-500" : stat.key === "maintenance" ? "border-l-amber-500" : "border-l-[#334155] dark:border-l-[#1C1917]";
         const Icon = stat.Icon;
         const iconColor = stat.tone === "emerald" ? "bg-th-success-soft text-th-success" : stat.tone === "blue" ? "bg-th-brand-soft text-th-brand-text" : stat.tone === "amber" ? "bg-th-warning-soft text-th-warning" : "bg-th-hover text-th-ink";
         return (
@@ -715,18 +714,21 @@ function DesktopFleetKpis({
 }
 
 function statusChipActiveClass(key: string) {
-  if (key === "available") return "border-emerald-500 bg-[#10B981] text-white";
-  if (key === "rented") return "border-blue-500 bg-info-strong text-white";
-  if (key === "maintenance") return "border-amber-500 bg-amber-500 dark:bg-amber-700 text-white";
-  // Chip « Total » actif : navy #0B1F4D, texte blanc.
-  return "border-[#0B1F4D] bg-[#0B1F4D] text-white dark:border-th-brand dark:bg-th-brand";
+  // Règle DS « chips » (clair) : pastille active = chip-active-bg/texte
+  // + anneau de marque léger ; la teinte du statut reste portée par le point.
+  // Le sombre conserve ses aplats de statut historiques.
+  if (key === "available") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-[#10B981] dark:text-white dark:ring-0";
+  if (key === "rented") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-info-strong dark:text-white dark:ring-0";
+  if (key === "maintenance") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-amber-700 dark:text-white dark:ring-0";
+  // Chip « Total » actif : bleu de marque en clair, navy en sombre.
+  return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-th-brand dark:bg-th-brand dark:text-white dark:ring-0";
 }
 
 function statusChipDotClass(key: string) {
   if (key === "available") return "bg-[#10B981] dark:bg-[#34D399]";
   if (key === "rented") return "bg-info-strong";
   if (key === "maintenance") return "bg-amber-500 dark:bg-amber-400";
-  return "bg-stone-400 dark:bg-stone-300";
+  return "bg-[#94A3B8] dark:bg-[#D6D3D1]";
 }
 
 function FilterSelect({
@@ -818,8 +820,8 @@ function FleetVehicleCard({
             fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-th-hover via-th-app to-th-line text-th-muted"><span className="absolute -right-8 -top-10 size-40 rounded-full bg-th-surface/70 blur-2xl" /><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-[10px] font-bold uppercase tracking-[0.2em]">{vehicle.brand}</span></div>}
           />
           <div className="absolute left-3 top-3"><FleetStatusBadge status={vehicle.status} className="backdrop-blur-md" /></div>
-          <div className="absolute right-3 top-3 rounded-full bg-stone-950/75 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm dark:shadow-none backdrop-blur-md">{vehicle.category?.name ?? "Sans catégorie"}</div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-stone-950/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+          <div className="absolute right-3 top-3 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm dark:shadow-none backdrop-blur-md">{vehicle.category?.name ?? "Sans catégorie"}</div>
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
         <div className="p-4">
           <div className="flex min-w-0 items-center justify-between gap-2">
@@ -840,7 +842,7 @@ function FleetVehicleCard({
               <span className="flex min-w-0 items-center gap-1.5 text-th-muted"><Gauge className="size-3.5 shrink-0 text-th-muted" /> Kilométrage</span>
               <span className="shrink-0 font-semibold tabular-nums text-th-ink">{formatNumber(vehicle.mileage)} km</span>
             </div>
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-th-hover" aria-label={`Kilométrage : ${mileageProgress}% du repère de 100 000 km`}><div className="h-full rounded-full bg-stone-300" style={{ width: `${mileageProgress}%` }} /></div>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-th-hover" aria-label={`Kilométrage : ${mileageProgress}% du repère de 100 000 km`}><div className="h-full rounded-full bg-[#94A3B8] dark:bg-[#D6D3D1]" style={{ width: `${mileageProgress}%` }} /></div>
           </div>
           <div className="mt-3 flex items-end justify-between gap-3 border-t border-th-line pt-3">
             <div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-th-muted">Tarif / jour HT</p><p className="mt-0.5 text-[20px] font-bold leading-none tabular-nums tracking-tight text-th-ink">{formatNumber(effectivePrice(vehicle))} <span className="text-xs font-semibold text-th-muted">MAD</span></p></div>
@@ -988,7 +990,7 @@ function VehicleDetailSheet({
                 fallback={<div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-th-hover to-th-line text-th-muted"><CarFront className="size-16 stroke-[1.1]" /><span className="mt-2 text-xs font-semibold">{vehicle.brand} {vehicle.model}</span></div>}
               />
             ) : <img src={gallery[photoIndex - 1]} alt={`${vehicle.brand} ${vehicle.model} — photo ${photoIndex + 1}`} className="h-full w-full object-cover" />}
-            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-stone-950/65 to-transparent px-3 pb-3 pt-9 text-white">
+            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/65 to-transparent px-3 pb-3 pt-9 text-white">
               <span className="text-[11px] font-medium">Photo {photoIndex + 1} / {photoCount}</span>
               <div className="flex items-center gap-1.5">
                 <Button type="button" variant="ghost" size="icon" aria-label="Photo précédente" disabled={photoCount < 2} onClick={() => setPhotoIndex((index) => (index - 1 + photoCount) % photoCount)} className="size-7 rounded-full bg-th-surface/15 text-white hover:bg-th-surface/25 disabled:opacity-40"><ChevronLeft className="size-4" /></Button>

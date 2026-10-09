@@ -13,157 +13,134 @@ La source de vérité technique est `src/app/globals.css` : les tokens de `:root
 (clair) et `.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune
 page du dashboard ne définit sa propre palette.
 
-Le thème clair est aligné sur deux fiches de référence rangées dans
-`docs/design/` : `stripe.md` (hiérarchie de texte, badges, ombres chromatiques,
-rayons conservateurs) et `airbnb.md` (cartes véhicule : rayon 14 px, recette
-d’élévation à trois couches).
-
-> **Direction actuelle — thème CHAUD (stone).** Aucun gris froid ne subsiste
-> dans l’interface : le canevas est un blanc cassé chaud `#F9F8F6`, les
-> surfaces sont blanches avec un filet `stone-200/60`, les grilles internes
-> (tableaux, calendrier) sont en `stone-100`, et la typographie descend de
-> l’échelle pierre (`stone-900` titres → `stone-400` libellés de colonnes).
-> Les couleurs saturées restent réservées au navy de marque, aux barres de
-> réservation orange et aux statuts sémantiques. Toute introduction de `slate-*`, `gray-*`,
-> `zinc-*` ou d’un hex bleuté est un défaut, et le test
-> `tests/color-system.test.ts` échoue dans ce cas.
+> **Direction actuelle — thème CLAIR NET (décision propriétaire).** La direction
+> claire **chaude** (stone, canevas `#F9F8F6`, actions navy presque noir) est
+> **abandonnée**. Le thème clair est un thème froid, bleuté et net, au niveau de
+> Facebook / LinkedIn / Stripe : canevas gris-bleu très pâle `#F2F5FA`, cartes
+> **blanches** détachées par un filet `#DDE3EC` et une ombre de contact
+> `0 1px 2px rgba(15,23,42,0.06)`, typographie slate (`#0F172A` → `#475569`),
+> actions principales en **bleu `#2563EB`** (fini le navy presque noir). Les
+> métadonnées et sous-titres passent à `#475569` (AA partout) ; `#5B6678` est
+> réservé aux infos secondaires. Toute valeur stone chaude écrite en dur dans
+> l’interface est un défaut, et le test `tests/color-system.test.ts` échoue
+> dans ce cas. **Le thème sombre reste strictement identique à l’historique.**
 
 ---
 
-## 1. Surfaces et texte
+## 1. Surfaces et texte (thème clair)
 
 ### 1.1 Échelle de neutres — 10 niveaux
 
-Tous les gris du thème clair descendent d’une seule échelle **pierre (stone)**,
-**teintée chaud** (R > G > B) : c’est elle qui donne le rendu premium
-chaleureux façon Apple / Airbnb / Stripe et empêche l’écran de paraître
-clinique. Le niveau le plus foncé est `#1C1917` : **aucun noir pur (#000)**
-dans l’interface.
+Tous les gris du thème clair descendent d’une seule échelle **froide, bleutée**
+(slate) : c’est elle qui donne le rendu « clair net » façon Facebook / LinkedIn /
+Stripe. Le niveau le plus foncé est `#0F172A` : **aucun noir pur (#000)** dans
+l’interface.
 
 | Token | Valeur | Contraste / blanc | Contraste / canevas | Usage |
 |---|---:|---:|---:|---|
-| `--neutral-50` | `#FFFFFF` | 1.00 | 1.06 | surface pure — cartes, en-tête, barre latérale |
-| `--neutral-100` | `#F9F8F6` | 1.06 | 1.00 | canevas chaud (les 60 %) — `bg-[#F9F8F6]` |
-| `--neutral-200` | `#F5F5F4` | 1.09 | 1.03 | grilles internes tableau/calendrier, séparateurs |
-| `--neutral-300` | `#E7E5E4` | 1.26 | 1.18 | contours de surface — écrits `stone-200/60` |
-| `--neutral-400` | `#D6D3D1` | 1.49 | 1.40 | contours de saisie |
-| `--neutral-500` | `#A8A29E` | 2.52 | 2.38 | libellés de colonnes (`stone-400`), texte désactivé |
-| `--neutral-600` | `#78716C` | **4.80** | **4.52** | texte atténué / sous-titres — AA sur blanc **et** canevas |
-| `--neutral-700` | `#57534E` | **7.63** | **7.19** | libellés de section |
-| `--neutral-800` | `#44403C` | **10.27** | **9.68** | texte courant, données |
-| `--neutral-900` | `#1C1917` | **17.49** | **16.48** | titres, chiffres clés |
+| `--neutral-50` | `#FFFFFF` | 1.00 | 1.08 | surface pure — cartes, en-tête, barre latérale |
+| `--neutral-100` | `#F2F5FA` | 1.08 | 1.00 | canevas (les 60 %) |
+| `--neutral-200` | `#EAEFF7` | 1.19 | 1.10 | grilles internes, piste d’onglets, survol |
+| `--neutral-300` | `#DDE3EC` | 1.36 | 1.26 | contours de surface (`--border`, `--th-line`) |
+| `--neutral-400` | `#C3CCD9` | 1.62 | 1.50 | contours de champs (`--th-line-strong`) |
+| `--neutral-500` | `#94A3B8` | 2.84 | 2.63 | texte désactivé, libellés de colonnes (décoratif) |
+| `--neutral-600` | `#5B6678` | **5.80** | **5.31** | infos secondaires uniquement (références, horodatages) |
+| `--neutral-700` | `#475569` | **7.58** | **6.93** | sous-titres, métadonnées principales — AA partout |
+| `--neutral-800` | `#334155` | **10.36** | **9.48** | texte courant, données, texte des plaques neutres |
+| `--neutral-900` | `#0F172A` | **17.71** | **16.21** | titres, chiffres clés |
 
 ### 1.2 Surfaces (règle 60-30-10)
 
 | Rôle | Token | Valeur claire | Part |
 |---|---|---:|---|
-| Background général (body, main) | `--background` / `--paper` | `#F9F8F6` | **60 %** blanc cassé chaud |
-| Barre latérale | `--sidebar` | `#FFFFFF` | filet `stone-200/60` |
-| Carte / en-tête / tableau | `--card` / `--paper-raised` | `#FFFFFF` | **30 %** blanc, rayon `xl` |
-| Surface secondaire (champs) | `--surface-secondary` / `--paper-deep` | `#F5F5F4` | support |
-| Survol / pression | `--surface-hover` | `#EFEEEA` | un cran sous le champ |
-| Bordure de surface | `--border` | `#E7E5E4` | filet `stone-200/60` |
-| Grille interne | `--neutral-200` | `#F5F5F4` | `stone-100` — tableau et calendrier |
-| Contour de saisie | `--input` | `#D6D3D1` | contrôles |
+| Background général (body, main) | `--background` / `--paper` / `--th-app` | `#F2F5FA` | **60 %** canevas |
+| Carte / en-tête / tableau | `--card` / `--surface` / `--th-surface` | `#FFFFFF` | **30 %** blanc |
+| Surface surélevée (menus, dialogues) | `--surface-raised` / `--th-raised` | `#FFFFFF` | + ombre `lg` |
+| Surface secondaire (champs) | `--surface-secondary` / `--paper-deep` | `#EDF1F8` | support |
+| Survol / piste d’onglets | `--surface-hover` / `--th-hover` | `#EAEFF7` | un cran sous le canevas |
+| Bordure de surface | `--border` / `--th-line` | `#DDE3EC` | filet 1 px |
+| Bordure de champ / forte | `--th-line-strong` | `#C3CCD9` | contrôles, boutons secondaires |
 | Voile de modale | `--overlay` | `--neutral-900` à 55 % | jamais `#000` |
+
+**Cartes** : `bg-surface` + `border border-line` + ombre légère
+`0 1px 2px rgba(15,23,42,0.06)` — c’est le trio **fond blanc + filet + ombre**
+qui détache les cartes du canevas `#F2F5FA` (l’écart de ton seul ne suffit plus).
+**En-tête mobile** : la barre ET le bloc titre sont posés sur `bg-th-surface`
+avec un filet bas `border-b border-th-line` — plus jamais une barre de la
+couleur du canevas.
+
+La profondeur provient du filet `--th-line` et de l’**ombre de contact**
+`0 1px 2px rgba(15,23,42,0.06)` (paliers `2xs`/`xs`/`sm`), teintée encre slate
+`#0F172A` — jamais de noir pur. Les paliers `md`/`lg` (survol, menus) élargissent
+la portée de la même teinte. **Le thème sombre conserve son élévation
+historique** (aucune ombre, paliers de ton). Les ombres, focus, états hover et
+surfaces de saisie sont définis par tokens dans `globals.css`.
 
 ### 1.3 Hiérarchie de texte — 5 niveaux
 
 | Rôle | Token | Valeur | Contraste / blanc | Contraste / canevas |
 |---|---|---:|---:|---:|
-| Titre | `--text-title` | `--neutral-900` `#1C1917` | 17.49:1 | 16.48:1 |
-| Sous-titre | `--text-subtitle` | `--neutral-600` `#78716C` | 4.80:1 | **4.52:1** |
-| Texte normal | `--text-body` | `--neutral-800` `#44403C` | 10.27:1 | 9.68:1 |
-| Texte atténué | `--text-faint` | `--neutral-600` `#78716C` | 4.80:1 | **4.52:1** |
-| Désactivé | `--text-disabled` | `--neutral-500` `#A8A29E` | décoratif | décoratif |
+| Titre | `--text-title` | `--neutral-900` `#0F172A` | 17.71:1 | 16.21:1 |
+| Sous-titre | `--text-subtitle` | `--neutral-700` `#475569` | 7.58:1 | **6.93:1** |
+| Texte normal | `--text-body` | `--neutral-800` `#334155` | 10.36:1 | 9.48:1 |
+| Infos secondaires | `--text-faint` | `--neutral-600` `#5B6678` | 5.80:1 | **5.31:1** |
+| Désactivé | `--text-disabled` | `--neutral-500` `#94A3B8` | décoratif | décoratif |
 
 Les alias historiques `--ink`, `--ink-soft`, `--ink-mute` et
 `--muted-foreground` pointent vers ces cinq niveaux.
 
+**Règles de lisibilité (thème clair — obligatoires) :**
+
+- **Titres de page** : 28 px, `font-bold`, `text-ink`. **Titres de ligne** :
+  `font-semibold text-ink`. **Sous-titres** : 15 px `text-muted`.
+- **Aucun texte important en `text-faint`** : `--text-faint` est réservé aux
+  infos secondaires (références, horodatages — classe `.h-ref`).
+- **Taille minimale 13 px** pour toute information utile (`.h-meta` passe à
+  13 px en clair ; le thème sombre conserve 12 px). Les libellés de navigation
+  de la barre du bas (11 px, icône + libellé) restent un motif mobile standard.
+- **Contraste ≥ 4,5:1** pour tout texte sur le canevas ET sur les surfaces ;
+  **≥ 3:1** pour les icônes sur leur fond et pour l’indicateur de focus.
+  Les bordures de champs suivent `--th-line-strong` (`#C3CCD9`, valeurs de la
+  direction) : l’affordance est garantie par le focus `--brand` (≥ 3:1).
+- Le thème sombre conserve les tailles historiques (13/12 px) via les variables
+  `--fs-subtitle` / `--fs-meta` redéfinies dans `.dark`.
+
 **Libellés de colonnes** (tableaux, calendrier, groupes de navigation) :
-`stone-400` `#A8A29E`, 11 px, majuscules, interlettrage large. Ce ton est
-décoratif (2,52:1) ; à la demande explicite de l’utilisateur
-(`prefers-contrast: more`), il remonte automatiquement à `--text-subtitle`
+`--neutral-500`, 11 px, majuscules, interlettrage large — repère décoratif ;
+sous `prefers-contrast: more`, il remonte automatiquement à `--text-subtitle`
 (AA) — cf. §6.
 
-La profondeur provient d’abord de la juxtaposition du canevas `#F9F8F6` et des
-cartes blanches (contraste de surface **1.06:1**), puis du filet
-`stone-200/60` et de l’**ombre de contact très basse**
-`0 1px 2px rgba(16,24,40,0.04)` : les surfaces « flottent » doucement sur le
-blanc cassé sans jamais le durcir. Les paliers supérieurs (`md` survol, `lg`
-modales, `popover` menus) ne font qu’élargir la portée de la même teinte
-chaude — jamais de noir pur, jamais d’ombre grise neutre. Le thème sombre
-conserve son élévation historique. Les ombres, focus, états hover et surfaces
-de saisie sont définis par tokens dans `globals.css`.
-
 ---
 
-### 1.2 Surfaces (règle 60-30-10)
+## 2. Marque — BLEU `#2563EB` (aplats) · `#1D4ED8` (texte et onglets)
 
-| Rôle | Token | Valeur claire | Part |
-|---|---|---:|---|
-| Background général | `--background` / `--paper` | `--neutral-100` `#F6F9FC` | **60 %** neutre |
-| Barre latérale | `--sidebar` | `--paper-raised` `#FFFFFF` | blanc, filet 1 px |
-| Carte principale / en-tête | `--card` / `--paper-raised` | `#FFFFFF` | **30 %** blanc |
-| Surface secondaire | `--surface-secondary` / `--paper-deep` | `#FFFFFF` | support |
-| Bordure | `--border` | `#E5EDF5` | filet 1 px — Border Default Stripe |
-| Contour de saisie | `--input` | `#D7E0EB` | contrôles |
-| Voile de modale | `--overlay` | `--neutral-900` à 55 % | jamais `#000` |
-
-### 1.3 Hiérarchie de texte — 5 niveaux
-
-| Rôle | Token | Valeur | Contraste / blanc | Contraste / canevas |
-|---|---|---:|---:|---:|
-| Titre | `--text-title` | `--neutral-900` `#061B31` | 17.37:1 | 16.44:1 |
-| Sous-titre | `--text-subtitle` | `--neutral-700` `#42536B` | 7.83:1 | 7.41:1 |
-| Texte normal | `--text-body` | `--neutral-800` `#273951` | 11.73:1 | 11.10:1 |
-| Texte atténué | `--text-faint` | `--neutral-600` `#5F6F88` | 5.10:1 | **4.83:1** |
-| Désactivé | `--text-disabled` | `--neutral-400` | décoratif | décoratif |
-
-Les alias historiques `--ink`, `--ink-soft`, `--ink-mute` et
-`--muted-foreground` pointent désormais vers ces cinq niveaux.
-
-La profondeur provient d’abord de la juxtaposition du canevas `#F6F9FC` et des
-cartes blanches (contraste de surface **1.06:1**), puis du filet `--border` et
-de l’élévation `--elevation-sm` : la recette à trois couches du panneau de
-réservation Airbnb (cerne hairline 1 px + deux portées courtes,
-`docs/design/airbnb.md` §4), teintée encre navy plutôt que noir pur (principe
-Stripe §6 : « always tint »). Les menus flottants suivent la recette
-« Elevated » de Stripe (couche lointaine teintée + couche proche). Le thème
-sombre conserve son élévation historique. Les ombres, focus, états hover et
-surfaces de saisie sont définis par tokens dans `globals.css`.
-
----
-
-## 2. Marque — MIDNIGHT NAVY `#0F2342`
-
-Le navy remplace l’ancien rouge de marque depuis la refonte « Midnight Navy ».
-C’est la **seule** couleur d’accent de l’interface (les 10 % de la règle
-60-30-10), complétée par un accent secondaire jaune `#F5B301`
-(`--accent-secondary*`, mise en avant non sémantique uniquement) et par les
-**barres de réservation orange**, qui restent la signature chaude de la frise
-et contrastent avec le navy.
+Le navy « Midnight Navy » `#0F2342` n’est plus la couleur d’action : les
+boutons principaux, l’état actif de la navigation et les badges de marque
+utilisent le **bleu `#2563EB`** (blanc 5,1:1 — AA), et les **liens, textes et
+onglets actifs** utilisent `#1D4ED8` (6,7:1 sur blanc). La Sidebar et la carte
+« Revenus du mois » conservent leur dégradé navy d’identité
+(`#0B1F4D → #0A1633`) — inchangés par décision.
 
 | Token | Valeur | Rôle |
 |---|---:|---|
-| `--brand` (DEFAULT) | `#0F2342` | normal : CTA plein, texte et icônes de marque, liseré actif, identité — 15,7:1 sur blanc |
-| `--brand-hover` | `#1A365D` | survol d’un aplat de marque (blanc 12,1:1) |
-| `--brand-light` | `#EFF6FF` | fond léger : navigation active, pastille de marque (navy 14,4:1) |
+| `--brand` (DEFAULT) | `#2563EB` | aplat : boutons principaux, actif de navigation, identité — blanc 5,1:1 |
+| `--brand-text` | `#1D4ED8` | liens, onglets actifs, texte de marque — 6,7:1 sur blanc |
+| `--brand-hover` | `#1D4ED8` | survol d’un aplat de marque (blanc 6,7:1) |
+| `--brand-active` / `--brand-deep` | `#1E40AF` | pression / état actif (blanc 8,6:1) |
+| `--brand-light` / `--brand-soft` / `--brand-bg` | `#E8F0FE` | fond léger : nav active, pastille, chip active |
+| `--brand-border` | `#C7D9FB` | liseré de marque sur fond clair |
 | `--brand-foreground` | `#FFFFFF` | texte posé sur un aplat de marque |
-| `--brand-active` / `--brand-deep` | `#0A1A33` | pression / état actif |
-| `--brand-border` | `#C9DBF3` | liseré de marque sur fond clair |
-| `--brand-solid` / `-hover` / `-active` | `#0F2342` / `#1A365D` / `#0A1A33` | aplats porteurs de texte blanc |
+| `--brand-solid` / `-hover` / `-active` | `#2563EB` / `#1D4ED8` / `#1E40AF` | aplats porteurs de texte blanc |
 
-Alias historiques (`--brand-bg`, `--brand-base`, `--brand-text`, `--brand-soft`)
-branchés sur les mêmes valeurs — aucune couleur locale.
+**Boutons** : principal = `bg-brand text-white` (fini le navy presque noir) ;
+secondaire = `bg-surface border border-th-line-strong text-ink`. Le bleu de
+marque ne signifie **ni erreur, ni impayé, ni retard** : ces statuts gardent la
+famille `danger` rouge (`#B91C1C`), sémantiquement distincte. Les actions
+destructives utilisent `danger`, jamais `brand`.
 
-**Thème sombre** : `--brand` = `#9EC0EA` (ton texte/icône, 9,2:1 sur la carte),
-`--brand-solid` = `#2E4F7E` (aplat porteur de texte blanc, 8,28:1).
-
-Le navy de marque ne signifie **ni erreur, ni impayé, ni maintenance en retard,
-ni indisponibilité** : ces statuts gardent la famille `danger` rouge
-(`#C13515`), sémantiquement distincte. Les actions destructives utilisent
-`danger`, jamais `brand`.
+**Thème sombre** (inchangé) : `--brand` = `#9EC0EA` (texte/icône),
+`--th-brand` = `#2563EB`, `--brand-solid` = `#2E4F7E` (aplat porteur de texte
+blanc, 8,28:1).
 
 ---
 
@@ -173,44 +150,55 @@ Les classes `.tone-*`, `StatusBadge`, `StatusChip`, `IconTile` et
 `IndicatorIcon` consomment les mêmes tokens. Un badge associe toujours texte +
 pastille ou icône : la couleur n’est jamais le seul signal.
 
-Chaque famille existe sur **deux niveaux**, pour que le thème clair soit aussi
-vivant que le thème sombre sans perdre en lisibilité :
+Chaque famille existe sur **deux niveaux** :
 
-- `--X` — niveau **texte** : contraste ≥ 4.5:1 sur blanc *et* sur son fond
-  teinté (AA), utilisé pour les libellés, montants et icônes porteuses de texte ;
-- `--X-strong` — niveau **graphique** : teinte vive réservée aux aplats qui ne
-  sont pas du texte (pastilles de statut, jauges, parts de donut, pictogramme
-  d’une `IconTile`). En thème sombre, `--X-strong` renvoie à `--X` : le sombre
-  est inchangé ;
+- `--X` — niveau **texte** : contraste ≥ 4.5:1 sur blanc, sur le canevas *et*
+  sur son fond teinté (AA) ;
+- `--X-strong` — niveau **graphique** : teinte vive réservée aux aplats non
+  textuels (pastilles, jauges, parts de donut). En thème sombre, `--X-strong`
+  renvoie à `--X` : le sombre est inchangé ;
 - `--X-tint` — fond teinté chromatique du ton.
 
 ### 3.1 Trio canonique fond / texte / bordure
 
-Chaque famille sémantique expose un trio explicite. Les couleurs de texte sont
-AA (≥ 4.5:1) **sur blanc, sur le canevas `#F6F9FC` et sur leur propre fond
-teinté**. Le vert succès suit la famille « Success Green » de Stripe
-(`#15BE53` en aplat graphique, fond et bordure teintés — `docs/design/stripe.md`
-§2) ; le rouge erreur suit l’« Error Red » d’Airbnb (`#C13515`).
+Valeurs de la direction « clair net » (chaque texte est AA sur blanc, sur le
+canevas `#F2F5FA` et sur son propre fond teinté) :
 
 | Famille | Fond clair | Texte foncé | Bordure | AA / blanc | AA / canevas | AA / fond |
 |---|---:|---:|---:|---:|---:|---:|
-| Succès | `--success-bg` `#DEF6E7` | `--success-text` `#0A7D4E` | `--success-border` `#A1E5BA` | 5.18 | 4.90 | 4.55 |
-| Alerte | `--warning-bg` `#FFF8E1` | `--warning-text` `#8A5A00` | `--warning-border` `#FFE29A` | 5.93 | 5.61 | 5.58 |
-| Erreur | `--danger-bg` `#FDEDEB` | `--danger-text` `#C13515` | `--danger-border` `#F5C7C1` | 5.54 | 5.25 | 4.88 |
-| Info | `--info-bg` `#EBF1FE` | `--info-text` `#1D4ED8` | `--info-border` `#C3D4FB` | 6.70 | 6.34 | 5.92 |
+| Succès | `--success-bg` `#E3F5EC` | `--success-text` `#047857` | `#B2E3CB` | 5.49 | 4.99 | 4.84 |
+| Alerte | `--warning-bg` `#FEF3C7` | `--warning-text` `#92400E` | `#FDE28A` | 7.09 | 6.44 | 6.37 |
+| Erreur | `--danger-bg` `#FDECEC` | `--danger-text` `#B91C1C` | `#F6C9C9` | 5.87 | 5.34 | 5.67 |
+| Info | `--info-bg` `#E8F0FE` | `--info-text` `#1D4ED8` | `#C6D9FB` | 6.70 | 6.09 | 5.85 |
 
-Ces quatre familles servent **uniquement aux statuts**. Le navy de marque n’est
+Ces quatre familles servent **uniquement aux statuts**. Le bleu de marque n’est
 jamais un statut, et un statut n’est jamais la couleur de marque.
 
 | Rôle | Token texte (clair) | Aplat vif (clair) | Signification stable |
 |---|---:|---:|---|
-| Succès / vert | `--success` `#0A7D4E` | `--success-strong` `#15BE53` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
-| Attention / ambre | `--warning` `#8A5A00` | `--warning-strong` `#F5B301` | urgent, échéance proche, en attente, action bientôt requise |
-| Danger / rouge | `--destructive` `#C13515` | `--destructive-strong` `#E04334` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
+| Succès / vert | `--success` `#047857` | `--success-strong` `#15BE53` | disponible, confirmé, terminé, actif positif, paiement réussi, contrat signé |
+| Attention / ambre | `--warning` `#92400E` | `--warning-strong` `#F5B301` | urgent, échéance proche, en attente, action bientôt requise |
+| Danger / rouge | `--destructive` `#B91C1C` | `--destructive-strong` `#DC2626` | erreur, retard, impayé, indisponibilité, blacklist, action destructive |
 | Information / bleu | `--info` `#1D4ED8` | `--info-strong` `#3B82F6` | réservation, nouvelle information, location en cours, planification |
-| Neutre / gris | `--neutral-status` `#5F6F88` | `--neutral-strong` `#8794A8` | annulé, archivé, secondaire, sans priorité |
+| Neutre | `--neutral-status` `#334155` | `--neutral-strong` `#64748B` | annulé, archivé, secondaire, sans priorité |
 | Administratif / violet | `--admin` / `--violet` `#7C3AED` | `--violet-strong` `#8B5CF6` | obligation réglementaire seulement (vignette, assurance, CT) |
 | Paiement / teal | `--teal` `#0D7C73` | `--teal-strong` `#0E968C` | repère de paiement lorsqu’un accent complémentaire est nécessaire |
+
+**Plaques et pastilles neutres** (immatriculations, références, badges sans
+sémantique) : fond `#E8ECF3`, texte `#334155`, `font-semibold` — tokens
+`--th-plate-bg` / `--th-plate-text` (8,7:1). Le thème sombre conserve sa
+pastille teintée à l’encre.
+
+### 3.2 Chips, onglets et segmented control
+
+- **Chips** : inactive = `bg-surface border-line text-ink` ; active =
+  `--th-chip-active-bg` `#E8F0FE` / `--th-chip-active-text` `#1D4ED8` avec
+  `ring-1 ring-brand/30` (la teinte du statut reste portée par le point).
+- **Onglets / segmented control** : piste `bg-hover` `#EAEFF7` ; onglet actif =
+  pastille `bg-surface`, `text-ink`, `font-semibold`, ombre légère ; inactifs
+  `text-muted`. **L’onglet actif doit TOUJOURS être visible** — le segmented
+  control de Réservations expose un segment par défaut (« Toutes ») pour qu’un
+  état actif existe dès l’ouverture.
 
 ### Flotte automobile
 
@@ -255,8 +243,9 @@ le premier, ambre pour le second.
 ## 4. Données, revenus et graphiques
 
 Les séries de données sont distinctes uniquement lorsqu’elles représentent des
-mesures ou catégories différentes. Elles ne recyclent ni le navy de marque ni
-le rouge danger simplement pour décorer un graphique.
+mesures ou catégories différentes. Elles ne recyclent ni le bleu de marque ni
+le rouge danger simplement pour décorer un graphique. **La palette data est
+inchangée** par la bascule « clair net ».
 
 Une part de donut ou une aire n’est jamais du texte : la palette data est donc
 franche en clair comme en sombre, les six séries partageant la même luminosité
@@ -269,12 +258,12 @@ pour rester distinguables entre elles.
 | 3 | `--chart-3` `#16A34A` | troisième série / catégorie distincte |
 | 4 | `--chart-4` `#F5B301` | quatrième série / catégorie distincte |
 | 5 | `--chart-5` `#8B5CF6` | cinquième série / TVA ou catégorie distincte |
-| 6 | `--chart-6` `#94A3B8` | sixième série / catégorie distincte |
+| 6 | `--chart-6` `#A8A29E` | sixième série / catégorie distincte |
 | Positif | `--chart-positive` | tendance positive = vert succès |
 | Négatif | `--chart-negative` | tendance négative = rouge danger |
 
 `CATEGORY_COLORS` dans `src/lib/constants.ts` garde une couleur stable par
-catégorie d’un écran à l’autre. Les revenus n’emploient pas le navy de marque :
+catégorie d’un écran à l’autre. Les revenus n’emploient pas le bleu de marque :
 une baisse est explicitement danger, une hausse explicitement succès.
 
 ---
@@ -283,13 +272,13 @@ une baisse est explicitement danger, une hausse explicitement succès.
 
 | Niveau | Classe | Rôle |
 |---|---|---|
-| N1 | `.h-title` | titre de page |
-| N1b | `.h-subtitle` | contexte de page |
+| N1 | `.h-title` | titre de page — 28 px `font-bold` `text-ink` |
+| N1b | `.h-subtitle` | contexte de page — 15 px `text-muted` (clair) |
 | N2 | `.h-data-1` | donnée principale |
 | N3 | `.h-data-2` | donnée secondaire |
-| N4 | `.h-meta` | date, contexte, métadonnée |
+| N4 | `.h-meta` | date, contexte, métadonnée — 13 px (clair), `text-muted` |
 | N5 | `.status-chip.h-badge` | statut sémantique |
-| N6 | `.h-ref`, `.plate-chip` | référence discrète |
+| N6 | `.h-ref`, `.plate-chip` | référence discrète (`text-faint` autorisé) |
 
 Les montants utilisent `.h-amount-*` et les valeurs tabulaires. Un montant ou
 un titre important reste lisible en niveaux de gris ; une couleur ne remplace
@@ -300,21 +289,23 @@ jamais son poids ni sa taille.
 ## 6. États d’interaction et accessibilité
 
 - **Hover** : le CTA marque s’assombrit avec `--brand-hover`; les surfaces
-  secondaires utilisent `--accent`; les actions destructives restent danger.
-- **Focus** : `--ring` est le navy de marque, visible avec un offset sur les
-  cartes et le fond chaud.
+  secondaires utilisent `--surface-hover`; les actions destructives restent
+  danger.
+- **Focus** : `--ring` est le bleu de marque `#2563EB` (≥ 3:1 sur les surfaces
+  claires), visible avec un offset sur les cartes et le canevas.
 - **Disabled** : opacity et curseur désactivé sont appliqués par les primitives
   UI ; aucun nouvel état coloré ambigu n’est créé.
-- **Contraste** : les badges utilisent un texte sémantique soutenu sur une teinte
-  claire, les CTA emploient un premier plan blanc, et les métadonnées restent
-  sur `--muted-foreground` (pierre `#78716C`, AA sur blanc **et** sur le
-  canevas chaud).
-- **Libellés de colonnes** : posés en `stone-400` (repère discret). Sous
+- **Contraste** : les badges utilisent un texte sémantique soutenu sur une
+  teinte claire, les CTA emploient un premier plan blanc, et les métadonnées
+  principales sont posées sur `--muted-foreground` (`#475569`, AA sur blanc,
+  sur le canevas et sur `--th-hover`).
+- **Libellés de colonnes** : posés en `--neutral-500` (repère discret). Sous
   `prefers-contrast: more` (et en contrastes forcés), ils repassent
   automatiquement au palier AA `--text-subtitle`.
 - **Mobile** : la barre basse, les drawers et les feuilles utilisent les mêmes
-  tokens `card`, `background`, `border` et `input`; le fond chaud ne change pas
-  selon la largeur de l’écran.
+  tokens `card`, `background`, `border` et `input`; le canevas ne change pas
+  selon la largeur de l’écran. **En-tête mobile** : barre + bloc titre sur
+  `bg-th-surface`, filet bas `--th-line`.
 
 ---
 
@@ -328,10 +319,29 @@ jamais son poids ni sa taille.
 | `src/components/shared/badges.tsx` | badges réutilisables de statut et de maintenance |
 | `src/components/shared/icon-tile.tsx` | tuiles et indicateurs sémantiques |
 | `src/components/ui/button.tsx` | variantes marque, neutre et destructive |
+| `src/components/ui/card.tsx` | recette carte (surface + filet + ombre légère) |
+| `src/components/ui/tabs.tsx` | piste `bg-hover` + onglet actif `bg-surface` |
 
 Pour ajouter une page : employer ces tokens/classes et enrichir la grammaire
 centrale seulement si un nouveau rôle métier réel l’exige. Ne jamais ajouter une
 couleur locale pour différencier un écran.
+
+---
+
+## 8. Périmètre non thémé (exceptions assumées)
+
+Ces éléments échappent volontairement à la palette d’interface et peuvent
+conserver des valeurs propres :
+
+| Élément | Raison |
+|---|---|
+| Sidebar + carte « Revenus du mois » | identité navy `#0B1F4D → #0A1633`, décision propriétaire |
+| Logo et emblèmes de marques vehicles | assets de marque |
+| Photos et voiles d’image (scrims `black/·`) | lisibilité sur la photo, jamais sur l’UI |
+| Graphiques et frise (barres de statut, palette `--chart-*`) | palette data inchangée |
+| Générateurs de PDF (`src/app/api/**/pdf`, `receipt`, `contract`, `pdf-base.ts`) | documents clients imprimés, palette d’impression fixe |
+| Page de connexion | surface sombre autonome (déjà assombrie dans les deux thèmes) |
+| Valeurs `dark:` chaudes (`#57534E`, `#A8A29E`…) | figent le rendu du thème sombre historique |
 
 ---
 
@@ -367,17 +377,19 @@ couleur locale pour différencier un écran.
 - **Accessibilité** : `aria-hidden` par défaut ; ajouter `label` rend l'icône
   annoncée (`role="img"`). Zone tactile ≥ 40 px sur mobile
   (`Button size="icon"` → `size-10 sm:size-9`, utilitaire `.icon-touch`).
+- **Contraste** : chaque ton d’icône garde ≥ 3:1 sur son fond de pastille
+  (vérifié par `tests/color-system.test.ts`).
 
-### Les 6 tons
+### Les 6 tons (tokens `th-*`, valeurs claires)
 
 | Ton | Icône | Pastille | Usage |
 |---|---|---|---|
-| `neutral` | `#6B7688` | — | menu au repos, icônes secondaires |
-| `brand` | `#0F2342` | `#EFF6FF` | menu actif, survol, actions principales |
-| `success` | `#1E8E5A` | `#E8F7EF` | terminé, disponible, payé |
-| `warning` | `#8A5A00` | `#FFF8E1` | en attente, échéance proche, en cours |
-| `info` | `#2563EB` | `#EAF2FF` | planifié, loué, information |
-| `danger` | `#C62828` | `#FDECEC` | erreur, retard, réparation, impayé |
+| `neutral` | `#5B6678` | — | menu au repos, icônes secondaires |
+| `brand` | `#1D4ED8` | `#E8F0FE` | menu actif, survol, actions principales |
+| `success` | `#1D4ED8` | `#E8F0FE` | terminé, disponible, payé |
+| `warning` | `#1D4ED8` | `#E8F0FE` | en attente, échéance proche, en cours |
+| `info` | `#1D4ED8` | `#E8F0FE` | planifié, loué, information |
+| `danger` | `#0F172A` | `#EAEFF7` | erreur, retard, réparation, impayé |
 
 `current` (ton par défaut) fait hériter l'icône de la couleur du texte : c'est
 le comportement attendu **dans les boutons et les liens**.

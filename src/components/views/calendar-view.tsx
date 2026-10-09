@@ -42,8 +42,8 @@ export const BAR_TONES: Record<string, string> = {
   confirmed: "bg-blue-500 hover:bg-blue-600",
   active: "bg-orange-500 hover:bg-orange-600",
   completed: "bg-emerald-500 hover:bg-emerald-600",
-  pending: "bg-stone-400 hover:bg-stone-500",
-  no_show: "bg-stone-600 hover:bg-stone-700",
+  pending: "bg-[#94A3B8] hover:bg-[#7E8CA0] dark:bg-[#A8A29E] dark:hover:bg-[#78716C]",
+  no_show: "bg-[#64748B] hover:bg-[#526078] dark:bg-[#57534E] dark:hover:bg-[#44403C]",
   overdue: "bg-red-500 hover:bg-red-600",
 };
 
@@ -402,7 +402,7 @@ export function CalendarView() {
     { label: tx("En cours", "جارية"), dot: "bg-orange-500 dark:bg-orange-400", hatch: false },
     { label: tx("En retard", "متأخرة"), dot: "bg-red-500", hatch: false },
     { label: tx("Terminée", "منتهية"), dot: "bg-emerald-500 dark:bg-emerald-400", hatch: false },
-    { label: tx("En attente", "قيد الانتظار"), dot: "bg-stone-400 dark:bg-stone-300", hatch: false },
+    { label: tx("En attente", "قيد الانتظار"), dot: "bg-[#94A3B8] dark:bg-[#D6D3D1]", hatch: false },
     { label: tx("Immobilisé", "متوقفة"), dot: "bg-red-500", hatch: true },
   ];
 

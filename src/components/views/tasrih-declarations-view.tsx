@@ -137,8 +137,10 @@ function StatusCountChip({
         // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
         active ? "opacity-100" : "opacity-85 hover:opacity-100",
         "max-lg:h-9 max-lg:min-h-9 max-lg:rounded-full max-lg:border max-lg:px-4 max-lg:py-0",
+        // Clair : la règle globale `.status-chip[data-active]` (chip-active +
+        // liseré de marque) gouverne ; le sombre garde son aplat navy.
         active
-          ? "max-lg:!border-[#0B1F4D] max-lg:!bg-[#0B1F4D] max-lg:!text-white dark:!border-th-brand dark:!bg-th-brand"
+          ? "dark:!border-th-brand dark:!bg-th-brand dark:!text-white"
           : "max-lg:!border-th-line max-lg:!bg-th-surface max-lg:!text-th-ink"
       )}
     >

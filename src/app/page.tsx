@@ -289,8 +289,8 @@ export default function Home() {
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
        et la barre latérale restent en place. Le canevas est LE fond de
        référence : tout le reste s'y définit par palier de ton.
-       #F9F8F6 = blanc cassé CHAUD (stone-50 étendu, alias `--paper`) —
-       jamais un gris bleuté. */
+       #F2F5FA = canevas gris-bleu très pâle (alias `--paper`), cartes
+       blanches détachées par filet + ombre légère. */
     <div className="app-shell flex h-dvh overflow-hidden">
       {/* Sidebar mobile overlay */}
       <AnimatePresence>

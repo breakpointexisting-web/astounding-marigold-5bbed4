@@ -14,24 +14,24 @@ import { AppIcon } from "@/components/shared/app-icon";
    bloc titre fusionnent en UN SEUL composant, posé au début du contenu
    qui défile (`main`).
 
-   MOBILE (< lg) — finition Linear / Stripe / Mercury, fond de page
-   clair, AUCUN bloc bleu :
+   MOBILE (< lg) — finition Linear / Stripe / Mercury, EN-TÊTE BLANC
+   net détaché du canevas (règle DS « clair net ») :
      (a) barre du haut : sticky top-0 z-30, h-14, verre clair
-         `bg-th-app/85 backdrop-blur-md` — sans bordure au repos,
+         `bg-th-surface/95 backdrop-blur-md` — sans bordure au repos,
          `border-b border-th-line` une fois la page défilée (la bordure
          est toujours posée, transparente au repos : aucun décalage quand
-         le filet apparaît). Boutons 44 px `rounded-full`, icônes
-         #0F172A, état actif slate-200/60 (notation hex — les utilitaires
-         froids `*-slate-*` sont interdits, cf. tests/color-system.test.ts).
+         le filet apparaît). Boutons 44 px `rounded-full`, icônes #0F172A.
          Le titre de page y apparaît en fondu (150 ms, opacity) quand le
          grand titre sort de l'écran — pattern « large title » iOS, détecté
          par une sentinelle + un IntersectionObserver (JAMAIS d'écouteur
          scroll). Les contrôles (recherche · cloche · avatar) et
          l'ouverture du tiroir sont fournis par la coque via
          AppHeaderChromeProvider — les mêmes instances/handlers qu'avant.
-     (b) bloc titre : FOND TRANSPARENT (le bloc bleu est supprimé) —
-         titre 28 px `tracking-tight` #0F172A, sous-titre `text-sm`
-         #64748B `line-clamp-1`, conteneur `px-4 pt-1 pb-4`. Les actions
+     (b) bloc titre : posé sur la SURFACE blanche `bg-th-surface`,
+         refermé par `border-b border-th-line` (la barre et le bloc
+         forment un seul en-tête net, détaché du canevas) —
+         titre 28 px `tracking-tight` #0F172A, sous-titre 15 px
+         #475569 `line-clamp-1`, conteneur `px-4 pt-1 pb-4`. Les actions
          existantes restent dans une rangée sous le sous-titre, en pilules
          `h-10 rounded-full bg-th-surface border border-th-line`. Hero
          (Tableau de bord) : eyebrow (date) #64748B, salutation 28 px,
@@ -56,7 +56,7 @@ import { AppIcon } from "@/components/shared/app-icon";
        résumé, puis la carte « Revenus du mois » : carte marine pleine
        largeur sur mobile, panneau verre à droite sur desktop.
 
-   CONTRASTE — le texte est lisible sur les deux fonds : #0F172A / #64748B
+   CONTRASTE — le texte est lisible sur les deux fonds : #0F172A / #475569
    sur le fond clair (mobile), blanc ≥ 75 % sur le marine (desktop et
    carte revenu). Le blanc sur marine passe par `!text-white` : des règles
    NON-layerées en fin de globals.css (« [data-slot="card-title"], h1…
@@ -67,12 +67,14 @@ import { AppIcon } from "@/components/shared/app-icon";
 
 /* ------------------------------------------------------------
    TOKENS — source unique des couleurs de l'en-tête (mobile).
-   bg #F6F8FB · surface #FFFFFF · border #E5EAF2 · text #0F172A ·
-   muted #64748B · brand #2563EB · navy #0B1F4D.
+   Règle DS « clair net » : barre ET bloc titre posés sur la SURFACE
+   blanche (bg-th-surface) avec un filet bas --th-line — plus jamais la
+   barre de la couleur du canevas. text #0F172A · muted #475569 ·
+   brand #2563EB · navy #0B1F4D (bannière desktop, inchangée).
    ------------------------------------------------------------ */
 const HEADER_TOKENS = {
-  /** Barre du haut : verre clair — #F6F8FB à 85 % + flou (fond de page). */
-  barBg: "bg-th-app/85 backdrop-blur-md dark:bg-th-app/85",
+  /** Barre du haut : verre clair SURFACE — #FFFFFF à 95 % + flou. */
+  barBg: "bg-th-surface/95 backdrop-blur-md dark:bg-th-app/85",
   /** Bordure de la barre : transparente au repos (toujours posée, donc
       aucun décalage à l'apparition du filet), #E5EAF2 une fois défilée. */
   barBorderRest: "border-transparent",
@@ -95,8 +97,10 @@ const HEADER_TOKENS = {
    * posent `max-lg:mt-1` pour les conteneurs en gap-3).
    */
   bleedBar: "-mx-3 -mb-4 lg:hidden",
-  /** Arrondis : bas de bloc 24 px (mobile), bannière 16 px (desktop). */
-  radius: "rounded-b-[24px] lg:rounded-2xl",
+  /** Arrondis : bannière 16 px (desktop). Sur mobile la barre + le bloc
+      titre forment UNE surface blanche pleine largeur (sans rayon),
+      refermée par le filet bas --th-line. */
+  radius: "lg:rounded-2xl",
   /** Dégradé vertical adouci de la bannière — DESKTOP UNIQUEMENT
       (sur mobile le bloc titre est transparent : plus de bloc bleu). */
   gradientDown: "lg:bg-gradient-to-b lg:from-[#0B1F4D] lg:to-[#14307F]",
@@ -280,14 +284,15 @@ export function AppHeader({
       ) : null}
 
       {/* ========== (b) Bloc titre ==========
-          MOBILE — fond transparent (le bloc bleu est supprimé) : le texte
-          se pose directement sur le fond de page. DESKTOP — inchangé :
+          MOBILE — posé sur la SURFACE blanche (bg-th-surface) et refermé
+          par un filet bas --th-line : la barre et le bloc titre forment
+          un seul en-tête net, détaché du canevas. DESKTOP — inchangé :
           bannière dégradée, texte blanc, halo décoratif.
           Ordre des calques (peinture identique à l'ancienne bannière) :
           lueur radiale (desktop) < contenu (relative) < halo flou (desktop). */}
       <div
         className={cn(
-          "relative overflow-hidden",
+          "relative overflow-hidden border-b border-th-line bg-th-surface lg:border-transparent dark:border-transparent dark:bg-transparent",
           HEADER_TOKENS.bleed,
           HEADER_TOKENS.radius,
           HEADER_TOKENS.gradientDown,
@@ -341,7 +346,7 @@ export function AppHeader({
                 subtitle && (
                   <div
                     className={cn(
-                      "line-clamp-2 text-sm leading-5",
+                      "line-clamp-2 text-[15px] leading-5 dark:text-sm lg:text-sm",
                       HEADER_TOKENS.fgMuted,
                     )}
                   >
@@ -354,7 +359,8 @@ export function AppHeader({
             subtitle && (
               <div
                 className={cn(
-                  "mt-1 line-clamp-1 text-sm lg:max-w-xl lg:line-clamp-none",
+                  // Lisibilité (clair) : sous-titre 15 px. Le sombre garde 14 px.
+                  "mt-1 line-clamp-1 text-[15px] dark:text-sm lg:max-w-xl lg:text-sm lg:line-clamp-none",
                   HEADER_TOKENS.fgMuted,
                   subtitleClassName,
                 )}
