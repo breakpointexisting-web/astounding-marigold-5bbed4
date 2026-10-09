@@ -124,7 +124,7 @@ function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; da
       <span
         className={cn(
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg lg:hidden",
-          danger ? "bg-[#FEF2F2] text-[#DC2626]" : "bg-[#FFFBEB] text-[#B45309]",
+          danger ? "bg-[#FEF2F2] text-[#DC2626] dark:bg-th-danger-soft dark:text-th-danger" : "bg-[#FFFBEB] text-[#B45309] dark:bg-th-warning-soft dark:text-th-warning",
         )}
         aria-hidden="true"
       >
@@ -165,9 +165,9 @@ const RETURN_STATE_STYLE: Record<
   ReturnState,
   { rail: string; badge: string; icon: AppIconName; iconColor: string }
 > = {
-  late: { rail: "lg:border-s-[#DC2626]", badge: "bg-[#FEF2F2] text-[#DC2626]", icon: "warning", iconColor: "#DC2626" },
-  today: { rail: "lg:border-s-[#F59E0B]", badge: "bg-[#FFFBEB] text-[#B45309]", icon: "clock", iconColor: "#F59E0B" },
-  ok: { rail: "lg:border-s-[#16A34A]", badge: "bg-[#F0FDF4] text-[#16A34A]", icon: "success", iconColor: "#16A34A" },
+  late: { rail: "lg:border-s-[#DC2626]", badge: "bg-[#FEF2F2] text-[#DC2626] dark:bg-th-danger-soft dark:text-th-danger", icon: "warning", iconColor: "#DC2626" },
+  today: { rail: "lg:border-s-[#F59E0B]", badge: "bg-[#FFFBEB] text-[#B45309] dark:bg-th-warning-soft dark:text-th-warning", icon: "clock", iconColor: "#F59E0B" },
+  ok: { rail: "lg:border-s-[#16A34A]", badge: "bg-[#F0FDF4] text-[#16A34A] dark:bg-th-success-soft dark:text-th-success", icon: "success", iconColor: "#16A34A" },
 };
 
 /** Pastille de plaque — police principale (jamais mono), chiffres
@@ -175,7 +175,7 @@ const RETURN_STATE_STYLE: Record<
     utilitaires froids `*-slate-*` sont interdits par
     tests/color-system.test.ts. */
 const PLATE_CHIP_CLASS =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-[#475569]";
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-[#475569] dark:bg-white/10 dark:text-th-muted";
 
 function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental; onOpen?: () => void; isFirst?: boolean }) {
   const endMs = new Date(rental.endDate).getTime();
@@ -209,10 +209,10 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
         /* Mobile : ligne plate dans la carte — filet #E5EAF2 entre les
            lignes (pas sur la première). */
         "group relative flex items-center gap-3 py-3",
-        !isFirst && "max-lg:border-t max-lg:border-[#E5EAF2]",
+        !isFirst && "max-lg:border-t max-lg:border-[#E5EAF2] dark:max-lg:border-th-line",
         /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E2E8F0
            + liseré 4 px + ombre de contact. */
-        "lg:rounded-[16px] lg:border lg:border-[#E2E8F0] lg:border-s-[4px] lg:bg-white lg:p-4 lg:shadow-sm lg:transition lg:hover:shadow-md",
+        "lg:rounded-[16px] lg:border lg:border-[#E2E8F0] lg:border-s-[4px] lg:bg-white lg:p-4 lg:shadow-sm lg:transition lg:hover:shadow-md dark:lg:border-t-th-line dark:lg:border-b-th-line dark:lg:border-e-th-line dark:lg:bg-th-raised dark:lg:shadow-none dark:lg:hover:shadow-none",
         style.rail
       )}
     >
@@ -462,7 +462,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                       toujours visible sur mobile). */}
                   <button
                     onClick={() => onNavigate?.("maintenance")}
-                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-[#FFFBEB]"
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-[#FFFBEB] dark:hover:bg-th-warning-soft"
                   >
                     <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "#F59E0B" }} />} />
                     <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
@@ -558,7 +558,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <ReturnCard key={rental.id} rental={rental} onOpen={() => onNavigate?.("reservations")} isFirst={index === 0} />
               ))}
               {plannedReturns.length > 3 && (
-                <div className="max-lg:border-t max-lg:border-[#E5EAF2]">
+                <div className="max-lg:border-t max-lg:border-[#E5EAF2] dark:max-lg:border-th-line">
                   <Button
                     variant="ghost"
                     size="sm"

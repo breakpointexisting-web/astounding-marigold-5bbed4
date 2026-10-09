@@ -277,7 +277,7 @@ export function NotificationsMenu({
               className={cn(
                 "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-bold tabular-nums",
                 onBrand
-                  ? "bg-[#2563EB] text-[11px] text-white ring-2 ring-[#F6F8FB] dark:ring-surface-sheet"
+                  ? "bg-[#2563EB] text-[11px] text-white ring-2 ring-[#F6F8FB] max-lg:dark:ring-th-app dark:lg:ring-surface-sheet"
                   : "bg-info text-[10px] text-info-foreground",
               )}
             >

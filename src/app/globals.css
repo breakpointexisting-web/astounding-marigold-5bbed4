@@ -37,6 +37,27 @@
    ============================================================ */
 
 @theme inline {
+  /* Tokens « th- » (thème clair / sombre) — cf. bloc THÈME en fin de fichier. */
+  --color-th-app: var(--th-app);
+  --color-th-surface: var(--th-surface);
+  --color-th-raised: var(--th-raised);
+  --color-th-hover: var(--th-hover);
+  --color-th-line: var(--th-line);
+  --color-th-line-strong: var(--th-line-strong);
+  --color-th-ink: var(--th-ink);
+  --color-th-muted: var(--th-muted);
+  --color-th-faint: var(--th-faint);
+  --color-th-brand: var(--th-brand);
+  --color-th-brand-text: var(--th-brand-text);
+  --color-th-brand-soft: var(--th-brand-soft);
+  --color-th-success: var(--th-success);
+  --color-th-success-soft: var(--th-success-soft);
+  --color-th-warning: var(--th-warning);
+  --color-th-warning-soft: var(--th-warning-soft);
+  --color-th-danger: var(--th-danger);
+  --color-th-danger-soft: var(--th-danger-soft);
+  --color-th-info: var(--th-info);
+  --color-th-info-soft: var(--th-info-soft);
   /* Police arabe : chargée uniquement si le texte contient des glyphes
      arabes (unicode-range sur les @font-face du paquet fontsource).
      Les chiffres restent latins (0-9) — usage Maroc et continuité PJS. */
@@ -2874,6 +2895,117 @@ html[lang="ar"] body * {
 .text-text-subtitle, .h-meta { color: #64748B; }
 .text-text-disabled { color: #94A3B8; }
 
-@media (prefers-color-scheme: dark) {
-  .dark .app-sidebar { background: linear-gradient(to bottom, #0B1F4D, #0A1633) !important; border-color: rgba(255,255,255,0.1) !important; }
+
+/* ============================================================
+   THÈME — TOKENS `th-*` (clair = valeur · sombre = valeur)
+   ------------------------------------------------------------
+   Source unique des couleurs neutres et de statut du Tableau de bord,
+   de l'en-tête mobile, de la barre du bas, de la sidebar et du menu «+».
+   Préfixe `th-` : bg-surface, text-ink, text-muted, bg-brand… existent
+   déjà dans le design system (autres valeurs, utilisées partout).
+   Le sombre s'active par la classe `.dark` posée par next-themes
+   (défaut = préférence du téléphone, choix mémorisé en localStorage).
+   Profondeur par la luminosité : app < surface < raised, sans ombre.
+   ============================================================ */
+:root {
+  color-scheme: light;
+  --th-app: #F6F8FB;
+  --th-surface: #FFFFFF;
+  --th-raised: #FFFFFF;
+  --th-hover: #F1F5F9;
+  --th-line: #E5EAF2;
+  --th-line-strong: #CBD5E1;
+  --th-ink: #0F172A;
+  --th-muted: #64748B;
+  --th-faint: #94A3B8;
+  --th-brand: #2563EB;
+  --th-brand-text: #2563EB;
+  --th-brand-soft: #EFF6FF;
+  --th-success: #047857;
+  --th-success-soft: #ECFDF5;
+  --th-warning: #B45309;
+  --th-warning-soft: #FFFBEB;
+  --th-danger: #DC2626;
+  --th-danger-soft: #FEF2F2;
+  --th-info: #2563EB;
+  --th-info-soft: #EFF6FF;
+}
+
+.dark {
+  color-scheme: dark;
+  --th-app: #0B0F19;
+  --th-surface: #121826;
+  --th-raised: #1A2233;
+  --th-hover: #222B3F;
+  --th-line: #232C40;
+  --th-line-strong: #2F3A52;
+  --th-ink: #E7EBF3;
+  --th-muted: #A3AEC2;
+  --th-faint: #7B879D;
+  --th-brand: #2563EB;
+  --th-brand-text: #7DA8FF;
+  --th-brand-soft: rgba(59, 130, 246, 0.14);
+  --th-success: #6EE7B7;
+  --th-success-soft: rgba(16, 185, 129, 0.15);
+  --th-warning: #FCD34D;
+  --th-warning-soft: rgba(245, 158, 11, 0.15);
+  --th-danger: #FCA5A5;
+  --th-danger-soft: rgba(239, 68, 68, 0.15);
+  --th-info: #93C5FD;
+  --th-info-soft: rgba(59, 130, 246, 0.15);
+}
+
+/* Sidebar (sombre) — fond #080D18, bordure line. Le clair garde son
+   dégradé marine. `!important` : le bloc « legacy » non layeré de ce
+   fichier force déjà le dégradé sur `.app-sidebar`. */
+.dark .app-sidebar {
+  background: #080D18 !important;
+  border-color: var(--th-line) !important;
+}
+
+/* Tableau de bord (sombre) — ce bloc rétablit, pour cette seule vue, les
+   tokens que le bloc « BLUE NAVY » non layeré (`:root`, après `.dark`)
+   écrase avec des valeurs claires, et neutralise les couleurs « legacy »
+   forcées (cartes blanches, titres #0F172A). Les autres pages ne sont pas
+   concernées. */
+.dark .dashboard-view {
+  --paper: var(--th-app);
+  --paper-raised: var(--th-raised);
+  --paper-deep: var(--th-surface);
+  --surface-canvas: var(--th-app);
+  --surface-sheet: var(--th-raised);
+  --surface-card: var(--th-surface);
+  --surface-card-hover: var(--th-hover);
+  --surface-field: var(--th-raised);
+  --surface-overlay: var(--th-raised);
+  --surface: var(--th-surface);
+  --background: var(--th-app);
+  --foreground: var(--th-ink);
+  --card: var(--th-surface);
+  --card-foreground: var(--th-ink);
+  --popover: var(--th-raised);
+  --popover-foreground: var(--th-ink);
+  --ink: var(--th-ink);
+  --ink-soft: var(--th-ink);
+  --ink-mute: var(--th-muted);
+  --text-title: var(--th-ink);
+  --text-subtitle: var(--th-muted);
+  --text-body: var(--th-ink);
+  --text-faint: var(--th-faint);
+  --muted-foreground: var(--th-muted);
+  --separator: var(--th-line);
+  --border: var(--th-line);
+  --brand-text: var(--th-brand-text);
+  color: var(--th-ink);
+}
+.dark .dashboard-view [data-slot="card"] {
+  background-color: var(--th-surface) !important;
+  border-color: var(--th-line) !important;
+  box-shadow: none !important;
+}
+.dark .dashboard-view :is(h1, h2, h3, h4, [data-slot="card-title"], .h-data-1, .h-data-2, .font-extrabold) {
+  color: var(--th-ink);
+}
+.dark .dashboard-view :is([data-slot="card-description"], .text-muted-foreground, .h-meta, .text-text-subtitle) {
+  color: var(--th-muted);
 }
