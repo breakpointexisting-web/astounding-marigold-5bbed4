@@ -71,17 +71,17 @@ const config: Config = {
           overlay: cssVar("surface-overlay"),
         },
         /**
-         * Marque — MIDNIGHT NAVY.
+         * Marque — BLEU (#2563EB aplat · #1D4ED8 texte/liens).
          *
          * Quatre nuances officielles :
-         *   brand            #0F2342  · aplat, texte, icônes, identité
-         *   brand-hover      #1A365D  · survol (CTA, liens)
-         *   brand-light      #EFF6FF  · fond léger (nav active, pastille)
+         *   brand            #2563EB  · aplat (boutons, actif, identité)
+         *   brand-hover      #1D4ED8  · survol (CTA) · texte et liens
+         *   brand-light      #E8F0FE  · fond léger (nav active, pastille)
          *   brand-foreground #FFFFFF  · texte posé sur un aplat de marque
          *
          * Les valeurs restent des références CSS (`var(--brand*)`) : la
          * source de vérité unique est `:root` / `.dark` dans globals.css,
-         * où le thème sombre substitue ses propres nuances navy. Les noms
+         * où le thème sombre substitue ses propres nuances claires. Les noms
          * suivants (base, active, text, bg, deep, soft, border, solid…)
          * sont des alias historiques branchés sur les mêmes variables.
          */

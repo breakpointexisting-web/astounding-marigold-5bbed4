@@ -22,48 +22,151 @@ function appSources(): { file: string; content: string }[] {
     }));
 }
 
+/** Composants d'INTERFACE (thème) — les générateurs de PDF (documents
+    clients, routes API) ont leur palette d'impression propre et sont
+    volontairement hors périmètre. */
+function uiSources(): { file: string; content: string }[] {
+  return appSources().filter(({ file }) => !file.startsWith("src/app/api/") && file !== "src/lib/sinistres/pdf-base.ts");
+}
+
+/* ------------------------------------------------------------------
+   Calcul de contraste WCAG — les couples texte/fond canoniques du
+   thème clair sont vérifiés NUMÉRIQUEMENT (≥ 4,5:1 pour le texte,
+   ≥ 3:1 pour les icônes sur leur fond).
+   ------------------------------------------------------------------ */
+function luminance(hex: string): number {
+  const value = hex.replace("#", "");
+  const channels = [0, 2, 4].map((offset) => {
+    const raw = parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return raw <= 0.03928 ? raw / 12.92 : Math.pow((raw + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrast(foreground: string, background: string): number {
+  const l1 = luminance(foreground);
+  const l2 = luminance(background);
+  const [lightest, darkest] = l1 >= l2 ? [l1, l2] : [l2, l1];
+  return (lightest + 0.05) / (darkest + 0.05);
+}
+
+/** Paires (texte, fond) canoniques du thème clair — valeurs de globals.css. */
+const LIGHT_TEXT_PAIRS: [string, string, string][] = [
+  // [libellé, texte, fond]
+  ["ink / surface", "#0F172A", "#FFFFFF"],
+  ["ink / app", "#0F172A", "#F2F5FA"],
+  ["muted / surface", "#475569", "#FFFFFF"],
+  ["muted / app", "#475569", "#F2F5FA"],
+  ["faint / surface", "#5B6678", "#FFFFFF"],
+  ["faint / app", "#5B6678", "#F2F5FA"],
+  ["brand-text / surface", "#1D4ED8", "#FFFFFF"],
+  ["brand-text / brand-soft (chip actif)", "#1D4ED8", "#E8F0FE"],
+  ["blanc / brand (bouton principal)", "#FFFFFF", "#2563EB"],
+  ["success / blanc", "#047857", "#FFFFFF"],
+  ["success / success-soft", "#047857", "#E3F5EC"],
+  ["warning / blanc", "#92400E", "#FFFFFF"],
+  ["warning / warning-soft", "#92400E", "#FEF3C7"],
+  ["danger / blanc", "#B91C1C", "#FFFFFF"],
+  ["danger / danger-soft", "#B91C1C", "#FDECEC"],
+  ["info / blanc", "#1D4ED8", "#FFFFFF"],
+  ["info / info-soft", "#1D4ED8", "#E8F0FE"],
+  ["plaque neutre : texte / fond", "#334155", "#E8ECF3"],
+];
+
 describe("système de couleurs sémantique", () => {
-  it("fixe les surfaces CHAUDES demandées dans la source de vérité", () => {
-    // Thème clair : canevas blanc cassé CHAUD #F9F8F6 — un blanc cassé
-    // stone, jamais un gris bleuté type #f8f9fa/#f1f5f9. L'échelle de
-    // neutres entière est alignée sur les pierres (stone) de Tailwind :
-    // contours stone-200 #e7e5e4, grilles internes stone-100 #f5f5f4.
-    expect(globalStyles).toContain("--paper: #F9F8F6");
-    expect(globalStyles).toContain("--neutral-100: #F9F8F6");
-    expect(globalStyles).toContain("--neutral-200: #f5f5f4");
-    expect(globalStyles).toContain("--neutral-300: #e7e5e4");
-    expect(globalStyles).toContain("--neutral-500: #a8a29e");
-    expect(globalStyles).toContain("--neutral-600: #78716c");
-    expect(globalStyles).toContain("--neutral-800: #44403c");
-    expect(globalStyles).toContain("--neutral-900: #1c1917");
-    // Surfaces blanches + filet pierre + ombre de contact très basse.
+  it("fixe les surfaces CLAIRES NETTES demandées dans la source de vérité", () => {
+    // Thème clair « clair net » (réf. Facebook / LinkedIn / Stripe) :
+    // canevas gris-bleu très pâle #F2F5FA, cartes BLANCHES détachées par
+    // un filet #DDE3EC et une ombre de contact 0 1px 2px rgba(15,23,42,.06).
+    // La palette chaude stone (#F9F8F6…) est ABANDONNÉE (décision propriétaire).
+    expect(globalStyles).toContain("--paper: #F2F5FA");
+    expect(globalStyles).toContain("--neutral-100: #F2F5FA");
+    expect(globalStyles).toContain("--neutral-200: #EAEFF7");
+    expect(globalStyles).toContain("--neutral-300: #DDE3EC");
+    expect(globalStyles).toContain("--neutral-500: #94A3B8");
+    expect(globalStyles).toContain("--neutral-600: #5B6678");
+    expect(globalStyles).toContain("--neutral-700: #475569");
+    expect(globalStyles).toContain("--neutral-800: #334155");
+    expect(globalStyles).toContain("--neutral-900: #0F172A");
+    // Surfaces blanches + filet + ombre de contact légère (clair uniquement).
     expect(globalStyles).toContain("--paper-raised: #ffffff");
     expect(globalStyles).toContain("--surface-card: #ffffff");
-    expect(globalStyles).toContain("--border: #e7e5e4");
-    expect(globalStyles).toContain("0 1px 2px 0 rgba(16, 24, 40, 0.04)");
-    // Typographie : titres stone-900, sous-titres stone-500 (AA), libellés
-    // de colonnes stone-400, texte désactivé stone-400.
+    expect(globalStyles).toContain("--border: #DDE3EC");
+    expect(globalStyles).toContain("--th-line: #DDE3EC");
+    expect(globalStyles).toContain("--th-line-strong: #C3CCD9");
+    expect(globalStyles).toContain("0 1px 2px 0 rgba(15, 23, 42, 0.06)");
+    // Typographie : titres #0F172A, sous-titres #475569 (AA), infos
+    // secondaires #5B6678, texte désactivé #94A3B8 (décoratif).
     expect(globalStyles).toContain("--text-title:    var(--neutral-900)");
-    expect(globalStyles).toContain("--text-subtitle: var(--neutral-600)");
+    expect(globalStyles).toContain("--text-subtitle: var(--neutral-700)");
+    expect(globalStyles).toContain("--text-body:     var(--neutral-800)");
+    expect(globalStyles).toContain("--text-faint:    var(--neutral-600)");
     expect(globalStyles).toContain("--text-disabled: var(--neutral-500)");
-    // Accents imposés : marque MIDNIGHT NAVY, jaune #F5B301 secondaire.
-    expect(globalStyles).toMatch(/--brand:\s*#0f2342/);
-    expect(globalStyles).toMatch(/--brand-hover:\s*#1a365d/);
-    expect(globalStyles).toMatch(/--brand-light:\s*#eff6ff/);
+    // Accents imposés : marque BLEUE #2563EB (aplats) / #1D4ED8 (texte,
+    // liens, onglets actifs), jaune #F5B301 secondaire.
+    expect(globalStyles).toMatch(/--brand:\s*#2563eb/);
+    expect(globalStyles).toMatch(/--brand-hover:\s*#1d4ed8/);
+    expect(globalStyles).toMatch(/--brand-light:\s*#E8F0FE/);
     expect(globalStyles).toMatch(/--brand-foreground:\s*#ffffff/);
+    expect(globalStyles).toMatch(/--brand-text:\s*#1d4ed8/);
+    expect(globalStyles).toMatch(/--brand-solid:\s*#2563eb/);
     expect(globalStyles).toContain("--accent-amber: #f5b301");
     expect(globalStyles).toContain("--accent-secondary: var(--accent-amber)");
-    // Aucun neutre froid ne subsiste dans la source de vérité.
+    // Tokens th-* (source des composants) + chip actif + plaques neutres.
+    expect(globalStyles).toContain("--th-app: #F2F5FA");
+    expect(globalStyles).toContain("--th-surface: #FFFFFF");
+    expect(globalStyles).toContain("--th-hover: #EAEFF7");
+    expect(globalStyles).toContain("--th-ink: #0F172A");
+    expect(globalStyles).toContain("--th-muted: #475569");
+    expect(globalStyles).toContain("--th-faint: #5B6678");
+    expect(globalStyles).toContain("--th-brand: #2563EB");
+    expect(globalStyles).toContain("--th-brand-text: #1D4ED8");
+    expect(globalStyles).toContain("--th-brand-soft: #E8F0FE");
+    expect(globalStyles).toContain("--th-chip-active-bg: #E8F0FE");
+    expect(globalStyles).toContain("--th-chip-active-text: #1D4ED8");
+    expect(globalStyles).toContain("--th-plate-bg: #E8ECF3");
+    expect(globalStyles).toContain("--th-plate-text: #334155");
+    // Sémantique claire : les quatre couples fond/texte imposés.
+    expect(globalStyles).toContain("--th-success: #047857");
+    expect(globalStyles).toContain("--th-success-soft: #E3F5EC");
+    expect(globalStyles).toContain("--th-warning: #92400E");
+    expect(globalStyles).toContain("--th-warning-soft: #FEF3C7");
+    expect(globalStyles).toContain("--th-danger: #B91C1C");
+    expect(globalStyles).toContain("--th-danger-soft: #FDECEC");
+    expect(globalStyles).toContain("--th-info: #1D4ED8");
+    expect(globalStyles).toContain("--th-info-soft: #E8F0FE");
+    // Aucune valeur de l'ancienne palette chaude ne subsiste dans la
+    // source de vérité du thème clair. Exceptions assumées, hors thème :
+    //  - la Sidebar (identité navy #0F2342/#1A365D, inchangée) ;
+    //  - la 6e série de graphiques #a8a29e (palette data inchangée) ;
+    //  - --sidebar-foreground #D6D3D1 (texte posé sur le navy).
     expect(globalStyles).not.toMatch(
-      /#f1f5f9|#f8f9fa|#e4e4e7|#f5f5f7|#eff1f6|#ececee|#d7d7db|#8794a8|#5f6f88|#42536b|#273951|#061b31/i,
+      /#F9F8F6|#FAFAF9|#F5F5F4|#EFEEEA|#E7E5E4|#78716C|#57534E|#44403C|#1C1917|#0A7D4E|#C13515|#EFF6FF|#0A1A33/i,
     );
+    // Le thème sombre garde ses tokens historiques (non régressés).
+    expect(globalStyles).toContain("--th-app: #0B0F19");
+    expect(globalStyles).toContain("--th-brand: #2563EB;\n  --th-brand-text: #7DA8FF;");
   });
 
-  it("n'expose aucun gris froid (slate/gray) dans les composants", () => {
-    // Le thème chaud interdit les utilitaires de la palette froide :
-    // les neutres passent par stone-* ou par les tokens de surface.
-    // (`translate-*` contient la suite de caractères « slate- » : le motif
-    //  n'ancre donc que sur un préfixe d'utilitaire Tailwind.)
+  it("atteint un contraste ≥ 4,5:1 sur chaque couple texte/fond du thème clair", () => {
+    for (const [label, foreground, background] of LIGHT_TEXT_PAIRS) {
+      const ratio = contrast(foreground, background);
+      expect(ratio, `${label} : ${ratio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("garde les icônes ≥ 3:1 sur leur fond (thème clair)", () => {
+    // Icônes : ton neutre (#5B6678) sur surfaces claires, ton de marque
+    // (#1D4ED8) sur sa pastille #E8F0FE — au moins 3:1 (WCAG 1.4.11).
+    expect(contrast("#5B6678", "#FFFFFF")).toBeGreaterThanOrEqual(3);
+    expect(contrast("#5B6678", "#F2F5FA")).toBeGreaterThanOrEqual(3);
+    expect(contrast("#1D4ED8", "#E8F0FE")).toBeGreaterThanOrEqual(3);
+  });
+
+  it("n'expose aucun gris froid écrit en utilitaire dans les composants", () => {
+    // Les neutres passent par les tokens th-* ; les utilitaires froids
+    // slate/gray/zinc sont interdits (`translate-*` contient « slate- » :
+    // le motif n'ancre que sur un préfixe d'utilitaire Tailwind).
     const coldUtility = /(?<![\w-])(bg|text|border|ring|divide|from|via|to|fill|stroke|placeholder|shadow|decoration|outline)-(slate|gray|zinc)-\d{2,3}/;
     const offenders = appSources()
       .filter(({ content }) => coldUtility.test(content))
@@ -71,9 +174,27 @@ describe("système de couleurs sémantique", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("n'expose plus l'ancien rouge de marque (navy uniquement)", () => {
-    // Le rouge de marque #B5122B / #C41230 a été remplacé par le navy
-    // #0F2342 dans TOUTE l'application. Seules exceptions volontaires :
+  it("n'écrit plus la palette chaude abandonnée dans l'interface", () => {
+    // Les hex stone chauds ne doivent plus apparaître dans les composants
+    // d'interface. Exceptions assumées (hors thème) :
+    //  - les générateurs de PDF (documents clients) et leur socle,
+    //  - les valeurs `dark:` qui figent le rendu du thème SOMBRE
+    //    (graphite chaud historique) — elles matchent `dark:`.
+    const warmLightPalette = /#F9F8F6|#FAFAF9|#F5F5F4|#EFEEEA|#E7E5E4|#D6D3D1|#A8A29E|#78716C|#57534E|#44403C|#1C1917|#0F2342/i;
+    const offenders = uiSources()
+      .filter(({ file, content }) => {
+        if (file.endsWith("globals.css")) return false; // vérifiée à part ci-dessus
+        const withoutDark = content.replace(/dark:[^\s"']+/g, "");
+        return warmLightPalette.test(withoutDark);
+      })
+      .map(({ file }) => file);
+    expect(offenders).toEqual([]);
+  });
+
+  it("n'expose plus l'ancien rouge de marque (bleu uniquement)", () => {
+    // Le rouge de marque #B5122B / #C41230 comme le navy #0F2342 ont été
+    // remplacés par le bleu #2563EB / #1D4ED8 dans TOUTE l'application.
+    // Seules exceptions volontaires :
     //  - la famille sémantique `danger` (erreur, retard, hors service),
     //  - les barres de réservation orange, qui doivent contraster.
     // Aucun des deux ne réutilise les anciens hex de marque.
@@ -84,19 +205,59 @@ describe("système de couleurs sémantique", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("garde les barres de réservation orange et le fond chaud intacts", () => {
-    // La frise des réservations reste orange : elle doit contraster avec le
-    // navy. Le canevas chaud #F9F8F6 et les surfaces blanches à filet pierre
-    // ne sont pas touchés par le changement de marque.
+  it("garde les barres de réservation orange et les cartes détachées", () => {
+    // La frise des réservations reste orange : elle doit contraster avec
+    // le bleu de marque. Les cartes restent des surfaces blanches à filet.
     const calendar = readFileSync(
       resolve(process.cwd(), "src/components/views/calendar-view.tsx"),
       "utf8",
     );
     expect(calendar).toContain("bg-orange-500 hover:bg-orange-600");
-    expect(globalStyles).toMatch(/--paper:\s*#F9F8F6/);
+    expect(globalStyles).toMatch(/--paper:\s*#F2F5FA/);
     expect(readFileSync(resolve(process.cwd(), "src/components/ui/card.tsx"), "utf8")).toContain(
-      "border-stone-200/60",
+      "border border-th-line",
     );
+    expect(readFileSync(resolve(process.cwd(), "src/components/ui/card.tsx"), "utf8")).toContain(
+      "shadow-[0_1px_2px_rgba(15,23,42,0.06)]",
+    );
+  });
+
+  it("rend l'onglet actif toujours visible (piste bg-hover, pilule surface)", () => {
+    // Onglets / segmented control : piste bg-th-hover, onglet actif =
+    // pastille bg-th-surface + encre pleine + ombre légère — JAMAIS
+    // invisible. Le segmented control de Réservations expose un segment
+    // par défaut (« Toutes ») : l'état actif existe dès l'ouverture.
+    expect(globalStyles).toContain("--th-hover: #EAEFF7");
+    const tabs = readFileSync(resolve(process.cwd(), "src/components/ui/tabs.tsx"), "utf8");
+    expect(tabs).toContain("bg-th-hover");
+    expect(tabs).toMatch(/data-\[state=active\]:bg-th-surface/);
+    expect(tabs).toMatch(/data-\[state=active\]:text-th-ink/);
+    expect(tabs).toMatch(/data-\[state=active\]:shadow/);
+    const reservations = readFileSync(
+      resolve(process.cwd(), "src/components/views/reservations-view.tsx"),
+      "utf8",
+    );
+    expect(reservations).toMatch(/SEGMENTS = \[\s*\{ key: "all"/);
+  });
+
+  it("applique la règle des chips (surface/line/ink · chip-active + anneau de marque)", () => {
+    const reservations = readFileSync(
+      resolve(process.cwd(), "src/components/views/reservations-view.tsx"),
+      "utf8",
+    );
+    // Chip inactive : bg-surface + border-line + text-ink.
+    expect(reservations).toContain("border-th-line bg-th-surface text-th-ink");
+    // Chip active : chip-active-bg / chip-active-text + ring-brand/30.
+    expect(reservations).toContain("bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30");
+    // En-tête mobile : barre ET bloc titre sur la surface avec filet bas.
+    const header = readFileSync(resolve(process.cwd(), "src/components/shared/app-header.tsx"), "utf8");
+    expect(header).toContain("bg-th-surface/95");
+    expect(header).toContain("border-b border-th-line bg-th-surface");
+    // Boutons secondaires : surface + filet line-strong + encre pleine
+    // (variantes outline/secondary — les surcharges des vues gagnent
+    // via twMerge, ex. le bouton ambre de maintenance).
+    const button = readFileSync(resolve(process.cwd(), "src/components/ui/button.tsx"), "utf8");
+    expect(button).toContain("border border-th-line-strong bg-th-surface text-th-ink");
   });
 
   it("conserve les quatre états de la flotte immédiatement lisibles", () => {

@@ -7,6 +7,8 @@ import { ReservationsView } from "@/components/views/reservations-view";
 import { ClientsView } from "@/components/views/clients-view";
 import { InvoicesView } from "@/components/views/invoices-view";
 import { MaintenanceView } from "@/components/views/maintenance-view";
+import { SinistresView } from "@/components/views/sinistres-view";
+import { TasrihView } from "@/components/views/tasrih-view";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { NotificationsMenu } from "@/components/shared/notifications-menu";
 import { UserMenu, type MenuUser } from "@/components/shared/user-menu";
@@ -173,6 +175,148 @@ const DEMO_USER: MenuUser = {
   updatedAt: new Date(Date.now() - 3 * HOUR).toISOString(),
 };
 
+/* ---- Sinistres (démo) — mêmes formes que /api/sinistres ---------------- */
+const iso = (offsetDays: number, hour = 10) => {
+  const d = new Date(Date.now() + offsetDays * 86400000);
+  d.setHours(hour, 15, 0, 0);
+  return d.toISOString();
+};
+
+const DEMO_SINISTRE_OPTIONS = {
+  vehicles: [
+    { id: "veh-1", plate: "12345-A-6", brand: "Dacia", model: "Logan" },
+    { id: "veh-2", plate: "24680-B-1", brand: "Peugeot", model: "208" },
+    { id: "veh-3", plate: "13579-C-9", brand: "Hyundai", model: "Tucson" },
+  ],
+  assureurs: [
+    { id: "ass-1", nom: "Wafa Assurance", nomAr: "وفا للتأمين" },
+    { id: "ass-2", nom: "RMA Watanya", nomAr: "الوكالة الوطنية للتأمين" },
+  ],
+  agence: { nom: "AHMED RED CARS", ville: "Casablanca", telephone: "+212 522 000 000", email: "contact@ahmedredcars.ma" },
+};
+
+const DEMO_SINISTRES = [
+  {
+    id: "sin-1", reference: "SIN-2026-014", statut: "declare_assureur", type: "collision",
+    dateHeure: iso(-9, 16), dateDeclaration: iso(-7), ville: "Casablanca", blesses: false,
+    montantEstime: 12500, responsabilite: "non_responsable", canalDeclaration: "whatsapp",
+    vehicleId: "veh-1", assureurId: "ass-1",
+    vehicle: DEMO_SINISTRE_OPTIONS.vehicles[0],
+    assureur: DEMO_SINISTRE_OPTIONS.assureurs[0],
+    immobilisationDebut: iso(-8), immobilisationFinPrevue: iso(2),
+    constatSigneLe: iso(-9), reservationsImpactees: 1,
+    description: "Choc arrière à l'arrêt, feu arrière droit cassé.",
+    historique: [],
+    client: { firstName: "Youssef", lastName: "El Amrani" },
+  },
+  {
+    id: "sin-2", reference: "SIN-2026-015", statut: "expertise", type: "bris_glace",
+    dateHeure: iso(-4, 11), dateDeclaration: iso(-3), ville: "Rabat", blesses: false,
+    montantEstime: 2800, responsabilite: "a_determiner", canalDeclaration: "email",
+    vehicleId: "veh-2", assureurId: "ass-2",
+    vehicle: DEMO_SINISTRE_OPTIONS.vehicles[1],
+    assureur: DEMO_SINISTRE_OPTIONS.assureurs[1],
+    immobilisationDebut: null, immobilisationFinPrevue: null,
+    constatSigneLe: null, reservationsImpactees: 0,
+    description: "Pare-brise fissuré par un gravillon sur la voie rapide.",
+    historique: [],
+    client: { firstName: "Salma", lastName: "Benjelloun" },
+  },
+  {
+    id: "sin-3", reference: "SIN-2026-011", statut: "litige", type: "collision",
+    dateHeure: iso(-38, 9), dateDeclaration: iso(-36), ville: "Mohammedia", blesses: true,
+    montantEstime: 48000, responsabilite: "partagee", canalDeclaration: "courrier",
+    vehicleId: "veh-3", assureurId: "ass-1",
+    vehicle: DEMO_SINISTRE_OPTIONS.vehicles[2],
+    assureur: DEMO_SINISTRE_OPTIONS.assureurs[0],
+    immobilisationDebut: iso(-37), immobilisationFinPrevue: iso(-5),
+    constatSigneLe: iso(-38), reservationsImpactees: 2,
+    description: "Collision intersection, désaccord sur la priorité.",
+    historique: [],
+    client: { firstName: "Karim", lastName: "Idrissi" },
+  },
+  {
+    id: "sin-4", reference: "SIN-2026-006", statut: "indemnise", type: "vandalisme",
+    dateHeure: iso(-60, 20), dateDeclaration: iso(-58), ville: "Casablanca", blesses: false,
+    montantEstime: 6400, responsabilite: "responsable", canalDeclaration: "portail",
+    vehicleId: "veh-2", assureurId: "ass-2",
+    vehicle: DEMO_SINISTRE_OPTIONS.vehicles[1],
+    assureur: DEMO_SINISTRE_OPTIONS.assureurs[1],
+    immobilisationDebut: null, immobilisationFinPrevue: null,
+    constatSigneLe: null, reservationsImpactees: 0,
+    description: "Rétroviseur arraché, rayures portière gauche.",
+    historique: [],
+    client: { firstName: "Nadia", lastName: "Chraibi" },
+  },
+];
+
+/* ---- Déclarations préalables Tasrih (démo) — formes des routes API ------ */
+const DEMO_TASRIH_PORTAL = { portalUrl: "https://portail.tasrih.example", attentionWindowHours: 24 };
+
+const DEMO_PRE_DECLARATIONS = {
+  items: [
+    { id: "pd-1", status: "A_DECLARER", reservationId: "res-101", reference: "RES-1042",
+      reservation: { id: "res-101", reference: "RES-1042" },
+      startDate: iso(0, 9), periodStart: iso(0), periodEnd: iso(3), periodNeedsUpdate: false,
+      externalRef: null, vehicle: DEMO_SINISTRE_OPTIONS.vehicles[0],
+      client: { firstName: "Salma", lastName: "Benjelloun" } },
+    { id: "pd-2", status: "ACTIVE", reservationId: "res-102", reference: "RES-1043",
+      reservation: { id: "res-102", reference: "RES-1043" },
+      startDate: iso(-2, 14), periodStart: iso(-2), periodEnd: iso(5), periodNeedsUpdate: true,
+      externalRef: "TS-88231", vehicle: DEMO_SINISTRE_OPTIONS.vehicles[1],
+      client: { companyName: "Atlas Logistics SARL" } },
+    { id: "pd-3", status: "EN_ATTENTE_TRANSMISSION", reservationId: "res-103", reference: "RES-1044",
+      reservation: { id: "res-103", reference: "RES-1044" },
+      startDate: iso(1, 8), periodStart: iso(1), periodEnd: iso(4), periodNeedsUpdate: false,
+      externalRef: null, vehicle: DEMO_SINISTRE_OPTIONS.vehicles[2],
+      client: { firstName: "Karim", lastName: "Idrissi" } },
+    { id: "pd-4", status: "REJETEE", reservationId: "res-104", reference: "RES-1031",
+      reservation: { id: "res-104", reference: "RES-1031" },
+      startDate: iso(-12, 10), periodStart: iso(-12), periodEnd: iso(-9), periodNeedsUpdate: false,
+      externalRef: "TS-87900", vehicle: DEMO_SINISTRE_OPTIONS.vehicles[0],
+      client: { firstName: "Nadia", lastName: "Chraibi" } },
+    { id: "pd-5", status: "CLOTUREE", reservationId: "res-105", reference: "RES-0987",
+      reservation: { id: "res-105", reference: "RES-0987" },
+      startDate: iso(-30, 10), periodStart: iso(-30), periodEnd: iso(-27), periodNeedsUpdate: false,
+      externalRef: "TS-87112", vehicle: DEMO_SINISTRE_OPTIONS.vehicles[1],
+      client: { firstName: "Omar", lastName: "Tazi" } },
+  ],
+  counts: { A_DECLARER: 1, EN_ATTENTE_TRANSMISSION: 1, ACTIVE: 1, REJETEE: 1, CLOTUREE: 1, ANNULEE: 0 },
+  attention: [],
+  settings: DEMO_TASRIH_PORTAL,
+};
+
+const DEMO_TASRIH_VEHICLES = {
+  items: [
+    { id: "tv-1", plate: "12345-A-6", brand: "Dacia", model: "Logan", year: 2023,
+      vin: "UU1HSDCEN66123456", status: "available",
+      plateNumber: "12345", plateLetterAr: "أ", plateWilaya: "6",
+      tasrihContractType: "LOCATION", firstRegistrationDate: iso(-700), mutationDate: null,
+      tasrihPurchaseDate: iso(-700), contractStart: iso(-650), contractEnd: iso(115),
+      tasrihVehicleStatus: "ACCEPTE", tasrihRejectReason: null, portalPlate: "12345أ6",
+      completeness: { complete: true, missing: [], invalid: [], missingLabels: [] } },
+    { id: "tv-2", plate: "24680-B-1", brand: "Peugeot", model: "208", year: 2024,
+      vin: null, status: "rented",
+      plateNumber: "24680", plateLetterAr: "ب", plateWilaya: "1",
+      tasrihContractType: "LOCATION", firstRegistrationDate: iso(-380), mutationDate: null,
+      tasrihPurchaseDate: iso(-380), contractStart: iso(-300), contractEnd: iso(65),
+      tasrihVehicleStatus: "A_AJOUTER", tasrihRejectReason: null, portalPlate: "24680ب1",
+      completeness: { complete: false, missing: ["vin"], invalid: [], missingLabels: ["N° de châssis (VIN)"] } },
+    { id: "tv-3", plate: "13579-C-9", brand: "Hyundai", model: "Tucson", year: 2022,
+      vin: "TMAJ2813C3J987654", status: "maintenance",
+      plateNumber: "13579", plateLetterAr: "ج", plateWilaya: "9",
+      tasrihContractType: "LOCATION", firstRegistrationDate: iso(-1100), mutationDate: iso(-200),
+      tasrihPurchaseDate: iso(-1100), contractStart: iso(-1000), contractEnd: iso(-30),
+      tasrihVehicleStatus: "REJETE", tasrihRejectReason: "Carte grise expirée sur le portail",
+      portalPlate: "13579ج9",
+      completeness: { complete: true, missing: [], invalid: [], missingLabels: [] } },
+  ],
+  counts: { byStatus: { A_AJOUTER: 1, AJOUTE: 0, ACCEPTE: 1, REJETE: 1 }, complete: 2, incomplete: 1 },
+  settings: DEMO_TASRIH_PORTAL,
+  canEdit: true,
+  canExport: true,
+};
+
 function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> {
   const url = typeof input === "string" ? input : (input as { url: string }).url;
   const u = new URL(url, "http://localhost");
@@ -298,6 +442,52 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
     return Promise.resolve(okJson(list));
   }
 
+  /* --- Sinistres (démo) : mêmes filtres que la route réelle --- */
+  if (p === "/api/sinistres/options") return Promise.resolve(okJson(DEMO_SINISTRE_OPTIONS));
+  if (p === "/api/sinistres") {
+    let list = DEMO_SINISTRES;
+    const statut = q("statut");
+    const vehicleId = q("vehicleId");
+    const assureurId = q("assureurId");
+    const search = q("q")?.toLowerCase();
+    if (statut && statut !== "all") list = list.filter((s) => s.statut === statut);
+    if (vehicleId && vehicleId !== "all") list = list.filter((s) => s.vehicleId === vehicleId);
+    if (assureurId && assureurId !== "all") list = list.filter((s) => s.assureurId === assureurId);
+    if (search) list = list.filter((s) =>
+      `${s.reference} ${s.vehicle.brand} ${s.vehicle.model} ${s.vehicle.plate} ${s.ville}`.toLowerCase().includes(search)
+    );
+    return Promise.resolve(okJson(list));
+  }
+  {
+    const m = p.match(/^\/api\/sinistres\/([^/]+)$/);
+    if (m) return Promise.resolve(okJson(DEMO_SINISTRES.find((s) => s.id === m![1]) || null));
+  }
+
+  /* --- Déclarations préalables Tasrih (démo) --- */
+  if (p === "/api/tasrih/pre-declarations") {
+    const status = q("status");
+    const search = q("search")?.toLowerCase();
+    let items = DEMO_PRE_DECLARATIONS.items;
+    if (status && status !== "all") items = items.filter((d) => d.status === status);
+    if (search) items = items.filter((d) =>
+      `${d.reference} ${d.externalRef ?? ""} ${(d.client as any)?.firstName ?? ""} ${(d.client as any)?.lastName ?? ""} ${(d.client as any)?.companyName ?? ""} ${d.vehicle.plate}`.toLowerCase().includes(search)
+    );
+    return Promise.resolve(okJson({ ...DEMO_PRE_DECLARATIONS, items }));
+  }
+  if (p === "/api/tasrih/vehicles") {
+    const status = q("status");
+    const completeness = q("completeness");
+    const search = q("search")?.toLowerCase();
+    let items = DEMO_TASRIH_VEHICLES.items;
+    if (status && status !== "all") items = items.filter((v) => v.tasrihVehicleStatus === status);
+    if (completeness === "complete") items = items.filter((v) => v.completeness.complete);
+    if (completeness === "incomplete") items = items.filter((v) => !v.completeness.complete);
+    if (search) items = items.filter((v) =>
+      `${v.plate} ${v.brand} ${v.model} ${v.vin ?? ""}`.toLowerCase().includes(search)
+    );
+    return Promise.resolve(okJson({ ...DEMO_TASRIH_VEHICLES, items }));
+  }
+
   return Promise.resolve(okJson({ error: `mock non implémenté: ${p}` }, 404));
 }
 
@@ -312,6 +502,8 @@ const TABS = [
   { id: "clients", label: "Clients" },
   { id: "invoices", label: "Factures" },
   { id: "maintenance", label: "Maintenance" },
+  { id: "sinistres", label: "Sinistres" },
+  { id: "tasrih", label: "Déclarations préalables" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
@@ -373,6 +565,8 @@ export default function DemoPage() {
           {tab === "clients" && <ClientsView />}
           {tab === "invoices" && <InvoicesView />}
           {tab === "maintenance" && <MaintenanceView />}
+          {tab === "sinistres" && <SinistresView />}
+          {tab === "tasrih" && <TasrihView />}
         </div>
       </main>
 

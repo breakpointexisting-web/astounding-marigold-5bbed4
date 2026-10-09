@@ -2,20 +2,20 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * CARTE — surface blanche posée sur le canevas chaud.
+ * CARTE — surface blanche posée sur le canevas #F2F5FA.
  *
  * Recette unique du design system (cf. globals.css) : fond blanc, filet
- * `stone-200/60` — plus doux qu'un gris froid — rayon `xl` et ombre de
- * contact très basse `0 1px 2px rgba(16,24,40,0.04)` : la carte « flotte »
- * doucement sur le blanc cassé #F9F8F6 sans jamais le durcir.
- * Le thème sombre conserve ses surfaces dédiées (paliers de ton).
+ * `--th-line` (#DDE3EC), rayon `xl` et ombre de contact
+ * `0 1px 2px rgba(15,23,42,0.06)` : la carte se détache nettement du
+ * canevas sans jamais le durcir. Le thème sombre conserve ses surfaces
+ * dédiées (paliers de ton).
  */
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "bg-th-surface text-card-foreground flex flex-col gap-3 rounded-xl border border-stone-200/60 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:border-th-line/60 dark:shadow-none dark:bg-surface-card dark:shadow-xs",
+        "bg-th-surface text-card-foreground flex flex-col gap-3 rounded-xl border border-th-line shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:border-th-line/60 dark:shadow-none dark:bg-surface-card dark:shadow-xs",
         "transition-colors duration-150",
         className
       )}

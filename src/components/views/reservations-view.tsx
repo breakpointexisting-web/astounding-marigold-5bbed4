@@ -162,7 +162,7 @@ const STATUS_VISUALS: Record<string, {
     label: "En attente",
     dot: "bg-[#F59E0B] dark:bg-[#FBBF24]",
     badge: "border-th-warning/30 bg-th-warning-soft text-th-warning",
-    solid: "border-amber-500 bg-[#F59E0B] text-[#3b2600]",
+    solidDark: "dark:border-amber-500 dark:bg-[#F59E0B] dark:text-[#3b2600]",
     calendar: "border-th-warning/30 bg-th-warning-soft text-th-warning hover:bg-amber-200 dark:hover:bg-th-warning-soft",
     bar: "bg-[#F59E0B] dark:bg-[#FBBF24]",
   },
@@ -170,7 +170,7 @@ const STATUS_VISUALS: Record<string, {
     label: "Confirmée",
     dot: "bg-[#10B981] dark:bg-[#34D399]",
     badge: "border-th-success/30 bg-th-success-soft text-th-success",
-    solid: "border-emerald-600 bg-emerald-600 dark:bg-emerald-700 text-white",
+    solidDark: "dark:border-emerald-600 dark:bg-emerald-700 dark:text-white",
     calendar: "border-th-success/30 bg-th-success-soft text-th-success hover:bg-emerald-200 dark:hover:bg-th-success-soft",
     bar: "bg-[#10B981] dark:bg-[#34D399]",
   },
@@ -178,25 +178,25 @@ const STATUS_VISUALS: Record<string, {
     label: "En cours",
     dot: "bg-info-strong",
     badge: "border-th-info/30 bg-th-brand-soft text-th-info",
-    solid: "border-blue-600 bg-blue-600 text-white",
+    solidDark: "dark:border-blue-600 dark:bg-blue-600 dark:text-white",
     calendar: "border-th-info/30 bg-th-brand-soft text-th-info hover:bg-blue-200 dark:hover:bg-th-brand-soft",
     bar: "bg-info-strong",
   },
   completed: {
     label: "Terminée",
-    dot: "bg-stone-400 dark:bg-stone-300",
+    dot: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    solid: "border-stone-600 bg-stone-600 text-white",
+    solidDark: "dark:border-[#57534E] dark:bg-[#57534E] dark:text-white",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
-    bar: "bg-stone-400 dark:bg-stone-300",
+    bar: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
   },
   cancelled: {
     label: "Annulée",
-    dot: "bg-stone-400 dark:bg-stone-300",
+    dot: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    solid: "border-stone-600 bg-stone-600 text-white",
+    solidDark: "dark:border-[#57534E] dark:bg-[#57534E] dark:text-white",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
-    bar: "bg-stone-400 dark:bg-stone-300",
+    bar: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
   },
   no_show: {
     label: "Absent",
@@ -209,7 +209,11 @@ const STATUS_VISUALS: Record<string, {
 };
 
 const KPI_STATUS_KEYS = ["pending", "confirmed", "active", "completed"] as const;
+// Le premier segment « Toutes » est l'état PAR DÉFAUT (statusFilter =
+// "all") : l'onglet actif du segmented control est ainsi TOUJOURS
+// visible — avant, aucun onglet n'apparaissait actif à l'ouverture.
 const SEGMENTS = [
+  { key: "all", label: "Toutes" },
   { key: "pending", label: "À traiter" },
   { key: "active", label: "En cours" },
   { key: "confirmed", label: "À venir" },
@@ -293,13 +297,18 @@ function StatusFilterChip({
       className={cn(
         "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-faint focus-visible:ring-offset-2",
         active
-          ? visual.solid
-          : "border-th-line/60 bg-th-surface text-th-ink hover:border-th-line hover:bg-th-app",
+          ? // Règle DS « chips » : chip-active-bg / chip-active-text + anneau
+            // de marque léger. Le sombre conserve son aplat de statut.
+            cn(
+              "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:ring-0",
+              visual.solidDark,
+            )
+          : "border-th-line bg-th-surface text-th-ink hover:border-th-line-strong hover:bg-th-hover",
       )}
     >
-      <span className={cn("size-2 rounded-full", active ? (status === "pending" ? "bg-[#6b3b00]" : "bg-th-surface/90") : visual.dot, status === "pending" && !active && "animate-pulse")} />
+      <span className={cn("size-2 rounded-full", active ? cn("bg-th-brand/60 dark:bg-th-surface/90", status === "pending" && "dark:bg-[#6b3b00]") : visual.dot, status === "pending" && !active && "animate-pulse")} />
       <span>{visual.label}</span>
-      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", active ? "bg-black/10" : "bg-th-hover text-th-ink")}>{count}</span>
+      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", active ? "bg-th-brand/15 text-th-chip-active-text dark:bg-black/10 dark:text-white" : "bg-th-hover text-th-ink")}>{count}</span>
     </button>
   );
 }
@@ -1048,9 +1057,9 @@ export function ReservationsView({
         <Button type="button" variant="outline" size="icon" aria-label="Ouvrir les filtres" onClick={() => setFiltersOpen(true)} className="size-11 shrink-0 rounded-xl border-th-line/60 bg-th-surface shadow-sm dark:shadow-none"><SlidersHorizontal className="size-4" /><span className="sr-only">Filtres</span></Button>
       </div>
 
-      <div className="grid grid-cols-4 gap-1 rounded-xl bg-th-hover p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
+      <div className="grid grid-cols-5 gap-1 rounded-xl bg-th-hover p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
         {SEGMENTS.map((segment) => (
-          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(statusFilter === segment.key ? "all" : segment.key)} className={cn("min-h-10 rounded-lg px-1 text-[10px] font-semibold transition-colors sm:text-xs", statusFilter === segment.key ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted hover:text-th-ink")}>{segment.label}</button>
+          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(segment.key)} className={cn("min-h-10 rounded-lg px-0.5 text-[10px] font-semibold transition-colors sm:text-xs", statusFilter === segment.key ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted hover:text-th-ink")}>{segment.label}</button>
         ))}
       </div>
 
@@ -1294,10 +1303,10 @@ function ReservationDetailDialog({
         </SheetHeader>
 
         <div className="space-y-4 px-5 py-5">
-          <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none">
+          <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-none">
             <div className="relative h-48 overflow-hidden bg-gradient-to-br from-th-hover to-th-line sm:h-56">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-th-muted" />} />
-              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/5 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
                 <div className="min-w-0">
                   <p className="truncate text-xl font-bold tracking-tight">{r.vehicle.brand} {r.vehicle.model}</p>

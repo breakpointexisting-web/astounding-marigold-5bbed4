@@ -6,34 +6,36 @@
 /* ============================================================
    AHMED RED CARS — SYSTÈME VISUEL PROPRIÉTAIRE
    ------------------------------------------------------------
-   Direction artistique : « Premium chaleureux automotive SaaS ».
-   Le thème clair ne contient AUCUN gris froid : toute la neutralité
-   descend de l'échelle PIERRE (stone) de Tailwind — un blanc cassé
-   chaud en fond, des surfaces blanches ourlées d'un filet stone à 60 %,
-   une ombre de contact très basse, et une typographie stone du titre
-   (900) au libellé de colonne (400 en majuscules).
-   Sur ce fond chaud, le navy de marque (`--brand`, Midnight Navy) et
-   les barres de réservation orange sont les SEULES couleurs saturées :
-   plus aucun gris bleuté ne vient les refroidir.
+   Direction artistique : « Clair net, très lisible » (réf. Facebook /
+   LinkedIn / Stripe). DÉCISION DU PROPRIÉTAIRE : la direction claire
+   chaude (stone / navy) est ABANDONNÉE. Le thème clair est un
+   thème FROID, bleuté et net : canevas gris-bleu très pâle #F2F5FA,
+   cartes blanches détachées par un filet #DDE3EC et une ombre de
+   contact `0 1px 2px rgba(15,23,42,0.06)`, typographie slate du titre
+   (#0F172A) à la métadonnée (#475569). L'accent de marque est le BLEU
+   #2563EB (fonds de boutons) avec #1D4ED8 pour les liens et onglets
+   actifs — plus aucun navy presque noir sur les actions.
 
    Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND          `--paper`        (#F9F8F6) → fond général, blanc cassé chaud
+   1. FOND          `--paper`        (#F2F5FA) → canevas général
    2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
-   3. SECONDAIRE    `--paper-deep`   (#F5F5F4) → champs, zones secondaires
-   4. BORDURE       `--border`       (#E7E5E4) → séparateurs et contours
-                                                (écrits `border-stone-200/60`)
-   5. GRILLE        `--neutral-200`  (#F5F5F4) → grilles internes calendrier/table
-   6. TEXTE         `--ink`          (#1C1917) → titres et données clés
-   7. MARQUE        `--brand`        (#0F2342) → CTA, actif, identité (Midnight Navy)
+   3. SECONDAIRE    `--paper-deep`   (#EDF1F8) → champs, zones secondaires
+   4. BORDURE       `--border`       (#DDE3EC) → séparateurs et contours
+   5. GRILLE        `--neutral-200`  (#EAEFF7) → grilles internes calendrier/table
+   6. TEXTE         `--ink`          (#0F172A) → titres et données clés
+   7. MARQUE        `--brand`        (#2563EB) → CTA, actif, identité (bleu)
 
    Principes fonctionnels :
-   - Le navy de marque ne véhicule jamais un statut d'erreur.
+   - Le bleu de marque ne véhicule jamais un statut d'erreur.
    - Les états utilisent exclusivement les tokens sémantiques : vert
      (succès), ambre (attention/urgent), rouge danger (problème), bleu
-     (information) et gris (neutre).
+     (information) et gris neutre (plaques #E8ECF3 / texte #334155).
    - Les couleurs saturées servent uniquement aux statuts, indicateurs et
      séries de données réellement distinctes ; la hiérarchie reste typographique.
-   - Les surfaces restent chaudes et sobres pour un usage prolongé.
+   - Lisibilité (clair) : tout texte utile ≥ 13 px et ≥ 4,5:1 sur le
+     canevas ET sur les surfaces ; `--text-faint` réservé aux infos
+     secondaires (références, horodatages).
+   - Le thème SOMBRE reste strictement identique à l'historique.
    ============================================================ */
 
 @theme inline {
@@ -50,6 +52,8 @@
   --color-th-brand: var(--th-brand);
   --color-th-brand-text: var(--th-brand-text);
   --color-th-brand-soft: var(--th-brand-soft);
+  --color-th-chip-active-bg: var(--th-chip-active-bg);
+  --color-th-chip-active-text: var(--th-chip-active-text);
   --color-th-success: var(--th-success);
   --color-th-success-soft: var(--th-success-soft);
   --color-th-warning: var(--th-warning);
@@ -58,6 +62,9 @@
   --color-th-danger-soft: var(--th-danger-soft);
   --color-th-info: var(--th-info);
   --color-th-info-soft: var(--th-info-soft);
+  /* Plaques et pastilles neutres (fond #E8ECF3 · texte #334155 en clair). */
+  --color-th-plate-bg: var(--th-plate-bg);
+  --color-th-plate-text: var(--th-plate-text);
   /* Police arabe : chargée uniquement si le texte contient des glyphes
      arabes (unicode-range sur les @font-face du paquet fontsource).
      Les chiffres restent latins (0-9) — usage Maroc et continuité PJS. */
@@ -316,61 +323,58 @@
   /* ════════════════════════════════════════════════════════════
      1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
      ------------------------------------------------------------
-     Échelle CHAUDE, alignée sur les pierres (stone) de Tailwind :
-     aucune composante bleutée, tout est légèrement ocré (R > G > B).
-     C'est elle qui donne le rendu « premium chaleureux » (Apple /
-     Airbnb / Stripe) et empêche l'écran de paraître clinique.
-     Deux zones distinctes :
-     • Chrome (100–400) : blancs cassés chauds — canevas #f9f8f6,
-       grilles internes stone-100 #f5f5f4, contours stone-200 #e7e5e4.
-       Les cartes #ffffff se détachent par leur filet doux + une ombre
-       très basse (rgba(16,24,40,.04)), jamais par un fond assombri.
-     • Texte (500–900) : pierres chaudes — titres stone-900 #1c1917,
-       body stone-700 #44403c, sous-titres stone-500 #78716c, jamais
-       de noir pur. Le niveau 600 (stone-500) reste AA (4,5:1) sur le
-       blanc ET sur le canevas. La hiérarchie continue d'être portée
-       par cinq tokens sémantiques (`--text-title` à
-       `--text-disabled`) plutôt que par des utilitaires de gris
-       écrits dans les composants.
+     Échelle FROIDE, alignée sur les slates (bleu-gris net) :
+     c'est elle qui donne le rendu « clair net » (Facebook / LinkedIn /
+     Stripe). Le niveau le plus foncé est #0F172A : **aucun noir pur
+     (#000)** dans l'interface. Deux zones distinctes :
+     • Chrome (100–400) : canevas #F2F5FA, grilles internes #EAEFF7,
+       contours #DDE3EC, contours de champs #C3CCD9. Les cartes #ffffff
+       se détachent par leur filet + une ombre de contact basse
+       (rgba(15,23,42,.06)) — jamais par un fond assombri.
+     • Texte (500–900) : titres slate-900 #0f172a, body slate-700
+       #334155, sous-titres #475569 (AA partout), infos secondaires
+       #5b6678. La hiérarchie continue d'être portée par cinq tokens
+       sémantiques (`--text-title` à `--text-disabled`) plutôt que par
+       des utilitaires de gris écrits dans les composants.
      ════════════════════════════════════════════════════════════ */
   --neutral-50:  #ffffff; /* surface pure — cartes, en-tête, barre latérale */
-  --neutral-100: #F9F8F6; /* canevas — blanc cassé chaud (stone-50 étendu) */
-  --neutral-200: #f5f5f4; /* grilles internes, séparateurs — stone-100 */
-  --neutral-300: #e7e5e4; /* contours de surface — stone-200 */
-  --neutral-400: #d6d3d1; /* contours de champs — stone-300 */
-  --neutral-500: #a8a29e; /* stone-400 — icônes discrètes, texte désactivé */
-  --neutral-600: #78716c; /* stone-500 — texte atténué AA (4,5:1) partout */
-  --neutral-700: #57534e; /* stone-600 — sous-titres, libellés */
-  --neutral-800: #44403c; /* stone-700 — texte courant, données */
-  --neutral-900: #1c1917; /* stone-900 — titres, chiffres clés — jamais #000 */
+  --neutral-100: #F2F5FA; /* canevas — gris-bleu très pâle */
+  --neutral-200: #EAEFF7; /* grilles internes, survol — piste d'onglets */
+  --neutral-300: #DDE3EC; /* contours de surface — filet de carte */
+  --neutral-400: #C3CCD9; /* contours de champs — line-strong */
+  --neutral-500: #94A3B8; /* icônes discrètes, texte désactivé (décoratif) */
+  --neutral-600: #5B6678; /* infos secondaires — faint (5,8:1 sur blanc) */
+  --neutral-700: #475569; /* sous-titres, métadonnées principales — AA */
+  --neutral-800: #334155; /* texte courant, données, plaques neutres */
+  --neutral-900: #0F172A; /* titres, chiffres clés — jamais #000 */
 
   /* ════════════════════════════════════════════════════════════
-     2. MARQUE — MIDNIGHT NAVY #0F2342
+     2. MARQUE — BLEU #2563EB (fonds) · #1D4ED8 (texte/onglets)
      ------------------------------------------------------------
      Unique couleur d'accent de l'interface (les 10 % de la règle
      60-30-10). Jamais utilisée pour signifier une erreur : les
      statuts (retard, hors service, urgence) gardent la famille
      danger rouge, sémantiquement distincte.
-     Le navy remplace l'ancien rouge de marque partout : CTA, état
-     actif de la navigation, badges, liens, anneau de focus, logo.
+     #2563EB porte les aplats (boutons, actif de navigation, badge) ;
+     #1D4ED8 porte les textes/liens/onglets actifs (6,7:1 sur blanc).
      ════════════════════════════════════════════════════════════ */
-  --brand:        #0f2342; /* DEFAULT — aplat, texte, icônes, identité */
-  --brand-light:  #eff6ff; /* fond léger : nav active, pastille de marque */
-  --brand-hover:  #1a365d; /* survol (clair) / survol d'aplat en sombre */
-  --brand-active: #0a1a33; /* pression / état actif */
-  --brand-base:   #0f2342; /* alias historique de --brand */
-  --brand-text:   #0f2342; /* texte et icônes de marque (15,7:1 sur blanc) */
-  --brand-bg:     #eff6ff; /* alias historique de --brand-light */
-  --brand-border: #c9dbf3; /* liseré de marque sur fond clair */
+  --brand:        #2563eb; /* DEFAULT — aplat : boutons, actif, identité */
+  --brand-light:  #E8F0FE; /* fond léger : nav active, pastille, chip active */
+  --brand-hover:  #1d4ed8; /* survol d'aplat / texte de marque */
+  --brand-active: #1e40af; /* pression / état actif */
+  --brand-base:   #2563eb; /* alias historique de --brand */
+  --brand-text:   #1d4ed8; /* liens, onglets actifs (6,7:1 sur blanc) */
+  --brand-bg:     #E8F0FE; /* alias historique de --brand-light */
+  --brand-border: #C7D9FB; /* liseré de marque sur fond clair */
 
   /* ════════════════════════════════════════════════════════════
-     3. TEXTE — 5 niveaux de hiérarchie (pierres chaudes)
+     3. TEXTE — 5 niveaux de hiérarchie (slates)
      ════════════════════════════════════════════════════════════ */
-  --text-title:    var(--neutral-900); /* titres — stone-900 */
-  --text-subtitle: var(--neutral-600); /* sous-titres, libellés — stone-500 */
-  --text-body:     var(--neutral-800); /* texte courant, données — stone-700 */
-  --text-faint:    var(--neutral-600); /* métadonnées, aides — stone-500 (AA) */
-  --text-disabled: var(--neutral-500); /* champs et actions inactifs — stone-400 */
+  --text-title:    var(--neutral-900); /* titres — #0F172A */
+  --text-subtitle: var(--neutral-700); /* sous-titres, métadonnées — #475569 (AA) */
+  --text-body:     var(--neutral-800); /* texte courant, données — #334155 */
+  --text-faint:    var(--neutral-600); /* infos secondaires (réfs, horodatages) #5B6678 */
+  --text-disabled: var(--neutral-500); /* champs et actions inactifs */
 
   /* Typographie — alias historiques branchés sur l'échelle ci-dessus */
   --ink: var(--neutral-900);     /* niveau 1 : titres, chiffres, texte principal */
@@ -395,19 +399,19 @@
      field < canvas < hover < card < sheet(=blanc).
      Aucune valeur de TEXTE ne change : les contrastes AA sont
      conservés (cf. qa/ notes du rapport). */
-  --paper: #F9F8F6;               /* canevas — blanc cassé CHAUD (stone-50 étendu) */
+  --paper: #F2F5FA;               /* canevas — gris-bleu très pâle */
   --paper-raised: #ffffff;        /* feuille + surfaces surélevées */
-  --paper-deep: #f5f5f4;          /* surface des champs (creusée) — stone-100 */
-  --surface-hover: #efeeea;       /* survol listes/tableaux — pierre chaude */
-  --separator: #e7e5e4;           /* filet résiduel (fallback contrastes) — stone-200 */
+  --paper-deep: #EDF1F8;          /* surface des champs (creusée) */
+  --surface-hover: #EAEFF7;       /* survol listes/tableaux, piste d'onglets */
+  --separator: #DDE3EC;           /* filet résiduel (fallback contrastes) */
   --form-background: var(--paper-deep);
-  --form-border: #d6d3d1;
+  --form-border: #C3CCD9;
 
   /* --- Paliers de surface canoniques (vocabulaire du design system) --- */
   --surface-canvas: var(--paper);
   --surface-sheet: #ffffff;
   --surface-card: #ffffff;
-  --surface-card-hover: #efeeea; /* survol / pression — un cran sous le champ */
+  --surface-card-hover: #EAEFF7; /* survol / pression — un cran sous le champ */
   --surface-field: var(--paper-deep);
   --surface-overlay: #ffffff;
   /* État sélectionné / actif : lavis de marque sur son parent. Le navy
@@ -422,18 +426,18 @@
   --brass: var(--muted-foreground);
   --brass-soft: var(--paper-deep);
 
-  /* ── Marque : alias branchés sur l'échelle Midgnight Navy (§2) ──
+  /* ── Marque : alias branchés sur le bleu (#2563EB / #1D4ED8, §2) ──
      Réservée aux boutons principaux, à l'onglet actif, aux badges de
      marque et au logo. Jamais en grand aplat, jamais utilisée pour un
      statut (cf. §4 sémantique). */
   --brand-deep: var(--brand-active);
-  --brand-foreground: #ffffff; /* 15,7:1 sur le navy */
+  --brand-foreground: #ffffff; /* 5,1:1 sur #2563EB (AA) */
   --brand-soft: var(--brand-light);
   /* Aplat de marque porteur de texte blanc : en clair, mêmes valeurs que
-     --brand (blanc 15,7:1). Voir @theme inline ci-dessus. */
-  --brand-solid: #0f2342;
-  --brand-solid-hover: #1a365d; /* blanc 12,1:1 */
-  --brand-solid-active: #0a1a33; /* blanc 17,4:1 */
+     --brand (blanc 5,1:1 sur #2563EB). Voir @theme inline ci-dessus. */
+  --brand-solid: #2563eb;
+  --brand-solid-hover: #1d4ed8; /* blanc 6,7:1 */
+  --brand-solid-active: #1e40af; /* blanc 8,6:1 */
 
   /* Surfaces */
   --background: var(--paper);
@@ -454,11 +458,10 @@
   --accent-foreground: var(--ink);
 
   /* Lignes — bordures de surfaces, séparateurs et champs.
-     Valeur = filet pierre stone-200 #e7e5e4 (les composants l'écrivent
-     `border-stone-200/60`, plus doux encore) : c'est LUI qui détache les
-     cartes du canevas chaud, avec l'ombre --elevation-* — jamais un fond
-     assombri (principe apple.com). Grilles internes : stone-100 #f5f5f4. */
-  --border: #e7e5e4;
+     Valeur = filet #DDE3EC : c'est LUI qui détache les cartes blanches du
+     canevas #F2F5FA, avec l'ombre --elevation-* (0 1px 2px
+     rgba(15,23,42,0.06)). Grilles internes : #EAEFF7. */
+  --border: #DDE3EC;
   --input: var(--form-border);
   --ring: var(--brand);
 
@@ -476,9 +479,9 @@
      En sombre, `--X-strong` renvoie simplement à `--X` : le thème sombre
      reste strictement identique. */
   /* ── 4. SÉMANTIQUE — 4 familles × (fond clair · texte foncé · bordure)
-     Chaque texte est AA (≥ 4.5:1) sur blanc, sur le canevas ET sur son
-     propre fond teinté. Ces couleurs servent uniquement aux statuts :
-     le navy de marque reste le seul accent d'interface. */
+     Chaque texte est AA (≥ 4.5:1) sur blanc, sur le canevas #F2F5FA ET
+     sur son propre fond teinté. Ces couleurs servent uniquement aux
+     statuts : le bleu de marque reste le seul accent d'interface. */
   /* Accent secondaire ambre — référence lue dans site-public : famille gold/amber
      (#c9a44c / #8a6012). Pour l'app claire, on applique la palette ambre
      demandée, avec texte foncé AA et jamais de texte jaune sur blanc. */
@@ -489,7 +492,7 @@
   --accent-amber-foreground: var(--neutral-900);
 
   /* Accent secondaire (jaune) — vocabulaire canonique, mêmes valeurs que
-     l'ambre ci-dessus. Navy = accent principal (`--brand`) ; jaune = accent
+     l'ambre ci-dessus. Bleu = accent principal (`--brand`) ; jaune = accent
      secondaire, à utiliser pour une mise en avant non sémantique (badge
      « en vedette »/« nouveau »...), jamais pour un statut (cf. §4). */
   --accent-secondary: var(--accent-amber);
@@ -497,21 +500,22 @@
   --accent-secondary-border: var(--accent-amber-border);
   --accent-secondary-foreground: var(--accent-amber-foreground);
 
-  /* Success — vert Stripe #15be53 (docs/design/stripe.md §2 : badge au
-     fond alpha 0,2 / bordure alpha 0,4). Le fond est tenu à ~14 % pour
-     que le texte foncé reste AA (4,6:1) sur son propre fond teinté. */
-  --success-bg: #def6e7;     /* fond clair — vert Stripe ≈ 14 % sur blanc */
-  --success-text: #0a7d4e;   /* texte / icône — 5.2:1 sur blanc, 4.6:1 sur bg */
-  --success-border: #a1e5ba; /* bordure — vert Stripe à 40 % */
-  --warning-bg: var(--accent-amber-bg);
-  --warning-text: var(--accent-amber-text);   /* AA sur blanc et sur fond clair */
-  --warning-border: var(--accent-amber-border);
-  --danger-bg: #fdedeb;
-  --danger-text: #c13515;    /* Error Red Airbnb — 5.5:1 sur blanc, 4.9:1 sur bg */
-  --danger-border: #f5c7c1;
-  --info-bg: #ebf1fe;
-  --info-text: #1d4ed8;      /* 6.7:1 sur blanc, 5.9:1 sur bg */
-  --info-border: #c3d4fb;
+  /* Trios canoniques (clair) — valeurs de la direction « clair net » :
+     success #047857 sur #E3F5EC · warning #92400E sur #FEF3C7 ·
+     danger #B91C1C sur #FDECEC · info #1D4ED8 sur #E8F0FE.
+     Chaque texte reste AA sur blanc, sur le canevas ET sur son fond. */
+  --success-bg: #E3F5EC;     /* fond clair */
+  --success-text: #047857;   /* texte / icône — 5.5:1 sur blanc, 4.8:1 sur bg */
+  --success-border: #B2E3CB; /* bordure — même teinte à 40 % */
+  --warning-bg: #FEF3C7;
+  --warning-text: #92400E;   /* 7.1:1 sur blanc, 6.4:1 sur bg */
+  --warning-border: #FDE28A;
+  --danger-bg: #FDECEC;
+  --danger-text: #B91C1C;    /* 5.9:1 sur blanc, 5.7:1 sur bg */
+  --danger-border: #F6C9C9;
+  --info-bg: #E8F0FE;
+  --info-text: #1D4ED8;      /* 6.7:1 sur blanc, 5.9:1 sur bg */
+  --info-border: #C6D9FB;
 
   /* Alias historiques — mêmes valeurs, vocabulaire existant conservé.
      `--X-strong` reste l'aplat vif non textuel (pastilles, jauges). */
@@ -528,12 +532,13 @@
   --info-foreground: #ffffff;
   --info-tint: var(--info-bg);
   --destructive: var(--danger-text); /* erreur, retard, indisponibilité */
-  --destructive-strong: #e04334;
+  --destructive-strong: #dc2626; /* aplat graphique rouge (pastilles, jauges) */
   --destructive-foreground: #ffffff;
   --destructive-tint: var(--danger-bg);
-  --neutral-status: var(--neutral-600);
-  --neutral-strong: var(--neutral-500);
-  --neutral-tint: var(--surface-hover);
+  /* Neutre — plaques et pastilles neutres : fond #E8ECF3, texte #334155. */
+  --neutral-status: var(--neutral-800);
+  --neutral-strong: #64748B;
+  --neutral-tint: #E8ECF3;
 
   /* Accents fonctionnels complémentaires (paiement / administratif uniquement) */
   --teal: #0d7c73;
@@ -565,7 +570,7 @@
   --chart-3: #16a34a; /* vert data */
   --chart-4: var(--accent-amber); /* ambre data */
   --chart-5: #8b5cf6; /* violet */
-  --chart-6: #a8a29e; /* pierre — 6e série data, jamais bleutée */
+  --chart-6: #a8a29e; /* 6e série data (graphiques : palette inchangée) */
   --chart-positive: var(--success-strong);
   --chart-negative: var(--destructive);
   --chart-dashboard-primary: var(--brand);
@@ -601,12 +606,12 @@
   --whatsapp-deep: #128c7e;
 
   /* Élévations nommées — remplacent les box-shadow rgba() en dur.
-     Recette de contact « flottant doux » : `0 1px 2px rgba(16,24,40,.04)`
+     Recette de contact « clair net » : `0 1px 2px rgba(15,23,42,0.06)`
      pour les surfaces au repos (cartes, en-tête, barres latérales), puis
      portée élargie et opacité légèrement supérieure pour le survol et les
-     surfaces flottantes. Aucune ombre grise neutre, aucun noir pur. */
-  --shadow-input: 0 1px 2px 0 rgba(16, 24, 40, 0.04);
-  --shadow-tab: 0 1px 2px 0 rgba(16, 24, 40, 0.06);
+     surfaces flottantes. Teinte encre slate (#0F172A) — jamais de noir pur. */
+  --shadow-input: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --shadow-tab: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
   /* Feuille centrale : ombre très diffuse et peu opaque, thème clair
      uniquement (en sombre, seul l'écart de ton sépare la feuille). */
   --elevation-sheet: 0 18px 40px -28px color-mix(in srgb, var(--ink) 14%, transparent);
@@ -617,31 +622,30 @@
   /* Surfaces flottantes (menus, infobulles, dialogues) — même famille de
      teinte que les élévations, portée plus large. */
   --shadow-popover:
-    0 24px 48px -24px rgba(16, 24, 40, 0.18),
-    0 8px 16px -8px rgba(16, 24, 40, 0.06);
+    0 24px 48px -24px rgba(15, 23, 42, 0.18),
+    0 8px 16px -8px rgba(15, 23, 42, 0.06);
   --shadow-card-hover:
-    0 6px 16px -4px rgba(16, 24, 40, 0.08),
-    0 2px 6px -2px rgba(16, 24, 40, 0.04);
+    0 6px 16px -4px rgba(15, 23, 42, 0.10),
+    0 2px 6px -2px rgba(15, 23, 42, 0.05);
 
   /* Ombres claires — l'échelle canonique est `--elevation-*` (consommée
      par les utilitaires `shadow-*` via `@theme inline`, cf. haut de
-     fichier). Recette « flottant doux » : une ombre de contact très
-     basse, teintée encre chaude (rgba(16,24,40,·) — jamais de noir pur,
-     principe Stripe §6), exactement `0 1px 2px rgba(16,24,40,0.04)` aux
-     deux premiers paliers (repos des surfaces : cartes, en-tête, barres).
-     Les paliers suivants ne font qu'élargir la portée et l'opacité, en
-     gardant la même famille de teinte. */
-  --elevation-2xs: 0 1px 2px 0 rgba(16, 24, 40, 0.04);
-  --elevation-xs: 0 1px 2px 0 rgba(16, 24, 40, 0.04);
+     fichier). Recette « clair net » : une ombre de contact très basse,
+     teintée encre slate (rgba(15,23,42,·) — jamais de noir pur), soit
+     exactement `0 1px 2px rgba(15,23,42,0.06)` aux deux premiers paliers
+     (repos des surfaces : cartes, en-tête, barres). Les paliers suivants
+     ne font qu'élargir la portée et l'opacité, même famille de teinte. */
+  --elevation-2xs: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
+  --elevation-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.06);
   --elevation-sm:
-    0 1px 2px 0 rgba(16, 24, 40, 0.04),
-    0 1px 3px -1px rgba(16, 24, 40, 0.03);
+    0 1px 2px 0 rgba(15, 23, 42, 0.06),
+    0 1px 3px -1px rgba(15, 23, 42, 0.04);
   --elevation-md:
-    0 4px 12px -2px rgba(16, 24, 40, 0.06),
-    0 2px 4px -2px rgba(16, 24, 40, 0.04);
+    0 4px 12px -2px rgba(15, 23, 42, 0.08),
+    0 2px 4px -2px rgba(15, 23, 42, 0.05);
   --elevation-lg:
-    0 12px 32px -8px rgba(16, 24, 40, 0.10),
-    0 4px 12px -4px rgba(16, 24, 40, 0.05);
+    0 12px 32px -8px rgba(15, 23, 42, 0.12),
+    0 4px 12px -4px rgba(15, 23, 42, 0.06);
   /* Alias historiques — consommés par la syntaxe `shadow-(--shadow-*)` */
   --shadow-2xs: var(--elevation-2xs);
   --shadow-xs: var(--elevation-xs);
@@ -672,6 +676,13 @@
   --fs-2xl: 1.25rem;    /* 20 px — h2 */
   --fs-3xl: 1.625rem;   /* 26 px — .h-title mobile, .h-amount-xl */
   --fs-4xl: 1.75rem;    /* 28 px — .h-title ≥ 640 px, h1 */
+
+  /* Paliers de LISIBILITÉ du thème clair (règles §Lisibilité) :
+     sous-titres 15 px, métadonnées principales 13 px — toute information
+     utile ≥ 13 px. Le thème sombre conserve ses tailles historiques
+     (valeurs de repli posées dans `.dark`). */
+  --fs-subtitle: 0.9375rem; /* 15 px — .h-subtitle */
+  --fs-meta: 0.8125rem;     /* 13 px — .h-meta */
 
   /* Interlignes (latin) */
   --lh-title: 1.15;
@@ -721,6 +732,11 @@
   --radius: 0.75rem;
   --radius-chip: 0.5rem;
   --radius-control: 0.75rem;
+
+  /* Tailles historiques des niveaux de texte (le thème clair passe le
+     sous-titre à 15 px et la métadonnée à 13 px ; le sombre est figé). */
+  --fs-subtitle: 0.8125rem; /* 13 px */
+  --fs-meta: 0.75rem;       /* 12 px */
 
   /* Échelle de neutres inversée — valeurs strictement identiques à
      celles que le thème sombre utilisait déjà : seul le vocabulaire
@@ -1102,10 +1118,12 @@
   }
   .h-subtitle {
     margin-top: 0.25rem;
-    font-size: var(--fs-sm);
+    /* Lisibilité (clair) : sous-titre 15 px en --text-subtitle (#475569).
+       (Le sombre conserve 13 px via --fs-subtitle, cf. .dark.) */
+    font-size: var(--fs-subtitle);
     line-height: var(--lh-subtitle);
     font-weight: 400;
-    color: var(--text-faint);
+    color: var(--text-subtitle);
   }
   .h-subtitle strong,
   .h-subtitle .h-subtitle-data {
@@ -1137,10 +1155,12 @@
     color: var(--text-body);
   }
   .h-meta {
-    font-size: var(--fs-xs);
+    /* Lisibilité (clair) : métadonnée principale 13 px en --text-subtitle
+       (#475569, AA). (Le sombre conserve 12 px via --fs-meta, cf. .dark.) */
+    font-size: var(--fs-meta);
     line-height: var(--lh-meta);
     font-weight: 400;
-    color: var(--text-faint);
+    color: var(--text-subtitle);
   }
   .h-ref {
     font-family: var(--font-mono);
@@ -1222,24 +1242,29 @@
   .tone-violet  { color: var(--violet);  background: var(--violet-tint);  border-color: color-mix(in srgb, var(--violet) 20%, transparent); --tone-dot: var(--violet-strong); }
   .tone-neutral { color: var(--neutral-status); background: var(--neutral-tint); border-color: color-mix(in srgb, var(--neutral-status) 20%, transparent); --tone-dot: var(--neutral-strong); }
 
-  /* Plaque / référence encadrée — identifiable mais discrète */
+  /* Plaque / référence encadrée — identifiable mais discrète.
+     Règle « clair net » : pastille neutre = fond #E8ECF3, texte #334155,
+     font-semibold (lisible sur le canevas comme sur les cartes). Le
+     thème sombre conserve son rendu historique (teinte de l'encre). */
   .plate-chip {
     display: inline-flex;
     align-items: center;
     border-radius: 0.375rem;
-    background: color-mix(in srgb, var(--ink) 7%, transparent);
+    background: #E8ECF3;
     padding: 0.125rem 0.375rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.01em;
-    color: var(--ink-soft);
+    color: #334155;
     white-space: nowrap;
     flex-shrink: 0;
     font-feature-settings: "tnum" 1, "zero" 1;
   }
   .dark .plate-chip {
     background: color-mix(in srgb, var(--ink) 9%, transparent);
+    color: var(--ink-soft);
+    font-weight: 500;
   }
 
   /* ============================================================
@@ -1313,7 +1338,7 @@
   .drawer-label {
     display: block;
     padding: 0 0.75rem;
-    /* Recette « libellé de colonne » : stone-400, 11 px, majuscules,
+    /* Recette « libellé de colonne » : --neutral-500, 11 px, majuscules,
        interlettrage large — le repère discret commun aux tableaux, au
        calendrier et aux groupes de navigation. */
     font-size: var(--fs-2xs);
@@ -1422,14 +1447,21 @@
     background-color: color-mix(in srgb, var(--brass) 10%, var(--surface-card));
   }
 
-  /* Puce de filtre retenue (`data-active`) : la teinte du statut se densifie
-     au lieu de dessiner un anneau — `currentColor` porte déjà la teinte du
-     statut, on la mélange au fond de la feuille (modèle tonal, sans filet). */
+  /* Puce de filtre retenue (`data-active`) — règle DS « chips » :
+     en clair, pastille chip-active-bg / chip-active-text + liseré de
+     marque léger (l'onglet actif reste TOUJOURS visible) ; en sombre,
+     la teinte du statut se densifie simplement (rendu historique). */
   .status-chip[data-active] {
-    background-color: color-mix(in srgb, currentColor 16%, var(--surface-sheet));
+    background-color: var(--th-chip-active-bg);
+    color: var(--th-chip-active-text);
+    border-color: transparent;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--th-brand) 30%, transparent);
   }
   .dark .status-chip[data-active] {
     background-color: color-mix(in srgb, currentColor 22%, var(--surface-sheet));
+    color: inherit;
+    border-color: inherit;
+    box-shadow: none;
   }
 
   /* Barre de défilement fine : pouce tonal, piste transparente. */
@@ -2729,9 +2761,9 @@ html[lang="ar"] body * {
    feuille, les cartes, les champs et les éléments de navigation.
    ============================================================ */
 @media (prefers-contrast: more) {
-  /* Les libellés de colonnes sont posés en stone-400 (repère discret) :
-     à la demande explicite de l'utilisateur, ils repassent en pierre
-     foncée AA (stone-600) — le reste de la feuille est inchangé. */
+  /* Les libellés de colonnes sont posés en --neutral-500 (repère
+     discret) : à la demande explicite de l'utilisateur, ils repassent
+     au palier AA --text-subtitle — le reste de la feuille est inchangé. */
   [data-slot="table-head"],
   .drawer-label {
     color: var(--text-subtitle);
@@ -2806,51 +2838,54 @@ html[lang="ar"] body * {
 
 /* Typographie dédiée à la nouvelle vue Flotte. */
 .fleet-ui { font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif; }
-/* BLUE NAVY DESIGN SYSTEM — Ahmed Red Cars
-   This layer intentionally supersedes the former warm stone palette. */
+/* BLUE NET DESIGN SYSTEM — Ahmed Red Cars
+   Thème clair FROID (#F2F5FA / #FFFFFF / #0F172A / #2563EB) — décision
+   propriétaire : la palette chaude stone est ABANDONNÉE. Ce calque reste
+   la référence effective du thème clair ; le sombre est rebranché sur les
+   tokens `th-*` en fin de fichier (rendu sombre inchangé). */
 :root {
-  --paper: #F9F8F6;
+  --paper: #F2F5FA;
   --paper-raised: #FFFFFF;
-  --paper-deep: #F5F5F4;
-  --surface-canvas: #F9F8F6;
+  --paper-deep: #EDF1F8;
+  --surface-canvas: #F2F5FA;
   --surface-sheet: #FFFFFF;
   --surface-card: #FFFFFF;
-  --surface-card-hover: #EFEEEA;
-  --surface-field: #F5F5F4;
-  --separator: #E7E5E4;
-  --border: #E7E5E4;
-  --form-border: #D6D3D1;
-  --neutral-400: #D6D3D1;
-  --neutral-500: #A8A29E;
-  --neutral-600: #78716C;
-  --neutral-700: #57534E;
-  --neutral-800: #44403C;
-  --neutral-900: #1C1917;
-  --ink: #1C1917;
-  --ink-soft: #44403C;
-  --ink-mute: #78716C;
-  --text-title: #1C1917;
-  --text-subtitle: #78716C;
-  --text-body: #44403C;
-  --text-faint: #78716C;
-  --text-disabled: #A8A29E;
-  --brand: #0F2342;
-  --brand-solid: #0F2342;
-  --brand-solid-hover: #1A365D;
-  --brand-solid-active: #0A1A33;
-  --brand-light: #EFF6FF;
-  --brand-hover: #1A365D;
-  --brand-active: #0A1A33;
-  --brand-text: #0F2342;
-  --primary: #0F2342;
+  --surface-card-hover: #EAEFF7;
+  --surface-field: #EDF1F8;
+  --separator: #DDE3EC;
+  --border: #DDE3EC;
+  --form-border: #C3CCD9;
+  --neutral-400: #C3CCD9;
+  --neutral-500: #94A3B8;
+  --neutral-600: #5B6678;
+  --neutral-700: #475569;
+  --neutral-800: #334155;
+  --neutral-900: #0F172A;
+  --ink: #0F172A;
+  --ink-soft: #334155;
+  --ink-mute: #475569;
+  --text-title: #0F172A;
+  --text-subtitle: #475569;
+  --text-body: #334155;
+  --text-faint: #5B6678;
+  --text-disabled: #94A3B8;
+  --brand: #2563EB;
+  --brand-solid: #2563EB;
+  --brand-solid-hover: #1D4ED8;
+  --brand-solid-active: #1E40AF;
+  --brand-light: #E8F0FE;
+  --brand-hover: #1D4ED8;
+  --brand-active: #1E40AF;
+  --brand-text: #1D4ED8;
+  --primary: #2563EB;
   --primary-foreground: #FFFFFF;
-  --background: #F9F8F6;
-  --foreground: #1C1917;
+  --background: #F2F5FA;
+  --foreground: #0F172A;
   --card: #FFFFFF;
-  --card-foreground: #1C1917;
+  --card-foreground: #0F172A;
   --popover: #FFFFFF;
-  --popover-foreground: #1C1917;
-  --muted-foreground: #78716C;
+  --popover-foreground: #0F172A;
+  --muted-foreground: #475569;
   --sidebar: #0F2342;
   --sidebar-foreground: #D6D3D1;
   --sidebar-primary: #0F2342;
@@ -2858,15 +2893,6 @@ html[lang="ar"] body * {
   --sidebar-accent-foreground: #FFFFFF;
   --sidebar-border: #1A365D;
 }
-
-/* Make the contract explicit for legacy utility classes still present in views. */
-.text-stone-950, .text-stone-900, .text-stone-800, .text-stone-700, .text-stone-600 { color: var(--th-ink) !important; }
-.text-stone-500, .text-stone-400 { color: var(--th-muted) !important; }
-.text-stone-300 { color: var(--th-faint) !important; }
-.bg-stone-50 { background-color: var(--th-app) !important; }
-.bg-stone-100, .bg-stone-200 { background-color: var(--th-hover) !important; }
-.border-stone-100, .border-stone-200, .border-stone-300, .border-stone-200\/60 { border-color: var(--th-line) !important; }
-.divide-stone-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--th-line) !important; }
 
 /* Sidebar — bleu marine net bg-gradient-to-b from-[#0B1F4D] to-[#0A1633], bordure border-white/10 */
 .app-sidebar { background: linear-gradient(to bottom, #0B1F4D, #0A1633) !important; border-color: rgba(255,255,255,0.1) !important; }
@@ -2879,20 +2905,19 @@ html[lang="ar"] body * {
 
 /* Surface rhythm: cards and tables are white, separated with slate-200. */
 [data-slot="card"], [data-slot="table-container"], table { border-color: var(--th-line); }
-[data-slot="card"] { background-color: var(--th-surface); box-shadow: 0 1px 3px rgb(15 23 42 / 0.06); }
+[data-slot="card"] { background-color: var(--th-surface); box-shadow: 0 1px 2px rgb(15 23 42 / 0.06); }
 [data-slot="card-title"], h1, h2, h3, h4 { color: var(--th-ink); font-weight: 700; }
 [data-slot="card-description"], .text-muted-foreground { color: var(--th-muted); }
 
 /* Required reservation states. */
 .bg-blue-50, .bg-info-bg { background-color: var(--th-brand-soft) !important; }
 .text-blue-800, .text-blue-700, .text-info-text { color: var(--th-info) !important; }
-.bg-stone-100.text-stone-600, .bg-stone-100.text-stone-700 { background-color: var(--th-hover) !important; color: var(--th-muted) !important; }
 
 /* Main CTA: blue-600 with white text. */
 [data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: var(--th-brand) !important; color: #FFFFFF !important; }
 
 /* Keep titles and key numbers dark even when older view classes are specific. */
-.font-bold.text-stone-900, .font-bold.text-stone-950, .font-extrabold, .h-data-1, .h-data-2 { color: var(--th-ink); }
+.font-extrabold, .h-data-1, .h-data-2 { color: var(--th-ink); }
 .text-text-subtitle, .h-meta { color: var(--th-muted); }
 .text-text-disabled { color: var(--th-faint); }
 
@@ -2910,26 +2935,31 @@ html[lang="ar"] body * {
    ============================================================ */
 :root {
   color-scheme: light;
-  --th-app: #F9F8F6;
+  --th-app: #F2F5FA;
   --th-surface: #FFFFFF;
   --th-raised: #FFFFFF;
-  --th-hover: #EFEEEA;
-  --th-line: #E7E5E4;
-  --th-line-strong: #D6D3D1;
-  --th-ink: #1C1917;
-  --th-muted: #78716C;
-  --th-faint: #A8A29E;
-  --th-brand: #0F2342;
-  --th-brand-text: #0F2342;
-  --th-brand-soft: #EFF6FF;
-  --th-success: #0A7D4E;
-  --th-success-soft: #DEF6E7;
-  --th-warning: #8A5A00;
-  --th-warning-soft: #FFF8E1;
-  --th-danger: #C13515;
-  --th-danger-soft: #FDEDEB;
+  --th-hover: #EAEFF7;
+  --th-line: #DDE3EC;
+  --th-line-strong: #C3CCD9;
+  --th-ink: #0F172A;
+  --th-muted: #475569;
+  --th-faint: #5B6678;
+  --th-brand: #2563EB;
+  --th-brand-text: #1D4ED8;
+  --th-brand-soft: #E8F0FE;
+  --th-chip-active-bg: #E8F0FE;
+  --th-chip-active-text: #1D4ED8;
+  --th-success: #047857;
+  --th-success-soft: #E3F5EC;
+  --th-warning: #92400E;
+  --th-warning-soft: #FEF3C7;
+  --th-danger: #B91C1C;
+  --th-danger-soft: #FDECEC;
   --th-info: #1D4ED8;
-  --th-info-soft: #EBF1FE;
+  --th-info-soft: #E8F0FE;
+  /* Plaques et pastilles neutres (clair). */
+  --th-plate-bg: #E8ECF3;
+  --th-plate-text: #334155;
 }
 
 .dark {
@@ -2954,6 +2984,10 @@ html[lang="ar"] body * {
   --th-danger-soft: rgba(239, 68, 68, 0.15);
   --th-info: #93C5FD;
   --th-info-soft: rgba(59, 130, 246, 0.15);
+  --th-chip-active-bg: rgba(59, 130, 246, 0.14);
+  --th-chip-active-text: #7DA8FF;
+  --th-plate-bg: color-mix(in srgb, var(--th-ink) 9%, transparent);
+  --th-plate-text: var(--th-ink);
 }
 
 /* Sidebar (sombre) — fond #080D18, bordure line. Le clair garde son

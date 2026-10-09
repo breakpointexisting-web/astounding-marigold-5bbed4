@@ -20,18 +20,16 @@ function Table({ className, containerClassName, ...props }: React.ComponentProps
 }
 
 /** En-tête de tableau — bande TONALE ; sous la bande, un unique filet
-    stone-100 (la « grille interne » du tableau, version la plus douce de
-    l'échelle) sépare les libellés des données. Entre les lignes, la
-    séparation reste TONALE (hauteur de ligne + survol) : aucune grille
-    lourde, jamais de gris froid. */
+    `--th-line` (la « grille interne » du tableau) sépare les libellés
+    des données. Entre les lignes, la séparation reste TONALE (hauteur
+    de ligne + survol) : aucune grille lourde. */
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
       className={cn(
         "[&_tr]:bg-surface-card [&_tr:hover]:bg-surface-card",
-        // Grille interne : un filet stone-100 (le plus doux de l'échelle)
-        // sous la bande de libellés — jamais de gris froid.
+        // Grille interne : un filet --th-line sous la bande de libellés.
         "[&_tr]:border-b [&_tr]:border-th-line dark:[&_tr]:border-surface-card-hover",
         className
       )}
@@ -77,8 +75,8 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        // Libellé de colonne : stone-400, 11 px, majuscules, interlettrage
-        // large — le repère discret du design system (identique partout).
+        // Libellé de colonne : 11 px, majuscules, interlettrage large,
+        // posé sur --th-muted (repère discret identique partout).
         "text-th-muted h-9 px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
