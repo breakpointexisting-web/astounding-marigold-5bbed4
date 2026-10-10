@@ -1,0 +1,2182 @@
+{
+  "apres-375-light": {
+    "viewport": {
+      "id": "375",
+      "w": 375,
+      "h": 667,
+      "dpr": 2
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AHMED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(37, 99, 235)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "LOCATION AUTOMOBILE · MAROC",
+        "sizePx": 11,
+        "weight": "500",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-subtitle"
+      },
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(29, 78, 216)",
+        "ratio": 6.7,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 30,
+        "weight": "800",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème sombre",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 294,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 294,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 296,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-375-dark": {
+    "viewport": {
+      "id": "375",
+      "w": 375,
+      "h": 667,
+      "dpr": 2
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AHMED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(125, 168, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "LOCATION AUTOMOBILE · MAROC",
+        "sizePx": 11,
+        "weight": "500",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-subtitle"
+      },
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(125, 168, 255)",
+        "ratio": 7.37,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 30,
+        "weight": "800",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème clair",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 294,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 294,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 296,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-414-light": {
+    "viewport": {
+      "id": "414",
+      "w": 414,
+      "h": 896,
+      "dpr": 2
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AHMED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(37, 99, 235)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "LOCATION AUTOMOBILE · MAROC",
+        "sizePx": 11,
+        "weight": "500",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-subtitle"
+      },
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(29, 78, 216)",
+        "ratio": 6.7,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 33.1,
+        "weight": "800",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème sombre",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 328,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 328,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 330,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-414-dark": {
+    "viewport": {
+      "id": "414",
+      "w": 414,
+      "h": 896,
+      "dpr": 2
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AHMED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(125, 168, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "LOCATION AUTOMOBILE · MAROC",
+        "sizePx": 11,
+        "weight": "500",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-subtitle"
+      },
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(125, 168, 255)",
+        "ratio": 7.37,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 33.1,
+        "weight": "800",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème clair",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 328,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 328,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 330,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-375-zoom-light": {
+    "viewport": {
+      "id": "375-zoom",
+      "w": 300,
+      "h": 620,
+      "dpr": 2
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AHMED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(37, 99, 235)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(29, 78, 216)",
+        "ratio": 6.7,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 28.8,
+        "weight": "800",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème sombre",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 236,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 236,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 238,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-375-zoom-dark": {
+    "viewport": {
+      "id": "375-zoom",
+      "w": 300,
+      "h": 620,
+      "dpr": 2
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AHMED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(125, 168, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(125, 168, 255)",
+        "ratio": 7.37,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 28.8,
+        "weight": "800",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème clair",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 236,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 236,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 238,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-414-zoom-light": {
+    "viewport": {
+      "id": "414-zoom",
+      "w": 320,
+      "h": 700,
+      "dpr": 2
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AHMED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(37, 99, 235)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(29, 78, 216)",
+        "ratio": 6.7,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 28.8,
+        "weight": "800",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème sombre",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 256,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 256,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 258,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-414-zoom-dark": {
+    "viewport": {
+      "id": "414-zoom",
+      "w": 320,
+      "h": 700,
+      "dpr": 2
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AHMED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(125, 168, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 14,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(125, 168, 255)",
+        "ratio": 7.37,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 28.8,
+        "weight": "800",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème clair",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 256,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 256,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 258,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-desktop-1536-light": {
+    "viewport": {
+      "id": "desktop-1536",
+      "w": 1536,
+      "h": 960,
+      "dpr": 1
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "AHMED",
+        "sizePx": 21.6,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 19.65,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 21.6,
+        "weight": "750",
+        "color": "rgb(37, 99, 235)",
+        "ratio": 3.8,
+        "note": "",
+        "onImage": false,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 21.6,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 19.65,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "LOCATION AUTOMOBILE · MAROC",
+        "sizePx": 11,
+        "weight": "500",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 19.65,
+        "note": "",
+        "onImage": false,
+        "cls": "login-brand-subtitle"
+      },
+      {
+        "text": "Espace professionnel",
+        "sizePx": 12,
+        "weight": "600",
+        "color": "rgba(255, 255, 255, 0.78)",
+        "ratio": 11.91,
+        "note": "",
+        "onImage": false,
+        "cls": "login-hero-eyebrow"
+      },
+      {
+        "text": "Agence automobile premium",
+        "sizePx": 63,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 19.65,
+        "note": "",
+        "onImage": false,
+        "cls": "login-hero-title"
+      },
+      {
+        "text": "L’exigence automobile, pilotée avec précis",
+        "sizePx": 16,
+        "weight": "400",
+        "color": "rgba(255, 255, 255, 0.75)",
+        "ratio": 11.04,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(29, 78, 216)",
+        "ratio": 6.7,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 37.6,
+        "weight": "800",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(71, 85, 105)",
+        "ratio": 7.58,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(91, 102, 120)",
+        "ratio": 5.81,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(15, 23, 42)",
+        "ratio": 17.85,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème sombre",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 412,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 412,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 414,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  },
+  "apres-desktop-1536-dark": {
+    "viewport": {
+      "id": "desktop-1536",
+      "w": 1536,
+      "h": 960,
+      "dpr": 1
+    },
+    "overflowX": 0,
+    "worst": null,
+    "texts": [
+      {
+        "text": "AR",
+        "sizePx": 12,
+        "weight": "700",
+        "color": "rgba(255, 255, 255, 0.82)",
+        "ratio": null,
+        "note": "sur image/dégradé",
+        "onImage": true,
+        "cls": "SPAN"
+      },
+      {
+        "text": "AHMED",
+        "sizePx": 21.6,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 19.65,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "RED",
+        "sizePx": 21.6,
+        "weight": "750",
+        "color": "rgb(125, 168, 255)",
+        "ratio": 8.34,
+        "note": "",
+        "onImage": false,
+        "cls": "login-brand-accent"
+      },
+      {
+        "text": "CARS",
+        "sizePx": 21.6,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 19.65,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "LOCATION AUTOMOBILE · MAROC",
+        "sizePx": 11,
+        "weight": "500",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 19.65,
+        "note": "",
+        "onImage": false,
+        "cls": "login-brand-subtitle"
+      },
+      {
+        "text": "Espace professionnel",
+        "sizePx": 12,
+        "weight": "600",
+        "color": "rgba(255, 255, 255, 0.78)",
+        "ratio": 11.91,
+        "note": "",
+        "onImage": false,
+        "cls": "login-hero-eyebrow"
+      },
+      {
+        "text": "Agence automobile premium",
+        "sizePx": 63,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 19.65,
+        "note": "",
+        "onImage": false,
+        "cls": "login-hero-title"
+      },
+      {
+        "text": "L’exigence automobile, pilotée avec précis",
+        "sizePx": 16,
+        "weight": "400",
+        "color": "rgba(255, 255, 255, 0.75)",
+        "ratio": 11.04,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Accès sécurisé",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "01  /",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(125, 168, 255)",
+        "ratio": 7.37,
+        "note": "",
+        "onImage": false,
+        "cls": "login-section-index"
+      },
+      {
+        "text": "Connexion interne",
+        "sizePx": 37.6,
+        "weight": "800",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "H1"
+      },
+      {
+        "text": "Connectez-vous pour gérer les réservations",
+        "sizePx": 14,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Adresse email professionnelle",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Mot de passe",
+        "sizePx": 13,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "LABEL"
+      },
+      {
+        "text": "Se souvenir de moi",
+        "sizePx": 13,
+        "weight": "550",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Se connecter",
+        "sizePx": 15,
+        "weight": "750",
+        "color": "rgb(255, 255, 255)",
+        "ratio": 5.17,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Accès strictement réservé au personnel aut",
+        "sizePx": 13,
+        "weight": "400",
+        "color": "rgb(197, 193, 188)",
+        "ratio": 9.69,
+        "note": "",
+        "onImage": false,
+        "cls": "P"
+      },
+      {
+        "text": "Powered by",
+        "sizePx": 12,
+        "weight": "400",
+        "color": "rgb(179, 172, 165)",
+        "ratio": 7.73,
+        "note": "",
+        "onImage": false,
+        "cls": "SPAN"
+      },
+      {
+        "text": "Sarhane OldTech.No.Logic",
+        "sizePx": 12,
+        "weight": "650",
+        "color": "rgb(247, 247, 245)",
+        "ratio": 16.18,
+        "note": "",
+        "onImage": false,
+        "cls": "STRONG"
+      }
+    ],
+    "targets": [
+      {
+        "id": "Afficher l’interface en arabe",
+        "w": 64,
+        "h": 44,
+        "cls": "login-language-toggle"
+      },
+      {
+        "id": "Passer en thème clair",
+        "w": 44,
+        "h": 44,
+        "cls": "inline-flex"
+      },
+      {
+        "id": "email",
+        "w": 412,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "password",
+        "w": 412,
+        "h": 52,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Afficher le mot de passe",
+        "w": 44,
+        "h": 44,
+        "cls": "login-password-toggle"
+      },
+      {
+        "id": "remember",
+        "w": 1,
+        "h": 1,
+        "cls": "INPUT"
+      },
+      {
+        "id": "Se connecter",
+        "w": 414,
+        "h": 52,
+        "cls": "login-submit"
+      }
+    ]
+  }
+}
