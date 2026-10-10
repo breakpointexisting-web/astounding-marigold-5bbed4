@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
 import { AppHeaderChromeProvider, AppHeaderMobileBar, HEADER_BAR_CONTROL } from "@/components/shared/app-header";
-import { PendingNavigationProvider } from "@/components/shared/navigation-readiness";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -94,36 +93,6 @@ export default function Home() {
     return () => { cancelled = true; };
   }, []);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
-  // Vue réellement PEINTE à l'écran. À la navigation, la vue cible se
-  // précharge hors champ pendant que celle-ci reste affichée : c'est ce qui
-  // supprime le clignotement (skeleton d'une fraction de seconde) sur mobile.
-  const [visibleTab, setVisibleTab] = useState<Tab>("dashboard");
-  // Vue cible en préchargement (display:none) — `null` = rien en attente.
-  // La vue signale sa prète via `PendingNavigationProvider` /
-  // `useNavigationReady` (navigation-readiness.tsx), ou le timer de secours
-  // ci-dessous bascule dans le pire des cas.
-  const [pendingTab, setPendingTab] = useState<Tab | null>(null);
-  const pendingRef = useRef<Tab | null>(null);
-  const pendingTimer = useRef<number | null>(null);
-
-  const setPending = useCallback((tab: Tab | null) => {
-    pendingRef.current = tab;
-    setPendingTab(tab);
-  }, []);
-  const clearPendingTimer = useCallback(() => {
-    if (pendingTimer.current !== null) {
-      window.clearTimeout(pendingTimer.current);
-      pendingTimer.current = null;
-    }
-  }, []);
-  const commitPending = useCallback((tab: Tab) => {
-    // Garde : un timer résiduel d'une navigation abandonnée ne doit rien
-    // basculer si une navigation plus récente est en attente.
-    if (pendingRef.current !== tab) return;
-    clearPendingTimer();
-    setPending(null);
-    setVisibleTab(tab);
-  }, [clearPendingTimer, setPending]);
   // Lien profond « ?tab=clients&client=<id> » : utilisé par les écrans qui
   // renvoient vers une fiche à corriger (ex. GSM invalide dans la
   // déclaration préalable). Lu une seule fois, au montage.
@@ -137,21 +106,12 @@ export default function Home() {
       if (cancelled || typeof window === "undefined") return;
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab");
-      if (tab && ALL_NAV_ITEMS.some((i) => i.id === tab)) {
-        const t = tab as Tab;
-        // Vue d'entrée : affichée directement, sans préchargement (le
-        // premier chargement est celui de la vue elle-même, comme avant).
-        setActiveTab(t);
-        clearPendingTimer();
-        setPending(null);
-        setVisibleTab(t);
-      }
+      if (tab && ALL_NAV_ITEMS.some((i) => i.id === tab)) setActiveTab(tab as Tab);
       const client = params.get("client");
       if (client) setDeepLinkClientId(client);
     })();
     return () => { cancelled = true; };
   }, []);
-  useEffect(() => () => clearPendingTimer(), []);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   // Barre latérale desktop : repliée (icônes seules, 64 px) par défaut,
   // dépliée (240 px) au clic sur le hamburger de l'en-tête. Sur mobile,
@@ -216,25 +176,10 @@ export default function Home() {
   }, [quickAddOpen]);
 
   const requestTab = (tab: Tab) => {
-    if (tab === activeTab) return;
-    // Bascule immédiate du chrome : l'en-tête, la barre du bas et la Sidebar
-    // (layout partagé) restent en place et indiquent la section cible.
-    // La VUE cible se monte hors champ (préchargement) ; la vue courante
-    // reste peinte jusqu'au signal de prète — plus de skeleton visible,
-    // plus de saut de contenu à la navigation.
+    // Bascule immédiate : l'en-tête, la barre du bas et la Sidebar (layout
+    // partagé) restent en place ; la vue cible monte aussitôt et affiche
+    // ses squelettes de chargement sur-le-champ.
     setActiveTab(tab);
-    if (tab === visibleTab) {
-      // Retour sur la vue affichée : le préchargement en cours est inutile.
-      clearPendingTimer();
-      setPending(null);
-      return;
-    }
-    setPending(tab);
-    clearPendingTimer();
-    // Secours (vue sans useNavigationReady, ou réseau trop lent) : on
-    // bascule quand même — au-delà d'une seconde, le skeleton de la vue
-    // est légitime (chargement déjà > 150 ms).
-    pendingTimer.current = window.setTimeout(() => commitPending(tab), 1000);
   };
 
   const handleNavigate = (tab: Tab) => {
@@ -365,19 +310,7 @@ export default function Home() {
     </>
   );
 
-  // Vue réellement peinte (filtre permissions : même repli que
-  // `effectiveTab`), plus la vue en préchargement si une navigation est en
-  // attente. Les deux montent côte à côte dans le scrollport : la première
-  // est visible, la seconde `hidden` (display:none) le temps de son
-  // préchargement.
-  const effectiveVisibleTab: Tab =
-    perms && !perms.canView.includes(visibleTab) ? "dashboard" : visibleTab;
-  const renderedTabs: { tab: Tab; preloading: boolean }[] = [
-    { tab: effectiveVisibleTab, preloading: false },
-  ];
-  if (pendingTab && pendingTab !== effectiveVisibleTab) {
-    renderedTabs.push({ tab: pendingTab, preloading: true });
-  }
+  const renderedTabs = [effectiveTab];
 
   return (
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
@@ -695,25 +628,17 @@ export default function Home() {
           )}
         >
           <AppHeaderMobileBar />
-          {renderedTabs.map(({ tab, preloading }) => (
+          {renderedTabs.map((tab) => (
             <motion.div
               key={tab}
               // Fondu de 100 ms maximum (opacity seule) à l'apparition de la
               // vue : retour visuel immédiat, aucun autre mouvement d'entrée.
-              // La vue en préchargement reste à opacité 0 (et `hidden`)
-              // jusqu'à la bascule : le fondu joue alors sur un contenu
-              // DÉJÀ CHARGÉ — plus d'éclair skeleton au montage.
               initial={{ opacity: 0 }}
-              animate={{ opacity: preloading ? 0 : 1 }}
+              animate={{ opacity: 1 }}
               transition={{ duration: 0.1, ease: "easeOut" }}
-              className={cn("min-w-0", preloading && "hidden")}
+              className="min-w-0"
             >
-              <PendingNavigationProvider
-                preloading={preloading}
-                onReady={() => commitPending(tab)}
-              >
-                {renderTab(tab)}
-              </PendingNavigationProvider>
+              {renderTab(tab)}
             </motion.div>
           ))}
         </main>
