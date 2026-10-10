@@ -623,7 +623,9 @@ function MobileReservationCard({
               {hasPaidAmount && (
                 <div className="min-w-0">
                   <p className="text-[10px] text-faint">Payé</p>
-                  <Amount variant="positive" className="block truncate text-[10px]">{formatMAD(r.paidAmount)}</Amount>
+                  {/* Vert = encaissé : uniquement si un montant est réellement
+                      payé ; 0 MAD reste neutre. */}
+                  <Amount variant={r.paidAmount > 0 ? "positive" : "neutral"} className="block truncate text-[10px]">{formatMAD(r.paidAmount)}</Amount>
                 </div>
               )}
               {remainingToPay !== null && (
@@ -633,9 +635,11 @@ function MobileReservationCard({
                 </div>
               )}
               {hasDepositAmount && (
-                <div className="min-w-0 rounded-md bg-type-money-bg px-1.5 py-1">
-                  <p className="text-[10px] text-type-money-fg">Caution</p>
-                  <Amount variant="neutral" className="block truncate text-[10px] text-type-money-fg">{formatMAD(r.depositAmount)}</Amount>
+                <div className="min-w-0 rounded-md bg-type-legal-bg px-1.5 py-1">
+                  {/* Caution retenue (pas encaissée) : cyan type-legal — le
+                      vert reste réservé aux montants encaissés. */}
+                  <p className="text-[10px] text-type-legal-fg">Caution</p>
+                  <Amount variant="neutral" className="block truncate text-[10px] text-type-legal-fg">{formatMAD(r.depositAmount)}</Amount>
                 </div>
               )}
             </div>
@@ -1432,9 +1436,10 @@ function ReservationDetailDialog({
               <span className="h-eyebrow">Total TTC</span>
               <Amount variant="neutral" className="text-[26px] leading-8">{formatMAD(r.totalTTC)}</Amount>
             </div>
-            <div className="flex justify-between rounded-md bg-type-money-bg px-2 py-1 text-xs">
-              <span className="h-meta text-type-money-fg">Caution</span>
-              <Amount variant="neutral" className="text-type-money-fg">{formatMAD(r.depositAmount)}</Amount>
+            <div className="flex justify-between rounded-md bg-type-legal-bg px-2 py-1 text-xs">
+              {/* Caution retenue (pas encaissée) : cyan type-legal. */}
+              <span className="h-meta text-type-legal-fg">Caution</span>
+              <Amount variant="neutral" className="text-type-legal-fg">{formatMAD(r.depositAmount)}</Amount>
             </div>
             {r.paidAmount > 0 && r.paidAmount < r.totalTTC && (
               <div className="flex justify-between text-xs">
