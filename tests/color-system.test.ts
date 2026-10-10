@@ -7,6 +7,7 @@ import {
   VEHICLE_STATUS,
 } from "@/lib/constants";
 import { urgencyClass } from "@/lib/format";
+import { INFORMATION_TYPES, PAGE_INFORMATION_TYPES } from "@/components/shared/semantic-colors";
 
 const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
 
@@ -34,20 +35,36 @@ function uiSources(): { file: string; content: string }[] {
    thème clair sont vérifiés NUMÉRIQUEMENT (≥ 4,5:1 pour le texte,
    ≥ 3:1 pour les icônes sur leur fond).
    ------------------------------------------------------------------ */
-function luminance(hex: string): number {
+type RGB = [number, number, number];
+
+function rgb(hex: string): RGB {
   const value = hex.replace("#", "");
-  const channels = [0, 2, 4].map((offset) => {
-    const raw = parseInt(value.slice(offset, offset + 2), 16) / 255;
-    return raw <= 0.03928 ? raw / 12.92 : Math.pow((raw + 0.055) / 1.055, 2.4);
+  return [0, 2, 4].map((offset) => parseInt(value.slice(offset, offset + 2), 16)) as RGB;
+}
+
+function luminance(color: string | RGB): number {
+  const channels = (typeof color === "string" ? rgb(color) : color).map((channel) => {
+    const raw = channel / 255;
+    return raw <= 0.04045 ? raw / 12.92 : Math.pow((raw + 0.055) / 1.055, 2.4);
   });
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 }
 
-function contrast(foreground: string, background: string): number {
+function contrast(foreground: string, background: string | RGB): number {
   const l1 = luminance(foreground);
   const l2 = luminance(background);
   const [lightest, darkest] = l1 >= l2 ? [l1, l2] : [l2, l1];
   return (lightest + 0.05) / (darkest + 0.05);
+}
+
+/** Composite rgba tokens over a real theme surface before checking contrast. */
+function rgbaOver(rgba: string, surfaceHex: string): RGB {
+  const match = rgba.match(/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$/);
+  if (!match) throw new Error(`Couleur alpha invalide : ${rgba}`);
+  const foreground = [Number(match[1]), Number(match[2]), Number(match[3])];
+  const alpha = Number(match[4]);
+  const surface = rgb(surfaceHex);
+  return foreground.map((channel, index) => channel * alpha + surface[index] * (1 - alpha)) as RGB;
 }
 
 /** Paires (texte, fond) canoniques du thème clair — valeurs de globals.css. */
@@ -72,6 +89,17 @@ const LIGHT_TEXT_PAIRS: [string, string, string][] = [
   ["info / info-soft", "#1D4ED8", "#E8F0FE"],
   ["plaque neutre : texte / fond", "#334155", "#E8ECF3"],
 ];
+
+const INFORMATION_TYPE_TOKENS = [
+  { type: "vehicle", lightFg: "#1D4ED8", lightBg: "#E8F0FE", darkFg: "#7DA8FF", darkBg: "rgba(59, 130, 246, 0.16)" },
+  { type: "client", lightFg: "#6D28D9", lightBg: "#F0EAFE", darkFg: "#C4B5FD", darkBg: "rgba(139, 92, 246, 0.16)" },
+  { type: "date", lightFg: "#4338CA", lightBg: "#E8EAFD", darkFg: "#A5B4FC", darkBg: "rgba(99, 102, 241, 0.16)" },
+  { type: "money", lightFg: "#047857", lightBg: "#E3F5EC", darkFg: "#6EE7B7", darkBg: "rgba(16, 185, 129, 0.15)" },
+  { type: "tool", lightFg: "#92400E", lightBg: "#FEF3C7", darkFg: "#FCD34D", darkBg: "rgba(245, 158, 11, 0.15)" },
+  { type: "alert", lightFg: "#B91C1C", lightBg: "#FDECEC", darkFg: "#FCA5A5", darkBg: "rgba(239, 68, 68, 0.15)" },
+  { type: "legal", lightFg: "#0E7490", lightBg: "#E0F4F8", darkFg: "#67E8F9", darkBg: "rgba(6, 182, 212, 0.15)" },
+  { type: "doc", lightFg: "#475569", lightBg: "#EAEFF7", darkFg: "#A3AEC2", darkBg: "rgba(255, 255, 255, 0.08)" },
+] as const;
 
 describe("système de couleurs sémantique", () => {
   it("fixe les surfaces CLAIRES NETTES demandées dans la source de vérité", () => {
@@ -163,6 +191,67 @@ describe("système de couleurs sémantique", () => {
     expect(contrast("#1D4ED8", "#E8F0FE")).toBeGreaterThanOrEqual(3);
   });
 
+  it("déclare les huit paires de types exactes et les expose à Tailwind", () => {
+    expect(INFORMATION_TYPES).toEqual(INFORMATION_TYPE_TOKENS.map(({ type }) => type));
+
+    for (const token of INFORMATION_TYPE_TOKENS) {
+      expect(globalStyles).toContain(`--type-${token.type}-fg: ${token.lightFg}`);
+      expect(globalStyles).toContain(`--type-${token.type}-bg: ${token.lightBg}`);
+      expect(globalStyles).toContain(`--type-${token.type}-fg: ${token.darkFg}`);
+      expect(globalStyles).toContain(`--type-${token.type}-bg: ${token.darkBg}`);
+      expect(globalStyles).toContain(`--color-type-${token.type}-fg: var(--type-${token.type}-fg)`);
+      expect(globalStyles).toContain(`--color-type-${token.type}-bg: var(--type-${token.type}-bg)`);
+    }
+  });
+
+  it("respecte le contraste ≥ 4,5:1 pour les types en clair et en sombre (icônes ≥ 3:1)", () => {
+    for (const token of INFORMATION_TYPE_TOKENS) {
+      const lightRatio = contrast(token.lightFg, token.lightBg);
+      expect(lightRatio, `${token.type} clair : ${lightRatio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+      expect(lightRatio, `${token.type} icône claire`).toBeGreaterThanOrEqual(3);
+
+      // Le fond sombre est translucide : vérifier son rendu sur carte ET canevas.
+      for (const surface of ["#121826", "#0B0F19"]) {
+        const renderedBg = rgbaOver(token.darkBg, surface);
+        const darkRatio = contrast(token.darkFg, renderedBg);
+        expect(darkRatio, `${token.type} sombre sur ${surface} : ${darkRatio.toFixed(2)}:1`).toBeGreaterThanOrEqual(4.5);
+        expect(darkRatio, `${token.type} icône sombre sur ${surface}`).toBeGreaterThanOrEqual(3);
+      }
+    }
+  });
+
+  it("garde les états de compte à rebours sur les couleurs de statut existantes", () => {
+    const semanticColors = readFileSync(resolve(process.cwd(), "src/components/shared/semantic-colors.tsx"), "utf8");
+    expect(semanticColors).toContain('upcoming: "bg-th-success-soft text-th-success"');
+    expect(semanticColors).toContain('soon: "bg-th-warning-soft text-th-warning"');
+    expect(semanticColors).toContain('late: "bg-th-danger-soft text-th-danger"');
+  });
+
+  it("conserve la correspondance des rôles page et réserve la tuile au pilote mobile", () => {
+    expect(PAGE_INFORMATION_TYPES).toEqual({
+      dashboard: null,
+      vehicles: "vehicle",
+      reservations: "date",
+      calendar: "date",
+      clients: "client",
+      blacklist: "alert",
+      invoices: "money",
+      maintenance: "tool",
+      sinistres: "alert",
+      infractions: "legal",
+      tasrih: "legal",
+      declarations: "legal",
+      settings: "doc",
+      audit: "doc",
+    });
+
+    const appHeader = readFileSync(resolve(process.cwd(), "src/components/shared/app-header.tsx"), "utf8");
+    expect(appHeader).toContain("TypeIcon type={typeIcon} size={36} className=\"lg:hidden\"");
+    expect(readFileSync(resolve(process.cwd(), "src/components/views/fleet-management-view.tsx"), "utf8")).toContain("typeIcon=\"vehicle\"");
+    expect(readFileSync(resolve(process.cwd(), "src/components/views/reservations-view.tsx"), "utf8")).toContain("typeIcon=\"date\"");
+    expect(readFileSync(resolve(process.cwd(), "src/components/views/dashboard-view.tsx"), "utf8")).not.toContain("typeIcon=");
+  });
+
   it("n'expose aucun gris froid écrit en utilitaire dans les composants", () => {
     // Les neutres passent par les tokens th-* ; les utilitaires froids
     // slate/gray/zinc sont interdits (`translate-*` contient « slate- » :
@@ -249,10 +338,16 @@ describe("système de couleurs sémantique", () => {
     expect(reservations).toContain("border-th-line bg-th-surface text-th-ink");
     // Chip active : chip-active-bg / chip-active-text + ring-brand/30.
     expect(reservations).toContain("bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30");
-    // En-tête mobile : barre ET bloc titre sur la surface avec filet bas.
+    // En-tête mobile : surface opaque ; le seul filet est sous le titre.
     const header = readFileSync(resolve(process.cwd(), "src/components/shared/app-header.tsx"), "utf8");
-    expect(header).toContain("bg-th-surface/95");
+    expect(header).toContain('barBg: "bg-th-surface');
     expect(header).toContain("border-b border-th-line bg-th-surface");
+    expect(header).toContain("lg:dark:bg-transparent");
+    // Barre basse opaque, avec un seul filet ; contrôles mobiles sur le canevas.
+    const appShell = readFileSync(resolve(process.cwd(), "src/app/page.tsx"), "utf8");
+    expect(appShell).toContain("border-t border-th-line bg-th-surface lg:hidden");
+    expect(readFileSync(resolve(process.cwd(), "src/components/views/reservations-view.tsx"), "utf8")).toContain("space-y-3 bg-th-app px-3 pb-3 pt-2 lg:hidden");
+    expect(readFileSync(resolve(process.cwd(), "src/components/views/fleet-management-view.tsx"), "utf8")).toContain("space-y-3 bg-th-app px-4 pb-3 pt-2 lg:hidden");
     // Boutons secondaires : surface + filet line-strong + encre pleine
     // (variantes outline/secondary — les surcharges des vues gagnent
     // via twMerge, ex. le bouton ambre de maintenance).

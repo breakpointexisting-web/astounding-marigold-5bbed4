@@ -62,6 +62,25 @@
   --color-th-danger-soft: var(--th-danger-soft);
   --color-th-info: var(--th-info);
   --color-th-info-soft: var(--th-info-soft);
+
+  /* Types d'information — chaque rôle expose une encre et une teinte. */
+  --color-type-vehicle-fg: var(--type-vehicle-fg);
+  --color-type-vehicle-bg: var(--type-vehicle-bg);
+  --color-type-client-fg: var(--type-client-fg);
+  --color-type-client-bg: var(--type-client-bg);
+  --color-type-date-fg: var(--type-date-fg);
+  --color-type-date-bg: var(--type-date-bg);
+  --color-type-money-fg: var(--type-money-fg);
+  --color-type-money-bg: var(--type-money-bg);
+  --color-type-tool-fg: var(--type-tool-fg);
+  --color-type-tool-bg: var(--type-tool-bg);
+  --color-type-alert-fg: var(--type-alert-fg);
+  --color-type-alert-bg: var(--type-alert-bg);
+  --color-type-legal-fg: var(--type-legal-fg);
+  --color-type-legal-bg: var(--type-legal-bg);
+  --color-type-doc-fg: var(--type-doc-fg);
+  --color-type-doc-bg: var(--type-doc-bg);
+
   /* Plaques et pastilles neutres (fond #E8ECF3 · texte #334155 en clair). */
   --color-th-plate-bg: var(--th-plate-bg);
   --color-th-plate-text: var(--th-plate-text);
@@ -2960,6 +2979,25 @@ html[lang="ar"] body * {
   --th-danger-soft: #FDECEC;
   --th-info: #1D4ED8;
   --th-info-soft: #E8F0FE;
+
+  /* Types d'information (clair) — source unique des rôles de contenu. */
+  --type-vehicle-fg: #1D4ED8;
+  --type-vehicle-bg: #E8F0FE;
+  --type-client-fg: #6D28D9;
+  --type-client-bg: #F0EAFE;
+  --type-date-fg: #4338CA;
+  --type-date-bg: #E8EAFD;
+  --type-money-fg: #047857;
+  --type-money-bg: #E3F5EC;
+  --type-tool-fg: #92400E;
+  --type-tool-bg: #FEF3C7;
+  --type-alert-fg: #B91C1C;
+  --type-alert-bg: #FDECEC;
+  --type-legal-fg: #0E7490;
+  --type-legal-bg: #E0F4F8;
+  --type-doc-fg: #475569;
+  --type-doc-bg: #EAEFF7;
+
   /* Plaques et pastilles neutres (clair). */
   --th-plate-bg: #E8ECF3;
   --th-plate-text: #334155;
@@ -2987,6 +3025,25 @@ html[lang="ar"] body * {
   --th-danger-soft: rgba(239, 68, 68, 0.15);
   --th-info: #93C5FD;
   --th-info-soft: rgba(59, 130, 246, 0.15);
+
+  /* Types d'information (sombre) — teintes alpha peintes sur la surface. */
+  --type-vehicle-fg: #7DA8FF;
+  --type-vehicle-bg: rgba(59, 130, 246, 0.16);
+  --type-client-fg: #C4B5FD;
+  --type-client-bg: rgba(139, 92, 246, 0.16);
+  --type-date-fg: #A5B4FC;
+  --type-date-bg: rgba(99, 102, 241, 0.16);
+  --type-money-fg: #6EE7B7;
+  --type-money-bg: rgba(16, 185, 129, 0.15);
+  --type-tool-fg: #FCD34D;
+  --type-tool-bg: rgba(245, 158, 11, 0.15);
+  --type-alert-fg: #FCA5A5;
+  --type-alert-bg: rgba(239, 68, 68, 0.15);
+  --type-legal-fg: #67E8F9;
+  --type-legal-bg: rgba(6, 182, 212, 0.15);
+  --type-doc-fg: #A3AEC2;
+  --type-doc-bg: rgba(255, 255, 255, 0.08);
+
   --th-chip-active-bg: rgba(59, 130, 246, 0.14);
   --th-chip-active-text: #7DA8FF;
   --th-plate-bg: color-mix(in srgb, var(--th-ink) 9%, transparent);

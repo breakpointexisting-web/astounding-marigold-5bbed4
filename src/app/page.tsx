@@ -654,7 +654,7 @@ export default function Home() {
           Barre claire, éléments neutres ; seul l'élément actif passe au
           navy de marque. Le « + » central reste le point de marque de
           l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
-      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-th-line/60 bg-th-surface/95 dark:!border-th-line dark:bg-th-surface/95 lg:hidden">
+      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-th-line bg-th-surface lg:hidden">
         <button
           onClick={() => handleNavigate("dashboard")}
           aria-current={effectiveTab === "dashboard" ? "page" : undefined}

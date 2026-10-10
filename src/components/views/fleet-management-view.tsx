@@ -67,6 +67,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader } from "@/components/shared/app-header";
+import { Amount } from "@/components/shared/semantic-colors";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import {
   DropdownMenu,
@@ -420,6 +421,7 @@ export function FleetManagementView({
         <div className="contents">
         <AppHeader
           title="Flotte de véhicules"
+          typeIcon="vehicle"
           className="max-lg:-mx-4"
           subtitle={
             <>
@@ -451,7 +453,7 @@ export function FleetManagementView({
           barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30).
           Le trait pleine largeur sous la recherche est supprimé ; le bandeau
           reprend le fond de page #F6F8FB (verre) pour fondre avec le reste. */}
-      <div className="sticky top-[var(--app-header-h)] z-20 -mx-4 space-y-3 border-b border-th-line bg-th-app px-4 pb-3 pt-2 lg:hidden">
+      <div className="sticky top-[var(--app-header-h)] z-20 -mx-4 space-y-3 bg-th-app px-4 pb-3 pt-2 lg:hidden">
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
           {statCards.map((stat) => {
             const active = statusFilter === stat.key;
@@ -834,11 +836,10 @@ function FleetVehicleCard({
             <span className={cn(PLATE_CHIP_CLASS, "max-w-[44%] shrink-0 truncate")}>{vehicle.plate}</span>
           </div>
           <p className="mt-1 truncate text-[13px] font-normal text-th-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
-          <div className="mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-[11px] font-medium text-th-ink scrollbar-hide lg:grid lg:grid-cols-2 lg:gap-x-2 lg:gap-y-2 lg:overflow-visible">
-            {specs.map(({ label, Icon }, index) => (
-              <div key={`${label}-${index}`} className="flex shrink-0 items-center gap-1.5">
-                {index > 0 && <span aria-hidden="true" className="mr-0.5 h-3.5 w-px bg-th-hover lg:hidden" />}
-                <Icon className="size-3.5 shrink-0 text-th-muted" /><span>{label}</span>
+          <div className="mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-[11px] font-medium scrollbar-hide lg:grid lg:grid-cols-2 lg:gap-x-2 lg:gap-y-2 lg:overflow-visible">
+            {specs.map(({ label, Icon }) => (
+              <div key={label} className="flex shrink-0 items-center gap-1.5 rounded-lg bg-type-doc-bg px-2 py-1 text-type-doc-fg">
+                <Icon className="size-3.5 shrink-0" /><span>{label}</span>
               </div>
             ))}
           </div>
@@ -850,7 +851,7 @@ function FleetVehicleCard({
             <div className="mt-2 h-1 overflow-hidden rounded-full bg-th-hover" aria-label={`Kilométrage : ${mileageProgress}% du repère de 100 000 km`}><div className="h-full rounded-full bg-[#94A3B8] dark:bg-[#D6D3D1]" style={{ width: `${mileageProgress}%` }} /></div>
           </div>
           <div className="mt-3 flex items-end justify-between gap-3 border-t border-th-line pt-3">
-            <div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-th-muted">Tarif / jour HT</p><p className="mt-0.5 text-[20px] font-bold leading-none tabular-nums tracking-tight text-th-ink">{formatNumber(effectivePrice(vehicle))} <span className="text-xs font-semibold text-th-muted">MAD</span></p></div>
+            <div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-th-muted">Tarif / jour HT</p><Amount variant="neutral" className="mt-0.5 block text-[20px] leading-none tracking-tight">{formatNumber(effectivePrice(vehicle))} <span className="text-xs font-semibold text-th-muted">MAD</span></Amount></div>
             <span className="pb-0.5 text-[11px] font-medium text-th-muted">+ TVA 20%</span>
           </div>
         </div>

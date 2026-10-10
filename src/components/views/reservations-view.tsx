@@ -69,6 +69,7 @@ import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declara
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
 import { AppIcon } from "@/components/shared/app-icon";
+import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
 
 interface Reservation {
   id: string;
@@ -155,9 +156,12 @@ const STATUS_VISUALS: Record<string, {
   label: string;
   dot: string;
   badge: string;
-  solid: string;
+  solid?: string;
+  solidDark?: string;
   calendar: string;
   bar: string;
+  groupText: string;
+  groupCount: string;
 }> = {
   pending: {
     label: "En attente",
@@ -166,6 +170,8 @@ const STATUS_VISUALS: Record<string, {
     solidDark: "dark:border-amber-500 dark:bg-[#F59E0B] dark:text-[#3b2600]",
     calendar: "border-th-warning/30 bg-th-warning-soft text-th-warning hover:bg-amber-200 dark:hover:bg-th-warning-soft",
     bar: "bg-[#F59E0B] dark:bg-[#FBBF24]",
+    groupText: "text-th-warning",
+    groupCount: "bg-th-warning-soft text-th-warning",
   },
   confirmed: {
     label: "Confirmée",
@@ -174,6 +180,8 @@ const STATUS_VISUALS: Record<string, {
     solidDark: "dark:border-emerald-600 dark:bg-emerald-700 dark:text-white",
     calendar: "border-th-success/30 bg-th-success-soft text-th-success hover:bg-emerald-200 dark:hover:bg-th-success-soft",
     bar: "bg-[#10B981] dark:bg-[#34D399]",
+    groupText: "text-th-success",
+    groupCount: "bg-th-success-soft text-th-success",
   },
   active: {
     label: "En cours",
@@ -182,6 +190,8 @@ const STATUS_VISUALS: Record<string, {
     solidDark: "dark:border-blue-600 dark:bg-blue-600 dark:text-white",
     calendar: "border-th-info/30 bg-th-brand-soft text-th-info hover:bg-blue-200 dark:hover:bg-th-brand-soft",
     bar: "bg-info-strong",
+    groupText: "text-th-info",
+    groupCount: "bg-th-brand-soft text-th-info",
   },
   completed: {
     label: "Terminée",
@@ -190,6 +200,8 @@ const STATUS_VISUALS: Record<string, {
     solidDark: "dark:border-[#57534E] dark:bg-[#57534E] dark:text-white",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
     bar: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
+    groupText: "text-th-muted",
+    groupCount: "bg-th-hover text-th-muted",
   },
   cancelled: {
     label: "Annulée",
@@ -198,6 +210,8 @@ const STATUS_VISUALS: Record<string, {
     solidDark: "dark:border-[#57534E] dark:bg-[#57534E] dark:text-white",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
     bar: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
+    groupText: "text-th-muted",
+    groupCount: "bg-th-hover text-th-muted",
   },
   no_show: {
     label: "Absent",
@@ -206,6 +220,8 @@ const STATUS_VISUALS: Record<string, {
     solid: "border-rose-600 bg-rose-600 text-white",
     calendar: "border-th-danger/30 bg-th-danger-soft text-th-danger hover:bg-rose-200 dark:hover:bg-th-danger-soft",
     bar: "bg-rose-500",
+    groupText: "text-th-danger",
+    groupCount: "bg-th-danger-soft text-th-danger",
   },
 };
 
@@ -372,7 +388,7 @@ function PeriodTimeline({ status, days }: { status: string; days: number }) {
       <div className="h-1.5 w-24 overflow-hidden rounded-full bg-th-hover">
         <div className={cn("h-full rounded-full", visual.bar)} style={{ width: `${width}%` }} />
       </div>
-      <span className="text-[10px] font-medium text-th-muted">{days}j</span>
+      <span className="rounded-full bg-type-date-bg px-2 py-0.5 text-[10px] font-semibold text-type-date-fg">{days}j</span>
     </div>
   );
 }
@@ -488,22 +504,22 @@ function ReservationTable({
                 </TableCell>
                 <TableCell>
                   <div className="flex max-w-44 items-center gap-2 text-[13px] font-medium text-th-ink">
-                    <UserRound className="size-4 shrink-0 text-th-muted" />
+                    <TypeIcon type="client" />
                     <span className="truncate">{client}</span>
                   </div>
                 </TableCell>
-                <TableCell><span className="font-mono text-[11px] font-semibold tracking-wide text-th-muted">{r.reference}</span></TableCell>
+                <TableCell><span className="font-mono text-[11px] font-semibold tracking-wide text-faint">{r.reference}</span></TableCell>
                 <TableCell>
                   <p className="text-xs font-medium text-th-ink">{formatDate(r.startDate)} <span className="text-th-muted">→</span> {formatDate(r.endDate)}</p>
                   <PeriodTimeline status={r.status} days={reservationDays(r)} />
                 </TableCell>
                 <TableCell>
-                  <p className="whitespace-nowrap text-xs font-medium text-th-ink">{formatDate(r.createdAt)}</p>
-                  <p className="mt-1 whitespace-nowrap text-[10px] text-th-muted">{timeAgoLabel(r.createdAt)}</p>
+                  <p className="whitespace-nowrap text-xs font-medium text-faint">{formatDate(r.createdAt)}</p>
+                  <p className="mt-1 whitespace-nowrap text-[10px] text-faint">{timeAgoLabel(r.createdAt)}</p>
                 </TableCell>
                 <TableCell className="text-right">
-                  <p className="whitespace-nowrap text-sm font-bold tabular-nums text-th-ink">{formatMAD(r.totalTTC)}</p>
-                  <p className="mt-1 whitespace-nowrap text-[10px] text-th-muted">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+                  <p className="whitespace-nowrap text-sm"><Amount variant="neutral">{formatMAD(r.totalTTC)}</Amount></p>
+                  <p className="mt-1 whitespace-nowrap text-[10px]"><Amount variant="muted">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</Amount></p>
                 </TableCell>
                 <TableCell><StatusPill status={r.status} /></TableCell>
                 <TableCell>
@@ -541,6 +557,11 @@ function MobileReservationCard({
   const [swipeOpen, setSwipeOpen] = useState(false);
   const pending = r.status === "pending";
   const client = clientName(r);
+  const hasPaidAmount = typeof r.paidAmount === "number" && Number.isFinite(r.paidAmount);
+  const hasDepositAmount = typeof r.depositAmount === "number" && Number.isFinite(r.depositAmount);
+  const remainingToPay = hasPaidAmount && Number.isFinite(r.totalTTC)
+    ? Math.max(0, r.totalTTC - r.paidAmount)
+    : null;
 
   const handleSwipeEnd = (x: number) => {
     if (touchX.current === null) return;
@@ -577,26 +598,48 @@ function MobileReservationCard({
                 </div>
                 <StatusPill status={r.status} className="mt-0.5 px-2 text-[10px]" />
               </div>
-              <p className="mt-2 flex min-w-0 items-center gap-1.5 truncate text-xs font-medium text-th-ink"><UserRound className="size-3.5 shrink-0 text-th-muted" /><span className="truncate">{client}</span></p>
-              <p className="mt-1 font-mono text-[10px] tracking-wide text-th-muted">{r.reference}</p>
+              <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs font-medium text-th-ink"><TypeIcon type="client" /><span className="truncate">{client}</span></div>
+              <p className="mt-1 font-mono text-[10px] tracking-wide text-faint">{r.reference}</p>
             </div>
           </div>
           <div className="mt-3 flex items-center gap-2 text-xs text-th-ink">
-            <CalendarDays className="size-4 shrink-0 text-th-muted" />
+            <TypeIcon type="date" />
             <span className="min-w-0 truncate">{formatDate(r.startDate)} <span className="text-th-muted">→</span> {formatDate(r.endDate)}</span>
-            <span className="ml-auto shrink-0 rounded-full bg-th-hover px-2 py-1 text-[10px] font-semibold text-th-ink">{reservationDays(r)}j</span>
+            <span className="ml-auto shrink-0 rounded-full bg-type-date-bg px-2 py-1 text-[10px] font-semibold text-type-date-fg">{reservationDays(r)}j</span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-3 border-t border-th-line/80 pt-3">
             <div className="min-w-0">
-              <p className="truncate text-[10px] text-th-muted">{createdAtLabel(r.createdAt)}</p>
-              <p className="mt-0.5 text-[10px] text-th-muted">{timeAgoLabel(r.createdAt)}</p>
+              <p className="truncate text-[10px] text-faint">{createdAtLabel(r.createdAt)}</p>
+              <p className="mt-0.5 text-[10px] text-faint">{timeAgoLabel(r.createdAt)}</p>
             </div>
             <div className="shrink-0 text-right">
               <p className="text-[10px] font-medium uppercase tracking-wide text-th-muted">Total TTC</p>
-              <p className="text-xl font-extrabold leading-6 tracking-tight tabular-nums text-th-ink">{formatMAD(r.totalTTC)}</p>
-              <p className="text-[10px] text-th-muted">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+              <Amount variant="neutral" className="text-xl leading-6 tracking-tight">{formatMAD(r.totalTTC)}</Amount>
+              <Amount variant="muted" className="block text-[10px]">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</Amount>
             </div>
           </div>
+          {(hasPaidAmount || remainingToPay !== null || hasDepositAmount) && (
+            <div className="mt-3 grid grid-cols-3 gap-2 border-t border-th-line/80 pt-2">
+              {hasPaidAmount && (
+                <div className="min-w-0">
+                  <p className="text-[10px] text-faint">Payé</p>
+                  <Amount variant="positive" className="block truncate text-[10px]">{formatMAD(r.paidAmount)}</Amount>
+                </div>
+              )}
+              {remainingToPay !== null && (
+                <div className="min-w-0">
+                  <p className="text-[10px] text-faint">Reste à payer</p>
+                  <Amount variant="negative" className="block truncate text-[10px]">{formatMAD(remainingToPay)}</Amount>
+                </div>
+              )}
+              {hasDepositAmount && (
+                <div className="min-w-0 rounded-md bg-type-money-bg px-1.5 py-1">
+                  <p className="text-[10px] text-type-money-fg">Caution</p>
+                  <Amount variant="neutral" className="block truncate text-[10px] text-type-money-fg">{formatMAD(r.depositAmount)}</Amount>
+                </div>
+              )}
+            </div>
+          )}
           {pending && (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-th-warning/30 pt-3">
               <Button type="button" variant="destructive-outline" className="h-10 gap-1.5 rounded-lg" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
@@ -984,6 +1027,7 @@ export function ReservationsView({
           <AppHeader
             variant="page"
             title="Réservations"
+            typeIcon="date"
             subtitle={headerSubtitle}
             // Compense uniquement le gap-3 de PageShell (AppHeader attend gap-4).
             className="max-lg:mt-1"
@@ -996,7 +1040,7 @@ export function ReservationsView({
     >
 
       {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
-      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-th-line/60 bg-th-surface/95 px-3 pb-3 pt-2 dark:bg-th-surface/95 lg:hidden">
+      <div className="sticky top-0 z-30 -mx-3 space-y-3 bg-th-app px-3 pb-3 pt-2 lg:hidden">
         {pendingCount > 0 && (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-th-warning/30 bg-th-warning-soft px-3 py-2.5 text-th-warning shadow-sm dark:shadow-none">
             <div className="flex min-w-0 items-center gap-2.5">
@@ -1083,17 +1127,23 @@ export function ReservationsView({
                   { key: "active", label: "EN COURS AUJOURD'HUI", rows: reservations.filter((r) => r.status === "active") },
                   { key: "confirmed", label: "À VENIR", rows: reservations.filter((r) => r.status === "confirmed") },
                   { key: "history", label: "HISTORIQUE", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
-                ].filter((group) => group.rows.length > 0).map((group) => (
-                  <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
-                    <div className="mb-2 flex items-center justify-between px-0.5">
-                      <h2 id={`reservation-group-${group.key}`} className="text-[10px] font-extrabold tracking-[0.14em] text-th-muted">{group.label}</h2>
-                      <span className="rounded-full bg-th-surface px-2 py-0.5 text-[10px] font-semibold tabular-nums text-th-muted">{group.rows.length}</span>
-                    </div>
-                    <div className="space-y-3">
-                      {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
-                    </div>
-                  </section>
-                ))}
+                ].filter((group) => group.rows.length > 0).map((group) => {
+                  const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
+                  return (
+                    <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
+                      <div className="mb-2 flex items-center justify-between px-0.5">
+                        <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-[10px] font-extrabold tracking-[0.14em]", groupVisual.groupText)}>
+                          <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
+                          {group.label}
+                        </h2>
+                        <span className={cn("rounded-full px-2 py-0.5 text-[10px] font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
+                      </div>
+                      <div className="space-y-3">
+                        {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
+                      </div>
+                    </section>
+                  );
+                })}
               </div>
             </>
           )}
@@ -1366,30 +1416,30 @@ function ReservationDetailDialog({
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Tarif journalier HT</span>
-              <span className="h-amount-sm tabular-nums">{formatMAD(r.dailyPriceHT)}</span>
+              <Amount variant="muted" className="text-sm">{formatMAD(r.dailyPriceHT)}</Amount>
             </div>
             <div className="flex justify-between text-sm">
               <span className="h-meta">Sous-total HT ({r.days} jours)</span>
-              <span className="h-amount-sm tabular-nums">{formatMAD(r.subtotalHT)}</span>
+              <Amount variant="muted" className="text-sm">{formatMAD(r.subtotalHT)}</Amount>
             </div>
             <div className="flex justify-between text-sm">
               <span className="h-meta flex items-center gap-1">
                 <AppIcon name="tax" size="sm" /> TVA (20%)
               </span>
-              <span className="h-amount-sm tabular-nums">{formatMAD(r.tvaAmount)}</span>
+              <Amount variant="muted" className="text-sm">{formatMAD(r.tvaAmount)}</Amount>
             </div>
             <div className="pt-2.5 flex items-baseline justify-between gap-3">
               <span className="h-eyebrow">Total TTC</span>
-              <span className="h-amount-xl">{formatMAD(r.totalTTC)}</span>
+              <Amount variant="neutral" className="text-[26px] leading-8">{formatMAD(r.totalTTC)}</Amount>
             </div>
-            <div className="flex justify-between text-xs">
-              <span className="h-meta">Caution</span>
-              <span className="h-meta tabular-nums">{formatMAD(r.depositAmount)}</span>
+            <div className="flex justify-between rounded-md bg-type-money-bg px-2 py-1 text-xs">
+              <span className="h-meta text-type-money-fg">Caution</span>
+              <Amount variant="neutral" className="text-type-money-fg">{formatMAD(r.depositAmount)}</Amount>
             </div>
             {r.paidAmount > 0 && r.paidAmount < r.totalTTC && (
               <div className="flex justify-between text-xs">
-                <span className="font-medium text-warning">Reste à payer</span>
-                <span className="h-amount-sm text-warning">{formatMAD(r.totalTTC - r.paidAmount)}</span>
+                <span className="font-medium text-type-alert-fg">Reste à payer</span>
+                <Amount variant="negative" className="text-sm">{formatMAD(r.totalTTC - r.paidAmount)}</Amount>
               </div>
             )}
           </CardContent>
