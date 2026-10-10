@@ -36,6 +36,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
+import { useSkeletonDelay } from "@/hooks/use-skeleton-delay";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -826,6 +827,7 @@ export function ReservationsView({
   const [clients, setClients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   useNavigationReady(!loading);
+  const showSkeleton = useSkeletonDelay(loading, allReservations.length);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortKey>("recent");
   const [search, setSearch] = useInitialSearch(initialSearch);
@@ -1065,7 +1067,7 @@ export function ReservationsView({
         ))}
       </div>
 
-      {loading ? (
+      {showSkeleton ? (
         <>
           <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
           <div className="space-y-3 lg:hidden">{Array.from({ length: 4 }).map((_, i) => <Card key={i} className="h-44 animate-pulse rounded-xl bg-th-surface" />)}</div>
@@ -1076,7 +1078,7 @@ export function ReservationsView({
         <>
           {viewMode === "list" && (
             <>
-              <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+              <ReservationTable reservations={reservations} loading={showSkeleton} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
               <div className="space-y-3 lg:hidden">
                 {[
                   { key: "pending", label: "EN ATTENTE", rows: reservations.filter((r) => r.status === "pending") },

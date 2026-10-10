@@ -32,6 +32,7 @@ import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
+import { useSkeletonDelay } from "@/hooks/use-skeleton-delay";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -80,6 +81,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   useNavigationReady(!loading);
+  const showSkeleton = useSkeletonDelay(loading, clients.length);
   // Pré-rempli par la recherche globale de l'en-tête (client choisi).
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [selected, setSelected] = useState<Client | null>(null);
@@ -235,7 +237,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     >
 
       {/* Résumé KYC mobile : les pastilles restent informatives, comme avant. */}
-      {!loading && clients.length > 0 && (
+      {!showSkeleton && clients.length > 0 && (
         <>
           <div className="-mx-3 flex gap-2 overflow-x-auto px-4 scrollbar-hide lg:hidden" aria-label="Résumé KYC">
             {kycOverview.map((item) => (
@@ -296,7 +298,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       </FilterBar>
 
       {/* Liste : lignes compactes dans une seule surface sur mobile. */}
-      {loading ? (
+      {showSkeleton ? (
         <>
           <div className="mx-1 lg:hidden">
             <div className="overflow-hidden rounded-2xl border border-th-line bg-th-surface divide-y divide-th-line">
