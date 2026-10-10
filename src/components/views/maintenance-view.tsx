@@ -40,7 +40,6 @@ import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
-import { useSkeletonDelay } from "@/hooks/use-skeleton-delay";
 import { EmptyState } from "@/components/shared/empty-state";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
@@ -817,7 +816,6 @@ export function MaintenanceView() {
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   useNavigationReady(!loading);
-  const showSkeleton = useSkeletonDelay(loading, records.length);
 
   // Desktop filters
   const [statusFilter, setStatusFilter] = useState("all");
@@ -1233,7 +1231,7 @@ export function MaintenanceView() {
             </div>
 
             {/* Table content */}
-            {showSkeleton ? (
+            {loading ? (
               <div className="space-y-3 p-5">
                 {Array.from({ length: 4 }).map((_, i) => (
                   <div
@@ -1367,7 +1365,7 @@ export function MaintenanceView() {
             groupe « EN RETARD (n) » ci-dessous. */}
 
         {/* Mobile Content */}
-        {showSkeleton ? (
+        {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
               <div

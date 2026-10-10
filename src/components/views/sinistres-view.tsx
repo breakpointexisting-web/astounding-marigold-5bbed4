@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
-import { useSkeletonDelay } from "@/hooks/use-skeleton-delay";
 import { AppIcon } from "@/components/shared/app-icon";
 import { IconTile } from "@/components/shared/icon-tile";
 import { FilterSheet } from "@/components/shared/filter-sheet";
@@ -61,7 +60,6 @@ export function SinistresView() {
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   useNavigationReady(!loading);
-  const showSkeleton = useSkeletonDelay(loading, items.length);
   const [selected, setSelected] = useState<Item | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   // L'assistant de déclaration (phase 2) s'ouvre depuis la carte comme
@@ -206,7 +204,7 @@ export function SinistresView() {
       <div className="grid grid-cols-2 gap-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
     </div></Card>
 
-    {showSkeleton ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-surface-card-hover"/>)}</div> : items.length === 0 ?
+    {loading ? <div className="space-y-3">{[1,2,3].map(i => <Card key={i} className="h-28 animate-pulse bg-surface-card-hover"/>)}</div> : items.length === 0 ?
       <Card className="p-12 text-center"><AppIcon name="claims" tone="neutral" size="xl" className="mx-auto mb-3"/><p className="font-medium">{tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")}</p><p className="h-meta mt-1">{tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")}</p>{canCreate && !filtresActifs && <Button variant="outline" className="mt-4 gap-2" onClick={() => setShowCreate(true)}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button>}</Card> :
       <>
         <div className="space-y-3 px-1 lg:hidden">
