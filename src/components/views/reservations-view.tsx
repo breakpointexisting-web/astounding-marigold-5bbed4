@@ -68,6 +68,7 @@ import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
 import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
+import { alerteDepartDejaPasse, champsDatesReservation } from "@/lib/reservation-dates";
 import { AppIcon } from "@/components/shared/app-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
@@ -1874,13 +1875,21 @@ function ReservationFormDialog({
 }) {
   const [saving, setSaving] = useState(false);
   const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || initialVehicleId || "");
-  const [startDate, setStartDate] = useState(
-    reservation ? new Date(reservation.startDate).toISOString().slice(0, 16) : ""
-  );
-  const [endDate, setEndDate] = useState(
-    reservation ? new Date(reservation.endDate).toISOString().slice(0, 16) : ""
-  );
+  // Les deux dates partent du MÊME relevé de l'horloge de Casablanca, effectué
+  // une seule fois à l'ouverture du dialog (`useState` paresseux). Ce
+  // composant n'est pas rendu côté serveur (monté sur clic) : aucune valeur
+  // figée au build ni divergence d'hydratation possible. Rien ne les réécrit
+  // ensuite — une date corrigée par l'agent reste celle qu'il a saisie, et une
+  // réservation existante revient telle quelle (voir `@/lib/reservation-dates`).
+  const [dates, setDates] = useState(() => champsDatesReservation(reservation));
+  const startDate = dates.depart;
+  const endDate = dates.retour;
+  const majDate = (champ: "depart" | "retour") => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setDates((actuelles) => ({ ...actuelles, [champ]: e.target.value }));
   const isEdit = !!reservation;
+  // Départ déjà passé : un simple signalement, jamais un blocage ni un
+  // `min` — une prise en charge convenue par téléphone se régularise après.
+  const departPasse = isEdit ? null : alerteDepartDejaPasse(startDate);
 
   const preview = (() => {
     if (!vehicleId || !startDate || !endDate) return null;
@@ -1978,8 +1987,28 @@ function ReservationFormDialog({
                 type="datetime-local"
                 required
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
+                onChange={majDate("depart")}
               />
+              {/* Sous le champ, jamais à sa place : le pré-remplissage reste
+                  une proposition, et l'avertissement d'heure passée ne bloque
+                  pas l'envoi. Même emplacement pour les deux messages → aucune
+                  hauteur gagnée/perdue à 375 px quand l'agent change la date. */}
+              {!isEdit && (departPasse ? (
+                <p
+                  role="status"
+                  className="tone-warning flex items-start gap-1.5 rounded-lg border px-2 py-1.5 text-xs leading-snug"
+                >
+                  <AppIcon name="warning" className="mt-px" />
+                  <span>
+                    Heure de départ déjà passée (il est {departPasse.horloge} au Maroc).
+                    Enregistrez quand même : rien n'est corrigé automatiquement.
+                  </span>
+                </p>
+              ) : (
+                <p className="text-xs text-th-muted">
+                  Pré-rempli sur aujourd'hui, heure du Maroc — modifiable.
+                </p>
+              ))}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="endDate">Date de retour *</Label>
@@ -1989,7 +2018,7 @@ function ReservationFormDialog({
                 type="datetime-local"
                 required
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
+                onChange={majDate("retour")}
               />
             </div>
           </div>
