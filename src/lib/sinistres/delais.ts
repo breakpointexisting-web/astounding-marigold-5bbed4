@@ -34,15 +34,26 @@
 // et particulières de chaque contrat avant mise en production.
 // =============================================================================
 
+// La logique « quelle heure est-il au Maroc ? » a UNE seule implémentation
+// dans le projet : `@/lib/date-maroc`, partagée avec le pré-remplissage des
+// dates du formulaire « Nouvelle réservation ». Ce module la ré-exporte
+// (aucun appelant n'a eu à changer d'import) au lieu de la dupliquer : deux
+// calculs de « aujourd'hui » qui divergent, c'est une échéance d'assureur
+// correcte et une date de départ fausse d'un jour, le même soir.
+import type { JourCivil } from "@/lib/date-maroc";
+import {
+  ajouterJours,
+  cleJour,
+  FUSEAU_MAROC,
+  instantEnMaroc,
+  jourCivilMaroc,
+} from "@/lib/date-maroc";
+
 /** 0 = dimanche … 6 = samedi (convention `Date.prototype.getDay`). */
 export type JourSemaine = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 /** Jour civil, indépendant de tout fuseau : { annee, mois 1-12, jour 1-31 }. */
-export interface JourCivil {
-  annee: number;
-  mois: number;
-  jour: number;
-}
+export type { JourCivil };
 
 /** Libellé bilingue — le module est utilisé en FR comme en AR (RTL). */
 export interface Libelle {
@@ -56,8 +67,9 @@ export interface Libelle {
 // Le serveur tourne en UTC : sans fuseau explicite, un sinistre survenu le
 // 1er janvier à 00 h 30 à Casablanca serait daté du 31 décembre. On raisonne
 // donc toujours en jours civils marocains. `Africa/Casablanca` gère seul le
-// basculement UTC+1 / UTC+0 appliqué pendant le ramadan.
-export const FUSEAU_MAROC = "Africa/Casablanca";
+// basculement UTC+1 / UTC+0 appliqué pendant le ramadan — aucune valeur de
+// décalage n'est écrite nulle part.
+export { FUSEAU_MAROC, ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
 
 // -----------------------------------------------------------------------------
 // 2. JOURS EXCLUS DU DÉCOMPTE (repos hebdomadaire)
@@ -187,74 +199,14 @@ export const REGLE_DELAIS = {
 // MOTEUR DE CALCUL — à partir d'ici, plus aucune valeur métier n'est écrite.
 // =============================================================================
 
-const MS_JOUR = 24 * 60 * 60 * 1000;
-
 /** Index « AAAA-MM-JJ » → libellé, construit une seule fois. */
 const FERIES_MOBILES_INDEX: ReadonlyMap<string, Libelle> = new Map(
   [...JOURS_FERIES_MOBILES, ...FERMETURES_AGENCE].map((f) => [f.date, f.nom])
 );
 
-/** « 2026-03-09 » à partir d'un jour civil. */
-export function cleJour(j: JourCivil): string {
-  return `${String(j.annee).padStart(4, "0")}-${String(j.mois).padStart(2, "0")}-${String(j.jour).padStart(2, "0")}`;
-}
-
-/**
- * Décalage (ms) entre le fuseau marocain et UTC à l'instant donné.
- * Calculé via Intl : aucun décalage n'est codé en dur, le basculement du
- * ramadan (UTC+0) est donc pris en compte automatiquement.
- */
-function decalageMaroc(instant: Date): number {
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: FUSEAU_MAROC,
-    hour12: false,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-  }).formatToParts(instant);
-
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? "0");
-  const asUTC = Date.UTC(
-    get("year"),
-    get("month") - 1,
-    get("day"),
-    get("hour") % 24,
-    get("minute"),
-    get("second"),
-    // Intl ne restitue pas les millisecondes. Un décalage horaire étant
-    // toujours un nombre entier de minutes, celles de l'instant sont
-    // identiques en local : on les réinjecte. Sans cela le décalage est
-    // faux de quelques millisecondes, ce qui suffit à faire basculer
-    // 23:59:59.999 au lendemain — et donc l'échéance d'un jour entier.
-    instant.getUTCMilliseconds()
-  );
-  return asUTC - instant.getTime();
-}
-
-/** Jour civil marocain correspondant à un instant. */
-export function jourCivilMaroc(instant: Date): JourCivil {
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: FUSEAU_MAROC,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(instant);
-  const get = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? "0");
-  return { annee: get("year"), mois: get("month"), jour: get("day") };
-}
-
 /** Jour de la semaine (0 = dimanche) d'un jour civil. */
 export function jourSemaine(j: JourCivil): JourSemaine {
   return new Date(Date.UTC(j.annee, j.mois - 1, j.jour)).getUTCDay() as JourSemaine;
-}
-
-/** Jour civil + n jours calendaires. */
-export function ajouterJours(j: JourCivil, n: number): JourCivil {
-  const d = new Date(Date.UTC(j.annee, j.mois - 1, j.jour) + n * MS_JOUR);
-  return { annee: d.getUTCFullYear(), mois: d.getUTCMonth() + 1, jour: d.getUTCDate() };
 }
 
 /** Le jour est-il férié (fête nationale fixe, fête mobile ou fermeture agence) ? */
@@ -314,13 +266,9 @@ export function joursOuvrablesEntre(debut: JourCivil, fin: JourCivil): number {
 
 /** Instant exact de fin d'un jour civil marocain (heure limite configurée). */
 export function finDeJourneeMaroc(j: JourCivil): Date {
-  const approx = new Date(
-    Date.UTC(j.annee, j.mois - 1, j.jour, REGLE_DELAIS.heureLimite, REGLE_DELAIS.minuteLimite, 59, 999)
-  );
-  // Deux passes : la première estime le décalage, la seconde le corrige si
-  // l'heure visée tombe juste après un changement d'heure.
-  const premierJet = new Date(approx.getTime() - decalageMaroc(approx));
-  return new Date(approx.getTime() - decalageMaroc(premierJet));
+  // Décalage estimé puis corrigé en deux passes — logique du fuseau vécue
+  // une seule fois, dans `@/lib/date-maroc`.
+  return instantEnMaroc(j, REGLE_DELAIS.heureLimite, REGLE_DELAIS.minuteLimite, 59, 999);
 }
 
 /** Délai (en jours ouvrables) applicable à un type de sinistre. */
