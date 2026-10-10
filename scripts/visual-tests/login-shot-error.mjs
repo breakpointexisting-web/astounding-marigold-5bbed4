@@ -1,0 +1,13 @@
+import { chromium as pw } from "playwright-core";
+const browser = await pw.launch({ executablePath: "/tmp/chromium", args: ["--no-sandbox", "--disable-dev-shm-usage"], headless: true });
+const ctx = await browser.newContext({ viewport: { width: 375, height: 667 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "fr-FR" });
+const page = await ctx.newPage();
+await page.goto("http://localhost:3000/login", { waitUntil: "networkidle", timeout: 60000 });
+await page.route("**/api/auth/login", (r) => r.fulfill({ status: 401, contentType: "application/json", body: JSON.stringify({ error: "Identifiants invalides" }) }));
+await page.locator("#email").fill("agent@ahmed-red-cars.ma");
+await page.locator("#password").fill("mauvais-mot-de-passe");
+await page.getByRole("button", { name: "Se connecter" }).click();
+await page.waitForTimeout(600);
+await page.screenshot({ path: "captures/reprise-login/apres-erreur-375-light.png" });
+await browser.close();
+console.log("erreur capturée");
