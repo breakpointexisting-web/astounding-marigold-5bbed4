@@ -441,8 +441,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     >
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
 
-      {/* ============ 2. NÉCESSITE VOTRE ATTENTION — pleine largeur ============ */}
-      <Card className="gap-0">
+      {/* ============ 2 + 3. BENTO OPÉRATIONNEL — desktop : Attention (4 col.)
+          à côté des Retours prévus (8 col.) ; mobile : empilés, ordre inchangé ============ */}
+      <div className="grid gap-3 lg:grid-cols-12 lg:items-stretch">
+      <div className="lg:col-span-4">
+      {/* ============ 2. NÉCESSITE VOTRE ATTENTION ============ */}
+      <Card className="gap-0 lg:h-full">
         {hasAlerts ? (
           <CardContent className="py-3">
             <div className="flex items-center gap-2.5">
@@ -538,7 +542,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </CardContent>
         )}
       </Card>
+      </div>
 
+      <div className="lg:col-span-8">
       {/* ============ 3. RETOURS PRÉVUS — une ligne par véhicule ============
           Mobile : chaque retour est une LIGNE de la carte (vignette 48 px,
           véhicule + plaque, client, « Retour 19/10 à 15:33 », pastille de
@@ -588,6 +594,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           )}
         </CardContent>
       </Card>
+      </div>
+      </div>
 
       {/* ============ 4. KPI — Impayés + Disponibles en première ligne mobile ============ */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -648,18 +656,24 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       </div>
 
       {/* ============ 5. RÉSERVATIONS PAR STATUT ============ */}
-      <ReservationsByStatusCard
-        byStatus={data.reservationsByStatus}
-        onNavigate={onNavigate}
-      />
+      <div className="grid gap-3 lg:grid-cols-12 lg:items-stretch">
+        <div className="lg:col-span-5">
+          <ReservationsByStatusCard
+            byStatus={data.reservationsByStatus}
+            onNavigate={onNavigate}
+          />
+        </div>
 
-      {/* ============ 6. DERNIÈRES RÉSERVATIONS — les plus récentes d'abord ============ */}
-      <NewReservationsCard
-        reservations={recentReservations}
-        newCount={newReservationsCount}
-        pendingCount={pendingToConfirm}
-        onNavigate={onNavigate}
-      />
+        {/* ============ 6. DERNIÈRES RÉSERVATIONS — les plus récentes d'abord ============ */}
+        <div className="lg:col-span-7">
+          <NewReservationsCard
+            reservations={recentReservations}
+            newCount={newReservationsCount}
+            pendingCount={pendingToConfirm}
+            onNavigate={onNavigate}
+          />
+        </div>
+      </div>
 
       {/* ============ 7. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
