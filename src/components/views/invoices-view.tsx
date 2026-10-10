@@ -291,7 +291,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   const status = INVOICE_STATUS[i.status as keyof typeof INVOICE_STATUS];
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }}>
       <Card className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover" onClick={onClick}>
         <CardContent className="flex items-center gap-3 p-3">
           {/* IconTile */}

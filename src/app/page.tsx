@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
 import { AppHeaderChromeProvider, AppHeaderMobileBar, HEADER_BAR_CONTROL } from "@/components/shared/app-header";
-import { PendingNavigationProvider } from "@/components/shared/navigation-readiness";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -32,12 +31,6 @@ import { PERMISSIONS, type Role } from "@/lib/permissions";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions" | "tasrih" | "sinistres";
-
-// Ces écrans affichent un état de chargement au montage. Ils sont donc
-// préchargés hors champ pour conserver l'écran précédent jusqu'aux données.
-const PRELOADED_TABS = new Set<Tab>([
-  "dashboard", "vehicles", "reservations", "clients", "invoices", "sinistres", "maintenance",
-]);
 
 interface SessionUser {
   id: string;
@@ -100,10 +93,6 @@ export default function Home() {
     return () => { cancelled = true; };
   }, []);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
-  // La vue demandée est préchargée hors champ : l'écran courant reste visible
-  // jusqu'à la fin de son premier chargement (aucun flash de squelette).
-  const [pendingTab, setPendingTab] = useState<Tab | null>(null);
-  const [, startNavigationTransition] = useTransition();
   // Lien profond « ?tab=clients&client=<id> » : utilisé par les écrans qui
   // renvoient vers une fiche à corriger (ex. GSM invalide dans la
   // déclaration préalable). Lu une seule fois, au montage.
@@ -187,25 +176,10 @@ export default function Home() {
   }, [quickAddOpen]);
 
   const requestTab = (tab: Tab) => {
-    // La vue active reste affichée pendant le premier fetch de la cible.
-    // Cliquer sur la section déjà visible annule seulement un préchargement.
-    if (tab === effectiveTab) {
-      setPendingTab(null);
-      return;
-    }
-
-    if (PRELOADED_TABS.has(tab)) {
-      setPendingTab(tab);
-      return;
-    }
-
-    // Les autres écrans ne possèdent pas de squelette de navigation : on
-    // conserve leur comportement instantané existant plutôt que de les
-    // laisser attendre un signal de disponibilité absent.
-    startNavigationTransition(() => {
-      setPendingTab(null);
-      setActiveTab(tab);
-    });
+    // Bascule immédiate : l'en-tête, la barre du bas et la Sidebar (layout
+    // partagé) restent en place ; la vue cible monte aussitôt et affiche
+    // ses squelettes de chargement sur-le-champ.
+    setActiveTab(tab);
   };
 
   const handleNavigate = (tab: Tab) => {
@@ -336,17 +310,7 @@ export default function Home() {
     </>
   );
 
-  const commitPendingTab = (tab: Tab) => {
-    if (pendingTab !== tab) return;
-    startNavigationTransition(() => {
-      setActiveTab(tab);
-      setPendingTab(null);
-    });
-  };
-
-  const renderedTabs = pendingTab && pendingTab !== effectiveTab
-    ? [effectiveTab, pendingTab]
-    : [effectiveTab];
+  const renderedTabs = [effectiveTab];
 
   return (
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
@@ -664,25 +628,19 @@ export default function Home() {
           )}
         >
           <AppHeaderMobileBar />
-          {renderedTabs.map((tab) => {
-            const isIncoming = tab === pendingTab && tab !== effectiveTab;
-            const content = renderTab(tab);
-
-            return (
-              <div
-                key={tab}
-                aria-hidden={isIncoming || undefined}
-                className={isIncoming ? "pointer-events-none invisible absolute inset-0 overflow-hidden" : "min-w-0"}
-              >
-                <PendingNavigationProvider
-                  preloading={isIncoming}
-                  onReady={isIncoming ? () => commitPendingTab(tab) : () => {}}
-                >
-                  {content}
-                </PendingNavigationProvider>
-              </div>
-            );
-          })}
+          {renderedTabs.map((tab) => (
+            <motion.div
+              key={tab}
+              // Fondu de 100 ms maximum (opacity seule) à l'apparition de la
+              // vue : retour visuel immédiat, aucun autre mouvement d'entrée.
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.1, ease: "easeOut" }}
+              className="min-w-0"
+            >
+              {renderTab(tab)}
+            </motion.div>
+          ))}
         </main>
 
         {/* Pied de page minimal — 24 px, une ligne centrée. */}
