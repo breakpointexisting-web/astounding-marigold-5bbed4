@@ -68,6 +68,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
+import { useSkeletonDelay } from "@/hooks/use-skeleton-delay";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -186,6 +187,7 @@ export function FleetManagementView({
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   useNavigationReady(!loading);
+  const showSkeleton = useSkeletonDelay(loading, vehicles.length);
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState<FleetStatusFilter>("all");
   const [categoryFilter, setCategoryFilter] = useState("all");
@@ -533,15 +535,15 @@ export function FleetManagementView({
       <div className="flex items-center justify-between gap-3 px-0.5 text-xs text-th-muted">
         {/* Mobile : masqué quand aucun filtre ni recherche n'est actif. */}
         <p aria-live="polite" className={cn(!hasActiveFilterOrSearch && "hidden lg:block")}>
-          {loading ? "Chargement de la flotte…" : `${filteredVehicles.length} véhicule${filteredVehicles.length === 1 ? "" : "s"} affiché${filteredVehicles.length === 1 ? "" : "s"}`}
-          {!loading && filteredVehicles.length !== vehicles.length && <span> sur {vehicles.length}</span>}
+          {showSkeleton ? "Chargement de la flotte…" : `${filteredVehicles.length} véhicule${filteredVehicles.length === 1 ? "" : "s"} affiché${filteredVehicles.length === 1 ? "" : "s"}`}
+          {!showSkeleton && filteredVehicles.length !== vehicles.length && <span> sur {vehicles.length}</span>}
         </p>
         {hasActiveFilterOrSearch && (
           <Button type="button" variant="ghost" size="sm" onClick={clearFilters} className="h-8 gap-1.5 px-2 text-xs text-th-muted hover:text-th-ink"><RotateCcw className="size-3.5" /> Réinitialiser</Button>
         )}
       </div>
 
-      {loading ? (
+      {showSkeleton ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, index) => <Card key={index} className="h-[390px] animate-pulse rounded-xl border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none" />)}
         </div>

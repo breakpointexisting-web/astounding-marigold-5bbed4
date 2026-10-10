@@ -17,6 +17,7 @@ import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, AppHeaderStat } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
+import { useSkeletonDelay } from "@/hooks/use-skeleton-delay";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -279,6 +280,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   useNavigationReady(!loading);
+  // Anti-clignotement : skeleton immédiat au premier chargement (hauteur
+  // réservée) ; à un rafraîchissement, l'ancien contenu reste affiché et le
+  // skeleton n'apparaît qu'au-delà de 150 ms.
+  const showSkeleton = useSkeletonDelay(loading, data ? 1 : 0);
 
   useEffect(() => {
     let cancelled = false;
@@ -316,7 +321,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     </Button>
   );
 
-  if (loading || !data) {
+  if (showSkeleton || !data) {
     return (
       <PageShell
         /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone

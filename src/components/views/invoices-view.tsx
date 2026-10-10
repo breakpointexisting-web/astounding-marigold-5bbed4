@@ -23,6 +23,7 @@ import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
+import { useSkeletonDelay } from "@/hooks/use-skeleton-delay";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -76,6 +77,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   useNavigationReady(!loading);
+  const showSkeleton = useSkeletonDelay(loading, invoices.length);
   // Pré-rempli par la recherche globale de l'en-tête (numéro de facture choisi).
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -233,7 +235,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
       </FilterBar>
 
       {/* Liste */}
-      {loading ? (
+      {showSkeleton ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
             <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
