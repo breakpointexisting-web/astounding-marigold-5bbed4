@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -132,6 +132,9 @@ export default function Home() {
   // intention appliquée au montage de la vue — même mécanisme que
   // `fleetReservationIntent`, aucun formulaire n'est dupliqué.
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const quickAddTriggerRef = useRef<HTMLButtonElement>(null);
+  const quickAddMenuRef = useRef<HTMLDivElement>(null);
+  const quickAddFirstActionRef = useRef<HTMLButtonElement>(null);
   const [reservationCreateIntent, setReservationCreateIntent] = useState<{ nonce: number } | null>(null);
   const [vehicleCreateIntent, setVehicleCreateIntent] = useState<{ nonce: number } | null>(null);
 
@@ -144,6 +147,9 @@ export default function Home() {
   });
 
   const effectiveTab = perms && !perms.canView.includes(activeTab) ? "dashboard" : activeTab;
+  const canCreateReservation = Boolean(perms?.canView.includes("reservations"));
+  const canCreateVehicle = Boolean(perms?.canView.includes("vehicles"));
+  const canUseQuickAdd = canCreateReservation || canCreateVehicle;
 
   // Charger les alertes au démarrage
   useEffect(() => {
@@ -164,15 +170,67 @@ export default function Home() {
     return () => { cancelled = true; };
   }, []);
 
-  // Le menu de choix du « + » se ferme à la touche Échap (clavier / lecteur
-  // d'écran). Le changement de section le ferme aussi (cf. handleNavigate).
+  // Menu compact du « + » : fermeture au toucher extérieur et à Échap.
+  // L'ouverture place le focus sur la première action ; les flèches du clavier
+  // permettent de passer d'une action à l'autre sans enfermer le focus.
   useEffect(() => {
     if (!quickAddOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setQuickAddOpen(false);
+
+    const getMenuItems = () => Array.from(
+      quickAddMenuRef.current?.querySelectorAll<HTMLButtonElement>('[role="menuitem"]') ?? [],
+    );
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        (quickAddMenuRef.current?.contains(target) || quickAddTriggerRef.current?.contains(target))
+      ) return;
+      setQuickAddOpen(false);
     };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setQuickAddOpen(false);
+        quickAddTriggerRef.current?.focus({ preventScroll: true });
+        return;
+      }
+
+      if (!(event.target instanceof Node) || !quickAddMenuRef.current?.contains(event.target)) return;
+      const items = getMenuItems();
+      if (!items.length) return;
+      const currentIndex = items.indexOf(document.activeElement as HTMLButtonElement);
+      let nextIndex: number | null = null;
+      if (event.key === "ArrowDown") nextIndex = (currentIndex + 1 + items.length) % items.length;
+      if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + items.length) % items.length;
+      if (event.key === "Home") nextIndex = 0;
+      if (event.key === "End") nextIndex = items.length - 1;
+      if (nextIndex !== null) {
+        event.preventDefault();
+        items[nextIndex]?.focus();
+      }
+    };
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Node &&
+        (quickAddMenuRef.current?.contains(target) || quickAddTriggerRef.current?.contains(target))
+      ) return;
+      setQuickAddOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown, true);
+    document.addEventListener("focusin", onFocusIn);
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    const focusFrame = window.requestAnimationFrame(() => {
+      (quickAddFirstActionRef.current ?? getMenuItems()[0])?.focus({ preventScroll: true });
+    });
+
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("focusin", onFocusIn);
+      window.removeEventListener("keydown", onKeyDown);
+    };
   }, [quickAddOpen]);
 
   const requestTab = (tab: Tab) => {
@@ -210,6 +268,11 @@ export default function Home() {
     handleNavigate("vehicles");
   };
 
+  const openSidebar = () => {
+    setQuickAddOpen(false);
+    setSidebarOpen(true);
+  };
+
   // Sélection dans la recherche globale : ouvre la section du résultat et
   // pré-remplit sa recherche interne (qui isole la fiche exacte).
   const handleSearchSelect = ({ tab, query }: SearchSelection) => {
@@ -221,6 +284,38 @@ export default function Home() {
   };
 
   const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
+
+  const renderBottomNavItem = (tab: Tab, labelKey: string, icon: AppIconName) => {
+    if (!NAV_ITEMS.some((item) => item.id === tab)) {
+      // Garde la place fixe sans afficher une destination interdite au rôle.
+      return <span key={`${tab}-empty`} aria-hidden="true" className="min-h-11 min-w-0" />;
+    }
+
+    const isActive = effectiveTab === tab;
+    const label = t(labelKey);
+    return (
+      <button
+        key={tab}
+        type="button"
+        onClick={() => handleNavigate(tab)}
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text",
+          isActive ? "text-th-brand-text dark:text-th-brand-text" : "text-text-faint dark:text-th-muted",
+        )}
+      >
+        <AppIcon name={icon} size="md" tone={isActive ? "brand" : "neutral"} hoverTone="brand" />
+        <span
+          className={cn(
+            "max-w-full break-words text-[0.6875rem] leading-tight [overflow-wrap:anywhere]",
+            isActive ? "font-semibold" : "font-medium",
+          )}
+        >
+          {label}
+        </span>
+      </button>
+    );
+  };
 
   // Sections migrées vers l'en-tête unifié (AppHeader). Sur ces onglets,
   // la barre mobile ci-dessous se retire : AppHeader fournit la barre
@@ -237,7 +332,7 @@ export default function Home() {
   const headerChrome = {
     // Même titre que la bannière du module, lisible en entier à 360 px.
     title: effectiveTab === "tasrih" ? "Tasrih-Saeq" : activeLabel,
-    onMenu: () => setSidebarOpen(true),
+    onMenu: openSidebar,
     controls: (
       <>
         {/* Recherche mobile — icône qui ouvre un champ plein-bar. */}
@@ -510,7 +605,7 @@ export default function Home() {
             variant="ghost"
             size="icon"
             className="h-8 w-8 lg:hidden"
-            onClick={() => setSidebarOpen(true)}
+            onClick={openSidebar}
             aria-label={t("nav.more")}
           >
             <AppIcon name="menu" size="md" />
@@ -608,7 +703,7 @@ export default function Home() {
             Sur mobile, le bas dégage la barre de navigation inférieure. */}
         <main
           className={cn(
-            "relative min-h-0 min-w-0 flex-1 overflow-auto p-3 pb-28 lg:pb-3",
+            "relative min-h-0 min-w-0 flex-1 overflow-auto p-3 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:pb-3",
             // La barre mobile partagée est le premier enfant de ce scrollport.
             // Aucun padding haut sur les vues migrées : elle reste collée au
             // bord de la zone de défilement, comme avant.
@@ -650,153 +745,102 @@ export default function Home() {
       </div>
       </AppHeaderChromeProvider>
 
-      {/* === Bottom Navigation — Mobile only ===
-          Barre claire, éléments neutres ; seul l'élément actif passe au
-          navy de marque. Le « + » central reste le point de marque de
-          l'interface. Zone de sécurité iOS via .bottom-nav-safe. */}
-      <nav className="bottom-nav-safe fixed bottom-0 left-0 right-0 z-40 flex h-16 items-center justify-around border-t border-th-line bg-th-surface lg:hidden">
-        <button
-          onClick={() => handleNavigate("dashboard")}
-          aria-current={effectiveTab === "dashboard" ? "page" : undefined}
-          className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "dashboard" ? "text-brand-text dark:text-th-brand-text" : "text-text-faint dark:text-th-muted")}
-        >
-          <AppIcon name="dashboard" size="md" tone={effectiveTab === "dashboard" ? "brand" : "neutral"} hoverTone="brand" />
-          <span className={cn("text-[11px]", effectiveTab === "dashboard" ? "font-semibold" : "font-medium")}>{t("nav.dashboard")}</span>
-        </button>
-        {perms?.canView.includes("vehicles") && (
-          <button
-            onClick={() => handleNavigate("vehicles")}
-            aria-current={effectiveTab === "vehicles" ? "page" : undefined}
-            className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "vehicles" ? "text-brand-text dark:text-th-brand-text" : "text-text-faint dark:text-th-muted")}
-          >
-            <AppIcon name="fleet" size="md" tone={effectiveTab === "vehicles" ? "brand" : "neutral"} hoverTone="brand" />
-            <span className={cn("text-[11px]", effectiveTab === "vehicles" ? "font-semibold" : "font-medium")}>{t("nav.fleet")}</span>
-          </button>
+      {/* === Navigation du bas — mobile uniquement ===
+          Cinq emplacements fixes : tableau de bord · flotte · ajout ·
+          réservations · clients. Le menu latéral garde toutes les autres
+          destinations ; aucun lien n'est dupliqué dans cette barre. */}
+      <nav
+        aria-label={t("nav.mobile")}
+        className={cn(
+          "bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-th-line bg-th-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-1",
+          quickAddOpen && "z-[60]",
         )}
-        {/* Bouton « + » central — action principale. Il ne navigue plus :
-            il ouvre le menu de choix (feuille du bas ci-dessous) et son
-            pictogramme pivote de 45° (croix) tant que le menu est ouvert.
-            Apparence inchangée : rond, bleu de marque, au centre. */}
-        {perms?.canView.includes("reservations") && (
+      >
+        {renderBottomNavItem("dashboard", "nav.dashboard", "dashboard")}
+        {renderBottomNavItem("vehicles", "nav.fleet", "fleet")}
+
+        {/* Le bouton reste flottant et rond ; son libellé demeure visible
+            sous l'icône, y compris lorsque le menu est ouvert. */}
+        {canUseQuickAdd ? (
           <button
+            ref={quickAddTriggerRef}
+            type="button"
             onClick={() => setQuickAddOpen((open) => !open)}
-            aria-label={t("quickadd.trigger")}
-            aria-haspopup="dialog"
+            aria-label={quickAddOpen ? t("common.close") : t("quickadd.trigger")}
+            aria-haspopup="menu"
             aria-expanded={quickAddOpen}
-            className="flex h-12 w-12 -mt-4 items-center justify-center rounded-full bg-th-brand text-brand-foreground transition-colors hover:bg-brand-hover dark:bg-th-brand dark:text-white dark:hover:bg-th-brand"
+            aria-controls={quickAddOpen ? "quick-add-menu" : undefined}
+            className="flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text"
           >
-            <AppIcon
-              name="add"
-              size="lg"
-              tone="current"
-              className={cn("transition-transform duration-200", quickAddOpen && "rotate-45")}
-            />
+            <span className="relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-th-brand text-brand-foreground transition-colors hover:bg-brand-hover dark:bg-th-brand dark:text-white dark:hover:bg-th-brand">
+              <AppIcon name={quickAddOpen ? "close" : "add"} size="lg" tone="current" />
+            </span>
+            <span className="max-w-full break-words text-[0.6875rem] leading-tight text-th-muted [overflow-wrap:anywhere] dark:text-th-muted">
+              {quickAddOpen ? t("common.close") : t("quickadd.trigger")}
+            </span>
           </button>
+        ) : (
+          <span aria-hidden="true" className="min-h-11 min-w-0" />
         )}
-        {perms?.canView.includes("reservations") && (
-          <button
-            onClick={() => handleNavigate("reservations")}
-            aria-current={effectiveTab === "reservations" ? "page" : undefined}
-            className={cn("group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 transition-colors", effectiveTab === "reservations" ? "text-brand-text dark:text-th-brand-text" : "text-text-faint dark:text-th-muted")}
-          >
-            <AppIcon name="reservation" size="md" tone={effectiveTab === "reservations" ? "brand" : "neutral"} hoverTone="brand" />
-            <span className={cn("text-[11px]", effectiveTab === "reservations" ? "font-semibold" : "font-medium")}>{t("nav.reservations")}</span>
-          </button>
-        )}
-        {/* More menu */}
-        <button
-          onClick={() => setSidebarOpen(true)}
-          aria-label={t("nav.more")}
-          className="group flex min-h-11 min-w-14 flex-col items-center justify-center gap-0.5 px-2 text-muted-foreground dark:!text-th-muted transition-colors"
-        >
-          <AppIcon name="menu" size="md" tone="neutral" hoverTone="brand" />
-          <span className="text-[11px] font-medium">{t("nav.more")}</span>
-        </button>
-      </nav>
 
-      {/* === Menu de choix du « + » (mobile) ===
-          Feuille du bas posée AU-DESSUS de la barre de navigation
-          (`z-[61]` contre `z-40` pour le nav) : jamais coupée par le bas de
-          l'écran grâce au rembourrage `env(safe-area-inset-bottom)`.
-          Deux entrées seulement — réservation et véhicule — qui ouvrent les
-          formulaires existants de leurs sections (rien n'est dupliqué).
-          Fermeture : clic sur le voile, choix d'une entrée, touche Échap
-          (cf. l'effet dédié) et changement de section (cf. handleNavigate).
-          Le desktop n'est pas concerné : cette barre est `lg:hidden`. */}
-      <AnimatePresence>
-        {quickAddOpen && (
-          <motion.div
-            key="quickadd-overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setQuickAddOpen(false)}
-            className="fixed inset-0 z-[60] bg-black/40 lg:hidden"
-            aria-hidden="true"
-          />
-        )}
-        {quickAddOpen && (
-          <motion.div
-            key="quickadd-panel"
-            role="dialog"
-            aria-modal="true"
-            aria-label={t("quickadd.title")}
-            initial={{ y: "100%" }}
-            animate={{ y: 0 }}
-            exit={{ y: "100%" }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="fixed inset-x-0 bottom-0 z-[61] rounded-t-3xl bg-th-surface p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom,0px))] shadow-2xl dark:bg-th-raised dark:shadow-none lg:hidden"
-          >
-            {/* Poignée de préhension — slate-300 écrit en hexadécimal :
-                le projet interdit les utilitaires froids `*-slate-*`
-                (tests/color-system.test.ts) mais utilise déjà ces mêmes
-                valeurs en notation arbitraire (#E2E8F0, #64748B…). */}
-            <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-th-line-strong dark:bg-th-line-strong" aria-hidden="true" />
+        {renderBottomNavItem("reservations", "nav.reservations", "reservation")}
+        {renderBottomNavItem("clients", "nav.clients", "clients")}
 
-            <h2 className="text-lg font-bold text-th-ink dark:!text-th-ink">{t("quickadd.title")}</h2>
-
-            <div className="mt-4 flex flex-col gap-3">
-              {perms?.canView.includes("reservations") && (
-                <button
-                  type="button"
-                  onClick={openReservationForm}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-th-line p-4 text-start transition-colors hover:bg-th-brand-soft active:bg-th-brand-soft dark:border-th-line dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
-                >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-th-brand-soft text-th-brand-text dark:bg-th-brand-soft dark:text-th-brand-text">
-                    <AppIcon name="calendar-add" size="lg" tone="current" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-th-ink dark:text-th-ink">{t("quickadd.reservation.title")}</span>
-                    <span className="block text-sm text-th-muted dark:text-th-muted">{t("quickadd.reservation.subtitle")}</span>
-                  </span>
-                  <AppIcon name="chevron-right" size="md" tone="neutral" className="shrink-0 rtl:rotate-180" />
-                </button>
-              )}
-              {perms?.canView.includes("vehicles") && (
-                <button
-                  type="button"
-                  onClick={openVehicleForm}
-                  className="flex w-full items-center gap-3 rounded-2xl border border-th-line p-4 text-start transition-colors hover:bg-th-brand-soft active:bg-th-brand-soft dark:border-th-line dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
-                >
-                  <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-th-brand-soft text-th-brand-text dark:bg-th-brand-soft dark:text-th-brand-text">
-                    <AppIcon name="fleet" size="lg" tone="current" />
-                    {/* Le « + » qui transforme la voiture en « ajouter un véhicule » */}
-                    <span className="absolute -bottom-1 -end-1 flex h-5 w-5 items-center justify-center rounded-full bg-th-brand text-white ring-2 ring-th-surface dark:ring-th-raised">
-                      <AppIcon name="add" size="sm" tone="current" style={{ width: 12, height: 12 }} />
+        {/* Menu compact, ancré juste au-dessus de la barre ; il reste dans
+            l'écran et s'adapte à la hauteur du téléphone et au texte agrandi. */}
+        <AnimatePresence initial={false}>
+          {quickAddOpen && (
+            <motion.div
+              ref={quickAddMenuRef}
+              key="quick-add-menu"
+              id="quick-add-menu"
+              role="menu"
+              aria-label={t("quickadd.title")}
+              initial={{ opacity: 0, y: 8, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 8, scale: 0.97 }}
+              transition={{ duration: 0.16, ease: "easeOut" }}
+              className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 max-h-[calc(100dvh-8rem)] w-[calc(100vw-1.5rem)] max-w-[19rem] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-th-line bg-th-surface p-3 shadow-xl dark:bg-th-raised dark:shadow-none lg:hidden"
+            >
+              <div className={cn("grid gap-2", canCreateReservation && canCreateVehicle ? "grid-cols-2" : "grid-cols-1")}>
+                {canCreateReservation && (
+                  <button
+                    ref={canCreateReservation ? quickAddFirstActionRef : undefined}
+                    type="button"
+                    role="menuitem"
+                    onClick={openReservationForm}
+                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-th-line px-2 py-2 text-center text-th-ink transition-colors hover:bg-th-brand-soft active:bg-th-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text dark:text-th-ink dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
+                  >
+                    <AppIcon name="calendar-add" size="md" tone="brand" />
+                    <span className="max-w-full break-words text-[0.75rem] font-semibold leading-tight [overflow-wrap:anywhere]">
+                      {t("quickadd.reservation.title")}
                     </span>
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold text-th-ink dark:text-th-ink">{t("quickadd.vehicle.title")}</span>
-                    <span className="block text-sm text-th-muted dark:text-th-muted">{t("quickadd.vehicle.subtitle")}</span>
-                  </span>
-                  <AppIcon name="chevron-right" size="md" tone="neutral" className="shrink-0 rtl:rotate-180" />
-                </button>
-              )}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                  </button>
+                )}
+                {canCreateVehicle && (
+                  <button
+                    ref={!canCreateReservation ? quickAddFirstActionRef : undefined}
+                    type="button"
+                    role="menuitem"
+                    onClick={openVehicleForm}
+                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-th-line px-2 py-2 text-center text-th-ink transition-colors hover:bg-th-brand-soft active:bg-th-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text dark:text-th-ink dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
+                  >
+                    <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-th-brand-text dark:text-th-brand-text" aria-hidden="true">
+                      <AppIcon name="fleet" size="md" tone="current" />
+                      <span className="absolute -bottom-1 -end-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-th-brand text-white ring-2 ring-th-surface dark:ring-th-raised">
+                        <AppIcon name="add" size="sm" tone="current" style={{ width: 10, height: 10 }} />
+                      </span>
+                    </span>
+                    <span className="max-w-full break-words text-[0.75rem] font-semibold leading-tight [overflow-wrap:anywhere]">
+                      {t("quickadd.vehicle.title")}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
 
       <Toaster />
     </div>

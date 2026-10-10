@@ -37,6 +37,7 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "nav.audit": { fr: "Journal d'audit", ar: "سجل التدقيق" },
   "nav.fleet": { fr: "Flotte", ar: "الأسطول" },
   "nav.more": { fr: "Plus", ar: "المزيد" },
+  "nav.mobile": { fr: "Navigation principale", ar: "التنقل الرئيسي" },
   "nav.tva": { fr: "TVA 20% appliquée automatiquement sur toutes les facturations", ar: "ضريبة القيمة المضافة 20% مطبقة تلقائيًا على جميع الفواتير" },
   "nav.group.overview": { fr: "Vue d'ensemble", ar: "نظرة عامة" },
   "nav.group.operations": { fr: "Opérations", ar: "العمليات" },
