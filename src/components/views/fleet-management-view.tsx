@@ -210,6 +210,11 @@ export function FleetManagementView({
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1200]);
   const [mileageRange, setMileageRange] = useState<[number, number]>([0, 100000]);
   const [viewMode, setViewMode] = useState<FleetViewMode>("grid");
+  /* Affichage MOBILE de la flotte — présentation pure, aucun effet sur les
+     données ni sur les filtres. La vue LISTE (miniature à gauche,
+     informations à droite) est le défaut ; la vue CARTES montre la photo
+     en 16/9 pleine largeur. Le desktop garde son propre mode (`viewMode`). */
+  const [mobileViewMode, setMobileViewMode] = useState<"list" | "cards">("list");
   const [sortMileage, setSortMileage] = useState<MileageSort>(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
@@ -551,17 +556,51 @@ export function FleetManagementView({
         </Button>
       </div>
 
-      <div className={cn("flex items-center justify-between gap-3 px-0.5 text-xs text-th-muted", !hasActiveFilterOrSearch && "hidden lg:flex")}>
-        {/* Mobile : toute la ligne est masquée quand aucun filtre ni
-            recherche n'est actif — sinon elle ajoute un vide fantôme entre
-            la recherche et la première carte. */}
-        <p aria-live="polite" className={cn(!hasActiveFilterOrSearch && "hidden lg:block")}>
+      {/* Compteur desktop — la ligne mobile équivalente (compteur + bascule
+          liste/cartes) est rendue plus bas, dans le bloc mobile. */}
+      <div className="hidden items-center justify-between gap-3 px-0.5 text-xs text-th-muted lg:flex">
+        <p aria-live="polite">
           {loading ? "Chargement de la flotte…" : `${filteredVehicles.length} véhicule${filteredVehicles.length === 1 ? "" : "s"} affiché${filteredVehicles.length === 1 ? "" : "s"}`}
           {!loading && filteredVehicles.length !== vehicles.length && <span> sur {vehicles.length}</span>}
         </p>
         {hasActiveFilterOrSearch && (
           <Button type="button" variant="ghost" size="sm" onClick={clearFilters} className="h-8 gap-1.5 px-2 text-xs text-th-muted hover:text-th-ink"><RotateCcw className="size-3.5" /> Réinitialiser</Button>
         )}
+      </div>
+
+      {/* Bascule d'affichage MOBILE — en tête de liste, mobile uniquement.
+          Vue LISTE par défaut (miniature à gauche, informations à droite) ;
+          vue CARTES (photo 16/9 pleine largeur). Les deux segments sont des
+          cibles de 48 px et exposent leur état (`aria-pressed`). */}
+      <div className="flex items-center justify-between gap-3 lg:hidden">
+        <p aria-live="polite" className="h-meta min-w-0 truncate">
+          {loading ? "Chargement…" : `${filteredVehicles.length} véhicule${filteredVehicles.length === 1 ? "" : "s"}`}
+          {!loading && filteredVehicles.length !== vehicles.length && <span> sur {vehicles.length}</span>}
+        </p>
+        <div role="group" aria-label="Affichage de la flotte" className="flex shrink-0 items-center gap-1 rounded-xl bg-th-hover p-1">
+          <button
+            type="button"
+            aria-pressed={mobileViewMode === "list"}
+            onClick={() => setMobileViewMode("list")}
+            className={cn(
+              "flex items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
+              mobileViewMode === "list" ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted",
+            )}
+          >
+            <List className="size-4" /> Liste
+          </button>
+          <button
+            type="button"
+            aria-pressed={mobileViewMode === "cards"}
+            onClick={() => setMobileViewMode("cards")}
+            className={cn(
+              "flex items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
+              mobileViewMode === "cards" ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted",
+            )}
+          >
+            <LayoutGrid className="size-4" /> Cartes
+          </button>
+        </div>
       </div>
 
       {loading ? (
@@ -579,10 +618,21 @@ export function FleetManagementView({
         </div>
       ) : (
         <>
-          {/* La liste mobile reste mono-colonne quel que soit le mode desktop. */}
-          <div className="grid grid-cols-1 gap-3 lg:hidden">
-            {filteredVehicles.map((vehicle) => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
-          </div>
+          {/* La liste mobile reste mono-colonne quel que soit le mode
+              desktop, et suit la bascule liste/cartes ci-dessus. La carte
+              mobile est allégée : photo 16/9, badge de statut, nom, plaque,
+              UNE ligne de specs et le prix / jour (le kilométrage reste en
+              texte discret sous le nom ; ni barre de kilométrage ni ligne
+              « portes »). Desktop inchangé : `FleetVehicleCard` ci-dessous. */}
+          {mobileViewMode === "list" ? (
+            <div className="flex flex-col gap-3 lg:hidden">
+              {filteredVehicles.map((vehicle) => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} />)}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-3 lg:hidden">
+              {filteredVehicles.map((vehicle) => <FleetVehicleMobileCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} />)}
+            </div>
+          )}
           {viewMode === "grid" && (
             <div className="hidden gap-3 lg:grid lg:grid-cols-3 xl:grid-cols-4">
               {filteredVehicles.map((vehicle) => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
@@ -908,6 +958,132 @@ function FleetVehicleCard({
         </div>
       </div>
     </Card>
+  );
+}
+
+/* ============================================================
+   FLOTTE — MOBILE UNIQUEMENT (< 1024 px)
+   ------------------------------------------------------------
+   Deux présentations, UNE seule source de données (`filteredVehicles`) :
+   aucune requête, aucun état métier, aucune règle de filtrage modifiée.
+   Le desktop garde `FleetVehicleCard` (au-dessus), intact.
+
+     · LISTE (défaut) — miniature 16/9 à gauche, informations à droite ;
+     · CARTES         — photo 16/9 pleine largeur, informations dessous.
+
+   Contenu conservé : photo, badge de statut, nom, plaque, UNE ligne de
+   specs (carburant · boîte · places) et prix / jour. Le kilométrage reste
+   en texte discret sous le nom — plus de barre de kilométrage, plus de
+   ligne « portes ».
+   ============================================================ */
+
+/** Ligne unique de caractéristiques : carburant · boîte · places. */
+function FleetSpecsLine({ vehicle }: { vehicle: Vehicle }) {
+  const fuel = FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType;
+  const transmission =
+    TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission;
+  return <>{`${fuel} · ${transmission} · ${vehicle.seats} places`}</>;
+}
+
+/** Photo 16/9 avec repli dégradé (aucune photo en base pour ce véhicule). */
+function FleetMobilePhoto({ vehicle, compact = false }: { vehicle: Vehicle; compact?: boolean }) {
+  return (
+    <VehicleImage
+      vehicle={vehicle}
+      alt={`${vehicle.brand} ${vehicle.model}`}
+      className="h-full w-full object-cover"
+      fallback={
+        <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-th-hover via-th-app to-th-line text-th-muted">
+          <span className="absolute -right-8 -top-10 size-40 rounded-full bg-th-surface/70 blur-2xl" />
+          <CarFront className={cn("relative stroke-[1.2]", compact ? "size-7" : "size-12")} />
+          {!compact && <span className="h-eyebrow relative mt-2 font-bold">{vehicle.brand}</span>}
+        </div>
+      }
+    />
+  );
+}
+
+/** Prix journalier — la donnée financière domine son étiquette. */
+function FleetMobilePrice({ vehicle }: { vehicle: Vehicle }) {
+  return (
+    <p className="flex min-w-0 items-baseline gap-1.5">
+      <span className="text-sm font-bold tabular-nums text-th-ink">{formatNumber(effectivePrice(vehicle))}</span>
+      <span className="h-meta truncate">MAD / jour HT</span>
+    </p>
+  );
+}
+
+/** Vue LISTE — miniature 16/9 à gauche, informations à droite (défaut). */
+function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
+      className={cn(
+        "group flex w-full items-stretch gap-3 rounded-xl border bg-th-surface p-3 text-left shadow-sm dark:shadow-none transition-colors hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50",
+        STATUS_BORDER_CLASS[vehicle.status] ?? "border-th-line dark:border-th-line",
+      )}
+    >
+      <div className="relative aspect-[16/9] w-[38%] max-w-36 shrink-0 overflow-hidden rounded-lg bg-th-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
+        <FleetMobilePhoto vehicle={vehicle} compact />
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
+        <h3 className="min-w-0 truncate text-sm font-semibold text-th-ink">{vehicle.brand} {vehicle.model}</h3>
+        {/* Kilométrage discret sous le nom + plaque (jamais rognée). */}
+        <p className="flex min-w-0 items-center gap-2">
+          <span className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} km</span>
+          <span className={cn(PLATE_CHIP_CLASS, "shrink-0")}>{vehicle.plate}</span>
+        </p>
+        {/* UNE ligne de specs : carburant · boîte · places. */}
+        <p className="h-meta truncate">
+          <FleetSpecsLine vehicle={vehicle} />
+        </p>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <FleetStatusBadge status={vehicle.status} className="shrink-0" />
+          <FleetMobilePrice vehicle={vehicle} />
+        </div>
+      </div>
+    </button>
+  );
+}
+
+/** Vue CARTES — photo 16/9 pleine largeur, informations en dessous. */
+function FleetVehicleMobileCard({ vehicle, onClick }: { vehicle: Vehicle; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
+      className={cn(
+        "group flex w-full flex-col overflow-hidden rounded-xl border bg-th-surface text-left shadow-sm dark:shadow-none transition-colors hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50",
+        STATUS_BORDER_CLASS[vehicle.status] ?? "border-th-line dark:border-th-line",
+      )}
+    >
+      {/* Photo en 16/9 (le 16/10 reste la recette desktop). */}
+      <div className="relative aspect-[16/9] overflow-hidden bg-th-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
+        <FleetMobilePhoto vehicle={vehicle} />
+        <div className="absolute left-3 top-3">
+          <FleetStatusBadge status={vehicle.status} className="backdrop-blur-md" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-1 p-3">
+        {/* Nom + plaque : la rangée passe à la ligne si la place manque. */}
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+          <h3 className="h-data-1 min-w-0 break-words">{vehicle.brand} {vehicle.model}</h3>
+          <span className={PLATE_CHIP_CLASS}>{vehicle.plate}</span>
+        </div>
+        {/* Kilométrage discret sous le nom. */}
+        <p className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} km</p>
+        {/* UNE ligne de specs : carburant · boîte · places. */}
+        <p className="h-meta truncate">
+          <FleetSpecsLine vehicle={vehicle} />
+        </p>
+        <div className="mt-1 border-t border-th-line pt-2">
+          <FleetMobilePrice vehicle={vehicle} />
+        </div>
+      </div>
+    </button>
   );
 }
 

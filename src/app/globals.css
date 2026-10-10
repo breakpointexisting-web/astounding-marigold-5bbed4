@@ -2547,7 +2547,7 @@
     background: color-mix(in srgb, var(--ink) 22%, transparent);
   }
   [data-slot="select-item"] {
-    min-height: 2.75rem; /* 44 px */
+    min-height: 3rem; /* 48 px */
   }
   [data-slot="select-trigger"] {
     height: 3rem;
@@ -2621,7 +2621,7 @@
     background: color-mix(in srgb, var(--ink) 22%, transparent);
   }
   [data-slot="dropdown-menu-item"] {
-    min-height: 2.75rem;
+    min-height: 3rem;
   }
 
   /* La cloche est une feuille indépendante sur téléphone. Le positionnement
@@ -2665,13 +2665,14 @@
     font-size: 1rem;
   }
 
-  /* --- Cibles tactiles ≥ 44 px --- */
+  /* --- Cibles tactiles ≥ 48 px (plancher repris sur toute la plage
+         mobile par le bloc « SYSTÈME MOBILE MATERIAL / APPLE ») --- */
   [data-slot="button"]:not([data-size="icon"]):not([data-compact="true"]) {
-    min-height: 2.75rem;
+    min-height: 3rem;
   }
   [data-slot="button"][data-size="icon"] {
-    height: 2.75rem;
-    width: 2.75rem;
+    height: 3rem;
+    width: 3rem;
   }
 
   /* Aucun défilement horizontal, même à 360 px */
@@ -3240,4 +3241,503 @@ html.dark {
 .dark [data-slot="card"],
 .dark [data-slot="table-container"] {
   box-shadow: none;
+}
+/* ============================================================
+   SYSTÈME MOBILE MATERIAL / APPLE — < 1024 px
+   ============================================================
+   Portée : TOUTE l'application sur téléphone et tablette étroite
+   (`max-width: 1023.98px`), c'est-à-dire SOUS le point de rupture `lg`
+   (1024 px) qui sépare le mobile du bureau dans cette application. Le
+   rendu BUREAU (≥ 1024 px) est strictement inchangé : aucune règle de ce
+   bloc ne s'y applique.
+
+   Règles de composition (Material Design 3 + Apple HIG) :
+
+   1. ÉCHELLE TYPOGRAPHIQUE UNIQUE — cinq pas, aucun autre :
+        · titre de page ....... 28 / 36 · gras      (.h-title, h1, text-2xl…)
+        · titre de carte ...... 20 / 28 · semi-gras ([data-slot="card-title"], .h-data-1, text-lg…)
+        · texte ............... 16 / 24            (corps, text-sm, text-base, champs)
+        · secondaire .......... 14 / 20            (sous-titres, métadonnées, text-xs…)
+        · petit ............... 12 / 16            (ÉTIQUETTES uniquement : badges,
+                                                    plaques, en-têtes de colonnes,
+                                                    rangée de navigation du bas,
+                                                    références mono, libellés de section)
+      Le palier « petit » n'est JAMAIS du texte de lecture : le secondaire
+      ne descend pas sous 14 px (WCAG 2.2 AA mobile, ≥ 13 px exigé).
+
+   2. ESPACEMENTS — uniquement 4, 8, 12, 16, 24 ou 32 px. Les utilitaires
+      de marge, de padding et de gap employés par l'application sont ramenés
+      sur ce pas (voir la table plus bas). Deux familles restent hors barème
+      car ce sont des DÉGAGEMENTS STRUCTURELS, pas des espacements de
+      composition :
+        · les réservations d'encoche et de barre inférieure
+          (`pt-[env(safe-area-inset-top,0px)]`, `pb-[calc(8rem+…)]`) ;
+        · les réservations de place en ligne pour un contrôle positionné
+          (`pl-9`, `pl-10`, `ps-9`, `ps-10` : icône de recherche ; `pr-12`,
+          `pr-14`, `pe-12` : bouton de fermeture des feuilles).
+
+   3. ZONES TACTILES — au moins 48 × 48 px (Material) sur tous les
+      contrôles primaires : boutons, liens, onglets, entrées de menu,
+      options, champs, sélecteurs, pastilles de filtre. Les contrôles
+      volontairement compacts portent `data-compact="true"` et gardent leur
+      taille, la rangée qui les porte assurant le dégagement.
+
+   4. CONTRASTE (WCAG 2.2 AA, 1.4.3) — tout texte atteint 4,5:1 sur le
+      canevas (#F2F5FA) comme sur les cartes (#FFFFFF) : les gris de texte
+      passent à #4B5563 minimum, le texte désactivé remonte de #94A3B8
+      (2,8:1) à #5B6678 (5,3:1), les titres de section du menu latéral
+      passent à #C3CCD9 sur le dégradé marine (9,8:1).
+
+   5. POLICE ARABE DE SECOURS — « Noto Sans Arabic » (fontsource, subset
+      arabe en unicode-range) est déjà chargée par `layout.tsx` et posée en
+      repli de toutes les familles ; elle est en tête dès que la direction
+      est RTL (`dir="rtl"`), sans jamais perdre les chiffres latins.
+   ============================================================ */
+@media (max-width: 1023.98px) {
+
+  /* ------------------------------------------------------------
+     1. ÉCHELLE TYPOGRAPHIQUE UNIQUE — cinq pas, aucun autre
+     ------------------------------------------------------------ */
+  :root {
+    --m-title: 1.75rem;         --m-title-lh: 2.25rem;     /* 28 / 36 */
+    --m-card: 1.25rem;          --m-card-lh: 1.75rem;      /* 20 / 28 */
+    --m-body: 1rem;             --m-body-lh: 1.5rem;       /* 16 / 24 */
+    --m-secondary: 0.875rem;    --m-secondary-lh: 1.25rem; /* 14 / 20 */
+    --m-small: 0.75rem;         --m-small-lh: 1rem;        /* 12 / 16 */
+
+    /* L'échelle historique (--fs-*) est RAMENÉE sur ces cinq pas : aucun
+       rôle du design system ne peut plus produire une taille hors échelle
+       sur mobile (les déclarations d'origine restent intactes plus haut,
+       le bureau n'est pas touché). */
+    --fs-2xs: var(--m-small);
+    --fs-xs: var(--m-secondary);
+    --fs-sm: var(--m-secondary);
+    --fs-md: var(--m-body);
+    --fs-base: var(--m-body);
+    --fs-lg: var(--m-body);
+    --fs-xl: var(--m-card);
+    --fs-2xl: var(--m-card);
+    --fs-3xl: var(--m-title);
+    --fs-4xl: var(--m-title);
+    --fs-subtitle: var(--m-secondary);
+    --fs-meta: var(--m-secondary);
+  }
+  .dark {
+    /* Le sombre conservait 13 px (sous-titre) et 12 px (métadonnée) : sur
+       mobile il suit la même échelle, 14 px minimum pour du texte utile. */
+    --fs-subtitle: var(--m-secondary);
+    --fs-meta: var(--m-secondary);
+  }
+
+  /* Rôles typographiques — un rôle = un pas. Aucune taille ad hoc. */
+  .h-title {
+    font-size: var(--m-title);
+    line-height: var(--m-title-lh);
+    font-weight: 700;               /* gras (le 800 desktop reste hors mobile) */
+  }
+  [data-slot="card-title"],
+  .h-data-1 {
+    font-size: var(--m-card);
+    line-height: var(--m-card-lh);
+    font-weight: 600;               /* semi-gras */
+  }
+  .h-amount-xl,
+  .h-amount-lg { font-size: var(--m-card); line-height: var(--m-card-lh); }
+  .h-data-2,
+  .h-amount-md { font-size: var(--m-body); line-height: var(--m-body-lh); }
+  .h-subtitle,
+  .h-meta,
+  .h-amount-sm { font-size: var(--m-secondary); line-height: var(--m-secondary-lh); }
+  [data-slot="card-description"] { font-size: var(--m-secondary); line-height: var(--m-secondary-lh); }
+  [data-slot="label"] { font-size: var(--m-secondary); line-height: var(--m-secondary-lh); }
+
+  /* Corps de texte par défaut : 16 / 24 (déjà la racine du navigateur, la
+     règle est posée explicitement pour que rien ne la fasse dériver). */
+  body { font-size: var(--m-body); line-height: var(--m-body-lh); }
+
+  /* --- Utilitaires de taille employés par l'application ---------------
+     Les utilitaires sont ramenés sur les cinq pas : plus aucune taille
+     hors échelle ne peut être rendue par une classe de l'application.
+     Le pas « petit » (12 px) est ensuite réservé aux étiquettes
+     fonctionnelles — il n'est jamais du texte de lecture. */
+  /* titre de page · 28 / 36 · gras */
+.lg\:text-2xl,
+.lg\:text-\[26px\],
+.lg\:text-\[34px\],
+.md\:text-3xl,
+.md\:text-5xl,
+.text-2xl,
+.text-3xl,
+.text-4xl,
+.text-5xl,
+.text-\[26px\],
+.text-\[28px\] {
+    font-size: var(--m-title);
+    line-height: var(--m-title-lh);
+  }
+
+  /* titre de carte · 20 / 28 · semi-gras */
+.text-\[20px\],
+.text-lg,
+.text-xl {
+    font-size: var(--m-card);
+    line-height: var(--m-card-lh);
+  }
+
+  /* texte · 16 / 24 */
+.dark\:text-sm,
+.lg\:text-sm,
+.md\:text-base,
+.text-\[14px\],
+.text-\[15px\],
+.text-\[16px\],
+.text-base,
+.text-sm {
+    font-size: var(--m-body);
+    line-height: var(--m-body-lh);
+  }
+
+  /* secondaire · 14 / 20 */
+.sm\:text-\[10px\],
+.sm\:text-xs,
+.text-\[0\.6875rem\],
+.text-\[0\.75rem\],
+.text-\[0\.8rem\],
+.text-\[10\.5px\],
+.text-\[10px\],
+.text-\[11px\],
+.text-\[12px\],
+.text-\[13px\],
+.text-\[9px\],
+.text-xs {
+    font-size: var(--m-secondary);
+    line-height: var(--m-secondary-lh);
+  }
+
+  /* petit · 12 / 16 (étiquettes fonctionnelles) — réservé aux ÉTIQUETTES
+     fonctionnelles : badges, plaques, en-têtes de colonnes, rangée de
+     navigation du bas, références mono, libellés de section. Jamais du
+     texte de lecture (le secondaire est à 14 px). */
+.h-eyebrow,
+.h-ref,
+.h-badge,
+.drawer-label,
+[data-slot="badge"],
+.status-chip,
+.plate-chip,
+.bottom-nav-label,
+[data-slot="table-head"] {
+    font-size: var(--m-small);
+    line-height: var(--m-small-lh);
+  }
+  /* Tout utilitaire d'espacement employé par l'application (marges, paddings,
+     gaps) est ramené sur le pas autorisé le plus proche — égalité arrondie
+     vers le haut, pour ne jamais réduire une cible tactile. Les valeurs
+     arbitraires de dégagement (encoches, barre du bas) sont hors échelle. */
+
+  /* → -16px */
+  .-ms-\[19px\] {
+    margin-inline-start: -16px;
+  }
+
+  /* → 4px */
+  .gap-0\.5 {
+    gap: 4px;
+  }
+  .gap-y-0\.5 {
+    row-gap: 4px;
+  }
+  .lg\:py-px {
+    padding-block: 4px;
+  }
+  .mt-0\.5 {
+    margin-block-start: 4px;
+  }
+  .mt-px {
+    margin-block-start: 4px;
+  }
+  .mx-0\.5 {
+    margin-inline: 4px;
+  }
+  .my-0\.5 {
+    margin-block: 4px;
+  }
+  .p-0\.5 {
+    padding: 4px;
+  }
+  .p-px {
+    padding: 4px;
+  }
+  .pb-0\.5 {
+    padding-block-end: 4px;
+  }
+  .pt-0\.5 {
+    padding-block-start: 4px;
+  }
+  .px-0\.5 {
+    padding-inline: 4px;
+  }
+  .py-0\.5 {
+    padding-block: 4px;
+  }
+  .space-y-0\.5 > :not(:last-child) {
+    margin-block-start: 4px;
+  }
+
+  /* → 8px */
+  .gap-1\.5 {
+    gap: 8px;
+  }
+  .gap-x-1\.5 {
+    column-gap: 8px;
+  }
+  .gap-y-1\.5 {
+    row-gap: 8px;
+  }
+  .mb-1\.5 {
+    margin-block-end: 8px;
+  }
+  .md\:gap-1\.5 {
+    gap: 8px;
+  }
+  .me-1\.5 {
+    margin-inline-end: 8px;
+  }
+  .mr-1\.5 {
+    margin-inline-end: 8px;
+  }
+  .mt-1\.5 {
+    margin-block-start: 8px;
+  }
+  .mx-1\.5 {
+    margin-inline: 8px;
+  }
+  .p-1\.5 {
+    padding: 8px;
+  }
+  .pt-1\.5 {
+    padding-block-start: 8px;
+  }
+  .px-1\.5 {
+    padding-inline: 8px;
+  }
+  .py-1\.5 {
+    padding-block: 8px;
+  }
+  .sm\:py-1\.5 {
+    padding-block: 8px;
+  }
+  .space-y-1\.5 > :not(:last-child) {
+    margin-block-start: 8px;
+  }
+
+  /* → 12px */
+  .gap-2\.5 {
+    gap: 12px;
+  }
+  .mb-2\.5 {
+    margin-block-end: 12px;
+  }
+  .p-2\.5 {
+    padding: 12px;
+  }
+  .pb-2\.5 {
+    padding-block-end: 12px;
+  }
+  .pr-2\.5 {
+    padding-inline-end: 12px;
+  }
+  .pt-2\.5 {
+    padding-block-start: 12px;
+  }
+  .px-2\.5 {
+    padding-inline: 12px;
+  }
+  .py-2\.5 {
+    padding-block: 12px;
+  }
+  .sm\:gap-2\.5 {
+    gap: 12px;
+  }
+  .sm\:pl-2\.5 {
+    padding-inline-start: 12px;
+  }
+  .sm\:pr-2\.5 {
+    padding-inline-end: 12px;
+  }
+  .sm\:px-2\.5 {
+    padding-inline: 12px;
+  }
+
+  /* → 16px */
+  .mx-3\.5 {
+    margin-inline: 16px;
+  }
+  .p-3\.5 {
+    padding: 16px;
+  }
+  .px-3\.5 {
+    padding-inline: 16px;
+  }
+  .py-3\.5 {
+    padding-block: 16px;
+  }
+
+  /* → 24px */
+  .gap-5 {
+    gap: 24px;
+  }
+  .gap-x-5 {
+    column-gap: 24px;
+  }
+  .lg\:p-5 {
+    padding: 24px;
+  }
+  .mt-5 {
+    margin-block-start: 24px;
+  }
+  .p-5 {
+    padding: 24px;
+  }
+  .pb-5 {
+    padding-block-end: 24px;
+  }
+  .px-5 {
+    padding-inline: 24px;
+  }
+  .py-5 {
+    padding-block: 24px;
+  }
+  .sm\:px-5 {
+    padding-inline: 24px;
+  }
+  .space-y-5 > :not(:last-child) {
+    margin-block-start: 24px;
+  }
+
+  /* → 32px */
+  .md\:p-10 {
+    padding: 32px;
+  }
+  .p-12 {
+    padding: 32px;
+  }
+  .pt-9 {
+    padding-block-start: 32px;
+  }
+  .py-10 {
+    padding-block: 32px;
+  }
+  .py-12 {
+    padding-block: 32px;
+  }
+  .py-14 {
+    padding-block: 32px;
+  }
+
+  /* ------------------------------------------------------------
+     3. ZONES TACTILES — 48 × 48 px minimum (Material)
+     ------------------------------------------------------------
+     La garantie couvre les contrôles primaires sur TOUTE la plage mobile.
+     Les contrôles volontairement compacts (pastille de compteur, bouton
+     d'icône d'une ligne dense) portent `data-compact="true"` : ils gardent
+     leur taille visuelle et la rangée qui les porte assure le dégagement.
+     `!important` est assumé : c'est un PLANCHER d'accessibilité, il doit
+     l'emporter sur toute hauteur d'utilité (`h-8`, `size-9`…). */
+  button:not([data-compact="true"]),
+  a[href],
+  summary,
+  [role="button"]:not([data-compact="true"]),
+  [role="menuitem"]:not([data-compact="true"]),
+  [role="option"],
+  [data-slot="button"]:not([data-compact="true"]),
+  [data-slot="select-trigger"],
+  [data-slot="input"],
+  [data-slot="textarea"],
+  [data-slot="select-item"],
+  [data-slot="dropdown-menu-item"],
+  [data-slot="context-menu-item"],
+  [data-slot="menubar-item"] {
+    min-height: 48px !important;
+  }
+  /* Boutons d'icône : carré de 48 px (jamais 40 ni 44). */
+  [data-slot="button"][data-size="icon"]:not([data-compact="true"]),
+  .icon-touch {
+    min-width: 48px !important;
+    min-height: 48px !important;
+  }
+  /* Pistes segmentées (onglets, bascules, barre de menus) : leurs segments
+     sont plus courts que la piste. On grandit la PISTE et les SEGMENTS
+     ensemble — 48 px de cible dans une piste de 56 px (p-1 = 8 px). */
+  :is([data-slot="tabs-list"], [data-slot="toggle-group"], [data-slot="menubar"], [role="tablist"]) {
+    height: auto !important;
+    min-height: 56px !important;
+  }
+  :is([data-slot="tabs-list"], [data-slot="toggle-group"], [data-slot="menubar"], [role="tablist"]) > * {
+    min-height: 48px !important;
+  }
+  /* Interrupteurs et cases : la cible tactile est la RANGÉE qui les porte
+     (48 px), le contrôle lui-même garde sa forme. */
+  label:has(> [data-slot="switch"]),
+  label:has(> [data-slot="checkbox"]),
+  label:has(> [data-slot="radio-group-item"]) { min-height: 48px !important; }
+
+  /* ------------------------------------------------------------
+     4. CONTRASTE — WCAG 2.2 AA (1.4.3, 4,5:1 minimum)
+     ------------------------------------------------------------
+     Les valeurs de base restent dans :root (bureau inchangé) ; ici, les
+     gris de TEXTE du mobile remontent au minimum exigé :
+       · sous-titres et gris secondaires → #4B5563 (7,56:1 sur blanc ·
+         6,91:1 sur le canevas #F2F5FA) ;
+       · texte désactivé → #5B6678 (5,80:1 / 5,31:1) au lieu de #94A3B8
+         (2,84:1, sous le seuil) ;
+       · sombre : --th-faint passe à #98A5BB (7,7:1 sur le canevas sombre
+         et 5,7:1 sur la surface de survol, la plus claire du thème). */
+  :root {
+    --text-faint: #4B5563;
+    --neutral-600: #4B5563;
+    --th-faint: #4B5563;
+    --text-disabled: #5B6678;
+  }
+  .dark {
+    --th-faint: #98A5BB;
+  }
+  /* Titres de section du menu latéral : posés sur le dégradé marine
+     (#0B1F4D → #0A1633), ils passent de #94A3B8 (6,2:1) à #C3CCD9
+     (9,8:1) — la hiérarchie reste discrète, la lisibilité AA est garantie. */
+  .app-sidebar .drawer-label { color: #C3CCD9 !important; }
+  /* Libellés de section hors menu latéral (sur surfaces claires). */
+  .drawer-label { color: var(--text-faint); }
+  /* Séparateurs « · » et étiquettes inline posés en --neutral-400
+     (#C3CCD9, 1,4:1 sur le canevas) : ils repassent sur le gris de texte AA
+     (la pastille, la bordure et l'icône qui utilisent ce neutre ne bougent
+     pas — seul le TEXTE est concerné). */
+  .text-n400 { color: var(--text-faint); }
+
+  /* ------------------------------------------------------------
+     5. POLICE ARABE DE SECOURS — « Noto Sans Arabic »
+     ------------------------------------------------------------
+     Noto Sans Arabic (fontsource, subset arabe en unicode-range) est déjà
+     chargée par `layout.tsx` et posée en repli des piles de base. Sur
+     mobile elle est garantie dans TOUS les contextes :
+       · en direction RTL elle passe en tête — les écrans arabes ne
+         dépendent plus du repli glyphique du navigateur ;
+       · les deux vues à police dédiée (Flotte, Réservations) la gardent
+         en repli explicite après Inter ;
+       · la pile système générique la mentionne en dernier recours. */
+  [dir="rtl"] {
+    font-family: var(--font-arabic), "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .fleet-ui,
+  .reservations-ui {
+    font-family: "Inter Variable", Inter, var(--font-arabic), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  /* Le texte arabe n'est jamais étiré par l'interlettrage latin. */
+  :lang(ar) .h-eyebrow,
+  :lang(ar) .h-ref,
+  :lang(ar) .h-badge,
+  :lang(ar) .drawer-label,
+  [dir="rtl"] :is(.h-eyebrow, .h-ref, .h-badge, .drawer-label) {
+    letter-spacing: normal;
+  }
 }
