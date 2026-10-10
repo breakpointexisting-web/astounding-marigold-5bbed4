@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,16 @@ export function ThemeToggle({ className }: { className?: string }) {
     () => true,
     () => false
   );
+
+  // Garde <meta name="theme-color"> en phase avec le thème choisi à la main
+  // (la balise de viewport suit seulement la préférence système).
+  useEffect(() => {
+    if (!resolvedTheme) return;
+    const color = resolvedTheme === "dark" ? "#0B0F19" : "#FFFFFF";
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute("content", color));
+  }, [resolvedTheme]);
 
   if (!mounted) {
     return (
