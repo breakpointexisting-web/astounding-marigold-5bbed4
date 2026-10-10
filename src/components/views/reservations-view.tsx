@@ -69,6 +69,7 @@ import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declara
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
 import { AppIcon } from "@/components/shared/app-icon";
+import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
 
 interface Reservation {
@@ -586,6 +587,18 @@ function MobileReservationCard({
         className={cn("relative z-10 cursor-pointer rounded-xl border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none transition-transform duration-200", pending && "border-l-4 border-l-[#F59E0B] bg-th-warning-soft", swipeOpen && pending && "-translate-x-28")}
       >
         <CardContent className="p-3.5">
+          <div
+            role="button"
+            tabIndex={0}
+            aria-label={`Ouvrir la réservation ${r.reference}`}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                if (swipeOpen) setSwipeOpen(false); else onOpen();
+              }
+            }}
+            className="rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
           <div className="flex gap-3">
             <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-th-hover">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
@@ -644,10 +657,11 @@ function MobileReservationCard({
               )}
             </div>
           )}
+          </div>
           {pending && (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-th-warning/30 pt-3">
-              <Button type="button" variant="destructive-outline" className="h-10 gap-1.5 rounded-lg" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
-              <Button type="button" className="h-10 gap-1.5 rounded-lg bg-emerald-600 dark:bg-emerald-700 text-white hover:bg-emerald-700" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
+              <Button type="button" variant="destructive-outline" className="h-11 gap-1.5 rounded-lg" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
+              <Button type="button" className="h-11 gap-1.5 rounded-lg bg-emerald-600 dark:bg-emerald-700 text-white hover:bg-emerald-700" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
             </div>
           )}
         </CardContent>
@@ -839,13 +853,13 @@ function PlanningWeekView({
   );
 }
 
-function ReservationEmptyState({ onReset }: { onReset: () => void }) {
+function ReservationEmptyState({ onReset, hasFilters }: { onReset: () => void; hasFilters: boolean }) {
   return (
     <Card className="rounded-xl border-dashed border-th-line bg-th-surface py-12 text-center shadow-sm dark:shadow-none">
       <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-th-hover text-th-muted"><Search className="size-5" /></div>
       <h3 className="mt-4 text-sm font-bold text-th-ink">Aucune réservation trouvée</h3>
       <p className="mx-auto mt-1 max-w-sm text-sm text-th-muted">Modifiez vos filtres ou votre recherche pour afficher les réservations correspondantes.</p>
-      <Button type="button" variant="outline" className="mt-5" onClick={onReset}>Effacer les filtres</Button>
+      {hasFilters && <Button type="button" variant="outline" className="mt-5" onClick={onReset}>Effacer les filtres</Button>}
     </Card>
   );
 }
@@ -872,6 +886,7 @@ export function ReservationsView({
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   useNavigationReady(!loading);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortKey>("recent");
@@ -892,29 +907,27 @@ export function ReservationsView({
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    try {
-      const [reservationsResponse, vehiclesResponse, clientsResponse] = await Promise.all([
-        fetch("/api/reservations?sort=recent"),
-        fetch("/api/vehicles"),
-        fetch("/api/clients"),
-      ]);
-      if (reservationsResponse.ok) {
-        const data = await reservationsResponse.json();
-        setAllReservations(Array.isArray(data) ? data as Reservation[] : []);
-      }
-      if (vehiclesResponse.ok) {
-        const data = await vehiclesResponse.json();
-        setVehicles(Array.isArray(data) ? data : []);
-      }
-      if (clientsResponse.ok) {
-        const data = await clientsResponse.json();
-        setClients(Array.isArray(data) ? data : []);
-      }
-    } catch {
-      // Les vues restent utilisables si une source secondaire est indisponible.
-    } finally {
-      setLoading(false);
+    setLoadError(false);
+    // Les sources secondaires ne doivent pas masquer l'échec (ou le succès)
+    // du chargement principal des réservations.
+    const [reservationsResult, vehiclesResult, clientsResult] = await Promise.allSettled([
+      fetch("/api/reservations?sort=recent").then(async (response) => {
+        if (!response.ok) throw new Error("Réservations indisponibles");
+        const data = await response.json();
+        if (!Array.isArray(data)) throw new Error("Réponse réservations invalide");
+        return data as Reservation[];
+      }),
+      fetch("/api/vehicles").then(async (response) => response.ok ? response.json() : null),
+      fetch("/api/clients").then(async (response) => response.ok ? response.json() : null),
+    ]);
+    if (reservationsResult.status === "fulfilled") {
+      setAllReservations(reservationsResult.value);
+    } else {
+      setLoadError(true);
     }
+    if (vehiclesResult.status === "fulfilled" && Array.isArray(vehiclesResult.value)) setVehicles(vehiclesResult.value);
+    if (clientsResult.status === "fulfilled" && Array.isArray(clientsResult.value)) setClients(clientsResult.value);
+    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -1084,7 +1097,7 @@ export function ReservationsView({
         </Tabs>
         <div className="relative min-w-[9rem] flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-th-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-th-app pl-9 shadow-none placeholder:text-th-muted focus-visible:ring-1 focus-visible:ring-th-line-strong" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher un client, véhicule, référence…" placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-th-app pl-9 shadow-none placeholder:text-th-muted focus-visible:ring-1 focus-visible:ring-th-line-strong" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger className="h-10 w-40 shrink-0 border-th-line/60 bg-th-surface text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
@@ -1102,7 +1115,7 @@ export function ReservationsView({
       <div className="flex gap-2 lg:hidden">
         <div className="relative min-w-0 flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-th-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher une réservation…" className="h-11 rounded-xl border-th-line/60 bg-th-surface pl-9 shadow-sm dark:shadow-none placeholder:text-th-muted" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation…" placeholder="Rechercher une réservation…" className="h-11 rounded-xl border-th-line/60 bg-th-surface pl-9 shadow-sm dark:shadow-none placeholder:text-th-muted" />
         </div>
         <Button type="button" variant="outline" size="icon" aria-label="Ouvrir les filtres" onClick={() => setFiltersOpen(true)} className="size-11 shrink-0 rounded-xl border-th-line/60 bg-th-surface shadow-sm dark:shadow-none"><SlidersHorizontal className="size-4" /><span className="sr-only">Filtres</span></Button>
       </div>
@@ -1113,13 +1126,30 @@ export function ReservationsView({
         ))}
       </div>
 
-      {loading ? (
+      {loadError && allReservations.length > 0 && (
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-th-line bg-th-surface px-4 py-3 text-th-ink">
+          <TypeIcon type="alert" />
+          <span className="min-w-0 flex-1 text-sm">Impossible de charger les réservations. Vérifie ta connexion puis réessaie.</span>
+          <Button type="button" variant="outline" className="h-11" onClick={() => void loadData()}>Réessayer</Button>
+        </div>
+      )}
+
+      {loading && allReservations.length === 0 ? (
         <>
           <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
           <div className="space-y-3 lg:hidden">{Array.from({ length: 4 }).map((_, i) => <Card key={i} className="h-44 animate-pulse rounded-xl bg-th-surface" />)}</div>
         </>
+      ) : loadError && allReservations.length === 0 ? (
+        <div role="alert">
+          <EmptyState
+            icon="alert"
+            title="Impossible de charger les réservations"
+            description="Vérifie ta connexion puis réessaie."
+            action={<Button type="button" className="h-11 bg-th-brand text-white" onClick={() => void loadData()}>Réessayer</Button>}
+          />
+        </div>
       ) : reservations.length === 0 ? (
-        <ReservationEmptyState onReset={clearFilters} />
+        <ReservationEmptyState onReset={clearFilters} hasFilters={statusFilter !== "all" || search.trim().length > 0} />
       ) : (
         <>
           {viewMode === "list" && (
@@ -1913,7 +1943,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="vehicleId">Véhicule *</Label>
               <Select name="vehicleId" value={vehicleId} onValueChange={setVehicleId}>
-                <SelectTrigger><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="vehicleId"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
                 <SelectContent>
                   {vehicles.map((v) => (
                     <SelectItem key={v.id} value={v.id}>
@@ -1926,7 +1956,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="clientId">Client *</Label>
               <Select name="clientId" defaultValue={reservation?.clientId || ""}>
-                <SelectTrigger><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="clientId"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
                 <SelectContent>
                   {clients.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
@@ -1969,7 +1999,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="status">Statut</Label>
               <Select name="status" defaultValue={reservation?.status || "confirmed"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="status"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(RESERVATION_STATUS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v.label}</SelectItem>
@@ -1980,7 +2010,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="paymentStatus">Paiement</Label>
               <Select name="paymentStatus" defaultValue={reservation?.paymentStatus || "unpaid"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="paymentStatus"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(PAYMENT_STATUS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v.label}</SelectItem>
