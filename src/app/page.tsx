@@ -307,7 +307,10 @@ export default function Home() {
         <AppIcon name={icon} size="md" tone={isActive ? "brand" : "neutral"} hoverTone="brand" />
         <span
           className={cn(
-            "max-w-full break-words text-[0.6875rem] leading-tight [overflow-wrap:anywhere]",
+            // `bottom-nav-label` : étiquette fonctionnelle de la rangée du bas
+            // — seul palier « petit » (12/16) autorisé sur mobile, cf. le bloc
+            // « SYSTÈME MOBILE MATERIAL / APPLE » de globals.css.
+            "bottom-nav-label max-w-full break-words text-[0.6875rem] leading-tight [overflow-wrap:anywhere]",
             isActive ? "font-semibold" : "font-medium",
           )}
         >

@@ -471,3 +471,101 @@ sont normalisés par `resolveTone()` vers l'un des six tons ci-dessus.
 Un même concept ne doit avoir qu'une seule entrée : si « réparation » et
 « maintenance » partagent la clé à molette, les deux pointent sur
 `maintenance`.
+
+---
+
+## Système MOBILE Material / Apple — `< 1024 px`
+
+> **Portée** : téléphone et tablette étroite uniquement. Tout le bloc vit dans
+> `@media (max-width: 1023.98px)` à la fin de `src/app/globals.css` — **le
+> rendu bureau (≥ 1024 px) est strictement inchangé**. Vérifié par
+> `tests/mobile-design-system.test.ts`.
+
+### 1. Échelle typographique unique — cinq pas, aucun autre
+
+| Pas | Taille / interligne | Graisse | Rôles |
+|---|---|---|---|
+| Titre de page | **28 / 36** | 700 (gras) | `.h-title`, `h1`, `text-2xl…4xl`, `text-[26px]`, `text-[28px]` |
+| Titre de carte | **20 / 28** | 600 (semi-gras) | `[data-slot="card-title"]`, `.h-data-1`, `text-lg`, `text-xl`, `.h-amount-lg/xl` |
+| Texte | **16 / 24** | héritée | corps, `text-sm`, `text-base`, `text-[14…16px]`, `.h-data-2`, `.h-amount-md`, champs |
+| Secondaire | **14 / 20** | héritée | `.h-subtitle`, `.h-meta`, `.h-amount-sm`, `text-xs`, `text-[9…13px]` |
+| Petit | **12 / 16** | héritée | **étiquettes seulement** : `[data-slot="badge"]`, `.status-chip`, `.h-badge`, `.h-eyebrow`, `.h-ref`, `.drawer-label`, `[data-slot="table-head"]`, `.bottom-nav-label` |
+
+- Le palier **petit (12 px) n'est jamais du texte de lecture** : la règle CSS
+  liste les sélecteurs autorisés, et le test échoue si un autre sélecteur y
+  entre. Le secondaire ne descend donc jamais sous 14 px (exigence ≥ 13 px).
+- Les jetons historiques `--fs-*` sont ramenés sur ces cinq pas
+  (`--fs-meta` / `--fs-subtitle` compris, thème sombre inclus) : aucune vue ne
+  peut produire une taille hors échelle par accident.
+- Les utilitaires `text-*` employés dans `src/` sont réécrits un par un
+  (variantes `sm:` / `md:` / `max-lg:` / `dark:` incluses) — le test vérifie la
+  couverture exhaustive à partir des sources.
+
+### 2. Espacements — uniquement 4, 8, 12, 16, 24, 32 px
+
+Chaque utilitaire de **marge, padding et gap** utilisé par l'application est
+ramené sur le pas autorisé le plus proche (égalité arrondie vers le haut pour
+ne jamais réduire une cible). Exemples : `mt-0.5` 2→4, `gap-1.5` 6→8, `p-2.5`
+10→12, `py-3.5` 14→16, `p-5` 20→24, `pt-9` 36→32, `py-12` 48→32.
+
+Deux familles restent **hors barème**, car ce sont des dégagements structurels
+(et non des espacements de composition) :
+
+| Exception | Rôle |
+|---|---|
+| `pt-[env(safe-area-inset-top,0px)]`, `pb-[calc(8rem+env(safe-area-inset-bottom,0px))]` | encoche et dégagement de la barre de navigation inférieure |
+| `pl-9`, `pl-10`, `ps-9`, `ps-10` | place de l'icône de recherche dans un champ |
+| `pr-12`, `pr-14`, `pe-12` | place du bouton de fermeture d'une feuille |
+
+### 3. Zones tactiles ≥ 48 px
+
+- Boutons, liens, onglets, entrées de menu, options, champs, sélecteurs :
+  `min-height: 48px` (plancher d'accessibilité, `!important` assumé).
+- Boutons d'icône : carré 48 × 48 px (`.icon-touch` compris).
+- Pistes segmentées (onglets, bascules) : la piste passe à 56 px pour que les
+  segments gardent 48 px (padding 4 px).
+- Un contrôle volontairement compact peut porter `data-compact="true"` : il
+  conserve sa taille et c'est la rangée qui assure le dégagement.
+- Les cases et interrupteurs gardent leur forme ; c'est leur **rangée**
+  (`label` porteur, 48 px) qui devient la cible.
+
+### 4. Contraste WCAG 2.2 AA (mobile)
+
+| Rôle (thème clair) | Valeur mobile | Contraste |
+|---|---|---|
+| Gris de texte (faint) | `#4B5563` (au lieu de `#5B6678`) | 7,56:1 sur blanc · 6,91:1 sur le canevas |
+| Sous-titres / métadonnées | `#475569` (inchangé) | 7,58:1 · 6,93:1 |
+| Texte désactivé | `#5B6678` (au lieu de `#94A3B8`, 2,84:1) | 5,80:1 · 5,31:1 |
+| Titres de section du menu latéral | `#C3CCD9` sur le dégradé marine (au lieu de `#94A3B8`) | 9,8:1 · 10,7:1 |
+| Thème sombre — `--th-faint` | `#98A5BB` | 7,7:1 canevas · 5,7:1 sur la surface de survol |
+| Séparateurs `.text-n400` | `#4B5563` (au lieu de `#C3CCD9`, 1,4:1) | 6,9:1 canevas · 7,6:1 sur blanc |
+
+Les couples texte/fond sont vérifiés **numériquement** par le test (≥ 4,5:1).
+
+### 5. Police arabe de secours
+
+`@fontsource-variable/noto-sans-arabic` est chargée dans `src/app/layout.tsx`
+(subset arabe en `unicode-range`) et `--font-arabic` vaut
+`"Noto Sans Arabic Variable"`. Sur mobile, la police est garantie dans **tous**
+les contextes :
+
+- les piles de base (`--font-sans`, `--font-mono`) la portent en repli ;
+- `.fleet-ui` et `.reservations-ui` (Inter) la reçoivent en repli explicite ;
+- en direction RTL (`[dir="rtl"]`, posé par `src/lib/i18n.tsx`), elle passe en
+  tête de pile ;
+- l'interlettrage latin est neutralisé sur les étiquettes arabes.
+
+### 6. Flotte mobile — carte allégée (défaut : liste)
+
+| Vue | Contenu |
+|---|---|
+| **Liste** (défaut) | miniature 16/9 à gauche, informations à droite |
+| **Cartes** | photo 16/9 pleine largeur, informations dessous |
+
+Dans les deux vues : badge de statut, nom, plaque, **kilométrage en texte
+discret** sous le nom, **une seule ligne de specs** (carburant · boîte ·
+places) et **prix / jour HT**. La barre de kilométrage et la ligne « portes »
+sont supprimées côté mobile ; la carte bureau (`aspect-[16/10]`, barre de
+kilométrage, actions rapides) reste **intacte**. La bascule liste/cartes est un
+groupe de deux boutons (`aria-pressed`), mobile uniquement, et ne touche à
+aucune logique (mêmes données, mêmes gestionnaires).
