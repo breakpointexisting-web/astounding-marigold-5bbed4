@@ -17,7 +17,6 @@ import {
   Eye,
   FileText,
   Fuel,
-  Gauge,
   LayoutGrid,
   List,
   MoreHorizontal,
@@ -67,7 +66,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader } from "@/components/shared/app-header";
-import { Amount } from "@/components/shared/semantic-colors";
+import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import {
   DropdownMenu,
@@ -140,6 +139,22 @@ function getStatusPresentation(status: string) {
     active: "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-[#57534E] dark:bg-[#44403C] dark:text-white dark:ring-0",
   };
 }
+
+/**
+ * Bordure de carte selon le statut — 1 px (le filet `border` de Card) :
+ * on met en évidence les EXCEPTIONS (loué, maintenance, indisponible),
+ * l'état normal reste neutre (border-line). Le `!` suit le motif existant
+ * de l'app : la règle non layerée « [data-slot="card"] » de globals.css
+ * force sinon var(--th-line) sur TOUTE carte, et écraserait la teinte.
+ * Loué / Réservé = type-vehicle (bleu) · Maintenance = warning (ambre) ·
+ * Hors service = danger (rouge).
+ */
+const STATUS_BORDER_CLASS: Record<string, string> = {
+  rented: "!border-type-vehicle-fg dark:!border-type-vehicle-fg",
+  reserved: "!border-type-vehicle-fg dark:!border-type-vehicle-fg",
+  maintenance: "!border-th-warning dark:!border-th-warning",
+  out_of_service: "!border-th-danger dark:!border-th-danger",
+};
 
 /**
  * Pastille de plaque — police principale (jamais mono), chiffres tabulaires.
@@ -452,8 +467,12 @@ export function FleetManagementView({
       {/* KPI mobiles : filtres instantanés, puis recherche collée SOUS la
           barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30).
           Le trait pleine largeur sous la recherche est supprimé ; le bandeau
-          reprend le fond de page #F6F8FB (verre) pour fondre avec le reste. */}
-      <div className="sticky top-[var(--app-header-h)] z-20 -mx-4 space-y-3 bg-th-app px-4 pb-3 pt-2 lg:hidden">
+          reprend le fond de page #F2F5FA (bg-th-app) pour fondre avec le
+          reste. Le -mb-3 compense le pb-3 du bandeau : sans filtre actif,
+          le vide entre la recherche et la première carte tombe à 16 px
+          (le gap-4 de PageShell), tout en gardant un tampon de défilement
+          quand le bandeau est collé. */}
+      <div className={cn("sticky top-[var(--app-header-h)] z-20 -mx-4 space-y-3 bg-th-app px-4 pb-3 pt-2 lg:hidden", !hasActiveFilterOrSearch && "-mb-3")}>
         <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
           {statCards.map((stat) => {
             const active = statusFilter === stat.key;
@@ -532,8 +551,10 @@ export function FleetManagementView({
         </Button>
       </div>
 
-      <div className="flex items-center justify-between gap-3 px-0.5 text-xs text-th-muted">
-        {/* Mobile : masqué quand aucun filtre ni recherche n'est actif. */}
+      <div className={cn("flex items-center justify-between gap-3 px-0.5 text-xs text-th-muted", !hasActiveFilterOrSearch && "hidden lg:flex")}>
+        {/* Mobile : toute la ligne est masquée quand aucun filtre ni
+            recherche n'est actif — sinon elle ajoute un vide fantôme entre
+            la recherche et la première carte. */}
         <p aria-live="polite" className={cn(!hasActiveFilterOrSearch && "hidden lg:block")}>
           {loading ? "Chargement de la flotte…" : `${filteredVehicles.length} véhicule${filteredVehicles.length === 1 ? "" : "s"} affiché${filteredVehicles.length === 1 ? "" : "s"}`}
           {!loading && filteredVehicles.length !== vehicles.length && <span> sur {vehicles.length}</span>}
@@ -815,11 +836,26 @@ function FleetVehicleCard({
     { label: `${vehicle.seats} places`, Icon: UsersRound },
     { label: `${vehicle.doors} portes`, Icon: DoorOpen },
   ];
+  /* Ligne d'état — construite UNIQUEMENT à partir des réservations déjà
+     chargées par /api/vehicles (location active : statut + date de fin).
+     Le nom du client n'est pas renvoyé par cette route : on n'ajoute
+     AUCUNE requête, la ligne se limite à « jusqu'au JJ/MM ». */
+  const activeRental = vehicle.reservations?.find((reservation: any) => reservation.endDate);
+  const statusLine =
+    vehicle.status === "rented" && activeRental?.endDate ? (
+      <p className="mt-2 flex min-w-0 items-center gap-2 text-xs font-medium text-th-ink">
+        <TypeIcon type="date" />
+        <span className="min-w-0">jusqu'au {new Intl.DateTimeFormat("fr-MA", { day: "2-digit", month: "2-digit" }).format(new Date(activeRental.endDate))}</span>
+      </p>
+    ) : null;
 
   return (
-    <Card className="group relative gap-0 overflow-hidden rounded-xl border border-th-line/60 bg-th-surface p-0 shadow-sm dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:border-th-line hover:shadow-md dark:hover:shadow-none">
+    <Card className={cn(
+      "group relative gap-0 overflow-hidden rounded-xl border bg-th-surface p-0 shadow-sm dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:border-th-line hover:shadow-md dark:hover:shadow-none",
+      STATUS_BORDER_CLASS[vehicle.status] ?? "border-th-line dark:border-th-line",
+    )}>
       <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50">
-        <div className="relative aspect-[16/9] overflow-hidden bg-th-hover lg:aspect-[16/10]">
+        <div className="relative aspect-[16/10] overflow-hidden bg-th-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
           <VehicleImage
             vehicle={vehicle}
             alt={`${vehicle.brand} ${vehicle.model}`}
@@ -831,27 +867,35 @@ function FleetVehicleCard({
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
         <div className="p-4">
-          <div className="flex min-w-0 items-center justify-between gap-2">
-            <h3 className="min-w-0 truncate text-[16px] font-bold leading-5 tracking-tight text-th-ink">{vehicle.brand} {vehicle.model}</h3>
-            <span className={cn(PLATE_CHIP_CLASS, "max-w-[44%] shrink-0 truncate")}>{vehicle.plate}</span>
+          {/* Titre + plaque : la rangée passe à la ligne quand l'espace manque
+              (zoom 200 %) — la plaque n'est jamais rognée. */}
+          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <h3 className="min-w-0 text-[16px] font-bold leading-5 tracking-tight text-th-ink">{vehicle.brand} {vehicle.model}</h3>
+            <span className={PLATE_CHIP_CLASS}>{vehicle.plate}</span>
           </div>
-          <p className="mt-1 truncate text-[13px] font-normal text-th-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
-          <div className="mt-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-[11px] font-medium scrollbar-hide lg:grid lg:grid-cols-2 lg:gap-x-2 lg:gap-y-2 lg:overflow-visible">
+          <p className="mt-1 text-[13px] font-normal text-th-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
+          {statusLine}
+          {/* Spécifications : pastilles type-doc en flex-wrap — elles passent
+              à la ligne au lieu d'être coupées (« 4 portes » tronqué). */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px] font-medium lg:grid lg:grid-cols-2 lg:gap-x-2 lg:gap-y-2">
             {specs.map(({ label, Icon }) => (
-              <div key={label} className="flex shrink-0 items-center gap-1.5 rounded-lg bg-type-doc-bg px-2 py-1 text-type-doc-fg">
+              <div key={label} className="flex max-w-full items-center gap-1.5 rounded-lg bg-type-doc-bg px-2 py-1 text-type-doc-fg">
                 <Icon className="size-3.5 shrink-0" /><span>{label}</span>
               </div>
             ))}
           </div>
           <div className="mt-3 border-t border-th-line pt-3">
-            <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="flex min-w-0 items-center gap-1.5 text-th-muted"><Gauge className="size-3.5 shrink-0 text-th-muted" /> Kilométrage</span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="flex min-w-0 items-center gap-2 text-xs text-th-muted"><TypeIcon type="vehicle" name="mileage" /> Kilométrage</span>
               <span className="shrink-0 font-semibold tabular-nums text-th-ink">{formatNumber(vehicle.mileage)} km</span>
             </div>
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-th-hover" aria-label={`Kilométrage : ${mileageProgress}% du repère de 100 000 km`}><div className="h-full rounded-full bg-[#94A3B8] dark:bg-[#D6D3D1]" style={{ width: `${mileageProgress}%` }} /></div>
+            <div className="mt-2 h-1 overflow-hidden rounded-full bg-type-vehicle-bg" aria-label={`Kilométrage : ${mileageProgress}% du repère de 100 000 km`}><div className="h-full rounded-full bg-type-vehicle-fg" style={{ width: `${mileageProgress}%` }} /></div>
           </div>
           <div className="mt-3 flex items-end justify-between gap-3 border-t border-th-line pt-3">
-            <div><p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-th-muted">Tarif / jour HT</p><Amount variant="neutral" className="mt-0.5 block text-[20px] leading-none tracking-tight">{formatNumber(effectivePrice(vehicle))} <span className="text-xs font-semibold text-th-muted">MAD</span></Amount></div>
+            <div className="min-w-0">
+              <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-th-muted"><TypeIcon type="money" /> Tarif / jour HT</p>
+              <Amount variant="neutral" className="mt-0.5 block text-[20px] leading-none tracking-tight">{formatNumber(effectivePrice(vehicle))} <span className="text-xs font-semibold text-th-muted">MAD</span></Amount>
+            </div>
             <span className="pb-0.5 text-[11px] font-medium text-th-muted">+ TVA 20%</span>
           </div>
         </div>

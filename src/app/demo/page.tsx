@@ -516,17 +516,19 @@ export default function DemoPage() {
     <div className="min-h-dvh bg-surface-canvas">
       {/* En-tête opaque sur le canevas : ni filet, ni flou — la barre colle au fond. */}
       <header className="sticky top-0 z-30 bg-surface-canvas">
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 px-4 lg:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
+        {/* La rangée tient à 320 px même avec la police système agrandie :
+            elle défile en interne au lieu d'élargir la page. */}
+        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 overflow-x-auto px-4 scrollbar-hide max-lg:[&>*]:shrink-0 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
               <img src="/logo-agence.png" alt="logo" className="h-full w-full object-cover" />
             </div>
-            <div className="leading-tight">
-              <p className="text-sm font-bold">Aperçu de conception</p>
-              <p className="text-[10px] text-muted-foreground">Données de démonstration · hors base de données</p>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-bold">Aperçu de conception</p>
+              <p className="truncate text-[10px] text-muted-foreground">Données de démonstration · hors base de données</p>
             </div>
           </div>
-          <div className="flex flex-1 items-center justify-end gap-2">
+          <div className="flex flex-1 shrink-0 items-center justify-end gap-2">
             {/* Centre de notifications — nouvelles réservations en tête */}
             <NotificationsMenu onNavigate={(t) => setTab(t as TabId)} />
             <ThemeToggle />

@@ -362,6 +362,54 @@ describe("système de couleurs sémantique", () => {
     expect(VEHICLE_STATUS.out_of_service.color).toBe("tone-danger");
   });
 
+  it("bordure de carte Flotte selon le statut — exceptions teintées, état normal neutre", () => {
+    const fleet = readFileSync(
+      resolve(process.cwd(), "src/components/views/fleet-management-view.tsx"),
+      "utf8",
+    );
+    // Loué / Réservé = bleu type-vehicle · Maintenance = ambre ·
+    // Hors service = rouge · Disponible = filet neutre border-line.
+    // Le `!` neutralise la règle non layerée [data-slot="card"] (motif de l'app).
+    expect(fleet).toContain('rented: "!border-type-vehicle-fg dark:!border-type-vehicle-fg"');
+    expect(fleet).toContain('reserved: "!border-type-vehicle-fg dark:!border-type-vehicle-fg"');
+    expect(fleet).toContain('maintenance: "!border-th-warning dark:!border-th-warning"');
+    expect(fleet).toContain('out_of_service: "!border-th-danger dark:!border-th-danger"');
+    // Pastilles de spécifications : flex-wrap (jamais coupées), fond type-doc.
+    expect(fleet).toContain("mt-3 flex flex-wrap items-center gap-2 text-[11px] font-medium lg:grid lg:grid-cols-2");
+    expect(fleet).toContain("bg-type-doc-bg px-2 py-1 text-type-doc-fg");
+    // Kilométrage : icône TypeIcon vehicle, jauge type-vehicle (piste + remplissage).
+    expect(fleet).toContain('<TypeIcon type="vehicle" name="mileage" />');
+    expect(fleet).toContain("rounded-full bg-type-vehicle-bg");
+    expect(fleet).toContain('rounded-full bg-type-vehicle-fg" style={{ width');
+    // Aucun seuil ni alerte de kilométrage ajoutée (pas de tone warning/danger
+    // sur la ligne ou la jauge de kilométrage).
+    const mileageBlock = fleet.split("Kilométrage</span>")[1]?.split("</div>")[0] ?? "";
+    expect(mileageBlock).not.toMatch(/warning|danger/);
+    // Tarif : libellé précédé d'une pastille TypeIcon money, montant Amount neutre.
+    expect(fleet).toContain('<TypeIcon type="money" /> Tarif / jour HT</p>');
+    expect(fleet).toContain('<Amount variant="neutral" className="mt-0.5 block text-[20px]');
+    // Photo mobile en 16/10 (gain de hauteur), ring discret en sombre.
+    expect(fleet).toContain('aspect-[16/10] overflow-hidden bg-th-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10');
+    // Ligne d'état : uniquement à partir des réservations déjà chargées —
+    // aucun fetch de réservations ajouté à la vue Flotte.
+    expect(fleet).toContain("jusqu'au");
+    expect(fleet).not.toContain('fetch("/api/reservations');
+  });
+
+  it("affiche la caution en type-legal et « Payé » en vert seulement si encaissé", () => {
+    const reservations = readFileSync(
+      resolve(process.cwd(), "src/components/views/reservations-view.tsx"),
+      "utf8",
+    );
+    // Caution retenue (pas encaissée) : cyan type-legal, jamais le vert money.
+    expect(reservations).toContain('bg-type-legal-bg px-1.5 py-1');
+    expect(reservations).toContain('text-type-legal-fg">Caution</p>');
+    expect(reservations).toContain('h-meta text-type-legal-fg">Caution</span>');
+    expect(reservations).not.toMatch(/type-money-fg">Caution/);
+    // Payé : vert (positive) uniquement si le montant est > 0, sinon neutral.
+    expect(reservations).toContain('variant={r.paidAmount > 0 ? "positive" : "neutral"}');
+  });
+
   it("applique la même sémantique aux réservations et aux maintenances", () => {
     expect(RESERVATION_STATUS.confirmed.color).toBe("tone-success");
     expect(RESERVATION_STATUS.pending.color).toBe("tone-warning");

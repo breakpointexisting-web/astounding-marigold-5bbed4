@@ -78,8 +78,12 @@ const HEADER_TOKENS = {
       aucun décalage à l'apparition du filet), #E5EAF2 une fois défilée. */
   barBorderRest: "border-transparent",
   barBorderScrolled: "border-th-line dark:border-th-line",
-  /** Boutons de la barre : 44 px, icônes #0F172A. */
-  barButton: "flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
+  /** Boutons de la barre : 44 px, icônes #0F172A. Le plafond en pixels
+      (max-h/max-w 44 px, mobile uniquement) garde la barre tenant sur
+      320 px quand la taille de police système est agrandie (les rem
+      grossissent, pas l'icône) — rendu identique au repos (100 %). */
+  barButton:
+    "flex h-11 w-11 max-lg:max-h-[44px] max-lg:max-w-[44px] shrink-0 items-center justify-center rounded-full",
   /** Titre en fondu dans la barre (mobile uniquement — la barre est lg:hidden). */
   barTitle: "text-th-ink dark:text-th-ink",
   /** Grand titre du bloc (mobile : fond clair · desktop : bannière marine). */
@@ -126,7 +130,7 @@ const HEADER_TOKENS = {
  * exactement les mêmes états (un seul endroit).
  */
 export const HEADER_BAR_CONTROL =
-  "text-th-ink transition-colors hover:bg-th-ink/5 active:bg-th-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text max-lg:dark:text-th-ink dark:lg:text-foreground dark:hover:bg-th-surface/5";
+  "text-th-ink transition-colors hover:bg-th-ink/5 active:bg-th-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text max-lg:dark:text-th-ink dark:lg:text-foreground dark:hover:bg-th-surface/5 max-lg:max-h-[44px] max-lg:max-w-[44px]";
 
 /* ------------------------------------------------------------
    Chrome — la coque (page.tsx) fournit la barre mobile : mêmes
