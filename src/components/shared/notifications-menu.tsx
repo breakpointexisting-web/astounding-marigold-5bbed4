@@ -25,6 +25,7 @@ import {
   type AppIconName,
 } from "@/components/shared/app-icon";
 import { HEADER_BAR_CONTROL } from "@/components/shared/app-header";
+import { LinkAction } from "@/components/shared/semantic-colors";
 
 /* ============================================================
    Centre de notifications (bouton cloche de l'en-tête).
@@ -413,15 +414,15 @@ export function NotificationsMenu({
               ? `Actualisé à ${new Date(generatedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
               : "—"}
           </span>
-          <button
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-th-brand-text transition-colors hover:text-info/80"
+          <LinkAction
+            className="text-[11px]"
             onClick={() => {
               setOpen(false);
               onNavigate?.("reservations");
             }}
           >
-            Voir les réservations <AppIcon name="chevron-right" size="sm" />
-          </button>
+            Voir les réservations
+          </LinkAction>
         </div>
       </PopoverContent>
     </Popover>

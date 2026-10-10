@@ -23,7 +23,8 @@ page du dashboard ne définit sa propre palette.
 > métadonnées et sous-titres passent à `#475569` (AA partout) ; `#5B6678` est
 > réservé aux infos secondaires. Toute valeur stone chaude écrite en dur dans
 > l’interface est un défaut, et le test `tests/color-system.test.ts` échoue
-> dans ce cas. **Le thème sombre reste strictement identique à l’historique.**
+> dans ce cas. Le rendu sombre historique est conservé ; les nouveaux rôles
+> d’information disposent de paires explicites clair/sombre ci-dessous.
 
 ---
 
@@ -172,7 +173,65 @@ canevas `#F2F5FA` et sur son propre fond teinté) :
 | Info | `--info-bg` `#E8F0FE` | `--info-text` `#1D4ED8` | `#C6D9FB` | 6.70 | 6.09 | 5.85 |
 
 Ces quatre familles servent **uniquement aux statuts**. Le bleu de marque n’est
-jamais un statut, et un statut n’est jamais la couleur de marque.
+jamais un statut, et un statut n’est jamais la couleur de marque. Les nouveaux
+rôles `type-*` ci-dessous décrivent le **type d’information**, jamais son état :
+ils ne remplacent donc pas les tons actuels success / warning / danger / info.
+
+### 3.2 Types d’information — clair et sombre
+
+Une même information garde son rôle partout. Chaque paire expose une encre
+`fg` et une teinte `bg`; les valeurs sombres alpha sont compositées sur la
+surface `#121826` (et également vérifiées sur le canevas sombre `#0B0F19`).
+`tests/color-system.test.ts` valide exactement les tokens et les ratios : texte
+≥ 4,5:1, icônes ≥ 3:1.
+
+| Rôle | Clair `fg` sur `bg` | Contraste clair | Sombre `fg` sur `bg` | Contraste sombre* |
+|---|---|---:|---|---:|
+| `type-vehicle` | `#1D4ED8` sur `#E8F0FE` | 5,85:1 | `#7DA8FF` sur `rgba(59,130,246,0.16)` | 6,16:1 |
+| `type-client` | `#6D28D9` sur `#F0EAFE` | 6,06:1 | `#C4B5FD` sur `rgba(139,92,246,0.16)` | 8,06:1 |
+| `type-date` | `#4338CA` sur `#E8EAFD` | 6,63:1 | `#A5B4FC` sur `rgba(99,102,241,0.16)` | 7,49:1 |
+| `type-money` | `#047857` sur `#E3F5EC` | 4,84:1 | `#6EE7B7` sur `rgba(16,185,129,0.15)` | 9,19:1 |
+| `type-tool` | `#92400E` sur `#FEF3C7` | 6,37:1 | `#FCD34D` sur `rgba(245,158,11,0.15)` | 9,51:1 |
+| `type-alert` | `#B91C1C` sur `#FDECEC` | 5,66:1 | `#FCA5A5` sur `rgba(239,68,68,0.15)` | 8,09:1 |
+| `type-legal` | `#0E7490` sur `#E0F4F8` | 4,71:1 | `#67E8F9` sur `rgba(6,182,212,0.15)` | 9,57:1 |
+| `type-doc` | `#475569` sur `#EAEFF7` | 6,56:1 | `#A3AEC2` sur `rgba(255,255,255,0.08)` | 6,38:1 |
+
+*Ratio calculé sur la carte sombre `#121826`; le ratio sur le canevas est aussi
+contrôlé par le test. L’icône reprend le `fg` du rôle et dépasse donc également
+le minimum 3:1.
+
+**Composants partagés** (`src/components/shared/semantic-colors.tsx`) :
+
+- `TypeIcon` : tuile `rounded-lg` de 32 px (36 px dans un en-tête mobile), icône
+  de 18 px, paire `type-*-fg` / `type-*-bg`.
+- `Amount` : `neutral` = `text-ink`, `positive` = `type-money-fg`, `negative` =
+  `type-alert-fg`, `muted` = `text-faint`; chiffres toujours tabulaires.
+- `CountdownPill` : réutilise les couleurs de statut existantes — `success`
+  au-delà de 48 h, `warning` jusqu’à 48 h, `danger` en retard. Il ne détourne
+  pas les couleurs des rôles d’information `type-*`.
+- `LinkAction` : liens d’action en `text-brand-text font-semibold` avec chevron.
+
+**Correspondance page → type** (définie dans `PAGE_INFORMATION_TYPES`) :
+
+| Page | Type |
+|---|---|
+| Dashboard | aucun |
+| Flotte | `vehicle` |
+| Réservations | `date` |
+| Calendrier | `date` |
+| Clients | `client` |
+| Liste noire | `alert` |
+| Factures | `money` |
+| Maintenance | `tool` |
+| Sinistres | `alert` |
+| Infractions | `legal` |
+| Déclarations préalables (Tasrih) | `legal` |
+| Paramètres | `doc` |
+| Audit | `doc` |
+
+La tuile d’en-tête mobile est activée uniquement pour Dashboard, Réservations et
+Flotte pendant le pilote (Dashboard reste sans tuile) ; les autres associations
+sont consignées pour rester stables lors d’une application ultérieure.
 
 | Rôle | Token texte (clair) | Aplat vif (clair) | Signification stable |
 |---|---:|---:|---|
@@ -189,7 +248,7 @@ sémantique) : fond `#E8ECF3`, texte `#334155`, `font-semibold` — tokens
 `--th-plate-bg` / `--th-plate-text` (8,7:1). Le thème sombre conserve sa
 pastille teintée à l’encre.
 
-### 3.2 Chips, onglets et segmented control
+### 3.3 Chips, onglets et segmented control
 
 - **Chips** : inactive = `bg-surface border-line text-ink` ; active =
   `--th-chip-active-bg` `#E8F0FE` / `--th-chip-active-text` `#1D4ED8` avec
@@ -302,10 +361,14 @@ jamais son poids ni sa taille.
 - **Libellés de colonnes** : posés en `--neutral-500` (repère discret). Sous
   `prefers-contrast: more` (et en contrastes forcés), ils repassent
   automatiquement au palier AA `--text-subtitle`.
-- **Mobile** : la barre basse, les drawers et les feuilles utilisent les mêmes
-  tokens `card`, `background`, `border` et `input`; le canevas ne change pas
-  selon la largeur de l’écran. **En-tête mobile** : barre + bloc titre sur
-  `bg-th-surface`, filet bas `--th-line`.
+- **Mobile** : la barre basse utilise une surface opaque `bg-th-surface` et
+  `border-t border-th-line` afin que le contenu qui défile ne transparaisse pas.
+  Drawers et feuilles utilisent les mêmes tokens `card`, `background`, `border`
+  et `input`; le canevas ne change pas selon la largeur de l’écran.
+  **En-tête mobile** : barre + bloc titre sur `bg-th-surface`, un seul filet bas
+  `--th-line`; les chips et la recherche restent sur le canevas sans séparateur
+  pleine largeur supplémentaire. Une tuile `TypeIcon` de 36 px à gauche du titre
+  est réservée aux pages pilotes Réservations et Flotte (pas au Dashboard).
 
 ---
 
@@ -318,6 +381,7 @@ jamais son poids ni sa taille.
 | `src/lib/format.ts` | mapping unique des échéances via `urgencyClass()` |
 | `src/components/shared/badges.tsx` | badges réutilisables de statut et de maintenance |
 | `src/components/shared/icon-tile.tsx` | tuiles et indicateurs sémantiques |
+| `src/components/shared/semantic-colors.tsx` | `TypeIcon`, `Amount`, `CountdownPill`, `LinkAction` et mapping page → type |
 | `src/components/ui/button.tsx` | variantes marque, neutre et destructive |
 | `src/components/ui/card.tsx` | recette carte (surface + filet + ombre légère) |
 | `src/components/ui/tabs.tsx` | piste `bg-hover` + onglet actif `bg-surface` |
@@ -372,8 +436,9 @@ conserver des valeurs propres :
 - **Trait** : `1.75` pour toutes les icônes, sans exception.
 - **Peinture** : toujours `currentColor` ; la couleur vient de `--ai-fg`
   (posée en ligne par `toneStyle()`), jamais d'une classe `text-*`.
-- **Tailles** : `sm` 16 · `md` 20 · `lg` 24 · `xl` 32. Aucun autre diamètre.
-- **Pastilles** : `sm` 36 · `md` 38 · `lg` 40 px.
+- **Tailles AppIcon** : `sm` 16 · `md` 20 · `lg` 24 · `xl` 32. Le composant
+  `TypeIcon` applique un pictogramme de 18 px, toujours dans une tuile de 32/36 px.
+- **Pastilles AppIconPill** : `sm` 36 · `md` 38 · `lg` 40 px.
 - **Accessibilité** : `aria-hidden` par défaut ; ajouter `label` rend l'icône
   annoncée (`role="img"`). Zone tactile ≥ 40 px sur mobile
   (`Button size="icon"` → `size-10 sm:size-9`, utilitaire `.icon-touch`).

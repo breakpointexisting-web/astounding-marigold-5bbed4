@@ -14,6 +14,14 @@ import { ReservationStatusBadge } from "@/components/shared/badges";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import {
+  Amount,
+  CountdownPill,
+  LinkAction,
+  TypeIcon,
+  type CountdownState,
+  type InformationType,
+} from "@/components/shared/semantic-colors";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, AppHeaderStat } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
@@ -72,7 +80,7 @@ function SectionEyebrow({
   description,
   action,
   onAction,
-  actionClassName,
+  informationType,
   tone = "default",
 }: {
   icon: AppIconName;
@@ -80,24 +88,23 @@ function SectionEyebrow({
   description?: string;
   action?: string;
   onAction?: () => void;
-  /** Classes du bouton d'action (ex. style « secondaire encadré »). */
-  actionClassName?: string;
+  informationType?: InformationType;
   tone?: "default" | "info" | "warning" | "amber" | "danger";
 }) {
   const iconTone = tone === "info" || tone === "warning" || tone === "amber" || tone === "danger" ? tone : "neutral";
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <IconTile name={icon} tone={iconTone} />
+        {informationType ? <TypeIcon type={informationType} /> : <IconTile name={icon} tone={iconTone} />}
         <div className="min-w-0">
           <h2 className="h-data-1 truncate">{label}</h2>
           {description && <p className="h-meta mt-0.5 truncate">{description}</p>}
         </div>
       </div>
       {action && (
-        <Button variant="ghost" size="sm" className={cn("shrink-0 gap-1 text-xs", actionClassName)} onClick={onAction}>
-          {action} <AppIcon name="chevron-right" size="sm" />
-        </Button>
+        <LinkAction className="shrink-0" onClick={onAction}>
+          {action}
+        </LinkAction>
       )}
     </div>
   );
@@ -164,11 +171,11 @@ function returnStateOf(endMs: number, nowMs: number): ReturnState {
 /** Grammaire visuelle des trois états de retour (liseré desktop + pastille). */
 const RETURN_STATE_STYLE: Record<
   ReturnState,
-  { rail: string; badge: string; icon: AppIconName; iconColor: string }
+  { rail: string; icon: AppIconName; iconColor: string }
 > = {
-  late: { rail: "lg:border-s-th-danger", badge: "bg-th-danger-soft text-th-danger dark:bg-th-danger-soft dark:text-th-danger", icon: "warning", iconColor: "var(--th-danger)" },
-  today: { rail: "lg:border-s-th-warning", badge: "bg-th-warning-soft text-th-warning dark:bg-th-warning-soft dark:text-th-warning", icon: "clock", iconColor: "var(--th-warning)" },
-  ok: { rail: "lg:border-s-th-success", badge: "bg-th-success-soft text-th-success dark:bg-th-success-soft dark:text-th-success", icon: "success", iconColor: "var(--th-success)" },
+  late: { rail: "lg:border-s-th-danger", icon: "warning", iconColor: "var(--th-danger)" },
+  today: { rail: "lg:border-s-th-warning", icon: "clock", iconColor: "var(--th-warning)" },
+  ok: { rail: "lg:border-s-th-success", icon: "success", iconColor: "var(--th-success)" },
 };
 
 /** Pastille de plaque — police principale (jamais mono), chiffres
@@ -197,6 +204,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
       : diffHours <= 6
         ? `Dans ${diffHours}h`
         : `Dans ${span(diffHours)}`;
+  const countdownState: CountdownState = state === "late" ? "late" : state === "today" ? "soon" : "upcoming";
 
   const clientName = rental.client.companyName || `${rental.client.firstName} ${rental.client.lastName}`;
   const endDate = new Date(rental.endDate);
@@ -257,10 +265,10 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
           n'est gardée qu'en desktop, la couleur porte le statut) ; au-dessus
           de la référence (desktop) au-delà de lg. */}
       <div className="flex shrink-0 items-center lg:flex-col lg:items-end lg:gap-2">
-        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold", style.badge)}>
+        <CountdownPill state={countdownState}>
           <AppIcon name={style.icon} size="sm" style={{ color: style.iconColor }} className="max-lg:hidden" />
           {timeLabel}
-        </span>
+        </CountdownPill>
         <span className="h-ref font-sans max-lg:hidden">{rental.reference}</span>
       </div>
 
@@ -438,7 +446,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         {hasAlerts ? (
           <CardContent className="py-3">
             <div className="flex items-center gap-2.5">
-              <IconTile name="attention" tone="info" />
+              <TypeIcon type="alert" />
               <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
             </div>
             <ul className="-mx-2 mt-3">
@@ -521,7 +529,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         ) : (
           <CardContent className="py-3">
             <div className="flex items-center gap-2.5">
-              <IconTile name="attention" tone="info" />
+              <TypeIcon type="alert" />
               <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
             </div>
             <div className="mt-3 flex items-center gap-2 rounded-xl bg-success/12 px-3 py-2 text-sm text-success">
@@ -544,6 +552,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <SectionEyebrow
             icon="clock"
             label="Retours prévus"
+            informationType="date"
             description="Véhicules en location et temps restant"
             action="Voir tout"
             onAction={() => onNavigate?.("reservations")}
@@ -561,14 +570,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
               ))}
               {plannedReturns.length > 3 && (
                 <div className="max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full gap-1 text-xs text-muted-foreground"
+                  <LinkAction
+                    className="w-full justify-center"
                     onClick={() => onNavigate?.("reservations")}
                   >
-                    Voir tout ({plannedReturns.length}) <AppIcon name="chevron-right" size="sm" />
-                  </Button>
+                    Voir tout ({plannedReturns.length})
+                  </LinkAction>
                 </div>
               )}
             </div>
@@ -588,10 +595,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Impayés</p>
-              <IconTile name="blacklist" tone="danger" />
+              <TypeIcon type="alert" />
             </div>
             <div>
-              <p className={cn("h-amount-lg", kpis.unpaidCount > 0 && "text-destructive")}>{formatMAD(kpis.unpaidTotal)}</p>
+              <Amount variant="negative" className="text-lg leading-6">{formatMAD(kpis.unpaidTotal)}</Amount>
               <p className="h-meta mt-1">{kpis.unpaidCount} réservation(s)</p>
             </div>
           </CardContent>
@@ -600,7 +607,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Disponibles</p>
-              <IconTile name="available" tone="success" />
+              <TypeIcon type="vehicle" />
             </div>
             <div>
               <p className="h-amount-lg">{formatNumber(kpis.availableVehicles)}</p>
@@ -612,10 +619,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Revenus du mois</p>
-              <IconTile name="wallet" tone="success" />
+              <TypeIcon type="money" />
             </div>
             <div>
-              <p className="h-amount-lg">{formatMAD(kpis.revenueThisMonth)}</p>
+              <Amount variant="neutral" className="text-lg leading-6">{formatMAD(kpis.revenueThisMonth)}</Amount>
               <div className="mt-1.5 flex items-center gap-2">
                 <span className={cn("status-chip h-badge", revenueUp ? "tone-success" : "tone-danger")}>
                   {revenueUp ? <AppIcon name="arrow-up-right" size="sm" /> : <AppIcon name="arrow-down-right" size="sm" />}
@@ -630,10 +637,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Paiements</p>
-              <IconTile name="payment" tone="info" />
+              <TypeIcon type="money" />
             </div>
             <div>
-              <p className="h-amount-lg">{formatMAD(kpis.paymentsThisMonth)}</p>
+              <Amount variant="positive" className="text-lg leading-6">{formatMAD(kpis.paymentsThisMonth)}</Amount>
               <p className="h-meta mt-1">Encaissé ce mois</p>
             </div>
           </CardContent>
@@ -656,7 +663,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 7. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
-        <h2 className="h-data-1">Flotte</h2>
+        <div className="flex items-center gap-2.5">
+          <TypeIcon type="vehicle" />
+          <h2 className="h-data-1">Flotte</h2>
+        </div>
         <div className="grid gap-3 lg:grid-cols-3">
           <Card>
             <CardHeader className="pt-3 pb-1">
@@ -688,9 +698,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       {/* ============ 8. REVENUS — évolution ============ */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pt-3 pb-2">
-          <div className="min-w-0">
-            <CardTitle className="h-data-1">Évolution des revenus</CardTitle>
-            <CardDescription className="h-meta">6 derniers mois — HT vs TVA (MAD)</CardDescription>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <TypeIcon type="money" />
+            <div className="min-w-0">
+              <CardTitle className="h-data-1">Évolution des revenus</CardTitle>
+              <CardDescription className="h-meta">6 derniers mois — HT vs TVA (MAD)</CardDescription>
+            </div>
           </div>
           <Badge variant="secondary" className="shrink-0 gap-1">
             <AppIcon name="tax" size="sm" /> TVA 20%
@@ -778,6 +791,7 @@ function NewReservationsCard({
           }
           action={reservations.length > 3 ? "Voir tout" : undefined}
           onAction={() => onNavigate?.("reservations")}
+          informationType="date"
           tone="info"
         />
       </CardHeader>
@@ -837,7 +851,7 @@ function NewReservationsCard({
                   </div>
 
                   <div className="hidden shrink-0 text-right sm:block">
-                    <p className="h-amount-lg">{formatMAD(r.totalTTC)}</p>
+                    <Amount variant="neutral" className="h-amount-lg">{formatMAD(r.totalTTC)}</Amount>
                     <p className="h-ref font-sans mt-0.5">{timeAgoLabel(r.createdAt, now)}</p>
                   </div>
                   <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
@@ -845,14 +859,12 @@ function NewReservationsCard({
               );
             })}
             {reservations.length > 3 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full gap-1 text-xs text-muted-foreground"
+              <LinkAction
+                className="w-full justify-center"
                 onClick={() => onNavigate?.("reservations")}
               >
-                Voir tout ({reservations.length}) <AppIcon name="chevron-right" size="sm" />
-              </Button>
+                Voir tout ({reservations.length})
+              </LinkAction>
             )}
           </div>
         )}
@@ -909,12 +921,10 @@ function MaintenanceHierarchyCard({
         <SectionEyebrow
           icon="warning"
           label="Maintenance"
+          informationType="tool"
           description={`${total} intervention(s) sous 30 jours`}
           action="Voir tout"
           onAction={() => onNavigate?.("maintenance")}
-          // Action de maintenance : style secondaire encadré (cf. lignes
-          // ci-dessous) — filet #E2E8F0 puis rouge AHMED RED au survol.
-          actionClassName="border border-th-line font-semibold text-th-ink hover:border-[#D90429] hover:bg-transparent hover:text-[#D90429]"
           tone={buckets.late.length > 0 ? "danger" : "warning"}
         />
       </CardHeader>
@@ -1011,8 +1021,11 @@ function FinanceSection() {
   };
 
   return (
-    <div className="space-y-3">
-      <h2 className="h-data-1">Finance</h2>
+      <div className="space-y-3">
+      <div className="flex items-center gap-2.5">
+        <TypeIcon type="money" />
+        <h2 className="h-data-1">Finance</h2>
+      </div>
 
       <Card>
         {/* INDICATEURS */}
@@ -1059,7 +1072,7 @@ function FinanceSection() {
           <div>
             <div className="mb-3 flex items-center justify-between">
               <p className="h-data-2">Dépenses par véhicule</p>
-              <p className="h-amount-md">{formatMAD(expenses.grandTotalTTC)}</p>
+              <Amount variant="neutral" className="h-amount-md">{formatMAD(expenses.grandTotalTTC)}</Amount>
             </div>
             {expenses.byVehicle.length === 0 ? (
               <p className="py-4 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
@@ -1072,7 +1085,7 @@ function FinanceSection() {
                     <div key={idx} className="rounded-xl bg-surface-card-hover p-3">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="h-data-2 truncate">{item.vehicle?.brand} {item.vehicle?.model} <span className="h-meta font-normal">· {item.vehicle?.plate}</span></span>
-                        <span className="h-amount-sm shrink-0">{formatMAD(item.totalTTC)}</span>
+                        <Amount variant="neutral" className="h-amount-sm shrink-0">{formatMAD(item.totalTTC)}</Amount>
                       </div>
                       <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-surface-field">
                         <div className="h-full rounded-full bg-info/70" style={{ width: `${pct}%` }} />
@@ -1081,16 +1094,14 @@ function FinanceSection() {
                   );
                 })}
                 {expenses.byVehicle.length > 3 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full gap-1 text-xs text-muted-foreground"
+                  <LinkAction
+                    className="w-full justify-center"
                     onClick={() => setShowAllVehicles((v) => !v)}
                     aria-expanded={showAllVehicles}
+                    expanded={showAllVehicles}
                   >
                     {showAllVehicles ? "Réduire" : `Voir tout (${expenses.byVehicle.length})`}
-                    <AppIcon name="chevron-right" size="sm" className={cn("transition-transform", showAllVehicles && "rotate-90")} />
-                  </Button>
+                  </LinkAction>
                 )}
               </div>
             )}
@@ -1113,7 +1124,7 @@ function FinanceSection() {
                         {t.label}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="h-amount-sm">{formatMAD(t.totalTTC)}</span>
+                        <Amount variant="neutral" className="h-amount-sm">{formatMAD(t.totalTTC)}</Amount>
                         <span className="h-ref font-sans">{pct}%</span>
                       </div>
                     </div>
@@ -1133,7 +1144,7 @@ function FinanceSection() {
                     <div key={c.name} className="flex items-center gap-2 text-xs">
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-field text-[10px] font-bold text-muted-foreground">{idx + 1}</span>
                       <span className="h-data-2 flex-1 truncate">{c.name}</span>
-                      <span className="h-amount-sm">{formatMAD(c.totalTTC)}</span>
+                      <Amount variant="neutral" className="h-amount-sm">{formatMAD(c.totalTTC)}</Amount>
                     </div>
                   ))}
                 </div>
@@ -1147,13 +1158,11 @@ function FinanceSection() {
 }
 
 function FinanceStat({ label, value, tone }: { label: string; value: string; tone?: "success" | "danger" }) {
+  const variant = tone === "success" ? "positive" : tone === "danger" ? "negative" : "neutral";
   return (
     <div>
       <p className="h-eyebrow">{label}</p>
-      <p className={cn(
-        "h-amount-md mt-1",
-        tone === "success" ? "text-success" : tone === "danger" ? "text-danger" : "text-foreground"
-      )}>{value}</p>
+      <Amount variant={variant} className="h-amount-md mt-1 block">{value}</Amount>
     </div>
   );
 }
@@ -1185,6 +1194,7 @@ function ReservationsByStatusCard({
         <SectionEyebrow
           icon="reservation"
           label="Réservations par statut"
+          informationType="date"
           description={`${total} réservation${total > 1 ? "s" : ""} au total`}
           action="Voir tout"
           onAction={() => onNavigate?.("reservations")}

@@ -4,6 +4,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { AppIcon } from "@/components/shared/app-icon";
+import { TypeIcon, type InformationType } from "@/components/shared/semantic-colors";
 import { useIsPreloadingNavigation } from "@/components/shared/navigation-readiness";
 
 /* ============================================================
@@ -17,11 +18,10 @@ import { useIsPreloadingNavigation } from "@/components/shared/navigation-readin
 
    MOBILE (< lg) — finition Linear / Stripe / Mercury, EN-TÊTE BLANC
    net détaché du canevas (règle DS « clair net ») :
-     (a) barre du haut : sticky top-0 z-30, h-14, surface à 95 %
-         `bg-th-surface/95` (sans backdrop blur sur mobile) — sans bordure au repos,
-         `border-b border-th-line` une fois la page défilée (la bordure
-         est toujours posée, transparente au repos : aucun décalage quand
-         le filet apparaît). Boutons 44 px `rounded-full`, icônes #0F172A.
+     (a) barre du haut : sticky top-0 z-30, h-14, surface opaque
+         `bg-th-surface` (sans backdrop blur sur mobile) — sans bordure au repos,
+         `border-b border-th-line` une fois le grand titre sorti. Boutons
+         44 px `rounded-full`, icônes #0F172A.
          Le titre de page y apparaît en fondu (150 ms, opacity) quand le
          grand titre sort de l'écran — pattern « large title » iOS, détecté
          par une sentinelle + un IntersectionObserver (JAMAIS d'écouteur
@@ -72,8 +72,8 @@ import { useIsPreloadingNavigation } from "@/components/shared/navigation-readin
    brand #2563EB · navy #0B1F4D (bannière desktop, inchangée).
    ------------------------------------------------------------ */
 const HEADER_TOKENS = {
-  /** Barre du haut : surface opaque à 95 % sur mobile (sans blur), verre conservé au desktop. */
-  barBg: "bg-th-surface/95 dark:bg-th-app/95 lg:bg-th-surface/80 lg:backdrop-blur-md dark:lg:bg-surface-sheet/80",
+  /** Barre du haut : surface opaque sur mobile, verre conservé au desktop. */
+  barBg: "bg-th-surface lg:bg-th-surface/80 lg:backdrop-blur-md dark:lg:bg-surface-sheet/80",
   /** Bordure de la barre : transparente au repos (toujours posée, donc
       aucun décalage à l'apparition du filet), #E5EAF2 une fois défilée. */
   barBorderRest: "border-transparent",
@@ -237,6 +237,7 @@ export function AppHeader({
   actions,
   mobileActions,
   highlight,
+  typeIcon,
   variant = "page",
   loading = false,
   className,
@@ -244,6 +245,8 @@ export function AppHeader({
 }: {
   /** Titre de la page (h1 unique — jamais doublé par la barre). */
   title: React.ReactNode;
+  /** Type d'information de l'en-tête mobile (absent sur le Dashboard). */
+  typeIcon?: InformationType;
   /** Sous-titre / contexte sous le titre. */
   subtitle?: React.ReactNode;
   /** Petite ligne au-dessus du titre (variante hero : date du jour). */
@@ -308,7 +311,7 @@ export function AppHeader({
           lueur radiale (desktop) < contenu (relative) < halo flou (desktop). */}
       <div
         className={cn(
-          "relative overflow-hidden border-b border-th-line bg-th-surface lg:border-transparent dark:border-transparent dark:bg-transparent",
+          "relative overflow-hidden border-b border-th-line bg-th-surface lg:border-transparent lg:dark:border-transparent lg:dark:bg-transparent",
           HEADER_TOKENS.bleed,
           HEADER_TOKENS.radius,
           HEADER_TOKENS.gradientDown,
@@ -339,18 +342,33 @@ export function AppHeader({
             </p>
           ) : null}
 
-          <h1
-            className={cn(
-              "font-bold tracking-tight",
-              HEADER_TOKENS.fgTitle,
-              /* Mobile : 28 px. Desktop : bannière 24/28, hero 26 px (inchangé). */
-              hero
-                ? "mt-0.5 text-[28px] leading-8 lg:mt-0 lg:text-[26px]"
-                : "text-[28px] leading-9 lg:text-2xl lg:leading-7",
-            )}
-          >
-            {title}
-          </h1>
+          {typeIcon && !hero ? (
+            <div className="flex min-w-0 items-center gap-3">
+              <TypeIcon type={typeIcon} size={36} className="lg:hidden" />
+              <h1
+                className={cn(
+                  "min-w-0 font-bold tracking-tight",
+                  HEADER_TOKENS.fgTitle,
+                  "text-[28px] leading-9 lg:text-2xl lg:leading-7",
+                )}
+              >
+                {title}
+              </h1>
+            </div>
+          ) : (
+            <h1
+              className={cn(
+                "font-bold tracking-tight",
+                HEADER_TOKENS.fgTitle,
+                /* Mobile : 28 px. Desktop : bannière 24/28, hero 26 px (inchangé). */
+                hero
+                  ? "mt-0.5 text-[28px] leading-8 lg:mt-0 lg:text-[26px]"
+                  : "text-[28px] leading-9 lg:text-2xl lg:leading-7",
+              )}
+            >
+              {title}
+            </h1>
+          )}
 
           {hero ? (
             /* Résumé : réserve exactement deux lignes AVANT/APRÈS chargement
