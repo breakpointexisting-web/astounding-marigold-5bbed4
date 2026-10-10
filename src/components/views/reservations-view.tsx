@@ -551,7 +551,7 @@ function MobileReservationCard({
   };
 
   return (
-    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-xl">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }} className="relative overflow-hidden rounded-xl">
       {pending && (
         <div className="absolute inset-y-0 right-0 z-0 flex w-28 items-stretch gap-1 p-1">
           <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-rose-600 text-[10px] font-semibold text-white"><X className="size-4" />Refuser</button>

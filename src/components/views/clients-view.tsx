@@ -446,7 +446,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
     : `${c.firstName[0]}${c.lastName[0]}`.toUpperCase();
 
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }}>
       <Card
         className={cn(
           "cursor-pointer transition-all hover:shadow-(--shadow-card-hover)",
