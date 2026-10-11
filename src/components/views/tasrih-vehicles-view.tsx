@@ -18,7 +18,7 @@
  * Rappel : aucune API, aucun scraping, aucun identifiant du portail.
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -177,7 +177,9 @@ export function TasrihVehiclesView() {
     }
   }, [statusFilter, completenessFilter, search, ar]);
 
+  const firstLoad = useRef(true);
   useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; load(); return; }
     const id = setTimeout(load, 250);
     return () => clearTimeout(id);
   }, [load]);

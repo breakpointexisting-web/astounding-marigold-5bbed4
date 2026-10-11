@@ -113,7 +113,9 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     }
   }, [search]);
 
+  const firstLoad = useRef(true);
   useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; loadData(); return; }
     const t = setTimeout(loadData, 250);
     return () => clearTimeout(t);
   }, [loadData]);

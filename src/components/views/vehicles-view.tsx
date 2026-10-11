@@ -135,7 +135,9 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
     }
   }, [search, statusFilter, categoryFilter]);
 
+  const firstLoad = useRef(true);
   useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; loadData(); return; }
     const timeout = setTimeout(loadData, 250);
     return () => clearTimeout(timeout);
   }, [loadData]);

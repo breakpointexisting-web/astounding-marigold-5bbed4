@@ -931,7 +931,9 @@ export function ReservationsView({
     setLoading(false);
   }, []);
 
+  const firstLoad = useRef(true);
   useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; void loadData(); return; }
     const timer = window.setTimeout(() => { void loadData(); }, 120);
     return () => window.clearTimeout(timer);
   }, [loadData]);
