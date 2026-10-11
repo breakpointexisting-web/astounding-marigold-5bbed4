@@ -100,18 +100,6 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     })();
   }, []);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    const params = new URLSearchParams();
-    if (search) params.set("search", search);
-
-    try {
-      const res = await fetch(`/api/clients?${params.toString()}`);
-      if (res.ok) setClients(await res.json());
-    } finally {
-      setLoading(false);
-    }
-  }, [search]);
 
   const firstLoad = useRef(true);
   useEffect(() => {
