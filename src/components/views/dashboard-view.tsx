@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -283,29 +284,38 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
   );
 }
 
+// Clé de requête : /api/dashboard n'accepte aucun paramètre ni filtre, donc la
+// clé ne porte que l'identifiant de la ressource. Si des filtres sont ajoutés
+// à l'endpoint, ils doivent être ajoutés ici.
+const DASHBOARD_QUERY_KEY = ["dashboard", "/api/dashboard"] as const;
+
+async function fetchDashboard(): Promise<DashboardData> {
+  try {
+    // cache: "no-store" : les compteurs « à traiter » ne doivent jamais
+    // être servis depuis un cache navigateur/CDN.
+    const res = await fetch("/api/dashboard", { cache: "no-store" });
+    // Non OK (dont 401) : erreur. Sans donnée, la vue garde le squelette ;
+    // avec une donnée déjà en cache, elle la conserve.
+    if (!res.ok) throw new Error(`/api/dashboard : HTTP ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    console.error(e);
+    throw e;
+  }
+}
+
 export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void }) {
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, isPending, refetch } = useQuery({
+    queryKey: DASHBOARD_QUERY_KEY,
+    queryFn: fetchDashboard,
+  });
+  const loading = isPending;
   useNavigationReady(!loading);
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        // cache: "no-store" : les compteurs « à traiter » ne doivent jamais
-        // être servis depuis un cache navigateur/CDN.
-        const res = await fetch("/api/dashboard", { cache: "no-store" });
-        if (res.ok) { const json = await res.json(); if (!cancelled) setData(json); }
-      } catch (e) { console.error(e); }
-      finally { if (!cancelled) setLoading(false); }
-    };
-    load();
-    // Rafraîchit les compteurs dès qu'une action aboutit ailleurs dans
-    // l'application (confirmation, maintenance terminée, retour, paiement…),
-    // sans recharger la page.
-    const offRefresh = onCountersRefresh(load);
-    return () => { cancelled = true; offRefresh(); };
-  }, []);
+  // Rafraîchit les compteurs dès qu'une action aboutit ailleurs dans
+  // l'application (confirmation, maintenance terminée, retour, paiement…),
+  // sans recharger la page.
+  useEffect(() => onCountersRefresh(() => { void refetch(); }), [refetch]);
 
   // Salutation + date : disponibles avant même le chargement des données —
   // le hero garde exactement la même hauteur avant/après le fetch.
