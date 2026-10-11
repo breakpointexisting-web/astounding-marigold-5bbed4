@@ -17,7 +17,7 @@
  * de simples fonctions de présentation (`splitAttention`).
  */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -454,7 +454,9 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
     }
   }, [status, search, onPortalUrl]);
 
+  const firstLoad = useRef(true);
   useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; load(); return; }
     const id = setTimeout(load, 250);
     return () => clearTimeout(id);
   }, [load]);

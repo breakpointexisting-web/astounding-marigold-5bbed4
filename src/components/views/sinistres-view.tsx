@@ -79,7 +79,12 @@ export function SinistresView() {
     Object.entries(filters).forEach(([k, v]) => v && v !== "all" && p.set(k, v));
     try { const r = await fetch(`/api/sinistres?${p}`); if (r.ok) setItems(await r.json()); } finally { setLoading(false); }
   }, [filters]);
-  useEffect(() => { const timer = setTimeout(load, 250); return () => clearTimeout(timer); }, [load]);
+  const firstLoad = useRef(true);
+  useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; load(); return; }
+    const timer = setTimeout(load, 250);
+    return () => clearTimeout(timer);
+  }, [load]);
   useEffect(() => { fetch("/api/sinistres/options").then(r => r.ok ? r.json() : null).then(d => { if (!d) return; setOptions(d); setAgence(d.agence ?? null); }); }, []);
   useEffect(() => { fetch("/api/auth/me", { credentials: "include" }).then(r => r.ok ? r.json() : null).then(d => { if (d?.user) setRole(d.user.role); }).catch(() => {}); }, []);
 

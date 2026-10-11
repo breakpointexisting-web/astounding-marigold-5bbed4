@@ -252,7 +252,9 @@ export function FleetManagementView({
     }
   }, []);
 
+  const firstLoad = useRef(true);
   useEffect(() => {
+    if (firstLoad.current) { firstLoad.current = false; void loadData(); return; }
     const timer = window.setTimeout(() => { void loadData(); }, 80);
     return () => window.clearTimeout(timer);
   }, [loadData]);
