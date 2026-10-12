@@ -7,25 +7,18 @@
    AHMED RED CARS — SYSTÈME VISUEL PROPRIÉTAIRE
    ------------------------------------------------------------
    Direction artistique : « BLANC MINIMAL PREMIUM » (réf. Adidas).
-   Le thème clair est NEUTRE PUR et repose sur le BLANC :
-   fond #FFFFFF, surfaces secondaires #F5F5F5, filets #E5E5E5,
-   typographie neutre du titre (#171717) à la métadonnée (#737373).
-   La direction claire bleutée (canevas #F2F5FA / filets #DDE3EC /
-   encre #0F172A) est ABANDONNÉE : **aucune dominante bleue dans les
-   gris**, aucune gomme sombre décorative. Canevas et cartes sont tous
-   deux blancs : la séparation vient du FILET 1 px et d'une ombre de
-   contact très basse (`0 1px 2px rgba(23,23,23,0.06)`), jamais d'un
-   fond assombri ni d'une ombre appuyée. L'accent de marque reste le
-   BLEU #2563EB (fonds de boutons) avec #1D4ED8 pour les liens et
-   onglets actifs ; le ROUGE de marque du CTA principal (#D90429,
-   variante `cta` de Button) est conservé tel quel.
+   Le thème clair sépare le canevas #F8FAFC des surfaces de composants
+   blanches (#FFFFFF). Les contours et états de saisie utilisent des tokens
+   centraux (filet #CBD5E1, champ #94A3B8, focus #2563EB) en 1,5 px, avec
+   une ombre de contact légère. Les couleurs de marque restent inchangées :
+   BLEU #2563EB / #1D4ED8 et ROUGE CTA #D90429 (variante `cta` de Button).
 
    Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND          `--paper`        (#FFFFFF) → canevas général
-   2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
-   3. SECONDAIRE    `--paper-deep`   (#F5F5F5) → champs, zones secondaires
-   4. BORDURE       `--border`       (#E5E5E5) → séparateurs et contours
-   5. GRILLE        `--neutral-200`  (#F5F5F5) → grilles internes calendrier/table
+   1. FOND          `--page-bg`       (#F8FAFC) → canevas général
+   2. CARTE         `--surface-card`  (#FFFFFF) → cartes, modales, popovers
+   3. SECONDAIRE    `--paper-deep`    (#F5F5F5) → zones secondaires
+   4. BORDURE       `--border-default` (#CBD5E1) → contours standard
+   5. CHAMP         `--border-strong`  (#94A3B8) → saisie et contrôles
    6. TEXTE         `--ink`          (#171717) → titres et données clés
    7. MARQUE        `--brand`        (#2563EB) → CTA, actif, identité (bleu)
 
@@ -258,8 +251,17 @@
 
   /* === Lignes & saisie === */
   --color-border: var(--border);
+  --color-border-default: var(--border-default);
+  --color-border-strong: var(--border-strong);
+  --color-border-focus: var(--border-focus);
+  --color-border-on-brand: var(--border-on-brand);
+  --color-border-error: var(--border-error);
+  --color-border-hover: var(--border-hover);
+  --color-border-disabled: var(--border-disabled);
+  --color-warning-border: var(--warning-border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-page-bg: var(--page-bg);
 
   /* === Sémantique (texte / fond teinté) === */
   --color-success: var(--success);
@@ -346,7 +348,7 @@
 }
 
 /* ============================================================
-   THÈME CLAIR — fond blanc cassé chaud, cartes blanches, navy signature
+   THÈME CLAIR — canevas #F8FAFC, surfaces blanches, navy signature
    ============================================================ */
 :root {
   /* Rayons du thème clair — Stripe 4–8 px pour les contrôles, badge 4 px
@@ -358,29 +360,27 @@
   /* ════════════════════════════════════════════════════════════
      1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
      ------------------------------------------------------------
-     Échelle NEUTRE PURE (gris sans dominante) : c'est elle qui donne
-     le rendu « blanc minimal premium » (réf. Adidas) : fond blanc,
-     surfaces secondaires #F5F5F5, filets #E5E5E5, typographie #171717.
-     La palette claire BLEUTÉE (slate #F2F5FA / #DDE3EC / #0F172A) est
-     abandonnée. Le niveau le plus foncé est #171717 : **aucun noir pur
-     (#000)** dans l'interface, et **aucune dominante bleue** dans les
-     gris. Deux zones distinctes :
-     • Chrome (100–400) : canevas #FFFFFF, surfaces secondaires #F5F5F5,
-       filets #E5E5E5, contours de champs #D4D4D4. Comme le canevas et
-       les cartes sont tous deux BLANCS, ce sont le filet 1 px et
-       l'ombre de contact basse (rgba(23,23,23,.06)) qui détachent les
-       cartes — jamais un fond assombri, jamais une ombre appuyée.
+     Échelle de gris neutres (sans dominante), conservée pour les surfaces
+     secondaires et la typographie. Le canevas est --page-bg (#F8FAFC),
+     les surfaces principales restent blanches, et les contours consomment
+     --border-default / --border-strong (1,5 px). Les paliers #E5E5E5 et
+     #D4D4D4 sont historiques, pas des contours standards. Le niveau le
+     plus foncé est #171717 : aucun noir pur (#000) ni dominante bleue dans
+     les gris. Deux zones distinctes :
+     • Surfaces (100–400) : canevas #F8FAFC, surfaces de composants blanches,
+       secondaires #F5F5F5. Les contours par défaut sont centralisés en
+       `--border-default` / `--border-strong`; l'ombre de contact reste légère.
      • Texte (500–900) : titres #171717, texte courant #404040,
        sous-titres #525252 (AA partout), infos secondaires #737373
        (4,7:1, AA). La hiérarchie continue d'être portée par cinq tokens
        sémantiques (`--text-title` à `--text-disabled`) plutôt que par
        des utilitaires de gris écrits dans les composants.
      ════════════════════════════════════════════════════════════ */
-  --neutral-50:  #FFFFFF; /* blanc pur — feuille, cartes, en-tête, barre latérale */
-  --neutral-100: #FFFFFF; /* canevas — BLANC PUR : le fond dominant de l'app */
+  --neutral-50:  #FFFFFF; /* surfaces blanches — feuille, cartes, en-tête */
+  --neutral-100: #FFFFFF; /* blanc de surface ; le canevas utilise --page-bg */
   --neutral-200: #F5F5F5; /* surfaces secondaires, survol — piste d'onglets */
-  --neutral-300: #E5E5E5; /* filets et séparateurs — bordure de carte */
-  --neutral-400: #D4D4D4; /* contours de champs — line-strong */
+  --neutral-300: #E5E5E5; /* palier historique — pas la bordure standard */
+  --neutral-400: #D4D4D4; /* palier historique — pas le contour de champ */
   --neutral-500: #A3A3A3; /* icônes discrètes, texte désactivé (décoratif) */
   --neutral-600: #737373; /* infos secondaires — faint (4,7:1 sur blanc · AA) */
   --neutral-700: #525252; /* sous-titres, métadonnées — AA (7,5:1 sur blanc) */
@@ -404,7 +404,7 @@
   --brand-base:   #2563eb; /* alias historique de --brand */
   --brand-text:   #1d4ed8; /* liens, onglets actifs (6,7:1 sur blanc) */
   --brand-bg:     #E8F0FE; /* alias historique de --brand-light */
-  --brand-border: #C7D9FB; /* liseré de marque sur fond clair */
+  --brand-border: #2563EB; /* contour de marque lisible sur fond clair */
   /* ROUGE DE MARQUE « AHMED RED » — identité de l'agence. Ce n'est PAS le
      rouge d'erreur (--danger / --destructive, réservé aux statuts) : il
      habille l'appel à l'action n° 1 d'un écran (variante `cta` de Button),
@@ -430,31 +430,30 @@
   /* ════════════════════════════════════════════════════════════
      SURFACES SÉMANTIQUES — modèle « feuille » (réf. Gmail web)
      ------------------------------------------------------------
-     Une seule référence : le CANEVAS, désormais BLANC PUR. Tout le
-     reste se définit par rapport à lui, par PALIERS DE TON :
+     Une seule référence : le canevas `--page-bg` (#F8FAFC). Les cartes,
+     champs et surfaces surélevées restent blanches ; les surfaces
+     secondaires conservent leur ton neutre :
 
-       canvas  → page (sidebar + en-tête nus)  #FFFFFF
+       canvas  → page (sidebar + en-tête nus)  #F8FAFC
        sheet   → grande feuille centrale        #FFFFFF
-       card    → cartes/panneaux posés SUR la feuille (blanc, détaché
-                 par le filet --border + l'ombre de contact)
-       field   → champs, contrôles, zones creusées  #F5F5F5
+       card    → cartes/panneaux posés SUR la feuille (blanc, contour
+                 --border-default + ombre de contact)
+       field   → champs et contrôles              #FFFFFF
        overlay → dialogues, tiroirs, menus, infobulles, toasts #FFFFFF
 
-     Canevas et cartes sont volontairement au MÊME blanc : la
-     séparation ne vient plus du ton (elle était de 3,5–5 points de
-     clarté Lab en thème bleuté) mais du FILET #E5E5E5 et de l'ombre de
-     contact — c'est la règle « plats séparés par un cheveu » de la
-     référence. Les zones secondaires (#F5F5F5) restent rares : barres
-     de filtres, en-têtes de tableau, survols et champs.
+     Le canevas #F8FAFC se distingue légèrement des surfaces blanches ;
+     les contours standard #CBD5E1 / #94A3B8 assurent leur repérage et
+     l'ombre de contact reste légère. Les zones secondaires (#F5F5F5)
+     restent réservées aux filtres, en-têtes et survols.
      Aucune valeur de TEXTE ne change de rôle : les contrastes AA sont
      conservés (cf. tests/color-system.test.ts, vérifiés numériquement). */
-  --paper: #FFFFFF;               /* canevas — blanc pur */
+  --paper: var(--page-bg);       /* canevas */
   --paper-raised: #ffffff;        /* feuille + surfaces surélevées */
   --paper-deep: #F5F5F5;          /* surface secondaire (champs, zones creusées) */
   --surface-hover: #F5F5F5;       /* survol listes/tableaux, piste d'onglets */
-  --separator: #E5E5E5;           /* filet — séparateurs et contours */
+  --separator: var(--border-default); /* séparateurs et contours */
   --form-background: var(--paper-deep);
-  --form-border: #D4D4D4;
+  --form-border: var(--border-strong);
 
   /* --- Paliers de surface canoniques (vocabulaire du design system) --- */
   --surface-canvas: var(--paper);
@@ -506,12 +505,10 @@
   --accent: var(--surface-hover);
   --accent-foreground: var(--ink);
 
-  /* Lignes — bordures de surfaces, séparateurs et champs.
-     Valeur = filet #E5E5E5 : c'est LUI (avec l'ombre de contact
-     --elevation-*, 0 1px 2px rgba(23,23,23,0.06)) qui détache les cartes
-     blanches du canevas blanc. Contours de champs : #D4D4D4. */
-  --border: #E5E5E5;
-  --input: var(--form-border);
+  /* Lignes — aliases vers les tokens centralisés. Les valeurs neutres
+     historiques ne sont plus utilisées pour les bordures standards. */
+  --border: var(--border-default);
+  --input: var(--border-strong);
   --ring: var(--brand);
 
   /* ── SÉMANTIQUE — deux niveaux par famille ──────────────────────
@@ -521,14 +518,14 @@
      tombaient dans des tons kaki / marine / brun, d'où l'impression de
      palette terne. Chaque famille expose donc maintenant :
        • `--X`        teinte TEXTE : ≥ 4.5:1 sur blanc, sur le canevas
-                      ET sur son fond teinté (AA), plus colorée qu'avant ;
+                      (#F8FAFC) ET sur son fond teinté (AA) ;
        • `--X-strong` teinte GRAPHIQUE vive (pastilles, jauges, donuts,
                       icônes posées sur un fond teinté) ;
        • `--X-tint`   fond teinté, chromatique et non plus grisé.
      En sombre, `--X-strong` renvoie simplement à `--X` : le thème sombre
      reste strictement identique. */
   /* ── 4. SÉMANTIQUE — 4 familles × (fond clair · texte foncé · bordure)
-     Chaque texte est AA (≥ 4.5:1) sur blanc, sur le canevas #FFFFFF ET
+     Chaque texte est AA (≥ 4.5:1) sur blanc, sur le canevas #F8FAFC ET
      sur son propre fond teinté. Ces couleurs servent uniquement aux
      statuts : le bleu de marque reste le seul accent d'interface. */
   /* Accent secondaire ambre — référence lue dans site-public : famille gold/amber
@@ -536,7 +533,7 @@
      demandée, avec texte foncé AA et jamais de texte jaune sur blanc. */
   --accent-amber: #f5b301;
   --accent-amber-bg: #fff8e1;
-  --accent-amber-border: #ffe29a;
+  --accent-amber-border: var(--warning-text);
   --accent-amber-text: #8a5a00;
   --accent-amber-foreground: var(--neutral-900);
 
@@ -555,16 +552,16 @@
      Chaque texte reste AA sur blanc, sur le canevas ET sur son fond. */
   --success-bg: #E3F5EC;     /* fond clair */
   --success-text: #047857;   /* texte / icône — 5.5:1 sur blanc, 4.8:1 sur bg */
-  --success-border: #B2E3CB; /* bordure — même teinte à 40 % */
+  --success-border: var(--success-text);
   --warning-bg: #FEF3C7;
   --warning-text: #92400E;   /* 7.1:1 sur blanc, 6.4:1 sur bg */
-  --warning-border: #FDE28A;
+  --warning-border: var(--warning-text);
   --danger-bg: #FDECEC;
   --danger-text: #B91C1C;    /* 5.9:1 sur blanc, 5.7:1 sur bg */
-  --danger-border: #F6C9C9;
+  --danger-border: var(--danger-text);
   --info-bg: #E8F0FE;
   --info-text: #1D4ED8;      /* 6.7:1 sur blanc, 5.9:1 sur bg */
-  --info-border: #C6D9FB;
+  --info-border: var(--info-text);
 
   /* Alias historiques — mêmes valeurs, vocabulaire existant conservé.
      `--X-strong` reste l'aplat vif non textuel (pastilles, jauges). */
@@ -822,9 +819,9 @@
   --paper-raised: #1c1a18;
   --paper-deep: #242220;
   --surface-hover: #2d2a27;
-  --separator: var(--border);
+  --separator: var(--border-default);
   --form-background: var(--paper-deep);
-  --form-border: #514c47;
+  --form-border: var(--border-strong);
 
   /* Paliers de surface (thème sombre) — même vocabulaire qu'en clair.
      En sombre la feuille est PLUS CLAIRE que le canevas ; l'ordre de
@@ -861,7 +858,7 @@
   --brand-bg: var(--brand-light);
   --brand-foreground: #ffffff;
   --brand-soft: color-mix(in srgb, var(--brand) 15%, var(--card));
-  --brand-border: color-mix(in srgb, var(--brand) 32%, var(--card));
+  --brand-border: var(--brand);
   /* Aplat porteur de texte blanc : blanc/#2e4f7e = 8,28:1 (AAA) —
      survol #3a5f94 = 6,47:1 — actif #274168 = 10,28:1. */
   --brand-solid: #2e4f7e;
@@ -884,8 +881,8 @@
   --accent: #2d2a27;
   --accent-foreground: var(--ink);
 
-  --border: #393532;
-  --input: #514c47;
+  --border: var(--border-default);
+  --input: var(--border-strong);
   --ring: var(--brand);
 
   /* Sémantique — mêmes rôles, éclaircis pour le graphite chaud */
@@ -895,7 +892,7 @@
   --success-tint: color-mix(in srgb, var(--success) 15%, var(--card));
   --accent-amber: #efae58;
   --accent-amber-bg: color-mix(in srgb, var(--accent-amber) 15%, var(--card));
-  --accent-amber-border: color-mix(in srgb, var(--accent-amber) 28%, transparent);
+  --accent-amber-border: var(--accent-amber);
   --accent-amber-text: var(--accent-amber);
   --accent-amber-foreground: var(--warning-foreground);
 
@@ -922,16 +919,16 @@
      existantes, aucun pixel modifié en sombre. */
   --success-bg: var(--success-tint);
   --success-text: var(--success);
-  --success-border: color-mix(in srgb, var(--success) 28%, transparent);
+  --success-border: var(--success);
   --warning-bg: var(--warning-tint);
   --warning-text: var(--warning);
-  --warning-border: color-mix(in srgb, var(--warning) 28%, transparent);
+  --warning-border: var(--warning);
   --danger-bg: var(--destructive-tint);
   --danger-text: var(--destructive);
-  --danger-border: color-mix(in srgb, var(--destructive) 28%, transparent);
+  --danger-border: var(--destructive);
   --info-bg: var(--info-tint);
   --info-text: var(--info);
-  --info-border: color-mix(in srgb, var(--info) 28%, transparent);
+  --info-border: var(--info);
 
   --teal: #55c9bd;
   --teal-tint: color-mix(in srgb, var(--teal) 15%, var(--card));
@@ -1017,12 +1014,9 @@
    BASE
    ============================================================ */
 @layer base {
-  /* NOTE — l'ancien `* { @apply border-border outline-ring/40 }` posait une
-     couleur de bordure ET un outline sur CHAQUE élément : toute classe
-     `border` sans couleur explicite dessinait un filet, et le moindre
-     élément focusé héritait d'un anneau sans rapport. Le modèle « feuille »
-     supprime les filets : on ne pose plus rien globalement, chaque
-     primitive déclare sa surface. */
+  /* Aucun filet ni largeur ne sont posés sur tous les éléments.
+     Le bloc central des bordures, en fin de fichier, ne définit que la
+     couleur de repli ; seules les primitives avec un contour l'affichent. */
   * {
     outline-color: var(--ring);
   }
@@ -1247,18 +1241,16 @@
   .h-amount-md { font-size: var(--fs-base); line-height: var(--lh-amount-md); font-weight: 600; }
   .h-amount-sm { font-size: var(--fs-sm); line-height: var(--lh-amount-sm); font-weight: 500; }
 
-  /* Pastille de statut — fond très léger, texte coloré, filet discret.
+  /* Pastille de statut — fond très léger, texte et contour sémantiques.
      La couleur porte un sens ; jamais de bloc saturé. */
   .status-chip {
     display: inline-flex;
     align-items: center;
     gap: 0.3125rem;
     border-radius: var(--radius-sm); /* 4 px — badge Stripe, pas de pilule */
-    /* Aucun filet : la pastille est un APLAT teinté (modèle feuille). */
-    /* 2px 6px — badge Stripe (docs/design/stripe.md §4 : success badge
-       padding 1px 6px, radius 4px, texte 10-11 px) et chips Airbnb à
-       4 px : fond pâle + texte soutenu de la même teinte, jamais de
-       bloc saturé. */
+    border: var(--border-width) solid var(--border-default);
+    /* Fond pâle + texte soutenu, avec un contour désormais visible.
+       Le ton sémantique peut fournir sa couleur de bordure dédiée. */
     padding: 0.125rem 0.375rem;
     white-space: nowrap;
     flex-shrink: 0;
@@ -1292,10 +1284,10 @@
   .tone-warning { color: var(--warning-text); background: var(--warning-bg); border-color: var(--warning-border); --tone-dot: var(--warning-strong); }
   .tone-warning > svg { color: var(--warning-strong); }
   .tone-danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-border); --tone-dot: var(--destructive-strong); }
-  .tone-admin   { color: var(--admin);   background: var(--violet-tint);  border-color: color-mix(in srgb, var(--admin) 20%, transparent); --tone-dot: var(--violet-strong); }
-  .tone-teal    { color: var(--teal);    background: var(--teal-tint);    border-color: color-mix(in srgb, var(--teal) 20%, transparent); --tone-dot: var(--teal-strong); }
-  .tone-violet  { color: var(--violet);  background: var(--violet-tint);  border-color: color-mix(in srgb, var(--violet) 20%, transparent); --tone-dot: var(--violet-strong); }
-  .tone-neutral { color: var(--neutral-status); background: var(--neutral-tint); border-color: color-mix(in srgb, var(--neutral-status) 20%, transparent); --tone-dot: var(--neutral-strong); }
+  .tone-admin   { color: var(--admin);   background: var(--violet-tint);  border-color: var(--admin); --tone-dot: var(--violet-strong); }
+  .tone-teal    { color: var(--teal);    background: var(--teal-tint);    border-color: var(--teal); --tone-dot: var(--teal-strong); }
+  .tone-violet  { color: var(--violet);  background: var(--violet-tint);  border-color: var(--violet); --tone-dot: var(--violet-strong); }
+  .tone-neutral { color: var(--neutral-status); background: var(--neutral-tint); border-color: var(--neutral-status); --tone-dot: var(--neutral-strong); }
 
   /* Plaque / référence encadrée — identifiable mais discrète.
      Règle « blanc minimal » : pastille neutre = fond #EFEFEF, texte
@@ -1510,13 +1502,13 @@
   .status-chip[data-active] {
     background-color: var(--th-chip-active-bg);
     color: var(--th-chip-active-text);
-    border-color: transparent;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--th-brand) 30%, transparent);
+    border-color: var(--border-focus);
+    box-shadow: none;
   }
   .dark .status-chip[data-active] {
     background-color: color-mix(in srgb, currentColor 22%, var(--surface-sheet));
     color: inherit;
-    border-color: inherit;
+    border-color: var(--border-focus);
     box-shadow: none;
   }
 
@@ -1577,7 +1569,6 @@
   --login-button: var(--brand-solid);
   --login-button-hover: var(--brand-solid-hover);
   --login-accent-soft: color-mix(in srgb, var(--brand) 6%, var(--paper-raised));
-  --login-accent-border: var(--brand-border);
   /* Carte de connexion : mêmes neutres que le reste de l'app (tokens) */
   --login-card: var(--paper-raised);
   --login-card-text: var(--text-title);
@@ -1585,9 +1576,7 @@
   /* Niveau « sous-titre » — réservé aux textes à garantir AA (bandeau,
      avertissement d'accès) : #525252, 7,9:1 sur la carte blanche. */
   --login-card-subtle: var(--text-subtitle);
-  --login-card-line: var(--neutral-200);
   --login-input: var(--neutral-50);
-  --login-input-border: var(--neutral-300);
   --login-shadow: 0 32px 80px -28px rgba(0, 0, 0, 0.68),
     0 12px 32px -20px rgba(0, 0, 0, 0.56);
   position: relative;
@@ -1609,14 +1598,16 @@
   --login-button: var(--brand-solid);
   --login-button-hover: var(--brand-solid-hover);
   --login-accent-soft: color-mix(in srgb, var(--brand) 18%, #100f0e);
-  --login-accent-border: color-mix(in srgb, var(--brand) 38%, #100f0e);
   --login-card: #1c1a18;
   --login-card-text: #f7f7f5;
   --login-card-muted: #b3aca5;
   --login-card-subtle: #c5c1bc;
-  --login-card-line: #2d2a27;
   --login-input: #141210;
-  --login-input-border: #514c47;
+  /* Contours adaptés au contraste des surfaces sombres brunes de la connexion. */
+  --border-default: #64748B;
+  --border-strong: #94A3B8;
+  --border-hover: #CBD5E1;
+  --border-focus: #60A5FA;
   --login-shadow: 0 34px 90px -28px rgba(0, 0, 0, 0.92),
     0 12px 30px -18px rgba(0, 0, 0, 0.82);
 }
@@ -1671,7 +1662,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border: var(--border-width) solid var(--border-default) !important;
   border-radius: 999px !important;
   background: rgba(16, 14, 12, 0.72) !important;
   color: rgba(255, 255, 255, 0.82) !important;
@@ -1699,15 +1690,16 @@
 
 .login-language-toggle:hover,
 .login-theme-toggle:hover {
-  border-color: color-mix(in srgb, var(--brand) 62%, transparent) !important;
+  border-color: var(--border-hover) !important;
   background: rgba(29, 16, 16, 0.92) !important;
   color: #ffffff !important;
 }
 
 .login-language-toggle:focus-visible,
 .login-theme-toggle:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--brand) 50%, transparent) !important;
-  outline-offset: 3px !important;
+  border-color: var(--border-focus) !important;
+  outline: none !important;
+  box-shadow: var(--focus-ring) !important;
 }
 
 .login-brand-lockup {
@@ -1800,7 +1792,7 @@
 .login-card {
   width: 100%;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: var(--border-width) solid var(--border-default);
   border-radius: 1.5rem;
   background: var(--login-card);
   color: var(--login-card-text);
@@ -1810,7 +1802,7 @@
 }
 
 .dark .login-card {
-  border-color: rgba(255, 255, 255, 0.1);
+  border-color: var(--border-default);
   color-scheme: dark;
 }
 
@@ -1820,7 +1812,7 @@
   align-items: center;
   gap: 0.6rem;
   padding-inline: clamp(1.25rem, 6vw, 2rem);
-  border-bottom: 1px solid var(--login-card-line);
+  border-bottom: var(--border-width) solid var(--border-default);
   /* Fond carte unie : plus de texte gris posé sur un aplat teinté —
      le contraste est porté par le token --login-card-subtle (AA). */
   color: var(--login-card-subtle);
@@ -1837,7 +1829,7 @@
   height: 1.75rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--login-accent-border);
+  border: var(--border-width) solid var(--border-default);
   border-radius: 999px;
   background: var(--login-accent-soft);
   color: var(--login-accent);
@@ -1927,31 +1919,31 @@
   display: flex;
   min-height: 3.25rem;
   align-items: center;
-  border: 1px solid var(--login-input-border);
+  border: var(--border-width) solid var(--border-strong);
   border-radius: 0.75rem;
   background: var(--login-input);
   transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
 }
 
 .login-input-shell:hover {
-  border-color: color-mix(in srgb, var(--login-card-text) 42%, var(--login-input-border));
+  border-color: var(--border-hover);
 }
 
 .login-input-shell:focus-within {
-  border-color: var(--login-accent);
+  border-color: var(--border-focus);
   background: var(--login-card);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-accent) 22%, transparent);
+  box-shadow: var(--focus-ring);
 }
 
 /* État d'erreur : famille danger (le bleu de marque ne véhicule jamais
    un statut d'erreur — cf. DESIGN-SYSTEM §2). Texte #B91C1C, 5,9:1. */
 .login-input-shell:has(input[aria-invalid="true"]),
 .login-input-shell:has(input[aria-invalid="true"]):focus-within {
-  border-color: var(--danger-text);
+  border-color: var(--border-error);
 }
 
 .login-input-shell:has(input[aria-invalid="true"]):focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger-text) 16%, transparent);
+  box-shadow: var(--focus-ring-error);
 }
 
 .login-input-icon {
@@ -2046,8 +2038,8 @@
 }
 
 .login-password-toggle:focus-visible {
-  outline: 2px solid var(--login-accent);
-  outline-offset: -2px;
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .login-field-error {
@@ -2098,7 +2090,7 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--login-input-border);
+  border: var(--border-width) solid var(--border-strong);
   border-radius: 0.3rem;
   background: var(--login-input);
   transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
@@ -2119,8 +2111,8 @@
 }
 
 .login-remember input:focus-visible + .login-checkbox {
-  border-color: var(--login-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-accent) 24%, transparent);
+  border-color: var(--border-focus);
+  box-shadow: var(--focus-ring);
 }
 
 .login-submit {
@@ -2130,7 +2122,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.75rem;
-  border: 1px solid var(--login-button);
+  border: var(--border-width) solid var(--login-button);
   border-radius: 0.75rem;
   background: var(--login-button);
   color: #ffffff;
@@ -2156,8 +2148,9 @@
 }
 
 .login-submit:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--login-accent) 42%, transparent);
-  outline-offset: 3px;
+  border-color: var(--border-focus);
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
 
 .login-submit:disabled {
@@ -2194,7 +2187,7 @@
 .login-card-footer {
   margin-top: 1.6rem;
   padding-block: 1.2rem 1.35rem;
-  border-top: 1px solid var(--login-card-line);
+  border-top: var(--border-width) solid var(--border-default);
   text-align: center;
 }
 
@@ -2312,7 +2305,7 @@
     position: absolute;
     z-index: 2;
     inset: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
+    border-right: var(--border-width) solid var(--border-on-brand);
     pointer-events: none;
   }
 
@@ -2475,20 +2468,17 @@
     --login-button: var(--brand-solid);
     --login-button-hover: var(--brand-solid-hover);
     --login-accent-soft: color-mix(in srgb, var(--brand) 18%, #100f0e);
-    --login-accent-border: color-mix(in srgb, var(--brand) 38%, #100f0e);
     --login-card: #1c1a18;
     --login-card-text: #f7f7f5;
     --login-card-muted: #b3aca5;
     --login-card-subtle: #c5c1bc;
-    --login-card-line: #2d2a27;
     --login-input: #141210;
-    --login-input-border: #514c47;
     --login-shadow: 0 34px 90px -28px rgba(0, 0, 0, 0.92),
       0 12px 30px -18px rgba(0, 0, 0, 0.82);
   }
 
   html:not(.light) .login-card {
-    border-color: rgba(255, 255, 255, 0.1);
+    border-color: var(--border-default);
     color-scheme: dark;
   }
 }
@@ -2761,22 +2751,19 @@
    Les textes restent sur des surfaces quasi opaques (≥ 72 %) pour garder
    le contraste AA. Les couleurs de statut et de marque ne changent pas.
    En thème clair, la carte revient à la recette blanche du reste de
-   l'application — filet `--th-line` (#E5E5E5) et ombre de contact neutre
-   `--elevation-xs` : sur le canevas BLANC, l'ancien filet blanc et le halo
-   bleuté ne détachaient plus la carte (le flou, lui, ne peint rien sur un
-   fond uni et reste donc inoffensif). Le thème sombre garde son verre :
+   l'application — contour `--border-default` (#CBD5E1) et ombre de contact
+   neutre `--elevation-xs` : le canevas #F8FAFC distingue la surface blanche.
+   Le flou ne peint rien sur un fond uni et reste inoffensif. Le thème sombre garde son verre :
    ses deux valeurs sont réécrites par `.dark .dashboard-view [data-slot="card"]`. */
 .dashboard-view [data-slot="card"] {
   background-color: color-mix(in srgb, var(--th-surface) 78%, transparent);
   -webkit-backdrop-filter: blur(14px) saturate(140%);
   backdrop-filter: blur(14px) saturate(140%);
-  border-color: var(--th-line);
   box-shadow: var(--elevation-xs);
 }
 
 .dark .dashboard-view [data-slot="card"] {
   background-color: color-mix(in srgb, var(--th-surface) 72%, transparent);
-  border-color: rgb(255 255 255 / 0.08);
   box-shadow: none;
 }
 
@@ -2880,8 +2867,8 @@ html[lang="ar"] body * {
        réécrit les couleurs de fond, les paliers disparaissent ;
      • `prefers-contrast: more` : l'utilisateur demande explicitement
        des contours francs.
-   Dans ces deux cas (et EUX SEULS) on restaure un filet 1 px sur la
-   feuille, les cartes, les champs et les éléments de navigation.
+   Dans ces deux cas on renforce les contours tokenisés sur la feuille,
+   les cartes, les champs et les éléments de navigation.
    ============================================================ */
 @media (prefers-contrast: more) {
   /* Les libellés de colonnes sont posés en --neutral-500 (repère
@@ -2892,7 +2879,7 @@ html[lang="ar"] body * {
     color: var(--text-subtitle);
   }
   .app-sheet {
-    border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    border: var(--border-width) solid var(--border-strong);
   }
   .app-sheet [data-slot="card"],
   .app-sheet [data-slot="dialog-content"],
@@ -2902,18 +2889,18 @@ html[lang="ar"] body * {
   .app-sheet [data-slot="field"],
   .app-sheet td,
   .app-sheet th {
-    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+    border: var(--border-width) solid var(--border-default);
   }
   .app-sheet input,
   .app-sheet select,
   .app-sheet textarea,
   .app-sheet [data-slot="select-trigger"] {
-    border: 1px solid color-mix(in srgb, var(--ink) 35%, transparent);
+    border: var(--border-width) solid var(--border-strong);
   }
   .app-sheet nav button,
   .app-sheet aside button,
   .app-sheet [role="tab"] {
-    border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    border: var(--border-width) solid var(--border-default);
   }
 }
 
@@ -2928,7 +2915,7 @@ html[lang="ar"] body * {
 
 @media (forced-colors: active) {
   .app-sheet {
-    border: 1px solid CanvasText;
+    border: var(--border-width) solid CanvasText;
   }
   .app-sheet [data-slot="card"],
   .app-sheet [data-slot="dialog-content"],
@@ -2938,18 +2925,18 @@ html[lang="ar"] body * {
   .app-sheet [data-slot="field"],
   .app-sheet td,
   .app-sheet th {
-    border: 1px solid CanvasText;
+    border: var(--border-width) solid CanvasText;
   }
   .app-sheet input,
   .app-sheet select,
   .app-sheet textarea,
   .app-sheet [data-slot="select-trigger"] {
-    border: 1px solid CanvasText;
+    border: var(--border-width) solid CanvasText;
   }
   .app-sheet nav button,
   .app-sheet aside button,
   .app-sheet [role="tab"] {
-    border: 1px solid CanvasText;
+    border: var(--border-width) solid CanvasText;
   }
   /* L'état sélectionné ne peut plus reposer sur la teinte : on le dessine. */
   .app-sheet [aria-current="page"],
@@ -2962,26 +2949,23 @@ html[lang="ar"] body * {
 /* Typographie dédiée à la nouvelle vue Flotte. */
 .fleet-ui { font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif; }
 /* WHITE MINIMAL DESIGN SYSTEM — Ahmed Red Cars
-   Thème clair NEUTRE PUR (#FFFFFF / #F5F5F5 / #E5E5E5 / #171717 / #2563EB) :
-   le canevas est BLANC, les surfaces secondaires #F5F5F5, les filets
-   #E5E5E5, la typographie neutre #171717 → #737373. La palette claire
-   bleutée (slate #F2F5FA / #DDE3EC / #0F172A) est ABANDONNÉE ; la marque
-   bleue (#2563EB, aplat · #1D4ED8, texte) est conservée à l'identique.
-   Ce calque reste la référence effective du thème clair ; le sombre est
-   rebranché sur les tokens `th-*` en fin de fichier (rendu sombre
-   strictement inchangé). */
+   Canevas #F8FAFC, surfaces principales blanches, surfaces secondaires
+   #F5F5F5 et typographie neutre. Les contours sont branchés sur les tokens
+   --border-* ; les valeurs historiques #E5E5E5 / #D4D4D4 ne servent plus
+   de bordures standards. La marque bleue (#2563EB / #1D4ED8) est conservée.
+   Le thème sombre est rebranché sur les tokens `th-*` en fin de fichier. */
 :root {
-  --paper: #FFFFFF;
+  --paper: var(--page-bg);
   --paper-raised: #FFFFFF;
   --paper-deep: #F5F5F5;
-  --surface-canvas: #FFFFFF;
+  --surface-canvas: var(--page-bg);
   --surface-sheet: #FFFFFF;
   --surface-card: #FFFFFF;
   --surface-card-hover: #F5F5F5;
-  --surface-field: #F5F5F5;
-  --separator: #E5E5E5;
-  --border: #E5E5E5;
-  --form-border: #D4D4D4;
+  --surface-field: #FFFFFF;
+  --separator: var(--border-default);
+  --border: var(--border-default);
+  --form-border: var(--border-strong);
   --neutral-400: #D4D4D4;
   --neutral-500: #A3A3A3;
   --neutral-600: #737373;
@@ -2994,7 +2978,7 @@ html[lang="ar"] body * {
   --amber-500: #F59E0B;
   --brand-strong: #1A365D;
   --brand-navy: #0B1F4D;
-  --line: #E5E5E5;
+  --line: var(--border-default);
   --ink-subtle: #A3A3A3;
   --touch-min: 44px;
   --ink-soft: #404040;
@@ -3014,7 +2998,7 @@ html[lang="ar"] body * {
   --brand-text: #1D4ED8;
   --primary: #2563EB;
   --primary-foreground: #FFFFFF;
-  --background: #FFFFFF;
+  --background: var(--page-bg);
   --foreground: #171717;
   --card: #FFFFFF;
   --card-foreground: #171717;
@@ -3028,7 +3012,7 @@ html[lang="ar"] body * {
   --sidebar-primary: #2563EB;
   --sidebar-accent: #F5F5F5;
   --sidebar-accent-foreground: #171717;
-  --sidebar-border: #E5E5E5;
+  --sidebar-border: var(--border-default);
 }
 
 /* Sidebar (CLAIR) — surface blanche séparée du contenu par le filet
@@ -3037,15 +3021,14 @@ html[lang="ar"] body * {
    est conservé à l'identique (`.dark .app-sidebar`, plus bas). */
 .app-sidebar { background: var(--sidebar) !important; border-color: var(--sidebar-border) !important; }
 .app-sidebar .drawer-label { color: #737373 !important; }
-.app-sidebar [aria-current="page"] { background: #2563EB !important; border-color: #2563EB !important; color: #FFFFFF !important; box-shadow: 0 1px 2px rgba(23,23,23,0.08) !important; }
+.app-sidebar [aria-current="page"] { background: #2563EB !important; border-color: var(--border-focus) !important; color: #FFFFFF !important; box-shadow: 0 1px 2px rgba(23,23,23,0.08) !important; }
 .app-sidebar [aria-current="page"] .app-icon { --ai-fg: #FFFFFF !important; --ai-fg-dark: #FFFFFF !important; color: #FFFFFF !important; }
 .app-sidebar nav button:hover { background: #F5F5F5 !important; color: #171717 !important; }
 .app-sidebar nav button:hover .app-icon { --ai-fg: #171717 !important; --ai-fg-dark: #171717 !important; color: #171717 !important; }
 .app-sidebar .text-brand { color: #1D4ED8 !important; }
 
-/* Rythme des surfaces : cartes et tableaux blancs, séparés par le filet
-   `--th-line` (#E5E5E5) et détachés par l'ombre de contact neutre. */
-[data-slot="card"], [data-slot="table-container"], table { border-color: var(--th-line); }
+/* Rythme des surfaces : cartes et tableaux blancs, délimités par
+   `--border-default` et détachés par une ombre de contact neutre. */
 [data-slot="card"] { background-color: var(--th-surface); box-shadow: var(--elevation-xs); }
 [data-slot="card-title"], h1, h2, h3, h4 { color: var(--th-ink); font-weight: 700; }
 [data-slot="card-description"], .text-muted-foreground { color: var(--th-muted); }
@@ -3079,12 +3062,12 @@ html[lang="ar"] body * {
   /* Hauteur réelle de la barre du haut mobile (AppHeader : safe-area + h-14).
      Source unique : les barres collées des vues (Flotte…) s'y calent. */
   --app-header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
-  --th-app: #FFFFFF;
+  --th-app: var(--page-bg);
   --th-surface: #FFFFFF;
   --th-raised: #FFFFFF;
   --th-hover: #F5F5F5;
-  --th-line: #E5E5E5;
-  --th-line-strong: #D4D4D4;
+  --th-line: var(--border-default);
+  --th-line-strong: var(--border-strong);
   --th-ink: #171717;
   --th-muted: #525252;
   --th-faint: #737373;
@@ -3132,8 +3115,8 @@ html[lang="ar"] body * {
   --th-surface: #121826;
   --th-raised: #1A2233;
   --th-hover: #222B3F;
-  --th-line: #232C40;
-  --th-line-strong: #2F3A52;
+  --th-line: var(--border-default);
+  --th-line-strong: var(--border-strong);
   --th-ink: #E7EBF3;
   --th-muted: #A3AEC2;
   --th-faint: #7B879D;
@@ -3233,7 +3216,6 @@ html.dark {
 }
 .dark .dashboard-view [data-slot="card"] {
   background-color: var(--th-surface) !important;
-  border-color: var(--th-line) !important;
   box-shadow: none !important;
 }
 .dark .dashboard-view :is(h1, h2, h3, h4, [data-slot="card-title"], .h-data-1, .h-data-2, .font-extrabold) {
@@ -3343,7 +3325,7 @@ html.dark {
       taille, la rangée qui les porte assurant le dégagement.
 
    4. CONTRASTE (WCAG 2.2 AA, 1.4.3) — tout texte atteint 4,5:1 sur le
-      canevas BLANC (#FFFFFF) comme sur les cartes (#FFFFFF) : les gris de
+      canevas #F8FAFC et sur les cartes blanches : les gris de
       texte passent à #404040 minimum, le texte désactivé remonte de
       #A3A3A3 (2,5:1) à #737373 (4,7:1), les titres de section du menu
       latéral restent en #404040 sur la barre blanche.
@@ -3746,8 +3728,9 @@ html.dark {
      4. CONTRASTE — WCAG 2.2 AA (1.4.3, 4,5:1 minimum)
      ------------------------------------------------------------
      Les valeurs de base restent dans :root (bureau inchangé) ; ici, les
-     gris de TEXTE du mobile remontent au minimum exigé. Le canevas étant
-     désormais blanc pur, les rapports ci-dessous sont ceux du BLANC :
+     gris de TEXTE du mobile remontent au minimum exigé. Le canevas est
+     #F8FAFC et les surfaces principales restent blanches ; les rapports
+     des paires de texte sont contrôlés sur les deux fonds :
        · sous-titres et gris secondaires → #404040 (11,6:1 au lieu de
          7,56:1) ;
        · texte désactivé → #737373 (4,74:1, AA) au lieu de #A3A3A3
@@ -3770,7 +3753,7 @@ html.dark {
   /* Libellés de section hors menu latéral (sur surfaces claires). */
   .drawer-label { color: var(--text-faint); }
   /* Séparateurs « · » et étiquettes inline posés en --neutral-400
-     (#D4D4D4, 1,5:1 sur le blanc) : ils repassent sur le gris de texte AA
+     (#D4D4D4, contraste insuffisant) : ils repassent sur le gris de texte AA
      (la pastille, la bordure et l'icône qui utilisent ce neutre ne bougent
      pas — seul le TEXTE est concerné). */
   .text-n400 { color: var(--text-faint); }
@@ -3800,5 +3783,425 @@ html.dark {
   :lang(ar) .drawer-label,
   [dir="rtl"] :is(.h-eyebrow, .h-ref, .h-badge, .drawer-label) {
     letter-spacing: normal;
+  }
+}
+
+/* ============================================================
+   BORDURES & CONTRÔLES — tokens centralisés
+   Les bordures s'appliquent en border-box : l'épaisseur n'agrandit pas
+   les composants et les focus rings restent des ombres hors flux.
+   ============================================================ */
+:root {
+  --border-default: #CBD5E1;
+  --border-strong: #94A3B8;
+  --border-focus: #2563EB;
+  --border-on-brand: rgba(255, 255, 255, 0.55);
+  --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.15);
+  --shadow-field: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --page-bg: #F8FAFC;
+  --border-width: 1.5px;
+  --border-hover: var(--border-strong);
+  --border-error: #DC2626;
+  --focus-ring-error: 0 0 0 3px rgba(220, 38, 38, 0.16);
+  --surface-disabled: #F1F5F9;
+  --border-disabled: #E2E8F0;
+
+  /* Alias historiques : les vues existantes héritent des mêmes tokens. */
+  --th-app: var(--page-bg);
+  --th-line: var(--border-default);
+  --th-line-strong: var(--border-strong);
+  --border: var(--border-default);
+  --input: var(--border-strong);
+  --ring: var(--border-focus);
+  --form-border: var(--border-strong);
+  --separator: var(--border-default);
+  --background: var(--page-bg);
+  --paper: var(--page-bg);
+  --surface-canvas: var(--page-bg);
+  --surface-field: #FFFFFF;
+  --form-background: #FFFFFF;
+  --surface-sheet: #FFFFFF;
+  --surface-card: #FFFFFF;
+  --surface-overlay: #FFFFFF;
+  --card: #FFFFFF;
+  --popover: #FFFFFF;
+  --sidebar-border: var(--border-default);
+
+  /* Liserés sémantiques opaques : les badges restent teintés mais lisibles. */
+  --success-border: #047857;
+  --warning-border: #92400E;
+  --danger-border: #B91C1C;
+  --info-border: #1D4ED8;
+}
+
+.dark {
+  --border-default: #334155;
+  --border-strong: #475569;
+  --border-focus: #60A5FA;
+  --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.20);
+  --shadow-field: 0 1px 2px rgba(0, 0, 0, 0.18);
+  --page-bg: #0B0F19;
+  --border-hover: var(--border-strong);
+  --border-error: #F87171;
+  --focus-ring-error: 0 0 0 3px rgba(248, 113, 113, 0.20);
+  --surface-disabled: #1E293B;
+  --border-disabled: #334155;
+
+  --th-app: var(--page-bg);
+  --th-line: var(--border-default);
+  --th-line-strong: var(--border-strong);
+  --border: var(--border-default);
+  --input: var(--border-strong);
+  --ring: var(--border-focus);
+  --form-border: var(--border-strong);
+  --separator: var(--border-default);
+  --background: var(--page-bg);
+  --paper: var(--page-bg);
+  --surface-canvas: var(--page-bg);
+  --surface-sheet: var(--th-raised);
+  --surface-card: var(--th-surface);
+  --surface-field: var(--th-raised);
+  --surface-overlay: var(--th-raised);
+  --form-background: var(--th-raised);
+  --card: var(--th-surface);
+  --popover: var(--th-raised);
+  --sidebar-border: var(--border-default);
+
+  --success-border: var(--th-success);
+  --warning-border: var(--th-warning);
+  --danger-border: var(--th-danger);
+  --info-border: var(--th-info);
+}
+
+@layer base {
+  /* Couleur de repli commune aux bordures Tailwind sans couleur explicite. */
+  :where(*, *::before, *::after) {
+    border-color: var(--border-default);
+  }
+
+  hr {
+    height: 0;
+    border: 0;
+    border-block-start: var(--border-width) solid var(--separator);
+  }
+}
+
+/* Normalise uniquement les utilitaires de filet standard ; conserve les
+   largeurs accentuées (border-2, border-l-4, bordures de statut, etc.). */
+:where(.border:not(.border-0):not(.border-2):not(.border-4):not(.border-8)) {
+  border-width: var(--border-width);
+}
+:where(.border-x) {
+  border-inline-width: var(--border-width);
+}
+:where(.border-y) {
+  border-block-width: var(--border-width);
+}
+:where(.border-t) {
+  border-block-start-width: var(--border-width);
+}
+:where(.border-r) {
+  border-inline-end-width: var(--border-width);
+}
+:where(.border-b) {
+  border-block-end-width: var(--border-width);
+}
+:where(.border-l) {
+  border-inline-start-width: var(--border-width);
+}
+:where(.border-s) {
+  border-inline-start-width: var(--border-width);
+}
+:where(.border-e) {
+  border-inline-end-width: var(--border-width);
+}
+:where(.border-l-2, .border-s-2) {
+  border-inline-start-width: 2px;
+}
+:where(.border-l-4, .border-s-4, [class~="border-s-[4px]"]) {
+  border-inline-start-width: 4px;
+}
+:where([class~="border-l-[3px]"], [class~="border-s-[3px]"]) {
+  border-inline-start-width: 3px;
+}
+:where(.border-r-2, .border-e-2) {
+  border-inline-end-width: 2px;
+}
+:where(.border-t-2) { border-block-start-width: 2px; }
+:where(.border-b-2) { border-block-end-width: 2px; }
+:where(.border-r-0) { border-inline-end-width: 0; }
+:where(.border-b-0) { border-block-end-width: 0; }
+
+/* Surfaces partagées : aucune règle de couleur ne masque un état sélectionné. */
+[data-slot="card"] {
+  box-shadow: var(--shadow-field);
+}
+.dark [data-slot="card"] {
+  box-shadow: none;
+}
+[data-slot="card"]:hover {
+  border-color: var(--border-hover);
+}
+[data-slot="card"][data-selected="true"],
+[data-slot="card"][aria-selected="true"],
+[data-slot="card"][data-state="selected"],
+[data-slot="card"].is-selected {
+  border-color: var(--border-focus);
+}
+
+[data-slot="table-container"] {
+  border: var(--border-width) solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--surface-overlay);
+}
+[data-slot="table-container"] table {
+  border: 0;
+}
+table:not([data-slot="table"]) {
+  border: var(--border-width) solid var(--border-default);
+}
+
+:where(
+  [data-slot="dialog-content"],
+  [data-slot="alert-dialog-content"],
+  [data-slot="popover-content"],
+  [data-slot="hover-card-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="context-menu-content"],
+  [data-slot="context-menu-sub-content"],
+  [data-slot="menubar-content"],
+  [data-slot="menubar-sub-content"],
+  [data-slot="select-content"],
+  [data-slot="navigation-menu-content"],
+  [data-slot="navigation-menu-viewport"],
+  [data-slot="tooltip-content"],
+  [data-slot="toast"]
+) {
+  border: var(--border-width) solid var(--border-default);
+}
+
+/* Feuilles latérales : contour uniquement sur la tranche qui rejoint le
+   contenu, afin d'éviter un cadre complet/doublé en bas de l'écran mobile. */
+[data-slot="sheet-content"],
+[data-slot="drawer-content"] {
+  border: 0 solid var(--border-default);
+}
+[data-slot="sheet-content"][data-side="right"],
+[data-slot="drawer-content"][data-vaul-drawer-direction="right"] {
+  border-left-width: var(--border-width);
+}
+[data-slot="sheet-content"][data-side="left"],
+[data-slot="drawer-content"][data-vaul-drawer-direction="left"] {
+  border-right-width: var(--border-width);
+}
+[data-slot="sheet-content"][data-side="bottom"],
+[data-slot="drawer-content"][data-vaul-drawer-direction="bottom"] {
+  border-top-width: var(--border-width);
+}
+[data-slot="sheet-content"][data-side="top"],
+[data-slot="drawer-content"][data-vaul-drawer-direction="top"] {
+  border-bottom-width: var(--border-width);
+}
+
+/* Champs (y compris search/email/tel/password/date/select natifs) : blanc,
+   liseré fort et ombre partagée. Le login utilise un shell englobant. */
+:where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  textarea,
+  select,
+  [data-slot="select-trigger"],
+  [data-slot="command-input"]
+) {
+  border: var(--border-width) solid var(--border-strong);
+  background-color: #FFFFFF;
+  box-shadow: var(--shadow-field);
+  transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
+}
+
+[data-slot="input"],
+[data-slot="textarea"],
+[data-slot="select-trigger"],
+[data-slot="command-input"] {
+  border-color: var(--border-strong);
+  background-color: #FFFFFF;
+  box-shadow: var(--shadow-field);
+}
+
+/* Le shell de connexion porte la bordure à la place de son input interne. */
+.login-page {
+  --login-input: #FFFFFF;
+}
+.login-card {
+  border: var(--border-width) solid var(--border-default);
+}
+.login-input-shell {
+  border: var(--border-width) solid var(--border-strong);
+  background-color: #FFFFFF;
+  box-shadow: var(--shadow-field);
+}
+.login-input-shell input {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.login-security-icon,
+.login-remember .login-checkbox {
+  border-width: var(--border-width);
+}
+.login-remember input {
+  border-width: var(--border-width);
+}
+
+/* Hover : contour fort sur contrôles, cartes, badges et actions secondaires. */
+:where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  textarea,
+  select,
+  [data-slot="select-trigger"],
+  [data-slot="command-input"]
+):not(:disabled):hover {
+  border-color: var(--border-hover);
+}
+:where(.border, [data-slot="badge"], .status-chip, [data-slot="table-container"]):hover {
+  border-color: var(--border-hover);
+}
+:where(.border[aria-pressed="true"], .status-chip[data-active]):hover {
+  border-color: var(--border-focus);
+}
+
+/* Focus clavier/souris : anneau commun, sans outline natif. */
+:where(button, a[href], input, select, textarea, [tabindex]:not([tabindex="-1"])):focus {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+:where(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]),
+  textarea,
+  select,
+  [data-slot="select-trigger"],
+  [data-slot="command-input"],
+  [data-slot="button"],
+  [data-slot="badge"],
+  .status-chip,
+  [tabindex]:not([tabindex="-1"])
+):focus {
+  border-color: var(--border-focus);
+}
+:where(.login-input-shell, [data-slot="command-input-wrapper"], .rdp-dropdown_root):focus-within {
+  border-color: var(--border-focus);
+  box-shadow: var(--focus-ring);
+}
+:where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+/* Erreur : bordure rouge persistante, halo rouge au focus. */
+:where(input, textarea, select, [data-slot="select-trigger"], [data-slot="checkbox"], [data-slot="radio-group-item"])[aria-invalid="true"] {
+  border-color: var(--border-error);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--border-error) 18%, transparent);
+}
+:where(input, textarea, select, [data-slot="select-trigger"], [data-slot="checkbox"], [data-slot="radio-group-item"])[aria-invalid="true"]:focus {
+  border-color: var(--border-error);
+  box-shadow: var(--focus-ring-error);
+}
+.login-input-shell:has(input[aria-invalid="true"]),
+.login-input-shell:has(input[aria-invalid="true"]):focus-within {
+  border-color: var(--border-error);
+  box-shadow: var(--focus-ring-error);
+}
+
+/* Désactivé : fond et bordure neutralisés sans réduire leur visibilité. */
+:where(input, textarea, select, button, [data-slot="select-trigger"]):disabled,
+:where(button, [data-slot="select-trigger"])[aria-disabled="true"],
+:where(button, [data-slot="select-trigger"])[data-disabled="true"] {
+  border-width: var(--border-width);
+  border-style: solid;
+  background-color: var(--surface-disabled);
+  border-color: var(--border-disabled);
+  box-shadow: none;
+  color: var(--text-disabled);
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* Puces de statut : bord sémantique opaque; filtre actif conserve le bleu. */
+.status-chip:is(.tone-success, .tone-info, .tone-warning, .tone-danger, .tone-admin, .tone-teal, .tone-violet, .tone-neutral),
+[data-slot="badge"][class*="border-th-"] {
+  border-color: currentColor;
+}
+.status-chip[data-active] {
+  border-color: var(--border-focus);
+  box-shadow: none;
+}
+.dark .status-chip[data-active] {
+  border-color: var(--border-focus);
+  box-shadow: none;
+}
+
+/* Focus/error/disabled du shell de formulaire calendar natif. */
+.rdp-dropdown_root {
+  border: var(--border-width) solid var(--border-strong);
+  background-color: #FFFFFF;
+  box-shadow: var(--shadow-field);
+}
+.dark :where(input, textarea, select, [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], [data-slot="command-input"], .login-input-shell, .rdp-dropdown_root) {
+  background-color: var(--th-raised);
+}
+.dark .login-input-shell input {
+  background: transparent;
+}
+.dark .login-card {
+  border-color: var(--border-default);
+}
+.dark :where(input, textarea, select, [data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]):disabled {
+  background-color: var(--surface-disabled);
+}
+
+@media (forced-colors: active) {
+  :where(button, a[href], input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+}
+
+/* Mode de contraste renforcé : corrige les limites des hex standard
+   demandés, sans changer les tokens du thème normal ni l'identité de marque. */
+@media (prefers-contrast: more) {
+  :root {
+    --border-default: #64748B;
+    --border-strong: #475569;
+  }
+  .dark {
+    --border-default: #94A3B8;
+    --border-strong: #CBD5E1;
+  }
+  .dark .login-page {
+    --border-default: #94A3B8;
+    --border-strong: #CBD5E1;
+  }
+}
+
+/* Finitions des contrôles propres à la page de connexion. */
+.login-language-toggle,
+.login-theme-toggle {
+  border-width: var(--border-width) !important;
+  border-color: var(--border-default) !important;
+}
+.dark .login-language-toggle,
+.dark .login-theme-toggle {
+  border-color: var(--border-strong) !important;
+}
+.login-security-strip { border-bottom-width: var(--border-width); }
+.login-security-icon { border-color: var(--border-default); }
+.login-card-footer { border-top-width: var(--border-width); border-color: var(--border-default); }
+.login-submit { border-width: var(--border-width); }
+
+@media (forced-colors: active) {
+  /* Le mode système conserve une bordure nette et l'indicateur Highlight. */
+  :where([data-slot="card"], [data-slot="table-container"], [data-slot="dialog-content"], [data-slot="select-content"], input, textarea, select) {
+    border-width: var(--border-width);
   }
 }

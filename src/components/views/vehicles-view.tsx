@@ -294,7 +294,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
         <div className="flex min-w-0 gap-2 overflow-x-auto whitespace-nowrap scrollbar-hide md:contents">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-th-line bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent>
@@ -305,7 +305,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             </SelectContent>
           </Select>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-th-line bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
               <SelectValue placeholder="Catégorie" />
             </SelectTrigger>
             <SelectContent>

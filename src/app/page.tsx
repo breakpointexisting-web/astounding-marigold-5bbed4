@@ -457,7 +457,7 @@ export default function Home() {
           (`max-lg:`), sinon il écrase la position desktop (cf. historique). */}
       <aside
         className={cn(
-          "app-sidebar flex shrink-0 flex-col border-r border-th-line bg-th-surface transition-[width,transform] duration-200 dark:border-white/10",
+          "app-sidebar flex shrink-0 flex-col border-r border-th-line bg-th-surface transition-[width,transform] duration-200 dark:border-th-line",
           "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)] dark:shadow-none",
           sidebarOpen
             ? "translate-x-0"

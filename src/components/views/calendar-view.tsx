@@ -103,7 +103,7 @@ function Segmented<T extends string>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-th-line/60 bg-th-hover p-0.5"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-th-line bg-th-hover p-0.5"
     >
       {options.map((o) => (
         <button
@@ -476,9 +476,9 @@ export function CalendarView() {
           jour ne réservent plus 25 % de l'écran : ils s'ouvrent dans un
           panneau latéral coulissant. */}
       <div className="hidden lg:block lg:mx-auto lg:w-full lg:max-w-5xl">
-          <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none">
+          <div className="overflow-hidden rounded-xl border border-th-line bg-th-surface shadow-(--shadow-field) dark:shadow-none">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
-            <div className="flex flex-col gap-2 border-b border-th-line/60 p-3 sm:p-4">
+            <div className="flex flex-col gap-2 border-b border-th-line p-3 sm:p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:justify-start">
                   <Button variant="outline" size="sm" onClick={goPrev} aria-label={prevLabel}>
@@ -551,8 +551,8 @@ export function CalendarView() {
                     sinon gabarit 900 / 1100 px avec défilement horizontal. */}
                 <div className={cn("min-w-[900px] md:min-w-[1100px]", isMobile && mode === "week" && "min-w-0")}>
                   {/* En-tête des jours */}
-                  <div className="sticky top-0 z-30 flex border-b border-th-line/60 bg-th-surface">
-                    <div className="sticky left-0 z-20 flex h-12 w-[140px] shrink-0 items-center border-r border-th-line/60 bg-th-surface px-3 md:w-[220px]">
+                  <div className="sticky top-0 z-30 flex border-b border-th-line bg-th-surface">
+                    <div className="sticky left-0 z-20 flex h-12 w-[140px] shrink-0 items-center border-r border-th-line bg-th-surface px-3 md:w-[220px]">
                       <span className="text-[11px] font-semibold uppercase tracking-wider text-th-muted">
                         {tx("Véhicule", "المركبة")}
                       </span>
@@ -565,7 +565,7 @@ export function CalendarView() {
                             key={d}
                             className={cn(
                               "flex h-12 min-w-[48px] flex-1 flex-col items-center justify-center border-l border-th-line md:min-w-[56px]",
-                              t && "border-l-2 border-l-amber-400 bg-th-warning-soft/80"
+                              t && "border-l-2 border-l-th-warning bg-th-warning-soft/80"
                             )}
                           >
                             <span className={cn("text-[11px] font-semibold uppercase tracking-wider", t ? "text-th-warning" : "text-th-muted")}>
@@ -589,7 +589,7 @@ export function CalendarView() {
                     return (
                       <div key={row.plate} className={cn("flex border-b border-th-line", compact ? "h-[48px]" : "h-[64px]")}>
                         {/* Colonne véhicule collante */}
-                        <div className="sticky left-0 z-20 flex w-[140px] shrink-0 flex-col justify-center border-r border-th-line/60 bg-th-surface px-3 md:w-[220px]">
+                        <div className="sticky left-0 z-20 flex w-[140px] shrink-0 flex-col justify-center border-r border-th-line bg-th-surface px-3 md:w-[220px]">
                           <p className="truncate text-sm font-medium text-th-ink">
                             {row.brand} {row.model}
                           </p>
@@ -610,7 +610,7 @@ export function CalendarView() {
                                 title={free ? tx("Libre", "متاح") : undefined}
                                 className={cn(
                                   "group relative min-w-[48px] flex-1 border-l border-th-line bg-th-surface transition-colors hover:bg-th-hover md:min-w-[56px]",
-                                  t && "border-l-2 border-l-amber-400 bg-th-warning-soft/50",
+                                  t && "border-l-2 border-l-th-warning bg-th-warning-soft/50",
                                   selectedDay === d && "bg-th-warning-soft"
                                 )}
                               >
