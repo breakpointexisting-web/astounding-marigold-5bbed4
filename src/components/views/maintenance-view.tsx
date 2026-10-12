@@ -246,11 +246,11 @@ function DesktopRow({
    Mobile Card (swipeable)
    ------------------------------------------------------------
    Finition mobile — tokens de l'en-tête : surface #FFFFFF, filet
-   #E5EAF2, texte #0F172A, muted #64748B.
+   #E5E5E5, texte #171717, muted #737373.
 
      • filet DROIT de 3 px (jamais la barre épaisse arrondie qui
        suivait les coins) : `border-s-[3px]` — logique, donc posé à
-       droite en arabe — rouge #DC2626 en retard, orange #F59E0B
+       droite en arabe — `--th-danger` en retard, `--th-warning`
        quand l'échéance est à moins de 7 jours, absent sinon ;
      • pastille de statut : « En retard de N j » (rouge) en retard,
        sinon le statut existant ;
@@ -262,15 +262,15 @@ function DesktopRow({
    ============================================================ */
 
 /** Pastille de plaque — police principale (jamais mono), chiffres
-    tabulaires. La teinte slate-100 s'écrit #F1F5F9 en hex : les
-    utilitaires froids `*-slate-*` sont interdits par
-    tests/color-system.test.ts. */
+    tabulaires. La teinte est l'étape `bg-th-hover` (#F5F5F5), un cran
+    sous la carte blanche : les utilitaires froids `*-slate-*` sont
+    interdits par tests/color-system.test.ts. */
 const MOBILE_PLATE_CHIP =
   "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-th-muted";
 
-/** Pastille « En retard de N j » — rouge #DC2626 sur #FEF2F2
-    (red-50). Même silhouette que les autres pastilles de statut
-    (`.status-chip`), teinte posée en dur pour rester au token. */
+/** Pastille « En retard de N j » — paire danger de la charte
+    (`bg-th-danger-soft` #FDECEC sur `text-th-danger` #B91C1C). Même
+    silhouette que les autres pastilles de statut (`.status-chip`). */
 const MOBILE_OVERDUE_CHIP = "status-chip h-badge shrink-0 bg-th-danger-soft text-th-danger";
 
 function MobileCard({
@@ -1073,7 +1073,7 @@ export function MaintenanceView() {
     </Button>
     <Button
       onClick={openNewRecord}
-      className="h-11 flex-1 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] sm:flex-none"
+      className="h-11 flex-1 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:flex-none"
       variant="brand"
     >
       <AppIcon name="add" size="sm" /> Planifier une maintenance
@@ -1082,7 +1082,7 @@ export function MaintenanceView() {
 
   /* Actions d'en-tête — MOBILE : deux pilules pleine largeur de 40 px,
      action principale bleue #2563EB (texte blanc), action secondaire
-     blanche à filet #E5EAF2 (texte #0F172A). Mêmes handlers, mêmes
+     blanche à filet #E5E5E5 (texte #171717). Mêmes handlers, mêmes
      libellés.
 
      La rangée `mobileActions` de <AppHeader /> repeint tous ses boutons
@@ -1099,7 +1099,7 @@ export function MaintenanceView() {
         "maintenance-hdr-btn maintenance-hdr-primary h-10 gap-2 rounded-full bg-th-brand px-4 font-semibold text-white",
         "[&.maintenance-hdr-btn]:!w-full",
         "[&.maintenance-hdr-primary]:!border-th-brand-text [&.maintenance-hdr-primary]:!bg-th-brand [&.maintenance-hdr-primary]:!text-white",
-        "[&.maintenance-hdr-primary]:hover:!bg-[#1A365D] [&.maintenance-hdr-primary]:dark:hover:!bg-[#1D4ED8]",
+        "[&.maintenance-hdr-primary]:hover:!bg-brand-strong [&.maintenance-hdr-primary]:dark:hover:!bg-brand-blue",
         "[&.maintenance-hdr-primary]:dark:!bg-th-brand [&.maintenance-hdr-primary]:dark:!text-white"
       )}
     >
@@ -1109,7 +1109,7 @@ export function MaintenanceView() {
       variant="outline"
       onClick={handleCheckAdBlue}
       className={cn(
-        "maintenance-hdr-btn h-10 gap-2 rounded-full border border-th-line bg-th-surface px-4 text-[13px] font-semibold text-th-ink hover:bg-th-app",
+        "maintenance-hdr-btn h-10 gap-2 rounded-full border border-th-line bg-th-surface px-4 text-[13px] font-semibold text-th-ink hover:bg-th-hover",
         "[&.maintenance-hdr-btn]:!w-full",
         "dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground"
       )}
@@ -1323,7 +1323,7 @@ export function MaintenanceView() {
         </div>
 
         {/* Recherche + bouton filtre — même finition que la Flotte :
-            surface blanche, filet #E5EAF2, 44 px, rayon 12 px. */}
+            surface blanche, filet #E5E5E5, 44 px, rayon 12 px. */}
         <div className="flex items-center gap-2">
           <div className="relative min-w-0 flex-1">
             <AppIcon
@@ -1336,7 +1336,7 @@ export function MaintenanceView() {
               placeholder="Rechercher..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-11 rounded-xl border border-th-line bg-th-surface ps-9 shadow-none hover:bg-th-surface dark:border-surface-card-hover dark:bg-surface-card dark:hover:bg-surface-card"
+              className="h-11 rounded-xl border border-th-line bg-th-surface ps-9 shadow-none hover:bg-th-hover dark:border-surface-card-hover dark:bg-surface-card dark:hover:bg-surface-card"
             />
             {search && (
               <button
@@ -1352,7 +1352,7 @@ export function MaintenanceView() {
             variant="outline"
             size="icon"
             aria-label="Filtres"
-            className="h-11 w-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-none hover:bg-th-app dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
+            className="h-11 w-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-none hover:bg-th-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
             onClick={() => setMobileFilterOpen(true)}
           >
             <AppIcon name="filter" size="sm" tone="current" />

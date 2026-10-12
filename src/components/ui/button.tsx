@@ -33,7 +33,7 @@ const buttonVariants = cva(
         // pour les barres d'actions où le rouge plein concurrencerait la marque.
         "destructive-outline":
           "bg-danger-soft text-danger hover:bg-danger/20 focus-visible:ring-2 focus-visible:ring-danger/50",
-        // APPEL À L'ACTION PRINCIPAL — rouge « AHMED RED » #D90429.
+        // APPEL À L'ACTION PRINCIPAL — rouge « AHMED RED » (--brand-red).
         // Réservé à l'action n° 1 d'un écran (aujourd'hui : « Nouvelle
         // réservation » du tableau de bord) : aplat plein, texte blanc
         // 600, ombre portée. Au survol le rouge s'assombrit (#B8001F),
@@ -43,7 +43,7 @@ const buttonVariants = cva(
         // l'utiliser avec `size="none"` pour ne pas hériter d'une hauteur
         // fixe qui écraserait le rembourrage.
         cta:
-          "rounded-[12px] bg-[#D90429] px-6 py-3 text-sm font-semibold text-white shadow-lg dark:shadow-none transition-all duration-200 hover:scale-[0.98] hover:bg-[#B8001F] hover:shadow-md dark:hover:shadow-none active:scale-[0.98] focus-visible:ring-[#D90429]/45",
+          "rounded-[12px] bg-brand-red px-6 py-3 text-sm font-semibold text-white shadow-lg dark:shadow-none transition-all duration-200 hover:scale-[0.98] hover:bg-brand-red-hover hover:shadow-md dark:hover:shadow-none active:scale-[0.98] focus-visible:ring-brand-red/45",
         // Secondaire — clair : surface blanche + filet line-strong + encre
         // pleine (règle DS « boutons secondaires »). Le sombre garde son
         // aplat tonal historique (surface creusée, sans filet). Les vues

@@ -21,7 +21,7 @@ import { useIsPreloadingNavigation } from "@/components/shared/navigation-readin
      (a) barre du haut : sticky top-0 z-30, h-14, surface opaque
          `bg-th-surface` (sans backdrop blur sur mobile) — sans bordure au repos,
          `border-b border-th-line` une fois le grand titre sorti. Boutons
-         44 px `rounded-full`, icônes #0F172A.
+         44 px `rounded-full`, icônes #171717.
          Le titre de page y apparaît en fondu (150 ms, opacity) quand le
          grand titre sort de l'écran — pattern « large title » iOS, détecté
          par une sentinelle + un IntersectionObserver (JAMAIS d'écouteur
@@ -31,12 +31,12 @@ import { useIsPreloadingNavigation } from "@/components/shared/navigation-readin
      (b) bloc titre : posé sur la SURFACE blanche `bg-th-surface`,
          refermé par `border-b border-th-line` (la barre et le bloc
          forment un seul en-tête net, détaché du canevas) —
-         titre 28 px `tracking-tight` #0F172A, sous-titre 15 px
-         #475569 `line-clamp-1`, conteneur `px-4 pt-1 pb-4`. Les actions
+         titre 28 px `tracking-tight` #171717, sous-titre 15 px
+         #525252 `line-clamp-1`, conteneur `px-4 pt-1 pb-4`. Les actions
          existantes restent dans une rangée sous le sous-titre, en pilules
          `h-10 rounded-full bg-th-surface border border-th-line`. Hero
-         (Tableau de bord) : eyebrow (date) #64748B, salutation 28 px,
-         résumé #64748B, puis UNE carte revenu marine (#0B1F4D) —
+         (Tableau de bord) : eyebrow (date) #737373, salutation 28 px,
+         résumé #737373, puis UNE carte revenu marine (#0B1F4D) —
          `mx-4 mt-4 rounded-3xl p-5` + halo radial sans blur.
    Le <header> porteur du bloc titre est en `display: contents` : il ne
    crée pas de boîte supplémentaire dans la feuille qui défile.
@@ -55,11 +55,11 @@ import { useIsPreloadingNavigation } from "@/components/shared/navigation-readin
        résumé, puis la carte « Revenus du mois » : carte marine pleine
        largeur sur mobile, panneau verre à droite sur desktop.
 
-   CONTRASTE — le texte est lisible sur les deux fonds : #0F172A / #475569
+   CONTRASTE — le texte est lisible sur les deux fonds : #171717 / #525252
    sur le fond clair (mobile), blanc ≥ 75 % sur le marine (desktop et
    carte revenu). Le blanc sur marine passe par `!text-white` : des règles
    NON-layerées en fin de globals.css (« [data-slot="card-title"], h1…
-   { color: #0F172A } » et « .font-extrabold, .h-data-1… { color: #0F172A } »)
+   { color: #171717 } » et « .font-extrabold, .h-data-1… { color: #171717 } »)
    priment sur les utilitaires Tailwind layerés. Neutralisation LOCALE au
    composant (et non en modifiant la règle globale).
    ============================================================ */
@@ -68,17 +68,17 @@ import { useIsPreloadingNavigation } from "@/components/shared/navigation-readin
    TOKENS — source unique des couleurs de l'en-tête (mobile).
    Règle DS « clair net » : barre ET bloc titre posés sur la SURFACE
    blanche (bg-th-surface) avec un filet bas --th-line — plus jamais la
-   barre de la couleur du canevas. text #0F172A · muted #475569 ·
+   barre de la couleur du canevas. text #171717 · muted #525252 ·
    brand #2563EB · navy #0B1F4D (bannière desktop, inchangée).
    ------------------------------------------------------------ */
 const HEADER_TOKENS = {
   /** Barre du haut : surface opaque sur mobile, verre conservé au desktop. */
   barBg: "bg-th-surface lg:bg-th-surface/80 lg:backdrop-blur-md dark:lg:bg-surface-sheet/80",
   /** Bordure de la barre : transparente au repos (toujours posée, donc
-      aucun décalage à l'apparition du filet), #E5EAF2 une fois défilée. */
+      aucun décalage à l'apparition du filet), #E5E5E5 une fois défilée. */
   barBorderRest: "border-transparent",
   barBorderScrolled: "border-th-line dark:border-th-line",
-  /** Boutons de la barre : 44 px, icônes #0F172A. Le plafond en pixels
+  /** Boutons de la barre : 44 px, icônes #171717. Le plafond en pixels
       (max-h/max-w 44 px, mobile uniquement) garde la barre tenant sur
       320 px quand la taille de police système est agrandie (les rem
       grossissent, pas l'icône) — rendu identique au repos (100 %). */
@@ -88,7 +88,7 @@ const HEADER_TOKENS = {
   barTitle: "text-th-ink dark:text-th-ink",
   /** Grand titre du bloc (mobile : fond clair · desktop : bannière marine). */
   fgTitle: "text-th-ink max-lg:dark:!text-th-ink lg:!text-white",
-  /** Sous-titre, résumé, eyebrow — #64748B sur fond clair. */
+  /** Sous-titre, résumé, eyebrow — #737373 sur fond clair. */
   fgMuted: "text-th-muted dark:text-th-muted lg:!text-white/80",
   /** Libellé discret (eyebrow hero) — blanc/75 sur la bannière desktop. */
   fgFaint: "text-th-muted dark:text-th-muted lg:!text-white/75",
@@ -125,7 +125,7 @@ const HEADER_TOKENS = {
 /**
  * Bouton de la barre du haut (mobile) — grappe partagée par tous les
  * contrôles de la barre : menu (AppHeader), recherche (page.tsx), cloche
- * (NotificationsMenu), avatar (UserMenu). 44 px rond, icône #0F172A,
+ * (NotificationsMenu), avatar (UserMenu). 44 px rond, icône #171717,
  * actif slate-200/60. Exportée pour que la coque et les menus gardent
  * exactement les mêmes états (un seul endroit).
  */
@@ -417,7 +417,7 @@ export function AppHeader({
             <div
               className={cn(
                 "mt-3 flex flex-wrap gap-2",
-                "[&_button]:h-10 [&_button]:w-auto [&_button]:flex-none [&_button]:rounded-full [&_button]:border [&_button]:border-th-line [&_button]:!bg-th-surface [&_button]:!text-th-ink [&_button]:hover:!bg-th-app [&_button]:active:!bg-th-line/60",
+                "[&_button]:h-10 [&_button]:w-auto [&_button]:flex-none [&_button]:rounded-full [&_button]:border [&_button]:border-th-line [&_button]:!bg-th-surface [&_button]:!text-th-ink [&_button]:hover:!bg-th-hover [&_button]:active:!bg-th-line/60",
                 "dark:[&_button]:!bg-th-surface dark:[&_button]:!border-th-line dark:[&_button]:!text-th-ink dark:[&_button]:hover:!bg-th-hover",
               )}
             >

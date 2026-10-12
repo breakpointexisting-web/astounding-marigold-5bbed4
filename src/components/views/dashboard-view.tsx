@@ -121,10 +121,11 @@ function SectionEyebrow({
    ------------------------------------------------------------
    Chaque ligne a la même structure : icône, texte, chevron à droite
    (toutes les lignes mènent quelque part). Mobile : l'icône est dans
-   un carré de 36 px teinté — rouge clair (#FEF2F2 / #DC2626) pour les
-   impayés et les retards, orange clair (#FFFBEB / #B45309) pour la
-   maintenance. Desktop : le repère historique (point coloré ou clé
-   orange) est conservé tel quel.
+   un carré de 36 px teinté — paire danger (`bg-th-danger-soft` /
+   `text-th-danger`) pour les impayés et les retards, paire attention
+   (`bg-th-warning-soft` / `text-th-warning`) pour la maintenance.
+   Desktop : le repère historique (point coloré ou clé orange) est
+   conservé tel quel.
    ============================================================ */
 function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; danger?: boolean; legacy: ReactNode }) {
   return (
@@ -150,14 +151,14 @@ function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; da
    ------------------------------------------------------------
    MOBILE (< lg) — une LIGNE plate dans la carte « Retours prévus » :
    pas de carte imbriquée, pas de liseré coloré ; les lignes sont
-   séparées par un filet #E5EAF2. Vignette 48 px rounded-xl,
+   séparées par un filet #E5E5E5. Vignette 48 px rounded-xl,
    véhicule + plaque (pastille), client, « Retour 19/10 à 15:33 »,
    et à droite une pastille de statut :
-     • en retard        → #DC2626 (rouge)
-     • retour sous 48 h → #F59E0B (orange)
-     • plus loin        → #16A34A (vert)
+     • en retard        → `--th-danger` (rouge)
+     • retour sous 48 h → `--th-warning` (orange)
+     • plus loin        → `--th-success` (vert)
    DESKTOP (≥ lg) — inchangé : carte imbriquée (fond blanc, filet
-   1 px #E2E8F0, liseré 4 px à l'ouverture logique — en arabe (RTL)
+   1 px #E5E5E5, liseré 4 px à l'ouverture logique — en arabe (RTL)
    le liseré passe à droite, jamais de `border-l-*`), téléphone et
    référence affichés, libellé « Retour prévu : 19/10/2026 à 15:33 ».
    ============================================================ */
@@ -180,9 +181,9 @@ const RETURN_STATE_STYLE: Record<
 };
 
 /** Pastille de plaque — police principale (jamais mono), chiffres
-    tabulaires. La teinte slate-100 s'écrit #F1F5F9 en hex : les
-    utilitaires froids `*-slate-*` sont interdits par
-    tests/color-system.test.ts. */
+    tabulaires. La teinte est l'étape `bg-th-hover` (#F5F5F5), un cran
+    sous la carte blanche : les utilitaires froids `*-slate-*` sont
+    interdits par tests/color-system.test.ts. */
 const PLATE_CHIP_CLASS =
   "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-th-muted dark:bg-th-surface/10 dark:text-th-muted";
 
@@ -216,11 +217,11 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
   return (
     <div
       className={cn(
-        /* Mobile : ligne plate dans la carte — filet #E5EAF2 entre les
+        /* Mobile : ligne plate dans la carte — filet #E5E5E5 entre les
            lignes (pas sur la première). */
         "group relative flex items-center gap-3 py-3",
         !isFirst && "max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line",
-        /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E2E8F0
+        /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E5E5E5
            + liseré 4 px + ombre de contact. */
         "lg:rounded-[16px] lg:border lg:border-th-line lg:border-s-[4px] lg:bg-th-surface lg:p-4 lg:shadow-sm dark:lg:shadow-none lg:transition lg:hover:shadow-md dark:lg:hover:shadow-none dark:lg:border-t-th-line dark:lg:border-b-th-line dark:lg:border-e-th-line dark:lg:bg-th-raised dark:lg:shadow-none dark:lg:hover:shadow-none",
         style.rail
@@ -240,7 +241,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {/* Nom du véhicule — gras, #0F172A (posé par .h-data-1) */}
+            {/* Nom du véhicule — gras, #171717 (posé par .h-data-1) */}
             <span className="h-data-1 truncate font-bold">
               {rental.vehicle.brand} {rental.vehicle.model}
             </span>
@@ -278,7 +279,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
         type="button"
         onClick={onOpen}
         aria-label={`Voir la réservation ${rental.reference} — ${rental.vehicle.brand} ${rental.vehicle.model}`}
-        className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]/45 focus-visible:ring-offset-2 lg:rounded-[16px]"
+        className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/45 focus-visible:ring-offset-2 lg:rounded-[16px]"
       />
     </div>
   );
@@ -327,7 +328,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   const heroAction = (
     <Button
       onClick={() => onNavigate?.("reservations")}
-      className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-[#0B1F4D] dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex"
+      className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-brand-navy dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex"
     >
       <AppIcon name="add" size="sm" />
       Nouvelle réservation
@@ -338,8 +339,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     return (
       <PageShell
         /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone
-           principale) ; le fond #F6F8FB est peint par main, identique
-           derrière l'en-tête et le contenu. Desktop inchangé. */
+           principale) ; le fond BLANC (#FFFFFF, `bg-th-app`) est peint par
+           main, identique derrière l'en-tête et le contenu. Desktop
+           inchangé. */
         className="dashboard-view gap-4 max-lg:-mx-3 max-lg:px-4 lg:gap-3"
         header={
           /* Conteneur en px-4 sur mobile : l'en-tête déborde de 4 px de
@@ -415,8 +417,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   return (
     <PageShell
       /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone
-         principale) ; le fond #F6F8FB est peint par main, identique
-         derrière l'en-tête et le contenu. Desktop inchangé. */
+         principale) ; le fond BLANC (#FFFFFF, `bg-th-app`) est peint par
+         main, identique derrière l'en-tête et le contenu. Desktop
+         inchangé. */
       className="dashboard-view gap-4 max-lg:-mx-3 max-lg:px-4 lg:gap-3"
       header={
         /* Conteneur en px-4 sur mobile : l'en-tête déborde de 4 px de
@@ -481,7 +484,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   {/* Maintenance — mobile : carré 36 px orange clair avec clé
                       à molette ; desktop : clé orange historique. Au survol
-                      desktop la ligne s'éclaire en ambre (#FFFBEB) et le
+                      desktop la ligne s'éclaire en ambre (`bg-th-warning-soft`) et le
                       chevron de renvoi apparaît (révélation conservée en ≥ lg,
                       toujours visible sur mobile). */}
                   <button
@@ -558,9 +561,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       {/* ============ 3. RETOURS PRÉVUS — une ligne par véhicule ============
           Mobile : chaque retour est une LIGNE de la carte (vignette 48 px,
           véhicule + plaque, client, « Retour 19/10 à 15:33 », pastille de
-          statut à droite), séparée par un filet #E5EAF2 — plus de cartes
+          statut à droite), séparée par un filet #E5E5E5 — plus de cartes
           imbriquées ni de liseré épais. Trois états de pastille : EN
-          RETARD (#DC2626), SOUS 48 H (#F59E0B), À L'HEURE (#16A34A).
+          RETARD (`--th-danger`), SOUS 48 H (`--th-warning`), À L'HEURE
+          (`--th-success`).
           Desktop : cartes imbriquées historiques, inchangées. Les retours
           sont triés par échéance : les retards arrivent en tête. */}
       <Card className="max-lg:gap-0">
@@ -577,7 +581,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         <CardContent className="pt-0 pb-3">
           {plannedReturns.length > 0 ? (
             /* Mobile : les lignes se suivent sans espacement (le filet
-               #E5EAF2 les sépare) ; desktop : cartes espacées de 8 px. */
+               #E5E5E5 les sépare) ; desktop : cartes espacées de 8 px. */
             <div className="lg:space-y-2">
               {/* 3 éléments maximum — pas de défilement interne à la carte,
                   le reste est accessible via « Voir tout ». */}
@@ -976,12 +980,12 @@ function MaintenanceHierarchyCard({
                           key={m.id}
                           onClick={() => onNavigate?.("maintenance")}
                           // Action de maintenance : bouton secondaire ENCADRÉ —
-                          // filet #E2E8F0, texte #0F172A ; au survol le filet
+                          // filet #E5E5E5, texte #171717 ; au survol le filet
                           // et le libellé passent au rouge AHMED RED.
                           // (Les tailles sont écrites en utilitaires plutôt
                           //  qu'en .h-data-2 / .h-meta : ces classes figent la
-                          //  couleur en #0F172A, qui bloquerait le survol.)
-                          className="flex w-full items-center gap-2.5 rounded-xl border border-th-line bg-th-surface px-2.5 py-2.5 text-start text-th-ink transition-colors duration-150 hover:border-[#D90429] hover:text-[#D90429]"
+                          //  couleur en #171717, qui bloquerait le survol.)
+                          className="flex w-full items-center gap-2.5 rounded-xl border border-th-line bg-th-surface px-2.5 py-2.5 text-start text-th-ink transition-colors duration-150 hover:border-brand-red hover:text-brand-red"
                         >
                           <AppIcon name="maintenance" tone="neutral" size="sm" className="shrink-0" />
                           <span className="min-w-0 flex-1 truncate text-[13px] font-medium">

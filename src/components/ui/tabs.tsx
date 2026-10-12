@@ -47,9 +47,9 @@ function TabsTrigger({
         // Onglet actif = pastille blanche bg-surface + encre pleine +
         // font-semibold + ombre légère : TOUJOURS visible sur la piste
         // bg-hover. Le sombre conserve sa pilule surface-sheet historique.
-        "data-[state=active]:bg-th-surface data-[state=active]:text-th-ink data-[state=active]:font-semibold data-[state=active]:shadow-[0_1px_2px_rgba(15,23,42,0.06)]",
+        "data-[state=active]:bg-th-surface data-[state=active]:text-th-ink data-[state=active]:font-semibold data-[state=active]:shadow-xs",
         "dark:data-[state=active]:bg-surface-sheet dark:data-[state=active]:text-foreground dark:data-[state=active]:font-medium dark:data-[state=active]:shadow-none",
-        "hover:text-th-ink data-[state=active]:hover:bg-th-surface dark:data-[state=active]:hover:bg-surface-sheet",
+        "hover:text-th-ink data-[state=active]:hover:bg-th-hover dark:data-[state=active]:hover:bg-surface-sheet",
         "focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
         "text-th-muted dark:text-text-subtitle inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors duration-150",
         "focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50",

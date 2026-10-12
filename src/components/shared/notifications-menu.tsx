@@ -106,7 +106,7 @@ export function NotificationsMenu({
   className,
   /**
    * Posé sur la barre du haut de l'en-tête (AppHeader, mobile) : icône
-   * #0F172A sur verre clair, pastille bleue à filet du fond de barre —
+   * #171717 sur verre clair, pastille bleue à filet du fond de barre —
    * le panneau, lui, reste strictement inchangé.
    */
   onBrand = false,

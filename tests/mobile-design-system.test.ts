@@ -341,18 +341,21 @@ describe("système mobile Material / Apple — zones tactiles et WCAG 2.2 AA", (
   });
 
   it("atteint 4,5:1 pour chaque gris de texte mobile (clair et sombre)", () => {
+    // Thème clair « blanc minimal » : le canevas ET les cartes sont blancs
+    // (#FFFFFF) ; les zones secondaires sont #F5F5F5. Les gris de texte du
+    // mobile remontent donc à #404040 (faint) et #525252 (sous-titre), et
+    // le texte désactivé à #737373 (4,7:1 — AA).
     const pairs: [string, string, string][] = [
       // [libellé, texte, fond]
-      ["faint / carte", "#4B5563", "#FFFFFF"],
-      ["faint / canevas", "#4B5563", "#F2F5FA"],
-      ["faint / survol", "#4B5563", "#EAEFF7"],
-      ["faint / marque douce", "#4B5563", "#E8F0FE"],
-      ["sous-titre / carte", "#475569", "#FFFFFF"],
-      ["sous-titre / canevas", "#475569", "#F2F5FA"],
-      ["désactivé / carte", "#5B6678", "#FFFFFF"],
-      ["désactivé / canevas", "#5B6678", "#F2F5FA"],
-      ["libellé de section sidebar / marine haut", "#C3CCD9", "#0B1F4D"],
-      ["libellé de section sidebar / marine bas", "#C3CCD9", "#0A1633"],
+      ["faint / carte", "#404040", "#FFFFFF"],
+      ["faint / canevas (blanc)", "#404040", "#FFFFFF"],
+      ["faint / survol", "#404040", "#F5F5F5"],
+      ["faint / marque douce", "#404040", "#E8F0FE"],
+      ["sous-titre / carte", "#525252", "#FFFFFF"],
+      ["sous-titre / canevas (blanc)", "#525252", "#FFFFFF"],
+      ["désactivé / carte", "#737373", "#FFFFFF"],
+      ["désactivé / canevas (blanc)", "#737373", "#FFFFFF"],
+      ["libellé de section sidebar / surface blanche", "#404040", "#FFFFFF"],
       ["faint sombre / canevas", "#98A5BB", "#0B0F19"],
       ["faint sombre / carte", "#98A5BB", "#121826"],
       ["faint sombre / surélevé", "#98A5BB", "#1A2233"],
@@ -366,12 +369,12 @@ describe("système mobile Material / Apple — zones tactiles et WCAG 2.2 AA", (
   });
 
   it("applique ces valeurs dans le bloc mobile (clair et sombre)", () => {
-    expect(mobileBlock).toMatch(/--text-faint: #4B5563;/);
-    expect(mobileBlock).toMatch(/--neutral-600: #4B5563;/);
-    expect(mobileBlock).toMatch(/--th-faint: #4B5563;/);
-    expect(mobileBlock).toMatch(/--text-disabled: #5B6678;/);
+    expect(mobileBlock).toMatch(/--text-faint: #404040;/);
+    expect(mobileBlock).toMatch(/--neutral-600: #404040;/);
+    expect(mobileBlock).toMatch(/--th-faint: #404040;/);
+    expect(mobileBlock).toMatch(/--text-disabled: #737373;/);
     expect(mobileBlock).toMatch(/\.dark \{[\s\S]*?--th-faint: #98A5BB;/);
-    expect(mobileBlock).toContain(".app-sidebar .drawer-label { color: #C3CCD9 !important; }");
+    expect(mobileBlock).toContain(".app-sidebar .drawer-label { color: #404040 !important; }");
   });
 });
 

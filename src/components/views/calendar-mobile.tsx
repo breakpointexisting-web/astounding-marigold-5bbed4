@@ -233,7 +233,7 @@ export function CalendarMobile({
             <button
               type="button"
               onClick={onToday}
-              className="flex h-11 items-center rounded-full border border-th-line bg-th-surface px-3 text-xs font-semibold text-th-ink active:bg-th-app"
+              className="flex h-11 items-center rounded-full border border-th-line bg-th-surface px-3 text-xs font-semibold text-th-ink active:bg-th-hover"
             >
               {tx("Aujourd'hui", "اليوم")}
             </button>
@@ -261,7 +261,7 @@ export function CalendarMobile({
                 onClick={() => setSelectedDayAgenda(d)}
                 className={cn(
                   "flex min-h-[56px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-2xl py-1.5 transition-colors",
-                  selected ? "bg-th-brand text-white" : "text-th-ink hover:bg-th-app",
+                  selected ? "bg-th-brand text-white" : "text-th-ink hover:bg-th-hover",
                   !selected && todayDot && "ring-2 ring-th-brand-text"
                 )}
               >
@@ -325,7 +325,7 @@ export function CalendarMobile({
                       type="button"
                       key={b.id}
                       onClick={() => setSelectedDay(selectedDayAgenda)}
-                      className="flex items-start justify-between gap-3 rounded-2xl border border-th-line bg-th-surface p-4 text-start active:bg-th-app"
+                      className="flex items-start justify-between gap-3 rounded-2xl border border-th-line bg-th-surface p-4 text-start active:bg-th-hover"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-th-ink">
@@ -478,7 +478,7 @@ function AgendaSection({
             type="button"
             key={e.id}
             onClick={onSelect}
-            className="flex items-start justify-between gap-3 rounded-2xl border border-th-line bg-th-surface p-4 text-start transition-colors active:bg-th-app"
+            className="flex items-start justify-between gap-3 rounded-2xl border border-th-line bg-th-surface p-4 text-start transition-colors active:bg-th-hover"
           >
             <div className="min-w-0">
               <p className="truncate font-semibold text-th-ink">
@@ -554,7 +554,7 @@ function MonthGrid({
               onClick={() => onPick(d)}
               className={cn(
                 "flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-medium transition-colors",
-                selected ? "bg-th-brand text-white" : "text-th-ink hover:bg-th-app",
+                selected ? "bg-th-brand text-white" : "text-th-ink hover:bg-th-hover",
                 !selected && todayDot && "ring-2 ring-th-brand-text"
               )}
             >

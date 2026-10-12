@@ -64,7 +64,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       </head>
       {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
-          bg-th-app (clair #F6F8FB · sombre #0B0F19) et text-th-ink.
+          bg-th-app (clair #FFFFFF · sombre #0B0F19) et text-th-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}
       <body className="antialiased bg-th-app text-th-ink font-sans">
         <Providers>{children}</Providers>

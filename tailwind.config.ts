@@ -90,6 +90,10 @@ const config: Config = {
           hover: cssVar("brand-hover"),
           light: cssVar("brand-light"),
           foreground: cssVar("brand-foreground"),
+          /* Rouge de marque « AHMED RED » — identité de l'agence, distinct
+             du rouge d'erreur (destructive). */
+          red: cssVar("brand-red"),
+          "red-hover": cssVar("brand-red-hover"),
           base: cssVar("brand-base"),
           active: cssVar("brand-active"),
           text: cssVar("brand-text"),

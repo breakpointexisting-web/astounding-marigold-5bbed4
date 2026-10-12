@@ -122,7 +122,7 @@ function StatusCountChip({
   active: boolean;
   onClick: () => void;
 }) {
-  // Mobile : pastille inactive = teinte du statut (le texte devient #0F172A) ;
+  // Mobile : pastille inactive = teinte du statut (le texte devient #171717) ;
   // active = navy plein. Sur ordinateur, les classes `max-lg:` ne jouent pas.
   const dotTone = colorClass.split(" ").find((c) => c.startsWith("text-")) ?? "";
   return (
@@ -210,7 +210,7 @@ function MobileAttentionGroup({
                   <button
                     type="button"
                     onClick={() => onDeclare(item.reservationId)}
-                    className="inline-flex h-9 shrink-0 items-center rounded-full bg-th-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
+                    className="inline-flex h-9 shrink-0 items-center rounded-full bg-th-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-strong dark:hover:bg-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
                   >
                     {ar ? "تصريح" : "Déclarer"}
                   </button>
@@ -273,7 +273,7 @@ function MobileAttentionPanel({
           aria-controls="tasrih-attention-rule"
           aria-label={ar ? "قاعدة الاحتساب" : "Règle de calcul"}
           onClick={() => setRuleOpen((v) => !v)}
-          className="ms-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-th-muted transition-colors hover:bg-th-app focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
+          className="ms-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-th-muted transition-colors hover:bg-th-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
         >
           <AppIcon name="info" size="sm" />
         </button>
@@ -563,7 +563,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
       <FilterBar contentClassName="block" className="max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 max-lg:start-4" />
-          <Input className="ps-9 max-lg:h-11 max-lg:rounded-xl max-lg:border max-lg:border-th-line max-lg:bg-th-surface max-lg:px-4 max-lg:ps-10 max-lg:text-th-ink max-lg:hover:bg-th-surface" placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input className="ps-9 max-lg:h-11 max-lg:rounded-xl max-lg:border max-lg:border-th-line max-lg:bg-th-surface max-lg:px-4 max-lg:ps-10 max-lg:text-th-ink max-lg:hover:bg-th-hover" placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       </FilterBar>
 
@@ -667,7 +667,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
                   <button
                     type="button"
                     className={cn(
-                      "flex w-full flex-col gap-1.5 px-4 py-3 text-start transition-colors hover:bg-th-app active:bg-th-hover",
+                      "flex w-full flex-col gap-1.5 px-4 py-3 text-start transition-colors hover:bg-th-hover active:bg-th-hover",
                       d.reservation ? "cursor-pointer" : "cursor-default"
                     )}
                     onClick={() => d.reservation && setOpenReservation(d.reservation.id)}

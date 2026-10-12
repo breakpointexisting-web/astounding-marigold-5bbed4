@@ -134,7 +134,7 @@ const STATUS_PRESENTATION: Record<string, { label: string; dot: string; badge: s
 function getStatusPresentation(status: string) {
   return STATUS_PRESENTATION[status] ?? {
     label: VEHICLE_STATUS[status as keyof typeof VEHICLE_STATUS]?.label ?? "Statut inconnu",
-    dot: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
+    dot: "bg-neutral-400",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
     active: "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-[#57534E] dark:bg-[#44403C] dark:text-white dark:ring-0",
   };
@@ -158,7 +158,7 @@ const STATUS_BORDER_CLASS: Record<string, string> = {
 
 /**
  * Pastille de plaque — police principale (jamais mono), chiffres tabulaires.
- * Règle DS « plaques neutres » (clair) : fond #E8ECF3, texte #334155,
+ * Règle DS « plaques neutres » (clair) : fond #EFEFEF, texte #404040,
  * font-semibold. Le sombre conserve fond/teinte historiques.
  */
 const PLATE_CHIP_CLASS =
@@ -428,7 +428,7 @@ export function FleetManagementView({
 
   return (
     <PageShell
-      /* Mobile : plus de fond propre à la vue — la page hérite du #F6F8FB
+      /* Mobile : plus de fond propre à la vue — la page hérite du BLANC
          peint par la zone principale (main), identique derrière l'en-tête
          (transparent) et derrière le contenu. px-4 sur les côtés (le -m-3
          annule le p-3 de main) ; le double vide de bas (pb-28 de la vue +
@@ -460,7 +460,7 @@ export function FleetManagementView({
             <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-10 gap-2 rounded-xl border border-white/20 bg-th-surface/10 px-4 font-semibold !text-white hover:bg-th-surface/15 hover:!text-white active:bg-th-surface/10 lg:inline-flex">
               <Tags className="size-4" /> Tarifs & catégories
             </Button>
-            <Button type="button" onClick={addVehicle} className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-[#0B1F4D] dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex">
+            <Button type="button" onClick={addVehicle} className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-brand-navy dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex">
               <Plus className="size-4" /> Ajouter un véhicule
             </Button>
           </>}
@@ -474,7 +474,7 @@ export function FleetManagementView({
       {/* KPI mobiles : filtres instantanés, puis recherche collée SOUS la
           barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30).
           Le trait pleine largeur sous la recherche est supprimé ; le bandeau
-          reprend le fond de page #F2F5FA (bg-th-app) pour fondre avec le
+          reprend le fond de page #FFFFFF (bg-th-app) pour fondre avec le
           reste. Le -mb-3 compense le pb-3 du bandeau : sans filtre actif,
           le vide entre la recherche et la première carte tombe à 16 px
           (le gap-4 de PageShell), tout en gardant un tampon de défilement
@@ -518,7 +518,7 @@ export function FleetManagementView({
             size="icon"
             aria-label="Ouvrir les filtres"
             onClick={() => setFilterSheetOpen(true)}
-            className="relative size-11 shrink-0 rounded-xl border border-th-line/60 bg-th-surface text-th-ink shadow-sm dark:shadow-none hover:bg-th-app"
+            className="relative size-11 shrink-0 rounded-xl border border-th-line/60 bg-th-surface text-th-ink shadow-sm dark:shadow-none hover:bg-th-hover"
           >
             <SlidersHorizontal className="size-4" />
             {activeAdvancedFilters > 0 && <span className="absolute -right-1 -top-1 flex size-[17px] items-center justify-center rounded-full bg-th-brand text-[10px] font-bold text-brand-foreground">{activeAdvancedFilters}</span>}
@@ -552,7 +552,7 @@ export function FleetManagementView({
             {categories.map((category) => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Button type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="h-10 shrink-0 gap-2 rounded-xl border border-th-line/60 bg-th-surface px-3 text-xs text-th-ink shadow-none hover:bg-th-app">
+        <Button type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="h-10 shrink-0 gap-2 rounded-xl border border-th-line/60 bg-th-surface px-3 text-xs text-th-ink shadow-none hover:bg-th-hover">
           <SlidersHorizontal className="size-4" /> Filtres avancés
           {activeAdvancedFilters > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-th-brand text-[10px] font-bold text-white">{activeAdvancedFilters}</span>}
         </Button>
@@ -685,7 +685,7 @@ export function FleetManagementView({
           <SheetFooter className="border-t border-th-line bg-th-surface px-4 py-3">
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" onClick={clearFilters} className="h-11 rounded-xl border-th-line/60 bg-th-surface">Effacer</Button>
-              <Button type="button" onClick={() => setFilterSheetOpen(false)} className="h-11 rounded-xl bg-th-brand text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8]">Afficher {filteredVehicles.length} résultat{filteredVehicles.length === 1 ? "" : "s"}</Button>
+              <Button type="button" onClick={() => setFilterSheetOpen(false)} className="h-11 rounded-xl bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue">Afficher {filteredVehicles.length} résultat{filteredVehicles.length === 1 ? "" : "s"}</Button>
             </div>
           </SheetFooter>
         </SheetContent>
@@ -758,7 +758,7 @@ function DesktopFleetKpis({
     <section aria-label="Indicateurs de la flotte" className="hidden gap-3 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(180px,0.95fr)]">
       {stats.map((stat) => {
         const active = selectedStatus === stat.key;
-        const borderColor = stat.key === "available" ? "border-l-emerald-500" : stat.key === "rented" ? "border-l-blue-500" : stat.key === "maintenance" ? "border-l-amber-500" : "border-l-[#334155] dark:border-l-[#1C1917]";
+        const borderColor = stat.key === "available" ? "border-l-emerald-500" : stat.key === "rented" ? "border-l-blue-500" : stat.key === "maintenance" ? "border-l-amber-500" : "border-l-neutral-500 dark:border-l-neutral-600";
         const Icon = stat.Icon;
         const iconColor = stat.tone === "emerald" ? "bg-th-success-soft text-th-success" : stat.tone === "blue" ? "bg-th-brand-soft text-th-brand-text" : stat.tone === "amber" ? "bg-th-warning-soft text-th-warning" : "bg-th-hover text-th-ink";
         return (
@@ -808,7 +808,7 @@ function statusChipDotClass(key: string) {
   if (key === "available") return "bg-[#10B981] dark:bg-[#34D399]";
   if (key === "rented") return "bg-info-strong";
   if (key === "maintenance") return "bg-amber-500 dark:bg-amber-400";
-  return "bg-[#94A3B8] dark:bg-[#D6D3D1]";
+  return "bg-neutral-400";
 }
 
 function FilterSelect({
@@ -1111,7 +1111,7 @@ function FleetVehicleTable({
       <div className="max-h-[68vh] overflow-auto">
         <Table containerClassName="overflow-visible" className="min-w-[1120px]">
           <TableHeader className="sticky top-0 z-20 bg-th-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none">
-            <TableRow className="h-11 hover:bg-th-surface">
+            <TableRow className="h-11 hover:bg-th-hover">
               <TableHead className="w-[260px] bg-th-surface pl-4">Véhicule</TableHead>
               <TableHead className="bg-th-surface">Plaque</TableHead>
               <TableHead className="bg-th-surface">Catégorie</TableHead>

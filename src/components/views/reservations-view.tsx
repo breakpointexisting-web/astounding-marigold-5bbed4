@@ -197,21 +197,21 @@ const STATUS_VISUALS: Record<string, {
   },
   completed: {
     label: "Terminée",
-    dot: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
+    dot: "bg-neutral-400",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
     solidDark: "dark:border-[#57534E] dark:bg-[#57534E] dark:text-white",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
-    bar: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
+    bar: "bg-neutral-400",
     groupText: "text-th-muted",
     groupCount: "bg-th-hover text-th-muted",
   },
   cancelled: {
     label: "Annulée",
-    dot: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
+    dot: "bg-neutral-400",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
     solidDark: "dark:border-[#57534E] dark:bg-[#57534E] dark:text-white",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
-    bar: "bg-[#94A3B8] dark:bg-[#D6D3D1]",
+    bar: "bg-neutral-400",
     groupText: "text-th-muted",
     groupCount: "bg-th-hover text-th-muted",
   },
@@ -464,7 +464,7 @@ function ReservationTable({
     <Card className="hidden overflow-hidden rounded-xl lg:block">
       <Table containerClassName="max-h-[calc(100dvh_-_360px)] min-h-[320px] overflow-auto">
         <TableHeader className="sticky top-0 z-20 bg-th-surface [&_tr]:bg-th-surface [&_tr:hover]:bg-th-surface">
-          <TableRow className="h-11 border-b border-th-line hover:bg-th-surface">
+          <TableRow className="h-11 border-b border-th-line hover:bg-th-hover">
             <SortableHead label="Véhicule" active={sortBy === "vehicle_asc" || sortBy === "vehicle_desc"} direction={sortBy === "vehicle_desc" ? "desc" : "asc"} onClick={() => requestSort("vehicle")} />
             <SortableHead label="Client" active={sortBy === "client_asc" || sortBy === "client_desc"} direction={sortBy === "client_desc" ? "desc" : "asc"} onClick={() => requestSort("client")} />
             <SortableHead label="Référence" active={sortBy === "reference_asc" || sortBy === "reference_desc"} direction={sortBy === "reference_desc" ? "desc" : "asc"} onClick={() => requestSort("reference")} />
@@ -491,7 +491,7 @@ function ReservationTable({
                     onOpen(r);
                   }
                 }}
-                className={cn("h-[76px] cursor-pointer border-b border-th-line bg-th-surface outline-none hover:bg-th-app focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-th-faint", pending && "border-l-4 border-l-[#F59E0B] bg-th-warning-soft hover:bg-th-warning-soft/70")}
+                className={cn("h-[76px] cursor-pointer border-b border-th-line bg-th-surface outline-none hover:bg-th-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-th-faint", pending && "border-l-4 border-l-[#F59E0B] bg-th-warning-soft hover:bg-th-warning-soft/70")}
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
@@ -1034,7 +1034,7 @@ export function ReservationsView({
   };
 
   const headerSubtitle = `${allReservations.length} réservation${allReservations.length === 1 ? "" : "s"} · ${newCount} nouvelle${newCount === 1 ? "" : "s"} (48h) · Triées par ${SORT_OPTIONS[sortBy].hint}`;
-  const headerActions = <Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] lg:inline-flex">
+  const headerActions = <Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue lg:inline-flex">
     <Plus className="size-4" /> Nouvelle réservation
   </Button>;
 
@@ -1214,7 +1214,7 @@ export function ReservationsView({
           <SheetFooter className="border-t border-th-line bg-th-surface px-5 py-4">
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" className="h-11" onClick={clearFilters}>Effacer</Button>
-              <Button type="button" className="h-11 bg-th-brand text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8]" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
+              <Button type="button" className="h-11 bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
             </div>
           </SheetFooter>
         </SheetContent>
@@ -1392,7 +1392,7 @@ function ReservationDetailDialog({
         </SheetHeader>
 
         <div className="space-y-4 px-5 py-5">
-          <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-[0_1px_2px_rgba(15,23,42,0.06)] dark:shadow-none">
+          <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-xs dark:shadow-none">
             <div className="relative h-48 overflow-hidden bg-gradient-to-br from-th-hover to-th-line sm:h-56">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-th-muted" />} />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
@@ -1811,7 +1811,7 @@ function ReservationDetailDialog({
             ) : r.status === "active" ? (
               <Button type="button" className="h-11 gap-1.5 bg-emerald-600 dark:bg-emerald-700 text-white hover:bg-emerald-700" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
             ) : (
-              <Button type="button" className="h-11 gap-1.5 bg-th-brand text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8]" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
             )}
           </div>
         )}
