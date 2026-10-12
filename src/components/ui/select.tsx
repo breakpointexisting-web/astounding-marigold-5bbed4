@@ -38,12 +38,12 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         "data-[placeholder]:text-text-faint [&_svg:not([class*='text-'])]:text-muted-foreground",
-        "flex w-fit items-center justify-between gap-2 rounded-lg border border-border-strong bg-white px-3 py-2 text-sm whitespace-nowrap shadow-(--shadow-field)",
+        "flex w-fit items-center justify-between gap-2 rounded-lg bg-surface-field px-3 py-2 text-sm whitespace-nowrap",
         "transition-colors duration-150 outline-none",
-        "hover:border-border-strong",
-        "focus-visible:border-border-focus focus-visible:ring-0",
-        "aria-[invalid=true]:border-border-error aria-[invalid=true]:ring-0",
-        "disabled:cursor-not-allowed",
+        "hover:bg-surface-card-hover",
+        "focus-visible:ring-2 focus-visible:ring-ring/60",
+        "aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-destructive/60",
+        "disabled:cursor-not-allowed disabled:opacity-60",
         "",
         "data-[size=default]:h-9 data-[size=sm]:h-8",
         "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2",

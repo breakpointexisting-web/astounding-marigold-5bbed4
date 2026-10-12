@@ -4,9 +4,9 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  // États communs : repos · survol · focus (halo tokenisé 3 px) ·
-  // désactivé (contour visible, curseur interdit, aucun survol).
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-sheet active:scale-[0.985] aria-invalid:ring-2 aria-invalid:ring-destructive/40",
+  // États communs : repos · survol · focus (anneau 2 px décalé) ·
+  // désactivé (opacité 50 %, curseur interdit, aucun survol).
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-sheet active:scale-[0.985] aria-invalid:ring-2 aria-invalid:ring-destructive/40",
   {
     variants: {
       variant: {
@@ -44,12 +44,15 @@ const buttonVariants = cva(
         // fixe qui écraserait le rembourrage.
         cta:
           "rounded-[12px] bg-brand-red px-6 py-3 text-sm font-semibold text-white shadow-lg dark:shadow-none transition-all duration-200 hover:scale-[0.98] hover:bg-brand-red-hover hover:shadow-md dark:hover:shadow-none active:scale-[0.98] focus-visible:ring-brand-red/45",
-        // Secondaire — bordure de surface visible, fond blanc (surface sombre dédiée en dark).
-        // Les vues qui surchargent bg-* / border-* gagnent via twMerge.
+        // Secondaire — clair : surface blanche + filet line-strong + encre
+        // pleine (règle DS « boutons secondaires »). Le sombre garde son
+        // aplat tonal historique (surface creusée, sans filet). Les vues
+        // qui surchargent bg-* / border-* gagnent (fusion twMerge), ex.
+        // le bouton ambre « Mettre en maintenance ».
         outline:
-          "border border-border-default bg-white text-th-ink hover:bg-th-hover active:bg-th-hover dark:border-border-default dark:bg-surface-field dark:text-text-body dark:hover:bg-surface-card-hover dark:hover:text-text-title",
+          "border border-th-line-strong bg-th-surface text-th-ink hover:bg-th-hover active:bg-th-hover dark:border-transparent dark:bg-surface-field dark:text-text-body dark:hover:bg-surface-card-hover dark:hover:text-text-title",
         secondary:
-          "border border-border-default bg-white text-th-ink hover:bg-th-hover active:bg-th-hover dark:border-border-default dark:bg-surface-field dark:text-secondary-foreground dark:hover:bg-surface-card-hover",
+          "border border-th-line-strong bg-th-surface text-th-ink hover:bg-th-hover active:bg-th-hover dark:border-transparent dark:bg-surface-field dark:text-secondary-foreground dark:hover:bg-surface-card-hover",
         ghost: "text-text-subtitle hover:bg-th-hover hover:text-text-title dark:hover:bg-surface-card",
         link: "text-primary underline-offset-4 hover:underline",
       },

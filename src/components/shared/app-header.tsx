@@ -442,8 +442,8 @@ export function AppHeader({
         {hero && (highlight || loading) ? (
           <div
             className={cn(
-              "relative mx-4 mt-4 max-lg:overflow-hidden rounded-3xl bg-brand-navy p-5 dark:bg-[#0E2158] dark:bg-gradient-to-br dark:from-[#16337A] dark:to-[#0E2158] max-lg:dark:border max-lg:dark:border-border-on-brand",
-              "lg:mx-0 lg:mt-0 lg:min-w-[280px] lg:rounded-2xl lg:border lg:border-border-on-brand lg:bg-th-surface/10 lg:p-5",
+              "relative mx-4 mt-4 max-lg:overflow-hidden rounded-3xl bg-brand-navy p-5 dark:bg-[#0E2158] dark:bg-gradient-to-br dark:from-[#16337A] dark:to-[#0E2158] max-lg:dark:border max-lg:dark:border-white/10",
+              "lg:mx-0 lg:mt-0 lg:min-w-[280px] lg:rounded-2xl lg:border lg:border-white/15 lg:bg-th-surface/10 lg:p-5",
             )}
           >
             {/* Halo radial (mobile seul, sans blur) — derrière le contenu. */}
@@ -592,9 +592,9 @@ export function PageHeaderBanner({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-3xl border border-border-on-brand bg-gradient-to-br from-[#0C2560] via-[#154396] to-[#1A4EBE] text-white shadow-sm dark:shadow-none",
+        "relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#0C2560] via-[#154396] to-[#1A4EBE] text-white shadow-sm dark:shadow-none",
         large ? "p-6 md:p-10" : "p-5 md:p-8",
-        "dark:border-border-on-brand dark:from-[#0C2560] dark:via-[#154396] dark:to-[#1A4EBE]",
+        "dark:border-white/10 dark:from-[#0C2560] dark:via-[#154396] dark:to-[#1A4EBE]",
         className,
       )}
     >
