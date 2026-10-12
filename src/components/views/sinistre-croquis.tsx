@@ -23,8 +23,8 @@ import type { Lang } from "@/lib/sinistres/declaration";
 
 /** Rapport largeur / hauteur de la case croquis du PDF. */
 const RATIO = 16 / 9;
-/* Encre du croquis — encre slate #0F172A (tokens du thème clair). */
-const COULEUR_ENCRE = "#0F172A"; // --th-ink
+/* Encre du croquis — encre neutre #171717 (tokens du thème clair). */
+const COULEUR_ENCRE = "#171717"; // --th-ink
 const EPAISSEUR = 2.4;
 
 type Trait = { x: number; y: number }[];
@@ -69,7 +69,7 @@ export function SinistreCroquis({ valeur, onChange, lang, lectureSeule }: Props)
     ctx.fillRect(0, 0, w, h);
 
     // Repère discret : aide à placer les véhicules sans alourdir le PDF.
-    ctx.strokeStyle = "#DDE3EC"; // --th-line
+    ctx.strokeStyle = "#E5E5E5"; // --th-line
     ctx.lineWidth = 1;
     for (let i = 1; i < 4; i += 1) {
       ctx.beginPath();

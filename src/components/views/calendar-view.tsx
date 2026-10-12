@@ -42,8 +42,10 @@ export const BAR_TONES: Record<string, string> = {
   confirmed: "bg-blue-500 hover:bg-blue-600",
   active: "bg-orange-500 hover:bg-orange-600",
   completed: "bg-emerald-500 hover:bg-emerald-600",
-  pending: "bg-[#94A3B8] hover:bg-[#7E8CA0] dark:bg-[#A8A29E] dark:hover:bg-[#78716C]",
-  no_show: "bg-[#64748B] hover:bg-[#526078] dark:bg-[#57534E] dark:hover:bg-[#44403C]",
+  // Gris NEUTRES (#a3a3a3 / #737373) : lisibles sur le blanc comme sur le
+  // graphite sombre, sans dominante bleutée — plus de valeur en dur.
+  pending: "bg-neutral-400 hover:bg-neutral-500",
+  no_show: "bg-neutral-500 hover:bg-neutral-600",
   overdue: "bg-red-500 hover:bg-red-600",
 };
 
@@ -402,13 +404,13 @@ export function CalendarView() {
     { label: tx("En cours", "جارية"), dot: "bg-orange-500 dark:bg-orange-400", hatch: false },
     { label: tx("En retard", "متأخرة"), dot: "bg-red-500", hatch: false },
     { label: tx("Terminée", "منتهية"), dot: "bg-emerald-500 dark:bg-emerald-400", hatch: false },
-    { label: tx("En attente", "قيد الانتظار"), dot: "bg-[#94A3B8] dark:bg-[#D6D3D1]", hatch: false },
+    { label: tx("En attente", "قيد الانتظار"), dot: "bg-neutral-400", hatch: false },
     { label: tx("Immobilisé", "متوقفة"), dot: "bg-red-500", hatch: true },
   ];
 
   const headerTitle = tx("Calendrier", "التقويم");
   const headerSubtitle = tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات");
-  const headerActions = <Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-th-line bg-th-surface/70 px-5 font-semibold text-th-ink hover:bg-th-surface">{tx("Aujourd'hui", "اليوم")}</Button>;
+  const headerActions = <Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-th-line bg-th-surface/70 px-5 font-semibold text-th-ink hover:bg-th-hover">{tx("Aujourd'hui", "اليوم")}</Button>;
 
   return (
     <PageShell
@@ -607,7 +609,7 @@ export function CalendarView() {
                                 onClick={() => setSelectedDay(selectedDay === d ? null : d)}
                                 title={free ? tx("Libre", "متاح") : undefined}
                                 className={cn(
-                                  "group relative min-w-[48px] flex-1 border-l border-th-line bg-th-surface transition-colors hover:bg-th-app md:min-w-[56px]",
+                                  "group relative min-w-[48px] flex-1 border-l border-th-line bg-th-surface transition-colors hover:bg-th-hover md:min-w-[56px]",
                                   t && "border-l-2 border-l-amber-400 bg-th-warning-soft/50",
                                   selectedDay === d && "bg-th-warning-soft"
                                 )}

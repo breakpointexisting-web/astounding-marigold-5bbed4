@@ -68,7 +68,7 @@ export function TasrihView() {
                   href={portalUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-th-line bg-th-surface px-4 text-sm font-semibold text-th-ink transition-colors hover:bg-th-app active:bg-th-line/60"
+                  className="inline-flex h-10 items-center gap-1.5 rounded-full border border-th-line bg-th-surface px-4 text-sm font-semibold text-th-ink transition-colors hover:bg-th-hover active:bg-th-line/60"
                 >
                   <AppIcon name="external-link" size="sm" />
                   {ar ? "فتح البوابة" : "Ouvrir le portail"}
@@ -94,7 +94,7 @@ export function TasrihView() {
             <TabsTrigger
               key={id}
               value={id}
-              className="min-h-8 flex-none max-lg:h-9 max-lg:min-h-9 max-lg:w-full max-lg:rounded-full max-lg:text-th-muted max-lg:hover:text-th-muted max-lg:data-[state=active]:bg-th-surface max-lg:data-[state=active]:text-th-ink max-lg:data-[state=active]:shadow-sm dark:max-lg:data-[state=active]:shadow-none max-lg:data-[state=active]:hover:bg-th-surface max-lg:data-[state=active]:hover:text-th-ink"
+              className="min-h-8 flex-none max-lg:h-9 max-lg:min-h-9 max-lg:w-full max-lg:rounded-full max-lg:text-th-muted max-lg:hover:text-th-muted max-lg:data-[state=active]:bg-th-surface max-lg:data-[state=active]:text-th-ink max-lg:data-[state=active]:shadow-sm dark:max-lg:data-[state=active]:shadow-none max-lg:data-[state=active]:hover:bg-th-hover max-lg:data-[state=active]:hover:text-th-ink"
             >
               <AppIcon name={icon} size="sm" />
               {label}

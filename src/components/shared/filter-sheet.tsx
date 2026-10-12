@@ -70,7 +70,7 @@ export function FilterSheet({
                 <button
                   type="button"
                   aria-label={closeLabel}
-                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-th-muted hover:bg-th-app focus-visible:ring-2 focus-visible:ring-th-brand-text focus-visible:outline-none"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full text-th-muted hover:bg-th-hover focus-visible:ring-2 focus-visible:ring-th-brand-text focus-visible:outline-none"
                 >
                   <AppIcon name="close" size="sm" />
                 </button>
@@ -85,7 +85,7 @@ export function FilterSheet({
               type="button"
               variant="outline"
               onClick={onReset}
-              className="h-11 rounded-xl border border-th-line bg-th-surface text-th-ink hover:bg-th-app"
+              className="h-11 rounded-xl border border-th-line bg-th-surface text-th-ink hover:bg-th-hover"
             >
               {resetLabel}
             </Button>
@@ -93,7 +93,7 @@ export function FilterSheet({
               <Button
                 type="button"
                 variant="brand"
-                className="h-11 rounded-xl bg-th-brand text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8]"
+                className="h-11 rounded-xl bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue"
               >
                 {applyLabel}
               </Button>

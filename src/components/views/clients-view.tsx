@@ -179,7 +179,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   const mobileHeaderSubtitle = <span className="h-subtitle-data tabular-nums">{clients.length} clients</span>;
   const handleAddClient = () => { setEditing(null); setShowForm(true); };
   const headerActions = (
-    <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
+    <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:w-auto" variant="brand">
       <AppIcon name="add" size="sm" /> Ajouter un client
     </Button>
   );
@@ -187,7 +187,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     <Button
       onClick={handleAddClient}
       variant="ghost"
-      className="h-10 w-auto gap-2 rounded-full border-0 bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] [&&&]:!h-10 [&&&]:!min-h-10 [&&&]:!w-auto [&&&]:!rounded-full [&&&]:!border-transparent [&&&]:!bg-th-brand [&&&]:!text-white [&&&]:hover:!bg-[#1A365D] [&&&]:dark:hover:!bg-[#1D4ED8]"
+      className="h-10 w-auto gap-2 rounded-full border-0 bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue [&&&]:!h-10 [&&&]:!min-h-10 [&&&]:!w-auto [&&&]:!rounded-full [&&&]:!border-transparent [&&&]:!bg-th-brand [&&&]:!text-white [&&&]:hover:!bg-brand-strong [&&&]:dark:hover:!bg-brand-blue"
     >
       <AppIcon name="add" size="sm" /> Ajouter un client
     </Button>
@@ -268,7 +268,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           placeholder="Rechercher (nom, CIN, téléphone, email)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="h-11 !min-h-11 rounded-xl border border-th-line bg-th-surface ps-10 text-sm shadow-none placeholder:text-th-faint hover:!bg-th-surface focus-visible:ring-th-brand-text/20"
+          className="h-11 !min-h-11 rounded-xl border border-th-line bg-th-surface ps-10 text-sm shadow-none placeholder:text-th-faint hover:!bg-th-hover focus-visible:ring-th-brand-text/20"
         />
       </div>
 
@@ -402,7 +402,7 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
       onClick={onClick}
       aria-label={`Voir la fiche de ${name}`}
       className={cn(
-        "flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-th-app focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-th-brand-text",
+        "flex min-h-[72px] w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-th-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-th-brand-text",
         client.blacklisted && "border-l-[3px] border-l-th-danger",
       )}
     >

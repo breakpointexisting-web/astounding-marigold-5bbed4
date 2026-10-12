@@ -117,14 +117,14 @@ export function SinistresView() {
   ];
   const resetFilters = () => setFilters({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
   const mobileHeaderActions = canCreate ? (
-    <Button type="button" variant="brand" data-compact="true" className="mt-3 h-10 gap-2 rounded-full bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8]" onClick={() => setShowCreate(true)}>
+    <Button type="button" variant="brand" data-compact="true" className="mt-3 h-10 gap-2 rounded-full bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue" onClick={() => setShowCreate(true)}>
       <AppIcon name="add" size="sm" /> {tx("Nouveau sinistre", "حادث جديد")}
     </Button>
   ) : undefined;
 
   const headerTitle = tx("Sinistres", "الحوادث");
   const headerSubtitle = tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99");
-  const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-[#1A365D] dark:hover:bg-[#1D4ED8] sm:w-auto" onClick={() => setShowCreate(true)}>
+  const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:w-auto" onClick={() => setShowCreate(true)}>
     <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
   </Button> : undefined;
 
@@ -150,7 +150,7 @@ export function SinistresView() {
             onChange={e => setFilters(f => ({ ...f, q: e.target.value }))}
             placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}
             aria-label={tx("Rechercher un sinistre", "البحث عن حادث")}
-            className="h-11 !min-h-11 rounded-xl border border-th-line bg-th-surface ps-9 text-th-ink shadow-none placeholder:text-th-faint hover:bg-th-surface"
+            className="h-11 !min-h-11 rounded-xl border border-th-line bg-th-surface ps-9 text-th-ink shadow-none placeholder:text-th-faint hover:bg-th-hover"
           />
         </div>
         <FilterSheet
@@ -163,7 +163,7 @@ export function SinistresView() {
           applyLabel={tx("Appliquer", "تطبيق")}
           closeLabel={tx("Fermer", "إغلاق")}
           trigger={
-            <Button type="button" variant="outline" size="icon" aria-label={tx("Filtres", "الفلاتر")} className="relative size-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-none hover:bg-th-surface sm:size-11">
+            <Button type="button" variant="outline" size="icon" aria-label={tx("Filtres", "الفلاتر")} className="relative size-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-none hover:bg-th-hover sm:size-11">
               <SlidersHorizontal className="size-4" />
               {filtresActifs && <span aria-hidden="true" data-active-filter-dot className="absolute end-2 top-2 size-1.5 rounded-full bg-th-brand" />}
             </Button>

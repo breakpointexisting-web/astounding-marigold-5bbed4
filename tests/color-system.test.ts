@@ -69,16 +69,22 @@ function rgbaOver(rgba: string, surfaceHex: string): RGB {
 
 /** Paires (texte, fond) canoniques du thème clair — valeurs de globals.css. */
 const LIGHT_TEXT_PAIRS: [string, string, string][] = [
-  // [libellé, texte, fond]
-  ["ink / surface", "#0F172A", "#FFFFFF"],
-  ["ink / app", "#0F172A", "#F2F5FA"],
-  ["muted / surface", "#475569", "#FFFFFF"],
-  ["muted / app", "#475569", "#F2F5FA"],
-  ["faint / surface", "#5B6678", "#FFFFFF"],
-  ["faint / app", "#5B6678", "#F2F5FA"],
+  // [libellé, texte, fond] — thème clair « blanc minimal » : le canevas
+  // ET les cartes sont BLANCS (#FFFFFF) ; les zones secondaires sont
+  // #F5F5F5. Tout texte utile reste ≥ 4,5:1 sur ces deux fonds.
+  ["ink / surface", "#171717", "#FFFFFF"],
+  ["ink / app (canevas blanc)", "#171717", "#FFFFFF"],
+  ["ink / secondaire", "#171717", "#F5F5F5"],
+  ["subtitle / surface", "#525252", "#FFFFFF"],
+  ["subtitle / secondaire", "#525252", "#F5F5F5"],
+  ["body / surface", "#404040", "#FFFFFF"],
+  ["faint / surface", "#737373", "#FFFFFF"],
+  ["faint / app (canevas blanc)", "#737373", "#FFFFFF"],
   ["brand-text / surface", "#1D4ED8", "#FFFFFF"],
   ["brand-text / brand-soft (chip actif)", "#1D4ED8", "#E8F0FE"],
   ["blanc / brand (bouton principal)", "#FFFFFF", "#2563EB"],
+  ["blanc / brand-red (CTA « Nouvelle réservation »)", "#FFFFFF", "#D90429"],
+  ["blanc / brand-red-hover (CTA survol)", "#FFFFFF", "#B8001F"],
   ["success / blanc", "#047857", "#FFFFFF"],
   ["success / success-soft", "#047857", "#E3F5EC"],
   ["warning / blanc", "#92400E", "#FFFFFF"],
@@ -87,7 +93,7 @@ const LIGHT_TEXT_PAIRS: [string, string, string][] = [
   ["danger / danger-soft", "#B91C1C", "#FDECEC"],
   ["info / blanc", "#1D4ED8", "#FFFFFF"],
   ["info / info-soft", "#1D4ED8", "#E8F0FE"],
-  ["plaque neutre : texte / fond", "#334155", "#E8ECF3"],
+  ["plaque neutre : texte / fond", "#404040", "#EFEFEF"],
 ];
 
 const INFORMATION_TYPE_TOKENS = [
@@ -98,33 +104,45 @@ const INFORMATION_TYPE_TOKENS = [
   { type: "tool", lightFg: "#92400E", lightBg: "#FEF3C7", darkFg: "#FCD34D", darkBg: "rgba(245, 158, 11, 0.15)" },
   { type: "alert", lightFg: "#B91C1C", lightBg: "#FDECEC", darkFg: "#FCA5A5", darkBg: "rgba(239, 68, 68, 0.15)" },
   { type: "legal", lightFg: "#0E7490", lightBg: "#E0F4F8", darkFg: "#67E8F9", darkBg: "rgba(6, 182, 212, 0.15)" },
-  { type: "doc", lightFg: "#475569", lightBg: "#EAEFF7", darkFg: "#A3AEC2", darkBg: "rgba(255, 255, 255, 0.08)" },
+  { type: "doc", lightFg: "#525252", lightBg: "#EFEFEF", darkFg: "#A3AEC2", darkBg: "rgba(255, 255, 255, 0.08)" },
 ] as const;
 
 describe("système de couleurs sémantique", () => {
-  it("fixe les surfaces CLAIRES NETTES demandées dans la source de vérité", () => {
-    // Thème clair « clair net » (réf. Facebook / LinkedIn / Stripe) :
-    // canevas gris-bleu très pâle #F2F5FA, cartes BLANCHES détachées par
-    // un filet #DDE3EC et une ombre de contact 0 1px 2px rgba(15,23,42,.06).
-    // La palette chaude stone (#F9F8F6…) est ABANDONNÉE (décision propriétaire).
-    expect(globalStyles).toContain("--paper: #F2F5FA");
-    expect(globalStyles).toContain("--neutral-100: #F2F5FA");
-    expect(globalStyles).toContain("--neutral-200: #EAEFF7");
-    expect(globalStyles).toContain("--neutral-300: #DDE3EC");
-    expect(globalStyles).toContain("--neutral-500: #94A3B8");
-    expect(globalStyles).toContain("--neutral-600: #5B6678");
-    expect(globalStyles).toContain("--neutral-700: #475569");
-    expect(globalStyles).toContain("--neutral-800: #334155");
-    expect(globalStyles).toContain("--neutral-900: #0F172A");
+  it("fixe les surfaces BLANCHES MINIMALES demandées dans la source de vérité", () => {
+    // Thème clair « blanc minimal premium » (réf. Adidas) : canevas BLANC
+    // PUR #FFFFFF, surfaces secondaires #F5F5F5, filets #E5E5E5, typographie
+    // neutre #171717 → #737373. Comme canevas et cartes sont tous deux
+    // blancs, ce sont le filet et l'ombre de contact très basse
+    // (0 1px 2px rgba(23,23,23,.06)) qui détachent les cartes.
+    // Les palettes claires CHAUDE (stone #F9F8F6…) et FROIDE BLEUTÉE
+    // (slate #F2F5FA / #DDE3EC / #0F172A) sont ABANDONNÉES.
+    expect(globalStyles).toContain("--paper: #FFFFFF");
+    expect(globalStyles).toContain("--neutral-50:  #FFFFFF");
+    expect(globalStyles).toContain("--neutral-100: #FFFFFF");
+    expect(globalStyles).toContain("--neutral-200: #F5F5F5");
+    expect(globalStyles).toContain("--neutral-300: #E5E5E5");
+    expect(globalStyles).toContain("--neutral-400: #D4D4D4");
+    expect(globalStyles).toContain("--neutral-500: #A3A3A3");
+    expect(globalStyles).toContain("--neutral-600: #737373");
+    expect(globalStyles).toContain("--neutral-700: #525252");
+    expect(globalStyles).toContain("--neutral-800: #404040");
+    expect(globalStyles).toContain("--neutral-900: #171717");
     // Surfaces blanches + filet + ombre de contact légère (clair uniquement).
     expect(globalStyles).toContain("--paper-raised: #ffffff");
     expect(globalStyles).toContain("--surface-card: #ffffff");
-    expect(globalStyles).toContain("--border: #DDE3EC");
-    expect(globalStyles).toContain("--th-line: #DDE3EC");
-    expect(globalStyles).toContain("--th-line-strong: #C3CCD9");
-    expect(globalStyles).toContain("0 1px 2px 0 rgba(15, 23, 42, 0.06)");
-    // Typographie : titres #0F172A, sous-titres #475569 (AA), infos
-    // secondaires #5B6678, texte désactivé #94A3B8 (décoratif).
+    expect(globalStyles).toContain("--border: #E5E5E5");
+    expect(globalStyles).toContain("--th-line: #E5E5E5");
+    expect(globalStyles).toContain("--th-line-strong: #D4D4D4");
+    expect(globalStyles).toContain("0 1px 2px 0 rgba(23, 23, 23, 0.06)");
+    // Sans dominante bleutée : AUCUNE VALEUR des anciens gris froids ne
+    // subsiste hors commentaires (les commentaires documentent ce qui est
+    // abandonné, ils ne peignent rien).
+    const cssValues = globalStyles.replace(/\/\*[\s\S]*?\*\//g, "");
+    expect(cssValues).not.toMatch(
+      /#F2F5FA|#EDF1F8|#EAEFF7|#DDE3EC|#C3CCD9|#E8ECF3|#E5EAF2|#E2E8F0|#94A3B8|#64748B|#5B6678|#475569|#334155|#0F172A/i,
+    );
+    // Typographie : titres #171717, sous-titres #525252 (AA), infos
+    // secondaires #737373 (AA), texte désactivé #A3A3A3 (décoratif).
     expect(globalStyles).toContain("--text-title:    var(--neutral-900)");
     expect(globalStyles).toContain("--text-subtitle: var(--neutral-700)");
     expect(globalStyles).toContain("--text-body:     var(--neutral-800)");
@@ -141,19 +159,22 @@ describe("système de couleurs sémantique", () => {
     expect(globalStyles).toContain("--accent-amber: #f5b301");
     expect(globalStyles).toContain("--accent-secondary: var(--accent-amber)");
     // Tokens th-* (source des composants) + chip actif + plaques neutres.
-    expect(globalStyles).toContain("--th-app: #F2F5FA");
+    expect(globalStyles).toContain("--th-app: #FFFFFF");
     expect(globalStyles).toContain("--th-surface: #FFFFFF");
-    expect(globalStyles).toContain("--th-hover: #EAEFF7");
-    expect(globalStyles).toContain("--th-ink: #0F172A");
-    expect(globalStyles).toContain("--th-muted: #475569");
-    expect(globalStyles).toContain("--th-faint: #5B6678");
+    expect(globalStyles).toContain("--th-hover: #F5F5F5");
+    expect(globalStyles).toContain("--th-ink: #171717");
+    expect(globalStyles).toContain("--th-muted: #525252");
+    expect(globalStyles).toContain("--th-faint: #737373");
     expect(globalStyles).toContain("--th-brand: #2563EB");
     expect(globalStyles).toContain("--th-brand-text: #1D4ED8");
     expect(globalStyles).toContain("--th-brand-soft: #E8F0FE");
     expect(globalStyles).toContain("--th-chip-active-bg: #E8F0FE");
     expect(globalStyles).toContain("--th-chip-active-text: #1D4ED8");
-    expect(globalStyles).toContain("--th-plate-bg: #E8ECF3");
-    expect(globalStyles).toContain("--th-plate-text: #334155");
+    expect(globalStyles).toContain("--th-plate-bg: #EFEFEF");
+    expect(globalStyles).toContain("--th-plate-text: #404040");
+    // Rouge de MARQUE « AHMED RED » — source unique, distinct du danger.
+    expect(globalStyles).toContain("--brand-red: #D90429");
+    expect(globalStyles).toContain("--brand-red-hover: #B8001F");
     // Sémantique claire : les quatre couples fond/texte imposés.
     expect(globalStyles).toContain("--th-success: #047857");
     expect(globalStyles).toContain("--th-success-soft: #E3F5EC");
@@ -163,11 +184,12 @@ describe("système de couleurs sémantique", () => {
     expect(globalStyles).toContain("--th-danger-soft: #FDECEC");
     expect(globalStyles).toContain("--th-info: #1D4ED8");
     expect(globalStyles).toContain("--th-info-soft: #E8F0FE");
-    // Aucune valeur de l'ancienne palette chaude ne subsiste dans la
-    // source de vérité du thème clair. Exceptions assumées, hors thème :
-    //  - la Sidebar (identité navy #0F2342/#1A365D, inchangée) ;
+    // Aucune valeur des anciennes palettes claires (chaude stone ET froide
+    // bleutée) ne subsiste dans la source de vérité du thème clair.
+    // Exceptions assumées, hors thème clair :
+    //  - les valeurs `dark:` du thème SOMBRE (graphite historique) ;
     //  - la 6e série de graphiques #a8a29e (palette data inchangée) ;
-    //  - --sidebar-foreground #D6D3D1 (texte posé sur le navy).
+    //  - les PDF clients (palette d'impression propre).
     expect(globalStyles).not.toMatch(
       /#F9F8F6|#FAFAF9|#F5F5F4|#EFEEEA|#E7E5E4|#78716C|#57534E|#44403C|#1C1917|#0A7D4E|#C13515|#EFF6FF|#0A1A33/i,
     );
@@ -184,10 +206,11 @@ describe("système de couleurs sémantique", () => {
   });
 
   it("garde les icônes ≥ 3:1 sur leur fond (thème clair)", () => {
-    // Icônes : ton neutre (#5B6678) sur surfaces claires, ton de marque
-    // (#1D4ED8) sur sa pastille #E8F0FE — au moins 3:1 (WCAG 1.4.11).
-    expect(contrast("#5B6678", "#FFFFFF")).toBeGreaterThanOrEqual(3);
-    expect(contrast("#5B6678", "#F2F5FA")).toBeGreaterThanOrEqual(3);
+    // Icônes : ton neutre (#737373, neutral-600) sur les surfaces claires,
+    // ton de marque (#1D4ED8) sur sa pastille #E8F0FE — au moins 3:1
+    // (WCAG 1.4.11).
+    expect(contrast("#737373", "#FFFFFF")).toBeGreaterThanOrEqual(3);
+    expect(contrast("#737373", "#F5F5F5")).toBeGreaterThanOrEqual(3);
     expect(contrast("#1D4ED8", "#E8F0FE")).toBeGreaterThanOrEqual(3);
   });
 
@@ -280,13 +303,15 @@ describe("système de couleurs sémantique", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("n'expose plus l'ancien rouge de marque (bleu uniquement)", () => {
-    // Le rouge de marque #B5122B / #C41230 comme le navy #0F2342 ont été
-    // remplacés par le bleu #2563EB / #1D4ED8 dans TOUTE l'application.
+  it("n'expose plus l'ancien rouge de marque (accent bleu + CTA --brand-red)", () => {
+    // L'ACcent d'interface est le bleu #2563EB / #1D4ED8 ; le rouge de
+    // MARQUE « AHMED RED » vit dans le seul token `--brand-red` (#D90429,
+    // CTA principal, monogramme, compteur critique). Les anciens hex de
+    // marque #B5122B / #C41230 / navy #0F2342 sont bannis.
     // Seules exceptions volontaires :
     //  - la famille sémantique `danger` (erreur, retard, hors service),
     //  - les barres de réservation orange, qui doivent contraster.
-    // Aucun des deux ne réutilise les anciens hex de marque.
+    // Aucune des deux ne réutilise les anciens hex de marque.
     const legacyBrand = /#b5122b|#c41230|#a40f27|#981024|#7f0d1e|#d85062|#c23346|#fdf0f0|#f3c9cf/i;
     const offenders = appSources()
       .filter(({ content }) => legacyBrand.test(content))
@@ -302,12 +327,14 @@ describe("système de couleurs sémantique", () => {
       "utf8",
     );
     expect(calendar).toContain("bg-orange-500 hover:bg-orange-600");
-    expect(globalStyles).toMatch(/--paper:\s*#F2F5FA/);
+    expect(globalStyles).toMatch(/--paper:\s*#FFFFFF/);
     expect(readFileSync(resolve(process.cwd(), "src/components/ui/card.tsx"), "utf8")).toContain(
       "border border-th-line",
     );
+    // Carte blanche sur canevas blanc : le filet porte la séparation,
+    // l'ombre de contact vient du token `shadow-xs` (jamais d'un rgba en dur).
     expect(readFileSync(resolve(process.cwd(), "src/components/ui/card.tsx"), "utf8")).toContain(
-      "shadow-[0_1px_2px_rgba(15,23,42,0.06)]",
+      "shadow-xs",
     );
   });
 
@@ -316,7 +343,7 @@ describe("système de couleurs sémantique", () => {
     // pastille bg-th-surface + encre pleine + ombre légère — JAMAIS
     // invisible. Le segmented control de Réservations expose un segment
     // par défaut (« Toutes ») : l'état actif existe dès l'ouverture.
-    expect(globalStyles).toContain("--th-hover: #EAEFF7");
+    expect(globalStyles).toContain("--th-hover: #F5F5F5");
     const tabs = readFileSync(resolve(process.cwd(), "src/components/ui/tabs.tsx"), "utf8");
     expect(tabs).toContain("bg-th-hover");
     expect(tabs).toMatch(/data-\[state=active\]:bg-th-surface/);

@@ -427,8 +427,9 @@ export default function Home() {
     /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
        et la barre latérale restent en place. Le canevas est LE fond de
        référence : tout le reste s'y définit par palier de ton.
-       #F2F5FA = canevas gris-bleu très pâle (alias `--paper`), cartes
-       blanches détachées par filet + ombre légère. */
+       #FFFFFF = canevas BLANC PUR (alias `--paper`) ; les cartes sont
+       blanches aussi et se détachent par le filet --th-line + l'ombre de
+       contact basse. */
     <div className="app-shell flex h-dvh overflow-hidden">
       {/* Sidebar mobile overlay */}
       <AnimatePresence>
@@ -444,7 +445,10 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* Barre latérale — panneau clair (blanc chaud) : texte pierre, actif navy.
+      {/* Barre latérale — SURFACE BLANCHE (thème clair) : filet --sidebar-border,
+          encre neutre, entrée active en aplat bleu de marque. Le dialogue
+          fond/forme suit le canevas blanc : plus de gomme marine décorative
+          (le thème sombre garde sa barre sombre, cf. `.dark .app-sidebar`).
           Desktop : dans le flux (`lg:static`), repliée à 64 px (icônes seules)
           par défaut, dépliée à 240 px au clic sur le hamburger de l'en-tête ;
           une infobulle nomme chaque entrée en mode replié. Mobile : tiroir
@@ -453,7 +457,7 @@ export default function Home() {
           (`max-lg:`), sinon il écrase la position desktop (cf. historique). */}
       <aside
         className={cn(
-          "app-sidebar flex shrink-0 flex-col border-r border-white/10 bg-gradient-to-b from-[#0B1F4D] to-[#0A1633] transition-[width,transform] duration-200",
+          "app-sidebar flex shrink-0 flex-col border-r border-th-line bg-th-surface transition-[width,transform] duration-200 dark:border-white/10",
           "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)] dark:shadow-none",
           sidebarOpen
             ? "translate-x-0"
@@ -469,20 +473,20 @@ export default function Home() {
           sidebarCollapsed ? "lg:justify-center lg:px-0" : "lg:px-3"
         )}>
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg bg-th-surface/10 border border-white/10">
+            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-th-line bg-th-hover">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
             <div className={cn(sidebarCollapsed && "lg:hidden")}>
-              <p className="text-[13px] font-extrabold leading-tight tracking-tight !text-white">
-                AHMED<span className="!text-white"> RED </span>CARS
+              <p className="text-[13px] font-extrabold leading-tight tracking-tight !text-th-ink">
+                AHMED<span className="text-brand-red"> RED </span>CARS
               </p>
-              <p className="text-[11px] font-medium tracking-wide !text-white/60">Agence de location · Maroc</p>
+              <p className="text-[11px] font-medium tracking-wide !text-th-muted">Agence de location · Maroc</p>
             </div>
           </div>
           <Button
             variant="ghost"
             size="icon"
-            className="ms-auto !text-white/70 hover:!text-white hover:!bg-th-surface/10 lg:hidden"
+            className="ms-auto !text-th-muted hover:!text-th-ink hover:!bg-th-hover lg:hidden"
             onClick={() => setSidebarOpen(false)}
           >
             <AppIcon name="close" size="sm" />
@@ -510,10 +514,10 @@ export default function Home() {
                       className={cn(
                         "group relative flex w-full items-center gap-2 rounded-lg border-s-2 px-2 py-2 text-[13px] transition-colors duration-150",
                         sidebarCollapsed && "lg:justify-center lg:px-0 lg:border-s-0",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#0B1F4D] dark:focus-visible:ring-offset-[#080D18]",
+                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text focus-visible:ring-offset-2 focus-visible:ring-offset-th-surface",
                         isActive
                           ? "border-th-brand-text bg-th-brand font-semibold !text-white shadow-sm dark:shadow-none"
-                          : "border-transparent font-medium !text-white/85 dark:!text-th-ink/85 hover:!bg-th-surface/10 hover:!text-white"
+                          : "border-transparent font-medium !text-th-muted dark:!text-th-ink/85 hover:!bg-th-hover hover:!text-th-ink"
                       )}
                     >
                       <AppIcon
@@ -521,17 +525,19 @@ export default function Home() {
                         size="md"
                         tone="current"
                         hoverTone="current"
-                        className={cn("shrink-0 transition-colors", isActive ? "!text-white" : "!text-white/85 dark:!text-th-ink/85 group-hover:!text-white")}
+                        className={cn("shrink-0 transition-colors", isActive ? "!text-white" : "!text-th-muted dark:!text-th-ink/85 group-hover:!text-th-ink")}
                       />
                       <span className={cn("flex-1 truncate text-start", sidebarCollapsed && "lg:hidden")}>{label}</span>
                       {badge > 0 && (
                         <span className={cn(
-                          // Maintenance : compteur ROUGE AHMED RED (#D90429)
-                          // qui pulse doucement — c'est le seul signal de la
-                          // barre latérale qui appelle une action. Les autres
-                          // compteurs (infractions) restent au navy de marque.
+                          // Maintenance : compteur ROUGE AHMED RED
+                          // (--brand-red #D90429, source unique du rouge de
+                          // marque) qui pulse doucement — c'est le seul signal
+                          // de la barre latérale qui appelle une action. Les
+                          // autres compteurs (infractions) restent au bleu de
+                          // marque.
                           item.id === "maintenance"
-                            ? "animate-pulse rounded-full bg-[#D90429] px-1.5 py-0.5 text-xs font-bold tabular-nums text-white motion-reduce:animate-none"
+                            ? "animate-pulse rounded-full bg-brand-red px-1.5 py-0.5 text-xs font-bold tabular-nums text-white motion-reduce:animate-none"
                             : "rounded-full bg-th-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
                           sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px"
                         )}>{badge}</span>
@@ -565,16 +571,16 @@ export default function Home() {
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium !text-white/85 dark:!text-th-ink/85 transition-colors hover:!bg-th-surface/10 hover:!text-white"
+              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium !text-th-muted dark:!text-th-ink/85 transition-colors hover:!bg-th-hover hover:!text-th-ink"
             >
-              <AppIcon name="language" size="md" tone="current" className="shrink-0 !text-white/85 dark:!text-th-ink/85" />
+              <AppIcon name="language" size="md" tone="current" className="shrink-0 !text-th-muted dark:!text-th-ink/85" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
-              <span className="rounded-full bg-th-surface px-2 py-0.5 text-[11px] font-semibold text-[#0B1F4D] dark:bg-th-raised dark:text-th-ink">
+              <span className="rounded-full border border-th-line bg-th-hover px-2 py-0.5 text-[11px] font-semibold text-th-ink dark:border-transparent dark:bg-th-raised dark:text-th-ink">
                 {lang === "fr" ? "AR" : "FR"}
               </span>
             </button>
             <div className="flex h-11 items-center rounded-lg px-1">
-              <ThemeToggle className="!text-white/80 hover:!text-white hover:!bg-th-surface/10" />
+              <ThemeToggle className="!text-th-muted hover:!text-th-ink hover:!bg-th-hover" />
             </div>
           </div>
         </div>
@@ -598,7 +604,7 @@ export default function Home() {
         {/* Navbar desktop +, le temps de la migration, barre mobile des
             onglets non migrés.
             Desktop (≥ lg) — barre claire unifiée : 64 px, verre blanc
-            bg-th-surface/80 + flou, filet #E2E8F0, texte #0F172A / #64748B ;
+            bg-th-surface/80 + flou, filet --th-line, texte #171717 / #737373 ;
             hamburger (replier/déplier) · fil d'ariane + recherche à gauche ·
             notifications + langue + thème + avatar à droite.
             Mobile (< lg) — onglets NON migrés : ancienne barre claire
@@ -609,13 +615,13 @@ export default function Home() {
         <header
           className={cn(
             "sticky top-0 z-30 flex shrink-0 items-center gap-2 px-4 py-2",
-            // Desktop : verre blanc, filet #E2E8F0, focus bleu #2563EB.
+            // Desktop : verre blanc, filet --th-line, focus bleu #2563EB.
             "lg:h-16 lg:border-b lg:border-th-line lg:bg-th-surface/80 lg:bg-none lg:shadow-none lg:backdrop-blur-md lg:focus-visible:ring-2 lg:focus-visible:ring-th-brand-text dark:lg:border-surface-card-hover dark:lg:bg-surface-sheet/80",
             headerMigrated
               ? // Migré : la barre mobile vit dans AppHeader (la vue).
                 "max-lg:hidden"
               : // Non migré : ancienne barre mobile claire, inchangée.
-                "h-[52px] border-b border-th-line bg-gradient-to-r from-th-brand-soft via-th-app to-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:from-surface-sheet dark:via-surface-sheet dark:to-surface-sheet",
+                "h-[52px] border-b border-th-line bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover",
           )}
         >
           <Button
@@ -729,9 +735,9 @@ export default function Home() {
             // Sombre : fond bg-app (th-app) sur le Tableau de bord ; les
             // autres onglets gardent leur fond sombre d'origine.
             effectiveTab === "dashboard" ? "dark:bg-th-app" : "dark:bg-surface-canvas",
-            // Fond mobile #F6F8FB pour le Tableau de bord, la Flotte, la
-            // Maintenance, les Clients et les Sinistres ; les autres onglets et le
-            // desktop gardent leur fond d'origine.
+            // Fond mobile BLANC (#FFFFFF, `bg-th-app`) pour le Tableau de bord,
+            // la Flotte, la Maintenance, les Clients et les Sinistres ; les autres
+            // onglets et le desktop gardent leur fond d'origine.
             (effectiveTab === "dashboard" ||
               effectiveTab === "vehicles" ||
               effectiveTab === "maintenance" ||
