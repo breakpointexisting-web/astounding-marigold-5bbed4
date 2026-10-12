@@ -204,7 +204,7 @@ function MobileAttentionGroup({
           const started = new Date(item.startDate).getTime() <= now.getTime();
           return (
             <li key={item.reservationId}>
-              <div className={cn("border-l-[3px] px-4 py-3", danger ? "border-[#DC2626]" : "border-[#F59E0B]")}>
+              <div className={cn("border-l-[3px] px-4 py-3", danger ? "border-border-error" : "border-warning-border")}>
                 <div className="flex items-center justify-between gap-3">
                   <p className="min-w-0 truncate font-semibold text-th-ink">{clientName(item.client)}</p>
                   <button

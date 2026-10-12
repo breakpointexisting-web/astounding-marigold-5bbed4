@@ -23,13 +23,13 @@ export const metadata: Metadata = {
 
 /* color-scheme : champs, sélecteurs et barres de défilement natifs suivent le
    thème, et Chrome ne ré-inverse pas les couleurs (le CSS fixe light / dark).
-   themeColor : couleur de la barre d'état (clair #FFFFFF, sombre --th-app du
+   themeColor : couleur de la barre d'état (clair #F8FAFC, sombre --th-app du
    thème sombre). Suit d'abord la préférence système ; ThemeToggle la remet
    en phase avec le choix manuel de l'utilisateur. */
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
+    { media: "(prefers-color-scheme: light)", color: "#F8FAFC" },
     { media: "(prefers-color-scheme: dark)", color: "#0B0F19" },
   ],
 };
@@ -64,7 +64,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       </head>
       {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
-          bg-th-app (clair #FFFFFF · sombre #0B0F19) et text-th-ink.
+          bg-th-app (clair #F8FAFC · sombre #0B0F19) et text-th-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}
       <body className="antialiased bg-th-app text-th-ink font-sans">
         <Providers>{children}</Providers>

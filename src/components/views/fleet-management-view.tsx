@@ -102,32 +102,32 @@ const STATUS_PRESENTATION: Record<string, { label: string; dot: string; badge: s
   available: {
     label: "Disponible",
     dot: "bg-[#10B981]",
-    badge: "border-th-success/30 bg-th-success-soft text-th-success",
-    active: "border-emerald-500 bg-[#10B981] text-white",
+    badge: "border-th-success bg-th-success-soft text-th-success",
+    active: "border-th-success bg-[#10B981] text-white",
   },
   rented: {
     label: "Loué",
     dot: "bg-info-strong",
-    badge: "border-th-info/30 bg-th-brand-soft text-th-info",
-    active: "border-blue-500 bg-info-strong text-white",
+    badge: "border-th-info bg-th-brand-soft text-th-info",
+    active: "border-th-info bg-info-strong text-white",
   },
   maintenance: {
     label: "En maintenance",
     dot: "bg-amber-500 dark:bg-amber-400",
-    badge: "border-th-warning/30 bg-th-warning-soft text-th-warning",
-    active: "border-amber-500 bg-amber-500 dark:bg-amber-700 text-white",
+    badge: "border-th-warning bg-th-warning-soft text-th-warning",
+    active: "border-th-warning bg-amber-500 dark:bg-amber-700 text-white",
   },
   reserved: {
     label: "Réservé",
     dot: "bg-sky-500",
-    badge: "border-th-info/30 bg-th-info-soft text-th-info",
-    active: "border-sky-500 bg-sky-500 dark:bg-sky-700 text-white",
+    badge: "border-th-info bg-th-info-soft text-th-info",
+    active: "border-th-info bg-sky-500 dark:bg-sky-700 text-white",
   },
   out_of_service: {
     label: "Hors service",
     dot: "bg-red-500",
-    badge: "border-th-danger/30 bg-th-danger-soft text-th-danger",
-    active: "border-red-500 bg-red-500 dark:bg-red-700 text-white",
+    badge: "border-th-danger bg-th-danger-soft text-th-danger",
+    active: "border-th-danger bg-red-500 dark:bg-red-700 text-white",
   },
 };
 
@@ -135,8 +135,8 @@ function getStatusPresentation(status: string) {
   return STATUS_PRESENTATION[status] ?? {
     label: VEHICLE_STATUS[status as keyof typeof VEHICLE_STATUS]?.label ?? "Statut inconnu",
     dot: "bg-neutral-400",
-    badge: "border-th-line/60 bg-th-hover text-th-ink",
-    active: "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-[#57534E] dark:bg-[#44403C] dark:text-white dark:ring-0",
+    badge: "border-th-line bg-th-hover text-th-ink",
+    active: "border-border-focus bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-border-focus dark:bg-[#44403C] dark:text-white dark:ring-0",
   };
 }
 
@@ -454,10 +454,10 @@ export function FleetManagementView({
             </>
           }
           actions={<>
-            <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-10 gap-2 rounded-xl border border-white/20 bg-th-surface/10 px-4 font-semibold !text-white hover:bg-th-surface/15 hover:!text-white active:bg-th-surface/10 lg:inline-flex">
+            <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-10 gap-2 rounded-xl border border-border-on-brand bg-th-surface/10 px-4 font-semibold !text-white hover:bg-th-surface/15 hover:!text-white active:bg-th-surface/10 lg:inline-flex">
               <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
             </Button>
-            <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-10 gap-2 rounded-xl border border-white/20 bg-th-surface/10 px-4 font-semibold !text-white hover:bg-th-surface/15 hover:!text-white active:bg-th-surface/10 lg:inline-flex">
+            <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-10 gap-2 rounded-xl border border-border-on-brand bg-th-surface/10 px-4 font-semibold !text-white hover:bg-th-surface/15 hover:!text-white active:bg-th-surface/10 lg:inline-flex">
               <Tags className="size-4" /> Tarifs & catégories
             </Button>
             <Button type="button" onClick={addVehicle} className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-brand-navy dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex">
@@ -491,7 +491,7 @@ export function FleetManagementView({
                 aria-pressed={active}
                 className={cn(
                   "inline-flex h-9 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-colors",
-                  active ? statusChipActiveClass(stat.key) : "border-th-line/60 bg-th-surface text-th-ink",
+                  active ? statusChipActiveClass(stat.key) : "border-th-line bg-th-surface text-th-ink",
                 )}
               >
                 <span className={cn("size-1.5 rounded-full", active ? "bg-th-brand/60 dark:bg-th-surface" : statusChipDotClass(stat.key))} />
@@ -509,7 +509,7 @@ export function FleetManagementView({
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Rechercher un véhicule…"
               aria-label="Rechercher un véhicule"
-              className="h-11 rounded-xl border border-th-line/60 bg-th-surface pl-10 text-sm shadow-sm dark:shadow-none placeholder:text-th-muted focus-visible:ring-brand/20"
+              className="h-11 rounded-xl border border-th-line bg-th-surface pl-10 text-sm shadow-sm dark:shadow-none placeholder:text-th-muted focus-visible:ring-brand/20"
             />
           </div>
           <Button
@@ -518,7 +518,7 @@ export function FleetManagementView({
             size="icon"
             aria-label="Ouvrir les filtres"
             onClick={() => setFilterSheetOpen(true)}
-            className="relative size-11 shrink-0 rounded-xl border border-th-line/60 bg-th-surface text-th-ink shadow-sm dark:shadow-none hover:bg-th-hover"
+            className="relative size-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-sm dark:shadow-none hover:bg-th-hover"
           >
             <SlidersHorizontal className="size-4" />
             {activeAdvancedFilters > 0 && <span className="absolute -right-1 -top-1 flex size-[17px] items-center justify-center rounded-full bg-th-brand text-[10px] font-bold text-brand-foreground">{activeAdvancedFilters}</span>}
@@ -527,7 +527,7 @@ export function FleetManagementView({
       </div>
 
       {/* Commande desktop : vue, recherche, filtres rapides et filtres avancés. */}
-      <div className="hidden flex-wrap items-center gap-2 rounded-xl border border-th-line/60 bg-th-surface p-3 shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none lg:flex xl:flex-nowrap">
+      <div className="hidden flex-wrap items-center gap-2 rounded-xl border border-th-line bg-th-surface p-3 shadow-(--shadow-field) dark:shadow-none lg:flex xl:flex-nowrap">
         <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as FleetViewMode)} className="shrink-0">
           <TabsList className="h-10 rounded-xl bg-th-hover p-1">
             <TabsTrigger value="grid" className="h-8 gap-1.5 rounded-lg px-3 text-xs data-[state=active]:bg-th-surface data-[state=active]:shadow-sm dark:data-[state=active]:shadow-none"><LayoutGrid className="size-3.5" /> Grille</TabsTrigger>
@@ -536,23 +536,23 @@ export function FleetManagementView({
         </Tabs>
         <div className="relative min-w-[190px] flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-th-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="h-10 rounded-xl border border-th-line/60 bg-th-surface pl-10 text-sm shadow-none placeholder:text-th-muted focus-visible:ring-brand/20" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="h-10 rounded-xl border border-th-line bg-th-surface pl-10 text-sm shadow-none placeholder:text-th-muted focus-visible:ring-brand/20" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="h-10 w-[155px] shrink-0 rounded-xl border border-th-line/60 bg-th-surface text-xs shadow-none"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+          <SelectTrigger className="h-10 w-[155px] shrink-0 rounded-xl border border-th-line bg-th-surface text-xs shadow-none"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous les statuts</SelectItem>
             {Object.entries(VEHICLE_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="h-10 w-[160px] shrink-0 rounded-xl border border-th-line/60 bg-th-surface text-xs shadow-none"><SelectValue placeholder="Toutes catégories" /></SelectTrigger>
+          <SelectTrigger className="h-10 w-[160px] shrink-0 rounded-xl border border-th-line bg-th-surface text-xs shadow-none"><SelectValue placeholder="Toutes catégories" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Toutes catégories</SelectItem>
             {categories.map((category) => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}
           </SelectContent>
         </Select>
-        <Button type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="h-10 shrink-0 gap-2 rounded-xl border border-th-line/60 bg-th-surface px-3 text-xs text-th-ink shadow-none hover:bg-th-hover">
+        <Button type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="h-10 shrink-0 gap-2 rounded-xl border border-th-line bg-th-surface px-3 text-xs text-th-ink shadow-none hover:bg-th-hover">
           <SlidersHorizontal className="size-4" /> Filtres avancés
           {activeAdvancedFilters > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-th-brand text-[10px] font-bold text-white">{activeAdvancedFilters}</span>}
         </Button>
@@ -607,10 +607,10 @@ export function FleetManagementView({
 
       {loading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {Array.from({ length: 8 }).map((_, index) => <Card key={index} className="h-[390px] animate-pulse rounded-xl border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none" />)}
+          {Array.from({ length: 8 }).map((_, index) => <Card key={index} className="h-[390px] animate-pulse rounded-xl border border-th-line bg-th-surface shadow-sm dark:shadow-none" />)}
         </div>
       ) : filteredVehicles.length === 0 ? (
-        <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-th-line bg-th-surface px-6 py-12 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none">
+        <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-th-line bg-th-surface px-6 py-12 text-center shadow-(--shadow-field) dark:shadow-none">
           <span className="flex size-14 items-center justify-center rounded-2xl bg-th-hover text-th-muted"><CarFront className="size-7" /></span>
           <h2 className="mt-3 text-sm font-bold text-th-ink">{vehicles.length === 0 ? "Votre flotte est prête à démarrer" : "Aucun véhicule trouvé"}</h2>
           <p className="mt-1 max-w-sm text-sm text-th-muted">{vehicles.length === 0 ? "Ajoutez votre premier véhicule pour commencer à gérer votre parc." : "Essayez une autre recherche ou ajustez les filtres sélectionnés."}</p>
@@ -655,7 +655,7 @@ export function FleetManagementView({
       )}
 
       <Sheet open={filterSheetOpen} onOpenChange={setFilterSheetOpen}>
-        <SheetContent side="bottom" className="max-h-[90vh] gap-0 rounded-t-3xl border-t border-th-line/60 bg-th-surface p-0">
+        <SheetContent side="bottom" className="max-h-[90vh] gap-0 rounded-t-3xl border-t border-th-line bg-th-surface p-0">
           <SheetHeader className="border-b border-th-line px-4 py-3 pr-12 text-left">
             <SheetTitle className="text-sm font-bold text-th-ink">Filtres avancés</SheetTitle>
             <SheetDescription className="text-xs text-th-muted">Affinez la flotte par statut, catégorie et caractéristiques.</SheetDescription>
@@ -684,7 +684,7 @@ export function FleetManagementView({
           </div>
           <SheetFooter className="border-t border-th-line bg-th-surface px-4 py-3">
             <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="outline" onClick={clearFilters} className="h-11 rounded-xl border-th-line/60 bg-th-surface">Effacer</Button>
+              <Button type="button" variant="outline" onClick={clearFilters} className="h-11 rounded-xl border-th-line bg-th-surface">Effacer</Button>
               <Button type="button" onClick={() => setFilterSheetOpen(false)} className="h-11 rounded-xl bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue">Afficher {filteredVehicles.length} résultat{filteredVehicles.length === 1 ? "" : "s"}</Button>
             </div>
           </SheetFooter>
@@ -758,7 +758,7 @@ function DesktopFleetKpis({
     <section aria-label="Indicateurs de la flotte" className="hidden gap-3 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(180px,0.95fr)]">
       {stats.map((stat) => {
         const active = selectedStatus === stat.key;
-        const borderColor = stat.key === "available" ? "border-l-emerald-500" : stat.key === "rented" ? "border-l-blue-500" : stat.key === "maintenance" ? "border-l-amber-500" : "border-l-neutral-500 dark:border-l-neutral-600";
+        const borderColor = stat.key === "available" ? "border-l-th-success" : stat.key === "rented" ? "border-l-th-info" : stat.key === "maintenance" ? "border-l-th-warning" : "border-l-th-line-strong";
         const Icon = stat.Icon;
         const iconColor = stat.tone === "emerald" ? "bg-th-success-soft text-th-success" : stat.tone === "blue" ? "bg-th-brand-soft text-th-brand-text" : stat.tone === "amber" ? "bg-th-warning-soft text-th-warning" : "bg-th-hover text-th-ink";
         return (
@@ -768,7 +768,7 @@ function DesktopFleetKpis({
             onClick={() => onSelect(active ? "all" : stat.key)}
             aria-pressed={active}
             className={cn(
-              "flex min-w-0 items-center justify-between rounded-xl border border-th-line/60 border-l-4 bg-th-surface px-4 py-3.5 text-left shadow-sm dark:shadow-none transition hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
+              "flex min-w-0 items-center justify-between rounded-xl border border-th-line border-l-4 bg-th-surface px-4 py-3.5 text-left shadow-sm dark:shadow-none transition hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
               active ? borderColor : "border-l-transparent",
               active && stat.key === "all" && "ring-1 ring-th-line-strong",
             )}
@@ -781,7 +781,7 @@ function DesktopFleetKpis({
           </button>
         );
       })}
-      <div className="flex min-w-0 flex-col justify-center rounded-xl border border-th-line/60 bg-th-surface px-4 py-3 shadow-sm dark:shadow-none">
+      <div className="flex min-w-0 flex-col justify-center rounded-xl border border-th-line bg-th-surface px-4 py-3 shadow-sm dark:shadow-none">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[12px] font-normal uppercase text-th-muted">Taux d'occupation</span>
           <span className="text-[28px] font-extrabold tabular-nums text-th-ink">{occupancy}%</span>
@@ -794,14 +794,12 @@ function DesktopFleetKpis({
 }
 
 function statusChipActiveClass(key: string) {
-  // Règle DS « chips » (clair) : pastille active = chip-active-bg/texte
-  // + anneau de marque léger ; la teinte du statut reste portée par le point.
-  // Le sombre conserve ses aplats de statut historiques.
-  if (key === "available") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-[#10B981] dark:text-white dark:ring-0";
-  if (key === "rented") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-info-strong dark:text-white dark:ring-0";
-  if (key === "maintenance") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-amber-700 dark:text-white dark:ring-0";
+  // La sélection garde le fond historique mais reçoit un contour focus visible.
+  if (key === "available") return "border-border-focus bg-th-chip-active-bg text-th-chip-active-text dark:border-border-focus dark:bg-[#10B981] dark:text-white";
+  if (key === "rented") return "border-border-focus bg-th-chip-active-bg text-th-chip-active-text dark:border-border-focus dark:bg-info-strong dark:text-white";
+  if (key === "maintenance") return "border-border-focus bg-th-chip-active-bg text-th-chip-active-text dark:border-border-focus dark:bg-amber-700 dark:text-white";
   // Chip « Total » actif : bleu de marque en clair, navy en sombre.
-  return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-th-brand dark:bg-th-brand dark:text-white dark:ring-0";
+  return "border-border-focus bg-th-chip-active-bg text-th-chip-active-text dark:border-border-focus dark:bg-th-brand dark:text-white";
 }
 
 function statusChipDotClass(key: string) {
@@ -828,7 +826,7 @@ function FilterSelect({
     <div className="space-y-2">
       <Label className="text-xs font-semibold text-th-ink">{label}</Label>
       <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger className="h-11 w-full rounded-xl border-th-line/60 bg-th-surface"><SelectValue placeholder={placeholder} /></SelectTrigger>
+        <SelectTrigger className="h-11 w-full rounded-xl border-th-line bg-th-surface"><SelectValue placeholder={placeholder} /></SelectTrigger>
         <SelectContent>{children}</SelectContent>
       </Select>
     </div>
@@ -1107,10 +1105,10 @@ function FleetVehicleTable({
   onMaintenance: (vehicle: Vehicle) => void;
 }) {
   return (
-    <div className="hidden overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none lg:block">
+    <div className="hidden overflow-hidden rounded-xl border border-th-line bg-th-surface shadow-(--shadow-field) dark:shadow-none lg:block">
       <div className="max-h-[68vh] overflow-auto">
         <Table containerClassName="overflow-visible" className="min-w-[1120px]">
-          <TableHeader className="sticky top-0 z-20 bg-th-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none">
+          <TableHeader className="sticky top-0 z-20 bg-th-surface shadow-(--shadow-field) dark:shadow-none">
             <TableRow className="h-11 hover:bg-th-hover">
               <TableHead className="w-[260px] bg-th-surface pl-4">Véhicule</TableHead>
               <TableHead className="bg-th-surface">Plaque</TableHead>
@@ -1153,7 +1151,7 @@ function FleetVehicleTable({
                 <TableCell className="pr-4" onClick={(event) => event.stopPropagation()}>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label={`Actions pour ${vehicle.brand} ${vehicle.model}`} className="size-8 rounded-lg text-th-muted hover:bg-th-hover"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48 rounded-xl border border-th-line/60 bg-th-surface">
+                    <DropdownMenuContent align="end" className="w-48 rounded-xl border border-th-line bg-th-surface">
                       <DropdownMenuItem onSelect={() => onView(vehicle)}><Eye className="size-4" /> Voir la fiche</DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => onEdit(vehicle)}><Pencil className="size-4" /> Modifier</DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => onMaintenance(vehicle)}><Wrench className="size-4" /> Mettre en maintenance</DropdownMenuItem>
@@ -1198,7 +1196,7 @@ function VehicleDetailSheet({
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-hidden border-l border-th-line/60 bg-th-surface p-0 sm:max-w-xl">
+      <SheetContent side="right" className="w-full gap-0 overflow-hidden border-l border-th-line bg-th-surface p-0 sm:max-w-xl">
         <SheetHeader className="border-b border-th-line px-5 py-4 pr-14 text-left">
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-th-muted">Fiche du véhicule</p>
           <div className="flex flex-wrap items-center gap-2"><SheetTitle className="text-xl font-bold tracking-tight text-th-ink">{vehicle.brand} {vehicle.model}</SheetTitle><FleetStatusBadge status={vehicle.status} /></div>
@@ -1248,14 +1246,14 @@ function VehicleDetailSheet({
                 <InfoTile icon="calendar" label="Année" value={String(vehicle.year)} />
               </div>
               <TasrihVehicleInfoBlock vehicle={vehicle} />
-              <Card className="rounded-xl border border-th-line/60 bg-th-app shadow-none">
+              <Card className="rounded-xl border border-th-line bg-th-app shadow-none">
                 <CardContent className="p-4">
                   <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-th-muted"><CircleDollarSign className="size-3.5" /> Tarif journalier HT</p>
                   <div className="mt-1 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums tracking-tight text-th-ink">{formatNumber(price)} MAD</span><span className="text-xs font-medium text-th-muted">+ TVA 20%</span></div>
                   <p className="mt-2 text-xs text-th-muted">Tarif de catégorie {vehicle.category?.name}: {formatMAD(vehicle.category?.basePriceDay ?? price)}. Les montants affichés sont hors taxes.</p>
                 </CardContent>
               </Card>
-              <div className="rounded-xl border border-th-line/60 bg-th-surface p-4">
+              <div className="rounded-xl border border-th-line bg-th-surface p-4">
                 <p className="text-xs font-semibold text-th-ink">Disponibilité actuelle</p>
                 <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-th-ink"><CalendarDays className="size-4 text-th-muted" />{availabilityLabel(vehicle)}</div>
               </div>
@@ -1273,10 +1271,10 @@ function VehicleDetailSheet({
             </TabsContent>
 
             <TabsContent value="pricing" className="space-y-3 pt-2">
-              <div className="rounded-xl border border-th-line/60 bg-th-surface p-4">
+              <div className="rounded-xl border border-th-line bg-th-surface p-4">
                 <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-semibold text-th-ink">Tarif en vigueur</p><p className="mt-1 text-[11px] text-th-muted">{vehicle.priceDay != null ? "Tarif spécifique au véhicule" : `Tarif de la catégorie ${vehicle.category?.name ?? ""}`}</p></div><div className="text-right"><p className="text-lg font-bold tabular-nums text-th-ink">{formatNumber(price)} MAD</p><p className="text-[10px] text-th-muted">HT / jour</p></div></div>
               </div>
-              <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface">
+              <div className="overflow-hidden rounded-xl border border-th-line bg-th-surface">
                 <div className="border-b border-th-line px-4 py-3"><h3 className="text-xs font-bold text-th-ink">Historique des tarifs appliqués</h3><p className="mt-0.5 text-[11px] text-th-muted">Tarifs journaliers HT observés sur les locations précédentes.</p></div>
                 {priceRows.length ? <div className="divide-y divide-th-line">{priceRows.map((reservation: any) => <div key={reservation.id} className="flex items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="truncate text-xs font-semibold text-th-ink">{reservation.reference || "Location"}</p><p className="mt-0.5 text-[11px] text-th-muted">{formatDate(reservation.startDate)}</p></div><p className="shrink-0 text-sm font-bold tabular-nums text-th-ink">{formatNumber(reservation.dailyPriceHT)} MAD <span className="text-[10px] font-medium text-th-muted">HT</span></p></div>)}</div> : <p className="px-4 py-5 text-center text-xs text-th-muted">Aucune location passée avec un tarif enregistré.</p>}
               </div>
@@ -1284,11 +1282,11 @@ function VehicleDetailSheet({
           </Tabs>
         </div>
 
-        <SheetFooter className="border-t border-th-line/60 bg-th-surface px-4 py-3 sm:px-5">
+        <SheetFooter className="border-t border-th-line bg-th-surface px-4 py-3 sm:px-5">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <Button type="button" variant="outline" onClick={onEdit} className="h-10 rounded-xl border-th-line/60 bg-th-surface text-th-ink"><Pencil className="size-4" /> Modifier</Button>
+            <Button type="button" variant="outline" onClick={onEdit} className="h-10 rounded-xl border-th-line bg-th-surface text-th-ink"><Pencil className="size-4" /> Modifier</Button>
             <Button type="button" onClick={onCreateReservation} className="h-10 rounded-xl bg-th-brand text-brand-foreground hover:bg-brand-hover"><Plus className="size-4" /> Créer une réservation</Button>
-            <Button type="button" variant="outline" onClick={onMarkMaintenance} disabled={savingStatus || vehicle.status === "maintenance"} className="col-span-2 h-10 rounded-xl border-th-warning/30 bg-th-warning-soft text-th-warning hover:bg-th-warning-soft sm:col-span-1"><Wrench className="size-4" /> {savingStatus ? "Mise à jour…" : vehicle.status === "maintenance" ? "En maintenance" : "Mettre en maintenance"}</Button>
+            <Button type="button" variant="outline" onClick={onMarkMaintenance} disabled={savingStatus || vehicle.status === "maintenance"} className="col-span-2 h-10 rounded-xl border-th-warning bg-th-warning-soft text-th-warning hover:bg-th-warning-soft sm:col-span-1"><Wrench className="size-4" /> {savingStatus ? "Mise à jour…" : vehicle.status === "maintenance" ? "En maintenance" : "Mettre en maintenance"}</Button>
             <Button type="button" variant="ghost" onClick={onDelete} className="col-span-2 h-9 text-xs text-th-danger hover:bg-th-danger-soft hover:text-th-danger sm:col-span-3">Supprimer ce véhicule</Button>
           </div>
         </SheetFooter>
@@ -1331,7 +1329,7 @@ function AvailabilityCalendar({
   }
 
   return (
-    <div className="rounded-xl border border-th-line/60 bg-th-surface p-4">
+    <div className="rounded-xl border border-th-line bg-th-surface p-4">
       <div className="flex items-center justify-between gap-2">
         <div><p className="text-xs font-bold text-th-ink">Calendrier de disponibilité</p><p className="mt-0.5 text-[11px] capitalize text-th-muted">{monthLabel}</p></div>
         <div className="flex items-center gap-1">

@@ -122,7 +122,7 @@ function StatCard({
     <Card
       className={cn(
         "p-4",
-        pulse && value > 0 && "border-2 border-danger/30"
+        pulse && value > 0 && "border-2 border-danger"
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -444,7 +444,7 @@ function DetailSheet({
 
         <div className="space-y-4 p-4">
           {/* Vehicle */}
-          <div className="rounded-xl border border-th-line/60 p-4 dark:border-surface-card-hover">
+          <div className="rounded-xl border border-th-line p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
                 <VehicleImage
