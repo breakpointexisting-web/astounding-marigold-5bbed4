@@ -73,13 +73,13 @@ const LIGHT_TEXT_PAIRS: [string, string, string][] = [
   // ET les cartes sont BLANCS (#FFFFFF) ; les zones secondaires sont
   // #F5F5F5. Tout texte utile reste ≥ 4,5:1 sur ces deux fonds.
   ["ink / surface", "#171717", "#FFFFFF"],
-  ["ink / app (#F8FAFC)", "#171717", "#F8FAFC"],
+  ["ink / app (canevas blanc)", "#171717", "#FFFFFF"],
   ["ink / secondaire", "#171717", "#F5F5F5"],
   ["subtitle / surface", "#525252", "#FFFFFF"],
   ["subtitle / secondaire", "#525252", "#F5F5F5"],
   ["body / surface", "#404040", "#FFFFFF"],
   ["faint / surface", "#737373", "#FFFFFF"],
-  ["faint / app (#F8FAFC)", "#737373", "#F8FAFC"],
+  ["faint / app (canevas blanc)", "#737373", "#FFFFFF"],
   ["brand-text / surface", "#1D4ED8", "#FFFFFF"],
   ["brand-text / brand-soft (chip actif)", "#1D4ED8", "#E8F0FE"],
   ["blanc / brand (bouton principal)", "#FFFFFF", "#2563EB"],
@@ -108,13 +108,15 @@ const INFORMATION_TYPE_TOKENS = [
 ] as const;
 
 describe("système de couleurs sémantique", () => {
-  it("garde les surfaces de composants blanches et le canevas différencié", () => {
-    // Le canevas #F8FAFC se distingue désormais des surfaces blanches ;
-    // les nouveaux contours sont définis par les tokens centralisés.
+  it("fixe les surfaces BLANCHES MINIMALES demandées dans la source de vérité", () => {
+    // Thème clair « blanc minimal premium » (réf. Adidas) : canevas BLANC
+    // PUR #FFFFFF, surfaces secondaires #F5F5F5, filets #E5E5E5, typographie
+    // neutre #171717 → #737373. Comme canevas et cartes sont tous deux
+    // blancs, ce sont le filet et l'ombre de contact très basse
+    // (0 1px 2px rgba(23,23,23,.06)) qui détachent les cartes.
     // Les palettes claires CHAUDE (stone #F9F8F6…) et FROIDE BLEUTÉE
     // (slate #F2F5FA / #DDE3EC / #0F172A) sont ABANDONNÉES.
-    expect(globalStyles).toContain("--paper: var(--page-bg)");
-    expect(globalStyles).toContain("--page-bg: #F8FAFC");
+    expect(globalStyles).toContain("--paper: #FFFFFF");
     expect(globalStyles).toContain("--neutral-50:  #FFFFFF");
     expect(globalStyles).toContain("--neutral-100: #FFFFFF");
     expect(globalStyles).toContain("--neutral-200: #F5F5F5");
@@ -128,17 +130,16 @@ describe("système de couleurs sémantique", () => {
     // Surfaces blanches + filet + ombre de contact légère (clair uniquement).
     expect(globalStyles).toContain("--paper-raised: #ffffff");
     expect(globalStyles).toContain("--surface-card: #ffffff");
-    expect(globalStyles).toContain("--border-default: #CBD5E1");
-    expect(globalStyles).toContain("--border-strong: #94A3B8");
-    expect(globalStyles).toContain("--th-line: var(--border-default)");
-    expect(globalStyles).toContain("--th-line-strong: var(--border-strong)");
+    expect(globalStyles).toContain("--border: #E5E5E5");
+    expect(globalStyles).toContain("--th-line: #E5E5E5");
+    expect(globalStyles).toContain("--th-line-strong: #D4D4D4");
     expect(globalStyles).toContain("0 1px 2px 0 rgba(23, 23, 23, 0.06)");
     // Sans dominante bleutée : AUCUNE VALEUR des anciens gris froids ne
     // subsiste hors commentaires (les commentaires documentent ce qui est
     // abandonné, ils ne peignent rien).
     const cssValues = globalStyles.replace(/\/\*[\s\S]*?\*\//g, "");
     expect(cssValues).not.toMatch(
-      /#F2F5FA|#EDF1F8|#EAEFF7|#DDE3EC|#C3CCD9|#E8ECF3|#E5EAF2|#5B6678|#0F172A/i,
+      /#F2F5FA|#EDF1F8|#EAEFF7|#DDE3EC|#C3CCD9|#E8ECF3|#E5EAF2|#E2E8F0|#94A3B8|#64748B|#5B6678|#475569|#334155|#0F172A/i,
     );
     // Typographie : titres #171717, sous-titres #525252 (AA), infos
     // secondaires #737373 (AA), texte désactivé #A3A3A3 (décoratif).
@@ -158,7 +159,7 @@ describe("système de couleurs sémantique", () => {
     expect(globalStyles).toContain("--accent-amber: #f5b301");
     expect(globalStyles).toContain("--accent-secondary: var(--accent-amber)");
     // Tokens th-* (source des composants) + chip actif + plaques neutres.
-    expect(globalStyles).toContain("--th-app: var(--page-bg)");
+    expect(globalStyles).toContain("--th-app: #FFFFFF");
     expect(globalStyles).toContain("--th-surface: #FFFFFF");
     expect(globalStyles).toContain("--th-hover: #F5F5F5");
     expect(globalStyles).toContain("--th-ink: #171717");
@@ -326,13 +327,14 @@ describe("système de couleurs sémantique", () => {
       "utf8",
     );
     expect(calendar).toContain("bg-orange-500 hover:bg-orange-600");
-    expect(globalStyles).toMatch(/--paper:\s*var\(--page-bg\)/);
+    expect(globalStyles).toMatch(/--paper:\s*#FFFFFF/);
     expect(readFileSync(resolve(process.cwd(), "src/components/ui/card.tsx"), "utf8")).toContain(
-      "border border-border-default",
+      "border border-th-line",
     );
-    // L'ombre de contact vient du token partagé `--shadow-field`.
+    // Carte blanche sur canevas blanc : le filet porte la séparation,
+    // l'ombre de contact vient du token `shadow-xs` (jamais d'un rgba en dur).
     expect(readFileSync(resolve(process.cwd(), "src/components/ui/card.tsx"), "utf8")).toContain(
-      "shadow-(--shadow-field)",
+      "shadow-xs",
     );
   });
 
@@ -354,15 +356,15 @@ describe("système de couleurs sémantique", () => {
     expect(reservations).toMatch(/SEGMENTS = \[\s*\{ key: "all"/);
   });
 
-  it("applique la règle des chips (surface/line/ink · chip-active + contour de sélection)", () => {
+  it("applique la règle des chips (surface/line/ink · chip-active + anneau de marque)", () => {
     const reservations = readFileSync(
       resolve(process.cwd(), "src/components/views/reservations-view.tsx"),
       "utf8",
     );
     // Chip inactive : bg-surface + border-line + text-ink.
     expect(reservations).toContain("border-th-line bg-th-surface text-th-ink");
-    // Chip active : chip-active-bg / text + contour de sélection tokenisé.
-    expect(reservations).toContain("border-border-focus bg-th-chip-active-bg text-th-chip-active-text");
+    // Chip active : chip-active-bg / chip-active-text + ring-brand/30.
+    expect(reservations).toContain("bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30");
     // En-tête mobile : surface opaque ; le seul filet est sous le titre.
     const header = readFileSync(resolve(process.cwd(), "src/components/shared/app-header.tsx"), "utf8");
     expect(header).toContain('barBg: "bg-th-surface');
@@ -377,7 +379,7 @@ describe("système de couleurs sémantique", () => {
     // (variantes outline/secondary — les surcharges des vues gagnent
     // via twMerge, ex. le bouton ambre de maintenance).
     const button = readFileSync(resolve(process.cwd(), "src/components/ui/button.tsx"), "utf8");
-    expect(button).toContain("border border-border-default bg-white text-th-ink");
+    expect(button).toContain("border border-th-line-strong bg-th-surface text-th-ink");
   });
 
   it("conserve les quatre états de la flotte immédiatement lisibles", () => {

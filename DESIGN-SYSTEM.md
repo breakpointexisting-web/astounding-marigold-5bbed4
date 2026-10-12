@@ -13,25 +13,21 @@ La source de vérité technique est `src/app/globals.css` : les tokens de `:root
 (clair) et `.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune
 page du dashboard ne définit sa propre palette.
 
-> **Direction actuelle — thème BLANC MINIMAL (réf. Adidas).** Le canevas clair
-> est `#F8FAFC`, les cartes, champs et surfaces d’overlay sont blancs, les
-> contrôles utilisent des contours 1,5 px et les cartes une ombre de contact.
-> Les tokens centraux sont `--border-default: #CBD5E1`, `--border-strong:
-> #94A3B8`, `--border-focus: #2563EB`, `--focus-ring` et `--shadow-field`.
-> L’accent de marque reste **bleu `#2563EB` / `#1D4ED8`** et le CTA rouge
-> `#D90429` (`--brand-red`) est inchangé. Le thème sombre utilise des
-> équivalents ardoise (`#334155` / `#475569`) sans changer ses surfaces.
->
-> **Note de contraste WCAG :** les valeurs standard imposées restent sous
-> 3:1 sur blanc : `#CBD5E1` = 1,48:1 et `#94A3B8` = 2,56:1. Les valeurs
-> ardoise standard du mode sombre (`#334155` / `#475569`) sont également sous
-> 3:1 sur la carte sombre `#121826` (1,71:1 / 2,34:1). Le focus bleu atteint
-> 5,17:1 en clair. `prefers-contrast: more` remplace les filets clairs par
-> `#64748B` / `#475569` et les filets sombres par `#94A3B8` / `#CBD5E1` ;
-> les quatre paires franchissent alors 3:1 sur leurs surfaces.
-> Il n’est donc pas possible de garder tous les hex standard demandés ET
-> garantir 3:1 dans les deux thèmes sans cette préférence renforcée. Ce
-> compromis est couvert dans `tests/border-system.test.ts`.
+> **Direction actuelle — thème BLANC MINIMAL (réf. Adidas).** Les directions
+> claires **chaude** (stone, canevas `#F9F8F6`) et **froide bleutée** (slate,
+> canevas `#F2F5FA`, filets `#DDE3EC`, encre `#0F172A`) sont **abandonnées**.
+> Le thème clair est **neutre pur et blanc** : canevas **`#FFFFFF`**, surfaces
+> secondaires `#F5F5F5`, filets `#E5E5E5`, typographie neutre (`#171717` →
+> `#404040` → `#525252` → `#737373`), actions principales en **bleu `#2563EB`**
+> et appel à l’action n° 1 en **rouge de marque `#D90429`** (`--brand-red`).
+> Comme le canevas ET les cartes sont blancs, ce sont le **filet 1 px** et
+> l’**ombre de contact très basse** `0 1px 2px rgba(23,23,23,0.06)` qui
+> détachent les cartes : jamais un fond assombri, jamais une ombre appuyée,
+> jamais de dégradé décoratif. Aucun gris bleuté ne doit subsister dans les
+> valeurs du thème clair, et le test `tests/color-system.test.ts` échoue dans
+> ce cas. Le rendu **sombre historique est conservé à l’identique** ; les
+> nouveaux rôles d’information disposent de paires explicites clair/sombre
+> ci-dessous.
 
 ---
 
@@ -44,17 +40,17 @@ Tous les gris du thème clair descendent d’une seule échelle **neutre pure**
 Le niveau le plus foncé est `#171717` : **aucun noir pur (#000)** dans
 l’interface, et **aucune dominante bleutée** dans les gris.
 
-Le canevas est `#F8FAFC` et les composants sont blancs ; la colonne
-« contraste / blanc » concerne les surfaces et « / #F5F5F5 » les surfaces
-secondaires. La différence de canevas est documentée séparément.
+Le canevas étant désormais **blanc pur**, la colonne « contraste / canevas »
+est identique à « contraste / blanc » ; la colonne « / #F5F5F5 » donne le ratio
+sur les surfaces secondaires.
 
 | Token | Valeur | Contraste / blanc | Contraste / #F5F5F5 | Usage |
 |---|---:|---:|---:|---|
-| `--neutral-50` | `#FFFFFF` | 1.00 | 1.09 | surfaces blanches — cartes, en-tête, barre latérale |
-| `--neutral-100` | `#FFFFFF` | 1.00 | 1.09 | blanc de surface |
+| `--neutral-50` | `#FFFFFF` | 1.00 | 1.09 | surface pure — canevas, cartes, en-tête, barre latérale |
+| `--neutral-100` | `#FFFFFF` | 1.00 | 1.09 | canevas (les 60 %) — **blanc pur** |
 | `--neutral-200` | `#F5F5F5` | 1.09 | 1.00 | surfaces secondaires, piste d’onglets, survol |
-| `--neutral-300` | `#E5E5E5` | 1.26 | 1.16 | palier neutre historique (ne sert plus aux bordures standard) |
-| `--neutral-400` | `#D4D4D4` | 1.48 | 1.36 | palier neutre historique (les champs utilisent `--border-strong`) |
+| `--neutral-300` | `#E5E5E5` | 1.26 | 1.16 | filets et séparateurs (`--border`, `--th-line`) |
+| `--neutral-400` | `#D4D4D4` | 1.48 | 1.36 | contours de champs (`--th-line-strong`) |
 | `--neutral-500` | `#A3A3A3` | 2.52 | 2.31 | texte désactivé, libellés de colonnes (décoratif) |
 | `--neutral-600` | `#737373` | **4.74** | **4.35** | infos secondaires (références, horodatages) — AA sur blanc |
 | `--neutral-700` | `#525252` | **7.81** | **7.17** | sous-titres, métadonnées principales — AA partout |
@@ -79,39 +75,33 @@ secondaires. La différence de canevas est documentée séparément.
 
 | Rôle | Token | Valeur claire | Part |
 |---|---|---:|---|
-| Background général (body, main) | `--page-bg` / `--background` / `--th-app` | `#F8FAFC` | **60 %** canevas |
-| Carte / en-tête / tableau | `--card` / `--surface-card` / `--th-surface` | `#FFFFFF` | **30 %** — blanc détaché du canevas |
-| Surface surélevée (menus, dialogues) | `--surface-overlay` / `--th-raised` | `#FFFFFF` | ombre de popover + contour |
-| Surface secondaire | `--surface-secondary` / `--paper-deep` | `#F5F5F5` | survol et sections secondaires |
-| Fond désactivé | `--surface-disabled` | `#F1F5F9` | contrôles désactivés |
-| Bordure standard | `--border-default` / `--th-line` | `#CBD5E1` | 1,5 px |
-| Bordure de champ | `--border-strong` / `--th-line-strong` | `#94A3B8` | 1,5 px + ombre légère |
-| Bordure désactivée | `--border-disabled` | `#E2E8F0` | contrôle désactivé |
-| Focus | `--border-focus` / `--focus-ring` | `#2563EB` / halo 3 px | champs et contrôles focalisés |
-| Plaque / pastille neutre | `--th-plate-bg` / `--neutral-tint` | `#EFEFEF` | fond neutre |
+| Background général (body, main) | `--background` / `--paper` / `--th-app` | `#FFFFFF` | **60 %** canevas blanc |
+| Carte / en-tête / tableau | `--card` / `--surface` / `--th-surface` | `#FFFFFF` | **30 %** — même blanc, détaché par le filet |
+| Surface surélevée (menus, dialogues) | `--surface-raised` / `--th-raised` | `#FFFFFF` | + ombre `lg` |
+| Surface secondaire (champs, zones creusées) | `--surface-secondary` / `--paper-deep` | `#F5F5F5` | support |
+| Survol / piste d’onglets | `--surface-hover` / `--th-hover` | `#F5F5F5` | un cran sous le blanc |
+| Bordure de surface | `--border` / `--th-line` | `#E5E5E5` | filet 1 px |
+| Bordure de champ / forte | `--th-line-strong` | `#D4D4D4` | contrôles, boutons secondaires |
+| Plaque / pastille neutre | `--th-plate-bg` / `--neutral-tint` | `#EFEFEF` | reste visible sur une ligne survolée |
 | Voile de modale | `--overlay` | `--neutral-900` à 55 % | jamais `#000` |
 
-**Champs** : `Input`, `Textarea`, `SelectTrigger` et champs natifs utilisent
-`1.5px solid var(--border-strong)`, un fond blanc et `var(--shadow-field)`.
-Le thème sombre remplace ces valeurs par des surfaces foncées et les contours
-`#334155` / `#475569`.
+**Cartes** : `bg-surface` + `border border-th-line` + `shadow-xs` (token
+`--elevation-xs`, `0 1px 2px rgba(23,23,23,0.06)`) — c’est le trio **fond blanc
++ filet + ombre de contact** qui détache les cartes du canevas, **puisque le
+canevas est blanc lui aussi** (l’écart de ton ne peut plus rien porter).
+**En-tête mobile** : la barre ET le bloc titre sont posés sur `bg-th-surface`
+avec un filet bas `border-b border-th-line`.
+**Barre latérale (clair)** : surface blanche `--sidebar` `#FFFFFF`, filet
+`--sidebar-border` `#E5E5E5`, libellés `#737373`, entrée active en aplat de
+marque `#2563EB` (texte blanc 5,1:1), survol `#F5F5F5`. Le thème sombre garde
+sa barre historique `#080D18`.
 
-**Cartes** : les primitives `Card` et `VehicleCard` utilisent une bordure
-`1.5px solid var(--border-default)` et l’ombre `var(--shadow-field)`.
-Les états sélectionnés gardent le liseré bleu de focus. Les composants
-`data-slot` partagés appliquent la même épaisseur aux modales, menus, popovers,
-tableaux et séparateurs ; les tiroirs ne tracent que le bord de raccord pour
-éviter un cadre doublé sur mobile. Les couleurs restent des tokens sémantiques.
-**En-tête mobile** : la barre et le bloc titre restent des surfaces blanches
-avec un filet bas. Les panneaux sur aplats de marque utilisent
-`--border-on-brand` (blanc translucide renforcé) plutôt qu’un blanc 10–20 %.
-**Barre latérale (clair)** : surface blanche, bordure `var(--border-default)`,
-entrée active en aplat de marque `#2563EB`.
-
-Les champs et cartes consomment `--shadow-field: 0 1px 2px rgba(15,23,42,0.06)`
-(thème clair) ; le thème sombre conserve ses surfaces et supprime l’ombre des
-cartes. Les états hover, erreur, désactivé et focus sont définis globalement
-dans `globals.css`, pas répétés dans les vues.
+La profondeur provient du filet `--th-line` et de l’**ombre de contact**
+`0 1px 2px rgba(23,23,23,0.06)` (paliers `2xs`/`xs`/`sm`), teintée encre neutre
+`#171717` — jamais de noir pur. Les paliers `md`/`lg` (survol, menus) élargissent
+la portée de la même teinte. **Le thème sombre conserve son élévation
+historique** (aucune ombre, paliers de ton). Les ombres, focus, états hover et
+surfaces de saisie sont définis par tokens dans `globals.css`.
 
 ### 1.3 Hiérarchie de texte — 5 niveaux
 
@@ -135,11 +125,10 @@ Les alias historiques `--ink`, `--ink-soft`, `--ink-mute` et
 - **Taille minimale 13 px** pour toute information utile (`.h-meta` passe à
   13 px en clair ; le thème sombre conserve 12 px). Les libellés de navigation
   de la barre du bas (11 px, icône + libellé) restent un motif mobile standard.
-- **Contraste ≥ 4,5:1** pour le texte et **≥ 3:1** pour les icônes et
-  l’indicateur de focus. Les valeurs border-default/strong fournies (`#CBD5E1`
-  et `#94A3B8`) ne franchissent pas seules 3:1 sur blanc ; le mode
-  `prefers-contrast: more` les remplace par des neutres plus sombres.
-  `--border-focus` (`#2563EB`) dépasse 3:1.
+- **Contraste ≥ 4,5:1** pour tout texte sur le canevas ET sur les surfaces ;
+  **≥ 3:1** pour les icônes sur leur fond et pour l’indicateur de focus.
+  Les bordures de champs suivent `--th-line-strong` (`#D4D4D4`) : l’affordance
+  est garantie par le focus `--brand` (≥ 3:1).
 - Le thème sombre conserve les tailles historiques (13/12 px) via les variables
   `--fs-subtitle` / `--fs-meta` redéfinies dans `.dark`.
 
@@ -393,14 +382,22 @@ jamais son poids ni sa taille.
 
 ## 6. États d’interaction et accessibilité
 
-- **Hover** : les contours des champs, cartes, badges et boutons secondaires
-  passent à `--border-hover` (`#94A3B8`) ; les aplats de marque gardent leur
-  couleur. Le fond des lignes survolées utilise `--th-hover`.
-- **Focus** : `--border-focus` (`#2563EB`) + `--focus-ring` (halo de 3 px),
-  sans outline navigateur. Les erreurs utilisent `--border-error` et un halo
-  rouge ; le focus garde un contraste supérieur à 3:1.
-- **Disabled** : les contrôles utilisent `--surface-disabled` (`#F1F5F9`) et
-  `--border-disabled` (`#E2E8F0`), avec des équivalents foncés en thème sombre.
+- **Hover** : le CTA marque s’assombrit avec `--brand-hover`, le CTA rouge de
+  marque avec `--brand-red-hover`. Toute surface claire survolée passe au
+  **cran de survol du système**, `bg-th-hover` (= `--surface-hover` /
+  `--surface-card-hover`) : `#F5F5F5` en clair, `#222B3F` en sombre. Canevas et
+  cartes étant BLANCS tous les deux, un survol qui « éclaircit » (l’ancien
+  `hover:bg-surface-card`) ne peint plus rien : **on descend d’un cran de ton,
+  on ne monte jamais**. Les états `focus:`, `active:` et `data-[state=open]:`
+  des menus, feuilles et pastilles suivent la même règle — et un élément déjà
+  posé sur `#F5F5F5` (pastille de plaque, piste d’onglets) ne doit pas
+  re-pointer sur `#F5F5F5`. Les actions destructives restent en `danger`.
+- **Survol d’une ligne de tableau** : `hover:bg-th-hover` seul — la ligne
+  blanche s’éclaire en gris perle, jamais de filet ou d’ombre supplémentaire.
+- **Focus** : `--ring` est le bleu de marque `#2563EB` (≥ 3:1 sur les surfaces
+  claires), visible avec un offset sur les cartes et le canevas.
+- **Disabled** : opacity et curseur désactivé sont appliqués par les primitives
+  UI ; aucun nouvel état coloré ambigu n’est créé.
 - **Contraste** : les badges utilisent un texte sémantique soutenu sur une
   teinte claire, les CTA emploient un premier plan blanc, et les métadonnées
   principales sont posées sur `--muted-foreground` (`#737373` sur blanc,

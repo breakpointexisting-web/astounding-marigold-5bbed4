@@ -50,8 +50,9 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
     <div
       onClick={onClick}
       className={cn(
-        // Carte véhicule : mêmes tokens de contour et d'ombre que Card.
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-border-default bg-white shadow-(--shadow-field) transition-colors duration-150 hover:bg-surface-card-hover dark:shadow-none dark:border-border-default dark:bg-surface-card",
+        // Carte véhicule — surface blanche, filet pierre à 60 %, rayon xl et
+        // ombre de contact très basse (recette unique du design system).
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none transition-colors duration-150 hover:bg-surface-card-hover dark:border-surface-card-hover dark:bg-surface-card",
         "flex flex-col"
       )}
     >

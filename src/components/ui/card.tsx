@@ -2,16 +2,21 @@ import * as React from "react"
 import { cn } from "@/lib/utils"
 
 /**
- * CARTE — surface blanche détachée du canevas par le filet standard et
- * l'ombre de contact partagés, définis dans globals.css. Les tokens s'adaptent
- * automatiquement au thème sombre (filet ardoise, sans ombre).
+ * CARTE — surface blanche posée sur le canevas BLANC (#FFFFFF).
+ *
+ * Recette unique du design system (cf. globals.css) : fond blanc, filet
+ * `--th-line` (#E5E5E5), rayon `xl` et ombre de contact très basse
+ * (`shadow-xs` → `--elevation-xs`, 0 1px 2px rgba(23,23,23,0.06)) : comme
+ * le canevas et la carte sont tous deux blancs, c'est le FILET qui porte la
+ * séparation, l'ombre ne fait que décoller la surface. Le thème sombre
+ * conserve ses surfaces dédiées (paliers de ton, sans ombre).
  */
 function Card({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "bg-white text-card-foreground flex flex-col gap-3 rounded-xl border border-border-default shadow-(--shadow-field) dark:border-border-default dark:shadow-none dark:bg-surface-card",
+        "bg-th-surface text-card-foreground flex flex-col gap-3 rounded-xl border border-th-line shadow-xs dark:border-th-line/60 dark:shadow-none dark:bg-surface-card",
         "transition-colors duration-150",
         className
       )}
