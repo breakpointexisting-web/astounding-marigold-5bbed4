@@ -4,6 +4,7 @@ import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
 import { periodesSeChevauchent } from "@/lib/sinistres/immobilisation";
+import { parseSecondDriverInput } from "@/lib/second-driver";
 
 /**
  * Génère une référence de réservation unique : RES-AAAA-XXXXXX.
@@ -88,6 +89,26 @@ export async function GET(req: NextRequest) {
 // POST /api/reservations — Création avec calcul TVA auto
 export async function POST(req: NextRequest) {
   const body = await req.json();
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+
+  // 0. Deuxième conducteur (option gratuite, un seul maximum).
+  //    Validé AVANT toute lecture en base : une requête invalide ne doit
+  //    jamais créer de client, de réservation ni d'écriture d'audit.
+  //    Absent / null = aucun deuxième conducteur → l'ancien site reste
+  //    compatible. Les erreurs sont indexées par champ
+  //    (`secondDriver.firstName`, …), comme le reste de l'API.
+  const secondDriver = parseSecondDriverInput(body.secondDriver);
+  if (Object.keys(secondDriver.errors).length > 0) {
+    return NextResponse.json(
+      {
+        error: "Deuxième conducteur : champs manquants ou invalides.",
+        errors: secondDriver.errors,
+      },
+      { status: 400 }
+    );
+  }
 
   // 1. Charger le véhicule + catégorie
   const vehicle = await db.vehicle.findUnique({
@@ -183,6 +204,10 @@ export async function POST(req: NextRequest) {
           paidAmount: body.paidAmount ? parseInt(body.paidAmount) : 0,
           mileageLimit: body.mileageLimit ? parseInt(body.mileageLimit) : null,
           options: body.options || null,
+          // JSONB : null/absent → colonne NULL (aucun changement de prix).
+          ...(secondDriver.driver
+            ? { secondDriver: secondDriver.driver as unknown as Prisma.InputJsonValue }
+            : {}),
         },
         include: {
           vehicle: { include: { category: true } },

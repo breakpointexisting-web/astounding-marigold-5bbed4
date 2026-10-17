@@ -14,6 +14,7 @@ import { SignaturePad } from "@/components/shared/signature-pad";
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { toast } from "@/lib/sonner-util";
 import { formatDate } from "@/lib/format";
+import type { ReservationSecondDriver } from "@/lib/second-driver";
 
 import { AppIcon } from "@/components/shared/app-icon";
 
@@ -24,6 +25,8 @@ interface ContractSignDialogProps {
   clientFirstName?: string;
   /** Téléphone du client — utilisé pour l'envoi WhatsApp. */
   clientPhone?: string | null;
+  /** Deuxième conducteur — repris dans le message WhatsApp s'il existe. */
+  secondDriver?: ReservationSecondDriver | null;
   reservationRef: string;
   existingClientSignature?: string | null;
   signedAt?: string | null;
@@ -38,6 +41,7 @@ export function ContractSignDialog({
   clientName,
   clientFirstName,
   clientPhone,
+  secondDriver,
   reservationRef,
   existingClientSignature,
   signedAt,
@@ -305,6 +309,7 @@ export function ContractSignDialog({
             reservationId={reservationId}
             clientFirstName={clientFirstName || clientName}
             clientPhone={clientPhone}
+            secondDriver={secondDriver}
             signedAt={signedAt}
           />
           <Button variant="outline" onClick={onClose}>

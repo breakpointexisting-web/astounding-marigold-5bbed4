@@ -547,6 +547,11 @@ function NotificationRow({
           </span>
         </span>
         <span className="mt-1 block text-sm text-th-muted">{n.detail}</span>
+        {n.secondDriverLabel && (
+          <span className="mt-1 block text-xs font-medium text-th-muted">
+            {n.secondDriverLabel}
+          </span>
+        )}
         <span className="mt-1 block text-sm text-th-muted">
           {n.periodLabel || n.dateLabel}
         </span>
