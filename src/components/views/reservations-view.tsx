@@ -69,6 +69,12 @@ import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declara
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
 import { alerteDepartDejaPasse, champsDatesReservation } from "@/lib/reservation-dates";
+import {
+  displaySecondDriverName,
+  parseStoredSecondDriver,
+  type ReservationSecondDriver,
+} from "@/lib/second-driver";
+import { useI18n } from "@/lib/i18n";
 import { AppIcon } from "@/components/shared/app-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
@@ -99,6 +105,8 @@ interface Reservation {
   checkoutNotes?: string | null;
   checkinNotes?: string | null;
   options?: string | null;
+  /** Option « Deuxième conducteur » — null pour les anciennes réservations. */
+  secondDriver?: ReservationSecondDriver | null;
   clientSignature?: string | null;
   signedAt?: string | null;
   ownerSignature?: string | null;
@@ -1317,6 +1325,10 @@ function ReservationDetailDialog({
   const [showSignDialog, setShowSignDialog] = useState(false);
   const [sendingLink, setSendingLink] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
+  const { t } = useI18n();
+  // Lecture défensive : les réservations antérieures n'ont pas ce champ
+  // (null) et les données importées à la main peuvent être partielles.
+  const secondDriver = parseStoredSecondDriver(r.secondDriver);
 
   // Recharger la réservation depuis l'API
   const refreshReservation = async () => {
@@ -1426,6 +1438,34 @@ function ReservationDetailDialog({
               <p className="mt-1 text-xs text-th-muted">{formatDateTime(r.startDate)} au {formatDateTime(r.endDate)}</p>
               <span className="mt-2 inline-flex rounded-full bg-th-hover px-2 py-1 text-[10px] font-semibold text-th-ink">{reservationDays(r)} jours</span>
             </Card>
+            {secondDriver && (
+              <Card className="rounded-xl border-th-line/60 p-4 shadow-none sm:col-span-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-th-muted">
+                    <UserRound className="size-3.5" /> {t("reservation.second_driver.title")}
+                  </div>
+                  <span className="rounded-full bg-th-hover px-2 py-0.5 text-[10px] font-semibold text-th-ink">
+                    {t("reservation.second_driver.free")}
+                  </span>
+                </div>
+                <p className="mt-2 truncate text-sm font-bold text-th-ink">{displaySecondDriverName(secondDriver)}</p>
+                <div className="mt-1.5 grid gap-1 text-xs text-th-ink sm:grid-cols-2">
+                  <p className="flex items-center gap-1.5">
+                    <span className="text-th-muted">{t("reservation.second_driver.id")} ·</span>
+                    <span className="font-mono text-[11px]">{secondDriver.idNumber || "—"}</span>
+                  </p>
+                  <p className="flex items-center gap-1.5">
+                    <span className="text-th-muted">{t("reservation.second_driver.license")} ·</span>
+                    <span className="font-mono text-[11px]">{secondDriver.licenseNumber || "—"}</span>
+                  </p>
+                  {secondDriver.phone && (
+                    <a href={`tel:${secondDriver.phone}`} title={t("reservation.second_driver.phone")} className="flex items-center gap-1.5 text-xs text-th-ink hover:text-th-ink sm:col-span-2">
+                      <Phone className="size-3.5" /> {secondDriver.phone}
+                    </a>
+                  )}
+                </div>
+              </Card>
+            )}
           </div>
 
         {/* Période */}
@@ -1735,6 +1775,7 @@ function ReservationDetailDialog({
             reservationId={r.id}
             clientFirstName={r.client.firstName}
             clientPhone={r.client.phone}
+            secondDriver={secondDriver}
             signedAt={r.signedAt}
           />
           {/* Générer facture */}
@@ -1845,6 +1886,7 @@ function ReservationDetailDialog({
           clientName={r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
           clientFirstName={r.client.firstName}
           clientPhone={r.client.phone}
+          secondDriver={secondDriver}
           existingClientSignature={r.clientSignature}
           signedAt={r.signedAt}
           existingOwnerSignature={r.ownerSignature}

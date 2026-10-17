@@ -4,6 +4,7 @@ import PDFDocument from "pdfkit";
 import { formatMAD, formatNumber, formatDateTime, formatDate } from "@/lib/format";
 import { getAgencySettings } from "@/lib/agency";
 import { normalizeSignatureImage } from "@/lib/signature-image";
+import { parseStoredSecondDriver } from "@/lib/second-driver";
 
 // GET /api/reservations/[id]/contract — Génère le contrat PDF (2 pages)
 export async function GET(
@@ -94,6 +95,25 @@ export async function GET(
     `${reservation.client.address || "—"}${reservation.client.city ? ", " + reservation.client.city : ""}`,
     "VILLE", reservation.client.city || "—");
   y += 24;
+
+  // ============ DEUXIÈME CONDUCTEUR (option gratuite) ============
+  // Bloc ajouté UNIQUEMENT s'il existe : les anciens contrats restent
+  // identiques, sans saut de numérotation (le bloc reste dans la section 1).
+  // Aucun numéro de CIN / passeport / permis n'est journalisé ici : il est
+  // seulement imprimé dans le PDF, à la demande de l'agence.
+  const secondDriver = parseStoredSecondDriver(reservation.secondDriver);
+  if (secondDriver) {
+    doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#292524");
+    doc.text("DEUXIÈME CONDUCTEUR", 50, y);
+    y += 14;
+    drawKVRow(doc, y, "NOM / PRÉNOM",
+      `${secondDriver.firstName} ${secondDriver.lastName}`.trim() || "—",
+      "CIN / PASSEPORT", secondDriver.idNumber || "—");
+    y += 22;
+    drawKVRow(doc, y, "N° PERMIS", secondDriver.licenseNumber || "—",
+      "TÉLÉPHONE", secondDriver.phone || "—");
+    y += 24;
+  }
 
   // ============ SECTION VÉHICULE ============
   drawSectionTitle(doc, "2. INFORMATIONS DU VÉHICULE", y);

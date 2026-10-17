@@ -19,6 +19,7 @@ import { formatMAD, formatDate, formatDateTime } from "@/lib/format";
 import { MAINTENANCE_TYPES } from "@/lib/constants";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 import { evaluerDelai, REGLE_DELAIS } from "@/lib/sinistres/delais";
+import { formatSecondDriverLine, parseStoredSecondDriver } from "@/lib/second-driver";
 
 // ============ Fenêtres temporelles ============
 /** Une réservation est considérée « nouvelle » pendant 7 jours après sa création. */
@@ -69,6 +70,11 @@ export interface AppNotification {
   subject: string;
   /** Ligne 3 — client, montant, contexte. */
   detail: string;
+  /**
+   * Ligne 3 bis — « Deuxième conducteur : … » quand l'option est renseignée.
+   * Absente / null pour toutes les réservations sans deuxième conducteur.
+   */
+  secondDriverLabel?: string | null;
   /** Ligne 4 — datation de l'événement (« Créée aujourd'hui à 14:22 »). */
   dateLabel: string;
   /** Ligne 4 bis — période de location ou échéance, si pertinente. */
@@ -110,6 +116,8 @@ export interface NotifReservation {
   days?: number | null;
   totalTTC?: number | null;
   signedAt?: string | Date | null;
+  /** Champ JSONB optionnel : absent des anciennes réservations. */
+  secondDriver?: unknown;
   vehicle?: NotifVehicle | null;
   client?: NotifClient | null;
 }
@@ -313,6 +321,12 @@ export function buildNotifications(
     const who = clientLabel(r.client);
     const amount = typeof r.totalTTC === "number" ? formatMAD(r.totalTTC) : null;
     const detail = amount ? `${who} · ${amount}` : who;
+    // Option gratuite : la ligne n'apparaît que si un deuxième conducteur
+    // existe. Aucune valeur n'est journalisée — uniquement affichée.
+    const secondDriverLabel = formatSecondDriverLine(
+      parseStoredSecondDriver(r.secondDriver),
+      "fr"
+    );
     const isNew = !cancelled && isNewReservation(created, now);
 
     // 1. Nouvelle réservation — priorité absolue dans le panneau.
@@ -328,6 +342,7 @@ export function buildNotifications(
             : "Nouvelle réservation",
         subject,
         detail,
+        secondDriverLabel,
         dateLabel: createdAtLabel(created, now),
         periodLabel: periodLabelOf(r),
         occurredAt: created.toISOString(),
@@ -347,6 +362,7 @@ export function buildNotifications(
         title: "Réservation en attente de confirmation",
         subject,
         detail,
+        secondDriverLabel,
         dateLabel: createdAtLabel(created, now),
         periodLabel: periodLabelOf(r),
         occurredAt: created.toISOString(),
@@ -374,6 +390,7 @@ export function buildNotifications(
         title: sameDay(start, now) ? "Départ aujourd'hui" : "Départ imminent",
         subject,
         detail: `${who} · ${RESERVATION_STATUS_TEXT[r.status] ?? r.status}`,
+        secondDriverLabel,
         dateLabel: `Départ le ${formatDateTime(start)}`,
         periodLabel: periodLabelOf(r),
         occurredAt: activationDate(new Date(start.getTime() - IMMINENT_HOURS * HOUR), created, now),
@@ -397,6 +414,7 @@ export function buildNotifications(
           title: `Retour en retard de ${humanDuration(-diff)}`,
           subject,
           detail: `${who}${r.client?.phone ? ` · ${r.client.phone}` : ""}`,
+          secondDriverLabel,
           dateLabel: `Retour prévu le ${formatDateTime(end)}`,
           periodLabel: periodLabelOf(r),
           occurredAt: end.toISOString(),
@@ -415,6 +433,7 @@ export function buildNotifications(
           title: `Retour dans ${humanDuration(diff)}`,
           subject,
           detail: `${who}${r.client?.phone ? ` · ${r.client.phone}` : ""}`,
+          secondDriverLabel,
           dateLabel: `Retour prévu le ${formatDateTime(end)}`,
           periodLabel: periodLabelOf(r),
           occurredAt: activationDate(new Date(end.getTime() - IMMINENT_HOURS * HOUR), created, now),
@@ -437,6 +456,7 @@ export function buildNotifications(
         title: "Contrat non signé",
         subject,
         detail: `${who} · location en cours`,
+        secondDriverLabel,
         dateLabel: `Départ du ${formatDateTime(start)}`,
         periodLabel: periodLabelOf(r),
         occurredAt: activationDate(start, created, now),
