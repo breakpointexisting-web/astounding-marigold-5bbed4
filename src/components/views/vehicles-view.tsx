@@ -533,7 +533,7 @@ function VehicleDetailDialog({
                   </div>
                 </div>
                 <p className="h-ref mt-2">
-                  + TVA 20% appliquée à la facturation · Caution standard : {formatMAD((vehicle.priceDay ?? vehicle.category.basePriceDay) * 2)}
+                  TVA 20 % incluse · Caution standard : {formatMAD((vehicle.priceDay ?? vehicle.category.basePriceDay) * 2)}
                 </p>
               </CardContent>
             </Card>

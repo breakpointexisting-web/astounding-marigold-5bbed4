@@ -945,10 +945,10 @@ function FleetVehicleCard({
           </div>
           <div className="mt-3 flex items-end justify-between gap-3 border-t border-th-line pt-3">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-th-muted"><TypeIcon type="money" /> Tarif / jour HT</p>
+              <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-th-muted"><TypeIcon type="money" /> Tarif / jour TTC</p>
               <Amount variant="neutral" className="mt-0.5 block text-[20px] leading-none tracking-tight">{formatNumber(effectivePrice(vehicle))} <span className="text-xs font-semibold text-th-muted">MAD</span></Amount>
             </div>
-            <span className="pb-0.5 text-[11px] font-medium text-th-muted">+ TVA 20%</span>
+            <span className="pb-0.5 text-[11px] font-medium text-th-muted">TVA 20 % incluse</span>
           </div>
         </div>
       </button>
@@ -1010,7 +1010,7 @@ function FleetMobilePrice({ vehicle }: { vehicle: Vehicle }) {
   return (
     <p className="flex min-w-0 items-baseline gap-1.5">
       <span className="text-sm font-bold tabular-nums text-th-ink">{formatNumber(effectivePrice(vehicle))}</span>
-      <span className="h-meta truncate">MAD / jour HT</span>
+      <span className="h-meta truncate">MAD / jour TTC</span>
     </p>
   );
 }
@@ -1250,9 +1250,9 @@ function VehicleDetailSheet({
               <TasrihVehicleInfoBlock vehicle={vehicle} />
               <Card className="rounded-xl border border-th-line/60 bg-th-app shadow-none">
                 <CardContent className="p-4">
-                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-th-muted"><CircleDollarSign className="size-3.5" /> Tarif journalier HT</p>
-                  <div className="mt-1 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums tracking-tight text-th-ink">{formatNumber(price)} MAD</span><span className="text-xs font-medium text-th-muted">+ TVA 20%</span></div>
-                  <p className="mt-2 text-xs text-th-muted">Tarif de catégorie {vehicle.category?.name}: {formatMAD(vehicle.category?.basePriceDay ?? price)}. Les montants affichés sont hors taxes.</p>
+                  <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.14em] text-th-muted"><CircleDollarSign className="size-3.5" /> Tarif journalier TTC</p>
+                  <div className="mt-1 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums tracking-tight text-th-ink">{formatNumber(price)} MAD</span><span className="text-xs font-medium text-th-muted">TVA 20 % incluse</span></div>
+                  <p className="mt-2 text-xs text-th-muted">Tarif de catégorie {vehicle.category?.name}: {formatMAD(vehicle.category?.basePriceDay ?? price)}. Les montants affichés sont TTC.</p>
                 </CardContent>
               </Card>
               <div className="rounded-xl border border-th-line/60 bg-th-surface p-4">
@@ -1277,7 +1277,7 @@ function VehicleDetailSheet({
                 <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-semibold text-th-ink">Tarif en vigueur</p><p className="mt-1 text-[11px] text-th-muted">{vehicle.priceDay != null ? "Tarif spécifique au véhicule" : `Tarif de la catégorie ${vehicle.category?.name ?? ""}`}</p></div><div className="text-right"><p className="text-lg font-bold tabular-nums text-th-ink">{formatNumber(price)} MAD</p><p className="text-[10px] text-th-muted">HT / jour</p></div></div>
               </div>
               <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface">
-                <div className="border-b border-th-line px-4 py-3"><h3 className="text-xs font-bold text-th-ink">Historique des tarifs appliqués</h3><p className="mt-0.5 text-[11px] text-th-muted">Tarifs journaliers HT observés sur les locations précédentes.</p></div>
+                <div className="border-b border-th-line px-4 py-3"><h3 className="text-xs font-bold text-th-ink">Historique des tarifs appliqués</h3><p className="mt-0.5 text-[11px] text-th-muted">Tarifs journaliers TTC observés sur les locations précédentes.</p></div>
                 {priceRows.length ? <div className="divide-y divide-th-line">{priceRows.map((reservation: any) => <div key={reservation.id} className="flex items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="truncate text-xs font-semibold text-th-ink">{reservation.reference || "Location"}</p><p className="mt-0.5 text-[11px] text-th-muted">{formatDate(reservation.startDate)}</p></div><p className="shrink-0 text-sm font-bold tabular-nums text-th-ink">{formatNumber(reservation.dailyPriceHT)} MAD <span className="text-[10px] font-medium text-th-muted">HT</span></p></div>)}</div> : <p className="px-4 py-5 text-center text-xs text-th-muted">Aucune location passée avec un tarif enregistré.</p>}
               </div>
             </TabsContent>

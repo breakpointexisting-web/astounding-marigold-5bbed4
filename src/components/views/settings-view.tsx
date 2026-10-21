@@ -180,7 +180,8 @@ function AgencyTab() {
           </div>
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
-              <Label htmlFor="tvaRate">Taux TVA</Label>
+              <Label htmlFor="tvaRate">Taux TVA (factures / dépenses HT)</Label>
+              <p className="text-[11px] text-muted-foreground">Les tarifs véhicules sont TTC — TVA 20 % déjà incluse. Ce taux ne s&apos;applique plus aux locations.</p>
               <Select name="tvaRate" defaultValue={String(settings.tvaRate)}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>

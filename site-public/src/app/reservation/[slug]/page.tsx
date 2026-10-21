@@ -30,7 +30,7 @@ export async function generateMetadata({
   if (!vehicle) return buildMetadata({ title: "Réserver", description: "" });
   return buildMetadata({
     title: `Réserver ${vehicle.brand} ${vehicle.model}`,
-    description: `Réservez en ligne votre ${vehicle.brand} ${vehicle.model} (${vehicle.year}) chez AHMED-RED-CARS. ${formatMAD(vehicle.priceDay)}/jour HT.`,
+    description: `Réservez en ligne votre ${vehicle.brand} ${vehicle.model} (${vehicle.year}) chez AHMED-RED-CARS. ${formatMAD(vehicle.priceDay)}/jour TTC.`,
     path: `/reservation/${slug}`,
   });
 }

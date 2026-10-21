@@ -171,10 +171,6 @@ export function SignaturePortalClient({
                   <caption className="sr-only">{t.signature.total}</caption>
                   <tbody>
                     <tr>
-                      <th scope="row">TVA</th>
-                      <td>{formatMAD(data.tvaAmount)}</td>
-                    </tr>
-                    <tr>
                       <th scope="row">{t.signature.total}</th>
                       <td className="text-xl font-medium">
                         {formatMAD(data.totalTTC)}
@@ -186,6 +182,9 @@ export function SignaturePortalClient({
                     </tr>
                   </tbody>
                 </table>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  {t.common.tvaIncluded}
+                </p>
               </section>
               <section className="my-7">
                 <h3 className="flex items-center gap-2">

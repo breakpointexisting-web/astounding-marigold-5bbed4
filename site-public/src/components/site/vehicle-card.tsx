@@ -180,7 +180,7 @@ export function VehicleCard({
             {formatNumber(vehicle.priceDay)}
             <span>MAD</span>
           </strong>
-          <span>{t.common.jul} HT</span>
+          <span>{t.common.perDay}</span>
         </div>
         <Link
           href={href}

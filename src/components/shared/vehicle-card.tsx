@@ -127,7 +127,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         {/* Prix — la donnée financière domine son étiquette */}
         <div className="mt-3 flex items-end justify-between">
           <div>
-            <span className="h-eyebrow">Tarif / jour HT</span>
+            <span className="h-eyebrow">Tarif / jour TTC</span>
             <p className="h-amount-lg mt-1">
               {formatNumber(effectivePriceDay(vehicle))} <span className="h-meta font-normal">MAD</span>
             </p>
@@ -136,7 +136,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
             {vehicle.priceDay != null ? (
               <span className="status-chip h-badge tone-info">Prix spécifique</span>
             ) : (
-              <>+TVA 20%</>
+              <>TVA 20 % incluse</>
             )}
           </div>
         </div>

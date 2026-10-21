@@ -106,7 +106,7 @@ const RESERVATIONS: DemoReservation[] = DEMO_STATUS_SEQUENCE.map((status, index)
     dailyPriceHT,
     subtotalHT,
     tvaAmount,
-    totalTTC: subtotalHT + tvaAmount,
+    totalTTC: subtotalHT,
     depositAmount: Number(base.depositAmount) || dailyPriceHT * 2,
     createdAt,
     updatedAt: createdAt,
