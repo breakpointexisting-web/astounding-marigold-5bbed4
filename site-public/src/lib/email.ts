@@ -72,10 +72,9 @@ function reservationText(res: PublicReservation): string {
     res.pickupLocation ? `Prise en charge : ${res.pickupLocation}` : "",
     res.dropoffLocation ? `Restitution : ${res.dropoffLocation}` : "",
     "",
-    `Sous-total HT : ${formatMAD(res.subtotalHT)}`,
-    `Options HT : ${formatMAD(res.subtotalHT ? res.subtotalHT - res.dailyPriceHT * res.days : 0)}`,
-    `TVA : ${formatMAD(res.tvaAmount)}`,
-    `Total TTC : ${formatMAD(res.totalTTC)}`,
+    `Tarif journalier TTC : ${formatMAD(res.dailyPriceHT)}`,
+    `Total : ${formatMAD(res.totalTTC)}`,
+    `TVA 20 % incluse`,
     `Caution : ${formatMAD(res.depositAmount)}`,
     "",
     name ? `Client : ${name}` : "",
@@ -171,10 +170,10 @@ export async function sendReservationConfirmation(
     </table>
 
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px;background:#0a0a0d;border:1px solid rgba(255,42,54,0.2);border-radius:12px;">
-      ${row("Sous-total HT", formatMAD(res.subtotalHT))}
-      ${row("TVA", formatMAD(res.tvaAmount))}
+      ${row("Tarif journalier TTC", formatMAD(res.dailyPriceHT))}
       ${stripe()}
-      ${row("Total TTC", `<strong style="color:#ff4d57;font-size:16px;">${formatMAD(res.totalTTC)}</strong>`)}
+      ${row("Total", `<strong style="color:#ff4d57;font-size:16px;">${formatMAD(res.totalTTC)}</strong>`)}
+      ${row("", "TVA 20 % incluse")}
       ${row("Caution", formatMAD(res.depositAmount))}
     </table>
 
@@ -277,7 +276,7 @@ export async function sendContractSigningLink(
     link,
     ``,
     `Période : du ${formatDate(res.startDate)} au ${formatDate(res.endDate)} (${res.days} jour${res.days > 1 ? "s" : ""}).`,
-    `Total TTC : ${formatMAD(res.totalTTC)}.`,
+    `Total : ${formatMAD(res.totalTTC)} (TVA 20 % incluse).`,
   ].join("\n");
 
   const html = layout(
@@ -291,7 +290,7 @@ export async function sendContractSigningLink(
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#15151b;border:1px solid rgba(255,42,54,0.2);border-radius:12px;">
       ${row("Véhicule", `<strong style="color:#fff;">${vehicleLabel}</strong>`)}
       ${row("Période", `${formatDate(res.startDate)} → ${formatDate(res.endDate)} (${res.days} j)`)}
-      ${row("Total TTC", formatMAD(res.totalTTC))}
+      ${row("Total", `${formatMAD(res.totalTTC)} · TVA 20 % incluse`)}
       ${res.pickupLocation ? row("Prise en charge", res.pickupLocation) : ""}
     </table>
     <p style="margin:26px 0 0;color:#c8c8cf;line-height:1.6;">

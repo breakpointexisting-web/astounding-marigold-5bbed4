@@ -113,8 +113,9 @@ describe("réservation sans secondDriver — ancien site", () => {
     expect(mocks.reservationCreate).toHaveBeenCalledTimes(1);
     const data = mocks.reservationCreate.mock.calls[0][0].data;
     expect(data).not.toHaveProperty("secondDriver");
-    // Le prix n'est jamais touché par l'option.
-    expect(data.totalTTC).toBe(1080);
+    // Le prix n'est jamais touché par l'option. 3 j × 300 TTC = 900 (pas de TVA ajoutée).
+    expect(data.totalTTC).toBe(900);
+    expect(data.tvaAmount).toBe(0);
   });
 
   it("accepte secondDriver: null (champ explicitement vide)", async () => {
@@ -133,8 +134,9 @@ describe("réservation avec secondDriver valide", () => {
 
     const data = mocks.reservationCreate.mock.calls[0][0].data;
     expect(data.secondDriver).toEqual(VALID);
-    expect(data.totalTTC).toBe(1080);
+    expect(data.totalTTC).toBe(900);
     expect(data.subtotalHT).toBe(900);
+    expect(data.tvaAmount).toBe(0);
   });
 
   it("stocke null pour un téléphone facultatif vide", async () => {

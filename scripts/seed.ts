@@ -592,7 +592,7 @@ async function main() {
   // =================== Réservations ===================
   console.log("📋 Création des réservations...");
   const now = new Date();
-  const tvaRate = 0.20;
+  const tvaRate = 0;
 
   // Helper pour créer une réservation
   async function createReservation(
@@ -615,8 +615,8 @@ async function main() {
     else if (durationDays >= 3 && category.price3to6Days) dailyPriceHT = category.price3to6Days;
 
     const subtotalHT = dailyPriceHT * durationDays;
-    const tvaAmount = Math.round(subtotalHT * tvaRate);
-    const totalTTC = subtotalHT + tvaAmount;
+    const tvaAmount = 0;
+    const totalTTC = subtotalHT;
     const depositAmount = Math.round(dailyPriceHT * 2); // caution = 2 jours
 
     const startDate = new Date(now);

@@ -60,7 +60,7 @@ export const faqItems: FaqItem[] = [
   },
   {
     q: "Quels sont les frais et la TVA ?",
-    a: "Nos tarifs sont affichés HT avec TVA marocaine de 20%. Les options (siège bébé, GPS, conducteur additionnel) sont facturées à part. Aucun frais caché.",
+    a: "Nos tarifs sont TTC, TVA marocaine de 20 % incluse. Les options (siège bébé, GPS, conducteur additionnel) sont facturées à part. Aucun frais caché.",
   },
   {
     q: "Puis-je annuler ou modifier ma réservation ?",
@@ -196,7 +196,7 @@ export const pickupLocations = [
 export interface VehicleOption {
   id: string;
   label: string;
-  pricePerDayHT: number; // MAD HT / jour
+  pricePerDayHT: number; // MAD TTC / jour
   description?: string;
 }
 

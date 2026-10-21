@@ -31,6 +31,7 @@ export interface Dictionary {
     allRights: string;
     locationPremium: string;
     perDay: string;
+    tvaIncluded: string;
     from: string;
     jul: string;
     mad: string;
@@ -345,7 +346,8 @@ export const fr: Dictionary = {
     back: "Retour",
     allRights: "Tous droits réservés.",
     locationPremium: "Location premium · Maroc",
-    perDay: "/ jour HT",
+    perDay: "/ jour TTC",
+    tvaIncluded: "TVA 20 % incluse",
     from: "À partir de",
     jul: "/j",
     mad: "MAD",
@@ -504,7 +506,7 @@ export const fr: Dictionary = {
       },
       {
         q: "Quels sont les frais et la TVA ?",
-        a: "Nos tarifs sont affichés HT avec TVA marocaine de 20%. Les options (siège bébé, GPS, conducteur additionnel) sont facturées à part. Aucun frais caché.",
+        a: "Nos tarifs sont TTC, TVA marocaine de 20 % incluse. Les options (siège bébé, GPS, conducteur additionnel) sont facturées à part. Aucun frais caché.",
       },
       {
         q: "Puis-je annuler ou modifier ma réservation ?",
@@ -773,10 +775,10 @@ export const fr: Dictionary = {
     unavailableMsg: "Ce véhicule est déjà réservé sur cette période.",
     checkAvail: "Vérification de la disponibilité…",
     duration: "Durée",
-    vehicleHT: "Véhicule HT",
-    optionsHT: "Options HT",
-    tva: "TVA 20%",
-    totalTTC: "Total TTC",
+    vehicleHT: "Tarif journalier TTC",
+    optionsHT: "Options",
+    tva: "TVA 20 % incluse",
+    totalTTC: "Total",
     deposit: "Caution estimée",
     selecting: "Sélectionnez vos options",
     bookBtn: "Réserver",
@@ -831,7 +833,7 @@ export const fr: Dictionary = {
     ],
     bookThis: "Réserver ce véhicule",
     tarif: "Tarif à partir de",
-    perDayHT: "/ jour HT · TVA 20%",
+    perDayHT: "/ jour TTC",
     days3to6: "3 à 6 jours",
     days7: "7 jours +",
     fuel: "Carburant",
@@ -851,11 +853,11 @@ export const fr: Dictionary = {
     pickup: "Prise en charge",
     dropoff: "Restitution",
     duration: "Durée",
-    totalTTC: "Total TTC",
+    totalTTC: "Total",
     vehicle: "Véhicule",
-    tva: "TVA 20%",
-    optionsHT: "Options (HT)",
-    totalHT: "Total HT",
+    tva: "TVA 20 % incluse",
+    optionsHT: "Options",
+    totalHT: "Sous-total",
     question: "Pour toute question, contactez-nous au",
     detailsUnavailable:
       "Détails indisponibles. Si cette demande vient d'être créée, rafraîchissez la page.",
@@ -877,7 +879,7 @@ export const fr: Dictionary = {
     reference: "Référence",
     vehicle: "Véhicule",
     period: "Période",
-    total: "Total TTC",
+    total: "Total",
     deposit: "Caution",
     termsTitle: "Conditions de location",
     termsText:
@@ -911,7 +913,8 @@ export const ar: Dictionary = {
     back: "رجوع",
     allRights: "جميع الحقوق محفوظة.",
     locationPremium: "تأجير فاخر · المغرب",
-    perDay: "/ يوم (بدون ضريبة)",
+    perDay: "/ يوم شامل الضريبة",
+    tvaIncluded: "الضريبة 20٪ مشمولة",
     from: "ابتداءً من",
     jul: "/ي",
     mad: "درهم",
@@ -1069,7 +1072,7 @@ export const ar: Dictionary = {
       },
       {
         q: "ما هي الرسوم والضريبة؟",
-        a: "أسعارنا بدون ضريبة مع ضريبة مغربية 20%. الخيارات (مقعد أطفال، GPS، سائق إضافي) تُحسَب منفصلة. بدون رسوم خفية.",
+        a: "أسعارنا شاملة الضريبة المغربية 20٪. الخيارات (مقعد أطفال، GPS، سائق إضافي) تُحسَب منفصلة. بدون رسوم خفية.",
       },
       {
         q: "هل يمكنني إلغاء أو تعديل الحجز؟",
@@ -1333,10 +1336,10 @@ export const ar: Dictionary = {
     unavailableMsg: "هذه السيارة محجوزة في هذه الفترة.",
     checkAvail: "جارٍ التحقق من التوفر…",
     duration: "المدة",
-    vehicleHT: "السيارة (بدون ضريبة)",
-    optionsHT: "الخيارات (بدون ضريبة)",
-    tva: "الضريبة 20%",
-    totalTTC: "المجموع شاملاً الضريبة",
+    vehicleHT: "التعريفة اليومية شامل الضريبة",
+    optionsHT: "الخيارات",
+    tva: "الضريبة 20٪ مشمولة",
+    totalTTC: "المجموع",
     deposit: "الضمان التقديري",
     selecting: "اختر خياراتك",
     bookBtn: "احجز",
@@ -1391,7 +1394,7 @@ export const ar: Dictionary = {
     ],
     bookThis: "احجز هذه السيارة",
     tarif: "السعر ابتداءً من",
-    perDayHT: "/ يوم (بدون ضريبة) · ضريبة 20%",
+    perDayHT: "/ يوم شامل الضريبة",
     days3to6: "3 إلى 6 أيام",
     days7: "7 أيام فأكثر",
     fuel: "الوقود",
@@ -1411,11 +1414,11 @@ export const ar: Dictionary = {
     pickup: "الاستلام",
     dropoff: "الإعادة",
     duration: "المدة",
-    totalTTC: "المجموع شاملاً الضريبة",
+    totalTTC: "المجموع",
     vehicle: "المركبة",
-    tva: "الضريبة 20%",
-    optionsHT: "الخيارات (بدون ضريبة)",
-    totalHT: "المجموع (بدون ضريبة)",
+    tva: "الضريبة 20٪ مشمولة",
+    optionsHT: "الخيارات",
+    totalHT: "المجموع الفرعي",
     question: "لأي استفسار، اتصل بنا على",
     detailsUnavailable:
       "التفاصيل غير متوفرة. إذا أُنشئ هذا الطلب للتو، فحدّث الصفحة.",
@@ -1436,7 +1439,7 @@ export const ar: Dictionary = {
     reference: "المرجع",
     vehicle: "السيارة",
     period: "الفترة",
-    total: "المجموع شامل الضريبة",
+    total: "المجموع",
     deposit: "الضمان",
     termsTitle: "شروط الكراء",
     termsText:

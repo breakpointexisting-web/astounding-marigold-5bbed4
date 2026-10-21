@@ -413,7 +413,7 @@ describe("système de couleurs sémantique", () => {
     const mileageBlock = fleet.split("Kilométrage</span>")[1]?.split("</div>")[0] ?? "";
     expect(mileageBlock).not.toMatch(/warning|danger/);
     // Tarif : libellé précédé d'une pastille TypeIcon money, montant Amount neutre.
-    expect(fleet).toContain('<TypeIcon type="money" /> Tarif / jour HT</p>');
+    expect(fleet).toContain('<TypeIcon type="money" /> Tarif / jour TTC</p>');
     expect(fleet).toContain('<Amount variant="neutral" className="mt-0.5 block text-[20px]');
     // Photo mobile en 16/10 (gain de hauteur), ring discret en sombre.
     expect(fleet).toContain('aspect-[16/10] overflow-hidden bg-th-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10');

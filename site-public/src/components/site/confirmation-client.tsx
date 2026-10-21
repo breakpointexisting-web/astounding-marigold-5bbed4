@@ -138,10 +138,6 @@ export function ConfirmationClient({
                   <td>{formatMAD(option.totalHT)}</td>
                 </tr>
               ))}
-              <tr>
-                <th scope="row">{t.confirmation.tva}</th>
-                <td>{formatMAD(reservation.tvaAmount)}</td>
-              </tr>
             </tbody>
             <tfoot>
               <tr>
@@ -154,6 +150,9 @@ export function ConfirmationClient({
               </tr>
             </tfoot>
           </table>
+          <p className="mt-2 text-xs text-muted-foreground">
+            {t.common.tvaIncluded}
+          </p>
           <div className="no-print mt-8 flex flex-wrap gap-3">
             <ButtonLink href="/" variant="primary">
               {c.home}

@@ -57,6 +57,12 @@ import {
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, formatDateTime, daysBetween } from "@/lib/format";
+import {
+  computeBookingPrice,
+  dailyRateForDuration,
+  effectiveVehicleRates,
+  suggestedDeposit,
+} from "@/lib/booking-price";
 import { RESERVATION_STATUS, PAYMENT_STATUS, PAYMENT_METHOD } from "@/lib/constants";
 import { IndicatorIcon } from "@/components/shared/icon-tile";
 import { VehicleImage } from "@/components/shared/vehicle-image";
@@ -529,7 +535,7 @@ function ReservationTable({
                 </TableCell>
                 <TableCell className="text-right">
                   <p className="whitespace-nowrap text-sm"><Amount variant="neutral">{formatMAD(r.totalTTC)}</Amount></p>
-                  <p className="mt-1 whitespace-nowrap text-[10px]"><Amount variant="muted">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</Amount></p>
+                  <p className="mt-1 whitespace-nowrap text-[10px]"><Amount variant="muted">{r.tvaAmount > 0 ? `HT ${formatMAD(r.subtotalHT)} + TVA ${formatMAD(r.tvaAmount)}` : "TVA 20 % incluse"}</Amount></p>
                 </TableCell>
                 <TableCell><StatusPill status={r.status} /></TableCell>
                 <TableCell>
@@ -637,7 +643,7 @@ function MobileReservationCard({
             <div className="shrink-0 text-right">
               <p className="text-[10px] font-medium uppercase tracking-wide text-th-muted">Total TTC</p>
               <Amount variant="neutral" className="text-xl leading-6 tracking-tight">{formatMAD(r.totalTTC)}</Amount>
-              <Amount variant="muted" className="block text-[10px]">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</Amount>
+              <Amount variant="muted" className="block text-[10px]">{r.tvaAmount > 0 ? `HT ${formatMAD(r.subtotalHT)} + TVA ${formatMAD(r.tvaAmount)}` : "TVA 20 % incluse"}</Amount>
             </div>
           </div>
           {(hasPaidAmount || remainingToPay !== null || hasDepositAmount) && (
@@ -1492,23 +1498,28 @@ function ReservationDetailDialog({
         <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
-              <span className="h-meta">Tarif journalier HT</span>
+              <span className="h-meta">Tarif journalier TTC</span>
               <Amount variant="muted" className="text-sm">{formatMAD(r.dailyPriceHT)}</Amount>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="h-meta">Sous-total HT ({r.days} jours)</span>
+              <span className="h-meta">Sous-total ({r.days} jours)</span>
               <Amount variant="muted" className="text-sm">{formatMAD(r.subtotalHT)}</Amount>
             </div>
+            {r.tvaAmount > 0 && (
             <div className="flex justify-between text-sm">
               <span className="h-meta flex items-center gap-1">
                 <AppIcon name="tax" size="sm" /> TVA (20%)
               </span>
               <Amount variant="muted" className="text-sm">{formatMAD(r.tvaAmount)}</Amount>
             </div>
+            )}
             <div className="pt-2.5 flex items-baseline justify-between gap-3">
               <span className="h-eyebrow">Total TTC</span>
               <Amount variant="neutral" className="text-[26px] leading-8">{formatMAD(r.totalTTC)}</Amount>
             </div>
+            {r.tvaAmount <= 0 && (
+              <p className="text-[10px] text-th-muted">TVA 20 % incluse</p>
+            )}
             <div className="flex justify-between rounded-md bg-type-legal-bg px-2 py-1 text-xs">
               {/* Caution retenue (pas encaissée) : cyan type-legal. */}
               <span className="h-meta text-type-legal-fg">Caution</span>
@@ -1943,15 +1954,11 @@ function ReservationFormDialog({
     const days = Math.max(1, Math.ceil((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)));
     const vehicle = vehicles.find((v) => v.id === vehicleId);
     if (!vehicle) return null;
-    const cat = vehicle.category;
-    let dailyPriceHT = cat.basePriceDay;
-    if (days >= 7 && cat.price7plusDays) dailyPriceHT = cat.price7plusDays;
-    else if (days >= 3 && cat.price3to6Days) dailyPriceHT = cat.price3to6Days;
-    const subtotalHT = dailyPriceHT * days;
-    const tvaAmount = Math.round(subtotalHT * 0.20);
-    const totalTTC = subtotalHT + tvaAmount;
-    const depositAmount = Math.round(dailyPriceHT * 2);
-    return { dailyPriceHT, days, subtotalHT, tvaAmount, totalTTC, depositAmount };
+    const rates = effectiveVehicleRates(vehicle);
+    const dailyPriceHT = dailyRateForDuration(rates, days);
+    const { total } = computeBookingPrice(dailyPriceHT, days);
+    const depositAmount = suggestedDeposit(dailyPriceHT);
+    return { dailyPriceHT, days, subtotalHT: total, tvaAmount: 0, totalTTC: total, depositAmount };
   })();
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -1986,7 +1993,7 @@ function ReservationFormDialog({
         <DialogHeader>
           <DialogTitle>{isEdit ? "Modifier la réservation" : "Nouvelle réservation"}</DialogTitle>
           <DialogDescription>
-            La TVA Maroc 20% et le tarif dégressif sont calculés automatiquement
+            Les tarifs sont TTC (TVA 20 % incluse). Le tarif dégressif est calculé automatiquement.
           </DialogDescription>
         </DialogHeader>
 
@@ -2113,23 +2120,18 @@ function ReservationFormDialog({
                 </div>
                 <div className="mt-2 space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Tarif/jour ht ({preview.days} jour(s))</span>
+                    <span className="text-muted-foreground">Tarif journalier TTC ({preview.days} jour(s))</span>
                     <span className="font-medium">{formatMAD(preview.dailyPriceHT)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-muted-foreground">Sous-total HT</span>
+                    <span className="text-muted-foreground">Sous-total</span>
                     <span className="font-medium">{formatMAD(preview.subtotalHT)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="flex items-center gap-1 text-muted-foreground">
-                      <AppIcon name="tax" size="sm" /> TVA 20%
-                    </span>
-                    <span className="font-medium">{formatMAD(preview.tvaAmount)}</span>
                   </div>
                   <div className="pt-1.5 flex justify-between">
                     <span className="font-semibold">Total TTC</span>
                     <span className="text-lg font-bold">{formatMAD(preview.totalTTC)}</span>
                   </div>
+                  <p className="text-[10px] text-muted-foreground">TVA 20 % incluse</p>
                   <div className="flex justify-between text-xs text-muted-foreground">
                     <span>Caution suggérée</span>
                     <span>{formatMAD(preview.depositAmount)}</span>
