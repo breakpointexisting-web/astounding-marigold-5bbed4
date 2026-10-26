@@ -311,12 +311,12 @@ function MobileCard({
       <motion.div
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
+        data-filet={isOverdue ? "danger" : days !== null && days >= 0 && days <= 7 ? "warn" : "none"}
         className={cn(
-          "relative rounded-2xl border border-th-line bg-th-surface shadow-none transition-transform dark:border-surface-card-hover dark:bg-surface-card",
+          "maint-card relative rounded-2xl border border-[#E5EAF2] bg-white transition-transform",
+          "shadow-none",
           swiped ? "-translate-x-24" : "translate-x-0",
-          // Filet droit 3 px : rouge (retard) · orange (< 7 j) · absent.
-          isOverdue && "border-s-[3px] border-s-th-danger",
-          isDueSoon && "border-s-[3px] border-s-th-warning"
+          isOverdue && "!border-l-[#DC2626]"
         )}
         onClick={onClick}
         onTouchStart={(e) => setTouchStart(e.targetTouches[0].clientX)}
@@ -326,17 +326,13 @@ function MobileCard({
           if (touchEnd - touchStart > 70) setSwiped(false);
         }}
       >
-        <div className="flex items-start gap-3 p-3.5">
-          {/* Icon */}
-          <IconTile name={typeIcon} tone={isOverdue ? "danger" : typeTone} className="shrink-0" />
-
-          <div className="min-w-0 flex-1">
-            {/* Ligne 1 : titre + pastille de statut */}
+        <div className="min-w-0 flex-1 p-4">
+            {/* Row 1 : titre + pastille de statut (rouge si en retard) */}
             <div className="flex items-start justify-between gap-2">
-              <h3 className="h-data-2 truncate font-semibold">{record.title}</h3>
+              <h3 className="h-data-2 truncate font-semibold text-[#0F172A]">{record.title}</h3>
               {isOverdue ? (
-                <span className={MOBILE_OVERDUE_CHIP}>
-                  En retard de {overdueDays} j
+                <span className="inline-flex shrink-0 items-center rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-[#DC2626]">
+                  En retard de {Math.abs(days ?? 0)} j
                 </span>
               ) : (
                 <span
@@ -351,39 +347,37 @@ function MobileCard({
               )}
             </div>
 
-            {/* Ligne 2 : véhicule + plaque */}
+            {/* Row 2 : véhicule + plaque (pastille, pas de mono) — badge type
+                violet supprimé (spec 5) */}
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="h-meta truncate font-medium text-th-ink">
+              <span className="text-sm font-medium text-[#0F172A]">
                 {record.vehicle.brand} {record.vehicle.model}
               </span>
-              <span className={MOBILE_PLATE_CHIP} dir="ltr">
+              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-[#475569]">
                 {record.vehicle.plate}
               </span>
             </p>
 
-            {/* Ligne 3 : date · prestataire à gauche, montant à droite */}
-            <p className="h-meta mt-2 flex items-center gap-2">
-              <span className="flex min-w-0 items-center gap-1.5">
-                <span className="shrink-0 tabular-nums">
-                  {formatDate(record.scheduledDate)}
-                </span>
+            {/* Row 3 : date · prestataire à gauche ; montant à droite */}
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+              <p className="h-meta flex min-w-0 flex-wrap items-center gap-x-1.5 text-[#64748B]">
+                <span className="tabular-nums">{formatDate(record.scheduledDate)}</span>
                 {record.providerName && (
                   <>
-                    <span aria-hidden="true">·</span>
-                    <span className="truncate">{record.providerName}</span>
+                    <span className="text-[#CBD5E1]">·</span>
+                    <span className="truncate max-w-[120px]">{record.providerName}</span>
                   </>
                 )}
-              </span>
+              </p>
               {record.costHT ? (
-                <span className="h-amount-sm ms-auto shrink-0 font-semibold tabular-nums text-th-ink">
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-[#0F172A]">
                   {formatMAD(record.costHT)}
                 </span>
               ) : null}
-            </p>
+            </div>
           </div>
-        </div>
-      </motion.div>
-    </div>
+        </motion.div>
+      </div>
   );
 }
 
@@ -444,7 +438,7 @@ function DetailSheet({
 
         <div className="space-y-4 p-4">
           {/* Vehicle */}
-          <div className="rounded-xl border border-th-line/60 p-4 dark:border-surface-card-hover">
+          <div className="rounded-xl border border-[#E5EAF2] p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
                 <VehicleImage
@@ -815,9 +809,7 @@ export function MaintenanceView() {
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  useNavigationReady(!loading);
-
-  // Desktop filters
+  // Desktop filters (desktop unchanged)
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
   const [vehicleFilter, setVehicleFilter] = useState("all");
@@ -834,6 +826,7 @@ export function MaintenanceView() {
   const [editing, setEditing] = useState<MaintenanceRecord | null>(null);
 
   /* ---- Data loading ---- */
+
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -959,32 +952,20 @@ export function MaintenanceView() {
     [mobileFiltered, mobileTab]
   );
 
-  /* Onglets mobile — seul filtre de statut. Compteurs calculés avec les
-     MÊMES règles que le filtre de chaque onglet (mobileFiltered), et
-     point rouge sur « À faire » tant qu'il existe des retards. */
-  const mobileTabs = useMemo(
-    () => [
-      {
-        key: "a_faire" as const,
-        label: "À faire",
-        count: stats.scheduled + stats.inProgress,
-        alert: stats.overdue > 0,
-      },
-      {
-        key: "en_cours" as const,
-        label: "En cours",
-        count: stats.inProgress,
-        alert: false,
-      },
-      {
-        key: "historique" as const,
-        label: "Historique",
-        count: stats.completed,
-        alert: false,
-      },
-    ],
-    [stats.scheduled, stats.inProgress, stats.completed, stats.overdue]
+  // Dérivations spec « à faire » : compteur d'onglet + section EN RETARD.
+  const aFaireCount = useMemo(
+    () => records.filter((r) => r.status === "scheduled" || r.status === "in_progress").length,
+    [records]
   );
+  const overdueMobileRecords = useMemo(
+    () =>
+      records.filter((r) => {
+        const d = daysUntil(r.scheduledDate);
+        return d !== null && d < 0 && r.status !== "completed" && r.status !== "cancelled";
+      }),
+    [records]
+  );
+  const overdueCount = overdueMobileRecords.length;
 
   // Filtered cost total
   const filteredCost = useMemo(
@@ -1026,7 +1007,18 @@ export function MaintenanceView() {
       const err = await res.json().catch(() => ({}));
       toast.error(err.error || `Mise à jour refusée (HTTP ${res.status})`);
     }
-  };
+  };  // Dérivations — memo : compteur par onglet, section "EN RETARD", filtre
+  //
+  // Analyse dérivée — compteur par onglet, section "EN RETARD" et filtre
+  // de recherche.
+  const byStatus = useMemo(
+    () => ({
+      todo: records.filter(r => r.status === "scheduled"),
+      progress: records.filter(r => r.status === "in_progress"),
+      history: records.filter(r => r.status === "completed" || r.status === "cancelled"),
+    }),
+    [records]
+  );
 
   const resetFilters = () => {
     setSearch("");
@@ -1287,37 +1279,33 @@ export function MaintenanceView() {
       </div>
 
       {/* ───────────────── MOBILE LAYOUT ───────────────── */}
-      {/* Espacement mobile : 16 px sur les côtés (les 12 px du `p-3` de
-          la zone de contenu + `px-1`), 12 px entre les cartes
-          (`space-y-3`). Le dégagement du bas est porté par la zone de
-          contenu (`pb-28` = 112 px pour une barre de 64 px) : la
-          dernière carte ne passe jamais sous la barre de navigation. */}
-      <div className="space-y-3 px-1 lg:hidden">
-        {/* Onglets — SEUL filtre de statut (la rangée de puces est
-            supprimée). Compteurs réels dans chaque onglet + point
-            rouge sur « À faire » quand des maintenances sont en
-            retard. Rangée fixe : aucun défilement horizontal. */}
-        <div className="flex rounded-xl bg-surface-field p-1 dark:bg-surface-card">
-          {mobileTabs.map((tab) => (
+      <div className="space-y-3 lg:hidden">
+        {/* Mobile Segmented Control Tabs — le seul filtre mobile.
+            Compteur réel dans chaque onglet + point rouge sur « À faire »
+            s'il y a des retards. Aucune barre de défilement possible. */}
+        <div className="grid grid-cols-3 gap-2">
+          {(
+            [
+              { key: "a_faire", label: "À faire", count: aFaireCount, dot: overdueCount > 0 },
+              { key: "en_cours", label: "En cours", count: stats.inProgress, dot: false },
+              { key: "historique", label: "Historique", count: stats.completed, dot: false },
+            ] as const
+          ).map((t) => (
             <button
-              key={tab.key}
-              onClick={() => setMobileTab(tab.key)}
-              aria-current={mobileTab === tab.key ? "true" : undefined}
+              key={t.key}
+              onClick={() => setMobileTab(t.key)}
               className={cn(
-                "relative flex min-w-0 flex-1 items-center justify-center gap-1.5 rounded-lg px-2 py-2 text-[13px] font-semibold transition-colors",
-                mobileTab === tab.key
-                  ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none dark:bg-surface-sheet dark:text-foreground"
-                  : "text-th-muted"
+                "relative flex h-10 flex-col items-center justify-center rounded-xl border text-xs transition-colors",
+                mobileTab === t.key
+                  ? "border-[#2563EB] bg-[#2563EB]/5 font-semibold text-[#0F172A]"
+                  : "border-[#E5EAF2] bg-white text-[#64748B] hover:bg-[#F6F8FB]"
               )}
             >
-              {tab.alert && (
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-th-danger"
-                />
-              )}
-              <span className="truncate">{tab.label}</span>
-              <span className="shrink-0 tabular-nums opacity-70">{tab.count}</span>
+              <span className="flex items-center gap-1.5">
+                <span className="truncate">{t.label}</span>
+                <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-[#2563EB]" : "text-[#64748B]")}>{t.count}</span>
+                {t.dot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#DC2626]" />}
+              </span>
             </button>
           ))}
         </div>
@@ -1359,10 +1347,22 @@ export function MaintenanceView() {
           </Button>
         </div>
 
-        {/* La bannière « n maintenances en retard nécessitent votre
-            attention » est supprimée : le retard est annoncé par le
-            point rouge de l'onglet « À faire » et par l'en-tête du
-            groupe « EN RETARD (n) » ci-dessous. */}
+        {/* Section EN RETARD (n) — la bannière générique est supprimée,
+            l'information reste comme section-scoped avec point rouge.
+            Visible uniquement sur l'onglet « À faire ». */}
+        {mobileTab === "a_faire" && overdueCount > 0 && (
+          <div>
+            <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#DC2626]">
+              <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
+              EN RETARD ({overdueCount})
+            </p>
+            <div className="space-y-3">
+              {overdueMobileRecords.map((r) => (
+                <MobileCard key={r.id} record={r} onClick={() => setSelected(r)} />
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Mobile Content */}
         {loading ? (
@@ -1421,10 +1421,8 @@ export function MaintenanceView() {
           ))
         )}
 
-        {/* Le bouton flottant « Planifier » est retiré sur mobile : la
-            création passe par le bouton principal de l'en-tête
-            (« Planifier une maintenance »), comme sur le Tableau de
-            bord. La barre de navigation inférieure reste dégagée. */}
+        {/* Bouton flottant « Planifier » masqué sur mobile (spec 7) :
+            l'AppHeader porte déjà l'action principale. */}
       </div>
 
       {/* ───────────────── DETAIL SHEET/DRWAER (shared) ───────────────── */}
