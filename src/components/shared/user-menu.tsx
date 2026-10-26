@@ -36,6 +36,7 @@ import { PERMISSIONS, type Role } from "@/lib/permissions";
 import { formatDate, formatDateTime } from "@/lib/format";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { HEADER_BAR_CONTROL } from "@/components/shared/app-header";
 
 /**
  * Menu utilisateur du bandeau supérieur.
@@ -94,7 +95,7 @@ export function UserAvatar({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-ink font-bold uppercase text-primary-foreground ring-1 ring-n900/5",
+        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-ink font-bold uppercase text-primary-foreground",
         className,
       )}
       style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
@@ -134,10 +135,13 @@ export function LogoutButton({
   onSignedOut,
   redirectTo = "/login",
   className,
+  labelClassName,
 }: {
   onSignedOut?: () => void;
   redirectTo?: string;
   className?: string;
+  /** Classes du libellé — permet de le masquer (barre repliée : icône seule). */
+  labelClassName?: string;
 }) {
   const [busy, setBusy] = useState(false);
 
@@ -158,12 +162,13 @@ export function LogoutButton({
       onClick={signOut}
       disabled={busy}
       className={cn(
-        "w-full justify-center gap-2 border-destructive/25 text-destructive hover:bg-destructive/10 hover:text-destructive",
+        // Bouton neutre assorti au fond sombre de la barre latérale.
+        "w-full justify-center gap-2 bg-white/10 text-white/85 hover:bg-white/15 hover:text-white",
         className,
       )}
     >
       {busy ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="logout" size="sm" />}
-      {busy ? "Déconnexion…" : "Déconnexion"}
+      <span className={cn("truncate", labelClassName)}>{busy ? "Déconnexion…" : "Déconnexion"}</span>
     </Button>
   );
 }
@@ -178,6 +183,12 @@ export function UserMenu({
   onSignedOut,
   redirectTo = "/login",
   className,
+  /**
+   * Posé sur la barre du haut de l'en-tête (AppHeader, mobile) : avatar
+   * seul, sans anneau coloré, sur fond transparent — le menu déroulant
+   * reste strictement inchangé.
+   */
+  onBrand = false,
 }: {
   user: MenuUser;
   /** Appelé après une modification du profil (rafraîchit le bandeau). */
@@ -186,6 +197,7 @@ export function UserMenu({
   onSignedOut?: () => void;
   redirectTo?: string;
   className?: string;
+  onBrand?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -215,7 +227,15 @@ export function UserMenu({
             title={`${user.name} · ${label}`}
             aria-label="Compte utilisateur"
             className={cn(
-              "flex items-center gap-2 rounded-lg border border-border bg-card px-1.5 py-1 transition-colors hover:bg-accent sm:px-2.5 sm:py-1.5",
+              // Bloc utilisateur : aplat tonal, AUCUN filet. Sur la barre
+              // claire de l'en-tête (onBrand) : avatar seul 44 px, sans
+              // anneau coloré, aucun aplat clair.
+              onBrand
+                ? cn(
+                    "flex h-11 w-11 items-center justify-center rounded-full bg-transparent p-0 [&>div]:!hidden",
+                    HEADER_BAR_CONTROL,
+                  )
+                : "flex items-center gap-2 rounded-full bg-surface-card px-1.5 py-1 transition-colors duration-150 hover:bg-surface-card-hover sm:px-2.5 sm:py-1.5",
               className,
             )}
           >
@@ -240,13 +260,13 @@ export function UserMenu({
                 <span
                   className={cn(
                     "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                    perms?.color || "bg-secondary text-muted-foreground",
+                    perms?.color || "bg-surface-field text-muted-foreground",
                   )}
                 >
                   <AppIcon name="security" size="sm" />
                   {label}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-secondary px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface-field px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
                   <AppIcon name="company" size="sm" />
                   {user.agency || "Casablanca"}
                 </span>
@@ -507,7 +527,7 @@ function ProfileDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Photo */}
-          <div className="flex items-center gap-4 rounded-lg border border-border bg-muted/30 p-3">
+          <div className="flex items-center gap-4 rounded-2xl bg-surface-card p-3">
             <UserAvatar user={previewUser} src={pendingPhoto} size={72} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Photo de profil</p>
@@ -591,7 +611,7 @@ function ProfileDialog({
           </div>
 
           {/* Informations non modifiables */}
-          <div className="grid grid-cols-2 gap-2 rounded-lg border border-border p-3 text-xs">
+          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-surface-card p-3 text-xs">
             <div>
               <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Rôle</p>
               <p className="mt-0.5 font-semibold">{perms?.label || roleLabel(user.role)}</p>
@@ -615,7 +635,7 @@ function ProfileDialog({
           </div>
 
           {error && (
-            <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-medium text-destructive">
+            <p className="rounded-xl bg-destructive/12 px-3 py-2 text-xs font-medium text-destructive">
               {error}
             </p>
           )}
@@ -749,7 +769,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
                     key={level}
                     className={cn(
                       "h-full flex-1 rounded-full transition-colors",
-                      strength.score >= level ? strength.tone : "bg-muted",
+                      strength.score >= level ? strength.tone : "bg-surface-field",
                     )}
                   />
                 ))}
@@ -783,7 +803,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
           </div>
 
           {error && (
-            <p className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs font-medium text-destructive">
+            <p className="rounded-xl bg-destructive/12 px-3 py-2 text-xs font-medium text-destructive">
               {error}
             </p>
           )}

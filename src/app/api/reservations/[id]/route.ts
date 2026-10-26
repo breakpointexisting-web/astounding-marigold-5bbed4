@@ -54,6 +54,34 @@ export async function PUT(
   if (body.checkoutNotes !== undefined) updateData.checkoutNotes = body.checkoutNotes;
   if (body.checkinNotes !== undefined) updateData.checkinNotes = body.checkinNotes;
 
+  // Une modification de période (ou un départ) ne doit pas contourner le
+  // blocage contrôlé à la création de réservation.
+  if (body.startDate || body.endDate || body.status === "active") {
+    const startDate = body.startDate ? new Date(body.startDate) : existing.startDate;
+    const endDate = body.endDate ? new Date(body.endDate) : existing.endDate;
+    const immobilisation = await db.sinistre.findFirst({
+      where: {
+        vehicleId: existing.vehicleId,
+        immobilisationDebut: { not: null, lte: endDate },
+        immobilisationFinReelle: null,
+        OR: [
+          { immobilisationFinPrevue: null },
+          { immobilisationFinPrevue: { gte: startDate } },
+        ],
+      },
+      select: { reference: true },
+    });
+    if (immobilisation) {
+      return NextResponse.json(
+        {
+          error: `Véhicule immobilisé par le sinistre ${immobilisation.reference} sur cette période.`,
+          code: "VEHICLE_IMMOBILIZED",
+        },
+        { status: 409 },
+      );
+    }
+  }
+
   const reservation = await db.reservation.update({
     where: { id },
     data: updateData,
@@ -79,9 +107,17 @@ export async function PUT(
       },
     });
     if (!otherActive) {
+      const immobilisationActive = await db.sinistre.findFirst({
+        where: {
+          vehicleId: existing.vehicleId,
+          immobilisationDebut: { not: null },
+          immobilisationFinReelle: null,
+        },
+        select: { id: true },
+      });
       await db.vehicle.update({
         where: { id: existing.vehicleId },
-        data: { status: "available" },
+        data: { status: immobilisationActive ? "out_of_service" : "available" },
       });
     }
   }

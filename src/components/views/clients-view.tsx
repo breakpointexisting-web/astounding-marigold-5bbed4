@@ -29,6 +29,10 @@ import {
 import { InfractionDetailDialog } from "@/components/views/infraction-detail-dialog";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 /** Infraction telle que renvoyée par l'API existante `/api/infractions`. */
 interface ClientInfraction {
@@ -179,24 +183,24 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     }
   };
 
+  const headerSubtitle = <><span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>;
+  const headerActions = (
+    <Button onClick={() => { setEditing(null); setShowForm(true); }} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand">
+      <AppIcon name="add" size="sm" /> Ajouter un client
+    </Button>
+  );
+
   return (
-    <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Clients</h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{clients.length} clients</span> · Base de données KYC conforme au droit marocain
-          </p>
+    <PageShell
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Clients" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
         </div>
-        <Button
-          onClick={() => { setEditing(null); setShowForm(true); }}
-          className="gap-2"
-          variant="brand"
-        >
-          <AppIcon name="add" size="sm" /> Ajouter un client
-        </Button>
-      </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Clients" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
+    >
 
       {/* Bandeau KYC — vue d'ensemble rapide */}
       {!loading && clients.length > 0 && (
@@ -205,23 +209,23 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
             const count = clients.filter((c) => c.kycStatus === k).length;
             if (count === 0) return null;
             return (
-              <span key={k} className={cn("inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium", v.color)}>
-                KYC {v.label}
-                <span className="font-semibold">{count}</span>
+              <span key={k} className={cn("status-chip h-badge gap-2 px-3 py-1.5", v.color)}>
+                <span className="status-dot" /> KYC {v.label}
+                <span className="font-semibold tabular-nums">{count}</span>
               </span>
             );
           })}
           {clients.some((c) => c.blacklisted) && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-destructive/25 bg-destructive/10 px-3 py-1.5 text-xs font-medium text-destructive">
+            <span className="status-chip h-badge tone-danger gap-2 px-3 py-1.5">
               <AppIcon name="blacklist" size="sm" /> Blacklistés
-              <span className="font-semibold">{clients.filter((c) => c.blacklisted).length}</span>
+              <span className="font-semibold tabular-nums">{clients.filter((c) => c.blacklisted).length}</span>
             </span>
           )}
         </div>
       )}
 
       {/* Recherche */}
-      <Card className="p-4">
+      <FilterBar contentClassName="block">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -231,22 +235,19 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
             className="ps-9"
           />
         </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
-        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
-            <Card key={i} className="h-40 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : clients.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="clients" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucun client trouvé</p>
-        </Card>
+        <EmptyState icon="clients" title="Aucun client trouvé" description="Modifiez votre recherche ou ajoutez un nouveau client." />
       ) : (
-        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((c) => (
             <ClientCard key={c.id} client={c} onClick={() => handleView(c)} />
           ))}
@@ -272,7 +273,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           onInfractionsChanged={() => refreshClientInfractions(selected.id)}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -288,12 +289,12 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card
         className={cn(
-          "cursor-pointer transition-all hover:border-foreground/15 hover:shadow-(--shadow-card-hover)",
-          c.blacklisted && "border-destructive/40"
+          "cursor-pointer transition-all hover:shadow-(--shadow-card-hover)",
+          c.blacklisted && ""
         )}
         onClick={onClick}
       >
-        <CardContent className="p-5">
+        <CardContent className="p-3">
           <div className="flex items-start gap-3">
             {/* Avatar — couleur douce stable par client (6 teintes),
                 jamais d'avatar noir. Le blacklisté garde le rouge. */}
@@ -343,7 +344,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
           </div>
 
           {c._count && (
-            <p className="h-meta mt-3 border-t border-border/60 pt-2">
+            <p className="h-meta mt-3 pt-2">
               <span className="h-data-2 tabular-nums">{c._count.reservations}</span> réservation(s)
             </p>
           )}
@@ -427,7 +428,7 @@ function ClientDetailDialog({
 
         {/* Blacklist reason */}
         {c.blacklisted && c.blacklistReason && (
-          <div className="rounded-lg border border-destructive/25 bg-destructive/10 p-3 dark:border-destructive/30 dark:bg-destructive/15">
+          <div className="rounded-lg bg-destructive/10 p-3 dark:bg-destructive/15">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
               <AppIcon name="blacklist" size="sm" /> Motif du blacklist
             </p>
@@ -437,7 +438,7 @@ function ClientDetailDialog({
 
         {/* Notes */}
         {c.notes && (
-          <div className="rounded-lg border border-border p-3">
+          <div className="rounded-lg p-3 bg-surface-card">
             <p className="h-eyebrow">Notes</p>
             <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">{c.notes}</p>
           </div>
@@ -452,7 +453,7 @@ function ClientDetailDialog({
             </p>
             <div className="space-y-2">
               {(showAllReservations ? c.reservations : c.reservations.slice(0, 3)).map((r: any) => (
-                <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg border p-2.5">
+                <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg p-2.5 bg-surface-card">
                   <div className="min-w-0">
                     <p className="h-data-2 truncate">{r.vehicle.brand} {r.vehicle.model}</p>
                     <p className="h-meta mt-0.5 tabular-nums">
@@ -495,7 +496,7 @@ function ClientDetailDialog({
           </div>
 
           {infractions.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-border p-4 text-center">
+            <div className="rounded-lg p-4 text-center bg-surface-card">
               <p className="h-meta text-muted-foreground">Aucune infraction enregistrée</p>
             </div>
           ) : (
@@ -505,7 +506,7 @@ function ClientDetailDialog({
                   INFRACTION_STATUS_LABELS[inf.status as InfractionStatus] || inf.status;
                 const statusColor =
                   INFRACTION_STATUS_COLORS[inf.status as InfractionStatus] ||
-                  "bg-muted text-muted-foreground";
+                  "bg-surface-field text-muted-foreground";
                 const typeLabel =
                   INFRACTION_TYPE_LABELS[inf.type as InfractionType] || inf.type;
                 return (
@@ -513,7 +514,7 @@ function ClientDetailDialog({
                     key={inf.id}
                     type="button"
                     onClick={() => setSelectedInfraction(inf)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg border border-border p-2.5 text-left transition-colors hover:border-foreground/15 hover:bg-surface-hover dark:hover:bg-muted/40"
+                    className="flex w-full items-center justify-between gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-surface-card-hover"
                   >
                     <div className="min-w-0">
                       <p className="h-data-2 truncate">{typeLabel}</p>
@@ -580,7 +581,7 @@ function ClientDetailDialog({
 
 function InfoRow({ icon, label, value }: { icon: AppIconName; label: string; value: string }) {
   return (
-    <div className="flex items-start gap-3 rounded-lg border border-border p-3">
+    <div className="flex items-start gap-3 rounded-lg p-3 bg-surface-card">
       <AppIcon name={icon} tone="neutral" size="sm" className="mt-0.5" />
       <div className="min-w-0">
         <p className="h-eyebrow">{label}</p>
@@ -718,7 +719,7 @@ function ClientFormDialog({
               id="nationality"
               name="nationality"
               defaultValue={client?.nationality || "Marocaine"}
-              className="flex h-10 w-full rounded-md border border-input bg-secondary px-3 py-2 text-sm"
+              className="flex h-10 w-full rounded-md bg-surface-field px-3 py-2 text-sm"
             >
               <option value="Marocaine">Marocaine</option>
               <option value="Française">Française</option>

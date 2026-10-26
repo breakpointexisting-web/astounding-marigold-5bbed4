@@ -190,10 +190,10 @@ export function ContractSignDialog({
         </DialogHeader>
 
         {/* Statut global */}
-        <div className={`flex items-center gap-2 rounded-lg border p-3 text-sm ${
+        <div className={`flex items-center gap-2 rounded-xl p-3 text-sm ${
           clientSignature && ownerSignature
-            ? "border-success/25 bg-success/10"
-            : "border-warning-border dark:border-warning/25 bg-warning-bg dark:bg-warning/10"
+            ? "bg-success/10"
+            : "bg-warning-bg dark:bg-warning/10"
         }`}>
           {clientSignature && ownerSignature ? (
             <>
@@ -216,7 +216,7 @@ export function ContractSignDialog({
         </div>
 
         {/* Signature du client */}
-        <div className="box-border w-full min-w-0 rounded-lg border-2 border-dashed border-primary/30 p-4">
+        <div className="box-border w-full min-w-0 rounded-lg p-4 bg-surface-card">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <AppIcon name="client" tone="brand" size="sm" /> Signature du locataire
@@ -245,7 +245,7 @@ export function ContractSignDialog({
         </div>
 
         {/* Signature du propriétaire */}
-        <div className="box-border w-full min-w-0 rounded-lg border-2 border-dashed border-border p-4">
+        <div className="box-border w-full min-w-0 rounded-lg p-4 bg-surface-card">
           <div className="mb-2 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <AppIcon name="company" size="sm" /> Signature du propriétaire (agence)
@@ -273,7 +273,7 @@ export function ContractSignDialog({
           )}
         </div>
 
-        <div className="rounded-lg bg-muted/30 p-3 text-xs text-muted-foreground">
+        <div className="rounded-lg bg-surface-card p-3 text-xs text-muted-foreground">
           <p className="font-semibold mb-1">ℹ️ Informations légales</p>
           <p>
             Les signatures électroniques ont la même valeur juridique qu'une signature manuscrite conformément à la loi 53-05 sur l'échange électronique de données juridiques.
@@ -286,7 +286,7 @@ export function ContractSignDialog({
             variant="outline"
             onClick={handleSendLink}
             disabled={sendingLink}
-            className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
+            className="gap-1.5 text-info hover:bg-info/10 dark:hover:bg-info/15"
           >
             {sendingLink ? (
               <>

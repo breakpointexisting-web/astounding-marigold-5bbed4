@@ -1,20 +1,62 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
-import { useInitialSearch } from "@/hooks/use-initial-search";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import {
+  ArrowDownUp,
+  CalendarDays,
+  CalendarRange,
+  CarFront,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  CircleX,
+  Eye,
+  FileText,
+  List,
+  Mail,
+  Pencil,
+  Phone,
+  Plus,
+  Search,
+  SlidersHorizontal,
+  UserRound,
+  Wallet,
+  X,
+} from "lucide-react";
+import { useInitialSearch } from "@/hooks/use-initial-search";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetFooter,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, formatDateTime, daysBetween } from "@/lib/format";
-import { RESERVATION_STATUS, PAYMENT_STATUS, PAYMENT_METHOD, VEHICLE_STATUS } from "@/lib/constants";
-import { ReservationStatusBadge, PaymentStatusBadge, PaymentMethodBadge } from "@/components/shared/badges";
+import { RESERVATION_STATUS, PAYMENT_STATUS, PAYMENT_METHOD } from "@/lib/constants";
 import { IndicatorIcon } from "@/components/shared/icon-tile";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
@@ -25,7 +67,6 @@ import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
 import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
-
 import { AppIcon } from "@/components/shared/app-icon";
 
 interface Reservation {
@@ -59,365 +100,1101 @@ interface Reservation {
   ownerSignature?: string | null;
   ownerSignedAt?: string | null;
   createdAt: string;
-  vehicle: { id: string; brand: string; model: string; plate: string; year: number; mileage: number; fuelType: string; category: { name: string; basePriceDay: number } };
-  client: { id: string; firstName: string; lastName: string; companyName?: string | null; phone: string; cin?: string | null; email?: string | null };
+  updatedAt?: string;
+  sinistreAlerts?: Array<{
+    id: string;
+    reference: string;
+    immobilisationDebut: string;
+    immobilisationFinPrevue?: string | null;
+  }>;
+  vehicle: {
+    id: string;
+    brand: string;
+    model: string;
+    plate: string;
+    year: number;
+    mileage: number;
+    fuelType: string;
+    updatedAt?: string | null;
+    category: { name: string; basePriceDay: number };
+  };
+  client: {
+    id: string;
+    firstName: string;
+    lastName: string;
+    companyName?: string | null;
+    phone: string;
+    cin?: string | null;
+    email?: string | null;
+  };
 }
 
-// Ordres de tri proposés. Par défaut « Nouvelles d'abord » : les réservations
-// les plus récemment enregistrées arrivent en tête de liste, datées.
 const SORT_OPTIONS = {
   recent: { label: "Nouvelles d'abord", hint: "date d'enregistrement" },
+  oldest: { label: "Plus anciennes d'abord", hint: "date d'enregistrement" },
   start_asc: { label: "Départ le plus proche", hint: "date de départ" },
   start_desc: { label: "Départ le plus lointain", hint: "date de départ" },
   end_asc: { label: "Retour le plus proche", hint: "date de retour" },
-  amount_desc: { label: "Montant décroissant", hint: "total TTC" },
+  amount_desc: { label: "Montant décroissant", hint: "montant TTC" },
+  amount_asc: { label: "Montant croissant", hint: "montant TTC" },
+  vehicle_asc: { label: "Véhicule A → Z", hint: "véhicule" },
+  vehicle_desc: { label: "Véhicule Z → A", hint: "véhicule" },
+  client_asc: { label: "Client A → Z", hint: "client" },
+  client_desc: { label: "Client Z → A", hint: "client" },
+  reference_asc: { label: "Référence croissante", hint: "référence" },
+  reference_desc: { label: "Référence décroissante", hint: "référence" },
+  status_asc: { label: "Statut A → Z", hint: "statut" },
+  status_desc: { label: "Statut Z → A", hint: "statut" },
 } as const;
 
 type SortKey = keyof typeof SORT_OPTIONS;
+type ViewMode = "list" | "calendar" | "planning";
+
+const STATUS_VISUALS: Record<string, {
+  label: string;
+  dot: string;
+  badge: string;
+  solid: string;
+  calendar: string;
+  bar: string;
+}> = {
+  pending: {
+    label: "En attente",
+    dot: "bg-[#F59E0B]",
+    badge: "border-amber-200 bg-amber-50 text-amber-800",
+    solid: "border-amber-500 bg-[#F59E0B] text-[#3b2600]",
+    calendar: "border-amber-200 bg-amber-100 text-amber-900 hover:bg-amber-200",
+    bar: "bg-[#F59E0B]",
+  },
+  confirmed: {
+    label: "Confirmée",
+    dot: "bg-[#10B981]",
+    badge: "border-emerald-200 bg-emerald-50 text-emerald-800",
+    solid: "border-emerald-600 bg-emerald-600 text-white",
+    calendar: "border-emerald-200 bg-emerald-100 text-emerald-900 hover:bg-emerald-200",
+    bar: "bg-[#10B981]",
+  },
+  active: {
+    label: "En cours",
+    dot: "bg-info-strong",
+    badge: "border-blue-200 bg-blue-50 text-blue-800",
+    solid: "border-blue-600 bg-blue-600 text-white",
+    calendar: "border-blue-200 bg-blue-100 text-blue-900 hover:bg-blue-200",
+    bar: "bg-info-strong",
+  },
+  completed: {
+    label: "Terminée",
+    dot: "bg-stone-400",
+    badge: "border-stone-200/60 bg-stone-100 text-stone-600",
+    solid: "border-stone-600 bg-stone-600 text-white",
+    calendar: "border-stone-200/60 bg-stone-100 text-stone-700 hover:bg-stone-200",
+    bar: "bg-stone-400",
+  },
+  cancelled: {
+    label: "Annulée",
+    dot: "bg-stone-400",
+    badge: "border-stone-200/60 bg-stone-100 text-stone-600",
+    solid: "border-stone-600 bg-stone-600 text-white",
+    calendar: "border-stone-200/60 bg-stone-100 text-stone-700 hover:bg-stone-200",
+    bar: "bg-stone-400",
+  },
+  no_show: {
+    label: "Absent",
+    dot: "bg-rose-500",
+    badge: "border-rose-200 bg-rose-50 text-rose-700",
+    solid: "border-rose-600 bg-rose-600 text-white",
+    calendar: "border-rose-200 bg-rose-100 text-rose-800 hover:bg-rose-200",
+    bar: "bg-rose-500",
+  },
+};
+
+const KPI_STATUS_KEYS = ["pending", "confirmed", "active", "completed"] as const;
+const SEGMENTS = [
+  { key: "pending", label: "À traiter" },
+  { key: "active", label: "En cours" },
+  { key: "confirmed", label: "À venir" },
+  { key: "completed", label: "Historique" },
+] as const;
 
 function sortReservations(list: Reservation[], sort: SortKey): Reservation[] {
-  const ts = (d: string) => new Date(d).getTime();
+  const ts = (value: string) => new Date(value).getTime();
+  const direction = sort.endsWith("_desc") ? -1 : 1;
   return [...list].sort((a, b) => {
     switch (sort) {
+      case "oldest": return ts(a.createdAt) - ts(b.createdAt);
       case "start_asc": return ts(a.startDate) - ts(b.startDate);
       case "start_desc": return ts(b.startDate) - ts(a.startDate);
       case "end_asc": return ts(a.endDate) - ts(b.endDate);
       case "amount_desc": return b.totalTTC - a.totalTTC;
+      case "amount_asc": return a.totalTTC - b.totalTTC;
+      case "vehicle_asc":
+      case "vehicle_desc": return `${a.vehicle.brand} ${a.vehicle.model}`.localeCompare(`${b.vehicle.brand} ${b.vehicle.model}`, "fr-FR") * direction;
+      case "client_asc":
+      case "client_desc": return clientName(a).localeCompare(clientName(b), "fr-FR") * direction;
+      case "reference_asc":
+      case "reference_desc": return a.reference.localeCompare(b.reference, "fr-FR") * direction;
+      case "status_asc":
+      case "status_desc": return (STATUS_VISUALS[a.status]?.label || a.status).localeCompare(STATUS_VISUALS[b.status]?.label || b.status, "fr-FR") * direction;
       case "recent":
       default: return ts(b.createdAt) - ts(a.createdAt);
     }
   });
 }
 
-export function ReservationsView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
-  const [reservations, setReservations] = useState<Reservation[]>([]);
+function clientName(r: Reservation) {
+  return r.client.companyName || `${r.client.firstName} ${r.client.lastName}`;
+}
+
+function fuelLabel(value: string) {
+  const labels: Record<string, string> = {
+    diesel: "Diesel",
+    essence: "Essence",
+    gasoline: "Essence",
+    hybrid: "Hybride",
+    electric: "Électrique",
+  };
+  return labels[value.toLocaleLowerCase("fr-FR")] || value;
+}
+
+function reservationDays(r: Reservation) {
+  return r.days || daysBetween(r.startDate, r.endDate);
+}
+
+function StatusPill({ status, className }: { status: string; className?: string }) {
+  const visual = STATUS_VISUALS[status] || STATUS_VISUALS.completed;
+  return (
+    <Badge
+      variant="outline"
+      className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold", visual.badge, className)}
+    >
+      <span aria-hidden="true" className={cn("size-1.5 rounded-full", visual.dot)} />
+      {visual.label}
+    </Badge>
+  );
+}
+
+function StatusFilterChip({
+  status,
+  count,
+  active,
+  onClick,
+}: {
+  status: typeof KPI_STATUS_KEYS[number];
+  count: number;
+  active: boolean;
+  onClick: () => void;
+}) {
+  const visual = STATUS_VISUALS[status];
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-stone-400 focus-visible:ring-offset-2",
+        active
+          ? visual.solid
+          : "border-stone-200/60 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50",
+      )}
+    >
+      <span className={cn("size-2 rounded-full", active ? (status === "pending" ? "bg-[#6b3b00]" : "bg-white/90") : visual.dot, status === "pending" && !active && "animate-pulse")} />
+      <span>{visual.label}</span>
+      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", active ? "bg-black/10" : "bg-stone-100 text-stone-600")}>{count}</span>
+    </button>
+  );
+}
+
+function localDate(value: string | Date) {
+  const date = typeof value === "string" ? new Date(value) : new Date(value);
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+}
+
+function addDays(value: Date, days: number) {
+  const date = new Date(value);
+  date.setDate(date.getDate() + days);
+  return date;
+}
+
+function startOfMondayWeek(value: Date) {
+  const day = new Date(value.getFullYear(), value.getMonth(), value.getDate());
+  const offset = (day.getDay() + 6) % 7;
+  day.setDate(day.getDate() - offset);
+  return day;
+}
+
+function dateDiffInDays(start: Date, end: Date) {
+  return Math.round((end.getTime() - start.getTime()) / 86_400_000);
+}
+
+function titleCase(value: string) {
+  return value ? value.charAt(0).toLocaleUpperCase("fr-FR") + value.slice(1) : value;
+}
+
+function SortableHead({
+  label,
+  active,
+  direction,
+  onClick,
+  className,
+}: {
+  label: string;
+  active: boolean;
+  direction?: "asc" | "desc";
+  onClick: () => void;
+  className?: string;
+}) {
+  return (
+    <TableHead className={className} aria-sort={active ? (direction === "asc" ? "ascending" : "descending") : "none"}>
+      <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-left transition-colors hover:text-stone-900" aria-label={`Trier par ${label}`}>
+        {label}
+        <ArrowDownUp className={cn("size-3.5", active ? "text-stone-800" : "text-stone-300", active && direction === "asc" && "rotate-180")} />
+      </button>
+    </TableHead>
+  );
+}
+
+function PeriodTimeline({ status, days }: { status: string; days: number }) {
+  const maxDays = 30;
+  const width = Math.min(100, Math.max(18, (days / maxDays) * 100));
+  const visual = STATUS_VISUALS[status] || STATUS_VISUALS.completed;
+  return (
+    <div className="mt-2 flex items-center gap-2" aria-label={`Durée ${days} jours`}>
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-stone-100">
+        <div className={cn("h-full rounded-full", visual.bar)} style={{ width: `${width}%` }} />
+      </div>
+      <span className="text-[10px] font-medium text-stone-400">{days}j</span>
+    </div>
+  );
+}
+
+function ActionIconButton({
+  title,
+  onClick,
+  children,
+  variant = "ghost",
+  className,
+}: {
+  title: string;
+  onClick: (event: React.MouseEvent<HTMLButtonElement>) => void;
+  children: React.ReactNode;
+  variant?: "ghost" | "destructive-outline";
+  className?: string;
+}) {
+  return (
+    <Button
+      type="button"
+      variant={variant}
+      size="icon"
+      aria-label={title}
+      title={title}
+      onClick={onClick}
+      className={cn("size-8 rounded-lg", className)}
+    >
+      {children}
+    </Button>
+  );
+}
+
+function ReservationTable({
+  reservations,
+  loading,
+  sortBy,
+  onSort,
+  onOpen,
+  onStatusChange,
+  onEdit,
+}: {
+  reservations: Reservation[];
+  loading: boolean;
+  sortBy: SortKey;
+  onSort: (sort: SortKey) => void;
+  onOpen: (r: Reservation) => void;
+  onStatusChange: (r: Reservation, status: string) => void;
+  onEdit: (r: Reservation) => void;
+}) {
+  const requestSort = (key: "vehicle" | "client" | "reference" | "startDate" | "createdAt" | "amount" | "status") => {
+    if (key === "createdAt") onSort(sortBy === "recent" ? "oldest" : "recent");
+    if (key === "startDate") onSort(sortBy === "start_asc" ? "start_desc" : "start_asc");
+    if (key === "amount") onSort(sortBy === "amount_desc" ? "amount_asc" : "amount_desc");
+    if (key === "vehicle") onSort(sortBy === "vehicle_asc" ? "vehicle_desc" : "vehicle_asc");
+    if (key === "client") onSort(sortBy === "client_asc" ? "client_desc" : "client_asc");
+    if (key === "reference") onSort(sortBy === "reference_asc" ? "reference_desc" : "reference_asc");
+    if (key === "status") onSort(sortBy === "status_asc" ? "status_desc" : "status_asc");
+  };
+
+  if (loading) {
+    return (
+      <Card className="hidden overflow-hidden rounded-xl lg:block">
+        <div className="space-y-0 divide-y divide-stone-100">
+          {Array.from({ length: 7 }).map((_, i) => <div key={i} className="h-[74px] animate-pulse bg-white" />)}
+        </div>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="hidden overflow-hidden rounded-xl lg:block">
+      <Table containerClassName="max-h-[calc(100dvh_-_360px)] min-h-[320px] overflow-auto">
+        <TableHeader className="sticky top-0 z-20 bg-white [&_tr]:bg-white [&_tr:hover]:bg-white">
+          <TableRow className="h-11 border-b border-stone-100 hover:bg-white">
+            <SortableHead label="Véhicule" active={sortBy === "vehicle_asc" || sortBy === "vehicle_desc"} direction={sortBy === "vehicle_desc" ? "desc" : "asc"} onClick={() => requestSort("vehicle")} />
+            <SortableHead label="Client" active={sortBy === "client_asc" || sortBy === "client_desc"} direction={sortBy === "client_desc" ? "desc" : "asc"} onClick={() => requestSort("client")} />
+            <SortableHead label="Référence" active={sortBy === "reference_asc" || sortBy === "reference_desc"} direction={sortBy === "reference_desc" ? "desc" : "asc"} onClick={() => requestSort("reference")} />
+            <SortableHead label="Période" active={sortBy === "start_asc" || sortBy === "start_desc"} direction={sortBy === "start_desc" ? "desc" : "asc"} onClick={() => requestSort("startDate")} />
+            <SortableHead label="Créée le" active={sortBy === "recent" || sortBy === "oldest"} direction={sortBy === "oldest" ? "asc" : "desc"} onClick={() => requestSort("createdAt")} />
+            <SortableHead label="Montant" active={sortBy === "amount_desc" || sortBy === "amount_asc"} direction={sortBy === "amount_asc" ? "asc" : "desc"} onClick={() => requestSort("amount")} className="text-right" />
+            <SortableHead label="Statut" active={sortBy === "status_asc" || sortBy === "status_desc"} direction={sortBy === "status_desc" ? "desc" : "asc"} onClick={() => requestSort("status")} />
+            <TableHead className="text-right">Actions</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {reservations.map((r) => {
+            const pending = r.status === "pending";
+            const client = clientName(r);
+            return (
+              <TableRow
+                key={r.id}
+                tabIndex={0}
+                aria-label={`Ouvrir la réservation ${r.reference}`}
+                onClick={() => onOpen(r)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    onOpen(r);
+                  }
+                }}
+                className={cn("h-[76px] cursor-pointer border-b border-stone-100 bg-white outline-none hover:bg-stone-50 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-stone-400", pending && "border-l-4 border-l-[#F59E0B] bg-amber-50 hover:bg-amber-100/70")}
+              >
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+                      <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="max-w-40 truncate text-[13px] font-semibold text-stone-900">{r.vehicle.brand} {r.vehicle.model}</p>
+                      <p className="mt-1 font-mono text-[11px] tracking-wide text-stone-500">{r.vehicle.plate}</p>
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <div className="flex max-w-44 items-center gap-2 text-[13px] font-medium text-stone-700">
+                    <UserRound className="size-4 shrink-0 text-stone-400" />
+                    <span className="truncate">{client}</span>
+                  </div>
+                </TableCell>
+                <TableCell><span className="font-mono text-[11px] font-semibold tracking-wide text-stone-500">{r.reference}</span></TableCell>
+                <TableCell>
+                  <p className="text-xs font-medium text-stone-700">{formatDate(r.startDate)} <span className="text-stone-400">→</span> {formatDate(r.endDate)}</p>
+                  <PeriodTimeline status={r.status} days={reservationDays(r)} />
+                </TableCell>
+                <TableCell>
+                  <p className="whitespace-nowrap text-xs font-medium text-stone-700">{formatDate(r.createdAt)}</p>
+                  <p className="mt-1 whitespace-nowrap text-[10px] text-stone-400">{timeAgoLabel(r.createdAt)}</p>
+                </TableCell>
+                <TableCell className="text-right">
+                  <p className="whitespace-nowrap text-sm font-bold tabular-nums text-stone-900">{formatMAD(r.totalTTC)}</p>
+                  <p className="mt-1 whitespace-nowrap text-[10px] text-stone-400">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+                </TableCell>
+                <TableCell><StatusPill status={r.status} /></TableCell>
+                <TableCell>
+                  <div className="flex items-center justify-end gap-0.5" onClick={(event) => event.stopPropagation()}>
+                    <ActionIconButton title="Voir le détail" onClick={() => onOpen(r)}><Eye className="size-4" /></ActionIconButton>
+                    {pending && <ActionIconButton title="Confirmer" onClick={() => onStatusChange(r, "confirmed")} className="text-emerald-700 hover:bg-emerald-50"><Check className="size-4" /></ActionIconButton>}
+                    {pending && <ActionIconButton title="Refuser" variant="destructive-outline" onClick={() => onStatusChange(r, "cancelled")}><X className="size-4" /></ActionIconButton>}
+                    <ActionIconButton title="Modifier" onClick={() => onEdit(r)}><Pencil className="size-4" /></ActionIconButton>
+                    <ActionIconButton title="Télécharger le contrat PDF" onClick={() => window.open(`/api/reservations/${r.id}/contract`, "_blank", "noopener,noreferrer")}><FileText className="size-4" /></ActionIconButton>
+                  </div>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+      <div className="flex items-center justify-between border-t border-stone-100 px-4 py-3 text-xs text-stone-500">
+        <span>{reservations.length} réservation{reservations.length > 1 ? "s" : ""}</span>
+        <span>Montants exprimés en MAD · TTC</span>
+      </div>
+    </Card>
+  );
+}
+
+function MobileReservationCard({
+  reservation: r,
+  onOpen,
+  onStatusChange,
+}: {
+  reservation: Reservation;
+  onOpen: () => void;
+  onStatusChange: (r: Reservation, status: string) => void;
+}) {
+  const touchX = useRef<number | null>(null);
+  const [swipeOpen, setSwipeOpen] = useState(false);
+  const pending = r.status === "pending";
+  const client = clientName(r);
+
+  const handleSwipeEnd = (x: number) => {
+    if (touchX.current === null) return;
+    const delta = touchX.current - x;
+    if (delta > 50 && pending) setSwipeOpen(true);
+    if (delta < -45) setSwipeOpen(false);
+    touchX.current = null;
+  };
+
+  return (
+    <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="relative overflow-hidden rounded-xl">
+      {pending && (
+        <div className="absolute inset-y-0 right-0 z-0 flex w-28 items-stretch gap-1 p-1">
+          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-rose-600 text-[10px] font-semibold text-white"><X className="size-4" />Refuser</button>
+          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-emerald-600 text-[10px] font-semibold text-white"><Check className="size-4" />OK</button>
+        </div>
+      )}
+      <Card
+        onClick={() => { if (swipeOpen) setSwipeOpen(false); else onOpen(); }}
+        onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
+        onTouchEnd={(event) => handleSwipeEnd(event.changedTouches[0]?.clientX ?? 0)}
+        className={cn("relative z-10 cursor-pointer rounded-xl border border-stone-200/60 bg-white shadow-sm transition-transform duration-200", pending && "border-l-4 border-l-[#F59E0B] bg-amber-50", swipeOpen && pending && "-translate-x-28")}
+      >
+        <CardContent className="p-3.5">
+          <div className="flex gap-3">
+            <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-stone-100">
+              <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="truncate text-[14px] font-bold leading-5 text-stone-900">{r.vehicle.brand} {r.vehicle.model}</p>
+                  <p className="mt-0.5 font-mono text-[10px] tracking-wide text-stone-500">{r.vehicle.plate}</p>
+                </div>
+                <StatusPill status={r.status} className="mt-0.5 px-2 text-[10px]" />
+              </div>
+              <p className="mt-2 flex min-w-0 items-center gap-1.5 truncate text-xs font-medium text-stone-700"><UserRound className="size-3.5 shrink-0 text-stone-400" /><span className="truncate">{client}</span></p>
+              <p className="mt-1 font-mono text-[10px] tracking-wide text-stone-400">{r.reference}</p>
+            </div>
+          </div>
+          <div className="mt-3 flex items-center gap-2 text-xs text-stone-600">
+            <CalendarDays className="size-4 shrink-0 text-stone-400" />
+            <span className="min-w-0 truncate">{formatDate(r.startDate)} <span className="text-stone-400">→</span> {formatDate(r.endDate)}</span>
+            <span className="ml-auto shrink-0 rounded-full bg-stone-100 px-2 py-1 text-[10px] font-semibold text-stone-600">{reservationDays(r)}j</span>
+          </div>
+          <div className="mt-3 flex items-end justify-between gap-3 border-t border-stone-100/80 pt-3">
+            <div className="min-w-0">
+              <p className="truncate text-[10px] text-stone-400">{createdAtLabel(r.createdAt)}</p>
+              <p className="mt-0.5 text-[10px] text-stone-400">{timeAgoLabel(r.createdAt)}</p>
+            </div>
+            <div className="shrink-0 text-right">
+              <p className="text-[10px] font-medium uppercase tracking-wide text-stone-400">Total TTC</p>
+              <p className="text-xl font-extrabold leading-6 tracking-tight tabular-nums text-stone-900">{formatMAD(r.totalTTC)}</p>
+              <p className="text-[10px] text-stone-400">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
+            </div>
+          </div>
+          {pending && (
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-amber-100 pt-3">
+              <Button type="button" variant="destructive-outline" className="h-10 gap-1.5 rounded-lg" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
+              <Button type="button" className="h-10 gap-1.5 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+    </motion.div>
+  );
+}
+
+function CalendarMonthView({
+  reservations,
+  month,
+  onMonthChange,
+  onOpen,
+}: {
+  reservations: Reservation[];
+  month: Date;
+  onMonthChange: (date: Date) => void;
+  onOpen: (r: Reservation) => void;
+}) {
+  const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
+  const weekdayOffset = (monthStart.getDay() + 6) % 7;
+  const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const weekCount = Math.ceil((weekdayOffset + daysInMonth) / 7);
+  const gridStart = addDays(monthStart, -weekdayOffset);
+  const days = Array.from({ length: weekCount * 7 }, (_, i) => addDays(gridStart, i));
+  const weekdays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  const visible = reservations.filter((r) => r.status !== "cancelled" && r.status !== "no_show");
+
+  return (
+    <Card className="hidden overflow-hidden rounded-xl lg:block">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-stone-100 px-5 py-4">
+        <div>
+          <CardTitle className="text-sm font-bold">Calendrier des locations</CardTitle>
+          <p className="mt-1 text-xs text-stone-500">Les périodes sont colorées selon le statut de réservation.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" size="icon" aria-label="Mois précédent" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="size-4" /></Button>
+          <p className="min-w-36 text-center text-sm font-semibold text-stone-800">{titleCase(month.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }))}</p>
+          <Button type="button" variant="outline" size="icon" aria-label="Mois suivant" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4" /></Button>
+        </div>
+      </CardHeader>
+      <div className="grid grid-cols-7 border-b border-stone-100 bg-stone-50/80">
+        {weekdays.map((weekday) => <div key={weekday} className="px-3 py-2.5 text-center text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">{weekday}</div>)}
+      </div>
+      <div>
+        {Array.from({ length: weekCount }, (_, weekIndex) => {
+          const weekDays = days.slice(weekIndex * 7, weekIndex * 7 + 7);
+          const weekStart = weekDays[0];
+          const weekEnd = weekDays[6];
+          const segments = visible
+            .filter((r) => localDate(r.startDate) <= weekEnd && localDate(r.endDate) >= weekStart)
+            .map((r) => {
+              const start = Math.max(0, dateDiffInDays(weekStart, localDate(r.startDate)));
+              const end = Math.min(6, dateDiffInDays(weekStart, localDate(r.endDate)));
+              return { reservation: r, start, end, lane: 0 };
+            })
+            .sort((a, b) => a.start - b.start || b.end - a.end);
+          const laneEnds: number[] = [];
+          for (const segment of segments) {
+            let lane = laneEnds.findIndex((lastEnd) => lastEnd < segment.start);
+            if (lane === -1) lane = laneEnds.length;
+            laneEnds[lane] = segment.end;
+            segment.lane = lane;
+          }
+          return (
+            <div key={`${weekStart.toISOString()}-${weekIndex}`} className="relative border-b border-stone-100 last:border-b-0" style={{ paddingBottom: `${Math.max(segments.length ? laneEnds.length * 29 : 12, 14)}px` }}>
+              <div className="grid grid-cols-7">
+                {weekDays.map((day) => {
+                  const isCurrentMonth = day.getMonth() === month.getMonth();
+                  const today = new Date();
+                  const isToday = day.toDateString() === today.toDateString();
+                  return (
+                    <div key={day.toISOString()} className={cn("h-[48px] border-r border-stone-100 px-2 py-1.5 last:border-r-0", !isCurrentMonth && "bg-stone-50/50")}>
+                      <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-xs font-medium", isToday ? "bg-stone-900 font-bold text-white" : isCurrentMonth ? "text-stone-700" : "text-stone-300")}>{day.getDate()}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <div className="pointer-events-none absolute inset-x-0 top-[49px] grid grid-cols-7 gap-y-1 px-1" style={{ gridAutoRows: "24px" }}>
+                {segments.map((segment) => {
+                  const r = segment.reservation;
+                  const visual = STATUS_VISUALS[r.status] || STATUS_VISUALS.completed;
+                  return (
+                    <button
+                      key={`${r.id}-${weekIndex}`}
+                      type="button"
+                      title={`${r.vehicle.brand} ${r.vehicle.model} · ${r.reference}`}
+                      onClick={() => onOpen(r)}
+                      className={cn("pointer-events-auto mx-0.5 flex min-w-0 items-center overflow-hidden rounded-md border px-2 text-left text-[10px] font-semibold transition-colors", visual.calendar)}
+                      style={{ gridColumn: `${segment.start + 1} / ${segment.end + 2}`, gridRowStart: segment.lane + 1 }}
+                    >
+                      <span className="truncate">{r.vehicle.brand} {r.vehicle.model}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-stone-100 px-5 py-3">
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-stone-600"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
+      </div>
+    </Card>
+  );
+}
+
+function PlanningWeekView({
+  reservations,
+  weekDate,
+  onWeekChange,
+  onOpen,
+}: {
+  reservations: Reservation[];
+  weekDate: Date;
+  onWeekChange: (date: Date) => void;
+  onOpen: (r: Reservation) => void;
+}) {
+  const weekStart = startOfMondayWeek(weekDate);
+  const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
+  const rows = reservations
+    .filter((r) => r.status !== "cancelled" && r.status !== "no_show" && localDate(r.startDate) <= days[6] && localDate(r.endDate) >= days[0])
+    .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
+  const periodLabel = `${formatDate(days[0])} — ${formatDate(days[6])}`;
+
+  return (
+    <Card className="hidden overflow-hidden rounded-xl lg:block">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-stone-100 px-5 py-4">
+        <div>
+          <CardTitle className="text-sm font-bold">Planning de flotte</CardTitle>
+          <p className="mt-1 text-xs text-stone-500">Vue hebdomadaire · chaque ligne représente une réservation.</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button type="button" variant="outline" size="icon" aria-label="Semaine précédente" onClick={() => onWeekChange(addDays(weekStart, -7))}><ChevronLeft className="size-4" /></Button>
+          <p className="min-w-36 text-center text-sm font-semibold text-stone-800">{periodLabel}</p>
+          <Button type="button" variant="outline" size="icon" aria-label="Semaine suivante" onClick={() => onWeekChange(addDays(weekStart, 7))}><ChevronRight className="size-4" /></Button>
+          <Popover>
+            <PopoverTrigger asChild><Button type="button" variant="outline" size="icon" aria-label="Choisir une date"><CalendarDays className="size-4" /></Button></PopoverTrigger>
+            <PopoverContent align="end" className="w-auto border-stone-200/60 bg-white p-2">
+              <Calendar mode="single" selected={weekDate} onSelect={(date) => date && onWeekChange(date)} />
+            </PopoverContent>
+          </Popover>
+        </div>
+      </CardHeader>
+      <div className="overflow-x-auto">
+        <div className="min-w-[1020px]">
+          <div className="grid grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-stone-100 bg-stone-50/80">
+            <div className="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-500">Véhicule · réservation</div>
+            {days.map((day) => <div key={day.toISOString()} className="border-l border-stone-100 px-2 py-2 text-center"><p className="text-[10px] font-semibold uppercase text-stone-500">{day.toLocaleDateString("fr-FR", { weekday: "short" })}</p><p className="mt-0.5 text-xs font-bold text-stone-800">{day.getDate()} {day.toLocaleDateString("fr-FR", { month: "short" })}</p></div>)}
+          </div>
+          {rows.length ? rows.map((r) => {
+            const start = Math.max(0, dateDiffInDays(days[0], localDate(r.startDate)));
+            const end = Math.min(6, dateDiffInDays(days[0], localDate(r.endDate)));
+            const span = Math.max(1, end - start + 1);
+            const startRatio = start / 7;
+            const spanRatio = span / 7;
+            const visual = STATUS_VISUALS[r.status] || STATUS_VISUALS.completed;
+            return (
+              <div key={r.id} className="relative grid min-h-[64px] grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-stone-100 last:border-b-0">
+                <div className="z-[1] flex min-w-0 items-center gap-2.5 bg-white px-3 py-2">
+                  <div className="size-9 shrink-0 overflow-hidden rounded-md bg-stone-100"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /></div>
+                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-stone-800">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-[10px] text-stone-400">{r.reference}</p></div>
+                </div>
+                {days.map((day) => <div key={day.toISOString()} className="border-l border-stone-100 bg-white" />)}
+                <button
+                  type="button"
+                  onClick={() => onOpen(r)}
+                  title={`${r.reference} · ${formatDate(r.startDate)} au ${formatDate(r.endDate)}`}
+                  className={cn("absolute top-1/2 z-[2] flex h-8 -translate-y-1/2 items-center gap-2 overflow-hidden rounded-lg border px-2.5 text-left text-[11px] font-semibold shadow-sm", visual.calendar)}
+                  style={{
+                    left: `calc(${(startRatio * 100).toFixed(4)}% + ${(220 * (1 - startRatio)).toFixed(2)}px)`,
+                    width: `calc(${(spanRatio * 100).toFixed(4)}% - ${(220 * spanRatio + 8).toFixed(2)}px)`,
+                  }}
+                >
+                  <span className={cn("size-1.5 shrink-0 rounded-full", visual.dot)} />
+                  <span className="truncate">{r.vehicle.brand} {r.vehicle.model} · {clientName(r)}</span>
+                </button>
+              </div>
+            );
+          }) : (
+            <div className="px-5 py-14 text-center text-sm text-stone-500">Aucune location planifiée sur cette semaine.</div>
+          )}
+        </div>
+      </div>
+      <div className="flex items-center gap-5 border-t border-stone-100 px-5 py-3">
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-stone-600"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
+      </div>
+    </Card>
+  );
+}
+
+function ReservationEmptyState({ onReset }: { onReset: () => void }) {
+  return (
+    <Card className="rounded-xl border-dashed border-stone-300 bg-white py-12 text-center shadow-sm">
+      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-stone-100 text-stone-500"><Search className="size-5" /></div>
+      <h3 className="mt-4 text-sm font-bold text-stone-900">Aucune réservation trouvée</h3>
+      <p className="mx-auto mt-1 max-w-sm text-sm text-stone-500">Modifiez vos filtres ou votre recherche pour afficher les réservations correspondantes.</p>
+      <Button type="button" variant="outline" className="mt-5" onClick={onReset}>Effacer les filtres</Button>
+    </Card>
+  );
+}
+
+export function ReservationsView({
+  initialSearch,
+  createForVehicle,
+  onCreateForVehicleHandled,
+  createFormIntent,
+  onCreateFormIntentHandled,
+}: {
+  initialSearch?: { query: string; nonce: number };
+  createForVehicle?: { vehicleId: string; nonce: number } | null;
+  onCreateForVehicleHandled?: () => void;
+  /**
+   * Ouverture directe du formulaire de création, demandée depuis n'importe
+   * quelle section (bouton « + » de la barre de navigation mobile). Appliquée
+   * une seule fois par `nonce`, comme `createForVehicle`.
+   */
+  createFormIntent?: { nonce: number } | null;
+  onCreateFormIntentHandled?: () => void;
+} = {}) {
+  const [allReservations, setAllReservations] = useState<Reservation[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortKey>("recent");
-  // Pré-rempli par la recherche globale de l'en-tête (référence choisie).
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [selected, setSelected] = useState<Reservation | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Reservation | null>(null);
+  const [formVehicleId, setFormVehicleId] = useState("");
+  const intentHandledRef = useRef<number | null>(null);
+  const createFormHandledRef = useRef<number | null>(null);
+  const [viewMode, setViewMode] = useState<ViewMode>("list");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [planningWeek, setPlanningWeek] = useState(() => new Date());
 
   const loadData = useCallback(async () => {
     setLoading(true);
-    const params = new URLSearchParams();
-    if (statusFilter !== "all") params.set("status", statusFilter);
-    params.set("sort", sortBy);
-
     try {
-      const [resRes, vehRes, cliRes] = await Promise.all([
-        fetch(`/api/reservations?${params.toString()}`),
+      const [reservationsResponse, vehiclesResponse, clientsResponse] = await Promise.all([
+        fetch("/api/reservations?sort=recent"),
         fetch("/api/vehicles"),
         fetch("/api/clients"),
       ]);
-      if (resRes.ok) {
-        let data: Reservation[] = await resRes.json();
-        if (search) {
-          const s = search.toLowerCase();
-          data = data.filter(r =>
-            r.reference.toLowerCase().includes(s) ||
-            r.vehicle.plate.toLowerCase().includes(s) ||
-            r.vehicle.brand.toLowerCase().includes(s) ||
-            r.vehicle.model.toLowerCase().includes(s) ||
-            r.client.firstName.toLowerCase().includes(s) ||
-            r.client.lastName.toLowerCase().includes(s) ||
-            r.client.companyName?.toLowerCase().includes(s)
-          );
-        }
-        // Tri appliqué aussi côté client : l'ordre reste correct même si
-        // la réponse provient d'un cache ou d'une API plus ancienne.
-        setReservations(sortReservations(data, sortBy));
+      if (reservationsResponse.ok) {
+        const data = await reservationsResponse.json();
+        setAllReservations(Array.isArray(data) ? data as Reservation[] : []);
       }
-      if (vehRes.ok) setVehicles(await vehRes.json());
-      if (cliRes.ok) setClients(await cliRes.json());
+      if (vehiclesResponse.ok) {
+        const data = await vehiclesResponse.json();
+        setVehicles(Array.isArray(data) ? data : []);
+      }
+      if (clientsResponse.ok) {
+        const data = await clientsResponse.json();
+        setClients(Array.isArray(data) ? data : []);
+      }
+    } catch {
+      // Les vues restent utilisables si une source secondaire est indisponible.
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, search, sortBy]);
+  }, []);
 
   useEffect(() => {
-    const t = setTimeout(loadData, 200);
-    return () => clearTimeout(t);
+    const timer = window.setTimeout(() => { void loadData(); }, 120);
+    return () => window.clearTimeout(timer);
   }, [loadData]);
+
+  useEffect(() => {
+    if (!createForVehicle || intentHandledRef.current === createForVehicle.nonce) return;
+    intentHandledRef.current = createForVehicle.nonce;
+    setEditing(null);
+    setFormVehicleId(createForVehicle.vehicleId);
+    setShowForm(true);
+    onCreateForVehicleHandled?.();
+  }, [createForVehicle, onCreateForVehicleHandled]);
+
+  // Demande d'ouverture du formulaire vide (bouton « + » mobile) : même
+  // chemin que le bouton desktop « Nouvelle réservation » → `openForm()`.
+  useEffect(() => {
+    if (!createFormIntent || createFormHandledRef.current === createFormIntent.nonce) return;
+    createFormHandledRef.current = createFormIntent.nonce;
+    setEditing(null);
+    setFormVehicleId("");
+    setShowForm(true);
+    onCreateFormIntentHandled?.();
+  }, [createFormIntent, onCreateFormIntentHandled]);
+
+  const reservations = useMemo(() => {
+    const normalizedSearch = search.trim().toLocaleLowerCase("fr-FR");
+    const filtered = allReservations.filter((r) => {
+      const matchesStatus = statusFilter === "all" || r.status === statusFilter;
+      if (!matchesStatus) return false;
+      if (!normalizedSearch) return true;
+      return [
+        r.reference,
+        r.vehicle.plate,
+        r.vehicle.brand,
+        r.vehicle.model,
+        r.client.firstName,
+        r.client.lastName,
+        r.client.companyName,
+      ].some((value) => value?.toLocaleLowerCase("fr-FR").includes(normalizedSearch));
+    });
+    return sortReservations(filtered, sortBy);
+  }, [allReservations, search, sortBy, statusFilter]);
+
+  const statusCounts = useMemo(() => {
+    const counts: Record<(typeof KPI_STATUS_KEYS)[number], number> = { pending: 0, confirmed: 0, active: 0, completed: 0 };
+    allReservations.forEach((r) => {
+      if (KPI_STATUS_KEYS.includes(r.status as (typeof KPI_STATUS_KEYS)[number])) counts[r.status as (typeof KPI_STATUS_KEYS)[number]] += 1;
+    });
+    return counts;
+  }, [allReservations]);
+  const pendingCount = statusCounts.pending;
+  const newCount = allReservations.filter((r) => isFreshReservation(r.createdAt)).length;
+  const totalRevenue = allReservations.reduce((sum, r) => sum + (r.status === "cancelled" ? 0 : Number(r.totalTTC) || 0), 0);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Supprimer cette réservation ?")) return;
-    const res = await fetch(`/api/reservations/${id}`, { method: "DELETE" });
-    if (res.ok) {
+    const response = await fetch(`/api/reservations/${id}`, { method: "DELETE" });
+    if (response.ok) {
       toast.success("Réservation supprimée");
       setSelected(null);
-      loadData();
+      await loadData();
       emitCountersRefresh();
     } else {
-      const err = await res.json().catch(() => ({}));
-      toast.error(err.error || `Suppression refusée (HTTP ${res.status})`);
+      const error = await response.json().catch(() => ({}));
+      toast.error(error.error || `Suppression refusée (HTTP ${response.status})`);
     }
   };
 
   const handleStatusChange = async (r: Reservation, newStatus: string) => {
-    const res = await fetch(`/api/reservations/${r.id}`, {
+    if (newStatus === "cancelled" && r.status === "pending" && !confirm("Refuser cette demande de réservation ?")) return;
+    const response = await fetch(`/api/reservations/${r.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
     });
-    if (res.ok) {
-      toast.success("Statut mis à jour");
-      const updated = await res.json();
-      setSelected(updated);
-      loadData();
-      // Confirmation / retour enregistrés : les compteurs baissent tout de suite.
+    if (response.ok) {
+      toast.success(newStatus === "confirmed" ? "Réservation confirmée" : newStatus === "cancelled" ? "Réservation refusée" : "Statut mis à jour");
+      const updated = await response.json();
+      setSelected((current) => current?.id === r.id ? updated : current);
+      await loadData();
       emitCountersRefresh();
     } else {
-      const err = await res.json();
-      toast.error(err.error || "Erreur");
+      const error = await response.json().catch(() => ({}));
+      toast.error(error.error || "Erreur lors de la mise à jour");
     }
   };
 
-  // Réservations enregistrées dans les dernières 48 h — mises en avant.
-  const newCount = reservations.filter((r) => isFreshReservation(r.createdAt)).length;
+  const clearFilters = () => {
+    setSearch("");
+    setStatusFilter("all");
+    setSortBy("recent");
+  };
+
+  const openForm = (reservation: Reservation | null = null, vehicleId = "") => {
+    setEditing(reservation);
+    setFormVehicleId(vehicleId || reservation?.vehicleId || "");
+    setShowForm(true);
+  };
+
+  const headerSubtitle = `${allReservations.length} réservation${allReservations.length === 1 ? "" : "s"} · ${newCount} nouvelle${newCount === 1 ? "" : "s"} (48h) · Triées par ${SORT_OPTIONS[sortBy].hint}`;
+  const headerActions = <Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] lg:inline-flex">
+    <Plus className="size-4" /> Nouvelle réservation
+  </Button>;
 
   return (
-    <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Réservations</h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{reservations.length} réservations</span>
-            {newCount > 0 && (
-              <>
-                {" · "}
-                <span className="h-subtitle-data">
-                  {newCount} nouvelle{newCount > 1 ? "s" : ""} (48 h)
-                </span>
-              </>
-            )}
-            {" · "}Triées par {SORT_OPTIONS[sortBy].hint}
-          </p>
+    <PageShell
+      // Les puces restent collantes sous la barre mobile, désormais dans main.
+      className="reservations-ui -m-3 min-h-full bg-[#F9F8F6] p-3 pb-8 text-stone-900 lg:pb-3 max-lg:[&>div.sticky]:top-[calc(3.5rem+env(safe-area-inset-top,0px))]"
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader
+            variant="page"
+            title="Réservations"
+            subtitle={headerSubtitle}
+            // Compense uniquement le gap-3 de PageShell (AppHeader attend gap-4).
+            className="max-lg:mt-1"
+          />
         </div>
-        <Button
-          onClick={() => { setEditing(null); setShowForm(true); }}
-          className="gap-2"
-          variant="brand"
-        >
-          <AppIcon name="add" size="sm" /> Nouvelle réservation
-        </Button>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Réservations" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
+    >
+
+      {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
+      <div className="sticky top-0 z-30 -mx-3 space-y-3 border-b border-stone-200/60 bg-[#F9F8F6]/95 px-3 pb-3 pt-2 backdrop-blur lg:hidden">
+        {pendingCount > 0 && (
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5 text-amber-950 shadow-sm">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <span className="relative flex size-2.5 shrink-0"><span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-500 opacity-50" /><span className="relative inline-flex size-2.5 rounded-full bg-[#F59E0B]" /></span>
+              <p className="truncate text-xs font-semibold">{pendingCount} réservation{pendingCount > 1 ? "s" : ""} en attente nécessitent votre attention</p>
+            </div>
+            <Button type="button" size="sm" className="h-8 shrink-0 rounded-lg bg-amber-500 px-3 text-xs font-bold text-amber-950 hover:bg-amber-400" onClick={() => setStatusFilter("pending")}>Traiter</Button>
+          </div>
+        )}
+        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtres par statut">
+          {KPI_STATUS_KEYS.map((status) => (
+            <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />
+          ))}
+        </div>
       </div>
 
-      {/* Bandeau statuts — vue d'ensemble rapide, cliquable pour filtrer */}
-      {!loading && reservations.length > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {Object.entries(RESERVATION_STATUS).map(([k, v]) => {
-            const count = reservations.filter((r) => r.status === k).length;
-            if (count === 0 && statusFilter !== k) return null;
-            const active = statusFilter === k;
-            return (
-              <button
-                key={k}
-                onClick={() => setStatusFilter(active ? "all" : k)}
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 text-xs font-medium transition-colors sm:min-h-0 sm:py-1.5",
-                  active ? "border-foreground/20 bg-foreground text-background" : "border-border bg-card hover:bg-surface-hover dark:hover:bg-muted/60"
-                )}
-              >
-                {v.label}
-                <span className={cn("font-semibold", active ? "text-background/80" : "text-muted-foreground")}>{count}</span>
-              </button>
-            );
-          })}
+      <div className="hidden items-center justify-between gap-3 lg:flex lg:flex-wrap xl:flex-nowrap">
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
+          {KPI_STATUS_KEYS.map((status) => (
+            <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />
+          ))}
         </div>
-      )}
-
-      {/* Filtres */}
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
-          <div className="relative flex-1">
-            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
-            <Input
-              placeholder="Rechercher (référence, véhicule, client)..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="ps-9"
-            />
-          </div>
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full md:w-52">
-              <SelectValue placeholder="Statut" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">Tous les statuts</SelectItem>
-              {Object.entries(RESERVATION_STATUS).map(([k, v]) => (
-                <SelectItem key={k} value={k}>{v.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {/* Ordre d'affichage — « Nouvelles d'abord » par défaut */}
-          <Select value={sortBy} onValueChange={(v) => setSortBy(v as SortKey)}>
-            <SelectTrigger className="w-full md:w-56">
-              <AppIcon name="sort" tone="neutral" size="sm" className="mr-1.5 shrink-0" />
-              <SelectValue placeholder="Trier" />
-            </SelectTrigger>
-            <SelectContent>
-              {Object.entries(SORT_OPTIONS).map(([k, v]) => (
-                <SelectItem key={k} value={k}>{v.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+        <div className="ms-auto flex shrink-0 items-center gap-3 rounded-xl border border-stone-200/60 bg-white px-4 py-2.5 shadow-sm">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700"><Wallet className="size-[18px]" /></span>
+          <div><p className="text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400">Total CA</p><p className="text-sm font-extrabold tabular-nums text-stone-900">{formatMAD(totalRevenue)}</p></div>
         </div>
-      </Card>
+      </div>
 
-      {/* Liste */}
+      {/* Outils de recherche / affichage. */}
+      <div className="hidden items-center gap-3 rounded-xl border border-stone-200/60 bg-white p-2 shadow-sm lg:flex lg:flex-wrap xl:flex-nowrap">
+        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
+          <TabsList className="h-10 rounded-lg bg-stone-100 p-1">
+            <TabsTrigger value="list" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm"><List className="size-3.5" />Liste</TabsTrigger>
+            <TabsTrigger value="calendar" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
+            <TabsTrigger value="planning" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-white data-[state=active]:shadow-sm"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="relative min-w-[9rem] flex-1">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-stone-50 pl-9 shadow-none placeholder:text-stone-400 focus-visible:ring-1 focus-visible:ring-stone-300" />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="h-10 w-40 shrink-0 border-stone-200/60 bg-white text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Tous les statuts</SelectItem>
+            {Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
+          <SelectTrigger className="h-10 w-48 shrink-0 border-stone-200/60 bg-white text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="mr-1 size-3.5 text-stone-400" /><span className="text-stone-500">Trier :</span><SelectValue /></SelectTrigger>
+          <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>Trier : {value.label}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>
+
+      <div className="flex gap-2 lg:hidden">
+        <div className="relative min-w-0 flex-1">
+          <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-stone-400" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher une réservation…" className="h-11 rounded-xl border-stone-200/60 bg-white pl-9 shadow-sm placeholder:text-stone-400" />
+        </div>
+        <Button type="button" variant="outline" size="icon" aria-label="Ouvrir les filtres" onClick={() => setFiltersOpen(true)} className="size-11 shrink-0 rounded-xl border-stone-200/60 bg-white shadow-sm"><SlidersHorizontal className="size-4" /><span className="sr-only">Filtres</span></Button>
+      </div>
+
+      <div className="grid grid-cols-4 gap-1 rounded-xl bg-stone-100 p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
+        {SEGMENTS.map((segment) => (
+          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(statusFilter === segment.key ? "all" : segment.key)} className={cn("min-h-10 rounded-lg px-1 text-[10px] font-semibold transition-colors sm:text-xs", statusFilter === segment.key ? "bg-white text-stone-900 shadow-sm" : "text-stone-500 hover:text-stone-800")}>{segment.label}</button>
+        ))}
+      </div>
+
       {loading ? (
-        <div className="space-y-3">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-muted/40" />
-          ))}
-        </div>
+        <>
+          <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+          <div className="space-y-3 lg:hidden">{Array.from({ length: 4 }).map((_, i) => <Card key={i} className="h-44 animate-pulse rounded-xl bg-white" />)}</div>
+        </>
       ) : reservations.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="reservation" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucune réservation</p>
-          <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle réservation pour commencer</p>
-        </Card>
+        <ReservationEmptyState onReset={clearFilters} />
       ) : (
-        <div className="space-y-3">
-          {reservations.map((r) => (
-            <ReservationRow key={r.id} reservation={r} onClick={() => setSelected(r)} />
-          ))}
-        </div>
+        <>
+          {viewMode === "list" && (
+            <>
+              <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+              <div className="space-y-3 lg:hidden">
+                {[
+                  { key: "pending", label: "EN ATTENTE", rows: reservations.filter((r) => r.status === "pending") },
+                  { key: "active", label: "EN COURS AUJOURD'HUI", rows: reservations.filter((r) => r.status === "active") },
+                  { key: "confirmed", label: "À VENIR", rows: reservations.filter((r) => r.status === "confirmed") },
+                  { key: "history", label: "HISTORIQUE", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
+                ].filter((group) => group.rows.length > 0).map((group) => (
+                  <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
+                    <div className="mb-2 flex items-center justify-between px-0.5">
+                      <h2 id={`reservation-group-${group.key}`} className="text-[10px] font-extrabold tracking-[0.14em] text-stone-500">{group.label}</h2>
+                      <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold tabular-nums text-stone-500">{group.rows.length}</span>
+                    </div>
+                    <div className="space-y-3">
+                      {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
+                    </div>
+                  </section>
+                ))}
+              </div>
+            </>
+          )}
+          {viewMode === "calendar" && <CalendarMonthView reservations={reservations} month={calendarMonth} onMonthChange={setCalendarMonth} onOpen={setSelected} />}
+          {viewMode === "planning" && <PlanningWeekView reservations={reservations} weekDate={planningWeek} onWeekChange={setPlanningWeek} onOpen={setSelected} />}
+        </>
       )}
 
-      {/* Modales */}
+      <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
+        <SheetContent side="bottom" className="max-h-[88vh] rounded-t-2xl border-t border-stone-200/60 bg-white p-0">
+          <SheetHeader className="border-b border-stone-100 px-5 py-4 text-left">
+            <SheetTitle className="text-sm font-bold text-stone-900">Filtres des réservations</SheetTitle>
+            <SheetDescription className="text-xs text-stone-500">Affinez la liste par statut et par ordre d'affichage.</SheetDescription>
+          </SheetHeader>
+          <div className="space-y-4 overflow-y-auto px-4 py-4">
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold text-stone-700">Statut</Label>
+              <Select value={statusFilter} onValueChange={setStatusFilter}>
+                <SelectTrigger className="h-11 w-full border-stone-200/60 bg-white"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+                <SelectContent><SelectItem value="all">Tous les statuts</SelectItem>{Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs font-semibold text-stone-700">Trier par</Label>
+              <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
+                <SelectTrigger className="h-11 w-full border-stone-200/60 bg-white"><SelectValue /></SelectTrigger>
+                <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
+              </Select>
+            </div>
+          </div>
+          <SheetFooter className="border-t border-stone-100 bg-white px-5 py-4">
+            <div className="grid grid-cols-2 gap-2">
+              <Button type="button" variant="outline" className="h-11" onClick={clearFilters}>Effacer</Button>
+              <Button type="button" className="h-11 bg-stone-900 text-white hover:bg-stone-800" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
+            </div>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+
       {showForm && (
         <ReservationFormDialog
           reservation={editing}
+          initialVehicleId={formVehicleId}
           vehicles={vehicles}
           clients={clients}
           onClose={() => setShowForm(false)}
-          onSaved={() => { setShowForm(false); loadData(); emitCountersRefresh(); }}
+          onSaved={() => { setShowForm(false); void loadData(); emitCountersRefresh(); }}
         />
       )}
 
       {selected && (
         <ReservationDetailDialog
+          key={`${selected.id}-${selected.updatedAt || selected.createdAt}`}
           reservation={selected}
           onClose={() => setSelected(null)}
           onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
           onDelete={() => handleDelete(selected.id)}
-          onStatusChange={(s) => handleStatusChange(selected, s)}
+          onStatusChange={(status) => handleStatusChange(selected, status)}
           onUpdated={() => {
-            // Recharger la réservation sélectionnée pour refléter les changements
-            (async () => {
-              const res = await fetch(`/api/reservations/${selected.id}`);
-              if (res.ok) setSelected(await res.json());
+            void (async () => {
+              const response = await fetch(`/api/reservations/${selected.id}`);
+              if (response.ok) setSelected(await response.json());
             })();
-            loadData();
+            void loadData();
           }}
         />
       )}
-    </div>
+
+      {/* Le bouton flottant mobile « Nouvelle réservation » a été retiré :
+          sur mobile, la création passe par le menu de choix du « + » de la
+          barre de navigation inférieure (cf. src/app/page.tsx). Le bouton
+          desktop de l'en-tête (`hidden lg:inline-flex`) est inchangé. */}
+    </PageShell>
   );
 }
 
-function ReservationRow({ reservation: r, onClick }: { reservation: Reservation; onClick: () => void }) {
-  const isNew = isFreshReservation(r.createdAt);
+function ReservationStatusTimeline({ status }: { status: string }) {
+  const steps = [
+    { key: "pending", label: "En attente" },
+    { key: "confirmed", label: "Confirmée" },
+    { key: "active", label: "En cours" },
+    { key: "completed", label: "Terminée" },
+  ];
+  const currentIndex = steps.findIndex((step) => step.key === status);
+  const cancelled = status === "cancelled" || status === "no_show";
+
+  if (cancelled) {
+    return <div className="flex items-center gap-2 rounded-xl border border-stone-200/60 bg-stone-50 px-4 py-3 text-xs font-semibold text-stone-600"><CircleX className="size-4 text-stone-400" />Réservation {STATUS_VISUALS[status]?.label.toLocaleLowerCase("fr-FR") || "clôturée"}</div>;
+  }
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 5 }}
-      animate={{ opacity: 1, y: 0 }}
-    >
-      <Card
-        className={cn(
-          "cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40",
-          // Nouvelle réservation : liseré ambre secondaire, jamais un statut de marque.
-          isNew && "border-s-[3px] border-s-amber dark:border-s-info"
-        )}
-        onClick={onClick}
-      >
-        <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
-          {/* Miniature du véhicule — photo réelle, sinon tuile teintée
-              avec icône voiture (jamais d'initiales sur aplat sombre). */}
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted sm:h-16 sm:w-16">
-            <VehicleImage
-              vehicle={r.vehicle}
-              alt={`${r.vehicle.brand} ${r.vehicle.model}`}
-              className="h-full w-full object-cover"
-            />
-          </div>
-
-          {/* Infos — QUI / QUOI / QUAND, chacun à son niveau */}
-          <div className="min-w-0 flex-1">
-            {/* N2 — le véhicule est la donnée principale ; N5 — statut.
-                Règle « 2 badges max » : statut principal en badge, les
-                autres indicateurs (nouveau, paiement, signature) en icônes. */}
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
-              <span className="plate-chip">{r.vehicle.plate}</span>
-              <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
-              {isNew && (
-                <IndicatorIcon name="new" label="Nouvelle réservation (48 h)" tone="warning" />
-              )}
-              <IndicatorIcon
-                name={r.paymentStatus === "paid" ? "wallet" : r.paymentStatus === "partial" ? "clock" : "error"}
-                label={`Paiement : ${PAYMENT_STATUS[r.paymentStatus as keyof typeof PAYMENT_STATUS]?.label ?? r.paymentStatus}`}
-                tone={r.paymentStatus === "paid" ? "success" : r.paymentStatus === "partial" ? "warning" : "danger"}
-              />
-              {/* signedAt (date) est présent dans la liste, clientSignature
-                  (base64 ~22 Ko) est omise globalement — cf. lib/db.ts.
-                  La sign route pose signedAt ⇔ clientSignature ensemble. */}
-              {r.signedAt ? (
-                <IndicatorIcon name="success" label="Contrat signé" tone="success" />
-              ) : (
-                <IndicatorIcon name="signature" label="Signature attendue" tone="warning" />
-              )}
-            </div>
-            {/* N3 — le client, donnée principale secondaire */}
-            <p className="h-data-2 mt-1 flex items-center gap-1.5 truncate">
-              <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />
-              <span className="truncate">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</span>
-            </p>
-            {/* N4/N6 — référence, période, durée */}
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="h-ref">{r.reference}</span>
-              <span className="h-meta tabular-nums">Du {formatDate(r.startDate)} au {formatDate(r.endDate)} · {r.days} j</span>
-            </p>
-            {/* N4 — date d'enregistrement : c'est elle qui distingue une
-                réservation nouvellement arrivée d'une réservation ancienne. */}
-            <p className="mt-1 flex flex-wrap items-center gap-x-2">
-              <span className={cn("h-meta tabular-nums", isNew && "font-semibold text-amber-text dark:text-info")}>
-                {createdAtLabel(r.createdAt)}
+    <div className="rounded-xl border border-stone-200/60 bg-white px-4 py-4">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-xs font-bold text-stone-800">Suivi de la réservation</p>
+        <span className="text-[10px] font-medium text-stone-400">Étape {Math.max(1, currentIndex + 1)} sur 4</span>
+      </div>
+      <div className="grid grid-cols-4 gap-1">
+        {steps.map((step, index) => {
+          const done = index < currentIndex || status === "completed";
+          const current = index === currentIndex;
+          return (
+            <div key={step.key} className="relative flex min-w-0 flex-col items-center gap-2 text-center">
+              {index < steps.length - 1 && <span className={cn("absolute left-1/2 top-3 h-0.5 w-full", index < currentIndex ? "bg-emerald-400" : "bg-stone-100")} />}
+              <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-white", done ? "border-emerald-500 bg-emerald-500 text-white" : current ? "border-amber-500 text-amber-700" : "border-stone-200/60 text-stone-300")}>
+                {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-amber-500" : "bg-stone-200")} />}
               </span>
-              <span className="h-ref">{timeAgoLabel(r.createdAt)}</span>
-            </p>
-          </div>
-
-          {/* Montant — donnée financière principale, visible aussi sur mobile,
-              HT / TVA en petit gris. */}
-          <div className="flex shrink-0 flex-col items-end gap-1">
-            <p className="h-amount-md sm:h-amount-lg sm:text-right">{formatMAD(r.totalTTC)}</p>
-            <p className="h-ref hidden sm:block">HT {formatMAD(r.subtotalHT)} + TVA {formatMAD(r.tvaAmount)}</p>
-            {/* Contrat PDF quick access */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="h-9 w-9 text-muted-foreground hover:text-brand"
-              onClick={(e) => {
-                e.stopPropagation();
-                window.open(`/api/reservations/${r.id}/contract`, "_blank");
-              }}
-              title="Télécharger le contrat PDF"
-              aria-label="Télécharger le contrat PDF"
-            >
-              <AppIcon name="document" size="sm" />
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    </motion.div>
+              <span className={cn("max-w-full truncate text-[9px] font-semibold sm:text-[10px]", current ? "text-stone-900" : done ? "text-emerald-700" : "text-stone-400")}>{step.label}</span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -500,55 +1277,58 @@ function ReservationDetailDialog({
   };
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
-        <DialogHeader>
-          <div className="flex items-start justify-between">
-            <div>
-              <DialogTitle className="text-xl">{r.vehicle.brand} {r.vehicle.model}</DialogTitle>
-              <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
-                <span className="h-ref">{r.reference}</span>
-                <span className="text-n400 hidden sm:inline">·</span>
-                <span className="h-meta tabular-nums">{createdAtLabel(r.createdAt)}</span>
-                <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
-                <PaymentStatusBadge status={r.paymentStatus as keyof typeof PAYMENT_STATUS} />
-                <PaymentMethodBadge method={r.paymentMethod as keyof typeof PAYMENT_METHOD} />
-              </DialogDescription>
+    <Sheet open onOpenChange={(open) => !open && onClose()}>
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-l border-stone-200/60 bg-white p-0 scrollbar-thin sm:max-w-[620px]">
+        <SheetHeader className="border-b border-stone-100 px-5 py-4 pr-14 text-left">
+          <div className="flex min-w-0 items-start justify-between gap-3">
+            <div className="min-w-0">
+              <SheetTitle className="truncate text-xl font-bold text-stone-950">Réservation</SheetTitle>
+              <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-stone-500">
+                <span className="font-mono font-semibold text-stone-700">{r.reference}</span>
+                <span aria-hidden="true">·</span>
+                <span>{createdAtLabel(r.createdAt)}</span>
+              </SheetDescription>
+            </div>
+            <StatusPill status={r.status} />
+          </div>
+        </SheetHeader>
+
+        <div className="space-y-4 px-5 py-5">
+          <div className="overflow-hidden rounded-xl border border-stone-200/60 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]">
+            <div className="relative h-48 overflow-hidden bg-gradient-to-br from-stone-100 to-stone-200 sm:h-56">
+              <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-stone-400" />} />
+              <div className="absolute inset-0 bg-gradient-to-t from-stone-950/75 via-stone-950/5 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
+                <div className="min-w-0">
+                  <p className="truncate text-xl font-bold tracking-tight">{r.vehicle.brand} {r.vehicle.model}</p>
+                  <p className="mt-1 font-mono text-xs tracking-[0.12em] text-white/80">{r.vehicle.plate}</p>
+                </div>
+                <span className="shrink-0 rounded-md border border-white/30 bg-white/15 px-2 py-1 text-xs font-semibold backdrop-blur">{r.vehicle.year}</span>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
+              <span className="text-xs font-medium text-stone-500">{r.vehicle.category.name} · {fuelLabel(r.vehicle.fuelType)}</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-stone-600"><CarFront className="size-3.5" /> {formatNumber(r.vehicle.mileage)} km</span>
             </div>
           </div>
-        </DialogHeader>
 
-        {/* Client + Véhicule */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Card className="p-4">
-            <div className="h-eyebrow flex items-center gap-1.5">
-              <AppIcon name="vehicle" size="sm" /> Véhicule
-            </div>
-            <div className="mt-2 flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-muted">
-                <VehicleImage
-                  vehicle={r.vehicle}
-                  alt={`${r.vehicle.brand} ${r.vehicle.model}`}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-              <div>
-                <p className="h-data-1">{r.vehicle.brand} {r.vehicle.model}</p>
-                <p className="h-meta mt-0.5"><span className="plate-chip mr-1.5">{r.vehicle.plate}</span>{r.vehicle.category.name}</p>
-              </div>
-            </div>
-          </Card>
-          <Card className="p-4">
-            <div className="h-eyebrow flex items-center gap-1.5">
-              <AppIcon name="client" size="sm" /> Client
-            </div>
-            <div className="mt-2">
-              <p className="h-data-1">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
-              <p className="h-meta mt-0.5 tabular-nums">{r.client.phone}</p>
-              {r.client.cin && <p className="h-ref mt-0.5">CIN : {r.client.cin}</p>}
-            </div>
-          </Card>
-        </div>
+          <ReservationStatusTimeline status={r.status} />
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <Card className="rounded-xl border-stone-200/60 p-4 shadow-none">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400"><UserRound className="size-3.5" /> Client</div>
+              <p className="mt-2 truncate text-sm font-bold text-stone-900">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
+              <a href={`tel:${r.client.phone}`} className="mt-1.5 flex items-center gap-1.5 text-xs text-stone-600 hover:text-stone-900"><Phone className="size-3.5" />{r.client.phone}</a>
+              {r.client.email && <a href={`mailto:${r.client.email}`} className="mt-1 flex items-center gap-1.5 truncate text-xs text-stone-500 hover:text-stone-800"><Mail className="size-3.5 shrink-0" /><span className="truncate">{r.client.email}</span></a>}
+              {r.client.cin && <p className="mt-1.5 font-mono text-[10px] text-stone-400">CIN · {r.client.cin}</p>}
+            </Card>
+            <Card className="rounded-xl border-stone-200/60 p-4 shadow-none">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.12em] text-stone-400"><CalendarDays className="size-3.5" /> Période de location</div>
+              <p className="mt-2 text-sm font-bold text-stone-900">{formatDate(r.startDate)} → {formatDate(r.endDate)}</p>
+              <p className="mt-1 text-xs text-stone-500">{formatDateTime(r.startDate)} au {formatDateTime(r.endDate)}</p>
+              <span className="mt-2 inline-flex rounded-full bg-stone-100 px-2 py-1 text-[10px] font-semibold text-stone-600">{reservationDays(r)} jours</span>
+            </Card>
+          </div>
 
         {/* Période */}
         <Card className="p-4">
@@ -557,12 +1337,12 @@ function ReservationDetailDialog({
               <p className="h-eyebrow">Départ</p>
               <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.startDate)}</p>
             </div>
-            <div className="flex-1 mx-4 h-px bg-border" />
+            <div className="flex-1 mx-4" />
             <div className="text-center">
               <p className="h-amount-xl tabular-nums">{r.days}</p>
               <p className="h-eyebrow mt-0.5">jours</p>
             </div>
-            <div className="flex-1 mx-4 h-px bg-border" />
+            <div className="flex-1 mx-4" />
             <div className="text-right">
               <p className="h-eyebrow">Retour</p>
               <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.endDate)}</p>
@@ -571,7 +1351,7 @@ function ReservationDetailDialog({
         </Card>
 
         {/* Pricing */}
-        <Card className="bg-gradient-primary-soft dark:bg-accent/30">
+        <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Tarif journalier HT</span>
@@ -587,7 +1367,7 @@ function ReservationDetailDialog({
               </span>
               <span className="h-amount-sm tabular-nums">{formatMAD(r.tvaAmount)}</span>
             </div>
-            <div className="border-t border-border pt-2.5 flex items-baseline justify-between gap-3">
+            <div className="pt-2.5 flex items-baseline justify-between gap-3">
               <span className="h-eyebrow">Total TTC</span>
               <span className="h-amount-xl">{formatMAD(r.totalTTC)}</span>
             </div>
@@ -610,7 +1390,7 @@ function ReservationDetailDialog({
             {r.options && (() => {
               const opts = parseBookingOptions(r.options);
               return (
-                <div className="rounded-lg border border-border p-3">
+                <div className="rounded-lg p-3 bg-surface-card">
                   <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     <AppIcon name="document" size="sm" /> Options
                   </p>
@@ -634,7 +1414,7 @@ function ReservationDetailDialog({
 
                   {/* Lieux transmis par le site public (encodés dans options) */}
                   {(opts.pickupLocation || opts.dropoffLocation) && (
-                    <div className="mt-2 space-y-0.5 border-t border-border pt-2 text-sm">
+                    <div className="mt-2 space-y-0.5 pt-2 text-sm">
                       {opts.pickupLocation && (
                         <p><span className="text-muted-foreground">Prise en charge :</span> {opts.pickupLocation}</p>
                       )}
@@ -654,7 +1434,7 @@ function ReservationDetailDialog({
               );
             })()}
             {r.checkoutNotes && (
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg p-3 bg-surface-card">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <AppIcon name="document" size="sm" /> État des lieux de départ
                 </p>
@@ -662,7 +1442,7 @@ function ReservationDetailDialog({
               </div>
             )}
             {r.checkinNotes && (
-              <div className="rounded-lg border border-border p-3">
+              <div className="rounded-lg p-3 bg-surface-card">
                 <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <AppIcon name="document" size="sm" /> État des lieux de retour
                 </p>
@@ -673,7 +1453,7 @@ function ReservationDetailDialog({
         )}
 
         {/* Section États des lieux */}
-        <div className="rounded-lg border border-border p-4 bg-muted/20">
+        <div className="rounded-lg p-4 bg-surface-field/20">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <AppIcon name="checklist-done" tone="brand" size="sm" /> États des lieux
@@ -686,8 +1466,8 @@ function ReservationDetailDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* État des lieux de départ */}
             <div className={cn(
-              "rounded-md border p-3",
-              checkout ? "border-success/30 bg-success/10" : "border-dashed"
+              "rounded-md p-3 bg-surface-card",
+              checkout ? "bg-success/10" : ""
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
@@ -737,8 +1517,8 @@ function ReservationDetailDialog({
 
             {/* État des lieux de retour */}
             <div className={cn(
-              "rounded-md border p-3",
-              checkin ? "border-success/30 bg-success/10" : "border-dashed"
+              "rounded-md p-3 bg-surface-card",
+              checkin ? "bg-success/10" : ""
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
@@ -788,13 +1568,8 @@ function ReservationDetailDialog({
           </div>
         </div>
 
-        {/* Actions selon statut */}
+        {/* Actions secondaires ; les décisions principales restent dans le pied fixe du tiroir. */}
         <div className="flex flex-wrap gap-2">
-          {r.status === "pending" && (
-            <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("confirmed")}>
-              <AppIcon name="success" size="sm" /> Confirmer
-            </Button>
-          )}
           {r.status === "confirmed" && (
             <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("active")}>
               <AppIcon name="success" size="sm" /> Démarrer la location
@@ -805,16 +1580,11 @@ function ReservationDetailDialog({
               <AppIcon name="success" size="sm" /> Clôturer la location
             </Button>
           )}
-          {["pending", "confirmed"].includes(r.status) && (
-            <Button size="sm" variant="destructive-outline" className="gap-1.5" onClick={() => onStatusChange("cancelled")}>
-              <AppIcon name="error" size="sm" /> Annuler
-            </Button>
-          )}
           {/* Contrat PDF */}
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-primary/30 text-primary hover:bg-primary/5"
+            className="gap-1.5 text-primary hover:bg-primary/5"
             onClick={() => window.open(`/api/reservations/${r.id}/contract`, "_blank")}
           >
             <AppIcon name="document" size="sm" /> Contrat PDF
@@ -827,7 +1597,7 @@ function ReservationDetailDialog({
             className={cn(
               "gap-1.5",
               r.signedAt
-                ? "border-success/30 text-success hover:bg-success/10"
+                ? "text-success hover:bg-success/10"
                 : ""
             )}
             onClick={() => setShowSignDialog(true)}
@@ -846,7 +1616,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
+            className="gap-1.5 text-info hover:bg-info/10 dark:hover:bg-info/15"
             onClick={handleSendSignLink}
             disabled={sendingLink}
           >
@@ -872,7 +1642,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 border-success/30 text-success hover:bg-success/10 dark:hover:bg-success/15"
+            className="gap-1.5 text-success hover:bg-success/10 dark:hover:bg-success/15"
             onClick={async () => {
               const res = await fetch("/api/invoices/from-reservation", {
                 method: "POST",
@@ -895,7 +1665,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-warning-border text-warning hover:bg-warning-bg dark:border-warning/30 dark:hover:bg-warning/15"
+              className="gap-1.5 text-warning hover:bg-warning-bg dark:hover:bg-warning/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
             >
               <AppIcon name="security" size="sm" /> Reçu caution (prise)
@@ -906,7 +1676,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-info/30 text-info hover:bg-info/10 dark:hover:bg-info/15"
+              className="gap-1.5 text-info hover:bg-info/10 dark:hover:bg-info/15"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
             >
               <AppIcon name="security" size="sm" /> Reçu caution (retour)
@@ -915,26 +1685,39 @@ function ReservationDetailDialog({
         </div>
 
         {/* Déclaration préalable Tasrih-Saeq (saisie manuelle sur le portail) */}
-        <div className="mt-4 rounded-xl border border-border p-4">
+        <div className="mt-4 rounded-xl p-4 bg-surface-card">
           <TasrihPreDeclarationPanel reservationId={r.id} />
         </div>
 
-        {/* Hiérarchie d'actions : « Fermer » est neutre (ce n'est pas une
-            action de marque), « Modifier » est l'action utile mise en avant,
-            « Supprimer » reste rouge mais en contour — un seul rouge plein
-            par écran, et jamais deux boutons rouges côte à côte. */}
-        <DialogFooter className="gap-2 sm:justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-stone-100 pt-3">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <AppIcon name="delete" size="sm" /> Supprimer
           </Button>
-          <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
-            <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <AppIcon name="edit" size="sm" /> Modifier
-            </Button>
+          <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
+            <AppIcon name="edit" size="sm" /> Modifier la réservation
+          </Button>
+        </div>
+      </div>
+      <SheetFooter className="sticky bottom-0 z-10 border-t border-stone-200/60 bg-white/95 px-5 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] backdrop-blur">
+        {r.status === "pending" ? (
+          <div className="grid grid-cols-[0.8fr_1.5fr] gap-2">
+            <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />Annuler</Button>
+            <Button type="button" className="h-11 gap-1.5 bg-emerald-600 font-semibold text-white hover:bg-emerald-700" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
           </div>
-        </DialogFooter>
-      </DialogContent>
+        ) : (
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" className="h-11" onClick={onClose}>Fermer</Button>
+            {r.status === "confirmed" ? (
+              <Button type="button" className="h-11 gap-1.5 bg-blue-600 text-white hover:bg-blue-700" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
+            ) : r.status === "active" ? (
+              <Button type="button" className="h-11 gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
+            ) : (
+              <Button type="button" className="h-11 gap-1.5 bg-stone-900 text-white hover:bg-stone-800" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
+            )}
+          </div>
+        )}
+      </SheetFooter>
+      </SheetContent>
 
       {/* Formulaire d'état des lieux */}
       {showInspectionForm && (
@@ -970,30 +1753,31 @@ function ReservationDetailDialog({
           onClose={() => setShowSignDialog(false)}
           onSigned={() => {
             setShowSignDialog(false);
-            // Recharger la réservation au lieu de la page entière
             refreshReservation();
           }}
         />
       )}
-    </Dialog>
+    </Sheet>
   );
 }
 
 function ReservationFormDialog({
   reservation,
+  initialVehicleId,
   vehicles,
   clients,
   onClose,
   onSaved,
 }: {
   reservation: Reservation | null;
+  initialVehicleId?: string;
   vehicles: any[];
   clients: any[];
   onClose: () => void;
   onSaved: () => void;
 }) {
   const [saving, setSaving] = useState(false);
-  const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || "");
+  const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || initialVehicleId || "");
   const [startDate, setStartDate] = useState(
     reservation ? new Date(reservation.startDate).toISOString().slice(0, 16) : ""
   );
@@ -1153,7 +1937,7 @@ function ReservationFormDialog({
 
           {/* Aperçu pricing */}
           {preview && (
-            <Card className="bg-gradient-primary-soft dark:bg-accent/30">
+            <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <AppIcon name="wallet" size="sm" /> Aperçu tarification (calculé)
@@ -1173,7 +1957,7 @@ function ReservationFormDialog({
                     </span>
                     <span className="font-medium">{formatMAD(preview.tvaAmount)}</span>
                   </div>
-                  <div className="border-t border-border pt-1.5 flex justify-between">
+                  <div className="pt-1.5 flex justify-between">
                     <span className="font-semibold">Total TTC</span>
                     <span className="text-lg font-bold">{formatMAD(preview.totalTTC)}</span>
                   </div>

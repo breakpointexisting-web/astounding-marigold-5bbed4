@@ -252,7 +252,16 @@ export function GlobalSearch({
         aria-expanded={showPanel}
         aria-controls="global-search-results"
         aria-activedescendant={activeIndex >= 0 ? `global-search-item-${activeIndex}` : undefined}
-        className={cn("ps-9", inputClassName)}
+        // Pilule remplie compacte (en-tête 52 px) : aplat gris, plein rayon,
+        // sans filet. Au focus elle se soulève (aplat de superposition +
+        // ombre douce) et garde l'anneau d'accent hérité de <Input>.
+        className={cn(
+          "ps-8 rounded-full h-8 bg-stone-100 py-1.5 text-xs dark:bg-surface-field",
+          "hover:bg-stone-100 dark:hover:bg-surface-field",
+          "focus-visible:bg-surface-overlay",
+          "transition-[background-color,box-shadow] duration-150",
+          inputClassName
+        )}
         onChange={(e) => {
           const v = e.target.value;
           setQuery(v);
@@ -272,7 +281,7 @@ export function GlobalSearch({
         <div
           id="global-search-results"
           role="listbox"
-          className="absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-xl border bg-card p-1.5 shadow-lg"
+          className="absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl bg-surface-overlay p-1.5 shadow-(--shadow-popover)"
         >
           {empty && (
             <div className="flex items-center gap-2.5 px-3 py-6 text-sm text-muted-foreground">
@@ -303,7 +312,7 @@ export function GlobalSearch({
                       onClick={() => choose(item)}
                       className={cn(
                         "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-start transition-colors",
-                        idx === activeIndex ? "bg-surface-hover dark:bg-muted" : "hover:bg-surface-hover dark:hover:bg-muted/60"
+                        idx === activeIndex ? "bg-surface-card-hover" : "hover:bg-surface-card-hover"
                       )}
                     >
                       <AppIcon name={Meta.icon} tone="neutral" size="sm" />

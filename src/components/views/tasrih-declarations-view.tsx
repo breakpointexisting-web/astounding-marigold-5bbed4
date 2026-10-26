@@ -51,6 +51,8 @@ import {
 import { portalPlate } from "@/lib/tasrih/vehicles";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface Item {
   id: string;
@@ -125,12 +127,12 @@ function StatusCountChip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
+      data-active={active || undefined}
       className={cn(
-        "flex shrink-0 snap-start items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+        "status-chip h-badge min-h-8 shrink-0 snap-start gap-2 px-3 py-1.5 transition-all",
         colorClass,
-        active
-          ? "border-current/40 shadow-sm ring-1 ring-current/25"
-          : "border-transparent opacity-85 hover:opacity-100"
+        // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
+        active ? "opacity-100" : "opacity-85 hover:opacity-100"
       )}
     >
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" />
@@ -160,10 +162,10 @@ function AttentionCard({
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
       className={cn(
-        "flex flex-col gap-2 rounded-lg border p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+        "flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 bg-surface-card",
         danger
-          ? "border-destructive/30 bg-destructive/5"
-          : "border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/5"
+          ? "bg-destructive/5"
+          : "bg-warning-bg dark:bg-warning/5"
       )}
     >
       <div className="min-w-0">
@@ -181,8 +183,8 @@ function AttentionCard({
         className={cn(
           "w-full shrink-0 gap-1.5 sm:w-auto",
           danger
-            ? "border-destructive/30 text-destructive hover:bg-destructive/10"
-            : "border-warning-border dark:border-warning/30 text-warning hover:bg-warning-bg dark:hover:bg-warning/10"
+            ? "text-destructive hover:bg-destructive/10"
+            : "text-warning hover:bg-warning-bg dark:hover:bg-warning/10"
         )}
       >
         <AppIcon name="attention" size="sm" />
@@ -296,16 +298,14 @@ export function TasrihDeclarationsView() {
   const windowHours = settings?.attentionWindowHours ?? 24;
 
   return (
-    <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+    <div className="flex flex-col gap-3" dir={ar ? "rtl" : "ltr"}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold">
+        <div className="min-w-0">
+          <h2 className="h-data-1 flex items-center gap-2">
             <AppIcon name="attention" tone="info" size="md" />
             {ar ? "التصاريح المسبقة" : "Déclarations préalables"}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {ar ? TASRIH_UNSYNCED_NOTICE_AR : TASRIH_UNSYNCED_NOTICE}.
-          </p>
+          <p className="h-meta mt-1">{ar ? TASRIH_UNSYNCED_NOTICE_AR : TASRIH_UNSYNCED_NOTICE}.</p>
         </div>
         <Button asChild variant="outline" className="w-full sm:w-auto">
           <a href={settings?.portalUrl || TASRIH_PORTAL_URL} target="_blank" rel="noopener noreferrer">
@@ -325,7 +325,7 @@ export function TasrihDeclarationsView() {
         <StatusCountChip
           label={ar ? "الكل" : "Tous"}
           count={totalCount}
-          colorClass="bg-muted text-foreground"
+          colorClass="bg-surface-field text-foreground"
           active={status === "all"}
           onClick={() => setStatus("all")}
         />
@@ -354,7 +354,7 @@ export function TasrihDeclarationsView() {
             ? `حجوزات جارية أو تبدأ خلال ${windowHours} ساعة بدون تصريح نشط (المدة قابلة للضبط).`
             : `Locations en cours ou qui commencent dans les ${windowHours} h sans déclaration Active (délai paramétrable).`}
         </p>
-        <div className="mt-3 space-y-4">
+        <div className="mt-2 space-y-3">
           {attentionCount === 0 && (
             <p className="text-sm text-muted-foreground">{ar ? "لا شيء" : "Rien à signaler."}</p>
           )}
@@ -380,15 +380,12 @@ export function TasrihDeclarationsView() {
       </Card>
 
       {/* Recherche */}
-      <div className="relative">
-        <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
-        <Input
-          className="ps-9"
-          placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <FilterBar contentClassName="block">
+        <div className="relative">
+          <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
+          <Input className="ps-9" placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"} value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+      </FilterBar>
 
       {/* Liste */}
       {loading && (
@@ -397,9 +394,7 @@ export function TasrihDeclarationsView() {
         </div>
       )}
       {!loading && items.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">
-          {ar ? "لا يوجد تصريح مسبق." : "Aucune déclaration préalable."}
-        </Card>
+        <EmptyState icon="tasrih" title={ar ? "لا يوجد تصريح مسبق" : "Aucune déclaration préalable"} description={ar ? "ستظهر الملفات المسجلة هنا." : "Les dossiers enregistrés apparaîtront ici."} />
       )}
 
       {!loading && items.length > 0 && (
@@ -408,7 +403,7 @@ export function TasrihDeclarationsView() {
           <Card className="hidden overflow-hidden p-0 lg:block">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/40">
+                <TableRow className="bg-surface-card-hover">
                   <TableHead className="text-start normal-case tracking-normal">
                     {ar ? "الحجز" : "Réservation"}
                   </TableHead>
@@ -450,14 +445,14 @@ export function TasrihDeclarationsView() {
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span
                           className={cn(
-                            "rounded-full px-2.5 py-1 text-xs font-medium",
+                            "status-chip h-badge",
                             PRE_DECLARATION_STATUS_COLORS[d.status]
                           )}
                         >
                           {label(d.status)}
                         </span>
                         {d.periodNeedsUpdate && (
-                          <span className="rounded-full bg-warning-bg dark:bg-warning/15 px-2 py-0.5 text-[11px] text-warning">
+                          <span className="status-chip h-badge tone-warning">
                             {ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}
                           </span>
                         )}
@@ -489,7 +484,7 @@ export function TasrihDeclarationsView() {
             {items.map((d) => (
               <Card
                 key={d.id}
-                className="cursor-pointer p-4 transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
+                className="cursor-pointer p-4 transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover"
                 onClick={() => d.reservation && setOpenReservation(d.reservation.id)}
               >
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">

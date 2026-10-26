@@ -19,6 +19,8 @@ import { TasrihLetterMapTab } from "@/components/views/tasrih-letter-map-tab";
 import { TasrihDocumentsSettings } from "@/components/views/tasrih-documents-settings";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
 // fiscal (violet). L'état « inactif » reste le seul signal rouge.
@@ -41,15 +43,22 @@ interface UserItem {
 }
 
 export function SettingsView() {
+  const headerSubtitle = "Gérez les informations de l'agence et les comptes utilisateurs";
+
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="h-title">Paramètres</h1>
-        <p className="h-subtitle">Gérez les informations de l'agence et les comptes utilisateurs</p>
-      </div>
+    <PageShell
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Paramètres" subtitle={headerSubtitle} className="max-lg:mt-1" />
+        </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Paramètres" subtitle={headerSubtitle} />
+        </div>
+      </>}
+    >
 
       <Tabs defaultValue="agency">
-        <TabsList>
+        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
           <TabsTrigger value="agency" className="gap-1.5"><AppIcon name="company" size="sm" /> Agence</TabsTrigger>
           <TabsTrigger value="users" className="gap-1.5"><AppIcon name="clients" size="sm" /> Utilisateurs</TabsTrigger>
           <TabsTrigger value="tasrih" className="gap-1.5"><AppIcon name="attention" size="sm" /> Tasrih-Saeq</TabsTrigger>
@@ -71,7 +80,7 @@ export function SettingsView() {
           <BackupTab />
         </TabsContent>
       </Tabs>
-    </div>
+    </PageShell>
   );
 }
 
@@ -109,14 +118,14 @@ function AgencyTab() {
   };
 
   if (loading || !settings) {
-    return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
+    return <div className="h-64 animate-pulse rounded-xl bg-surface-field" />;
   }
 
   return (
     <form onSubmit={handleSave} className="space-y-4">
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Informations générales</CardTitle>
+          <CardTitle className="text-sm">Informations générales</CardTitle>
           <CardDescription className="text-xs">Ces informations apparaissent sur tous les documents PDF</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -147,7 +156,7 @@ function AgencyTab() {
 
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Informations fiscales</CardTitle>
+          <CardTitle className="text-sm">Informations fiscales</CardTitle>
           <CardDescription className="text-xs">Identifiants légaux marocains</CardDescription>
         </CardHeader>
         <CardContent>
@@ -229,7 +238,7 @@ function UsersTab() {
     if (res.ok) { toast.success(user.active ? "Utilisateur désactivé" : "Utilisateur activé"); loadData(); }
   };
 
-  if (loading) return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
+  if (loading) return <div className="h-64 animate-pulse rounded-xl bg-surface-field" />;
 
   return (
     <div className="space-y-4">
@@ -244,7 +253,7 @@ function UsersTab() {
         {users.map((user) => {
           const role = ROLE_LABELS[user.role] || { label: user.role, color: "tone-neutral" };
           return (
-            <Card key={user.id} className="transition-colors hover:bg-surface-hover dark:hover:bg-muted/30">
+            <Card key={user.id} className="transition-colors hover:bg-surface-hover dark:hover:bg-surface-card">
               <CardContent className="flex items-center gap-3 p-4">
                 {/* Photo de profil si l'utilisateur en a choisi une, sinon initiales */}
                 <UserAvatar
@@ -252,7 +261,7 @@ function UsersTab() {
                   size={40}
                   className={cn(
                     "text-sm",
-                    user.active ? "bg-success/10 text-success" : "bg-muted text-muted-foreground"
+                    user.active ? "bg-success/10 text-success" : "bg-surface-field text-muted-foreground"
                   )}
                 />
                 <div className="min-w-0 flex-1">
@@ -417,7 +426,7 @@ function BackupTab() {
               <AppIcon name="database" tone="info" size="sm" />
             </div>
             <div>
-              <CardTitle className="text-base">Sauvegardes de la base de données</CardTitle>
+              <CardTitle className="text-sm">Sauvegardes de la base de données</CardTitle>
               <CardDescription className="text-xs">Protégez vos données contre les pertes</CardDescription>
             </div>
           </div>
@@ -428,7 +437,7 @@ function BackupTab() {
         </CardHeader>
         <CardContent className="pt-0">
           {/* Info */}
-          <div className="mb-4 rounded-lg border border-warning-border dark:border-warning/25 bg-warning-bg dark:bg-warning/10 p-3">
+          <div className="mb-4 rounded-lg bg-warning-bg dark:bg-warning/10 p-3">
             <div className="flex items-start gap-2">
               <AppIcon name="backup" tone="warning" size="sm" className="mt-0.5 shrink-0" />
               <div className="text-xs">
@@ -443,7 +452,7 @@ function BackupTab() {
 
           {/* Liste des backups */}
           {loading ? (
-            <div className="h-32 animate-pulse rounded-lg bg-muted" />
+            <div className="h-32 animate-pulse rounded-lg bg-surface-field" />
           ) : backups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <AppIcon name="database" tone="neutral" size="xl" className="mb-2" />
@@ -453,7 +462,7 @@ function BackupTab() {
           ) : (
             <PeekList items={backups}>
               {(backup) => (
-                <div className="flex items-center gap-3 rounded-lg border p-3 hover:bg-surface-hover dark:hover:bg-muted/40 transition-colors">
+                <div className="flex items-center gap-3 rounded-lg p-3 hover:bg-surface-card-hover transition-colors">
                   <IconTile name="database" tone="success" />
                   <div className="min-w-0 flex-1">
                     <p className="text-sm font-medium font-mono">{backup.date}</p>

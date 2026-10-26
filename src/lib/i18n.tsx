@@ -29,6 +29,7 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "nav.invoices": { fr: "Factures", ar: "الفواتير" },
   "nav.maintenance": { fr: "Maintenance", ar: "الصيانة" },
   "nav.infractions": { fr: "Infractions", ar: "المخالفات" },
+  "nav.sinistres": { fr: "Sinistres", ar: "الحوادث" },
   "nav.tasrih": { fr: "Déclarations préalables", ar: "التصاريح المسبقة" },
   "nav.clients": { fr: "Clients", ar: "العملاء" },
   "nav.blacklist": { fr: "Liste noire", ar: "القائمة السوداء" },
@@ -41,6 +42,14 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "nav.group.operations": { fr: "Opérations", ar: "العمليات" },
   "nav.group.finance": { fr: "Finance", ar: "المالية" },
   "nav.group.management": { fr: "Gestion", ar: "الإدارة" },
+
+  // Menu de choix du « + » de la barre de navigation inférieure (mobile)
+  "quickadd.trigger": { fr: "Ajouter", ar: "إضافة" },
+  "quickadd.title": { fr: "Que souhaitez-vous ajouter ?", ar: "ماذا تريد أن تضيف؟" },
+  "quickadd.reservation.title": { fr: "Nouvelle réservation", ar: "حجز جديد" },
+  "quickadd.reservation.subtitle": { fr: "Créer une réservation pour un client", ar: "إنشاء حجز لأحد العملاء" },
+  "quickadd.vehicle.title": { fr: "Nouveau véhicule", ar: "مركبة جديدة" },
+  "quickadd.vehicle.subtitle": { fr: "Ajouter un véhicule à la flotte", ar: "إضافة مركبة إلى الأسطول" },
 
   // Login
   "login.title": { fr: "Connexion", ar: "تسجيل الدخول" },
@@ -120,7 +129,7 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "status.rented": { fr: "Loué", ar: "مؤجرة" },
   "status.maintenance": { fr: "En maintenance", ar: "في الصيانة" },
   "status.reserved": { fr: "Réservé", ar: "محجوزة" },
-  "status.out_of_service": { fr: "Hors service", ar: "خارج الخدمة" },
+  "status.out_of_service": { fr: "Immobilisé", ar: "متوقفة" },
 
   // Reservation status
   "rstatus.pending": { fr: "En attente", ar: "في الانتظار" },
@@ -134,6 +143,8 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "header.open_search": { fr: "Ouvrir la recherche", ar: "فتح البحث" },
   "header.close_search": { fr: "Fermer la recherche", ar: "إغلاق البحث" },
   "header.search_label": { fr: "Recherche", ar: "البحث" },
+  "header.expand_sidebar": { fr: "Déplier le menu", ar: "توسيع القائمة" },
+  "header.collapse_sidebar": { fr: "Replier le menu", ar: "طي القائمة" },
 
   // Recherche globale de l'en-tête (menu déroulant de résultats)
   "search.group.vehicles": { fr: "Véhicules", ar: "المركبات" },

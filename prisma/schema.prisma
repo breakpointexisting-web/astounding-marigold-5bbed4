@@ -135,6 +135,8 @@ model Vehicle {
   expenses        VehicleExpense[]
   infractions     Infraction[]
   tasrihPreDeclarations TasrihPreDeclaration[]
+  sinistres             Sinistre[]
+  policesAssurance      PoliceAssurance[]
 }
 
 // =================== Dépenses par véhicule ===================
@@ -196,6 +198,7 @@ model Client {
   // Phase 3 — pièces réutilisables depuis la fiche client (identité,
   // permis, justificatifs) : la clé étrangère est portée par TasrihDocument.
   tasrihDocuments TasrihDocument[]
+  sinistres        Sinistre[]
 }
 
 // =================== Réservations ===================
@@ -249,6 +252,7 @@ model Reservation {
   invoices        Invoice[]
   infractions     Infraction[] // infractions rattachées au contrat
   tasrihPreDeclarations TasrihPreDeclaration[]
+  sinistres       Sinistre[]
   // Phase 3 — documents Tasrih sécurisés liés au contrat (relation
   // virtuelle : la clé étrangère est portée par TasrihDocument).
   tasrihDocuments        TasrihDocument[]
@@ -585,6 +589,183 @@ model TasrihDocument {
 // l'agence la renseigne dans Paramètres → Tasrih-Saeq. Elle ne sert QUE de
 // suggestion non bloquante (une lettre non reconnue est signalée) ; la
 // lettre arabe doit toujours être confirmée sur la carte grise.
+// =================== Sinistres — phase 1 ===================
+model Assureur {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId  String   @map("agency_id")
+  nom       String
+  nomAr     String?  @map("nom_ar")
+  code      String?
+  telephone String?
+  email     String?
+  adresse   String?
+  actif     Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  polices   PoliceAssurance[]
+  sinistres Sinistre[]
+  @@unique([agencyId, nom])
+  @@map("assureurs")
+}
+
+model PoliceAssurance {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId      String   @map("agency_id")
+  vehicleId     String   @map("vehicle_id")
+  assureurId    String   @map("assureur_id") @db.Uuid
+  numeroPolice  String   @map("numero_police")
+  dateDebut     DateTime @map("date_debut") @db.Date
+  dateFin       DateTime @map("date_fin") @db.Date
+  franchise     Decimal  @default(0) @db.Decimal(12, 2)
+  garanties     Json     @default("[]")
+  actif         Boolean  @default(true)
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  vehicle       Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  assureur      Assureur @relation(fields: [assureurId], references: [id], onDelete: Restrict)
+  sinistres     Sinistre[]
+  @@unique([agencyId, numeroPolice])
+  @@index([vehicleId])
+  @@map("polices_assurance")
+}
+
+model Sinistre {
+  id                      String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId                String   @map("agency_id")
+  reference               String   @default(dbgenerated("next_sinistre_reference()"))
+  vehicleId               String   @map("vehicle_id")
+  reservationId           String?  @map("reservation_id")
+  clientId                String?  @map("client_id")
+  conducteurNom           String?  @map("conducteur_nom")
+  conducteurCin           String?  @map("conducteur_cin")
+  dateHeure               DateTime @map("date_heure") @db.Timestamptz(6)
+  ville                   String
+  adresse                 String?
+  latitude                Decimal? @db.Decimal(9, 6)
+  longitude               Decimal? @db.Decimal(9, 6)
+  type                     String
+  responsabilite          String   @default("a_determiner")
+  blesses                  Boolean  @default(false)
+  pvPolice                 Boolean  @default(false) @map("pv_police")
+  pvNumero                 String?  @map("pv_numero")
+  pvAutorite               String?  @map("pv_autorite")
+  constatAmiable           Boolean  @default(false) @map("constat_amiable")
+  description              String?
+  assureurId               String?  @map("assureur_id") @db.Uuid
+  policeAssuranceId        String?  @map("police_assurance_id") @db.Uuid
+  numeroPolice             String?  @map("numero_police")
+  numeroDossierAssureur    String?  @map("numero_dossier_assureur")
+  franchise               Decimal  @default(0) @db.Decimal(12, 2)
+  montantEstime            Decimal  @default(0) @map("montant_estime") @db.Decimal(12, 2)
+  montantIndemnise         Decimal  @default(0) @map("montant_indemnise") @db.Decimal(12, 2)
+  montantChargeClient      Decimal  @default(0) @map("montant_charge_client") @db.Decimal(12, 2)
+  statut                   String   @default("brouillon")
+  // --- Phase 2 : déclaration à l'assureur --------------------------------
+  // La DATE LIMITE n'est pas stockée : elle se recalcule depuis dateHeure +
+  // type par src/lib/sinistres/delais.ts, seul endroit où vit la règle.
+  dateDeclaration          DateTime? @map("date_declaration") @db.Timestamptz(6)
+  canalDeclaration         String?  @map("canal_declaration")
+  declarationCirconstances Json     @default("{}") @map("declaration_circonstances")
+  declarationPieces        Json     @default("[]") @map("declaration_pieces")
+  declarationEtape         Int      @default(0) @map("declaration_etape") @db.SmallInt
+  declarationMessage       String?  @map("declaration_message")
+  accuseReception          String?  @map("accuse_reception")
+  // --- Phase 3 : constat amiable numérique -------------------------------
+  // L'imprimé complet (contexte, véhicules A/B, 17 circonstances, croquis et
+  // signatures en data URL) : toujours lu et écrit en bloc, jamais interrogé
+  // champ par champ — cf. src/lib/sinistres/constat.ts.
+  // ⚠️ Distinct du booléen `constatAmiable` ci-dessus (phase 1 : « un constat
+  // papier existe-t-il ? »). Ici, l'imprimé NUMÉRIQUE complet.
+  constatAmiableData       Json?    @map("constat_amiable_data")
+  constatSigneLe           DateTime? @map("constat_signe_le") @db.Timestamptz(6)
+  // --- Phase 4.1 : réservations et calendrier ----------------------------
+  // Une fin prévue borne le blocage de planification. La fin réelle clôture
+  // l'immobilisation et permet de rendre le véhicule disponible.
+  immobilisationDebut      DateTime? @map("immobilisation_debut") @db.Timestamptz(6)
+  immobilisationFinPrevue  DateTime? @map("immobilisation_fin_prevue") @db.Timestamptz(6)
+  immobilisationFinReelle  DateTime? @map("immobilisation_fin_reelle") @db.Timestamptz(6)
+  // -----------------------------------------------------------------------
+  createdBy                String?  @map("created_by")
+  createdAt                DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime @default(now()) @map("updated_at") @db.Timestamptz(6)
+  vehicle                  Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
+  reservation              Reservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  client                   Client? @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  assureur                 Assureur? @relation(fields: [assureurId], references: [id], onDelete: SetNull)
+  policeAssurance          PoliceAssurance? @relation(fields: [policeAssuranceId], references: [id], onDelete: SetNull)
+  parties                  SinistrePartie[]
+  documents                SinistreDocument[]
+  historique               SinistreHistorique[]
+  @@unique([agencyId, reference])
+  @@index([agencyId, statut])
+  @@index([dateHeure])
+  @@index([agencyId, dateDeclaration, dateHeure])
+  @@index([vehicleId, immobilisationDebut, immobilisationFinPrevue])
+  @@map("sinistres")
+}
+
+model SinistrePartie {
+  id                     String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId               String   @map("agency_id")
+  sinistreId             String   @map("sinistre_id") @db.Uuid
+  typePartie             String   @default("tiers") @map("type_partie")
+  nom                    String
+  cin                    String?
+  telephone              String?
+  adresse                String?
+  vehicleImmatriculation String?  @map("vehicle_immatriculation")
+  assureur               String?
+  numeroPolice           String?  @map("numero_police")
+  observations           String?
+  createdAt              DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  sinistre               Sinistre @relation(fields: [sinistreId], references: [id], onDelete: Cascade)
+  @@index([sinistreId])
+  @@map("sinistre_parties")
+}
+
+model SinistreDocument {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId      String   @map("agency_id")
+  sinistreId    String   @map("sinistre_id") @db.Uuid
+  typeDocument  String   @map("type_document")
+  nomFichier    String   @map("nom_fichier")
+  storagePath   String   @unique @map("storage_path")
+  mimeType      String   @map("mime_type")
+  tailleOctets  BigInt   @map("taille_octets")
+  // --- Phase 3 : téléversement direct-vers-bucket ------------------------
+  // Vue de la photo (avant / arrière / côté conducteur / côté passager / …),
+  // NULL pour toute pièce qui n'est pas une photo de dégâts.
+  vuePhoto      String?  @map("vue_photo")
+  // Empreinte du contenu RÉELLEMENT déposé, calculée après re-téléchargement
+  // de l'objet : détection de doublon et preuve d'intégrité.
+  sha256        String?
+  // Taille avant compression côté navigateur (affichage du gain réel).
+  tailleOriginaleOctets BigInt? @map("taille_originale_octets")
+  largeurPx     Int?     @map("largeur_px")
+  hauteurPx     Int?     @map("hauteur_px")
+  // -----------------------------------------------------------------------
+  uploadedBy    String?  @map("uploaded_by")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  sinistre      Sinistre @relation(fields: [sinistreId], references: [id], onDelete: Cascade)
+  @@index([sinistreId])
+  @@index([sinistreId, typeDocument, createdAt])
+  @@map("sinistre_documents")
+}
+
+model SinistreHistorique {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  agencyId    String   @map("agency_id")
+  sinistreId  String   @map("sinistre_id") @db.Uuid
+  statut      String?
+  action      String
+  commentaire String?
+  actorId     String?  @map("actor_id")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  sinistre    Sinistre @relation(fields: [sinistreId], references: [id], onDelete: Cascade)
+  @@index([sinistreId, createdAt])
+  @@map("sinistre_historique")
+}
+
 model TasrihPlateLetterMap {
   id           String   @id @default(cuid())
   latinLetter  String   @unique // lettre latine de la plaque actuelle (ex. "A")

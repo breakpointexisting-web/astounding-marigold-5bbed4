@@ -61,11 +61,45 @@ const config: Config = {
           raised: cssVar("surface-raised"),
           secondary: cssVar("surface-secondary"),
           hover: cssVar("surface-hover"),
+          // Paliers du modèle « feuille » (source : globals.css, @theme inline)
+          canvas: cssVar("surface-canvas"),
+          sheet: cssVar("surface-sheet"),
+          card: cssVar("surface-card"),
+          "card-hover": cssVar("surface-card-hover"),
+          selected: cssVar("surface-selected"),
+          field: cssVar("surface-field"),
+          overlay: cssVar("surface-overlay"),
         },
+        /**
+         * Marque — MIDNIGHT NAVY.
+         *
+         * Quatre nuances officielles :
+         *   brand            #0F2342  · aplat, texte, icônes, identité
+         *   brand-hover      #1A365D  · survol (CTA, liens)
+         *   brand-light      #EFF6FF  · fond léger (nav active, pastille)
+         *   brand-foreground #FFFFFF  · texte posé sur un aplat de marque
+         *
+         * Les valeurs restent des références CSS (`var(--brand*)`) : la
+         * source de vérité unique est `:root` / `.dark` dans globals.css,
+         * où le thème sombre substitue ses propres nuances navy. Les noms
+         * suivants (base, active, text, bg, deep, soft, border, solid…)
+         * sont des alias historiques branchés sur les mêmes variables.
+         */
         brand: {
           DEFAULT: cssVar("brand"),
+          hover: cssVar("brand-hover"),
+          light: cssVar("brand-light"),
+          foreground: cssVar("brand-foreground"),
+          base: cssVar("brand-base"),
+          active: cssVar("brand-active"),
           text: cssVar("brand-text"),
           bg: cssVar("brand-bg"),
+          deep: cssVar("brand-deep"),
+          soft: cssVar("brand-soft"),
+          border: cssVar("brand-border"),
+          solid: cssVar("brand-solid"),
+          "solid-hover": cssVar("brand-solid-hover"),
+          "solid-active": cssVar("brand-solid-active"),
         },
         text: {
           title: cssVar("text-title"),
@@ -95,6 +129,8 @@ const config: Config = {
         },
       },
       borderRadius: {
+        card: "var(--radius-card)",
+        sheet: "var(--radius-sheet)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",

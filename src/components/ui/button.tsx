@@ -6,18 +6,20 @@ import { cn } from "@/lib/utils"
 const buttonVariants = cva(
   // États communs : repos · survol · focus (anneau 2 px décalé) ·
   // désactivé (opacité 50 %, curseur interdit, aucun survol).
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-all duration-150 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.985] aria-invalid:ring-destructive/20 aria-invalid:border-destructive",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-sheet active:scale-[0.985] aria-invalid:ring-2 aria-invalid:ring-destructive/40",
   {
     variants: {
       variant: {
-        // Rouge signature — l'action principale (identité connexion)
+        // Navy signature — l'action principale (identité connexion)
         // Principal : aplat plein de la couleur de marque.
         //   repos --brand · survol --brand-hover · pression --brand-active
+        // L'aplat passe par --brand-solid : en sombre il est assombri à
+        // #2E4F7E (blanc 8,28:1, AAA) car le texte blanc est en 14 px/500.
         default:
-          "bg-brand text-brand-foreground shadow-xs hover:bg-brand-hover active:bg-brand-active focus-visible:ring-ring/40",
-        // Alias explicite du bouton principal (rouge de marque)
+          "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/60",
+        // Alias explicite du bouton principal (Midnight Navy)
         brand:
-          "bg-brand text-brand-foreground shadow-xs hover:bg-brand-hover active:bg-brand-active focus-visible:ring-ring/40",
+          "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/60",
         // Action neutre forte — noir graphite. Utilisée pour les actions
         // opérationnelles (états des lieux) qui ne sont ni de la marque,
         // ni destructives.
@@ -27,19 +29,34 @@ const buttonVariants = cva(
         // confirmations définitives.
         destructive:
           "bg-danger text-danger-foreground hover:bg-danger/90 focus-visible:ring-danger/30",
-        // Destruction discrète — contour danger, pour les barres d'actions
-        // où le rouge plein entrerait en concurrence avec la marque.
+        // Destruction discrète — aplat danger teinté (tonal), sans contour :
+        // pour les barres d'actions où le rouge plein concurrencerait la marque.
         "destructive-outline":
-          "border border-danger/35 bg-transparent text-danger hover:bg-danger-soft hover:border-danger/50 focus-visible:ring-danger/30",
-        // Secondaire : contour 1 px, fond carte, survol neutre très léger.
+          "bg-danger-soft text-danger hover:bg-danger/20 focus-visible:ring-2 focus-visible:ring-danger/50",
+        // APPEL À L'ACTION PRINCIPAL — rouge « AHMED RED » #D90429.
+        // Réservé à l'action n° 1 d'un écran (aujourd'hui : « Nouvelle
+        // réservation » du tableau de bord) : aplat plein, texte blanc
+        // 600, ombre portée. Au survol le rouge s'assombrit (#B8001F),
+        // l'ombre se resserre (shadow-md) et le bouton s'enfonce de 2 %
+        // (scale 0.98) — le seul CTA qui « répond » physiquement.
+        // Dimensions portées par la variante (px-6 py-3, 12 px de rayon) :
+        // l'utiliser avec `size="none"` pour ne pas hériter d'une hauteur
+        // fixe qui écraserait le rembourrage.
+        cta:
+          "rounded-[12px] bg-[#D90429] px-6 py-3 text-sm font-semibold text-white shadow-lg transition-all duration-200 hover:scale-[0.98] hover:bg-[#B8001F] hover:shadow-md active:scale-[0.98] focus-visible:ring-[#D90429]/45",
+        // Secondaire : aplat tonal (un cran sous la surface parente), aucun
+        // filet. Le survol change UNIQUEMENT le fond.
         outline:
-          "border border-input bg-card text-text-body hover:bg-n100 hover:border-n400 hover:text-text-title active:bg-n200",
+          "bg-surface-field text-text-body hover:bg-surface-card-hover hover:text-text-title active:bg-surface-card-hover",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/70",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+          "bg-surface-field text-secondary-foreground hover:bg-surface-card-hover",
+        ghost: "text-text-subtitle hover:bg-stone-100 hover:text-text-title dark:hover:bg-surface-card",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
+        // Taille neutre : aucune dimension n'est imposée, la variante
+        // décide (cf. `cta` : px-6 py-3).
+        none: "",
         default: "h-9 px-4 py-2 has-[>svg]:px-3",
         sm: "h-8 rounded-lg gap-1.5 px-3 has-[>svg]:px-2.5 text-[13px]",
         lg: "h-10 rounded-lg px-6 has-[>svg]:px-4",

@@ -135,7 +135,7 @@ export function TasrihLetterMapTab() {
   };
 
   if (loading) {
-    return <div className="h-64 animate-pulse rounded-xl bg-muted" />;
+    return <div className="h-64 animate-pulse rounded-xl bg-surface-field" />;
   }
 
   return (
@@ -176,7 +176,7 @@ export function TasrihLetterMapTab() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="flex items-start gap-1.5 rounded-md border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-2.5 text-xs text-warning">
+          <p className="flex items-start gap-1.5 rounded-md bg-warning-bg dark:bg-warning/10 p-2.5 text-xs text-warning">
             <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
             <span>
               {ar
@@ -186,7 +186,7 @@ export function TasrihLetterMapTab() {
           </p>
 
           {rows.length === 0 && (
-            <p className="flex items-start gap-1.5 rounded-md border border-dashed border-border p-3 text-xs text-muted-foreground">
+            <p className="flex items-start gap-1.5 rounded-md p-3 text-xs text-muted-foreground bg-surface-card">
               <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
               <span>
                 {ar
@@ -242,7 +242,7 @@ export function TasrihLetterMapTab() {
           </div>
 
           {/* Alphabet arabe de référence (liste de choix du formulaire) */}
-          <div className={cn("rounded-md border border-border bg-muted/30 p-2.5")}>
+          <div className={cn("rounded-md bg-surface-card p-2.5")}>
             <p className="text-[11px] font-medium text-muted-foreground">
               {ar ? "الأبجدية العربية المتاحة في الاستمارة" : "Alphabet arabe disponible dans le formulaire"}
             </p>

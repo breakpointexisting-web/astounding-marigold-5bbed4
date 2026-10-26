@@ -50,10 +50,9 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
     <div
       onClick={onClick}
       className={cn(
-        // Carte véhicule : photo arrondie, filet 1 px, double ombre courte qui
-        // se renforce légèrement au survol (référence Airbnb). Le sombre garde
-        // son élévation historique.
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-border bg-card shadow-sm dark:shadow-xs transition-all duration-200 hover:border-n300 hover:shadow-md",
+        // Carte véhicule — surface blanche, filet pierre à 60 %, rayon xl et
+        // ombre de contact très basse (recette unique du design system).
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-stone-200/60 bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)] transition-colors duration-150 hover:bg-surface-card-hover dark:border-surface-card-hover dark:bg-surface-card",
         "flex flex-col"
       )}
     >
@@ -85,9 +84,9 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
             {/* N2 — le nom du véhicule est LA donnée de la carte + emblème officiel si dispo */}
-            <h3 className="h-data-1 flex items-center gap-1.5 truncate">
+            <h3 className="h-data-1 flex min-w-0 items-center gap-1.5">
               <BrandEmblem brand={vehicle.brand} className="vehicle-brand-emblem vehicle-card-brand-emblem" />
-              <span className="truncate">{vehicle.brand} {vehicle.model}</span>
+              <span className="min-w-0 break-words">{vehicle.brand} {vehicle.model}</span>
             </h3>
             {/* N4 — année · couleur : contexte */}
             <p className="h-meta mt-1">
@@ -119,7 +118,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         </div>
 
         {/* Kilométrage — N4 avec valeur N3 */}
-        <div className="mt-3 flex items-center gap-1.5 border-t border-border/60 pt-3">
+        <div className="mt-3 flex items-center gap-1.5 pt-3">
           <AppIcon name="calendar" tone="neutral" size="sm" />
           <span className="h-meta">Kilométrage :</span>
           <span className="h-data-2 tabular-nums">{formatNumber(vehicle.mileage)} km</span>

@@ -15,6 +15,10 @@ import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface BlacklistedClient {
   id: string;
@@ -113,31 +117,25 @@ export function BlacklistView() {
     }
   };
 
+  const headerTitle = <span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="md" /> Liste noire</span>;
+  const headerSubtitle = <><span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>;
+  const headerActions = <Button onClick={() => setShowAddDialog(true)} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="default"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>;
+
   return (
-    <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title flex items-center gap-2">
-            <AppIcon name="blacklist" tone="danger" size="lg" />
-            Liste noire
-          </h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation
-          </p>
+    <PageShell
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title={headerTitle} subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
         </div>
-        <Button
-          onClick={() => setShowAddDialog(true)}
-          className="gap-2"
-          variant="destructive"
-        >
-          <AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire
-        </Button>
-      </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title={headerTitle} subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
+    >
 
       {/* Alerte */}
-      <Card className="border-destructive/25 bg-destructive/10">
-        <CardContent className="flex items-start gap-3 p-4">
+      <Card className="bg-destructive/10">
+        <CardContent className="flex items-start gap-3 p-3">
           <AppIcon name="attention" tone="danger" size="md" className="mt-0.5 shrink-0" />
           <div>
             <p className="h-data-2 text-destructive">
@@ -151,7 +149,7 @@ export function BlacklistView() {
       </Card>
 
       {/* Recherche */}
-      <Card className="p-4">
+      <FilterBar contentClassName="block">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -161,23 +159,19 @@ export function BlacklistView() {
             className="ps-9"
           />
         </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
-        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="h-40 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : clients.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="client-verified" tone="success" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucun client sur liste noire</p>
-          <p className="mt-1 text-xs text-muted-foreground">Tous les clients sont en règle</p>
-        </Card>
+        <EmptyState icon="client-verified" title="Aucun client sur liste noire" description="Tous les clients sont en règle" />
       ) : (
-        <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((c) => (
             <BlacklistCard key={c.id} client={c} onUnblock={() => handleUnblock(c)} />
           ))}
@@ -239,7 +233,7 @@ export function BlacklistView() {
           </DialogContent>
         </Dialog>
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -252,8 +246,8 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
 
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="border-destructive/40">
-        <CardContent className="p-5">
+      <Card className="">
+        <CardContent className="p-3">
           <div className="flex items-start gap-3">
             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-sm font-bold text-danger-foreground">
               {initials}
@@ -280,7 +274,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           </div>
 
           {/* Motif */}
-          <div className="mt-3 rounded-lg border border-destructive/25 bg-destructive/[0.06] p-3">
+          <div className="mt-3 rounded-lg bg-destructive/[0.06] p-3">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
               <AppIcon name="blacklist" size="sm" /> Motif du blocage
             </p>
@@ -301,7 +295,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           <Button
             variant="outline"
             size="sm"
-            className="mt-3 w-full gap-1.5 border-success/30 text-success hover:bg-success/10 dark:border-success/30"
+            className="mt-3 w-full gap-1.5 text-success hover:bg-success/10"
             onClick={onUnblock}
           >
             <AppIcon name="unlock" size="sm" /> Débloquer ce client

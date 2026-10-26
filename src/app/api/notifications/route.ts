@@ -8,11 +8,19 @@ import {
   IMMINENT_HOURS,
   MAINTENANCE_SOON_DAYS,
   type NotifReservation,
+  type NotifSinistre,
   type NotificationsPayload,
 } from "@/lib/notifications";
 
 const HOUR = 60 * 60 * 1000;
 const DAY = 24 * HOUR;
+
+/**
+ * Profondeur de relecture des sinistres non déclarés. Au-delà, le retard
+ * n'est plus une alerte mais un litige : il se traite dans le module
+ * Sinistres, pas dans la cloche.
+ */
+const SINISTRE_LOOKBACK_DAYS = 60;
 
 // Infractions encore ouvertes (mêmes règles que le module Infractions).
 const OPEN_INFRACTIONS = { notIn: ["CLOSED", "CANCELLED", "PAID"] };
@@ -46,6 +54,7 @@ export async function GET(req: NextRequest) {
   const newSince = new Date(now.getTime() - NEW_RESERVATION_WINDOW_DAYS * DAY);
   const departureHorizon = new Date(now.getTime() + IMMINENT_HOURS * HOUR);
   const maintenanceHorizon = new Date(now.getTime() + MAINTENANCE_SOON_DAYS * DAY);
+  const sinistreHorizon = new Date(now.getTime() - SINISTRE_LOOKBACK_DAYS * DAY);
 
   try {
     const [
@@ -58,6 +67,7 @@ export async function GET(req: NextRequest) {
       lastUnpaid,
       infractionsCount,
       lastInfraction,
+      sinistres,
     ] = await Promise.all([
       // Nouvelles réservations (création récente) — le cœur de la demande.
       db.reservation.findMany({
@@ -123,6 +133,30 @@ export async function GET(req: NextRequest) {
         select: { createdAt: true },
         orderBy: { createdAt: "desc" },
       }),
+      // Sinistres non encore déclarés à l'assureur : l'échéance légale est
+      // recalculée par buildNotifications (src/lib/sinistres/delais.ts).
+      // On remonte un peu plus loin que la fenêtre d'alerte pour que les
+      // dossiers déjà hors délai restent visibles.
+      db.sinistre.findMany({
+        where: {
+          dateDeclaration: null,
+          statut: { notIn: ["cloture", "refuse"] },
+          dateHeure: { gte: sinistreHorizon },
+        },
+        select: {
+          id: true,
+          reference: true,
+          type: true,
+          statut: true,
+          dateHeure: true,
+          dateDeclaration: true,
+          createdAt: true,
+          ville: true,
+          vehicle: { select: { brand: true, model: true, plate: true } },
+        },
+        orderBy: { dateHeure: "asc" },
+        take: 30,
+      }),
     ]);
 
     // Fusion sans doublon : une même réservation peut être à la fois
@@ -146,6 +180,7 @@ export async function GET(req: NextRequest) {
             count: infractionsCount,
             lastCreatedAt: lastInfraction?.createdAt ?? null,
           },
+          sinistres: sinistres as unknown as NotifSinistre[],
         },
         now
       ),

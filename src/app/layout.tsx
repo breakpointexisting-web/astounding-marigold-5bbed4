@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource-variable/manrope";
+import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
+/* Police arabe (OFL) — @font-face avec unicode-range : le subset arabe
+   (~162 Ko) ne se télécharge QUE si l'écran contient des glyphes arabes.
+   Pile : cf. --font-sans / --font-mono dans globals.css. Chiffres latins. */
+import "@fontsource-variable/noto-sans-arabic";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 
@@ -18,7 +22,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" suppressHydrationWarning>
-      <body className={`antialiased bg-background text-foreground font-sans`}>
+      {/* Fond global : blanc cassé CHAUD #F9F8F6 (alias `--paper`) — c'est la
+          même valeur que le canevas de la coque applicative, pour qu'aucune
+          bande grise bleutée n'apparaisse au-delà du viewport. */}
+      <body className="antialiased bg-[#F9F8F6] text-foreground font-sans dark:bg-background">
         <Providers>{children}</Providers>
       </body>
     </html>

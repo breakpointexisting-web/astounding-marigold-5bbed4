@@ -1,12 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import {
   countUnread,
   isUnread,
+  timeAgoLabel,
   type AppNotification,
   type NotificationKind,
   type NotificationTone,
@@ -14,7 +19,12 @@ import {
 } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
 
-import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
+import {
+  AppIcon,
+  AppIconPill,
+  type AppIconName,
+} from "@/components/shared/app-icon";
+import { HEADER_BAR_CONTROL } from "@/components/shared/app-header";
 
 /* ============================================================
    Centre de notifications (bouton cloche de l'en-tête).
@@ -49,6 +59,7 @@ const KIND_ICON: Record<NotificationKind, AppIconName> = {
   maintenance_soon: "maintenance",
   payment_unpaid: "cash",
   infraction_action: "infraction",
+  sinistre_deadline: "claims",
 };
 
 const TONE_TEXT: Record<NotificationTone, string> = {
@@ -73,7 +84,9 @@ function readReadIds(): Set<string> {
   try {
     const raw = window.localStorage.getItem(STORAGE_READ_IDS_KEY);
     const parsed = raw ? JSON.parse(raw) : [];
-    return new Set(Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : []);
+    return new Set(
+      Array.isArray(parsed) ? parsed.filter((x) => typeof x === "string") : [],
+    );
   } catch {
     return new Set();
   }
@@ -90,9 +103,16 @@ function persistReadIds(ids: Set<string>): void {
 export function NotificationsMenu({
   onNavigate,
   className,
+  /**
+   * Posé sur la barre du haut de l'en-tête (AppHeader, mobile) : icône
+   * #0F172A sur verre clair, pastille bleue à filet du fond de barre —
+   * le panneau, lui, reste strictement inchangé.
+   */
+  onBrand = false,
 }: {
   onNavigate?: (tab: string) => void;
   className?: string;
+  onBrand?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
@@ -111,11 +131,15 @@ export function NotificationsMenu({
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/notifications", { credentials: "include" });
+        const res = await fetch("/api/notifications", {
+          credentials: "include",
+        });
         if (!res.ok) throw new Error(String(res.status));
         const data: NotificationsPayload = await res.json();
         if (cancelled) return;
-        const list = Array.isArray(data?.notifications) ? data.notifications : [];
+        const list = Array.isArray(data?.notifications)
+          ? data.notifications
+          : [];
         setItems(list);
         setGeneratedAt(data?.generatedAt ?? new Date().toISOString());
         setLastReadAt(readLastReadAt());
@@ -133,7 +157,9 @@ export function NotificationsMenu({
         if (!cancelled) setLoading(false);
       }
     })();
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [reloadKey]);
 
   // Actualisation automatique toutes les 60 s + au retour sur l'onglet
@@ -153,10 +179,32 @@ export function NotificationsMenu({
 
   const unreadCount = useMemo(
     () => countUnread(items, lastReadAt, readIds),
-    [items, lastReadAt, readIds]
+    [items, lastReadAt, readIds],
   );
-  const newItems = useMemo(() => items.filter((n) => n.group === "new"), [items]);
-  const alertItems = useMemo(() => items.filter((n) => n.group === "alert"), [items]);
+  const newItems = useMemo(
+    () => items.filter((n) => n.group === "new"),
+    [items],
+  );
+  const alertItems = useMemo(
+    () => items.filter((n) => n.group === "alert"),
+    [items],
+  );
+  const [filter, setFilter] = useState<"all" | "alert" | "new">("all");
+  const filteredItems = useMemo(() => {
+    const selected =
+      filter === "all"
+        ? items
+        : items.filter((n) => n.group === (filter === "new" ? "new" : "alert"));
+    return [...selected].sort((a, b) =>
+      filter === "all"
+        ? a.group === b.group
+          ? 0
+          : a.group === "alert"
+            ? -1
+            : 1
+        : 0,
+    );
+  }, [filter, items]);
 
   const markAllRead = () => {
     const stamp = generatedAt ?? new Date().toISOString();
@@ -198,7 +246,15 @@ export function NotificationsMenu({
         <Button
           variant="ghost"
           size="icon"
-          className={cn("relative", className)}
+          className={cn(
+            "relative rounded-full",
+            onBrand &&
+              // 44 px sur toute la plage mobile (< lg) : `sm:h/w` neutralise
+              // le `sm:size-9` de la variante `size="icon"` du Button.
+              // États partagés avec la barre (un seul endroit : AppHeader).
+              cn("h-11 w-11 sm:h-11 sm:w-11", HEADER_BAR_CONTROL),
+            className,
+          )}
           title={
             unreadCount > 0
               ? `${unreadCount} nouvel(le)s événement(s)`
@@ -215,15 +271,28 @@ export function NotificationsMenu({
           <AppIcon name="notification" size="sm" />
           {unreadCount > 0 ? (
             // Nombre exact jusqu'à 99, puis « 99+ » (l'ancien plafond « 9+ »
-            // masquait toute évolution du compteur).
-            <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-info px-1 text-[10px] font-bold tabular-nums text-info-foreground ring-2 ring-card">
+            // masquait toute évolution du compteur). Sur la barre claire :
+            // pastille bleue à texte blanc, cerclée du fond de la barre.
+            <span
+              className={cn(
+                "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-bold tabular-nums",
+                onBrand
+                  ? "bg-[#2563EB] text-[11px] text-white ring-2 ring-[#F6F8FB] dark:ring-surface-sheet"
+                  : "bg-info text-[10px] text-info-foreground",
+              )}
+            >
               {unreadCount > BADGE_MAX ? `${BADGE_MAX}+` : unreadCount}
             </span>
           ) : (
             // Tout est lu mais des dossiers restent ouverts : point discret,
             // la cloche ne paraît jamais « vide » quand il reste du travail.
             items.length > 0 && (
-              <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-n500" />
+              <span
+                className={cn(
+                  "absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full",
+                  onBrand ? "bg-[#2563EB]" : "bg-n500",
+                )}
+              />
             )
           )}
         </Button>
@@ -235,7 +304,7 @@ export function NotificationsMenu({
         className="notification-popover w-[min(26rem,calc(100vw-1.5rem))] overflow-hidden p-0"
       >
         {/* En-tête */}
-        <div className="flex items-start justify-between gap-2 border-b border-border/70 px-4 py-3">
+        <div className="flex items-start justify-between gap-2 px-4 pb-2 pt-3">
           <div>
             <p className="h-data-1">Notifications</p>
             <p className="h-meta mt-0.5">
@@ -253,10 +322,17 @@ export function NotificationsMenu({
               variant="ghost"
               size="icon"
               className="h-7 w-7 text-muted-foreground"
-              onClick={() => { setLoading(true); refresh(); }}
+              onClick={() => {
+                setLoading(true);
+                refresh();
+              }}
               title="Actualiser"
             >
-              {loading ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="refresh" size="sm" />}
+              {loading ? (
+                <AppIcon name="loading" size="sm" className="animate-spin" />
+              ) : (
+                <AppIcon name="refresh" size="sm" />
+              )}
             </Button>
             {unreadCount > 0 && (
               <Button
@@ -272,6 +348,30 @@ export function NotificationsMenu({
           </div>
         </div>
 
+        <div className="flex gap-2 px-4 pb-3">
+          {(
+            [
+              ["all", "Tout", items.length],
+              ["alert", "Alertes", alertItems.length],
+              ["new", "Réservations", newItems.length],
+            ] as const
+          ).map(([value, label, count]) => (
+            <button
+              key={value}
+              type="button"
+              onClick={() => setFilter(value)}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-semibold",
+                filter === value
+                  ? "bg-[#2563EB] text-white"
+                  : "bg-slate-100 text-[#475569]",
+              )}
+            >
+              {label} <span className="tabular-nums">{count}</span>
+            </button>
+          ))}
+        </div>
+
         {/* Corps */}
         <div
           data-notification-scroll
@@ -280,7 +380,10 @@ export function NotificationsMenu({
           {loading && items.length === 0 ? (
             <div className="space-y-2 p-3">
               {Array.from({ length: 3 }).map((_, i) => (
-                <div key={i} className="h-16 animate-pulse rounded-lg bg-muted/60" />
+                <div
+                  key={i}
+                  className="h-16 animate-pulse rounded-lg bg-surface-card-hover"
+                />
               ))}
             </div>
           ) : items.length === 0 ? (
@@ -294,41 +397,28 @@ export function NotificationsMenu({
               </p>
             </div>
           ) : (
-            <>
-              {newItems.length > 0 && (
-                <NotificationSection
-                  label="Nouvelles réservations"
-                  hint="les plus récentes d'abord"
-                  items={newItems}
-                  lastReadAt={lastReadAt}
-                  readIds={readIds}
-                  onSelect={handleSelect}
-                />
-              )}
-              {alertItems.length > 0 && (
-                <NotificationSection
-                  label="À traiter"
-                  hint="par ordre d'urgence"
-                  items={alertItems}
-                  lastReadAt={lastReadAt}
-                  readIds={readIds}
-                  onSelect={handleSelect}
-                />
-              )}
-            </>
+            <NotificationList
+              items={filteredItems}
+              lastReadAt={lastReadAt}
+              readIds={readIds}
+              onSelect={handleSelect}
+            />
           )}
         </div>
 
         {/* Pied */}
-        <div className="flex items-center justify-between gap-2 border-t border-border/70 bg-muted/30 px-4 py-2">
-          <span className="h-ref">
+        <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-slate-100 bg-white px-4 py-2.5">
+          <span className="text-xs text-[#94A3B8]">
             {generatedAt
               ? `Actualisé à ${new Date(generatedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
               : "—"}
           </span>
           <button
-            className="inline-flex items-center gap-1 text-[11px] font-semibold text-info transition-colors hover:text-info/80"
-            onClick={() => { setOpen(false); onNavigate?.("reservations"); }}
+            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#2563EB] transition-colors hover:text-info/80"
+            onClick={() => {
+              setOpen(false);
+              onNavigate?.("reservations");
+            }}
           >
             Voir les réservations <AppIcon name="chevron-right" size="sm" />
           </button>
@@ -338,34 +428,65 @@ export function NotificationsMenu({
   );
 }
 
-function NotificationSection({
-  label,
-  hint,
+function NotificationList({
   items,
   lastReadAt,
   readIds,
   onSelect,
 }: {
-  label: string;
-  hint: string;
   items: AppNotification[];
   lastReadAt: string | null;
   readIds: ReadonlySet<string>;
   onSelect: (n: AppNotification) => void;
 }) {
+  const now = new Date();
+  const groups = [
+    [
+      "Aujourd'hui",
+      items.filter(
+        (n) => new Date(n.occurredAt).toDateString() === now.toDateString(),
+      ),
+    ],
+    [
+      "Hier",
+      items.filter((n) => {
+        const d = new Date(now);
+        d.setDate(d.getDate() - 1);
+        return new Date(n.occurredAt).toDateString() === d.toDateString();
+      }),
+    ],
+    [
+      "Plus ancien",
+      items.filter((n) => {
+        const d = new Date(n.occurredAt);
+        return (
+          d < new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+        );
+      }),
+    ],
+  ] as const;
   return (
-    <div>
-      <div className="sticky top-0 z-10 flex items-baseline gap-2 bg-popover/95 px-4 py-2 backdrop-blur-sm">
-        <span className="h-eyebrow">{label}</span>
-        <span className="h-ref">{items.length} · {hint}</span>
-      </div>
-      <ul className="px-2 pb-2">
-        {items.map((n) => (
-          <li key={n.id}>
-            <NotificationRow n={n} unread={isUnread(n, lastReadAt, readIds)} onSelect={onSelect} />
-          </li>
-        ))}
-      </ul>
+    <div className="space-y-3 px-3 pb-3">
+      {groups.map(
+        ([label, group]) =>
+          group.length > 0 && (
+            <section key={label}>
+              <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+                {label}
+              </h3>
+              <div className="grid gap-3">
+                {group.map((n) => (
+                  <NotificationRow
+                    key={n.id}
+                    n={n}
+                    unread={isUnread(n, lastReadAt, readIds)}
+                    onSelect={onSelect}
+                  />
+                ))}
+              </div>
+            </section>
+          ),
+      )}
     </div>
   );
 }
@@ -380,32 +501,70 @@ function NotificationRow({
   onSelect: (n: AppNotification) => void;
 }) {
   const icon = KIND_ICON[n.kind] ?? "notification";
+  const alert = n.group === "alert";
+  const severity =
+    n.tone === "danger"
+      ? "border-l-[#DC2626] bg-[#FEF2F2] text-[#DC2626]"
+      : n.tone === "warning"
+        ? "border-l-[#F59E0B] bg-[#FFFBEB] text-[#B45309]"
+        : "border-l-[#2563EB] bg-[#EFF6FF] text-[#2563EB]";
   return (
     <button
       onClick={() => onSelect(n)}
+      title={n.dateLabel}
       className={cn(
-        "flex w-full gap-3 rounded-lg border border-transparent px-2 py-2.5 text-left transition-colors hover:border-border/60 hover:bg-surface-hover dark:hover:bg-muted/50",
-        unread && "bg-info/5"
+        "flex w-full min-w-0 gap-3 rounded-2xl border-l-4 p-4 text-start transition-colors",
+        unread
+          ? "border border-[#DBE6F7] bg-white shadow-sm"
+          : "border border-slate-200 bg-transparent text-[#64748B]",
+        unread && !alert && "border-l-[#2563EB]",
+        alert && severity.split(" ")[0],
       )}
     >
-      {/* Pastille de statut — ton porté par le système d'icônes. */}
-      <AppIconPill name={icon} tone={n.tone} pill="sm" size="sm" className="mt-0.5" />
-
+      <AppIconPill
+        name={icon}
+        tone={n.tone}
+        pill="sm"
+        size="sm"
+        className="mt-0.5 shrink-0"
+      />
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span className={cn("h-data-2 truncate", unread && "font-semibold text-ink")}>
+        <span className="flex min-w-0 items-start justify-between gap-2">
+          <span
+            className={cn(
+              "min-w-0 truncate font-semibold",
+              unread ? "text-[#0F172A]" : "text-[#64748B]",
+            )}
+          >
+            {n.subject}
+          </span>
+          <span className="shrink-0 text-xs text-[#64748B]" title={n.dateLabel}>
+            {timeAgoLabel(n.occurredAt)}{" "}
+            {unread && (
+              <i className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-[#2563EB]" />
+            )}
+          </span>
+        </span>
+        <span className="mt-1 block text-sm text-[#475569]">{n.detail}</span>
+        <span className="mt-1 block text-sm text-[#475569]">
+          {n.periodLabel || n.dateLabel}
+        </span>
+        <span className="mt-2 flex flex-wrap items-center justify-between gap-2">
+          <span
+            className={cn(
+              "rounded-full px-2.5 py-1 text-xs font-semibold",
+              alert
+                ? severity.split(" ").slice(1).join(" ")
+                : "bg-[#EFF6FF] text-[#2563EB]",
+            )}
+          >
             {n.title}
           </span>
-          {unread && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-info" />}
-        </span>
-        <span className="mt-0.5 flex items-center gap-1.5">
-          <span className="h-data-1 truncate text-[13px]">{n.subject}</span>
-        </span>
-        <span className="h-meta mt-0.5 block truncate">{n.detail}</span>
-        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-          <span className={cn("h-ref tabular-nums", TONE_TEXT[n.tone])}>{n.dateLabel}</span>
-          {n.periodLabel && <span className="h-ref tabular-nums">{n.periodLabel}</span>}
-          {n.reference && <span className="h-ref">{n.reference}</span>}
+          {n.reference && (
+            <span className="break-all text-xs text-[#94A3B8]">
+              {n.reference}
+            </span>
+          )}
         </span>
       </span>
     </button>

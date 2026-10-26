@@ -40,6 +40,8 @@ import { formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/sonner-util";
 import { AppIcon } from "@/components/shared/app-icon";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 import {
   TASRIH_CONTRACT_TYPE_LABELS,
   TASRIH_CONTRACT_TYPE_LABELS_AR,
@@ -115,12 +117,12 @@ function StatusCountChip({
       type="button"
       onClick={onClick}
       aria-pressed={active}
+      data-active={active || undefined}
       className={cn(
-        "flex shrink-0 snap-start items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium transition-all",
+        "status-chip h-badge min-h-8 shrink-0 snap-start gap-2 px-3 py-1.5 transition-all",
         colorClass,
-        active
-          ? "border-current/40 shadow-sm ring-1 ring-current/25"
-          : "border-transparent opacity-85 hover:opacity-100"
+        // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
+        active ? "opacity-100" : "opacity-85 hover:opacity-100"
       )}
     >
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" />
@@ -288,17 +290,15 @@ export function TasrihVehiclesView() {
       : "—";
 
   return (
-    <div className="space-y-5" dir={ar ? "rtl" : "ltr"}>
+    <div className="flex flex-col gap-3" dir={ar ? "rtl" : "ltr"}>
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 className="flex items-center gap-2 text-xl font-semibold">
+        <div className="min-w-0">
+          <h2 className="h-data-1 flex items-center gap-2">
             <AppIcon name="attention" tone="info" size="md" />
             {ar ? "مركبات Tasrih" : "Véhicules Tasrih"}
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.
-          </p>
+          <p className="h-meta mt-1">{ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button asChild variant="outline" className="w-full sm:w-auto">
@@ -321,7 +321,7 @@ export function TasrihVehiclesView() {
       </div>
 
       {/* Avertissement : formats de plaque actuels = données de test */}
-      <p className="flex items-start gap-2 rounded-lg border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/10 p-3 text-xs text-warning">
+      <p className="flex items-start gap-2 rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-xs text-warning">
         <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
@@ -341,7 +341,7 @@ export function TasrihVehiclesView() {
         <StatusCountChip
           label={ar ? "الكل" : "Tous"}
           count={totalCount}
-          colorClass="bg-muted text-foreground"
+          colorClass="bg-surface-field text-foreground"
           active={statusFilter === "all"}
           onClick={() => setStatusFilter("all")}
         />
@@ -376,17 +376,12 @@ export function TasrihVehiclesView() {
       </div>
 
       {/* Recherche */}
-      <div className="relative">
-        <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
-        <Input
-          className="ps-9"
-          placeholder={
-            ar ? "بحث: لوحة، رقم هيكل، ماركة…" : "Rechercher : plaque, châssis, marque…"
-          }
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-        />
-      </div>
+      <FilterBar contentClassName="block">
+        <div className="relative">
+          <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
+          <Input className="ps-9" placeholder={ar ? "بحث: لوحة، رقم هيكل، ماركة…" : "Rechercher : plaque, châssis, marque…"} value={search} onChange={(e) => setSearch(e.target.value)} />
+        </div>
+      </FilterBar>
 
       {/* Liste */}
       {loading && (
@@ -395,9 +390,7 @@ export function TasrihVehiclesView() {
         </div>
       )}
       {!loading && items.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">
-          {ar ? "لا توجد مركبات مطابقة." : "Aucun véhicule correspondant."}
-        </Card>
+        <EmptyState icon="vehicle" title={ar ? "لا توجد مركبات مطابقة" : "Aucun véhicule correspondant"} description={ar ? "عدّل عوامل التصفية أو البحث." : "Modifiez vos filtres ou votre recherche."} />
       )}
 
       {!loading && items.length > 0 && (
@@ -406,7 +399,7 @@ export function TasrihVehiclesView() {
           <Card className="hidden overflow-hidden p-0 lg:block">
             <Table>
               <TableHeader>
-                <TableRow className="bg-muted/40">
+                <TableRow className="bg-surface-card-hover">
                   <TableHead className="text-start normal-case tracking-normal">{ar ? "المركبة" : "Véhicule"}</TableHead>
                   <TableHead className="text-start normal-case tracking-normal">
                     {ar ? "اللوحة (تنسيق البوابة)" : "Plaque (format portail)"}
@@ -445,7 +438,7 @@ export function TasrihVehiclesView() {
                       <div className="flex flex-col gap-1">
                         <span
                           className={cn(
-                            "w-fit rounded-full px-2.5 py-1 text-xs font-medium",
+                            "status-chip h-badge w-fit",
                             TASRIH_VEHICLE_STATUS_COLORS[v.tasrihVehicleStatus]
                           )}
                         >
@@ -553,7 +546,7 @@ export function TasrihVehiclesView() {
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <p className="flex items-start gap-1.5 rounded-lg bg-muted/60 p-2.5 text-xs text-muted-foreground">
+            <p className="flex items-start gap-1.5 rounded-lg bg-surface-card-hover p-2.5 text-xs text-muted-foreground">
               <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
               <span>
                 {ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.
@@ -621,10 +614,10 @@ export function TasrihVehiclesView() {
                 : "Modèle du portail : mêmes colonnes, même ordre. L'import se fait manuellement sur le portail."}
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
+          <div className="space-y-3">
             {/* Périmètre : véhicules affichés (filtres et recherche actifs) */}
             {(statusFilter !== "all" || completenessFilter !== "all" || search.trim()) && (
-              <p className="flex items-start gap-1.5 rounded-md bg-muted/60 p-2.5 text-[11px] text-muted-foreground">
+              <p className="flex items-start gap-1.5 rounded-md bg-surface-card-hover p-2.5 text-[11px] text-muted-foreground">
                 <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
                 <span>
                   {ar
@@ -648,11 +641,11 @@ export function TasrihVehiclesView() {
                   {ar ? "لا شيء — أكمل الحقول الناقصة أولًا." : "Aucun — complétez d'abord les champs manquants."}
                 </p>
               ) : (
-                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg border border-border p-2">
+                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg p-2 bg-surface-card">
                   {exportable.map((v) => (
                     <label
                       key={v.id}
-                      className="flex cursor-pointer items-center gap-2 rounded-md p-1.5 text-sm transition-colors hover:bg-surface-hover dark:hover:bg-muted/50"
+                      className="flex cursor-pointer items-center gap-2 rounded-md p-1.5 text-sm transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover"
                     >
                       <Checkbox
                         checked={selected.has(v.id)}
@@ -707,7 +700,7 @@ export function TasrihVehiclesView() {
                     {excluded.length}
                   </span>
                 </p>
-                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg border border-warning-border dark:border-warning/30 bg-warning-bg dark:bg-warning/5 p-2">
+                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg bg-warning-bg dark:bg-warning/5 p-2">
                   {excluded.map((v) => (
                     <div key={v.id} className="rounded-md p-1.5 text-xs">
                       <p className="font-medium">
@@ -770,7 +763,7 @@ function CompletenessBadge({
 }) {
   if (item.completeness.complete) {
     return (
-      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success">
+      <span className="status-chip h-badge tone-success w-fit">
         <AppIcon name="success" size="sm" />
         {ar ? "مكتمل" : "Complet"}
       </span>
@@ -781,7 +774,7 @@ function CompletenessBadge({
     .join(" · ");
   return (
     <span
-      className="inline-flex w-fit items-start gap-1.5 rounded-full bg-warning-bg dark:bg-warning/15 px-2.5 py-1 text-xs font-medium text-warning"
+      className="status-chip h-badge tone-warning w-fit items-start"
       title={fields}
     >
       <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />

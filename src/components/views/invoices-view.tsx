@@ -20,6 +20,10 @@ import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 interface Invoice {
   id: string;
@@ -161,25 +165,27 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
     unpaid: invoices.filter(i => i.paymentStatus === "unpaid").length,
   };
 
+  const headerSubtitle = <><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>;
+  const headerActions = <>
+    <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white sm:flex-none">
+      <AppIcon name="spreadsheet" size="sm" /> Export CSV
+    </Button>
+    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none" variant="brand">
+      <AppIcon name="add" size="sm" /> Nouvelle facture
+    </Button>
+  </>;
+
   return (
-    <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Factures</h1>
-          <p className="h-subtitle">
-            <span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc
-          </p>
+    <PageShell
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Factures" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
         </div>
-        <div className="flex gap-2">
-          <Button variant="outline" onClick={handleExport} className="gap-2">
-            <AppIcon name="spreadsheet" size="sm" /> Export CSV
-          </Button>
-          <Button onClick={() => setShowForm(true)} className="gap-2" variant="brand">
-            <AppIcon name="add" size="sm" /> Nouvelle facture
-          </Button>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Factures" subtitle={headerSubtitle} actions={headerActions} />
         </div>
-      </div>
+      </>}
+    >
 
       {/* Stats */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
@@ -190,8 +196,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
       </div>
 
       {/* Filtres */}
-      <Card className="p-4">
-        <div className="flex flex-col gap-3 md:flex-row md:items-center">
+      <FilterBar>
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
@@ -223,22 +228,21 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : invoices.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="document" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucune facture</p>
-          <p className="mt-1 text-xs text-muted-foreground">Créez une nouvelle facture pour commencer</p>
-        </Card>
+        <EmptyState
+          icon="document"
+          title="Aucune facture"
+          description="Créez une nouvelle facture pour commencer"
+        />
       ) : (
         <div className="space-y-3">
           {invoices.map((inv) => (
@@ -263,13 +267,13 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
           onMarkPaid={() => handleMarkPaid(selected)}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
 function StatCard({ label, value, icon, tone }: { label: string; value: string; icon: AppIconName; tone: "neutral" | "success" | "warning" | "danger" }) {
   return (
-    <Card className="p-4">
+    <Card className="p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
@@ -286,8 +290,8 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
-      <Card className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40" onClick={onClick}>
-        <CardContent className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+      <Card className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover" onClick={onClick}>
+        <CardContent className="flex items-center gap-3 p-3">
           {/* IconTile */}
           <IconTile name="invoice" tone={i.paymentStatus === "unpaid" ? "danger" : "neutral"} />
 
@@ -372,7 +376,7 @@ function InvoiceDetailDialog({
         </DialogHeader>
 
         {/* Client */}
-        <Card className="p-4">
+        <Card className="p-3">
           <div className="h-eyebrow flex items-center gap-1.5">
             <AppIcon name="client" size="sm" /> Client facturé
           </div>
@@ -398,7 +402,7 @@ function InvoiceDetailDialog({
         {(i.vehicleLabel || i.startDate) && (
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {i.vehicleLabel && (
-              <Card className="p-4">
+              <Card className="p-3">
                 <div className="h-eyebrow flex items-center gap-1.5">
                   <AppIcon name="vehicle" size="sm" /> Véhicule
                 </div>
@@ -406,7 +410,7 @@ function InvoiceDetailDialog({
               </Card>
             )}
             {i.startDate && (
-              <Card className="p-4">
+              <Card className="p-3">
                 <div className="h-eyebrow flex items-center gap-1.5">
                   <AppIcon name="calendar" size="sm" /> Période
                 </div>
@@ -421,14 +425,14 @@ function InvoiceDetailDialog({
 
         {/* Lignes */}
         <Card className="p-0 overflow-hidden">
-          <div className="h-eyebrow grid grid-cols-12 gap-2 bg-muted/50 px-4 py-2">
+          <div className="h-eyebrow grid grid-cols-12 gap-2 bg-surface-card-hover px-4 py-2">
             <div className="col-span-6">Désignation</div>
             <div className="col-span-1 text-center">Qté</div>
             <div className="col-span-2 text-right">P.U. HT</div>
             <div className="col-span-3 text-right">Total HT</div>
           </div>
           {lines.map((l, idx) => (
-            <div key={idx} className="grid grid-cols-12 gap-2 border-t border-border/60 px-4 py-2.5">
+            <div key={idx} className="grid grid-cols-12 gap-2 px-4 py-2.5">
               <div className="col-span-6 h-data-2 font-normal text-ink-mute">{l.designation}</div>
               <div className="col-span-1 text-center h-meta tabular-nums">{l.quantity}</div>
               <div className="col-span-2 text-right h-meta tabular-nums">{formatMAD(l.unitPriceHT)}</div>
@@ -438,8 +442,8 @@ function InvoiceDetailDialog({
         </Card>
 
         {/* Totaux */}
-        <Card className="bg-gradient-primary-soft dark:bg-accent/30">
-          <CardContent className="space-y-2 p-4">
+        <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
+          <CardContent className="space-y-2 p-3">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Sous-total HT</span>
               <span className="h-amount-sm">{formatMAD(i.subtotalHT)}</span>
@@ -450,7 +454,7 @@ function InvoiceDetailDialog({
               </span>
               <span className="h-amount-sm">{formatMAD(i.tvaAmount)}</span>
             </div>
-            <div className="border-t border-border pt-2.5 flex items-baseline justify-between gap-3">
+            <div className="pt-2.5 flex items-baseline justify-between gap-3">
               <span className="h-eyebrow">Total TTC</span>
               <span className="h-amount-xl">{formatMAD(i.totalTTC)}</span>
             </div>
@@ -482,7 +486,7 @@ function InvoiceDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 border-success/30 text-success hover:bg-success/10"
+              className="gap-1.5 text-success hover:bg-success/10"
               onClick={() => window.open(`/api/invoices/${i.id}/receipt`, "_blank")}
             >
               <AppIcon name="receipt" size="sm" /> Quittance
@@ -608,7 +612,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
           </div>
 
           {/* Lignes */}
-          <div className="rounded-lg border border-border p-4">
+          <div className="rounded-lg p-4 bg-surface-card">
             <div className="mb-3 flex items-center justify-between">
               <h3 className="text-sm font-semibold">Lignes de facturation</h3>
               <Button type="button" size="sm" variant="outline" className="gap-1.5 text-xs" onClick={addLine}>
@@ -617,7 +621,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             </div>
             <div className="space-y-2">
               {lines.map((l, idx) => (
-                <div key={idx} className="grid grid-cols-2 gap-2 rounded-lg border border-border/50 p-2.5 sm:grid-cols-12 sm:items-end sm:border-0 sm:p-0">
+                <div key={idx} className="grid grid-cols-2 gap-2 rounded-lg p-2.5 sm:grid-cols-12 sm:items-end sm:p-0 bg-surface-card">
                   <div className="col-span-2 space-y-1 sm:col-span-5">
                     <Label className="text-[10px] uppercase">Désignation</Label>
                     <Input
@@ -647,7 +651,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                   </div>
                   <div className="space-y-1 sm:col-span-2">
                     <Label className="text-[10px] uppercase">Total HT</Label>
-                    <div className="flex h-9 items-center justify-end rounded-md border border-input bg-muted/30 px-2 text-sm font-medium">
+                    <div className="flex h-9 items-center justify-end rounded-md bg-surface-card px-2 text-sm font-medium">
                       {formatMAD(l.totalHT)}
                     </div>
                   </div>
@@ -664,7 +668,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
           </div>
 
           {/* Aperçu totaux */}
-          <Card className="bg-gradient-primary-soft dark:bg-accent/30">
+          <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
             <CardContent className="p-4 space-y-1.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Sous-total HT</span>
@@ -676,7 +680,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                 </span>
                 <span className="font-medium">{formatMAD(tvaAmount)}</span>
               </div>
-              <div className="border-t border-border pt-1.5 flex justify-between">
+              <div className="pt-1.5 flex justify-between">
                 <span className="font-semibold">Total TTC</span>
                 <span className="text-lg font-bold">{formatMAD(totalTTC)}</span>
               </div>

@@ -34,9 +34,9 @@ const CHECKLIST_ITEMS: { key: string; label: string; icon: AppIconName }[] = [
 ];
 
 const STATUS_OPTIONS = [
-  { value: "good", label: "Bon état", color: "bg-success/10 text-success", dot: "bg-success" },
-  { value: "issue", label: "Anomalie", color: "bg-warning-bg dark:bg-warning/10 text-warning", dot: "bg-warning-strong" },
-  { value: "broken", label: "Cassé / HS", color: "bg-destructive/10 text-destructive", dot: "bg-destructive" },
+  { value: "good", label: "Bon état", color: "bg-success/10 text-success", active: "bg-success/25", dot: "bg-success" },
+  { value: "issue", label: "Anomalie", color: "bg-warning-bg dark:bg-warning/10 text-warning", active: "bg-warning/25", dot: "bg-warning-strong" },
+  { value: "broken", label: "Cassé / HS", color: "bg-destructive/10 text-destructive", active: "bg-destructive/25", dot: "bg-destructive" },
 ];
 
 const LOCATIONS = ["Avant gauche", "Avant droit", "Arrière gauche", "Arrière droit", "Capot", "Coffre", "Toit", "Portière gauche", "Portière droite", "Pare-brise", "Intérieur", "Autre"];
@@ -148,7 +148,7 @@ export function InspectionFormDialog({
 
         <div className="space-y-5">
           {/* Relevés principaux */}
-          <section className="rounded-lg border border-border p-4">
+          <section className="rounded-lg p-4 bg-surface-card">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
               <AppIcon name="mileage" tone="brand" size="sm" /> Relevés du véhicule
             </h3>
@@ -178,7 +178,7 @@ export function InspectionFormDialog({
           </section>
 
           {/* Checklist */}
-          <section className="rounded-lg border border-border p-4">
+          <section className="rounded-lg p-4 bg-surface-card">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
               <AppIcon name="success" tone="brand" size="sm" /> État du véhicule
             </h3>
@@ -186,7 +186,7 @@ export function InspectionFormDialog({
               {CHECKLIST_ITEMS.map((item) => {
                 const status = checklist[item.key];
                 return (
-                  <div key={item.key} className="rounded-md border border-border/60 bg-card/40 p-3">
+                  <div key={item.key} className="rounded-md bg-surface-card/60 p-3">
                     <div className="flex flex-wrap items-center gap-3">
                       <div className="flex min-w-[180px] items-center gap-2">
                         <AppIcon name={item.icon} tone="neutral" size="sm" />
@@ -197,12 +197,13 @@ export function InspectionFormDialog({
                           <button
                             key={opt.value}
                             type="button"
+                            aria-pressed={status === opt.value}
                             onClick={() => setChecklist({ ...checklist, [item.key]: opt.value })}
                             className={cn(
                               "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-all",
                               status === opt.value
-                                ? opt.color + " ring-2 ring-offset-1 ring-primary/20"
-                                : "bg-muted text-muted-foreground hover:bg-accent"
+                                ? cn(opt.color, opt.active)
+                                : "bg-surface-field text-muted-foreground hover:bg-surface-card-hover"
                             )}
                           >
                             <span className={cn("h-1.5 w-1.5 rounded-full", opt.dot)} />
@@ -226,18 +227,18 @@ export function InspectionFormDialog({
           </section>
 
           {/* Dommages */}
-          <section className="rounded-lg border border-border p-4">
+          <section className="rounded-lg p-4 bg-surface-card">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
               <AppIcon name="alert" tone="warning" size="sm" /> Dommages constatés ({damages.length})
             </h3>
             {damages.length > 0 && (
               <div className="mb-3 space-y-2">
                 {damages.map((d, idx) => (
-                  <div key={idx} className="flex items-center gap-3 rounded-md border border-border bg-card/40 p-3">
+                  <div key={idx} className="flex items-center gap-3 rounded-md bg-surface-card/60 p-3">
                     {d.photo ? (
                       <img src={d.photo} alt="" className="h-12 w-12 rounded object-cover" />
                     ) : (
-                      <div className="flex h-12 w-12 items-center justify-center rounded bg-muted">
+                      <div className="flex h-12 w-12 items-center justify-center rounded bg-surface-field">
                         <AppIcon name="camera" tone="neutral" size="sm" />
                       </div>
                     )}
@@ -270,7 +271,7 @@ export function InspectionFormDialog({
             )}
 
             {/* Ajouter un dommage */}
-            <div className="rounded-md border border-dashed border-border p-3 space-y-2">
+            <div className="rounded-md p-3 space-y-2 bg-surface-card">
               <p className="text-xs font-medium text-muted-foreground">Ajouter un dommage</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <Input
@@ -280,14 +281,14 @@ export function InspectionFormDialog({
                   className="text-xs h-8"
                 />
                 <select
-                  className="h-8 rounded-md border border-input bg-secondary px-2 text-xs"
+                  className="h-8 rounded-md bg-surface-field px-2 text-xs"
                   value={newDamage.location}
                   onChange={(e) => setNewDamage({ ...newDamage, location: e.target.value })}
                 >
                   {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
                 <select
-                  className="h-8 rounded-md border border-input bg-secondary px-2 text-xs"
+                  className="h-8 rounded-md bg-surface-field px-2 text-xs"
                   value={newDamage.severity}
                   onChange={(e) => setNewDamage({ ...newDamage, severity: e.target.value })}
                 >
@@ -329,7 +330,7 @@ export function InspectionFormDialog({
           </section>
 
           {/* Signature */}
-          <section className="rounded-lg border-2 border-dashed border-primary/30 p-4">
+          <section className="rounded-lg p-4 bg-surface-card">
             <h3 className="mb-2 text-sm font-semibold flex items-center gap-2">
               <AppIcon name="signature" tone="brand" size="sm" /> Signature du locataire
             </h3>
@@ -343,7 +344,7 @@ export function InspectionFormDialog({
         <DialogFooter>
           <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
           {/* État des lieux = action opérationnelle neutre (noir), pas une
-              action de marque : le rouge reste réservé aux accents. */}
+              action de marque : le navy reste réservé aux accents. */}
           <Button type="button" variant="ink" disabled={saving || !signature} onClick={handleSubmit} className="gap-1.5">
             <AppIcon name="save" size="sm" />
             {saving ? "Enregistrement..." : "Valider l'état des lieux"}
@@ -366,7 +367,7 @@ function FuelGauge({ level, onChange }: { level: number; onChange: (l: number) =
             onClick={() => onChange(i)}
             className={cn(
               "h-8 flex-1 rounded-sm transition-all",
-              i < level ? "bg-primary" : "bg-muted hover:bg-surface-hover dark:hover:bg-muted/80"
+              i < level ? "bg-primary" : "bg-surface-field hover:bg-surface-hover dark:hover:bg-surface-field/80"
             )}
           />
         ))}

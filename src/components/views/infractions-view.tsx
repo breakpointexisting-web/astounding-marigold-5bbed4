@@ -26,6 +26,10 @@ import { InfractionDetailDialog } from "@/components/views/infraction-detail-dia
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PageShell } from "@/components/ui/PageShell";
+import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { FilterBar } from "@/components/shared/filter-bar";
+import { EmptyState } from "@/components/shared/empty-state";
 
 type Tab =
   | "dashboard"
@@ -196,22 +200,20 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const canCreate = role === "admin" || role === "agent";
   const canPay = role === "admin" || role === "comptable";
 
+  const headerSubtitle = "Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements";
+  const headerActions = canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
+
   return (
-    <div className="space-y-6">
-      {/* En-tête */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="h-title">Infractions</h1>
-          <p className="h-subtitle">
-            Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements
-          </p>
+    <PageShell
+      header={<>
+        <div className="contents lg:hidden">
+          <AppHeader variant="page" title="Infractions" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
         </div>
-        {canCreate && (
-          <Button onClick={() => setShowForm(true)} className="gap-2" variant="brand">
-            <AppIcon name="add" size="sm" /> Nouvelle infraction
-          </Button>
-        )}
-      </div>
+        <div className="hidden lg:contents">
+          <PageHeaderBanner title="Infractions" subtitle={headerSubtitle} actions={headerActions} />
+        </div>
+      </>}
+    >
 
       {/* KPI (données réelles de la base, via /api/dashboard) */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
@@ -229,8 +231,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
       </div>
 
       {/* Filtres */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
+      <FilterBar contentClassName="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
           <div className="relative md:col-span-2">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
@@ -309,24 +310,21 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
               {total} dossier{total > 1 ? "s" : ""}
             </span>
           </div>
-        </div>
-      </Card>
+      </FilterBar>
 
       {/* Liste */}
       {loading ? (
         <div className="space-y-3">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-muted/40" />
+            <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
           ))}
         </div>
       ) : items.length === 0 ? (
-        <Card className="p-12 text-center">
-          <AppIcon name="mileage" tone="neutral" size="xl" className="mx-auto mb-3" />
-          <p className="text-sm font-medium">Aucune infraction</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {total === 0 ? "Enregistrez une contravention pour suivre son dossier" : "Aucun résultat pour ces filtres"}
-          </p>
-        </Card>
+        <EmptyState
+          icon="mileage"
+          title="Aucune infraction"
+          description={total === 0 ? "Enregistrez une contravention pour suivre son dossier" : "Aucun résultat pour ces filtres"}
+        />
       ) : (
         <div className="space-y-3">
           {items.map((i) => (
@@ -375,7 +373,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           onNavigate={onNavigate}
         />
       )}
-    </div>
+    </PageShell>
   );
 }
 
@@ -419,7 +417,7 @@ function InfractionCard({
 }) {
   const typeIcon = TYPE_ICONS[i.type] ?? "help";
   const status = INFRACTION_STATUS_LABELS[i.status as InfractionStatus] || i.status;
-  const statusColor = INFRACTION_STATUS_COLORS[i.status as InfractionStatus] || "bg-muted text-muted-foreground";
+  const statusColor = INFRACTION_STATUS_COLORS[i.status as InfractionStatus] || "bg-surface-field text-muted-foreground";
   const typeLabel = INFRACTION_TYPE_LABELS[i.type as InfractionType] || i.type;
   const days = i.dueDate ? daysUntil(i.dueDate) : null;
   const open = !["CLOSED", "CANCELLED", "PAID"].includes(i.status);
@@ -429,10 +427,10 @@ function InfractionCard({
   return (
     <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
       <Card
-        className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-muted/40"
+        className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover"
         onClick={onClick}
       >
-        <div className="flex items-center gap-3 p-3 sm:gap-4 sm:p-4">
+        <div className="flex items-center gap-3 p-3">
           {/* Icône type */}
           <IconTile name={typeIcon} tone="neutral" />
 
@@ -444,7 +442,7 @@ function InfractionCard({
                 <span className="status-dot" />
                 {status}
               </span>
-              <span className="status-chip h-badge bg-muted text-muted-foreground">{typeLabel}</span>
+              <span className="status-chip h-badge bg-surface-field text-muted-foreground">{typeLabel}</span>
               {i.driverClientId === null && open && (
                 <IndicatorIcon name="client" label="Conducteur à identifier" tone="danger" />
               )}

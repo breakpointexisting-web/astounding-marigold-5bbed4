@@ -12,9 +12,13 @@ const Toaster = ({ ...props }: ToasterProps) => {
       className="toaster group"
       style={
         {
-          "--normal-bg": "var(--popover)",
+          // Toasts = surface de superposition : aplat + ombre douce, jamais
+          // de filet (le nom `--normal-border` est imposé par sonner → 0).
+          "--normal-bg": "var(--surface-overlay)",
           "--normal-text": "var(--popover-foreground)",
-          "--normal-border": "var(--border)",
+          "--normal-border": "transparent",
+          "--border-radius": "1rem",
+          "--width": "24rem",
         } as React.CSSProperties
       }
       {...props}

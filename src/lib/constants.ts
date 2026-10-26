@@ -20,7 +20,7 @@ export const VEHICLE_STATUS = {
   rented: { label: "Loué", color: "tone-info", dot: "bg-info-strong" },
   maintenance: { label: "En maintenance", color: "tone-warning", dot: "bg-warning-strong" },
   reserved: { label: "Réservé", color: "tone-info", dot: "bg-info-strong" },
-  out_of_service: { label: "Hors service", color: "tone-danger", dot: "bg-destructive-strong" },
+  out_of_service: { label: "Immobilisé", color: "tone-danger", dot: "bg-destructive-strong" },
 } as const;
 
 export const RESERVATION_STATUS = {

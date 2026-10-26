@@ -1,0 +1,28 @@
+{
+  "phase": "avant",
+  "generatedAt": "2026-10-05T23:32:18.197Z",
+  "frozenTime": "2026-10-05T10:00:00Z",
+  "shots": [
+    {
+      "file": "captures/typo-lot1/avant/login-390-light-fr.png",
+      "page": "login",
+      "w": 390,
+      "theme": "light",
+      "lang": "fr"
+    }
+  ],
+  "login-light-fr": {
+    "htmlLang": "fr",
+    "dir": "ltr",
+    "themeClass": "light",
+    "bodyLetterSpacing": "-0.176px",
+    "titleLetterSpacing": null,
+    "refLetterSpacing": null,
+    "badgeLetterSpacing": null,
+    "woff2": []
+  },
+  "inputProbe": {
+    "fontSize": "15px",
+    "minH": "48px"
+  }
+}
