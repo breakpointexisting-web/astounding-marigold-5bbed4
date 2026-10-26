@@ -22,6 +22,7 @@ import { emitCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 
@@ -74,6 +75,7 @@ const DEPOSIT_STATUS = {
 export function InvoicesView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
+  useNavigationReady(!loading);
   // Pré-rempli par la recherche globale de l'en-tête (numéro de facture choisi).
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState("all");
@@ -167,10 +169,10 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
 
   const headerSubtitle = <><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>;
   const headerActions = <>
-    <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white sm:flex-none">
+    <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 rounded-xl border border-th-line bg-th-surface/70 px-5 font-semibold text-th-ink hover:bg-th-hover sm:flex-none">
       <AppIcon name="spreadsheet" size="sm" /> Export CSV
     </Button>
-    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none" variant="brand">
+    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:flex-none" variant="brand">
       <AppIcon name="add" size="sm" /> Nouvelle facture
     </Button>
   </>;
@@ -289,7 +291,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   const status = INVOICE_STATUS[i.status as keyof typeof INVOICE_STATUS];
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }}>
       <Card className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover" onClick={onClick}>
         <CardContent className="flex items-center gap-3 p-3">
           {/* IconTile */}

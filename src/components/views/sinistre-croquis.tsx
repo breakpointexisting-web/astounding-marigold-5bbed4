@@ -23,8 +23,8 @@ import type { Lang } from "@/lib/sinistres/declaration";
 
 /** Rapport largeur / hauteur de la case croquis du PDF. */
 const RATIO = 16 / 9;
-/* Encre du croquis — pierre stone-900 (aucun navy bleuté). */
-const COULEUR_ENCRE = "#1C1917";
+/* Encre du croquis — encre neutre #171717 (tokens du thème clair). */
+const COULEUR_ENCRE = "#171717"; // --th-ink
 const EPAISSEUR = 2.4;
 
 type Trait = { x: number; y: number }[];
@@ -69,7 +69,7 @@ export function SinistreCroquis({ valeur, onChange, lang, lectureSeule }: Props)
     ctx.fillRect(0, 0, w, h);
 
     // Repère discret : aide à placer les véhicules sans alourdir le PDF.
-    ctx.strokeStyle = "#E7E5E4";
+    ctx.strokeStyle = "#E5E5E5"; // --th-line
     ctx.lineWidth = 1;
     for (let i = 1; i < 4; i += 1) {
       ctx.beginPath();
@@ -178,7 +178,7 @@ export function SinistreCroquis({ valeur, onChange, lang, lectureSeule }: Props)
 
   return (
     <div className="space-y-2">
-      <div className="relative overflow-hidden rounded-xl bg-white">
+      <div className="relative overflow-hidden rounded-xl bg-th-surface">
         <canvas
           ref={canvasRef}
           className={cnTouch(lectureSeule)}

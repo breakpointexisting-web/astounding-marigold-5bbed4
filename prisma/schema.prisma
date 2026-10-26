@@ -239,6 +239,13 @@ model Reservation {
   checkinNotes    String?  // état du véhicule au retour
   // Extras
   options         String?  // siège bébé, GPS, etc. (JSON string)
+  // Option « Deuxième conducteur » — GRATUITE, un seul maximum.
+  // Contrat du site public :
+  //   { firstName, lastName, idNumber (CIN ou passeport), licenseNumber, phone }
+  // ou NULL / absent (aucun deuxième conducteur). Colonne JSONB ADDITIVE :
+  // les réservations existantes restent valides (NULL).
+  // Migration SQL manuelle : prisma/migrations-sql/reservation_second_driver.sql
+  secondDriver    Json?
   // Signature électronique du contrat
   clientSignature String?  // base64 PNG de la signature du client
   signedAt        DateTime? // date de signature client

@@ -2,11 +2,13 @@
 
 export function formatMAD(amount: number | null | undefined): string {
   if (amount === null || amount === undefined) return "—";
-  return new Intl.NumberFormat("fr-MA", {
-    style: "currency",
-    currency: "MAD",
+  const grouped = new Intl.NumberFormat("fr-FR", {
     maximumFractionDigits: 0,
-  }).format(amount);
+    minimumFractionDigits: 0,
+  })
+    .format(amount)
+    .replace(/\u202F|\u00A0/g, "\u00A0");
+  return `${grouped}\u00A0MAD`;
 }
 
 export function formatNumber(n: number | null | undefined): string {

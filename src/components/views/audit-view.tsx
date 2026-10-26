@@ -148,7 +148,7 @@ export function AuditView() {
   };
 
   const headerSubtitle = "Traçabilité de toutes les actions effectuées dans l'application";
-  const headerActions = <Button variant="outline" onClick={handleClear} className="h-11 w-full gap-2 rounded-xl border border-[#E2E8F0] bg-white/70 px-5 font-semibold text-[#0F172A] hover:bg-white sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>;
+  const headerActions = <Button variant="outline" onClick={handleClear} className="h-11 w-full gap-2 rounded-xl border border-th-line bg-th-surface/70 px-5 font-semibold text-th-ink hover:bg-th-hover sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>;
 
   return (
     <PageShell

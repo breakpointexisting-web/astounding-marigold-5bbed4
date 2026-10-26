@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
+import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
 import { db } from "@/lib/db";
+import { parseSecondDriverInput } from "@/lib/second-driver";
 
 // GET /api/reservations/[id]
 export async function GET(
@@ -53,6 +55,25 @@ export async function PUT(
   if (body.endMileage !== undefined) updateData.endMileage = body.endMileage ? parseInt(body.endMileage) : null;
   if (body.checkoutNotes !== undefined) updateData.checkoutNotes = body.checkoutNotes;
   if (body.checkinNotes !== undefined) updateData.checkinNotes = body.checkinNotes;
+
+  // Deuxième conducteur : champ FACULTATIF. Absent → inchangé (le formulaire
+  // du back-office ne l'envoie pas) ; null → retrait de l'option ; objet →
+  // validation et remplacement. Le prix n'est jamais recalculé.
+  if (body.secondDriver !== undefined) {
+    const parsed = parseSecondDriverInput(body.secondDriver);
+    if (Object.keys(parsed.errors).length > 0) {
+      return NextResponse.json(
+        {
+          error: "Deuxième conducteur : champs manquants ou invalides.",
+          errors: parsed.errors,
+        },
+        { status: 400 }
+      );
+    }
+    updateData.secondDriver = parsed.driver
+      ? (parsed.driver as unknown as Prisma.InputJsonValue)
+      : Prisma.DbNull;
+  }
 
   // Une modification de période (ou un départ) ne doit pas contourner le
   // blocage contrôlé à la création de réservation.

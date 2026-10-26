@@ -36,6 +36,8 @@ const RESERVATION_SELECT = {
   days: true,
   totalTTC: true,
   signedAt: true,
+  // Option « Deuxième conducteur » (JSONB) — affichée dans la cloche.
+  secondDriver: true,
   vehicle: { select: { brand: true, model: true, plate: true } },
   client: { select: { firstName: true, lastName: true, companyName: true, phone: true } },
 } as const;

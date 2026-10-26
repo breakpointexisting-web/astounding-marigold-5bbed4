@@ -19,6 +19,10 @@ import { toast } from "@/lib/sonner-util";
 import { useI18n } from "@/lib/i18n";
 import { toWhatsAppPhone } from "@/lib/phone";
 import { formatDate } from "@/lib/format";
+import {
+  formatSecondDriverLine,
+  type ReservationSecondDriver,
+} from "@/lib/second-driver";
 import { cn } from "@/lib/utils";
 
 import { AppIcon } from "@/components/shared/app-icon";
@@ -43,6 +47,8 @@ interface WhatsAppSignatureActionsProps {
   clientFirstName: string;
   /** Téléphone brut de la fiche client — normalisé au clic. */
   clientPhone?: string | null;
+  /** Deuxième conducteur : la ligne n'est ajoutée au message que s'il existe. */
+  secondDriver?: ReservationSecondDriver | null;
   /** Date de signature du contrat : si présente, les boutons sont remplacés. */
   signedAt?: string | null;
   className?: string;
@@ -52,10 +58,11 @@ export function WhatsAppSignatureActions({
   reservationId,
   clientFirstName,
   clientPhone,
+  secondDriver,
   signedAt,
   className,
 }: WhatsAppSignatureActionsProps) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [openingWa, setOpeningWa] = useState(false);
   const [copying, setCopying] = useState(false);
 
@@ -105,9 +112,14 @@ export function WhatsAppSignatureActions({
         win?.close();
         return;
       }
-      const message = t("wa.message")
-        .replace("{name}", clientFirstName)
-        .replace("{link}", link);
+      // « Deuxième conducteur : … » ajouté UNIQUEMENT s'il est renseigné.
+      // Les numéros ne sont jamais journalisés, seulement envoyés au client.
+      const secondDriverLine = formatSecondDriverLine(secondDriver ?? null, lang);
+      const message =
+        t("wa.message")
+          .replace("{name}", clientFirstName)
+          .replace("{link}", link) +
+        (secondDriverLine ? `\n${secondDriverLine}` : "");
       const waUrl = `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
       if (win) win.location.href = waUrl;
       else window.open(waUrl, "_blank");

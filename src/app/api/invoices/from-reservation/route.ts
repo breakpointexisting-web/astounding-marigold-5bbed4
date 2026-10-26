@@ -87,9 +87,12 @@ export async function POST(req: NextRequest) {
   }
 
   const subtotalHT = lines.reduce((sum, l) => sum + l.totalHT, 0);
-  const tvaRate = reservation.tvaRate ?? 0.2;
-  const tvaAmount = Math.round(subtotalHT * tvaRate);
-  const totalTTC = subtotalHT + tvaAmount;
+  // Les tarifs de location sont TTC. On recopie les totaux stockés plutôt
+  // que de rajouter 20 % (tvaRate = 0 sur les nouvelles réservations ;
+  // les anciennes conservent leur tvaRate / tvaAmount / totalTTC).
+  const tvaRate = reservation.tvaRate ?? 0;
+  const tvaAmount = reservation.tvaAmount ?? 0;
+  const totalTTC = reservation.totalTTC;
 
   // Numérotation séquentielle — avec reprise en cas de collision
   // (deux factures créées au même instant pouvaient porter le même numéro).

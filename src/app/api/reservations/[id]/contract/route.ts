@@ -4,6 +4,7 @@ import PDFDocument from "pdfkit";
 import { formatMAD, formatNumber, formatDateTime, formatDate } from "@/lib/format";
 import { getAgencySettings } from "@/lib/agency";
 import { normalizeSignatureImage } from "@/lib/signature-image";
+import { parseStoredSecondDriver } from "@/lib/second-driver";
 
 // GET /api/reservations/[id]/contract — Génère le contrat PDF (2 pages)
 export async function GET(
@@ -95,6 +96,25 @@ export async function GET(
     "VILLE", reservation.client.city || "—");
   y += 24;
 
+  // ============ DEUXIÈME CONDUCTEUR (option gratuite) ============
+  // Bloc ajouté UNIQUEMENT s'il existe : les anciens contrats restent
+  // identiques, sans saut de numérotation (le bloc reste dans la section 1).
+  // Aucun numéro de CIN / passeport / permis n'est journalisé ici : il est
+  // seulement imprimé dans le PDF, à la demande de l'agence.
+  const secondDriver = parseStoredSecondDriver(reservation.secondDriver);
+  if (secondDriver) {
+    doc.font("Helvetica-Bold").fontSize(8.5).fillColor("#292524");
+    doc.text("DEUXIÈME CONDUCTEUR", 50, y);
+    y += 14;
+    drawKVRow(doc, y, "NOM / PRÉNOM",
+      `${secondDriver.firstName} ${secondDriver.lastName}`.trim() || "—",
+      "CIN / PASSEPORT", secondDriver.idNumber || "—");
+    y += 22;
+    drawKVRow(doc, y, "N° PERMIS", secondDriver.licenseNumber || "—",
+      "TÉLÉPHONE", secondDriver.phone || "—");
+    y += 24;
+  }
+
   // ============ SECTION VÉHICULE ============
   drawSectionTitle(doc, "2. INFORMATIONS DU VÉHICULE", y);
   y += 22;
@@ -120,7 +140,7 @@ export async function GET(
   y += 24;
 
   // ============ SECTION TARIFICATION ============
-  drawSectionTitle(doc, "4. TARIFICATION (TVA Maroc 20%)", y);
+  drawSectionTitle(doc, "4. TARIFICATION (TVA 20 % incluse)", y);
   y += 22;
 
   const tableX = 50;
@@ -136,10 +156,15 @@ export async function GET(
   y += 20;
 
   // Lignes tarif
-  drawPriceRow(doc, tableX, y, tableW, colLabel, `Tarif journalier HT × ${reservation.days} jour(s)`, formatMAD(reservation.subtotalHT));
+  drawPriceRow(doc, tableX, y, tableW, colLabel, `Tarif journalier TTC × ${reservation.days} jour(s)`, formatMAD(reservation.subtotalHT));
   y += 18;
-  drawPriceRow(doc, tableX, y, tableW, colLabel, `TVA (20%)`, formatMAD(reservation.tvaAmount));
-  y += 18;
+  if (reservation.tvaAmount > 0) {
+    drawPriceRow(doc, tableX, y, tableW, colLabel, `TVA (20%)`, formatMAD(reservation.tvaAmount));
+    y += 18;
+  } else {
+    drawPriceRow(doc, tableX, y, tableW, colLabel, `TVA 20 % incluse`, "—");
+    y += 18;
+  }
 
   // Total TTC
   doc.rect(tableX, y, tableW, 24).fill("#f2f0ec");
@@ -167,7 +192,7 @@ export async function GET(
     "3. Le locataire est responsable des amendes et infractions au Code de la Route marocain (Loi n° 52-05) commises durant la période de location.",
     "4. Le véhicule est couvert par une assurance responsabilité civile conforme à la législation marocaine. La franchise reste à la charge du locataire en cas de dommages.",
     "5. La caution sera restituée à la fin du contrat, déduction faite des éventuels frais de carburant, nettoyage ou dommages constatés lors de l'état des lieux de retour.",
-    "6. Le présent contrat est régi par le droit marocain. Tout litige relèvera de la compétence des tribunaux de Casablanca. TVA 20% appliquée conformément au CGI.",
+    "6. Le présent contrat est régi par le droit marocain. Tout litige relèvera de la compétence des tribunaux de Casablanca. TVA 20 % incluse conformément au CGI.",
   ];
 
   conditions.forEach((c) => {

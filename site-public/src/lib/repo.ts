@@ -10,6 +10,11 @@ import {
 import { vehicleSlug } from "./utils";
 import { buildVehicleDescription } from "./vehicle-description";
 import { notifyNewReservation } from "./notifications";
+import {
+  computeBookingPrice,
+  dailyRateForDuration,
+  suggestedDeposit,
+} from "./booking-price";
 import { computeOptionsTotal, describeOptions } from "./options";
 import type {
   Agency,
@@ -609,24 +614,20 @@ export function computePricing(
     ),
   );
   const rates = effectiveRates(vehicle);
-  let dailyPriceHT = rates.basePriceDay;
-  if (days >= 7 && rates.price7plusDays)
-    dailyPriceHT = rates.price7plusDays;
-  else if (days >= 3 && rates.price3to6Days)
-    dailyPriceHT = rates.price3to6Days;
-
-  const subtotalHT = dailyPriceHT * days;
+  const dailyPriceHT = dailyRateForDuration(rates, days);
+  const { total: rentalTotal } = computeBookingPrice(dailyPriceHT, days);
   const optionsHT = computeOptionsTotal(optionsIds, days);
-  const totalHT = subtotalHT + optionsHT;
-  const tvaRate = 0.2;
-  const tvaAmount = Math.round(totalHT * tvaRate);
-  const totalTTC = totalHT + tvaAmount;
-  const depositAmount = Math.round(dailyPriceHT * 2);
+  const totalHT = rentalTotal + optionsHT;
+  // Tarifs TTC : aucune TVA ajoutée. Champs historiques conservés (API / base).
+  const tvaRate = 0;
+  const tvaAmount = 0;
+  const totalTTC = totalHT;
+  const depositAmount = suggestedDeposit(dailyPriceHT);
 
   return {
     days,
     dailyPriceHT,
-    subtotalHT,
+    subtotalHT: rentalTotal,
     optionsHT,
     totalHT,
     tvaRate,
@@ -895,6 +896,7 @@ async function persistReservation(
       ids: optionsIds,
       options: optionDetails,
       optionsHT: pricing.optionsHT,
+      locationHT: pricing.subtotalHT,
       pickupLocation: input.pickupLocation ?? null,
       dropoffLocation: input.dropoffLocation ?? null,
       licenseNumber: input.licenseNumber ?? null,
@@ -950,7 +952,7 @@ async function persistReservation(
       new Date(input.endDate),
       pricing.dailyPriceHT,
       pricing.days,
-      pricing.totalHT, // subtotalHT en base = total HT (location + options) pour cohérence
+      pricing.totalHT, // subtotalHT en base = total TTC (location + options)
       pricing.tvaRate,
       pricing.tvaAmount,
       pricing.totalTTC,
@@ -1016,6 +1018,7 @@ async function persistReservation(
       ids: optionsIds,
       options: demoOptionDetails,
       optionsHT: pricing.optionsHT,
+      locationHT: pricing.subtotalHT,
       pickupLocation: input.pickupLocation ?? null,
       dropoffLocation: input.dropoffLocation ?? null,
       licenseNumber: input.licenseNumber ?? null,

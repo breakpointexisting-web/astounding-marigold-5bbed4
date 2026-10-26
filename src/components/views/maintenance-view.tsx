@@ -39,6 +39,7 @@ import { IconTile, type StatusTone } from "@/components/shared/icon-tile";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { EmptyState } from "@/components/shared/empty-state";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
@@ -97,47 +98,11 @@ const TYPE_TONE: Record<string, StatusTone> = {
 };
 
 /* ============================================================
-   Mobile KPI Chip
-   ============================================================ */
-
-function KpiChip({
-  label,
-  value,
-  icon,
-  tone,
-  pulse,
-}: {
-  label: string;
-  value: number;
-  icon: AppIconName;
-  tone: StatusTone;
-  pulse?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex shrink-0 items-center gap-2 rounded-xl border px-3 py-2",
-        `tone-${tone}`,
-        pulse && value > 0 && "ring-2 ring-danger/20"
-      )}
-    >
-      <span className="relative flex">
-        <AppIcon name={icon} size="sm" tone={tone} />
-        {pulse && value > 0 && (
-          <span className="absolute -end-1 -top-1 flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-danger" />
-          </span>
-        )}
-      </span>
-      <span className="h-badge tabular-nums">{value}</span>
-      <span className="h-meta whitespace-nowrap">{label}</span>
-    </div>
-  );
-}
-
-/* ============================================================
    StatCard — Desktop KPI
+   ------------------------------------------------------------
+   La rangée mobile de puces de statut (KpiChip, défilement
+   horizontal) a été supprimée : sur mobile, les onglets
+   « À faire / En cours / Historique » portent seuls les compteurs.
    ============================================================ */
 
 function StatCard({
@@ -209,7 +174,7 @@ function DesktopRow({
       animate={{ opacity: 1, y: 0 }}
       onClick={onClick}
       className={cn(
-        "group cursor-pointer border-b border-stone-100 transition-colors hover:bg-surface-card-hover",
+        "group cursor-pointer border-b border-th-line transition-colors hover:bg-surface-card-hover",
         isOverdue && "border-l-2 border-l-danger bg-danger-soft/30"
       )}
     >
@@ -279,7 +244,34 @@ function DesktopRow({
 
 /* ============================================================
    Mobile Card (swipeable)
+   ------------------------------------------------------------
+   Finition mobile — tokens de l'en-tête : surface #FFFFFF, filet
+   #E5E5E5, texte #171717, muted #737373.
+
+     • filet DROIT de 3 px (jamais la barre épaisse arrondie qui
+       suivait les coins) : `border-s-[3px]` — logique, donc posé à
+       droite en arabe — `--th-danger` en retard, `--th-warning`
+       quand l'échéance est à moins de 7 jours, absent sinon ;
+     • pastille de statut : « En retard de N j » (rouge) en retard,
+       sinon le statut existant ;
+     • le badge de type (violet « Vignette » / « Assurance ») quitte
+       la carte mobile ;
+     • trois lignes — titre + statut · véhicule + plaque · date +
+       prestataire à gauche et montant à droite. Police principale
+       partout : plus aucun mono (plaque, montant, date).
    ============================================================ */
+
+/** Pastille de plaque — police principale (jamais mono), chiffres
+    tabulaires. La teinte est l'étape `bg-th-hover` (#F5F5F5), un cran
+    sous la carte blanche : les utilitaires froids `*-slate-*` sont
+    interdits par tests/color-system.test.ts. */
+const MOBILE_PLATE_CHIP =
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-th-muted";
+
+/** Pastille « En retard de N j » — paire danger de la charte
+    (`bg-th-danger-soft` #FDECEC sur `text-th-danger` #B91C1C). Même
+    silhouette que les autres pastilles de statut (`.status-chip`). */
+const MOBILE_OVERDUE_CHIP = "status-chip h-badge shrink-0 bg-th-danger-soft text-th-danger";
 
 function MobileCard({
   record,
@@ -292,20 +284,24 @@ function MobileCard({
   const typeIcon = TYPE_ICONS[record.type] ?? "maintenance";
   const typeTone = TYPE_TONE[record.type] ?? "neutral";
   const days = daysUntil(record.scheduledDate);
-  const isOverdue =
-    days !== null && days < 0 && record.status !== "completed" && record.status !== "cancelled";
+  const isOpen = record.status !== "completed" && record.status !== "cancelled";
+  const isOverdue = days !== null && days < 0 && isOpen;
+  // Échéance à moins de 7 jours (non dépassée) — filet orange.
+  const isDueSoon = !isOverdue && days !== null && days >= 0 && days <= 7 && isOpen;
+  // Jours de retard affichés dans la pastille (« En retard de 3 j »).
+  const overdueDays = days !== null ? Math.abs(days) : 0;
 
   const [touchStart, setTouchStart] = useState(0);
   const [touchEnd, setTouchEnd] = useState(0);
   const [swiped, setSwiped] = useState(false);
 
   return (
-    <div className="relative overflow-hidden rounded-xl">
+    <div className="relative overflow-hidden rounded-2xl">
       {/* Swipe background */}
       <div
         className={cn(
-          "absolute inset-0 flex items-center justify-end gap-2 rounded-xl px-4 transition-opacity",
-          "bg-danger",
+          "absolute inset-0 flex items-center justify-end gap-2 rounded-2xl px-4 transition-opacity",
+          "bg-danger dark:bg-[#B91C1C]",
           swiped ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       >
@@ -442,7 +438,7 @@ function DetailSheet({
 
         <div className="space-y-4 p-4">
           {/* Vehicle */}
-          <div className="rounded-xl border border-stone-200/60 p-4 dark:border-surface-card-hover">
+          <div className="rounded-xl border border-[#E5EAF2] p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
                 <VehicleImage
@@ -772,7 +768,13 @@ function FilterContent({
 
 type MobileTab = "a_faire" | "en_cours" | "historique";
 
-function groupRecords(records: MaintenanceRecord[], tab: MobileTab) {
+/** Groupes de la liste mobile. `alert: true` marque le groupe
+    « EN RETARD » — son en-tête porte alors le point rouge qui a
+    remplacé la bannière d'alerte. */
+function groupRecords(
+  records: MaintenanceRecord[],
+  tab: MobileTab
+): { label: string; records: MaintenanceRecord[]; alert?: boolean }[] {
   if (tab === "historique") {
     return [{ label: "TERMINÉES", records }];
   }
@@ -792,8 +794,8 @@ function groupRecords(records: MaintenanceRecord[], tab: MobileTab) {
     return d !== null && d > 7;
   });
 
-  const groups: { label: string; records: MaintenanceRecord[] }[] = [];
-  if (overdue.length > 0) groups.push({ label: "EN RETARD", records: overdue });
+  const groups: { label: string; records: MaintenanceRecord[]; alert?: boolean }[] = [];
+  if (overdue.length > 0) groups.push({ label: "EN RETARD", records: overdue, alert: true });
   if (thisWeek.length > 0) groups.push({ label: "PLANIFIÉE CETTE SEMAINE", records: thisWeek });
   if (later.length > 0) groups.push({ label: "ULTÉRIEUREMENT", records: later });
   return groups;
@@ -1028,38 +1030,83 @@ export function MaintenanceView() {
   /* ---- RENDER ---- */
 
   const headerSubtitle = "Planning et historique des interventions sur la flotte";
+
+  /* Handlers d'en-tête — partagés par les versions desktop et mobile des
+     deux boutons : AUCUNE logique n'est dupliquée ni modifiée. */
+  const handleCheckAdBlue = async () => {
+    const res = await fetch("/api/maintenance/check-adblue", { method: "POST" });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.created > 0) {
+        toast.success(
+          `${data.created} maintenance(s) AdBlue générée(s) automatiquement`
+        );
+        loadData();
+      } else {
+        toast.info(
+          `Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`
+        );
+      }
+    }
+  };
+  const openNewRecord = () => {
+    setEditing(null);
+    setShowForm(true);
+  };
+
+  /* Actions d'en-tête — DESKTOP : présentation inchangée. */
   const headerActions = <>
     <Button
       variant="outline"
-      onClick={async () => {
-        const res = await fetch("/api/maintenance/check-adblue", { method: "POST" });
-        if (res.ok) {
-          const data = await res.json();
-          if (data.created > 0) {
-            toast.success(
-              `${data.created} maintenance(s) AdBlue générée(s) automatiquement`
-            );
-            loadData();
-          } else {
-            toast.info(
-              `Aucune maintenance AdBlue à planifier (${data.checked} véhicules vérifiés)`
-            );
-          }
-        }
-      }}
+      onClick={handleCheckAdBlue}
       className="flex-1 gap-2 text-info hover:bg-info/10 sm:flex-none"
     >
       <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
     </Button>
     <Button
-      onClick={() => {
-        setEditing(null);
-        setShowForm(true);
-      }}
-      className="h-11 flex-1 gap-2 rounded-xl bg-[#2563EB] px-5 font-semibold text-white hover:bg-[#1D4ED8] sm:flex-none"
+      onClick={openNewRecord}
+      className="h-11 flex-1 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:flex-none"
       variant="brand"
     >
       <AppIcon name="add" size="sm" /> Planifier une maintenance
+    </Button>
+  </>;
+
+  /* Actions d'en-tête — MOBILE : deux pilules pleine largeur de 40 px,
+     action principale bleue #2563EB (texte blanc), action secondaire
+     blanche à filet #E5E5E5 (texte #171717). Mêmes handlers, mêmes
+     libellés.
+
+     La rangée `mobileActions` de <AppHeader /> repeint tous ses boutons
+     en pilule blanche (`[&_button]:!bg-th-surface` — spécificité 0,1,1,
+     !important). Les classes marqueuses `maintenance-hdr-btn` /
+     `maintenance-hdr-primary` portées par les boutons remontent la
+     spécificité à 0,2,0 pour imposer la largeur pleine et le bleu du
+     CTA sans toucher au composant partagé. */
+  const mobileHeaderActions = <>
+    <Button
+      variant="brand"
+      onClick={openNewRecord}
+      className={cn(
+        "maintenance-hdr-btn maintenance-hdr-primary h-10 gap-2 rounded-full bg-th-brand px-4 font-semibold text-white",
+        "[&.maintenance-hdr-btn]:!w-full",
+        "[&.maintenance-hdr-primary]:!border-th-brand-text [&.maintenance-hdr-primary]:!bg-th-brand [&.maintenance-hdr-primary]:!text-white",
+        "[&.maintenance-hdr-primary]:hover:!bg-brand-strong [&.maintenance-hdr-primary]:dark:hover:!bg-brand-blue",
+        "[&.maintenance-hdr-primary]:dark:!bg-th-brand [&.maintenance-hdr-primary]:dark:!text-white"
+      )}
+    >
+      <AppIcon name="add" size="sm" tone="current" /> Planifier une maintenance
+    </Button>
+    <Button
+      variant="outline"
+      onClick={handleCheckAdBlue}
+      className={cn(
+        "maintenance-hdr-btn h-10 gap-2 rounded-full border border-th-line bg-th-surface px-4 text-[13px] font-semibold text-th-ink hover:bg-th-hover",
+        "[&.maintenance-hdr-btn]:!w-full",
+        "dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground"
+      )}
+    >
+      <AppIcon name="adblue" size="sm" tone="current" /> Vérifier AdBlue
     </Button>
   </>;
 
@@ -1067,7 +1114,7 @@ export function MaintenanceView() {
     <PageShell
       header={<>
         <div className="contents lg:hidden">
-          <AppHeader variant="page" title="Maintenance" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+          <AppHeader variant="page" title="Maintenance" subtitle={headerSubtitle} mobileActions={mobileHeaderActions} className="max-lg:mt-1" />
         </div>
         <div className="hidden lg:contents">
           <PageHeaderBanner title="Maintenance" subtitle={headerSubtitle} actions={headerActions} />
@@ -1106,13 +1153,8 @@ export function MaintenanceView() {
         />
       </div>
 
-      {/* Mobile: horizontally scrollable KPI chips — sticky */}
-      <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-1 md:hidden">
-        <KpiChip label="Planifiées" value={stats.scheduled} icon="clock" tone="info" />
-        <KpiChip label="En cours" value={stats.inProgress} icon="maintenance" tone="warning" />
-        <KpiChip label="Terminées" value={stats.completed} icon="success" tone="success" />
-        <KpiChip label="En retard" value={stats.overdue} icon="warning" tone="danger" pulse />
-      </div>
+      {/* Mobile : plus de rangée de puces de statut (défilement
+          horizontal) — les onglets ci-dessous portent les compteurs. */}
 
       {/* ───────────────── 3-COLUMN LAYOUT (DESKTOP) ───────────────── */}
       <div className="hidden gap-3 lg:flex">
@@ -1144,7 +1186,7 @@ export function MaintenanceView() {
         <div className="min-w-0 flex-1">
           <Card className="overflow-hidden p-0">
             {/* Tabs header */}
-            <div className="flex items-center gap-1 border-b border-stone-100 px-5 pb-0 pt-4">
+            <div className="flex items-center gap-1 border-b border-th-line px-5 pb-0 pt-4">
               {[
                 { key: "tous", label: "Tous", count: records.length, tone: "neutral" as StatusTone },
                 { key: "en_retard", label: "En retard", count: stats.overdue, tone: "danger" as StatusTone },
@@ -1209,7 +1251,7 @@ export function MaintenanceView() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-stone-100 text-left">
+                    <tr className="border-b border-th-line text-left">
                       <th className="px-5 py-3 h-eyebrow">Tâche</th>
                       <th className="px-4 py-3 h-eyebrow">Véhicule</th>
                       <th className="px-4 py-3 h-eyebrow">Catégorie</th>
@@ -1268,9 +1310,10 @@ export function MaintenanceView() {
           ))}
         </div>
 
-        {/* Mobile Search + Filter button */}
+        {/* Recherche + bouton filtre — même finition que la Flotte :
+            surface blanche, filet #E5E5E5, 44 px, rayon 12 px. */}
         <div className="flex items-center gap-2">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <AppIcon
               name="search"
               size="sm"
@@ -1281,11 +1324,12 @@ export function MaintenanceView() {
               placeholder="Rechercher..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="ps-9"
+              className="h-11 rounded-xl border border-th-line bg-th-surface ps-9 shadow-none hover:bg-th-hover dark:border-surface-card-hover dark:bg-surface-card dark:hover:bg-surface-card"
             />
             {search && (
               <button
                 onClick={() => setSearch("")}
+                aria-label="Effacer la recherche"
                 className="absolute end-3 top-1/2 -translate-y-1/2 text-text-faint"
               >
                 <AppIcon name="close" size="sm" />
@@ -1295,10 +1339,11 @@ export function MaintenanceView() {
           <Button
             variant="outline"
             size="icon"
-            className="shrink-0"
+            aria-label="Filtres"
+            className="h-11 w-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-none hover:bg-th-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
             onClick={() => setMobileFilterOpen(true)}
           >
-            <AppIcon name="filter" size="sm" />
+            <AppIcon name="filter" size="sm" tone="current" />
           </Button>
         </div>
 
@@ -1325,7 +1370,7 @@ export function MaintenanceView() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-24 animate-pulse rounded-xl bg-surface-card-hover"
+                className="h-24 animate-pulse rounded-2xl bg-surface-card-hover"
               />
             ))}
           </div>
@@ -1352,10 +1397,18 @@ export function MaintenanceView() {
           />
         ) : (
           mobileGroups.map((group) => (
-            <div key={group.label} className="space-y-2.5">
-              <h3 className="h-eyebrow px-1 pt-1">
+            <div key={group.label} className="space-y-3">
+              <h3 className="h-eyebrow flex items-center gap-1.5 px-1 pt-1">
+                {group.alert && (
+                  <span
+                    aria-hidden="true"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-th-danger"
+                  />
+                )}
                 {group.label}
-                <span className="ms-1.5 text-text-faint">({group.records.length})</span>
+                <span className="tabular-nums text-th-muted">
+                  ({group.records.length})
+                </span>
               </h3>
               {group.records.map((r) => (
                 <MobileCard
@@ -1415,7 +1468,7 @@ export function MaintenanceView() {
               onReset={resetFilters}
             />
           </div>
-          <div className="sticky bottom-0 border-t border-separator bg-white p-4 dark:bg-surface-sheet">
+          <div className="sticky bottom-0 border-t border-separator bg-th-surface p-4 dark:bg-surface-sheet">
             <Button
               variant="brand"
               className="w-full"

@@ -386,21 +386,20 @@ export function BookingForm({
                 </div>
                 <div>
                   <dt>{t.booking.vehicleHT}</dt>
-                  <dd>{formatMAD(price.subtotalHT)}</dd>
+                  <dd>{formatMAD(price.dailyPriceHT)}</dd>
                 </div>
+                {price.optionsHT > 0 && (
                 <div>
                   <dt>{t.booking.optionsHT}</dt>
                   <dd>{formatMAD(price.optionsHT)}</dd>
                 </div>
-                <div>
-                  <dt>{t.booking.tva}</dt>
-                  <dd>{formatMAD(price.tvaAmount)}</dd>
-                </div>
+                )}
               </dl>
               <div className="booking-total">
-                <span>{c.includedTax}</span>
+                <span>{t.booking.totalTTC}</span>
                 <strong>{formatMAD(price.totalTTC)}</strong>
               </div>
+              <p className="form-help mt-2">{t.common.tvaIncluded}</p>
               <p className="form-help mt-4">
                 {t.booking.estimatedDeposit} : {formatMAD(price.depositAmount)}{" "}
                 {t.booking.returned}
@@ -431,7 +430,7 @@ export function BookingForm({
               <span>{label(option.id)}</span>
               <span className="option-price">
                 +{formatMAD(option.pricePerDayHT)}
-                {t.common.jul} HT
+                {t.common.perDay}
               </span>
             </button>
           ))}
@@ -638,6 +637,7 @@ export function BookingForm({
           </>
         )}
       </Button>
+      <p className="form-help mt-3 text-center">{t.common.tvaIncluded}</p>
     </form>
   );
 }

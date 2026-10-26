@@ -4,6 +4,7 @@ import PDFDocument from "pdfkit";
 import { getAgencySettings } from "@/lib/agency";
 import { formatMAD, formatNumber, formatDateTime, formatDate } from "@/lib/format";
 import { normalizeSignatureImage } from "@/lib/signature-image";
+import { parseStoredSecondDriver } from "@/lib/second-driver";
 
 // GET /api/reservations/[id]/inspection-pdf?inspectionId=xxx
 export async function GET(
@@ -116,6 +117,21 @@ export async function GET(
   y += 22;
   drawKVRow(doc, y, "N° PERMIS", c.licenseNumber || "—", "PAYS PERMIS", c.licenseCountry || "Maroc");
   y += 28;
+
+  // ============ DEUXIÈME CONDUCTEUR (option gratuite) ============
+  // Bloc ajouté uniquement s'il existe — les anciens PV restent identiques.
+  const secondDriver = parseStoredSecondDriver(r.secondDriver);
+  if (secondDriver) {
+    drawSectionTitle(doc, "2 BIS. DEUXIÈME CONDUCTEUR", y);
+    y += 22;
+    drawKVRow(doc, y, "NOM / PRÉNOM",
+      `${secondDriver.firstName} ${secondDriver.lastName}`.trim() || "—",
+      "CIN / PASSEPORT", secondDriver.idNumber || "—");
+    y += 22;
+    drawKVRow(doc, y, "N° PERMIS", secondDriver.licenseNumber || "—",
+      "TÉLÉPHONE", secondDriver.phone || "—");
+    y += 28;
+  }
 
   // ============ VÉHICULE ============
   drawSectionTitle(doc, "3. VÉHICULE", y);

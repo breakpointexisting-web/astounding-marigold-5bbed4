@@ -2,8 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { randomBytes } from "crypto";
 import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
+import {
+  computeBookingPrice,
+  dailyRateForDuration,
+  effectiveVehicleRates,
+  suggestedDeposit,
+} from "@/lib/booking-price";
 import { db } from "@/lib/db";
 import { periodesSeChevauchent } from "@/lib/sinistres/immobilisation";
+import { parseSecondDriverInput } from "@/lib/second-driver";
 
 /**
  * Génère une référence de réservation unique : RES-AAAA-XXXXXX.
@@ -85,9 +92,30 @@ export async function GET(req: NextRequest) {
   })));
 }
 
-// POST /api/reservations — Création avec calcul TVA auto
+// POST /api/reservations — Création. Les tarifs véhicules sont TTC :
+// total = tarif journalier du palier × jours, sans ajout de TVA.
 export async function POST(req: NextRequest) {
   const body = await req.json();
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
+  }
+
+  // 0. Deuxième conducteur (option gratuite, un seul maximum).
+  //    Validé AVANT toute lecture en base : une requête invalide ne doit
+  //    jamais créer de client, de réservation ni d'écriture d'audit.
+  //    Absent / null = aucun deuxième conducteur → l'ancien site reste
+  //    compatible. Les erreurs sont indexées par champ
+  //    (`secondDriver.firstName`, …), comme le reste de l'API.
+  const secondDriver = parseSecondDriverInput(body.secondDriver);
+  if (Object.keys(secondDriver.errors).length > 0) {
+    return NextResponse.json(
+      {
+        error: "Deuxième conducteur : champs manquants ou invalides.",
+        errors: secondDriver.errors,
+      },
+      { status: 400 }
+    );
+  }
 
   // 1. Charger le véhicule + catégorie
   const vehicle = await db.vehicle.findUnique({
@@ -142,21 +170,23 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  // 3. Calcul des jours
+  // 3. Calcul des jours (inchangé : ceil de l'écart, min 1). Les heures
+  //    de prise en charge / retour ne sont pas recalculées ici.
   const diffMs = endDate.getTime() - startDate.getTime();
   const days = Math.max(1, Math.ceil(diffMs / (1000 * 60 * 60 * 24)));
 
-  // 4. Tarif dégressif selon catégorie
-  const cat = vehicle.category;
-  let dailyPriceHT = cat.basePriceDay;
-  if (days >= 7 && cat.price7plusDays) dailyPriceHT = cat.price7plusDays;
-  else if (days >= 3 && cat.price3to6Days) dailyPriceHT = cat.price3to6Days;
-
-  const subtotalHT = dailyPriceHT * days;
-  const tvaRate = 0.20;
-  const tvaAmount = Math.round(subtotalHT * tvaRate);
-  const totalTTC = subtotalHT + tvaAmount;
-  const depositAmount = body.depositAmount ? parseInt(body.depositAmount) : Math.round(dailyPriceHT * 2);
+  // 4. Tarif dégressif TTC (véhicule prioritaire, sinon catégorie).
+  //    Le serveur ignore tout montant envoyé par le client.
+  const rates = effectiveVehicleRates(vehicle);
+  const dailyPriceHT = dailyRateForDuration(rates, days);
+  const { total } = computeBookingPrice(dailyPriceHT, days);
+  const tvaRate = 0;
+  const tvaAmount = 0;
+  const subtotalHT = total;
+  const totalTTC = total;
+  const depositAmount = body.depositAmount
+    ? parseInt(body.depositAmount)
+    : suggestedDeposit(dailyPriceHT);
 
   // 5. Référence auto + création (avec retry sur collision extrêmement rare)
   let reservation: Awaited<ReturnType<typeof db.reservation.create>> | undefined;
@@ -183,6 +213,10 @@ export async function POST(req: NextRequest) {
           paidAmount: body.paidAmount ? parseInt(body.paidAmount) : 0,
           mileageLimit: body.mileageLimit ? parseInt(body.mileageLimit) : null,
           options: body.options || null,
+          // JSONB : null/absent → colonne NULL (aucun changement de prix).
+          ...(secondDriver.driver
+            ? { secondDriver: secondDriver.driver as unknown as Prisma.InputJsonValue }
+            : {}),
         },
         include: {
           vehicle: { include: { category: true } },

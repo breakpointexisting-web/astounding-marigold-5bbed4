@@ -1,0 +1,85 @@
+{
+  "1-champs-vides": {
+    "bloque": true,
+    "messageNative": "Please fill out this field.",
+    "appelsApi": 0
+  },
+  "2-mauvais-mot-de-passe": {
+    "message": "Identifiants invalides",
+    "roleAlert": true,
+    "emailAriaInvalid": "true",
+    "mdpAriaInvalid": "true",
+    "couleurErreur": "rgb(185, 28, 28)"
+  },
+  "3-bon-mot-de-passe": {
+    "etatChargementVu": true,
+    "navigation": "http://localhost:3000/login?from=%2F"
+  },
+  "4-api-reelle-sans-db": {
+    "message": "Service de connexion temporairement indisponible. Réessayez dans quelques instants."
+  },
+  "5-bouton-oeil": {
+    "labelInitial": "Afficher le mot de passe",
+    "ariaPressed": "false",
+    "typeAvant": "password",
+    "labelApres": "Masquer le mot de passe",
+    "typeApres": "text"
+  },
+  "textes-fr": [
+    "01  /",
+    "AHMED",
+    "AR",
+    "Accès strictement réservé au personnel autorisé.",
+    "Accès sécurisé",
+    "Adresse email professionnelle",
+    "Agence automobile premium",
+    "CARS",
+    "Connectez-vous pour gérer les réservations, les véhicules et les opérations de l'agence.",
+    "Connexion interne",
+    "Contactez votre administrateur pour obtenir un compte.",
+    "Espace professionnel",
+    "IDENTIFICATION",
+    "LOCATION AUTOMOBILE · MAROC",
+    "L’exigence automobile, pilotée avec précision.",
+    "Mot de passe",
+    "Powered by",
+    "RED",
+    "Sarhane OldTech.No.Logic",
+    "Se connecter",
+    "Se souvenir de moi",
+    "Service de connexion temporairement indisponible. Réessayez dans quelques instants.",
+    "⟦aria⟧ Afficher l’interface en arabe",
+    "⟦aria⟧ Ahmed Red Cars",
+    "⟦aria⟧ Masquer le mot de passe",
+    "⟦aria⟧ Passer en thème sombre",
+    "⟦aria⟧ Préférences d’affichage"
+  ],
+  "textes-ar": [
+    "01  /",
+    "AHMED",
+    "CARS",
+    "FR",
+    "LOCATION AUTOMOBILE · MAROC",
+    "Powered by",
+    "RED",
+    "Sarhane OldTech.No.Logic",
+    "البريد الإلكتروني المهني",
+    "التحقق من الهوية",
+    "التميّز في عالم السيارات، بإدارة دقيقة.",
+    "الدخول مخصص حصراً للموظفين المصرح لهم.",
+    "تذكرني",
+    "تسجيل الدخول",
+    "تسجيل الدخول الداخلي",
+    "تواصل مع المسؤول للحصول على حساب.",
+    "دخول آمن",
+    "سجّل الدخول لإدارة الحجوزات والمركبات وعمليات الوكالة.",
+    "فضاء مهني",
+    "كلمة المرور",
+    "وكالة سيارات فاخرة",
+    "⟦aria⟧ Ahmed Red Cars",
+    "⟦aria⟧ Passer en thème sombre",
+    "⟦aria⟧ إظهار كلمة المرور",
+    "⟦aria⟧ تفضيلات العرض",
+    "⟦aria⟧ عرض الواجهة بالفرنسية"
+  ]
+}

@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import PDFDocument from "pdfkit";
 import { getAgencySettings } from "@/lib/agency";
 import { formatMAD, formatNumber, formatDateTime, formatDate } from "@/lib/format";
+import { parseStoredSecondDriver } from "@/lib/second-driver";
 
 // GET /api/reservations/[id]/deposit-receipt — Génère un reçu de caution PDF
 // Query: action=take (prise de caution) | action=return (restitution)
@@ -112,6 +113,21 @@ export async function GET(
   drawKVRow(doc, y, "N° PERMIS", c.licenseNumber || "—", "PAYS PERMIS", c.licenseCountry || "Maroc");
   y += 28;
 
+  // ============ DEUXIÈME CONDUCTEUR (option gratuite) ============
+  // Bloc ajouté uniquement s'il existe — les anciens reçus restent identiques.
+  const secondDriver = parseStoredSecondDriver(reservation.secondDriver);
+  if (secondDriver) {
+    drawSectionTitle(doc, "2 BIS. DEUXIÈME CONDUCTEUR", y, accentColor);
+    y += 22;
+    drawKVRow(doc, y, "NOM / PRÉNOM",
+      `${secondDriver.firstName} ${secondDriver.lastName}`.trim() || "—",
+      "CIN / PASSEPORT", secondDriver.idNumber || "—");
+    y += 22;
+    drawKVRow(doc, y, "N° PERMIS", secondDriver.licenseNumber || "—",
+      "TÉLÉPHONE", secondDriver.phone || "—");
+    y += 28;
+  }
+
   // ============ VÉHICULE ============
   drawSectionTitle(doc, "3. VÉHICULE", y, accentColor);
   y += 22;
@@ -153,7 +169,7 @@ export async function GET(
     "Le solde de la caution est restitué au locataire par le même mode de paiement que celui utilisé lors de la prise de caution.",
   ] : [
     "La caution est collectée au début de la location et constitue une garantie contre les dommages éventuels causés au véhicule.",
-    "Le montant de la caution correspond à 2 jours de location au tarif journalier HT en vigueur.",
+    "Le montant de la caution correspond à 2 jours de location au tarif journalier TTC en vigueur.",
     "La caution sera restituée à la fin de la location, déduction faite des éventuels frais (dommages, carburant, nettoyage, amendes).",
     "Si le véhicule est restitué en bon état, avec le plein de carburant et sans amende, la caution est intégralement remboursée.",
     "La caution ne se substitue pas au paiement de la location qui doit être réglée intégralement au départ.",

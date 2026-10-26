@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, type ReactNode } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,17 @@ import { ReservationStatusBadge } from "@/components/shared/badges";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import {
+  Amount,
+  CountdownPill,
+  LinkAction,
+  TypeIcon,
+  type CountdownState,
+  type InformationType,
+} from "@/components/shared/semantic-colors";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, AppHeaderStat } from "@/components/shared/app-header";
+import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import {
   Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
   CartesianGrid, PieChart, Pie, Cell,
@@ -71,7 +81,7 @@ function SectionEyebrow({
   description,
   action,
   onAction,
-  actionClassName,
+  informationType,
   tone = "default",
 }: {
   icon: AppIconName;
@@ -79,24 +89,23 @@ function SectionEyebrow({
   description?: string;
   action?: string;
   onAction?: () => void;
-  /** Classes du bouton d'action (ex. style « secondaire encadré »). */
-  actionClassName?: string;
+  informationType?: InformationType;
   tone?: "default" | "info" | "warning" | "amber" | "danger";
 }) {
   const iconTone = tone === "info" || tone === "warning" || tone === "amber" || tone === "danger" ? tone : "neutral";
   return (
     <div className="flex items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-2.5">
-        <IconTile name={icon} tone={iconTone} />
+        {informationType ? <TypeIcon type={informationType} /> : <IconTile name={icon} tone={iconTone} />}
         <div className="min-w-0">
           <h2 className="h-data-1 truncate">{label}</h2>
           {description && <p className="h-meta mt-0.5 truncate">{description}</p>}
         </div>
       </div>
       {action && (
-        <Button variant="ghost" size="sm" className={cn("shrink-0 gap-1 text-xs", actionClassName)} onClick={onAction}>
-          {action} <AppIcon name="chevron-right" size="sm" />
-        </Button>
+        <LinkAction className="shrink-0" onClick={onAction}>
+          {action}
+        </LinkAction>
       )}
     </div>
   );
@@ -112,10 +121,11 @@ function SectionEyebrow({
    ------------------------------------------------------------
    Chaque ligne a la même structure : icône, texte, chevron à droite
    (toutes les lignes mènent quelque part). Mobile : l'icône est dans
-   un carré de 36 px teinté — rouge clair (#FEF2F2 / #DC2626) pour les
-   impayés et les retards, orange clair (#FFFBEB / #B45309) pour la
-   maintenance. Desktop : le repère historique (point coloré ou clé
-   orange) est conservé tel quel.
+   un carré de 36 px teinté — paire danger (`bg-th-danger-soft` /
+   `text-th-danger`) pour les impayés et les retards, paire attention
+   (`bg-th-warning-soft` / `text-th-warning`) pour la maintenance.
+   Desktop : le repère historique (point coloré ou clé orange) est
+   conservé tel quel.
    ============================================================ */
 function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; danger?: boolean; legacy: ReactNode }) {
   return (
@@ -124,7 +134,7 @@ function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; da
       <span
         className={cn(
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg lg:hidden",
-          danger ? "bg-[#FEF2F2] text-[#DC2626]" : "bg-[#FFFBEB] text-[#B45309]",
+          danger ? "bg-th-danger-soft text-th-danger dark:bg-th-danger-soft dark:text-th-danger" : "bg-th-warning-soft text-th-warning dark:bg-th-warning-soft dark:text-th-warning",
         )}
         aria-hidden="true"
       >
@@ -141,14 +151,14 @@ function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; da
    ------------------------------------------------------------
    MOBILE (< lg) — une LIGNE plate dans la carte « Retours prévus » :
    pas de carte imbriquée, pas de liseré coloré ; les lignes sont
-   séparées par un filet #E5EAF2. Vignette 48 px rounded-xl,
+   séparées par un filet #E5E5E5. Vignette 48 px rounded-xl,
    véhicule + plaque (pastille), client, « Retour 19/10 à 15:33 »,
    et à droite une pastille de statut :
-     • en retard        → #DC2626 (rouge)
-     • retour sous 48 h → #F59E0B (orange)
-     • plus loin        → #16A34A (vert)
+     • en retard        → `--th-danger` (rouge)
+     • retour sous 48 h → `--th-warning` (orange)
+     • plus loin        → `--th-success` (vert)
    DESKTOP (≥ lg) — inchangé : carte imbriquée (fond blanc, filet
-   1 px #E2E8F0, liseré 4 px à l'ouverture logique — en arabe (RTL)
+   1 px #E5E5E5, liseré 4 px à l'ouverture logique — en arabe (RTL)
    le liseré passe à droite, jamais de `border-l-*`), téléphone et
    référence affichés, libellé « Retour prévu : 19/10/2026 à 15:33 ».
    ============================================================ */
@@ -163,19 +173,19 @@ function returnStateOf(endMs: number, nowMs: number): ReturnState {
 /** Grammaire visuelle des trois états de retour (liseré desktop + pastille). */
 const RETURN_STATE_STYLE: Record<
   ReturnState,
-  { rail: string; badge: string; icon: AppIconName; iconColor: string }
+  { rail: string; icon: AppIconName; iconColor: string }
 > = {
-  late: { rail: "lg:border-s-[#DC2626]", badge: "bg-[#FEF2F2] text-[#DC2626]", icon: "warning", iconColor: "#DC2626" },
-  today: { rail: "lg:border-s-[#F59E0B]", badge: "bg-[#FFFBEB] text-[#B45309]", icon: "clock", iconColor: "#F59E0B" },
-  ok: { rail: "lg:border-s-[#16A34A]", badge: "bg-[#F0FDF4] text-[#16A34A]", icon: "success", iconColor: "#16A34A" },
+  late: { rail: "lg:border-s-th-danger", icon: "warning", iconColor: "var(--th-danger)" },
+  today: { rail: "lg:border-s-th-warning", icon: "clock", iconColor: "var(--th-warning)" },
+  ok: { rail: "lg:border-s-th-success", icon: "success", iconColor: "var(--th-success)" },
 };
 
 /** Pastille de plaque — police principale (jamais mono), chiffres
-    tabulaires. La teinte slate-100 s'écrit #F1F5F9 en hex : les
-    utilitaires froids `*-slate-*` sont interdits par
-    tests/color-system.test.ts. */
+    tabulaires. La teinte est l'étape `bg-th-hover` (#F5F5F5), un cran
+    sous la carte blanche : les utilitaires froids `*-slate-*` sont
+    interdits par tests/color-system.test.ts. */
 const PLATE_CHIP_CLASS =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-[#F1F5F9] px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-[#475569]";
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-th-muted dark:bg-th-surface/10 dark:text-th-muted";
 
 function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental; onOpen?: () => void; isFirst?: boolean }) {
   const endMs = new Date(rental.endDate).getTime();
@@ -196,6 +206,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
       : diffHours <= 6
         ? `Dans ${diffHours}h`
         : `Dans ${span(diffHours)}`;
+  const countdownState: CountdownState = state === "late" ? "late" : state === "today" ? "soon" : "upcoming";
 
   const clientName = rental.client.companyName || `${rental.client.firstName} ${rental.client.lastName}`;
   const endDate = new Date(rental.endDate);
@@ -206,13 +217,13 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
   return (
     <div
       className={cn(
-        /* Mobile : ligne plate dans la carte — filet #E5EAF2 entre les
+        /* Mobile : ligne plate dans la carte — filet #E5E5E5 entre les
            lignes (pas sur la première). */
         "group relative flex items-center gap-3 py-3",
-        !isFirst && "max-lg:border-t max-lg:border-[#E5EAF2]",
-        /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E2E8F0
+        !isFirst && "max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line",
+        /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E5E5E5
            + liseré 4 px + ombre de contact. */
-        "lg:rounded-[16px] lg:border lg:border-[#E2E8F0] lg:border-s-[4px] lg:bg-white lg:p-4 lg:shadow-sm lg:transition lg:hover:shadow-md",
+        "lg:rounded-[16px] lg:border lg:border-th-line lg:border-s-[4px] lg:bg-th-surface lg:p-4 lg:shadow-sm dark:lg:shadow-none lg:transition lg:hover:shadow-md dark:lg:hover:shadow-none dark:lg:border-t-th-line dark:lg:border-b-th-line dark:lg:border-e-th-line dark:lg:bg-th-raised dark:lg:shadow-none dark:lg:hover:shadow-none",
         style.rail
       )}
     >
@@ -230,7 +241,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {/* Nom du véhicule — gras, #0F172A (posé par .h-data-1) */}
+            {/* Nom du véhicule — gras, #171717 (posé par .h-data-1) */}
             <span className="h-data-1 truncate font-bold">
               {rental.vehicle.brand} {rental.vehicle.model}
             </span>
@@ -256,10 +267,10 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
           n'est gardée qu'en desktop, la couleur porte le statut) ; au-dessus
           de la référence (desktop) au-delà de lg. */}
       <div className="flex shrink-0 items-center lg:flex-col lg:items-end lg:gap-2">
-        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold", style.badge)}>
+        <CountdownPill state={countdownState}>
           <AppIcon name={style.icon} size="sm" style={{ color: style.iconColor }} className="max-lg:hidden" />
           {timeLabel}
-        </span>
+        </CountdownPill>
         <span className="h-ref font-sans max-lg:hidden">{rental.reference}</span>
       </div>
 
@@ -268,34 +279,44 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
         type="button"
         onClick={onOpen}
         aria-label={`Voir la réservation ${rental.reference} — ${rental.vehicle.brand} ${rental.vehicle.model}`}
-        className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D90429]/45 focus-visible:ring-offset-2 lg:rounded-[16px]"
+        className="absolute inset-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red/45 focus-visible:ring-offset-2 lg:rounded-[16px]"
       />
     </div>
   );
 }
 
-export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void }) {
-  const [data, setData] = useState<DashboardData | null>(null);
-  const [loading, setLoading] = useState(true);
+// Clé de requête : /api/dashboard n'accepte aucun paramètre ni filtre, donc la
+// clé ne porte que l'identifiant de la ressource. Si des filtres sont ajoutés
+// à l'endpoint, ils doivent être ajoutés ici.
+const DASHBOARD_QUERY_KEY = ["dashboard", "/api/dashboard"] as const;
 
-  useEffect(() => {
-    let cancelled = false;
-    const load = async () => {
-      try {
-        // cache: "no-store" : les compteurs « à traiter » ne doivent jamais
-        // être servis depuis un cache navigateur/CDN.
-        const res = await fetch("/api/dashboard", { cache: "no-store" });
-        if (res.ok) { const json = await res.json(); if (!cancelled) setData(json); }
-      } catch (e) { console.error(e); }
-      finally { if (!cancelled) setLoading(false); }
-    };
-    load();
-    // Rafraîchit les compteurs dès qu'une action aboutit ailleurs dans
-    // l'application (confirmation, maintenance terminée, retour, paiement…),
-    // sans recharger la page.
-    const offRefresh = onCountersRefresh(load);
-    return () => { cancelled = true; offRefresh(); };
-  }, []);
+async function fetchDashboard(): Promise<DashboardData> {
+  try {
+    // cache: "no-store" : les compteurs « à traiter » ne doivent jamais
+    // être servis depuis un cache navigateur/CDN.
+    const res = await fetch("/api/dashboard", { cache: "no-store" });
+    // Non OK (dont 401) : erreur. Sans donnée, la vue garde le squelette ;
+    // avec une donnée déjà en cache, elle la conserve.
+    if (!res.ok) throw new Error(`/api/dashboard : HTTP ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    console.error(e);
+    throw e;
+  }
+}
+
+export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void }) {
+  const { data, isPending, refetch } = useQuery({
+    queryKey: DASHBOARD_QUERY_KEY,
+    queryFn: fetchDashboard,
+  });
+  const loading = isPending;
+  useNavigationReady(!loading);
+
+  // Rafraîchit les compteurs dès qu'une action aboutit ailleurs dans
+  // l'application (confirmation, maintenance terminée, retour, paiement…),
+  // sans recharger la page.
+  useEffect(() => onCountersRefresh(() => { void refetch(); }), [refetch]);
 
   // Salutation + date : disponibles avant même le chargement des données —
   // le hero garde exactement la même hauteur avant/après le fetch.
@@ -307,7 +328,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   const heroAction = (
     <Button
       onClick={() => onNavigate?.("reservations")}
-      className="hidden h-10 gap-2 rounded-xl bg-white px-4 font-semibold !text-[#0B1F4D] hover:bg-white/90 active:bg-white/90 lg:inline-flex"
+      className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-brand-navy dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex"
     >
       <AppIcon name="add" size="sm" />
       Nouvelle réservation
@@ -318,8 +339,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     return (
       <PageShell
         /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone
-           principale) ; le fond #F6F8FB est peint par main, identique
-           derrière l'en-tête et le contenu. Desktop inchangé. */
+           principale) ; le fond BLANC (#FFFFFF, `bg-th-app`) est peint par
+           main, identique derrière l'en-tête et le contenu. Desktop
+           inchangé. */
         className="dashboard-view gap-4 max-lg:-mx-3 max-lg:px-4 lg:gap-3"
         header={
           /* Conteneur en px-4 sur mobile : l'en-tête déborde de 4 px de
@@ -395,8 +417,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   return (
     <PageShell
       /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone
-         principale) ; le fond #F6F8FB est peint par main, identique
-         derrière l'en-tête et le contenu. Desktop inchangé. */
+         principale) ; le fond BLANC (#FFFFFF, `bg-th-app`) est peint par
+         main, identique derrière l'en-tête et le contenu. Desktop
+         inchangé. */
       className="dashboard-view gap-4 max-lg:-mx-3 max-lg:px-4 lg:gap-3"
       header={
         /* Conteneur en px-4 sur mobile : l'en-tête déborde de 4 px de
@@ -431,12 +454,16 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     >
       {/* ============ 1. VUE IMMÉDIATE — en-tête + activité du jour ============ */}
 
-      {/* ============ 2. NÉCESSITE VOTRE ATTENTION — pleine largeur ============ */}
-      <Card className="gap-0">
+      {/* ============ 2 + 3. BENTO OPÉRATIONNEL — desktop : Attention (4 col.)
+          à côté des Retours prévus (8 col.) ; mobile : empilés, ordre inchangé ============ */}
+      <div className="grid gap-3 lg:grid-cols-12 lg:items-stretch">
+      <div className="lg:col-span-4">
+      {/* ============ 2. NÉCESSITE VOTRE ATTENTION ============ */}
+      <Card className="gap-0 lg:h-full">
         {hasAlerts ? (
           <CardContent className="py-3">
             <div className="flex items-center gap-2.5">
-              <IconTile name="attention" tone="info" />
+              <TypeIcon type="alert" />
               <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
             </div>
             <ul className="-mx-2 mt-3">
@@ -444,7 +471,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("invoices")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
                   >
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="invoice" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
@@ -457,14 +484,14 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   {/* Maintenance — mobile : carré 36 px orange clair avec clé
                       à molette ; desktop : clé orange historique. Au survol
-                      desktop la ligne s'éclaire en ambre (#FFFBEB) et le
+                      desktop la ligne s'éclaire en ambre (`bg-th-warning-soft`) et le
                       chevron de renvoi apparaît (révélation conservée en ≥ lg,
                       toujours visible sur mobile). */}
                   <button
                     onClick={() => onNavigate?.("maintenance")}
-                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-[#FFFBEB]"
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-th-warning-soft dark:hover:bg-th-warning-soft"
                   >
-                    <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "#F59E0B" }} />} />
+                    <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "var(--th-warning)" }} />} />
                     <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
                     <AppIcon
                       name="chevron-right"
@@ -479,7 +506,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
                   >
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="warning" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
@@ -492,7 +519,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
                   >
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="clock" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
@@ -505,7 +532,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-brand"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
                   >
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="reservation" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
@@ -519,7 +546,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         ) : (
           <CardContent className="py-3">
             <div className="flex items-center gap-2.5">
-              <IconTile name="attention" tone="info" />
+              <TypeIcon type="alert" />
               <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
             </div>
             <div className="mt-3 flex items-center gap-2 rounded-xl bg-success/12 px-3 py-2 text-sm text-success">
@@ -528,13 +555,16 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </CardContent>
         )}
       </Card>
+      </div>
 
+      <div className="lg:col-span-8">
       {/* ============ 3. RETOURS PRÉVUS — une ligne par véhicule ============
           Mobile : chaque retour est une LIGNE de la carte (vignette 48 px,
           véhicule + plaque, client, « Retour 19/10 à 15:33 », pastille de
-          statut à droite), séparée par un filet #E5EAF2 — plus de cartes
+          statut à droite), séparée par un filet #E5E5E5 — plus de cartes
           imbriquées ni de liseré épais. Trois états de pastille : EN
-          RETARD (#DC2626), SOUS 48 H (#F59E0B), À L'HEURE (#16A34A).
+          RETARD (`--th-danger`), SOUS 48 H (`--th-warning`), À L'HEURE
+          (`--th-success`).
           Desktop : cartes imbriquées historiques, inchangées. Les retours
           sont triés par échéance : les retards arrivent en tête. */}
       <Card className="max-lg:gap-0">
@@ -542,6 +572,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <SectionEyebrow
             icon="clock"
             label="Retours prévus"
+            informationType="date"
             description="Véhicules en location et temps restant"
             action="Voir tout"
             onAction={() => onNavigate?.("reservations")}
@@ -550,7 +581,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
         <CardContent className="pt-0 pb-3">
           {plannedReturns.length > 0 ? (
             /* Mobile : les lignes se suivent sans espacement (le filet
-               #E5EAF2 les sépare) ; desktop : cartes espacées de 8 px. */
+               #E5E5E5 les sépare) ; desktop : cartes espacées de 8 px. */
             <div className="lg:space-y-2">
               {/* 3 éléments maximum — pas de défilement interne à la carte,
                   le reste est accessible via « Voir tout ». */}
@@ -558,15 +589,13 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <ReturnCard key={rental.id} rental={rental} onOpen={() => onNavigate?.("reservations")} isFirst={index === 0} />
               ))}
               {plannedReturns.length > 3 && (
-                <div className="max-lg:border-t max-lg:border-[#E5EAF2]">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full gap-1 text-xs text-muted-foreground"
+                <div className="max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line">
+                  <LinkAction
+                    className="w-full justify-center"
                     onClick={() => onNavigate?.("reservations")}
                   >
-                    Voir tout ({plannedReturns.length}) <AppIcon name="chevron-right" size="sm" />
-                  </Button>
+                    Voir tout ({plannedReturns.length})
+                  </LinkAction>
                 </div>
               )}
             </div>
@@ -579,6 +608,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           )}
         </CardContent>
       </Card>
+      </div>
+      </div>
 
       {/* ============ 4. KPI — Impayés + Disponibles en première ligne mobile ============ */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -586,10 +617,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Impayés</p>
-              <IconTile name="blacklist" tone="danger" />
+              <TypeIcon type="alert" />
             </div>
             <div>
-              <p className={cn("h-amount-lg", kpis.unpaidCount > 0 && "text-destructive")}>{formatMAD(kpis.unpaidTotal)}</p>
+              <Amount variant="negative" className="text-lg leading-6">{formatMAD(kpis.unpaidTotal)}</Amount>
               <p className="h-meta mt-1">{kpis.unpaidCount} réservation(s)</p>
             </div>
           </CardContent>
@@ -598,7 +629,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Disponibles</p>
-              <IconTile name="available" tone="success" />
+              <TypeIcon type="vehicle" />
             </div>
             <div>
               <p className="h-amount-lg">{formatNumber(kpis.availableVehicles)}</p>
@@ -610,10 +641,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Revenus du mois</p>
-              <IconTile name="wallet" tone="success" />
+              <TypeIcon type="money" />
             </div>
             <div>
-              <p className="h-amount-lg">{formatMAD(kpis.revenueThisMonth)}</p>
+              <Amount variant="neutral" className="text-lg leading-6">{formatMAD(kpis.revenueThisMonth)}</Amount>
               <div className="mt-1.5 flex items-center gap-2">
                 <span className={cn("status-chip h-badge", revenueUp ? "tone-success" : "tone-danger")}>
                   {revenueUp ? <AppIcon name="arrow-up-right" size="sm" /> : <AppIcon name="arrow-down-right" size="sm" />}
@@ -628,10 +659,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="flex h-full flex-col justify-between gap-3 p-3">
             <div className="flex items-start justify-between gap-2">
               <p className="h-eyebrow">Paiements</p>
-              <IconTile name="payment" tone="info" />
+              <TypeIcon type="money" />
             </div>
             <div>
-              <p className="h-amount-lg">{formatMAD(kpis.paymentsThisMonth)}</p>
+              <Amount variant="positive" className="text-lg leading-6">{formatMAD(kpis.paymentsThisMonth)}</Amount>
               <p className="h-meta mt-1">Encaissé ce mois</p>
             </div>
           </CardContent>
@@ -639,22 +670,31 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       </div>
 
       {/* ============ 5. RÉSERVATIONS PAR STATUT ============ */}
-      <ReservationsByStatusCard
-        byStatus={data.reservationsByStatus}
-        onNavigate={onNavigate}
-      />
+      <div className="grid gap-3 lg:grid-cols-12 lg:items-stretch">
+        <div className="lg:col-span-5">
+          <ReservationsByStatusCard
+            byStatus={data.reservationsByStatus}
+            onNavigate={onNavigate}
+          />
+        </div>
 
-      {/* ============ 6. DERNIÈRES RÉSERVATIONS — les plus récentes d'abord ============ */}
-      <NewReservationsCard
-        reservations={recentReservations}
-        newCount={newReservationsCount}
-        pendingCount={pendingToConfirm}
-        onNavigate={onNavigate}
-      />
+        {/* ============ 6. DERNIÈRES RÉSERVATIONS — les plus récentes d'abord ============ */}
+        <div className="lg:col-span-7">
+          <NewReservationsCard
+            reservations={recentReservations}
+            newCount={newReservationsCount}
+            pendingCount={pendingToConfirm}
+            onNavigate={onNavigate}
+          />
+        </div>
+      </div>
 
       {/* ============ 7. FLOTTE — état + maintenance ============ */}
       <div className="space-y-3">
-        <h2 className="h-data-1">Flotte</h2>
+        <div className="flex items-center gap-2.5">
+          <TypeIcon type="vehicle" />
+          <h2 className="h-data-1">Flotte</h2>
+        </div>
         <div className="grid gap-3 lg:grid-cols-3">
           <Card>
             <CardHeader className="pt-3 pb-1">
@@ -686,9 +726,12 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       {/* ============ 8. REVENUS — évolution ============ */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between gap-3 space-y-0 pt-3 pb-2">
-          <div className="min-w-0">
-            <CardTitle className="h-data-1">Évolution des revenus</CardTitle>
-            <CardDescription className="h-meta">6 derniers mois — HT vs TVA (MAD)</CardDescription>
+          <div className="flex min-w-0 items-center gap-2.5">
+            <TypeIcon type="money" />
+            <div className="min-w-0">
+              <CardTitle className="h-data-1">Évolution des revenus</CardTitle>
+              <CardDescription className="h-meta">6 derniers mois — HT vs TVA (MAD)</CardDescription>
+            </div>
           </div>
           <Badge variant="secondary" className="shrink-0 gap-1">
             <AppIcon name="tax" size="sm" /> TVA 20%
@@ -776,6 +819,7 @@ function NewReservationsCard({
           }
           action={reservations.length > 3 ? "Voir tout" : undefined}
           onAction={() => onNavigate?.("reservations")}
+          informationType="date"
           tone="info"
         />
       </CardHeader>
@@ -835,7 +879,7 @@ function NewReservationsCard({
                   </div>
 
                   <div className="hidden shrink-0 text-right sm:block">
-                    <p className="h-amount-lg">{formatMAD(r.totalTTC)}</p>
+                    <Amount variant="neutral" className="h-amount-lg">{formatMAD(r.totalTTC)}</Amount>
                     <p className="h-ref font-sans mt-0.5">{timeAgoLabel(r.createdAt, now)}</p>
                   </div>
                   <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
@@ -843,14 +887,12 @@ function NewReservationsCard({
               );
             })}
             {reservations.length > 3 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full gap-1 text-xs text-muted-foreground"
+              <LinkAction
+                className="w-full justify-center"
                 onClick={() => onNavigate?.("reservations")}
               >
-                Voir tout ({reservations.length}) <AppIcon name="chevron-right" size="sm" />
-              </Button>
+                Voir tout ({reservations.length})
+              </LinkAction>
             )}
           </div>
         )}
@@ -907,12 +949,10 @@ function MaintenanceHierarchyCard({
         <SectionEyebrow
           icon="warning"
           label="Maintenance"
+          informationType="tool"
           description={`${total} intervention(s) sous 30 jours`}
           action="Voir tout"
           onAction={() => onNavigate?.("maintenance")}
-          // Action de maintenance : style secondaire encadré (cf. lignes
-          // ci-dessous) — filet #E2E8F0 puis rouge AHMED RED au survol.
-          actionClassName="border border-[#E2E8F0] font-semibold text-[#0F172A] hover:border-[#D90429] hover:bg-transparent hover:text-[#D90429]"
           tone={buckets.late.length > 0 ? "danger" : "warning"}
         />
       </CardHeader>
@@ -940,12 +980,12 @@ function MaintenanceHierarchyCard({
                           key={m.id}
                           onClick={() => onNavigate?.("maintenance")}
                           // Action de maintenance : bouton secondaire ENCADRÉ —
-                          // filet #E2E8F0, texte #0F172A ; au survol le filet
+                          // filet #E5E5E5, texte #171717 ; au survol le filet
                           // et le libellé passent au rouge AHMED RED.
                           // (Les tailles sont écrites en utilitaires plutôt
                           //  qu'en .h-data-2 / .h-meta : ces classes figent la
-                          //  couleur en #0F172A, qui bloquerait le survol.)
-                          className="flex w-full items-center gap-2.5 rounded-xl border border-[#E2E8F0] bg-white px-2.5 py-2.5 text-start text-[#0F172A] transition-colors duration-150 hover:border-[#D90429] hover:text-[#D90429]"
+                          //  couleur en #171717, qui bloquerait le survol.)
+                          className="flex w-full items-center gap-2.5 rounded-xl border border-th-line bg-th-surface px-2.5 py-2.5 text-start text-th-ink transition-colors duration-150 hover:border-brand-red hover:text-brand-red"
                         >
                           <AppIcon name="maintenance" tone="neutral" size="sm" className="shrink-0" />
                           <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
@@ -1009,8 +1049,11 @@ function FinanceSection() {
   };
 
   return (
-    <div className="space-y-3">
-      <h2 className="h-data-1">Finance</h2>
+      <div className="space-y-3">
+      <div className="flex items-center gap-2.5">
+        <TypeIcon type="money" />
+        <h2 className="h-data-1">Finance</h2>
+      </div>
 
       <Card>
         {/* INDICATEURS */}
@@ -1057,7 +1100,7 @@ function FinanceSection() {
           <div>
             <div className="mb-3 flex items-center justify-between">
               <p className="h-data-2">Dépenses par véhicule</p>
-              <p className="h-amount-md">{formatMAD(expenses.grandTotalTTC)}</p>
+              <Amount variant="neutral" className="h-amount-md">{formatMAD(expenses.grandTotalTTC)}</Amount>
             </div>
             {expenses.byVehicle.length === 0 ? (
               <p className="py-4 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
@@ -1070,7 +1113,7 @@ function FinanceSection() {
                     <div key={idx} className="rounded-xl bg-surface-card-hover p-3">
                       <div className="flex items-center justify-between gap-2 text-xs">
                         <span className="h-data-2 truncate">{item.vehicle?.brand} {item.vehicle?.model} <span className="h-meta font-normal">· {item.vehicle?.plate}</span></span>
-                        <span className="h-amount-sm shrink-0">{formatMAD(item.totalTTC)}</span>
+                        <Amount variant="neutral" className="h-amount-sm shrink-0">{formatMAD(item.totalTTC)}</Amount>
                       </div>
                       <div className="mt-1.5 h-1 w-full overflow-hidden rounded-full bg-surface-field">
                         <div className="h-full rounded-full bg-info/70" style={{ width: `${pct}%` }} />
@@ -1079,16 +1122,14 @@ function FinanceSection() {
                   );
                 })}
                 {expenses.byVehicle.length > 3 && (
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="w-full gap-1 text-xs text-muted-foreground"
+                  <LinkAction
+                    className="w-full justify-center"
                     onClick={() => setShowAllVehicles((v) => !v)}
                     aria-expanded={showAllVehicles}
+                    expanded={showAllVehicles}
                   >
                     {showAllVehicles ? "Réduire" : `Voir tout (${expenses.byVehicle.length})`}
-                    <AppIcon name="chevron-right" size="sm" className={cn("transition-transform", showAllVehicles && "rotate-90")} />
-                  </Button>
+                  </LinkAction>
                 )}
               </div>
             )}
@@ -1111,7 +1152,7 @@ function FinanceSection() {
                         {t.label}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="h-amount-sm">{formatMAD(t.totalTTC)}</span>
+                        <Amount variant="neutral" className="h-amount-sm">{formatMAD(t.totalTTC)}</Amount>
                         <span className="h-ref font-sans">{pct}%</span>
                       </div>
                     </div>
@@ -1131,7 +1172,7 @@ function FinanceSection() {
                     <div key={c.name} className="flex items-center gap-2 text-xs">
                       <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-field text-[10px] font-bold text-muted-foreground">{idx + 1}</span>
                       <span className="h-data-2 flex-1 truncate">{c.name}</span>
-                      <span className="h-amount-sm">{formatMAD(c.totalTTC)}</span>
+                      <Amount variant="neutral" className="h-amount-sm">{formatMAD(c.totalTTC)}</Amount>
                     </div>
                   ))}
                 </div>
@@ -1145,13 +1186,11 @@ function FinanceSection() {
 }
 
 function FinanceStat({ label, value, tone }: { label: string; value: string; tone?: "success" | "danger" }) {
+  const variant = tone === "success" ? "positive" : tone === "danger" ? "negative" : "neutral";
   return (
     <div>
       <p className="h-eyebrow">{label}</p>
-      <p className={cn(
-        "h-amount-md mt-1",
-        tone === "success" ? "text-success" : tone === "danger" ? "text-danger" : "text-foreground"
-      )}>{value}</p>
+      <Amount variant={variant} className="h-amount-md mt-1 block">{value}</Amount>
     </div>
   );
 }
@@ -1183,6 +1222,7 @@ function ReservationsByStatusCard({
         <SectionEyebrow
           icon="reservation"
           label="Réservations par statut"
+          informationType="date"
           description={`${total} réservation${total > 1 ? "s" : ""} au total`}
           action="Voir tout"
           onAction={() => onNavigate?.("reservations")}

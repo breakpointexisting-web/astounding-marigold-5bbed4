@@ -71,17 +71,17 @@ const config: Config = {
           overlay: cssVar("surface-overlay"),
         },
         /**
-         * Marque — MIDNIGHT NAVY.
+         * Marque — BLEU (#2563EB aplat · #1D4ED8 texte/liens).
          *
          * Quatre nuances officielles :
-         *   brand            #0F2342  · aplat, texte, icônes, identité
-         *   brand-hover      #1A365D  · survol (CTA, liens)
-         *   brand-light      #EFF6FF  · fond léger (nav active, pastille)
+         *   brand            #2563EB  · aplat (boutons, actif, identité)
+         *   brand-hover      #1D4ED8  · survol (CTA) · texte et liens
+         *   brand-light      #E8F0FE  · fond léger (nav active, pastille)
          *   brand-foreground #FFFFFF  · texte posé sur un aplat de marque
          *
          * Les valeurs restent des références CSS (`var(--brand*)`) : la
          * source de vérité unique est `:root` / `.dark` dans globals.css,
-         * où le thème sombre substitue ses propres nuances navy. Les noms
+         * où le thème sombre substitue ses propres nuances claires. Les noms
          * suivants (base, active, text, bg, deep, soft, border, solid…)
          * sont des alias historiques branchés sur les mêmes variables.
          */
@@ -90,6 +90,10 @@ const config: Config = {
           hover: cssVar("brand-hover"),
           light: cssVar("brand-light"),
           foreground: cssVar("brand-foreground"),
+          /* Rouge de marque « AHMED RED » — identité de l'agence, distinct
+             du rouge d'erreur (destructive). */
+          red: cssVar("brand-red"),
+          "red-hover": cssVar("brand-red-hover"),
           base: cssVar("brand-base"),
           active: cssVar("brand-active"),
           text: cssVar("brand-text"),
@@ -114,6 +118,24 @@ const config: Config = {
           border: cssVar("accent-amber-border"),
           text: cssVar("accent-amber-text"),
           foreground: cssVar("accent-amber-foreground"),
+        },
+        type: {
+          "vehicle-fg": cssVar("type-vehicle-fg"),
+          "vehicle-bg": cssVar("type-vehicle-bg"),
+          "client-fg": cssVar("type-client-fg"),
+          "client-bg": cssVar("type-client-bg"),
+          "date-fg": cssVar("type-date-fg"),
+          "date-bg": cssVar("type-date-bg"),
+          "money-fg": cssVar("type-money-fg"),
+          "money-bg": cssVar("type-money-bg"),
+          "tool-fg": cssVar("type-tool-fg"),
+          "tool-bg": cssVar("type-tool-bg"),
+          "alert-fg": cssVar("type-alert-fg"),
+          "alert-bg": cssVar("type-alert-bg"),
+          "legal-fg": cssVar("type-legal-fg"),
+          "legal-bg": cssVar("type-legal-bg"),
+          "doc-fg": cssVar("type-doc-fg"),
+          "doc-bg": cssVar("type-doc-bg"),
         },
         chart: {
           "1": cssVar("chart-1"),

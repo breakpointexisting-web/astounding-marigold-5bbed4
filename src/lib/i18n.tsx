@@ -19,7 +19,10 @@ const I18nContext = createContext<I18nContextType>({
 });
 
 // ============ Traductions ============
-const translations: Record<string, { fr: string; ar: string }> = {
+// `en` est facultatif : l'interface active reste FR / AR (bascule existante),
+// mais les nouveaux libellés fournissent aussi leur version anglaise, prête
+// pour une future langue EN, et reprise par les documents générés côté serveur.
+const translations: Record<string, { fr: string; ar: string; en?: string }> = {
   // Navigation
   "nav.dashboard": { fr: "Tableau de bord", ar: "لوحة التحكم" },
   "nav.vehicles": { fr: "Flotte", ar: "الأسطول" },
@@ -37,6 +40,7 @@ const translations: Record<string, { fr: string; ar: string }> = {
   "nav.audit": { fr: "Journal d'audit", ar: "سجل التدقيق" },
   "nav.fleet": { fr: "Flotte", ar: "الأسطول" },
   "nav.more": { fr: "Plus", ar: "المزيد" },
+  "nav.mobile": { fr: "Navigation principale", ar: "التنقل الرئيسي" },
   "nav.tva": { fr: "TVA 20% appliquée automatiquement sur toutes les facturations", ar: "ضريبة القيمة المضافة 20% مطبقة تلقائيًا على جميع الفواتير" },
   "nav.group.overview": { fr: "Vue d'ensemble", ar: "نظرة عامة" },
   "nav.group.operations": { fr: "Opérations", ar: "العمليات" },
@@ -173,6 +177,13 @@ const translations: Record<string, { fr: string; ar: string }> = {
     fr: "Bonjour {name}, voici le lien pour signer votre contrat de location Ahmed Red Cars : {link}",
     ar: "مرحبا {name}، إليك رابط توقيع عقد الإيجار الخاص بك لدى Ahmed Red Cars : {link}",
   },
+
+  // Deuxième conducteur — option gratuite, un seul maximum
+  "reservation.second_driver.title": { fr: "Deuxième conducteur", ar: "السائق الثاني", en: "Second driver" },
+  "reservation.second_driver.free": { fr: "Option gratuite", ar: "خيار مجاني", en: "Free option" },
+  "reservation.second_driver.id": { fr: "CIN / Passeport", ar: "بطاقة التعريف الوطنية / جواز السفر", en: "ID / Passport" },
+  "reservation.second_driver.license": { fr: "Permis", ar: "رخصة السياقة", en: "Driving licence" },
+  "reservation.second_driver.phone": { fr: "Téléphone", ar: "الهاتف", en: "Phone" },
 
   // TVA
   "tva.maroc": { fr: "TVA Maroc 20%", ar: "ض.ق.م المغرب 20%" },

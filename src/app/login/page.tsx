@@ -226,7 +226,7 @@ export default function LoginPage() {
                     name="email"
                     type="email"
                     required
-                    autoComplete="username"
+                    autoComplete="email"
                     inputMode="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}

@@ -46,7 +46,7 @@ export const brandCopy = {
     suv: "SUV & évasion",
     premium: "Berlines & premium",
     fleetFootnote:
-      "Tarifs par jour hors taxes. TVA de 20 % et options détaillées avant toute confirmation.",
+      "Tarifs par jour TTC. TVA de 20 % incluse. Options détaillées avant toute confirmation.",
     illustration: "Visuel d’illustration",
     missingPhoto: "Photographie à venir",
     model: "Découvrir",
@@ -116,18 +116,18 @@ export const brandCopy = {
     detailSpecs: "Les essentiels",
     detailPhotoNote:
       "Le modèle présenté en illustration peut différer du véhicule remis.",
-    detailPriceNote: "HT / jour · TVA de 20 % en sus",
+    detailPriceNote: "TTC / jour · TVA 20 % incluse",
     days1: "1 à 2 jours",
     days3: "3 à 6 jours",
     days7: "7 jours et plus",
-    daily: "par jour HT",
+    daily: "par jour TTC",
     requestDetails: "Parler à l’agence",
     unavailable: "Ce véhicule n’est pas proposé à la réservation actuellement.",
     bookingEyebrow: "Votre voyage prend forme",
     bookingTitle: "Quelques détails avant le départ.",
     bookingDescription:
       "Choisissez votre période et vos options. Le tarif se précise à chaque étape, avant votre demande de réservation.",
-    includedTax: "Montant total, TVA comprise",
+    includedTax: "TVA 20 % incluse",
     bookingConsent: "J’ai lu et j’accepte les",
     conditions: "conditions de location",
     bookingConsentEnd: "et la politique de confidentialité.",
@@ -211,7 +211,7 @@ export const brandCopy = {
     suv: "المغامرة والرحلات",
     premium: "سيدان وفاخرة",
     fleetFootnote:
-      "الأسعار اليومية دون ضريبة. تُوضَّح ضريبة القيمة المضافة 20٪ والخيارات قبل التأكيد.",
+      "الأسعار اليومية شاملة الضريبة. ضريبة القيمة المضافة 20٪ مشمولة. تُوضَّح الخيارات قبل التأكيد.",
     illustration: "صورة توضيحية",
     missingPhoto: "الصورة قريباً",
     model: "اكتشف",
@@ -278,7 +278,7 @@ export const brandCopy = {
     detailSpecs: "الأساسيات",
     detailPhotoNote:
       "قد يختلف الموديل في الصورة التوضيحية عن السيارة المسلّمة.",
-    detailPriceNote: "لليوم دون ضريبة · تضاف ضريبة 20٪",
+    detailPriceNote: "لليوم شامل الضريبة · ضريبة 20٪ مشمولة",
     days1: "يوم إلى يومين",
     days3: "3 إلى 6 أيام",
     days7: "7 أيام وأكثر",
@@ -289,7 +289,7 @@ export const brandCopy = {
     bookingTitle: "بضع تفاصيل قبل الانطلاق.",
     bookingDescription:
       "اختر الفترة والخيارات. يتضح السعر في كل خطوة، قبل طلب الحجز.",
-    includedTax: "المبلغ الإجمالي شامل الضريبة",
+    includedTax: "الضريبة 20٪ مشمولة",
     bookingConsent: "قرأت وأوافق على",
     conditions: "شروط الكراء",
     bookingConsentEnd: "وسياسة الخصوصية.",

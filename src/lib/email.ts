@@ -11,6 +11,10 @@
 // ============================================================
 
 import { formatDate, formatMAD } from "@/lib/format";
+import {
+  formatSecondDriverLine,
+  type ReservationSecondDriver,
+} from "@/lib/second-driver";
 
 const SITE_NAME = "AHMED-RED-CARS";
 const SITE_URL = process.env.SITE_PUBLIC_URL || "https://ahmed-red-cars.ma";
@@ -79,6 +83,18 @@ interface SigningLinkContext {
   days: number;
   totalTTC: number;
   link: string;
+  /** Deuxième conducteur (option gratuite), s'il y en a un. */
+  secondDriver?: ReservationSecondDriver | null;
+}
+
+/** Échappe les valeurs saisies avant insertion dans le HTML de l'email. */
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 /** Envoie au client l'email contenant le lien sécurisé de signature du contrat. */
@@ -86,6 +102,10 @@ export async function sendContractSigningLink(
   ctx: SigningLinkContext
 ): Promise<{ ok: boolean; error?: string }> {
   const subject = `Signez votre contrat de location ${ctx.reference}`;
+  // Ligne « Deuxième conducteur : … » — ajoutée uniquement s'il existe.
+  // Jamais journalisée : elle ne vit que dans le corps de l'email.
+  const secondDriverLine = formatSecondDriverLine(ctx.secondDriver ?? null, "fr");
+
   const text = [
     `Bonjour ${ctx.clientName},`,
     ``,
@@ -96,6 +116,7 @@ export async function sendContractSigningLink(
     ``,
     `Période : du ${formatDate(ctx.startDate)} au ${formatDate(ctx.endDate)} (${ctx.days} jour${ctx.days > 1 ? "s" : ""}).`,
     `Total TTC : ${formatMAD(ctx.totalTTC)}.`,
+    ...(secondDriverLine ? [``, secondDriverLine] : []),
   ].join("\n");
 
   const html = layout(
@@ -111,6 +132,7 @@ export async function sendContractSigningLink(
       ${row("Période", `${formatDate(ctx.startDate)} → ${formatDate(ctx.endDate)} (${ctx.days} j)`)}
       ${row("Total TTC", formatMAD(ctx.totalTTC))}
     </table>
+    ${secondDriverLine ? `<p style="margin:18px 0 0;color:#c8c8cf;line-height:1.6;">${escapeHtml(secondDriverLine)}</p>` : ""}
     <p style="margin:26px 0 0;color:#c8c8cf;line-height:1.6;">
       Vous pouvez signer directement depuis votre téléphone, sans compte ni application.
     </p>

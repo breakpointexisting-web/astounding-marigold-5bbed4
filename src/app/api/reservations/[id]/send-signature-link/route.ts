@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/api-auth";
 import { sendContractSigningLink } from "@/lib/email";
 import { signatureUrl } from "@/lib/signature-link";
+import { parseStoredSecondDriver } from "@/lib/second-driver";
 
 // Délai maximal d'attente du site public (repli), évite un appel suspendu.
 const SITE_TIMEOUT_MS = 10_000;
@@ -64,6 +65,7 @@ export async function POST(
     days: reservation.days,
     totalTTC: reservation.totalTTC,
     link,
+    secondDriver: parseStoredSecondDriver(reservation.secondDriver),
   });
 
   if (sent.ok) {

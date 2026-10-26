@@ -180,7 +180,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                   <div
                     className={cn(
                       "h-full rounded-full transition-all",
-                      bloquants.length === 0 ? "bg-success" : "bg-brand"
+                      bloquants.length === 0 ? "bg-success" : "bg-th-brand"
                     )}
                     style={{ width: `${progression}%` }}
                   />
@@ -363,7 +363,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                 </p>
 
                 <div className="overflow-hidden rounded-xl">
-                  <div className="grid grid-cols-[48px_1fr_48px] items-center bg-ink px-2 py-2 text-xs font-bold text-white">
+                  <div className="grid grid-cols-[48px_1fr_48px] items-center bg-th-ink px-2 py-2 text-xs font-bold text-white dark:bg-th-hover">
                     <span className="text-center">A</span>
                     <span className="text-center">{tx("Circonstances", "الظروف")}</span>
                     <span className="text-center">B</span>
@@ -739,7 +739,7 @@ function Bascule({
       onClick={() => onChange(!valeur)}
       className={cn(
         "flex items-center gap-3 rounded-xl p-3 text-start transition-colors bg-surface-card",
-        valeur ? "bg-brand/5" : "hover:bg-surface-card-hover"
+        valeur ? "bg-th-brand/5" : "hover:bg-surface-card-hover"
       )}
     >
       <span
@@ -775,7 +775,7 @@ function CaseCoche({ coche, onClick }: { coche: boolean; onClick: () => void }) 
       }}
       className={cn(
         "mx-auto flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors",
-        coche ? "bg-success text-white" : "bg-white"
+        coche ? "bg-[#0A7D4E] text-white" : "bg-th-surface"
       )}
     >
       {coche && <AppIcon name="check" size="sm" />}
