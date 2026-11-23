@@ -192,6 +192,7 @@
 
   /* === Hiérarchie de texte (5 niveaux) === */
   --color-text-title: var(--text-title);
+  --color-text-meta: var(--text-meta);
   --color-text-subtitle: var(--text-subtitle);
   --color-text-body: var(--text-body);
   --color-text-faint: var(--text-faint);
@@ -454,12 +455,12 @@
   --neutral-100: #F9FAFB;  /* surface secondaire, en-tête de tableau */
   --neutral-200: #F6F7F9;  /* canevas de l'application */
   --neutral-300: #EFF1F4;  /* séparateur subtil (rangées) */
-  --neutral-400: #E6E8EC;  /* filet par défaut (cartes, champs) */
-  --neutral-500: #D5D9E0;  /* filet fort, contour de champ au survol */
-  --neutral-600: #858C98;  /* texte atténué — NON textuel : icônes, axes */
-  --neutral-700: #667085;  /* texte secondaire — 4,97:1 sur blanc (AA) */
-  --neutral-800: #3F4650;  /* texte courant, données */
-  --neutral-900: #17191C;  /* titres, chiffres clés — jamais #000 */
+  --neutral-400: #E4E7EC;  /* filet par défaut (cartes, champs) */
+  --neutral-500: #D0D5DD;  /* filet fort, contour de champ au survol */
+  --neutral-600: #667085;  /* métadonnées — 4,97:1 sur blanc, 4,64 sur canevas */
+  --neutral-700: #475467;  /* contenu secondaire — 7,6:1 sur blanc */
+  --neutral-800: #344054;  /* contenu courant, données — 9,2:1 */
+  --neutral-900: #101828;  /* titres, chiffres clés — jamais #000 */
 
   /* ── MARQUE — rouge AHMED, signature contrôlée ──
      Aplats (bouton principal, sélection) et texte de marque. Jamais
@@ -487,19 +488,23 @@
   --brand-red:          #D52832;
   --brand-red-hover:    #B91F29;
 
-  /* ── TYPOGRAPHIE — 4 niveaux de lecture ──
-     Primaire (titres/données), secondaire (libellés, métadonnées),
-     atténué (repères non textuels), désactivé. */
-  --ink:           #17191C;
-  --ink-soft:      #3F4650;
-  --ink-mute:      #667085;
-  --ink-subtle:    #858C98;
-  --text-title:    #17191C;
-  --text-subtitle: #667085;
-  --text-body:     #3F4650;
+  /* ── TYPOGRAPHIE — 4 niveaux de lecture, tous AA ──
+     Aucun niveau n'est « décoratif » : chaque couleur ci-dessous porte
+     du texte réel et doit rester lisible sur blanc ET sur le canevas.
+     Le gris le plus clair admis pour du texte est #667085 (4,97:1 sur
+     blanc, 4,64:1 sur #F6F7F9). Rien en dessous : un contenu secondaire
+     se distingue par sa TAILLE et sa GRAISSE, jamais par une opacité. */
+  --ink:           #101828;  /* titres, chiffres clés */
+  --ink-soft:      #344054;  /* contenu courant, données */
+  --ink-mute:      #475467;  /* contenu secondaire */
+  --ink-subtle:    #667085;  /* métadonnées, libellés de colonnes */
+  --text-title:    #101828;
+  --text-body:     #344054;
+  --text-subtitle: #475467;
+  --text-meta:     #667085;
+  --text-muted:    #667085;  /* alias de --text-meta (aucun texte plus clair) */
   --text-faint:    #667085;
-  --text-muted:    #858C98;
-  --text-disabled: #AEB4BE;
+  --text-disabled: #98A2B3;  /* état désactivé uniquement — jamais porteur d'information */
 
   /* ── SURFACES — modèle « feuille » ──
      canvas (page) < sheet (feuille) < card (blanc) ; field et subtle
@@ -528,12 +533,12 @@
   --popover-foreground: #17191C;
 
   /* ── FILETS ── */
-  --border:        #E6E8EC;
+  --border:        #E4E7EC;
   --separator:     #EFF1F4;
-  --line:          #E6E8EC;
-  --line-strong:   #D5D9E0;
-  --form-border:   #D5D9E0;
-  --input:         #D5D9E0;
+  --line:          #E4E7EC;
+  --line-strong:   #D0D5DD;
+  --form-border:   #D0D5DD;
+  --input:         #D0D5DD;
   --ring:          #D52832;
   --form-background: #FFFFFF;
 
@@ -760,10 +765,10 @@
   --th-surface: #FFFFFF;
   --th-raised: #FFFFFF;
   --th-hover: #F1F3F5;
-  --th-line: #E6E8EC;
-  --th-line-strong: #D5D9E0;
-  --th-ink: #17191C;
-  --th-muted: #667085;
+  --th-line: #E4E7EC;
+  --th-line-strong: #D0D5DD;
+  --th-ink: #101828;
+  --th-muted: #475467;
   --th-faint: #667085;
   --th-brand: #D52832;
   --th-brand-text: #B91F29;
@@ -779,7 +784,7 @@
   --th-info: #2867B2;
   --th-info-soft: #EEF5FF;
   --th-plate-bg: #F1F3F5;
-  --th-plate-text: #3F4650;
+  --th-plate-text: #344054;
 }
 
 /* ------------------------------------------------------------------
@@ -1003,7 +1008,7 @@ html.dark {
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: var(--ls-eyebrow);
-    color: var(--text-muted);
+    color: var(--text-meta);
   }
 
   .h-data-1 {
@@ -1031,7 +1036,7 @@ html.dark {
     line-height: 1.4;
     font-weight: 500;
     letter-spacing: var(--ls-ref);
-    color: var(--text-muted);
+    color: var(--text-meta);
     font-feature-settings: "tnum" 1, "zero" 1;
   }
   .h-badge {
@@ -1180,6 +1185,8 @@ html.dark {
      appelants existants (`avatarTintClass`) n'aient pas à changer. */
   .avatar-tint-0, .avatar-tint-1, .avatar-tint-2,
   .avatar-tint-3, .avatar-tint-4, .avatar-tint-5 {
+    /* Initiales = donnée d'identification, pas une décoration : encre
+       secondaire (#475467, 7,6:1 sur blanc / 6,9:1 sur la pastille). */
     background: var(--surface-subtle);
     color: var(--text-subtitle);
     border: 1px solid var(--border);
@@ -1390,16 +1397,15 @@ h4 {
 .text-info-text { color: var(--info-text) !important; }
 
 /* CTA principal : rouge de marque, texte blanc. */
-[data-slot="button"].bg-brand-solid,
-[data-slot="button"].bg-brand { background-color: var(--brand) !important; color: #FFFFFF !important; }
 
-/* Titres et chiffres clés toujours graphite. */
+/* Titres et chiffres clés toujours graphite. `.h-data-2` n'est PAS
+   forcé : c'est le rôle du texte courant (#344054) et il doit pouvoir
+   être teinté (aplats sémantiques, textes sur fond rouge/orange). Les
+   autres rôles `.h-*` et `.text-text-*` vivent dans `@layer components`
+   et ne sont jamais redéfinis hors couche : une règle non-layerée
+   écraserait les utilitaires Tailwind. */
 .font-extrabold,
-.h-data-1,
-.h-data-2 { color: var(--text-title); }
-.text-text-subtitle,
-.h-meta { color: var(--text-subtitle); }
-.text-text-disabled { color: var(--text-disabled); }
+.h-data-1 { color: var(--text-title); }
 
 /* Canevas mobile : la zone de contenu est blanche sur téléphone,
    grise sur desktop — le filet de l'en-tête suffit alors. */
@@ -2380,12 +2386,11 @@ html[lang="ar"] body * {
 .bg-info-bg { background-color: var(--info-bg) !important; }
 .text-info-text { color: var(--info-text) !important; }
 
-/* Action principale de la marque. */
-[data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: var(--brand) !important; color: #FFFFFF !important; }
 
-/* Keep titles and key numbers dark even when older view classes are specific. */
-.text-text-subtitle, .h-meta { color: var(--text-subtitle); }
-.text-text-disabled { color: var(--text-disabled); }
+/* Les rôles `.h-*` et `.text-text-*` sont DÉJÀ définis dans `@layer
+   components` (plus haut). Aucune redéfinition ici : une règle
+   non-layerée écraserait les utilitaires Tailwind et empêcherait, par
+   exemple, un texte blanc posé sur un aplat rouge (`text-white`). */
 
 
 /* ============================================================
@@ -2465,8 +2470,12 @@ html[lang="ar"] body * {
   --ink-mute: var(--th-muted);
   --ink-subtle: var(--th-faint);
   --text-title: var(--th-ink);
-  --text-subtitle: var(--th-muted);
   --text-body: var(--th-ink);
+  --text-subtitle: var(--th-muted);
+  /* --text-meta manquait ici : sans ce rebranchement, les métadonnées du
+     thème sombre héritaient du gris clair du thème clair (#667085 sur
+     #121826 = 3,56:1). */
+  --text-meta: var(--th-muted);
   --text-faint: var(--th-muted);
   --text-muted: var(--th-faint);
   --text-disabled: var(--th-faint);

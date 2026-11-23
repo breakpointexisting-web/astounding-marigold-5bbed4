@@ -162,7 +162,7 @@ const STATUS_BORDER_CLASS: Record<string, string> = {
  * font-semibold. Le sombre conserve fond/teinte historiques.
  */
 const PLATE_CHIP_CLASS =
-  "rounded-md bg-th-plate-bg dark:bg-th-hover px-2 py-1 text-xs font-semibold tracking-wide tabular-nums text-th-plate-text dark:text-th-muted";
+  "rounded-md border border-border bg-th-plate-bg px-2 py-1 text-xs font-semibold tracking-wide tabular-nums text-th-plate-text dark:border-th-line dark:bg-th-raised dark:text-th-ink";
 
 function effectivePrice(vehicle: Vehicle) {
   return vehicle.priceDay ?? vehicle.category?.basePriceDay ?? 0;
@@ -454,13 +454,13 @@ export function FleetManagementView({
             </>
           }
           actions={<>
-            <Button type="button" variant="ghost" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-10 gap-2 rounded-xl border border-white/20 bg-th-surface/10 px-4 font-semibold !text-white hover:bg-th-surface/15 hover:!text-white active:bg-th-surface/10 lg:inline-flex">
+            <Button type="button" variant="outline" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-10 gap-2 px-4 lg:inline-flex">
               <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
             </Button>
-            <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-10 gap-2 rounded-xl border border-white/20 bg-th-surface/10 px-4 font-semibold !text-white hover:bg-th-surface/15 hover:!text-white active:bg-th-surface/10 lg:inline-flex">
+            <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-10 gap-2 px-4 lg:inline-flex">
               <Tags className="size-4" /> Tarifs & catégories
             </Button>
-            <Button type="button" onClick={addVehicle} className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-brand-navy dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex">
+            <Button type="button" variant="brand" onClick={addVehicle} className="hidden h-10 gap-2 px-4 lg:inline-flex">
               <Plus className="size-4" /> Ajouter un véhicule
             </Button>
           </>}
@@ -586,7 +586,7 @@ export function FleetManagementView({
             onClick={() => setMobileViewMode("list")}
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
-              mobileViewMode === "list" ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted",
+              mobileViewMode === "list" ? "bg-surface-card text-text-title shadow-hairline dark:bg-th-raised dark:text-th-ink" : "text-text-subtitle dark:text-th-muted",
             )}
           >
             <List className="size-4" /> Liste
@@ -597,7 +597,7 @@ export function FleetManagementView({
             onClick={() => setMobileViewMode("cards")}
             className={cn(
               "flex items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors",
-              mobileViewMode === "cards" ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted",
+              mobileViewMode === "cards" ? "bg-surface-card text-text-title shadow-hairline dark:bg-th-raised dark:text-th-ink" : "text-text-subtitle dark:text-th-muted",
             )}
           >
             <LayoutGrid className="size-4" /> Cartes
@@ -912,7 +912,7 @@ function FleetVehicleCard({
             vehicle={vehicle}
             alt={`${vehicle.brand} ${vehicle.model}`}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
-            fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-subtle text-text-muted"><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-[10px] font-bold uppercase tracking-[0.2em]">{vehicle.brand}</span></div>}
+            fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-subtle text-text-subtitle"><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-[10px] font-bold uppercase tracking-[0.2em]">{vehicle.brand}</span></div>}
           />
           <div className="absolute left-3 top-3"><FleetStatusBadge status={vehicle.status} className="" /></div>
           <div className="absolute right-3 top-3 rounded-sm bg-[rgba(17,19,22,0.72)] px-1.5 py-0.5 text-[10px] font-semibold text-white">{vehicle.category?.name ?? "Sans catégorie"}</div>
@@ -995,7 +995,7 @@ function FleetMobilePhoto({ vehicle, compact = false }: { vehicle: Vehicle; comp
       alt={`${vehicle.brand} ${vehicle.model}`}
       className="h-full w-full object-cover"
       fallback={
-        <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-subtle text-text-muted">
+        <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-subtle text-text-subtitle">
           
           <CarFront className={cn("relative stroke-[1.2]", compact ? "size-7" : "size-12")} />
           {!compact && <span className="h-eyebrow relative mt-2 font-bold">{vehicle.brand}</span>}
@@ -1215,7 +1215,7 @@ function VehicleDetailSheet({
                 vehicle={vehicle}
                 alt={`${vehicle.brand} ${vehicle.model}`}
                 className="h-full w-full object-cover"
-                fallback={<div className="flex h-full w-full flex-col items-center justify-center bg-surface-subtle text-text-muted"><CarFront className="size-16 stroke-[1.1]" /><span className="mt-2 text-xs font-semibold">{vehicle.brand} {vehicle.model}</span></div>}
+                fallback={<div className="flex h-full w-full flex-col items-center justify-center bg-surface-subtle text-text-subtitle"><CarFront className="size-16 stroke-[1.1]" /><span className="mt-2 text-xs font-semibold">{vehicle.brand} {vehicle.model}</span></div>}
               />
             ) : <img src={gallery[photoIndex - 1]} alt={`${vehicle.brand} ${vehicle.model} — photo ${photoIndex + 1}`} className="h-full w-full object-cover" />}
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[linear-gradient(to_top,rgba(17,19,22,0.78),transparent)] px-3 pb-3 pt-9 text-white">

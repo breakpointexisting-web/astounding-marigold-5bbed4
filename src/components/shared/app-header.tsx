@@ -268,7 +268,7 @@ export function AppHeader({
           HEADER_TOKENS.gradientDown,
           HEADER_TOKENS.gradientDiagonal,
           hero
-            ? "pb-4 lg:grid lg:grid-cols-[1fr_auto] lg:items-center lg:gap-8 lg:px-6 lg:py-6"
+            ? "pb-4 lg:grid lg:grid-cols-[1fr_auto] lg:items-start lg:gap-8 lg:px-6 lg:pt-6 lg:pb-4"
             : "flex flex-col px-4 pt-1 pb-4 lg:min-h-[104px] lg:flex-row lg:items-center lg:justify-between lg:gap-6 lg:px-6 lg:py-6",
           className,
         )}
@@ -316,7 +316,7 @@ export function AppHeader({
           {hero ? (
             /* Résumé : réserve exactement deux lignes AVANT/APRÈS chargement
                (zéro décalage) ; le squelette est posé dans ce réservoir. */
-            <div className="mt-1 min-h-10 lg:mt-1">
+            <div className="mt-1.5">
               {loading ? (
                 <div className="h-4 w-3/4 max-w-56 animate-pulse rounded bg-th-line-strong lg:bg-th-surface/10 motion-reduce:animate-none" />
               ) : (
@@ -373,14 +373,17 @@ export function AppHeader({
             journalière n'existe dans /api/dashboard — la courbe n'est
             ajoutée que si la donnée existe déjà. */}
         {hero && (highlight || loading || actions) ? (
-          <div className="mx-4 mt-4 grid gap-3 lg:mx-0 lg:mt-0 lg:min-w-[272px]">
+          <div className="mx-4 mt-4 grid gap-3 lg:mx-0 lg:mt-0 lg:min-w-[264px] lg:gap-3">
           {actions ? (
             <div className="hidden flex-wrap justify-end gap-2 lg:flex">{actions}</div>
           ) : null}
+          {/* Tuile métrique — surface blanche à filet, comme les cartes :
+              le montant domine (28/600 tabulaire), l'étiquette et la
+              variation restent secondaires. */}
           <div
             className={cn(
-              "relative rounded-card border border-border bg-surface-secondary p-4",
-              "lg:border-border lg:bg-surface-secondary lg:p-4",
+              "relative rounded-card border border-border bg-surface-card p-3.5",
+              "shadow-hairline dark:bg-th-surface dark:shadow-none",
             )}
           >
             <div className="relative">
@@ -443,9 +446,9 @@ export function AppHeaderStat({
   return (
     <div>
       <p className="h-eyebrow">{label}</p>
-      <p className="h-amount-lg mt-2 tabular-nums text-text-title dark:text-th-ink">{amount}</p>
+      <p className="mt-1 text-[26px] font-semibold leading-8 tracking-[-0.02em] tabular-nums text-text-title dark:text-th-ink">{amount}</p>
       {delta !== undefined || caption ? (
-        <p className="h-meta mt-2 flex items-center gap-2">
+        <p className="mt-1.5 flex items-center gap-2 text-[12px] leading-4 text-text-meta">
           {delta !== undefined ? (
             <span
               className={cn(

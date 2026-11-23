@@ -191,15 +191,15 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   const mobileHeaderSubtitle = <span className="h-subtitle-data tabular-nums">{clients.length} clients</span>;
   const handleAddClient = () => { setEditing(null); setShowForm(true); };
   const headerActions = (
-    <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:w-auto" variant="brand">
+    <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand">
       <AppIcon name="add" size="sm" /> Ajouter un client
     </Button>
   );
   const mobileHeaderActions = (
     <Button
       onClick={handleAddClient}
-      variant="ghost"
-      className="h-10 w-auto gap-2 rounded-full border-0 bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue [&&&]:!h-10 [&&&]:!min-h-10 [&&&]:!w-auto [&&&]:!rounded-full [&&&]:!border-transparent [&&&]:!bg-th-brand [&&&]:!text-white [&&&]:hover:!bg-brand-strong [&&&]:dark:hover:!bg-brand-blue"
+      variant="brand"
+      className="h-10 w-auto gap-2 px-5 font-semibold [&&&]:!h-10 [&&&]:!min-h-10 [&&&]:!w-auto"
     >
       <AppIcon name="add" size="sm" /> Ajouter un client
     </Button>
@@ -418,7 +418,7 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
         client.blacklisted && "border-l-[3px] border-l-th-danger",
       )}
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-th-hover text-sm font-semibold text-th-muted" aria-hidden="true">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-border bg-surface-subtle text-sm font-semibold text-text-subtitle" aria-hidden="true">
         {initials || "?"}
       </span>
       <span className="min-w-0 flex-1">
@@ -463,7 +463,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
             <div
               className={cn(
                 "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-bold",
-                c.blacklisted ? "bg-danger text-danger-foreground" : avatarTintClass(c.id || name || "")
+                c.blacklisted ? "bg-danger text-danger-foreground dark:bg-th-danger-soft dark:text-th-danger" : avatarTintClass(c.id || name || "")
               )}
               aria-hidden="true"
             >
@@ -548,7 +548,7 @@ function ClientDetailDialog({
           <div className="flex items-start gap-3">
             <div className={cn(
               "flex h-12 w-12 items-center justify-center rounded-full text-base font-bold",
-              c.blacklisted ? "bg-danger text-danger-foreground" : avatarTintClass(c.id || name || "")
+              c.blacklisted ? "bg-danger text-danger-foreground dark:bg-th-danger-soft dark:text-th-danger" : avatarTintClass(c.id || name || "")
             )}>
               {isCompany
                 ? (c.companyName || "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()

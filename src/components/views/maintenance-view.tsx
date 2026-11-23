@@ -266,7 +266,7 @@ function DesktopRow({
     sous la carte blanche : les utilitaires froids `*-slate-*` sont
     interdits par tests/color-system.test.ts. */
 const MOBILE_PLATE_CHIP =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-th-muted";
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-text-subtitle dark:border-th-line dark:bg-th-raised dark:text-th-ink";
 
 /** Pastille « En retard de N j » — paire danger de la charte
     (`bg-th-danger-soft` #FDECEC sur `text-th-danger` #B91C1C). Même
@@ -301,11 +301,11 @@ function MobileCard({
       <div
         className={cn(
           "absolute inset-0 flex items-center justify-end gap-2 rounded-card px-4 transition-opacity",
-          "bg-danger dark:bg-danger",
+          "bg-danger dark:bg-th-danger-soft",
           swiped ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       >
-        <span className="h-meta text-white">Actions →</span>
+        <span className="h-meta text-white dark:text-th-danger">Actions →</span>
       </div>
 
       <motion.div
@@ -313,7 +313,7 @@ function MobileCard({
         animate={{ opacity: 1, y: 0 }}
         data-filet={isOverdue ? "danger" : days !== null && days >= 0 && days <= 7 ? "warn" : "none"}
         className={cn(
-          "maint-card relative rounded-card border border-border bg-white transition-transform",
+          "maint-card relative rounded-card border border-border bg-surface-card dark:bg-th-surface transition-transform",
           "shadow-none",
           swiped ? "-translate-x-24" : "translate-x-0",
           isOverdue && "!border-l-danger"
@@ -1298,7 +1298,7 @@ export function MaintenanceView() {
                 "relative flex h-10 flex-col items-center justify-center rounded-xl border text-xs transition-colors",
                 mobileTab === t.key
                   ? "border-brand bg-brand-soft font-semibold text-text-title"
-                  : "border-border bg-white text-text-subtitle hover:bg-surface-hover"
+                  : "border-border bg-surface-card text-text-subtitle hover:bg-surface-hover dark:bg-th-surface"
               )}
             >
               <span className="flex items-center gap-1.5">
