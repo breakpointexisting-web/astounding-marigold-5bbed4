@@ -1,0 +1,399 @@
+"use client";
+
+/* ============================================================
+   COQUE — BARRE LATÉRALE + BARRE SUPÉRIEURE
+   ------------------------------------------------------------
+   Principes appliqués :
+   · 4 groupes, 11 entrées, un seul niveau. Aucun sous-menu.
+   · UN SEUL type de badge : la pastille numérique. Elle n'apparaît
+     que s'il y a quelque chose à traiter, et elle est chargée
+     (rouge danger) uniquement pour un retard ou un impayé critique.
+   · L'état actif est SOBRE : fond creusé + texte encre + repère
+     vertical de 2 px. Jamais un bloc rouge.
+   · Le rouge de marque ne vit QUE dans le verrou de marque et le
+     CTA primaire.
+   · Repli à 64 px, mémorisé.
+   · ⌘K / Ctrl K toujours visible dans la barre de recherche.
+   ============================================================ */
+
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { CkIcon, type CkIconName } from "./ck-icon";
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: CkIconName;
+  /** Nombre d'éléments à traiter. 0 ou absent = pas de badge. */
+  count?: number;
+  /** Donne au badge sa charge : critique (retards, impayés) ou neutre. */
+  critical?: boolean;
+}
+
+export interface NavGroup {
+  key: string;
+  label: string;
+  items: NavItem[];
+}
+
+/* ------------------------------------------------------------------
+   VERROU DE MARQUE — le seul endroit où le rouge de marque « habite ».
+   ------------------------------------------------------------------ */
+export function BrandLock({
+  collapsed,
+  subtitle,
+}: {
+  collapsed: boolean;
+  subtitle: string;
+}) {
+  return (
+    <div className={cn("flex min-w-0 items-center gap-2.5", collapsed && "justify-center")}>
+      <span
+        aria-hidden="true"
+        className="flex size-8 shrink-0 items-center justify-center rounded-ck-md bg-ck-brand text-ck-sm font-semibold tracking-tight text-ck-on-brand"
+      >
+        AR
+      </span>
+      {!collapsed ? (
+        <span className="min-w-0 leading-tight">
+          <span className="block truncate text-ck-sm font-semibold tracking-tight text-ck-ink">
+            AHMED RED CARS
+          </span>
+          <span className="block truncate text-[13px] text-ck-subtle">{subtitle}</span>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------
+   BADGE DE NAVIGATION — un seul format, deux charges.
+   ------------------------------------------------------------------ */
+function NavBadge({ count, critical }: { count: number; critical?: boolean }) {
+  if (!count) return null;
+  return (
+    <span
+      className={cn(
+        "ck-num ms-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-ck-xs px-1 text-[13px] font-semibold leading-none",
+        critical
+          ? "bg-ck-danger-solid text-ck-on-danger"
+          : "bg-ck-sunken text-ck-muted",
+      )}
+    >
+      {count > 99 ? "99+" : count}
+    </span>
+  );
+}
+
+export function SidebarItem({
+  item,
+  active,
+  collapsed,
+  onSelect,
+}: {
+  item: NavItem;
+  active: boolean;
+  collapsed: boolean;
+  onSelect: () => void;
+}) {
+  const label = item.label;
+  return (
+    <li>
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-current={active ? "page" : undefined}
+        title={collapsed ? `${label}${item.count ? ` · ${item.count}` : ""}` : undefined}
+        className={cn(
+          "group relative flex w-full items-center gap-2.5 rounded-ck-md text-ck-sm transition-colors duration-[var(--ck-dur-1)]",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-brand",
+          collapsed ? "ck-tap h-9 justify-center px-0" : "ck-tap h-9 px-2.5",
+          active
+            ? "bg-ck-selected font-medium text-ck-ink"
+            : "font-normal text-ck-muted hover:bg-ck-hover hover:text-ck-ink",
+        )}
+      >
+        {active ? (
+          <span
+            aria-hidden="true"
+            className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-ck-ink"
+          />
+        ) : null}
+        <CkIcon
+          name={item.icon}
+          size={16}
+          className={cn("shrink-0", active ? "text-ck-ink" : "text-ck-subtle group-hover:text-ck-text")}
+        />
+        {!collapsed ? (
+          <>
+            <span className="min-w-0 flex-1 truncate text-start">{label}</span>
+            <NavBadge count={item.count ?? 0} critical={item.critical} />
+          </>
+        ) : item.count ? (
+          <span
+            aria-hidden="true"
+            className={cn(
+              "absolute end-1 top-1 size-1.5 rounded-full",
+              item.critical ? "bg-ck-danger" : "bg-ck-subtle",
+            )}
+          />
+        ) : null}
+      </button>
+    </li>
+  );
+}
+
+export function Sidebar({
+  groups,
+  activeId,
+  collapsed,
+  brandSubtitle,
+  onSelect,
+  onToggleCollapsed,
+  user,
+  onSignOut,
+  footerExtra,
+  mobileOpen,
+  onCloseMobile,
+  navLabel,
+}: {
+  groups: NavGroup[];
+  activeId: string;
+  collapsed: boolean;
+  brandSubtitle: string;
+  onSelect: (id: string) => void;
+  onToggleCollapsed: () => void;
+  user: { name: string; role: string };
+  onSignOut?: () => void;
+  footerExtra?: React.ReactNode;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
+  navLabel: string;
+}) {
+  return (
+    <>
+      <div
+        onClick={onCloseMobile}
+        aria-hidden="true"
+        className={cn(
+          "fixed inset-0 z-40 bg-[var(--ck-scrim)] transition-opacity duration-[var(--ck-dur-2)] lg:hidden",
+          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
+        )}
+      />
+      <aside
+        aria-label={navLabel}
+        style={{ width: collapsed ? 64 : 232 }}
+        className={cn(
+          "z-50 flex shrink-0 flex-col border-e border-ck-line bg-ck-surface",
+          "fixed inset-y-0 start-0 max-w-[84vw] transition-transform duration-[var(--ck-dur-2)] lg:static lg:max-w-none",
+          mobileOpen
+            ? "translate-x-0 shadow-ck-pop"
+            : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full",
+        )}
+      >
+        <div
+          className={cn(
+            "flex h-16 shrink-0 items-center border-b border-ck-line",
+            collapsed ? "justify-center px-2" : "px-4",
+          )}
+        >
+          <BrandLock collapsed={collapsed} subtitle={brandSubtitle} />
+          <button
+            type="button"
+            onClick={onCloseMobile}
+            aria-label="Fermer le menu"
+            className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover hover:text-ck-ink lg:hidden"
+          >
+            <CkIcon name="close" size={18} />
+          </button>
+        </div>
+
+        <nav className="ck-scroll flex-1 overflow-y-auto px-2.5 py-3">
+          {groups.map((group, index) => {
+            if (group.items.length === 0) return null;
+            return (
+              <div key={group.key} className={cn(index > 0 && "mt-4")}>
+                {!collapsed ? (
+                  <p className="px-2 pb-2 pt-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-ck-subtle">
+                    {group.label}
+                  </p>
+                ) : index > 0 ? (
+                  <div className="mx-2 mb-2 border-t border-ck-line" aria-hidden="true" />
+                ) : null}
+                <ul className="flex flex-col gap-0.5">
+                  {group.items.map((item) => (
+                    <SidebarItem
+                      key={item.id}
+                      item={item}
+                      active={item.id === activeId}
+                      collapsed={collapsed}
+                      onSelect={() => {
+                        onSelect(item.id);
+                        onCloseMobile();
+                      }}
+                    />
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </nav>
+
+        <div className="shrink-0 border-t border-ck-line p-2.5">
+          {footerExtra ? <div className="mb-2">{footerExtra}</div> : null}
+          <div className={cn("flex items-center gap-2", collapsed && "justify-center")}>
+            <span
+              aria-hidden="true"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-ck-line bg-ck-sunken text-[12px] font-semibold text-ck-text"
+            >
+              {user.name
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((part) => part[0])
+                .join("")}
+            </span>
+            {!collapsed ? (
+              <span className="min-w-0 flex-1 leading-tight">
+                <span className="block truncate text-ck-meta font-medium text-ck-ink">{user.name}</span>
+                <span className="block truncate text-[13px] text-ck-subtle">{user.role}</span>
+              </span>
+            ) : null}
+            {onSignOut ? (
+              <button
+                type="button"
+                onClick={onSignOut}
+                aria-label="Se déconnecter"
+                className={cn(
+                  "flex size-8 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-hover hover:text-ck-ink",
+                  collapsed && "hidden",
+                )}
+              >
+                <CkIcon name="logout" size={15} />
+              </button>
+            ) : null}
+          </div>
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            aria-label={collapsed ? "Déplier la navigation" : "Replier la navigation"}
+            className={cn(
+              "mt-2 hidden h-8 w-full items-center gap-2 rounded-ck-sm px-2 text-[13px] font-medium text-ck-subtle hover:bg-ck-hover hover:text-ck-ink lg:flex",
+              collapsed && "justify-center px-0",
+            )}
+          >
+            <CkIcon name={collapsed ? "expand" : "collapse"} size={14} className="shrink-0 rtl:rotate-180" />
+            {!collapsed ? <span>Replier</span> : null}
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------
+   BARRE SUPÉRIEURE — fil d'ariane · recherche ⌘K · actions · profil
+   ------------------------------------------------------------------ */
+export function Topbar({
+  section,
+  onOpenSearch,
+  searchPlaceholder,
+  searchHint,
+  onOpenMobileNav,
+  children,
+  right,
+}: {
+  section: string;
+  onOpenSearch: () => void;
+  searchPlaceholder: string;
+  searchHint: string;
+  onOpenMobileNav: () => void;
+  children?: React.ReactNode;
+  right?: React.ReactNode;
+}) {
+  return (
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-ck-line bg-ck-surface px-3 sm:h-16 sm:gap-4 sm:px-5 lg:px-6">
+      <button
+        type="button"
+        onClick={onOpenMobileNav}
+        aria-label="Ouvrir le menu"
+        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover lg:hidden"
+      >
+        <CkIcon name="menu" size={18} />
+      </button>
+
+      <div className="hidden min-w-0 items-center gap-1.5 text-ck-meta lg:flex">
+        <span className="truncate text-ck-subtle">AHMED RED CARS</span>
+        <CkIcon name="chevronRight" size={14} className="shrink-0 text-ck-disabled rtl:rotate-180" />
+        <span className="truncate font-medium text-ck-ink">{section}</span>
+      </div>
+      <p className="min-w-0 flex-1 truncate text-ck-body font-medium text-ck-ink lg:hidden">{section}</p>
+
+      <button
+        type="button"
+        onClick={onOpenSearch}
+        aria-label={searchPlaceholder}
+        className={cn(
+          "group hidden h-9 w-[300px] shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors hover:border-ck-line-strong hover:bg-ck-surface md:flex",
+        )}
+      >
+        <CkIcon name="search" size={15} className="shrink-0" />
+        <span className="truncate">{searchPlaceholder}</span>
+        <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-ck-xs border border-ck-line bg-ck-surface px-1 py-0.5 text-[12px] font-medium text-ck-subtle">
+          <CkIcon name="command" size={10} />K
+        </span>
+      </button>
+
+      <button
+        type="button"
+        onClick={onOpenSearch}
+        aria-label={searchPlaceholder}
+        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover md:hidden"
+      >
+        <CkIcon name="search" size={18} />
+      </button>
+
+      <div className="flex flex-1 items-center justify-end gap-1 sm:gap-2">
+        {children}
+        <span className="sr-only">{searchHint}</span>
+        {right}
+      </div>
+    </header>
+  );
+}
+
+/* ------------------------------------------------------------------
+   PASTILLE D'ICÔNE DE BARRE — 40 px desktop, 44 px mobile.
+   ------------------------------------------------------------------ */
+export function TopbarIconButton({
+  icon,
+  label,
+  onClick,
+  badge,
+  className,
+}: {
+  icon: CkIconName;
+  label: string;
+  onClick?: () => void;
+  badge?: number;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={badge ? `${label} (${badge})` : label}
+      title={label}
+      className={cn(
+        "relative flex size-10 items-center justify-center rounded-ck-md text-ck-muted transition-colors hover:bg-ck-hover hover:text-ck-ink max-sm:size-11",
+        className,
+      )}
+    >
+      <CkIcon name={icon} size={17} />
+      {badge ? (
+        <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-ck-danger-solid px-1 text-[12px] font-semibold leading-none text-ck-on-danger">
+          {badge > 9 ? "9+" : badge}
+        </span>
+      ) : null}
+    </button>
+  );
+}
