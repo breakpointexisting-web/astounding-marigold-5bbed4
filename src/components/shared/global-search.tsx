@@ -281,7 +281,7 @@ export function GlobalSearch({
         <div
           id="global-search-results"
           role="listbox"
-          className="absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-2xl bg-surface-overlay p-1.5 shadow-(--shadow-popover)"
+          className="absolute inset-x-0 top-full z-50 mt-2 max-h-[70vh] overflow-y-auto rounded-card bg-surface-overlay p-1.5 shadow-(--shadow-popover)"
         >
           {empty && (
             <div className="flex items-center gap-2.5 px-3 py-6 text-sm text-muted-foreground">

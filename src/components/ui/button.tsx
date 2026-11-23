@@ -4,67 +4,49 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  // États communs : repos · survol · focus (anneau 2 px décalé) ·
-  // désactivé (opacité 50 %, curseur interdit, aucun survol).
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-sheet active:scale-[0.985] aria-invalid:ring-2 aria-invalid:ring-destructive/40",
+  // Géométrie unique : 40 px de haut, rayon 8 px, texte 14 px/500,
+  // transitions de 120 ms sur la couleur. Les états (survol, focus,
+  // actif, désactivé) sont décrits UNE fois, ici.
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card aria-invalid:ring-2 aria-invalid:ring-danger/40 [&_svg]:stroke-[1.75]",
   {
     variants: {
       variant: {
-        // Navy signature — l'action principale (identité connexion)
-        // Principal : aplat plein de la couleur de marque.
-        //   repos --brand · survol --brand-hover · pression --brand-active
-        // L'aplat passe par --brand-solid : en sombre il est assombri à
-        // #2E4F7E (blanc 8,28:1, AAA) car le texte blanc est en 14 px/500.
+        // ACTION PRINCIPALE — aplat rouge AHMED, texte blanc (5,03:1).
         default:
-          "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/60",
-        // Alias explicite du bouton principal (Midnight Navy)
+          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active",
+        // Alias explicite de l'action principale.
         brand:
-          "bg-brand-solid text-brand-foreground hover:bg-brand-solid-hover active:bg-brand-solid-active focus-visible:ring-ring/60",
-        // Action neutre forte — noir graphite. Utilisée pour les actions
-        // opérationnelles (états des lieux) qui ne sont ni de la marque,
-        // ni destructives.
-        ink:
-          "bg-ink text-paper-raised hover:bg-ink-soft focus-visible:ring-ink/30",
-        // Destruction assumée — aplat rouge danger, réservé aux
-        // confirmations définitives.
-        destructive:
-          "bg-danger text-danger-foreground hover:bg-danger/90 focus-visible:ring-danger/30",
-        // Destruction discrète — aplat danger teinté (tonal), sans contour :
-        // pour les barres d'actions où le rouge plein concurrencerait la marque.
-        "destructive-outline":
-          "bg-danger-soft text-danger hover:bg-danger/20 focus-visible:ring-2 focus-visible:ring-danger/50",
-        // APPEL À L'ACTION PRINCIPAL — rouge « AHMED RED » (--brand-red).
-        // Réservé à l'action n° 1 d'un écran (aujourd'hui : « Nouvelle
-        // réservation » du tableau de bord) : aplat plein, texte blanc
-        // 600, ombre portée. Au survol le rouge s'assombrit (#B8001F),
-        // l'ombre se resserre (shadow-md dark:shadow-none) et le bouton s'enfonce de 2 %
-        // (scale 0.98) — le seul CTA qui « répond » physiquement.
-        // Dimensions portées par la variante (px-6 py-3, 12 px de rayon) :
-        // l'utiliser avec `size="none"` pour ne pas hériter d'une hauteur
-        // fixe qui écraserait le rembourrage.
+          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active",
+        // CTA historique — même aplat de marque, sans effet d'échelle.
         cta:
-          "rounded-[12px] bg-brand-red px-6 py-3 text-sm font-semibold text-white shadow-lg dark:shadow-none transition-all duration-200 hover:scale-[0.98] hover:bg-brand-red-hover hover:shadow-md dark:hover:shadow-none active:scale-[0.98] focus-visible:ring-brand-red/45",
-        // Secondaire — clair : surface blanche + filet line-strong + encre
-        // pleine (règle DS « boutons secondaires »). Le sombre garde son
-        // aplat tonal historique (surface creusée, sans filet). Les vues
-        // qui surchargent bg-* / border-* gagnent (fusion twMerge), ex.
-        // le bouton ambre « Mettre en maintenance ».
+          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active",
+        // Action neutre forte — graphite (états des lieux, signatures).
+        ink:
+          "bg-ink text-white hover:bg-ink-muted active:bg-ink",
+        // Destruction assumée — réservée aux confirmations définitives.
+        destructive:
+          "bg-danger text-danger-foreground hover:bg-[color-mix(in_srgb,var(--danger)_88%,#000)]",
+        "destructive-outline":
+          "border border-danger-border bg-danger-soft text-danger hover:bg-danger-soft/70",
+        // ACTION SECONDAIRE — surface blanche, filet fort, encre pleine.
         outline:
-          "border border-th-line-strong bg-th-surface text-th-ink hover:bg-th-hover active:bg-th-hover dark:border-transparent dark:bg-surface-field dark:text-text-body dark:hover:bg-surface-card-hover dark:hover:text-text-title",
+          "border border-line-strong bg-surface-card text-ink shadow-hairline hover:bg-surface-card-hover hover:border-line-strong active:bg-surface-hover dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink dark:hover:bg-th-hover",
         secondary:
-          "border border-th-line-strong bg-th-surface text-th-ink hover:bg-th-hover active:bg-th-hover dark:border-transparent dark:bg-surface-field dark:text-secondary-foreground dark:hover:bg-surface-card-hover",
-        ghost: "text-text-subtitle hover:bg-th-hover hover:text-text-title dark:hover:bg-surface-card",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border border-line bg-surface-secondary text-ink hover:bg-surface-hover active:bg-surface-subtle dark:border-transparent dark:bg-th-raised dark:text-th-ink dark:hover:bg-th-hover",
+        // Action tertiaire — texte seulement.
+        ghost:
+          "text-text-subtitle hover:bg-surface-hover hover:text-text-title dark:text-th-muted dark:hover:bg-th-hover dark:hover:text-th-ink",
+        link:
+          "text-brand-text underline-offset-4 hover:underline hover:text-brand-text-strong dark:text-th-brand-text",
       },
       size: {
-        // Taille neutre : aucune dimension n'est imposée, la variante
-        // décide (cf. `cta` : px-6 py-3).
+        // Taille neutre : la variante décide de la géométrie.
         none: "",
-        default: "h-9 px-4 py-2 has-[>svg]:px-3",
-        sm: "h-8 rounded-lg gap-1.5 px-3 has-[>svg]:px-2.5 text-[13px]",
-        lg: "h-10 rounded-lg px-6 has-[>svg]:px-4",
-        // Zone tactile ≥ 40 px sur mobile (recommandation tactile), 36 px au-delà.
-        icon: "size-10 sm:size-9",
+        default: "h-10 px-3.5 py-2 has-[>svg]:px-3",
+        sm: "h-8 gap-1.5 rounded-control px-2.5 has-[>svg]:px-2 text-[13px]",
+        lg: "h-11 rounded-control px-5 has-[>svg]:px-4",
+        // Zone tactile ≥ 40 px ; 44 px sur mobile.
+        icon: "size-10 max-sm:size-11",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

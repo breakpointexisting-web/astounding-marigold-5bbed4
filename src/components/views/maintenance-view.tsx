@@ -296,12 +296,12 @@ function MobileCard({
   const [swiped, setSwiped] = useState(false);
 
   return (
-    <div className="relative overflow-hidden rounded-2xl">
+    <div className="relative overflow-hidden rounded-card">
       {/* Swipe background */}
       <div
         className={cn(
-          "absolute inset-0 flex items-center justify-end gap-2 rounded-2xl px-4 transition-opacity",
-          "bg-danger dark:bg-[#B91C1C]",
+          "absolute inset-0 flex items-center justify-end gap-2 rounded-card px-4 transition-opacity",
+          "bg-danger dark:bg-danger",
           swiped ? "opacity-100" : "opacity-0 pointer-events-none"
         )}
       >
@@ -313,10 +313,10 @@ function MobileCard({
         animate={{ opacity: 1, y: 0 }}
         data-filet={isOverdue ? "danger" : days !== null && days >= 0 && days <= 7 ? "warn" : "none"}
         className={cn(
-          "maint-card relative rounded-2xl border border-[#E5EAF2] bg-white transition-transform",
+          "maint-card relative rounded-card border border-border bg-white transition-transform",
           "shadow-none",
           swiped ? "-translate-x-24" : "translate-x-0",
-          isOverdue && "!border-l-[#DC2626]"
+          isOverdue && "!border-l-danger"
         )}
         onClick={onClick}
         onTouchStart={(e) => setTouchStart(e.targetTouches[0].clientX)}
@@ -329,9 +329,9 @@ function MobileCard({
         <div className="min-w-0 flex-1 p-4">
             {/* Row 1 : titre + pastille de statut (rouge si en retard) */}
             <div className="flex items-start justify-between gap-2">
-              <h3 className="h-data-2 truncate font-semibold text-[#0F172A]">{record.title}</h3>
+              <h3 className="h-data-2 truncate font-semibold text-text-title">{record.title}</h3>
               {isOverdue ? (
-                <span className="inline-flex shrink-0 items-center rounded-full bg-red-50 px-2 py-0.5 text-xs font-medium text-[#DC2626]">
+                <span className="inline-flex shrink-0 items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">
                   En retard de {Math.abs(days ?? 0)} j
                 </span>
               ) : (
@@ -350,27 +350,27 @@ function MobileCard({
             {/* Row 2 : véhicule + plaque (pastille, pas de mono) — badge type
                 violet supprimé (spec 5) */}
             <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <span className="text-sm font-medium text-[#0F172A]">
+              <span className="text-sm font-medium text-text-title">
                 {record.vehicle.brand} {record.vehicle.model}
               </span>
-              <span className="inline-flex items-center rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold tracking-wide text-[#475569]">
+              <span className="inline-flex items-center rounded-md bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide text-text-subtitle">
                 {record.vehicle.plate}
               </span>
             </p>
 
             {/* Row 3 : date · prestataire à gauche ; montant à droite */}
             <div className="mt-2 flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-              <p className="h-meta flex min-w-0 flex-wrap items-center gap-x-1.5 text-[#64748B]">
+              <p className="h-meta flex min-w-0 flex-wrap items-center gap-x-1.5 text-text-subtitle">
                 <span className="tabular-nums">{formatDate(record.scheduledDate)}</span>
                 {record.providerName && (
                   <>
-                    <span className="text-[#CBD5E1]">·</span>
+                    <span className="text-text-disabled">·</span>
                     <span className="truncate max-w-[120px]">{record.providerName}</span>
                   </>
                 )}
               </p>
               {record.costHT ? (
-                <span className="shrink-0 text-sm font-semibold tabular-nums text-[#0F172A]">
+                <span className="shrink-0 text-sm font-semibold tabular-nums text-text-title">
                   {formatMAD(record.costHT)}
                 </span>
               ) : null}
@@ -438,7 +438,7 @@ function DetailSheet({
 
         <div className="space-y-4 p-4">
           {/* Vehicle */}
-          <div className="rounded-xl border border-[#E5EAF2] p-4 dark:border-surface-card-hover">
+          <div className="rounded-xl border border-border p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
                 <VehicleImage
@@ -1297,14 +1297,14 @@ export function MaintenanceView() {
               className={cn(
                 "relative flex h-10 flex-col items-center justify-center rounded-xl border text-xs transition-colors",
                 mobileTab === t.key
-                  ? "border-[#2563EB] bg-[#2563EB]/5 font-semibold text-[#0F172A]"
-                  : "border-[#E5EAF2] bg-white text-[#64748B] hover:bg-[#F6F8FB]"
+                  ? "border-brand bg-brand-soft font-semibold text-text-title"
+                  : "border-border bg-white text-text-subtitle hover:bg-surface-hover"
               )}
             >
               <span className="flex items-center gap-1.5">
                 <span className="truncate">{t.label}</span>
-                <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-[#2563EB]" : "text-[#64748B]")}>{t.count}</span>
-                {t.dot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#DC2626]" />}
+                <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-brand-text" : "text-text-subtitle")}>{t.count}</span>
+                {t.dot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />}
               </span>
             </button>
           ))}
@@ -1352,8 +1352,8 @@ export function MaintenanceView() {
             Visible uniquement sur l'onglet « À faire ». */}
         {mobileTab === "a_faire" && overdueCount > 0 && (
           <div>
-            <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-[#DC2626]">
-              <span className="h-2 w-2 rounded-full bg-[#DC2626]" />
+            <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-danger">
+              <span className="h-2 w-2 rounded-full bg-danger" />
               EN RETARD ({overdueCount})
             </p>
             <div className="space-y-3">
@@ -1370,7 +1370,7 @@ export function MaintenanceView() {
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="h-24 animate-pulse rounded-2xl bg-surface-card-hover"
+                className="h-24 animate-pulse rounded-card bg-surface-card-hover"
               />
             ))}
           </div>

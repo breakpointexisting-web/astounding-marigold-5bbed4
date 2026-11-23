@@ -4,6 +4,17 @@ import * as React from "react"
 
 import { cn } from "@/lib/utils"
 
+/**
+ * TABLEAU — composant d'entreprise.
+ *
+ * · en-tête sur surface subtile (#F1F3F5), libellés 11 px capitales,
+ *   texte secondaire AA (#5D6779) ;
+ * · rangées de 52 px, séparées par un filet 1 px (#EFF1F4) ;
+ * · survol d'une rangée : surface secondaire, jamais d'ombre ;
+ * · colonnes numériques alignées à droite et chiffres tabulaires
+ *   (`data-align="end"` sur <TableHead>/<TableCell>).
+ * Aucune grille lourde, aucune carte par rangée.
+ */
 function Table({ className, containerClassName, ...props }: React.ComponentProps<"table"> & { containerClassName?: string }) {
   return (
     <div
@@ -12,25 +23,22 @@ function Table({ className, containerClassName, ...props }: React.ComponentProps
     >
       <table
         data-slot="table"
-        className={cn("w-full caption-bottom text-sm", className)}
+        className={cn("w-full caption-bottom border-collapse text-sm", className)}
         {...props}
       />
     </div>
   )
 }
 
-/** En-tête de tableau — bande TONALE ; sous la bande, un unique filet
-    `--th-line` (la « grille interne » du tableau) sépare les libellés
-    des données. Entre les lignes, la séparation reste TONALE (hauteur
-    de ligne + survol) : aucune grille lourde. */
 function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
   return (
     <thead
       data-slot="table-header"
       className={cn(
-        "[&_tr]:bg-surface-card [&_tr:hover]:bg-surface-card",
-        // Grille interne : un filet --th-line sous la bande de libellés.
-        "[&_tr]:border-b [&_tr]:border-th-line dark:[&_tr]:border-surface-card-hover",
+        // Bande d'en-tête : surface subtile, un seul filet sous les libellés.
+        "[&_tr]:bg-surface-subtle [&_tr:hover]:bg-surface-subtle",
+        "[&_tr]:border-b [&_tr]:border-border",
+        "dark:[&_tr]:bg-th-raised dark:[&_tr:hover]:bg-th-raised dark:[&_tr]:border-th-line",
         className
       )}
       {...props}
@@ -48,7 +56,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("bg-surface-card font-medium [&>tr:hover]:bg-surface-card", className)}
+      className={cn("border-t border-border bg-surface-secondary font-medium [&>tr:hover]:bg-surface-secondary dark:border-th-line dark:bg-th-raised", className)}
       {...props}
     />
   )
@@ -59,10 +67,10 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
     <tr
       data-slot="table-row"
       className={cn(
-        // 48–56 px de haut (posé par les vues) : survol et sélection par
-        // simple teinte — la séparation entre lignes reste tonale, elle ne
-        // vient jamais d'une grille lourde.
-        "hover:bg-surface-card-hover data-[state=selected]:bg-surface-selected transition-colors duration-150",
+        // Rangées : filet subtil, hauteur posée par les cellules.
+        "border-b border-separator transition-colors duration-150",
+        "hover:bg-surface-card-hover data-[state=selected]:bg-surface-selected",
+        "dark:border-th-line dark:hover:bg-th-hover dark:data-[state=selected]:bg-th-brand-soft",
         className
       )}
       {...props}
@@ -75,9 +83,11 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        // Libellé de colonne : 11 px, majuscules, interlettrage large,
-        // posé sur --th-muted (repère discret identique partout).
-        "text-th-muted h-9 px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-wider whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        // Libellés de colonnes : 11 px, capitales, secondaire AA sur la
+        // surface subtile (#5D6779).
+        "h-9 whitespace-nowrap px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-[0.06em] text-text-subtitle dark:text-th-muted",
+        "data-[align=end]:text-right data-[align=center]:text-center",
+        "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}
@@ -90,7 +100,9 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "p-2 align-middle whitespace-nowrap [&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
+        "h-[52px] px-3 align-middle text-[13px] text-text-body",
+        "data-[align=end]:text-right data-[align=end]:tabular-nums data-[align=center]:text-center",
+        "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
       {...props}
@@ -105,7 +117,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("mt-4 text-sm text-th-muted dark:text-text-faint", className)}
+      className={cn("mt-3 h-meta", className)}
       {...props}
     />
   )

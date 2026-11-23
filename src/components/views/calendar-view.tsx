@@ -39,14 +39,14 @@ import {
    immobilisation).
    ------------------------------------------------------------------ */
 export const BAR_TONES: Record<string, string> = {
-  confirmed: "bg-blue-500 hover:bg-blue-600",
-  active: "bg-orange-500 hover:bg-orange-600",
-  completed: "bg-emerald-500 hover:bg-emerald-600",
+  confirmed: "bg-info hover:bg-info",
+  active: "bg-warning hover:bg-warning",
+  completed: "bg-success hover:bg-success",
   // Gris NEUTRES (#a3a3a3 / #737373) : lisibles sur le blanc comme sur le
   // graphite sombre, sans dominante bleutée — plus de valeur en dur.
-  pending: "bg-neutral-400 hover:bg-neutral-500",
-  no_show: "bg-neutral-500 hover:bg-neutral-600",
-  overdue: "bg-red-500 hover:bg-red-600",
+  pending: "bg-text-disabled hover:bg-text-muted",
+  no_show: "bg-text-muted hover:bg-text-subtitle",
+  overdue: "bg-brand hover:bg-brand-hover",
 };
 
 // Rayures blanches des barres « immobilisé » (le rouge reste la couleur de fond).
@@ -400,12 +400,12 @@ export function CalendarView() {
   );
 
   const legendItems = [
-    { label: tx("Confirmée", "مؤكدة"), dot: "bg-blue-500", hatch: false },
-    { label: tx("En cours", "جارية"), dot: "bg-orange-500 dark:bg-orange-400", hatch: false },
-    { label: tx("En retard", "متأخرة"), dot: "bg-red-500", hatch: false },
-    { label: tx("Terminée", "منتهية"), dot: "bg-emerald-500 dark:bg-emerald-400", hatch: false },
-    { label: tx("En attente", "قيد الانتظار"), dot: "bg-neutral-400", hatch: false },
-    { label: tx("Immobilisé", "متوقفة"), dot: "bg-red-500", hatch: true },
+    { label: tx("Confirmée", "مؤكدة"), dot: "bg-info", hatch: false },
+    { label: tx("En cours", "جارية"), dot: "bg-warning dark:bg-warning", hatch: false },
+    { label: tx("En retard", "متأخرة"), dot: "bg-brand", hatch: false },
+    { label: tx("Terminée", "منتهية"), dot: "bg-success dark:bg-success", hatch: false },
+    { label: tx("En attente", "قيد الانتظار"), dot: "bg-text-disabled", hatch: false },
+    { label: tx("Immobilisé", "متوقفة"), dot: "bg-brand", hatch: true },
   ];
 
   const headerTitle = tx("Calendrier", "التقويم");
@@ -636,7 +636,7 @@ export function CalendarView() {
                                     onClick={() => setSelectedDay(windowDays[s.first])}
                                     title={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.plate} · ${b.reference}`}
                                     className={cn(
-                                      "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full bg-red-500 dark:bg-red-700 px-2 text-xs font-medium text-white shadow-sm dark:shadow-none hover:bg-red-600",
+                                      "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full bg-brand dark:bg-brand-hover px-2 text-xs font-medium text-white shadow-sm dark:shadow-none hover:bg-brand-hover",
                                       barGeom(s.lane, multi)
                                     )}
                                     style={{ left, width, backgroundImage: HATCH }}

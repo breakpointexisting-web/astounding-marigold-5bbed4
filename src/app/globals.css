@@ -4,62 +4,64 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================
-   AHMED RED CARS — SYSTÈME VISUEL PROPRIÉTAIRE
+   AHMED RED CARS — SYSTÈME VISUEL
    ------------------------------------------------------------
-   Direction artistique : « BLANC MINIMAL PREMIUM » (réf. Adidas).
-   Le thème clair est NEUTRE PUR et repose sur le BLANC :
-   fond #FFFFFF, surfaces secondaires #F5F5F5, filets #E5E5E5,
-   typographie neutre du titre (#171717) à la métadonnée (#737373).
-   La direction claire bleutée (canevas #F2F5FA / filets #DDE3EC /
-   encre #0F172A) est ABANDONNÉE : **aucune dominante bleue dans les
-   gris**, aucune gomme sombre décorative. Canevas et cartes sont tous
-   deux blancs : la séparation vient du FILET 1 px et d'une ombre de
-   contact très basse (`0 1px 2px rgba(23,23,23,0.06)`), jamais d'un
-   fond assombri ni d'une ombre appuyée. L'accent de marque reste le
-   BLEU #2563EB (fonds de boutons) avec #1D4ED8 pour les liens et
-   onglets actifs ; le ROUGE de marque du CTA principal (#D90429,
-   variante `cta` de Button) est conservé tel quel.
+   Direction artistique : PREMIUM CLARITY
+   (Stripe × Linear × gestion de flotte d'entreprise)
 
-   Hiérarchie des surfaces (ordre d'importance) :
-   1. FOND          `--paper`        (#FFFFFF) → canevas général
-   2. CARTE         `--paper-raised` (#FFFFFF) → cartes, modales, popovers
-   3. SECONDAIRE    `--paper-deep`   (#F5F5F5) → champs, zones secondaires
-   4. BORDURE       `--border`       (#E5E5E5) → séparateurs et contours
-   5. GRILLE        `--neutral-200`  (#F5F5F5) → grilles internes calendrier/table
-   6. TEXTE         `--ink`          (#171717) → titres et données clés
-   7. MARQUE        `--brand`        (#2563EB) → CTA, actif, identité (bleu)
+   Une interface CLAIRE, précise et calme, construite sur quatre
+   principes :
 
-   Principes fonctionnels :
-   - Le bleu de marque ne véhicule jamais un statut d'erreur.
-   - Les états utilisent exclusivement les tokens sémantiques : vert
-     (succès), ambre (attention/urgent), rouge danger (problème), bleu
-     (information) et gris neutre (plaques #EFEFEF / texte #404040).
-   - Les couleurs saturées servent uniquement aux statuts, indicateurs et
-     séries de données réellement distinctes ; la hiérarchie reste typographique.
-   - Lisibilité (clair) : tout texte utile ≥ 13 px et ≥ 4,5:1 sur le
-     canevas ET sur les surfaces ; `--text-faint` réservé aux infos
-     secondaires (références, horodatages).
-   - Le thème SOMBRE reste strictement identique à l'historique.
+   1. DES SURFACES EN PALIERS, PAS EN OMBRES
+      · canevas de l'application  #F6F7F9  (`--surface-canvas`)
+      · surfaces et cartes        #FFFFFF  (`--surface-card`)
+      · surfaces secondaires      #F9FAFB  (`--surface-secondary`)
+      · surfaces subtiles         #F1F3F5  (`--surface-subtle`)
+      · barre latérale            #FFFFFF
+      Les cartes se détachent par le FILET 1 px (#E6E8EC) et une ombre
+      de contact quasi nulle — jamais par un fond assombri ni une ombre
+      appuyée.
+
+   2. UNE TYPOGRAPHIE DISCIPLINÉE
+      Une seule famille d'interface (Inter), une échelle unique
+      (26 / 18 / 15 / 14 / 13 / 12 px) et des graisses limitées à
+      400 / 500 / 600. Les chiffres financiers sont tabulaires.
+      Aucune vue ne définit sa propre taille de titre.
+
+   3. UN ROUGE DE MARQUE CONTRÔLÉ
+      #D52832 (survol #B91F29) marque UNIQUEMENT les actions
+      principales, l'état sélectionné et l'identité de l'agence.
+      Il n'est jamais un fond de section, jamais un statut, jamais
+      une décoration. Les statuts ont leurs propres familles
+      sémantiques (succès, alerte, erreur, information).
+
+   4. UN MOUVEMENT DISCRET
+      Transitions de 120–160 ms sur les couleurs et les opacités.
+      Aucun dégradé décoratif, aucun effet de verre, aucune parallaxe.
+      `prefers-reduced-motion` est respecté partout.
+
+   Le thème SOMBRE reprend exactement les mêmes rôles sur un graphite
+   bleuté (bloc `.dark` en fin de fichier) : aucune vue ne code une
+   couleur en dur pour un thème donné.
    ============================================================ */
 
-/* Tokens du passage de finition — page Maintenance (mobile-first).
-   Namespaced (préfixe --maint-) pour ne pas affecter le reste de l'app :
-   canvas bg #F6F8FB, surface #FFFFFF, filet #E5EAF2, texte #0F172A,
-   méta #64748B, marque #2563EB. */
+/* Tokens locaux de la page Maintenance (préfixe --maint-), alignés sur
+   la palette système : canevas, surface blanche, filet, encre, méta,
+   marque. */
 :root {
-  --maint-bg: #F6F8FB;
-  --maint-surface: #FFFFFF;
-  --maint-border: #E5EAF2;
-  --maint-text: #0F172A;
-  --maint-muted: #64748B;
-  --maint-brand: #2563EB;
+  --maint-bg: var(--surface-canvas);
+  --maint-surface: var(--surface-card);
+  --maint-border: var(--border);
+  --maint-text: var(--text-title);
+  --maint-muted: var(--text-subtitle);
+  --maint-brand: var(--brand);
 }
 
-/* Filet gauche droit 3 px des cartes maintenance : rouge si en retard,
-   orange si prévu sous 7 jours, rien sinon (couleur par défaut du Token). */
+/* Filet 3 px des cartes maintenance : erreur si en retard, alerte si
+   l'échéance approche, rien sinon. */
 .maint-card { border-left: 3px solid transparent; }
-.maint-card[data-filet="danger"] { border-left-color: #DC2626; }
-.maint-card[data-filet="warn"]   { border-left-color: #F59E0B; }
+.maint-card[data-filet="danger"] { border-left-color: var(--danger-strong); }
+.maint-card[data-filet="warn"]   { border-left-color: var(--warning-strong); }
 
 @theme inline {
   /* Tokens « th- » (thème clair / sombre) — cf. bloc THÈME en fin de fichier. */
@@ -126,6 +128,7 @@
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-mute: var(--ink-mute);
+  --color-ink-muted: var(--ink-soft);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
@@ -340,13 +343,14 @@
      véhicule — 14 px, grands conteneurs 20 px. Les utilitaires
      renvoient aux tokens par thème (`--radius-chip`/`--radius-control`)
      pour que le thème sombre conserve ses formes historiques. */
-  --radius-sm: var(--radius-chip);     /* clair 4 px · sombre 8 px */
-  --radius-md: var(--radius-control);  /* clair 8 px · sombre 12 px */
-  --radius-lg: var(--radius-control);  /* clair 8 px · sombre 12 px */
-  --radius-xl: 0.875rem;  /* 14 px — cartes (Airbnb property-card), partagé */
-  --radius-2xl: 1.25rem;  /* 20 px — grands conteneurs (booking panel), partagé */
-  --radius-card: 1rem;    /* 16 px — cartes, panneaux, tuiles KPI (modèle feuille) */
-  --radius-sheet: 1.25rem;/* 20 px — feuille centrale et grandes surfaces */
+  --radius-sm: var(--radius-chip);     /* 6 px — badges, pastilles */
+  --radius-md: var(--radius-control);  /* 8 px — contrôles */
+  --radius-lg: var(--radius-control);  /* 8 px — boutons, champs, menus */
+  --radius-xl: var(--radius-card);     /* 12 px — cartes, panneaux, tableaux */
+  --radius-2xl: var(--radius-modal);   /* 14 px — modales, feuilles */
+  --radius-card: 0.75rem;              /* 12 px */
+  --radius-sheet: 0.75rem;             /* 12 px */
+  --radius-modal: 0.875rem;            /* 14 px */
 
   /* === Élévations — les utilitaires `shadow-*` consomment les tokens ===
      Avant cette mise à jour, `shadow-sm`/`shadow-md`/`shadow-lg` (repos,
@@ -362,686 +366,442 @@
   --shadow-sm: var(--elevation-sm);
   --shadow-md: var(--elevation-md);
   --shadow-lg: var(--elevation-lg);
-}
 
+  /* ════════════════════════════════════════════════════════════
+     PREMIUM CLARITY — échelle typographique, rayons, séparateurs
+     ------------------------------------------------------------
+     Une seule échelle, exposée à Tailwind. Aucune taille ad hoc :
+     tout titre de page, de section, de carte et toute métadonnée
+     consomme l'un de ces rôles (cf. .h-* dans @layer components).
+     ════════════════════════════════════════════════════════════ */
+  --color-dash: var(--dash);
+  --color-dash-strong: var(--dash-strong);
+  --color-dash-subtle: var(--dash-subtle);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-soft-hover: var(--brand-soft-hover);
+  --color-brand-selected: var(--brand-selected);
+  --color-brand-deep: var(--brand-deep);
+
+  /* Échelle typographique de l'interface (desktop). */
+  --text-page: 1.625rem;      /* 26 px · titre de page */
+  --text-page--line-height: 1.2;
+  --text-page--letter-spacing: -0.021em;
+  --text-page--font-weight: 600;
+  --text-section: 1.125rem;   /* 18 px · titre de section */
+  --text-section--line-height: 1.35;
+  --text-section--letter-spacing: -0.014em;
+  --text-section--font-weight: 600;
+  --text-card: 0.9375rem;     /* 15 px · titre de carte */
+  --text-card--line-height: 1.4;
+  --text-card--letter-spacing: -0.006em;
+  --text-card--font-weight: 600;
+  --text-kpi: 1.75rem;        /* 28 px · valeur KPI */
+  --text-kpi--line-height: 1.1;
+  --text-kpi--letter-spacing: -0.022em;
+  --text-kpi--font-weight: 600;
+  --text-kpi-sm: 1.375rem;    /* 22 px · KPI compact */
+  --text-kpi-sm--line-height: 1.15;
+  --text-kpi-sm--letter-spacing: -0.018em;
+
+  /* Élévations « Premium Clarity » — très basses, teintées graphite. */
+  --shadow-hairline: 0 1px 1px 0 rgba(23, 25, 28, 0.03);
+}
 /* ============================================================
-   THÈME CLAIR — fond blanc cassé chaud, cartes blanches, navy signature
+   THÈME CLAIR — PREMIUM CLARITY
+   ------------------------------------------------------------
+   Direction artistique : « Stripe × Linear × gestion de flotte
+   d'entreprise ». Interface CLAIRE, précise et calme.
+
+   Palette approuvée (source unique de vérité) :
+     Surfaces    canevas #F6F7F9 · principale #FFFFFF
+                 secondaire #F9FAFB · subtile #F1F3F5
+                 barre latérale #FFFFFF
+     Typographie #17191C (primaire) · #667085 (secondaire)
+                 #858C98 (atténué, non textuel) · #AEB4BE (désactivé)
+     Marque      rouge AHMED #D52832 · survol #B91F29
+                 lavis #FFF1F2 · sélection #FDEBEC
+     Filets      #E6E8EC (défaut) · #D5D9E0 (fort) · #EFF1F4 (séparateur)
+     Sémantique  succès #16805D / #EAF7F0 · alerte #A76616 / #FFF6E7
+                 erreur #C62828 / #FDECEC · information #2867B2 / #EEF5FF
+
+   Deux écarts assumés au jeu de valeurs, tous deux imposés par le
+   contraste WCAG 2.2 AA (4,5:1 pour le texte) :
+     1. les encres des pastilles sémantiques sont posées une nuance
+        plus sombres que le gabarit, pour rester AA SUR leur propre
+        fond teinté (succès #12744F, alerte #8A5310) ;
+     2. le texte secondaire « sur subtile » (#F1F3F5, en-tête de
+        tableau) utilise #5D6779, la nuance AA de la même famille.
+   Aucune autre teinte n'est introduite : ce sont des déclinaisons
+   des couleurs approuvées, jamais de nouvelles couleurs.
+
+   Le thème SOMBRE n'est pas traité ici : ses valeurs historiques
+   sont conservées telles quelles (bloc `.dark` plus bas), afin de
+   ne pas régresser les écrans déjà validés en sombre.
    ============================================================ */
 :root {
-  /* Rayons du thème clair — Stripe 4–8 px pour les contrôles, badge 4 px
-     (cf. @theme inline ci-dessus pour la synthèse Stripe/Airbnb). */
+  /* Rayons — contrôles 8 px · cartes 12 px · modales 14 px. */
+  --radius-chip: 0.375rem;   /* 6 px — badges, pastilles */
+  --radius-control: 0.5rem;  /* 8 px — boutons, champs, menus */
+  --radius-card: 0.75rem;    /* 12 px — cartes, panneaux, tableaux */
+  --radius-modal: 0.875rem;  /* 14 px — modales, feuilles */
   --radius: var(--radius-control);
-  --radius-chip: 0.25rem;   /* 4 px — badges, chips, pastilles de statut */
-  --radius-control: 0.5rem; /* 8 px — boutons, champs, menus, tuiles à icône */
 
-  /* ════════════════════════════════════════════════════════════
-     1. ÉCHELLE DE NEUTRES — 10 niveaux, source unique
-     ------------------------------------------------------------
-     Échelle NEUTRE PURE (gris sans dominante) : c'est elle qui donne
-     le rendu « blanc minimal premium » (réf. Adidas) : fond blanc,
-     surfaces secondaires #F5F5F5, filets #E5E5E5, typographie #171717.
-     La palette claire BLEUTÉE (slate #F2F5FA / #DDE3EC / #0F172A) est
-     abandonnée. Le niveau le plus foncé est #171717 : **aucun noir pur
-     (#000)** dans l'interface, et **aucune dominante bleue** dans les
-     gris. Deux zones distinctes :
-     • Chrome (100–400) : canevas #FFFFFF, surfaces secondaires #F5F5F5,
-       filets #E5E5E5, contours de champs #D4D4D4. Comme le canevas et
-       les cartes sont tous deux BLANCS, ce sont le filet 1 px et
-       l'ombre de contact basse (rgba(23,23,23,.06)) qui détachent les
-       cartes — jamais un fond assombri, jamais une ombre appuyée.
-     • Texte (500–900) : titres #171717, texte courant #404040,
-       sous-titres #525252 (AA partout), infos secondaires #737373
-       (4,7:1, AA). La hiérarchie continue d'être portée par cinq tokens
-       sémantiques (`--text-title` à `--text-disabled`) plutôt que par
-       des utilitaires de gris écrits dans les composants.
-     ════════════════════════════════════════════════════════════ */
-  --neutral-50:  #FFFFFF; /* blanc pur — feuille, cartes, en-tête, barre latérale */
-  --neutral-100: #FFFFFF; /* canevas — BLANC PUR : le fond dominant de l'app */
-  --neutral-200: #F5F5F5; /* surfaces secondaires, survol — piste d'onglets */
-  --neutral-300: #E5E5E5; /* filets et séparateurs — bordure de carte */
-  --neutral-400: #D4D4D4; /* contours de champs — line-strong */
-  --neutral-500: #A3A3A3; /* icônes discrètes, texte désactivé (décoratif) */
-  --neutral-600: #737373; /* infos secondaires — faint (4,7:1 sur blanc · AA) */
-  --neutral-700: #525252; /* sous-titres, métadonnées — AA (7,5:1 sur blanc) */
-  --neutral-800: #404040; /* texte courant, données — AAA (11,6:1) */
-  --neutral-900: #171717; /* titres, chiffres clés — jamais #000 (17,9:1) */
+  /* ── ÉCHELLE DE NEUTRES — teintée graphite, sans dominante bleue ──
+     Chaque palier est utilisé pour UN rôle : le canevas se distingue
+     des surfaces, les filets restent fins, la typographie descend
+     du graphite (#17191C) au désactivé (#AEB4BE). */
+  --neutral-50:  #FFFFFF;  /* surface principale, cartes, barre latérale */
+  --neutral-100: #F9FAFB;  /* surface secondaire, en-tête de tableau */
+  --neutral-200: #F6F7F9;  /* canevas de l'application */
+  --neutral-300: #EFF1F4;  /* séparateur subtil (rangées) */
+  --neutral-400: #E6E8EC;  /* filet par défaut (cartes, champs) */
+  --neutral-500: #D5D9E0;  /* filet fort, contour de champ au survol */
+  --neutral-600: #858C98;  /* texte atténué — NON textuel : icônes, axes */
+  --neutral-700: #667085;  /* texte secondaire — 4,97:1 sur blanc (AA) */
+  --neutral-800: #3F4650;  /* texte courant, données */
+  --neutral-900: #17191C;  /* titres, chiffres clés — jamais #000 */
 
-  /* ════════════════════════════════════════════════════════════
-     2. MARQUE — BLEU #2563EB (fonds) · #1D4ED8 (texte/onglets)
-     ------------------------------------------------------------
-     Unique couleur d'accent de l'interface (les 10 % de la règle
-     60-30-10). Jamais utilisée pour signifier une erreur : les
-     statuts (retard, hors service, urgence) gardent la famille
-     danger rouge, sémantiquement distincte.
-     #2563EB porte les aplats (boutons, actif de navigation, badge) ;
-     #1D4ED8 porte les textes/liens/onglets actifs (6,7:1 sur blanc).
-     ════════════════════════════════════════════════════════════ */
-  --brand:        #2563eb; /* DEFAULT — aplat : boutons, actif, identité */
-  --brand-light:  #E8F0FE; /* fond léger : nav active, pastille, chip active */
-  --brand-hover:  #1d4ed8; /* survol d'aplat / texte de marque */
-  --brand-active: #1e40af; /* pression / état actif */
-  --brand-base:   #2563eb; /* alias historique de --brand */
-  --brand-text:   #1d4ed8; /* liens, onglets actifs (6,7:1 sur blanc) */
-  --brand-bg:     #E8F0FE; /* alias historique de --brand-light */
-  --brand-border: #C7D9FB; /* liseré de marque sur fond clair */
-  /* ROUGE DE MARQUE « AHMED RED » — identité de l'agence. Ce n'est PAS le
-     rouge d'erreur (--danger / --destructive, réservé aux statuts) : il
-     habille l'appel à l'action n° 1 d'un écran (variante `cta` de Button),
-     le monogramme et les compteurs critiques de la barre latérale.
-     Défini ICI, une seule fois : aucune valeur rouge en dur ailleurs. */
-  --brand-red: #D90429;       /* aplat — blanc 5,0:1 (AA) */
-  --brand-red-hover: #B8001F; /* survol / pression — blanc 7,6:1 (AAA) */
+  /* ── MARQUE — rouge AHMED, signature contrôlée ──
+     Aplats (bouton principal, sélection) et texte de marque. Jamais
+     de grand aplat décoratif, jamais pour un statut : les statuts
+     gardent leurs familles sémantiques. */
+  --brand:              #D52832;  /* aplat — blanc 5,03:1 (AA) */
+  --brand-hover:        #B91F29;  /* survol / pression — blanc 6,38:1 */
+  --brand-active:       #A81A23;
+  --brand-light:        #FFF1F2;  /* lavis de marque (pastille douce) */
+  --brand-soft:         #FFF1F2;
+  --brand-soft-hover:   #FFE7E9;
+  --brand-selected:     #FDEBEC;  /* état sélectionné (nav, lignes) */
+  --brand-border:       #F6D4D7;
+  --brand-text:         #B91F29;  /* texte/liens : 6,38:1 sur blanc */
+  --brand-text-strong:  #A81A23;
+  --brand-base:         #D52832;
+  --brand-bg:           #FFF1F2;
+  --brand-deep:         #A81A23;
+  --brand-solid:        #D52832;
+  --brand-solid-hover:  #B91F29;
+  --brand-solid-active: #A81A23;
+  --brand-foreground:   #FFFFFF;
+  /* Rouge de marque historique (« AHMED RED ») — conservé comme alias du
+     rouge approuvé : CTA, monogramme, compteurs critiques. */
+  --brand-red:          #D52832;
+  --brand-red-hover:    #B91F29;
 
-  /* ════════════════════════════════════════════════════════════
-     3. TEXTE — 5 niveaux de hiérarchie (slates)
-     ════════════════════════════════════════════════════════════ */
-  --text-title:    var(--neutral-900); /* titres — #171717 */
-  --text-subtitle: var(--neutral-700); /* sous-titres, métadonnées — #525252 (AA) */
-  --text-body:     var(--neutral-800); /* texte courant, données — #404040 */
-  --text-faint:    var(--neutral-600); /* infos secondaires (réfs, horodatages) #737373 */
-  --text-disabled: var(--neutral-500); /* champs et actions inactifs */
+  /* ── TYPOGRAPHIE — 4 niveaux de lecture ──
+     Primaire (titres/données), secondaire (libellés, métadonnées),
+     atténué (repères non textuels), désactivé. */
+  --ink:           #17191C;
+  --ink-soft:      #3F4650;
+  --ink-mute:      #667085;
+  --ink-subtle:    #858C98;
+  --text-title:    #17191C;
+  --text-subtitle: #667085;
+  --text-body:     #3F4650;
+  --text-faint:    #667085;
+  --text-muted:    #858C98;
+  --text-disabled: #AEB4BE;
 
-  /* Typographie — alias historiques branchés sur l'échelle ci-dessus */
-  --ink: var(--neutral-900);     /* niveau 1 : titres, chiffres, texte principal */
-  --ink-soft: var(--text-body);  /* niveau 2 : sous-titres / données secondaires */
-  --ink-mute: var(--text-subtitle); /* niveau 3 : paragraphes, libellés */
+  /* ── SURFACES — modèle « feuille » ──
+     canvas (page) < sheet (feuille) < card (blanc) ; field et subtle
+     sont des paliers creusés. */
+  --paper:            #FFFFFF;
+  --paper-raised:     #FFFFFF;
+  --paper-deep:       #F1F3F5;
+  --background:       #F6F7F9;
+  --foreground:       #17191C;
+  --surface-canvas:   #F6F7F9;  /* fond de l'application */
+  --surface-sheet:    #FFFFFF;  /* feuille / contenu principal */
+  --surface-card:     #FFFFFF;  /* cartes, panneaux, tableaux */
+  --surface-card-hover: #F9FAFB;/* survol d'une rangée, d'un item */
+  --surface-secondary: #F9FAFB;
+  --surface-subtle:   #F1F3F5;  /* en-tête de tableau, zone creusée */
+  --surface-field:    #FFFFFF;  /* champs : filet fin, pas d'aplat gris */
+  --surface-field-hover: #F9FAFB;
+  --surface-hover:    #F1F3F5;  /* survol neutre (piste d'onglets) */
+  --surface-overlay:  #FFFFFF;  /* menus, infobulles, modales */
+  --surface-selected: #FDEBEC;  /* sélection de marque */
+  --surface:          #FFFFFF;
+  --surface-raised:   #FFFFFF;
+  --card:             #FFFFFF;
+  --card-foreground:  #17191C;
+  --popover:          #FFFFFF;
+  --popover-foreground: #17191C;
 
-  /* ════════════════════════════════════════════════════════════
-     SURFACES SÉMANTIQUES — modèle « feuille » (réf. Gmail web)
-     ------------------------------------------------------------
-     Une seule référence : le CANEVAS, désormais BLANC PUR. Tout le
-     reste se définit par rapport à lui, par PALIERS DE TON :
+  /* ── FILETS ── */
+  --border:        #E6E8EC;
+  --separator:     #EFF1F4;
+  --line:          #E6E8EC;
+  --line-strong:   #D5D9E0;
+  --form-border:   #D5D9E0;
+  --input:         #D5D9E0;
+  --ring:          #D52832;
+  --form-background: #FFFFFF;
 
-       canvas  → page (sidebar + en-tête nus)  #FFFFFF
-       sheet   → grande feuille centrale        #FFFFFF
-       card    → cartes/panneaux posés SUR la feuille (blanc, détaché
-                 par le filet --border + l'ombre de contact)
-       field   → champs, contrôles, zones creusées  #F5F5F5
-       overlay → dialogues, tiroirs, menus, infobulles, toasts #FFFFFF
+  /* ── CONTRÔLES PRIMAIRES ── */
+  --primary:             #D52832;
+  --primary-foreground:  #FFFFFF;
+  --primary-hover:       #B91F29;
+  --primary-soft:        #FFF1F2;
+  --secondary:           #F1F3F5;
+  --secondary-foreground:#3F4650;
+  --muted:               #F1F3F5;
+  --muted-foreground:    #667085;
+  --accent:              #F1F3F5;
+  --accent-foreground:   #17191C;
 
-     Canevas et cartes sont volontairement au MÊME blanc : la
-     séparation ne vient plus du ton (elle était de 3,5–5 points de
-     clarté Lab en thème bleuté) mais du FILET #E5E5E5 et de l'ombre de
-     contact — c'est la règle « plats séparés par un cheveu » de la
-     référence. Les zones secondaires (#F5F5F5) restent rares : barres
-     de filtres, en-têtes de tableau, survols et champs.
-     Aucune valeur de TEXTE ne change de rôle : les contrastes AA sont
-     conservés (cf. tests/color-system.test.ts, vérifiés numériquement). */
-  --paper: #FFFFFF;               /* canevas — blanc pur */
-  --paper-raised: #ffffff;        /* feuille + surfaces surélevées */
-  --paper-deep: #F5F5F5;          /* surface secondaire (champs, zones creusées) */
-  --surface-hover: #F5F5F5;       /* survol listes/tableaux, piste d'onglets */
-  --separator: #E5E5E5;           /* filet — séparateurs et contours */
-  --form-background: var(--paper-deep);
-  --form-border: #D4D4D4;
+  /* ── SÉMANTIQUE — quatre familles × (fond clair · texte · bordure) ──
+     Chaque texte est AA sur blanc ET sur son propre fond teinté. */
+  --success-bg:     #EAF7F0;
+  --success-text:   #12744F;  /* 5,24:1 sur son fond · 5,77:1 sur blanc */
+  --success-border: #C6E9D8;
+  --warning-bg:     #FFF6E7;
+  --warning-text:   #8A5310;  /* 5,89:1 sur son fond · 6,31:1 sur blanc */
+  --warning-border: #F4DFBD;
+  --danger-bg:      #FDECEC;
+  --danger-text:    #C62828;  /* 4,92:1 sur son fond · 5,62:1 sur blanc */
+  --danger-border:  #F5CDCD;
+  --info-bg:        #EEF5FF;
+  --info-text:      #2867B2;  /* 5,21:1 sur son fond · 5,72:1 sur blanc */
+  --info-border:    #D3E4F8;
 
-  /* --- Paliers de surface canoniques (vocabulaire du design system) --- */
-  --surface-canvas: var(--paper);
-  --surface-sheet: #ffffff;
-  --surface-card: #ffffff;
-  --surface-card-hover: #F5F5F5; /* survol / pression — un cran sous le blanc */
-  --surface-field: var(--paper-deep);
-  --surface-overlay: #ffffff;
-  /* État sélectionné / actif : lavis de marque sur son parent. Le navy
-     est très sombre : à 8 % il donne déjà un fond lisible (le texte de
-     marque y reste à 13,9:1), sans virer au bleu soutenu. */
-  --surface-selected: color-mix(in srgb, var(--brand) 8%, var(--surface-sheet));
+  /* Alias historiques (mêmes valeurs) — `X-strong` = aplat graphique. */
+  --success:              var(--success-text);
+  --success-strong:       #16805D;
+  --success-foreground:   #FFFFFF;
+  --success-tint:         var(--success-bg);
+  --success-soft:         var(--success-bg);
+  --warning:              var(--warning-text);
+  --warning-strong:       #C48327;
+  --warning-foreground:   #FFFFFF;
+  --warning-tint:         var(--warning-bg);
+  --warning-soft:         var(--warning-bg);
+  --info:                 var(--info-text);
+  --info-strong:          #2867B2;
+  --info-foreground:      #FFFFFF;
+  --info-tint:            var(--info-bg);
+  --info-soft:            var(--info-bg);
+  --destructive:          var(--danger-text);
+  --destructive-strong:   #C62828;
+  --destructive-foreground:#FFFFFF;
+  --destructive-tint:     var(--danger-bg);
+  --danger:               var(--danger-text);
+  --danger-strong:        #C62828;
+  --danger-foreground:    #FFFFFF;
+  --danger-soft:          var(--danger-bg);
+  --neutral:              #3F4650;
+  --neutral-status:       #3F4650;
+  --neutral-strong:       #858C98;
+  --neutral-tint:         #F1F3F5;
+  --neutral-soft:         #F1F3F5;
 
-  /* Alias historiques — tous reliés aux surfaces canoniques */
-  --ivory: var(--paper-deep);
-  --ivory-deep: var(--neutral-200);
-  --ivory-border: var(--border);
-  --brass: var(--muted-foreground);
-  --brass-soft: var(--paper-deep);
-
-  /* ── Marque : alias branchés sur le bleu (#2563EB / #1D4ED8, §2) ──
-     Réservée aux boutons principaux, à l'onglet actif, aux badges de
-     marque et au logo. Jamais en grand aplat, jamais utilisée pour un
-     statut (cf. §4 sémantique). */
-  --brand-deep: var(--brand-active);
-  --brand-foreground: #ffffff; /* 5,1:1 sur #2563EB (AA) */
-  --brand-soft: var(--brand-light);
-  /* Aplat de marque porteur de texte blanc : en clair, mêmes valeurs que
-     --brand (blanc 5,1:1 sur #2563EB). Voir @theme inline ci-dessus. */
-  --brand-solid: #2563eb;
-  --brand-solid-hover: #1d4ed8; /* blanc 6,7:1 */
-  --brand-solid-active: #1e40af; /* blanc 8,6:1 */
-
-  /* Surfaces */
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: var(--paper-raised);
-  --card-foreground: var(--ink);
-  --popover: var(--paper-raised);
-  --popover-foreground: var(--ink);
-
-  /* Bouton principal = navy de marque : CTA et navigation active uniquement */
-  --primary: var(--brand);
-  --primary-foreground: #ffffff;
-  --secondary: var(--form-background);
-  --secondary-foreground: var(--ink);
-  --muted: var(--surface-hover);
-  --muted-foreground: var(--neutral-600);
-  --accent: var(--surface-hover);
-  --accent-foreground: var(--ink);
-
-  /* Lignes — bordures de surfaces, séparateurs et champs.
-     Valeur = filet #E5E5E5 : c'est LUI (avec l'ombre de contact
-     --elevation-*, 0 1px 2px rgba(23,23,23,0.06)) qui détache les cartes
-     blanches du canevas blanc. Contours de champs : #D4D4D4. */
-  --border: #E5E5E5;
-  --input: var(--form-border);
-  --ring: var(--brand);
-
-  /* ── SÉMANTIQUE — deux niveaux par famille ──────────────────────
-     Le thème sombre est vif parce que ses couleurs sont claires sur du
-     graphite. En clair, une seule couleur « texte » (foncée, lisible)
-     servait aussi de remplissage : pastilles, icônes et graphiques
-     tombaient dans des tons kaki / marine / brun, d'où l'impression de
-     palette terne. Chaque famille expose donc maintenant :
-       • `--X`        teinte TEXTE : ≥ 4.5:1 sur blanc, sur le canevas
-                      ET sur son fond teinté (AA), plus colorée qu'avant ;
-       • `--X-strong` teinte GRAPHIQUE vive (pastilles, jauges, donuts,
-                      icônes posées sur un fond teinté) ;
-       • `--X-tint`   fond teinté, chromatique et non plus grisé.
-     En sombre, `--X-strong` renvoie simplement à `--X` : le thème sombre
-     reste strictement identique. */
-  /* ── 4. SÉMANTIQUE — 4 familles × (fond clair · texte foncé · bordure)
-     Chaque texte est AA (≥ 4.5:1) sur blanc, sur le canevas #FFFFFF ET
-     sur son propre fond teinté. Ces couleurs servent uniquement aux
-     statuts : le bleu de marque reste le seul accent d'interface. */
-  /* Accent secondaire ambre — référence lue dans site-public : famille gold/amber
-     (#c9a44c / #8a6012). Pour l'app claire, on applique la palette ambre
-     demandée, avec texte foncé AA et jamais de texte jaune sur blanc. */
-  --accent-amber: #f5b301;
-  --accent-amber-bg: #fff8e1;
-  --accent-amber-border: #ffe29a;
-  --accent-amber-text: #8a5a00;
-  --accent-amber-foreground: var(--neutral-900);
-
-  /* Accent secondaire (jaune) — vocabulaire canonique, mêmes valeurs que
-     l'ambre ci-dessus. Bleu = accent principal (`--brand`) ; jaune = accent
-     secondaire, à utiliser pour une mise en avant non sémantique (badge
-     « en vedette »/« nouveau »...), jamais pour un statut (cf. §4). */
-  --accent-secondary: var(--accent-amber);
-  --accent-secondary-soft: var(--accent-amber-bg);
-  --accent-secondary-border: var(--accent-amber-border);
+  /* Accent secondaire — ambre, hérité (mis en avant non sémantique). */
+  --accent-amber:            #C48327;
+  --accent-amber-bg:         #FFF6E7;
+  --accent-amber-border:     #F4DFBD;
+  --accent-amber-text:       #8A5310;
+  --accent-amber-foreground: #17191C;
+  --accent-secondary:            var(--accent-amber);
+  --accent-secondary-soft:       var(--accent-amber-bg);
+  --accent-secondary-border:     var(--accent-amber-border);
   --accent-secondary-foreground: var(--accent-amber-foreground);
 
-  /* Trios canoniques (clair) — valeurs de la direction « clair net » :
-     success #047857 sur #E3F5EC · warning #92400E sur #FEF3C7 ·
-     danger #B91C1C sur #FDECEC · info #1D4ED8 sur #E8F0FE.
-     Chaque texte reste AA sur blanc, sur le canevas ET sur son fond. */
-  --success-bg: #E3F5EC;     /* fond clair */
-  --success-text: #047857;   /* texte / icône — 5.5:1 sur blanc, 4.8:1 sur bg */
-  --success-border: #B2E3CB; /* bordure — même teinte à 40 % */
-  --warning-bg: #FEF3C7;
-  --warning-text: #92400E;   /* 7.1:1 sur blanc, 6.4:1 sur bg */
-  --warning-border: #FDE28A;
-  --danger-bg: #FDECEC;
-  --danger-text: #B91C1C;    /* 5.9:1 sur blanc, 5.7:1 sur bg */
-  --danger-border: #F6C9C9;
-  --info-bg: #E8F0FE;
-  --info-text: #1D4ED8;      /* 6.7:1 sur blanc, 5.9:1 sur bg */
-  --info-border: #C6D9FB;
+  /* Accents fonctionnels (paiement / administratif) — déclinaisons. */
+  --teal:        #0F6E68;
+  --teal-strong: #12857D;
+  --teal-tint:   #E4F5F3;
+  --violet:      #6D45C8;
+  --violet-strong:#7C5BD6;
+  --violet-tint: #F2EDFE;
+  --admin:       var(--violet);
 
-  /* Alias historiques — mêmes valeurs, vocabulaire existant conservé.
-     `--X-strong` reste l'aplat vif non textuel (pastilles, jauges). */
-  --success: var(--success-text); /* disponible, confirmé, terminé, payé */
-  --success-strong: #15be53;      /* vert vif Stripe : jauges, pastilles, séries */
-  --success-foreground: #ffffff;
-  --success-tint: var(--success-bg);
-  --warning: var(--warning-text);  /* en attente, à vérifier, échéance proche */
-  --warning-strong: var(--accent-amber);
-  --warning-foreground: var(--neutral-900);
-  --warning-tint: var(--warning-bg);
-  --info: var(--info-text);        /* information, réservation, planification */
-  --info-strong: #3b82f6;
-  --info-foreground: #ffffff;
-  --info-tint: var(--info-bg);
-  --destructive: var(--danger-text); /* erreur, retard, indisponibilité */
-  --destructive-strong: #dc2626; /* aplat graphique rouge (pastilles, jauges) */
-  --destructive-foreground: #ffffff;
-  --destructive-tint: var(--danger-bg);
-  /* Neutre — plaques et pastilles neutres.
-     Fond #EFEFEF : une marche SOUS --surface-hover (#F5F5F5) pour que la
-     pastille reste lisible sur une ligne de tableau survolée ; texte
-     #404040 (11,6:1). */
-  --neutral-status: var(--neutral-800);
-  --neutral-strong: #737373;
-  --neutral-tint: #EFEFEF;
+  /* ── NAVIGATION ── */
+  --sidebar:                   #FFFFFF;
+  --sidebar-foreground:        #667085;
+  --sidebar-primary:           #D52832;
+  --sidebar-primary-foreground:#FFFFFF;
+  --sidebar-accent:            #F1F3F5;
+  --sidebar-accent-foreground: #17191C;
+  --sidebar-border:            #E6E8EC;
+  --sidebar-ring:              #D52832;
 
-  /* Accents fonctionnels complémentaires (paiement / administratif uniquement) */
-  --teal: #0d7c73;
-  --teal-strong: #0e968c;
-  --teal-tint: #e2f6f2;
-  --violet: #7c3aed;
-  --violet-strong: #8b5cf6;
-  --violet-tint: #f0e9ff;
+  /* ── GRAPHIQUES — série data, teintes franches et sobres ── */
+  --chart-1: #2867B2;
+  --chart-2: #16805D;
+  --chart-3: #C48327;
+  --chart-4: #6D45C8;
+  --chart-5: #667085;
+  --chart-6: #AEB4BE;
+  --chart-positive: #16805D;
+  --chart-negative: #C62828;
+  --chart-dashboard-primary: #D52832;
+  --chart-dashboard-secondary: #667085;
+  --chart-grid: #EFF1F4;
 
-  /* Administratif / obligatoire — violet */
-  --admin: var(--violet);
+  /* Types d'information (rôles de contenu) — même grammaire. */
+  --type-vehicle-fg: #2867B2;  --type-vehicle-bg: #EEF5FF;
+  --type-client-fg:  #6D45C8;  --type-client-bg:  #F2EDFE;
+  --type-date-fg:    #2867B2;  --type-date-bg:    #EEF5FF;
+  --type-money-fg:   #12744F;  --type-money-bg:   #EAF7F0;
+  --type-tool-fg:    #8A5310;  --type-tool-bg:    #FFF6E7;
+  --type-alert-fg:   #C62828;  --type-alert-bg:   #FDECEC;
+  --type-legal-fg:   #0F6E68;  --type-legal-bg:   #E4F5F3;
+  --type-doc-fg:     #3F4650;  --type-doc-bg:     #F1F3F5;
 
-  /* Navigation — même ton que le canevas, séparée par un cheveu */
-  --sidebar: var(--paper-raised);
-  --sidebar-foreground: var(--muted-foreground);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--surface-hover);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--separator);
-  --sidebar-ring: var(--brand);
+  /* Plaques et pastilles neutres — fond creusé, texte AA. */
+  --th-plate-bg:   #F1F3F5;
+  --th-plate-text: #3F4650;
 
-  /* Graphiques — palette data indépendante de la marque et des statuts.
-     Ce sont des aplats (parts de donut, aires, barres) : aucune contrainte
-     de lisibilité de texte, donc des teintes franches, de même luminosité
-     entre elles, comme en thème sombre. */
-  --chart-1: #2f6bed; /* bleu */
-  --chart-2: #0fa196; /* sarcelle */
-  --chart-3: #16a34a; /* vert data */
-  --chart-4: var(--accent-amber); /* ambre data */
-  --chart-5: #8b5cf6; /* violet */
-  --chart-6: #a8a29e; /* 6e série data (graphiques : palette inchangée) */
-  --chart-positive: var(--success-strong);
-  --chart-negative: var(--destructive);
-  --chart-dashboard-primary: var(--brand);
-  --chart-dashboard-secondary: var(--accent-amber);
+  /* ── ALIAS DE COMPATIBILITÉ ──
+     Les vues historiques référencent encore quelques noms d'alias ;
+     ils pointent tous vers la palette ci-dessus, jamais vers une valeur
+     propre. */
+  --ink-strong:            var(--text-title);
+  --brand-blue:            var(--brand);
+  --brand-strong:          var(--brand-hover);
+  --brand-navy:            var(--ink);
+  --brand-solid:           var(--brand);
+  --brand-solid-hover:     var(--brand-hover);
+  --brand-solid-active:    var(--brand-hover);
+  --brand-light:           var(--brand-soft);
+  --amber-500:             var(--warning-text);
 
-  /* ── COUCHE CANONIQUE ──────────────────────────────────────────
-     Vocabulaire officiel utilisé par les pages et les composants.
-     Aucune valeur nouvelle ici : uniquement des renvois, pour qu'un
-     changement de palette se fasse depuis les blocs ci-dessus. */
-  --primary-hover: var(--brand-hover);
-  --primary-soft: var(--brand-soft);
-  --success-soft: var(--success-tint);
-  --warning-soft: var(--warning-tint);
-  --danger: var(--destructive);
-  --danger-strong: var(--destructive-strong);
-  --danger-foreground: var(--destructive-foreground);
-  --danger-soft: var(--destructive-tint);
-  --info-soft: var(--info-tint);
-  --neutral: var(--neutral-status);
-  --neutral-soft: var(--neutral-tint);
-  --surface: var(--surface-card);
-  --surface-raised: var(--surface-overlay);
-  --surface-secondary: var(--surface-field);
-  --text: var(--foreground);
-  --text-secondary: var(--ink-mute);
-  --text-muted: var(--muted-foreground);
+  /* ── ALIAS HISTORIQUES (compatibilité des vues) ── */
+  --ivory:        var(--paper-deep);
+  --ivory-deep:   #EFF1F4;
+  --ivory-border: var(--border);
+  --brass:        var(--text-subtitle);
+  --brass-soft:   var(--paper-deep);
+  --overlay:      rgba(17, 19, 22, 0.44);
+  --whatsapp:     #25D366;
+  --whatsapp-deep:#128C7E;
+  --touch-min:    44px;
 
-  /* Voile de modale — dérivé du neutre le plus foncé, jamais #000 */
-  --overlay: color-mix(in srgb, var(--neutral-900) 55%, transparent);
-
-  /* Marque tierce — couleurs officielles WhatsApp (non thématisables) */
-  --whatsapp: #25d366;
-  --whatsapp-deep: #128c7e;
-
-  /* Élévations nommées — remplacent les box-shadow rgba() en dur.
-     Recette de contact « blanc minimal » : `0 1px 2px rgba(23,23,23,0.06)`
-     pour les surfaces au repos (cartes, en-tête, barres latérales), puis
-     portée élargie et opacité légèrement supérieure pour le survol et les
-     surfaces flottantes. Teinte encre neutre (#171717) — jamais de noir pur.
-     La profondeur reste TRÈS basse : canevas et cartes étant tous deux
-     blancs, c'est le filet --border qui porte la séparation, l'ombre ne
-     fait que décoller la surface. */
-  --shadow-input: 0 1px 2px 0 rgba(23, 23, 23, 0.06);
-  --shadow-tab: 0 1px 2px 0 rgba(23, 23, 23, 0.06);
-  /* Feuille centrale : ombre très diffuse et peu opaque, thème clair
-     uniquement (en sombre, seul l'écart de ton sépare la feuille). */
-  --elevation-sheet: 0 18px 40px -28px color-mix(in srgb, var(--ink) 14%, transparent);
-
-  /* Grille et axes des graphiques (exception autorisée) : ≈ 7 % de
-     contraste — une indication de lecture, jamais un filet de structure. */
-  --chart-grid: color-mix(in srgb, var(--ink) 8%, transparent);
-  /* Surfaces flottantes (menus, infobulles, dialogues) — même famille de
-     teinte que les élévations, portée plus large. */
-  --shadow-popover:
-    0 24px 48px -24px rgba(23, 23, 23, 0.18),
-    0 8px 16px -8px rgba(23, 23, 23, 0.06);
-  --shadow-card-hover:
-    0 6px 16px -4px rgba(23, 23, 23, 0.10),
-    0 2px 6px -2px rgba(23, 23, 23, 0.05);
-
-  /* Ombres claires — l'échelle canonique est `--elevation-*` (consommée
-     par les utilitaires `shadow-*` via `@theme inline`, cf. haut de
-     fichier). Recette « blanc minimal » : une ombre de contact très basse,
-     teintée encre neutre (rgba(23,23,23,·) — jamais de noir pur), soit
-     exactement `0 1px 2px rgba(23,23,23,0.06)` aux deux premiers paliers
-     (repos des surfaces : cartes, en-tête, barres). Les paliers suivants
-     ne font qu'élargir la portée et l'opacité, même famille de teinte. */
-  --elevation-2xs: 0 1px 2px 0 rgba(23, 23, 23, 0.06);
-  --elevation-xs: 0 1px 2px 0 rgba(23, 23, 23, 0.06);
-  --elevation-sm:
-    0 1px 2px 0 rgba(23, 23, 23, 0.06),
-    0 1px 3px -1px rgba(23, 23, 23, 0.04);
-  --elevation-md:
-    0 4px 12px -2px rgba(23, 23, 23, 0.08),
-    0 2px 4px -2px rgba(23, 23, 23, 0.05);
-  --elevation-lg:
-    0 12px 32px -8px rgba(23, 23, 23, 0.12),
-    0 4px 12px -4px rgba(23, 23, 23, 0.06);
-  /* Alias historiques — consommés par la syntaxe `shadow-(--shadow-*)` */
+  /* ── ÉLÉVATIONS — discrètes, teintées graphite (jamais du noir pur) ── */
+  --elevation-2xs: 0 1px 1px 0 rgba(23, 25, 28, 0.03);
+  --elevation-xs:  0 1px 2px 0 rgba(23, 25, 28, 0.04);
+  --elevation-sm:  0 1px 2px 0 rgba(23, 25, 28, 0.04), 0 1px 3px -1px rgba(23, 25, 28, 0.03);
+  --elevation-md:  0 4px 12px -2px rgba(23, 25, 28, 0.07), 0 2px 4px -2px rgba(23, 25, 28, 0.04);
+  --elevation-lg:  0 16px 40px -16px rgba(23, 25, 28, 0.16), 0 4px 12px -6px rgba(23, 25, 28, 0.06);
+  --elevation-sheet: 0 24px 56px -32px rgba(23, 25, 28, 0.18);
   --shadow-2xs: var(--elevation-2xs);
-  --shadow-xs: var(--elevation-xs);
-  --shadow-sm: var(--elevation-sm);
-  --shadow-md: var(--elevation-md);
-  --shadow-lg: var(--elevation-lg);
+  --shadow-xs:  var(--elevation-xs);
+  --shadow-sm:  var(--elevation-sm);
+  --shadow-md:  var(--elevation-md);
+  --shadow-lg:  var(--elevation-lg);
+  --shadow-input: var(--elevation-xs);
+  --shadow-tab:   0 1px 2px 0 rgba(23, 25, 28, 0.06);
+  --shadow-card-hover:
+    0 6px 16px -6px rgba(23, 25, 28, 0.10),
+    0 2px 4px -2px rgba(23, 25, 28, 0.04);
+  --shadow-popover:
+    0 16px 40px -16px rgba(23, 25, 28, 0.18),
+    0 2px 6px -2px rgba(23, 25, 28, 0.05);
 
-  /* ════════════════════════════════════════════════════════════
-     TYPOGRAPHIE — échelle, interlignes, graisses, espacements.
-     Les classes .h-* consomment ces variables SANS changement de
-     valeur : en français le rendu est identique au pixel près.
-     `html[lang="ar"]` (fin de fichier) met les espacements à 0 —
-     JAMAIS de letter-spacing sur du texte arabe (ligatures) — et
-     élargit les interlignes. Les tailles restent en rem : aucune
-     taille racine n'est fixée en px (zoom et échelle utilisateur).
-     Chiffres latins (0-9) dans les deux langues.
-     ════════════════════════════════════════════════════════════ */
+  /* ── TYPOGRAPHIE — échelle, interlignes, graisses, interlettrage ──
+     Une seule famille d'interface. Les paliers sont exprimés en rem :
+     le zoom et l'échelle utilisateur restent respectés. */
   --font-arabic: "Noto Sans Arabic Variable";
 
-  /* Échelle — 12 px minimum général, 11 px étiquettes secondaires */
-  --fs-2xs: 0.6875rem;  /* 11 px — .h-ref, .h-badge, .h-eyebrow, h4 */
-  --fs-xs: 0.75rem;     /* 12 px — .h-meta */
-  --fs-sm: 0.8125rem;   /* 13 px — .h-subtitle, .h-data-2, .h-amount-sm */
-  --fs-md: 0.875rem;    /* 14 px — UI par défaut (boutons, champs, nav) */
-  --fs-base: 0.9375rem; /* 15 px — .h-data-1, .h-amount-md */
-  --fs-lg: 1rem;        /* 16 px — champs de saisie mobiles */
-  --fs-xl: 1.125rem;    /* 18 px — .h-amount-lg */
-  --fs-2xl: 1.25rem;    /* 20 px — h2 */
-  --fs-3xl: 1.625rem;   /* 26 px — .h-title mobile, .h-amount-xl */
-  --fs-4xl: 1.75rem;    /* 28 px — .h-title ≥ 640 px, h1 */
+  --fs-2xs: 0.6875rem;  /* 11 px — références, badges (étiquettes seules) */
+  --fs-xs:  0.75rem;    /* 12 px — métadonnées, libellés de colonnes */
+  --fs-sm:  0.8125rem;  /* 13 px — texte de support */
+  --fs-md:  0.875rem;   /* 14 px — texte d'interface par défaut */
+  --fs-base:0.875rem;   /* 14 px — corps / données */
+  --fs-lg:  0.9375rem;  /* 15 px — titre de carte */
+  --fs-xl:  1.125rem;   /* 18 px — titre de section */
+  --fs-2xl: 1.25rem;    /* 20 px */
+  --fs-3xl: 1.625rem;   /* 26 px — titre de page, KPI */
+  --fs-4xl: 1.75rem;    /* 28 px — KPI mis en avant */
+  --fs-subtitle: 0.8125rem; /* 13 px — sous-titre d'en-tête */
+  --fs-meta:     0.75rem;   /* 12 px — métadonnée */
 
-  /* Paliers de LISIBILITÉ du thème clair (règles §Lisibilité) :
-     sous-titres 15 px, métadonnées principales 13 px — toute information
-     utile ≥ 13 px. Le thème sombre conserve ses tailles historiques
-     (valeurs de repli posées dans `.dark`). */
-  --fs-subtitle: 0.9375rem; /* 15 px — .h-subtitle */
-  --fs-meta: 0.8125rem;     /* 13 px — .h-meta */
-
-  /* Interlignes (latin) */
-  --lh-title: 1.15;
-  --lh-eyebrow: 1.2;
+  --lh-title: 1.2;
+  --lh-eyebrow: 1.3;
   --lh-amount-lg: 1.2;
-  --lh-data-1: 1.35;
-  --lh-data-2: 1.4;
-  --lh-ref: 1.4;
-  --lh-subtitle: 1.45;
-  --lh-meta: 1.45;
-  --lh-badge: 1;
-  --lh-amount-md: 1.3;
-  --lh-amount-sm: 1.4;
   --lh-amount-xl: 1.1;
+  --lh-data-1: 1.4;
+  --lh-data-2: 1.45;
+  --lh-ref: 1.4;
+  --lh-subtitle: 1.5;
+  --lh-meta: 1.5;
+  --lh-badge: 1;
+  --lh-amount-md: 1.35;
+  --lh-amount-sm: 1.4;
 
-  /* Graisses (les valeurs intermédiaires 550/650/750 de PJS restent
-     écrites littéralement dans les règles qui les utilisent) */
   --fw-regular: 400;
   --fw-medium: 500;
   --fw-semibold: 600;
   --fw-bold: 700;
-  --fw-extrabold: 800;
 
-  /* Espacement des lettres — LATIN UNIQUEMENT */
-  --ls-h1: -0.028em;
-  --ls-title: -0.026em;
-  --ls-h2: -0.022em;
-  --ls-amount-xl: -0.02em;
-  --ls-h3: -0.014em;
-  --ls-amount-lg: -0.012em;
-  --ls-body: -0.011em;
-  --ls-data: -0.008em;
-  --ls-ref: -0.01em;
-  --ls-badge: 0.015em;
-  --ls-eyebrow: 0.09em;
-  --ls-h4: 0.13em;
+  --ls-h1: -0.021em;
+  --ls-title: -0.021em;
+  --ls-h2: -0.014em;
+  --ls-h3: -0.008em;
+  --ls-amount-xl: -0.022em;
+  --ls-amount-lg: -0.018em;
+  --ls-body: -0.006em;
+  --ls-data: -0.004em;
+  --ls-ref: 0.01em;
+  --ls-badge: 0.005em;
+  --ls-eyebrow: 0.06em;
+  --ls-h4: 0.06em;
+
+  /* Jetons de mise en page — coque de l'application. */
+  --app-header-h: 64px;
+  --app-sidebar-w: 248px;
+  --app-gutter: 28px;
 }
 
-/* ============================================================
-   THÈME SOMBRE — graphite neutre, sémantique éclaircie
-   ============================================================ */
-.dark {
-  /* Formes historiques du thème sombre, conservées au pixel près : la
-     synthèse Stripe (4–8 px) / Airbnb (cartes 14 px) s'applique au thème
-     clair uniquement. Le sombre garde ses contrôles à 12 px et ses
-     pastilles de statut pilules (cf. `.dark .status-chip`). */
-  --radius: 0.75rem;
-  --radius-chip: 0.5rem;
-  --radius-control: 0.75rem;
-
-  /* Tailles historiques des niveaux de texte (le thème clair passe le
-     sous-titre à 15 px et la métadonnée à 13 px ; le sombre est figé). */
-  --fs-subtitle: 0.8125rem; /* 13 px */
-  --fs-meta: 0.75rem;       /* 12 px */
-
-  /* Échelle de neutres inversée — valeurs strictement identiques à
-     celles que le thème sombre utilisait déjà : seul le vocabulaire
-     est partagé avec le thème clair, le rendu sombre est inchangé. */
-  --neutral-50:  #11100f;
-  --neutral-100: #1a1918;
-  --neutral-200: #242220;
-  --neutral-300: #2d2a27;
-  --neutral-400: #393532;
-  --neutral-500: #514c47;
-  --neutral-600: #aaa6a1;
-  --neutral-700: #c5c1bc;
-  --neutral-800: #dedbd7;
-  --neutral-900: #f5f4f2;
-
-  --ink: #f5f4f2;
-  --ink-soft: #dedbd7;
-  --ink-mute: #c5c1bc;
-
-  /* Hiérarchie de texte — mêmes valeurs qu'avant en sombre */
-  --text-title: var(--ink);
-  --text-subtitle: var(--ink-mute);
-  --text-body: var(--ink-soft);
-  --text-faint: var(--muted-foreground);
-  --text-disabled: #6f6a65;
-
-  --paper: #100f0e;
-  --paper-raised: #1c1a18;
-  --paper-deep: #242220;
-  --surface-hover: #2d2a27;
-  --separator: var(--border);
-  --form-background: var(--paper-deep);
-  --form-border: #514c47;
-
-  /* Paliers de surface (thème sombre) — même vocabulaire qu'en clair.
-     En sombre la feuille est PLUS CLAIRE que le canevas ; l'ordre de
-     clarté est inversé, comme dans Gmail web :
-     canvas < sheet < card < field < hover. */
-  --surface-canvas: var(--paper);
-  --surface-sheet: var(--paper-raised);
-  --surface-card: var(--paper-deep);
-  --surface-card-hover: var(--surface-hover);
-  --surface-field: #332f2c;
-  --surface-overlay: #242220;
-  /* Lavis de marque sur son parent — texte de marque lisible (≥ 7:1). */
-  --surface-selected: color-mix(in srgb, var(--brand) 14%, var(--surface-sheet));
-
-  --ivory: var(--paper-deep);
-  --ivory-deep: #2d2a27;
-  --ivory-border: var(--border);
-  --brass: var(--muted-foreground);
-  --brass-soft: var(--paper-deep);
-
-  /* Même famille Midnight Navy, éclaircie juste assez pour rester
-     lisible sur le graphite chaud : texte et icônes de marque.
-     #9ec0ea = 9,2:1 sur la carte, 8,4:1 sur la surface, 10,2:1 sur le
-     canevas — AA (et AAA) partout. */
-  --brand: #9ec0ea;
-  --brand-base: var(--brand);
-  --brand-hover: #b6d2f2;
-  --brand-deep: #7fa8dd;
-  --brand-active: var(--brand-deep);
-  --brand-text: var(--brand);
-  /* Lavis de marque : navy à 15 % sur la carte — sert aussi d'état actif
-     de la navigation (équivalent sombre de --brand-light). */
-  --brand-light: color-mix(in srgb, var(--brand) 15%, var(--card));
-  --brand-bg: var(--brand-light);
-  --brand-foreground: #ffffff;
-  --brand-soft: color-mix(in srgb, var(--brand) 15%, var(--card));
-  --brand-border: color-mix(in srgb, var(--brand) 32%, var(--card));
-  /* Aplat porteur de texte blanc : blanc/#2e4f7e = 8,28:1 (AAA) —
-     survol #3a5f94 = 6,47:1 — actif #274168 = 10,28:1. */
-  --brand-solid: #2e4f7e;
-  --brand-solid-hover: #3a5f94;
-  --brand-solid-active: #274168;
-
-  --background: var(--paper);
-  --foreground: var(--ink);
-  --card: var(--paper-raised);
-  --card-foreground: var(--ink);
-  --popover: var(--paper-raised);
-  --popover-foreground: var(--ink);
-
-  --primary: var(--brand);
-  --primary-foreground: #ffffff;
-  --secondary: var(--paper-deep);
-  --secondary-foreground: var(--ink);
-  --muted: var(--paper-deep);
-  --muted-foreground: #aaa6a1;
-  --accent: #2d2a27;
-  --accent-foreground: var(--ink);
-
-  --border: #393532;
-  --input: #514c47;
-  --ring: var(--brand);
-
-  /* Sémantique — mêmes rôles, éclaircis pour le graphite chaud */
-  --success: #63c995;
-  --success-strong: #63c995;
-  --success-foreground: #072a1b;
-  --success-tint: color-mix(in srgb, var(--success) 15%, var(--card));
-  --accent-amber: #efae58;
-  --accent-amber-bg: color-mix(in srgb, var(--accent-amber) 15%, var(--card));
-  --accent-amber-border: color-mix(in srgb, var(--accent-amber) 28%, transparent);
-  --accent-amber-text: var(--accent-amber);
-  --accent-amber-foreground: var(--warning-foreground);
-
-  /* Accent secondaire — même alias qu'en clair, aucune valeur modifiée. */
-  --accent-secondary: var(--accent-amber);
-  --accent-secondary-soft: var(--accent-amber-bg);
-  --accent-secondary-border: var(--accent-amber-border);
-  --accent-secondary-foreground: var(--accent-amber-foreground);
-
-  --warning: #efae58;
-  --warning-strong: #efae58;
-  --warning-foreground: #2b1c08;
-  --warning-tint: color-mix(in srgb, var(--warning) 15%, var(--card));
-  --info: #92baf4;
-  --info-foreground: #0b1830;
-  --info-tint: color-mix(in srgb, var(--info) 15%, var(--card));
-  --destructive: #ef8a81;
-  --destructive-foreground: #300d0a;
-  --destructive-tint: color-mix(in srgb, var(--destructive) 15%, var(--card));
-  --neutral-status: #b8b4ae;
-  --neutral-tint: color-mix(in srgb, var(--neutral-status) 15%, var(--card));
-
-  /* Trio fond / texte / bordure — renvois vers les valeurs sombres
-     existantes, aucun pixel modifié en sombre. */
-  --success-bg: var(--success-tint);
-  --success-text: var(--success);
-  --success-border: color-mix(in srgb, var(--success) 28%, transparent);
-  --warning-bg: var(--warning-tint);
-  --warning-text: var(--warning);
-  --warning-border: color-mix(in srgb, var(--warning) 28%, transparent);
-  --danger-bg: var(--destructive-tint);
-  --danger-text: var(--destructive);
-  --danger-border: color-mix(in srgb, var(--destructive) 28%, transparent);
-  --info-bg: var(--info-tint);
-  --info-text: var(--info);
-  --info-border: color-mix(in srgb, var(--info) 28%, transparent);
-
-  --teal: #55c9bd;
-  --teal-tint: color-mix(in srgb, var(--teal) 15%, var(--card));
-  --violet: #b8a1f7;
-  --violet-tint: color-mix(in srgb, var(--violet) 15%, var(--card));
-
-  /* Niveau « graphique » : en sombre les couleurs sont déjà claires et
-     vives sur le graphite, la teinte de remplissage est donc exactement
-     la teinte de texte. Le rendu sombre reste inchangé au pixel près. */
-  --info-strong: var(--info);
-  --destructive-strong: var(--destructive);
-  --neutral-strong: var(--neutral-status);
-  --teal-strong: var(--teal);
-  --violet-strong: var(--violet);
-
-  --admin: var(--violet);
-
-  --overlay: rgb(0 0 0 / 0.5);
-
-  --sidebar: #151311;
-  --sidebar-foreground: var(--muted-foreground);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: var(--paper-deep);
-  --sidebar-accent-foreground: var(--ink);
-  --sidebar-border: var(--border);
-  --sidebar-ring: var(--brand);
-
-  /* ── COUCHE CANONIQUE (mêmes renvois qu'en clair) ── */
-  --primary-hover: var(--brand-hover);
-  --primary-soft: var(--brand-soft);
-  --success-soft: var(--success-tint);
-  --warning-soft: var(--warning-tint);
-  --danger: var(--destructive);
-  --danger-strong: var(--destructive-strong);
-  --danger-foreground: var(--destructive-foreground);
-  --danger-soft: var(--destructive-tint);
-  --info-soft: var(--info-tint);
-  --neutral: var(--neutral-status);
-  --neutral-soft: var(--neutral-tint);
-  --surface: var(--surface-card);
-  --surface-raised: var(--surface-overlay);
-  --surface-secondary: var(--surface-field);
-  --text: var(--foreground);
-  --text-secondary: var(--ink-mute);
-  --text-muted: var(--muted-foreground);
-
-  --shadow-input: 0 1px 2px color-mix(in srgb, #000 35%, transparent);
-  --shadow-tab: 0 1px 2px color-mix(in srgb, #000 45%, transparent);
-  --shadow-popover: 0 18px 32px -12px color-mix(in srgb, #000 60%, transparent),
-    0 4px 12px -4px color-mix(in srgb, #000 40%, transparent);
-  --shadow-card-hover: 0 8px 24px -12px color-mix(in srgb, #000 55%, transparent);
-
-  /* Graphiques — mêmes séries data, sans le navy de marque */
-  --chart-1: #92baf4;
-  --chart-2: #55c9bd;
-  --chart-3: #83c98a;
-  --chart-4: #efae58;
-  --chart-5: #b8a1f7;
-  --chart-6: #a8b5c2;
-  --chart-positive: var(--success-strong);
-  --chart-negative: var(--destructive);
-  --chart-dashboard-primary: var(--chart-1);
-  --chart-dashboard-secondary: var(--chart-5);
-
-  /* Élévations du thème sombre — RENDU HISTORIQUE FIGÉ. Les utilitaires
-     `shadow-*` (cartes `dark:shadow-xs`, sous-menus `shadow-lg`, boutons
-     `shadow-xs`…) rendaient jusqu'ici avec les valeurs PAR DÉFAUT de
-     Tailwind, neutres ; on les fige ici telles quelles pour que le thème
-     sombre reste strictement identique au pixel près. Seul le thème
-     clair reçoit les recettes Airbnb/Stripe (cf. --elevation-* de :root). */
-  --elevation-2xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --elevation-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --elevation-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-  --elevation-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-  --elevation-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
-  /* Thème sombre : la feuille se détache par le TON seul. */
-  --elevation-sheet: 0 0 0 0 transparent;
-  --chart-grid: color-mix(in srgb, var(--ink) 10%, transparent);
+/* Tokens `th-*` — vocabulaire consommé par l'en-tête, la barre du bas,
+   la barre latérale et les vues (clair). */
+:root {
+  color-scheme: light;
+  --th-app: #F6F7F9;
+  --th-surface: #FFFFFF;
+  --th-raised: #FFFFFF;
+  --th-hover: #F1F3F5;
+  --th-line: #E6E8EC;
+  --th-line-strong: #D5D9E0;
+  --th-ink: #17191C;
+  --th-muted: #667085;
+  --th-faint: #667085;
+  --th-brand: #D52832;
+  --th-brand-text: #B91F29;
+  --th-brand-soft: #FFF1F2;
+  --th-chip-active-bg: #FDEBEC;
+  --th-chip-active-text: #B91F29;
+  --th-success: #12744F;
+  --th-success-soft: #EAF7F0;
+  --th-warning: #8A5310;
+  --th-warning-soft: #FFF6E7;
+  --th-danger: #C62828;
+  --th-danger-soft: #FDECEC;
+  --th-info: #2867B2;
+  --th-info-soft: #EEF5FF;
+  --th-plate-bg: #F1F3F5;
+  --th-plate-text: #3F4650;
 }
 
+/* ------------------------------------------------------------------
+   CANEVAS — peint AVANT le montage de React, sur html ET body.
+   Le fond de l'application claire ne dépend plus d'une classe de
+   page : toute la coque repose sur #F6F7F9.
+   ------------------------------------------------------------------ */
+html {
+  background-color: #F6F7F9;
+  color: #17191C;
+  color-scheme: light;
+}
+
+html.dark {
+  background-color: #0B0F19;
+  color: #E7EBF3;
+  color-scheme: dark;
+}
 /* ============================================================
    BASE
    ============================================================ */
 @layer base {
-  /* NOTE — l'ancien `* { @apply border-border outline-ring/40 }` posait une
-     couleur de bordure ET un outline sur CHAQUE élément : toute classe
-     `border` sans couleur explicite dessinait un filet, et le moindre
-     élément focusé héritait d'un anneau sans rapport. Le modèle « feuille »
-     supprime les filets : on ne pose plus rien globalement, chaque
-     primitive déclare sa surface. */
   * {
     outline-color: var(--ring);
   }
@@ -1056,59 +816,61 @@
     @apply bg-background text-foreground font-sans;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    font-size: 0.875rem;      /* 14 px — corps d'interface */
+    line-height: 1.5;
     letter-spacing: var(--ls-body);
   }
 
-  /* Hiérarchie typographique disciplinée — une seule famille (Plus Jakarta Sans),
-     la distinction se fait par le poids et l'espacement, pas par un
-     changement de police. Les titres sont forts, denses, sans fioriture. */
+  /* ---- Hiérarchie de titres ------------------------------------
+     Une seule famille. Les niveaux descendent en taille et en
+     contraste ; le 700 ne sert qu'aux très grands titres. */
   h1 {
-    font-family: var(--font-display);
-    font-weight: 800;
-    font-size: 1.75rem;
-    line-height: 1.15;
-    letter-spacing: -0.028em;
+    font-weight: 600;
+    font-size: 1.625rem;      /* 26 px */
+    line-height: 1.2;
+    letter-spacing: var(--ls-h1);
+    color: var(--text-title);
   }
   h2 {
-    font-family: var(--font-display);
-    font-weight: 750;
-    font-size: 1.25rem;
-    line-height: 1.25;
-    letter-spacing: -0.022em;
+    font-weight: 600;
+    font-size: 1.125rem;      /* 18 px */
+    line-height: 1.35;
+    letter-spacing: var(--ls-h2);
+    color: var(--text-title);
   }
   h3 {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.975rem;
-    line-height: 1.35;
-    letter-spacing: -0.014em;
+    font-weight: 600;
+    font-size: 0.9375rem;     /* 15 px */
+    line-height: 1.4;
+    letter-spacing: var(--ls-h3);
+    color: var(--text-title);
   }
   h4 {
-    font-size: 0.6875rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.13em;
-    color: var(--text-faint);
+    font-size: 0.75rem;       /* 12 px — étiquette de section */
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: var(--ls-h4);
+    color: var(--text-subtitle);
   }
 
   p {
-    color: var(--text-subtitle);
-    line-height: 1.6;
+    color: var(--text-body);
+    line-height: 1.55;
   }
 
   label {
-    color: var(--text-subtitle);
-    font-weight: 600;
-    font-size: 0.8125rem;
+    display: inline-block;
+    color: var(--text-body);
+    font-weight: 500;
+    font-size: 0.8125rem;     /* 13 px */
   }
 
-  /* ── Icônes : une seule bibliothèque (lucide-react) ──────────
-     Trait normalisé à 1.75 px, jointures arrondies, taille
-     héritée du contexte. La propriété CSS prime sur l'attribut
-     `stroke-width` émis par lucide : un seul point de réglage. */
+  small {
+    font-size: 0.75rem;
+  }
+
+  /* ---- Icônes : une seule bibliothèque (lucide) --------------- */
   svg.lucide {
-    /* Lucide dessine ses pictogrammes avec le texte courant : les classes
-       text-* du menu et des pastilles restent donc l'unique source couleur. */
     color: inherit;
     fill: none;
     stroke: currentColor;
@@ -1116,143 +878,170 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  /* En dessous de 16 px le trait fin disparaît : léger rattrapage. */
   svg.lucide.size-3,
   svg.lucide.h-3,
   svg.lucide.h-3\.5 {
     stroke-width: 2;
   }
 
-  /* Chiffres, plaques, références, prix → tabular, famille mono */
+  /* Chiffres financiers : tabulaires partout. */
   .tabular-nums,
   [class*="font-mono"],
   code,
-  pre {
-    font-feature-settings: "tnum" 1, "zero" 1;
+  pre,
+  table {
+    font-feature-settings: "tnum" 1, "zero" 1, "ss01" 1;
   }
 
   ::selection {
-    background: color-mix(in srgb, var(--brand) 18%, transparent);
-    color: var(--ink);
+    background: var(--brand-selected);
+    color: var(--text-title);
   }
 
-  /* Barres de défilement : pouce tonal, piste transparente — aucun
-     filet, jamais de contraste dur sur la feuille. */
+  /* Barres de défilement : fines, tonales, jamais un filet dur. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
+    scrollbar-color: rgba(23, 25, 28, 0.18) transparent;
   }
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background-color: color-mix(in srgb, var(--ink) 22%, transparent);
+    background-color: rgba(23, 25, 28, 0.18);
     border-radius: 999px;
-    /* Pouce plein : l'ancien `border: 2px transparent` (astuce d'inset) est
-       supprimé — aucune bordure transparente ne doit subsister. */
+    border: 2px solid transparent;
+    background-clip: content-box;
   }
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: color-mix(in srgb, var(--ink) 34%, transparent);
-    background-clip: padding-box;
-  }
+  ::-webkit-scrollbar-thumb:hover { background-color: rgba(23, 25, 28, 0.3); }
   ::-webkit-scrollbar-corner { background: transparent; }
+
+  /* Respect de « réduire les animations » : aucune transition de
+     couleur ne doit durer plus d'un cycle de peinture. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 /* ============================================================
-   HIÉRARCHIE TYPOGRAPHIQUE & INFORMATIONNELLE
+   RÔLES TYPOGRAPHIQUES & MICRO-COMPOSANTS
    ------------------------------------------------------------
-   Six niveaux de lecture, appliqués partout dans l'application.
-   Chaque niveau combine taille + graisse + couleur : un élément
-   se reconnaît à son rôle, jamais à sa position.
+   Six niveaux de lecture, employés par TOUTES les vues :
 
-     N1  .h-title      titre de page            (display · 800 · ink)
-     N1b .h-subtitle   sous-titre / contexte    (13 · 400 · muted)
-     N2  .h-data-1     donnée principale        (15 · 600 · ink)
-     N3  .h-data-2     donnée secondaire        (13 · 500 · ink-soft)
-     N4  .h-meta       contexte / métadonnée    (12 · 400 · muted)
-     N5  .h-badge      statut                   (11 · 600 · ton sémantique)
-     N6  .h-ref        référence / discret      (11 · mono · muted)
+     .h-page       titre de page        26 · 600 · graphite
+     .h-section    titre de section     18 · 600 · graphite
+     .h-card       titre de carte       15 · 600 · graphite
+     .h-data-1     donnée principale    14 · 600 · graphite
+     .h-data-2     donnée secondaire    14 · 500 · corps
+     .h-meta       métadonnée           12 · 400 · secondaire
+     .h-hint       texte de support     13 · 400 · secondaire
+     .h-eyebrow    libellé de colonne   11-12 · 600 · atténué, capitales
+     .h-ref        référence            11 · mono · atténué
+     .h-badge      statut               11 · 600
 
-     Montants : .h-amount-{xl,lg,md,sm} — toujours tabulaires.
-     Étiquette : .h-eyebrow — petite capitale discrète.
-
-   Le gras a une fonction : 600 = donnée, 700-800 = titre / montant fort.
-   Rien n'est coloré sans raison sémantique.
+   Montants : .h-amount-* (toujours tabulaires).
+   Aucune vue ne redéfinit un de ces rôles localement.
    ============================================================ */
 @layer components {
-  .h-title {
-    font-family: var(--font-display);
-    font-size: var(--fs-3xl);
-    line-height: var(--lh-title);
-    font-weight: 800;
-    letter-spacing: var(--ls-title);
+  .h-page {
+    font-size: 1.625rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: var(--ls-h1);
     color: var(--text-title);
   }
-  @media (min-width: 640px) {
-    .h-title { font-size: var(--fs-4xl); }
+  .h-title {
+    font-size: 1.625rem;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: var(--ls-h1);
+    color: var(--text-title);
   }
+  .h-section {
+    font-size: 1.125rem;
+    line-height: 1.35;
+    font-weight: 600;
+    letter-spacing: var(--ls-h2);
+    color: var(--text-title);
+  }
+  .h-card {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: var(--ls-h3);
+    color: var(--text-title);
+  }
+
   .h-subtitle {
     margin-top: 0.25rem;
-    /* Lisibilité (clair) : sous-titre 15 px en --text-subtitle (#525252).
-       (Le sombre conserve 13 px via --fs-subtitle, cf. .dark.) */
-    font-size: var(--fs-subtitle);
-    line-height: var(--lh-subtitle);
+    font-size: 0.8125rem;
+    line-height: 1.5;
     font-weight: 400;
     color: var(--text-subtitle);
   }
   .h-subtitle strong,
   .h-subtitle .h-subtitle-data {
-    font-weight: 550;
-    color: var(--text-subtitle);
+    font-weight: 500;
+    color: var(--text-body);
     font-variant-numeric: tabular-nums;
+  }
+  .h-hint {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    font-weight: 400;
+    color: var(--text-subtitle);
   }
 
   .h-eyebrow {
-    font-size: var(--fs-2xs);
-    line-height: var(--lh-eyebrow);
+    font-size: 0.6875rem;
+    line-height: 1.3;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: var(--ls-eyebrow);
-    color: var(--text-faint);
+    color: var(--text-muted);
   }
 
   .h-data-1 {
-    font-size: var(--fs-base);
-    line-height: var(--lh-data-1);
+    font-size: 0.875rem;
+    line-height: 1.4;
     font-weight: 600;
     letter-spacing: var(--ls-data);
     color: var(--text-title);
   }
   .h-data-2 {
-    font-size: var(--fs-sm);
-    line-height: var(--lh-data-2);
-    font-weight: 500;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    font-weight: 400;
     color: var(--text-body);
   }
   .h-meta {
-    /* Lisibilité (clair) : métadonnée principale 13 px en --text-subtitle
-       (#525252, AA). (Le sombre conserve 12 px via --fs-meta, cf. .dark.) */
-    font-size: var(--fs-meta);
-    line-height: var(--lh-meta);
+    font-size: 0.75rem;
+    line-height: 1.5;
     font-weight: 400;
     color: var(--text-subtitle);
   }
   .h-ref {
     font-family: var(--font-mono);
-    font-size: var(--fs-2xs);
-    line-height: var(--lh-ref);
+    font-size: 0.6875rem;
+    line-height: 1.4;
     font-weight: 500;
     letter-spacing: var(--ls-ref);
-    color: var(--text-faint);
+    color: var(--text-muted);
     font-feature-settings: "tnum" 1, "zero" 1;
   }
   .h-badge {
-    font-size: var(--fs-2xs);
-    line-height: var(--lh-badge);
+    font-size: 0.6875rem;
+    line-height: 1;
     font-weight: 600;
     letter-spacing: var(--ls-badge);
   }
 
-  /* Montants — la donnée financière domine son étiquette */
+  /* Montants — la donnée financière domine son étiquette. */
   .h-amount-xl,
   .h-amount-lg,
   .h-amount-md,
@@ -1261,120 +1050,114 @@
     font-feature-settings: "tnum" 1, "zero" 1;
     color: var(--text-title);
   }
-  .h-amount-xl { font-size: var(--fs-3xl); line-height: var(--lh-amount-xl); font-weight: 700; letter-spacing: var(--ls-amount-xl); }
-  .h-amount-lg { font-size: var(--fs-xl); line-height: var(--lh-amount-lg); font-weight: 700; letter-spacing: var(--ls-amount-lg); }
-  .h-amount-md { font-size: var(--fs-base); line-height: var(--lh-amount-md); font-weight: 600; }
-  .h-amount-sm { font-size: var(--fs-sm); line-height: var(--lh-amount-sm); font-weight: 500; }
+  .h-amount-xl { font-size: 1.75rem; line-height: 1.1; font-weight: 600; letter-spacing: var(--ls-amount-xl); }
+  .h-amount-lg { font-size: 1.375rem; line-height: 1.2; font-weight: 600; letter-spacing: var(--ls-amount-lg); }
+  .h-amount-md { font-size: 0.9375rem; line-height: 1.35; font-weight: 600; }
+  .h-amount-sm { font-size: 0.8125rem; line-height: 1.4; font-weight: 500; }
 
-  /* Pastille de statut — fond très léger, texte coloré, filet discret.
-     La couleur porte un sens ; jamais de bloc saturé. */
+  /* Valeur KPI — chiffre principal d'un bloc métrique. */
+  .h-kpi {
+    font-size: 1.75rem;
+    line-height: 1.1;
+    font-weight: 600;
+    letter-spacing: var(--ls-amount-xl);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-title);
+  }
+  .h-kpi-sm {
+    font-size: 1.375rem;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: var(--ls-amount-lg);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-title);
+  }
+
+  /* ------------------------------------------------------------
+     PASTILLE DE STATUT — aplat teinté + point, rayon 6 px.
+     La couleur porte un sens ; le point garantit que l'information
+     ne repose jamais sur la couleur seule.
+     ------------------------------------------------------------ */
   .status-chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.3125rem;
-    border-radius: var(--radius-sm); /* 4 px — badge Stripe, pas de pilule */
-    /* Aucun filet : la pastille est un APLAT teinté (modèle feuille). */
-    /* 2px 6px — badge Stripe (docs/design/stripe.md §4 : success badge
-       padding 1px 6px, radius 4px, texte 10-11 px) et chips Airbnb à
-       4 px : fond pâle + texte soutenu de la même teinte, jamais de
-       bloc saturé. */
-    padding: 0.125rem 0.375rem;
+    gap: 0.375rem;
+    border-radius: var(--radius-chip);
+    padding: 0.1875rem 0.4375rem;
     white-space: nowrap;
     flex-shrink: 0;
+    border: 1px solid transparent;
   }
-  /* La pastille est un repère GRAPHIQUE : elle prend la teinte vive
-     `--tone-dot` posée par le ton courant (en sombre, cette teinte vaut
-     la couleur du texte : rendu inchangé). */
   .status-chip > .status-dot {
     width: 0.375rem;
     height: 0.375rem;
     border-radius: 999px;
     background: var(--tone-dot, currentColor);
-    opacity: 0.75;
     flex-shrink: 0;
   }
 
-  /* Thème sombre : la pastille pilule historique (999 px, 4 px 8 px) est
-     conservée — le passage au badge carré 4 px de Stripe est scoped au
-     thème clair (docs/design/stripe.md §4). */
-  .dark .status-chip {
-    border-radius: 999px;
-    padding: 0.25rem 0.5rem;
-  }
-
-  /* Tons sémantiques (statuts, types, urgences) — texte soutenu sur fond
-     teinté solide. En sombre, le fond teinté = couleur à 15 % sur la carte. */
-  /* Les quatre familles sémantiques consomment leur trio canonique
-     fond clair / texte foncé / bordure (cf. §4 de :root). */
   .tone-success { color: var(--success-text); background: var(--success-bg); border-color: var(--success-border); --tone-dot: var(--success-strong); }
-  .tone-info    { color: var(--info-text);    background: var(--info-bg);    border-color: var(--info-border); --tone-dot: var(--info-strong); }
+  .tone-info    { color: var(--info-text);    background: var(--info-bg);    border-color: var(--info-border);    --tone-dot: var(--info-strong); }
   .tone-warning { color: var(--warning-text); background: var(--warning-bg); border-color: var(--warning-border); --tone-dot: var(--warning-strong); }
   .tone-warning > svg { color: var(--warning-strong); }
-  .tone-danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-border); --tone-dot: var(--destructive-strong); }
-  .tone-admin   { color: var(--admin);   background: var(--violet-tint);  border-color: color-mix(in srgb, var(--admin) 20%, transparent); --tone-dot: var(--violet-strong); }
-  .tone-teal    { color: var(--teal);    background: var(--teal-tint);    border-color: color-mix(in srgb, var(--teal) 20%, transparent); --tone-dot: var(--teal-strong); }
-  .tone-violet  { color: var(--violet);  background: var(--violet-tint);  border-color: color-mix(in srgb, var(--violet) 20%, transparent); --tone-dot: var(--violet-strong); }
-  .tone-neutral { color: var(--neutral-status); background: var(--neutral-tint); border-color: color-mix(in srgb, var(--neutral-status) 20%, transparent); --tone-dot: var(--neutral-strong); }
+  .tone-danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-border);  --tone-dot: var(--danger-strong); }
+  .tone-brand   { color: var(--brand-text);   background: var(--brand-soft); border-color: var(--brand-border);   --tone-dot: var(--brand); }
+  .tone-admin   { color: var(--admin);        background: var(--violet-tint); border-color: color-mix(in srgb, var(--admin) 22%, transparent); --tone-dot: var(--violet-strong); }
+  .tone-teal    { color: var(--teal);         background: var(--teal-tint); border-color: color-mix(in srgb, var(--teal) 22%, transparent); --tone-dot: var(--teal-strong); }
+  .tone-violet  { color: var(--violet);       background: var(--violet-tint); border-color: color-mix(in srgb, var(--violet) 22%, transparent); --tone-dot: var(--violet-strong); }
+  .tone-neutral { color: var(--text-body);    background: var(--surface-subtle); border-color: var(--border); --tone-dot: var(--neutral-strong); }
 
-  /* Plaque / référence encadrée — identifiable mais discrète.
-     Règle « blanc minimal » : pastille neutre = fond #EFEFEF, texte
-     #404040, font-semibold (lisible sur le blanc comme sur une ligne
-     survolée #F5F5F5). Le thème sombre conserve son rendu historique
-     (teinte de l'encre). */
+  /* Plaque d'immatriculation — référence encadrée, chiffres tabulaires. */
   .plate-chip {
     display: inline-flex;
     align-items: center;
     border-radius: 0.375rem;
-    background: #EFEFEF;
-    padding: 0.125rem 0.375rem;
+    border: 1px solid var(--border);
+    background: var(--surface-secondary);
+    padding: 0.0625rem 0.375rem;
     font-family: var(--font-mono);
     font-size: 0.6875rem;
-    font-weight: 600;
+    font-weight: 500;
     letter-spacing: 0.01em;
-    color: #404040;
+    color: var(--text-body);
     white-space: nowrap;
     flex-shrink: 0;
     font-feature-settings: "tnum" 1, "zero" 1;
   }
-  .dark .plate-chip {
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
-    color: var(--ink-soft);
-    font-weight: 500;
+
+  /* Libellé de groupe (navigation, sections de menu). */
+  .drawer-label {
+    display: block;
+    padding: 0;
+    font-size: 0.6875rem;
+    line-height: 1.3;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: var(--ls-eyebrow);
+    color: var(--text-muted);
   }
 
   /* ============================================================
      APP ICON — système d'icônes centralisé (<AppIcon />).
-     AUCUNE couleur n'est écrite ici : les valeurs viennent
-     exclusivement de src/lib/icon-tokens.ts, posées en variables
-     CSS (--ai-fg / --ai-bg) sur l'élément lui-même.
+     Aucune couleur écrite ici : les valeurs viennent de
+     src/lib/icon-tokens.ts, posées en variables CSS sur l'élément.
      ============================================================ */
-  .app-icon {
-    color: var(--ai-fg, currentColor);
-  }
-  .dark .app-icon {
-    color: var(--ai-fg-dark, var(--ai-fg, currentColor));
-  }
+  .app-icon { color: var(--ai-fg, currentColor); }
+  .dark .app-icon { color: var(--ai-fg-dark, var(--ai-fg, currentColor)); }
 
-  /* Survol / état actif d'un conteneur `.group` (menu, lignes cliquables) :
-     l'icône passe au ton de survol fourni par icon-tokens.ts. */
   .group:hover .app-icon-hoverable,
   .group:focus-visible .app-icon-hoverable,
-  .app-icon-hoverable:hover {
-    color: var(--ai-fg-hover, var(--ai-fg, currentColor));
-  }
+  .app-icon-hoverable:hover { color: var(--ai-fg-hover, var(--ai-fg, currentColor)); }
   .dark .group:hover .app-icon-hoverable,
   .dark .group:focus-visible .app-icon-hoverable,
-  .dark .app-icon-hoverable:hover {
-    color: var(--ai-fg-hover-dark, var(--ai-fg-dark, var(--ai-fg, currentColor)));
-  }
+  .dark .app-icon-hoverable:hover { color: var(--ai-fg-hover-dark, var(--ai-fg-dark, var(--ai-fg, currentColor))); }
 
-  /* Pastille arrondie 36–40 px — le diamètre est posé en ligne. */
   .app-icon-pill {
     display: inline-flex;
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-control);
     color: var(--ai-fg, currentColor);
     background: var(--ai-bg, transparent);
   }
@@ -1383,7 +1166,6 @@
     background: var(--ai-bg-dark, var(--ai-bg, transparent));
   }
 
-  /* Zone tactile mobile : au moins 40 px autour d'une icône cliquable. */
   .icon-touch {
     display: inline-flex;
     align-items: center;
@@ -1392,67 +1174,43 @@
     min-height: 2.5rem;
   }
 
-  /* Les anciennes classes `.icon-tile-*` / `.indicator-tone-*` ont été
-     supprimées : les pastilles et indicateurs passent désormais par
-     <AppIcon> / <AppIconPill>, dont les couleurs vivent uniquement dans
-     src/lib/icon-tokens.ts. */
-
-  /* ============================================================
-     AVATARS DOUCE — couleur stable par client (6 teintes).
-     Hash du nom → teinte ; jamais d'avatar noir.
-     ============================================================ */
-  .avatar-tint-0 { background: var(--info-soft); color: var(--info); }
-  .avatar-tint-1 { background: var(--success-soft); color: var(--success); }
-  .avatar-tint-2 { background: var(--warning-soft); color: var(--warning); }
-  .avatar-tint-3 { background: var(--danger-soft); color: var(--danger); }
-  .avatar-tint-4 { background: var(--teal-tint); color: var(--teal); }
-  .avatar-tint-5 { background: var(--violet-tint); color: var(--violet); }
-
-  /* Libellé de section du drawer — minuscule discret,
-     pas de majuscules espacées. */
-  .drawer-label {
-    display: block;
-    padding: 0 0.75rem;
-    /* Recette « libellé de colonne » : --neutral-500, 11 px, majuscules,
-       interlettrage large — le repère discret commun aux tableaux, au
-       calendrier et aux groupes de navigation. */
-    font-size: var(--fs-2xs);
-    line-height: var(--lh-eyebrow);
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--neutral-500);
+  /* Avatars — UNE teinte neutre pour toutes les personnes.
+     Les initiales suffisent à identifier ; la couleur reste réservée
+     au STATUT. Le modificateur d'indice est conservé pour que les
+     appelants existants (`avatarTintClass`) n'aient pas à changer. */
+  .avatar-tint-0, .avatar-tint-1, .avatar-tint-2,
+  .avatar-tint-3, .avatar-tint-4, .avatar-tint-5 {
+    background: var(--surface-subtle);
+    color: var(--text-subtitle);
+    border: 1px solid var(--border);
+  }
+  .dark .avatar-tint-0, .dark .avatar-tint-1, .dark .avatar-tint-2,
+  .dark .avatar-tint-3, .dark .avatar-tint-4, .dark .avatar-tint-5 {
+    background: var(--th-raised);
+    color: var(--th-muted);
+    border-color: var(--th-line);
   }
 
-  /* ============================================================
-     Emblème de marque (piloté par Vehicle.brand)
-     4 marques déjà créées : Hyundai, Peugeot, Volkswagen, SEAT
-     Même source que site-public, monochrome currentColor.
-     ============================================================ */
+  /* Emblèmes de marque véhicule (monochromes, currentColor). */
   .brand-emblem {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    color: var(--ink);
+    color: var(--text-body);
   }
-  .brand-emblem svg {
-    display: block;
-    height: 100%;
-    width: auto;
-  }
+  .brand-emblem svg { display: block; height: 100%; width: auto; }
   .brand-emblem--fallback {
-    font-weight: 700;
+    font-weight: 600;
     font-size: 0.7em;
     letter-spacing: -0.02em;
     line-height: 1;
-    color: var(--ink);
-    background: var(--muted);
+    color: var(--text-body);
+    background: var(--surface-subtle);
     border-radius: 999px;
     width: 1.6em;
     height: 1.6em;
   }
-  /* Carte véhicule : emblème à côté du nom */
   .vehicle-brand-emblem {
     display: inline-flex;
     align-items: center;
@@ -1461,223 +1219,289 @@
     width: auto;
     margin-right: 0.35em;
     vertical-align: -0.12em;
-    color: var(--ink);
+    color: var(--text-body);
   }
-  .vehicle-brand-emblem svg {
-    display: block;
-    height: 100%;
-    width: auto;
-  }
-  /* Taille dans la carte (liste flotte) */
-  .vehicle-card-brand-emblem {
-    height: 18px;
-    width: auto;
-    margin-right: 0;
-  }
-  /* Détail véhicule : plus grand, dans le header */
-  .vehicle-detail-brand-emblem {
-    height: 22px;
-    width: auto;
+  .vehicle-brand-emblem svg { display: block; height: 100%; width: auto; }
+  .vehicle-card-brand-emblem { height: 18px; width: auto; margin-right: 0; }
+  .vehicle-detail-brand-emblem { height: 22px; width: auto; }
+
+  /* ------------------------------------------------------------
+     CHAMPS & BOUTONS — géométrie du système
+     40 px de haut pour les boutons, 42 px pour les champs, rayon
+     8 px, filet 1 px. Un seul endroit décrit cette géométrie : les
+     primitives shadcn la consomment par variables.
+     ------------------------------------------------------------ */
+  :root {
+    --control-h: 42px;
+    --control-h-sm: 34px;
+    --control-h-lg: 44px;
+    --button-h: 40px;
+    --button-h-sm: 32px;
+    --button-h-lg: 44px;
   }
 }
-
 /* ============================================================
    UTILITAIRES PROPRIÉTAIRES
-   (noms conservés pour compatibilité avec les vues existantes,
-    redéfinis selon la direction Blanc chaud · Graphite · Midnight Navy)
+   Noms conservés pour la compatibilité des vues ; valeurs
+   redéfinies selon la direction « Premium Clarity ».
    ============================================================ */
 @layer utilities {
-  /* Surface « structure » : à plat, avec un liseré supérieur
-     imperceptible — la profondeur vient de la matière, pas du dégradé. */
-  .bg-gradient-primary {
-    background-color: var(--ink);
-  }
-  .dark .bg-gradient-primary {
-    background-color: var(--ink);
-  }
-
-  /* Alias historiques de surface secondaire.
-     Les noms sont conservés pour ne pas casser les vues existantes ; ils
-     utilisent la même valeur `--paper-deep` que les champs et supports,
-     sans introduire de nouvelle couleur locale. */
-  /* Surface d'accent douce : aplat de marque, sans liseré interne.
-     Les vues l'utilisent pour les bandeaux « flash » (survol d'une
-     échéance) — la teinte seule porte le signal. */
+  /* Surface d'accent douce — lavis de marque (bandeaux d'alerte). */
+  .bg-gradient-primary { background-color: var(--text-title); }
   .bg-gradient-primary-soft,
-  .surface-ivory {
-    background-color: color-mix(in srgb, var(--brand) 8%, var(--surface-card));
-  }
-  .dark .bg-gradient-primary-soft,
-  .dark .surface-ivory {
-    background-color: color-mix(in srgb, var(--brand) 12%, var(--surface-card));
-  }
+  .surface-ivory { background-color: var(--surface-secondary); }
 
   .bg-gradient-gold { background-color: var(--brass-soft); }
   .text-gradient-gold { color: var(--brass); }
+  .border-gold { background-color: var(--surface-subtle); }
+  .glow-gold { background-color: var(--surface-subtle); }
 
-  .border-gold { background-color: color-mix(in srgb, var(--brass) 10%, transparent); }
-
-  /* Un aplat tonal, jamais un halo. */
-  .glow-gold {
-    background-color: color-mix(in srgb, var(--brass) 10%, var(--surface-card));
-  }
-
-  /* Puce de filtre retenue (`data-active`) — règle DS « chips » :
-     en clair, pastille chip-active-bg / chip-active-text + liseré de
-     marque léger (l'onglet actif reste TOUJOURS visible) ; en sombre,
-     la teinte du statut se densifie simplement (rendu historique). */
+  /* Puce de filtre retenue : fond sélectionné, texte de marque, anneau. */
   .status-chip[data-active] {
     background-color: var(--th-chip-active-bg);
     color: var(--th-chip-active-text);
-    border-color: transparent;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--th-brand) 30%, transparent);
-  }
-  .dark .status-chip[data-active] {
-    background-color: color-mix(in srgb, currentColor 22%, var(--surface-sheet));
-    color: inherit;
-    border-color: inherit;
-    box-shadow: none;
+    border-color: var(--brand-border);
   }
 
-  /* Barre de défilement fine : pouce tonal, piste transparente. */
-  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent; }
+  .scrollbar-thin {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(23, 25, 28, 0.18) transparent;
+  }
   .scrollbar-thin::-webkit-scrollbar { width: 8px; height: 8px; }
   .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
-  .scrollbar-thin::-webkit-scrollbar-thumb { background-color: color-mix(in srgb, var(--ink) 22%, transparent); border-radius: 999px; }
-  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: color-mix(in srgb, var(--ink) 34%, transparent); }
-
-  .scrollbar-hide {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: rgba(23, 25, 28, 0.18);
+    border-radius: 999px;
   }
+  .scrollbar-thin::-webkit-scrollbar-thumb:hover { background-color: rgba(23, 25, 28, 0.3); }
+
+  .scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
   .scrollbar-hide::-webkit-scrollbar { display: none; }
 
-  /* Anneau de focus clavier partagé (exception : concentrique, 2 px, accent). */
+  /* Anneau de focus clavier partagé. */
   .focus-ring {
-    @apply outline-none ring-2 ring-ring/60 ring-offset-2 ring-offset-surface-sheet;
+    @apply outline-none ring-2 ring-ring/50 ring-offset-2 ring-offset-surface-sheet;
   }
 
-  /* Marqueur de marque : aplat plein (plus de « liseré »). */
-  .brand-rule {
-    background-color: var(--brand);
-  }
+  .brand-rule { background-color: var(--brand); }
 
-  /* ============================================================
-     FEUILLE CENTRALE (« sheet ») — modèle Gmail web.
-     Sous ≥ 1024 px : inset logique, coins 20 px, défilement interne.
-     Sous ce seuil : pleine largeur, aucun rayon, aucun inset.
-     ============================================================ */
+  /* Feuille centrale — surface blanche sur le canevas gris. */
   .app-sheet {
-    background-color: var(--surface-canvas);
+    background-color: var(--surface-sheet);
     overflow: auto;
     overscroll-behavior: contain;
   }
   @media (min-width: 1024px) {
     .app-sheet {
-      border-radius: var(--radius-sheet);   /* 20 px */
-      margin-inline-end: 0.625rem;          /* 10 px — inset côté fin */
-      margin-block-end: 0.625rem;           /* 10 px — inset bas */
-      /* Ombre très diffuse, thème clair uniquement : la feuille blanche
-         se pose sur le canevas sans jamais dessiner de contour. */
-      box-shadow: var(--elevation-sheet);
+      border-radius: var(--radius-card);
     }
   }
 }
 
 /* ============================================================
+   COQUE DE L'APPLICATION
+   ------------------------------------------------------------
+   Le canevas est gris très clair (#F6F7F9) ; la barre latérale et
+   la zone de contenu sont des surfaces blanches séparées par un
+   filet d'un pixel. Aucune ombre portée sur la coque : la
+   profondeur vient du ton et du filet.
+   ============================================================ */
+.app-shell {
+  background-color: var(--surface-canvas);
+}
+
+.app-sidebar {
+  background: #FFFFFF !important;
+  border-color: var(--border) !important;
+}
+
+/* Entrée de navigation : hauteur 36 px, rayon 8 px, icône 20 px.
+   L'état actif est un APLAT TEINTÉ (lavis de marque) avec un texte
+   de marque et une barre de 2 px côté début — pas un bloc rouge
+   plein : le rouge reste un accent, jamais une surface. */
+.app-sidebar .drawer-label {
+  color: var(--text-muted) !important;
+  letter-spacing: var(--ls-eyebrow);
+}
+
+.app-sidebar nav button {
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.app-sidebar nav button:not([aria-current="page"]):hover {
+  background: var(--surface-hover) !important;
+  color: var(--text-title) !important;
+}
+.app-sidebar nav button:not([aria-current="page"]):hover .app-icon {
+  --ai-fg: var(--text-body) !important;
+  --ai-fg-dark: var(--text-body) !important;
+  color: var(--text-body) !important;
+}
+
+/* Actif : lavis + texte de marque + barre latérale de 2 px. */
+.app-sidebar [aria-current="page"] {
+  background: var(--brand-soft) !important;
+  color: var(--brand-text) !important;
+  box-shadow: none !important;
+}
+.app-sidebar [aria-current="page"] .app-icon {
+  --ai-fg: var(--brand) !important;
+  --ai-fg-dark: var(--brand) !important;
+  color: var(--brand) !important;
+}
+.app-sidebar [aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 999px;
+  background: var(--brand);
+}
+.app-sidebar .text-brand { color: var(--brand-text) !important; }
+
+/* Rythme des surfaces : cartes blanches sur canevas gris, filet d'un
+   pixel, ombre de contact quasi nulle. */
+[data-slot="card"],
+[data-slot="table-container"],
+table {
+  border-color: var(--border);
+}
+[data-slot="card"] { background-color: var(--surface-card); }
+[data-slot="card-title"],
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text-title);
+}
+[data-slot="card-description"],
+.text-muted-foreground {
+  color: var(--text-subtitle);
+}
+
+/* États de réservation hérités : les utilitaires bleus historiques
+   pointent vers la famille « information » du système. */
+.bg-blue-50,
+.bg-info-bg { background-color: var(--info-bg) !important; }
+.text-blue-800,
+.text-blue-700,
+.text-info-text { color: var(--info-text) !important; }
+
+/* CTA principal : rouge de marque, texte blanc. */
+[data-slot="button"].bg-brand-solid,
+[data-slot="button"].bg-brand { background-color: var(--brand) !important; color: #FFFFFF !important; }
+
+/* Titres et chiffres clés toujours graphite. */
+.font-extrabold,
+.h-data-1,
+.h-data-2 { color: var(--text-title); }
+.text-text-subtitle,
+.h-meta { color: var(--text-subtitle); }
+.text-text-disabled { color: var(--text-disabled); }
+
+/* Canevas mobile : la zone de contenu est blanche sur téléphone,
+   grise sur desktop — le filet de l'en-tête suffit alors. */
+html {
+  background-color: var(--surface-canvas);
+  color: var(--text-title);
+}
+
+/* ============================================================
+   ÉTATS INTERACTIFS PARTAGÉS
+   ------------------------------------------------------------
+   Un seul vocabulaire pour survol, focus, actif, désactivé et
+   chargement. Aucune vue ne redéfinit un focus.
+   ============================================================ */
+.hover-row {
+  transition: background-color 120ms ease;
+}
+.hover-row:hover { background-color: var(--surface-card-hover); }
+
+/* Focus clavier : anneau de marque 2 px, décalé de 2 px. */
+:where(button, a, [role="button"], [role="tab"], summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-control);
+}
+
+/* Ligne de tableau : zones de données alignées, chiffres tabulaires. */
+[data-slot="table"] td,
+[data-slot="table"] th {
+  border-color: var(--separator);
+}
+
+/* Squelettes de chargement — pulsation lente, sans décalage. */
+@keyframes premium-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.55; }
+}
+.skeleton {
+  background-color: var(--surface-subtle);
+  border-radius: var(--radius-control);
+  animation: premium-pulse 1.6s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
+}
+
+/* ============================================================
    CONNEXION — AHMED RED CARS
    ------------------------------------------------------------
-   Styles strictement isolés à la page de connexion. L'interface reste
-   mobile-first ; le panneau automobile apparaît à partir de 1024 px.
+   Page d'authentification : panneau de marque à gauche (photo),
+   formulaire à droite. Styles strictement isolés à cette page ;
+   l'interface applicative n'en dépend pas.
    ============================================================ */
 .login-page {
   --login-accent: var(--brand);
   --login-accent-hover: var(--brand-hover);
-  --login-button: var(--brand-solid);
-  --login-button-hover: var(--brand-solid-hover);
-  --login-accent-soft: color-mix(in srgb, var(--brand) 6%, var(--paper-raised));
+  --login-accent-soft: var(--brand-soft);
   --login-accent-border: var(--brand-border);
-  /* Carte de connexion : mêmes neutres que le reste de l'app (tokens) */
-  --login-card: var(--paper-raised);
+  --login-card: var(--surface-card);
   --login-card-text: var(--text-title);
-  --login-card-muted: var(--text-faint);
-  /* Niveau « sous-titre » — réservé aux textes à garantir AA (bandeau,
-     avertissement d'accès) : #525252, 7,9:1 sur la carte blanche. */
+  --login-card-muted: var(--text-subtitle);
   --login-card-subtle: var(--text-subtitle);
-  --login-card-line: var(--neutral-200);
-  --login-input: var(--neutral-50);
-  --login-input-border: var(--neutral-300);
-  --login-shadow: 0 32px 80px -28px rgba(0, 0, 0, 0.68),
-    0 12px 32px -20px rgba(0, 0, 0, 0.56);
+  --login-card-line: var(--border);
+  --login-input: var(--surface-card);
+  --login-input-border: var(--line-strong);
+  --login-shadow: 0 24px 56px -32px rgba(23, 25, 28, 0.22);
   position: relative;
   isolation: isolate;
+  display: flex;
   min-height: 100vh;
   min-height: 100svh;
-  overflow: hidden;
-  padding: 1rem;
-  background:
-    radial-gradient(circle at 14% 0%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 35rem),
-    linear-gradient(145deg, #161412 0%, #0d0b09 52%, #080706 100%);
-  color: #f7f7f5;
-  color-scheme: dark;
+  flex-direction: column;
+  padding: 0;
+  background: var(--surface-canvas);
+  color: var(--text-body);
+  color-scheme: light;
 }
 
-.dark .login-page {
-  --login-accent: var(--brand);
-  --login-accent-hover: var(--brand-hover);
-  --login-button: var(--brand-solid);
-  --login-button-hover: var(--brand-solid-hover);
-  --login-accent-soft: color-mix(in srgb, var(--brand) 18%, #100f0e);
-  --login-accent-border: color-mix(in srgb, var(--brand) 38%, #100f0e);
-  --login-card: #1c1a18;
-  --login-card-text: #f7f7f5;
-  --login-card-muted: #b3aca5;
-  --login-card-subtle: #c5c1bc;
-  --login-card-line: #2d2a27;
-  --login-input: #141210;
-  --login-input-border: #514c47;
-  --login-shadow: 0 34px 90px -28px rgba(0, 0, 0, 0.92),
-    0 12px 30px -18px rgba(0, 0, 0, 0.82);
-}
-
-.login-ambient {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  background:
-    radial-gradient(circle at 92% 16%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 23rem),
-    linear-gradient(115deg, transparent 58%, rgba(255, 255, 255, 0.025) 58.1%, transparent 58.3%);
-}
+.login-ambient { display: none; }
 
 .login-topbar {
   position: relative;
   z-index: 20;
   display: flex;
   width: 100%;
-  min-height: 3.25rem;
+  min-height: 3.5rem;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-inline: auto;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-card);
 }
 
-.login-mobile-brand {
-  min-width: 0;
-}
-
-/* Sur mobile le lockup doit tenir dans l'espace laissé par les actions :
-   sans ce plafond, le nowrap du nom impose un plancher de largeur et le
-   sous-titre passe SOUS les boutons AR / thème (défaut de la revue). */
-.login-mobile-brand .login-brand-lockup {
-  max-width: 100%;
-}
+.login-mobile-brand { min-width: 0; }
+.login-mobile-brand .login-brand-lockup { max-width: 100%; }
 
 .login-page-actions {
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.25rem;
   direction: ltr;
 }
 
@@ -1685,850 +1509,415 @@
 .login-theme-toggle {
   display: inline-flex !important;
   width: auto !important;
-  min-width: 2.75rem !important;
-  height: 2.75rem !important;
+  min-width: 2.25rem !important;
+  height: 2.25rem !important;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  border: 1px solid rgba(255, 255, 255, 0.14) !important;
-  border-radius: 999px !important;
-  background: rgba(16, 14, 12, 0.72) !important;
-  color: rgba(255, 255, 255, 0.82) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  gap: 0.375rem;
+  border: 1px solid var(--border) !important;
+  border-radius: var(--radius-control) !important;
+  background: var(--surface-card) !important;
+  color: var(--text-subtitle) !important;
+  font-size: 0.75rem;
+  font-weight: 600;
   cursor: pointer;
-  touch-action: manipulation;
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease !important;
+  transition: background-color 120ms ease, color 120ms ease;
 }
-
-.login-language-toggle {
-  padding-inline: 0.75rem;
-  font-family: var(--font-mono);
-  font-size: 0.75rem; /* 12 px — étiquette de bascule lisible */
-  font-weight: 700;
-  letter-spacing: 0.08em;
-}
-
-.login-language-toggle svg,
-.login-theme-toggle svg {
-  width: 1rem;
-  height: 1rem;
-}
-
 .login-language-toggle:hover,
 .login-theme-toggle:hover {
-  border-color: color-mix(in srgb, var(--brand) 62%, transparent) !important;
-  background: rgba(29, 16, 16, 0.92) !important;
-  color: #ffffff !important;
+  background: var(--surface-card-hover) !important;
+  color: var(--text-title) !important;
 }
-
+.login-language-toggle { padding-inline: 0.5rem; }
+.login-language-toggle svg,
+.login-theme-toggle svg { width: 1rem; height: 1rem; }
 .login-language-toggle:focus-visible,
 .login-theme-toggle:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--brand) 50%, transparent) !important;
-  outline-offset: 3px !important;
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
+/* ---- Verrou de marque (logo) ------------------------------------ */
 .login-brand-lockup {
   display: inline-flex;
-  min-width: 0; /* peut se contracter — jamais de chevauchement avec les actions */
   align-items: center;
-  gap: 0.75rem;
-  color: #ffffff;
+  gap: 0.5rem;
+  color: var(--text-title);
 }
-
-.login-brand-symbol {
-  width: 2.2rem;
-  height: 2.5rem;
-  flex: none;
-}
-
-.login-brand-line,
-.login-brand-accent {
-  color: var(--brand);
-}
-
-.login-brand-copy {
-  display: block;
-  min-width: 0;
-  overflow: hidden;
-}
-
+.login-brand-symbol { width: 1.5rem; height: 1.75rem; color: var(--brand); }
+.login-brand-line { color: var(--brand); }
+.login-brand-copy { display: flex; flex-direction: column; min-width: 0; }
 .login-brand-name {
-  display: flex;
-  gap: 0.22rem;
-  font-size: 1.125rem;
-  font-weight: 750;
-  line-height: 1.1;
-  letter-spacing: -0.06em;
-  white-space: nowrap;
-}
-
-.login-brand-subtitle {
-  display: block;
-  min-width: 0;
-  margin-top: 0.3rem;
-  overflow: hidden;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem; /* 11 px — plancher lisible (étiquette secondaire) */
-  font-weight: 500;
-  letter-spacing: 0.155em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.login-brand-lockup--compact {
-  gap: 0.55rem;
-}
-
-.login-brand-lockup--compact .login-brand-symbol {
-  width: 1.75rem;
-  height: 2rem;
-}
-
-.login-brand-lockup--compact .login-brand-name {
-  gap: 0.15rem;
+  display: inline-flex;
+  gap: 0.25rem;
   font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  color: var(--text-title);
+  white-space: nowrap;
 }
-
-.login-brand-lockup--compact .login-brand-subtitle {
-  margin-top: 0.2rem;
-  font-size: 0.6875rem; /* 11 px — relève du micro-titre 5,5 px */
+.login-brand-accent { color: var(--brand); }
+.login-brand-subtitle {
+  margin-top: 0.15rem;
+  font-size: 0.5625rem;
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
+.login-brand-lockup--compact .login-brand-symbol { width: 1.5rem; height: 1.75rem; }
+.login-brand-lockup--compact .login-brand-subtitle { display: none; }
 
 .login-layout {
   position: relative;
   z-index: 1;
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  max-width: 34rem;
   margin-inline: auto;
 }
 
-.login-brand-panel {
-  display: none;
-}
+.login-brand-panel { display: none; }
 
 .login-form-panel {
   display: flex;
-  min-height: calc(100svh - 6.25rem);
+  min-height: calc(100svh - 3.5rem);
   align-items: center;
   justify-content: center;
-  padding-block: 1.25rem 1.75rem;
+  padding: 2rem 1rem 2.5rem;
 }
 
 .login-card {
   width: 100%;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.5);
-  border-radius: 1.5rem;
-  background: var(--login-card);
-  color: var(--login-card-text);
-  box-shadow: var(--login-shadow);
-  color-scheme: light;
-  animation: login-card-appear 480ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.dark .login-card {
-  border-color: rgba(255, 255, 255, 0.1);
-  color-scheme: dark;
+  max-width: 27rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-modal);
+  background: var(--surface-card);
+  box-shadow: var(--elevation-sm);
 }
 
 .login-security-strip {
   display: flex;
-  min-height: 2.75rem;
   align-items: center;
-  gap: 0.6rem;
-  padding-inline: clamp(1.25rem, 6vw, 2rem);
-  border-bottom: 1px solid var(--login-card-line);
-  /* Fond carte unie : plus de texte gris posé sur un aplat teinté —
-     le contraste est porté par le token --login-card-subtle (AA). */
-  color: var(--login-card-subtle);
-  font-family: var(--font-mono);
-  font-size: 0.75rem; /* 12 px — plancher lisible pour une étiquette utile */
-  font-weight: 650;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  gap: 0.5rem;
+  padding: 0.625rem 1.5rem;
+  border-bottom: 1px solid var(--separator);
+  border-radius: var(--radius-modal) var(--radius-modal) 0 0;
+  background: var(--surface-secondary);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--text-subtitle);
 }
-
 .login-security-icon {
   display: inline-flex;
-  width: 1.75rem;
-  height: 1.75rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--login-accent-border);
-  border-radius: 999px;
-  background: var(--login-accent-soft);
-  color: var(--login-accent);
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--success-text);
 }
-
-.login-security-icon svg {
-  width: 0.875rem;
-  height: 0.875rem;
-  stroke-width: 2;
-}
-
 .login-security-status {
-  width: 0.4rem;
-  height: 0.4rem;
+  width: 0.375rem;
+  height: 0.375rem;
   margin-inline-start: auto;
   border-radius: 999px;
-  /* Indicateur graphique : --success-text (#047857) ≥ 3:1 sur la carte,
-     conformément à la règle non-texte WCAG 1.4.11. */
-  background: var(--success-text);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--success-text) 12%, transparent);
+  background: var(--success-strong);
 }
 
-.login-card-heading,
-.login-form,
-.login-card-footer {
-  margin-inline: clamp(1.25rem, 6vw, 2rem);
-}
-
-.login-card-heading {
-  padding-top: 1.75rem;
-}
-
+.login-card-heading { padding: 1.5rem 1.5rem 0; }
 .login-section-index {
-  margin: 0 0 0.75rem;
-  /* Texte de marque sur fond blanc → --brand-text (#1D4ED8, 6,7:1),
-     conformément à la règle « #2563EB pour les aplats, #1D4ED8 pour
-     les textes » du système. */
-  color: var(--brand-text) !important;
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 650;
-  line-height: 1.4;
-  letter-spacing: 0.09em;
-}
-
-.login-card-heading h1 {
   margin: 0;
-  color: var(--login-card-text);
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 8vw, 2.35rem);
-  font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
 }
-
+.login-card-heading h1 {
+  margin: 0.5rem 0 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  color: var(--text-title);
+}
 .login-card-heading > p:last-child {
-  max-width: 28rem;
-  margin: 0.75rem 0 0;
-  color: var(--login-card-muted);
-  font-size: 0.875rem;
-  line-height: 1.6;
+  margin: 0.375rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--text-subtitle);
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem; /* rythme régulier : champ → champ → option → action */
-  margin-top: 1.75rem;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem 1.5rem;
 }
-
-.login-field {
-  min-width: 0;
-}
-
+.login-field { display: flex; flex-direction: column; gap: 0.375rem; }
 .login-field > label {
-  display: block;
-  margin-bottom: 0.4rem;
-  color: var(--login-card-text);
-  font-size: 0.8125rem; /* 13 px — plancher du système pour info utile */
-  font-weight: 650;
-  line-height: 1.4;
-  letter-spacing: 0.01em;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-body);
 }
 
 .login-input-shell {
   position: relative;
   display: flex;
-  min-height: 3.25rem;
   align-items: center;
   border: 1px solid var(--login-input-border);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   background: var(--login-input);
-  transition: border-color 160ms ease, box-shadow 160ms ease, background-color 160ms ease;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
 }
-
-.login-input-shell:hover {
-  border-color: color-mix(in srgb, var(--login-card-text) 42%, var(--login-input-border));
-}
-
+.login-input-shell:hover { border-color: var(--neutral-600); }
 .login-input-shell:focus-within {
-  border-color: var(--login-accent);
-  background: var(--login-card);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-accent) 22%, transparent);
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px var(--brand-soft);
 }
-
-/* État d'erreur : famille danger (le bleu de marque ne véhicule jamais
-   un statut d'erreur — cf. DESIGN-SYSTEM §2). Texte #B91C1C, 5,9:1. */
-.login-input-shell:has(input[aria-invalid="true"]),
-.login-input-shell:has(input[aria-invalid="true"]):focus-within {
+.login-input-shell:has(input[aria-invalid="true"]) {
   border-color: var(--danger-text);
 }
-
 .login-input-shell:has(input[aria-invalid="true"]):focus-within {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger-text) 16%, transparent);
+  box-shadow: 0 0 0 3px var(--danger-bg);
 }
-
 .login-input-icon {
   position: absolute;
-  inset-inline-start: 0.875rem;
-  width: 1rem;
-  height: 1rem;
-  color: var(--login-card-muted);
+  inset-inline-start: 0.75rem;
+  color: var(--text-muted);
   pointer-events: none;
-  transition: color 160ms ease;
 }
-
-.login-input-shell:focus-within .login-input-icon {
-  color: var(--login-accent);
-}
-
 .login-input-shell input {
   width: 100%;
-  min-width: 0;
-  height: 3.25rem; /* 52 px — cible tactile confortable */
+  height: 2.625rem;             /* 42 px — géométrie des champs */
   border: 0;
-  outline: 0;
+  border-radius: var(--radius-control);
   background: transparent;
-  padding: 0 1rem 0 2.625rem;
-  color: var(--login-card-text);
-  font-size: 1rem; /* 16 px minimum — anti-zoom iOS, exigence de la revue */
-  font-weight: 500;
-  line-height: 1;
-  caret-color: var(--login-accent);
+  padding-inline: 2.25rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--text-title);
+  outline: none;
 }
-
-/* Le champ mot de passe héberge le bouton œil : réserve la zone à droite. */
-.login-input-shell:has(.login-password-toggle) input {
-  padding-inline-end: 3.25rem;
-}
-
-[dir="rtl"] .login-input-shell input {
-  padding: 0 2.625rem 0 1rem;
-}
-
-[dir="rtl"] .login-input-shell:has(.login-password-toggle) input {
-  padding-inline-start: 3.25rem;
-  padding-inline-end: 1rem;
-}
-
-.login-input-shell input::placeholder {
-  /* Exemple d'email : faint plein #737373 — 4,7:1 sur le champ blanc
-     (le placeholder reste un indice, mais il ne doit pas être deviné). */
-  color: var(--login-card-muted);
-  opacity: 1;
-}
-
-.login-input-shell input:-webkit-autofill,
-.login-input-shell input:-webkit-autofill:hover,
-.login-input-shell input:-webkit-autofill:focus {
-  -webkit-text-fill-color: var(--login-card-text);
-  box-shadow: 0 0 0 1000px var(--login-input) inset;
-  transition: background-color 9999s ease-out;
-}
-
-.login-input-shell #email,
-.login-input-shell #password {
-  direction: ltr;
-  text-align: start;
-}
+.login-input-shell input::placeholder { color: var(--text-muted); }
+.login-input-shell:has(.login-password-toggle) input { padding-inline-end: 2.5rem; }
 
 .login-password-toggle {
   position: absolute;
   inset-inline-end: 0.25rem;
   display: inline-flex;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2rem;
+  height: 2rem;
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 0.625rem;
+  border-radius: 0.375rem;
   background: transparent;
-  color: var(--login-card-muted);
+  color: var(--text-muted);
   cursor: pointer;
-  touch-action: manipulation;
-  transition: color 160ms ease, background-color 160ms ease;
+  transition: color 120ms ease, background-color 120ms ease;
 }
-
-.login-password-toggle svg {
-  width: 1.125rem;
-  height: 1.125rem;
-}
-
-.login-password-toggle:hover {
-  background: color-mix(in srgb, var(--login-card-text) 7%, transparent);
-  color: var(--login-card-text);
-}
-
-.login-password-toggle:focus-visible {
-  outline: 2px solid var(--login-accent);
-  outline-offset: -2px;
-}
+.login-password-toggle:hover { background: var(--surface-hover); color: var(--text-title); }
+.login-password-toggle svg { width: 1rem; height: 1rem; }
+.login-password-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 
 .login-field-error {
-  /* Zone quasi nulle au repos (pas de vide sous le mot de passe) ;
-     à l'apparition du message, le décalage reste inférieur à une ligne. */
-  min-height: 0.5rem;
-  margin-top: 0.1rem;
+  min-height: 0.75rem;
   color: var(--danger-text);
-  font-size: 0.8125rem; /* 13 px — message bloquant, plancher de lisibilité */
-  font-weight: 600;
-  line-height: 1.5;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.45;
 }
-
-.login-field-error span {
-  display: block;
-  padding-inline-start: 0.625rem;
-  border-inline-start: 2px solid var(--danger-text);
-}
+.login-field-error span { display: block; }
+.login-error:empty { display: none; }
 
 .login-remember {
   position: relative;
   display: inline-flex;
   width: fit-content;
-  min-height: 2.75rem; /* 44 px — cible tactile sans hack de marge */
+  min-height: 1.5rem;
   align-items: center;
-  gap: 0.65rem;
-  color: var(--login-card-muted);
+  gap: 0.5rem;
+  color: var(--text-subtitle);
   cursor: pointer;
   font-size: 0.8125rem;
-  font-weight: 550;
+  font-weight: 400;
   user-select: none;
 }
-
 .login-remember input {
   position: absolute;
   width: 1px;
   height: 1px;
-  overflow: hidden;
   opacity: 0;
-  pointer-events: none;
 }
-
 .login-checkbox {
-  position: relative;
   display: inline-flex;
-  width: 1.125rem;
-  height: 1.125rem;
-  flex: none;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  border: 1px solid var(--login-input-border);
-  border-radius: 0.3rem;
-  background: var(--login-input);
-  transition: border-color 160ms ease, background-color 160ms ease, box-shadow 160ms ease;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.25rem;
+  background: var(--surface-card);
+  transition: background-color 120ms ease, border-color 120ms ease;
 }
-
 .login-remember input:checked + .login-checkbox {
-  border-color: var(--login-accent);
-  background: var(--login-accent);
+  border-color: var(--brand);
+  background: var(--brand);
 }
-
 .login-remember input:checked + .login-checkbox::after {
   content: "";
   width: 0.5rem;
-  height: 0.28rem;
-  border-bottom: 2px solid #ffffff;
-  border-left: 2px solid #ffffff;
+  height: 0.25rem;
+  border-bottom: 1.5px solid #FFFFFF;
+  border-left: 1.5px solid #FFFFFF;
   transform: translateY(-1px) rotate(-45deg);
 }
-
 .login-remember input:focus-visible + .login-checkbox {
-  border-color: var(--login-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--login-accent) 24%, transparent);
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 .login-submit {
   display: inline-flex;
-  width: 100%; /* action principale pleine largeur — exigence de la revue */
-  min-height: 3.25rem; /* 52 px — cible tactile */
+  width: 100%;
+  height: 2.625rem;            /* 42 px */
   align-items: center;
   justify-content: center;
-  gap: 0.75rem;
-  border: 1px solid var(--login-button);
-  border-radius: 0.75rem;
-  background: var(--login-button);
-  color: #ffffff;
-  box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--login-button) 75%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  gap: 0.5rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--brand);
+  color: #FFFFFF;
+  font-size: 0.875rem;
+  font-weight: 600;
   cursor: pointer;
-  touch-action: manipulation;
-  font-size: 0.9375rem; /* 15 px — le CTA pèse visuellement sur le champ 16 px */
-  font-weight: 750;
-  letter-spacing: 0.02em;
-  transition: background-color 160ms ease, border-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+  transition: background-color 120ms ease;
 }
+.login-submit:hover:not(:disabled) { background: var(--brand-hover); }
+.login-submit:active:not(:disabled) { background: var(--brand-solid-active); }
+.login-submit:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.login-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.login-submit-arrow { transition: transform 120ms ease; }
+.login-submit:hover:not(:disabled) .login-submit-arrow { transform: translateX(2px); }
+[dir="rtl"] .login-submit-arrow { transform: rotate(180deg); }
+[dir="rtl"] .login-submit:hover:not(:disabled) .login-submit-arrow { transform: rotate(180deg) translateX(2px); }
 
-.login-submit:hover:not(:disabled) {
-  border-color: var(--login-button-hover);
-  background: var(--login-button-hover);
-  box-shadow: 0 15px 28px -14px color-mix(in srgb, var(--login-button) 80%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.16);
-}
-
-.login-submit:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.login-submit:focus-visible {
-  outline: 3px solid color-mix(in srgb, var(--login-accent) 42%, transparent);
-  outline-offset: 3px;
-}
-
-.login-submit:disabled {
-  cursor: wait;
-  opacity: 0.68;
-}
-
-.login-submit-arrow,
-.login-spinner {
-  width: 1rem;
-  height: 1rem;
-}
-
-.login-submit-arrow {
-  transition: transform 160ms ease;
-}
-
-.login-submit:hover:not(:disabled) .login-submit-arrow {
-  transform: translateX(3px);
-}
-
-[dir="rtl"] .login-submit-arrow {
-  transform: rotate(180deg);
-}
-
-[dir="rtl"] .login-submit:hover:not(:disabled) .login-submit-arrow {
-  transform: rotate(180deg) translateX(3px);
-}
-
-.login-spinner {
-  animation: login-spinner 780ms linear infinite;
-}
+.login-spinner { animation: login-spin 900ms linear infinite; }
+@keyframes login-spin { to { transform: rotate(360deg); } }
 
 .login-card-footer {
-  margin-top: 1.6rem;
-  padding-block: 1.2rem 1.35rem;
-  border-top: 1px solid var(--login-card-line);
-  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid var(--separator);
+  padding: 1rem 1.5rem 1.25rem;
+  background: var(--surface-secondary);
+  border-radius: 0 0 var(--radius-modal) var(--radius-modal);
 }
-
 .login-card-footer > p {
   margin: 0;
-  /* Avertissement d'accès : information utile → 13 px et niveau sous-titre
-     (#525252, ≥ 7:1 sur la carte) plutôt que faint 11 px. */
-  color: var(--login-card-subtle);
-  font-size: 0.8125rem;
-  line-height: 1.6;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-subtitle);
 }
-
 .login-powered {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  margin-top: 0.8rem;
-  color: var(--login-card-muted);
-  font-size: 0.75rem; /* 12 px — signature secondaire */
-  line-height: 1.4;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--text-muted);
 }
+.login-powered strong { font-weight: 600; color: var(--text-subtitle); }
 
-.login-powered::before {
-  content: "";
-  width: 1rem;
-  height: 1px;
-  background: var(--login-accent);
-}
-
-.login-powered strong {
-  color: var(--login-card-text);
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  font-weight: 650;
-  letter-spacing: -0.015em;
-}
-
-@keyframes login-card-appear {
-  from {
-    opacity: 0;
-    transform: translateY(0.875rem) scale(0.99);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@keyframes login-spinner {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (min-width: 480px) {
-  .login-page {
-    padding: 1.5rem;
-  }
-
-  .login-form-panel {
-    min-height: calc(100svh - 7.25rem);
-  }
-
-  .login-card-heading,
-  .login-form,
-  .login-card-footer {
-    margin-inline: 2rem;
-  }
-}
-
+/* ---- Panneau photo (≥ 1024 px) ---------------------------------- */
 @media (min-width: 1024px) {
-  .login-page {
-    min-height: 100vh;
-    padding: 0;
-  }
-
-  .login-ambient {
-    background:
-      radial-gradient(circle at 88% 12%, color-mix(in srgb, var(--brand) 12%, transparent), transparent 24rem),
-      linear-gradient(115deg, transparent 67%, rgba(255, 255, 255, 0.025) 67.1%, transparent 67.3%);
-  }
-
-  .login-topbar {
-    position: absolute;
-    top: 1.5rem;
-    right: clamp(1.5rem, 3vw, 3.5rem);
-    width: auto;
-    min-height: auto;
-  }
-
-  .login-mobile-brand {
-    display: none;
-  }
-
+  .login-topbar { display: none; }
   .login-layout {
-    display: grid;
-    max-width: none;
-    min-height: 100vh;
+    grid-template-columns: minmax(0, 1.05fr) minmax(28rem, 0.95fr);
     min-height: 100svh;
-    grid-template-columns: minmax(0, 1.12fr) minmax(29.5rem, 0.88fr);
   }
-
   .login-brand-panel {
     position: relative;
     display: block;
-    min-height: 100vh;
-    min-height: 100svh;
     overflow: hidden;
-    background: #0d0b09;
+    background: #12141A;
   }
-
-  .login-brand-panel::after {
-    content: "";
-    position: absolute;
-    z-index: 2;
-    inset: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    pointer-events: none;
-  }
-
-  .login-hero-image {
-    z-index: 0;
-    object-fit: cover;
-    object-position: 52% center;
-    filter: saturate(0.86) contrast(1.05);
-  }
-
+  .login-hero-image { object-fit: cover; opacity: 0.9; }
   .login-hero-overlay {
     position: absolute;
-    z-index: 1;
     inset: 0;
     background:
-      linear-gradient(180deg, rgba(4, 5, 6, 0.8) 0%, rgba(4, 5, 6, 0.15) 38%, rgba(4, 5, 6, 0.12) 55%, rgba(4, 5, 6, 0.92) 100%),
-      linear-gradient(90deg, rgba(4, 5, 6, 0.24), transparent 60%),
-      radial-gradient(circle at 10% 55%, color-mix(in srgb, var(--brand) 20%, transparent), transparent 38%);
+      linear-gradient(to top, rgba(9, 11, 15, 0.92) 0%, rgba(9, 11, 15, 0.35) 48%, rgba(9, 11, 15, 0.55) 100%);
   }
-
   .login-brand-content {
     position: relative;
-    z-index: 3;
+    z-index: 1;
     display: flex;
-    min-height: 100vh;
-    min-height: 100svh;
+    height: 100%;
     flex-direction: column;
     justify-content: space-between;
-    padding: clamp(2rem, 4.4vw, 4.5rem);
+    padding: 2.5rem 3rem 3rem;
   }
+  .login-brand-panel .login-brand-lockup,
+  .login-brand-panel .login-brand-name { color: #FFFFFF; }
+  .login-brand-panel .login-brand-accent { color: #FF8A93; }
+  .login-brand-panel .login-brand-symbol { color: #FF8A93; }
+  .login-brand-panel .login-brand-subtitle { color: rgba(255, 255, 255, 0.62); }
 
-  .login-brand-panel .login-brand-lockup {
-    text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
-  }
-
-  .login-brand-panel .login-brand-symbol {
-    width: 2.65rem;
-    height: 3rem;
-  }
-
-  .login-brand-panel .login-brand-name {
-    font-size: 1.35rem;
-  }
-
-  .login-brand-panel .login-brand-subtitle {
-    font-size: 0.6875rem; /* 11 px */
-  }
-
-  .login-hero-copy {
-    max-width: 32rem;
-    padding-bottom: clamp(0rem, 2vh, 1.5rem);
-    text-shadow: 0 2px 26px rgba(0, 0, 0, 0.56);
-  }
-
+  .login-hero-copy { max-width: 30rem; }
   .login-hero-eyebrow {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
-    margin: 0 0 1.25rem;
-    color: rgba(255, 255, 255, 0.78) !important;
-    font-family: var(--font-mono);
-    font-size: 0.75rem; /* 12 px sur photo sombre, ≥ 9:1 avec le voile */
+    gap: 0.625rem;
+    margin: 0 0 1rem;
+    font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.15em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
   }
-
   .login-hero-eyebrow span {
-    width: 1.75rem;
+    width: 1.5rem;
     height: 2px;
-    background: var(--brand);
+    background: #D52832;
   }
-
   .login-hero-title {
-    max-width: 28rem;
     margin: 0;
-    color: #ffffff;
-    font-size: clamp(2.4rem, 4.1vw, 4.5rem);
-    font-weight: 750;
-    line-height: 0.98;
-    letter-spacing: -0.052em;
+    max-width: 26rem;
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    color: #FFFFFF;
     text-wrap: balance;
   }
-
   .login-hero-copy > p:last-child {
-    max-width: 25rem;
-    margin: 1.25rem 0 0;
-    color: rgba(255, 255, 255, 0.75);
-    font-size: clamp(0.875rem, 1.1vw, 1rem);
-    line-height: 1.65;
+    max-width: 22rem;
+    margin: 1rem 0 0;
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.66);
   }
 
   .login-form-panel {
-    min-height: 100vh;
     min-height: 100svh;
-    padding: 5.75rem clamp(2rem, 4.2vw, 4.75rem) 2rem;
-    background:
-      radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--brand) 11%, transparent), transparent 23rem),
-      linear-gradient(160deg, #141210 0%, #0d0b09 72%);
+    padding: 3rem 2.5rem;
+    background: var(--surface-canvas);
   }
+  .login-card { max-width: 26rem; }
+}
 
-  .login-card {
-    max-width: 32rem;
-    border-radius: 1.75rem;
-  }
-
+@media (max-width: 380px) {
   .login-card-heading,
-  .login-form,
-  .login-card-footer {
-    margin-inline: clamp(2rem, 3.1vw, 2.65rem);
-  }
-
-  .login-card-heading {
-    padding-top: 2.1rem;
-  }
-
-  .login-form {
-    margin-top: 1.8rem;
-  }
-
-  .login-card-footer {
-    padding-bottom: 1.65rem;
-  }
+  .login-form { padding-inline: 1.125rem; }
+  .login-security-strip { padding-inline: 1.125rem; }
+  .login-card-footer { padding-inline: 1.125rem; }
 }
-
-@media (min-width: 1440px) {
-  .login-layout {
-    grid-template-columns: minmax(0, 1.18fr) minmax(34rem, 0.82fr);
-  }
-
-  .login-card {
-    max-width: 34rem;
-  }
-}
-
-@media (max-width: 370px) {
-  .login-page {
-    padding: 0.75rem;
-  }
-
-  .login-brand-lockup--compact .login-brand-subtitle {
-    display: none;
-  }
-
-  .login-card-heading,
-  .login-form,
-  .login-card-footer {
-    margin-inline: 1.125rem;
-  }
-
-  .login-security-strip {
-    padding-inline: 1.125rem;
-  }
-}
-
-@media (prefers-color-scheme: dark) {
-  html:not(.light) .login-page {
-    --login-accent: var(--brand);
-    --login-accent-hover: var(--brand-hover);
-    --login-button: var(--brand-solid);
-    --login-button-hover: var(--brand-solid-hover);
-    --login-accent-soft: color-mix(in srgb, var(--brand) 18%, #100f0e);
-    --login-accent-border: color-mix(in srgb, var(--brand) 38%, #100f0e);
-    --login-card: #1c1a18;
-    --login-card-text: #f7f7f5;
-    --login-card-muted: #b3aca5;
-    --login-card-subtle: #c5c1bc;
-    --login-card-line: #2d2a27;
-    --login-input: #141210;
-    --login-input-border: #514c47;
-    --login-shadow: 0 34px 90px -28px rgba(0, 0, 0, 0.92),
-      0 12px 30px -18px rgba(0, 0, 0, 0.82);
-  }
-
-  html:not(.light) .login-card {
-    border-color: rgba(255, 255, 255, 0.1);
-    color-scheme: dark;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-card,
-  .login-spinner {
-    animation: none !important;
-  }
-
-  .login-page *,
-  .login-page *::before,
-  .login-page *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
-}
-
-/* ============================================================
-   MOBILE (< 640 px) — feuilles du bas, formulaires, cibles tactiles
-   ============================================================ */
 
 @media (max-width: 639px) {
   /* --- Dialogues → feuilles depuis le bas, avec poignée --- */
@@ -2774,43 +2163,39 @@
   outline-offset: 2px;
 }
 
-/* Tableau de bord — refonte « verre » (direction validée par le
-   propriétaire, en dérogation à DESIGN-SYSTEM.md pour ce seul module).
-   Les cartes deviennent translucides avec un léger flou d'arrière-plan.
-   Les textes restent sur des surfaces quasi opaques (≥ 72 %) pour garder
-   le contraste AA. Les couleurs de statut et de marque ne changent pas.
-   En thème clair, la carte revient à la recette blanche du reste de
-   l'application — filet `--th-line` (#E5E5E5) et ombre de contact neutre
-   `--elevation-xs` : sur le canevas BLANC, l'ancien filet blanc et le halo
-   bleuté ne détachaient plus la carte (le flou, lui, ne peint rien sur un
-   fond uni et reste donc inoffensif). Le thème sombre garde son verre :
-   ses deux valeurs sont réécrites par `.dark .dashboard-view [data-slot="card"]`. */
+
+@keyframes sheet-in-transform {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes sheet-in {
+  from { translate: 0 100%; }
+  to { translate: 0 0; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.bottom-nav-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.page-bottom-safe {
+  padding-bottom: calc(7rem + env(safe-area-inset-bottom, 0px));
+}
+@media (min-width: 1024px) {
+  .page-bottom-safe { padding-bottom: 2rem; }
+}
+/* Tableau de bord — surfaces SOLIDES. Aucun verre, aucun flou :
+   la hiérarchie vient de la typographie, des filets et de l'espace.
+   Une seule échelle d'inset (20 px / 24 px) aligne titres, contenus
+   et pieds de carte. */
 .dashboard-view [data-slot="card"] {
-  background-color: color-mix(in srgb, var(--th-surface) 78%, transparent);
-  -webkit-backdrop-filter: blur(14px) saturate(140%);
-  backdrop-filter: blur(14px) saturate(140%);
-  border-color: var(--th-line);
+  background-color: var(--surface-card);
+  border-color: var(--border);
   box-shadow: var(--elevation-xs);
 }
 
-.dark .dashboard-view [data-slot="card"] {
-  background-color: color-mix(in srgb, var(--th-surface) 72%, transparent);
-  border-color: rgb(255 255 255 / 0.08);
-  box-shadow: none;
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .dashboard-view [data-slot="card"] {
-    background-color: var(--th-surface);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-}
-
-/* Dashboard mobile — un même axe de 20 px relie tous les titres, actions
-   et contenus à l'intérieur des cartes. À partir de sm, l'inset passe à
-   24 px. Cette règle ciblée empêche aussi une surcharge locale de ramener
-   un élément contre le bord, sans modifier les dimensions des cartes. */
 .dashboard-view [data-slot="card-header"],
 .dashboard-view [data-slot="card-content"],
 .dashboard-view [data-slot="card-footer"] {
@@ -2833,25 +2218,18 @@
 }
 
 /* ============================================================
-   ARABE — html[lang="ar"] (posé par src/lib/i18n.tsx au basculement)
+   ARABE — html[lang="ar"] (posé par src/lib/i18n.tsx)
    ------------------------------------------------------------
-   Point de cascade : `body { letter-spacing: var(--ls-body) }` pose
-   sa valeur SUR l'élément body lui-même. Une règle posée sur
-   html[lang="ar"] seul serait héritée puis ÉCRASÉE par la
-   déclaration propre à body — on cible donc body ET son contenu.
-   Ces règles sont hors @layer : un style non-layeré prime sur
-   @layer base / components / utilities. Le !important sur le
-   contenu garantit la valeur calculée 0 partout (utilitaires
-   .tracking-*, classes .login-*, futures classes locales) —
-   l'espacement des lettres casse les ligatures arabes.
+   Aucun interlettrage latin sur l'arabe (il casse les ligatures) et
+   interlignes élargis : l'écriture porte ses diacritiques au-dessus
+   et au-dessous de la ligne de base.
    ============================================================ */
 html[lang="ar"] {
-  /* Espacements latins → 0 (JAMAIS de letter-spacing sur l'arabe) */
   --ls-h1: 0;
   --ls-title: 0;
   --ls-h2: 0;
-  --ls-amount-xl: 0;
   --ls-h3: 0;
+  --ls-amount-xl: 0;
   --ls-amount-lg: 0;
   --ls-body: 0;
   --ls-data: 0;
@@ -2860,36 +2238,27 @@ html[lang="ar"] {
   --ls-eyebrow: 0;
   --ls-h4: 0;
 
-  /* Interlignes élargis (~ +0,15) : l'écriture arabe porte ses
-     diacritiques au-dessus et sous de la ligne de base. */
-  --lh-title: 1.3;
+  --lh-title: 1.35;
   --lh-eyebrow: 1.4;
   --lh-amount-lg: 1.35;
-  --lh-data-1: 1.5;
-  --lh-data-2: 1.55;
+  --lh-data-1: 1.55;
+  --lh-data-2: 1.6;
   --lh-ref: 1.55;
   --lh-subtitle: 1.6;
   --lh-meta: 1.6;
   --lh-badge: 1.3;
   --lh-amount-md: 1.45;
   --lh-amount-sm: 1.55;
-  --lh-amount-xl: 1.25;
+  --lh-amount-xl: 1.3;
 }
 
-/* Neutralise le resserrement latin du body (-0.011em) et donne un
-   interligne de base confortable en arabe. */
 html[lang="ar"] body {
   letter-spacing: 0;
   line-height: 1.6;
 }
-
-/* Contenu : valeur calculée letter-spacing = 0 sur TOUT élément,
-   y compris les utilitaires .tracking-* et les classes de la page de
-   connexion. Vérifiable par getComputedStyle(…).letterSpacing = "0px". */
 html[lang="ar"] body * {
   letter-spacing: 0 !important;
 }
-
 /* ============================================================
    ACCESSIBILITÉ — REPLI DES SURFACES SANS FILET
    ------------------------------------------------------------
@@ -2981,172 +2350,56 @@ html[lang="ar"] body * {
 /* Typographie dédiée à la nouvelle vue Flotte. */
 .fleet-ui { font-family: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif; }
 /* WHITE MINIMAL DESIGN SYSTEM — Ahmed Red Cars
-   Thème clair NEUTRE PUR (#FFFFFF / #F5F5F5 / #E5E5E5 / #171717 / #2563EB) :
-   le canevas est BLANC, les surfaces secondaires #F5F5F5, les filets
-   #E5E5E5, la typographie neutre #171717 → #737373. La palette claire
-   bleutée (slate #F2F5FA / #DDE3EC / #0F172A) est ABANDONNÉE ; la marque
-   bleue (#2563EB, aplat · #1D4ED8, texte) est conservée à l'identique.
-   Ce calque reste la référence effective du thème clair ; le sombre est
-   rebranché sur les tokens `th-*` en fin de fichier (rendu sombre
-   strictement inchangé). */
-:root {
-  --paper: #FFFFFF;
-  --paper-raised: #FFFFFF;
-  --paper-deep: #F5F5F5;
-  --surface-canvas: #FFFFFF;
-  --surface-sheet: #FFFFFF;
-  --surface-card: #FFFFFF;
-  --surface-card-hover: #F5F5F5;
-  --surface-field: #F5F5F5;
-  --separator: #E5E5E5;
-  --border: #E5E5E5;
-  --form-border: #D4D4D4;
-  --neutral-400: #D4D4D4;
-  --neutral-500: #A3A3A3;
-  --neutral-600: #737373;
-  --neutral-700: #525252;
-  --neutral-800: #404040;
-  --neutral-900: #171717;
-  --ink: #171717;
-  --ink-strong: #171717;
-  --brand-blue: #1D4ED8;
-  --amber-500: #F59E0B;
-  --brand-strong: #1A365D;
-  --brand-navy: #0B1F4D;
-  --line: #E5E5E5;
-  --ink-subtle: #A3A3A3;
-  --touch-min: 44px;
-  --ink-soft: #404040;
-  --ink-mute: #525252;
-  --text-title: #171717;
-  --text-subtitle: #525252;
-  --text-body: #404040;
-  --text-faint: #737373;
-  --text-disabled: #A3A3A3;
-  --brand: #2563EB;
-  --brand-solid: #2563EB;
-  --brand-solid-hover: #1D4ED8;
-  --brand-solid-active: #1E40AF;
-  --brand-light: #E8F0FE;
-  --brand-hover: #1D4ED8;
-  --brand-active: #1E40AF;
-  --brand-text: #1D4ED8;
-  --primary: #2563EB;
-  --primary-foreground: #FFFFFF;
-  --background: #FFFFFF;
-  --foreground: #171717;
-  --card: #FFFFFF;
-  --card-foreground: #171717;
-  --popover: #FFFFFF;
-  --popover-foreground: #171717;
-  --muted-foreground: #737373;
-  /* Barre latérale (thème clair) — surface blanche, encre neutre, actif
-     bleu de marque. Le thème sombre garde sa barre sombre (.dark plus bas). */
-  --sidebar: #FFFFFF;
-  --sidebar-foreground: #525252;
-  --sidebar-primary: #2563EB;
-  --sidebar-accent: #F5F5F5;
-  --sidebar-accent-foreground: #171717;
-  --sidebar-border: #E5E5E5;
-}
+   Calque de compatibilité : il ne fixe plus l'identité visuelle mais
+   seulement les valeurs de repli des tokens historiques (`--paper`,
+   `--neutral-*`, `--brand-solid`…). Les valeurs ci-dessous reprennent
+   la palette PREMIUM CLARITY définie plus haut — canevas #F6F7F9,
+   surfaces #FFFFFF, filets #E6E8EC, encre #17191C → #667085, marque
+   rouge #D52832. Le thème sombre reste rebranché sur les tokens `th-*`. */
 
-/* Sidebar (CLAIR) — surface blanche séparée du contenu par le filet
-   --sidebar-border. L'état actif est un aplat de marque (blanc 5,1:1 sur
-   #2563EB, AA) ; le survol est un lavis neutre #F5F5F5. Le rendu SOMBRE
-   est conservé à l'identique (`.dark .app-sidebar`, plus bas). */
-.app-sidebar { background: var(--sidebar) !important; border-color: var(--sidebar-border) !important; }
-.app-sidebar .drawer-label { color: #737373 !important; }
-.app-sidebar [aria-current="page"] { background: #2563EB !important; border-color: #2563EB !important; color: #FFFFFF !important; box-shadow: 0 1px 2px rgba(23,23,23,0.08) !important; }
-.app-sidebar [aria-current="page"] .app-icon { --ai-fg: #FFFFFF !important; --ai-fg-dark: #FFFFFF !important; color: #FFFFFF !important; }
-.app-sidebar nav button:hover { background: #F5F5F5 !important; color: #171717 !important; }
-.app-sidebar nav button:hover .app-icon { --ai-fg: #171717 !important; --ai-fg-dark: #171717 !important; color: #171717 !important; }
-.app-sidebar .text-brand { color: #1D4ED8 !important; }
+/* Barre latérale (CLAIR) — surface blanche séparée du contenu par le
+   filet `--border`. L'état actif est un LAVIS de marque (#FFF1F2) avec
+   texte rouge foncé (AA) et une barre de 2 px côté début ; le survol est
+   un lavis neutre. Le rendu sombre est décrit plus bas (`.dark`). */
+.app-sidebar { background: var(--surface-card) !important; border-color: var(--border) !important; }
+.app-sidebar .drawer-label { color: var(--text-muted) !important; }
+.app-sidebar [aria-current="page"] { background: var(--brand-soft) !important; border-color: transparent !important; color: var(--brand-text) !important; box-shadow: none !important; }
+.app-sidebar [aria-current="page"] .app-icon { --ai-fg: var(--brand) !important; --ai-fg-dark: var(--brand) !important; color: var(--brand) !important; }
+.app-sidebar nav button:hover { background: var(--surface-hover) !important; color: var(--text-title) !important; }
+.app-sidebar nav button:hover .app-icon { --ai-fg: var(--text-body) !important; --ai-fg-dark: var(--text-body) !important; color: var(--text-body) !important; }
+.app-sidebar .text-brand { color: var(--brand) !important; }
 
 /* Rythme des surfaces : cartes et tableaux blancs, séparés par le filet
-   `--th-line` (#E5E5E5) et détachés par l'ombre de contact neutre. */
-[data-slot="card"], [data-slot="table-container"], table { border-color: var(--th-line); }
-[data-slot="card"] { background-color: var(--th-surface); box-shadow: var(--elevation-xs); }
-[data-slot="card-title"], h1, h2, h3, h4 { color: var(--th-ink); font-weight: 700; }
-[data-slot="card-description"], .text-muted-foreground { color: var(--th-muted); }
+   `--border` (#E6E8EC) et détachés par l'ombre de contact neutre. */
+[data-slot="card"], [data-slot="table-container"], table { border-color: var(--border); }
+[data-slot="card"] { background-color: var(--surface-card); box-shadow: var(--elevation-xs); }
+[data-slot="card-title"], h1, h2, h3, h4 { color: var(--text-title); font-weight: 600; }
+[data-slot="card-description"], .text-muted-foreground { color: var(--text-subtitle); }
 
 /* Required reservation states. */
-.bg-blue-50, .bg-info-bg { background-color: var(--th-brand-soft) !important; }
-.text-blue-800, .text-blue-700, .text-info-text { color: var(--th-info) !important; }
+.bg-info-bg { background-color: var(--info-bg) !important; }
+.text-info-text { color: var(--info-text) !important; }
 
-/* Main CTA: blue-600 with white text. */
-[data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: var(--th-brand) !important; color: #FFFFFF !important; }
+/* Action principale de la marque. */
+[data-slot="button"].bg-brand-solid, [data-slot="button"].bg-brand { background-color: var(--brand) !important; color: #FFFFFF !important; }
 
 /* Keep titles and key numbers dark even when older view classes are specific. */
-.font-extrabold, .h-data-1, .h-data-2 { color: var(--th-ink); }
-.text-text-subtitle, .h-meta { color: var(--th-muted); }
-.text-text-disabled { color: var(--th-faint); }
+.text-text-subtitle, .h-meta { color: var(--text-subtitle); }
+.text-text-disabled { color: var(--text-disabled); }
 
 
 /* ============================================================
-   THÈME — TOKENS `th-*` (clair = valeur · sombre = valeur)
+   THÈME SOMBRE — GRAPHITE
    ------------------------------------------------------------
-   Source unique des couleurs neutres et de statut du Tableau de bord,
-   de l'en-tête mobile, de la barre du bas, de la sidebar et du menu «+».
-   Préfixe `th-` : bg-surface, text-ink, text-muted, bg-brand… existent
-   déjà dans le design system (autres valeurs, utilisées partout).
-   Le sombre s'active par la classe `.dark` posée par next-themes
-   (défaut = préférence du téléphone, choix mémorisé en localStorage).
-   Profondeur par la luminosité : app < surface < raised, sans ombre.
+   Les mêmes rôles que le thème clair, transposés sur un graphite
+   bleuté : la profondeur vient de la luminosité des surfaces, pas
+   des ombres. Aucune vue ne code de couleur en dur pour le sombre :
+   basculer de thème ne change que ces valeurs.
    ============================================================ */
-:root {
-  color-scheme: light;
-  /* Hauteur réelle de la barre du haut mobile (AppHeader : safe-area + h-14).
-     Source unique : les barres collées des vues (Flotte…) s'y calent. */
-  --app-header-h: calc(3.5rem + env(safe-area-inset-top, 0px));
-  --th-app: #FFFFFF;
-  --th-surface: #FFFFFF;
-  --th-raised: #FFFFFF;
-  --th-hover: #F5F5F5;
-  --th-line: #E5E5E5;
-  --th-line-strong: #D4D4D4;
-  --th-ink: #171717;
-  --th-muted: #525252;
-  --th-faint: #737373;
-  --th-brand: #2563EB;
-  --th-brand-text: #1D4ED8;
-  --th-brand-soft: #E8F0FE;
-  --th-chip-active-bg: #E8F0FE;
-  --th-chip-active-text: #1D4ED8;
-  --th-success: #047857;
-  --th-success-soft: #E3F5EC;
-  --th-warning: #92400E;
-  --th-warning-soft: #FEF3C7;
-  --th-danger: #B91C1C;
-  --th-danger-soft: #FDECEC;
-  --th-info: #1D4ED8;
-  --th-info-soft: #E8F0FE;
-
-  /* Types d'information (clair) — source unique des rôles de contenu. */
-  --type-vehicle-fg: #1D4ED8;
-  --type-vehicle-bg: #E8F0FE;
-  --type-client-fg: #6D28D9;
-  --type-client-bg: #F0EAFE;
-  --type-date-fg: #4338CA;
-  --type-date-bg: #E8EAFD;
-  --type-money-fg: #047857;
-  --type-money-bg: #E3F5EC;
-  --type-tool-fg: #92400E;
-  --type-tool-bg: #FEF3C7;
-  --type-alert-fg: #B91C1C;
-  --type-alert-bg: #FDECEC;
-  --type-legal-fg: #0E7490;
-  --type-legal-bg: #E0F4F8;
-  --type-doc-fg: #525252;
-  --type-doc-bg: #EFEFEF;
-
-  /* Plaques et pastilles neutres (clair) — #EFEFEF reste visible sur une
-     ligne survolée (#F5F5F5) ; texte #404040 (11,6:1). */
-  --th-plate-bg: #EFEFEF;
-  --th-plate-text: #404040;
-}
-
 .dark {
   color-scheme: dark;
+
+  /* Surfaces : canevas le plus sombre, puis surface, puis élevé. */
   --th-app: #0B0F19;
   --th-surface: #121826;
   --th-raised: #1A2233;
@@ -3155,10 +2408,12 @@ html[lang="ar"] body * {
   --th-line-strong: #2F3A52;
   --th-ink: #E7EBF3;
   --th-muted: #A3AEC2;
-  --th-faint: #7B879D;
-  --th-brand: #2563EB;
-  --th-brand-text: #7DA8FF;
-  --th-brand-soft: rgba(59, 130, 246, 0.14);
+  --th-faint: #98A5BB;
+  --th-brand: #D52832;
+  --th-brand-text: #FF8A93;
+  --th-brand-soft: rgba(213, 40, 50, 0.16);
+  --th-chip-active-bg: rgba(213, 40, 50, 0.2);
+  --th-chip-active-text: #FF9AA2;
   --th-success: #6EE7B7;
   --th-success-soft: rgba(16, 185, 129, 0.15);
   --th-warning: #FCD34D;
@@ -3167,87 +2422,222 @@ html[lang="ar"] body * {
   --th-danger-soft: rgba(239, 68, 68, 0.15);
   --th-info: #93C5FD;
   --th-info-soft: rgba(59, 130, 246, 0.15);
-
-  /* Types d'information (sombre) — teintes alpha peintes sur la surface. */
-  --type-vehicle-fg: #7DA8FF;
-  --type-vehicle-bg: rgba(59, 130, 246, 0.16);
-  --type-client-fg: #C4B5FD;
-  --type-client-bg: rgba(139, 92, 246, 0.16);
-  --type-date-fg: #A5B4FC;
-  --type-date-bg: rgba(99, 102, 241, 0.16);
-  --type-money-fg: #6EE7B7;
-  --type-money-bg: rgba(16, 185, 129, 0.15);
-  --type-tool-fg: #FCD34D;
-  --type-tool-bg: rgba(245, 158, 11, 0.15);
-  --type-alert-fg: #FCA5A5;
-  --type-alert-bg: rgba(239, 68, 68, 0.15);
-  --type-legal-fg: #67E8F9;
-  --type-legal-bg: rgba(6, 182, 212, 0.15);
-  --type-doc-fg: #A3AEC2;
-  --type-doc-bg: rgba(255, 255, 255, 0.08);
-
-  --th-chip-active-bg: rgba(59, 130, 246, 0.14);
-  --th-chip-active-text: #7DA8FF;
-  --th-plate-bg: color-mix(in srgb, var(--th-ink) 9%, transparent);
+  --th-plate-bg: rgba(255, 255, 255, 0.08);
   --th-plate-text: var(--th-ink);
-}
 
-/* Le canevas est peint sur html, avant que body ou React ne soient montés.
-   Cela évite l'éclair blanc lorsque le script de thème choisit le sombre. */
-html {
-  background-color: var(--th-app);
-  color: var(--th-ink);
-  color-scheme: light;
-}
+  /* Types d'information — teintes alpha peintes sur la surface. */
+  --type-vehicle-fg: #93C5FD;  --type-vehicle-bg: rgba(59, 130, 246, 0.16);
+  --type-client-fg:  #C4B5FD;  --type-client-bg:  rgba(139, 92, 246, 0.16);
+  --type-date-fg:    #A5B4FC;  --type-date-bg:    rgba(99, 102, 241, 0.16);
+  --type-money-fg:   #6EE7B7;  --type-money-bg:   rgba(16, 185, 129, 0.15);
+  --type-tool-fg:    #FCD34D;  --type-tool-bg:    rgba(245, 158, 11, 0.15);
+  --type-alert-fg:   #FCA5A5;  --type-alert-bg:   rgba(239, 68, 68, 0.15);
+  --type-legal-fg:   #67E8F9;  --type-legal-bg:   rgba(6, 182, 212, 0.15);
+  --type-doc-fg:     #A3AEC2;  --type-doc-bg:     rgba(255, 255, 255, 0.08);
 
-html.dark {
-  background-color: var(--th-app);
-  color: var(--th-ink);
-  color-scheme: dark;
-}
-
-/* Sidebar (sombre) — fond #080D18, bordure line. Le thème clair a une
-   barre BLANCHE (cf. calque « WHITE MINIMAL » plus haut) : ce bloc garde
-   donc la barre sombre historique. `!important` : le bloc non layeré force
-   déjà ces valeurs sur `.app-sidebar`. */
-.dark .app-sidebar {
-  background: #080D18 !important;
-  border-color: var(--th-line) !important;
-}
-
-/* Tableau de bord (sombre) — ce bloc rétablit, pour cette seule vue, les
-   tokens que le bloc « WHITE MINIMAL » non layeré (`:root`, après `.dark`)
-   écrase avec des valeurs claires, et neutralise les couleurs « legacy »
-   forcées (cartes blanches, titres #171717). Les autres pages ne sont pas
-   concernées. */
-.dark .dashboard-view {
+  /* Surfaces et paliers. */
   --paper: var(--th-app);
   --paper-raised: var(--th-raised);
   --paper-deep: var(--th-surface);
-  --surface-canvas: var(--th-app);
-  --surface-sheet: var(--th-raised);
-  --surface-card: var(--th-surface);
-  --surface-card-hover: var(--th-hover);
-  --surface-field: var(--th-raised);
-  --surface-overlay: var(--th-raised);
-  --surface: var(--th-surface);
   --background: var(--th-app);
   --foreground: var(--th-ink);
+  --surface-canvas: var(--th-app);
+  --surface-sheet: var(--th-surface);
+  --surface-card: var(--th-surface);
+  --surface-card-hover: var(--th-hover);
+  --surface-secondary: var(--th-raised);
+  --surface-subtle: var(--th-raised);
+  --surface-field: var(--th-raised);
+  --surface-field-hover: var(--th-hover);
+  --surface-hover: var(--th-hover);
+  --surface-overlay: var(--th-raised);
+  --surface-selected: rgba(213, 40, 50, 0.16);
+  --surface: var(--th-surface);
+  --surface-raised: var(--th-raised);
   --card: var(--th-surface);
   --card-foreground: var(--th-ink);
   --popover: var(--th-raised);
   --popover-foreground: var(--th-ink);
+
+  /* Typographie. */
   --ink: var(--th-ink);
   --ink-soft: var(--th-ink);
   --ink-mute: var(--th-muted);
+  --ink-subtle: var(--th-faint);
   --text-title: var(--th-ink);
   --text-subtitle: var(--th-muted);
   --text-body: var(--th-ink);
-  --text-faint: var(--th-faint);
+  --text-faint: var(--th-muted);
+  --text-muted: var(--th-faint);
+  --text-disabled: var(--th-faint);
   --muted-foreground: var(--th-muted);
-  --separator: var(--th-line);
+
+  /* Filets. */
   --border: var(--th-line);
+  --separator: var(--th-line);
+  --line: var(--th-line);
+  --line-strong: var(--th-line-strong);
+  --form-border: var(--th-line-strong);
+  --input: var(--th-line-strong);
+  --ring: var(--th-brand-text);
+  --form-background: var(--th-raised);
+
+  /* Marque. */
+  --brand: var(--th-brand-text);
+  --brand-hover: #FFA3AA;
+  --brand-active: #FFB7BD;
+  --brand-light: var(--th-brand-soft);
+  --brand-soft: var(--th-brand-soft);
+  --brand-soft-hover: rgba(213, 40, 50, 0.24);
+  --brand-selected: rgba(213, 40, 50, 0.2);
+  --brand-border: rgba(213, 40, 50, 0.34);
   --brand-text: var(--th-brand-text);
+  --brand-text-strong: #FF9AA2;
+  --brand-base: var(--th-brand);
+  --brand-bg: var(--th-brand-soft);
+  --brand-deep: var(--th-brand-text);
+  --brand-solid: #C4232D;
+  --brand-solid-hover: #D52832;
+  --brand-solid-active: #B91F29;
+  --brand-foreground: #FFFFFF;
+  --brand-red: #D52832;
+  --brand-red-hover: #B91F29;
+
+  /* Contrôles. */
+  --primary: var(--th-brand);
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #B91F29;
+  --primary-soft: var(--th-brand-soft);
+  --secondary: var(--th-raised);
+  --secondary-foreground: var(--th-ink);
+  --muted: var(--th-hover);
+  --accent: var(--th-hover);
+  --accent-foreground: var(--th-ink);
+
+  /* Sémantique — fonds alpha, encres claires. */
+  --success-bg: var(--th-success-soft);
+  --success-text: var(--th-success);
+  --success-border: rgba(110, 231, 183, 0.3);
+  --warning-bg: var(--th-warning-soft);
+  --warning-text: var(--th-warning);
+  --warning-border: rgba(252, 211, 77, 0.3);
+  --danger-bg: var(--th-danger-soft);
+  --danger-text: var(--th-danger);
+  --danger-border: rgba(252, 165, 165, 0.3);
+  --info-bg: var(--th-info-soft);
+  --info-text: var(--th-info);
+  --info-border: rgba(147, 197, 253, 0.3);
+  --success: var(--th-success);
+  --success-strong: var(--th-success);
+  --success-soft: var(--th-success-soft);
+  --warning: var(--th-warning);
+  --warning-strong: var(--th-warning);
+  --warning-soft: var(--th-warning-soft);
+  --info: var(--th-info);
+  --info-strong: var(--th-info);
+  --info-soft: var(--th-info-soft);
+  --destructive: var(--th-danger);
+  --destructive-strong: var(--th-danger);
+  --destructive-tint: var(--th-danger-soft);
+  --danger: var(--th-danger);
+  --danger-strong: var(--th-danger);
+  --danger-soft: var(--th-danger-soft);
+  --neutral: var(--th-muted);
+  --neutral-status: var(--th-muted);
+  --neutral-strong: var(--th-faint);
+  --neutral-tint: var(--th-raised);
+  --neutral-soft: var(--th-raised);
+  --accent-amber: #FCD34D;
+  --accent-amber-bg: var(--th-warning-soft);
+  --accent-amber-border: rgba(252, 211, 77, 0.3);
+  --accent-amber-text: var(--th-warning);
+  --accent-amber-foreground: var(--th-ink);
+  --teal: #67E8F9;
+  --teal-strong: #67E8F9;
+  --teal-tint: rgba(6, 182, 212, 0.15);
+  --violet: #C4B5FD;
+  --violet-strong: #C4B5FD;
+  --violet-tint: rgba(139, 92, 246, 0.16);
+  --admin: var(--violet);
+
+  /* Navigation. */
+  --sidebar: #080D18;
+  --sidebar-foreground: var(--th-muted);
+  --sidebar-primary: var(--th-brand);
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: var(--th-hover);
+  --sidebar-accent-foreground: var(--th-ink);
+  --sidebar-border: var(--th-line);
+  --sidebar-ring: var(--th-brand-text);
+
+  /* Graphiques. */
+  --chart-1: #7DA8FF;
+  --chart-2: #6EE7B7;
+  --chart-3: #FCD34D;
+  --chart-4: #C4B5FD;
+  --chart-5: #A3AEC2;
+  --chart-6: #98A5BB;
+  --chart-positive: #6EE7B7;
+  --chart-negative: #FCA5A5;
+  --chart-dashboard-primary: #FF8A93;
+  --chart-dashboard-secondary: #A3AEC2;
+  --chart-grid: rgba(231, 235, 243, 0.08);
+
+  /* Divers. */
+  --ivory: var(--th-raised);
+  --ivory-deep: var(--th-hover);
+  --ivory-border: var(--th-line);
+  --brass: var(--th-muted);
+  --brass-soft: var(--th-raised);
+  --overlay: rgba(3, 6, 12, 0.66);
+  --elevation-2xs: none;
+  --elevation-xs: none;
+  --elevation-sm: none;
+  --elevation-md: none;
+  --elevation-lg: none;
+  --elevation-sheet: none;
+  --shadow-input: none;
+  --shadow-tab: none;
+  --shadow-card-hover: none;
+  --shadow-popover:
+    0 18px 40px -18px rgba(0, 0, 0, 0.7),
+    0 2px 8px -2px rgba(0, 0, 0, 0.4);
+
+  /* Interlignes et tailles : le mobile suit les mêmes pas qu'en clair. */
+  --fs-subtitle: 0.8125rem;
+  --fs-meta: 0.75rem;
+  --ls-h1: 0;
+  --ls-title: 0;
+}
+
+/* La barre latérale sombre garde son graphite profond. */
+.dark .app-sidebar {
+  background: #080D18 !important;
+  border-color: var(--th-line) !important;
+}
+.dark .app-sidebar nav button:not([aria-current="page"]):hover {
+  background: var(--th-hover) !important;
+  color: var(--th-ink) !important;
+}
+.dark .app-sidebar [aria-current="page"] {
+  background: rgba(213, 40, 50, 0.18) !important;
+  color: #FF9AA2 !important;
+}
+.dark .app-sidebar [aria-current="page"] .app-icon {
+  --ai-fg: #FF8A93 !important;
+  --ai-fg-dark: #FF8A93 !important;
+  color: #FF8A93 !important;
+}
+.dark .app-sidebar [aria-current="page"]::before { background: #FF8A93; }
+
+/* Cartes et tableaux : pas d'ombre en sombre. */
+.dark [data-slot="card"],
+.dark [data-slot="table-container"] {
+  box-shadow: none;
+}
+
+/* Tableau de bord : la vue hérite des mêmes tokens sombres. */
+.dark .dashboard-view {
   color: var(--th-ink);
 }
 .dark .dashboard-view [data-slot="card"] {
@@ -3260,66 +2650,6 @@ html.dark {
 }
 .dark .dashboard-view :is([data-slot="card-description"], .text-muted-foreground, .h-meta, .text-text-subtitle) {
   color: var(--th-muted);
-}
-
-/* ============================================================
-   THÈME SOMBRE — VARIABLES LEGACY ALIGNÉES SUR LES TOKENS `th-*`
-   ------------------------------------------------------------
-   Le bloc « WHITE MINIMAL » (`:root`, non layeré) est placé APRÈS `.dark` et
-   réécrit en valeurs CLAIRES des variables partagées (fonds, cartes,
-   encres, marque…) : en sombre, ces variables restaient claires, d'où les
-   fonds blancs et les titres invisibles. Ce bloc, placé en dernier, les
-   ramène aux tokens sombres `th-*`. Le clair n'est pas modifié : `:root`
-   garde ses valeurs, et ce bloc ne s'applique qu'avec la classe `.dark`.
-   ============================================================ */
-.dark {
-  --paper: var(--th-app);
-  --paper-raised: var(--th-raised);
-  --paper-deep: var(--th-surface);
-  --surface-canvas: var(--th-app);
-  --surface-sheet: var(--th-raised);
-  --surface-card: var(--th-surface);
-  --surface-card-hover: var(--th-hover);
-  --surface-field: var(--th-raised);
-  --separator: var(--th-line);
-  --border: var(--th-line);
-  --form-border: var(--th-line-strong);
-  --neutral-400: var(--th-faint);
-  --neutral-500: var(--th-faint);
-  --neutral-600: var(--th-muted);
-  --neutral-700: var(--th-muted);
-  --neutral-800: var(--th-ink);
-  --neutral-900: var(--th-ink);
-  --ink: var(--th-ink);
-  --ink-soft: var(--th-ink);
-  --ink-mute: var(--th-muted);
-  --text-title: var(--th-ink);
-  --text-subtitle: var(--th-muted);
-  --text-body: var(--th-ink);
-  --text-faint: var(--th-muted);
-  --text-disabled: var(--th-faint);
-  --brand: var(--th-brand-text);
-  --brand-solid: var(--th-brand);
-  --brand-solid-hover: var(--th-brand);
-  --brand-solid-active: var(--th-brand);
-  --brand-light: var(--th-brand-soft);
-  --brand-hover: var(--th-brand-text);
-  --brand-active: var(--th-brand-text);
-  --brand-text: var(--th-brand-text);
-  --primary: var(--th-brand);
-  --background: var(--th-app);
-  --foreground: var(--th-ink);
-  --card: var(--th-surface);
-  --card-foreground: var(--th-ink);
-  --popover: var(--th-raised);
-  --popover-foreground: var(--th-ink);
-  --muted-foreground: var(--th-muted);
-}
-
-/* Cartes et tableaux : pas d'ombre en sombre (la profondeur vient de la luminosité). */
-.dark [data-slot="card"],
-.dark [data-slot="table-container"] {
-  box-shadow: none;
 }
 /* ============================================================
    SYSTÈME MOBILE MATERIAL / APPLE — < 1024 px
@@ -3378,8 +2708,8 @@ html.dark {
      1. ÉCHELLE TYPOGRAPHIQUE UNIQUE — cinq pas, aucun autre
      ------------------------------------------------------------ */
   :root {
-    --m-title: 1.75rem;         --m-title-lh: 2.25rem;     /* 28 / 36 */
-    --m-card: 1.25rem;          --m-card-lh: 1.75rem;      /* 20 / 28 */
+    --m-title: 1.5rem;          --m-title-lh: 2rem;        /* 24 / 32 */
+    --m-card: 1.125rem;         --m-card-lh: 1.5rem;       /* 18 / 24 */
     --m-body: 1rem;             --m-body-lh: 1.5rem;       /* 16 / 24 */
     --m-secondary: 0.875rem;    --m-secondary-lh: 1.25rem; /* 14 / 20 */
     --m-small: 0.75rem;         --m-small-lh: 1rem;        /* 12 / 16 */
@@ -3409,11 +2739,15 @@ html.dark {
   }
 
   /* Rôles typographiques — un rôle = un pas. Aucune taille ad hoc. */
-  .h-title {
+  .h-title,
+  .h-page {
     font-size: var(--m-title);
     line-height: var(--m-title-lh);
-    font-weight: 700;               /* gras (le 800 desktop reste hors mobile) */
+    font-weight: 600;
   }
+  .h-section { font-size: var(--m-card); line-height: var(--m-card-lh); font-weight: 600; }
+  .h-card { font-size: var(--m-body); line-height: var(--m-body-lh); font-weight: 600; }
+  .h-kpi, .h-kpi-sm { font-size: 1.5rem; line-height: 2rem; }
   [data-slot="card-title"],
   .h-data-1 {
     font-size: var(--m-card);

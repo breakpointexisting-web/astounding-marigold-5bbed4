@@ -139,7 +139,7 @@ export function CalendarMobile({
     const dayEvents = getEventsForDay(day);
     const dayBlocks = getBlocksForDay(day);
     const eventDots = dayEvents.map((e) => barTone(e).split(" ")[0]);
-    const blockDots = dayBlocks.map(() => "bg-red-500");
+    const blockDots = dayBlocks.map(() => "bg-brand");
     return [...blockDots, ...eventDots].slice(0, 3);
   };
 
@@ -260,7 +260,7 @@ export function CalendarMobile({
                 key={d}
                 onClick={() => setSelectedDayAgenda(d)}
                 className={cn(
-                  "flex min-h-[56px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-2xl py-1.5 transition-colors",
+                  "flex min-h-[56px] min-w-[44px] flex-col items-center justify-center gap-1 rounded-card py-1.5 transition-colors",
                   selected ? "bg-th-brand text-white" : "text-th-ink hover:bg-th-hover",
                   !selected && todayDot && "ring-2 ring-th-brand-text"
                 )}
@@ -325,7 +325,7 @@ export function CalendarMobile({
                       type="button"
                       key={b.id}
                       onClick={() => setSelectedDay(selectedDayAgenda)}
-                      className="flex items-start justify-between gap-3 rounded-2xl border border-th-line bg-th-surface p-4 text-start active:bg-th-hover"
+                      className="flex items-start justify-between gap-3 rounded-card border border-th-line bg-th-surface p-4 text-start active:bg-th-hover"
                     >
                       <div className="min-w-0">
                         <p className="truncate font-semibold text-th-ink">
@@ -335,7 +335,7 @@ export function CalendarMobile({
                           {shortDateFmt.format(new Date(b.startDate))} → {b.openEnded ? tx("indéterminée", "غير محددة") : shortDateFmt.format(new Date(b.endDate))}
                         </p>
                       </div>
-                      <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-red-500" title={tx("Immobilisé", "متوقفة")} />
+                      <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-brand" title={tx("Immobilisé", "متوقفة")} />
                     </button>
                   ))}
                 </div>
@@ -478,7 +478,7 @@ function AgendaSection({
             type="button"
             key={e.id}
             onClick={onSelect}
-            className="flex items-start justify-between gap-3 rounded-2xl border border-th-line bg-th-surface p-4 text-start transition-colors active:bg-th-hover"
+            className="flex items-start justify-between gap-3 rounded-card border border-th-line bg-th-surface p-4 text-start transition-colors active:bg-th-hover"
           >
             <div className="min-w-0">
               <p className="truncate font-semibold text-th-ink">

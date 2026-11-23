@@ -327,8 +327,9 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   // Action du hero — identique avant/après chargement (aucune donnée).
   const heroAction = (
     <Button
+      variant="brand"
       onClick={() => onNavigate?.("reservations")}
-      className="hidden h-10 gap-2 rounded-xl bg-th-surface px-4 font-semibold !text-brand-navy dark:!text-th-ink hover:bg-th-surface/90 active:bg-th-surface/90 lg:inline-flex"
+      className="gap-2"
     >
       <AppIcon name="add" size="sm" />
       Nouvelle réservation

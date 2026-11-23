@@ -444,7 +444,7 @@ function InvoiceDetailDialog({
         </Card>
 
         {/* Totaux */}
-        <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
+        <Card className="bg-surface-secondary dark:bg-th-raised">
           <CardContent className="space-y-2 p-3">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Sous-total HT</span>
@@ -670,7 +670,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
           </div>
 
           {/* Aperçu totaux */}
-          <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
+          <Card className="bg-surface-secondary dark:bg-th-raised">
             <CardContent className="p-4 space-y-1.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Sous-total HT</span>

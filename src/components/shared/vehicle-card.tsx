@@ -66,14 +66,14 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         />
         {/* Statut — niveau 5 : pastille sémantique */}
         <div className="absolute left-3 top-3">
-          <span className={cn("status-chip h-badge backdrop-blur", status.color)}>
+          <span className={cn("status-chip h-badge", status.color)}>
             <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
             {status.label}
           </span>
         </div>
         {/* Catégorie — contexte discret sur l'image */}
         <div className="absolute right-3 top-3">
-          <span className="rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
+          <span className="rounded-sm bg-[rgba(17,19,22,0.72)] px-1.5 py-0.5 text-[10px] font-semibold text-white">
             {vehicle.category.name}
           </span>
         </div>

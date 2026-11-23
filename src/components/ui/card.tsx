@@ -16,7 +16,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "bg-th-surface text-card-foreground flex flex-col gap-3 rounded-xl border border-th-line shadow-xs dark:border-th-line/60 dark:shadow-none dark:bg-surface-card",
+        "bg-surface-card text-card-foreground flex flex-col gap-3 rounded-card border border-border shadow-hairline dark:border-th-line dark:shadow-none dark:bg-th-surface",
         "transition-colors duration-150",
         className
       )}
@@ -29,10 +29,10 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="card-header" className={cn("@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-4", className)} {...props} />
 }
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card-title" className={cn("leading-none font-bold tracking-tight text-th-ink dark:text-text-title", className)} {...props} />
+  return <div data-slot="card-title" className={cn("h-card leading-snug text-text-title dark:text-th-ink", className)} {...props} />
 }
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card-description" className={cn("text-sm text-th-muted dark:text-text-faint", className)} {...props} />
+  return <div data-slot="card-description" className={cn("h-meta", className)} {...props} />
 }
 function CardAction({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="card-action" className={cn("col-start-2 row-span-2 row-start-1 self-start justify-self-end", className)} {...props} />

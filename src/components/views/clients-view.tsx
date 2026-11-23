@@ -209,12 +209,12 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     {
       label: "KYC en attente",
       count: clients.filter((client) => client.kycStatus === "pending").length,
-      dotClass: "bg-amber-500 dark:bg-amber-400",
+      dotClass: "bg-warning dark:bg-warning",
     },
     {
       label: "KYC vérifié",
       count: clients.filter((client) => client.kycStatus === "verified").length,
-      dotClass: "bg-emerald-500 dark:bg-emerald-400",
+      dotClass: "bg-success dark:bg-success",
     },
     {
       label: "Blacklistés",
@@ -301,7 +301,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       {loading ? (
         <>
           <div className="mx-1 lg:hidden">
-            <div className="overflow-hidden rounded-2xl border border-th-line bg-th-surface divide-y divide-th-line">
+            <div className="overflow-hidden rounded-card border border-th-line bg-th-surface divide-y divide-th-line">
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className="flex min-h-[72px] items-center gap-3 px-4 py-3">
                   <div className="size-10 shrink-0 animate-pulse rounded-full bg-th-hover" />
@@ -325,7 +325,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       ) : (
         <>
           <div className="mx-1 lg:hidden">
-            <div className="overflow-hidden rounded-2xl border border-th-line bg-th-surface">
+            <div className="overflow-hidden rounded-card border border-th-line bg-th-surface">
               <div className="divide-y divide-th-line">
                 {clients.map((client) => (
                   <MobileClientRow key={client.id} client={client} onClick={() => handleView(client)} />

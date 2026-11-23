@@ -775,7 +775,7 @@ function CaseCoche({ coche, onClick }: { coche: boolean; onClick: () => void }) 
       }}
       className={cn(
         "mx-auto flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors",
-        coche ? "bg-[#0A7D4E] text-white" : "bg-th-surface"
+        coche ? "bg-success text-white" : "bg-th-surface"
       )}
     >
       {coche && <AppIcon name="check" size="sm" />}
