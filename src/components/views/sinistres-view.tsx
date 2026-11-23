@@ -280,7 +280,7 @@ function SinistreMobileCard({ claim: s, lang, detailLoading, onOpen }: { claim: 
       data-sinistre-card
       onClick={onOpen}
       className={cn(
-        "block w-full rounded-2xl border border-th-line bg-th-surface p-4 text-start font-sans text-th-ink tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-th-brand-text focus-visible:ring-offset-2 focus-visible:outline-none",
+        "block w-full rounded-card border border-th-line bg-th-surface p-4 text-start font-sans text-th-ink tabular-nums shadow-none focus-visible:ring-2 focus-visible:ring-th-brand-text focus-visible:ring-offset-2 focus-visible:outline-none",
         red && "border-l-[3px] border-l-th-danger",
         amber && "border-l-[3px] border-l-th-warning",
       )}

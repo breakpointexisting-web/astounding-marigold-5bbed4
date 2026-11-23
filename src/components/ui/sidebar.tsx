@@ -244,7 +244,7 @@ function Sidebar({
         <div
           data-sidebar="sidebar"
           data-slot="sidebar-inner"
-          className="bg-sidebar group-data-[variant=floating]:rounded-2xl flex h-full w-full flex-col group-data-[variant=floating]:bg-surface-card"
+          className="bg-sidebar group-data-[variant=floating]:rounded-card flex h-full w-full flex-col group-data-[variant=floating]:bg-surface-card"
         >
           {children}
         </div>

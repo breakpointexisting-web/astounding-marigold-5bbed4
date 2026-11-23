@@ -194,7 +194,7 @@ function MobileAttentionGroup({
     <div className="border-t border-th-line">
       <div className="px-4 pt-3">
         <p className="flex items-center gap-2 text-sm font-semibold text-th-ink">
-          <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", danger ? "bg-[#DC2626]" : "bg-[#F59E0B]")} />
+          <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", danger ? "bg-danger" : "bg-warning")} />
           {title} <span className="tabular-nums">({items.length})</span>
         </p>
         <p className="ps-4 text-xs text-th-muted">{hint}</p>
@@ -204,7 +204,7 @@ function MobileAttentionGroup({
           const started = new Date(item.startDate).getTime() <= now.getTime();
           return (
             <li key={item.reservationId}>
-              <div className={cn("border-l-[3px] px-4 py-3", danger ? "border-[#DC2626]" : "border-[#F59E0B]")}>
+              <div className={cn("border-l-[3px] px-4 py-3", danger ? "border-danger" : "border-warning")}>
                 <div className="flex items-center justify-between gap-3">
                   <p className="min-w-0 truncate font-semibold text-th-ink">{clientName(item.client)}</p>
                   <button
@@ -257,7 +257,7 @@ function MobileAttentionPanel({
   return (
     <section
       aria-labelledby="tasrih-attention-title"
-      className="overflow-hidden rounded-2xl border border-th-line bg-th-surface lg:hidden"
+      className="overflow-hidden rounded-card border border-th-line bg-th-surface lg:hidden"
     >
       <div className="flex items-center gap-2 ps-4 pe-2">
         <h3 id="tasrih-attention-title" className="flex min-w-0 items-center gap-2 py-3 text-sm font-semibold text-th-ink">
@@ -660,7 +660,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
           </Card>
 
           {/* Mobile : UNE carte, lignes séparées (toute la ligne est tappable) */}
-          <div className="overflow-hidden rounded-2xl border border-th-line bg-th-surface lg:hidden">
+          <div className="overflow-hidden rounded-card border border-th-line bg-th-surface lg:hidden">
             <ul className="divide-y divide-th-line">
               {items.map((d) => (
                 <li key={d.id}>

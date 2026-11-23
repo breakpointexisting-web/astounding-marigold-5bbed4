@@ -8,6 +8,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
 import { AppHeaderChromeProvider, AppHeaderMobileBar, HEADER_BAR_CONTROL } from "@/components/shared/app-header";
+import { AppShellSidebar } from "@/components/shared/app-shell";
 import { DashboardView } from "@/components/views/dashboard-view";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -421,6 +422,29 @@ export default function Home() {
     </>
   );
 
+  // ---- Navigation de la coque -------------------------------------
+  // Les entrées sont les destinations EXISTANTES ; seuls le libellé et
+  // le compteur changent (aucune route ajoutée ni retirée).
+  const shellGroups = [
+    { key: "nav.group.overview", label: t("nav.group.overview") },
+    { key: "nav.group.operations", label: t("nav.group.operations") },
+    { key: "nav.group.finance", label: t("nav.group.finance") },
+    { key: "nav.group.management", label: t("nav.group.management") },
+  ];
+  const shellNavItems = NAV_ITEMS.map((item) => ({
+    id: item.id,
+    label: item.id === "tasrih" ? "Tasrih-Saeq" : t(item.labelKey),
+    icon: item.icon,
+    group: item.groupKey,
+    badge:
+      item.id === "maintenance"
+        ? alertsCount
+        : item.id === "infractions"
+          ? infractionsCount
+          : 0,
+    alert: item.id === "maintenance" ? alertsCount > 0 : false,
+  }));
+
   const renderedTabs = [effectiveTab];
 
   return (
@@ -430,175 +454,65 @@ export default function Home() {
        #FFFFFF = canevas BLANC PUR (alias `--paper`) ; les cartes sont
        blanches aussi et se détachent par le filet --th-line + l'ombre de
        contact basse. */
-    <div className="app-shell flex h-dvh overflow-hidden">
-      {/* Sidebar mobile overlay */}
-      <AnimatePresence>
-        {sidebarOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.15, ease: "easeOut" }}
-            onClick={() => setSidebarOpen(false)}
-            className="fixed inset-0 z-40 bg-overlay lg:hidden"
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Barre latérale — SURFACE BLANCHE (thème clair) : filet --sidebar-border,
-          encre neutre, entrée active en aplat bleu de marque. Le dialogue
-          fond/forme suit le canevas blanc : plus de gomme marine décorative
-          (le thème sombre garde sa barre sombre, cf. `.dark .app-sidebar`).
-          Desktop : dans le flux (`lg:static`), repliée à 64 px (icônes seules)
-          par défaut, dépliée à 240 px au clic sur le hamburger de l'en-tête ;
-          une infobulle nomme chaque entrée en mode replié. Mobile : tiroir
-          superposé piloté par `sidebarOpen`.
-          ⚠️ Cascade Tailwind v4 : le repli hors écran vit uniquement sous `lg`
-          (`max-lg:`), sinon il écrase la position desktop (cf. historique). */}
-      <aside
-        className={cn(
-          "app-sidebar flex shrink-0 flex-col border-r border-th-line bg-th-surface transition-[width,transform] duration-200 dark:border-white/10",
-          "fixed inset-y-0 start-0 z-50 w-[85vw] max-w-[272px] shadow-[0_16px_40px_-16px_rgba(16,24,40,0.18)] dark:shadow-none",
-          sidebarOpen
-            ? "translate-x-0"
-            : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full",
-          "lg:static lg:z-auto lg:shadow-none lg:translate-x-0",
-          sidebarCollapsed ? "lg:w-16" : "lg:w-60"
-        )}
-      >
-        {/* Logo — 52 px sur mobile ; 64 px sur desktop, aligné sur la
-            navbar h-16 (le drawer mobile garde sa hauteur d'origine). */}
-        <div className={cn(
-          "flex h-[52px] shrink-0 items-center gap-2 px-2 lg:h-16",
-          sidebarCollapsed ? "lg:justify-center lg:px-0" : "lg:px-3"
-        )}>
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center overflow-hidden rounded-lg border border-th-line bg-th-hover">
+    <div className="app-shell flex h-dvh overflow-hidden bg-surface-canvas">
+      {/* ---- BARRE LATÉRALE ---- */}
+      <AppShellSidebar
+        items={shellNavItems}
+        groups={shellGroups}
+        activeId={effectiveTab}
+        collapsed={sidebarCollapsed}
+        mobileOpen={sidebarOpen}
+        onNavigate={(id) => handleNavigate(id as Tab)}
+        onCloseMobile={() => setSidebarOpen(false)}
+        onToggleCollapsed={() => setSidebarCollapsed((v) => !v)}
+        brand={
+          <>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-surface-card">
               <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
-            <div className={cn(sidebarCollapsed && "lg:hidden")}>
-              <p className="text-[13px] font-extrabold leading-tight tracking-tight !text-th-ink">
-                AHMED<span className="text-brand-red"> RED </span>CARS
-              </p>
-              <p className="text-[11px] font-medium tracking-wide !text-th-muted">Agence de location · Maroc</p>
-            </div>
-          </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="ms-auto !text-th-muted hover:!text-th-ink hover:!bg-th-hover lg:hidden"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <AppIcon name="close" size="sm" />
-          </Button>
-        </div>
-
-        {/* Navigation — groupes discrets en minuscules */}
-        <nav className="flex-1 overflow-y-auto px-2 py-2 scrollbar-thin">
-          {(() => {
-            const groups: string[] = [];
-            NAV_ITEMS.forEach((item) => { if (!groups.includes(item.groupKey)) groups.push(item.groupKey); });
-            return groups.map((group) => (
-              <div key={group} className="mb-2 last:mb-0">
-                <p className={cn("drawer-label px-2 pb-1 pt-1 !text-th-faint dark:!text-th-faint uppercase tracking-wider", sidebarCollapsed && "lg:hidden")}>{t(group)}</p>
-                <div className="flex flex-col gap-1">
-                {NAV_ITEMS.filter((i) => i.groupKey === group).map((item) => {
-                  const isActive = effectiveTab === item.id;
-                  const label = t(item.labelKey);
-                  const badge = item.id === "maintenance" ? alertsCount : item.id === "infractions" ? infractionsCount : 0;
-                  const button = (
-                    <button
-                      onClick={() => handleNavigate(item.id)}
-                      aria-current={isActive ? "page" : undefined}
-                      aria-label={label}
-                      className={cn(
-                        "group relative flex w-full items-center gap-2 rounded-lg border-s-2 px-2 py-2 text-[13px] transition-colors duration-150",
-                        sidebarCollapsed && "lg:justify-center lg:px-0 lg:border-s-0",
-                        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text focus-visible:ring-offset-2 focus-visible:ring-offset-th-surface",
-                        isActive
-                          ? "border-th-brand-text bg-th-brand font-semibold !text-white shadow-sm dark:shadow-none"
-                          : "border-transparent font-medium !text-th-muted dark:!text-th-ink/85 hover:!bg-th-hover hover:!text-th-ink"
-                      )}
-                    >
-                      <AppIcon
-                        name={item.icon}
-                        size="md"
-                        tone="current"
-                        hoverTone="current"
-                        className={cn("shrink-0 transition-colors", isActive ? "!text-white" : "!text-th-muted dark:!text-th-ink/85 group-hover:!text-th-ink")}
-                      />
-                      <span className={cn("flex-1 truncate text-start", sidebarCollapsed && "lg:hidden")}>{label}</span>
-                      {badge > 0 && (
-                        <span className={cn(
-                          // Maintenance : compteur ROUGE AHMED RED
-                          // (--brand-red #D90429, source unique du rouge de
-                          // marque) qui pulse doucement — c'est le seul signal
-                          // de la barre latérale qui appelle une action. Les
-                          // autres compteurs (infractions) restent au bleu de
-                          // marque.
-                          item.id === "maintenance"
-                            ? "animate-pulse rounded-full bg-brand-red px-1.5 py-0.5 text-xs font-bold tabular-nums text-white motion-reduce:animate-none"
-                            : "rounded-full bg-th-brand px-1.5 py-0.5 text-[11px] font-bold tabular-nums text-brand-foreground",
-                          sidebarCollapsed && "lg:absolute lg:end-1 lg:top-1 lg:px-1 lg:py-px"
-                        )}>{badge}</span>
-                      )}
-                    </button>
-                  );
-                  // Mode replié (desktop) : infobulle au survol — le tiroir
-                  // mobile affiche toujours les libellés en clair.
-                  if (!sidebarCollapsed) return <div key={item.id}>{button}</div>;
-                  return (
-                    <Tooltip key={item.id}>
-                      <TooltipTrigger asChild>{button}</TooltipTrigger>
-                      <TooltipContent side={dir === "rtl" ? "left" : "right"} sideOffset={8}>
-                        {label}
-                      </TooltipContent>
-                    </Tooltip>
-                  );
-                })}
-                </div>
+            {!sidebarCollapsed && (
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-[13px] font-semibold tracking-tight text-text-title">
+                  AHMED <span className="text-brand">RED</span> CARS
+                </p>
+                <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.07em] text-text-muted">
+                  Location · Maroc
+                </p>
               </div>
-            ));
-          })()}
-        </nav>
-
-        {/* Préférences d'affichage — mobile uniquement (langue et thème
-            vivent dans le drawer ; l'en-tête mobile ne garde que
-            menu · titre · cloche · avatar). */}
-        <div className="mt-2 px-4 py-3 lg:hidden" aria-label={t("header.preferences")}>
-          <p className="drawer-label px-0 pb-2 !text-th-faint dark:!text-th-faint uppercase tracking-wider">{t("header.preferences")}</p>
-          <div className="flex items-center gap-2">
+            )}
+          </>
+        }
+        preferences={
+          <div className="space-y-1">
+            <p className="drawer-label px-2 pb-1">Préférences</p>
             <button
               type="button"
               onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 text-sm font-medium !text-th-muted dark:!text-th-ink/85 transition-colors hover:!bg-th-hover hover:!text-th-ink"
+              className="flex h-10 w-full items-center gap-2.5 rounded-control px-2 text-[13px] font-medium text-text-subtitle hover:bg-surface-hover hover:text-text-title"
             >
-              <AppIcon name="language" size="md" tone="current" className="shrink-0 !text-th-muted dark:!text-th-ink/85" />
+              <AppIcon name="language" size="md" className="shrink-0 text-text-muted" />
               <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
-              <span className="rounded-full border border-th-line bg-th-hover px-2 py-0.5 text-[11px] font-semibold text-th-ink dark:border-transparent dark:bg-th-raised dark:text-th-ink">
+              <span className="rounded-sm border border-border bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold text-text-subtitle">
                 {lang === "fr" ? "AR" : "FR"}
               </span>
             </button>
-            <div className="flex h-11 items-center rounded-lg px-1">
-              <ThemeToggle className="!text-th-muted hover:!text-th-ink hover:!bg-th-hover" />
+            <div className="flex h-10 items-center gap-2 rounded-control px-1 text-text-subtitle">
+              <ThemeToggle className="!text-text-muted" />
+              <span className="text-[13px] font-medium">Thème</span>
             </div>
           </div>
-        </div>
-
-        {/* Déconnexion toujours accessible, y compris sur mobile (le menu
-            utilisateur du bandeau reste le chemin principal). */}
-        <div className="p-2">
+        }
+        footer={
           <LogoutButton
-            className={cn(sidebarCollapsed && "lg:w-10 lg:gap-0 lg:px-0")}
+            className={cn(
+              "!h-9 !min-h-0 !px-2 !text-[12px]",
+              sidebarCollapsed && "!w-9 !justify-center !gap-0",
+            )}
             labelClassName={cn(sidebarCollapsed && "lg:hidden")}
           />
-        </div>
-      </aside>
+        }
+      />
 
-      {/* Main content — la barre latérale desktop est dans le flux :
-          cette colonne prend tout l'espace restant (80-85 % de l'écran).
-          Le fournisseur ci-dessous alimente la barre mobile de AppHeader
-          (titre, tiroir, recherche, cloche, avatar) dans les vues migrées. */}
       <AppHeaderChromeProvider value={headerChrome}>
       <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         {/* Navbar desktop +, le temps de la migration, barre mobile des
@@ -615,13 +529,13 @@ export default function Home() {
         <header
           className={cn(
             "sticky top-0 z-30 flex shrink-0 items-center gap-2 px-4 py-2",
-            // Desktop : verre blanc, filet --th-line, focus bleu #2563EB.
-            "lg:h-16 lg:border-b lg:border-th-line lg:bg-th-surface/80 lg:bg-none lg:shadow-none lg:backdrop-blur-md lg:focus-visible:ring-2 lg:focus-visible:ring-th-brand-text dark:lg:border-surface-card-hover dark:lg:bg-surface-sheet/80",
+            // Desktop : barre blanche de 64 px, filet d'un pixel, aucun flou.
+            "lg:h-16 lg:gap-4 lg:border-b lg:border-border lg:bg-surface-card lg:px-6",
             headerMigrated
               ? // Migré : la barre mobile vit dans AppHeader (la vue).
                 "max-lg:hidden"
-              : // Non migré : ancienne barre mobile claire, inchangée.
-                "h-[52px] border-b border-th-line bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover",
+              : // Non migré : barre mobile claire, filet d'un pixel.
+                "h-[52px] border-b border-border bg-surface-card",
           )}
         >
           <Button
@@ -650,18 +564,18 @@ export default function Home() {
           {/* Titre de la page — mobile */}
           <p className="h-data-1 min-w-0 flex-1 truncate lg:hidden">{activeLabel}</p>
 
-          {/* Fil d'ariane discret — desktop uniquement */}
-          <div className="hidden items-center gap-1.5 text-[13px] text-muted-foreground lg:flex">
-            <span className="font-medium text-foreground/70">AHMED RED CARS</span>
-            <AppIcon name="chevron-right" size="sm" />
-            <span className="font-semibold text-foreground">{activeLabel}</span>
+          {/* Fil d'ariane — desktop uniquement */}
+          <div className="hidden items-center gap-1.5 text-[13px] lg:flex">
+            <span className="font-medium text-text-muted">AHMED RED CARS</span>
+            <AppIcon name="chevron-right" size="sm" className="text-text-disabled" />
+            <span className="font-semibold text-text-title">{activeLabel}</span>
           </div>
 
           {/* Recherche globale — véhicules, clients, réservations, factures.
               Un résultat choisi ouvre la section et pré-remplit sa recherche. */}
           <GlobalSearch
             onSelect={handleSearchSelect}
-            wrapperClassName="hidden w-[280px] shrink-0 md:block lg:ms-2"
+            wrapperClassName="hidden w-[260px] shrink-0 md:block lg:ms-3"
           />
 
           <div className="flex flex-1 items-center justify-end gap-1.5 md:flex-none">
@@ -727,7 +641,7 @@ export default function Home() {
         <main
           ref={mainRef}
           className={cn(
-            "relative min-h-0 min-w-0 flex-1 overflow-auto p-3 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:pb-3",
+            "relative min-h-0 min-w-0 flex-1 overflow-auto p-3 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:p-6 lg:pb-6",
             // La barre mobile partagée est le premier enfant de ce scrollport.
             // Aucun padding haut sur les vues migrées : elle reste collée au
             // bord de la zone de défilement, comme avant.
@@ -826,7 +740,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
-              className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 max-h-[calc(100dvh-8rem)] w-[calc(100vw-1.5rem)] max-w-[19rem] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-2xl border border-th-line bg-th-surface p-3 shadow-xl dark:bg-th-raised dark:shadow-none lg:hidden"
+              className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 max-h-[calc(100dvh-8rem)] w-[calc(100vw-1.5rem)] max-w-[19rem] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-card border border-th-line bg-th-surface p-3 shadow-xl dark:bg-th-raised dark:shadow-none lg:hidden"
             >
               <div className={cn("grid gap-2", canCreateReservation && canCreateVehicle ? "grid-cols-2" : "grid-cols-1")}>
                 {canCreateReservation && (

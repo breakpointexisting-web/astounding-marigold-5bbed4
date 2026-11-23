@@ -101,42 +101,42 @@ type FleetStatusFilter = string;
 const STATUS_PRESENTATION: Record<string, { label: string; dot: string; badge: string; active: string }> = {
   available: {
     label: "Disponible",
-    dot: "bg-[#10B981]",
-    badge: "border-th-success/30 bg-th-success-soft text-th-success",
-    active: "border-emerald-500 bg-[#10B981] text-white",
+    dot: "bg-success",
+    badge: "border-success-border bg-success-soft text-success",
+    active: "border-success bg-success text-white",
   },
   rented: {
     label: "Loué",
-    dot: "bg-info-strong",
-    badge: "border-th-info/30 bg-th-brand-soft text-th-info",
-    active: "border-blue-500 bg-info-strong text-white",
+    dot: "bg-info",
+    badge: "border-info-border bg-info-soft text-info",
+    active: "border-info bg-info text-white",
   },
   maintenance: {
     label: "En maintenance",
-    dot: "bg-amber-500 dark:bg-amber-400",
-    badge: "border-th-warning/30 bg-th-warning-soft text-th-warning",
-    active: "border-amber-500 bg-amber-500 dark:bg-amber-700 text-white",
+    dot: "bg-warning",
+    badge: "border-warning-border bg-warning-soft text-warning",
+    active: "border-warning bg-warning text-white",
   },
   reserved: {
     label: "Réservé",
-    dot: "bg-sky-500",
-    badge: "border-th-info/30 bg-th-info-soft text-th-info",
-    active: "border-sky-500 bg-sky-500 dark:bg-sky-700 text-white",
+    dot: "bg-neutral-500",
+    badge: "border-border bg-surface-subtle text-text-subtitle",
+    active: "border-line-strong bg-surface-subtle text-text-title",
   },
   out_of_service: {
     label: "Hors service",
-    dot: "bg-red-500",
-    badge: "border-th-danger/30 bg-th-danger-soft text-th-danger",
-    active: "border-red-500 bg-red-500 dark:bg-red-700 text-white",
+    dot: "bg-danger",
+    badge: "border-danger-border bg-danger-soft text-danger",
+    active: "border-danger bg-danger text-white",
   },
 };
 
 function getStatusPresentation(status: string) {
   return STATUS_PRESENTATION[status] ?? {
     label: VEHICLE_STATUS[status as keyof typeof VEHICLE_STATUS]?.label ?? "Statut inconnu",
-    dot: "bg-neutral-400",
+    dot: "bg-text-disabled",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    active: "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-[#57534E] dark:bg-[#44403C] dark:text-white dark:ring-0",
+    active: "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink dark:ring-0",
   };
 }
 
@@ -611,7 +611,7 @@ export function FleetManagementView({
         </div>
       ) : filteredVehicles.length === 0 ? (
         <div className="flex min-h-[320px] flex-col items-center justify-center rounded-xl border border-dashed border-th-line bg-th-surface px-6 py-12 text-center shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-th-hover text-th-muted"><CarFront className="size-7" /></span>
+          <span className="flex size-14 items-center justify-center rounded-card bg-th-hover text-th-muted"><CarFront className="size-7" /></span>
           <h2 className="mt-3 text-sm font-bold text-th-ink">{vehicles.length === 0 ? "Votre flotte est prête à démarrer" : "Aucun véhicule trouvé"}</h2>
           <p className="mt-1 max-w-sm text-sm text-th-muted">{vehicles.length === 0 ? "Ajoutez votre premier véhicule pour commencer à gérer votre parc." : "Essayez une autre recherche ou ajustez les filtres sélectionnés."}</p>
           <Button type="button" onClick={vehicles.length === 0 ? addVehicle : clearFilters} className="mt-5 gap-2 rounded-xl bg-th-brand px-4 text-brand-foreground hover:bg-brand-hover">
@@ -797,18 +797,18 @@ function statusChipActiveClass(key: string) {
   // Règle DS « chips » (clair) : pastille active = chip-active-bg/texte
   // + anneau de marque léger ; la teinte du statut reste portée par le point.
   // Le sombre conserve ses aplats de statut historiques.
-  if (key === "available") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-[#10B981] dark:text-white dark:ring-0";
+  if (key === "available") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-success dark:text-white dark:ring-0";
   if (key === "rented") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-info-strong dark:text-white dark:ring-0";
-  if (key === "maintenance") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-amber-700 dark:text-white dark:ring-0";
+  if (key === "maintenance") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-warning dark:text-white dark:ring-0";
   // Chip « Total » actif : bleu de marque en clair, navy en sombre.
   return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-th-brand dark:bg-th-brand dark:text-white dark:ring-0";
 }
 
 function statusChipDotClass(key: string) {
-  if (key === "available") return "bg-[#10B981] dark:bg-[#34D399]";
+  if (key === "available") return "bg-success dark:bg-success";
   if (key === "rented") return "bg-info-strong";
-  if (key === "maintenance") return "bg-amber-500 dark:bg-amber-400";
-  return "bg-neutral-400";
+  if (key === "maintenance") return "bg-warning dark:bg-warning";
+  return "bg-text-disabled";
 }
 
 function FilterSelect({
@@ -912,10 +912,10 @@ function FleetVehicleCard({
             vehicle={vehicle}
             alt={`${vehicle.brand} ${vehicle.model}`}
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]"
-            fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-th-hover via-th-app to-th-line text-th-muted"><span className="absolute -right-8 -top-10 size-40 rounded-full bg-th-surface/70 blur-2xl" /><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-[10px] font-bold uppercase tracking-[0.2em]">{vehicle.brand}</span></div>}
+            fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-subtle text-text-muted"><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-[10px] font-bold uppercase tracking-[0.2em]">{vehicle.brand}</span></div>}
           />
-          <div className="absolute left-3 top-3"><FleetStatusBadge status={vehicle.status} className="backdrop-blur-md" /></div>
-          <div className="absolute right-3 top-3 rounded-full bg-black/75 px-2.5 py-1 text-[10px] font-semibold text-white shadow-sm dark:shadow-none backdrop-blur-md">{vehicle.category?.name ?? "Sans catégorie"}</div>
+          <div className="absolute left-3 top-3"><FleetStatusBadge status={vehicle.status} className="" /></div>
+          <div className="absolute right-3 top-3 rounded-sm bg-[rgba(17,19,22,0.72)] px-1.5 py-0.5 text-[10px] font-semibold text-white">{vehicle.category?.name ?? "Sans catégorie"}</div>
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
         </div>
         <div className="p-4">
@@ -952,7 +952,7 @@ function FleetVehicleCard({
           </div>
         </div>
       </button>
-      <div className="hidden items-center justify-between border-t border-th-line bg-th-surface/95 px-4 py-2.5 text-xs backdrop-blur transition lg:flex lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
+      <div className="hidden items-center justify-between border-t border-th-line bg-surface-card/95 px-4 py-2.5 text-xs transition lg:flex lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
         <span className="font-medium text-th-muted">Actions rapides</span>
         <div className="flex items-center gap-1">
           <Button type="button" size="sm" variant="ghost" onClick={onClick} className="h-8 gap-1.5 px-2 text-th-ink"><Eye className="size-3.5" /> Détails</Button>
@@ -995,8 +995,8 @@ function FleetMobilePhoto({ vehicle, compact = false }: { vehicle: Vehicle; comp
       alt={`${vehicle.brand} ${vehicle.model}`}
       className="h-full w-full object-cover"
       fallback={
-        <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-th-hover via-th-app to-th-line text-th-muted">
-          <span className="absolute -right-8 -top-10 size-40 rounded-full bg-th-surface/70 blur-2xl" />
+        <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-subtle text-text-muted">
+          
           <CarFront className={cn("relative stroke-[1.2]", compact ? "size-7" : "size-12")} />
           {!compact && <span className="h-eyebrow relative mt-2 font-bold">{vehicle.brand}</span>}
         </div>
@@ -1066,7 +1066,7 @@ function FleetVehicleMobileCard({ vehicle, onClick }: { vehicle: Vehicle; onClic
       <div className="relative aspect-[16/9] overflow-hidden bg-th-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
         <FleetMobilePhoto vehicle={vehicle} />
         <div className="absolute left-3 top-3">
-          <FleetStatusBadge status={vehicle.status} className="backdrop-blur-md" />
+          <FleetStatusBadge status={vehicle.status} className="" />
         </div>
       </div>
       <div className="flex flex-col gap-1 p-3">
@@ -1215,10 +1215,10 @@ function VehicleDetailSheet({
                 vehicle={vehicle}
                 alt={`${vehicle.brand} ${vehicle.model}`}
                 className="h-full w-full object-cover"
-                fallback={<div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-th-hover to-th-line text-th-muted"><CarFront className="size-16 stroke-[1.1]" /><span className="mt-2 text-xs font-semibold">{vehicle.brand} {vehicle.model}</span></div>}
+                fallback={<div className="flex h-full w-full flex-col items-center justify-center bg-surface-subtle text-text-muted"><CarFront className="size-16 stroke-[1.1]" /><span className="mt-2 text-xs font-semibold">{vehicle.brand} {vehicle.model}</span></div>}
               />
             ) : <img src={gallery[photoIndex - 1]} alt={`${vehicle.brand} ${vehicle.model} — photo ${photoIndex + 1}`} className="h-full w-full object-cover" />}
-            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-black/65 to-transparent px-3 pb-3 pt-9 text-white">
+            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-[linear-gradient(to_top,rgba(17,19,22,0.78),transparent)] px-3 pb-3 pt-9 text-white">
               <span className="text-[11px] font-medium">Photo {photoIndex + 1} / {photoCount}</span>
               <div className="flex items-center gap-1.5">
                 <Button type="button" variant="ghost" size="icon" aria-label="Photo précédente" disabled={photoCount < 2} onClick={() => setPhotoIndex((index) => (index - 1 + photoCount) % photoCount)} className="size-7 rounded-full bg-th-surface/15 text-white hover:bg-th-surface/25 disabled:opacity-40"><ChevronLeft className="size-4" /></Button>
@@ -1359,8 +1359,8 @@ function AvailabilityCalendar({
         })}
       </div>
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-th-line pt-3 text-[10px] font-medium text-th-muted">
-        <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-emerald-400" />Disponible</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-blue-400" />Réservation</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-success" />Disponible</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-info" />Réservation</span>
         <span className="inline-flex items-center gap-1.5"><Clock className="size-3 text-th-warning" />Non disponible</span>
       </div>
       <div className="mt-3 rounded-lg bg-th-app px-3 py-2.5 text-[11px] text-th-muted">

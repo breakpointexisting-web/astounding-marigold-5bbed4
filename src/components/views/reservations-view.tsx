@@ -181,21 +181,21 @@ const STATUS_VISUALS: Record<string, {
 }> = {
   pending: {
     label: "En attente",
-    dot: "bg-[#F59E0B] dark:bg-[#FBBF24]",
+    dot: "bg-warning dark:bg-warning",
     badge: "border-th-warning/30 bg-th-warning-soft text-th-warning",
-    solidDark: "dark:border-amber-500 dark:bg-[#F59E0B] dark:text-[#3b2600]",
-    calendar: "border-th-warning/30 bg-th-warning-soft text-th-warning hover:bg-amber-200 dark:hover:bg-th-warning-soft",
-    bar: "bg-[#F59E0B] dark:bg-[#FBBF24]",
+    solidDark: "dark:border-warning dark:bg-warning dark:text-warning",
+    calendar: "border-th-warning/30 bg-th-warning-soft text-th-warning hover:bg-warning-soft dark:hover:bg-th-warning-soft",
+    bar: "bg-warning dark:bg-warning",
     groupText: "text-th-warning",
     groupCount: "bg-th-warning-soft text-th-warning",
   },
   confirmed: {
     label: "Confirmée",
-    dot: "bg-[#10B981] dark:bg-[#34D399]",
+    dot: "bg-success dark:bg-success",
     badge: "border-th-success/30 bg-th-success-soft text-th-success",
-    solidDark: "dark:border-emerald-600 dark:bg-emerald-700 dark:text-white",
-    calendar: "border-th-success/30 bg-th-success-soft text-th-success hover:bg-emerald-200 dark:hover:bg-th-success-soft",
-    bar: "bg-[#10B981] dark:bg-[#34D399]",
+    solidDark: "dark:border-success dark:bg-success dark:text-white",
+    calendar: "border-th-success/30 bg-th-success-soft text-th-success hover:bg-success-soft dark:hover:bg-th-success-soft",
+    bar: "bg-success dark:bg-success",
     groupText: "text-th-success",
     groupCount: "bg-th-success-soft text-th-success",
   },
@@ -203,39 +203,39 @@ const STATUS_VISUALS: Record<string, {
     label: "En cours",
     dot: "bg-info-strong",
     badge: "border-th-info/30 bg-th-brand-soft text-th-info",
-    solidDark: "dark:border-blue-600 dark:bg-blue-600 dark:text-white",
-    calendar: "border-th-info/30 bg-th-brand-soft text-th-info hover:bg-blue-200 dark:hover:bg-th-brand-soft",
+    solidDark: "dark:border-info dark:bg-info dark:text-white",
+    calendar: "border-th-info/30 bg-th-brand-soft text-th-info hover:bg-info-soft dark:hover:bg-th-brand-soft",
     bar: "bg-info-strong",
     groupText: "text-th-info",
     groupCount: "bg-th-brand-soft text-th-info",
   },
   completed: {
     label: "Terminée",
-    dot: "bg-neutral-400",
+    dot: "bg-text-disabled",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    solidDark: "dark:border-[#57534E] dark:bg-[#57534E] dark:text-white",
+    solidDark: "dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
-    bar: "bg-neutral-400",
+    bar: "bg-text-disabled",
     groupText: "text-th-muted",
     groupCount: "bg-th-hover text-th-muted",
   },
   cancelled: {
     label: "Annulée",
-    dot: "bg-neutral-400",
+    dot: "bg-text-disabled",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    solidDark: "dark:border-[#57534E] dark:bg-[#57534E] dark:text-white",
+    solidDark: "dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
-    bar: "bg-neutral-400",
+    bar: "bg-text-disabled",
     groupText: "text-th-muted",
     groupCount: "bg-th-hover text-th-muted",
   },
   no_show: {
     label: "Absent",
-    dot: "bg-rose-500",
+    dot: "bg-danger",
     badge: "border-th-danger/30 bg-th-danger-soft text-th-danger",
-    solid: "border-rose-600 bg-rose-600 text-white",
-    calendar: "border-th-danger/30 bg-th-danger-soft text-th-danger hover:bg-rose-200 dark:hover:bg-th-danger-soft",
-    bar: "bg-rose-500",
+    solid: "border-danger bg-danger text-white",
+    calendar: "border-th-danger/30 bg-th-danger-soft text-th-danger hover:bg-danger-soft dark:hover:bg-th-danger-soft",
+    bar: "bg-danger",
     groupText: "text-th-danger",
     groupCount: "bg-th-danger-soft text-th-danger",
   },
@@ -339,7 +339,7 @@ function StatusFilterChip({
           : "border-th-line bg-th-surface text-th-ink hover:border-th-line-strong hover:bg-th-hover",
       )}
     >
-      <span className={cn("size-2 rounded-full", active ? cn("bg-th-brand/60 dark:bg-th-surface/90", status === "pending" && "dark:bg-[#6b3b00]") : visual.dot, status === "pending" && !active && "animate-pulse")} />
+      <span className={cn("size-2 rounded-full", active ? cn("bg-th-brand/60 dark:bg-th-surface/90", status === "pending" && "dark:bg-th-warning") : visual.dot, status === "pending" && !active && "animate-pulse")} />
       <span>{visual.label}</span>
       <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", active ? "bg-th-brand/15 text-th-chip-active-text dark:bg-black/10 dark:text-white" : "bg-th-hover text-th-ink")}>{count}</span>
     </button>
@@ -505,7 +505,7 @@ function ReservationTable({
                     onOpen(r);
                   }
                 }}
-                className={cn("h-[76px] cursor-pointer border-b border-th-line bg-th-surface outline-none hover:bg-th-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-th-faint", pending && "border-l-4 border-l-[#F59E0B] bg-th-warning-soft hover:bg-th-warning-soft/70")}
+                className={cn("h-[76px] cursor-pointer border-b border-th-line bg-th-surface outline-none hover:bg-th-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-th-faint", pending && "border-l-4 border-l-warning bg-th-warning-soft hover:bg-th-warning-soft/70")}
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
@@ -591,15 +591,15 @@ function MobileReservationCard({
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }} className="relative overflow-hidden rounded-xl">
       {pending && (
         <div className="absolute inset-y-0 right-0 z-0 flex w-28 items-stretch gap-1 p-1">
-          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-rose-600 text-[10px] font-semibold text-white"><X className="size-4" />Refuser</button>
-          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-emerald-600 dark:bg-emerald-700 text-[10px] font-semibold text-white"><Check className="size-4" />OK</button>
+          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger text-[10px] font-semibold text-white"><X className="size-4" />Refuser</button>
+          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-success dark:bg-success text-[10px] font-semibold text-white"><Check className="size-4" />OK</button>
         </div>
       )}
       <Card
         onClick={() => { if (swipeOpen) setSwipeOpen(false); else onOpen(); }}
         onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
         onTouchEnd={(event) => handleSwipeEnd(event.changedTouches[0]?.clientX ?? 0)}
-        className={cn("relative z-10 cursor-pointer rounded-xl border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none transition-transform duration-200", pending && "border-l-4 border-l-[#F59E0B] bg-th-warning-soft", swipeOpen && pending && "-translate-x-28")}
+        className={cn("relative z-10 cursor-pointer rounded-xl border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none transition-transform duration-200", pending && "border-l-4 border-l-warning bg-th-warning-soft", swipeOpen && pending && "-translate-x-28")}
       >
         <CardContent className="p-3.5">
           <div
@@ -676,7 +676,7 @@ function MobileReservationCard({
           {pending && (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-th-warning/30 pt-3">
               <Button type="button" variant="destructive-outline" className="h-11 gap-1.5 rounded-lg" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
-              <Button type="button" className="h-11 gap-1.5 rounded-lg bg-emerald-600 dark:bg-emerald-700 text-white hover:bg-emerald-700" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
+              <Button type="button" className="h-11 gap-1.5 rounded-lg bg-success dark:bg-success text-white hover:bg-success" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
             </div>
           )}
         </CardContent>
@@ -871,7 +871,7 @@ function PlanningWeekView({
 function ReservationEmptyState({ onReset, hasFilters }: { onReset: () => void; hasFilters: boolean }) {
   return (
     <Card className="rounded-xl border-dashed border-th-line bg-th-surface py-12 text-center shadow-sm dark:shadow-none">
-      <div className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-th-hover text-th-muted"><Search className="size-5" /></div>
+      <div className="mx-auto flex size-12 items-center justify-center rounded-card bg-th-hover text-th-muted"><Search className="size-5" /></div>
       <h3 className="mt-4 text-sm font-bold text-th-ink">Aucune réservation trouvée</h3>
       <p className="mx-auto mt-1 max-w-sm text-sm text-th-muted">Modifiez vos filtres ou votre recherche pour afficher les réservations correspondantes.</p>
       {hasFilters && <Button type="button" variant="outline" className="mt-5" onClick={onReset}>Effacer les filtres</Button>}
@@ -1078,10 +1078,10 @@ export function ReservationsView({
         {pendingCount > 0 && (
           <div className="flex items-center justify-between gap-3 rounded-xl border border-th-warning/30 bg-th-warning-soft px-3 py-2.5 text-th-warning shadow-sm dark:shadow-none">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="relative flex size-2.5 shrink-0"><span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-500 opacity-50" /><span className="relative inline-flex size-2.5 rounded-full bg-[#F59E0B]" /></span>
+              <span className="relative flex size-2.5 shrink-0"><span className="absolute inline-flex size-full animate-ping rounded-full bg-warning opacity-50" /><span className="relative inline-flex size-2.5 rounded-full bg-warning" /></span>
               <p className="truncate text-xs font-semibold">{pendingCount} réservation{pendingCount > 1 ? "s" : ""} en attente nécessitent votre attention</p>
             </div>
-            <Button type="button" size="sm" className="h-8 shrink-0 rounded-lg bg-amber-500 px-3 text-xs font-bold text-th-warning hover:bg-amber-400" onClick={() => setStatusFilter("pending")}>Traiter</Button>
+            <Button type="button" size="sm" className="h-8 shrink-0 rounded-lg bg-warning px-3 text-xs font-bold text-th-warning hover:bg-warning" onClick={() => setStatusFilter("pending")}>Traiter</Button>
           </div>
         )}
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtres par statut">
@@ -1297,9 +1297,9 @@ function ReservationStatusTimeline({ status }: { status: string }) {
           const current = index === currentIndex;
           return (
             <div key={step.key} className="relative flex min-w-0 flex-col items-center gap-2 text-center">
-              {index < steps.length - 1 && <span className={cn("absolute left-1/2 top-3 h-0.5 w-full", index < currentIndex ? "bg-emerald-400" : "bg-th-hover")} />}
-              <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-th-surface", done ? "border-emerald-500 bg-emerald-500 dark:bg-emerald-700 text-white" : current ? "border-amber-500 text-th-warning" : "border-th-line/60 text-th-faint")}>
-                {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-amber-500" : "bg-th-hover")} />}
+              {index < steps.length - 1 && <span className={cn("absolute left-1/2 top-3 h-0.5 w-full", index < currentIndex ? "bg-success" : "bg-th-hover")} />}
+              <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-th-surface", done ? "border-success bg-success dark:bg-success text-white" : current ? "border-warning text-th-warning" : "border-th-line/60 text-th-faint")}>
+                {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-warning" : "bg-th-hover")} />}
               </span>
               <span className={cn("max-w-full truncate text-[9px] font-semibold sm:text-[10px]", current ? "text-th-ink" : done ? "text-th-success" : "text-th-muted")}>{step.label}</span>
             </div>
@@ -1411,15 +1411,15 @@ function ReservationDetailDialog({
 
         <div className="space-y-4 px-5 py-5">
           <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-xs dark:shadow-none">
-            <div className="relative h-48 overflow-hidden bg-gradient-to-br from-th-hover to-th-line sm:h-56">
+            <div className="relative h-48 overflow-hidden bg-surface-subtle sm:h-56">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-th-muted" />} />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/5 to-transparent" />
+              <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(17,19,22,0.82),rgba(17,19,22,0)_60%)]" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
                 <div className="min-w-0">
                   <p className="truncate text-xl font-bold tracking-tight">{r.vehicle.brand} {r.vehicle.model}</p>
                   <p className="mt-1 font-mono text-xs tracking-[0.12em] text-white/80">{r.vehicle.plate}</p>
                 </div>
-                <span className="shrink-0 rounded-md border border-white/30 bg-th-surface/15 px-2 py-1 text-xs font-semibold backdrop-blur">{r.vehicle.year}</span>
+                <span className="shrink-0 rounded-sm bg-[rgba(17,19,22,0.6)] px-1.5 py-0.5 text-[10px] font-semibold text-white">{r.vehicle.year}</span>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
@@ -1495,7 +1495,7 @@ function ReservationDetailDialog({
         </Card>
 
         {/* Pricing */}
-        <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
+        <Card className="bg-surface-secondary dark:bg-th-raised">
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Tarif journalier TTC</span>
@@ -1853,15 +1853,15 @@ function ReservationDetailDialog({
         {r.status === "pending" ? (
           <div className="grid grid-cols-[0.8fr_1.5fr] gap-2">
             <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />Annuler</Button>
-            <Button type="button" className="h-11 gap-1.5 bg-emerald-600 dark:bg-emerald-700 font-semibold text-white hover:bg-emerald-700" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
+            <Button type="button" className="h-11 gap-1.5 bg-success dark:bg-success font-semibold text-white hover:bg-success" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>Fermer</Button>
             {r.status === "confirmed" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-blue-600 text-white hover:bg-blue-700" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-info text-white hover:bg-info" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
             ) : r.status === "active" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-emerald-600 dark:bg-emerald-700 text-white hover:bg-emerald-700" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-success dark:bg-success text-white hover:bg-success" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
             ) : (
               <Button type="button" className="h-11 gap-1.5 bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
             )}
@@ -2113,7 +2113,7 @@ function ReservationFormDialog({
 
           {/* Aperçu pricing */}
           {preview && (
-            <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
+            <Card className="bg-surface-secondary dark:bg-th-raised">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                   <AppIcon name="wallet" size="sm" /> Aperçu tarification (calculé)

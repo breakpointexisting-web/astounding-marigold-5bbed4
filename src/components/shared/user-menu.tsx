@@ -162,8 +162,8 @@ export function LogoutButton({
       onClick={signOut}
       disabled={busy}
       className={cn(
-        // Bouton neutre assorti au fond sombre de la barre latérale.
-        "w-full justify-center gap-2 bg-th-surface/10 text-white/85 hover:bg-th-surface/15 hover:text-white",
+        // Bouton neutre de la barre latérale : surface blanche, filet, encre secondaire.
+        "w-full justify-start gap-2 border-transparent bg-transparent text-text-subtitle shadow-none hover:bg-surface-hover hover:text-text-title dark:text-th-muted dark:hover:bg-th-hover dark:hover:text-th-ink",
         className,
       )}
     >
@@ -527,7 +527,7 @@ function ProfileDialog({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Photo */}
-          <div className="flex items-center gap-4 rounded-2xl bg-surface-card p-3">
+          <div className="flex items-center gap-4 rounded-card bg-surface-card p-3">
             <UserAvatar user={previewUser} src={pendingPhoto} size={72} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Photo de profil</p>
@@ -611,7 +611,7 @@ function ProfileDialog({
           </div>
 
           {/* Informations non modifiables */}
-          <div className="grid grid-cols-2 gap-2 rounded-2xl bg-surface-card p-3 text-xs">
+          <div className="grid grid-cols-2 gap-2 rounded-card bg-surface-card p-3 text-xs">
             <div>
               <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Rôle</p>
               <p className="mt-0.5 font-semibold">{perms?.label || roleLabel(user.role)}</p>

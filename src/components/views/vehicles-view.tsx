@@ -505,7 +505,7 @@ function VehicleDetailDialog({
                 contrat, dates et statut portail saisi manuellement. */}
             <TasrihVehicleInfoBlock vehicle={vehicle} />
 
-            <Card className="bg-gradient-primary-soft dark:bg-surface-card-hover">
+            <Card className="bg-surface-secondary dark:bg-th-raised">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="h-eyebrow">Tarification journalière</p>

@@ -9,15 +9,16 @@ export type PillSize = keyof typeof PILL_SIZES;
 
 export interface IconToneTokens { fg: string; bg: string | null; fgDark: string; bgDark: string | null; }
 export const ICON_TONES = {
-  // Couleurs = tokens th-* (clair = valeurs d'origine · sombre = tokens sombres).
-  // En sombre, plus aucun carré clair : fond teinté `brand-soft`, icône `brand-text`.
+  // Une tuile d'icône porte le TON de l'information, jamais une couleur
+  // décorative : neutre = gris, et seuls les quatre états sémantiques
+  // (succès, avertissement, information, erreur) reçoivent une teinte.
   current: { fg: "currentColor", bg: null, fgDark: "currentColor", bgDark: null },
-  neutral: { fg: "var(--th-faint)", bg: null, fgDark: "var(--th-faint)", bgDark: null },
-  brand: { fg: "var(--th-brand-text)", bg: "var(--th-brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
-  success: { fg: "var(--th-brand-text)", bg: "var(--th-brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
-  warning: { fg: "var(--th-brand-text)", bg: "var(--th-brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
-  info: { fg: "var(--th-brand-text)", bg: "var(--th-brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
-  danger: { fg: "var(--th-ink)", bg: "var(--th-hover)", fgDark: "var(--th-ink)", bgDark: "var(--th-hover)" },
+  neutral: { fg: "var(--text-subtitle)", bg: "var(--surface-subtle)", fgDark: "var(--th-muted)", bgDark: "var(--th-raised)" },
+  brand: { fg: "var(--brand-text)", bg: "var(--brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
+  success: { fg: "var(--success-text)", bg: "var(--success-bg)", fgDark: "var(--th-success)", bgDark: "var(--th-success-soft)" },
+  warning: { fg: "var(--warning-text)", bg: "var(--warning-bg)", fgDark: "var(--th-warning)", bgDark: "var(--th-warning-soft)" },
+  info: { fg: "var(--info-text)", bg: "var(--info-bg)", fgDark: "var(--th-info)", bgDark: "var(--th-info-soft)" },
+  danger: { fg: "var(--danger-text)", bg: "var(--danger-bg)", fgDark: "var(--th-danger)", bgDark: "var(--th-danger-soft)" },
 } as const satisfies Record<string, IconToneTokens>;
 export type IconTone = keyof typeof ICON_TONES;
 export const TONE_ALIASES: Record<string, IconTone> = {

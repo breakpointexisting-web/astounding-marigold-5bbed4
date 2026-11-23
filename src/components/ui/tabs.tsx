@@ -28,7 +28,7 @@ function TabsList({
       className={cn(
         // Piste : bg-hover (clair) — aplats, jamais des soulignés.
         // Le sombre conserve sa piste creusée historique.
-        "bg-th-hover dark:bg-surface-field text-muted-foreground inline-flex h-10 w-fit items-center justify-center rounded-xl p-1",
+        "bg-surface-hover dark:bg-th-raised text-text-subtitle inline-flex h-10 w-fit items-center justify-center rounded-control p-1",
         className
       )}
       {...props}
@@ -47,11 +47,11 @@ function TabsTrigger({
         // Onglet actif = pastille blanche bg-surface + encre pleine +
         // font-semibold + ombre légère : TOUJOURS visible sur la piste
         // bg-hover. Le sombre conserve sa pilule surface-sheet historique.
-        "data-[state=active]:bg-th-surface data-[state=active]:text-th-ink data-[state=active]:font-semibold data-[state=active]:shadow-xs",
-        "dark:data-[state=active]:bg-surface-sheet dark:data-[state=active]:text-foreground dark:data-[state=active]:font-medium dark:data-[state=active]:shadow-none",
-        "hover:text-th-ink data-[state=active]:hover:bg-th-hover dark:data-[state=active]:hover:bg-surface-sheet",
-        "focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none",
-        "text-th-muted dark:text-text-subtitle inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-lg px-3 py-1 text-sm font-medium whitespace-nowrap transition-colors duration-150",
+        "data-[state=active]:bg-surface-card data-[state=active]:text-text-title data-[state=active]:font-semibold data-[state=active]:shadow-xs",
+        "dark:data-[state=active]:bg-th-raised dark:data-[state=active]:text-th-ink dark:data-[state=active]:shadow-none",
+        "hover:text-text-title dark:hover:text-th-ink",
+        "focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
+        "text-text-subtitle dark:text-th-muted inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-sm px-3 py-1 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
         "focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className

@@ -514,7 +514,7 @@ function NotificationRow({
       onClick={() => onSelect(n)}
       title={n.dateLabel}
       className={cn(
-        "flex w-full min-w-0 gap-3 rounded-2xl border-l-4 p-4 text-start transition-colors",
+        "flex w-full min-w-0 gap-3 rounded-card border-l-4 p-4 text-start transition-colors",
         unread
           ? "border border-th-line bg-th-surface shadow-sm dark:shadow-none"
           : "border border-th-line bg-transparent text-th-muted",

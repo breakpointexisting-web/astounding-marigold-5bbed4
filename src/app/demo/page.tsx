@@ -10,11 +10,14 @@ import { MaintenanceView } from "@/components/views/maintenance-view";
 import { SinistresView } from "@/components/views/sinistres-view";
 import { TasrihView } from "@/components/views/tasrih-view";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { AppShellSidebar } from "@/components/shared/app-shell";
+import { AppHeaderChromeProvider } from "@/components/shared/app-header";
+import { Button } from "@/components/ui/button";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { NotificationsMenu } from "@/components/shared/notifications-menu";
 import { UserMenu, type MenuUser } from "@/components/shared/user-menu";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "@/lib/sonner-util";
-import { cn } from "@/lib/utils";
 import { buildNotifications, NEW_RESERVATION_WINDOW_DAYS } from "@/lib/notifications";
 import { buildReservationsByStatus } from "@/lib/constants";
 import * as M from "./mock-data";
@@ -496,71 +499,116 @@ if (typeof window !== "undefined") {
 }
 
 const TABS = [
-  { id: "dashboard", label: "Tableau de bord" },
-  { id: "vehicles", label: "Flotte" },
-  { id: "reservations", label: "Réservations" },
-  { id: "clients", label: "Clients" },
-  { id: "invoices", label: "Factures" },
-  { id: "maintenance", label: "Maintenance" },
-  { id: "sinistres", label: "Sinistres" },
-  { id: "tasrih", label: "Déclarations préalables" },
+  { id: "dashboard", label: "Tableau de bord", icon: "dashboard", group: "nav.group.overview" },
+  { id: "vehicles", label: "Flotte", icon: "vehicle", group: "nav.group.overview" },
+  { id: "reservations", label: "Réservations", icon: "reservation", group: "nav.group.operations" },
+  { id: "clients", label: "Clients", icon: "client", group: "nav.group.operations" },
+  { id: "invoices", label: "Factures", icon: "invoice", group: "nav.group.finance" },
+  { id: "maintenance", label: "Maintenance", icon: "maintenance", group: "nav.group.operations" },
+  { id: "sinistres", label: "Sinistres", icon: "claims", group: "nav.group.finance" },
+  { id: "tasrih", label: "Déclarations préalables", icon: "tasrih", group: "nav.group.management" },
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
 
+const DEMO_GROUPS = [
+  { key: "nav.group.overview", label: "Vue d'ensemble" },
+  { key: "nav.group.operations", label: "Opérations" },
+  { key: "nav.group.finance", label: "Finance" },
+  { key: "nav.group.management", label: "Gestion" },
+];
+
 export default function DemoPage() {
   const [tab, setTab] = useState<TabId>("vehicles");
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
   const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
 
+  const activeLabel = TABS.find((t) => t.id === tab)?.label ?? "";
+
   return (
-    <div className="min-h-dvh bg-surface-canvas">
-      {/* En-tête opaque sur le canevas : ni filet, ni flou — la barre colle au fond. */}
-      <header className="sticky top-0 z-30 bg-surface-canvas">
-        {/* La rangée tient à 320 px même avec la police système agrandie :
-            elle défile en interne au lieu d'élargir la page. */}
-        <div className="mx-auto flex h-14 max-w-7xl items-center gap-3 overflow-x-auto px-4 scrollbar-hide max-lg:[&>*]:shrink-0 lg:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-field">
-              <img src="/logo-agence.png" alt="logo" className="h-full w-full object-cover" />
+    <AppHeaderChromeProvider
+      value={{
+        title: activeLabel,
+        onMenu: () => setMobileOpen(true),
+      }}
+    >
+    <div className="app-shell flex h-dvh overflow-hidden bg-surface-canvas">
+      <AppShellSidebar
+        items={TABS.map((t) => ({
+          id: t.id,
+          label: t.label,
+          icon: t.icon as AppIconName,
+          group: t.group,
+          badge: t.id === "maintenance" ? 1 : t.id === "tasrih" ? 0 : 0,
+          alert: t.id === "maintenance",
+        }))}
+        groups={DEMO_GROUPS}
+        activeId={tab}
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onNavigate={(id) => { setTab(id as TabId); setMobileOpen(false); }}
+        onCloseMobile={() => setMobileOpen(false)}
+        onToggleCollapsed={() => setCollapsed((v) => !v)}
+        brand={
+          <>
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-surface-card">
+              <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
             </div>
-            <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-bold">Aperçu de conception</p>
-              <p className="truncate text-[10px] text-muted-foreground">Données de démonstration · hors base de données</p>
+            {!collapsed && (
+              <div className="min-w-0 leading-tight">
+                <p className="truncate text-[13px] font-semibold tracking-tight text-text-title">
+                  AHMED <span className="text-brand">RED</span> CARS
+                </p>
+                <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.07em] text-text-muted">
+                  Aperçu de conception
+                </p>
+              </div>
+            )}
+          </>
+        }
+        preferences={
+          <div className="flex h-10 items-center gap-2 rounded-control px-1 text-text-subtitle">
+            <ThemeToggle className="!text-text-muted" />
+            <span className="text-[13px] font-medium">Thème</span>
+          </div>
+        }
+      />
+
+      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
+        {/* ---- BARRE DU HAUT ---- */}
+        <header className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-border bg-surface-card px-3 lg:h-16 lg:gap-4 lg:px-6">
+          <Button variant="ghost" size="icon" className="h-9 w-9 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Ouvrir le menu">
+            <AppIcon name="menu" size="md" />
+          </Button>
+          <div className="hidden min-w-0 items-center gap-1.5 text-[13px] lg:flex">
+            <span className="truncate font-medium text-text-muted">AHMED RED CARS</span>
+            <AppIcon name="chevron-right" size="sm" className="shrink-0 text-text-disabled" />
+            <span className="truncate font-semibold text-text-title">{activeLabel}</span>
+          </div>
+          <p className="min-w-0 flex-1 truncate text-[15px] font-semibold text-text-title lg:hidden">{activeLabel}</p>
+          <div className="hidden w-[260px] shrink-0 md:block">
+            <div className="flex h-9 items-center gap-2 rounded-control border border-border bg-surface-secondary px-2.5 text-[13px] text-text-muted">
+              <AppIcon name="search" size="sm" />
+              <span className="truncate">Rechercher…</span>
+              <span className="ms-auto rounded-sm border border-border bg-surface-card px-1.5 py-0.5 text-[10px] font-medium text-text-muted">⌘K</span>
             </div>
           </div>
-          <div className="flex flex-1 shrink-0 items-center justify-end gap-2">
-            {/* Centre de notifications — nouvelles réservations en tête */}
+          <div className="flex flex-1 items-center justify-end gap-1.5 lg:flex-none">
             <NotificationsMenu onNavigate={(t) => setTab(t as TabId)} />
-            <ThemeToggle />
-            {/* Menu utilisateur : identité, profil, mot de passe, déconnexion */}
+            <div className="hidden items-center gap-1.5 sm:flex">
+              <ThemeToggle />
+            </div>
             <UserMenu
               user={DEMO_USER}
               onSignedOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })}
-              className="relative z-10 max-md:ms-1 max-md:h-11 max-md:w-11 max-md:justify-center max-md:rounded-xl"
+              className="relative z-10 max-md:ms-1 max-md:h-10 max-md:w-10 max-md:justify-center"
             />
           </div>
-        </div>
-        <div className="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 scrollbar-thin lg:px-6">
-          {TABS.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setTab(t.id)}
-              className={cn(
-                "shrink-0 rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-150",
-                tab === t.id
-                  ? "bg-surface-selected text-brand-text"
-                  : "text-muted-foreground hover:bg-surface-card-hover hover:text-foreground"
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
-      </header>
+        </header>
 
-      {/* Feuille unique : les cartes des vues gagnent un cran de ton au-dessus. */}
-      <main className="mx-auto max-w-7xl px-4 pb-6 lg:px-6 lg:pb-8">
-        <div className="rounded-sheet bg-surface-sheet p-4 lg:p-6">
+        {/* ---- ZONE DE CONTENU ---- */}
+        <main className="min-h-0 flex-1 overflow-auto p-3 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:p-6 lg:pb-6">
           {tab === "dashboard" && <DashboardView onNavigate={(t) => setTab(t as TabId)} />}
           {tab === "vehicles" && <FleetManagementView onCreateReservation={(vehicleId) => { setFleetReservationIntent({ vehicleId, nonce: Date.now() }); setTab("reservations"); }} />}
           {tab === "reservations" && <ReservationsView createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} />}
@@ -569,10 +617,11 @@ export default function DemoPage() {
           {tab === "maintenance" && <MaintenanceView />}
           {tab === "sinistres" && <SinistresView />}
           {tab === "tasrih" && <TasrihView />}
-        </div>
-      </main>
+        </main>
+      </div>
 
       <Toaster />
     </div>
+    </AppHeaderChromeProvider>
   );
 }

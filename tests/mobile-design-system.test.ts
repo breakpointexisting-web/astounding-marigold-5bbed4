@@ -189,10 +189,10 @@ function contrast(foreground: string, background: string | RGB): number {
 
 describe("système mobile Material / Apple — échelle typographique unique", () => {
   it("déclare les cinq pas exacts dans le bloc mobile", () => {
-    // 28/36 · 20/28 · 16/24 · 14/20 · 12/16 — aucune autre taille.
+    // 24/32 · 18/24 · 16/24 · 14/20 · 12/16 — aucune autre taille.
     const steps = [
-      ["--m-title", "1.75rem", "2.25rem"],
-      ["--m-card", "1.25rem", "1.75rem"],
+      ["--m-title", "1.5rem", "2rem"],
+      ["--m-card", "1.125rem", "1.5rem"],
       ["--m-body", "1rem", "1.5rem"],
       ["--m-secondary", "0.875rem", "1.25rem"],
       ["--m-small", "0.75rem", "1rem"],
@@ -205,8 +205,8 @@ describe("système mobile Material / Apple — échelle typographique unique", (
   });
 
   it("branche les rôles du design system sur ces cinq pas", () => {
-    // Titre de page — 28/36, gras.
-    expect(mobileBlock).toMatch(/\.h-title \{[\s\S]*?font-size: var\(--m-title\);[\s\S]*?font-weight: 700;/);
+    // Titre de page — 24/32, semi-gras.
+    expect(mobileBlock).toMatch(/\.h-title,\s*\.h-page \{[\s\S]*?font-size: var\(--m-title\);[\s\S]*?font-weight: 600;/);
     // Titre de carte — 20/28, semi-gras.
     expect(mobileBlock).toMatch(
       /\[data-slot="card-title"\],\s*\.h-data-1 \{[\s\S]*?font-size: var\(--m-card\);[\s\S]*?font-weight: 600;/,
@@ -216,6 +216,8 @@ describe("système mobile Material / Apple — échelle typographique unique", (
     expect(mobileBlock).toMatch(
       /\.h-subtitle,\s*\.h-meta,\s*\.h-amount-sm \{ font-size: var\(--m-secondary\); line-height: var\(--m-secondary-lh\); \}/,
     );
+    // Le pas « titre de page » ne dépasse jamais 24 px sur mobile.
+    expect(mobileBlock).toMatch(/\/\* 24 \/ 32 \*\//);
   });
 
   it("ramène TOUT utilitaire de taille employé dans l'application sur un pas", () => {
