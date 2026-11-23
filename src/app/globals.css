@@ -1,5 +1,8 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+/* Système visuel COCKPIT — tokens ck-* (thème clair/sombre, typographie,
+   primitives). Importé ici pour rester dans le même pipeline Tailwind v4. */
+@import "./cockpit.css";
 
 @custom-variant dark (&:is(.dark *));
 

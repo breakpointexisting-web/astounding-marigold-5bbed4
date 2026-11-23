@@ -1,0 +1,234 @@
+"use client";
+
+/* ============================================================
+   RECHERCHE GLOBALE — ⌘K
+   ------------------------------------------------------------
+   Une palette, trois états : requête vide (accès rapides),
+   résultats, aucun résultat. Navigation clavier complète
+   (↑ ↓ ⏎ Échap), focus piégé, restitution du focus à la fermeture.
+   Aucune dépendance : 120 lignes plutôt qu'un composant opaque.
+   ============================================================ */
+
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { CkIcon, type CkIconName } from "./ck-icon";
+import { PlateBadge } from "./ck-primitives";
+import type { Locale, SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
+
+const KIND_ICON: Record<SearchIndexEntry["kind"], CkIconName> = {
+  vehicle: "fleet",
+  client: "clients",
+  reservation: "bookings",
+  invoice: "invoices",
+};
+
+const KIND_LABEL: Record<SearchIndexEntry["kind"], Record<Locale, string>> = {
+  vehicle: { fr: "Véhicule", ar: "مركبة" },
+  client: { fr: "Client", ar: "عميل" },
+  reservation: { fr: "Réservation", ar: "حجز" },
+  invoice: { fr: "Facture", ar: "فاتورة" },
+};
+
+export function CommandPalette({
+  open,
+  onClose,
+  index,
+  lang,
+  onSelect,
+  placeholder,
+  emptyLabel,
+  quickActions,
+}: {
+  open: boolean;
+  onClose: () => void;
+  index: SearchIndexEntry[];
+  lang: Locale;
+  onSelect: (entry: SearchIndexEntry) => void;
+  placeholder: string;
+  emptyLabel: string;
+  quickActions?: { id: string; label: string; icon: CkIconName; onSelect: () => void }[];
+}) {
+  const [query, setQuery] = React.useState("");
+  const [active, setActive] = React.useState(0);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const dialogRef = React.useRef<HTMLDivElement>(null);
+
+  const results = React.useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return index
+      .filter((entry) =>
+        `${entry.label} ${entry.meta} ${entry.plate ?? ""}`.toLowerCase().includes(q),
+      )
+      .slice(0, 8);
+  }, [index, query]);
+
+  const showQuick = query.trim().length === 0 && (quickActions?.length ?? 0) > 0;
+  const rows = showQuick ? quickActions!.length : results.length;
+
+  React.useEffect(() => {
+    if (open) {
+      setQuery("");
+      setActive(0);
+      const timer = window.setTimeout(() => inputRef.current?.focus(), 30);
+      return () => window.clearTimeout(timer);
+    }
+  }, [open]);
+
+  React.useEffect(() => setActive(0), [query]);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onClose();
+      }
+      if (event.key === "ArrowDown") {
+        event.preventDefault();
+        setActive((prev) => (rows === 0 ? 0 : (prev + 1) % rows));
+      }
+      if (event.key === "ArrowUp") {
+        event.preventDefault();
+        setActive((prev) => (rows === 0 ? 0 : (prev - 1 + rows) % rows));
+      }
+      if (event.key === "Enter") {
+        event.preventDefault();
+        if (showQuick) quickActions![active]?.onSelect();
+        else if (results[active]) onSelect(results[active]);
+        onClose();
+      }
+      if (event.key === "Tab" && dialogRef.current) {
+        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
+          'button, [href], input, [tabindex]:not([tabindex="-1"])',
+        );
+        if (focusables.length === 0) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open, onClose, rows, active, results, showQuick, quickActions, onSelect]);
+
+  if (!open) return null;
+
+  return (
+    <div
+      className="fixed inset-0 z-[70] flex items-start justify-center bg-[var(--ck-scrim)] px-4 pt-[12vh]"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      role="presentation"
+    >
+      <div
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={placeholder}
+        className="w-full max-w-[560px] overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop ck-rise"
+      >
+        <div className="flex items-center gap-2.5 border-b border-ck-line px-3.5">
+          <CkIcon name="search" size={16} className="shrink-0 text-ck-subtle" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder={placeholder}
+            aria-label={placeholder}
+            aria-controls="ck-search-results"
+            aria-activedescendant={rows > 0 ? `ck-search-row-${active}` : undefined}
+            className="h-12 w-full bg-transparent text-ck-body text-ck-ink outline-none placeholder:text-ck-subtle"
+          />
+          <kbd className="shrink-0 rounded-ck-xs border border-ck-line px-1.5 py-0.5 text-[12px] font-medium text-ck-subtle">
+            ESC
+          </kbd>
+        </div>
+
+        <ul id="ck-search-results" role="listbox" className="ck-scroll max-h-[min(52vh,380px)] overflow-y-auto p-1.5">
+          {showQuick
+            ? quickActions!.map((action, index) => (
+                <li key={action.id} role="option" aria-selected={index === active} id={`ck-search-row-${index}`}>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActive(index)}
+                    onClick={() => {
+                      action.onSelect();
+                      onClose();
+                    }}
+                    className={cn(
+                      "flex w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start text-ck-sm",
+                      index === active ? "bg-ck-selected text-ck-ink" : "text-ck-text hover:bg-ck-hover",
+                    )}
+                  >
+                    <CkIcon name={action.icon} size={15} className="text-ck-subtle" />
+                    <span className="flex-1 truncate">{action.label}</span>
+                    <CkIcon name="chevronRight" size={13} className="text-ck-disabled rtl:rotate-180" />
+                  </button>
+                </li>
+              ))
+            : results.map((entry, index) => (
+                <li key={entry.id} role="option" aria-selected={index === active} id={`ck-search-row-${index}`}>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActive(index)}
+                    onClick={() => {
+                      onSelect(entry);
+                      onClose();
+                    }}
+                    className={cn(
+                      "flex w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start",
+                      index === active ? "bg-ck-selected" : "hover:bg-ck-hover",
+                    )}
+                  >
+                    <CkIcon name={KIND_ICON[entry.kind]} size={15} className="shrink-0 text-ck-subtle" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-ck-sm font-medium text-ck-ink">{entry.label}</span>
+                      <span className="block truncate text-[13px] text-ck-subtle">{entry.meta}</span>
+                    </span>
+                    {entry.plate ? <PlateBadge plate={entry.plate} compact /> : null}
+                    <span className="shrink-0 text-[12px] uppercase tracking-wide text-ck-subtle">
+                      {KIND_LABEL[entry.kind][lang]}
+                    </span>
+                  </button>
+                </li>
+              ))}
+
+          {!showQuick && results.length === 0 ? (
+            <li className="px-3 py-8 text-center">
+              <p className="text-ck-sm font-medium text-ck-ink">{emptyLabel}</p>
+              <p className="mt-1 text-ck-meta text-ck-subtle">
+                {lang === "fr"
+                  ? "Essaie une plaque (« 34567 »), un nom ou une référence de facture."
+                  : "جرّب رقم لوحة أو اسمًا أو مرجع فاتورة."}
+              </p>
+            </li>
+          ) : null}
+        </ul>
+
+        <div className="flex items-center justify-between gap-3 border-t border-ck-line bg-ck-sunken/50 px-3.5 py-2 text-[13px] text-ck-subtle">
+          <span className="flex items-center gap-3">
+            <span className="flex items-center gap-1">
+              <kbd className="rounded border border-ck-line bg-ck-surface px-1">↑</kbd>
+              <kbd className="rounded border border-ck-line bg-ck-surface px-1">↓</kbd>
+              {lang === "fr" ? "naviguer" : "تنقّل"}
+            </span>
+            <span className="flex items-center gap-1">
+              <kbd className="rounded border border-ck-line bg-ck-surface px-1">⏎</kbd>
+              {lang === "fr" ? "ouvrir" : "فتح"}
+            </span>
+          </span>
+          <span>{lang === "fr" ? "Recherche dans 4 registres" : "بحث في 4 سجلات"}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

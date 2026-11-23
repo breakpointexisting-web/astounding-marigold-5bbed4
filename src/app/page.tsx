@@ -9,7 +9,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
 import { AppHeaderChromeProvider, AppHeaderMobileBar, HEADER_BAR_CONTROL } from "@/components/shared/app-header";
 import { AppShellSidebar } from "@/components/shared/app-shell";
-import { DashboardView } from "@/components/views/dashboard-view";
+import { CockpitLive } from "@/components/cockpit/cockpit-live";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
 import { MaintenanceView } from "@/components/views/maintenance-view";
@@ -299,6 +299,29 @@ export default function Home() {
 
   const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
 
+  /* ------------------------------------------------------------------
+     TABLEAU DE BORD — NOUVELLE COQUE
+     --------------------------------------------------------------
+     Le tableau de bord utilise la direction « cockpit » : sa propre
+     barre latérale (5 groupes, badges unifiés, repli), sa barre
+     supérieure (⌘K, notifications, thème, langue, profil) et son
+     contenu en trois niveaux de lecture. Les autres modules gardent la
+     coque existante, intacte : on migre écran par écran, sans big bang.
+
+     Ce retour anticipé est placé APRÈS les hooks (aucun hook n'est
+     ajouté ici) et n'en saute aucun : les vues des autres onglets ne
+     sont jamais montées en même temps que le cockpit.
+     ------------------------------------------------------------------ */
+  if (effectiveTab === "dashboard") {
+    return (
+      <CockpitLive
+        onNavigateModule={(tab) => handleNavigate(tab as Tab)}
+        onCreateReservation={canCreateReservation ? openReservationForm : undefined}
+      />
+    );
+  }
+
+
   const renderBottomNavItem = (tab: Tab, labelKey: string, icon: AppIconName) => {
     if (!NAV_ITEMS.some((item) => item.id === tab)) {
       // Garde la place fixe sans afficher une destination interdite au rôle.
@@ -406,7 +429,6 @@ export default function Home() {
 
   const renderTab = (tab: Tab) => (
     <>
-      {tab === "dashboard" && <DashboardView onNavigate={handleNavigate} />}
       {tab === "vehicles" && <FleetManagementView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={createReservationForVehicle} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
       {tab === "reservations" && <ReservationsView initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
       {tab === "tasrih" && <TasrihView />}
@@ -646,14 +668,12 @@ export default function Home() {
             // Aucun padding haut sur les vues migrées : elle reste collée au
             // bord de la zone de défilement, comme avant.
             headerMigrated && "max-lg:pt-0",
-            // Sombre : fond bg-app (th-app) sur le Tableau de bord ; les
-            // autres onglets gardent leur fond sombre d'origine.
-            effectiveTab === "dashboard" ? "dark:bg-th-app" : "dark:bg-surface-canvas",
-            // Fond mobile BLANC (#FFFFFF, `bg-th-app`) pour le Tableau de bord,
-            // la Flotte, la Maintenance, les Clients et les Sinistres ; les autres
-            // onglets et le desktop gardent leur fond d'origine.
-            (effectiveTab === "dashboard" ||
-              effectiveTab === "vehicles" ||
+            // Fond sombre d'origine. (Le Tableau de bord a sa propre coque
+            // « cockpit » et ne passe jamais par cette zone.)
+            "dark:bg-surface-canvas",
+            // Fond mobile BLANC (#FFFFFF, `bg-th-app`) pour la Flotte, la
+            // Maintenance, les Clients et les Sinistres.
+            (effectiveTab === "vehicles" ||
               effectiveTab === "maintenance" ||
               effectiveTab === "clients" ||
               effectiveTab === "sinistres") &&

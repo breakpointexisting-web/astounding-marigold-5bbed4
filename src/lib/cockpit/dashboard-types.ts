@@ -1,0 +1,158 @@
+/* ============================================================
+   TYPES DU TABLEAU DE BORD — contrat de /api/dashboard (v2)
+   ------------------------------------------------------------
+   Aucune valeur n'est calculée ici : ce fichier ne décrit que la
+   FORME des données. Les règles métier (urgences, deltas, périodes,
+   occupation) vivent dans `dashboard-cockpit.ts` et sont testées.
+   ============================================================ */
+
+export type Locale = "fr" | "ar";
+
+/** Tonalité d'un statut. Mapping unique dans tout l'écran. */
+export type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "brand";
+
+/** Gravité d'une action : pilote l'ordre du centre d'action. */
+export type Severity = "critical" | "high" | "medium";
+
+export type ActionKind =
+  | "late_return"
+  | "unpaid"
+  | "maintenance"
+  | "infraction"
+  | "document"
+  | "claim";
+
+export type QuickActionKind = "relaunch" | "close_return" | "plan" | "call" | "open";
+
+/** Texte bilingue. Les noms propres restent une simple chaîne. */
+export type Localized = string | Record<Locale, string>;
+
+/** Une ligne du centre d'action « À traiter maintenant ». */
+export interface ActionItemData {
+  id: string;
+  kind: ActionKind;
+  severity: Severity;
+  /** Titre court : ce qui est en cause (« Renault Clio 5 · 34567-C-8 »). */
+  title: Localized;
+  /** Détail factuel : ce qui est arrivé, en une ligne. */
+  detail: Localized;
+  /** Montant en MAD, si l'élément en porte un. */
+  amount?: number;
+  /** Ancienneté en jours (positif = il y a N jours). */
+  ageDays?: number;
+  /** Libellé de l'action proposée, traduit. */
+  actionLabel: Record<Locale, string>;
+  action: QuickActionKind;
+  /** Cible de navigation après l'action. */
+  target: string;
+}
+
+/** Une ligne de la bande KPI. */
+export interface KpiData {
+  id: "revenue" | "occupancy" | "available" | "unpaid" | "active";
+  label: Record<Locale, string>;
+  /** Valeur brute. `format: "mad"` = montant, `"pct"` = pourcentage, `"count"` = entier. */
+  value: number;
+  format: "mad" | "pct" | "count";
+  /** Delta en points de % (ou % relatif pour les montants). */
+  delta?: number;
+  deltaUnit?: "pct" | "pp";
+  /** Période de comparaison, lisible (« vs même période en octobre »). */
+  compareLabel?: Record<Locale, string>;
+  /** Série de 12 points pour la sparkline (null = pas de tendance). */
+  spark?: number[] | null;
+  /** Sous-ligne : contexte chiffré (« sur 38 véhicules »). */
+  foot?: Record<Locale, string>;
+  tone?: Tone;
+}
+
+/** Segment de répartition de la flotte. */
+export interface FleetSlice {
+  id: "rented" | "reserved" | "available" | "maintenance" | "out";
+  label: Record<Locale, string>;
+  count: number;
+  tone: Tone;
+}
+
+/** Barre du mini-Gantt (planning 7 jours). */
+export interface PlanningRow {
+  id: string;
+  plate: string;
+  vehicle: string;
+  /** Index jour 0-6 du début et de la fin (fin incluse). */
+  start: number;
+  end: number;
+  /** État du véhicule sur la fenêtre. */
+  state: "rented" | "reserved" | "maintenance";
+  client: string;
+  /** Vrai si le retour est dépassé (barre hachurée côté sortie). */
+  late?: boolean;
+}
+
+export interface PlanningDay {
+  /** Clé stable (ISO court). */
+  key: string;
+  short: Record<Locale, string>;
+  /** Jour courant. */
+  today: boolean;
+  /** Week-end (vendredi/samedi au Maroc) — teinte de fond. */
+  off: boolean;
+}
+
+/** Départ ou retour du jour. */
+export interface MovementRow {
+  id: string;
+  kind: "departure" | "return";
+  /** Heure de l'événement, ISO. */
+  at: string;
+  plate: string;
+  vehicle: string;
+  client: string;
+  phone: string;
+  /** Statut affiché (badge). */
+  status: { tone: Tone; label: Record<Locale, string> };
+  /** Écart en jours : négatif = en retard, 0 = aujourd'hui. */
+  offsetDays: number;
+  /** Retard lisible : « +23 j ». */
+  lateLabel?: string;
+  /** Montant restant dû sur le dossier, si applicable. */
+  balance?: number;
+  /** Vrai si le client est en liste noire (rare, donc visible). */
+  flagged?: boolean;
+}
+
+export type SearchIndexEntry = {
+  id: string;
+  kind: "vehicle" | "client" | "reservation" | "invoice";
+  label: string;
+  meta: string;
+  plate?: string;
+};
+
+export interface DashboardSnapshot {
+  /** Identité affichée. */
+  user: { firstName: string; fullName: string; role: Record<Locale, string>; agency: string };
+  /** Instant de référence (ISO) — pilote salutation, date, fenêtres. */
+  now: string;
+  kpis: KpiData[];
+  actions: ActionItemData[];
+  fleet: FleetSlice[];
+  planning: { days: PlanningDay[]; rows: PlanningRow[] };
+  movements: { departures: MovementRow[]; returns: MovementRow[] };
+  /** Annonces non actionnables (info). Toujours ≤ 2. */
+  notices: Array<{ id: string; tone: Tone; message: Record<Locale, string> }>;
+  searchIndex: SearchIndexEntry[];
+  /** Période couverte par les comparaisons KPI. */
+  period: { from: string; to: string; label: Record<Locale, string> };
+}
+
+export interface DemoFlags {
+  /** Force l'état de chargement (squelettes). */
+  loading?: boolean;
+  /** Force l'état d'erreur (panneau réessayer). */
+  error?: boolean;
+  /** Force l'état vide (aucun mouvement, aucun impayé). */
+  empty?: boolean;
+  /** Injecte des données extrêmes (retard 60 j, nom très long, 7 chiffres). */
+  extreme?: boolean;
+}

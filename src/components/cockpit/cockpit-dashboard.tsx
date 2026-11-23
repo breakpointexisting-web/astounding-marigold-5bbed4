@@ -1,0 +1,535 @@
+"use client";
+
+/* ============================================================
+   TABLEAU DE BORD — COMPOSITION
+   ------------------------------------------------------------
+   Ordre de lecture :
+
+   1. EN-TÊTE      salutation + prénom · date · UNE ligne de statut · CTA
+   2. LE POULS     5 KPI — 100 px, chaque valeur avec sa période
+   3. L'ACTION     « À traiter maintenant » (7/12) + flotte & recouvrement (5/12)
+   4. LE JOUR      retours / départs (pleine largeur, deux onglets)
+   5. LA SEMAINE   planning 7 jours, ruban pleine largeur
+
+   POURQUOI LES KPI AVANT L'ACTION
+   L'en-tête dit déjà *combien* de choses sont critiques : le gérant sait
+   s'il doit descendre. Les chiffres tiennent en 100 px de haut et se lisent
+   en 3 secondes ; ils ne volent donc pas la place au travail. Ensuite
+   seulement, le détail actionnable — chaque ligne portant son bouton.
+
+   RÈGLE DE COULEUR
+   Un seul aplat rouge à l'écran : le CTA principal. Les actions critiques
+   sont teintées (fond danger-soft, texte danger), jamais pleines.
+   ============================================================ */
+
+import * as React from "react";
+import { cn } from "@/lib/utils";
+import { CkIcon } from "./ck-icon";
+import {
+  CkButton,
+  EmptyState,
+  ErrorState,
+  LinkAction,
+  SectionHeader,
+  Skeleton,
+} from "./ck-primitives";
+import { ActionItem, DataRow, FleetSplit, KpiCard, PlanningGantt, ScreenHeader } from "./dashboard-components";
+import type {
+  ActionItemData,
+  DashboardSnapshot,
+  Locale,
+  MovementRow,
+  Tone,
+} from "@/lib/cockpit/dashboard-types";
+import {
+  formatMAD,
+  greetingFirst,
+  localized,
+  isAllClear,
+  sortActions,
+  sortMovements,
+  statusLine,
+  todayLabel,
+} from "@/lib/cockpit/dashboard-cockpit";
+
+const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
+
+function statusTone(actions: ActionItemData[]): Tone {
+  if (actions.some((a) => a.severity === "critical")) return "danger";
+  if (actions.some((a) => a.severity === "high")) return "warning";
+  return "success";
+}
+
+export function CockpitDashboard({
+  snapshot,
+  lang,
+  loading,
+  error,
+  onRetry,
+  onNewReservation,
+  onOpenSearch,
+  onNavigate,
+  onAction,
+  onMovementAction,
+  onCall,
+  onRefresh,
+  refreshing,
+}: {
+  snapshot: DashboardSnapshot;
+  lang: Locale;
+  loading?: boolean;
+  error?: boolean;
+  onRetry?: () => void;
+  onNewReservation: () => void;
+  onOpenSearch: () => void;
+  onNavigate: (tab: string) => void;
+  onAction: (item: ActionItemData) => void;
+  onMovementAction: (row: MovementRow) => void;
+  onCall: (row: MovementRow) => void;
+  onRefresh?: () => void;
+  refreshing?: boolean;
+}) {
+  const [movementTab, setMovementTab] = React.useState<"returns" | "departures">("returns");
+  const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
+
+  const actions = React.useMemo(() => sortActions(snapshot.actions), [snapshot.actions]);
+  const returns = React.useMemo(
+    () => sortMovements(snapshot.movements.returns.filter((row) => row.offsetDays <= 0)),
+    [snapshot.movements.returns],
+  );
+  const departures = React.useMemo(
+    () => sortMovements(snapshot.movements.departures),
+    [snapshot.movements.departures],
+  );
+
+  const tone = statusTone(actions);
+  const status = statusLine({ actions, movements: snapshot.movements }, lang);
+  const criticalCount = actions.filter((a) => a.severity === "critical").length;
+  const totalVehicles = snapshot.fleet.reduce((sum, slice) => sum + slice.count, 0);
+  const unpaid = snapshot.kpis.find((k) => k.id === "unpaid")?.value ?? 0;
+  const unpaidRows = actions.filter((a) => a.kind === "unpaid");
+  const unpaidShown = unpaidRows.reduce((sum, a) => sum + (a.amount ?? 0), 0);
+
+  const header = (
+    <ScreenHeader
+      greeting={greetingFirst(snapshot.user.firstName, now, lang)}
+      date={`${todayLabel(now, lang)} · ${snapshot.user.agency}`}
+      status={status}
+      statusTone={tone}
+      onOpenSearch={onOpenSearch}
+      onNewReservation={onNewReservation}
+      ctaLabel={lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
+      searchLabel={lang === "fr" ? "Rechercher" : "بحث"}
+    />
+  );
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        {header}
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <KpiCard
+              key={index}
+              lang={lang}
+              loading
+              kpi={{ id: "revenue", label: { fr: "", ar: "" }, value: 0, format: "mad" }}
+            />
+          ))}
+        </div>
+        <div className="grid gap-3 lg:grid-cols-12">
+          <div className="ck-card space-y-3 p-4 lg:col-span-7">
+            <Skeleton className="h-3 w-44" />
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div key={index} className="flex items-center gap-3 py-1.5">
+                <Skeleton className="size-7 rounded-ck-sm" />
+                <div className="flex-1 space-y-1.5">
+                  <Skeleton className="h-3 w-2/3" />
+                  <Skeleton className="h-2.5 w-5/6" />
+                </div>
+                <Skeleton className="h-7 w-24 rounded-ck-md" />
+              </div>
+            ))}
+          </div>
+          <div className="ck-card space-y-3 p-4 lg:col-span-5">
+            <Skeleton className="h-3 w-40" />
+            <Skeleton className="h-2.5 w-full rounded-full" />
+            {Array.from({ length: 4 }).map((_, index) => (
+              <Skeleton key={index} className="h-4 w-full" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-4">
+        {header}
+        <ErrorState
+          title={lang === "fr" ? "Le tableau de bord n’a pas pu se charger" : "تعذّر تحميل لوحة التحكم"}
+          hint={
+            lang === "fr"
+              ? "Les données n’ont pas été reçues. Aucune saisie n’est perdue : réessaie, ou ouvre directement Réservations."
+              : "لم تصل البيانات. لم يُفقد أي شيء."
+          }
+          onRetry={onRetry}
+          retryLabel={lang === "fr" ? "Réessayer" : "إعادة المحاولة"}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4 lg:space-y-4">
+      {header}
+
+      {/* ─────────── 2. LE POULS ─────────── */}
+      <section aria-labelledby="ck-kpi-title">
+        <div className="mb-2 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h2 id="ck-kpi-title" className="ck-h2">
+              {lang === "fr" ? "Activité du mois" : "نشاط الشهر"}
+            </h2>
+            {/* Deux lignes sur mobile, une seule au bureau : la période de
+                comparaison est une information, pas une décoration — elle
+                ne doit jamais finir en « comparé à la mê… ». */}
+            <p className="mt-0.5 text-[13px] leading-5 text-ck-subtle">
+              <span className="lg:whitespace-nowrap">
+                {lang === "fr"
+                  ? `1er – ${now.getDate()} ${now.toLocaleDateString("fr-FR", { month: "long" })}`
+                  : `من 1 إلى ${now.getDate()}`}
+              </span>
+              <span className="hidden lg:inline"> · </span>
+              <span className="block lg:inline">
+                {lang === "fr" ? "comparé à la même période du mois précédent" : "مقارنة بنفس فترة الشهر الماضي"}
+              </span>
+            </p>
+          </div>
+          <LinkAction onClick={() => onNavigate("invoices")}>
+            {lang === "fr" ? "Rapports" : "التقارير"}
+          </LinkAction>
+        </div>
+        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
+          {snapshot.kpis.map((kpi) => (
+            <KpiCard key={kpi.id} kpi={kpi} lang={lang} />
+          ))}
+        </div>
+      </section>
+
+      {/* ─────────── 3. L'ACTION ─────────── */}
+      <div className="grid items-start gap-3 lg:grid-cols-12">
+        <section aria-labelledby="ck-actions-title" className="ck-card flex flex-col overflow-hidden lg:col-span-7">
+          <div className="flex items-start justify-between gap-3 border-b border-ck-line px-4 py-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <span
+                  className="flex size-5 items-center justify-center rounded-ck-xs bg-ck-danger-soft text-ck-danger"
+                  aria-hidden="true"
+                >
+                  <CkIcon name="attention" size={12} />
+                </span>
+                <h2 id="ck-actions-title" className="ck-h2">
+                  {lang === "fr" ? "À traiter maintenant" : "للمعالجة الآن"}
+                </h2>
+                {criticalCount > 0 ? (
+                  <span className="ck-num inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-ck-xs bg-ck-danger-solid px-1 text-[13px] font-semibold leading-none text-ck-on-danger">
+                    {criticalCount}
+                  </span>
+                ) : null}
+              </div>
+              <p className="mt-1 text-[13px] text-ck-subtle">
+                {lang === "fr"
+                  ? `${actions.length} dossiers · triés par gravité, le plus ancien d’abord`
+                  : `${actions.length} ملفًا · مرتبة حسب الخطورة`}
+              </p>
+            </div>
+            {onRefresh ? (
+              <button
+                type="button"
+                onClick={onRefresh}
+                aria-label={lang === "fr" ? "Rafraîchir" : "تحديث"}
+                className="flex size-8 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-hover hover:text-ck-ink"
+              >
+                <CkIcon name="refresh" size={14} className={cn(refreshing && "animate-spin")} />
+              </button>
+            ) : null}
+          </div>
+
+          {isAllClear({ actions }) ? (
+            <div className="p-4">
+              <EmptyState
+                icon="success"
+                title={lang === "fr" ? "Tout est traité" : "تمت معالجة كل شيء"}
+                hint={
+                  lang === "fr"
+                    ? "Aucun retard, aucun impayé critique, aucune échéance dans les 7 jours. Le comptoir peut respirer."
+                    : "لا تأخير، لا غير مؤدى حرج، لا استحقاق في الأيام السبعة القادمة."
+                }
+              />
+            </div>
+          ) : (
+            <>
+              <ul>
+                {actions.slice(0, 6).map((item, index) => (
+                  <ActionItem
+                    key={item.id}
+                    item={item}
+                    lang={lang}
+                    onAction={onAction}
+                    onOpen={() => onNavigate(item.target)}
+                    last={index === Math.min(actions.length, 6) - 1}
+                  />
+                ))}
+              </ul>
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/40 px-4 py-2.5">
+                <span className="text-[13px] text-ck-subtle">
+                  {actions.length > 6
+                    ? lang === "fr"
+                      ? `${actions.length - 6} de plus, moins urgents`
+                      : `${actions.length - 6} إضافية أقل إلحاحًا`
+                    : lang === "fr"
+                      ? "Chaque ligne porte son action — rien n’est caché derrière un menu."
+                      : "كل سطر يحمل إجراءه."}
+                </span>
+                <LinkAction onClick={() => onNavigate("reservations")}>
+                  {lang === "fr" ? "Tout voir" : "عرض الكل"}
+                </LinkAction>
+              </div>
+            </>
+          )}
+        </section>
+
+        <div className="flex flex-col gap-3 lg:col-span-5">
+          <FleetSplit
+            slices={snapshot.fleet}
+            total={totalVehicles}
+            lang={lang}
+            onOpen={() => onNavigate("vehicles")}
+          />
+
+          <div className="ck-card p-4">
+            <SectionHeader
+              title={lang === "fr" ? "Recouvrement" : "التحصيل"}
+              hint={lang === "fr" ? "Plus ancien impayé : 19 jours" : "أقدم غير مؤدى: 19 يومًا"}
+              action={
+                <LinkAction onClick={() => onNavigate("invoices")}>
+                  {lang === "fr" ? "Factures" : "الفواتير"}
+                </LinkAction>
+              }
+            />
+            <ul className="mt-2 divide-y divide-ck-line/70">
+              {unpaidRows.slice(0, 2).map((action) => (
+                <li key={action.id} className="flex items-center justify-between gap-3 py-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-ck-meta font-medium text-ck-ink">{localized(action.title, lang)}</p>
+                    <p className="text-[13px] text-ck-danger">
+                      <span className="ck-num" dir="ltr">{action.ageDays}</span>{" "}
+                      {lang === "fr" ? "jours de retard" : "يومًا متأخر"}
+                    </p>
+                  </div>
+                  <span className="ck-num shrink-0 text-ck-meta font-medium text-ck-ink" dir="ltr">
+                    {formatMAD(action.amount ?? 0)}
+                  </span>
+                </li>
+              ))}
+              <li className="flex items-center justify-between gap-3 py-2">
+                <span className="text-[13px] text-ck-subtle">
+                  {lang === "fr" ? "Autres dossiers impayés" : "ملفات أخرى غير مؤداة"}
+                </span>
+                <span className="ck-num text-ck-meta font-medium text-ck-muted" dir="ltr">
+                  {formatMAD(Math.max(0, unpaid - unpaidShown))}
+                </span>
+              </li>
+            </ul>
+            <div className="mt-1 flex items-center justify-between border-t border-ck-line pt-2">
+              <span className="text-[13px] text-ck-subtle">
+                {lang === "fr" ? "dont TVA collectée (20 %)" : "منها الضريبة (20٪)"}
+              </span>
+              <span className="ck-num text-ck-meta font-medium text-ck-text" dir="ltr">
+                {formatMAD(Math.round((unpaid * 20) / 120))}
+              </span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      {/* ─────────── 4. LE JOUR ─────────── */}
+      <section aria-labelledby="ck-movements-title" className="ck-card overflow-hidden">
+        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-ck-line px-4 pb-0 pt-3">
+          <div className="min-w-0">
+            <h2 id="ck-movements-title" className="ck-h2">
+              {lang === "fr" ? "Le jour même" : "اليوم"}
+            </h2>
+            <p className="mb-2.5 mt-0.5 text-[13px] text-ck-subtle">
+              {lang === "fr"
+                ? "Retours et départs triés par urgence · action sans quitter l’écran"
+                : "العودات والمغادرات مرتبة حسب الإلحاح"}
+            </p>
+          </div>
+          <div
+            role="tablist"
+            aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
+            className="mb-2 flex items-center gap-0.5 rounded-ck-md bg-ck-sunken p-0.5"
+          >
+            <TabButton
+              active={movementTab === "returns"}
+              onClick={() => setMovementTab("returns")}
+              label={lang === "fr" ? "Retours" : "العودات"}
+              count={returns.length}
+              alert={returns.some((row) => row.offsetDays < 0)}
+            />
+            <TabButton
+              active={movementTab === "departures"}
+              onClick={() => setMovementTab("departures")}
+              label={lang === "fr" ? "Départs" : "المغادرات"}
+              count={departures.length}
+            />
+          </div>
+        </div>
+
+        {movementTab === "returns" ? (
+          returns.length === 0 ? (
+            <div className="p-4">
+              <EmptyState
+                compact
+                icon="calendar"
+                title={lang === "fr" ? "Aucun retour aujourd’hui" : "لا عودة اليوم"}
+                hint={
+                  lang === "fr"
+                    ? "Les retours de la semaine apparaissent dans le planning ci-dessous."
+                    : "تظهر عودات الأسبوع في التخطيط أدناه."
+                }
+              />
+            </div>
+          ) : (
+            <ul>
+              {returns.map((row) => (
+                <DataRow key={row.id} row={row} lang={lang} onAction={onMovementAction} onCall={onCall} />
+              ))}
+            </ul>
+          )
+        ) : departures.length === 0 ? (
+          <div className="p-4">
+            <EmptyState
+              compact
+              icon="calendar"
+              title={lang === "fr" ? "Aucun départ aujourd’hui" : "لا مغادرة اليوم"}
+              hint={
+                lang === "fr"
+                  ? "Crée une réservation pour remplir le planning de la journée."
+                  : "أنشئ حجزًا لتعبئة تخطيط اليوم."
+              }
+              action={
+                <CkButton size="sm" icon="add" onClick={onNewReservation}>
+                  {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
+                </CkButton>
+              }
+            />
+          </div>
+        ) : (
+          <ul>
+            {departures.map((row) => (
+              <DataRow key={row.id} row={row} lang={lang} onAction={onMovementAction} onCall={onCall} />
+            ))}
+          </ul>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line px-4 py-2">
+          {/* Légende des montants : une fois, sous l'onglet qui les porte.
+              Pluriel marocain correct : jamais « retard(s) ». */}
+          <span className="text-[13px] text-ck-subtle">
+            {(() => {
+              const late = returns.filter((row) => row.offsetDays < 0).length;
+              if (lang === "ar") return `${late} تأخير · المبالغ = المتبقي للأداء`;
+              return late > 1
+                ? `${late} retards · montants = restes à payer`
+                : `${late} retard · montants = restes à payer`;
+            })()}
+          </span>
+          <LinkAction onClick={() => onNavigate("reservations")}>
+            {lang === "fr" ? "Toutes les réservations" : "كل الحجوزات"}
+          </LinkAction>
+        </div>
+      </section>
+
+      {/* ─────────── 5. LA SEMAINE ─────────── */}
+      <PlanningGantt
+        days={snapshot.planning.days}
+        rows={snapshot.planning.rows}
+        lang={lang}
+        onOpen={() => onNavigate("calendar")}
+        full
+      />
+
+      {/* ─────────── 6. POUR INFORMATION ───────────
+          Les informations non actionnables vivent ICI, en fin de page :
+          elles ne doivent jamais occuper la zone d'attention. */}
+      <section
+        aria-label={lang === "fr" ? "Pour information" : "للعلم"}
+        className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-ck-lg border border-ck-line bg-ck-surface/60 px-4 py-2.5"
+      >
+        <span className="ck-micro shrink-0">{lang === "fr" ? "Pour information" : "للعلم"}</span>
+        {snapshot.notices.slice(0, 2).map((notice) => (
+          <span key={notice.id} className="flex min-w-0 items-center gap-1.5 text-[13px] text-ck-muted">
+            <span
+              className={cn(
+                "size-1.5 shrink-0 rounded-full",
+                notice.tone === "info" ? "bg-ck-info" : notice.tone === "warning" ? "bg-ck-warning" : "bg-ck-subtle",
+              )}
+              aria-hidden="true"
+            />
+            <span className="truncate">{tr(notice.message, lang)}</span>
+          </span>
+        ))}
+        <LinkAction className="ms-auto" onClick={() => onNavigate("settings")}>
+          {lang === "fr" ? "Réglages" : "الإعدادات"}
+        </LinkAction>
+      </section>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+function TabButton({
+  active,
+  onClick,
+  label,
+  count,
+  alert,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  count: number;
+  alert?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="tab"
+      aria-selected={active}
+      onClick={onClick}
+      className={cn(
+        "ck-tap inline-flex h-8 items-center gap-1.5 rounded-ck-sm px-2.5 text-ck-meta font-medium transition-colors",
+        active ? "bg-ck-surface text-ck-ink shadow-ck-1" : "text-ck-muted hover:text-ck-ink",
+      )}
+    >
+      {label}
+      <span
+        className={cn(
+          "ck-num rounded-ck-xs px-1 text-[12px] leading-4",
+          alert
+            ? "bg-ck-danger-soft font-semibold text-ck-danger"
+            : active
+              ? "bg-ck-sunken text-ck-text"
+              : "text-ck-subtle",
+        )}
+      >
+        {count}
+      </span>
+    </button>
+  );
+}
