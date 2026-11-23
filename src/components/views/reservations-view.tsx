@@ -183,7 +183,7 @@ const STATUS_VISUALS: Record<string, {
     label: "En attente",
     dot: "bg-warning dark:bg-warning",
     badge: "border-th-warning/30 bg-th-warning-soft text-th-warning",
-    solidDark: "dark:border-warning dark:bg-warning dark:text-warning",
+    solidDark: "dark:border-th-warning-soft dark:bg-th-warning-soft dark:text-th-warning",
     calendar: "border-th-warning/30 bg-th-warning-soft text-th-warning hover:bg-warning-soft dark:hover:bg-th-warning-soft",
     bar: "bg-warning dark:bg-warning",
     groupText: "text-th-warning",
@@ -193,7 +193,7 @@ const STATUS_VISUALS: Record<string, {
     label: "Confirmée",
     dot: "bg-success dark:bg-success",
     badge: "border-th-success/30 bg-th-success-soft text-th-success",
-    solidDark: "dark:border-success dark:bg-success dark:text-white",
+    solidDark: "dark:border-th-success-soft dark:bg-th-success-soft dark:text-th-success",
     calendar: "border-th-success/30 bg-th-success-soft text-th-success hover:bg-success-soft dark:hover:bg-th-success-soft",
     bar: "bg-success dark:bg-success",
     groupText: "text-th-success",
@@ -203,7 +203,7 @@ const STATUS_VISUALS: Record<string, {
     label: "En cours",
     dot: "bg-info-strong",
     badge: "border-th-info/30 bg-th-brand-soft text-th-info",
-    solidDark: "dark:border-info dark:bg-info dark:text-white",
+    solidDark: "dark:border-th-info-soft dark:bg-th-info-soft dark:text-th-info",
     calendar: "border-th-info/30 bg-th-brand-soft text-th-info hover:bg-info-soft dark:hover:bg-th-brand-soft",
     bar: "bg-info-strong",
     groupText: "text-th-info",
@@ -217,7 +217,7 @@ const STATUS_VISUALS: Record<string, {
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
     bar: "bg-text-disabled",
     groupText: "text-th-muted",
-    groupCount: "bg-th-hover text-th-muted",
+    groupCount: "border border-border bg-surface-subtle text-text-subtitle",
   },
   cancelled: {
     label: "Annulée",
@@ -227,7 +227,7 @@ const STATUS_VISUALS: Record<string, {
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
     bar: "bg-text-disabled",
     groupText: "text-th-muted",
-    groupCount: "bg-th-hover text-th-muted",
+    groupCount: "border border-border bg-surface-subtle text-text-subtitle",
   },
   no_show: {
     label: "Absent",
@@ -591,8 +591,8 @@ function MobileReservationCard({
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }} className="relative overflow-hidden rounded-xl">
       {pending && (
         <div className="absolute inset-y-0 right-0 z-0 flex w-28 items-stretch gap-1 p-1">
-          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger text-[10px] font-semibold text-white"><X className="size-4" />Refuser</button>
-          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-success dark:bg-success text-[10px] font-semibold text-white"><Check className="size-4" />OK</button>
+          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger text-[10px] font-semibold text-white dark:bg-th-danger-soft dark:text-th-danger"><X className="size-4" />Refuser</button>
+          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-success text-[10px] font-semibold text-white dark:bg-th-success-soft dark:text-th-success"><Check className="size-4" />OK</button>
         </div>
       )}
       <Card
@@ -676,7 +676,7 @@ function MobileReservationCard({
           {pending && (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-th-warning/30 pt-3">
               <Button type="button" variant="destructive-outline" className="h-11 gap-1.5 rounded-lg" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
-              <Button type="button" className="h-11 gap-1.5 rounded-lg bg-success dark:bg-success text-white hover:bg-success" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
+              <Button type="button" className="h-11 gap-1.5 rounded-lg bg-success text-white hover:bg-success dark:bg-th-success-soft dark:text-th-success dark:hover:bg-th-success-soft" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
             </div>
           )}
         </CardContent>
@@ -1081,7 +1081,7 @@ export function ReservationsView({
               <span className="relative flex size-2.5 shrink-0"><span className="absolute inline-flex size-full animate-ping rounded-full bg-warning opacity-50" /><span className="relative inline-flex size-2.5 rounded-full bg-warning" /></span>
               <p className="truncate text-xs font-semibold">{pendingCount} réservation{pendingCount > 1 ? "s" : ""} en attente nécessitent votre attention</p>
             </div>
-            <Button type="button" size="sm" className="h-8 shrink-0 rounded-lg bg-warning px-3 text-xs font-bold text-th-warning hover:bg-warning" onClick={() => setStatusFilter("pending")}>Traiter</Button>
+            <Button type="button" size="sm" className="h-8 shrink-0 rounded-lg bg-warning px-3 text-xs font-bold text-white hover:bg-warning dark:bg-th-warning-soft dark:text-th-warning" onClick={() => setStatusFilter("pending")}>Traiter</Button>
           </div>
         )}
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtres par statut">
@@ -1139,7 +1139,7 @@ export function ReservationsView({
 
       <div className="grid grid-cols-5 gap-1 rounded-xl bg-th-hover p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
         {SEGMENTS.map((segment) => (
-          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(segment.key)} className={cn("min-h-10 rounded-lg px-0.5 text-[10px] font-semibold transition-colors sm:text-xs", statusFilter === segment.key ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none" : "text-th-muted hover:text-th-ink")}>{segment.label}</button>
+          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(segment.key)} className={cn("min-h-10 rounded-lg px-0.5 text-[10px] font-semibold transition-colors sm:text-xs", statusFilter === segment.key ? "bg-surface-card text-text-title shadow-hairline dark:bg-th-raised dark:text-th-ink" : "text-text-subtitle hover:text-text-title dark:text-th-muted")}>{segment.label}</button>
         ))}
       </div>
 
@@ -1853,7 +1853,7 @@ function ReservationDetailDialog({
         {r.status === "pending" ? (
           <div className="grid grid-cols-[0.8fr_1.5fr] gap-2">
             <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />Annuler</Button>
-            <Button type="button" className="h-11 gap-1.5 bg-success dark:bg-success font-semibold text-white hover:bg-success" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
+            <Button type="button" className="h-11 gap-1.5 bg-success font-semibold text-white hover:bg-success dark:bg-th-success-soft dark:text-th-success dark:hover:bg-th-success-soft" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2">
@@ -1861,7 +1861,7 @@ function ReservationDetailDialog({
             {r.status === "confirmed" ? (
               <Button type="button" className="h-11 gap-1.5 bg-info text-white hover:bg-info" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
             ) : r.status === "active" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-success dark:bg-success text-white hover:bg-success" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-success text-white hover:bg-success dark:bg-th-success-soft dark:text-th-success dark:hover:bg-th-success-soft" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
             ) : (
               <Button type="button" className="h-11 gap-1.5 bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
             )}

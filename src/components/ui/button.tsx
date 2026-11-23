@@ -12,20 +12,25 @@ const buttonVariants = cva(
     variants: {
       variant: {
         // ACTION PRINCIPALE — aplat rouge AHMED, texte blanc (5,03:1).
+        // Le rouge de marque est CLAIR en sombre : blanc sur #FF8A93 = 2,26:1.
+        // L'aplat y devient donc un rouge soutenu, avec le texte blanc.
         default:
-          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active",
+          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active dark:bg-th-brand dark:hover:bg-[color-mix(in_srgb,var(--th-brand)_86%,#fff)]",
         // Alias explicite de l'action principale.
         brand:
-          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active",
+          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active dark:bg-th-brand dark:hover:bg-[color-mix(in_srgb,var(--th-brand)_86%,#fff)]",
         // CTA historique — même aplat de marque, sans effet d'échelle.
         cta:
-          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active",
+          "bg-brand text-white shadow-hairline hover:bg-brand-hover active:bg-brand-solid-active dark:bg-th-brand dark:hover:bg-[color-mix(in_srgb,var(--th-brand)_86%,#fff)]",
         // Action neutre forte — graphite (états des lieux, signatures).
         ink:
-          "bg-ink text-white hover:bg-ink-muted active:bg-ink",
+          "bg-ink text-white hover:bg-ink-muted active:bg-ink dark:bg-th-ink dark:text-th-app dark:hover:bg-th-muted",
         // Destruction assumée — réservée aux confirmations définitives.
+        // En sombre, `--danger` est une teinte claire (lisible SUR le
+        // graphite) : le texte blanc y tombe à 1,9:1. On inverse donc la
+        // paire — aplat sombre, texte danger clair.
         destructive:
-          "bg-danger text-danger-foreground hover:bg-[color-mix(in_srgb,var(--danger)_88%,#000)]",
+          "bg-danger text-danger-foreground hover:bg-[color-mix(in_srgb,var(--danger)_88%,#000)] dark:bg-danger-soft dark:text-th-danger dark:hover:bg-[color-mix(in_srgb,var(--th-danger-soft)_80%,#fff)]",
         "destructive-outline":
           "border border-danger-border bg-danger-soft text-danger hover:bg-danger-soft/70",
         // ACTION SECONDAIRE — surface blanche, filet fort, encre pleine.

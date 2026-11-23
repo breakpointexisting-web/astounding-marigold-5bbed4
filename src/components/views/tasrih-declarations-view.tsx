@@ -216,7 +216,7 @@ function MobileAttentionGroup({
                   </button>
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <span className="rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide text-th-muted">
+                  <span className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide text-text-subtitle">
                     {plateLabel(item.vehicle)}
                   </span>
                   <span className="text-xs text-th-faint">{item.reference}</span>
@@ -263,7 +263,7 @@ function MobileAttentionPanel({
         <h3 id="tasrih-attention-title" className="flex min-w-0 items-center gap-2 py-3 text-sm font-semibold text-th-ink">
           <AppIcon name="warning" tone="warning" size="sm" />
           <span className="truncate">{ar ? "يتطلب انتباهكم" : "Nécessite votre attention"}</span>
-          <span className="rounded-full bg-th-hover px-2 py-0.5 text-xs font-semibold tabular-nums text-th-muted">
+          <span className="rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tabular-nums text-text-subtitle">
             {count}
           </span>
         </h3>
@@ -686,7 +686,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
                       </span>
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide text-th-muted">
+                      <span className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide text-text-subtitle">
                         {plateLabel(d.vehicle)}
                       </span>
                       <span className="text-xs text-th-faint">{d.reservation?.reference || "—"}</span>

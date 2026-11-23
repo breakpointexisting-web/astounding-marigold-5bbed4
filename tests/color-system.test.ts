@@ -119,20 +119,20 @@ describe("système de couleurs sémantique", () => {
     expect(globalStyles).toContain("--neutral-100: #F9FAFB");
     expect(globalStyles).toContain("--neutral-200: #F6F7F9");
     expect(globalStyles).toContain("--neutral-300: #EFF1F4");
-    expect(globalStyles).toContain("--neutral-400: #E6E8EC");
-    expect(globalStyles).toContain("--neutral-500: #D5D9E0");
-    expect(globalStyles).toContain("--neutral-600: #858C98");
-    expect(globalStyles).toContain("--neutral-700: #667085");
-    expect(globalStyles).toContain("--neutral-800: #3F4650");
-    expect(globalStyles).toContain("--neutral-900: #17191C");
+    expect(globalStyles).toContain("--neutral-400: #E4E7EC");
+    expect(globalStyles).toContain("--neutral-500: #D0D5DD");
+    expect(globalStyles).toContain("--neutral-600: #667085");
+    expect(globalStyles).toContain("--neutral-700: #475467");
+    expect(globalStyles).toContain("--neutral-800: #344054");
+    expect(globalStyles).toContain("--neutral-900: #101828");
     // Surfaces, filets et élévation discrète (clair uniquement).
     expect(globalStyles).toContain("--surface-canvas:   #F6F7F9");
     expect(globalStyles).toContain("--surface-card:     #FFFFFF");
     expect(globalStyles).toContain("--surface-subtle:   #F1F3F5");
-    expect(globalStyles).toContain("--border:        #E6E8EC");
-    expect(globalStyles).toContain("--line-strong:   #D5D9E0");
-    expect(globalStyles).toContain("--th-line: #E6E8EC");
-    expect(globalStyles).toContain("--th-line-strong: #D5D9E0");
+    expect(globalStyles).toContain("--border:        #E4E7EC");
+    expect(globalStyles).toContain("--line-strong:   #D0D5DD");
+    expect(globalStyles).toContain("--th-line: #E4E7EC");
+    expect(globalStyles).toContain("--th-line-strong: #D0D5DD");
     expect(globalStyles).toContain("0 1px 2px 0 rgba(23, 25, 28, 0.04)");
     // Plus aucune valeur des anciennes palettes (froide bleutée, chaude
     // stone, ni le bleu de marque historique) dans les valeurs CSS — les
@@ -143,10 +143,10 @@ describe("système de couleurs sémantique", () => {
     );
     // Typographie : titres #17191C, sous-titres #667085 (AA), décoration
     // #858C98, désactivé #AEB4BE (jamais porteur d'information).
-    expect(globalStyles).toContain("--text-title:    #17191C");
-    expect(globalStyles).toContain("--text-subtitle: #667085");
-    expect(globalStyles).toContain("--text-body:     #3F4650");
-    expect(globalStyles).toContain("--text-disabled: #AEB4BE");
+    expect(globalStyles).toContain("--text-title:    #101828");
+    expect(globalStyles).toContain("--text-subtitle: #475467");
+    expect(globalStyles).toContain("--text-body:     #344054");
+    expect(globalStyles).toContain("--text-disabled: #98A2B3");
     // Marque : rouge unique #D52832 (aplats) / #B91F29 (texte, liens),
     // lavis #FFF1F2 — un accent, pas un décor.
     expect(globalStyles).toMatch(/--brand:\s*#D52832/);
@@ -158,15 +158,15 @@ describe("système de couleurs sémantique", () => {
     expect(globalStyles).toContain("--th-app: #F6F7F9");
     expect(globalStyles).toContain("--th-surface: #FFFFFF");
     expect(globalStyles).toContain("--th-hover: #F1F3F5");
-    expect(globalStyles).toContain("--th-ink: #17191C");
-    expect(globalStyles).toContain("--th-muted: #667085");
+    expect(globalStyles).toContain("--th-ink: #101828");
+    expect(globalStyles).toContain("--th-muted: #475467");
     expect(globalStyles).toContain("--th-brand: #D52832");
     expect(globalStyles).toContain("--th-brand-text: #B91F29");
     expect(globalStyles).toContain("--th-brand-soft: #FFF1F2");
     expect(globalStyles).toContain("--th-chip-active-bg: #FDEBEC");
     expect(globalStyles).toContain("--th-chip-active-text: #B91F29");
     expect(globalStyles).toContain("--th-plate-bg: #F1F3F5");
-    expect(globalStyles).toContain("--th-plate-text: #3F4650");
+    expect(globalStyles).toContain("--th-plate-text: #344054");
     // Sémantique claire : les quatre couples fond/texte imposés.
     expect(globalStyles).toContain("--th-success: #12744F");
     expect(globalStyles).toContain("--th-warning: #8A5310");

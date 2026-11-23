@@ -292,7 +292,7 @@ function SinistreMobileCard({ claim: s, lang, detailLoading, onOpen }: { claim: 
       <span className="mt-2 flex items-center justify-between gap-2">
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <span className="text-sm font-medium">{s.vehicle.brand} {s.vehicle.model}</span>
-          <span className="rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide text-th-muted" dir="ltr">{s.vehicle.plate}</span>
+          <span className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide text-text-subtitle" dir="ltr">{s.vehicle.plate}</span>
         </span>
         <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn("text-th-faint", ar && "rotate-180", detailLoading && "animate-spin")} />
       </span>

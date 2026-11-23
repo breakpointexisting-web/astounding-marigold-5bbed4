@@ -21,3 +21,12 @@ dev.log
 
 # Export de données locales (contient des données clients réelles, dont mots de passe) — ne jamais versionner
 db/export/
+probe.mjs
+probe-all.mjs
+shotdark.mjs
+shotdash.mjs
+shotdemo.mjs
+shot0.mjs
+box.mjs
+box2.mjs
+captures/

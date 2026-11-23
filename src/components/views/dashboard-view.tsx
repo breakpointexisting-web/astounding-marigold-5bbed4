@@ -98,8 +98,10 @@ function SectionEyebrow({
       <div className="flex min-w-0 items-center gap-2.5">
         {informationType ? <TypeIcon type={informationType} /> : <IconTile name={icon} tone={iconTone} />}
         <div className="min-w-0">
-          <h2 className="h-data-1 truncate">{label}</h2>
-          {description && <p className="h-meta mt-0.5 truncate">{description}</p>}
+          <h2 className="truncate text-[15px] font-semibold leading-5 text-text-title">{label}</h2>
+          {description && (
+            <p className="mt-0.5 text-[12px] leading-4 text-text-meta lg:truncate">{description}</p>
+          )}
         </div>
       </div>
       {action && (
@@ -175,17 +177,22 @@ const RETURN_STATE_STYLE: Record<
   ReturnState,
   { rail: string; icon: AppIconName; iconColor: string }
 > = {
-  late: { rail: "lg:border-s-th-danger", icon: "warning", iconColor: "var(--th-danger)" },
-  today: { rail: "lg:border-s-th-warning", icon: "clock", iconColor: "var(--th-warning)" },
-  ok: { rail: "lg:border-s-th-success", icon: "success", iconColor: "var(--th-success)" },
+  // `rail` est conservé vide : l'état est porté par la pastille d'échéance
+  // (couleur + icône + libellé), jamais par un liseré décoratif.
+  late: { rail: "", icon: "warning", iconColor: "var(--th-danger)" },
+  today: { rail: "", icon: "clock", iconColor: "var(--th-warning)" },
+  ok: { rail: "", icon: "success", iconColor: "var(--th-success)" },
 };
 
 /** Pastille de plaque — police principale (jamais mono), chiffres
     tabulaires. La teinte est l'étape `bg-th-hover` (#F5F5F5), un cran
     sous la carte blanche : les utilitaires froids `*-slate-*` sont
     interdits par tests/color-system.test.ts. */
+// Plaque = donnée d'identification : encre secondaire sur surface creusée,
+// jamais un gris pâle. `--text-subtitle` (#475467) tient 7,6:1 sur blanc et
+// 6,9:1 sur la pastille #F1F3F5.
 const PLATE_CHIP_CLASS =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md bg-th-hover px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-th-muted dark:bg-th-surface/10 dark:text-th-muted";
+  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-text-subtitle dark:border-th-line dark:bg-th-raised dark:text-th-ink";
 
 function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental; onOpen?: () => void; isFirst?: boolean }) {
   const endMs = new Date(rental.endDate).getTime();
@@ -223,14 +230,14 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
         !isFirst && "max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line",
         /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E5E5E5
            + liseré 4 px + ombre de contact. */
-        "lg:rounded-[16px] lg:border lg:border-th-line lg:border-s-[4px] lg:bg-th-surface lg:p-4 lg:shadow-sm dark:lg:shadow-none lg:transition lg:hover:shadow-md dark:lg:hover:shadow-none dark:lg:border-t-th-line dark:lg:border-b-th-line dark:lg:border-e-th-line dark:lg:bg-th-raised dark:lg:shadow-none dark:lg:hover:shadow-none",
+        "lg:rounded-card lg:border lg:border-border lg:bg-surface-card lg:p-4 dark:lg:border-th-line dark:lg:bg-th-raised",
         style.rail
       )}
     >
       {/* Vignette 48 × 48 (rounded-xl sur mobile) + informations
           véhicule / client / échéance */}
       <div className="flex min-w-0 flex-1 items-center gap-3">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-surface-field lg:rounded-lg">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center self-start overflow-hidden rounded-control bg-surface-subtle lg:h-12 lg:w-12 lg:self-center lg:rounded-lg lg:bg-surface-field">
           <VehicleImage
             vehicle={rental.vehicle}
             alt=""
@@ -240,21 +247,29 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-            {/* Nom du véhicule — gras, #171717 (posé par .h-data-1) */}
-            <span className="h-data-1 truncate font-bold">
-              {rental.vehicle.brand} {rental.vehicle.model}
+          {/* Ligne 1 — le nom du véhicule occupe toute la largeur utile ;
+              l'échéance chiffrée se cale à droite. */}
+          <div className="flex items-center gap-2">
+            {/* Nom + plaque forment un bloc insécable : la plaque ne se
+                détache jamais du véhicule qu'elle identifie. */}
+            <div className="flex min-w-0 flex-1 items-center gap-2">
+              <span className="min-w-0 truncate text-[15px] font-semibold leading-5 tracking-[-0.006em] text-text-title">
+                {rental.vehicle.brand} {rental.vehicle.model}
+              </span>
+              <span className={cn(PLATE_CHIP_CLASS, "max-lg:hidden")}>{rental.vehicle.plate}</span>
+            </div>
+            <span className="shrink-0 lg:hidden">
+              <CountdownPill state={countdownState}>{timeLabel}</CountdownPill>
             </span>
-            {/* Plaque — pastille, police principale (jamais mono) */}
-            <span className={PLATE_CHIP_CLASS}>{rental.vehicle.plate}</span>
           </div>
-          <p className="h-data-2 mt-0.5 truncate">
-            {clientName}
-            {/* Téléphone : desktop uniquement (la ligne mobile ne garde
-                que le client). */}
-            <span className="h-meta font-normal tabular-nums max-lg:hidden"> · {rental.client.phone}</span>
+          {/* Ligne 2 — plaque (mobile) puis client ; le téléphone reste
+              une information de bureau. */}
+          <p className="mt-1 flex items-center gap-2 truncate text-[13px] font-medium leading-5 text-text-body">
+            <span className={cn(PLATE_CHIP_CLASS, "lg:hidden")}>{rental.vehicle.plate}</span>
+            <span className="truncate">{clientName}</span>
+            <span className="font-normal tabular-nums text-text-meta max-lg:hidden"> · {rental.client.phone}</span>
           </p>
-          <p className="h-meta mt-0.5 tabular-nums">
+          <p className="mt-1 text-[12px] leading-4 tabular-nums text-text-meta">
             {/* Mobile : « Retour 19/10 à 15:33 » · desktop : « Retour prévu :
                 19/10/2026 à 15:33 » (inchangé). */}
             <span className="lg:hidden">Retour {returnDay} à {returnTime}</span>
@@ -266,12 +281,12 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
       {/* Pastille de statut — seule à droite sur mobile (l'icône décorative
           n'est gardée qu'en desktop, la couleur porte le statut) ; au-dessus
           de la référence (desktop) au-delà de lg. */}
-      <div className="flex shrink-0 items-center lg:flex-col lg:items-end lg:gap-2">
+      <div className="hidden shrink-0 items-center lg:flex lg:flex-col lg:items-end lg:gap-2">
         <CountdownPill state={countdownState}>
-          <AppIcon name={style.icon} size="sm" style={{ color: style.iconColor }} className="max-lg:hidden" />
+          <AppIcon name={style.icon} size="sm" style={{ color: style.iconColor }} />
           {timeLabel}
         </CountdownPill>
-        <span className="h-ref font-sans max-lg:hidden">{rental.reference}</span>
+        <span className="h-ref font-sans text-text-subtitle">{rental.reference}</span>
       </div>
 
       {/* Calque cliquable : toute la ligne ouvre les réservations. */}
@@ -400,6 +415,14 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   );
   const hasAlerts =
     overdueMaintenance.length > 0 || overdueReturns.length > 0 || urgentReturns.length > 0 || kpis.unpaidCount > 0 || pendingToConfirm > 0;
+  // Nombre de CATÉGORIES d'alerte en cours (compteur du panneau) — c'est le
+  // nombre de lignes affichées, pas une somme de volumes hétérogènes.
+  const alertCount =
+    (kpis.unpaidCount > 0 ? 1 : 0) +
+    (overdueMaintenance.length > 0 ? 1 : 0) +
+    (overdueReturns.length > 0 ? 1 : 0) +
+    (urgentReturns.length > 0 ? 1 : 0) +
+    (pendingToConfirm > 0 ? 1 : 0);
 
   // Phrase contextuelle — répond à « que se passe-t-il aujourd'hui ? »
   // Les éléments listés sont des ACTIONS À FAIRE : ils baissent dès qu'on
@@ -457,27 +480,42 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
 
       {/* ============ 2 + 3. BENTO OPÉRATIONNEL — desktop : Attention (4 col.)
           à côté des Retours prévus (8 col.) ; mobile : empilés, ordre inchangé ============ */}
-      <div className="grid gap-3 lg:grid-cols-12 lg:items-stretch">
+      <div className="grid gap-3 lg:grid-cols-12 lg:items-start">
       <div className="lg:col-span-4">
       {/* ============ 2. NÉCESSITE VOTRE ATTENTION ============ */}
-      <Card className="gap-0 lg:h-full">
+      <Card className="gap-0">
         {hasAlerts ? (
-          <CardContent className="py-3">
-            <div className="flex items-center gap-2.5">
+          <CardContent className="p-4">
+            <div className="flex items-center gap-2.5 border-b border-border pb-3">
               <TypeIcon type="alert" />
-              <h2 className="h-data-1 min-w-0">Nécessite votre attention</h2>
+              <h2 className="min-w-0 text-[15px] font-semibold leading-5 text-text-title">
+                Nécessite votre attention
+              </h2>
+              <span className="ms-auto shrink-0 rounded-sm border border-danger-border bg-danger-soft px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-danger">
+                {alertCount}
+              </span>
             </div>
-            <ul className="-mx-2 mt-3">
+            {/* Rythme compact et régulier : chaque alerte est une ligne de
+                deux niveaux (action + détail chiffré), jamais étirée pour
+                remplir la colonne. */}
+            <ul className="-mx-2 mt-1">
               {kpis.unpaidCount > 0 && (
                 <li>
                   <button
                     onClick={() => onNavigate?.("invoices")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover"
                   >
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="invoice" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
-                    <span className="h-data-2 flex-1">{kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}</span>
-                    <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                        {kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}
+                      </span>
+                      <span className="block truncate text-[12px] leading-4 tabular-nums text-text-meta">
+                        {formatMAD(kpis.unpaidTotal)} à recouvrer
+                      </span>
+                    </span>
+                    <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0 text-text-meta" />
                   </button>
                 </li>
               )}
@@ -490,10 +528,17 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                       toujours visible sur mobile). */}
                   <button
                     onClick={() => onNavigate?.("maintenance")}
-                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-th-warning-soft dark:hover:bg-th-warning-soft"
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-th-warning-soft dark:hover:bg-th-warning-soft"
                   >
                     <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "var(--th-warning)" }} />} />
-                    <span className="h-data-2 flex-1">{overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                        {overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard
+                      </span>
+                      <span className="block truncate text-[12px] leading-4 text-text-meta">
+                        Intervention à replanifier
+                      </span>
+                    </span>
                     <AppIcon
                       name="chevron-right"
                       tone="neutral"
@@ -507,11 +552,18 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover"
                   >
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="warning" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
-                    <span className="h-data-2 flex-1">{overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                        {overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard
+                      </span>
+                      <span className="block truncate text-[12px] leading-4 text-text-meta">
+                        Véhicule non restitué
+                      </span>
+                    </span>
                     <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                   </button>
                 </li>
@@ -520,11 +572,18 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover"
                   >
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="clock" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
-                    <span className="h-data-2 flex-1">{urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                        {urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}
+                      </span>
+                      <span className="block truncate text-[12px] leading-4 text-text-meta">
+                        Échéance sous 48 h
+                      </span>
+                    </span>
                     <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                   </button>
                 </li>
@@ -533,11 +592,18 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover hover:text-th-brand-text"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover"
                   >
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="reservation" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
-                    <span className="h-data-2 flex-1">{pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                        {pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer
+                      </span>
+                      <span className="block truncate text-[12px] leading-4 text-text-meta">
+                        En attente de validation
+                      </span>
+                    </span>
                     <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                   </button>
                 </li>
@@ -574,7 +640,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             icon="clock"
             label="Retours prévus"
             informationType="date"
-            description="Véhicules en location et temps restant"
+            description="Locations en cours et temps restant"
             action="Voir tout"
             onAction={() => onNavigate?.("reservations")}
           />
@@ -671,7 +737,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       </div>
 
       {/* ============ 5. RÉSERVATIONS PAR STATUT ============ */}
-      <div className="grid gap-3 lg:grid-cols-12 lg:items-stretch">
+      <div className="grid gap-3 lg:grid-cols-12 lg:items-start">
         <div className="lg:col-span-5">
           <ReservationsByStatusCard
             byStatus={data.reservationsByStatus}
@@ -856,7 +922,7 @@ function NewReservationsCard({
                   </div>
 
                   <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1 max-lg:flex-nowrap">
                       <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
                       <span className={PLATE_CHIP_CLASS}>{r.vehicle.plate}</span>
                       {/* Règle « 2 badges max » : statut principal + icônes. */}

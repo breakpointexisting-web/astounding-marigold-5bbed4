@@ -279,7 +279,7 @@ export function NotificationsMenu({
                 "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-bold tabular-nums",
                 onBrand
                   ? "bg-th-brand text-[11px] text-white ring-2 ring-th-app max-lg:dark:ring-th-app dark:lg:ring-surface-sheet"
-                  : "bg-info text-[10px] text-info-foreground",
+                  : "bg-brand text-[10px] text-white dark:bg-th-brand",
               )}
             >
               {unreadCount > BADGE_MAX ? `${BADGE_MAX}+` : unreadCount}
