@@ -19,6 +19,16 @@
       liens, focus, sélection = encre + filet. Zéro bleu décoratif.
    4. LES SÉMANTIQUES SONT DES STATUTS, jamais de la décoration.
    5. AUCUNE ombre portée lourde, aucun dégradé, aucun verre.
+   6. UNE COULEUR = UNE FONCTION, partout pareil : marque bordeaux
+      (logo, CTA primaire, verrou) ; danger rouge orangé (retard,
+      impayé critique, delta négatif) ; attention ambre (échéance
+      ≤ 7 j, maintenance à planifier, à confirmer) ; succès vert
+      (disponible, paiement reçu, delta positif, retour effectué) ;
+      info bleu (loué, en cours) ; réservé violet, aplat plein
+      (jamais en dégradé) ; hors service ardoise ; palier
+      d'ancienneté 30-60 j orange. Les segments de la barre de
+      flotte utilisent les aplats -500 (sans texte dessus) ; tout
+      texte blanc sur aplat utilise les -solid (≥ 4,5:1, WCAG AA).
 
    Contraste : chaque couple texte/fond ci-dessous est vérifié
    ≥ 4,5:1 (WCAG AA) par tests/cockpit-tokens.test.ts.
@@ -136,6 +146,41 @@
   --ck-info-300-dark: #86BEFC;
   --ck-info-soft-dark: #0D1B2E;
 
+  /* Réservé — violet, aplat plein, jamais en dégradé. Rôle sémantique
+     (statut véhicule), jamais décoratif. Texte #6D28D9 sur #F5F3FF 6,48:1 ;
+     blanc sur aplat #7C3AED 5,70:1. */
+  --ck-reserved-50:  #F5F3FF;
+  --ck-reserved-100: #EDE9FE;
+  --ck-reserved-200: #DDD6FE;
+  --ck-reserved-500: #8B5CF6;
+  --ck-reserved-600: #7C3AED;
+  --ck-reserved-700: #6D28D9;
+  --ck-reserved-300-dark: #C4B5FD;
+  --ck-reserved-soft-dark: #211C38;
+
+  /* Hors service — ardoise. Texte #475569 sur #F1F5F9 6,92:1 ;
+     blanc sur aplat #64748B 4,76:1. */
+  --ck-slate-50:  #F8FAFC;
+  --ck-slate-100: #F1F5F9;
+  --ck-slate-200: #E2E8F0;
+  --ck-slate-500: #64748B;
+  --ck-slate-600: #475569;
+  --ck-slate-700: #334155;
+  --ck-slate-300-dark: #A3AEC2;
+  --ck-slate-soft-dark: #1B2028;
+
+  /* Palier d'ancienneté 30-60 j (recouvrement) — orange. Texte #9A3412
+     sur #FFF7ED 6,88:1 ; blanc sur aplat #C2410C 5,18:1. */
+  --ck-orange-50:  #FFF7ED;
+  --ck-orange-100: #FFEDD5;
+  --ck-orange-200: #FED7AA;
+  --ck-orange-500: #F97316;
+  --ck-orange-600: #EA580C;
+  --ck-orange-700: #C2410C;
+  --ck-orange-800: #9A3412;
+  --ck-orange-300-dark: #FDBA74;
+  --ck-orange-soft-dark: #2F1C15;
+
   /* ---------- GRILLE, RAYONS, ÉLÉVATIONS, MOUVEMENT ---------- */
   --ck-space-1: 4px;
   --ck-space-2: 8px;
@@ -239,9 +284,28 @@
   --ck-info-solid: var(--ck-info-600);
   --ck-on-info: #FFFFFF;
 
+  /* Réservé (violet) — statut véhicule, aplat plein. */
+  --ck-reserved: var(--ck-reserved-700);
+  --ck-reserved-soft: var(--ck-reserved-50);
+  --ck-reserved-line: var(--ck-reserved-200);
+  --ck-reserved-solid: var(--ck-reserved-600);
+  --ck-on-reserved: #FFFFFF;
+
+  /* Hors service (ardoise) — statut véhicule, jamais un danger. */
+  --ck-slate: var(--ck-slate-600);
+  --ck-slate-soft: var(--ck-slate-100);
+  --ck-slate-line: var(--ck-slate-200);
+  --ck-slate-solid: var(--ck-slate-500);
+  --ck-on-slate: #FFFFFF;
+
+  /* Palier 30-60 j (recouvrement) — orange. */
+  --ck-orange: var(--ck-orange-800);
+  --ck-orange-soft: var(--ck-orange-50);
+  --ck-orange-line: var(--ck-orange-200);
+  --ck-orange-solid: var(--ck-orange-700);
+  --ck-on-orange: #FFFFFF;
+
   --ck-focus: var(--ck-brand-600);
-  /* Segment « disponibles » des barres empilées : pâle mais franc. */
-  --ck-bar-available: #C4CCD8;
   --ck-chart: var(--ck-n-800);
   --ck-scrim: rgb(11 13 18 / 0.44);
   color-scheme: light;
@@ -301,8 +365,28 @@
   --ck-info-solid: var(--ck-info-600);
   --ck-on-info: #04223F;
 
+  /* Réservé (violet) — texte #C4B5FD sur lavis #211C38 8,83:1. */
+  --ck-reserved: var(--ck-reserved-300-dark);
+  --ck-reserved-soft: var(--ck-reserved-soft-dark);
+  --ck-reserved-line: #3A2F5C;
+  --ck-reserved-solid: var(--ck-reserved-600);
+  --ck-on-reserved: #FFFFFF;
+
+  /* Hors service (ardoise) — texte #A3AEC2 sur lavis #1B2028 7,31:1. */
+  --ck-slate: var(--ck-slate-300-dark);
+  --ck-slate-soft: var(--ck-slate-soft-dark);
+  --ck-slate-line: #2D3644;
+  --ck-slate-solid: var(--ck-slate-500);
+  --ck-on-slate: #FFFFFF;
+
+  /* Palier 30-60 j (recouvrement) — texte #FDBA74 sur lavis #2F1C15 9,59:1. */
+  --ck-orange: var(--ck-orange-300-dark);
+  --ck-orange-soft: var(--ck-orange-soft-dark);
+  --ck-orange-line: #452A12;
+  --ck-orange-solid: var(--ck-orange-700);
+  --ck-on-orange: #FFFFFF;
+
   --ck-focus: #E3A0A9;
-  --ck-bar-available: #39424F;
   --ck-chart: #E7EAEF;
   --ck-scrim: rgb(3 5 8 / 0.62);
   color-scheme: dark;
@@ -358,6 +442,24 @@
   --color-ck-info-line: var(--ck-info-line);
   --color-ck-info-solid: var(--ck-info-solid);
   --color-ck-on-info: var(--ck-on-info);
+
+  --color-ck-reserved: var(--ck-reserved);
+  --color-ck-reserved-soft: var(--ck-reserved-soft);
+  --color-ck-reserved-line: var(--ck-reserved-line);
+  --color-ck-reserved-solid: var(--ck-reserved-solid);
+  --color-ck-on-reserved: var(--ck-on-reserved);
+
+  --color-ck-slate: var(--ck-slate);
+  --color-ck-slate-soft: var(--ck-slate-soft);
+  --color-ck-slate-line: var(--ck-slate-line);
+  --color-ck-slate-solid: var(--ck-slate-solid);
+  --color-ck-on-slate: var(--ck-on-slate);
+
+  --color-ck-orange: var(--ck-orange);
+  --color-ck-orange-soft: var(--ck-orange-soft);
+  --color-ck-orange-line: var(--ck-orange-line);
+  --color-ck-orange-solid: var(--ck-orange-solid);
+  --color-ck-on-orange: var(--ck-on-orange);
 
   --radius-ck-xs: var(--ck-radius-xs);
   --radius-ck-sm: var(--ck-radius-sm);

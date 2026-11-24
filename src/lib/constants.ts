@@ -4,9 +4,11 @@
 //   success (vert)   → Confirmée, Payée, Contrat signé, Disponible, KYC vérifié
 //   info    (bleu)   → En cours, Loué
 //   warning (ambre) → En attente, Signature attendue, KYC en attente, Retour imminent
-//   danger  (rouge)  → Impayée, En retard, Indisponible, Blacklisté, erreur
+//   danger  (rouge)  → Impayée, En retard, Blacklisté, erreur
 //   neutral (gris)   → Annulée, archivée, information sans priorité
 //   admin   (violet) → obligation administrative / légale (vignette, assurance, CT)
+//   violet  (violet) → Réservé
+//   ardoise (ardoise)→ Immobilisé
 //
 // Les tons sont des classes `.tone-*` définies dans globals.css :
 // fond teinté + texte coloré + filet discret. Jamais de bloc saturé,
@@ -19,8 +21,8 @@ export const VEHICLE_STATUS = {
   available: { label: "Disponible", color: "tone-success", dot: "bg-success-strong" },
   rented: { label: "Loué", color: "tone-info", dot: "bg-info-strong" },
   maintenance: { label: "En maintenance", color: "tone-warning", dot: "bg-warning-strong" },
-  reserved: { label: "Réservé", color: "tone-info", dot: "bg-info-strong" },
-  out_of_service: { label: "Immobilisé", color: "tone-danger", dot: "bg-destructive-strong" },
+  reserved: { label: "Réservé", color: "tone-violet", dot: "bg-violet-strong" },
+  out_of_service: { label: "Immobilisé", color: "tone-slate", dot: "bg-slate-strong" },
 } as const;
 
 export const RESERVATION_STATUS = {

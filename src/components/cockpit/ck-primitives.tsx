@@ -59,6 +59,7 @@ const TONE_BAR: Record<Tone, string> = {
 };
 
 export const toneText = (tone: Tone) => TONE_TEXT[tone];
+export const toneSoft = (tone: Tone) => TONE_SOFT[tone];
 export const toneDot = (tone: Tone) => TONE_DOT[tone];
 export const toneBar = (tone: Tone) => TONE_BAR[tone];
 
@@ -370,7 +371,31 @@ export function Sparkline({
 
 /* ------------------------------------------------------------------
    9. DELTA — « +8 % » toujours accompagné de sa période de référence.
+   Pastille teintée : vert si favorable, rouge si défavorable, neutre
+   si nul. La flèche double le sens (jamais la couleur seule).
    ------------------------------------------------------------------ */
+
+/** Palier d'ancienneté d'un impayé (recouvrement) : 0-30 j ambre,
+    31-60 j orange, > 60 j rouge. Fonction pure d'affichage : elle ne
+    lit que la valeur déjà calculée `ageDays`. */
+export type AgingTier = "warning" | "orange" | "danger";
+export function agingTier(ageDays: number): AgingTier {
+  if (ageDays > 60) return "danger";
+  if (ageDays > 30) return "orange";
+  return "warning";
+}
+/** Texte coloré du palier (ex. « N jours de retard »). */
+export const AGING_TIER_TEXT: Record<AgingTier, string> = {
+  warning: "text-ck-warning",
+  orange: "text-ck-orange",
+  danger: "text-ck-danger",
+};
+/** Aplat du palier (segments de la barre d'ancienneté, sans texte). */
+export const AGING_TIER_BAR: Record<AgingTier, string> = {
+  warning: "var(--ck-warning-500)",
+  orange: "var(--ck-orange-500)",
+  danger: "var(--ck-danger-500)",
+};
 export function Delta({
   value,
   unit = "pct",
@@ -393,8 +418,8 @@ export function Delta({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-0.5 text-[13px] font-medium tabular-nums",
-        TONE_TEXT[tone === "neutral" ? "neutral" : tone],
+        "inline-flex shrink-0 items-center gap-0.5 rounded-ck-sm px-1.5 py-px text-[13px] font-medium tabular-nums",
+        TONE_SOFT[tone],
         className,
       )}
     >
@@ -486,11 +511,11 @@ export function Skeleton({
    13. BARRE DE RÉPARTITION — une seule ligne, segments proportionnels.
    ------------------------------------------------------------------ */
 /**
- * Barre empilée MONOCHROME. La flotte est un état, pas une alerte :
- * seul le segment « maintenance » reçoit un motif hachuré + un ton
- * d'attention. Loué = encre pleine, réservé = encre 45 %,
- * disponible = creux, maintenance = hachures ambre.
- * Une seule couleur saturée dans la barre → elle signifie quelque chose.
+ * Barre empilée SÉMANTIQUE. Chaque segment porte la couleur de son
+ * statut (loué = bleu, réservé = violet, disponible = vert,
+ * maintenance = ambre, hors service = ardoise) — aplats pleins,
+ * jamais de hachures. La couleur vient du `style` fourni par
+ * l'appelant (mapping unique par identifiant de segment).
  */
 export function StackedBar({
   segments,
