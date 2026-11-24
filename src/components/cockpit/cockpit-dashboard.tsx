@@ -19,21 +19,26 @@
 
    RÈGLE DE COULEUR
    Un seul aplat rouge à l'écran : le CTA principal. Les actions critiques
-   sont teintées (fond danger-soft, texte danger), jamais pleines.
+   sont teintées (fond danger-soft, texte danger), jamais pleines. La tuile
+   « À traiter maintenant » et les compteurs suivent la gravité la plus
+   haute (critique = rouge, haute = ambre, sinon neutre) ; le recouvrement
+   colore uniquement le palier d'ancienneté, jamais les montants.
    ============================================================ */
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { CkIcon } from "./ck-icon";
 import {
+  AGING_TIER_TEXT,
   CkButton,
   EmptyState,
   ErrorState,
   LinkAction,
   SectionHeader,
   Skeleton,
+  agingTier,
 } from "./ck-primitives";
-import { ActionItem, DataRow, FleetSplit, KpiCard, PlanningGantt, ScreenHeader } from "./dashboard-components";
+import { ActionItem, AgingBar, DataRow, FleetSplit, KpiCard, PlanningGantt, ScreenHeader } from "./dashboard-components";
 import type {
   ActionItemData,
   DashboardSnapshot,
@@ -225,7 +230,14 @@ export function CockpitDashboard({
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span
-                  className="flex size-5 items-center justify-center rounded-ck-xs bg-ck-danger-soft text-ck-danger"
+                  className={cn(
+                    "flex size-5 items-center justify-center rounded-ck-xs",
+                    tone === "danger"
+                      ? "bg-ck-danger-soft text-ck-danger"
+                      : tone === "warning"
+                        ? "bg-ck-warning-soft text-ck-warning"
+                        : "bg-ck-success-soft text-ck-success",
+                  )}
                   aria-hidden="true"
                 >
                   <CkIcon name="attention" size={12} />
@@ -324,7 +336,7 @@ export function CockpitDashboard({
                 <li key={action.id} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
                     <p className="truncate text-ck-meta font-medium text-ck-ink">{localized(action.title, lang)}</p>
-                    <p className="text-[13px] text-ck-danger">
+                    <p className={cn("text-[13px]", AGING_TIER_TEXT[agingTier(action.ageDays ?? 0)])}>
                       <span className="ck-num" dir="ltr">{action.ageDays}</span>{" "}
                       {lang === "fr" ? "jours de retard" : "يومًا متأخر"}
                     </p>
@@ -343,6 +355,7 @@ export function CockpitDashboard({
                 </span>
               </li>
             </ul>
+            <AgingBar ages={unpaidRows.map((action) => action.ageDays ?? 0)} lang={lang} />
             <div className="mt-1 flex items-center justify-between border-t border-ck-line pt-2">
               <span className="text-[13px] text-ck-subtle">
                 {lang === "fr" ? "dont TVA collectée (20 %)" : "منها الضريبة (20٪)"}
@@ -477,7 +490,13 @@ export function CockpitDashboard({
             <span
               className={cn(
                 "size-1.5 shrink-0 rounded-full",
-                notice.tone === "info" ? "bg-ck-info" : notice.tone === "warning" ? "bg-ck-warning" : "bg-ck-subtle",
+                notice.tone === "info"
+                  ? "bg-ck-info"
+                  : notice.tone === "warning"
+                    ? "bg-ck-warning"
+                    : notice.tone === "danger"
+                      ? "bg-ck-danger"
+                      : "bg-ck-subtle",
               )}
               aria-hidden="true"
             />

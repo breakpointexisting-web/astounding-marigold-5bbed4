@@ -33,24 +33,21 @@ import {
    FRISE (timeline) — refonte visuelle uniquement.
    La logique métier (fetch /api/calendar, statuts, handlers) est inchangée :
    RESERVATION_STATUS reste la source de vérité pour les libellés ; la palette
-   ci-dessous ne concerne QUE les barres de la frise : orange pour les
-   locations en cours (signature chaude, contraste avec le navy de marque),
-   bleu/émeraude pour les autres états, rouge réservé aux alertes (retard,
-   immobilisation).
+   ci-dessous ne concerne QUE les barres de la frise et suit le mapping
+   unique : Confirmée = violet, En cours = bleu, Terminée = vert,
+   En attente = neutre, No-show / En retard = rouge danger,
+   Immobilisé = ardoise plein (jamais hachuré, jamais bordeaux).
    ------------------------------------------------------------------ */
 export const BAR_TONES: Record<string, string> = {
-  confirmed: "bg-info hover:bg-info",
-  active: "bg-warning hover:bg-warning",
-  completed: "bg-success hover:bg-success",
+  confirmed: "bg-ck-reserved-solid hover:bg-ck-reserved-solid",
+  active: "bg-ck-info-solid hover:bg-ck-info-solid",
+  completed: "bg-ck-success-solid hover:bg-ck-success-solid",
   // Gris NEUTRES (#a3a3a3 / #737373) : lisibles sur le blanc comme sur le
   // graphite sombre, sans dominante bleutée — plus de valeur en dur.
   pending: "bg-text-disabled hover:bg-text-muted",
-  no_show: "bg-text-muted hover:bg-text-subtitle",
-  overdue: "bg-brand hover:bg-brand-hover",
+  no_show: "bg-ck-danger-solid hover:bg-ck-danger-solid",
+  overdue: "bg-ck-danger-solid hover:bg-ck-danger-solid",
 };
-
-// Rayures blanches des barres « immobilisé » (le rouge reste la couleur de fond).
-const HATCH = "repeating-linear-gradient(45deg, rgba(255,255,255,0.35) 0 4px, transparent 4px 8px)";
 
 type RangeMode = "week" | "14d" | "month";
 type Density = "comfort" | "compact";
@@ -400,12 +397,12 @@ export function CalendarView() {
   );
 
   const legendItems = [
-    { label: tx("Confirmée", "مؤكدة"), dot: "bg-info", hatch: false },
-    { label: tx("En cours", "جارية"), dot: "bg-warning dark:bg-warning", hatch: false },
-    { label: tx("En retard", "متأخرة"), dot: "bg-brand", hatch: false },
-    { label: tx("Terminée", "منتهية"), dot: "bg-success dark:bg-success", hatch: false },
-    { label: tx("En attente", "قيد الانتظار"), dot: "bg-text-disabled", hatch: false },
-    { label: tx("Immobilisé", "متوقفة"), dot: "bg-brand", hatch: true },
+    { label: tx("Confirmée", "مؤكدة"), dot: "bg-ck-reserved-solid" },
+    { label: tx("En cours", "جارية"), dot: "bg-ck-info-solid" },
+    { label: tx("En retard", "متأخرة"), dot: "bg-ck-danger-solid" },
+    { label: tx("Terminée", "منتهية"), dot: "bg-ck-success-solid" },
+    { label: tx("En attente", "قيد الانتظار"), dot: "bg-text-disabled" },
+    { label: tx("Immobilisé", "متوقفة"), dot: "bg-ck-slate-solid" },
   ];
 
   const headerTitle = tx("Calendrier", "التقويم");
@@ -565,13 +562,13 @@ export function CalendarView() {
                             key={d}
                             className={cn(
                               "flex h-12 min-w-[48px] flex-1 flex-col items-center justify-center border-l border-th-line md:min-w-[56px]",
-                              t && "border-l-2 border-l-amber-400 bg-th-warning-soft/80"
+                              t && "border-l-2 border-l-th-ink bg-th-hover"
                             )}
                           >
-                            <span className={cn("text-[11px] font-semibold uppercase tracking-wider", t ? "text-th-warning" : "text-th-muted")}>
+                            <span className={cn("text-[11px] font-semibold uppercase tracking-wider", t ? "text-th-ink" : "text-th-muted")}>
                               {weekdayFmt.format(new Date(year, month, d))}
                             </span>
-                            <span className={cn("text-sm font-semibold tabular-nums", t ? "text-th-warning" : "text-th-ink")}>
+                            <span className={cn("text-sm font-semibold tabular-nums", t ? "text-th-ink" : "text-th-ink")}>
                               {d}
                             </span>
                           </div>
@@ -610,8 +607,8 @@ export function CalendarView() {
                                 title={free ? tx("Libre", "متاح") : undefined}
                                 className={cn(
                                   "group relative min-w-[48px] flex-1 border-l border-th-line bg-th-surface transition-colors hover:bg-th-hover md:min-w-[56px]",
-                                  t && "border-l-2 border-l-amber-400 bg-th-warning-soft/50",
-                                  selectedDay === d && "bg-th-warning-soft"
+                                  t && "border-l-2 border-l-th-ink bg-th-hover",
+                                  selectedDay === d && "bg-th-hover"
                                 )}
                               >
                                 {free && (
@@ -636,10 +633,10 @@ export function CalendarView() {
                                     onClick={() => setSelectedDay(windowDays[s.first])}
                                     title={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.plate} · ${b.reference}`}
                                     className={cn(
-                                      "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full bg-brand dark:bg-brand-hover px-2 text-xs font-medium text-white shadow-sm dark:shadow-none hover:bg-brand-hover",
+                                      "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full bg-ck-slate-solid px-2 text-xs font-medium text-white shadow-sm dark:shadow-none hover:bg-ck-slate-solid",
                                       barGeom(s.lane, multi)
                                     )}
-                                    style={{ left, width, backgroundImage: HATCH }}
+                                    style={{ left, width }}
                                   >
                                     <span aria-hidden>⛔</span>
                                     <span className="hidden min-w-0 truncate md:inline">{b.vehicle.plate}</span>
@@ -698,7 +695,7 @@ export function CalendarView() {
               <span className="h-eyebrow">{tx("Légende", "مفتاح")} :</span>
               {legendItems.map((item) => (
                 <span key={item.label} className="flex items-center gap-1.5 text-[11px] font-medium text-th-ink">
-                  <span className={cn("h-2.5 w-2.5 rounded-full", item.dot)} style={item.hatch ? { backgroundImage: HATCH } : undefined} />
+                  <span className={cn("h-2.5 w-2.5 rounded-full", item.dot)} />
                   {item.label}
                 </span>
               ))}

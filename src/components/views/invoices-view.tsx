@@ -585,7 +585,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
       <DialogContent className="max-w-3xl max-h-[92vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AppIcon name="document" tone="brand" size="md" /> Nouvelle facture
+            <AppIcon name="document" tone="neutral" size="md" /> Nouvelle facture
           </DialogTitle>
           <DialogDescription>
             Numérotation automatique FACT-2026-XXXX · TVA 20% appliquée automatiquement

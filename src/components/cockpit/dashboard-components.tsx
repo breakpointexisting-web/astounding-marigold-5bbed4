@@ -15,6 +15,8 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { CkIcon, type CkIconName } from "./ck-icon";
 import {
+  AGING_TIER_BAR,
+  AGING_TIER_TEXT,
   Amount,
   CkButton,
   Delta,
@@ -27,9 +29,12 @@ import {
   Sparkline,
   StackedBar,
   StatusBadge,
+  agingTier,
   toneBar,
   toneDot,
+  toneSoft,
   toneText,
+  type AgingTier,
 } from "./ck-primitives";
 import type {
   ActionItemData,
@@ -56,10 +61,20 @@ const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? rec
 /* ==================================================================
    1. KPI CARD
    ------------------------------------------------------------------
-   Structure constante : étiquette 11 px · valeur 28 px tabulaire ·
-   delta + période de référence · sparkline 12 points.
-   La carte ne porte AUCUNE bordure colorée : seul le delta est coloré.
+   Structure constante : tuile d'icône teintée du rôle · étiquette
+   11 px · valeur 28 px tabulaire · delta en pastille + période de
+   référence · sparkline 12 points. La carte ne porte AUCUNE
+   bordure colorée : seuls la tuile et le delta sont teintés.
    ================================================================== */
+/** Rôle visuel de chaque KPI : icône + ton de la tuile. Mapping
+    d'affichage par identifiant (les données ne portent pas le rôle). */
+const KPI_TILE: Record<KpiData["id"], { icon: CkIconName; tone: Tone }> = {
+  revenue: { icon: "money", tone: "success" },
+  occupancy: { icon: "gauge", tone: "info" },
+  available: { icon: "fleet", tone: "success" },
+  unpaid: { icon: "invoices", tone: "danger" },
+  active: { icon: "calendar", tone: "info" },
+};
 export function KpiCard({
   kpi,
   lang,
@@ -100,7 +115,18 @@ export function KpiCard({
           pour que les cinq valeurs s'alignent. Mobile : libellé et
           sparkline côte à côte, valeur en dessous. */}
       <div className="flex items-start justify-between gap-2 sm:min-h-7 sm:block">
-        <p className="ck-micro">{tr(kpi.label, lang)}</p>
+        <div className="flex items-center gap-2">
+          <span
+            className={cn(
+              "flex size-7 shrink-0 items-center justify-center rounded-ck-sm",
+              toneSoft(KPI_TILE[kpi.id].tone),
+            )}
+            aria-hidden="true"
+          >
+            <CkIcon name={KPI_TILE[kpi.id].icon} size={15} />
+          </span>
+          <p className="ck-micro">{tr(kpi.label, lang)}</p>
+        </div>
         {kpi.spark && kpi.spark.length > 1 ? (
           <Sparkline
             points={kpi.spark}
@@ -201,7 +227,9 @@ export function ActionItem({
   last?: boolean;
 }) {
   const tone = SEVERITY_TONE[item.severity];
-  const isCritical = item.severity === "critical";
+  /** Échéance documentaire proche (≤ 7 j) : le détail passe en ambre.
+      La sévérité `high` est déjà fournie par les données. */
+  const isDocSoon = item.kind === "document" && item.severity === "high";
 
   return (
     <li
@@ -214,7 +242,7 @@ export function ActionItem({
         aria-hidden="true"
         className={cn(
           "absolute inset-y-2.5 start-0 w-[3px] rounded-full",
-          isCritical ? "bg-ck-danger" : "bg-transparent",
+          tone === "danger" ? "bg-ck-danger" : tone === "warning" ? "bg-ck-warning" : "bg-transparent",
         )}
       />
 
@@ -245,7 +273,7 @@ export function ActionItem({
               <span
                 className={cn(
                   "shrink-0 text-[13px] font-medium",
-                  isCritical ? "text-ck-danger" : "text-ck-muted",
+                  tone === "danger" ? "text-ck-danger" : tone === "warning" ? "text-ck-warning" : "text-ck-muted",
                 )}
                 dir="ltr"
               >
@@ -253,7 +281,12 @@ export function ActionItem({
               </span>
             ) : null}
           </span>
-          <span className="mt-0.5 block truncate text-ck-meta leading-[18px] text-ck-subtle">
+          <span
+            className={cn(
+              "mt-0.5 block truncate text-ck-meta leading-[18px] text-ck-subtle",
+              isDocSoon && "text-ck-warning",
+            )}
+          >
             {localized(item.detail, lang)}
           </span>
         </button>
@@ -265,15 +298,7 @@ export function ActionItem({
             <span className="ck-num">{formatMAD(item.amount)}</span>
           </span>
         ) : null}
-        <CkButton
-          size="sm"
-          variant="secondary"
-          onClick={() => onAction(item)}
-          className={cn(
-            isCritical &&
-              "border-ck-danger-line bg-ck-danger-soft text-ck-danger hover:bg-ck-danger-soft/70 hover:text-ck-danger",
-          )}
-        >
+        <CkButton size="sm" variant="secondary" onClick={() => onAction(item)}>
           {tr(item.actionLabel, lang)}
         </CkButton>
       </div>
@@ -421,19 +446,16 @@ export function FleetSplit({
   onOpen?: () => void;
   blocked?: number;
 }) {
+  /* Mapping unique statut → couleur (Règle 2.1) : loué = bleu,
+     réservé = violet (aplat plein), disponible = vert,
+     maintenance = ambre, hors service = ardoise. Aplats -500 :
+     aucun texte ne repose dessus, donc pas de contrainte AA ici. */
   const barStyle = (id: FleetSlice["id"]): React.CSSProperties => {
-    if (id === "rented") return { background: "var(--ck-ink)" };
-    if (id === "reserved") return { background: "color-mix(in srgb, var(--ck-ink) 38%, var(--ck-sunken))" };
-    // « Disponible » = ressource libre, donc un aplat pâle et PLEIN.
-    // Un segment en couleur de surface se lisait comme un trou dans la barre.
-    if (id === "available") return { background: "var(--ck-bar-available)" };
-    if (id === "maintenance")
-      return {
-        backgroundColor: "var(--ck-warning-soft)",
-        backgroundImage:
-          "repeating-linear-gradient(135deg, var(--ck-warning) 0 1px, transparent 1px 4px)",
-      };
-    return { background: "var(--ck-line-strong)" };
+    if (id === "rented") return { background: "var(--ck-info-500)" };
+    if (id === "reserved") return { background: "var(--ck-reserved-500)" };
+    if (id === "available") return { background: "var(--ck-success-500)" };
+    if (id === "maintenance") return { background: "var(--ck-warning-500)" };
+    return { background: "var(--ck-slate-500)" };
   };
 
   const available = slices.find((slice) => slice.id === "available")?.count ?? 0;
@@ -501,24 +523,70 @@ export function FleetSplit({
 }
 
 /* ==================================================================
+   4b. BARRE D'ANCIENNETÉ (recouvrement)
+   ------------------------------------------------------------------
+   Répartition des impayés par palier de gravité : 0-30 j ambre,
+   31-60 j orange, > 60 j rouge. Les segments sont proportionnels
+   au NOMBRE de dossiers (pas aux montants : les montants restent
+   en texte neutre dans la liste). Fonction pure d'affichage : ne
+   lit que les `ageDays` déjà fournis.
+   ================================================================== */
+export function AgingBar({ ages, lang }: { ages: number[]; lang: Locale }) {
+  const tiers: AgingTier[] = ["warning", "orange", "danger"];
+  const counts = tiers.map((tier) => ages.filter((age) => agingTier(age) === tier).length);
+  const total = ages.length;
+  if (total === 0) return null;
+  const tierLabel: Record<AgingTier, Record<Locale, string>> = {
+    warning: { fr: "0–30 jours", ar: "0–30 يومًا" },
+    orange: { fr: "31–60 jours", ar: "31–60 يومًا" },
+    danger: { fr: "> 60 jours", ar: "أكثر من 60 يومًا" },
+  };
+  return (
+    <div className="mt-3">
+      <StackedBar
+        height={10}
+        segments={tiers.map((tier, index) => ({
+          id: tier,
+          label: tierLabel[tier][lang],
+          count: counts[index],
+          style: { background: AGING_TIER_BAR[tier] },
+        }))}
+      />
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5">
+        {tiers.map((tier, index) => (
+          <li key={tier} className="inline-flex items-center gap-1.5 text-[13px] text-ck-muted">
+            <span
+              className="size-2.5 shrink-0 rounded-[2px]"
+              style={{ background: AGING_TIER_BAR[tier] }}
+              aria-hidden="true"
+            />
+            <span className={AGING_TIER_TEXT[tier]}>{tierLabel[tier][lang]}</span>
+            <span className="ck-num font-medium text-ck-ink" dir="ltr">
+              {formatCount(counts[index])}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/* ==================================================================
    5. PLANNING — mini-Gantt 7 jours
    ------------------------------------------------------------------
    Le temps va TOUJOURS de gauche à droite, même en arabe : une
    frise chronologique inversée serait illisible.
    Ligne du jour marquée (fond creusé), week-end teinté.
    ================================================================== */
-/* Trois états, TROIS textures plutôt que trois couleurs :
-   loué = aplat encre (le véhicule est engagé), réservé = contour seul
-   (l'engagement est futur), atelier = hachures ambre (indisponibilité
-   subie). Le rouge n'apparaît que si un retour est dépassé. */
-/* Trois états, trois valeurs de gris : l'occupation est un fait, pas une
-   alerte. « Réservé » doit rester visible à côté de « Loué » — un aplat
-   blanc se lisait comme un trou dans la frise. */
+/* Trois états, TROIS COULEURS SÉMANTIQUES (Règle 2.1) : loué = bleu,
+   réservé = violet (aplat plein), atelier = ambre. Texte blanc sur
+   aplats -solid (≥ 4,5:1) ; l'atelier garde un fond doux + texte
+   ambre, sans hachures. Le rouge n'apparaît que si un retour est
+   dépassé (bordure pointillée danger). */
 const STATE_CLASS: Record<PlanningRow["state"], string> = {
-  rented: "border-transparent bg-ck-text text-ck-surface",
-  reserved: "border-ck-line-strong bg-ck-raised text-ck-text",
-  maintenance:
-    "border-ck-warning-line bg-ck-warning-soft text-ck-warning [background-image:repeating-linear-gradient(135deg,color-mix(in_srgb,var(--ck-warning)_22%,transparent)_0_1px,transparent_1px_6px)]",
+  rented: "border-transparent bg-ck-info-solid text-ck-on-info",
+  reserved: "border-transparent bg-ck-reserved-solid text-ck-on-reserved",
+  maintenance: "border-ck-warning-line bg-ck-warning-soft text-ck-warning",
 };
 
 const STATE_LABEL: Record<PlanningRow["state"], Record<Locale, string>> = {
@@ -714,7 +782,7 @@ export function ScreenHeader({
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <span className={cn("size-1.5 rounded-full", toneDot(statusTone))} aria-hidden="true" />
+          <span className="size-1.5 rounded-full bg-ck-subtle" aria-hidden="true" />
           <p className="text-[13px] font-medium uppercase tracking-[0.05em] text-ck-subtle">{date}</p>
         </div>
         <h1 className="ck-h1 mt-1.5 truncate">{greeting}</h1>

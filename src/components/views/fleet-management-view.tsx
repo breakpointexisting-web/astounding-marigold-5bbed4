@@ -119,15 +119,15 @@ const STATUS_PRESENTATION: Record<string, { label: string; dot: string; badge: s
   },
   reserved: {
     label: "Réservé",
-    dot: "bg-neutral-500",
-    badge: "border-border bg-surface-subtle text-text-subtitle",
-    active: "border-line-strong bg-surface-subtle text-text-title",
+    dot: "bg-ck-reserved-solid",
+    badge: "border-ck-reserved-line bg-ck-reserved-soft text-ck-reserved",
+    active: "border-ck-reserved-solid bg-ck-reserved-solid text-ck-on-reserved",
   },
   out_of_service: {
     label: "Hors service",
-    dot: "bg-danger",
-    badge: "border-danger-border bg-danger-soft text-danger",
-    active: "border-danger bg-danger text-white",
+    dot: "bg-ck-slate-solid",
+    badge: "border-ck-slate-line bg-ck-slate-soft text-ck-slate",
+    active: "border-ck-slate-solid bg-ck-slate-solid text-ck-on-slate",
   },
 };
 
@@ -136,7 +136,7 @@ function getStatusPresentation(status: string) {
     label: VEHICLE_STATUS[status as keyof typeof VEHICLE_STATUS]?.label ?? "Statut inconnu",
     dot: "bg-text-disabled",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    active: "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink dark:ring-0",
+    active: "border-th-line-strong bg-th-surface text-th-ink shadow-sm",
   };
 }
 
@@ -146,14 +146,14 @@ function getStatusPresentation(status: string) {
  * l'état normal reste neutre (border-line). Le `!` suit le motif existant
  * de l'app : la règle non layerée « [data-slot="card"] » de globals.css
  * force sinon var(--th-line) sur TOUTE carte, et écraserait la teinte.
- * Loué / Réservé = type-vehicle (bleu) · Maintenance = warning (ambre) ·
- * Hors service = danger (rouge).
+ * Loué = bleu · Réservé = violet · Maintenance = warning (ambre) ·
+ * Hors service = ardoise (neutre, jamais rouge : ce n'est pas un danger).
  */
 const STATUS_BORDER_CLASS: Record<string, string> = {
   rented: "!border-type-vehicle-fg dark:!border-type-vehicle-fg",
-  reserved: "!border-type-vehicle-fg dark:!border-type-vehicle-fg",
+  reserved: "!border-ck-reserved-solid dark:!border-ck-reserved-solid",
   maintenance: "!border-th-warning dark:!border-th-warning",
-  out_of_service: "!border-th-danger dark:!border-th-danger",
+  out_of_service: "!border-ck-slate-solid dark:!border-ck-slate-solid",
 };
 
 /**
@@ -494,9 +494,9 @@ export function FleetManagementView({
                   active ? statusChipActiveClass(stat.key) : "border-th-line/60 bg-th-surface text-th-ink",
                 )}
               >
-                <span className={cn("size-1.5 rounded-full", active ? "bg-th-brand/60 dark:bg-th-surface" : statusChipDotClass(stat.key))} />
+                <span className={cn("size-1.5 rounded-full", statusChipDotClass(stat.key))} />
                 {stat.key === "maintenance" ? "Maintenance" : stat.label}
-                <span className={cn("tabular-nums", active ? "text-th-chip-active-text dark:text-white/85" : "text-th-muted")}>{stat.count}</span>
+                <span className={cn("tabular-nums", "text-th-muted")}>{stat.count}</span>
               </button>
             );
           })}
@@ -521,7 +521,7 @@ export function FleetManagementView({
             className="relative size-11 shrink-0 rounded-xl border border-th-line/60 bg-th-surface text-th-ink shadow-sm dark:shadow-none hover:bg-th-hover"
           >
             <SlidersHorizontal className="size-4" />
-            {activeAdvancedFilters > 0 && <span className="absolute -right-1 -top-1 flex size-[17px] items-center justify-center rounded-full bg-th-brand text-[10px] font-bold text-brand-foreground">{activeAdvancedFilters}</span>}
+            {activeAdvancedFilters > 0 && <span className="absolute -right-1 -top-1 flex size-[17px] items-center justify-center rounded-full bg-th-ink text-[10px] font-bold text-th-surface">{activeAdvancedFilters}</span>}
           </Button>
         </div>
       </div>
@@ -554,7 +554,7 @@ export function FleetManagementView({
         </Select>
         <Button type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="h-10 shrink-0 gap-2 rounded-xl border border-th-line/60 bg-th-surface px-3 text-xs text-th-ink shadow-none hover:bg-th-hover">
           <SlidersHorizontal className="size-4" /> Filtres avancés
-          {activeAdvancedFilters > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-th-brand text-[10px] font-bold text-white">{activeAdvancedFilters}</span>}
+          {activeAdvancedFilters > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-th-ink text-[10px] font-bold text-th-surface">{activeAdvancedFilters}</span>}
         </Button>
       </div>
 
@@ -760,7 +760,7 @@ function DesktopFleetKpis({
         const active = selectedStatus === stat.key;
         const borderColor = stat.key === "available" ? "border-l-emerald-500" : stat.key === "rented" ? "border-l-blue-500" : stat.key === "maintenance" ? "border-l-amber-500" : "border-l-neutral-500 dark:border-l-neutral-600";
         const Icon = stat.Icon;
-        const iconColor = stat.tone === "emerald" ? "bg-th-success-soft text-th-success" : stat.tone === "blue" ? "bg-th-brand-soft text-th-brand-text" : stat.tone === "amber" ? "bg-th-warning-soft text-th-warning" : "bg-th-hover text-th-ink";
+        const iconColor = stat.tone === "emerald" ? "bg-th-success-soft text-th-success" : stat.tone === "blue" ? "bg-th-info-soft text-th-info" : stat.tone === "amber" ? "bg-th-warning-soft text-th-warning" : "bg-th-hover text-th-ink";
         return (
           <button
             key={stat.key}
@@ -794,14 +794,9 @@ function DesktopFleetKpis({
 }
 
 function statusChipActiveClass(key: string) {
-  // Règle DS « chips » (clair) : pastille active = chip-active-bg/texte
-  // + anneau de marque léger ; la teinte du statut reste portée par le point.
-  // Le sombre conserve ses aplats de statut historiques.
-  if (key === "available") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-success dark:text-white dark:ring-0";
-  if (key === "rented") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-info-strong dark:text-white dark:ring-0";
-  if (key === "maintenance") return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-transparent dark:bg-warning dark:text-white dark:ring-0";
-  // Chip « Total » actif : bleu de marque en clair, navy en sombre.
-  return "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:border-th-brand dark:bg-th-brand dark:text-white dark:ring-0";
+  // État actif neutre (convention cockpit : TabButton) : le statut reste
+  // porté par le point coloré, jamais par un aplat de marque.
+  return "border-th-line-strong bg-th-surface text-th-ink shadow-sm";
 }
 
 function statusChipDotClass(key: string) {
@@ -1135,7 +1130,7 @@ function FleetVehicleTable({
                 onClick={() => onView(vehicle)}
                 onKeyDown={(event) => { if (event.key === "Enter" && event.target === event.currentTarget) onView(vehicle); }}
                 tabIndex={0}
-                className={cn("h-[68px] cursor-pointer border-b border-th-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/30", vehicle.status === "rented" && "bg-th-brand-soft/50 hover:bg-th-brand-soft")}
+                className={cn("h-[68px] cursor-pointer border-b border-th-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/30", vehicle.status === "rented" && "bg-th-info-soft/50 hover:bg-th-info-soft")}
               >
                 <TableCell className="pl-4">
                   <div className="flex min-w-0 items-center gap-3">
@@ -1351,8 +1346,8 @@ function AvailabilityCalendar({
               title={reserved ? "Réservation" : status === "maintenance" ? "Véhicule en maintenance" : "Disponible"}
               className={cn(
                 "mx-auto flex size-8 items-center justify-center rounded-full text-xs tabular-nums",
-                reserved ? "bg-th-brand-soft font-bold text-th-info" : past ? "text-th-faint" : status === "maintenance" ? "bg-th-warning-soft text-th-warning" : "bg-th-success-soft text-th-success",
-                isToday && "ring-2 ring-inset ring-th-brand-text",
+                reserved ? "bg-ck-reserved-soft font-bold text-ck-reserved" : past ? "text-th-faint" : status === "maintenance" ? "bg-th-warning-soft text-th-warning" : "bg-th-success-soft text-th-success",
+                isToday && "ring-2 ring-inset ring-th-ink",
               )}
             >{date.getDate()}</span>
           );
@@ -1360,7 +1355,7 @@ function AvailabilityCalendar({
       </div>
       <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 border-t border-th-line pt-3 text-[10px] font-medium text-th-muted">
         <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-success" />Disponible</span>
-        <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-info" />Réservation</span>
+        <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-ck-reserved-solid" />Réservation</span>
         <span className="inline-flex items-center gap-1.5"><Clock className="size-3 text-th-warning" />Non disponible</span>
       </div>
       <div className="mt-3 rounded-lg bg-th-app px-3 py-2.5 text-[11px] text-th-muted">

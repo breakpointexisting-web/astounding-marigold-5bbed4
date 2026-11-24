@@ -315,6 +315,9 @@
   --color-violet: var(--violet);
   --color-violet-strong: var(--violet-strong);
   --color-violet-tint: var(--violet-tint);
+  --color-slate: var(--slate);
+  --color-slate-strong: var(--slate-strong);
+  --color-slate-tint: var(--slate-tint);
 
   /* === Sidebar === */
   --color-sidebar: var(--sidebar);
@@ -620,6 +623,9 @@
   --violet:      #6D45C8;
   --violet-strong:#7C5BD6;
   --violet-tint: #F2EDFE;
+  --slate:       #475569;  /* 6,92:1 sur son fond */
+  --slate-strong:#64748B;
+  --slate-tint:  #F1F5F9;
   --admin:       var(--violet);
 
   /* ── NAVIGATION ── */
@@ -1113,6 +1119,7 @@ html.dark {
   .tone-admin   { color: var(--admin);        background: var(--violet-tint); border-color: color-mix(in srgb, var(--admin) 22%, transparent); --tone-dot: var(--violet-strong); }
   .tone-teal    { color: var(--teal);         background: var(--teal-tint); border-color: color-mix(in srgb, var(--teal) 22%, transparent); --tone-dot: var(--teal-strong); }
   .tone-violet  { color: var(--violet);       background: var(--violet-tint); border-color: color-mix(in srgb, var(--violet) 22%, transparent); --tone-dot: var(--violet-strong); }
+  .tone-slate   { color: var(--slate);        background: var(--slate-tint);  border-color: color-mix(in srgb, var(--slate) 22%, transparent);  --tone-dot: var(--slate-strong); }
   .tone-neutral { color: var(--text-body);    background: var(--surface-subtle); border-color: var(--border); --tone-dot: var(--neutral-strong); }
 
   /* Plaque d'immatriculation — référence encadrée, chiffres tabulaires. */
@@ -1266,11 +1273,12 @@ html.dark {
   .border-gold { background-color: var(--surface-subtle); }
   .glow-gold { background-color: var(--surface-subtle); }
 
-  /* Puce de filtre retenue : fond sélectionné, texte de marque, anneau. */
+  /* Puce de filtre retenue : fond neutre, texte encre, filet fort
+     (convention cockpit TabButton) — le statut reste porté par le point. */
   .status-chip[data-active] {
-    background-color: var(--th-chip-active-bg);
-    color: var(--th-chip-active-text);
-    border-color: var(--brand-border);
+    background-color: var(--th-surface);
+    color: var(--th-ink);
+    border-color: var(--th-line-strong);
   }
 
   .scrollbar-thin {
@@ -2570,6 +2578,9 @@ html[lang="ar"] body * {
   --violet: #C4B5FD;
   --violet-strong: #C4B5FD;
   --violet-tint: rgba(139, 92, 246, 0.16);
+  --slate: #A3AEC2;
+  --slate-strong: #A3AEC2;
+  --slate-tint: rgba(100, 116, 139, 0.16);
   --admin: var(--violet);
 
   /* Navigation. */

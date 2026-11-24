@@ -148,7 +148,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AppIcon name="document-signed" tone="brand" />
+            <AppIcon name="document-signed" tone="neutral" />
             {tx("Constat amiable", "المحضر الودي")} · {claim.reference}
           </DialogTitle>
           <DialogDescription>
@@ -180,7 +180,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                   <div
                     className={cn(
                       "h-full rounded-full transition-all",
-                      bloquants.length === 0 ? "bg-success" : "bg-th-brand"
+                      bloquants.length === 0 ? "bg-success" : "bg-th-ink"
                     )}
                     style={{ width: `${progression}%` }}
                   />
@@ -382,7 +382,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                         <CaseCoche coche={a} onClick={() => basculerCirconstance("A", c.id)} />
                         <div className="min-w-0 px-1">
                           <p className="text-xs font-medium leading-snug">
-                            <span className="text-brand-text">{c.numero}.</span> {c.label[lang]}
+                            <span className="text-th-ink">{c.numero}.</span> {c.label[lang]}
                           </p>
                           <p className="h-ref leading-snug" dir={ar ? "ltr" : "rtl"}>
                             {ar ? c.label.fr : c.label.ar}
@@ -393,13 +393,13 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                     );
                   })}
                   <div className="grid grid-cols-[48px_1fr_48px] items-center rounded-lg bg-surface-card-hover px-2 py-2 text-sm font-bold">
-                    <span className="text-center tabular-nums text-brand-text">
+                    <span className="text-center tabular-nums text-th-ink">
                       {nombreCasesCochees(donnees.A)}
                     </span>
                     <span className="text-center text-xs">
                       {tx("Nombre de cases marquées", "عدد الخانات المؤشر عليها")}
                     </span>
-                    <span className="text-center tabular-nums text-brand-text">
+                    <span className="text-center tabular-nums text-th-ink">
                       {nombreCasesCochees(donnees.B)}
                     </span>
                   </div>
@@ -703,10 +703,10 @@ function Bloc({
   return (
     <div className="rounded-xl p-3 bg-surface-card">
       <div className="mb-2.5 flex items-center gap-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-brand-solid text-xs font-bold text-white">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-th-ink text-xs font-bold text-th-surface">
           {numero}
         </span>
-        <h4 className="h-eyebrow text-brand-text">{titre}</h4>
+        <h4 className="h-eyebrow text-th-ink">{titre}</h4>
       </div>
       {children}
     </div>
@@ -739,13 +739,13 @@ function Bascule({
       onClick={() => onChange(!valeur)}
       className={cn(
         "flex items-center gap-3 rounded-xl p-3 text-start transition-colors bg-surface-card",
-        valeur ? "bg-th-brand/5" : "hover:bg-surface-card-hover"
+        valeur ? "bg-th-hover" : "hover:bg-surface-card-hover"
       )}
     >
       <span
         className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold",
-          valeur ? "bg-brand-solid text-white" : "bg-surface-field text-muted-foreground"
+          valeur ? "bg-th-ink text-th-surface" : "bg-surface-field text-muted-foreground"
         )}
       >
         {numero}

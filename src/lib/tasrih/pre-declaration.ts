@@ -101,7 +101,7 @@ export const PRE_DECLARATION_STATUS_LABELS_AR: Record<PreDeclarationStatus, stri
  *   gris   « Clôturée » / « Annulée »    — dossier sans suite
  */
 export const PRE_DECLARATION_STATUS_COLORS: Record<PreDeclarationStatus, string> = {
-  A_DECLARER: "bg-info/10 text-info",
+  A_DECLARER: "bg-warning-bg dark:bg-warning/15 text-warning",
   EN_ATTENTE_TRANSMISSION: "bg-warning-bg dark:bg-warning/15 text-warning",
   ACTIVE: "bg-success/10 text-success",
   REJETEE: "bg-destructive/15 text-destructive",
