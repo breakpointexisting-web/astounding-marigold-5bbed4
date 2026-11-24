@@ -185,7 +185,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
       <DialogContent className="max-h-[92vh] w-[96vw] max-w-2xl overflow-y-auto" dir={ar ? "rtl" : "ltr"}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AppIcon name="claims" tone="brand" />
+            <AppIcon name="claims" tone="neutral" />
             {tx("Nouveau sinistre", "حادث جديد")}
           </DialogTitle>
           <DialogDescription>
@@ -199,7 +199,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
         <div className="space-y-5">
           {/* --- Événement ------------------------------------------------ */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-brand-text">{tx("L'événement", "الحادث")}</h3>
+            <h3 className="h-eyebrow text-th-ink">{tx("L'événement", "الحادث")}</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="h-eyebrow">{tx("Véhicule *", "المركبة *")}</Label>
@@ -284,7 +284,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Conducteur ------------------------------------------------ */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-brand-text">
+            <h3 className="h-eyebrow text-th-ink">
               {tx("Conducteur au moment des faits", "السائق وقت الحادث")}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
@@ -310,7 +310,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Constat et autorités -------------------------------------- */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-brand-text">{tx("Constat et autorités", "المعاينة والسلطات")}</h3>
+            <h3 className="h-eyebrow text-th-ink">{tx("Constat et autorités", "المعاينة والسلطات")}</h3>
             <div className="space-y-1.5">
               <CaseCoche
                 coche={form.blesses}
@@ -354,7 +354,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Assurance --------------------------------------------------- */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-brand-text">{tx("Assurance", "التأمين")}</h3>
+            <h3 className="h-eyebrow text-th-ink">{tx("Assurance", "التأمين")}</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
                 <Label className="h-eyebrow">{tx("Assureur", "شركة التأمين")}</Label>
@@ -394,7 +394,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Montants ---------------------------------------------------- */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-brand-text">{tx("Montants (MAD)", "المبالغ (درهم)")}</h3>
+            <h3 className="h-eyebrow text-th-ink">{tx("Montants (MAD)", "المبالغ (درهم)")}</h3>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label className="h-eyebrow">{tx("Estimation", "التقدير")}</Label>
@@ -440,7 +440,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Circonstances ------------------------------------------------ */}
           <section className="space-y-1.5">
-            <Label className="h-eyebrow text-brand-text">{tx("Circonstances", "ظروف الحادث")}</Label>
+            <Label className="h-eyebrow text-th-ink">{tx("Circonstances", "ظروف الحادث")}</Label>
             <Textarea
               value={form.description}
               maxLength={4000}

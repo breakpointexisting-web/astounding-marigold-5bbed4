@@ -29,7 +29,7 @@ const STATUS: Record<string, { fr: string; ar: string; cls: string }> = {
   expertise: { fr: "Expertise en cours", ar: "الخبرة جارية", cls: "tone-warning" },
   reparation: { fr: "En réparation", ar: "قيد الإصلاح", cls: "tone-warning" },
   indemnise: { fr: "Indemnisé", ar: "تم التعويض", cls: "tone-success" },
-  cloture: { fr: "Clôturé", ar: "مغلق", cls: "tone-success" },
+  cloture: { fr: "Clôturé", ar: "مغلق", cls: "tone-neutral" },
   litige: { fr: "Litige (ACAPS/tribunal)", ar: "نزاع (هيئة مراقبة التأمينات/المحكمة)", cls: "tone-danger" },
   refuse: { fr: "Refusé", ar: "مرفوض", cls: "tone-danger" },
 };
@@ -165,7 +165,7 @@ export function SinistresView() {
           trigger={
             <Button type="button" variant="outline" size="icon" aria-label={tx("Filtres", "الفلاتر")} className="relative size-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-none hover:bg-th-hover sm:size-11">
               <SlidersHorizontal className="size-4" />
-              {filtresActifs && <span aria-hidden="true" data-active-filter-dot className="absolute end-2 top-2 size-1.5 rounded-full bg-th-brand" />}
+              {filtresActifs && <span aria-hidden="true" data-active-filter-dot className="absolute end-2 top-2 size-1.5 rounded-full bg-th-ink" />}
             </Button>
           }
         >
@@ -358,7 +358,7 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
       setSavingImmobilisation(false);
     }
   }
-  return <Dialog open onOpenChange={o=>!o&&close()}><DialogContent className="max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto" dir={ar?"rtl":"ltr"}><DialogHeader><DialogTitle className="flex items-center gap-2"><AppIcon name="claims" tone="brand"/> {s.reference}</DialogTitle><DialogDescription>{TYPES[s.type]?.[lang]} · {s.ville} · {date(s.dateHeure)}</DialogDescription></DialogHeader>
+  return <Dialog open onOpenChange={o=>!o&&close()}><DialogContent className="max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto" dir={ar?"rtl":"ltr"}><DialogHeader><DialogTitle className="flex items-center gap-2"><AppIcon name="claims" tone="neutral"/> {s.reference}</DialogTitle><DialogDescription>{TYPES[s.type]?.[lang]} · {s.ville} · {date(s.dateHeure)}</DialogDescription></DialogHeader>
     {/* Phase 2 — l'échéance assureur ouvre le détail : c'est l'information
         la plus périssable du dossier. */}
     <SinistreDeadlineBanner dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang as "fr"|"ar"}/>
@@ -413,8 +413,8 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
 
     {/* Phase 3 — pièces réellement téléversées + indicateur « dossier complet ». */}
     <Section title={tx("Pièces du dossier","وثائق الملف")}><SinistreDocumentsSection sinistreId={s.id} lang={lang as "fr"|"ar"} onChange={onDocsChange}/></Section>
-    <Section title={tx("Chronologie","التسلسل الزمني")}><div className="space-y-0">{history.map((h:any)=><div key={h.id} className="relative flex gap-3 pb-5 last:pb-0"><div className="relative z-10 mt-1 h-3 w-3 shrink-0 rounded-full bg-th-brand"/><div className="-ms-[19px] mt-3 w-px bg-surface-card-hover"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{h.action}</p>{h.commentaire&&<p className="h-meta mt-1">{h.commentaire}</p>}<p className="h-ref mt-1">{date(h.createdAt)}</p></div></div>)}</div></Section>
+    <Section title={tx("Chronologie","التسلسل الزمني")}><div className="space-y-0">{history.map((h:any)=><div key={h.id} className="relative flex gap-3 pb-5 last:pb-0"><div className="relative z-10 mt-1 h-3 w-3 shrink-0 rounded-full bg-th-ink"/><div className="-ms-[19px] mt-3 w-px bg-surface-card-hover"/><div className="min-w-0 flex-1"><p className="text-sm font-semibold">{h.action}</p>{h.commentaire&&<p className="h-meta mt-1">{h.commentaire}</p>}<p className="h-ref mt-1">{date(h.createdAt)}</p></div></div>)}</div></Section>
   </DialogContent></Dialog>;
 }
-function Section({title,children}:{title:string;children:React.ReactNode}) { return <div className="rounded-lg bg-surface-card p-3"><h3 className="h-eyebrow mb-3 text-brand-text">{title}</h3>{children}</div>; }
+function Section({title,children}:{title:string;children:React.ReactNode}) { return <div className="rounded-lg bg-surface-card p-3"><h3 className="h-eyebrow mb-3 text-th-ink">{title}</h3>{children}</div>; }
 function Line({label,value}:{label:string;value?:string|null}) { return <div className="flex justify-between gap-3 py-1.5"><span className="h-meta">{label}</span><span className="text-end text-sm font-medium">{value||"—"}</span></div>; }

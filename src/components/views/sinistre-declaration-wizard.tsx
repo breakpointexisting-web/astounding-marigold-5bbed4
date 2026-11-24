@@ -408,7 +408,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AppIcon name="document-add" tone="brand" />
+            <AppIcon name="document-add" tone="neutral" />
             {tx("Déclaration à l'assureur", "التصريح لدى شركة التأمين")} · {claim?.reference}
           </DialogTitle>
           <DialogDescription>
@@ -437,7 +437,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                   className={cn(
                     "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start transition-colors bg-surface-card",
                     actif
-                      ? "bg-th-brand/5"
+                      ? "bg-th-hover"
                       : fait
                         ? "bg-success/5"
                         : "hover:bg-surface-card-hover"
@@ -446,7 +446,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                   <AppIcon
                     name={(fait ? "success" : e.icone) as AppIconName}
                     size="sm"
-                    tone={actif ? "brand" : fait ? "success" : "neutral"}
+                    tone={actif ? "neutral" : fait ? "success" : "neutral"}
                   />
                   <span className="min-w-0">
                     <span className="h-ref block">
@@ -700,7 +700,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl p-3 bg-surface-card">
-                <p className="h-eyebrow mb-2 text-brand-text">{tx("Dossier", "الملف")}</p>
+                <p className="h-eyebrow mb-2 text-th-ink">{tx("Dossier", "الملف")}</p>
                 <Ligne label={tx("Véhicule", "المركبة")} value={`${claim?.vehicle?.brand ?? ""} ${claim?.vehicle?.model ?? ""} · ${claim?.vehicle?.plate ?? ""}`} />
                 <Ligne label={tx("Nature", "الطبيعة")} value={libelleOption(TYPES_SINISTRE, claim?.type, lang)} />
                 <Ligne label={tx("Responsabilité", "المسؤولية")} value={libelleOption(RESPONSABILITES, claim?.responsabilite, lang)} />
@@ -712,7 +712,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
               </div>
 
               <div className="space-y-3 rounded-xl p-3 bg-surface-card">
-                <p className="h-eyebrow text-brand-text">{tx("Déclaration pré-remplie", "تصريح مُعبأ مسبقاً")}</p>
+                <p className="h-eyebrow text-th-ink">{tx("Déclaration pré-remplie", "تصريح مُعبأ مسبقاً")}</p>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="outline" size="sm">
                     <a href={urlPdf("fr")} target="_blank" rel="noopener noreferrer">
