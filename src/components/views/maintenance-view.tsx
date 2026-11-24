@@ -532,7 +532,7 @@ function DetailSheet({
             <p className="h-eyebrow mb-3">Historique</p>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
-                <div className="mt-1 h-2 w-2 rounded-full bg-info-strong" />
+                <div className="mt-1 h-2 w-2 rounded-full bg-warning" />
                 <div>
                   <p className="h-data-2">Tâche planifiée</p>
                   <p className="h-meta">{formatDate(record.scheduledDate)}</p>
@@ -1130,7 +1130,7 @@ export function MaintenanceView() {
           label="Planifiées"
           value={stats.scheduled}
           icon="clock"
-          tone="info"
+          tone="warning"
         />
         <StatCard
           label="En cours"
@@ -1190,7 +1190,7 @@ export function MaintenanceView() {
               {[
                 { key: "tous", label: "Tous", count: records.length, tone: "neutral" as StatusTone },
                 { key: "en_retard", label: "En retard", count: stats.overdue, tone: "danger" as StatusTone },
-                { key: "planifiees", label: "Planifiées", count: stats.scheduled, tone: "info" as StatusTone },
+                { key: "planifiees", label: "Planifiées", count: stats.scheduled, tone: "warning" as StatusTone },
                 { key: "terminees", label: "Terminées", count: stats.completed, tone: "success" as StatusTone },
               ].map((tab) => (
                 <button
@@ -1215,7 +1215,7 @@ export function MaintenanceView() {
                   {activeTab === tab.key && (
                     <motion.span
                       layoutId="maintenance-tab-indicator"
-                      className="absolute -bottom-px inset-x-0 h-0.5 rounded-full bg-brand-solid"
+                      className="absolute -bottom-px inset-x-0 h-0.5 rounded-full bg-th-ink"
                     />
                   )}
                 </button>
@@ -1297,13 +1297,13 @@ export function MaintenanceView() {
               className={cn(
                 "relative flex h-10 flex-col items-center justify-center rounded-xl border text-xs transition-colors",
                 mobileTab === t.key
-                  ? "border-brand bg-brand-soft font-semibold text-text-title"
+                  ? "border-th-line-strong bg-th-surface font-semibold text-th-ink"
                   : "border-border bg-surface-card text-text-subtitle hover:bg-surface-hover dark:bg-th-surface"
               )}
             >
               <span className="flex items-center gap-1.5">
                 <span className="truncate">{t.label}</span>
-                <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-brand-text" : "text-text-subtitle")}>{t.count}</span>
+                <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-th-ink" : "text-text-subtitle")}>{t.count}</span>
                 {t.dot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />}
               </span>
             </button>
