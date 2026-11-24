@@ -288,7 +288,7 @@ export function InfractionDetailDialog({
                   {contractState.candidates.length > 0 && (
                     <div className="mt-3 space-y-2">
                       {contractState.candidates.map((c: any) => (
-                        <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-3 has-[:checked]:bg-warning-bg dark:has-[:checked]:bg-warning/10">
+                        <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-3 has-[:checked]:bg-th-hover dark:has-[:checked]:bg-th-hover">
                           <input
                             type="radio"
                             name="contract-choice"
