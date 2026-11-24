@@ -27,7 +27,7 @@ export const VEHICLE_STATUS = {
 
 export const RESERVATION_STATUS = {
   pending: { label: "En attente", color: "tone-warning" },
-  confirmed: { label: "Confirmée", color: "tone-success" },
+  confirmed: { label: "Confirmée", color: "tone-violet" },
   active: { label: "En cours", color: "tone-info" },
   completed: { label: "Terminée", color: "tone-success" },
   cancelled: { label: "Annulée", color: "tone-neutral" },

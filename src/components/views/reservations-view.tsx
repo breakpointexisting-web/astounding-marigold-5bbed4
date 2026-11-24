@@ -173,7 +173,6 @@ const STATUS_VISUALS: Record<string, {
   dot: string;
   badge: string;
   solid?: string;
-  solidDark?: string;
   calendar: string;
   bar: string;
   groupText: string;
@@ -183,7 +182,6 @@ const STATUS_VISUALS: Record<string, {
     label: "En attente",
     dot: "bg-warning dark:bg-warning",
     badge: "border-th-warning/30 bg-th-warning-soft text-th-warning",
-    solidDark: "dark:border-th-warning-soft dark:bg-th-warning-soft dark:text-th-warning",
     calendar: "border-th-warning/30 bg-th-warning-soft text-th-warning hover:bg-warning-soft dark:hover:bg-th-warning-soft",
     bar: "bg-warning dark:bg-warning",
     groupText: "text-th-warning",
@@ -191,29 +189,26 @@ const STATUS_VISUALS: Record<string, {
   },
   confirmed: {
     label: "Confirmée",
-    dot: "bg-success dark:bg-success",
-    badge: "border-th-success/30 bg-th-success-soft text-th-success",
-    solidDark: "dark:border-th-success-soft dark:bg-th-success-soft dark:text-th-success",
-    calendar: "border-th-success/30 bg-th-success-soft text-th-success hover:bg-success-soft dark:hover:bg-th-success-soft",
-    bar: "bg-success dark:bg-success",
-    groupText: "text-th-success",
-    groupCount: "bg-th-success-soft text-th-success",
+    dot: "bg-ck-reserved-solid",
+    badge: "border-ck-reserved-line bg-ck-reserved-soft text-ck-reserved",
+    calendar: "border-ck-reserved-line bg-ck-reserved-soft text-ck-reserved",
+    bar: "bg-ck-reserved-solid",
+    groupText: "text-ck-reserved",
+    groupCount: "bg-ck-reserved-soft text-ck-reserved",
   },
   active: {
     label: "En cours",
     dot: "bg-info-strong",
-    badge: "border-th-info/30 bg-th-brand-soft text-th-info",
-    solidDark: "dark:border-th-info-soft dark:bg-th-info-soft dark:text-th-info",
-    calendar: "border-th-info/30 bg-th-brand-soft text-th-info hover:bg-info-soft dark:hover:bg-th-brand-soft",
+    badge: "border-th-info/30 bg-th-info-soft text-th-info",
+    calendar: "border-th-info/30 bg-th-info-soft text-th-info hover:bg-info-soft dark:hover:bg-th-info-soft",
     bar: "bg-info-strong",
     groupText: "text-th-info",
-    groupCount: "bg-th-brand-soft text-th-info",
+    groupCount: "bg-th-info-soft text-th-info",
   },
   completed: {
     label: "Terminée",
     dot: "bg-text-disabled",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    solidDark: "dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
     bar: "bg-text-disabled",
     groupText: "text-th-muted",
@@ -223,7 +218,6 @@ const STATUS_VISUALS: Record<string, {
     label: "Annulée",
     dot: "bg-text-disabled",
     badge: "border-th-line/60 bg-th-hover text-th-ink",
-    solidDark: "dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink",
     calendar: "border-th-line/60 bg-th-hover text-th-ink hover:bg-th-hover",
     bar: "bg-text-disabled",
     groupText: "text-th-muted",
@@ -330,18 +324,15 @@ function StatusFilterChip({
       className={cn(
         "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-faint focus-visible:ring-offset-2",
         active
-          ? // Règle DS « chips » : chip-active-bg / chip-active-text + anneau
-            // de marque léger. Le sombre conserve son aplat de statut.
-            cn(
-              "border-transparent bg-th-chip-active-bg text-th-chip-active-text ring-1 ring-th-brand/30 dark:ring-0",
-              visual.solidDark,
-            )
+          ? // État actif neutre (convention cockpit : TabButton) : le statut
+            // est porté par le point coloré, jamais par un aplat de marque.
+            "border-th-line-strong bg-th-surface text-th-ink shadow-sm"
           : "border-th-line bg-th-surface text-th-ink hover:border-th-line-strong hover:bg-th-hover",
       )}
     >
-      <span className={cn("size-2 rounded-full", active ? cn("bg-th-brand/60 dark:bg-th-surface/90", status === "pending" && "dark:bg-th-warning") : visual.dot, status === "pending" && !active && "animate-pulse")} />
+      <span className={cn("size-2 rounded-full", visual.dot, status === "pending" && !active && "animate-pulse")} />
       <span>{visual.label}</span>
-      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", active ? "bg-th-brand/15 text-th-chip-active-text dark:bg-black/10 dark:text-white" : "bg-th-hover text-th-ink")}>{count}</span>
+      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", "bg-th-hover text-th-ink")}>{count}</span>
     </button>
   );
 }
@@ -750,7 +741,7 @@ function CalendarMonthView({
                   const isToday = day.toDateString() === today.toDateString();
                   return (
                     <div key={day.toISOString()} className={cn("h-[48px] border-r border-th-line px-2 py-1.5 last:border-r-0", !isCurrentMonth && "bg-th-app/50")}>
-                      <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-xs font-medium", isToday ? "bg-th-brand font-bold text-white" : isCurrentMonth ? "text-th-ink" : "text-th-faint")}>{day.getDate()}</span>
+                      <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-xs font-medium", isToday ? "bg-th-ink font-bold text-th-surface" : isCurrentMonth ? "text-th-ink" : "text-th-faint")}>{day.getDate()}</span>
                     </div>
                   );
                 })}
@@ -1606,7 +1597,7 @@ function ReservationDetailDialog({
         <div className="rounded-lg p-4 bg-surface-field/20">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <AppIcon name="checklist-done" tone="brand" size="sm" /> États des lieux
+              <AppIcon name="checklist-done" tone="neutral" size="sm" /> États des lieux
             </h3>
             <span className="text-xs text-muted-foreground">
               {inspections.length}/2 complétés
