@@ -270,7 +270,7 @@ function UsersTab() {
                     <p className="h-data-1 truncate">{user.name}</p>
                     <span className={cn("status-chip h-badge", role.color)}>{role.label}</span>
                     {!user.active && (
-                      <span className="status-chip h-badge tone-danger">Inactif</span>
+                      <span className="status-chip h-badge tone-neutral">Inactif</span>
                     )}
                   </div>
                   <p className="h-meta mt-0.5">{user.email} · {user.agency}</p>
@@ -423,8 +423,8 @@ function BackupTab() {
       <Card>
         <CardHeader className="flex flex-col items-start gap-3 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-info/10">
-              <AppIcon name="database" tone="info" size="sm" />
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-th-hover">
+              <AppIcon name="database" tone="neutral" size="sm" />
             </div>
             <div>
               <CardTitle className="text-sm">Sauvegardes de la base de données</CardTitle>
