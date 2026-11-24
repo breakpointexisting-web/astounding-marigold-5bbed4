@@ -137,10 +137,10 @@ function StatusCountChip({
         // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
         active ? "opacity-100" : "opacity-85 hover:opacity-100",
         "max-lg:h-9 max-lg:min-h-9 max-lg:rounded-full max-lg:border max-lg:px-4 max-lg:py-0",
-        // Clair : la règle globale `.status-chip[data-active]` (chip-active +
-        // liseré de marque) gouverne ; le sombre garde son aplat navy.
+        // Clair et sombre : la règle globale `.status-chip[data-active]`
+        // (neutre) gouverne ; le statut reste porté par le point.
         active
-          ? "dark:!border-th-brand dark:!bg-th-brand dark:!text-white"
+          ? ""
           : "max-lg:!border-th-line max-lg:!bg-th-surface max-lg:!text-th-ink"
       )}
     >
@@ -677,9 +677,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
                       <span
                         className={cn(
                           "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
-                          d.status === "A_DECLARER"
-                            ? "bg-th-brand-soft text-th-brand-text"
-                            : PRE_DECLARATION_STATUS_COLORS[d.status]
+                          PRE_DECLARATION_STATUS_COLORS[d.status]
                         )}
                       >
                         {label(d.status)}

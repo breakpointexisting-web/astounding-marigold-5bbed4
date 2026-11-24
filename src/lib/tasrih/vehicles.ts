@@ -78,7 +78,7 @@ export const TASRIH_VEHICLE_STATUS_LABELS_AR: Record<TasrihVehicleStatus, string
  *   rouge  « Rejeté »     — motif de rejet à corriger
  */
 export const TASRIH_VEHICLE_STATUS_COLORS: Record<TasrihVehicleStatus, string> = {
-  A_AJOUTER: "bg-info/10 text-info",
+  A_AJOUTER: "bg-warning-bg dark:bg-warning/15 text-warning",
   AJOUTE: "bg-warning-bg dark:bg-warning/15 text-warning",
   ACCEPTE: "bg-success/10 text-success",
   REJETE: "bg-destructive/15 text-destructive",

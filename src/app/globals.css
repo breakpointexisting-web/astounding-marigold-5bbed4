@@ -1273,11 +1273,12 @@ html.dark {
   .border-gold { background-color: var(--surface-subtle); }
   .glow-gold { background-color: var(--surface-subtle); }
 
-  /* Puce de filtre retenue : fond sélectionné, texte de marque, anneau. */
+  /* Puce de filtre retenue : fond neutre, texte encre, filet fort
+     (convention cockpit TabButton) — le statut reste porté par le point. */
   .status-chip[data-active] {
-    background-color: var(--th-chip-active-bg);
-    color: var(--th-chip-active-text);
-    border-color: var(--brand-border);
+    background-color: var(--th-surface);
+    color: var(--th-ink);
+    border-color: var(--th-line-strong);
   }
 
   .scrollbar-thin {
