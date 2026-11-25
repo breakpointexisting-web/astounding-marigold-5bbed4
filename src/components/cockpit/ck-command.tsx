@@ -57,6 +57,10 @@ export function CommandPalette({
   const [active, setActive] = React.useState(0);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
+  // Déclencheur à restituer à la fermeture (phase 5 étape 3) : la palette
+  // ne restituait pas le focus — après Échap, le focus retombait sur
+  // <body> au lieu du bouton qui avait ouvert ⌘K (vérifié au clavier).
+  const triggerRef = React.useRef<HTMLElement | null>(null);
 
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -73,11 +77,19 @@ export function CommandPalette({
 
   React.useEffect(() => {
     if (open) {
+      // Mémorise le déclencheur AVANT de déplacer le focus vers l'input.
+      triggerRef.current = document.activeElement as HTMLElement | null;
       setQuery("");
       setActive(0);
       const timer = window.setTimeout(() => inputRef.current?.focus(), 30);
       return () => window.clearTimeout(timer);
     }
+    // Fermeture : restitution du focus au déclencheur s'il existe encore
+    // dans le document (sinon le focus reste où le navigateur le met).
+    if (triggerRef.current && document.contains(triggerRef.current)) {
+      triggerRef.current.focus();
+    }
+    triggerRef.current = null;
   }, [open]);
 
   React.useEffect(() => setActive(0), [query]);
@@ -139,7 +151,7 @@ export function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label={placeholder}
-        className="w-full max-w-140 overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop ck-rise"
+        className="w-full max-w-140 overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop"
       >
         <div className="flex items-center gap-2.5 border-b border-ck-line px-3.5">
           <AppIcon name="search" size="sm" className="shrink-0 text-ck-subtle" />

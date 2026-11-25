@@ -18,7 +18,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       className={cn(
         "flex h-11 w-full min-w-0 rounded-control border border-line-strong bg-surface-card px-3 py-1.5 text-sm text-ink",
         "shadow-[inset_0_1px_1px_rgba(23,25,28,0.02)]",
-        "transition-[border-color,box-shadow,background-color] duration-150 outline-none",
+        "transition-[border-color,background-color] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] outline-none",
         "placeholder:text-text-muted",
         "hover:border-line-strong",
         "focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 focus-visible:ring-offset-0",

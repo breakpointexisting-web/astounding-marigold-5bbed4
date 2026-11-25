@@ -27,6 +27,9 @@ export const MOTION_DURATIONS_MS = {
 
 export type MotionDurationKey = keyof typeof MOTION_DURATIONS_MS;
 
+/** Easing unique du système (= `--ck-ease`), pour framer-motion et le JS impératif. */
+export const MOTION_EASE = [0.2, 0.7, 0.2, 1] as const;
+
 function readCssDurationMs(variable: string, fallbackMs: number): number {
   if (typeof document === "undefined") return fallbackMs;
   const raw = getComputedStyle(document.documentElement).getPropertyValue(variable).trim();

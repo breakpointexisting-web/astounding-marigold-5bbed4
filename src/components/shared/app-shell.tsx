@@ -79,7 +79,7 @@ export function AppShellSidebar({
         onClick={onCloseMobile}
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-40 bg-[rgba(17,19,22,0.44)] transition-opacity duration-200 lg:hidden",
+          "fixed inset-0 z-40 bg-[rgba(17,19,22,0.44)] transition-opacity duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -91,7 +91,7 @@ export function AppShellSidebar({
         }}
         className={cn(
           "app-sidebar z-50 flex shrink-0 flex-col border-e border-border bg-surface-card",
-          "fixed inset-y-0 start-0 max-w-[86vw] transition-[transform,width] duration-200 ease-out",
+          "fixed inset-y-0 start-0 max-w-[86vw] transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]",
           "lg:static lg:z-auto lg:max-w-none lg:translate-x-0",
           mobileOpen
             ? "translate-x-0 shadow-lg"
@@ -140,7 +140,7 @@ export function AppShellSidebar({
                         aria-label={item.label}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "group relative flex w-full items-center gap-2.5 rounded-control text-[13px] font-medium transition-colors duration-150",
+                          "group relative flex w-full items-center gap-2.5 rounded-control text-[13px] font-medium transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-1 focus-visible:ring-offset-surface-card",
                           collapsed ? "h-9 justify-center px-0" : "h-9 px-2.5",
                           isActive

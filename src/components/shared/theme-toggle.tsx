@@ -56,8 +56,8 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={isDark ? "Passer en thème clair" : "Passer en thème sombre"}
       className={cn("relative h-9 w-9 rounded-control text-text-subtitle hover:bg-surface-hover hover:text-text-title", className)}
     >
-      <AppIcon name="theme-light" size="md" className={cn( "transition-all duration-300", isDark ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100" )} />
-      <AppIcon name="theme-dark" size="md" className={cn( "absolute transition-all duration-300", isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0" )} />
+      <AppIcon name="theme-light" size="md" className={cn( "transition-[transform,opacity] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", isDark ? "rotate-90 scale-0 opacity-0" : "rotate-0 scale-100 opacity-100" )} />
+      <AppIcon name="theme-dark" size="md" className={cn( "absolute transition-[transform,opacity] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", isDark ? "rotate-0 scale-100 opacity-100" : "-rotate-90 scale-0 opacity-0" )} />
     </Button>
   );
 }

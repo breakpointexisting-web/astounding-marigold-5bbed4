@@ -52,13 +52,13 @@ export function FilterSheet({
       <DialogPrimitive.Portal>
         <DialogPrimitive.Overlay
           data-slot="filter-sheet-overlay"
-          className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 duration-200 lg:hidden"
+          className="fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 duration-[var(--ck-dur-2)] [--tw-ease:var(--ck-ease)] lg:hidden"
         />
         <DialogPrimitive.Content
           data-slot="filter-sheet-content"
           aria-describedby={undefined}
           dir={dir}
-          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-3xl border-t border-ck-line bg-ck-surface font-sans text-ck-ink tabular-nums outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom duration-200 lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-50 flex max-h-[90dvh] flex-col rounded-t-3xl border-t border-ck-line bg-ck-surface font-sans text-ck-ink tabular-nums outline-none data-[state=open]:animate-in data-[state=open]:slide-in-from-bottom data-[state=closed]:animate-out data-[state=closed]:slide-out-to-bottom duration-[var(--ck-dur-2)] [--tw-ease:var(--ck-ease)] lg:hidden"
         >
           <div className="shrink-0 px-4 pt-3">
             <div aria-hidden="true" className="mx-auto h-1 w-10 rounded-full bg-ck-line" />

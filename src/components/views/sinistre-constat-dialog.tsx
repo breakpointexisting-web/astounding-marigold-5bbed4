@@ -161,7 +161,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
         </DialogHeader>
 
         {/* Mention légale : le constat n'est pas un aveu de responsabilité. */}
-        <div className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
+        <div className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] dark:border-line dark:shadow-none">
           <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
           <p className="text-sm text-warning">{MENTION_CONSTAT[lang]}</p>
         </div>
@@ -180,10 +180,10 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-field">
                   <div
                     className={cn(
-                      "h-full rounded-full transition-[width] duration-200 motion-reduce:transition-none",
+                      "h-full w-full origin-left rounded-full transition-transform duration-[var(--ck-dur-3)] ease-[var(--ck-ease)] motion-reduce:transition-none",
                       bloquants.length === 0 ? "bg-success-solid" : "bg-ink"
                     )}
-                    style={{ width: `${progression}%` }}
+                    style={{ transform: `scaleX(${progression / 100})` }}
                   />
                 </div>
               </div>
@@ -411,7 +411,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                   const sensibles = casesSensibles(donnees[cote]);
                   if (sensibles.length === 0) return null;
                   return (
-                    <div key={cote} className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
+                    <div key={cote} className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] dark:border-line dark:shadow-none">
                       <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
                       <p className="text-sm text-warning">
                         <strong>
@@ -473,7 +473,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
 
             {/* ---------------------------- Anomalies ---------------------------- */}
             {problemes.length > 0 && (
-              <div className={cn("flex flex-col gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none", bloquants.length > 0 ? "tone-danger" : "tone-warning")}>
+              <div className={cn("flex flex-col gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] dark:border-line dark:shadow-none", bloquants.length > 0 ? "tone-danger" : "tone-warning")}>
                 <p className="h-eyebrow mb-1.5">
                   {bloquants.length > 0
                     ? tx("À compléter avant transmission", "يجب إكماله قبل الإرسال")
@@ -496,7 +496,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
             )}
 
             {erreur && (
-              <div className="tone-danger flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
+              <div className="tone-danger flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] dark:border-line dark:shadow-none">
                 <AppIcon name="warning" size="sm" className="mt-0.5" />
                 <p className="text-sm text-danger">{erreur}</p>
               </div>

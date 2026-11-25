@@ -302,7 +302,7 @@ export function InfractionDetailDialog({
                data-slot card background-color ecrase tout bg passe a Card :
                le bandeau rendait blanc. Div au rendu Card identique (filet,
                ombre, rayon) + teinte warning appliquee ; globals.css intouche. */
-            <div className="rounded-card border border-border bg-warning-bg p-4 shadow-hairline transition-colors duration-150 dark:border-line dark:bg-warning/15 dark:shadow-none">
+            <div className="rounded-card border border-border bg-warning-bg p-4 shadow-hairline transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] dark:border-line dark:bg-warning/15 dark:shadow-none">
               <div className="flex items-start gap-2">
                 <AppIcon name="warning" tone="warning" size="sm" className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">

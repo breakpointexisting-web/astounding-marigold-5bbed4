@@ -235,7 +235,7 @@ export function UserMenu({
                     "flex h-11 w-11 items-center justify-center rounded-full bg-transparent p-0 [&>div]:!hidden",
                     HEADER_BAR_CONTROL,
                   )
-                : "flex items-center gap-2 rounded-full bg-surface-card px-1.5 py-1 transition-colors duration-150 hover:bg-surface-card-hover sm:px-2.5 sm:py-1.5",
+                : "flex items-center gap-2 rounded-full bg-surface-card px-1.5 py-1 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover sm:px-2.5 sm:py-1.5",
               className,
             )}
           >

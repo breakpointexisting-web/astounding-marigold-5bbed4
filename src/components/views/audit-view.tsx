@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -220,7 +221,7 @@ export function AuditView() {
                 key={log.id}
                 initial={{ opacity: 0, y: 3 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2, delay: Math.min(idx * 0.02, 0.5) }}
+                transition={{ duration: motionDuration("base"), ease: MOTION_EASE, delay: Math.min(idx * 0.02, 0.1) }}
               >
                 <Card className="transition-colors hover:bg-surface-hover dark:hover:bg-surface-card">
                   <CardContent className="flex items-center gap-3 p-3">

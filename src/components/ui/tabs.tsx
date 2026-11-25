@@ -51,7 +51,7 @@ function TabsTrigger({
         "dark:data-[state=active]:bg-surface-raised dark:data-[state=active]:text-ink dark:data-[state=active]:shadow-none",
         "hover:text-text-title dark:hover:text-ink",
         "focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
-        "text-text-subtitle dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-sm px-3 py-1 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
+        "text-text-subtitle dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-sm px-3 py-1 text-[13px] font-medium whitespace-nowrap transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
         "focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className

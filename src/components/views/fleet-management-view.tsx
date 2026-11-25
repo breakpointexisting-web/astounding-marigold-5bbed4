@@ -755,7 +755,7 @@ function DesktopFleetKpis({
             onClick={() => onSelect(active ? "all" : stat.key)}
             aria-pressed={active}
             className={cn(
-              "flex min-w-0 items-center justify-between rounded-xl border border-line/60 border-s-4 bg-surface-card px-4 py-3.5 text-start shadow-sm dark:shadow-none transition hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
+              "flex min-w-0 items-center justify-between rounded-xl border border-line/60 border-s-4 bg-surface-card px-4 py-3.5 text-start shadow-sm dark:shadow-none transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-sm focus-visible:transition-none dark:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
               active ? borderColor : "border-s-transparent",
               active && stat.key === "all" && "ring-1 ring-ck-line-strong",
             )}
@@ -881,15 +881,15 @@ function FleetVehicleCard({
 
   return (
     <Card className={cn(
-      "group relative gap-0 overflow-hidden rounded-xl border bg-surface-card p-0 shadow-sm dark:shadow-none transition-all duration-200 hover:-translate-y-0.5 hover:border-line hover:shadow-md dark:hover:shadow-none",
+      "group relative gap-0 overflow-hidden rounded-xl border bg-surface-card p-0 shadow-sm dark:shadow-none transition-[transform,border-color,box-shadow] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:-translate-y-0.5 hover:border-line hover:shadow-md dark:hover:shadow-none",
       STATUS_BORDER_CLASS[vehicle.status] ?? "border-line dark:border-line",
     )}>
-      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50">
+      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-start transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50">
         <div className="relative aspect-[16/10] overflow-hidden bg-surface-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
           <VehicleImage
             vehicle={vehicle}
             alt={`${vehicle.brand} ${vehicle.model}`}
-            className="h-full w-full object-cover transition-transform duration-250 group-hover:scale-[1.025]"
+            className="h-full w-full object-cover transition-transform duration-[var(--ck-dur-3)] ease-[var(--ck-ease)] group-hover:scale-[1.025]"
             fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-secondary text-text-subtitle"><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-ck-micro font-bold uppercase">{vehicle.brand}</span></div>}
           />
           <div className="absolute start-3 top-3"><FleetStatusBadge status={vehicle.status} className="" /></div>
@@ -1001,7 +1001,7 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
       onClick={onClick}
       aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
       className={cn(
-        "group flex w-full items-stretch gap-3 rounded-xl border bg-surface-card p-3 text-start shadow-sm dark:shadow-none transition-colors hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50",
+        "group flex w-full items-stretch gap-3 rounded-xl border bg-surface-card p-3 text-start shadow-sm dark:shadow-none transition-colors hover:bg-surface-card-hover active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50",
         STATUS_BORDER_CLASS[vehicle.status] ?? "border-line dark:border-line",
       )}
     >
@@ -1036,7 +1036,7 @@ function FleetVehicleMobileCard({ vehicle, onClick }: { vehicle: Vehicle; onClic
       onClick={onClick}
       aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
       className={cn(
-        "group flex w-full flex-col overflow-hidden rounded-xl border bg-surface-card text-start shadow-sm dark:shadow-none transition-colors hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50",
+        "group flex w-full flex-col overflow-hidden rounded-xl border bg-surface-card text-start shadow-sm dark:shadow-none transition-colors hover:bg-surface-card-hover active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50",
         STATUS_BORDER_CLASS[vehicle.status] ?? "border-line dark:border-line",
       )}
     >

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { LogoutButton, UserMenu, postLogout } from "@/components/shared/user-menu";
@@ -412,7 +413,7 @@ export default function Home() {
               initial={{ opacity: 0, y: 8, scale: 0.97 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
-              transition={{ duration: 0.16, ease: "easeOut" }}
+              transition={{ duration: motionDuration("base"), ease: MOTION_EASE }}
               className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 max-h-[calc(100dvh-8rem)] w-[calc(100vw-1.5rem)] max-w-[19rem] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-card p-3 shadow-xl dark:bg-surface-raised dark:shadow-none lg:hidden"
             >
               <div className={cn("grid gap-2", canCreateReservation && canCreateVehicle ? "grid-cols-2" : "grid-cols-1")}>

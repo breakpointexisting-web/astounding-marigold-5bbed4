@@ -164,7 +164,7 @@ export function AppHeaderMobileBar() {
           className={cn(
             "min-w-0 flex-1 truncate text-[15px] font-semibold tracking-tight",
             HEADER_TOKENS.barTitle,
-            "transition-opacity duration-150 motion-reduce:transition-none",
+            "transition-opacity duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] motion-reduce:transition-none",
             chrome.titleScrolledAway ? "opacity-100" : "opacity-0",
           )}
         >

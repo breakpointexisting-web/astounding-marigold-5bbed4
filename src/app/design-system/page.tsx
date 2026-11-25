@@ -407,7 +407,7 @@ export default function DesignSystemPage() {
               <span className="rounded-md border border-line bg-surface-card px-2 py-1">rapide — {MOTION_DURATIONS_MS.fast} ms · --dur-1</span>
               <span className="rounded-md border border-line bg-surface-card px-2 py-1">défaut — {MOTION_DURATIONS_MS.base} ms · --dur-2</span>
               <span className="rounded-md border border-line bg-surface-card px-2 py-1">lent — {MOTION_DURATIONS_MS.slow} ms · --dur-3 (plafond)</span>
-              <span className="rounded-md border border-brand-border bg-brand-soft px-2 py-1 text-brand-text transition-transform duration-180 hover:-translate-y-0.5">Survolez-moi (180 ms)</span>
+              <span className="rounded-md border border-brand-border bg-brand-soft px-2 py-1 text-brand-text transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:-translate-y-0.5">Survolez-moi (180 ms)</span>
             </div>
           </Demo>
         </Section>
@@ -436,7 +436,7 @@ export default function DesignSystemPage() {
           <Demo label="États" note="Le focus-visible se vérifie au clavier (Tab) : anneau 2 px + décalage 2 px. Le bouton désactivé ne reçoit ni clic ni focus.">
             <Button disabled>Désactivé</Button>
             <Button aria-invalid>Erreur (aria-invalid)</Button>
-            <Button variant="outline"><AppIcon name="loading" size="sm" className="animate-spin" /> Chargement…</Button>
+            <Button variant="outline"><AppIcon name="loading" size="sm" className="animate-spin motion-reduce:animate-none" /> Chargement…</Button>
             <Button variant="brand"><AppIcon name="save" size="sm" /> Avec icône</Button>
           </Demo>
         </Section>

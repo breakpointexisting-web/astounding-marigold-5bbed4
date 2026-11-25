@@ -200,7 +200,7 @@ export function InspectionFormDialog({
                             aria-pressed={status === opt.value}
                             onClick={() => setChecklist({ ...checklist, [item.key]: opt.value })}
                             className={cn(
-                              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-all",
+                              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
                               status === opt.value
                                 ? cn(opt.color, opt.active)
                                 : "bg-surface-field text-muted-foreground hover:bg-surface-card-hover"
@@ -366,7 +366,7 @@ function FuelGauge({ level, onChange }: { level: number; onChange: (l: number) =
             type="button"
             onClick={() => onChange(i)}
             className={cn(
-              "h-8 flex-1 rounded-sm transition-all",
+              "h-8 flex-1 rounded-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
               i < level ? "bg-primary" : "bg-surface-field hover:bg-surface-hover dark:hover:bg-surface-field/80"
             )}
           />

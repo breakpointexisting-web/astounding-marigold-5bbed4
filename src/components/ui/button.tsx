@@ -9,7 +9,16 @@ const buttonVariants = cva(
   // actif, désactivé) sont décrits UNE fois, ici. Hauteurs alignées
   // phase 3 : 44 / 40 / 48 px (défaut / sm / lg) ; 44 px minimum sur
   // mobile, quelle que soit la taille.
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-medium transition-[background-color,border-color,color,box-shadow] duration-150 disabled:pointer-events-none disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card aria-invalid:ring-2 aria-invalid:ring-danger/40 [&_svg]:stroke-[1.75]",
+  // Press (phase 5 étape 3) : `active:scale-[0.98]` discret sur la base,
+  // donc toutes les variantes/tailles — y compris `ghost`/`link`/
+  // `destructive`, qui n'ont pas d'`active:bg`. `transform` est dans la
+  // liste des transitions (120 ms, token) ; `box-shadow` en est exclu
+  // à dessein : l'anneau `focus-visible:ring-2` (box-shadow en Tailwind
+  // v4) apparaît alors instantanément, jamais retardé par une transition.
+  // `scale` est aussi dans la liste : en Tailwind v4 `scale-*` utilise la
+  // propriété CSS `scale` (distincte de `transform`), sinon le press
+  // serait instantané au lieu d'être animé à 120 ms.
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-medium transition-[background-color,border-color,color,transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card aria-invalid:ring-2 aria-invalid:ring-danger/40 [&_svg]:stroke-[1.75]",
   {
     variants: {
       variant: {

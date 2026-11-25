@@ -34,7 +34,7 @@ import { StatusBadge } from "@/components/shared/badges";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
-import { motionDuration } from "@/lib/motion-durations";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 
 type Tab =
   | "dashboard"
@@ -427,9 +427,9 @@ function InfractionCard({
   const remaining = i.amount - i.amountPaid;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration("fast") }}>
+    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
       <Card
-        className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover"
+        className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle dark:hover:bg-surface-card-hover"
         onClick={onClick}
         role="button"
         tabIndex={0}
