@@ -42,6 +42,10 @@ import { toast } from "@/lib/sonner-util";
 import { AppIcon } from "@/components/shared/app-icon";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/badges";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { StatusTone } from "@/components/shared/icon-tile";
 import {
   TASRIH_CONTRACT_TYPE_LABELS,
   TASRIH_CONTRACT_TYPE_LABELS_AR,
@@ -50,7 +54,6 @@ import {
   TASRIH_PLATE_TEST_DATA_NOTICE,
   TASRIH_PLATE_TEST_DATA_NOTICE_AR,
   TASRIH_VEHICLE_STATUSES,
-  TASRIH_VEHICLE_STATUS_COLORS,
   TASRIH_VEHICLE_STATUS_LABELS,
   TASRIH_VEHICLE_STATUS_LABELS_AR,
   TASRIH_VEHICLE_UNSYNCED_NOTICE,
@@ -98,17 +101,25 @@ interface ListResponse {
   canExport: boolean;
 }
 
+/** Statut portail → ton du StatusBadge unique (affichage pur). */
+const TASRIH_VEHICLE_TONE: Record<TasrihVehicleStatus, StatusTone> = {
+  A_AJOUTER: "warning",
+  AJOUTE: "warning",
+  ACCEPTE: "success",
+  REJETE: "danger",
+};
+
 /** Puce « statut + compteur » (même composant visuel que la phase 1). */
 function StatusCountChip({
   label,
   count,
-  colorClass,
+  tone,
   active,
   onClick,
 }: {
   label: string;
   count: number;
-  colorClass: string;
+  tone: StatusTone;
   active: boolean;
   onClick: () => void;
 }) {
@@ -119,8 +130,8 @@ function StatusCountChip({
       aria-pressed={active}
       data-active={active || undefined}
       className={cn(
-        "status-chip h-badge min-h-8 shrink-0 snap-start gap-2 px-3 py-1.5 transition-all",
-        colorClass,
+        "status-chip h-badge min-h-11 shrink-0 snap-start gap-2 px-3 py-1.5 transition-colors",
+        `tone-${tone}`,
         // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
         active ? "opacity-100" : "opacity-85 hover:opacity-100"
       )}
@@ -296,7 +307,7 @@ export function TasrihVehiclesView() {
       {/* En-tête */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <h2 className="h-data-1 flex items-center gap-2">
+          <h2 className="h-section flex items-center gap-2">
             <AppIcon name="attention" tone="info" size="md" />
             {ar ? "مركبات Tasrih" : "Véhicules Tasrih"}
           </h2>
@@ -309,7 +320,7 @@ export function TasrihVehiclesView() {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <AppIcon name="external-link" size="sm" className="mr-1.5" />
+              <AppIcon name="external-link" size="sm" className="me-1.5" />
               {ar ? "فتح البوابة" : "Ouvrir le portail"}
             </a>
           </Button>
@@ -323,7 +334,7 @@ export function TasrihVehiclesView() {
       </div>
 
       {/* Avertissement : formats de plaque actuels = données de test */}
-      <p className="flex items-start gap-2 rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-xs text-warning">
+      <p className="flex items-start gap-2 rounded-lg bg-warning-bg dark:bg-warning/15 p-3 text-xs text-warning">
         <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
@@ -343,7 +354,7 @@ export function TasrihVehiclesView() {
         <StatusCountChip
           label={ar ? "الكل" : "Tous"}
           count={totalCount}
-          colorClass="bg-surface-field text-foreground"
+          tone="neutral"
           active={statusFilter === "all"}
           onClick={() => setStatusFilter("all")}
         />
@@ -352,7 +363,7 @@ export function TasrihVehiclesView() {
             key={s}
             label={label(s)}
             count={data?.counts.byStatus[s] ?? 0}
-            colorClass={TASRIH_VEHICLE_STATUS_COLORS[s]}
+            tone={TASRIH_VEHICLE_TONE[s]}
             active={statusFilter === s}
             onClick={() => setStatusFilter(s)}
           />
@@ -360,7 +371,7 @@ export function TasrihVehiclesView() {
         <StatusCountChip
           label={ar ? "مكتملة" : "Complets"}
           count={data?.counts.complete ?? 0}
-          colorClass="bg-success/10 text-success"
+          tone="success"
           active={completenessFilter === "complete"}
           onClick={() =>
             setCompletenessFilter(completenessFilter === "complete" ? "all" : "complete")
@@ -369,7 +380,7 @@ export function TasrihVehiclesView() {
         <StatusCountChip
           label={ar ? "غير مكتملة" : "Incomplets"}
           count={data?.counts.incomplete ?? 0}
-          colorClass="bg-warning-bg dark:bg-warning/15 text-warning"
+          tone="warning"
           active={completenessFilter === "incomplete"}
           onClick={() =>
             setCompletenessFilter(completenessFilter === "incomplete" ? "all" : "incomplete")
@@ -381,14 +392,15 @@ export function TasrihVehiclesView() {
       <FilterBar contentClassName="block">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
-          <Input className="ps-9" placeholder={ar ? "بحث: لوحة، رقم هيكل، ماركة…" : "Rechercher : plaque, châssis, marque…"} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label={ar ? "بحث: لوحة، رقم هيكل، ماركة…" : "Rechercher : plaque, châssis, marque…"} className="ps-9" placeholder={ar ? "بحث: لوحة، رقم هيكل، ماركة…" : "Rechercher : plaque, châssis, marque…"} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       </FilterBar>
 
       {/* Liste */}
       {loading && (
-        <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-          <AppIcon name="loading" size="sm" className="animate-spin" /> {ar ? "جار التحميل…" : "Chargement…"}
+        <div role="status" aria-busy="true" aria-label={ar ? "جارٍ تحميل المركبات" : "Chargement des véhicules"}>
+          <Skeleton className="h-24" />
+          <Skeleton className="mt-2 h-24" />
         </div>
       )}
       {!loading && items.length === 0 && (
@@ -416,19 +428,20 @@ export function TasrihVehiclesView() {
                 {items.map((v) => (
                   <TableRow key={v.id}>
                     <TableCell>
-                      <p className="font-medium">{v.brand} {v.model}</p>
+                      <p className="font-medium text-ink">{v.brand} {v.model}</p>
                       <p className="text-xs text-muted-foreground">
                         {v.plate} · {v.vin || (ar ? "بدون رقم هيكل" : "châssis manquant")}
                       </p>
                     </TableCell>
                     <TableCell>
-                      <span className="plate-chip" dir="ltr">{v.portalPlate || v.plate}</span>
+                      <PlateBadge plate={v.portalPlate || v.plate} compact />
                     </TableCell>
                     <TableCell className="text-muted-foreground">
-                      <p className="text-xs">{contractLabel(v)}</p>
+                      <p className="text-xs text-muted-foreground">{contractLabel(v)}</p>
                       {v.tasrihContractType === "location" && (
-                        <p className="text-xs">
-                          {v.contractStart ? formatDate(v.contractStart) : "?"} →{" "}
+                        <p className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                          {v.contractStart ? formatDate(v.contractStart) : "?"}
+                          <AppIcon name="arrow-right" size="sm" />
                           {v.contractEnd ? formatDate(v.contractEnd) : "?"}
                         </p>
                       )}
@@ -438,14 +451,7 @@ export function TasrihVehiclesView() {
                     </TableCell>
                     <TableCell>
                       <div className="flex flex-col gap-1">
-                        <span
-                          className={cn(
-                            "status-chip h-badge w-fit",
-                            TASRIH_VEHICLE_STATUS_COLORS[v.tasrihVehicleStatus]
-                          )}
-                        >
-                          {label(v.tasrihVehicleStatus)}
-                        </span>
+                        <StatusBadge tone={TASRIH_VEHICLE_TONE[v.tasrihVehicleStatus]} label={label(v.tasrihVehicleStatus)} className="w-fit" />
                         {v.tasrihVehicleStatus === "REJETE" && v.tasrihRejectReason && (
                           <span className="max-w-[14rem] truncate text-[11px] text-destructive" title={v.tasrihRejectReason}>
                             {v.tasrihRejectReason}
@@ -485,20 +491,13 @@ export function TasrihVehiclesView() {
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-medium">{v.brand} {v.model}</p>
+                      <p className="truncate text-sm font-medium text-ink">{v.brand} {v.model}</p>
                       <p className="truncate text-xs text-muted-foreground">{v.plate}</p>
                     </div>
-                    <span
-                      className={cn(
-                        "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
-                        TASRIH_VEHICLE_STATUS_COLORS[v.tasrihVehicleStatus]
-                      )}
-                    >
-                      {label(v.tasrihVehicleStatus)}
-                    </span>
+                    <StatusBadge tone={TASRIH_VEHICLE_TONE[v.tasrihVehicleStatus]} label={label(v.tasrihVehicleStatus)} className="shrink-0" />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    <span className="plate-chip" dir="ltr">{v.portalPlate || v.plate}</span>
+                    <PlateBadge plate={v.portalPlate || v.plate} compact />
                     {" · "}
                     {contractLabel(v)}
                   </p>
@@ -559,9 +558,9 @@ export function TasrihVehiclesView() {
               </span>
             </p>
             <div className="space-y-1.5">
-              <Label>{ar ? "الحالة" : "Statut"}</Label>
+              <Label htmlFor="tasrih-vehicle-status">{ar ? "الحالة" : "Statut"}</Label>
               <Select value={statusValue} onValueChange={(v) => setStatusValue(v as TasrihVehicleStatus)}>
-                <SelectTrigger>
+                <SelectTrigger id="tasrih-vehicle-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -594,7 +593,7 @@ export function TasrihVehiclesView() {
                 {ar ? "إلغاء" : "Annuler"}
               </Button>
               <Button onClick={confirmStatus} disabled={busy}>
-                {busy && <AppIcon name="loading" size="sm" className="mr-1.5 animate-spin" />}
+                {busy && <AppIcon name="loading" size="sm" className="me-1.5 animate-spin" />}
                 {ar ? "تأكيد" : "Confirmer"}
               </Button>
             </div>
@@ -631,7 +630,7 @@ export function TasrihVehiclesView() {
 
             {/* Véhicules exportables (sélection modifiable, complets par défaut) */}
             <div className="space-y-2">
-              <p className="flex items-center gap-2 text-sm font-medium">
+              <p className="flex items-center gap-2 text-sm font-medium text-ink">
                 <AppIcon name="success" tone="success" size="sm" />
                 {ar ? "مركبات قابلة للتصدير" : "Véhicules exportables"}
                 <span className="rounded-full bg-success/15 px-2 text-xs text-success tabular-nums">
@@ -661,7 +660,7 @@ export function TasrihVehiclesView() {
                         }
                       />
                       <span className="min-w-0 flex-1 truncate">
-                        {v.brand} {v.model} · <span dir="ltr">{v.portalPlate || v.plate}</span>
+                        {v.brand} {v.model} · <PlateBadge plate={v.portalPlate || v.plate} compact />
                       </span>
                     </label>
                   ))}
@@ -685,7 +684,7 @@ export function TasrihVehiclesView() {
                     className="text-xs"
                     onClick={() => setSelected(new Set())}
                   >
-                    <AppIcon name="close" size="sm" className="mr-1" />
+                    <AppIcon name="close" size="sm" className="me-1" />
                     {ar ? "إلغاء التحديد" : "Tout désélectionner"}
                   </Button>
                 </div>
@@ -695,18 +694,18 @@ export function TasrihVehiclesView() {
             {/* Véhicules exclus (avec la raison) */}
             {excluded.length > 0 && (
               <div className="space-y-2">
-                <p className="flex items-center gap-2 text-sm font-medium">
+                <p className="flex items-center gap-2 text-sm font-medium text-ink">
                   <AppIcon name="warning" tone="warning" size="sm" />
                   {ar ? "مركبات مستبعدة" : "Véhicules exclus"}
                   <span className="rounded-full bg-warning-bg dark:bg-warning/15 px-2 text-xs text-warning tabular-nums">
                     {excluded.length}
                   </span>
                 </p>
-                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg bg-warning-bg dark:bg-warning/5 p-2">
+                <div className="max-h-56 space-y-1.5 overflow-y-auto scrollbar-thin rounded-lg bg-warning-bg dark:bg-warning/15 p-2">
                   {excluded.map((v) => (
                     <div key={v.id} className="rounded-md p-1.5 text-xs">
-                      <p className="font-medium">
-                        {v.brand} {v.model} · <span dir="ltr">{v.plate}</span>
+                      <p className="flex flex-wrap items-center gap-1.5 font-medium text-ink">
+                        {v.brand} {v.model} · <PlateBadge plate={v.plate} compact />
                       </p>
                       <p className="mt-0.5 text-warning">
                         {ar ? "ناقص أو غير صالح" : "Manquant ou invalide"} :{" "}
@@ -765,22 +764,17 @@ function CompletenessBadge({
 }) {
   if (item.completeness.complete) {
     return (
-      <span className="status-chip h-badge tone-success w-fit">
-        <AppIcon name="success" size="sm" />
-        {ar ? "مكتمل" : "Complet"}
-      </span>
+      <StatusBadge tone="success" icon="success" label={ar ? "مكتمل" : "Complet"} className="w-fit" />
     );
   }
   const fields = [...item.completeness.missing, ...item.completeness.invalid]
     .map((f) => fieldLabels[f as keyof typeof fieldLabels])
     .join(" · ");
   return (
-    <span
-      className="status-chip h-badge tone-warning w-fit items-start"
-      title={fields}
-    >
-      <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
-      <span className="max-w-[16rem] truncate">{fields}</span>
+    <span title={fields} className="contents">
+      <StatusBadge tone="warning" icon="warning" className="w-fit items-start">
+        <span className="max-w-[16rem] truncate">{fields}</span>
+      </StatusBadge>
     </span>
   );
 }

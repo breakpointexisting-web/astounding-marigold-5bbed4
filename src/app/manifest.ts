@@ -4,7 +4,7 @@ import type { MetadataRoute } from "next";
  * Manifeste PWA — servi sur /manifest.webmanifest.
  * Installation uniquement : aucun service worker, aucun mode hors ligne.
  *
- * background_color = --th-app du thème clair (src/app/globals.css, :root).
+ * background_color = --ck-bg du thème clair (src/app/globals.css, :root).
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

@@ -49,11 +49,8 @@
    couleur en dur pour un thème donné.
    ============================================================ */
 
-/* Filet 3 px des cartes maintenance : erreur si en retard, alerte si
-   l'échéance approche, rien sinon. */
-.maint-card { border-left: 3px solid transparent; }
-.maint-card[data-filet="danger"] { border-left-color: var(--danger-strong); }
-.maint-card[data-filet="warn"]   { border-left-color: var(--warning-strong); }
+/* `.maint-card` supprimée (phase 4, étape 13) : 0 usage depuis l'étape 8 —
+   le filet des cartes maintenance est porté par les classes des vues. */
 
 @theme inline {
   /* Tokens « th- » (thème clair / sombre) — cf. bloc THÈME en fin de fichier. */
@@ -1177,9 +1174,9 @@ html.dark {
   }
   .dark .avatar-tint-0, .dark .avatar-tint-1, .dark .avatar-tint-2,
   .dark .avatar-tint-3, .dark .avatar-tint-4, .dark .avatar-tint-5 {
-    background: var(--th-raised);
-    color: var(--th-muted);
-    border-color: var(--th-line);
+    background: var(--ck-raised);
+    color: var(--ck-muted);
+    border-color: var(--ck-line);
   }
 
   /* Emblèmes de marque véhicule (monochromes, currentColor). */
@@ -1240,9 +1237,9 @@ html.dark {
   /* Puce de filtre retenue : fond neutre, texte encre, filet fort
      (convention cockpit TabButton) — le statut reste porté par le point. */
   .status-chip[data-active] {
-    background-color: var(--th-surface);
-    color: var(--th-ink);
-    border-color: var(--th-line-strong);
+    background-color: var(--ck-surface);
+    color: var(--ck-ink);
+    border-color: var(--ck-line-strong);
   }
 
   .scrollbar-thin {
@@ -1350,7 +1347,12 @@ html.dark {
 table {
   border-color: var(--border);
 }
-[data-slot="card"] { background-color: var(--surface-card); }
+/* Phase 4, étape 13 — layerée (était non layerée : elle écrasait tout
+   `bg-*` passé à <Card>). Le fond par défaut reste `--surface-card` ; un
+   utilitaire `bg-*` explicite (couche utilities) l'emporte désormais. */
+@layer components {
+  [data-slot="card"] { background-color: var(--surface-card); }
+}
 [data-slot="card-title"],
 h1,
 h2,
@@ -2352,7 +2354,12 @@ html[lang="ar"] body * {
 /* Rythme des surfaces : cartes et tableaux blancs, séparés par le filet
    `--border` (#E6E8EC) et détachés par l'ombre de contact neutre. */
 [data-slot="card"], [data-slot="table-container"], table { border-color: var(--border); }
-[data-slot="card"] { background-color: var(--surface-card); box-shadow: var(--elevation-xs); }
+/* Phase 4, étape 13 — layerée comme :1353 (même règle, avec l'ombre de
+   contact). Conséquence voulue : un `shadow-none` explicite sur une Card
+   l'emporte désormais aussi. */
+@layer components {
+  [data-slot="card"] { background-color: var(--surface-card); box-shadow: var(--elevation-xs); }
+}
 [data-slot="card-title"], h1, h2, h3, h4 { color: var(--text-title); font-weight: 600; }
 [data-slot="card-description"], .text-muted-foreground { color: var(--text-subtitle); }
 
@@ -2458,7 +2465,7 @@ html[lang="ar"] body * {
   --form-border: var(--th-line-strong);
   --input: var(--th-line-strong);
   --ring: #E3A0A9;
-  --form-background: var(--th-raised);
+  --form-background: var(--ck-raised);
 
   /* Marque. */
   --brand: var(--th-brand-text);
@@ -2593,11 +2600,11 @@ html[lang="ar"] body * {
 /* La barre latérale sombre garde son graphite profond. */
 .dark .app-sidebar {
   background: #080D18 !important;
-  border-color: var(--th-line) !important;
+  border-color: var(--ck-line) !important;
 }
 .dark .app-sidebar nav button:not([aria-current="page"]):hover {
-  background: var(--th-hover) !important;
-  color: var(--th-ink) !important;
+  background: var(--ck-hover) !important;
+  color: var(--ck-ink) !important;
 }
 .dark .app-sidebar [aria-current="page"] {
   background: rgba(213, 40, 50, 0.18) !important;
@@ -2618,18 +2625,18 @@ html[lang="ar"] body * {
 
 /* Tableau de bord : la vue hérite des mêmes tokens sombres. */
 .dark .dashboard-view {
-  color: var(--th-ink);
+  color: var(--ck-ink);
 }
 .dark .dashboard-view [data-slot="card"] {
-  background-color: var(--th-surface) !important;
-  border-color: var(--th-line) !important;
+  background-color: var(--ck-surface) !important;
+  border-color: var(--ck-line) !important;
   box-shadow: none !important;
 }
 .dark .dashboard-view :is(h1, h2, h3, h4, [data-slot="card-title"], .h-data-1, .h-data-2, .font-extrabold) {
-  color: var(--th-ink);
+  color: var(--ck-ink);
 }
 .dark .dashboard-view :is([data-slot="card-description"], .text-muted-foreground, .h-meta, .text-text-subtitle) {
-  color: var(--th-muted);
+  color: var(--ck-muted);
 }
 /* ============================================================
    SYSTÈME MOBILE MATERIAL / APPLE — < 1024 px
@@ -3107,4 +3114,59 @@ html[lang="ar"] body * {
   [dir="rtl"] :is(.h-eyebrow, .h-ref, .h-badge, .drawer-label) {
     letter-spacing: normal;
   }
+}
+
+/* ============================================================
+   CONNEXION — correctifs étape 12, repris ici (phase 4, étape 13)
+   ------------------------------------------------------------
+   Déplacé du `<style>` local de `src/app/login/page.tsx` (supprimé) :
+   la feuille `.login-*` (l. 1437–1930) est NON layerée, donc ces règles
+   vivent ici, APRÈS elle, à spécificité égale (position plus tardive =
+   prioritaire), `!important` uniquement là où la feuille d'origine en
+   met. Mesures préservées (étape 12) : CTA bordeaux sombre
+   (`--brand-solid`, blanc 8,97:1 clair / 6,30:1 sombre ; survol sombre
+   sur `--brand-solid-active`, pas `--brand-solid-hover` 4,07:1), case
+   cochée sur `--brand-solid`, cibles ≥ 44 px (48 px mobile).
+   ============================================================ */
+/* Sombre conçu (C-P1-1) : la feuille fige color-scheme: light. */
+.dark .login-page { color-scheme: dark; }
+/* Cibles >= 44 px (C-P1-3) : champs et CTA 42 -> 44 px, 48 px mobile. */
+.login-input-shell input { height: 2.75rem; }
+.login-submit { height: 2.75rem; background: var(--brand-solid); }
+.login-submit:hover:not(:disabled) { background: var(--brand-solid-hover); }
+.login-submit:active:not(:disabled) { background: var(--brand-solid-active); }
+/* Sombre : --brand-solid-hover (#C25F70) + blanc = 4,07:1 < AA :
+   le survol reprend l'actif (#8E1B2B, 8,97:1). */
+.dark .login-submit:hover:not(:disabled) { background: var(--brand-solid-active); }
+/* Sombre : --brand = #F4A5AE (rose clair) ne peut pas etre un fond
+   de case cochee (coche blanche 2,26:1). */
+.login-remember input:checked + .login-checkbox { background: var(--brand-solid); border-color: var(--brand-solid); }
+/* Bascules langue/theme 36 -> 44 px (la feuille d'origine met
+   !important, la surcharge aussi). */
+.login-language-toggle,
+.login-theme-toggle { height: 2.75rem !important; min-width: 2.75rem !important; }
+/* Bascule mot de passe 32 -> 44 px, centree verticalement ; le
+   champ libere 3 rem a droite pour ne pas passer sous la bascule. */
+.login-password-toggle { top: 50%; width: 2.75rem; height: 2.75rem; inset-inline-end: 0; transform: translateY(-50%); }
+.login-input-shell:has(.login-password-toggle) input { padding-inline-end: 3rem; }
+/* Rangee "Se souvenir de moi" 24 -> 44 px (C-P2-5). */
+.login-remember { min-height: 2.75rem; }
+/* Sous-titre de marque 9 -> 11 px, plancher micro (C-P1-2). */
+.login-brand-subtitle { font-size: 0.6875rem; letter-spacing: 0.06em; }
+/* Ancrage mobile (C-P2-3) : le sous-titre reste visible dans la
+   topbar, la page n'est plus nue sous 1024 px. */
+.login-brand-lockup--compact .login-brand-subtitle { display: block; }
+/* Panneau photo : accents alignes sur la valeur texte de marque
+   sombre des tokens (phase 2 section 3) - #FF8A93 et #D52832
+   (supprime phase 2) disparaissent. Contraste 9,50:1 sur #12141A. */
+.login-brand-panel .login-brand-accent,
+.login-brand-panel .login-brand-symbol { color: #F4A5AE; }
+.login-hero-eyebrow span { background: #F4A5AE; }
+/* RTL (C-P2-2) : l'ordre des bascules suit la direction du
+   document au lieu d'etre force en LTR. */
+.login-page-actions { direction: inherit; }
+@media (max-width: 767px) {
+  .login-input-shell input,
+  .login-submit { height: 3rem; }
+  .login-password-toggle { width: 3rem; height: 3rem; }
 }

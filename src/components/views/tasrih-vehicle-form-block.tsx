@@ -33,6 +33,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { AppIcon } from "@/components/shared/app-icon";
+import { StatusBadge } from "@/components/shared/badges";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import {
   ARABIC_PLATE_LETTERS,
   TASRIH_CONTRACT_TYPES,
@@ -219,35 +221,20 @@ export function TasrihVehicleFormBlock({
 
   return (
     <div
-      className="space-y-3 rounded-lg bg-info/5 p-3"
+      className="space-y-3 rounded-lg bg-info/5 p-3 dark:bg-info/15"
       dir={ar ? "rtl" : "ltr"}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-info">
+        <p className="flex items-center gap-1.5 text-xs font-semibold normal-case tracking-normal text-info">
           <AppIcon name="attention" size="sm" />
           Tasrih-Saeq
         </p>
         {/* Badge de complétude en direct */}
-        <span
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-            completeness.complete
-              ? "bg-success/10 text-success"
-              : "bg-warning-bg dark:bg-warning/15 text-warning"
-          )}
-        >
-          {completeness.complete ? (
-            <>
-              <AppIcon name="success" size="sm" />
-              {ar ? "مكتمل" : "Complet"}
-            </>
-          ) : (
-            <>
-              <AppIcon name="warning" size="sm" />
-              {ar ? "غير مكتمل" : "Incomplet"}
-            </>
-          )}
-        </span>
+        <StatusBadge
+          tone={completeness.complete ? "success" : "warning"}
+          icon={completeness.complete ? "success" : "warning"}
+          label={completeness.complete ? (ar ? "مكتمل" : "Complet") : (ar ? "غير مكتمل" : "Incomplet")}
+        />
       </div>
 
       <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
@@ -262,7 +249,7 @@ export function TasrihVehicleFormBlock({
       </p>
 
       {/* Avertissement : formats de plaque actuels = données de test */}
-      <p className="flex items-start gap-1.5 rounded-md bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
+      <p className="flex items-start gap-1.5 rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-[11px] text-warning">
         <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
@@ -270,7 +257,7 @@ export function TasrihVehicleFormBlock({
       </p>
 
       {/* Plaque au format portail : numéro, lettre arabe, préfecture */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-3 gap-3">
         <div className="space-y-1.5">
           <Label htmlFor="tasrih-plate-number" className="text-xs">
             {ar ? "رقم التسجيل" : "Numéro d'enregistrement"} *
@@ -324,17 +311,17 @@ export function TasrihVehicleFormBlock({
       {parsedPlate && (
         <div className="space-y-1.5 rounded-md bg-surface-card p-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="text-[11px] text-muted-foreground">
+            <p className="inline-flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
               {ar
-                ? `اللوحة الحالية « ${currentPlate} » ← رقم ${parsedPlate.number}، العمالة ${parsedPlate.wilaya}`
-                : `Plaque actuelle « ${currentPlate} » → numéro ${parsedPlate.number}, préfecture ${parsedPlate.wilaya}`}
+                ? (<>اللوحة الحالية « {currentPlate} » <AppIcon name="arrow-right" size="sm" /> رقم {parsedPlate.number}، العمالة {parsedPlate.wilaya}</>)
+                : (<>Plaque actuelle « {currentPlate} » <AppIcon name="arrow-right" size="sm" /> numéro {parsedPlate.number}, préfecture {parsedPlate.wilaya}</>)}
             </p>
             {showPrefill && (
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-7 gap-1 px-2 text-[11px]"
+                className="gap-1 px-2 text-[11px]"
                 onClick={() =>
                   onChange({
                     plateNumber: parsedPlate.number,
@@ -374,18 +361,18 @@ export function TasrihVehicleFormBlock({
       {preview && (
         <p className="text-[11px] text-muted-foreground">
           {ar ? "تنسيق البوابة" : "Format portail"} :{" "}
-          <span className="plate-chip" dir="ltr">
-            {preview}
-          </span>
+          <PlateBadge plate={preview} compact />
         </p>
       )}
 
       {/* Champs manquants / invalides */}
       {!completeness.complete && (
-        <p className="rounded-md bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
+        <p className="rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-[11px] text-warning">
           {ar ? "حقول ناقصة أو غير صالحة" : "Champs manquants ou invalides"} :{" "}
           {completeness.missing.map((f) => fieldLabels[f]).join(" · ")}
-          {completeness.invalid.map((f) => fieldLabels[f]).length > 0 && " ⚠"}
+          {completeness.invalid.map((f) => fieldLabels[f]).length > 0 && (
+            <AppIcon name="warning" size="sm" className="inline-block align-[-2px]" />
+          )}
         </p>
       )}
 
@@ -456,7 +443,7 @@ export function TasrihVehicleFormBlock({
               type="button"
               variant="outline"
               size="sm"
-              className="h-9 shrink-0 gap-1 text-[11px]"
+              className="shrink-0 gap-1 text-[11px]"
               disabled={!value.firstRegistrationDate}
               title={
                 ar
@@ -485,7 +472,7 @@ export function TasrihVehicleFormBlock({
               type="button"
               variant="outline"
               size="sm"
-              className="h-9 shrink-0 gap-1 text-[11px]"
+              className="shrink-0 gap-1 text-[11px]"
               disabled={!value.mutationDate}
               title={
                 ar

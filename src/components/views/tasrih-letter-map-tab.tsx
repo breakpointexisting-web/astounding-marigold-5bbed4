@@ -25,6 +25,7 @@ import { ARABIC_PLATE_LETTERS, type PlateLetterMapping } from "@/lib/tasrih/vehi
 import { TASRIH_PORTAL_URL } from "@/lib/tasrih/pre-declaration";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface Row extends PlateLetterMapping {
   /** Clé locale pour le rendu de liste. */
@@ -135,7 +136,11 @@ export function TasrihLetterMapTab() {
   };
 
   if (loading) {
-    return <div className="h-64 animate-pulse rounded-xl bg-surface-field" />;
+    return (
+      <div role="status" aria-busy="true" aria-label={ar ? "جارٍ تحميل الجدول" : "Chargement de la table"}>
+        <Skeleton className="h-64 rounded-xl" />
+      </div>
+    );
   }
 
   return (
@@ -176,7 +181,7 @@ export function TasrihLetterMapTab() {
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <p className="flex items-start gap-1.5 rounded-md bg-warning-bg dark:bg-warning/10 p-2.5 text-xs text-warning">
+          <p className="flex items-start gap-1.5 rounded-md bg-warning-bg dark:bg-warning/15 p-2.5 text-xs text-warning">
             <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
             <span>
               {ar
@@ -200,8 +205,9 @@ export function TasrihLetterMapTab() {
             {rows.map((row) => (
               <div key={row.key} className="flex items-end gap-2">
                 <div className="w-24 space-y-1.5">
-                  <Label className="text-xs">{ar ? "حرف لاتيني" : "Lettre latine"}</Label>
+                  <Label htmlFor={`tasrih-letter-latin-${row.key}`} className="text-xs">{ar ? "حرف لاتيني" : "Lettre latine"}</Label>
                   <Input
+                    id={`tasrih-letter-latin-${row.key}`}
                     value={row.latinLetter}
                     onChange={(e) => update(row.key, { latinLetter: e.target.value.toUpperCase().slice(0, 1) })}
                     placeholder="A"
@@ -210,8 +216,9 @@ export function TasrihLetterMapTab() {
                   />
                 </div>
                 <div className="w-24 space-y-1.5">
-                  <Label className="text-xs">{ar ? "حرف عربي" : "Lettre arabe"}</Label>
+                  <Label htmlFor={`tasrih-letter-arabic-${row.key}`} className="text-xs">{ar ? "حرف عربي" : "Lettre arabe"}</Label>
                   <Input
+                    id={`tasrih-letter-arabic-${row.key}`}
                     value={row.arabicLetter}
                     onChange={(e) => update(row.key, { arabicLetter: e.target.value })}
                     placeholder="أ"
@@ -220,7 +227,7 @@ export function TasrihLetterMapTab() {
                 <Button
                   variant="ghost"
                   size="icon"
-                  className="h-9 w-9 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                  className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => removeRow(row.key)}
                   title={ar ? "حذف" : "Supprimer"}
                 >
@@ -246,7 +253,7 @@ export function TasrihLetterMapTab() {
             <p className="text-[11px] font-medium text-muted-foreground">
               {ar ? "الأبجدية العربية المتاحة في الاستمارة" : "Alphabet arabe disponible dans le formulaire"}
             </p>
-            <p className="mt-1 text-sm leading-relaxed" dir="rtl">
+            <p className="mt-1 text-sm leading-relaxed text-ink" dir="rtl">
               {ARABIC_PLATE_LETTERS.join(" · ")}
             </p>
           </div>

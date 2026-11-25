@@ -174,15 +174,15 @@ const BRAND_RAMP: Array<[string, string]> = [
 ];
 
 const FAMILIES = [
-  { id: "brand", label: "Marque", soft: "bg-brand-soft", text: "text-brand-text", solid: "bg-brand-solid", line: "border-brand-border", onSolid: "text-white" },
-  { id: "danger", label: "Danger", soft: "bg-danger-soft", text: "text-danger", solid: "bg-ck-danger-solid", line: "border-danger-border", onSolid: "text-white" },
-  { id: "warning", label: "Avertissement", soft: "bg-warning-soft", text: "text-warning", solid: "bg-ck-warning-solid", line: "border-warning-border", onSolid: "text-warning-foreground" },
-  { id: "success", label: "Succès", soft: "bg-success-soft", text: "text-success", solid: "bg-ck-success-solid", line: "border-success-border", onSolid: "text-white" },
-  { id: "info", label: "Information", soft: "bg-info-soft", text: "text-info", solid: "bg-ck-info-solid", line: "border-info-border", onSolid: "text-white" },
-  { id: "reserved", label: "Réservé (violet)", soft: "bg-reserved-soft", text: "text-reserved", solid: "bg-ck-reserved-solid", line: "border-reserved-border", onSolid: "text-white" },
-  { id: "slate", label: "Ardoise", soft: "bg-slate-soft", text: "text-slate", solid: "bg-ck-slate-solid", line: "border-slate-border", onSolid: "text-white" },
-  { id: "orange", label: "Orange (31–60 j)", soft: "bg-orange-soft", text: "text-orange", solid: "bg-ck-orange-solid", line: "border-orange-border", onSolid: "text-white" },
-  { id: "teal", label: "Sarcelle (administratif)", soft: "bg-teal-soft", text: "text-teal", solid: "bg-ck-teal-solid", line: "border-teal-border", onSolid: "text-white" },
+  { id: "brand", label: "Marque", soft: "bg-brand-soft", text: "text-brand-text", solid: "bg-brand-solid", line: "border-brand-border", onSolid: "text-on-brand" },
+  { id: "danger", label: "Danger", soft: "bg-danger-soft", text: "text-danger", solid: "bg-danger-solid", line: "border-danger-border", onSolid: "text-on-danger" },
+  { id: "warning", label: "Avertissement", soft: "bg-warning-soft", text: "text-warning", solid: "bg-warning-solid", line: "border-warning-border", onSolid: "text-on-warning" },
+  { id: "success", label: "Succès", soft: "bg-success-soft", text: "text-success", solid: "bg-success-solid", line: "border-success-border", onSolid: "text-on-success" },
+  { id: "info", label: "Information", soft: "bg-info-soft", text: "text-info", solid: "bg-info-solid", line: "border-info-border", onSolid: "text-on-info" },
+  { id: "reserved", label: "Réservé (violet)", soft: "bg-reserved-soft", text: "text-reserved", solid: "bg-reserved-solid", line: "border-reserved-border", onSolid: "text-on-reserved" },
+  { id: "slate", label: "Ardoise", soft: "bg-slate-soft", text: "text-slate", solid: "bg-slate-solid", line: "border-slate-border", onSolid: "text-on-slate" },
+  { id: "orange", label: "Orange (31–60 j)", soft: "bg-orange-soft", text: "text-orange", solid: "bg-orange-solid", line: "border-orange-border", onSolid: "text-on-orange" },
+  { id: "teal", label: "Sarcelle (administratif)", soft: "bg-teal-soft", text: "text-teal", solid: "bg-teal-solid", line: "border-teal-border", onSolid: "text-on-teal" },
 ] as const;
 
 const TYPE_SCALE = [

@@ -49,6 +49,9 @@ import { formatBytes, formatDate } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/sonner-util";
 import { AppIcon } from "@/components/shared/app-icon";
+import { StatusBadge } from "@/components/shared/badges";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { StatusTone } from "@/components/shared/icon-tile";
 import {
   canTasrihDocument,
   computeDriverDeclarationChecklist,
@@ -56,7 +59,6 @@ import {
   detectRealFileType,
   groupDocumentVersions,
   TASRIH_DOCUMENT_ACCEPT,
-  TASRIH_DOCUMENT_KIND_COLORS,
   TASRIH_DOCUMENT_KIND_LABELS,
   TASRIH_DOCUMENT_KIND_LABELS_AR,
   TASRIH_IDENTITY_TYPE_LABELS,
@@ -426,28 +428,30 @@ export function TasrihDocumentsSection({
   const kindLabel = (k: TasrihDocumentKind) =>
     ar ? TASRIH_DOCUMENT_KIND_LABELS_AR[k] : TASRIH_DOCUMENT_KIND_LABELS[k];
 
+  /** Type de document → ton du StatusBadge unique (affichage pur).
+   *  PIECE_IDENTITE reste violette (violet « document », à valider :
+   *  collision de sens avec le violet Réservée, non tranchée ici). */
+  const kindTone = (k: TasrihDocumentKind): StatusTone =>
+    k === "JUSTIFICATIF_AFFECTATION" ? "info" : k === "PIECE_IDENTITE" ? "violet" : k === "PERMIS" ? "success" : k === "DOSSIER_UNIQUE" ? "warning" : "neutral";
+
   const identityLabel = (t: TasrihIdentityType | null) =>
     t ? (ar ? TASRIH_IDENTITY_TYPE_LABELS_AR[t] : TASRIH_IDENTITY_TYPE_LABELS[t]) : null;
 
   return (
     <div className="space-y-3" dir={ar ? "rtl" : "ltr"}>
       {/* ===== Pièces obligatoires (checklist) ===== */}
-      <Card className={cn("p-4", checklist.complete ? "" : "bg-warning-bg dark:bg-warning/5")}>
+      {/* Piège 3 : `[data-slot="card"]` écrase tout `bg-*` passé à Card —
+          la teinte ambre ne rendrait jamais. Div au rendu Card identique. */}
+      <div className={cn("flex flex-col gap-3 rounded-card border border-border p-4 shadow-hairline dark:border-line dark:shadow-none", checklist.complete ? "bg-surface-card" : "bg-warning-bg dark:bg-warning/15")}>
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
           <p className="h-eyebrow flex items-center gap-1.5">
             <AppIcon name="document-signed" size="sm" />
             {ar ? "الوثائق المطلوبة" : "Pièces obligatoires"}
           </p>
           {checklist.complete ? (
-            <span className="status-chip h-badge bg-success/10 text-success">
-              <AppIcon name="success" size="sm" />
-              {ar ? "مكتمل" : "Complet"}
-            </span>
+            <StatusBadge tone="success" icon="success" label={ar ? "مكتمل" : "Complet"} />
           ) : (
-            <span className="status-chip h-badge bg-warning-bg dark:bg-warning/15 text-warning">
-              <AppIcon name="warning" size="sm" />
-              {ar ? `${checklist.missing.length} وثيقة ناقصة` : `${checklist.missing.length} pièce(s) manquante(s)`}
-            </span>
+            <StatusBadge tone="warning" icon="warning" label={ar ? `${checklist.missing.length} وثيقة ناقصة` : `${checklist.missing.length} pièce(s) manquante(s)`} />
           )}
         </div>
         <ul className="space-y-1.5">
@@ -487,7 +491,7 @@ export function TasrihDocumentsSection({
             <span>{ar ? TASRIH_PRE_DECLARATION_DOC_NOTICE_AR : TASRIH_PRE_DECLARATION_DOC_NOTICE}</span>
           </p>
         )}
-      </Card>
+      </div>
 
       {/* ===== Accès refusé (permission dédiée requise) ===== */}
       {forbidden && (
@@ -530,7 +534,9 @@ export function TasrihDocumentsSection({
           </div>
 
           {loading && items.length === 0 ? (
-            <p className="h-meta text-muted-foreground">{ar ? "جاري التحميل…" : "Chargement…"}</p>
+            <div role="status" aria-busy="true" aria-label={ar ? "جارٍ تحميل الوثائق" : "Chargement des documents"}>
+              <Skeleton className="h-10" />
+            </div>
           ) : items.length === 0 ? (
             <p className="h-meta text-muted-foreground">
               {ar
@@ -547,9 +553,7 @@ export function TasrihDocumentsSection({
                   <div key={lineage.rootId} className="rounded-lg p-3 bg-surface-card">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className={cn("status-chip h-badge mb-1.5 inline-flex", TASRIH_DOCUMENT_KIND_COLORS[latest.kind] || "bg-surface-field text-muted-foreground")}>
-                          {kindLabel(latest.kind)}
-                        </span>
+                        <StatusBadge tone={kindTone(latest.kind)} dot={false} label={kindLabel(latest.kind)} className="mb-1.5" />
                         {latest.identityType && (
                           <p className="h-meta text-muted-foreground">{identityLabel(latest.identityType)}</p>
                         )}
@@ -560,13 +564,11 @@ export function TasrihDocumentsSection({
                           {formatBytes(latest.sizeBytes)} · v{latest.version} · {formatDate(latest.createdAt)}
                         </p>
                       </div>
-                      <span className="status-chip h-badge shrink-0 bg-surface-field text-muted-foreground">
-                        v{latest.version}
-                      </span>
+                      <StatusBadge tone="neutral" dot={false} label={`v${latest.version}`} className="shrink-0" />
                     </div>
 
                     <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                      <Button size="sm" variant="outline" className="h-7 gap-1 px-2 text-xs" onClick={() => viewDoc(latest.id)}>
+                      <Button size="sm" variant="outline" className="gap-1 px-2 text-xs" onClick={() => viewDoc(latest.id)}>
                         <AppIcon name="view" size="sm" />
                         {ar ? "عرض" : "Voir"}
                       </Button>
@@ -574,7 +576,7 @@ export function TasrihDocumentsSection({
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 gap-1 px-2 text-xs text-muted-foreground"
+                          className="gap-1 px-2 text-xs text-muted-foreground"
                           onClick={() => startUpload(latest)}
                           title={ar ? "استبدال بنسخة جديدة" : "Remplacer par une nouvelle version"}
                         >
@@ -586,7 +588,7 @@ export function TasrihDocumentsSection({
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 gap-1 px-2 text-xs text-destructive hover:text-destructive"
+                          className="gap-1 px-2 text-xs text-destructive hover:text-destructive"
                           onClick={() => deleteDoc(latest)}
                           disabled={busy}
                         >
@@ -598,7 +600,7 @@ export function TasrihDocumentsSection({
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="ml-auto h-7 gap-1 px-2 text-xs text-muted-foreground"
+                          className="ms-auto gap-1 px-2 text-xs text-muted-foreground"
                           onClick={() =>
                             setExpanded((prev) => {
                               const next = new Set(prev);
@@ -627,7 +629,7 @@ export function TasrihDocumentsSection({
                             </span>
                             <button
                               type="button"
-                              className="inline-flex items-center gap-1 text-info underline-offset-2 hover:underline"
+                              className="inline-flex min-h-11 items-center gap-1 text-info underline-offset-2 hover:underline"
                               onClick={() => viewDoc(v.id)}
                             >
                               <AppIcon name="view" size="sm" />
@@ -666,7 +668,7 @@ export function TasrihDocumentsSection({
           </p>
 
           {bundleWarning ? (
-            <div className="mb-3 rounded-lg bg-warning-bg dark:bg-warning/10 p-3">
+            <div className="mb-3 rounded-lg bg-warning-bg dark:bg-warning/15 p-3">
               <p className="h-data-2 flex items-start gap-2 text-warning">
                 <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
                 {ar
@@ -689,7 +691,7 @@ export function TasrihDocumentsSection({
           ) : (
             <Button
               size="sm"
-              className="gap-1.5 bg-info hover:bg-info/85"
+              className="gap-1.5 bg-info-solid text-on-info hover:bg-info-solid"
               disabled={busy || !checklist.complete}
               onClick={() => generateBundle("standard")}
               title={
@@ -715,7 +717,7 @@ export function TasrihDocumentsSection({
                 <span className="h-meta text-muted-foreground">
                   {formatBytes(l.latest.sizeBytes)} · v{l.latest.version} · {formatDate(l.latest.createdAt)}
                 </span>
-                <Button size="sm" variant="outline" className="ml-auto h-7 gap-1 px-2 text-xs" onClick={() => viewDoc(l.latest.id)}>
+                <Button size="sm" variant="outline" className="ms-auto gap-1 px-2 text-xs" onClick={() => viewDoc(l.latest.id)}>
                   <AppIcon name="view" size="sm" />
                   {ar ? "تنزيل / عرض" : "Télécharger / voir"}
                 </Button>
@@ -750,13 +752,13 @@ export function TasrihDocumentsSection({
             </DialogHeader>
             <div className="space-y-3">
               <div className="space-y-1.5">
-                <Label>{ar ? "نوع الوثيقة" : "Type de document"}</Label>
+                <Label htmlFor="tasrih-doc-kind">{ar ? "نوع الوثيقة" : "Type de document"}</Label>
                 <Select
                   value={uploadKind}
                   onValueChange={(v) => setUploadKind(v as TasrihDocumentKind)}
                   disabled={!!replaceTarget}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="tasrih-doc-kind">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -770,9 +772,9 @@ export function TasrihDocumentsSection({
               </div>
               {uploadKind === "PIECE_IDENTITE" && (
                 <div className="space-y-1.5">
-                  <Label>{ar ? "نوع وثيقة الهوية" : "Type de pièce d'identité"}</Label>
+                  <Label htmlFor="tasrih-doc-identity-type">{ar ? "نوع وثيقة الهوية" : "Type de pièce d'identité"}</Label>
                   <Select value={uploadIdentityType} onValueChange={(v) => setUploadIdentityType(v as TasrihIdentityType)}>
-                    <SelectTrigger>
+                    <SelectTrigger id="tasrih-doc-identity-type">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -786,8 +788,9 @@ export function TasrihDocumentsSection({
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label>{ar ? "الملف" : "Fichier"}</Label>
+                <Label htmlFor="tasrih-doc-file">{ar ? "الملف" : "Fichier"}</Label>
                 <Input
+                  id="tasrih-doc-file"
                   type="file"
                   accept={TASRIH_DOCUMENT_ACCEPT}
                   onChange={(e) => setUploadFile(e.target.files?.[0] || null)}
@@ -806,12 +809,12 @@ export function TasrihDocumentsSection({
               <Button onClick={submitUpload} disabled={busy || !uploadFile}>
                 {busy ? (
                   <>
-                    <AppIcon name="loading" size="sm" className="mr-1.5 animate-spin" />
+                    <AppIcon name="loading" size="sm" className="me-1.5 animate-spin" />
                     {ar ? "جاري الإرسال…" : "Envoi…"}
                   </>
                 ) : (
                   <>
-                    <AppIcon name="upload" size="sm" className="mr-1.5" />
+                    <AppIcon name="upload" size="sm" className="me-1.5" />
                     {replaceTarget ? (ar ? "تأكيد الاستبدال" : "Remplacer") : ar ? "إضافة" : "Ajouter"}
                   </>
                 )}

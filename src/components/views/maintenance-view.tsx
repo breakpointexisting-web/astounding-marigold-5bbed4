@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,13 +34,16 @@ import { Separator } from "@/components/ui/separator";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
 import { MAINTENANCE_STATUS, MAINTENANCE_TYPES } from "@/lib/constants";
-import { MaintenanceTypeChip } from "@/components/shared/badges";
+import { MaintenanceTypeChip, StatusBadge } from "@/components/shared/badges";
 import { IconTile, type StatusTone } from "@/components/shared/icon-tile";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { EmptyState } from "@/components/shared/empty-state";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
+import { Skeleton } from "@/components/ui/skeleton";
+import { motionDuration } from "@/lib/motion-durations";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
@@ -84,18 +87,6 @@ const TYPE_ICONS: Record<string, AppIconName> = {
   other: "settings",
 };
 
-// Ton visuel de la pastille de type (pour les cartes mobile).
-const TYPE_TONE: Record<string, StatusTone> = {
-  oil_change: "info",
-  adblue: "info",
-  tires: "neutral",
-  brakes: "neutral",
-  technical_inspection: "admin",
-  insurance_renewal: "danger",
-  vignette: "admin",
-  repair: "warning",
-  other: "neutral",
-};
 
 /* ============================================================
    StatCard — Desktop KPI
@@ -122,7 +113,7 @@ function StatCard({
     <Card
       className={cn(
         "p-4",
-        pulse && value > 0 && "border-2 border-danger/30"
+        pulse && value > 0 && "border-danger/30"
       )}
     >
       <div className="flex items-center justify-between gap-2">
@@ -141,7 +132,7 @@ function StatCard({
           <IconTile name={icon} tone={tone} />
           {pulse && value > 0 && (
             <span className="absolute -end-1 -top-1 flex h-3.5 w-3.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-75" />
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-danger opacity-75 motion-reduce:animate-none" />
               <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-danger" />
             </span>
           )}
@@ -172,10 +163,20 @@ function DesktopRow({
     <motion.tr
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: motionDuration("fast") }}
       onClick={onClick}
+      role="button"
+      tabIndex={0}
+      aria-label={`Ouvrir la maintenance ${record.title} — ${record.vehicle.brand} ${record.vehicle.model}`}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       className={cn(
-        "group cursor-pointer border-b border-th-line transition-colors hover:bg-surface-card-hover",
-        isOverdue && "border-l-2 border-l-danger bg-danger-soft/30"
+        "group cursor-pointer border-b border-line transition-colors hover:bg-surface-card-hover",
+        isOverdue && "border-s-2 border-s-danger bg-danger-soft/30"
       )}
     >
       {/* Tâche */}
@@ -191,7 +192,7 @@ function DesktopRow({
           <p className="h-data-2 truncate">
             {record.vehicle.brand} {record.vehicle.model}
           </p>
-          <span className="plate-chip mt-0.5 inline-block">{record.vehicle.plate}</span>
+          <PlateBadge plate={record.vehicle.plate} compact className="mt-0.5" />
         </div>
       </td>
       {/* Catégorie */}
@@ -214,29 +215,19 @@ function DesktopRow({
         <span className="h-data-2 truncate">{record.providerName || "—"}</span>
       </td>
       {/* Coût HT */}
-      <td className="px-4 py-3.5">
+      <td className="px-4 py-3.5 text-end">
         <span className="h-amount-sm">{record.costHT ? formatMAD(record.costHT) : "—"}</span>
       </td>
       {/* Statut */}
-      <td className="px-4 py-3.5">
-        <span
-          className={cn(
-            "status-chip h-badge",
-            status?.color ?? "tone-neutral"
-          )}
-        >
-          <span className="status-dot" />
-          {status?.label}
-        </span>
+      <td className="px-4 py-3">
+        <StatusBadge
+          tone={(status?.color ?? "tone-neutral").replace("tone-", "") as StatusTone}
+          label={status?.label}
+        />
       </td>
       {/* Action */}
       <td className="w-10 px-4 py-3.5">
-        <AppIcon
-          name="chevron-right"
-          size="sm"
-          tone="neutral"
-          className="transition-transform group-hover:translate-x-0.5"
-        />
+        <AppIcon name="chevron-right" size="sm" tone="neutral" />
       </td>
     </motion.tr>
   );
@@ -248,9 +239,10 @@ function DesktopRow({
    Finition mobile — tokens de l'en-tête : surface #FFFFFF, filet
    #E5E5E5, texte #171717, muted #737373.
 
-     • filet DROIT de 3 px (jamais la barre épaisse arrondie qui
-       suivait les coins) : `border-s-[3px]` — logique, donc posé à
-       droite en arabe — `--th-danger` en retard, `--th-warning`
+     • filet de 3 px (jamais la barre épaisse arrondie qui
+       suivait les coins) : `border-s-[3px]` + `border-s-*-strong` —
+       propriété logique, donc posée à droite en arabe —
+       `--danger-strong` en retard, `--warning-strong`
        quand l'échéance est à moins de 7 jours, absent sinon ;
      • pastille de statut : « En retard de N j » (rouge) en retard,
        sinon le statut existant ;
@@ -261,18 +253,6 @@ function DesktopRow({
        partout : plus aucun mono (plaque, montant, date).
    ============================================================ */
 
-/** Pastille de plaque — police principale (jamais mono), chiffres
-    tabulaires. La teinte est l'étape `bg-th-hover` (#F5F5F5), un cran
-    sous la carte blanche : les utilitaires froids `*-slate-*` sont
-    interdits par tests/color-system.test.ts. */
-const MOBILE_PLATE_CHIP =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-text-subtitle dark:border-th-line dark:bg-th-raised dark:text-th-ink";
-
-/** Pastille « En retard de N j » — paire danger de la charte
-    (`bg-th-danger-soft` #FDECEC sur `text-th-danger` #B91C1C). Même
-    silhouette que les autres pastilles de statut (`.status-chip`). */
-const MOBILE_OVERDUE_CHIP = "status-chip h-badge shrink-0 bg-th-danger-soft text-th-danger";
-
 function MobileCard({
   record,
   onClick,
@@ -282,48 +262,34 @@ function MobileCard({
 }) {
   const status = MAINTENANCE_STATUS[record.status as keyof typeof MAINTENANCE_STATUS];
   const typeIcon = TYPE_ICONS[record.type] ?? "maintenance";
-  const typeTone = TYPE_TONE[record.type] ?? "neutral";
   const days = daysUntil(record.scheduledDate);
   const isOpen = record.status !== "completed" && record.status !== "cancelled";
   const isOverdue = days !== null && days < 0 && isOpen;
-  // Échéance à moins de 7 jours (non dépassée) — filet orange.
-  const isDueSoon = !isOverdue && days !== null && days >= 0 && days <= 7 && isOpen;
   // Jours de retard affichés dans la pastille (« En retard de 3 j »).
   const overdueDays = days !== null ? Math.abs(days) : 0;
 
-  const [touchStart, setTouchStart] = useState(0);
-  const [touchEnd, setTouchEnd] = useState(0);
-  const [swiped, setSwiped] = useState(false);
-
   return (
-    <div className="relative overflow-hidden rounded-card">
-      {/* Swipe background */}
-      <div
-        className={cn(
-          "absolute inset-0 flex items-center justify-end gap-2 rounded-card px-4 transition-opacity",
-          "bg-danger dark:bg-th-danger-soft",
-          swiped ? "opacity-100" : "opacity-0 pointer-events-none"
-        )}
-      >
-        <span className="h-meta text-white dark:text-th-danger">Actions →</span>
-      </div>
-
       <motion.div
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        data-filet={isOverdue ? "danger" : days !== null && days >= 0 && days <= 7 ? "warn" : "none"}
+        transition={{ duration: motionDuration("fast") }}
         className={cn(
-          "maint-card relative rounded-card border border-border bg-surface-card dark:bg-th-surface transition-transform",
-          "shadow-none",
-          swiped ? "-translate-x-24" : "translate-x-0",
-          isOverdue && "!border-l-danger"
+          "relative rounded-card border border-s-[3px] border-border border-s-transparent bg-surface-card dark:bg-surface-card shadow-none",
+          isOverdue
+            ? "border-s-danger-strong"
+            : days !== null && days >= 0 && days <= 7
+              ? "border-s-warning-strong"
+              : ""
         )}
         onClick={onClick}
-        onTouchStart={(e) => setTouchStart(e.targetTouches[0].clientX)}
-        onTouchMove={(e) => setTouchEnd(e.targetTouches[0].clientX)}
-        onTouchEnd={() => {
-          if (touchStart - touchEnd > 70) setSwiped(true);
-          if (touchEnd - touchStart > 70) setSwiped(false);
+        role="button"
+        tabIndex={0}
+        aria-label={`Ouvrir la maintenance ${record.title} — ${record.vehicle.brand} ${record.vehicle.model}`}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick();
+          }
         }}
       >
         <div className="min-w-0 flex-1 p-4">
@@ -335,15 +301,11 @@ function MobileCard({
                   En retard de {Math.abs(days ?? 0)} j
                 </span>
               ) : (
-                <span
-                  className={cn(
-                    "status-chip h-badge shrink-0",
-                    status?.color ?? "tone-neutral"
-                  )}
-                >
-                  <span className="status-dot" />
-                  {status?.label}
-                </span>
+                <StatusBadge
+                  tone={(status?.color ?? "tone-neutral").replace("tone-", "") as StatusTone}
+                  label={status?.label}
+                  className="shrink-0"
+                />
               )}
             </div>
 
@@ -353,9 +315,7 @@ function MobileCard({
               <span className="text-sm font-medium text-text-title">
                 {record.vehicle.brand} {record.vehicle.model}
               </span>
-              <span className="inline-flex items-center rounded-md bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide text-text-subtitle">
-                {record.vehicle.plate}
-              </span>
+              <PlateBadge plate={record.vehicle.plate} compact />
             </p>
 
             {/* Row 3 : date · prestataire à gauche ; montant à droite */}
@@ -365,7 +325,7 @@ function MobileCard({
                 {record.providerName && (
                   <>
                     <span className="text-text-disabled">·</span>
-                    <span className="truncate max-w-[120px]">{record.providerName}</span>
+                    <span className="truncate max-w-[120px]" title={record.providerName}>{record.providerName}</span>
                   </>
                 )}
               </p>
@@ -376,8 +336,7 @@ function MobileCard({
               ) : null}
             </div>
           </div>
-        </motion.div>
-      </div>
+      </motion.div>
   );
 }
 
@@ -422,15 +381,10 @@ function DetailSheet({
               </SheetTitle>
               <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-2">
                 <MaintenanceTypeChip type={record.type} />
-                <span
-                  className={cn(
-                    "status-chip h-badge",
-                    status?.color ?? "tone-neutral"
-                  )}
-                >
-                  <span className="status-dot" />
-                  {status?.label}
-                </span>
+                <StatusBadge
+                  tone={(status?.color ?? "tone-neutral").replace("tone-", "") as StatusTone}
+                  label={status?.label}
+                />
               </SheetDescription>
             </div>
           </div>
@@ -452,7 +406,7 @@ function DetailSheet({
                   {record.vehicle.brand} {record.vehicle.model}
                 </p>
                 <p className="h-meta mt-0.5">
-                  <span className="plate-chip me-1.5">{record.vehicle.plate}</span>
+                  <PlateBadge plate={record.vehicle.plate} compact className="me-1.5" />
                   {record.vehicle.year} · {record.vehicle.category.name}
                 </p>
               </div>
@@ -471,14 +425,11 @@ function DetailSheet({
               {days !== null &&
                 record.status !== "completed" &&
                 record.status !== "cancelled" && (
-                  <span
-                    className={cn(
-                      "status-chip h-badge mt-1.5",
-                      urgencyClass(days)
-                    )}
-                  >
-                    {urgencyLabel(days)}
-                  </span>
+                  <StatusBadge
+                    tone={urgencyClass(days).replace("tone-", "") as StatusTone}
+                    label={urgencyLabel(days)}
+                    className="mt-1.5"
+                  />
                 )}
             </div>
             <div className="rounded-xl bg-surface-card p-3">
@@ -566,7 +517,7 @@ function DetailSheet({
             {record.status === "scheduled" && (
               <Button
                 size="sm"
-                className="w-full gap-1.5 bg-amber text-amber-foreground hover:bg-amber/85 dark:bg-warning dark:text-brand-foreground dark:hover:bg-warning/85"
+                className="w-full gap-1.5 bg-warning-solid text-on-warning hover:bg-warning-solid/85"
                 onClick={() => onStatusChange("in_progress")}
               >
                 <AppIcon name="maintenance" size="sm" /> Démarrer
@@ -575,7 +526,8 @@ function DetailSheet({
             {(record.status === "scheduled" || record.status === "in_progress") && (
               <Button
                 size="sm"
-                className="w-full gap-1.5 bg-success hover:bg-success"
+                variant="outline"
+                className="w-full gap-1.5 text-success hover:bg-success/10 dark:text-success"
                 onClick={() => onStatusChange("completed")}
               >
                 <AppIcon name="success" size="sm" /> Marquer comme terminée
@@ -655,7 +607,7 @@ function FilterContent({
     <div className="space-y-4">
       {/* Search */}
       <div>
-        <label className="h-eyebrow mb-2 block">Rechercher</label>
+        <label htmlFor="maintenance-search" className="h-eyebrow mb-2 block">Rechercher</label>
         <div className="relative">
           <AppIcon
             name="search"
@@ -664,6 +616,8 @@ function FilterContent({
             className="absolute start-3 top-1/2 -translate-y-1/2"
           />
           <Input
+            id="maintenance-search"
+            aria-label="Rechercher une maintenance (titre, véhicule, prestataire)"
             placeholder="Titre, véhicule, prestataire..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -672,6 +626,7 @@ function FilterContent({
           {search && (
             <button
               onClick={() => setSearch("")}
+              aria-label="Effacer la recherche"
               className="absolute end-3 top-1/2 -translate-y-1/2 text-text-faint hover:text-text-subtitle"
             >
               <AppIcon name="close" size="sm" />
@@ -682,10 +637,10 @@ function FilterContent({
 
       {/* Statut */}
       <div>
-        <label className="h-eyebrow mb-2.5 block">Statut</label>
+        <label htmlFor="maintenance-status-filter" className="h-eyebrow mb-2.5 block">Statut</label>
         <div className="space-y-1">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full">
+            <SelectTrigger id="maintenance-status-filter" aria-label="Filtrer par statut" className="w-full">
               <SelectValue placeholder="Tous les statuts" />
             </SelectTrigger>
             <SelectContent>
@@ -702,9 +657,9 @@ function FilterContent({
 
       {/* Type */}
       <div>
-        <label className="h-eyebrow mb-2 block">Type de maintenance</label>
+        <label htmlFor="maintenance-type-filter" className="h-eyebrow mb-2 block">Type de maintenance</label>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="maintenance-type-filter" aria-label="Filtrer par type de maintenance" className="w-full">
             <SelectValue placeholder="Tous les types" />
           </SelectTrigger>
           <SelectContent>
@@ -720,9 +675,9 @@ function FilterContent({
 
       {/* Véhicule */}
       <div>
-        <label className="h-eyebrow mb-2 block">Véhicule</label>
+        <label htmlFor="maintenance-vehicle-filter" className="h-eyebrow mb-2 block">Véhicule</label>
         <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
-          <SelectTrigger className="w-full">
+          <SelectTrigger id="maintenance-vehicle-filter" aria-label="Filtrer par véhicule" className="w-full">
             <SelectValue placeholder="Tous les véhicules" />
           </SelectTrigger>
           <SelectContent>
@@ -1007,18 +962,7 @@ export function MaintenanceView() {
       const err = await res.json().catch(() => ({}));
       toast.error(err.error || `Mise à jour refusée (HTTP ${res.status})`);
     }
-  };  // Dérivations — memo : compteur par onglet, section "EN RETARD", filtre
-  //
-  // Analyse dérivée — compteur par onglet, section "EN RETARD" et filtre
-  // de recherche.
-  const byStatus = useMemo(
-    () => ({
-      todo: records.filter(r => r.status === "scheduled"),
-      progress: records.filter(r => r.status === "in_progress"),
-      history: records.filter(r => r.status === "completed" || r.status === "cancelled"),
-    }),
-    [records]
-  );
+  };
 
   const resetFilters = () => {
     setSearch("");
@@ -1059,13 +1003,13 @@ export function MaintenanceView() {
     <Button
       variant="outline"
       onClick={handleCheckAdBlue}
-      className="flex-1 gap-2 text-info hover:bg-info/10 sm:flex-none"
+      className="flex-1 gap-2 text-info hover:bg-info/10 dark:text-info sm:flex-none"
     >
       <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
     </Button>
     <Button
       onClick={openNewRecord}
-      className="h-11 flex-1 gap-2 rounded-xl px-5 font-semibold sm:flex-none"
+      className="h-11 flex-1 gap-2 px-5 font-semibold sm:flex-none"
       variant="brand"
     >
       <AppIcon name="add" size="sm" /> Planifier une maintenance
@@ -1078,7 +1022,7 @@ export function MaintenanceView() {
      libellés.
 
      La rangée `mobileActions` de <AppHeader /> repeint tous ses boutons
-     en pilule blanche (`[&_button]:!bg-th-surface` — spécificité 0,1,1,
+     en pilule blanche (`[&_button]:!bg-ck-surface` — spécificité 0,1,1,
      !important). Les classes marqueuses `maintenance-hdr-btn` /
      `maintenance-hdr-primary` portées par les boutons remontent la
      spécificité à 0,2,0 pour imposer la largeur pleine et le bleu du
@@ -1088,11 +1032,11 @@ export function MaintenanceView() {
       variant="brand"
       onClick={openNewRecord}
       className={cn(
-        "maintenance-hdr-btn maintenance-hdr-primary h-10 gap-2 rounded-full bg-th-brand px-4 font-semibold text-white",
+        "maintenance-hdr-btn maintenance-hdr-primary h-11 gap-2 rounded-full bg-brand-solid px-4 font-semibold text-on-brand",
         "[&.maintenance-hdr-btn]:!w-full",
-        "[&.maintenance-hdr-primary]:!border-th-brand-text [&.maintenance-hdr-primary]:!bg-th-brand [&.maintenance-hdr-primary]:!text-white",
+        "[&.maintenance-hdr-primary]:!border-brand-text [&.maintenance-hdr-primary]:!bg-brand-solid [&.maintenance-hdr-primary]:!text-on-brand",
         "[&.maintenance-hdr-primary]:hover:!bg-brand-strong [&.maintenance-hdr-primary]:dark:hover:!bg-brand-solid-hover",
-        "[&.maintenance-hdr-primary]:dark:!bg-th-brand [&.maintenance-hdr-primary]:dark:!text-white"
+        "[&.maintenance-hdr-primary]:dark:!bg-brand-solid [&.maintenance-hdr-primary]:dark:!text-on-brand"
       )}
     >
       <AppIcon name="add" size="sm" tone="current" /> Planifier une maintenance
@@ -1101,7 +1045,7 @@ export function MaintenanceView() {
       variant="outline"
       onClick={handleCheckAdBlue}
       className={cn(
-        "maintenance-hdr-btn h-10 gap-2 rounded-full border border-th-line bg-th-surface px-4 text-[13px] font-semibold text-th-ink hover:bg-th-hover",
+        "maintenance-hdr-btn h-11 gap-2 rounded-full border border-line bg-surface-card px-4 font-semibold text-ink hover:bg-surface-hover",
         "[&.maintenance-hdr-btn]:!w-full",
         "dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground"
       )}
@@ -1136,7 +1080,7 @@ export function MaintenanceView() {
           label="En cours"
           value={stats.inProgress}
           icon="maintenance"
-          tone="warning"
+          tone="info"
         />
         <StatCard
           label="Terminées"
@@ -1186,7 +1130,7 @@ export function MaintenanceView() {
         <div className="min-w-0 flex-1">
           <Card className="overflow-hidden p-0">
             {/* Tabs header */}
-            <div className="flex items-center gap-1 border-b border-th-line px-5 pb-0 pt-4">
+            <div className="flex items-center gap-1 border-b border-line px-5 pb-0 pt-4">
               {[
                 { key: "tous", label: "Tous", count: records.length, tone: "neutral" as StatusTone },
                 { key: "en_retard", label: "En retard", count: stats.overdue, tone: "danger" as StatusTone },
@@ -1206,7 +1150,7 @@ export function MaintenanceView() {
                   {tab.label}
                   <span
                     className={cn(
-                      "rounded-full px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                      "rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
                       `tone-${tab.tone}`
                     )}
                   >
@@ -1215,7 +1159,8 @@ export function MaintenanceView() {
                   {activeTab === tab.key && (
                     <motion.span
                       layoutId="maintenance-tab-indicator"
-                      className="absolute -bottom-px inset-x-0 h-0.5 rounded-full bg-th-ink"
+                      transition={{ duration: motionDuration("fast") }}
+                      className="absolute -bottom-px inset-x-0 h-0.5 rounded-full bg-ink"
                     />
                   )}
                 </button>
@@ -1226,10 +1171,7 @@ export function MaintenanceView() {
             {loading ? (
               <div className="space-y-3 p-5">
                 {Array.from({ length: 4 }).map((_, i) => (
-                  <div
-                    key={i}
-                    className="h-16 animate-pulse rounded-xl bg-surface-card-hover"
-                  />
+                  <Skeleton key={i} className="h-16 rounded-xl" />
                 ))}
               </div>
             ) : desktopFiltered.length === 0 ? (
@@ -1251,13 +1193,13 @@ export function MaintenanceView() {
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
-                    <tr className="border-b border-th-line text-left">
+                    <tr className="border-b border-line text-start">
                       <th className="px-5 py-3 h-eyebrow">Tâche</th>
                       <th className="px-4 py-3 h-eyebrow">Véhicule</th>
                       <th className="px-4 py-3 h-eyebrow">Catégorie</th>
                       <th className="px-4 py-3 h-eyebrow">Date prévue</th>
                       <th className="px-4 py-3 h-eyebrow">Prestataire</th>
-                      <th className="px-4 py-3 h-eyebrow">Coût HT</th>
+                      <th className="px-4 py-3 h-eyebrow text-end">Coût HT</th>
                       <th className="px-4 py-3 h-eyebrow">Statut</th>
                       <th className="w-10 px-4 py-3" />
                     </tr>
@@ -1295,15 +1237,15 @@ export function MaintenanceView() {
               key={t.key}
               onClick={() => setMobileTab(t.key)}
               className={cn(
-                "relative flex h-10 flex-col items-center justify-center rounded-xl border text-xs transition-colors",
+                "relative flex h-11 flex-col items-center justify-center rounded-xl border text-xs transition-colors",
                 mobileTab === t.key
-                  ? "border-th-line-strong bg-th-surface font-semibold text-th-ink"
-                  : "border-border bg-surface-card text-text-subtitle hover:bg-surface-hover dark:bg-th-surface"
+                  ? "border-line-strong bg-surface-card font-semibold text-ink"
+                  : "border-border bg-surface-card text-text-subtitle hover:bg-surface-hover dark:bg-surface-card"
               )}
             >
               <span className="flex items-center gap-1.5">
                 <span className="truncate">{t.label}</span>
-                <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-th-ink" : "text-text-subtitle")}>{t.count}</span>
+                <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-ink" : "text-text-subtitle")}>{t.count}</span>
                 {t.dot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />}
               </span>
             </button>
@@ -1322,9 +1264,10 @@ export function MaintenanceView() {
             />
             <Input
               placeholder="Rechercher..."
+              aria-label="Rechercher une maintenance"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="h-11 rounded-xl border border-th-line bg-th-surface ps-9 shadow-none hover:bg-th-hover dark:border-surface-card-hover dark:bg-surface-card dark:hover:bg-surface-card"
+              className="h-11 rounded-xl border border-line bg-surface-card ps-9 shadow-none hover:bg-surface-hover dark:border-surface-card-hover dark:bg-surface-card dark:hover:bg-surface-card"
             />
             {search && (
               <button
@@ -1340,7 +1283,7 @@ export function MaintenanceView() {
             variant="outline"
             size="icon"
             aria-label="Filtres"
-            className="h-11 w-11 shrink-0 rounded-xl border border-th-line bg-th-surface text-th-ink shadow-none hover:bg-th-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
+            className="h-11 w-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
             onClick={() => setMobileFilterOpen(true)}
           >
             <AppIcon name="filter" size="sm" tone="current" />
@@ -1368,10 +1311,7 @@ export function MaintenanceView() {
         {loading ? (
           <div className="space-y-3">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-24 animate-pulse rounded-card bg-surface-card-hover"
-              />
+              <Skeleton key={i} className="h-24 rounded-card" />
             ))}
           </div>
         ) : mobileFiltered.length === 0 ? (
@@ -1402,11 +1342,11 @@ export function MaintenanceView() {
                 {group.alert && (
                   <span
                     aria-hidden="true"
-                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-th-danger"
+                    className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger"
                   />
                 )}
                 {group.label}
-                <span className="tabular-nums text-th-muted">
+                <span className="tabular-nums text-ck-muted">
                   ({group.records.length})
                 </span>
               </h3>
@@ -1468,7 +1408,7 @@ export function MaintenanceView() {
               onReset={resetFilters}
             />
           </div>
-          <div className="sticky bottom-0 border-t border-separator bg-th-surface p-4 dark:bg-surface-sheet">
+          <div className="sticky bottom-0 border-t border-separator bg-surface-card p-4 dark:bg-surface-sheet">
             <Button
               variant="brand"
               className="w-full"
@@ -1557,7 +1497,7 @@ function MaintenanceFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="vehicleId">Véhicule *</Label>
             <Select name="vehicleId" defaultValue={record?.vehicleId || ""}>
-              <SelectTrigger>
+              <SelectTrigger id="vehicleId">
                 <SelectValue placeholder="Sélectionner..." />
               </SelectTrigger>
               <SelectContent>
@@ -1570,11 +1510,11 @@ function MaintenanceFormDialog({
             </Select>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="type">Type d'intervention *</Label>
               <Select name="type" defaultValue={record?.type || "oil_change"}>
-                <SelectTrigger>
+                <SelectTrigger id="type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1589,7 +1529,7 @@ function MaintenanceFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="status">Statut</Label>
               <Select name="status" defaultValue={record?.status || "scheduled"}>
-                <SelectTrigger>
+                <SelectTrigger id="status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1625,7 +1565,7 @@ function MaintenanceFormDialog({
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="scheduledDate">Date prévue *</Label>
               <Input
@@ -1655,7 +1595,7 @@ function MaintenanceFormDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
               <Label htmlFor="costHT">Coût HT (MAD)</Label>
               <Input

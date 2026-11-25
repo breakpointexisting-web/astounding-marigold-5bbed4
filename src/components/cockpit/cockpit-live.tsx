@@ -13,17 +13,47 @@
    ============================================================ */
 
 import * as React from "react";
-import { CockpitApp } from "./cockpit-app";
-import type { DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
+import { CockpitApp, type CockpitTab } from "./cockpit-app";
+import type { DashboardSnapshot, SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
 
 type State = "loading" | "ready" | "error";
 
 export function CockpitLive({
   onNavigateModule,
   onCreateReservation,
+  /* Phase 4, étape 13 — migration de coque : ces props sont relayées
+     telles quelles à <CockpitApp /> dans les trois états (chargement,
+     erreur, données), pour que la coque reste la même pendant le
+     chargement. */
+  activeTab,
+  children,
+  onSearchSelect,
+  visibleTabs,
+  /* Restauration (audit pertes §4.2) — relayées telles quelles à
+     <CockpitApp /> dans les trois états (chargement, erreur, données). */
+  onSignOut,
+  userMenu,
+  footerExtra,
+  footer,
 }: {
   onNavigateModule?: (tab: string) => void;
   onCreateReservation?: () => void;
+  /** Onglet piloté par l'app (page.tsx). */
+  activeTab?: CockpitTab;
+  /** Contenu des onglets autres que le tableau de bord (vues de l'app). */
+  children?: React.ReactNode;
+  /** Branchement réel de la palette ⌘K. */
+  onSearchSelect?: (entry: SearchIndexEntry) => void;
+  /** Onglets visibles dans la navigation (filtrage par rôle). */
+  visibleTabs?: string[];
+  /** Branchement réel : déconnexion de l'app. */
+  onSignOut?: () => void;
+  /** Menu profil réel de l'app. */
+  userMenu?: React.ReactNode;
+  /** Contenu additionnel en pied de sidebar. */
+  footerExtra?: React.ReactNode;
+  /** Pied de page sous `main` (desktop seul). */
+  footer?: React.ReactNode;
 } = {}) {
   const [state, setState] = React.useState<State>("loading");
   const [snapshot, setSnapshot] = React.useState<DashboardSnapshot | null>(null);
@@ -54,7 +84,20 @@ export function CockpitLive({
 
   if (state === "loading") {
     return (
-      <CockpitApp loading snapshot={emptySnapshot()} onNavigateModule={onNavigateModule} />
+      <CockpitApp
+        loading
+        snapshot={emptySnapshot()}
+        onNavigateModule={onNavigateModule}
+        activeTab={activeTab}
+        onSearchSelect={onSearchSelect}
+        visibleTabs={visibleTabs}
+        onSignOut={onSignOut}
+        userMenu={userMenu}
+        footerExtra={footerExtra}
+        footer={footer}
+      >
+        {children}
+      </CockpitApp>
     );
   }
 
@@ -66,7 +109,16 @@ export function CockpitLive({
         snapshot={emptySnapshot()}
         onNavigateModule={onNavigateModule}
         onCreateReservation={onCreateReservation}
-      />
+        activeTab={activeTab}
+        onSearchSelect={onSearchSelect}
+        visibleTabs={visibleTabs}
+        onSignOut={onSignOut}
+        userMenu={userMenu}
+        footerExtra={footerExtra}
+        footer={footer}
+      >
+        {children}
+      </CockpitApp>
     );
   }
 
@@ -78,7 +130,16 @@ export function CockpitLive({
       onRetry={() => void load()}
       onNavigateModule={onNavigateModule}
       onCreateReservation={onCreateReservation}
-    />
+      activeTab={activeTab}
+      onSearchSelect={onSearchSelect}
+      visibleTabs={visibleTabs}
+      onSignOut={onSignOut}
+      userMenu={userMenu}
+      footerExtra={footerExtra}
+      footer={footer}
+    >
+      {children}
+    </CockpitApp>
   );
 }
 

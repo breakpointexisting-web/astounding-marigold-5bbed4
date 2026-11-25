@@ -14,7 +14,6 @@ import { formatMAD, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/
 import {
   INFRACTION_STATUSES,
   INFRACTION_STATUS_LABELS,
-  INFRACTION_STATUS_COLORS,
   INFRACTION_TYPES,
   INFRACTION_TYPE_LABELS,
   type InfractionStatus,
@@ -30,6 +29,12 @@ import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { KpiCard } from "@/components/shared/kpi-card";
+import { StatusBadge } from "@/components/shared/badges";
+import type { StatusTone } from "@/components/shared/icon-tile";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
+import { Skeleton } from "@/components/ui/skeleton";
+import { motionDuration } from "@/lib/motion-durations";
 
 type Tab =
   | "dashboard"
@@ -104,6 +109,23 @@ const SORT_OPTIONS = [
   { value: "status:asc", label: "Statut (A → Z)" },
   { value: "reference:asc", label: "Référence (A → Z)" },
 ];
+
+/* Statut infraction → ton du `StatusBadge` unique (phase 4, étape 10).
+   Dérivé de `INFRACTION_STATUS_COLORS` (`lib/infractions.ts`, intouchable) :
+   warning → warning, info → info, destructive → danger, success → success,
+   muted → neutral. Valeurs affichées strictement identiques. */
+const INFRACTION_STATUS_TONE: Record<string, StatusTone> = {
+  NEW: "warning",
+  DRIVER_IDENTIFICATION: "warning",
+  TASRIH_PENDING: "info",
+  TASRIH_DECLARED: "info",
+  IN_REVIEW: "info",
+  CONTESTED: "danger",
+  PAYMENT_PENDING: "warning",
+  PAID: "success",
+  CLOSED: "neutral",
+  CANCELLED: "neutral",
+};
 
 export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => void }) {
   const [items, setItems] = useState<InfractionItem[]>([]);
@@ -216,18 +238,24 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
     >
 
       {/* KPI (données réelles de la base, via /api/dashboard) */}
+      {/* Hiérarchie « Le registre » : « À traiter » domine — pleine largeur
+          sur mobile (`col-span-2`) + valeur rouge (ton danger) ; les 4 autres
+          KPI restent au même niveau. Le `KpiCard` générique exige un
+          `context` : seul « Paiements en attente » en a un dans les données
+          (montant restant) — les 4 autres rendent une ligne vide, sans texte
+          inventé (voir « À valider par moi » du rapport d'étape). */}
       <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <KpiCard label="À traiter" value={kpis?.toProcess} icon="attention" tone="danger" />
-        <KpiCard label="Tasrih en attente" value={kpis?.tasrihPending} icon="document" tone="info" />
-        <KpiCard label="En cours" value={kpis?.inProgress} icon="cone" tone="warning" />
+        <KpiCard label="À traiter" value={kpis ? String(kpis.toProcess) : "—"} context="" icon="attention" tone="danger" className="col-span-2 md:col-span-1" />
+        <KpiCard label="Tasrih en attente" value={kpis ? String(kpis.tasrihPending) : "—"} context="" icon="document" tone="info" />
+        <KpiCard label="En cours" value={kpis ? String(kpis.inProgress) : "—"} context="" icon="cone" tone="warning" />
         <KpiCard
           label="Paiements en attente"
-          value={kpis?.paymentPending.count}
-          sub={kpis?.paymentPending ? `${formatMAD(kpis.paymentPending.remainingTotal)} restants` : undefined}
+          value={kpis ? String(kpis.paymentPending.count) : "—"}
+          context={kpis?.paymentPending ? `${formatMAD(kpis.paymentPending.remainingTotal)} restants` : ""}
           icon="bank"
           tone="warning"
         />
-        <KpiCard label="Clôturées" value={kpis?.closed} icon="check" tone="success" />
+        <KpiCard label="Clôturées" value={kpis ? String(kpis.closed) : "—"} context="" icon="check" tone="success" />
       </div>
 
       {/* Filtres */}
@@ -235,6 +263,8 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           <div className="relative md:col-span-2">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
+              id="infractions-search"
+              aria-label="Rechercher par référence, véhicule, plaque, conducteur ou contrat"
               placeholder="Rechercher (réf., véhicule, plaque, conducteur, contrat)..."
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
@@ -242,7 +272,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             />
           </div>
           <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Filtrer par statut">
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent>
@@ -253,7 +283,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             </SelectContent>
           </Select>
           <Select value={vehicleFilter} onValueChange={(v) => { setVehicleFilter(v); setPage(1); }}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Filtrer par véhicule">
               <SelectValue placeholder="Véhicule" />
             </SelectTrigger>
             <SelectContent>
@@ -264,7 +294,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             </SelectContent>
           </Select>
           <Select value={driverFilter} onValueChange={(v) => { setDriverFilter(v); setPage(1); }}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Filtrer par conducteur">
               <SelectValue placeholder="Conducteur" />
             </SelectTrigger>
             <SelectContent>
@@ -275,7 +305,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             </SelectContent>
           </Select>
           <Select value={sort} onValueChange={setSort}>
-            <SelectTrigger>
+            <SelectTrigger aria-label="Trier la liste">
               <SelectValue placeholder="Tri" />
             </SelectTrigger>
             <SelectContent>
@@ -284,11 +314,11 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
               ))}
             </SelectContent>
           </Select>
-          <div className="col-span-2 flex flex-wrap items-center gap-2 md:col-span-4 xl:col-span-6">
+          <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-6">
             <Label className="text-xs text-muted-foreground">Période :</Label>
-            <Input type="date" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className="w-40" />
-            <span className="text-xs text-muted-foreground">→</span>
-            <Input type="date" value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1); }} className="w-40" />
+            <Input type="date" id="infractions-from" aria-label="Début de la période" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className="w-40" />
+            <AppIcon name="arrow-right" tone="neutral" size="sm" className="shrink-0" />
+            <Input type="date" id="infractions-to" aria-label="Fin de la période" value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1); }} className="w-40" />
             {(statusFilter !== "all" || vehicleFilter !== "all" || driverFilter !== "all" || fromDate || toDate || search) && (
               <Button
                 variant="ghost"
@@ -306,7 +336,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
                 Réinitialiser
               </Button>
             )}
-            <span className="ml-auto h-meta text-muted-foreground">
+            <span className="ms-auto h-meta text-muted-foreground">
               {total} dossier{total > 1 ? "s" : ""}
             </span>
           </div>
@@ -314,9 +344,9 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
 
       {/* Liste */}
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-3" role="status" aria-busy="true" aria-label="Chargement des infractions">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
+            <Skeleton key={i} className="h-24" />
           ))}
         </div>
       ) : items.length === 0 ? (
@@ -335,7 +365,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
 
       {/* Pagination */}
       {totalPages > 1 && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="h-meta text-muted-foreground">
             Page {page} / {totalPages} · {total} dossiers
           </p>
@@ -377,33 +407,6 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   );
 }
 
-function KpiCard({
-  label,
-  value,
-  sub,
-  icon,
-  tone,
-}: {
-  label: string;
-  value?: number;
-  sub?: string;
-  icon: AppIconName;
-  tone: "success" | "info" | "warning" | "danger";
-}) {
-  return (
-    <Card className="p-4">
-      <div className="flex items-center justify-between gap-2">
-        <div className="min-w-0">
-          <p className="h-eyebrow truncate">{label}</p>
-          <p className="h-amount-xl mt-1.5 tabular-nums">{value ?? "—"}</p>
-          {sub && <p className="h-meta mt-0.5 truncate text-muted-foreground">{sub}</p>}
-        </div>
-        <IconTile name={icon} tone={tone} />
-      </div>
-    </Card>
-  );
-}
-
 function InfractionCard({
   infraction: i,
   onClick,
@@ -417,7 +420,6 @@ function InfractionCard({
 }) {
   const typeIcon = TYPE_ICONS[i.type] ?? "help";
   const status = INFRACTION_STATUS_LABELS[i.status as InfractionStatus] || i.status;
-  const statusColor = INFRACTION_STATUS_COLORS[i.status as InfractionStatus] || "bg-surface-field text-muted-foreground";
   const typeLabel = INFRACTION_TYPE_LABELS[i.type as InfractionType] || i.type;
   const days = i.dueDate ? daysUntil(i.dueDate) : null;
   const open = !["CLOSED", "CANCELLED", "PAID"].includes(i.status);
@@ -425,10 +427,19 @@ function InfractionCard({
   const remaining = i.amount - i.amountPaid;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
+    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration("fast") }}>
       <Card
         className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover"
         onClick={onClick}
+        role="button"
+        tabIndex={0}
+        aria-label={`Ouvrir le dossier ${i.reference} — ${i.vehicle.brand} ${i.vehicle.model}, ${status}`}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick();
+          }
+        }}
       >
         <div className="flex items-center gap-3 p-3">
           {/* Icône type */}
@@ -438,19 +449,16 @@ function InfractionCard({
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <span className="h-ref">{i.reference}</span>
-              <span className={cn("status-chip h-badge", statusColor)}>
-                <span className="status-dot" />
-                {status}
-              </span>
-              <span className="status-chip h-badge bg-surface-field text-muted-foreground">{typeLabel}</span>
+              <StatusBadge tone={INFRACTION_STATUS_TONE[i.status] ?? "neutral"} label={status} />
+              <StatusBadge tone="neutral" dot={false} label={typeLabel} />
               {i.driverClientId === null && open && (
                 <IndicatorIcon name="client" label="Conducteur à identifier" tone="danger" />
               )}
             </div>
 
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink">
               <span className="h-data-2 truncate">{i.vehicle.brand} {i.vehicle.model}</span>
-              <span className="plate-chip">{i.vehicle.plate}</span>
+              <PlateBadge plate={i.vehicle.plate} compact />
               <span className="h-meta text-muted-foreground">
                 {driver ? clientDisplayName(driver) : "—"}
               </span>
@@ -479,9 +487,7 @@ function InfractionCard({
                 </>
               )}
               {canPay && remaining > 0 && i.status === "PAYMENT_PENDING" && (
-                <span className="status-chip h-badge bg-warning-bg dark:bg-warning/15 text-warning">
-                  {formatMAD(remaining)} à encaisser
-                </span>
+                <StatusBadge tone="warning" dot={false} label={`${formatMAD(remaining)} à encaisser`} />
               )}
             </p>
 
@@ -495,7 +501,7 @@ function InfractionCard({
           {/* Échéance + chevron — visibles aussi sur mobile */}
           <div className="flex shrink-0 flex-col items-end gap-1.5">
             {i.dueDate && open && days !== null && (
-              <span className={cn("status-chip h-badge", urgencyClass(days))}>{urgencyLabel(days)}</span>
+              <StatusBadge tone={urgencyClass(days).replace("tone-", "") as StatusTone} label={urgencyLabel(days)} />
             )}
             <AppIcon name="chevron-right" tone="neutral" size="sm" className="hidden shrink-0 sm:block" />
           </div>
@@ -584,9 +590,9 @@ function InfractionFormDialog({
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Type d'infraction *</Label>
+              <Label htmlFor="infraction-create-type">Type d'infraction *</Label>
               <Select name="type" defaultValue="speeding">
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="infraction-create-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {INFRACTION_TYPES.map((t) => (
                     <SelectItem key={t} value={t}>{INFRACTION_TYPE_LABELS[t]}</SelectItem>
@@ -595,9 +601,9 @@ function InfractionFormDialog({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Véhicule *</Label>
+              <Label htmlFor="infraction-create-vehicle">Véhicule *</Label>
               <Select name="vehicleId" required>
-                <SelectTrigger><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="infraction-create-vehicle" aria-required="true"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
                 <SelectContent>
                   {vehicles.map((v) => (
                     <SelectItem key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate}</SelectItem>
@@ -609,28 +615,28 @@ function InfractionFormDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Date et heure de l'infraction *</Label>
-              <Input type="datetime-local" name="offenseDate" required defaultValue={new Date().toISOString().slice(0, 16)} />
+              <Label htmlFor="infraction-create-offenseDate">Date et heure de l'infraction *</Label>
+              <Input type="datetime-local" id="infraction-create-offenseDate" name="offenseDate" required aria-required="true" defaultValue={new Date().toISOString().slice(0, 16)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Lieu</Label>
-              <Input name="offenseLocation" placeholder="Route / ville / borne..." />
+              <Label htmlFor="infraction-create-location">Lieu</Label>
+              <Input id="infraction-create-location" name="offenseLocation" placeholder="Route / ville / borne..." />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label>Montant (MAD) *</Label>
-              <Input type="number" inputMode="decimal" name="amount" min="0" required />
+              <Label htmlFor="infraction-create-amount">Montant (MAD) *</Label>
+              <Input type="number" inputMode="decimal" id="infraction-create-amount" name="amount" min="0" required aria-required="true" />
             </div>
             <div className="space-y-1.5">
-              <Label>Échéance de paiement</Label>
-              <Input type="date" name="dueDate" />
+              <Label htmlFor="infraction-create-dueDate">Échéance de paiement</Label>
+              <Input type="date" id="infraction-create-dueDate" name="dueDate" />
             </div>
             <div className="space-y-1.5">
-              <Label>Conducteur (si identifié)</Label>
+              <Label htmlFor="infraction-create-driver">Conducteur (si identifié)</Label>
               <Select name="driverClientId">
-                <SelectTrigger><SelectValue placeholder="À identifier" /></SelectTrigger>
+                <SelectTrigger id="infraction-create-driver"><SelectValue placeholder="À identifier" /></SelectTrigger>
                 <SelectContent>
                   {clients.map((c) => (
                     <SelectItem key={c.id} value={c.id}>{clientDisplayName(c)}</SelectItem>
@@ -641,18 +647,18 @@ function InfractionFormDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label>Description</Label>
-            <Textarea name="description" rows={2} placeholder="Détails de la contravention..." />
+            <Label htmlFor="infraction-create-description">Description</Label>
+            <Textarea id="infraction-create-description" name="description" rows={2} placeholder="Détails de la contravention..." />
           </div>
 
           <div className="space-y-1.5">
-            <Label>Notes internes</Label>
-            <Textarea name="notes" rows={2} placeholder="Contexte, observations..." />
+            <Label htmlFor="infraction-create-notes">Notes internes</Label>
+            <Textarea id="infraction-create-notes" name="notes" rows={2} placeholder="Contexte, observations..." />
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving} aria-busy={saving}>
               {saving ? "Enregistrement..." : "Enregistrer"}
             </Button>
           </DialogFooter>

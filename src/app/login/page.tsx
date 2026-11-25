@@ -148,7 +148,6 @@ export default function LoginPage() {
 
   return (
     <div className="login-page">
-      <div className="login-ambient" aria-hidden="true" />
 
       <header className="login-topbar">
         <div className="login-mobile-brand">

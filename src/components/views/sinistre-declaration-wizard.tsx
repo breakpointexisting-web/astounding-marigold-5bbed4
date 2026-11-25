@@ -39,6 +39,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { SinistreDeadlineBanner } from "@/components/views/sinistre-deadline";
 import { SinistreDocumentsSection } from "@/components/views/sinistre-documents-section";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
@@ -90,6 +91,7 @@ interface Props {
 // -----------------------------------------------------------------------------
 
 function ChampSelect({
+  id,
   label,
   value,
   onChange,
@@ -97,6 +99,7 @@ function ChampSelect({
   lang,
   placeholder,
 }: {
+  id: string;
   label: string;
   value: string | null;
   onChange: (v: string | null) => void;
@@ -106,9 +109,9 @@ function ChampSelect({
 }) {
   return (
     <div className="space-y-1.5">
-      <Label className="h-eyebrow">{label}</Label>
+      <Label htmlFor={id} className="h-eyebrow">{label}</Label>
       <Select value={value ?? "—"} onValueChange={(v) => onChange(v === "—" ? null : v)}>
-        <SelectTrigger>
+        <SelectTrigger id={id}>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>
         <SelectContent>
@@ -145,12 +148,13 @@ function ChampOuiNon({
   return (
     <div className="space-y-1.5">
       <Label className="h-eyebrow">{label}</Label>
-      <div className="flex gap-1.5">
+      <div className="flex gap-1.5" role="group" aria-label={label}>
         {choix.map((c) => (
           <Button
             key={c.id}
             type="button"
             size="sm"
+            aria-pressed={actuel === c.id}
             variant={actuel === c.id ? "brand" : "outline"}
             className="flex-1"
             onClick={() => onChange(c.id === "nsp" ? null : c.id === "oui")}
@@ -165,11 +169,13 @@ function ChampOuiNon({
 
 /** Zone de texte copiable (même ergonomie que le panneau Tasrih). */
 function BlocCopiable({
+  id,
   titre,
   valeur,
   lang,
   lignes = 12,
 }: {
+  id: string;
   titre: string;
   valeur: string;
   lang: Lang;
@@ -190,18 +196,19 @@ function BlocCopiable({
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <Label className="h-eyebrow">{titre}</Label>
+        <Label htmlFor={id} className="h-eyebrow">{titre}</Label>
         <Button type="button" size="sm" variant="outline" onClick={copier}>
           <AppIcon name={copie ? "check" : "copy"} size="sm" className="me-1.5" />
           {copie ? (ar ? "تم النسخ" : "Copié") : ar ? "نسخ" : "Copier"}
         </Button>
       </div>
       <Textarea
+        id={id}
         readOnly
         rows={lignes}
         value={valeur}
         dir={ar ? "rtl" : "ltr"}
-        className="font-mono text-xs leading-relaxed"
+        className="text-sm leading-relaxed"
       />
     </div>
   );
@@ -433,11 +440,12 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
               <li key={e.id} className="flex-1 min-w-[140px]">
                 <button
                   type="button"
+                  aria-current={actif ? "step" : undefined}
                   onClick={() => setEtape(i)}
                   className={cn(
                     "flex w-full items-center gap-2 rounded-lg px-3 py-2 text-start transition-colors bg-surface-card",
                     actif
-                      ? "bg-th-hover"
+                      ? "bg-surface-card-hover"
                       : fait
                         ? "bg-success/5"
                         : "hover:bg-surface-card-hover"
@@ -465,6 +473,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               <ChampSelect
+                id="sinistre-declaration-meteo"
                 label={tx("Météo", "الأحوال الجوية")}
                 value={circonstances.meteo}
                 onChange={(v) => setCirconstances((c) => ({ ...c, meteo: v }))}
@@ -473,6 +482,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                 placeholder={tx("Non précisé", "غير محدد")}
               />
               <ChampSelect
+                id="sinistre-declaration-luminosite"
                 label={tx("Luminosité", "الإضاءة")}
                 value={circonstances.luminosite}
                 onChange={(v) => setCirconstances((c) => ({ ...c, luminosite: v }))}
@@ -481,6 +491,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                 placeholder={tx("Non précisé", "غير محدد")}
               />
               <ChampSelect
+                id="sinistre-declaration-type-voie"
                 label={tx("Type de voie", "نوع الطريق")}
                 value={circonstances.typeVoie}
                 onChange={(v) => setCirconstances((c) => ({ ...c, typeVoie: v }))}
@@ -489,6 +500,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                 placeholder={tx("Non précisé", "غير محدد")}
               />
               <ChampSelect
+                id="sinistre-declaration-etat-chaussee"
                 label={tx("État de la chaussée", "حالة الطريق")}
                 value={circonstances.etatChaussee}
                 onChange={(v) => setCirconstances((c) => ({ ...c, etatChaussee: v }))}
@@ -497,6 +509,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                 placeholder={tx("Non précisé", "غير محدد")}
               />
               <ChampSelect
+                id="sinistre-declaration-point-choc"
                 label={tx("Point de choc", "نقطة الصدم")}
                 value={circonstances.pointChoc}
                 onChange={(v) => setCirconstances((c) => ({ ...c, pointChoc: v }))}
@@ -505,8 +518,9 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                 placeholder={tx("Non précisé", "غير محدد")}
               />
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Vitesse estimée (km/h)", "السرعة التقريبية (كلم/س)")}</Label>
+                <Label htmlFor="sinistre-declaration-vitesse" className="h-eyebrow">{tx("Vitesse estimée (km/h)", "السرعة التقريبية (كلم/س)")}</Label>
                 <Input
+                  id="sinistre-declaration-vitesse"
                   type="number"
                   min={0}
                   max={400}
@@ -535,8 +549,9 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
             </div>
 
             <div className="space-y-1.5">
-              <Label className="h-eyebrow">{tx("Dégâts apparents", "الأضرار الظاهرة")}</Label>
+              <Label htmlFor="sinistre-declaration-degats" className="h-eyebrow">{tx("Dégâts apparents", "الأضرار الظاهرة")}</Label>
               <Input
+                id="sinistre-declaration-degats"
                 value={circonstances.degatsApparents}
                 onChange={(e) => setCirconstances((c) => ({ ...c, degatsApparents: e.target.value }))}
                 placeholder={tx(
@@ -547,8 +562,9 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
             </div>
 
             <div className="space-y-1.5">
-              <Label className="h-eyebrow">{tx("Déroulé des faits", "وصف الحادث")}</Label>
+              <Label htmlFor="sinistre-declaration-recit" className="h-eyebrow">{tx("Déroulé des faits", "وصف الحادث")}</Label>
               <Textarea
+                id="sinistre-declaration-recit"
                 rows={6}
                 value={circonstances.recit}
                 onChange={(e) => setCirconstances((c) => ({ ...c, recit: e.target.value }))}
@@ -593,7 +609,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                     value={t.typePartie}
                     onValueChange={(v) => majTiers(i, { typePartie: v as DeclarationTiers["typePartie"] })}
                   >
-                    <SelectTrigger className="w-44">
+                    <SelectTrigger className="w-44" aria-label={tx("Type de partie", "نوع الطرف")}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -609,6 +625,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                     type="button"
                     size="sm"
                     variant="ghost"
+                    aria-label={tx(`Retirer la partie ${i + 1}`, `إزالة الطرف ${i + 1}`)}
                     onClick={() => setTiers((l) => l.filter((_, j) => j !== i))}
                   >
                     <AppIcon name="delete" size="sm" tone="danger" />
@@ -619,16 +636,19 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                     value={t.nom}
                     onChange={(e) => majTiers(i, { nom: e.target.value })}
                     placeholder={tx("Nom et prénom *", "الاسم الكامل *")}
+                    aria-label={tx("Nom et prénom", "الاسم الكامل")}
                   />
                   <Input
                     value={t.cin}
                     onChange={(e) => majTiers(i, { cin: e.target.value })}
                     placeholder={tx("CIN", "البطاقة الوطنية")}
+                    aria-label={tx("CIN", "البطاقة الوطنية")}
                   />
                   <Input
                     value={t.telephone}
                     onChange={(e) => majTiers(i, { telephone: e.target.value })}
                     placeholder={tx("Téléphone", "الهاتف")}
+                    aria-label={tx("Téléphone", "الهاتف")}
                     dir="ltr"
                   />
                   {t.typePartie === "tiers" && (
@@ -637,17 +657,20 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                         value={t.vehicleImmatriculation}
                         onChange={(e) => majTiers(i, { vehicleImmatriculation: e.target.value })}
                         placeholder={tx("Immatriculation", "رقم التسجيل")}
+                        aria-label={tx("Immatriculation", "رقم التسجيل")}
                         dir="ltr"
                       />
                       <Input
                         value={t.assureur}
                         onChange={(e) => majTiers(i, { assureur: e.target.value })}
                         placeholder={tx("Assureur du tiers", "شركة تأمين الطرف الآخر")}
+                        aria-label={tx("Assureur du tiers", "شركة تأمين الطرف الآخر")}
                       />
                       <Input
                         value={t.numeroPolice}
                         onChange={(e) => majTiers(i, { numeroPolice: e.target.value })}
                         placeholder={tx("N° de police", "رقم الوثيقة")}
+                        aria-label={tx("N° de police", "رقم الوثيقة")}
                         dir="ltr"
                       />
                     </>
@@ -657,6 +680,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                     value={t.observations}
                     onChange={(e) => majTiers(i, { observations: e.target.value })}
                     placeholder={tx("Observations", "ملاحظات")}
+                    aria-label={tx("Observations", "ملاحظات")}
                   />
                 </div>
               </Card>
@@ -700,8 +724,8 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
           <div className="space-y-4">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl p-3 bg-surface-card">
-                <p className="h-eyebrow mb-2 text-th-ink">{tx("Dossier", "الملف")}</p>
-                <Ligne label={tx("Véhicule", "المركبة")} value={`${claim?.vehicle?.brand ?? ""} ${claim?.vehicle?.model ?? ""} · ${claim?.vehicle?.plate ?? ""}`} />
+                <p className="h-eyebrow mb-2 text-ink">{tx("Dossier", "الملف")}</p>
+                <Ligne label={tx("Véhicule", "المركبة")} value={<>{claim?.vehicle?.brand ?? ""} {claim?.vehicle?.model ?? ""} · <PlateBadge plate={claim?.vehicle?.plate ?? ""} compact /></>} />
                 <Ligne label={tx("Nature", "الطبيعة")} value={libelleOption(TYPES_SINISTRE, claim?.type, lang)} />
                 <Ligne label={tx("Responsabilité", "المسؤولية")} value={libelleOption(RESPONSABILITES, claim?.responsabilite, lang)} />
                 <Ligne label={tx("Tiers / témoins", "الأطراف / الشهود")} value={String(tiers.length)} />
@@ -712,7 +736,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
               </div>
 
               <div className="space-y-3 rounded-xl p-3 bg-surface-card">
-                <p className="h-eyebrow text-th-ink">{tx("Déclaration pré-remplie", "تصريح مُعبأ مسبقاً")}</p>
+                <p className="h-eyebrow text-ink">{tx("Déclaration pré-remplie", "تصريح مُعبأ مسبقاً")}</p>
                 <div className="flex flex-wrap gap-2">
                   <Button asChild variant="outline" size="sm">
                     <a href={urlPdf("fr")} target="_blank" rel="noopener noreferrer">
@@ -728,9 +752,9 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                   </Button>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="h-eyebrow">{tx("Canal de déclaration", "قناة التصريح")}</Label>
+                  <Label htmlFor="sinistre-declaration-canal" className="h-eyebrow">{tx("Canal de déclaration", "قناة التصريح")}</Label>
                   <Select value={canal ?? "—"} onValueChange={(v) => setCanal(v === "—" ? null : v)}>
-                    <SelectTrigger>
+                    <SelectTrigger id="sinistre-declaration-canal">
                       <SelectValue placeholder={tx("Choisir…", "اختر…")} />
                     </SelectTrigger>
                     <SelectContent>
@@ -750,8 +774,9 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                   </p>
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="h-eyebrow">{tx("Accusé de réception", "وصل التوصل")}</Label>
+                  <Label htmlFor="sinistre-declaration-accuse" className="h-eyebrow">{tx("Accusé de réception", "وصل التوصل")}</Label>
                   <Input
+                    id="sinistre-declaration-accuse"
                     value={accuse}
                     onChange={(e) => setAccuse(e.target.value)}
                     placeholder={tx("Référence remise par l'assureur", "المرجع المسلم من شركة التأمين")}
@@ -777,8 +802,8 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                   ))}
                 </div>
               </div>
-              <BlocCopiable titre={tx("Objet", "الموضوع")} valeur={objet} lang={langueMessage} lignes={2} />
-              <BlocCopiable titre={tx("Corps du message", "نص الرسالة")} valeur={message} lang={langueMessage} />
+              <BlocCopiable id="sinistre-declaration-objet" titre={tx("Objet", "الموضوع")} valeur={objet} lang={langueMessage} lignes={2} />
+              <BlocCopiable id="sinistre-declaration-message" titre={tx("Corps du message", "نص الرسالة")} valeur={message} lang={langueMessage} />
             </div>
           </div>
         )}
@@ -819,7 +844,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
   );
 }
 
-function Ligne({ label, value }: { label: string; value?: string | null }) {
+function Ligne({ label, value }: { label: string; value?: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-1.5">
       <span className="h-meta">{label}</span>

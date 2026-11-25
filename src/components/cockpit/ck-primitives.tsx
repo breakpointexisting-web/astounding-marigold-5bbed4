@@ -102,7 +102,7 @@ export function PlateBadge({
           key={`${part}-${index}`}
           className={cn(
             "ck-plate-cell flex items-center font-medium tabular-nums",
-            compact ? "px-1 text-[12px]" : "px-1.5 text-[13px]",
+            compact ? "px-1 text-ck-meta" : "px-1.5 text-ck-sm",
             index === 1 && "min-w-[1.25rem] justify-center bg-ck-sunken font-semibold uppercase",
           )}
         >
@@ -199,7 +199,7 @@ export function Sparkline({
         points={coords.join(" ")}
         fill="none"
         stroke={stroke}
-        strokeWidth="1.5"
+        strokeWidth="1.75"
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
@@ -259,7 +259,7 @@ export function Delta({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-0.5 rounded-ck-sm px-1.5 py-px text-[13px] font-medium tabular-nums",
+        "inline-flex shrink-0 items-center gap-0.5 rounded-ck-sm px-1.5 py-px text-ck-sm font-medium tabular-nums",
         TONE_SOFT[tone],
         className,
       )}

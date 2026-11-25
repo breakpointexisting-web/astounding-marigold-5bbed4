@@ -14,6 +14,9 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
+import { Skeleton } from "@/components/ui/skeleton";
+import { motionDuration } from "@/lib/motion-durations";
+
 import { AppIcon } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
@@ -118,7 +121,7 @@ export function BlacklistView() {
   };
 
   const headerTitle = <span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="md" /> Liste noire</span>;
-  const headerSubtitle = <><span className="h-subtitle-data">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>;
+  const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>;
   const headerActions = <Button onClick={() => setShowAddDialog(true)} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>;
 
   return (
@@ -133,8 +136,12 @@ export function BlacklistView() {
       </>}
     >
 
-      {/* Alerte */}
-      <Card className="bg-destructive/10">
+      {/* Alerte — pas de <Card> ici : la règle globale non layerée
+          `globals.css:1353` ([data-slot="card"] { background-color:
+          var(--surface-card) }) écrase tout `bg-*` passé à Card
+          (le `bg-destructive/10` d'origine ne rendait déjà que blanc).
+          La div reproduit le rendu Card à l'identique, teinte comprise. */}
+      <div className="flex flex-col gap-3 rounded-card border border-border bg-danger-soft shadow-hairline dark:border-line dark:shadow-none">
         <CardContent className="flex items-start gap-3 p-3">
           <AppIcon name="attention" tone="danger" size="md" className="mt-0.5 shrink-0" />
           <div>
@@ -146,7 +153,7 @@ export function BlacklistView() {
             </p>
           </div>
         </CardContent>
-      </Card>
+      </div>
 
       {/* Recherche */}
       <FilterBar contentClassName="block">
@@ -165,7 +172,17 @@ export function BlacklistView() {
       {loading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
-            <Card key={i} className="h-40 animate-pulse bg-surface-card-hover" />
+            <div key={i} className="rounded-card border border-line bg-surface-card p-3">
+              <div className="flex items-start gap-3">
+                <Skeleton className="size-11 shrink-0 rounded-full" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-3/5" />
+                  <Skeleton className="h-3 w-4/5" />
+                  <Skeleton className="h-3 w-1/2" />
+                </div>
+              </div>
+              <Skeleton className="mt-3 h-16 w-full rounded-lg" />
+            </div>
           ))}
         </div>
       ) : clients.length === 0 ? (
@@ -218,7 +235,7 @@ export function BlacklistView() {
                   rows={4}
                   placeholder="Ex: Retard de retour de 5 jours sur location précédente, dommages volontaires, fraude..."
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-ck-meta text-muted-foreground">
                   Le motif sera enregistré pour traçabilité et visible par tous les agents.
                 </p>
               </div>
@@ -242,14 +259,14 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
   const name = isCompany ? c.companyName : `${c.firstName} ${c.lastName}`;
   const initials = isCompany
     ? (c.companyName || "").split(" ").map(w => w[0]).slice(0, 2).join("").toUpperCase()
-    : `${c.firstName[0]}${c.lastName[0]}`.toUpperCase();
+    : `${c.firstName?.[0] ?? ""}${c.lastName?.[0] ?? ""}`.toUpperCase();
 
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }}>
+    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration("base") }}>
       <Card className="">
         <CardContent className="p-3">
           <div className="flex items-start gap-3">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-sm font-bold text-danger-foreground">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-danger text-sm font-bold text-danger-foreground dark:bg-danger-soft dark:text-danger">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
@@ -274,7 +291,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           </div>
 
           {/* Motif */}
-          <div className="mt-3 rounded-lg bg-destructive/[0.06] p-3">
+          <div className="mt-3 rounded-lg bg-danger-soft p-3">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
               <AppIcon name="blacklist" size="sm" /> Motif du blocage
             </p>

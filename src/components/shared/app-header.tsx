@@ -38,25 +38,25 @@ import { useIsPreloadingNavigation } from "@/components/shared/navigation-readin
 /* ------------------------------------------------------------
    TOKENS — source unique des couleurs de l'en-tête (mobile).
    Règle DS « clair net » : barre ET bloc titre posés sur la SURFACE
-   blanche (bg-th-surface) avec un filet bas --th-line — plus jamais la
+   blanche (bg-ck-surface) avec un filet bas --ck-line — plus jamais la
    barre de la couleur du canevas. text #171717 · muted #525252 ·
    brand #2563EB · navy #0B1F4D (bannière desktop, inchangée).
    ------------------------------------------------------------ */
 const HEADER_TOKENS = {
   /** Barre du haut : surface blanche opaque, filet d'un pixel, aucun flou. */
-  barBg: "bg-th-surface dark:bg-th-surface",
+  barBg: "bg-ck-surface dark:bg-ck-surface",
   /** Bordure de la barre : transparente au repos, filet une fois défilée. */
   barBorderRest: "border-transparent",
-  barBorderScrolled: "border-border dark:border-th-line",
+  barBorderScrolled: "border-border dark:border-ck-line",
   /** Boutons de la barre : 36 px, icônes encre secondaire. */
   barButton:
     "flex h-9 w-9 shrink-0 items-center justify-center rounded-control",
-  barTitle: "text-text-title dark:text-th-ink",
+  barTitle: "text-text-title dark:text-ck-ink",
   /** Grand titre du bloc — même encre que le reste de la page. */
-  fgTitle: "text-text-title dark:text-th-ink",
+  fgTitle: "text-text-title dark:text-ck-ink",
   /** Sous-titre, résumé, eyebrow. */
-  fgMuted: "text-text-subtitle dark:text-th-muted",
-  fgFaint: "text-text-subtitle dark:text-th-muted",
+  fgMuted: "text-text-subtitle dark:text-ck-muted",
+  fgFaint: "text-text-subtitle dark:text-ck-muted",
   /** Plein bord mobile : annule le p-3 horizontal de la zone de contenu. */
   bleed: "-mx-3 lg:mx-0",
   /** Rayon de la bande d'introduction. */
@@ -77,7 +77,7 @@ const HEADER_TOKENS = {
  * exactement les mêmes états (un seul endroit).
  */
 export const HEADER_BAR_CONTROL =
-  "text-th-ink transition-colors hover:bg-th-ink/5 active:bg-th-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text max-lg:dark:text-th-ink dark:lg:text-foreground dark:hover:bg-th-surface/5 max-lg:max-h-[44px] max-lg:max-w-[44px]";
+  "text-ck-ink transition-colors hover:bg-ck-ink/5 active:bg-ck-line/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ck-brand-ink max-lg:dark:text-ck-ink dark:lg:text-foreground dark:hover:bg-ck-surface/5 max-lg:max-h-[44px] max-lg:max-w-[44px]";
 
 /* ------------------------------------------------------------
    Chrome — la coque (page.tsx) fournit la barre mobile : mêmes
@@ -254,8 +254,8 @@ export function AppHeader({
           d'onglet ne démonte jamais le chrome visible. */}
 
       {/* ========== (b) Bloc titre ==========
-          MOBILE — posé sur la SURFACE blanche (bg-th-surface) et refermé
-          par un filet bas --th-line : la barre et le bloc titre forment
+          MOBILE — posé sur la SURFACE blanche (bg-ck-surface) et refermé
+          par un filet bas --ck-line : la barre et le bloc titre forment
           un seul en-tête net, détaché du canevas. DESKTOP — inchangé :
           bannière dégradée, texte blanc, halo décoratif.
           Ordre des calques (peinture identique à l'ancienne bannière) :
@@ -293,7 +293,7 @@ export function AppHeader({
               <TypeIcon type={typeIcon} size={36} className="lg:hidden" />
               <h1
                 className={cn(
-                  "min-w-0 h-page text-text-title dark:text-th-ink",
+                  "min-w-0 h-page text-text-title dark:text-ck-ink",
                   "text-[26px] leading-8 lg:h-page",
                 )}
               >
@@ -303,7 +303,7 @@ export function AppHeader({
           ) : (
             <h1
               className={cn(
-                "h-page text-text-title dark:text-th-ink",
+                "h-page text-text-title dark:text-ck-ink",
                 hero
                   ? "mt-0.5 h-page lg:mt-0"
                   : "h-page",
@@ -318,7 +318,7 @@ export function AppHeader({
                (zéro décalage) ; le squelette est posé dans ce réservoir. */
             <div className="mt-1.5">
               {loading ? (
-                <div className="h-4 w-3/4 max-w-56 animate-pulse rounded bg-th-line-strong lg:bg-th-surface/10 motion-reduce:animate-none" />
+                <div className="h-4 w-3/4 max-w-56 animate-pulse rounded bg-ck-line-strong lg:bg-ck-surface/10 motion-reduce:animate-none" />
               ) : (
                 subtitle && (
                   <div
@@ -349,15 +349,15 @@ export function AppHeader({
 
           {/* Actions visibles sur mobile — pilules blanches sous le sous-titre.
               Les boutons existants des vues sont gardés (mêmes handlers) ;
-              la rangée les présente en pilules `h-10 rounded-full bg-th-surface
-              border border-th-line`. Les `!` neutralisent la règle non
+              la rangée les présente en pilules `h-10 rounded-full bg-ck-surface
+              border border-ck-line`. Les `!` neutralisent la règle non
               layerée de globals.css qui force le bleu des boutons marque. */}
           {mobileActions ? (
             <div
               className={cn(
                 "mt-3 flex flex-wrap gap-2",
-                "[&_button]:h-10 [&_button]:w-auto [&_button]:flex-none [&_button]:rounded-full [&_button]:border [&_button]:border-th-line [&_button]:!bg-th-surface [&_button]:!text-th-ink [&_button]:hover:!bg-th-hover [&_button]:active:!bg-th-line/60",
-                "dark:[&_button]:!bg-th-surface dark:[&_button]:!border-th-line dark:[&_button]:!text-th-ink dark:[&_button]:hover:!bg-th-hover",
+                "[&_button]:h-10 [&_button]:w-auto [&_button]:flex-none [&_button]:rounded-full [&_button]:border [&_button]:border-ck-line [&_button]:!bg-ck-surface [&_button]:!text-ck-ink [&_button]:hover:!bg-ck-hover [&_button]:active:!bg-ck-line/60",
+                "dark:[&_button]:!bg-ck-surface dark:[&_button]:!border-ck-line dark:[&_button]:!text-ck-ink dark:[&_button]:hover:!bg-ck-hover",
               )}
             >
               {mobileActions}
@@ -383,7 +383,7 @@ export function AppHeader({
           <div
             className={cn(
               "relative rounded-card border border-border bg-surface-card p-3.5",
-              "shadow-hairline dark:bg-th-surface dark:shadow-none",
+              "shadow-hairline dark:bg-ck-surface dark:shadow-none",
             )}
           >
             <div className="relative">
@@ -446,7 +446,7 @@ export function AppHeaderStat({
   return (
     <div>
       <p className="h-eyebrow">{label}</p>
-      <p className="mt-1 text-[26px] font-semibold leading-8 tracking-[-0.02em] tabular-nums text-text-title dark:text-th-ink">{amount}</p>
+      <p className="mt-1 text-[26px] font-semibold leading-8 tracking-[-0.02em] tabular-nums text-text-title dark:text-ck-ink">{amount}</p>
       {delta !== undefined || caption ? (
         <p className="mt-1.5 flex items-center gap-2 text-[12px] leading-4 text-text-meta">
           {delta !== undefined ? (
@@ -454,8 +454,8 @@ export function AppHeaderStat({
               className={cn(
                 "inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
                 up
-                  ? "bg-success-soft text-success dark:bg-th-success-soft dark:text-th-success"
-                  : "bg-danger-soft text-danger dark:bg-th-danger-soft dark:text-th-danger",
+                  ? "bg-success-soft text-success dark:bg-ck-success-soft dark:text-ck-success"
+                  : "bg-danger-soft text-danger dark:bg-ck-danger-soft dark:text-ck-danger",
               )}
             >
               <AppIcon name={up ? "arrow-up-right" : "arrow-down-right"} size="sm" />
@@ -517,11 +517,11 @@ export function PageHeaderBanner({
           {label ? (
             <div className="mb-2 inline-flex items-center gap-2 h-eyebrow">{label}</div>
           ) : null}
-          <h1 className={cn("h-page text-text-title dark:text-th-ink", large && "lg:text-[26px]")}>
+          <h1 className={cn("h-page text-text-title dark:text-ck-ink", large && "lg:text-[26px]")}>
             {title}
           </h1>
           {subtitle ? (
-            <div className="mt-1.5 max-w-2xl text-[13px] text-text-subtitle dark:text-th-muted">
+            <div className="mt-1.5 max-w-2xl text-[13px] text-text-subtitle dark:text-ck-muted">
               {subtitle}
             </div>
           ) : null}

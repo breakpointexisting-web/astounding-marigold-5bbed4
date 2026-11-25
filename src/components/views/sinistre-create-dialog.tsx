@@ -199,12 +199,12 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
         <div className="space-y-5">
           {/* --- Événement ------------------------------------------------ */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-th-ink">{tx("L'événement", "الحادث")}</h3>
+            <h3 className="h-eyebrow text-ink">{tx("L'événement", "الحادث")}</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label className="h-eyebrow">{tx("Véhicule *", "المركبة *")}</Label>
+                <Label htmlFor="sinistre-create-vehicle" className="h-eyebrow">{tx("Véhicule *", "المركبة *")}</Label>
                 <Select value={form.vehicleId} onValueChange={(v) => set("vehicleId", v)}>
-                  <SelectTrigger>
+                  <SelectTrigger id="sinistre-create-vehicle" aria-required="true">
                     <SelectValue placeholder={tx("Choisir un véhicule", "اختر مركبة")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -217,8 +217,10 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Date et heure *", "التاريخ والساعة *")}</Label>
+                <Label htmlFor="sinistre-create-date" className="h-eyebrow">{tx("Date et heure *", "التاريخ والساعة *")}</Label>
                 <Input
+                  id="sinistre-create-date"
+                  aria-required="true"
                   type="datetime-local"
                   value={form.dateHeure}
                   max={maintenantChampLocal()}
@@ -226,9 +228,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Type *", "نوع الحادث *")}</Label>
+                <Label htmlFor="sinistre-create-type" className="h-eyebrow">{tx("Type *", "نوع الحادث *")}</Label>
                 <Select value={form.type} onValueChange={(v) => set("type", v)}>
-                  <SelectTrigger>
+                  <SelectTrigger id="sinistre-create-type" aria-required="true">
                     <SelectValue placeholder={tx("Choisir le type", "اختر النوع")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -241,8 +243,10 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Ville *", "المدينة *")}</Label>
+                <Label htmlFor="sinistre-create-ville" className="h-eyebrow">{tx("Ville *", "المدينة *")}</Label>
                 <Input
+                  id="sinistre-create-ville"
+                  aria-required="true"
                   value={form.ville}
                   maxLength={120}
                   placeholder={tx("Casablanca…", "الدار البيضاء…")}
@@ -250,8 +254,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Adresse", "العنوان")}</Label>
+                <Label htmlFor="sinistre-create-adresse" className="h-eyebrow">{tx("Adresse", "العنوان")}</Label>
                 <Input
+                  id="sinistre-create-adresse"
                   value={form.adresse}
                   maxLength={300}
                   placeholder={tx("Rue, repère, kilomètre…", "الشارع، علامة، كيلومتر…")}
@@ -259,9 +264,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label className="h-eyebrow">{tx("Responsabilité", "المسؤولية")}</Label>
+                <Label htmlFor="sinistre-create-responsabilite" className="h-eyebrow">{tx("Responsabilité", "المسؤولية")}</Label>
                 <Select value={form.responsabilite} onValueChange={(v) => set("responsabilite", v)}>
-                  <SelectTrigger>
+                  <SelectTrigger id="sinistre-create-responsabilite">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -284,21 +289,23 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Conducteur ------------------------------------------------ */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-th-ink">
+            <h3 className="h-eyebrow text-ink">
               {tx("Conducteur au moment des faits", "السائق وقت الحادث")}
             </h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Nom complet", "الاسم الكامل")}</Label>
+                <Label htmlFor="sinistre-create-conducteur-nom" className="h-eyebrow">{tx("Nom complet", "الاسم الكامل")}</Label>
                 <Input
+                  id="sinistre-create-conducteur-nom"
                   value={form.conducteurNom}
                   maxLength={120}
                   onChange={(e) => set("conducteurNom", e.target.value)}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("CIN", "رقم البطاقة الوطنية")}</Label>
+                <Label htmlFor="sinistre-create-conducteur-cin" className="h-eyebrow">{tx("CIN", "رقم البطاقة الوطنية")}</Label>
                 <Input
+                  id="sinistre-create-conducteur-cin"
                   value={form.conducteurCin}
                   maxLength={40}
                   dir="ltr"
@@ -310,7 +317,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Constat et autorités -------------------------------------- */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-th-ink">{tx("Constat et autorités", "المعاينة والسلطات")}</h3>
+            <h3 className="h-eyebrow text-ink">{tx("Constat et autorités", "المعاينة والسلطات")}</h3>
             <div className="space-y-1.5">
               <CaseCoche
                 coche={form.blesses}
@@ -331,8 +338,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
             {form.pvPolice && (
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label className="h-eyebrow">{tx("N° du PV", "رقم المحضر")}</Label>
+                  <Label htmlFor="sinistre-create-pv-numero" className="h-eyebrow">{tx("N° du PV", "رقم المحضر")}</Label>
                   <Input
+                    id="sinistre-create-pv-numero"
                     value={form.pvNumero}
                     maxLength={80}
                     dir="ltr"
@@ -340,8 +348,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="h-eyebrow">{tx("Autorité", "السلطة")}</Label>
+                  <Label htmlFor="sinistre-create-pv-autorite" className="h-eyebrow">{tx("Autorité", "السلطة")}</Label>
                   <Input
+                    id="sinistre-create-pv-autorite"
                     value={form.pvAutorite}
                     maxLength={120}
                     placeholder={tx("Police — préfecture…", "الشرطة — المنطقة…")}
@@ -354,12 +363,12 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Assurance --------------------------------------------------- */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-th-ink">{tx("Assurance", "التأمين")}</h3>
+            <h3 className="h-eyebrow text-ink">{tx("Assurance", "التأمين")}</h3>
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label className="h-eyebrow">{tx("Assureur", "شركة التأمين")}</Label>
+                <Label htmlFor="sinistre-create-assureur" className="h-eyebrow">{tx("Assureur", "شركة التأمين")}</Label>
                 <Select value={form.assureurId} onValueChange={(v) => set("assureurId", v)}>
-                  <SelectTrigger>
+                  <SelectTrigger id="sinistre-create-assureur">
                     <SelectValue placeholder={tx("Choisir l'assureur (optionnel)", "اختر شركة التأمين (اختياري)")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -372,8 +381,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("N° de police", "رقم وثيقة التأمين")}</Label>
+                <Label htmlFor="sinistre-create-police" className="h-eyebrow">{tx("N° de police", "رقم وثيقة التأمين")}</Label>
                 <Input
+                  id="sinistre-create-police"
                   value={form.numeroPolice}
                   maxLength={80}
                   dir="ltr"
@@ -381,8 +391,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("N° dossier assureur", "رقم ملف شركة التأمين")}</Label>
+                <Label htmlFor="sinistre-create-dossier" className="h-eyebrow">{tx("N° dossier assureur", "رقم ملف شركة التأمين")}</Label>
                 <Input
+                  id="sinistre-create-dossier"
                   value={form.numeroDossierAssureur}
                   maxLength={80}
                   dir="ltr"
@@ -394,11 +405,12 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Montants ---------------------------------------------------- */}
           <section className="space-y-3">
-            <h3 className="h-eyebrow text-th-ink">{tx("Montants (MAD)", "المبالغ (درهم)")}</h3>
+            <h3 className="h-eyebrow text-ink">{tx("Montants (MAD)", "المبالغ (درهم)")}</h3>
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Estimation", "التقدير")}</Label>
+                <Label htmlFor="sinistre-create-estimation" className="h-eyebrow">{tx("Estimation", "التقدير")}</Label>
                 <Input
+                  id="sinistre-create-estimation"
                   type="number"
                   min="0"
                   step="0.01"
@@ -410,8 +422,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Franchise", "التحمل")}</Label>
+                <Label htmlFor="sinistre-create-franchise" className="h-eyebrow">{tx("Franchise", "التحمل")}</Label>
                 <Input
+                  id="sinistre-create-franchise"
                   type="number"
                   min="0"
                   step="0.01"
@@ -423,8 +436,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
                 />
               </div>
               <div className="space-y-1.5">
-                <Label className="h-eyebrow">{tx("Charge client", "على عاتق العميل")}</Label>
+                <Label htmlFor="sinistre-create-charge" className="h-eyebrow">{tx("Charge client", "على عاتق العميل")}</Label>
                 <Input
+                  id="sinistre-create-charge"
                   type="number"
                   min="0"
                   step="0.01"
@@ -440,8 +454,9 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
 
           {/* --- Circonstances ------------------------------------------------ */}
           <section className="space-y-1.5">
-            <Label className="h-eyebrow text-th-ink">{tx("Circonstances", "ظروف الحادث")}</Label>
+            <Label htmlFor="sinistre-create-description" className="h-eyebrow text-ink">{tx("Circonstances", "ظروف الحادث")}</Label>
             <Textarea
+              id="sinistre-create-description"
               value={form.description}
               maxLength={4000}
               rows={3}
@@ -453,7 +468,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
             />
           </section>
 
-          {erreur && <p className="text-sm font-medium text-destructive">{erreur}</p>}
+          {erreur && <p id="sinistre-create-erreur" role="alert" className="text-sm font-medium text-destructive">{erreur}</p>}
         </div>
 
         <DialogFooter className="flex-col gap-2 sm:flex-row sm:justify-end">
@@ -463,6 +478,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
           <Button
             variant="brand"
             onClick={soumettre}
+            aria-describedby={erreur ? "sinistre-create-erreur" : undefined}
             disabled={saving || !controle.ok}
             className="w-full gap-2 sm:w-auto"
           >

@@ -1,12 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
@@ -15,6 +13,8 @@ import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 import { IconTile, PeekList } from "@/components/shared/icon-tile";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/shared/empty-state";
 import { TasrihLetterMapTab } from "@/components/views/tasrih-letter-map-tab";
 import { TasrihDocumentsSettings } from "@/components/views/tasrih-documents-settings";
 
@@ -23,7 +23,9 @@ import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 
 // Rôles — tons sémantiques sobres : structure (neutre), opérations (bleu),
-// fiscal (violet). L'état « inactif » reste le seul signal rouge.
+// fiscal (violet, tone-admin — voir « À valider » : collision avec le
+// violet Réservée). L'état « inactif » est neutre (tone-neutral, phase
+// couleurs) ; le rouge reste réservé au danger.
 const ROLE_LABELS: Record<string, { label: string; color: string }> = {
   admin: { label: "Administrateur", color: "tone-neutral" },
   agent: { label: "Agent", color: "tone-info" },
@@ -59,10 +61,10 @@ export function SettingsView() {
 
       <Tabs defaultValue="agency">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
-          <TabsTrigger value="agency" className="gap-1.5"><AppIcon name="company" size="sm" /> Agence</TabsTrigger>
-          <TabsTrigger value="users" className="gap-1.5"><AppIcon name="clients" size="sm" /> Utilisateurs</TabsTrigger>
-          <TabsTrigger value="tasrih" className="gap-1.5"><AppIcon name="attention" size="sm" /> Tasrih-Saeq</TabsTrigger>
-          <TabsTrigger value="backup" className="gap-1.5"><AppIcon name="database" size="sm" /> Sauvegardes</TabsTrigger>
+          <TabsTrigger value="agency" className="min-h-11 gap-1.5"><AppIcon name="company" size="sm" /> Agence</TabsTrigger>
+          <TabsTrigger value="users" className="min-h-11 gap-1.5"><AppIcon name="clients" size="sm" /> Utilisateurs</TabsTrigger>
+          <TabsTrigger value="tasrih" className="min-h-11 gap-1.5"><AppIcon name="attention" size="sm" /> Tasrih-Saeq</TabsTrigger>
+          <TabsTrigger value="backup" className="min-h-11 gap-1.5"><AppIcon name="database" size="sm" /> Sauvegardes</TabsTrigger>
         </TabsList>
 
         <TabsContent value="agency">
@@ -118,7 +120,13 @@ function AgencyTab() {
   };
 
   if (loading || !settings) {
-    return <div className="h-64 animate-pulse rounded-xl bg-surface-field" />;
+    return (
+      <div className="space-y-4" role="status" aria-busy="true" aria-label="Chargement des paramètres de l'agence">
+        <Skeleton className="h-52 rounded-xl" />
+        <Skeleton className="h-44 rounded-xl" />
+        <Skeleton className="ms-auto h-11 w-32" />
+      </div>
+    );
   }
 
   return (
@@ -181,14 +189,14 @@ function AgencyTab() {
           <div className="mt-3 grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="tvaRate">Taux TVA (factures / dépenses HT)</Label>
-              <p className="text-[11px] text-muted-foreground">Les tarifs véhicules sont TTC — TVA 20 % déjà incluse. Ce taux ne s&apos;applique plus aux locations.</p>
-              <Select name="tvaRate" defaultValue={String(settings.tvaRate)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+              <p className="text-xs text-muted-foreground">Les tarifs véhicules sont TTC — TVA 20 % déjà incluse. Ce taux ne s&apos;applique plus aux locations.</p>
+              <Select name="tvaRate" defaultValue={Number(settings.tvaRate).toFixed(2)}>
+                <SelectTrigger id="tvaRate"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <option value="0.20">20%</option>
-                  <option value="0.14">14%</option>
-                  <option value="0.10">10%</option>
-                  <option value="0.07">7%</option>
+                  <SelectItem value="0.20">20%</SelectItem>
+                  <SelectItem value="0.14">14%</SelectItem>
+                  <SelectItem value="0.10">10%</SelectItem>
+                  <SelectItem value="0.07">7%</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -239,7 +247,15 @@ function UsersTab() {
     if (res.ok) { toast.success(user.active ? "Utilisateur désactivé" : "Utilisateur activé"); loadData(); }
   };
 
-  if (loading) return <div className="h-64 animate-pulse rounded-xl bg-surface-field" />;
+  if (loading) {
+    return (
+      <div className="space-y-2" role="status" aria-busy="true" aria-label="Chargement des utilisateurs">
+        <Skeleton className="h-[76px] rounded-xl" />
+        <Skeleton className="h-[76px] rounded-xl" />
+        <Skeleton className="h-[76px] rounded-xl" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">
@@ -279,13 +295,13 @@ function UsersTab() {
                   )}
                 </div>
                 <div className="flex gap-1">
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => handleToggleActive(user)} title={user.active ? "Désactiver" : "Activer"}>
+                  <Button variant="ghost" size="icon" onClick={() => handleToggleActive(user)} title={user.active ? "Désactiver" : "Activer"} aria-label={user.active ? `Désactiver ${user.name}` : `Activer ${user.name}`}>
                     {user.active ? <AppIcon name="blacklist" tone="warning" size="sm" /> : <AppIcon name="success" tone="success" size="sm" />}
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => { setEditingUser(user); setShowForm(true); }}>
+                  <Button variant="ghost" size="icon" onClick={() => { setEditingUser(user); setShowForm(true); }} title="Modifier" aria-label={`Modifier ${user.name}`}>
                     <AppIcon name="edit" size="sm" />
                   </Button>
-                  <Button variant="ghost" size="icon" className="h-8 w-8 text-danger hover:bg-danger-soft" onClick={() => handleDelete(user.id)}>
+                  <Button variant="ghost" size="icon" className="text-danger hover:bg-danger-soft dark:text-danger" onClick={() => handleDelete(user.id)} title="Supprimer" aria-label={`Supprimer ${user.name}`}>
                     <AppIcon name="delete" size="sm" />
                   </Button>
                 </div>
@@ -352,7 +368,7 @@ function UserFormDialog({ user, onClose, onSaved }: { user: UserItem | null; onC
             <div className="space-y-1.5">
               <Label htmlFor="role">Rôle *</Label>
               <Select name="role" defaultValue={user?.role || "agent"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="role"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="admin">Administrateur</SelectItem>
                   <SelectItem value="agent">Agent</SelectItem>
@@ -423,7 +439,7 @@ function BackupTab() {
       <Card>
         <CardHeader className="flex flex-col items-start gap-3 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-th-hover">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
               <AppIcon name="database" tone="neutral" size="sm" />
             </div>
             <div>
@@ -438,7 +454,7 @@ function BackupTab() {
         </CardHeader>
         <CardContent className="pt-0">
           {/* Info */}
-          <div className="mb-4 rounded-lg bg-warning-bg dark:bg-warning/10 p-3">
+          <div className="mb-4 rounded-lg bg-warning-bg dark:bg-warning/15 p-3">
             <div className="flex items-start gap-2">
               <AppIcon name="backup" tone="warning" size="sm" className="mt-0.5 shrink-0" />
               <div className="text-xs">
@@ -453,20 +469,24 @@ function BackupTab() {
 
           {/* Liste des backups */}
           {loading ? (
-            <div className="h-32 animate-pulse rounded-lg bg-surface-field" />
-          ) : backups.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-8 text-center">
-              <AppIcon name="database" tone="neutral" size="xl" className="mb-2" />
-              <p className="text-sm font-medium">Aucune sauvegarde</p>
-              <p className="mt-1 text-xs text-muted-foreground">Cliquez sur "Sauvegarder maintenant" pour créer la première</p>
+            <div className="space-y-2" role="status" aria-busy="true" aria-label="Chargement des sauvegardes">
+              <Skeleton className="h-[68px] rounded-lg" />
+              <Skeleton className="h-[60px] rounded-lg" />
+              <Skeleton className="h-[60px] rounded-lg" />
             </div>
+          ) : backups.length === 0 ? (
+            <EmptyState
+              icon="database"
+              title="Aucune sauvegarde"
+              description="Cliquez sur « Sauvegarder maintenant » pour créer la première"
+            />
           ) : (
             <PeekList items={backups}>
               {(backup) => (
                 <div className="flex items-center gap-3 rounded-lg p-3 hover:bg-surface-card-hover transition-colors">
-                  <IconTile name="database" tone="success" />
+                  <IconTile name="database" tone="neutral" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium font-mono">{backup.date}</p>
+                    <p className="text-sm font-medium font-mono text-ink">{backup.date}</p>
                     <p className="text-xs text-muted-foreground">
                       {backup.sizeLabel} · {new Date(backup.created).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
                     </p>

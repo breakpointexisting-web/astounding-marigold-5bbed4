@@ -112,7 +112,7 @@ export function SinistreDeadlineBanner({
       <div className="flex items-start gap-3">
         <AppIcon name={ICONE[e.etat]} tone={e.tone} size="lg" className="mt-0.5 shrink-0" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold">
+          <p className="text-sm font-semibold text-ink">
             {e.declare
               ? ar
                 ? "تم إرسال التصريح إلى شركة التأمين"

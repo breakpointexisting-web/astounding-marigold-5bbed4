@@ -12,12 +12,10 @@ import { cn } from "@/lib/utils";
 import { formatMAD, formatDate, formatDateTime, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
 import {
   INFRACTION_STATUS_LABELS,
-  INFRACTION_STATUS_COLORS,
   INFRACTION_TRANSITIONS,
   INFRACTION_TYPES,
   INFRACTION_TYPE_LABELS,
   TASRIH_STATUS_LABELS,
-  TASRIH_STATUS_COLORS,
   type InfractionStatus,
   type InfractionType,
   type TasrihStatus,
@@ -27,6 +25,10 @@ import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-sect
 import { toast } from "@/lib/sonner-util";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { StatusBadge } from "@/components/shared/badges";
+import type { StatusTone } from "@/components/shared/icon-tile";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Tab =
   | "dashboard"
@@ -119,6 +121,31 @@ interface HistoryEntry {
   userEmail?: string | null;
   createdAt: string;
 }
+
+/* Statuts → tons du `StatusBadge` unique (phase 4, étape 10).
+   Dérivés des mappings `*_STATUS_COLORS` (`lib/infractions.ts`,
+   intouchable) : warning → warning, info → info, destructive → danger,
+   success → success, muted → neutral. Valeurs affichées identiques. */
+const INFRACTION_STATUS_TONE: Record<string, StatusTone> = {
+  NEW: "warning",
+  DRIVER_IDENTIFICATION: "warning",
+  TASRIH_PENDING: "info",
+  TASRIH_DECLARED: "info",
+  IN_REVIEW: "info",
+  CONTESTED: "danger",
+  PAYMENT_PENDING: "warning",
+  PAID: "success",
+  CLOSED: "neutral",
+  CANCELLED: "neutral",
+};
+const TASRIH_STATUS_TONE: Record<string, StatusTone> = {
+  NOT_REQUIRED: "neutral",
+  PENDING: "warning",
+  PREPARED: "info",
+  DECLARED: "success",
+  FAILED: "danger",
+  CANCELLED: "neutral",
+};
 
 export function InfractionDetailDialog({
   initial,
@@ -231,9 +258,9 @@ export function InfractionDetailDialog({
     return (
       <Dialog open onOpenChange={(o) => !o && onClose()}>
         <DialogContent className="max-w-3xl w-[95vw] sm:w-auto">
-          <div className="space-y-3 py-6">
-            <Card className="h-16 animate-pulse bg-surface-card-hover" />
-            <Card className="h-16 animate-pulse bg-surface-card-hover" />
+          <div className="space-y-3 py-6" role="status" aria-busy="true" aria-label="Chargement du dossier">
+            <Skeleton className="h-16" />
+            <Skeleton className="h-16" />
           </div>
         </DialogContent>
       </Dialog>
@@ -241,7 +268,6 @@ export function InfractionDetailDialog({
   }
 
   const status = INFRACTION_STATUS_LABELS[data.status as InfractionStatus] || data.status;
-  const statusColor = INFRACTION_STATUS_COLORS[data.status as InfractionStatus] || "bg-surface-field text-muted-foreground";
   const typeLabel = INFRACTION_TYPE_LABELS[data.type as InfractionType] || data.type;
   const tasrih = data.tasrihDeclaration;
   const remaining = data.amount - data.amountPaid;
@@ -261,11 +287,8 @@ export function InfractionDetailDialog({
         <DialogHeader>
           <div className="flex flex-wrap items-center gap-2">
             <DialogTitle className="text-xl">{data.reference}</DialogTitle>
-            <span className={cn("status-chip h-badge", statusColor)}>
-              <span className="status-dot" />
-              {status}
-            </span>
-            <span className="status-chip h-badge bg-surface-field text-muted-foreground">{typeLabel}</span>
+            <StatusBadge tone={INFRACTION_STATUS_TONE[data.status] ?? "neutral"} label={status} />
+            <StatusBadge tone="neutral" dot={false} label={typeLabel} />
           </div>
           <DialogDescription>
             Dossier d'infraction — véhicule, conducteur, contrat, Tasrih Saeq, documents et paiement.
@@ -275,7 +298,11 @@ export function InfractionDetailDialog({
         <div className="space-y-3">
           {/* ===== Correspondance à confirmer ===== */}
           {!data.reservationId && contractState && (
-            <Card className="bg-warning-bg dark:bg-warning/5 p-4">
+            /* Piege 3 (coordinateur) : la regle globale non layeree
+               data-slot card background-color ecrase tout bg passe a Card :
+               le bandeau rendait blanc. Div au rendu Card identique (filet,
+               ombre, rayon) + teinte warning appliquee ; globals.css intouche. */
+            <div className="rounded-card border border-border bg-warning-bg p-4 shadow-hairline transition-colors duration-150 dark:border-line dark:bg-warning/15 dark:shadow-none">
               <div className="flex items-start gap-2">
                 <AppIcon name="warning" tone="warning" size="sm" className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
@@ -288,7 +315,7 @@ export function InfractionDetailDialog({
                   {contractState.candidates.length > 0 && (
                     <div className="mt-3 space-y-2">
                       {contractState.candidates.map((c: any) => (
-                        <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-3 has-[:checked]:bg-th-hover dark:has-[:checked]:bg-th-hover">
+                        <label key={c.id} className="flex cursor-pointer items-center gap-3 rounded-lg p-3 has-[:checked]:bg-surface-hover">
                           <input
                             type="radio"
                             name="contract-choice"
@@ -297,8 +324,8 @@ export function InfractionDetailDialog({
                             className="accent-current"
                           />
                           <span className="h-ref">{c.reference}</span>
-                          <span className="h-meta text-muted-foreground">
-                            {formatDate(c.startDate)} → {formatDate(c.endDate)}
+                          <span className="h-meta flex items-center gap-1 text-muted-foreground">
+                            {formatDate(c.startDate)} <AppIcon name="arrow-right" tone="neutral" size="sm" /> {formatDate(c.endDate)}
                           </span>
                         </label>
                       ))}
@@ -316,13 +343,13 @@ export function InfractionDetailDialog({
                           if (r) toast.success("Contrat rattaché");
                         }}
                       >
-                        <AppIcon name="document-signed" size="sm" className="mr-1.5" /> Confirmer le contrat
+                        <AppIcon name="document-signed" size="sm" className="me-1.5" /> Confirmer le contrat
                       </Button>
                     </div>
                   )}
                 </div>
               </div>
-            </Card>
+            </div>
           )}
 
           {/* ===== Infos générales ===== */}
@@ -332,7 +359,7 @@ export function InfractionDetailDialog({
                 <AppIcon name="mileage" size="sm" /> Informations générales
               </p>
               {can("edit") && (
-                <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => setShowEdit(true)}>
+                <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setShowEdit(true)}>
                   <AppIcon name="edit" size="sm" /> Modifier
                 </Button>
               )}
@@ -351,7 +378,7 @@ export function InfractionDetailDialog({
                 <p className="h-data-2 mt-1 flex items-center gap-2">
                   <span className="tabular-nums">{data.dueDate ? formatDate(data.dueDate) : "—"}</span>
                   {data.dueDate && open && days !== null && (
-                    <span className={cn("status-chip h-badge", urgencyClass(days))}>{urgencyLabel(days)}</span>
+                    <StatusBadge tone={urgencyClass(days).replace("tone-", "") as StatusTone} label={urgencyLabel(days)} />
                   )}
                 </p>
               </div>
@@ -376,13 +403,13 @@ export function InfractionDetailDialog({
               <p className="h-eyebrow flex items-center gap-1.5">
                 <AppIcon name="vehicle" size="sm" /> Véhicule
               </p>
-              <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => onNavigate?.("vehicles")}>
+              <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate?.("vehicles")}>
                 <AppIcon name="external-link" size="sm" /> Ouvrir la flotte
               </Button>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="h-data-1">{data.vehicle.brand} {data.vehicle.model}</span>
-              <span className="plate-chip">{data.vehicle.plate}</span>
+              <PlateBadge plate={data.vehicle.plate} compact />
               <span className="h-meta text-muted-foreground">
                 {data.vehicle.year}{data.vehicle.color ? ` · ${data.vehicle.color}` : ""}
                 {data.vehicle.category ? ` · ${data.vehicle.category.name}` : ""}
@@ -397,7 +424,7 @@ export function InfractionDetailDialog({
                 <AppIcon name="client" size="sm" /> Conducteur
               </p>
               {data.driverClient && (
-                <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => onNavigate?.("clients")}>
+                <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate?.("clients")}>
                   <AppIcon name="external-link" size="sm" /> Ouvrir la fiche
                 </Button>
               )}
@@ -419,9 +446,9 @@ export function InfractionDetailDialog({
             ) : (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-1.5">
-                  <Label>Conducteur à identifier</Label>
+                  <Label htmlFor="infraction-driver-select">Conducteur à identifier</Label>
                   <Select value={driverId} onValueChange={setDriverId} disabled={!can("edit") || !open}>
-                    <SelectTrigger><SelectValue placeholder="Sélectionner le client conducteur..." /></SelectTrigger>
+                    <SelectTrigger id="infraction-driver-select"><SelectValue placeholder="Sélectionner le client conducteur..." /></SelectTrigger>
                     <SelectContent>
                       {clients.map((c) => (
                         <SelectItem key={c.id} value={c.id}>{clientDisplayName(c)}</SelectItem>
@@ -449,7 +476,7 @@ export function InfractionDetailDialog({
                 <AppIcon name="document" size="sm" /> Contrat (réservation)
               </p>
               {data.reservation && (
-                <Button variant="ghost" size="sm" className="gap-1.5 text-muted-foreground" onClick={() => onNavigate?.("reservations")}>
+                <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate?.("reservations")}>
                   <AppIcon name="external-link" size="sm" /> Ouvrir le contrat
                 </Button>
               )}
@@ -457,15 +484,15 @@ export function InfractionDetailDialog({
             {data.reservation ? (
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="h-ref">{data.reservation.reference}</span>
-                <span className="h-meta text-muted-foreground">
-                  {formatDate(data.reservation.startDate)} → {formatDate(data.reservation.endDate)}
+                <span className="h-meta flex items-center gap-1 text-muted-foreground">
+                  {formatDate(data.reservation.startDate)} <AppIcon name="arrow-right" tone="neutral" size="sm" /> {formatDate(data.reservation.endDate)}
                 </span>
                 <span className="h-meta text-muted-foreground">· {formatMAD(data.reservation.totalTTC)}</span>
                 {can("confirmContract") && open && (
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="ml-auto text-muted-foreground"
+                    className="ms-auto"
                     onClick={() => act("POST", `/api/infractions/${data.id}/contract`, { reservationId: null }, "Contrat détaché")}
                   >
                     Détacher
@@ -488,10 +515,7 @@ export function InfractionDetailDialog({
                 <AppIcon name="document-signed" size="sm" /> Déclaration Tasrih Saeq
               </p>
               {tasrih && (
-                <span className={cn("status-chip h-badge", TASRIH_STATUS_COLORS[tasrih.status as TasrihStatus] || "bg-surface-field text-muted-foreground")}>
-                  <span className="status-dot" />
-                  {TASRIH_STATUS_LABELS[tasrih.status as TasrihStatus] || tasrih.status}
-                </span>
+                <StatusBadge tone={TASRIH_STATUS_TONE[tasrih.status] ?? "neutral"} label={TASRIH_STATUS_LABELS[tasrih.status as TasrihStatus] || tasrih.status} />
               )}
             </div>
 
@@ -514,7 +538,7 @@ export function InfractionDetailDialog({
 
             {/* Déclaration effectuée */}
             {tasrih?.status === "DECLARED" && (
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-success/5 p-3">
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-success/5 p-3 dark:bg-success/15">
                 <AppIcon name="success" tone="success" size="sm" />
                 <span className="h-data-2">Déclarée le {tasrih.declaredAt ? formatDate(tasrih.declaredAt) : "—"}</span>
                 {tasrih.reference && <span className="h-ref">{tasrih.reference}</span>}
@@ -527,12 +551,12 @@ export function InfractionDetailDialog({
             {/* Actions */}
             <div className="mt-3 flex flex-wrap gap-2">
               {tasrih?.status === "PENDING" && can("prepareTasrih") && open && (
-                <Button size="sm" className="gap-1.5 bg-info hover:bg-info/85" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "prepare" }, "Données de déclaration préparées")}>
+                <Button size="sm" className="gap-1.5 bg-info-solid text-on-info hover:bg-info-solid/85" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "prepare" }, "Données de déclaration préparées")}>
                   <AppIcon name="checklist" size="sm" /> Préparer la déclaration
                 </Button>
               )}
               {tasrih?.status === "PREPARED" && can("declareTasrih") && open && (
-                <Button size="sm" className="gap-1.5 bg-success hover:bg-success/90" onClick={() => setShowDeclare(true)}>
+                <Button size="sm" className="gap-1.5 bg-success-solid text-on-success hover:bg-success-solid/90" onClick={() => setShowDeclare(true)}>
                   <AppIcon name="success" size="sm" /> Marquer comme déclaré
                 </Button>
               )}
@@ -550,7 +574,7 @@ export function InfractionDetailDialog({
                 href="https://www.narsa.ma"
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md bg-surface-card px-3 py-1.5 text-xs font-medium transition-colors hover:bg-surface-card-hover"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-surface-card px-3 py-2 text-xs font-medium transition-colors hover:bg-surface-card-hover"
               >
                 <AppIcon name="external-link" size="sm" /> Ouvrir Tasrih Saeq (portail officiel)
               </a>
@@ -648,7 +672,7 @@ export function InfractionDetailDialog({
                     key={t}
                     size="sm"
                     variant={t === "PAID" ? "brand" : "outline"}
-                    className={cn(t === "PAID" && "bg-success hover:bg-success/90")}
+                    className={cn(t === "PAID" && "bg-success-solid text-on-success hover:bg-success-solid/90")}
                     onClick={() => act("PATCH", `/api/infractions/${data.id}/status`, { status: t }, "Statut mis à jour")}
                   >
                     {INFRACTION_STATUS_LABELS[t]}
@@ -656,7 +680,7 @@ export function InfractionDetailDialog({
                 ))}
               </div>
             )}
-            <Button variant="ghost" size="sm" className="ml-auto" onClick={onClose}>
+            <Button variant="ghost" size="sm" className="ms-auto" onClick={onClose}>
               Fermer
             </Button>
           </div>
@@ -762,16 +786,16 @@ function TasrihDeclareDialog({
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label>Référence de la déclaration</Label>
-            <Input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="N° reçu du portail (facultatif)" />
+            <Label htmlFor="tasrih-declare-reference">Référence de la déclaration</Label>
+            <Input id="tasrih-declare-reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="N° reçu du portail (facultatif)" />
           </div>
           <div className="space-y-1.5">
-            <Label>Date de la déclaration</Label>
-            <Input type="date" value={declaredAt} onChange={(e) => setDeclaredAt(e.target.value)} />
+            <Label htmlFor="tasrih-declare-date">Date de la déclaration</Label>
+            <Input type="date" id="tasrih-declare-date" value={declaredAt} onChange={(e) => setDeclaredAt(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label>Notes</Label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Observations..." />
+            <Label htmlFor="tasrih-declare-notes">Notes</Label>
+            <Textarea id="tasrih-declare-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Observations..." />
           </div>
           <p className="h-meta text-muted-foreground">
             Preuve de déclaration : téléversez-la ensuite dans la section « Documents et pièces »
@@ -780,7 +804,7 @@ function TasrihDeclareDialog({
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
-          <Button onClick={submit} disabled={saving} >
+          <Button onClick={submit} disabled={saving} aria-busy={saving}>
             {saving ? "Confirmation..." : "Confirmer la déclaration"}
           </Button>
         </DialogFooter>
@@ -840,13 +864,13 @@ function PaymentDialog({
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Montant (MAD)</Label>
-              <Input type="number" inputMode="decimal" min="1" max={remaining} value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Label htmlFor="payment-amount">Montant (MAD)</Label>
+              <Input type="number" inputMode="decimal" min="1" max={remaining} id="payment-amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Méthode</Label>
+              <Label htmlFor="payment-method">Méthode</Label>
               <Select value={method} onValueChange={setMethod}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="payment-method"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="cash">Espèces</SelectItem>
                   <SelectItem value="card">Carte</SelectItem>
@@ -857,13 +881,13 @@ function PaymentDialog({
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Référence / preuve</Label>
-            <Input value={reference} onChange={(e) => setReference(e.target.value)} placeholder="N° de recu, référence de paiement..." />
+            <Label htmlFor="payment-reference">Référence / preuve</Label>
+            <Input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="N° de recu, référence de paiement..." />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
-          <Button onClick={submit} disabled={saving} >
+          <Button onClick={submit} disabled={saving} aria-busy={saving}>
             {saving ? "Enregistrement..." : "Enregistrer"}
           </Button>
         </DialogFooter>
@@ -927,9 +951,9 @@ function EditDialog({
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Type</Label>
+              <Label htmlFor="infraction-edit-type">Type</Label>
               <Select value={type} onValueChange={setType}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="infraction-edit-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {INFRACTION_TYPES.map((t) => (
                     <SelectItem key={t} value={t}>{INFRACTION_TYPE_LABELS[t]}</SelectItem>
@@ -938,36 +962,36 @@ function EditDialog({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Montant (MAD)</Label>
-              <Input type="number" inputMode="decimal" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <Label htmlFor="infraction-edit-amount">Montant (MAD)</Label>
+              <Input type="number" inputMode="decimal" min="0" id="infraction-edit-amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label>Date / heure</Label>
-              <Input type="datetime-local" value={offenseDate} onChange={(e) => setOffenseDate(e.target.value)} />
+              <Label htmlFor="infraction-edit-offenseDate">Date / heure</Label>
+              <Input type="datetime-local" id="infraction-edit-offenseDate" value={offenseDate} onChange={(e) => setOffenseDate(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label>Échéance</Label>
-              <Input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+              <Label htmlFor="infraction-edit-dueDate">Échéance</Label>
+              <Input type="date" id="infraction-edit-dueDate" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label>Lieu</Label>
-            <Input value={offenseLocation} onChange={(e) => setOffenseLocation(e.target.value)} />
+            <Label htmlFor="infraction-edit-location">Lieu</Label>
+            <Input id="infraction-edit-location" value={offenseLocation} onChange={(e) => setOffenseLocation(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label>Description</Label>
-            <Textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
+            <Label htmlFor="infraction-edit-description">Description</Label>
+            <Textarea id="infraction-edit-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
           </div>
           <div className="space-y-1.5">
-            <Label>Notes internes</Label>
-            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
+            <Label htmlFor="infraction-edit-notes">Notes internes</Label>
+            <Textarea id="infraction-edit-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           </div>
         </div>
         <DialogFooter>
           <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
-          <Button onClick={submit} disabled={saving} >
+          <Button onClick={submit} disabled={saving} aria-busy={saving}>
             {saving ? "Enregistrement..." : "Enregistrer"}
           </Button>
         </DialogFooter>

@@ -19,6 +19,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
+import { motionDuration } from "@/lib/motion-durations";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -37,7 +38,6 @@ import { useI18n } from "@/lib/i18n";
 import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
 import {
   PRE_DECLARATION_STATUSES,
-  PRE_DECLARATION_STATUS_COLORS,
   PRE_DECLARATION_STATUS_LABELS,
   PRE_DECLARATION_STATUS_LABELS_AR,
   PERIOD_UPDATE_NOTICE,
@@ -53,6 +53,10 @@ import { portalPlate } from "@/lib/tasrih/vehicles";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { StatusBadge } from "@/components/shared/badges";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { StatusTone } from "@/components/shared/icon-tile";
 
 interface Item {
   id: string;
@@ -97,6 +101,31 @@ type ClientLike = { firstName: string; lastName: string; companyName: string | n
 const clientName = (c: ClientLike) =>
   c ? c.companyName || `${c.firstName} ${c.lastName}`.trim() : "—";
 
+/** Statut de déclaration → ton du StatusBadge unique (affichage pur).
+ *  Violet document conservé : aucun statut de déclaration n'est violet. */
+const PRE_DECLARATION_TONE: Record<PreDeclarationStatus, StatusTone> = {
+  A_DECLARER: "warning",
+  EN_ATTENTE_TRANSMISSION: "warning",
+  ACTIVE: "success",
+  REJETEE: "danger",
+  CLOTUREE: "neutral",
+  ANNULEE: "neutral",
+};
+
+/** Ton → classe de texte du point (variante mobile neutre de la puce). */
+const TONE_DOT_TEXT: Record<StatusTone, string> = {
+  success: "text-success",
+  info: "text-info",
+  warning: "text-warning",
+  amber: "text-warning",
+  danger: "text-danger",
+  neutral: "text-muted-foreground",
+  teal: "text-success",
+  violet: "text-violet",
+  admin: "text-violet",
+  brand: "text-brand-text",
+};
+
 /**
  * Phase 2 : plaque affichée au FORMAT DU PORTAIL « numéro - lettre arabe -
  * préfecture », avec repli sur la plaque d'origine tant que les trois champs
@@ -112,19 +141,18 @@ const plateLabel = (v: Item["vehicle"]) =>
 function StatusCountChip({
   label,
   count,
-  colorClass,
+  tone,
   active,
   onClick,
 }: {
   label: string;
   count: number;
-  colorClass: string;
+  tone: StatusTone;
   active: boolean;
   onClick: () => void;
 }) {
-  // Mobile : pastille inactive = teinte du statut (le texte devient #171717) ;
-  // active = navy plein. Sur ordinateur, les classes `max-lg:` ne jouent pas.
-  const dotTone = colorClass.split(" ").find((c) => c.startsWith("text-")) ?? "";
+  // Mobile : pastille inactive = teinte du statut ; active = règle globale
+  // `.status-chip[data-active]` (neutre), le statut reste porté par le point.
   return (
     <button
       type="button"
@@ -132,19 +160,19 @@ function StatusCountChip({
       aria-pressed={active}
       data-active={active || undefined}
       className={cn(
-        "status-chip h-badge min-h-8 shrink-0 snap-start gap-2 px-3 py-1.5 transition-all",
-        colorClass,
+        "status-chip h-badge min-h-11 shrink-0 snap-start gap-2 px-3 py-1.5 transition-colors",
+        `tone-${tone}`,
         // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
         active ? "opacity-100" : "opacity-85 hover:opacity-100",
-        "max-lg:h-9 max-lg:min-h-9 max-lg:rounded-full max-lg:border max-lg:px-4 max-lg:py-0",
+        "max-lg:rounded-full max-lg:border max-lg:px-4 max-lg:py-0",
         // Clair et sombre : la règle globale `.status-chip[data-active]`
         // (neutre) gouverne ; le statut reste porté par le point.
         active
           ? ""
-          : "max-lg:!border-th-line max-lg:!bg-th-surface max-lg:!text-th-ink"
+          : "max-lg:!border-border max-lg:!bg-surface-card max-lg:!text-ink"
       )}
     >
-      <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70", !active && dotTone)} />
+      <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70", !active && TONE_DOT_TEXT[tone])} />
       <span className="whitespace-nowrap">{label}</span>
       <span className="rounded-full bg-current/15 px-1.5 text-[11px] font-semibold tabular-nums">
         {count}
@@ -191,37 +219,35 @@ function MobileAttentionGroup({
   if (items.length === 0) return null;
   const danger = tone === "danger";
   return (
-    <div className="border-t border-th-line">
+    <div className="border-t border-border">
       <div className="px-4 pt-3">
-        <p className="flex items-center gap-2 text-sm font-semibold text-th-ink">
+        <p className="flex items-center gap-2 text-sm font-semibold text-ink">
           <span aria-hidden className={cn("h-2 w-2 shrink-0 rounded-full", danger ? "bg-danger" : "bg-warning")} />
           {title} <span className="tabular-nums">({items.length})</span>
         </p>
-        <p className="ps-4 text-xs text-th-muted">{hint}</p>
+        <p className="ps-4 text-xs text-ck-muted">{hint}</p>
       </div>
-      <ul className="divide-y divide-th-line">
+      <ul className="divide-y divide-border">
         {items.map((item) => {
           const started = new Date(item.startDate).getTime() <= now.getTime();
           return (
             <li key={item.reservationId}>
-              <div className={cn("border-l-[3px] px-4 py-3", danger ? "border-danger" : "border-warning")}>
+              <div className={cn("border-s-[3px] px-4 py-3", danger ? "border-danger" : "border-warning")}>
                 <div className="flex items-center justify-between gap-3">
-                  <p className="min-w-0 truncate font-semibold text-th-ink">{clientName(item.client)}</p>
+                  <p className="min-w-0 truncate font-semibold text-ink">{clientName(item.client)}</p>
                   <button
                     type="button"
                     onClick={() => onDeclare(item.reservationId)}
-                    className="inline-flex h-9 shrink-0 items-center rounded-full bg-brand-solid px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
+                    className="inline-flex h-11 shrink-0 items-center rounded-full bg-brand-solid px-4 text-sm font-semibold text-on-brand transition-colors hover:bg-brand-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/60"
                   >
                     {ar ? "تصريح" : "Déclarer"}
                   </button>
                 </div>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
-                  <span className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide text-text-subtitle">
-                    {plateLabel(item.vehicle)}
-                  </span>
-                  <span className="text-xs text-th-faint">{item.reference}</span>
+                  <PlateBadge plate={plateLabel(item.vehicle)} compact />
+                  <span className="text-xs text-text-faint">{item.reference}</span>
                 </div>
-                <p className="mt-1 text-xs text-th-muted">
+                <p className="mt-1 text-xs text-ck-muted">
                   {ar ? "البداية" : "Début"} {shortDateTime(item.startDate)}
                   {started ? ` · ${ar ? "جارية منذ" : "en cours depuis"} ${daysSince(item.startDate, now)} j` : ""}
                 </p>
@@ -257,10 +283,10 @@ function MobileAttentionPanel({
   return (
     <section
       aria-labelledby="tasrih-attention-title"
-      className="overflow-hidden rounded-card border border-th-line bg-th-surface lg:hidden"
+      className="overflow-hidden rounded-card border border-border bg-surface-card lg:hidden"
     >
       <div className="flex items-center gap-2 ps-4 pe-2">
-        <h3 id="tasrih-attention-title" className="flex min-w-0 items-center gap-2 py-3 text-sm font-semibold text-th-ink">
+        <h3 id="tasrih-attention-title" className="flex min-w-0 items-center gap-2 py-3 text-sm font-semibold text-ink">
           <AppIcon name="warning" tone="warning" size="sm" />
           <span className="truncate">{ar ? "يتطلب انتباهكم" : "Nécessite votre attention"}</span>
           <span className="rounded-full border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tabular-nums text-text-subtitle">
@@ -273,17 +299,17 @@ function MobileAttentionPanel({
           aria-controls="tasrih-attention-rule"
           aria-label={ar ? "قاعدة الاحتساب" : "Règle de calcul"}
           onClick={() => setRuleOpen((v) => !v)}
-          className="ms-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-th-muted transition-colors hover:bg-th-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
+          className="ms-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-ck-muted transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-text/60"
         >
           <AppIcon name="info" size="sm" />
         </button>
       </div>
-      <p id="tasrih-attention-rule" hidden={!ruleOpen} className="px-4 pb-3 text-xs text-th-muted">
+      <p id="tasrih-attention-rule" hidden={!ruleOpen} className="px-4 pb-3 text-xs text-ck-muted">
         {ar
           ? `حجوزات جارية أو تبدأ خلال ${windowHours} ساعة بدون تصريح نشط (المدة قابلة للضبط).`
           : `Locations en cours ou qui commencent dans les ${windowHours} h sans déclaration Active (délai paramétrable).`}
       </p>
-      {count === 0 && <p className="border-t border-th-line px-4 py-3 text-sm text-th-muted">{ar ? "لا شيء" : "Rien à signaler."}</p>}
+      {count === 0 && <p className="border-t border-border px-4 py-3 text-sm text-ck-muted">{ar ? "لا شيء" : "Rien à signaler."}</p>}
       <MobileAttentionGroup
         title={ar ? "جارية بالفعل" : "Déjà en cours"}
         hint={ar ? "المركبة تسير بدون تصريح نشط" : "Le véhicule roule sans déclaration Active"}
@@ -323,15 +349,16 @@ function AttentionCard({
     <motion.div
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: motionDuration("fast") }}
       className={cn(
-        "flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 bg-surface-card",
+        "flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
         danger
-          ? "bg-destructive/5"
-          : "bg-warning-bg dark:bg-warning/5"
+          ? "bg-destructive/5 dark:bg-destructive/15"
+          : "bg-warning-bg dark:bg-warning/15"
       )}
     >
       <div className="min-w-0">
-        <p className="truncate text-sm font-medium">
+        <p className="truncate text-sm font-medium text-ink">
           {item.reference} · {plateLabel(item.vehicle)}
         </p>
         <p className="truncate text-xs text-muted-foreground">
@@ -345,8 +372,8 @@ function AttentionCard({
         className={cn(
           "w-full shrink-0 gap-1.5 sm:w-auto",
           danger
-            ? "text-destructive hover:bg-destructive/10"
-            : "text-warning hover:bg-warning-bg dark:hover:bg-warning/10"
+            ? "text-destructive hover:bg-destructive/10 dark:text-destructive"
+            : "text-warning hover:bg-warning-bg dark:text-warning dark:hover:bg-warning/10"
         )}
       >
         <AppIcon name="attention" size="sm" />
@@ -472,7 +499,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
       {/* Bloc titre : mobile → remplacé par l'en-tête de page (TasrihView). */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between max-lg:hidden">
         <div className="min-w-0">
-          <h2 className="h-data-1 flex items-center gap-2">
+          <h2 className="h-section flex items-center gap-2">
             <AppIcon name="attention" tone="info" size="md" />
             {ar ? "التصاريح المسبقة" : "Déclarations préalables"}
           </h2>
@@ -480,7 +507,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
         </div>
         <Button asChild variant="outline" className="w-full sm:w-auto">
           <a href={settings?.portalUrl || TASRIH_PORTAL_URL} target="_blank" rel="noopener noreferrer">
-            <AppIcon name="external-link" size="sm" className="mr-1.5" />
+            <AppIcon name="external-link" size="sm" className="me-1.5" />
             {ar ? "فتح البوابة" : "Ouvrir le portail"}
           </a>
         </Button>
@@ -496,7 +523,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
         <StatusCountChip
           label={ar ? "الكل" : "Tous"}
           count={totalCount}
-          colorClass="bg-surface-field text-foreground"
+          tone="neutral"
           active={status === "all"}
           onClick={() => setStatus("all")}
         />
@@ -505,7 +532,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
             key={s}
             label={label(s)}
             count={counts[s] ?? 0}
-            colorClass={PRE_DECLARATION_STATUS_COLORS[s]}
+            tone={PRE_DECLARATION_TONE[s]}
             active={status === s}
             onClick={() => setStatus(s)}
           />
@@ -563,14 +590,15 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
       <FilterBar contentClassName="block" className="max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 max-lg:start-4" />
-          <Input className="ps-9 max-lg:h-11 max-lg:rounded-xl max-lg:border max-lg:border-th-line max-lg:bg-th-surface max-lg:px-4 max-lg:ps-10 max-lg:text-th-ink max-lg:hover:bg-th-hover" placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"} value={search} onChange={(e) => setSearch(e.target.value)} />
+          <Input aria-label={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"} className="ps-9 max-lg:h-11 max-lg:rounded-xl max-lg:border max-lg:border-border max-lg:bg-surface-card max-lg:px-4 max-lg:ps-10 max-lg:text-ink max-lg:hover:bg-surface-hover" placeholder={ar ? "بحث: مرجع، لوحة، عميل…" : "Rechercher : référence, plaque, client…"} value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
       </FilterBar>
 
       {/* Liste */}
       {loading && (
-        <div className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-          <AppIcon name="loading" size="sm" className="animate-spin" /> {ar ? "جار التحميل…" : "Chargement…"}
+        <div role="status" aria-busy="true" aria-label={ar ? "جارٍ تحميل التصاريح" : "Chargement des déclarations"}>
+          <Skeleton className="h-24" />
+          <Skeleton className="mt-2 h-24" />
         </div>
       )}
       {!loading && items.length === 0 && (
@@ -611,30 +639,34 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
                 {items.map((d) => (
                   <TableRow
                     key={d.id}
+                    role={d.reservation ? "button" : undefined}
+                    tabIndex={d.reservation ? 0 : undefined}
+                    aria-label={d.reservation ? `${ar ? "فتح التصريح" : "Ouvrir la déclaration"} ${d.reservation.reference} — ${clientName(d.client)}` : undefined}
                     className="cursor-pointer"
                     onClick={() => d.reservation && setOpenReservation(d.reservation.id)}
+                    onKeyDown={(e) => {
+                      if ((e.key === "Enter" || e.key === " ") && d.reservation) {
+                        e.preventDefault();
+                        setOpenReservation(d.reservation.id);
+                      }
+                    }}
                   >
                     <TableCell className="font-medium">{d.reservation?.reference || "—"}</TableCell>
-                    <TableCell>{plateLabel(d.vehicle)}</TableCell>
+                    <TableCell><PlateBadge plate={plateLabel(d.vehicle)} compact /></TableCell>
                     <TableCell className="max-w-[16rem] truncate">{clientName(d.client)}</TableCell>
                     <TableCell className="text-muted-foreground">
-                      {formatDate(d.periodStart)} → {formatDate(d.periodEnd)}
+                      <span className="inline-flex items-center gap-1">
+                        {formatDate(d.periodStart)}
+                        <AppIcon name="arrow-right" size="sm" />
+                        {formatDate(d.periodEnd)}
+                      </span>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{d.externalRef || "—"}</TableCell>
                     <TableCell>
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={cn(
-                            "status-chip h-badge",
-                            PRE_DECLARATION_STATUS_COLORS[d.status]
-                          )}
-                        >
-                          {label(d.status)}
-                        </span>
+                        <StatusBadge tone={PRE_DECLARATION_TONE[d.status]} label={label(d.status)} />
                         {d.periodNeedsUpdate && (
-                          <span className="status-chip h-badge tone-warning">
-                            {ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}
-                          </span>
+                          <StatusBadge tone="warning" dot={false} label={ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE} />
                         )}
                       </div>
                     </TableCell>
@@ -660,38 +692,31 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
           </Card>
 
           {/* Mobile : UNE carte, lignes séparées (toute la ligne est tappable) */}
-          <div className="overflow-hidden rounded-card border border-th-line bg-th-surface lg:hidden">
-            <ul className="divide-y divide-th-line">
+          <div className="overflow-hidden rounded-card border border-border bg-surface-card lg:hidden">
+            <ul className="divide-y divide-border">
               {items.map((d) => (
                 <li key={d.id}>
                   <button
                     type="button"
                     className={cn(
-                      "flex w-full flex-col gap-1.5 px-4 py-3 text-start transition-colors hover:bg-th-hover active:bg-th-hover",
+                      "flex w-full flex-col gap-1.5 px-4 py-3 text-start transition-colors hover:bg-surface-hover active:bg-surface-hover",
                       d.reservation ? "cursor-pointer" : "cursor-default"
                     )}
                     onClick={() => d.reservation && setOpenReservation(d.reservation.id)}
                   >
                     <span className="flex items-center justify-between gap-3">
-                      <span className="min-w-0 truncate font-semibold text-th-ink">{clientName(d.client)}</span>
-                      <span
-                        className={cn(
-                          "shrink-0 rounded-full px-2.5 py-1 text-xs font-medium",
-                          PRE_DECLARATION_STATUS_COLORS[d.status]
-                        )}
-                      >
-                        {label(d.status)}
-                      </span>
+                      <span className="min-w-0 truncate font-semibold text-ink">{clientName(d.client)}</span>
+                      <StatusBadge tone={PRE_DECLARATION_TONE[d.status]} label={label(d.status)} className="shrink-0" />
                     </span>
                     <span className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide text-text-subtitle">
-                        {plateLabel(d.vehicle)}
-                      </span>
-                      <span className="text-xs text-th-faint">{d.reservation?.reference || "—"}</span>
+                      <PlateBadge plate={plateLabel(d.vehicle)} compact />
+                      <span className="text-xs text-text-faint">{d.reservation?.reference || "—"}</span>
                     </span>
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-th-muted">
-                      <span>
-                        {formatDate(d.periodStart)} → {formatDate(d.periodEnd)}
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ck-muted">
+                      <span className="inline-flex items-center gap-1">
+                        {formatDate(d.periodStart)}
+                        <AppIcon name="arrow-right" size="sm" />
+                        {formatDate(d.periodEnd)}
                       </span>
                       {d.externalRef && (
                         <span>
@@ -699,9 +724,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
                         </span>
                       )}
                       {d.periodNeedsUpdate && (
-                        <span className="rounded-full bg-warning-bg px-2 py-0.5 text-warning dark:bg-warning/15">
-                          {ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}
-                        </span>
+                        <StatusBadge tone="warning" dot={false} label={ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE} />
                       )}
                     </span>
                   </button>

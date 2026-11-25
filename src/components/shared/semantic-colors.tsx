@@ -184,9 +184,9 @@ export function Amount({
 export type CountdownState = "upcoming" | "soon" | "late";
 
 const COUNTDOWN_CLASS: Record<CountdownState, string> = {
-  upcoming: "bg-th-success-soft text-th-success",
-  soon: "bg-th-warning-soft text-th-warning",
-  late: "bg-th-danger-soft text-th-danger",
+  upcoming: "bg-ck-success-soft text-ck-success",
+  soon: "bg-ck-warning-soft text-ck-warning",
+  late: "bg-ck-danger-soft text-ck-danger",
 };
 
 /** One shared presentation for future (>48 h), imminent (≤48 h) and late dates. */

@@ -9,8 +9,9 @@
    focus piégé, restitution du focus à la fermeture, branchée sur
    l'index réel de l'API (`snapshot.searchIndex`). Aucune
    dépendance : 120 lignes plutôt qu'un composant opaque.
-   `global-search.tsx` (coque legacy) survit jusqu'à la bascule
-   de la coque en phase 4 — il n'est PAS remplacé ici.
+   `global-search.tsx` (coque legacy) a été supprimé à la bascule de la
+   coque en phase 4, étape 13 — cette palette est désormais la seule
+   recherche globale, branchée sur l'app via `onSearchSelect`.
    ============================================================ */
 
 import * as React from "react";
@@ -138,7 +139,7 @@ export function CommandPalette({
         role="dialog"
         aria-modal="true"
         aria-label={placeholder}
-        className="w-full max-w-[560px] overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop ck-rise"
+        className="w-full max-w-140 overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop ck-rise"
       >
         <div className="flex items-center gap-2.5 border-b border-ck-line px-3.5">
           <AppIcon name="search" size="sm" className="shrink-0 text-ck-subtle" />
@@ -152,7 +153,7 @@ export function CommandPalette({
             aria-activedescendant={rows > 0 ? `ck-search-row-${active}` : undefined}
             className="h-12 w-full bg-transparent text-ck-body text-ck-ink outline-none placeholder:text-ck-subtle"
           />
-          <kbd className="shrink-0 rounded-ck-xs border border-ck-line px-1.5 py-0.5 text-[12px] font-medium text-ck-subtle">
+          <kbd className="shrink-0 rounded-ck-xs border border-ck-line px-1.5 py-0.5 text-ck-meta font-medium text-ck-subtle">
             ESC
           </kbd>
         </div>
@@ -169,7 +170,7 @@ export function CommandPalette({
                       onClose();
                     }}
                     className={cn(
-                      "flex w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start text-ck-sm",
+                      "flex max-sm:min-h-11 w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start text-ck-sm",
                       index === active ? "bg-ck-selected text-ck-ink" : "text-ck-text hover:bg-ck-hover",
                     )}
                   >
@@ -189,17 +190,17 @@ export function CommandPalette({
                       onClose();
                     }}
                     className={cn(
-                      "flex w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start",
+                      "flex max-sm:min-h-11 w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start",
                       index === active ? "bg-ck-selected" : "hover:bg-ck-hover",
                     )}
                   >
                     <AppIcon name={KIND_ICON[entry.kind]} size="sm" className="shrink-0 text-ck-subtle" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-ck-sm font-medium text-ck-ink">{entry.label}</span>
-                      <span className="block truncate text-[13px] text-ck-subtle">{entry.meta}</span>
+                      <span className="block truncate text-ck-sm text-ck-subtle">{entry.meta}</span>
                     </span>
                     {entry.plate ? <PlateBadge plate={entry.plate} compact /> : null}
-                    <span className="shrink-0 text-[12px] uppercase tracking-wide text-ck-subtle">
+                    <span className="shrink-0 text-ck-meta text-ck-subtle">
                       {KIND_LABEL[entry.kind][lang]}
                     </span>
                   </button>
@@ -218,7 +219,7 @@ export function CommandPalette({
           ) : null}
         </ul>
 
-        <div className="flex items-center justify-between gap-3 border-t border-ck-line bg-ck-sunken/50 px-3.5 py-2 text-[13px] text-ck-subtle">
+        <div className="flex items-center justify-between gap-3 border-t border-ck-line bg-ck-sunken/50 px-3.5 py-2 text-ck-sm text-ck-subtle">
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="rounded border border-ck-line bg-ck-surface px-1">↑</kbd>

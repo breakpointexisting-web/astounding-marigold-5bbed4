@@ -278,8 +278,8 @@ export function NotificationsMenu({
               className={cn(
                 "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-bold tabular-nums",
                 onBrand
-                  ? "bg-th-brand text-[11px] text-white ring-2 ring-th-app max-lg:dark:ring-th-app dark:lg:ring-surface-sheet"
-                  : "bg-brand text-[10px] text-white dark:bg-th-brand",
+                  ? "bg-ck-brand text-[11px] text-white ring-2 ring-ck-bg max-lg:dark:ring-ck-bg dark:lg:ring-surface-sheet"
+                  : "bg-brand text-[10px] text-white dark:bg-ck-brand",
               )}
             >
               {unreadCount > BADGE_MAX ? `${BADGE_MAX}+` : unreadCount}
@@ -291,7 +291,7 @@ export function NotificationsMenu({
               <span
                 className={cn(
                   "absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full",
-                  onBrand ? "bg-th-brand" : "bg-ink-subtle",
+                  onBrand ? "bg-ck-brand" : "bg-ink-subtle",
                 )}
               />
             )
@@ -364,8 +364,8 @@ export function NotificationsMenu({
               className={cn(
                 "rounded-full px-3 py-1 text-xs font-semibold",
                 filter === value
-                  ? "bg-th-brand text-white"
-                  : "bg-th-hover text-th-muted",
+                  ? "bg-ck-brand text-white"
+                  : "bg-ck-hover text-ck-muted",
               )}
             >
               {label} <span className="tabular-nums">{count}</span>
@@ -408,8 +408,8 @@ export function NotificationsMenu({
         </div>
 
         {/* Pied */}
-        <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-th-line bg-th-surface px-4 py-2.5">
-          <span className="text-xs text-th-faint">
+        <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-ck-line bg-ck-surface px-4 py-2.5">
+          <span className="text-xs text-ck-subtle">
             {generatedAt
               ? `Actualisé à ${new Date(generatedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
               : "—"}
@@ -472,7 +472,7 @@ function NotificationList({
         ([label, group]) =>
           group.length > 0 && (
             <section key={label}>
-              <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wider text-th-faint">
+              <h3 className="px-1 pb-2 text-xs font-semibold uppercase tracking-wider text-ck-subtle">
                 {label}
               </h3>
               <div className="grid gap-3">
@@ -505,10 +505,10 @@ function NotificationRow({
   const alert = n.group === "alert";
   const severity =
     n.tone === "danger"
-      ? "border-l-th-danger bg-th-danger-soft text-th-danger"
+      ? "border-l-ck-danger bg-ck-danger-soft text-ck-danger"
       : n.tone === "warning"
-        ? "border-l-th-warning bg-th-warning-soft text-th-warning"
-        : "border-l-th-brand-text bg-th-brand-soft text-th-brand-text";
+        ? "border-l-ck-warning bg-ck-warning-soft text-ck-warning"
+        : "border-l-ck-brand-ink bg-ck-brand-soft text-ck-brand-ink";
   return (
     <button
       onClick={() => onSelect(n)}
@@ -516,9 +516,9 @@ function NotificationRow({
       className={cn(
         "flex w-full min-w-0 gap-3 rounded-card border-l-4 p-4 text-start transition-colors",
         unread
-          ? "border border-th-line bg-th-surface shadow-sm dark:shadow-none"
-          : "border border-th-line bg-transparent text-th-muted",
-        unread && !alert && "border-l-th-brand-text",
+          ? "border border-ck-line bg-ck-surface shadow-sm dark:shadow-none"
+          : "border border-ck-line bg-transparent text-ck-muted",
+        unread && !alert && "border-l-ck-brand-ink",
         alert && severity.split(" ")[0],
       )}
     >
@@ -534,25 +534,25 @@ function NotificationRow({
           <span
             className={cn(
               "min-w-0 truncate font-semibold",
-              unread ? "text-th-ink" : "text-th-muted",
+              unread ? "text-ck-ink" : "text-ck-muted",
             )}
           >
             {n.subject}
           </span>
-          <span className="shrink-0 text-xs text-th-muted" title={n.dateLabel}>
+          <span className="shrink-0 text-xs text-ck-muted" title={n.dateLabel}>
             {timeAgoLabel(n.occurredAt)}{" "}
             {unread && (
-              <i className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-th-brand" />
+              <i className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-ck-brand" />
             )}
           </span>
         </span>
-        <span className="mt-1 block text-sm text-th-muted">{n.detail}</span>
+        <span className="mt-1 block text-sm text-ck-muted">{n.detail}</span>
         {n.secondDriverLabel && (
-          <span className="mt-1 block text-xs font-medium text-th-muted">
+          <span className="mt-1 block text-xs font-medium text-ck-muted">
             {n.secondDriverLabel}
           </span>
         )}
-        <span className="mt-1 block text-sm text-th-muted">
+        <span className="mt-1 block text-sm text-ck-muted">
           {n.periodLabel || n.dateLabel}
         </span>
         <span className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -561,13 +561,13 @@ function NotificationRow({
               "rounded-full px-2.5 py-1 text-xs font-semibold",
               alert
                 ? severity.split(" ").slice(1).join(" ")
-                : "bg-th-brand-soft text-th-brand-text",
+                : "bg-ck-brand-soft text-ck-brand-ink",
             )}
           >
             {n.title}
           </span>
           {n.reference && (
-            <span className="break-all text-xs text-th-faint">
+            <span className="break-all text-xs text-ck-subtle">
               {n.reference}
             </span>
           )}

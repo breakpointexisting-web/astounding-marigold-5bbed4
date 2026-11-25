@@ -42,7 +42,8 @@ export type CockpitTab =
   | "sinistres"
   | "infractions"
   | "tasrih"
-  | "settings";
+  | "settings"
+  | "audit";
 
 const SECTIONS: Record<CockpitTab, Record<Locale, string>> = {
   dashboard: { fr: "Tableau de bord", ar: "لوحة التحكم" },
@@ -57,6 +58,10 @@ const SECTIONS: Record<CockpitTab, Record<Locale, string>> = {
   infractions: { fr: "Infractions", ar: "المخالفات" },
   tasrih: { fr: "Tasrih-Saeq", ar: "التصريح المسبق" },
   settings: { fr: "Paramètres", ar: "الإعدادات" },
+  /* Phase 4, étape 13 — l'audit existe dans la navigation de l'app
+     (`page.tsx`, admin seul) mais manquait à la coque cockpit : sans
+     cette entrée, l'onglet n'était pas atteignable par la nav unifiée. */
+  audit: { fr: "Audit", ar: "التدقيق" },
 };
 
 export function CockpitApp({
@@ -69,6 +74,21 @@ export function CockpitApp({
   initialLanguage = "fr",
   onNavigateModule,
   onCreateReservation,
+  /* Phase 4, étape 13 — migration de coque : la coque cockpit rend
+     TOUS les onglets, pas seulement le tableau de bord. Toutes ces props
+     sont optionnelles : sans elles (démo /cockpit), le comportement est
+     inchangé (onglet interne, toast « sera branché »). */
+  activeTab: controlledTab,
+  children,
+  onSearchSelect,
+  visibleTabs,
+  /* Restauration (audit pertes §4.1) — branchements optionnels depuis
+     l'app réelle (`page.tsx`) : sans eux (/cockpit, /demo), la coque
+     garde ses comportements simulés d'aperçu. */
+  onSignOut,
+  userMenu,
+  footerExtra,
+  footer,
 }: {
   snapshot: DashboardSnapshot;
   loading?: boolean;
@@ -81,6 +101,28 @@ export function CockpitApp({
   onNavigateModule?: (tab: string) => void;
   /** Branchement réel : ouvre le formulaire de réservation. */
   onCreateReservation?: () => void;
+  /** Onglet piloté par l'app (page.tsx) : quand il est fourni, la coque
+      ne gère plus l'onglet en interne — elle l'affiche. */
+  activeTab?: CockpitTab;
+  /** Contenu des onglets autres que le tableau de bord (vues de l'app). */
+  children?: React.ReactNode;
+  /** Branchement réel de la palette ⌘K : ouvre la section du résultat
+      avec sa recherche pré-remplie (comme l'ancienne recherche globale). */
+  onSearchSelect?: (entry: SearchIndexEntry) => void;
+  /** Onglets visibles dans la navigation (filtrage par rôle de l'app) :
+      sans elle, tous les onglets s'affichent (démo). */
+  visibleTabs?: string[];
+  /** Branchement réel : déconnexion de l'app (POST /api/auth/logout).
+      Défaut : toast « Déconnexion simulée » (aperçu /cockpit). */
+  onSignOut?: () => void;
+  /** Menu profil réel de l'app. Défaut : bouton aperçu actuel
+      (initiales « AB » en dur + toast « Profil : aperçu »). */
+  userMenu?: React.ReactNode;
+  /** Contenu additionnel en pied de sidebar (relayé vers le
+      `footerExtra` de `Sidebar`). Défaut : rien. */
+  footerExtra?: React.ReactNode;
+  /** Pied de page sous `main` (desktop seul). Défaut : rien. */
+  footer?: React.ReactNode;
 }) {
   const [lang, setLang] = React.useState<Locale>(initialLanguage);
   const [theme, setTheme] = React.useState<"light" | "dark">("light");
@@ -88,7 +130,10 @@ export function CockpitApp({
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState<CockpitTab>("dashboard");
+  const [internalTab, setInternalTab] = React.useState<CockpitTab>("dashboard");
+  /* Onglet effectif : piloté par l'app quand `activeTab` est fourni,
+     interne sinon (démo /cockpit, sans branchement réel). */
+  const activeTab = controlledTab ?? internalTab;
   const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
 
   /* Langue + direction sur le document (pour les portails Radix, etc.). */
@@ -124,7 +169,7 @@ export function CockpitApp({
     const count = (target: string) => snapshot.actions.filter((a) => a.target === target).length;
     const critical = (target: string) =>
       snapshot.actions.some((a) => a.target === target && a.severity === "critical");
-    return [
+    const all: NavGroup[] = [
       {
         key: "pilot",
         label: lang === "fr" ? "Pilotage" : "القيادة",
@@ -163,10 +208,23 @@ export function CockpitApp({
       {
         key: "admin",
         label: lang === "fr" ? "Administration" : "الإدارة",
-        items: [{ id: "settings", label: t(SECTIONS.settings), icon: "settings" }],
+        items: [
+          { id: "settings", label: t(SECTIONS.settings), icon: "settings" },
+          { id: "audit", label: t(SECTIONS.audit), icon: "audit" },
+        ],
       },
     ];
-  }, [lang, snapshot.actions]);
+    /* Phase 4, étape 13 — filtrage par rôle (visibleTabs de l'app) : sans
+       lui, la coque afficherait des onglets interdits au rôle (ex. Flotte
+       pour un comptable). Les groupes vidés disparaissent. */
+    if (!visibleTabs) return all;
+    return all
+      .map((group) => ({
+        ...group,
+        items: group.items.filter((item) => visibleTabs.includes(item.id)),
+      }))
+      .filter((group) => group.items.length > 0);
+  }, [lang, snapshot.actions, visibleTabs]);
 
   const handleAction = (item: ActionItemData) => {
     const verb = t(item.actionLabel);
@@ -191,16 +249,21 @@ export function CockpitApp({
 
   const handleNavigate = (tab: string) => {
     if (!(tab in SECTIONS)) return;
-    if (tab === "dashboard") {
-      setActiveTab("dashboard");
-      return;
-    }
-    // En production, le module existe déjà : on quitte la coque cockpit.
+    /* Phase 4, étape 13 — quand l'app pilote la navigation, TOUTES les
+       destinations (tableau de bord compris) lui sont déléguées : sinon
+       l'état interne et l'onglet effectif de l'app se désynchroniseraient
+       (la coque afficherait le tableau de bord pendant que l'app rend
+       encore l'ancienne vue). Sans branchement (démo), comportement
+       inchangé : onglet interne + toast « sera branché ». */
     if (onNavigateModule) {
       onNavigateModule(tab);
       return;
     }
-    setActiveTab(tab as CockpitTab);
+    if (tab === "dashboard") {
+      setInternalTab("dashboard");
+      return;
+    }
+    setInternalTab(tab as CockpitTab);
     toast(
       lang === "fr"
         ? `« ${SECTIONS[tab as CockpitTab][lang]} » sera branché dans la prochaine itération`
@@ -209,6 +272,13 @@ export function CockpitApp({
   };
 
   const handleSearchSelect = (entry: SearchIndexEntry) => {
+    /* Phase 4, étape 13 — branchée sur l'app quand elle est fournie
+       (ouverture de la section + recherche pré-remplie) ; sinon toast
+       de démonstration, comme avant. */
+    if (onSearchSelect) {
+      onSearchSelect(entry);
+      return;
+    }
     toast(`${t({ fr: "Ouverture de", ar: "فتح" })} ${entry.label}`);
   };
 
@@ -228,7 +298,8 @@ export function CockpitApp({
         onSelect={(id) => handleNavigate(id)}
         onToggleCollapsed={() => setCollapsed((value) => !value)}
         user={{ name: snapshot.user.fullName, role: t(snapshot.user.role) }}
-        onSignOut={() => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" }))}
+        onSignOut={onSignOut ?? (() => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" })))}
+        footerExtra={footerExtra}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         navLabel={t({ fr: "Navigation principale", ar: "التنقل الرئيسي" })}
@@ -265,14 +336,15 @@ export function CockpitApp({
                 <span className="hidden sm:inline">{lang === "fr" ? "العربية" : "Français"}</span>
               </button>
               <span className="mx-0.5 hidden h-5 w-px bg-ck-line sm:block" aria-hidden="true" />
+              {userMenu ?? (
               <button
                 type="button"
-                className="hidden items-center gap-2 rounded-ck-md py-1 pe-1 ps-1 transition-colors hover:bg-ck-hover sm:flex"
+                className="hidden min-h-10 items-center gap-2 rounded-ck-md py-1 pe-1 ps-1 transition-colors hover:bg-ck-hover sm:flex"
                 onClick={() => toast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-7 items-center justify-center rounded-full border border-ck-line bg-ck-sunken text-[12px] font-semibold text-ck-text"
+                  className="flex size-7 items-center justify-center rounded-full border border-ck-line bg-ck-sunken text-ck-meta font-semibold text-ck-text"
                 >
                   AB
                 </span>
@@ -280,17 +352,25 @@ export function CockpitApp({
                   <span className="block max-w-[120px] truncate text-ck-meta font-medium text-ck-ink">
                     {snapshot.user.fullName}
                   </span>
-                  <span className="block text-[12px] text-ck-subtle">
+                  <span className="block text-ck-meta text-ck-subtle">
                     {t(snapshot.user.role)} · {snapshot.user.agency}
                   </span>
                 </span>
               </button>
+              )}
             </>
           }
         />
 
         <main className="ck-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:px-5 lg:px-6 lg:py-6 lg:pb-8">
           <div className="mx-auto w-full max-w-[1320px]">
+            {/* Phase 4, étape 13 — migration de coque : hors tableau de bord,
+                la coque rend la vue de l'app (children) ; le tableau de bord
+                garde son rendu cockpit. Sans children (démo), le tableau de
+                bord s'affiche toujours. */}
+            {activeTab !== "dashboard" && children ? (
+              children
+            ) : (
             <CockpitDashboard
               snapshot={snapshot}
               lang={lang}
@@ -317,8 +397,12 @@ export function CockpitApp({
               onRefresh={onRefresh}
               refreshing={refreshing}
             />
+            )}
           </div>
         </main>
+        {/* Restauration (audit pertes §4.1) — pied de page de l'app
+            réelle, desktop seul, mêmes classes que l'ancien footer. */}
+        {footer ? <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-ck-subtle lg:block">{footer}</footer> : null}
       </div>
 
       <CommandPalette
@@ -334,7 +418,15 @@ export function CockpitApp({
             id: "qa-new",
             label: t({ fr: "Nouvelle réservation", ar: "حجز جديد" }),
             icon: "add",
-            onSelect: () => toast(t({ fr: "Assistant de réservation", ar: "معالج الحجز" })),
+            /* Phase 4, étape 13 — ouvre le vrai formulaire quand l'app le
+               fournit ; sinon toast de démonstration, comme avant. */
+            onSelect: () => {
+              if (onCreateReservation) {
+                onCreateReservation();
+                return;
+              }
+              toast(t({ fr: "Assistant de réservation", ar: "معالج الحجز" }));
+            },
           },
           {
             id: "qa-vehicles",
@@ -370,7 +462,7 @@ export function CockpitApp({
               <p className="text-ck-sm font-medium text-ck-ink">
                 {t({ fr: "Notifications", ar: "الإشعارات" })}
               </p>
-              <span className="ck-num rounded-ck-xs bg-ck-danger-soft px-1.5 py-0.5 text-[12px] font-semibold text-ck-danger">
+              <span className="ck-num rounded-ck-xs bg-ck-danger-soft px-1.5 py-0.5 text-ck-meta font-semibold text-ck-danger">
                 {snapshot.actions.filter((a) => a.severity === "critical").length}
               </span>
             </div>
@@ -394,7 +486,7 @@ export function CockpitApp({
                           {localized(item.title, lang)}
                         </span>
                       </span>
-                      <span className="mt-0.5 block truncate text-[13px] text-ck-subtle">
+                      <span className="mt-0.5 block truncate text-ck-sm text-ck-subtle">
                         {localized(item.detail, lang)}
                       </span>
                     </button>

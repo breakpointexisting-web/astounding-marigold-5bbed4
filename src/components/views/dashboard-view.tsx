@@ -15,6 +15,7 @@ import { ReservationStatusBadge } from "@/components/shared/badges";
 import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import {
   Amount,
   CountdownPill,
@@ -123,9 +124,9 @@ function SectionEyebrow({
    ------------------------------------------------------------
    Chaque ligne a la même structure : icône, texte, chevron à droite
    (toutes les lignes mènent quelque part). Mobile : l'icône est dans
-   un carré de 36 px teinté — paire danger (`bg-th-danger-soft` /
-   `text-th-danger`) pour les impayés et les retards, paire attention
-   (`bg-th-warning-soft` / `text-th-warning`) pour la maintenance.
+   un carré de 36 px teinté — paire danger (`bg-ck-danger-soft` /
+   `text-ck-danger`) pour les impayés et les retards, paire attention
+   (`bg-ck-warning-soft` / `text-ck-warning`) pour la maintenance.
    Desktop : le repère historique (point coloré ou clé orange) est
    conservé tel quel.
    ============================================================ */
@@ -136,7 +137,7 @@ function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; da
       <span
         className={cn(
           "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg lg:hidden",
-          danger ? "bg-th-danger-soft text-th-danger dark:bg-th-danger-soft dark:text-th-danger" : "bg-th-warning-soft text-th-warning dark:bg-th-warning-soft dark:text-th-warning",
+          danger ? "bg-ck-danger-soft text-ck-danger dark:bg-ck-danger-soft dark:text-ck-danger" : "bg-ck-warning-soft text-ck-warning dark:bg-ck-warning-soft dark:text-ck-warning",
         )}
         aria-hidden="true"
       >
@@ -156,9 +157,9 @@ function AttentionIcon({ name, danger = false, legacy }: { name: AppIconName; da
    séparées par un filet #E5E5E5. Vignette 48 px rounded-xl,
    véhicule + plaque (pastille), client, « Retour 19/10 à 15:33 »,
    et à droite une pastille de statut :
-     • en retard        → `--th-danger` (rouge)
-     • retour sous 48 h → `--th-warning` (orange)
-     • plus loin        → `--th-success` (vert)
+     • en retard        → `--ck-danger` (rouge)
+     • retour sous 48 h → `--ck-warning` (orange)
+     • plus loin        → `--ck-success` (vert)
    DESKTOP (≥ lg) — inchangé : carte imbriquée (fond blanc, filet
    1 px #E5E5E5, liseré 4 px à l'ouverture logique — en arabe (RTL)
    le liseré passe à droite, jamais de `border-l-*`), téléphone et
@@ -179,20 +180,14 @@ const RETURN_STATE_STYLE: Record<
 > = {
   // `rail` est conservé vide : l'état est porté par la pastille d'échéance
   // (couleur + icône + libellé), jamais par un liseré décoratif.
-  late: { rail: "", icon: "warning", iconColor: "var(--th-danger)" },
-  today: { rail: "", icon: "clock", iconColor: "var(--th-warning)" },
-  ok: { rail: "", icon: "success", iconColor: "var(--th-success)" },
+  late: { rail: "", icon: "warning", iconColor: "var(--ck-danger)" },
+  today: { rail: "", icon: "clock", iconColor: "var(--ck-warning)" },
+  ok: { rail: "", icon: "success", iconColor: "var(--ck-success)" },
 };
 
-/** Pastille de plaque — police principale (jamais mono), chiffres
-    tabulaires. La teinte est l'étape `bg-th-hover` (#F5F5F5), un cran
-    sous la carte blanche : les utilitaires froids `*-slate-*` sont
-    interdits par tests/color-system.test.ts. */
-// Plaque = donnée d'identification : encre secondaire sur surface creusée,
-// jamais un gris pâle. `--text-subtitle` (#475467) tient 7,6:1 sur blanc et
-// 6,9:1 sur la pastille #F1F3F5.
-const PLATE_CHIP_CLASS =
-  "inline-flex shrink-0 items-center whitespace-nowrap rounded-md border border-border bg-surface-subtle px-2 py-0.5 text-xs font-semibold tracking-wide tabular-nums text-text-subtitle dark:border-th-line dark:bg-th-raised dark:text-th-ink";
+/* Plaques : `PlateBadge` canonique (`cockpit/ck-primitives.tsx`, 3 cellules
+   numéro | lettre | préfecture, toujours LTR) — phase 4, étape 1.
+   L'ancienne pastille unique `PLATE_CHIP_CLASS` est supprimée. */
 
 function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental; onOpen?: () => void; isFirst?: boolean }) {
   const endMs = new Date(rental.endDate).getTime();
@@ -227,10 +222,10 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
         /* Mobile : ligne plate dans la carte — filet #E5E5E5 entre les
            lignes (pas sur la première). */
         "group relative flex items-center gap-3 py-3",
-        !isFirst && "max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line",
+        !isFirst && "max-lg:border-t max-lg:border-ck-line dark:max-lg:border-ck-line",
         /* Desktop (≥ lg) : carte imbriquée historique — filet 1 px #E5E5E5
            + liseré 4 px + ombre de contact. */
-        "lg:rounded-card lg:border lg:border-border lg:bg-surface-card lg:p-4 dark:lg:border-th-line dark:lg:bg-th-raised",
+        "lg:rounded-card lg:border lg:border-border lg:bg-surface-card lg:p-4 dark:lg:border-ck-line dark:lg:bg-ck-raised",
         style.rail
       )}
     >
@@ -256,7 +251,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
               <span className="min-w-0 truncate text-[15px] font-semibold leading-5 tracking-[-0.006em] text-text-title">
                 {rental.vehicle.brand} {rental.vehicle.model}
               </span>
-              <span className={cn(PLATE_CHIP_CLASS, "max-lg:hidden")}>{rental.vehicle.plate}</span>
+              <PlateBadge plate={rental.vehicle.plate} compact className="max-lg:hidden" />
             </div>
             <span className="shrink-0 lg:hidden">
               <CountdownPill state={countdownState}>{timeLabel}</CountdownPill>
@@ -265,7 +260,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
           {/* Ligne 2 — plaque (mobile) puis client ; le téléphone reste
               une information de bureau. */}
           <p className="mt-1 flex items-center gap-2 truncate text-[13px] font-medium leading-5 text-text-body">
-            <span className={cn(PLATE_CHIP_CLASS, "lg:hidden")}>{rental.vehicle.plate}</span>
+            <PlateBadge plate={rental.vehicle.plate} compact className="lg:hidden" />
             <span className="truncate">{clientName}</span>
             <span className="font-normal tabular-nums text-text-meta max-lg:hidden"> · {rental.client.phone}</span>
           </p>
@@ -355,7 +350,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
     return (
       <PageShell
         /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone
-           principale) ; le fond BLANC (#FFFFFF, `bg-th-app`) est peint par
+           principale) ; le fond BLANC (#FFFFFF, `bg-ck-bg`) est peint par
            main, identique derrière l'en-tête et le contenu. Desktop
            inchangé. */
         className="dashboard-view gap-4 max-lg:-mx-3 max-lg:px-4 lg:gap-3"
@@ -441,7 +436,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
   return (
     <PageShell
       /* Mobile : px-4 sur les côtés (le -mx-3 annule le p-3 de la zone
-         principale) ; le fond BLANC (#FFFFFF, `bg-th-app`) est peint par
+         principale) ; le fond BLANC (#FFFFFF, `bg-ck-bg`) est peint par
          main, identique derrière l'en-tête et le contenu. Desktop
          inchangé. */
       className="dashboard-view gap-4 max-lg:-mx-3 max-lg:px-4 lg:gap-3"
@@ -523,14 +518,14 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   {/* Maintenance — mobile : carré 36 px orange clair avec clé
                       à molette ; desktop : clé orange historique. Au survol
-                      desktop la ligne s'éclaire en ambre (`bg-th-warning-soft`) et le
+                      desktop la ligne s'éclaire en ambre (`bg-ck-warning-soft`) et le
                       chevron de renvoi apparaît (révélation conservée en ≥ lg,
                       toujours visible sur mobile). */}
                   <button
                     onClick={() => onNavigate?.("maintenance")}
-                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-th-warning-soft dark:hover:bg-th-warning-soft"
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-ck-warning-soft dark:hover:bg-ck-warning-soft"
                   >
-                    <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "var(--th-warning)" }} />} />
+                    <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "var(--ck-warning)" }} />} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
                         {overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard
@@ -630,8 +625,8 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           véhicule + plaque, client, « Retour 19/10 à 15:33 », pastille de
           statut à droite), séparée par un filet #E5E5E5 — plus de cartes
           imbriquées ni de liseré épais. Trois états de pastille : EN
-          RETARD (`--th-danger`), SOUS 48 H (`--th-warning`), À L'HEURE
-          (`--th-success`).
+          RETARD (`--ck-danger`), SOUS 48 H (`--ck-warning`), À L'HEURE
+          (`--ck-success`).
           Desktop : cartes imbriquées historiques, inchangées. Les retours
           sont triés par échéance : les retards arrivent en tête. */}
       <Card className="max-lg:gap-0">
@@ -656,7 +651,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <ReturnCard key={rental.id} rental={rental} onOpen={() => onNavigate?.("reservations")} isFirst={index === 0} />
               ))}
               {plannedReturns.length > 3 && (
-                <div className="max-lg:border-t max-lg:border-th-line dark:max-lg:border-th-line">
+                <div className="max-lg:border-t max-lg:border-ck-line dark:max-lg:border-ck-line">
                   <LinkAction
                     className="w-full justify-center"
                     onClick={() => onNavigate?.("reservations")}
@@ -924,7 +919,7 @@ function NewReservationsCard({
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 max-lg:flex-nowrap">
                       <span className="h-data-1 truncate">{r.vehicle.brand} {r.vehicle.model}</span>
-                      <span className={PLATE_CHIP_CLASS}>{r.vehicle.plate}</span>
+                      <PlateBadge plate={r.vehicle.plate} compact />
                       {/* Règle « 2 badges max » : statut principal + icônes. */}
                       <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                       {fresh && (
@@ -1052,7 +1047,7 @@ function MaintenanceHierarchyCard({
                           // (Les tailles sont écrites en utilitaires plutôt
                           //  qu'en .h-data-2 / .h-meta : ces classes figent la
                           //  couleur en #171717, qui bloquerait le survol.)
-                          className="flex w-full items-center gap-2.5 rounded-xl border border-th-line bg-th-surface px-2.5 py-2.5 text-start text-th-ink transition-colors duration-150 hover:border-brand-red hover:text-brand-red"
+                          className="flex w-full items-center gap-2.5 rounded-xl border border-ck-line bg-ck-surface px-2.5 py-2.5 text-start text-ck-ink transition-colors duration-150 hover:border-brand-red hover:text-brand-red"
                         >
                           <AppIcon name="maintenance" tone="neutral" size="sm" className="shrink-0" />
                           <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
