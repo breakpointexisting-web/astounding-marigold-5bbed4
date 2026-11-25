@@ -95,7 +95,7 @@ export function UserAvatar({
   return (
     <span
       className={cn(
-        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-th-ink font-bold uppercase text-th-surface",
+        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-ck-ink font-bold uppercase text-ck-surface",
         className,
       )}
       style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
@@ -122,7 +122,7 @@ export function UserAvatar({
 /* Déconnexion                                                         */
 /* ------------------------------------------------------------------ */
 
-async function postLogout(): Promise<void> {
+export async function postLogout(): Promise<void> {
   try {
     await fetch("/api/auth/logout", { method: "POST", credentials: "include" });
   } catch {
@@ -163,7 +163,7 @@ export function LogoutButton({
       disabled={busy}
       className={cn(
         // Bouton neutre de la barre latérale : surface blanche, filet, encre secondaire.
-        "w-full justify-start gap-2 border-transparent bg-transparent text-text-subtitle shadow-none hover:bg-surface-hover hover:text-text-title dark:text-th-muted dark:hover:bg-th-hover dark:hover:text-th-ink",
+        "w-full justify-start gap-2 border-transparent bg-transparent text-text-subtitle shadow-none hover:bg-surface-hover hover:text-text-title dark:text-ck-muted dark:hover:bg-ck-hover dark:hover:text-ck-ink",
         className,
       )}
     >

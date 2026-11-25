@@ -30,8 +30,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card } from "@/components/ui/card";
 import { AppIcon } from "@/components/shared/app-icon";
+import { StatusBadge } from "@/components/shared/badges";
+import { Skeleton } from "@/components/ui/skeleton";
 import { SignaturePad } from "@/components/shared/signature-pad";
 import { SinistreCroquis } from "@/components/views/sinistre-croquis";
 import { cn } from "@/lib/utils";
@@ -160,13 +161,13 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
         </DialogHeader>
 
         {/* Mention légale : le constat n'est pas un aveu de responsabilité. */}
-        <Card className="tone-warning flex items-start gap-3 p-3">
+        <div className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
           <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
-          <p className="text-sm">{MENTION_CONSTAT[lang]}</p>
-        </Card>
+          <p className="text-sm text-warning">{MENTION_CONSTAT[lang]}</p>
+        </div>
 
         {chargement ? (
-          <div className="h-64 animate-pulse rounded-xl bg-surface-card-hover" />
+          <div role="status" aria-label={tx("Chargement du constat", "جارٍ تحميل المحضر")}><Skeleton className="h-64 rounded-xl" /></div>
         ) : (
           <>
             {/* Avancement + état de signature */}
@@ -179,25 +180,22 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                 <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-surface-field">
                   <div
                     className={cn(
-                      "h-full rounded-full transition-all",
-                      bloquants.length === 0 ? "bg-success" : "bg-th-ink"
+                      "h-full rounded-full transition-[width] duration-200 motion-reduce:transition-none",
+                      bloquants.length === 0 ? "bg-success-solid" : "bg-ink"
                     )}
                     style={{ width: `${progression}%` }}
                   />
                 </div>
               </div>
               {signeLe && (
-                <span className="status-chip h-badge tone-success">
-                  <AppIcon name="check-all" size="sm" className="me-1" />
-                  {tx("Signé par les deux conducteurs", "موقع من طرف السائقين")}
-                </span>
+                <StatusBadge tone="success" icon="check-all" label={tx("Signé par les deux conducteurs", "موقع من طرف السائقين")} />
               )}
             </div>
 
             <Tabs value={onglet} onValueChange={setOnglet}>
-              <TabsList className="flex w-full flex-wrap">
+              <TabsList className="flex h-auto min-h-11 w-full flex-wrap">
                 {onglets.map((o) => (
-                  <TabsTrigger key={o.id} value={o.id} className="flex-1">
+                  <TabsTrigger key={o.id} value={o.id} className="h-11 min-h-11 flex-1">
                     <AppIcon name={o.icone} size="sm" className="me-1.5" />
                     {o.label}
                   </TabsTrigger>
@@ -286,6 +284,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                       <div key={i} className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
                         <Input
                           placeholder={tx("Nom", "الاسم")}
+                          aria-label={tx(`Nom du témoin ${i + 1}`, `اسم الشاهد ${i + 1}`)}
                           value={t.nom}
                           onChange={(e) =>
                             setDonnees((d) => {
@@ -297,6 +296,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                         />
                         <Input
                           placeholder={tx("Téléphone", "الهاتف")}
+                          aria-label={tx(`Téléphone du témoin ${i + 1}`, `هاتف الشاهد ${i + 1}`)}
                           value={t.telephone}
                           onChange={(e) =>
                             setDonnees((d) => {
@@ -310,6 +310,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                           type="button"
                           variant="ghost"
                           size="sm"
+                          aria-label={tx(`Retirer le témoin ${i + 1}`, `إزالة الشاهد ${i + 1}`)}
                           onClick={() =>
                             setDonnees((d) => ({
                               ...d,
@@ -363,7 +364,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                 </p>
 
                 <div className="overflow-hidden rounded-xl">
-                  <div className="grid grid-cols-[48px_1fr_48px] items-center bg-th-ink px-2 py-2 text-xs font-bold text-white dark:bg-th-hover">
+                  <div className="grid grid-cols-[48px_1fr_48px] items-center bg-ink px-2 py-2 text-xs font-bold text-ck-on-ink dark:bg-surface-card-hover">
                     <span className="text-center">A</span>
                     <span className="text-center">{tx("Circonstances", "الظروف")}</span>
                     <span className="text-center">B</span>
@@ -379,27 +380,27 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                           i % 2 === 1 && "bg-surface-hover"
                         )}
                       >
-                        <CaseCoche coche={a} onClick={() => basculerCirconstance("A", c.id)} />
+                        <CaseCoche coche={a} label={`${tx("Véhicule A", "المركبة A")} — ${c.label[lang]}`} onClick={() => basculerCirconstance("A", c.id)} />
                         <div className="min-w-0 px-1">
-                          <p className="text-xs font-medium leading-snug">
-                            <span className="text-th-ink">{c.numero}.</span> {c.label[lang]}
+                          <p className="text-xs font-medium leading-snug text-ink">
+                            <span className="text-ink">{c.numero}.</span> {c.label[lang]}
                           </p>
                           <p className="h-ref leading-snug" dir={ar ? "ltr" : "rtl"}>
                             {ar ? c.label.fr : c.label.ar}
                           </p>
                         </div>
-                        <CaseCoche coche={b} onClick={() => basculerCirconstance("B", c.id)} />
+                        <CaseCoche coche={b} label={`${tx("Véhicule B", "المركبة B")} — ${c.label[lang]}`} onClick={() => basculerCirconstance("B", c.id)} />
                       </div>
                     );
                   })}
                   <div className="grid grid-cols-[48px_1fr_48px] items-center rounded-lg bg-surface-card-hover px-2 py-2 text-sm font-bold">
-                    <span className="text-center tabular-nums text-th-ink">
+                    <span className="text-center tabular-nums text-ink">
                       {nombreCasesCochees(donnees.A)}
                     </span>
                     <span className="text-center text-xs">
                       {tx("Nombre de cases marquées", "عدد الخانات المؤشر عليها")}
                     </span>
-                    <span className="text-center tabular-nums text-th-ink">
+                    <span className="text-center tabular-nums text-ink">
                       {nombreCasesCochees(donnees.B)}
                     </span>
                   </div>
@@ -410,9 +411,9 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                   const sensibles = casesSensibles(donnees[cote]);
                   if (sensibles.length === 0) return null;
                   return (
-                    <Card key={cote} className="tone-warning flex items-start gap-3 p-3">
+                    <div key={cote} className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
                       <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
-                      <p className="text-sm">
+                      <p className="text-sm text-warning">
                         <strong>
                           {tx("Véhicule", "المركبة")} {cote}
                         </strong>{" "}
@@ -422,7 +423,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                           `الخانات ${sensibles.map((s) => s.numero).join("، ")} غالباً ما ترتب المسؤولية في سلالم شركات التأمين. يجب التحقق قبل التوقيع: التوزيع تحدده شركة التأمين، وليس هذا التطبيق.`
                         )}
                       </p>
-                    </Card>
+                    </div>
                   );
                 })}
               </TabsContent>
@@ -472,7 +473,7 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
 
             {/* ---------------------------- Anomalies ---------------------------- */}
             {problemes.length > 0 && (
-              <Card className={cn("p-3", bloquants.length > 0 ? "tone-danger" : "tone-warning")}>
+              <div className={cn("flex flex-col gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none", bloquants.length > 0 ? "tone-danger" : "tone-warning")}>
                 <p className="h-eyebrow mb-1.5">
                   {bloquants.length > 0
                     ? tx("À compléter avant transmission", "يجب إكماله قبل الإرسال")
@@ -491,14 +492,14 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                     </li>
                   )}
                 </ul>
-              </Card>
+              </div>
             )}
 
             {erreur && (
-              <Card className="tone-danger flex items-start gap-3 p-3">
+              <div className="tone-danger flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
                 <AppIcon name="warning" size="sm" className="mt-0.5" />
-                <p className="text-sm">{erreur}</p>
-              </Card>
+                <p className="text-sm text-danger">{erreur}</p>
+              </div>
             )}
 
             {/* ----------------------------- Actions ----------------------------- */}
@@ -511,16 +512,23 @@ export function SinistreConstatDialog({ claim, lang, open, onClose, onSaved }: P
                 />
                 {tx("Enregistrer", "حفظ")}
               </Button>
-              <Button asChild variant="outline" disabled={!signeLe && bloquants.length > 0}>
-                <a
-                  href={`/api/sinistres/${claim.id}/constat/pdf?lang=fr&download=1`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
+              {!signeLe && bloquants.length > 0 ? (
+                <Button variant="outline" disabled>
                   <AppIcon name="download" size="sm" className="me-1.5" />
                   PDF français
-                </a>
-              </Button>
+                </Button>
+              ) : (
+                <Button asChild variant="outline">
+                  <a
+                    href={`/api/sinistres/${claim.id}/constat/pdf?lang=fr&download=1`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <AppIcon name="download" size="sm" className="me-1.5" />
+                    PDF français
+                  </a>
+                </Button>
+              )}
               <Button asChild variant="outline">
                 <a
                   href={`/api/sinistres/${claim.id}/constat/pdf?lang=ar&download=1`}
@@ -612,7 +620,7 @@ function PartieFormulaire({
           <Champ label={tx("Agence / bureau", "الوكالة / المكتب")}>
             <Input value={partie.assuranceAgence} onChange={set("assuranceAgence")} />
           </Champ>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Champ label={tx("Attestation du", "الشهادة من")}>
               <Input
                 type="date"
@@ -648,7 +656,7 @@ function PartieFormulaire({
           <Champ label={tx("Permis n°", "رخصة السياقة رقم")}>
             <Input value={partie.conducteurPermisNumero} onChange={set("conducteurPermisNumero")} dir="ltr" />
           </Champ>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Champ label={tx("Catégorie", "الصنف")}>
               <Input
                 value={partie.conducteurPermisCategorie}
@@ -703,10 +711,10 @@ function Bloc({
   return (
     <div className="rounded-xl p-3 bg-surface-card">
       <div className="mb-2.5 flex items-center gap-2">
-        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-th-ink text-xs font-bold text-th-surface">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-ink text-xs font-bold text-ck-on-ink">
           {numero}
         </span>
-        <h4 className="h-eyebrow text-th-ink">{titre}</h4>
+        <h3 className="h-eyebrow text-ink">{titre}</h3>
       </div>
       {children}
     </div>
@@ -736,50 +744,56 @@ function Bascule({
   return (
     <button
       type="button"
+      aria-pressed={valeur}
       onClick={() => onChange(!valeur)}
       className={cn(
-        "flex items-center gap-3 rounded-xl p-3 text-start transition-colors bg-surface-card",
-        valeur ? "bg-th-hover" : "hover:bg-surface-card-hover"
+        "flex min-h-11 items-center gap-3 rounded-xl p-3 text-start transition-colors focus-visible:ring-2 focus-visible:ring-brand-text focus-visible:outline-none",
+        valeur ? "bg-surface-card-hover" : "bg-surface-card hover:bg-surface-card-hover"
       )}
     >
       <span
         className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-xs font-bold",
-          valeur ? "bg-th-ink text-th-surface" : "bg-surface-field text-muted-foreground"
+          valeur ? "bg-ink text-ck-on-ink" : "bg-surface-field text-muted-foreground"
         )}
       >
         {numero}
       </span>
       <span className="flex-1 text-sm font-medium">{label}</span>
-      <CaseCoche coche={valeur} onClick={() => onChange(!valeur)} />
+      <CaseCoche coche={valeur} decoratif />
     </button>
   );
 }
 
-function CaseCoche({ coche, onClick }: { coche: boolean; onClick: () => void }) {
+function CaseCoche({ coche, onClick, label, decoratif }: { coche: boolean; onClick?: () => void; label?: string; decoratif?: boolean }) {
+  // Décorative (dans Bascule) : le bouton parent est le seul contrôle
+  // focusable ; la case n'est qu'un indicateur visuel.
+  if (decoratif) {
+    return (
+      <span aria-hidden="true" className={cn("mx-auto flex h-6 w-6 shrink-0 items-center justify-center rounded-md transition-colors", coche ? "bg-success-solid text-on-success" : "border border-line bg-surface-card")}>
+        {coche && <AppIcon name="check" size="sm" />}
+      </span>
+    );
+  }
   return (
-    <span
+    <button
+      type="button"
       role="checkbox"
       aria-checked={coche}
-      tabIndex={0}
+      aria-label={label}
       onClick={(e) => {
         e.stopPropagation();
-        onClick();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === " " || e.key === "Enter") {
-          e.preventDefault();
-          e.stopPropagation();
-          onClick();
-        }
+        onClick?.();
       }}
       className={cn(
-        "mx-auto flex h-6 w-6 cursor-pointer items-center justify-center rounded-md transition-colors",
-        coche ? "bg-success text-white" : "bg-th-surface"
+        "mx-auto flex min-h-11 min-w-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-brand-text focus-visible:outline-none",
+        coche ? "bg-success-solid text-on-success" : "border border-line bg-surface-card"
       )}
     >
-      {coche && <AppIcon name="check" size="sm" />}
-    </span>
+      <span className="flex h-6 w-6 items-center justify-center">
+        {coche && <AppIcon name="check" size="sm" />}
+      </span>
+    </button>
   );
 }
 

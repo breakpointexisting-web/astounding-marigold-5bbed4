@@ -23,6 +23,7 @@ import { toast } from "@/lib/sonner-util";
 import { useI18n } from "@/lib/i18n";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface DocumentSettings {
   documentRetentionDays: number | null;
@@ -97,8 +98,8 @@ export function TasrihDocumentsSettings() {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-base">
-          <AppIcon name="document-locked" tone="info" size="sm" />
+        <CardTitle className="flex items-center gap-2 text-sm">
+          <AppIcon name="document-locked" tone="success" size="sm" />
           {ar ? "الوثائق — التخزين الآمن" : "Documents — stockage sécurisé"}
         </CardTitle>
         <CardDescription>
@@ -109,10 +110,9 @@ export function TasrihDocumentsSettings() {
       </CardHeader>
       <CardContent className="space-y-4">
         {loading ? (
-          <p className="flex items-center gap-2 text-sm text-muted-foreground">
-            <AppIcon name="loading" size="sm" className="animate-spin" />
-            {ar ? "جاري التحميل…" : "Chargement…"}
-          </p>
+          <div role="status" aria-busy="true" aria-label={ar ? "جارٍ تحميل الإعدادات" : "Chargement des paramètres"}>
+            <Skeleton className="h-24" />
+          </div>
         ) : (
           <>
             <div className="grid gap-4 sm:grid-cols-3">

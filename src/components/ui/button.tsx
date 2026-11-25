@@ -16,10 +16,11 @@ const buttonVariants = cva(
         // ACTION PRINCIPALE — variante unique (phase 3 : `default` et
         // `cta`, qui triplaient le même aplat, sont supprimés — tous les
         // sites d'appel utilisent désormais `brand`). Aplat `brand-solid`
-        // (thème clair ET sombre, blanc 8,97:1 / 6,30:1) ; `text-white`
-        // est conservé : aucun utilitaire `text-on-brand` n'est exposé.
+        // (thème clair ET sombre, blanc 8,97:1 / 6,30:1) ; le texte
+        // utilise `text-on-brand` (phase 4, étape 1), alias de
+        // `--ck-on-brand`, au lieu de `text-white` nu.
         brand:
-          "bg-brand-solid text-white shadow-hairline hover:bg-brand-solid-hover active:bg-brand-solid-active",
+          "bg-brand-solid text-on-brand shadow-hairline hover:bg-brand-solid-hover active:bg-brand-solid-active",
         // Action neutre forte — graphite (états des lieux, signatures).
         ink:
           "bg-ink text-white hover:bg-ink-muted active:bg-ink dark:bg-ink dark:text-surface-canvas dark:hover:bg-[color-mix(in_srgb,var(--ink)_88%,#000)]",
@@ -32,10 +33,16 @@ const buttonVariants = cva(
         "destructive-outline":
           "border border-danger-border bg-danger-soft text-danger hover:bg-danger-soft/70",
         // ACTION SECONDAIRE — surface blanche, filet fort, encre pleine.
+        // Phase 4, étape 13 — `dark:text-ink` retiré (piège 5) : `text-ink`
+        // résout déjà vers la valeur sombre (`--ink` adapte clair/sombre),
+        // et le `dark:` survivait à tailwind-merge face à une couleur de
+        // texte explicite passée en className (ex. `text-success` sur
+        // « Marquer payée ») puis gagnait à la cascade. Sans lui, la
+        // couleur explicite l'emporte ; le défaut reste l'encre.
         outline:
-          "border border-line-strong bg-surface-card text-ink shadow-hairline hover:bg-surface-card-hover hover:border-line-strong active:bg-surface-hover dark:border-line-strong dark:bg-surface-raised dark:text-ink dark:hover:bg-surface-hover",
+          "border border-line-strong bg-surface-card text-ink shadow-hairline hover:bg-surface-card-hover hover:border-line-strong active:bg-surface-hover dark:border-line-strong dark:bg-surface-raised dark:hover:bg-surface-hover",
         secondary:
-          "border border-line bg-surface-secondary text-ink hover:bg-surface-hover active:bg-surface-subtle dark:border-transparent dark:bg-surface-raised dark:text-ink dark:hover:bg-surface-hover",
+          "border border-line bg-surface-secondary text-ink hover:bg-surface-hover active:bg-surface-subtle dark:border-transparent dark:bg-surface-raised dark:hover:bg-surface-hover",
         // Action tertiaire — texte seulement.
         ghost:
           "text-text-subtitle hover:bg-surface-hover hover:text-text-title dark:text-muted-foreground dark:hover:bg-surface-hover dark:hover:text-ink",

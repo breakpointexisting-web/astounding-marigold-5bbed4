@@ -7,6 +7,9 @@ import { cn } from "@/lib/utils";
 import { formatMAD, formatDate } from "@/lib/format";
 import { RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
 
 import { AppIcon } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
@@ -35,18 +38,22 @@ import {
    RESERVATION_STATUS reste la source de vérité pour les libellés ; la palette
    ci-dessous ne concerne QUE les barres de la frise et suit le mapping
    unique : Confirmée = violet, En cours = bleu, Terminée = vert,
-   En attente = neutre, No-show / En retard = rouge danger,
+   En attente = ambre (warning), No-show / En retard = rouge danger,
    Immobilisé = ardoise plein (jamais hachuré, jamais bordeaux).
+   Chaque entrée porte fond + texte (jamais `text-white` nu sur un aplat) :
+   le 1er token reste le fond (utilisé par les pastilles mobiles).
    ------------------------------------------------------------------ */
 export const BAR_TONES: Record<string, string> = {
-  confirmed: "bg-ck-reserved-solid hover:bg-ck-reserved-solid",
-  active: "bg-ck-info-solid hover:bg-ck-info-solid",
-  completed: "bg-ck-success-solid hover:bg-ck-success-solid",
-  // Gris NEUTRES (#a3a3a3 / #737373) : lisibles sur le blanc comme sur le
-  // graphite sombre, sans dominante bleutée — plus de valeur en dur.
-  pending: "bg-text-disabled hover:bg-text-muted",
-  no_show: "bg-ck-danger-solid hover:bg-ck-danger-solid",
-  overdue: "bg-ck-danger-solid hover:bg-ck-danger-solid",
+  confirmed: "bg-reserved-solid text-on-reserved hover:bg-reserved-solid",
+  active: "bg-info-solid text-on-info hover:bg-info-solid",
+  completed: "bg-success-solid text-on-success hover:bg-success-solid",
+  // En attente = ambre (mapping unique pending → warning, phase 2 § 6) :
+  // encre sur warning-solid 8,96:1 (C0-1 : blanc sur gris 2,58:1) +
+  // filet warning-600 (exception phase 2 § 6 : tout aplat warning-solid
+  // sur fond clair porte un filet 1 px).
+  pending: "bg-warning-solid text-on-warning border border-warning hover:bg-warning-solid",
+  no_show: "bg-danger-solid text-on-danger hover:bg-danger-solid",
+  overdue: "bg-danger-solid text-on-danger hover:bg-danger-solid",
 };
 
 type RangeMode = "week" | "14d" | "month";
@@ -100,18 +107,19 @@ function Segmented<T extends string>({
     <div
       role="group"
       aria-label={ariaLabel}
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-th-line/60 bg-th-hover p-0.5"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-lg border border-line/60 bg-surface-hover p-0.5"
     >
       {options.map((o) => (
         <button
           key={o.value}
           type="button"
           onClick={() => onChange(o.value)}
+          aria-pressed={value === o.value}
           className={cn(
-            "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+            "flex min-h-10 items-center rounded-md px-3 text-ck-meta font-medium transition-colors",
             value === o.value
-              ? "bg-th-surface text-th-ink shadow-sm dark:shadow-none"
-              : "text-th-muted hover:text-th-ink"
+              ? "bg-surface-card text-ink shadow-sm dark:shadow-none"
+              : "text-ck-muted hover:text-ink"
           )}
         >
           {o.label}
@@ -302,11 +310,11 @@ export function CalendarView() {
   // Position verticale d'une barre selon densité + couloir.
   const barGeom = (lane: number, multi: boolean) => {
     if (!compact) {
-      if (!multi) return "top-1/2 h-[28px] -translate-y-1/2";
-      return lane === 0 ? "top-[6px] h-[24px]" : "top-[34px] h-[24px]";
+      if (!multi) return "top-1/2 h-7 -translate-y-1/2";
+      return lane === 0 ? "top-1.5 h-6" : "top-8.5 h-6";
     }
-    if (!multi) return "top-1/2 h-[20px] -translate-y-1/2";
-    return lane === 0 ? "top-[3px] h-[18px]" : "top-[27px] h-[18px]";
+    if (!multi) return "top-1/2 h-5 -translate-y-1/2";
+    return lane === 0 ? "top-0.75 h-4.5" : "top-6.75 h-4.5";
   };
 
   /* --- Glissement horizontal en bord de piste (mobile) = semaine préc./suiv. --- */
@@ -341,24 +349,21 @@ export function CalendarView() {
   /* Corps du panneau « détails du jour », partagé entre la carte desktop
      et le tiroir mobile (mêmes données, mêmes handlers). */
   const detailBody = !selectedDay ? (
-    <div className="flex flex-col items-center justify-center py-8 text-center">
-      <AppIcon name="calendar" tone="neutral" size="xl" className="mb-2" />
-      <p className="text-xs text-muted-foreground">Cliquez sur un jour pour voir les détails</p>
-    </div>
+    <EmptyState icon="calendar" title="Cliquez sur un jour pour voir les détails" compact />
   ) : selectedDayEvents.length === 0 && selectedDayBlocks.length === 0 ? (
-    <div className="flex flex-col items-center justify-center py-8 text-center">
-      <AppIcon name="success" tone="success" size="xl" className="mb-2" />
-      <p className="text-xs text-muted-foreground">{tx("Aucune réservation ni immobilisation ce jour", "لا حجوزات ولا توقف للمركبات هذا اليوم")}</p>
-    </div>
+    <EmptyState icon="success" title={tx("Aucune réservation ni immobilisation ce jour", "لا حجوزات ولا توقف للمركبات هذا اليوم")} compact />
   ) : (
     <div className="space-y-2">
       {selectedDayBlocks.map((block) => (
-        <div key={`block-${block.id}`} className="rounded-lg bg-destructive/5 p-3">
+        <div key={`block-${block.id}`} className="rounded-lg bg-danger-soft p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="h-data-1">{block.vehicle.brand} {block.vehicle.model}</p>
             <span className="status-chip h-badge tone-danger">{tx("Immobilisé", "متوقفة")}</span>
           </div>
-          <p className="h-ref mt-1" dir="ltr">{block.vehicle.plate} · {block.reference}</p>
+          <p className="mt-1 flex items-center gap-1.5">
+            <PlateBadge plate={block.vehicle.plate} compact />
+            <span className="h-ref">{block.reference}</span>
+          </p>
           <p className="h-meta mt-1 tabular-nums">
             {formatDate(block.startDate)} → {block.openEnded ? tx("durée indéterminée", "مدة غير محددة") : formatDate(block.endDate)}
           </p>
@@ -397,17 +402,17 @@ export function CalendarView() {
   );
 
   const legendItems = [
-    { label: tx("Confirmée", "مؤكدة"), dot: "bg-ck-reserved-solid" },
-    { label: tx("En cours", "جارية"), dot: "bg-ck-info-solid" },
-    { label: tx("En retard", "متأخرة"), dot: "bg-ck-danger-solid" },
-    { label: tx("Terminée", "منتهية"), dot: "bg-ck-success-solid" },
-    { label: tx("En attente", "قيد الانتظار"), dot: "bg-text-disabled" },
-    { label: tx("Immobilisé", "متوقفة"), dot: "bg-ck-slate-solid" },
+    { label: tx("Confirmée", "مؤكدة"), dot: "bg-reserved-solid" },
+    { label: tx("En cours", "جارية"), dot: "bg-info-solid" },
+    { label: tx("En retard", "متأخرة"), dot: "bg-danger-solid" },
+    { label: tx("Terminée", "منتهية"), dot: "bg-success-solid" },
+    { label: tx("En attente", "قيد الانتظار"), dot: "bg-warning-solid" },
+    { label: tx("Immobilisé", "متوقفة"), dot: "bg-slate-solid" },
   ];
 
   const headerTitle = tx("Calendrier", "التقويم");
   const headerSubtitle = tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات");
-  const headerActions = <Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-th-line bg-th-surface/70 px-5 font-semibold text-th-ink hover:bg-th-hover">{tx("Aujourd'hui", "اليوم")}</Button>;
+  const headerActions = <Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-line bg-surface-card/70 px-5 font-semibold text-ink hover:bg-surface-hover">{tx("Aujourd'hui", "اليوم")}</Button>;
 
   return (
     <PageShell
@@ -473,9 +478,9 @@ export function CalendarView() {
           jour ne réservent plus 25 % de l'écran : ils s'ouvrent dans un
           panneau latéral coulissant. */}
       <div className="hidden lg:block lg:mx-auto lg:w-full lg:max-w-5xl">
-          <div className="overflow-hidden rounded-xl border border-th-line/60 bg-th-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none">
+          <div className="overflow-hidden rounded-xl border border-line/60 bg-surface-card shadow-hairline dark:shadow-none">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
-            <div className="flex flex-col gap-2 border-b border-th-line/60 p-3 sm:p-4">
+            <div className="flex flex-col gap-2 border-b border-line/60 p-3 sm:p-4">
               <div className="flex items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:justify-start">
                   <Button variant="outline" size="sm" onClick={goPrev} aria-label={prevLabel}>
@@ -542,15 +547,15 @@ export function CalendarView() {
                 ref={scrollerRef}
                 onTouchStart={onTouchStart}
                 onTouchEnd={onTouchEnd}
-                className={cn("overflow-x-auto scrollbar-thin transition-opacity", loading && "opacity-60")}
+                className={cn("overflow-x-auto scrollbar-thin transition-opacity")}
               >
                 {/* Semaine mobile : la piste se cale sur 7 colonnes tapables ;
                     sinon gabarit 900 / 1100 px avec défilement horizontal. */}
-                <div className={cn("min-w-[900px] md:min-w-[1100px]", isMobile && mode === "week" && "min-w-0")}>
+                <div className={cn("min-w-225 md:min-w-275", isMobile && mode === "week" && "min-w-0")}>
                   {/* En-tête des jours */}
-                  <div className="sticky top-0 z-30 flex border-b border-th-line/60 bg-th-surface">
-                    <div className="sticky left-0 z-20 flex h-12 w-[140px] shrink-0 items-center border-r border-th-line/60 bg-th-surface px-3 md:w-[220px]">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-th-muted">
+                  <div className="sticky top-0 z-30 flex border-b border-line/60 bg-surface-card">
+                    <div className="sticky start-0 z-20 flex h-12 w-35 shrink-0 items-center border-e border-line/60 bg-surface-card px-3 md:w-55">
+                      <span className="text-ck-micro font-semibold uppercase text-ck-muted">
                         {tx("Véhicule", "المركبة")}
                       </span>
                     </div>
@@ -561,14 +566,14 @@ export function CalendarView() {
                           <div
                             key={d}
                             className={cn(
-                              "flex h-12 min-w-[48px] flex-1 flex-col items-center justify-center border-l border-th-line md:min-w-[56px]",
-                              t && "border-l-2 border-l-th-ink bg-th-hover"
+                              "flex h-12 min-w-12 flex-1 flex-col items-center justify-center border-s border-line md:min-w-14",
+                              t && "border-s-2 border-s-ink bg-surface-hover"
                             )}
                           >
-                            <span className={cn("text-[11px] font-semibold uppercase tracking-wider", t ? "text-th-ink" : "text-th-muted")}>
+                            <span className={cn("text-ck-micro font-semibold uppercase", t ? "text-ink" : "text-ck-muted")}>
                               {weekdayFmt.format(new Date(year, month, d))}
                             </span>
-                            <span className={cn("text-sm font-semibold tabular-nums", t ? "text-th-ink" : "text-th-ink")}>
+                            <span className={cn("text-sm font-semibold tabular-nums", t ? "text-ink" : "text-ink")}>
                               {d}
                             </span>
                           </div>
@@ -577,21 +582,36 @@ export function CalendarView() {
                     </div>
                   </div>
 
-                  {/* Lignes véhicules */}
+                  {/* Lignes véhicules — squelette fidèle pendant le chargement (C1-6) */}
+                  {loading && (
+                    <div aria-hidden="true">
+                      {Array.from({ length: 5 }).map((_, i) => (
+                        <div key={i} className={cn("flex border-b border-line", compact ? "h-12" : "h-16")}>
+                          <div className="flex w-35 shrink-0 flex-col justify-center gap-1.5 border-e border-line/60 bg-surface-card px-3 md:w-55">
+                            <Skeleton className="h-3.5 w-24 rounded-md" />
+                            <Skeleton className="h-3 w-16 rounded-md" />
+                          </div>
+                          <div className="flex flex-1 items-center px-4">
+                            <Skeleton className="h-7 w-1/3 rounded-full" />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                   {rows.map((row) => {
                     const segs = buildSegs(row);
                     const multi = segs.some((s) => s.lane > 0);
                     const busy = new Set<number>();
                     for (const s of segs) for (let i = s.first; i <= s.last; i++) busy.add(windowDays[i]);
                     return (
-                      <div key={row.plate} className={cn("flex border-b border-th-line", compact ? "h-[48px]" : "h-[64px]")}>
+                      <div key={row.plate} className={cn("flex border-b border-line", compact ? "h-12" : "h-16")}>
                         {/* Colonne véhicule collante */}
-                        <div className="sticky left-0 z-20 flex w-[140px] shrink-0 flex-col justify-center border-r border-th-line/60 bg-th-surface px-3 md:w-[220px]">
-                          <p className="truncate text-sm font-medium text-th-ink">
+                        <div className="sticky start-0 z-20 flex w-35 shrink-0 flex-col justify-center border-e border-line/60 bg-surface-card px-3 md:w-55">
+                          <p className="truncate text-sm font-medium text-ink">
                             {row.brand} {row.model}
                           </p>
                           {!compact && (
-                            <p className="truncate text-[11px] text-th-muted" dir="ltr">{row.plate}</p>
+                            <PlateBadge plate={row.plate} compact className="mt-0.5 self-start" />
                           )}
                         </div>
                         {/* Piste des jours + barres */}
@@ -604,15 +624,16 @@ export function CalendarView() {
                                 type="button"
                                 key={d}
                                 onClick={() => setSelectedDay(selectedDay === d ? null : d)}
+                                aria-pressed={selectedDay === d}
                                 title={free ? tx("Libre", "متاح") : undefined}
                                 className={cn(
-                                  "group relative min-w-[48px] flex-1 border-l border-th-line bg-th-surface transition-colors hover:bg-th-hover md:min-w-[56px]",
-                                  t && "border-l-2 border-l-th-ink bg-th-hover",
-                                  selectedDay === d && "bg-th-hover"
+                                  "group relative min-w-12 flex-1 border-s border-line bg-surface-card transition-colors hover:bg-surface-hover md:min-w-14",
+                                  t && "border-s-2 border-s-ink bg-surface-hover",
+                                  selectedDay === d && "bg-surface-hover"
                                 )}
                               >
                                 {free && (
-                                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-[10px] text-th-faint opacity-0 transition-opacity group-hover:opacity-100">
+                                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-ck-meta text-ck-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
                                     {tx("Libre", "متاح")}
                                   </span>
                                 )}
@@ -633,13 +654,12 @@ export function CalendarView() {
                                     onClick={() => setSelectedDay(windowDays[s.first])}
                                     title={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.plate} · ${b.reference}`}
                                     className={cn(
-                                      "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full bg-ck-slate-solid px-2 text-xs font-medium text-white shadow-sm dark:shadow-none hover:bg-ck-slate-solid",
+                                      "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full bg-slate-solid px-2 text-xs font-medium text-on-slate shadow-sm dark:shadow-none hover:bg-slate-solid",
                                       barGeom(s.lane, multi)
                                     )}
-                                    style={{ left, width }}
+                                    style={{ insetInlineStart: left, width }}
                                   >
-                                    <span aria-hidden>⛔</span>
-                                    <span className="hidden min-w-0 truncate md:inline">{b.vehicle.plate}</span>
+                                    <span className="hidden min-w-0 truncate md:inline" dir="ltr">{b.vehicle.plate}</span>
                                   </button>
                                 );
                               }
@@ -652,11 +672,11 @@ export function CalendarView() {
                                   onClick={() => setSelectedDay(windowDays[s.first])}
                                   title={`${e.client.name} · ${e.reference} · ${formatDate(e.startDate)} → ${formatDate(e.endDate)}`}
                                   className={cn(
-                                    "pointer-events-auto absolute flex items-center overflow-hidden rounded-full px-2 text-xs font-medium text-white shadow-sm dark:shadow-none",
+                                    "pointer-events-auto absolute flex items-center overflow-hidden rounded-full px-2 text-xs font-medium shadow-sm dark:shadow-none",
                                     barTone(e),
                                     barGeom(s.lane, multi)
                                   )}
-                                  style={{ left, width }}
+                                  style={{ insetInlineStart: left, width }}
                                 >
                                   {/* Desktop : nom du client, initiales si barre courte */}
                                   <span className="hidden min-w-0 truncate md:block">
@@ -664,7 +684,7 @@ export function CalendarView() {
                                   </span>
                                   {/* Mobile : pastille + 2 lettres */}
                                   <span className="flex items-center gap-1 md:hidden">
-                                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-th-surface/80" />
+                                    <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-white/80" />
                                     {initialsOf(e.client.name)}
                                   </span>
                                 </button>
@@ -677,35 +697,29 @@ export function CalendarView() {
                   })}
 
                   {rows.length === 0 && !loading && (
-                    <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-                      <AppIcon name="calendar" tone="neutral" size="xl" />
-                      <p className="text-xs text-muted-foreground">
-                        {tx("Aucune réservation ni immobilisation sur cette période", "لا حجوزات ولا توقف للمركبات في هذه الفترة")}
-                      </p>
-                    </div>
+                    <EmptyState
+                      icon="calendar"
+                      title={tx("Aucune réservation ni immobilisation sur cette période", "لا حجوزات ولا توقف للمركبات في هذه الفترة")}
+                      className="m-3"
+                    />
                   )}
                 </div>
               </div>
-              {/* Indicateur de défilement horizontal (mobile) */}
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-th-surface to-transparent md:hidden" />
             </div>
 
             {/* Légende */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-th-line px-3 py-2 sm:px-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line px-3 py-2 sm:px-4">
               <span className="h-eyebrow">{tx("Légende", "مفتاح")} :</span>
               {legendItems.map((item) => (
-                <span key={item.label} className="flex items-center gap-1.5 text-[11px] font-medium text-th-ink">
+                <span key={item.label} className="flex items-center gap-1.5 text-ck-meta font-medium text-ink">
                   <span className={cn("h-2.5 w-2.5 rounded-full", item.dot)} />
                   {item.label}
                 </span>
               ))}
-              <span className="ml-auto hidden text-[10px] text-th-muted md:block">
+              <span className="ms-auto hidden text-ck-meta text-ck-muted md:block">
                 {tx("Glissez horizontalement pour voir plus de jours", "اسحب أفقياً لعرض المزيد من الأيام")}
               </span>
             </div>
-            <p className="flex items-center justify-center gap-1 border-t border-th-line py-1.5 text-[10px] text-th-muted md:hidden">
-              {tx("Faites glisser pour parcourir les jours", "اسحب لعرض الأيام")} →
-            </p>
           </div>
       </div>
 
@@ -713,8 +727,8 @@ export function CalendarView() {
           Masqué par défaut : aucune place réservée dans la mise en page.
           Il s'ouvre au clic sur un jour, avec voile et bouton de fermeture. */}
       <Sheet open={!isMobile && selectedDay !== null} onOpenChange={(o) => { if (!o) setSelectedDay(null); }}>
-        <SheetContent side="right" className="w-[340px] gap-0 overflow-y-auto p-0 sm:max-w-[340px]">
-          <SheetHeader className="border-b border-th-line p-4 pe-12 text-start">
+        <SheetContent side="right" className="w-85 gap-0 overflow-y-auto p-0 sm:max-w-85">
+          <SheetHeader className="border-b border-line p-4 pe-12 text-start">
             <SheetTitle className="text-sm">
               {selectedDay ? formatDate(new Date(year, month, selectedDay)) : tx("Sélectionnez un jour", "اختر يوماً")}
             </SheetTitle>

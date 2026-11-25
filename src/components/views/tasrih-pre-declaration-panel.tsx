@@ -45,10 +45,12 @@ import { toast } from "@/lib/sonner-util";
 import { useI18n } from "@/lib/i18n";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
 import { AppIcon } from "@/components/shared/app-icon";
+import { StatusBadge } from "@/components/shared/badges";
+import { Skeleton } from "@/components/ui/skeleton";
+import type { StatusTone } from "@/components/shared/icon-tile";
 import {
   PERIOD_UPDATE_NOTICE,
   PERIOD_UPDATE_NOTICE_AR,
-  PRE_DECLARATION_STATUS_COLORS,
   PRE_DECLARATION_STATUS_LABELS,
   PRE_DECLARATION_STATUS_LABELS_AR,
   PRE_DECLARATION_TRANSITIONS,
@@ -124,7 +126,7 @@ function CopyField({
     <div
       className={cn(
         "flex items-center gap-2 rounded-lg bg-surface-card px-3 py-2",
-        invalid ? "bg-destructive/5" : ""
+        invalid ? "bg-destructive/5 dark:bg-destructive/15" : ""
       )}
     >
       <div className="min-w-0 flex-1">
@@ -132,7 +134,7 @@ function CopyField({
         <p className="text-[11px] normal-case tracking-normal text-muted-foreground">{field.label}</p>
         <p
           className={cn(
-            "truncate text-sm font-medium",
+            "truncate text-sm font-medium text-ink",
             invalid && "text-destructive"
           )}
         >
@@ -159,7 +161,7 @@ function CopyField({
         type="button"
         size="icon"
         variant="ghost"
-        className="h-8 w-8 shrink-0"
+        className="shrink-0"
         onClick={copy}
         disabled={!field.copyValue}
         aria-label={`${copyLabel} — ${field.label}`}
@@ -190,6 +192,10 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   const label = (s: PreDeclarationStatus) =>
     ar ? PRE_DECLARATION_STATUS_LABELS_AR[s] : PRE_DECLARATION_STATUS_LABELS[s];
 
+  /** Statut de déclaration → ton du StatusBadge unique (affichage pur). */
+  const preDeclarationTone = (s: PreDeclarationStatus): StatusTone =>
+    s === "ACTIVE" ? "success" : s === "REJETEE" ? "danger" : s === "A_DECLARER" || s === "EN_ATTENTE_TRANSMISSION" ? "warning" : "neutral";
+
   const load = useCallback(async () => {
     setLoading(true);
     try {
@@ -209,8 +215,8 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-xl p-4 text-sm text-muted-foreground bg-surface-card">
-        <AppIcon name="loading" size="sm" className="animate-spin" /> Chargement…
+      <div role="status" aria-busy="true" aria-label={ar ? "جارٍ تحميل التصريح" : "Chargement de la déclaration"}>
+        <Skeleton className="h-16 rounded-xl" />
       </div>
     );
   }
@@ -469,9 +475,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           {ar ? "التصريح المسبق (Tasrih-Saeq)" : "Déclaration préalable (Tasrih-Saeq)"}
         </h3>
         {declaration && (
-          <span className={cn("inline-flex w-fit rounded-full px-2.5 py-1 text-xs font-medium", PRE_DECLARATION_STATUS_COLORS[declaration.status])}>
-            {label(declaration.status)}
-          </span>
+          <StatusBadge tone={preDeclarationTone(declaration.status)} label={label(declaration.status)} className="w-fit" />
         )}
       </div>
 
@@ -487,11 +491,11 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       </p>
 
       {declaration?.periodNeedsUpdate && (
-        <div className="flex flex-col gap-2 rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 rounded-lg bg-warning-bg dark:bg-warning/15 p-3 text-sm text-warning sm:flex-row sm:items-center sm:justify-between">
           <span className="font-medium">{ar ? PERIOD_UPDATE_NOTICE_AR : PERIOD_UPDATE_NOTICE}</span>
           {data.canEdit && (
             <Button size="sm" variant="outline" onClick={syncPeriod} disabled={busy}>
-              <AppIcon name="refresh" size="sm" className="mr-1.5" />
+              <AppIcon name="refresh" size="sm" className="me-1.5" />
               {ar ? "تحديث البيانات" : "Mettre à jour les données"}
             </Button>
           )}
@@ -519,7 +523,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       <div className="flex flex-col gap-2 sm:flex-row">
         <Button asChild variant="outline" className="w-full sm:w-auto">
           <a href={portalUrl} target="_blank" rel="noopener noreferrer">
-            <AppIcon name="external-link" size="sm" className="mr-1.5" />
+            <AppIcon name="external-link" size="sm" className="me-1.5" />
             {ar ? "فتح البوابة" : "Ouvrir le portail"}
           </a>
         </Button>
@@ -579,7 +583,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
               <ul className="space-y-1">
                 {declaration.history.slice(0, 5).map((h) => (
                   <li key={h.id} className="text-xs text-muted-foreground">
-                    {formatDate(h.createdAt)} · {h.fromStatus ? `${label(h.fromStatus as PreDeclarationStatus)} → ` : ""}
+                    {formatDate(h.createdAt)} · {h.fromStatus ? (<><span>{label(h.fromStatus as PreDeclarationStatus)}</span>{" "}<AppIcon name="arrow-right" size="sm" className="inline-block align-[-2px]" />{" "}</>) : ""}
                     {label(h.toStatus as PreDeclarationStatus)}
                     {h.userName ? ` · ${h.userName}` : ""}
                     {h.note ? ` — ${h.note}` : ""}
@@ -617,14 +621,14 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       </div>
 
       <Dialog open={bundleOpen} onOpenChange={setBundleOpen}>
-        <DialogContent>
+        <DialogContent className="max-w-md w-[95vw]">
           <DialogHeader><DialogTitle>Générer le PDF pour le portail</DialogTitle><DialogDescription>Le choix s'applique à cette génération uniquement. Un récapitulatif est contrôlé avant téléchargement.</DialogDescription></DialogHeader>
           <div className="space-y-3">
             {([["contract", "Contrat de location signé (coché par défaut)"], ["identity", "Pièce d'identité du conducteur"], ["license", "Permis du conducteur"]] as const).map(([key, text]) => (
               <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bundleSelection[key]} onChange={(e) => setBundleSelection((s) => ({ ...s, [key]: e.target.checked }))} />{text}</label>
             ))}
             <p className="rounded-lg bg-surface-card-hover p-3 text-xs text-muted-foreground">Page de garde : plaque, période, nom du déclaré et pièces sélectionnées avec numéro de page. Aucun numéro de pièce ni de permis n'est imprimé.</p>
-            {bundleWarning && <p className="rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-sm text-warning">{bundleWarning}</p>}
+            {bundleWarning && <p className="rounded-lg bg-warning-bg dark:bg-warning/15 p-3 text-sm text-warning">{bundleWarning}</p>}
             <Button onClick={() => generatePreDeclarationBundle()} disabled={bundleBusy}>Récapituler et générer</Button>
           </div>
         </DialogContent>

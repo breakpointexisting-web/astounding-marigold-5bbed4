@@ -1,14 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
-import { GlobalSearch, type SearchSelection } from "@/components/shared/global-search";
-import { AppHeaderChromeProvider, AppHeaderMobileBar, HEADER_BAR_CONTROL } from "@/components/shared/app-header";
-import { AppShellSidebar } from "@/components/shared/app-shell";
+import { LogoutButton, UserMenu, postLogout } from "@/components/shared/user-menu";
+import { useI18n } from "@/lib/i18n";
 import { CockpitLive } from "@/components/cockpit/cockpit-live";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -22,12 +19,8 @@ import { AuditView } from "@/components/views/audit-view";
 import { InfractionsView } from "@/components/views/infractions-view";
 import { TasrihView } from "@/components/views/tasrih-view";
 import { SinistresView } from "@/components/views/sinistres-view";
-import { LanguageToggle } from "@/components/shared/language-toggle";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { NotificationsMenu } from "@/components/shared/notifications-menu";
-import { LogoutButton, UserMenu } from "@/components/shared/user-menu";
-import { useI18n } from "@/lib/i18n";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
+import type { SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
@@ -63,8 +56,20 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: AppIconName; roles?: Rol
   { id: "audit", labelKey: "nav.audit", icon: "audit", roles: ["admin"], groupKey: "nav.group.management" },
 ];
 
+/* ------------------------------------------------------------------
+   COQUE UNIQUE — phase 4, étape 13 (migration de coque finale)
+   --------------------------------------------------------------
+   TOUS les onglets sont rendus par la coque cockpit (`CockpitLive` /
+   `ck-shell`) : le retour anticipé `if (effectiveTab === "dashboard")`
+   et tout le chemin de rendu legacy (barre latérale `AppShellSidebar`,
+   barre du haut + recherche globale, barre de navigation mobile et son
+   menu « + ») sont supprimés. La navigation, les badges et les groupes
+   vivent dans la coque cockpit ; les vues ne changent pas (mêmes props,
+   mêmes intentions de création / de recherche).
+   ------------------------------------------------------------------ */
+
 export default function Home() {
-  const { t, lang, setLang, dir } = useI18n();
+  const { t } = useI18n();
   // Utilisateur réel de la session (vérifiée par le middleware).
   // Le repli n'est utilisé que le temps du chargement.
   const [user, setUser] = useState<SessionUser>({
@@ -113,33 +118,22 @@ export default function Home() {
     })();
     return () => { cancelled = true; };
   }, []);
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  // Barre latérale desktop : repliée (icônes seules, 64 px) par défaut,
-  // dépliée (240 px) au clic sur le hamburger de l'en-tête. Sur mobile,
-  // la barre reste un tiroir superposé piloté par `sidebarOpen`.
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(true);
-  const [alertsCount, setAlertsCount] = useState(0);
-  const [infractionsCount, setInfractionsCount] = useState(0);
-  // Sur mobile, la recherche de l'en-tête devient une icône qui ouvre un champ.
-  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
-  // Résultat choisi dans la recherche globale de l'en-tête : la section cible
+  // Résultat choisi dans la palette ⌘K de la coque : la section cible
   // s'ouvre avec sa propre recherche pré-remplie (immatriculation, référence…).
   // `nonce` force la ré-application même si on choisit deux fois le même terme.
   const [searchFocus, setSearchFocus] = useState<{ tab: Tab; query: string; nonce: number } | null>(null);
   const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
+  const [reservationCreateIntent, setReservationCreateIntent] = useState<{ nonce: number } | null>(null);
   // « + » central de la barre de navigation inférieure (mobile) : il n'ouvre
   // plus directement Réservations, il propose un choix (réservation / véhicule).
   // Chaque choix ouvre le formulaire EXISTANT de sa section grâce à une
   // intention appliquée au montage de la vue — même mécanisme que
   // `fleetReservationIntent`, aucun formulaire n'est dupliqué.
+  // (Restauration, audit pertes §4.4 — report de l'ancien page.tsx.)
   const [quickAddOpen, setQuickAddOpen] = useState(false);
   const quickAddTriggerRef = useRef<HTMLButtonElement>(null);
   const quickAddMenuRef = useRef<HTMLDivElement>(null);
   const quickAddFirstActionRef = useRef<HTMLButtonElement>(null);
-  // Scrollport de la zone de contenu (`main`) : remis en haut à chaque
-  // changement d'onglet, sinon la vue entrante s'affiche déjà défilée.
-  const mainRef = useRef<HTMLElement>(null);
-  const [reservationCreateIntent, setReservationCreateIntent] = useState<{ nonce: number } | null>(null);
   const [vehicleCreateIntent, setVehicleCreateIntent] = useState<{ nonce: number } | null>(null);
 
   const userRole = user?.role as Role | undefined;
@@ -155,28 +149,19 @@ export default function Home() {
   const canCreateVehicle = Boolean(perms?.canView.includes("vehicles"));
   const canUseQuickAdd = canCreateReservation || canCreateVehicle;
 
-  // Charger les alertes au démarrage
+  // Remise en haut du scrollport à chaque changement d'onglet : sans cela la
+  // vue entrante hérite du défilement de la vue quittée. Le scrollport est
+  // désormais le `<main class="ck-scroll">` de la coque cockpit (le sélecteur
+  // `main` distingue ce scrollport de la navigation latérale, qui porte
+  // aussi la classe `ck-scroll`).
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch("/api/dashboard", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          if (!cancelled) {
-            setAlertsCount(data.maintenanceDue?.length || 0);
-            // Badge Infractions : dossiers nécessitant une action (données DB).
-            setInfractionsCount(data.infractions?.needsAction || 0);
-          }
-        }
-      } catch {}
-    })();
-    return () => { cancelled = true; };
-  }, []);
+    document.querySelector("main.ck-scroll")?.scrollTo(0, 0);
+  }, [effectiveTab]);
 
   // Menu compact du « + » : fermeture au toucher extérieur et à Échap.
   // L'ouverture place le focus sur la première action ; les flèches du clavier
   // permettent de passer d'une action à l'autre sans enfermer le focus.
+  // (Restauration, audit pertes §4.4 — report de l'ancien page.tsx.)
   useEffect(() => {
     if (!quickAddOpen) return;
 
@@ -237,20 +222,9 @@ export default function Home() {
     };
   }, [quickAddOpen]);
 
-  // Remise en haut du scrollport à chaque changement d'onglet : sans cela la
-  // vue entrante hérite du défilement de la vue quittée, puis la barre mobile
-  // rebascule quand l'IntersectionObserver de son bloc titre se déclenche.
-  // Placé dans un effet (et non dans `requestTab`) : `handleNavigate` est
-  // passé en prop à des vues, donc la règle `react-hooks/refs` interdit d'y
-  // lire une ref. Après le commit, la vue cible est déjà montée.
-  useEffect(() => {
-    mainRef.current?.scrollTo(0, 0);
-  }, [effectiveTab]);
-
   const requestTab = (tab: Tab) => {
-    // Bascule immédiate : l'en-tête, la barre du bas et la Sidebar (layout
-    // partagé) restent en place ; la vue cible monte aussitôt et affiche
-    // ses squelettes de chargement sur-le-champ.
+    // Bascule immédiate : la vue cible monte aussitôt et affiche ses
+    // squelettes de chargement sur-le-champ.
     setActiveTab(tab);
   };
 
@@ -260,7 +234,6 @@ export default function Home() {
     // section à la prochaine visite.
     setSearchFocus(null);
     requestTab(tab);
-    setSidebarOpen(false);
     setQuickAddOpen(false);
   };
 
@@ -269,59 +242,52 @@ export default function Home() {
     handleNavigate("reservations");
   };
 
-  // Actions du menu de choix : la section cible ouvre son propre formulaire
-  // de création dès son montage (mêmes composants et mêmes handlers que les
-  // boutons desktop « Nouvelle réservation » / « Ajouter un véhicule »).
+  // L'action « Nouvelle réservation » de la coque ouvre le formulaire
+  // EXISTANT de la section Réservations dès son montage (même mécanisme
+  // que `fleetReservationIntent`, aucun formulaire n'est dupliqué).
   const openReservationForm = () => {
     setReservationCreateIntent({ nonce: Date.now() });
     handleNavigate("reservations");
   };
 
+  // Actions du menu de choix : la section cible ouvre son propre formulaire
+  // de création dès son montage (mêmes composants et mêmes handlers que les
+  // boutons desktop « Nouvelle réservation » / « Ajouter un véhicule »).
+  // (Restauration, audit pertes §4.4 — report de l'ancien page.tsx.)
   const openVehicleForm = () => {
     setVehicleCreateIntent({ nonce: Date.now() });
     handleNavigate("vehicles");
   };
 
-  const openSidebar = () => {
-    setQuickAddOpen(false);
-    setSidebarOpen(true);
-  };
+  // Déconnexion réelle (restauration, audit pertes §4.3) : exactement le
+  // mécanisme de `LogoutButton`, sans réécriture — POST /api/auth/logout
+  // puis redirect /login.
+  const handleSignOut = useCallback(async () => {
+    await postLogout();
+    window.location.href = "/login";
+  }, []);
 
-  // Sélection dans la recherche globale : ouvre la section du résultat et
-  // pré-remplit sa recherche interne (qui isole la fiche exacte).
-  const handleSearchSelect = ({ tab, query }: SearchSelection) => {
+  // Sélection dans la palette ⌘K de la coque : ouvre la section du résultat
+  // et pré-remplit sa recherche interne (qui isole la fiche exacte).
+  // La plaque est la requête naturelle pour un véhicule, le libellé
+  // (nom / référence) pour les autres natures.
+  const handleCockpitSearchSelect = (entry: SearchIndexEntry) => {
+    const tabByKind: Record<SearchIndexEntry["kind"], Tab> = {
+      vehicle: "vehicles",
+      client: "clients",
+      reservation: "reservations",
+      invoice: "invoices",
+    };
+    const tab = tabByKind[entry.kind];
+    const query = entry.plate ?? entry.label;
     setSearchFocus({ tab, query, nonce: Date.now() });
     requestTab(tab);
-    setSidebarOpen(false);
-    setMobileSearchOpen(false);
-    setQuickAddOpen(false);
   };
 
-  const activeLabel = t(NAV_ITEMS.find((i) => i.id === effectiveTab)?.labelKey || "nav.dashboard");
-
-  /* ------------------------------------------------------------------
-     TABLEAU DE BORD — NOUVELLE COQUE
-     --------------------------------------------------------------
-     Le tableau de bord utilise la direction « cockpit » : sa propre
-     barre latérale (5 groupes, badges unifiés, repli), sa barre
-     supérieure (⌘K, notifications, thème, langue, profil) et son
-     contenu en trois niveaux de lecture. Les autres modules gardent la
-     coque existante, intacte : on migre écran par écran, sans big bang.
-
-     Ce retour anticipé est placé APRÈS les hooks (aucun hook n'est
-     ajouté ici) et n'en saute aucun : les vues des autres onglets ne
-     sont jamais montées en même temps que le cockpit.
-     ------------------------------------------------------------------ */
-  if (effectiveTab === "dashboard") {
-    return (
-      <CockpitLive
-        onNavigateModule={(tab) => handleNavigate(tab as Tab)}
-        onCreateReservation={canCreateReservation ? openReservationForm : undefined}
-      />
-    );
-  }
-
-
+  // Barre de navigation inférieure mobile — report de l'ancien page.tsx
+  // (restauration, audit pertes §4.4), tokens legacy traduits vers les
+  // équivalents canoniques (phase2-tokens §9.4 ; correction Phase 4 :
+  // l'ancien muted → `text-ck-muted`, jamais `text-muted`).
   const renderBottomNavItem = (tab: Tab, labelKey: string, icon: AppIconName) => {
     if (!NAV_ITEMS.some((item) => item.id === tab)) {
       // Garde la place fixe sans afficher une destination interdite au rôle.
@@ -337,8 +303,8 @@ export default function Home() {
         onClick={() => handleNavigate(tab)}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text",
-          isActive ? "text-th-brand-text dark:text-th-brand-text" : "text-text-faint dark:text-th-muted",
+          "flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+          isActive ? "text-brand" : "text-text-faint dark:text-ck-muted",
         )}
       >
         <AppIcon name={icon} size="md" tone={isActive ? "brand" : "neutral"} hoverTone="brand" />
@@ -355,76 +321,6 @@ export default function Home() {
         </span>
       </button>
     );
-  };
-
-  // Sections migrées vers l'en-tête unifié (AppHeader). Sur ces onglets,
-  // la barre mobile ci-dessous se retire : AppHeader fournit la barre
-  // (verre clair) ET le bloc titre, dans la zone de défilement.
-  // La Navbar desktop reste ici, inchangée.
-  const headerMigrated = [
-    "dashboard", "vehicles", "reservations", "calendar", "clients", "blacklist",
-    "invoices", "maintenance", "sinistres", "infractions", "tasrih", "settings", "audit",
-  ].includes(effectiveTab);
-
-  // Contrôles de la barre mobile de AppHeader — mêmes composants et mêmes
-  // handlers que la navbar d'origine (recherche plein écran, cloche, avatar).
-  // États visuels partagés avec la barre (un seul endroit : AppHeader).
-  const headerChrome = {
-    // Même titre que la bannière du module, lisible en entier à 360 px.
-    title: effectiveTab === "tasrih" ? "Tasrih-Saeq" : activeLabel,
-    onMenu: openSidebar,
-    controls: (
-      <>
-        {/* Recherche mobile — icône qui ouvre un champ plein-bar. */}
-        <button
-          type="button"
-          onClick={() => setMobileSearchOpen(true)}
-          aria-label={t("header.open_search")}
-          className={cn(
-            "flex h-11 w-11 items-center justify-center rounded-full",
-            HEADER_BAR_CONTROL,
-          )}
-        >
-          <AppIcon name="search" size="md" />
-        </button>
-
-        {/* Centre de notifications — mêmes données et mêmes handlers. */}
-        <NotificationsMenu
-          onBrand
-          onNavigate={(tab) => handleNavigate(tab as Tab)}
-          className="h-11 w-11"
-        />
-
-        {/* Menu utilisateur — avatar seul sur la barre mobile. */}
-        <UserMenu
-          onBrand
-          user={user}
-          onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))}
-          className="relative z-10"
-        />
-      </>
-    ),
-    // Champ de recherche mobile — remplace la barre à l'ouverture.
-    // Même recherche globale que sur desktop ; pose claire pour la
-    // lisibilité du champ, au-dessus de la barre.
-    overlay: mobileSearchOpen ? (
-      <div className="absolute inset-x-0 top-0 z-10 flex h-[calc(3.5rem+env(safe-area-inset-top,0px))] items-center gap-2 bg-th-surface/95 px-3 pt-[env(safe-area-inset-top,0px)] lg:hidden">
-        <GlobalSearch
-          autoFocus
-          onSelect={handleSearchSelect}
-          wrapperClassName="min-w-0 flex-1"
-        />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-11 w-11 shrink-0"
-          onClick={() => setMobileSearchOpen(false)}
-          aria-label={t("header.close_search")}
-        >
-          <AppIcon name="close" size="md" />
-        </Button>
-      </div>
-    ) : null,
   };
 
   const renderTab = (tab: Tab) => (
@@ -444,275 +340,32 @@ export default function Home() {
     </>
   );
 
-  // ---- Navigation de la coque -------------------------------------
-  // Les entrées sont les destinations EXISTANTES ; seuls le libellé et
-  // le compteur changent (aucune route ajoutée ni retirée).
-  const shellGroups = [
-    { key: "nav.group.overview", label: t("nav.group.overview") },
-    { key: "nav.group.operations", label: t("nav.group.operations") },
-    { key: "nav.group.finance", label: t("nav.group.finance") },
-    { key: "nav.group.management", label: t("nav.group.management") },
-  ];
-  const shellNavItems = NAV_ITEMS.map((item) => ({
-    id: item.id,
-    label: item.id === "tasrih" ? "Tasrih-Saeq" : t(item.labelKey),
-    icon: item.icon,
-    group: item.groupKey,
-    badge:
-      item.id === "maintenance"
-        ? alertsCount
-        : item.id === "infractions"
-          ? infractionsCount
-          : 0,
-    alert: item.id === "maintenance" ? alertsCount > 0 : false,
-  }));
-
-  const renderedTabs = [effectiveTab];
-
   return (
-    /* Coque plein viewport : seul le contenu défile (la feuille), l'en-tête
-       et la barre latérale restent en place. Le canevas est LE fond de
-       référence : tout le reste s'y définit par palier de ton.
-       #FFFFFF = canevas BLANC PUR (alias `--paper`) ; les cartes sont
-       blanches aussi et se détachent par le filet --th-line + l'ombre de
-       contact basse. */
-    <div className="app-shell flex h-dvh overflow-hidden bg-surface-canvas">
-      {/* ---- BARRE LATÉRALE ---- */}
-      <AppShellSidebar
-        items={shellNavItems}
-        groups={shellGroups}
-        activeId={effectiveTab}
-        collapsed={sidebarCollapsed}
-        mobileOpen={sidebarOpen}
-        onNavigate={(id) => handleNavigate(id as Tab)}
-        onCloseMobile={() => setSidebarOpen(false)}
-        onToggleCollapsed={() => setSidebarCollapsed((v) => !v)}
-        brand={
-          <>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-surface-card">
-              <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
-            </div>
-            {!sidebarCollapsed && (
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-[13px] font-semibold tracking-tight text-text-title">
-                  AHMED <span className="text-brand">RED</span> CARS
-                </p>
-                <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.07em] text-text-muted">
-                  Location · Maroc
-                </p>
-              </div>
-            )}
-          </>
-        }
-        preferences={
-          <div className="space-y-1">
-            <p className="drawer-label px-2 pb-1">Préférences</p>
-            <button
-              type="button"
-              onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-              className="flex h-10 w-full items-center gap-2.5 rounded-control px-2 text-[13px] font-medium text-text-subtitle hover:bg-surface-hover hover:text-text-title"
-            >
-              <AppIcon name="language" size="md" className="shrink-0 text-text-muted" />
-              <span className="flex-1 truncate text-start">{t("drawer.language")}</span>
-              <span className="rounded-sm border border-border bg-surface-secondary px-1.5 py-0.5 text-[10px] font-semibold text-text-subtitle">
-                {lang === "fr" ? "AR" : "FR"}
-              </span>
-            </button>
-            <div className="flex h-10 items-center gap-2 rounded-control px-1 text-text-subtitle">
-              <ThemeToggle className="!text-text-muted" />
-              <span className="text-[13px] font-medium">Thème</span>
-            </div>
-          </div>
-        }
-        footer={
-          <LogoutButton
-            className={cn(
-              "!h-9 !min-h-0 !px-2 !text-[12px]",
-              sidebarCollapsed && "!w-9 !justify-center !gap-0",
-            )}
-            labelClassName={cn(sidebarCollapsed && "lg:hidden")}
-          />
-        }
-      />
-
-      <AppHeaderChromeProvider value={headerChrome}>
-      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
-        {/* Navbar desktop +, le temps de la migration, barre mobile des
-            onglets non migrés.
-            Desktop (≥ lg) — barre claire unifiée : 64 px, verre blanc
-            bg-th-surface/80 + flou, filet --th-line, texte #171717 / #737373 ;
-            hamburger (replier/déplier) · fil d'ariane + recherche à gauche ·
-            notifications + langue + thème + avatar à droite.
-            Mobile (< lg) — onglets NON migrés : ancienne barre claire
-            52 px (menu · titre · recherche · cloche · avatar), inchangée ;
-            onglets MIGRÉS : retirée — AppHeader
-            fournit la barre ET le bloc titre dans la zone de
-            défilement. */}
-        <header
-          className={cn(
-            "sticky top-0 z-30 flex shrink-0 items-center gap-2 px-4 py-2",
-            // Desktop : barre blanche de 64 px, filet d'un pixel, aucun flou.
-            "lg:h-16 lg:gap-4 lg:border-b lg:border-border lg:bg-surface-card lg:px-6",
-            headerMigrated
-              ? // Migré : la barre mobile vit dans AppHeader (la vue).
-                "max-lg:hidden"
-              : // Non migré : barre mobile claire, filet d'un pixel.
-                "h-[52px] border-b border-border bg-surface-card",
-          )}
-        >
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-8 w-8 lg:hidden"
-            onClick={openSidebar}
-            aria-label={t("nav.more")}
-          >
-            <AppIcon name="menu" size="md" />
-          </Button>
-
-          {/* Hamburger desktop : replie / déplie la barre latérale */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden h-8 w-8 lg:inline-flex"
-            onClick={() => setSidebarCollapsed((v) => !v)}
-            aria-label={sidebarCollapsed ? t("header.expand_sidebar") : t("header.collapse_sidebar")}
-            aria-expanded={!sidebarCollapsed}
-            title={sidebarCollapsed ? t("header.expand_sidebar") : t("header.collapse_sidebar")}
-          >
-            <AppIcon name="menu" size="md" />
-          </Button>
-
-          {/* Titre de la page — mobile */}
-          <p className="h-data-1 min-w-0 flex-1 truncate lg:hidden">{activeLabel}</p>
-
-          {/* Fil d'ariane — desktop uniquement */}
-          <div className="hidden items-center gap-1.5 text-[13px] lg:flex">
-            <span className="font-medium text-text-muted">AHMED RED CARS</span>
-            <AppIcon name="chevron-right" size="sm" className="text-text-disabled" />
-            <span className="font-semibold text-text-title">{activeLabel}</span>
-          </div>
-
-          {/* Recherche globale — véhicules, clients, réservations, factures.
-              Un résultat choisi ouvre la section et pré-remplit sa recherche. */}
-          <GlobalSearch
-            onSelect={handleSearchSelect}
-            wrapperClassName="hidden w-[260px] shrink-0 md:block lg:ms-3"
-          />
-
-          <div className="flex flex-1 items-center justify-end gap-1.5 md:flex-none">
-            {/* Recherche mobile — icône qui ouvre un champ plein écran */}
-            {!mobileSearchOpen && (
-              <Button
-                variant="ghost"
-                size="icon"
-                className="sm:hidden"
-                onClick={() => setMobileSearchOpen(true)}
-                aria-label={t("header.open_search")}
-              >
-                <AppIcon name="search" size="md" />
-              </Button>
-            )}
-
-            {/* Centre de notifications — nouvelles réservations en tête,
-                puis alertes (retours, maintenances, impayés, infractions).
-                Visible par tous les rôles : le contenu est filtré côté API. */}
-            <NotificationsMenu onNavigate={(tab) => handleNavigate(tab as Tab)} />
-
-            {/* Langue et thème — desktop dans l'en-tête, mobile dans le drawer */}
-            <div className="hidden items-center gap-1.5 sm:flex">
-              <LanguageToggle />
-              <ThemeToggle />
-            </div>
-
-            {/* Menu utilisateur — avatar seul sur mobile, identité complète
-                sur desktop (« Mon profil », mot de passe, déconnexion). */}
-            <UserMenu
-              user={user}
-              onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))}
-              className="relative z-10 max-md:ms-1 max-md:h-11 max-md:w-11 max-md:justify-center max-md:rounded-xl"
-            />
-          </div>
-
-          {/* Champ de recherche mobile — remplace la barre à l'ouverture.
-              Même recherche globale que sur desktop. */}
-          {mobileSearchOpen && (
-            <div className="absolute inset-x-0 top-0 z-40 flex h-[52px] items-center gap-2 bg-th-surface/95 px-3 sm:hidden">
-              <GlobalSearch
-                autoFocus
-                onSelect={handleSearchSelect}
-                wrapperClassName="flex-1"
-              />
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setMobileSearchOpen(false)}
-                aria-label={t("header.close_search")}
-              >
-                <AppIcon name="close" size="md" />
-              </Button>
-            </div>
-          )}
-        </header>
-
-        {/* === ZONE DE CONTENU ===
-            Elle prend tout l'espace restant (flex-1) et défile EN ELLE-MÊME :
-            l'en-tête et la barre latérale ne bougent jamais. Densité compacte
-            (`p-3`) : la zone de données utile couvre 80-85 % de l'écran.
-            Sur mobile, le bas dégage la barre de navigation inférieure. */}
-        <main
-          ref={mainRef}
-          className={cn(
-            "relative min-h-0 min-w-0 flex-1 overflow-auto p-3 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:p-6 lg:pb-6",
-            // La barre mobile partagée est le premier enfant de ce scrollport.
-            // Aucun padding haut sur les vues migrées : elle reste collée au
-            // bord de la zone de défilement, comme avant.
-            headerMigrated && "max-lg:pt-0",
-            // Fond sombre d'origine. (Le Tableau de bord a sa propre coque
-            // « cockpit » et ne passe jamais par cette zone.)
-            "dark:bg-surface-canvas",
-            // Fond mobile BLANC (#FFFFFF, `bg-th-app`) pour la Flotte, la
-            // Maintenance, les Clients et les Sinistres.
-            (effectiveTab === "vehicles" ||
-              effectiveTab === "maintenance" ||
-              effectiveTab === "clients" ||
-              effectiveTab === "sinistres") &&
-              "max-lg:bg-th-app",
-          )}
-        >
-          <AppHeaderMobileBar />
-          {renderedTabs.map((tab) => (
-            <motion.div
-              key={tab}
-              // Aucun fondu depuis 0 : `initial={false}` rend la vue
-              // directement à son état final. L'ancienne vue est démontée
-              // dans le même commit — un départ à opacity 0 laissait voir le
-              // fond nu de `main` pendant 100 ms (effet de clignotement).
-              initial={false}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.1, ease: "easeOut" }}
-              className="min-w-0"
-            >
-              {renderTab(tab)}
-            </motion.div>
-          ))}
-        </main>
-
-        {/* Pied de page minimal — 24 px, une ligne centrée. */}
-        <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-th-muted lg:block">
-          AHMED RED CARS · {t("nav.tva")}
-        </footer>
-      </div>
-      </AppHeaderChromeProvider>
+    <>
+      <CockpitLive
+        activeTab={effectiveTab}
+        visibleTabs={NAV_ITEMS.map((item) => item.id)}
+        onNavigateModule={(tab) => handleNavigate(tab as Tab)}
+        onCreateReservation={canCreateReservation ? openReservationForm : undefined}
+        onSearchSelect={handleCockpitSearchSelect}
+        onSignOut={handleSignOut}
+        userMenu={<UserMenu user={user} onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))} />}
+        footerExtra={<LogoutButton className="!h-9 !min-h-0 !px-2 !text-[12px]" />}
+        footer={<>AHMED RED CARS · {t("nav.tva")}</>}
+      >
+        {renderTab(effectiveTab)}
+      </CockpitLive>
 
       {/* === Navigation du bas — mobile uniquement ===
           Cinq emplacements fixes : tableau de bord · flotte · ajout ·
           réservations · clients. Le menu latéral garde toutes les autres
-          destinations ; aucun lien n'est dupliqué dans cette barre. */}
+          destinations ; aucun lien n'est dupliqué dans cette barre.
+          (Restauration, audit pertes §4.4 — report de l'ancien page.tsx,
+          tokens legacy traduits, cf. `renderBottomNavItem`.) */}
       <nav
         aria-label={t("nav.mobile")}
         className={cn(
-          "bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-th-line bg-th-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-1",
+          "bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface-card lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-1",
           quickAddOpen && "z-[60]",
         )}
       >
@@ -730,12 +383,12 @@ export default function Home() {
             aria-haspopup="menu"
             aria-expanded={quickAddOpen}
             aria-controls={quickAddOpen ? "quick-add-menu" : undefined}
-            className="flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text"
+            className="flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
           >
-            <span className="relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-th-brand text-brand-foreground transition-colors hover:bg-brand-hover dark:bg-th-brand dark:text-white dark:hover:bg-th-brand">
+            <span className="relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-solid text-on-brand transition-colors hover:bg-brand-solid-hover">
               <AppIcon name={quickAddOpen ? "close" : "add"} size="lg" tone="current" />
             </span>
-            <span className="max-w-full break-words text-[0.6875rem] leading-tight text-th-muted [overflow-wrap:anywhere] dark:text-th-muted">
+            <span className="max-w-full break-words text-[0.6875rem] leading-tight text-ck-muted [overflow-wrap:anywhere]">
               {quickAddOpen ? t("common.close") : t("quickadd.trigger")}
             </span>
           </button>
@@ -760,7 +413,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: 0.16, ease: "easeOut" }}
-              className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 max-h-[calc(100dvh-8rem)] w-[calc(100vw-1.5rem)] max-w-[19rem] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-card border border-th-line bg-th-surface p-3 shadow-xl dark:bg-th-raised dark:shadow-none lg:hidden"
+              className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 max-h-[calc(100dvh-8rem)] w-[calc(100vw-1.5rem)] max-w-[19rem] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-card p-3 shadow-xl dark:bg-surface-raised dark:shadow-none lg:hidden"
             >
               <div className={cn("grid gap-2", canCreateReservation && canCreateVehicle ? "grid-cols-2" : "grid-cols-1")}>
                 {canCreateReservation && (
@@ -769,7 +422,7 @@ export default function Home() {
                     type="button"
                     role="menuitem"
                     onClick={openReservationForm}
-                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-th-line px-2 py-2 text-center text-th-ink transition-colors hover:bg-th-brand-soft active:bg-th-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text dark:text-th-ink dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
+                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-line px-2 py-2 text-center text-ink transition-colors hover:bg-brand-soft active:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-ink dark:hover:bg-brand-soft dark:active:bg-brand-soft"
                   >
                     <AppIcon name="calendar-add" size="md" tone="brand" />
                     <span className="max-w-full break-words text-[0.75rem] font-semibold leading-tight [overflow-wrap:anywhere]">
@@ -783,11 +436,11 @@ export default function Home() {
                     type="button"
                     role="menuitem"
                     onClick={openVehicleForm}
-                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-th-line px-2 py-2 text-center text-th-ink transition-colors hover:bg-th-brand-soft active:bg-th-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text dark:text-th-ink dark:hover:bg-th-brand-soft dark:active:bg-th-brand-soft"
+                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-line px-2 py-2 text-center text-ink transition-colors hover:bg-brand-soft active:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-ink dark:hover:bg-brand-soft dark:active:bg-brand-soft"
                   >
-                    <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-th-brand-text dark:text-th-brand-text" aria-hidden="true">
+                    <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-brand" aria-hidden="true">
                       <AppIcon name="fleet" size="md" tone="current" />
-                      <span className="absolute -bottom-1 -end-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-th-brand text-white ring-2 ring-th-surface dark:ring-th-raised">
+                      <span className="absolute -bottom-1 -end-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-solid text-on-brand ring-2 ring-surface-card dark:ring-surface-raised">
                         <AppIcon name="add" size="sm" tone="current" style={{ width: 10, height: 10 }} />
                       </span>
                     </span>
@@ -803,6 +456,6 @@ export default function Home() {
       </nav>
 
       <Toaster />
-    </div>
+    </>
   );
 }

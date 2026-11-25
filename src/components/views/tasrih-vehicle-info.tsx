@@ -8,17 +8,16 @@
  */
 
 import { useState } from "react";
-import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 import { AppIcon } from "@/components/shared/app-icon";
+import { StatusBadge } from "@/components/shared/badges";
 import {
   TASRIH_CONTRACT_TYPE_LABELS,
   TASRIH_CONTRACT_TYPE_LABELS_AR,
   TASRIH_FIELD_LABELS,
   TASRIH_FIELD_LABELS_AR,
-  TASRIH_VEHICLE_STATUS_COLORS,
   TASRIH_VEHICLE_STATUS_LABELS,
   TASRIH_VEHICLE_STATUS_LABELS_AR,
   TASRIH_VEHICLE_UNSYNCED_NOTICE,
@@ -50,6 +49,8 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
   const [copied, setCopied] = useState(false);
 
   const status = resolveTasrihVehicleStatus(vehicle.tasrihVehicleStatus);
+  /** Statut portail → ton du StatusBadge unique (affichage pur). */
+  const statusTone = status === "ACCEPTE" ? "success" : status === "REJETE" ? "danger" : "warning";
   const statusLabel = ar
     ? TASRIH_VEHICLE_STATUS_LABELS_AR[status]
     : TASRIH_VEHICLE_STATUS_LABELS[status];
@@ -71,43 +72,21 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
 
   return (
     <div
-      className="space-y-3 rounded-lg bg-info/5 p-3"
+      className="space-y-3 rounded-lg bg-info/5 p-3 dark:bg-info/15"
       dir={ar ? "rtl" : "ltr"}
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-info">
+        <p className="flex items-center gap-1.5 text-xs font-semibold normal-case tracking-normal text-info">
           <AppIcon name="attention" size="sm" />
           Tasrih-Saeq
         </p>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-              TASRIH_VEHICLE_STATUS_COLORS[status]
-            )}
-          >
-            {statusLabel}
-          </span>
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium",
-              completeness.complete
-                ? "bg-success/10 text-success"
-                : "bg-warning-bg dark:bg-warning/15 text-warning"
-            )}
-          >
-            {completeness.complete ? (
-              <>
-                <AppIcon name="success" size="sm" />
-                {ar ? "مكتمل" : "Complet"}
-              </>
-            ) : (
-              <>
-                <AppIcon name="warning" size="sm" />
-                {ar ? "غير مكتمل" : "Incomplet"}
-              </>
-            )}
-          </span>
+          <StatusBadge tone={statusTone} label={statusLabel} />
+          <StatusBadge
+            tone={completeness.complete ? "success" : "warning"}
+            icon={completeness.complete ? "success" : "warning"}
+            label={completeness.complete ? (ar ? "مكتمل" : "Complet") : (ar ? "غير مكتمل" : "Incomplet")}
+          />
         </div>
       </div>
 
@@ -122,7 +101,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
           <p className="text-[11px] text-muted-foreground">
             {ar ? "اللوحة (تنسيق البوابة)" : "Plaque (format portail)"}
           </p>
-          <p className="truncate text-sm font-medium" dir="ltr">
+          <p className="truncate text-sm font-medium text-ink" dir="ltr">
             {plate || "—"}
           </p>
         </div>
@@ -130,7 +109,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
           <button
             type="button"
             onClick={copyPlate}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover dark:hover:bg-surface-field hover:text-foreground"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover dark:hover:bg-surface-field hover:text-foreground"
             aria-label={ar ? "نسخ اللوحة" : "Copier la plaque"}
             title={ar ? "نسخ اللوحة" : "Copier la plaque"}
           >
@@ -141,7 +120,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
 
       {/* Champs manquants / invalides */}
       {!completeness.complete && (
-        <p className="rounded-md bg-warning-bg dark:bg-warning/10 p-2 text-[11px] text-warning">
+        <p className="rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-[11px] text-warning">
           {ar ? "حقول ناقصة أو غير صالحة" : "Champs manquants ou invalides"} :{" "}
           {completeness.missing.map((f) => fieldLabels[f]).join(" · ")}
         </p>
@@ -151,7 +130,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
       <div className="grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
         <div>
           <p className="text-muted-foreground">{ar ? "نوع العقد" : "Type de contrat"}</p>
-          <p className="font-medium">
+          <p className="font-medium text-ink">
             {contract === "achat" || contract === "location"
               ? ar
                 ? TASRIH_CONTRACT_TYPE_LABELS_AR[contract]
@@ -161,7 +140,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
         </div>
         <div>
           <p className="text-muted-foreground">{ar ? "تاريخ الشراء" : "Date d'achat"}</p>
-          <p className="font-medium">
+          <p className="font-medium text-ink">
             {vehicle.tasrihPurchaseDate ? formatDate(vehicle.tasrihPurchaseDate) : "—"}
           </p>
         </div>
@@ -169,13 +148,13 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
           <>
             <div>
               <p className="text-muted-foreground">{ar ? "بداية الكراء" : "Début location"}</p>
-              <p className="font-medium">
+              <p className="font-medium text-ink">
                 {vehicle.contractStart ? formatDate(vehicle.contractStart) : "—"}
               </p>
             </div>
             <div>
               <p className="text-muted-foreground">{ar ? "نهاية الكراء" : "Fin location"}</p>
-              <p className="font-medium">
+              <p className="font-medium text-ink">
                 {vehicle.contractEnd ? formatDate(vehicle.contractEnd) : "—"}
               </p>
             </div>
@@ -187,13 +166,13 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
               <p className="text-muted-foreground">
                 {ar ? "أول دخول للخدمة" : "1ʳᵉ mise en circulation"}
               </p>
-              <p className="font-medium">
+              <p className="font-medium text-ink">
                 {vehicle.firstRegistrationDate ? formatDate(vehicle.firstRegistrationDate) : "—"}
               </p>
             </div>
             <div>
               <p className="text-muted-foreground">{ar ? "تاريخ التحويل" : "Date de mutation"}</p>
-              <p className="font-medium">
+              <p className="font-medium text-ink">
                 {vehicle.mutationDate ? formatDate(vehicle.mutationDate) : "—"}
               </p>
             </div>

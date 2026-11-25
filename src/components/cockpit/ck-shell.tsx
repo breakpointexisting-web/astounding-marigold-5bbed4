@@ -59,7 +59,7 @@ export function BrandLock({
           <span className="block truncate text-ck-sm font-semibold tracking-tight text-ck-ink">
             AHMED RED CARS
           </span>
-          <span className="block truncate text-[13px] text-ck-subtle">{subtitle}</span>
+          <span className="block truncate text-ck-sm text-ck-subtle">{subtitle}</span>
         </span>
       ) : null}
     </div>
@@ -74,9 +74,9 @@ function NavBadge({ count, critical }: { count: number; critical?: boolean }) {
   return (
     <span
       className={cn(
-        "ck-num ms-auto inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-ck-xs px-1 text-[13px] font-semibold leading-none",
+        "ck-num ms-auto inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-ck-xs px-1 text-ck-sm font-semibold leading-none",
         critical
-          ? "bg-ck-danger-solid text-ck-on-danger"
+          ? "bg-danger-solid text-on-danger"
           : "bg-ck-sunken text-ck-muted",
       )}
     >
@@ -103,11 +103,14 @@ export function SidebarItem({
         type="button"
         onClick={onSelect}
         aria-current={active ? "page" : undefined}
+        aria-label={
+          collapsed ? `${label}${item.count ? ` · ${item.count}` : ""}` : undefined
+        }
         title={collapsed ? `${label}${item.count ? ` · ${item.count}` : ""}` : undefined}
         className={cn(
           "group relative flex w-full items-center gap-2.5 rounded-ck-md text-ck-sm transition-colors duration-[var(--ck-dur-1)]",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-brand",
-          collapsed ? "ck-tap h-9 justify-center px-0" : "ck-tap h-9 px-2.5",
+          collapsed ? "ck-tap h-10 justify-center px-0" : "ck-tap h-10 px-2.5",
           active
             ? "bg-ck-selected font-medium text-ck-ink"
             : "font-normal text-ck-muted hover:bg-ck-hover hover:text-ck-ink",
@@ -214,7 +217,7 @@ export function Sidebar({
             return (
               <div key={group.key} className={cn(index > 0 && "mt-4")}>
                 {!collapsed ? (
-                  <p className="px-2 pb-2 pt-1 text-[12px] font-semibold uppercase tracking-[0.08em] text-ck-subtle">
+                  <p className="px-2 pb-2 pt-1 text-ck-meta font-semibold text-ck-subtle">
                     {group.label}
                   </p>
                 ) : index > 0 ? (
@@ -244,7 +247,7 @@ export function Sidebar({
           <div className={cn("flex items-center gap-2", collapsed && "justify-center")}>
             <span
               aria-hidden="true"
-              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-ck-line bg-ck-sunken text-[12px] font-semibold text-ck-text"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-ck-line bg-ck-sunken text-ck-meta font-semibold text-ck-text"
             >
               {user.name
                 .split(/\s+/)
@@ -255,7 +258,7 @@ export function Sidebar({
             {!collapsed ? (
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate text-ck-meta font-medium text-ck-ink">{user.name}</span>
-                <span className="block truncate text-[13px] text-ck-subtle">{user.role}</span>
+                <span className="block truncate text-ck-sm text-ck-subtle">{user.role}</span>
               </span>
             ) : null}
             {onSignOut ? (
@@ -264,7 +267,7 @@ export function Sidebar({
                 onClick={onSignOut}
                 aria-label="Se déconnecter"
                 className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-hover hover:text-ck-ink",
+                  "flex size-10 max-sm:size-11 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-hover hover:text-ck-ink",
                   collapsed && "hidden",
                 )}
               >
@@ -277,7 +280,7 @@ export function Sidebar({
             onClick={onToggleCollapsed}
             aria-label={collapsed ? "Déplier la navigation" : "Replier la navigation"}
             className={cn(
-              "mt-2 hidden h-8 w-full items-center gap-2 rounded-ck-sm px-2 text-[13px] font-medium text-ck-subtle hover:bg-ck-hover hover:text-ck-ink lg:flex",
+              "mt-2 hidden h-10 w-full items-center gap-2 rounded-ck-sm px-2 text-ck-sm font-medium text-ck-subtle hover:bg-ck-hover hover:text-ck-ink lg:flex",
               collapsed && "justify-center px-0",
             )}
           >
@@ -333,12 +336,12 @@ export function Topbar({
         onClick={onOpenSearch}
         aria-label={searchPlaceholder}
         className={cn(
-          "group hidden h-9 w-[300px] shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors hover:border-ck-line-strong hover:bg-ck-surface md:flex",
+          "group hidden h-9 w-75 shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors hover:border-ck-line-strong hover:bg-ck-surface md:flex",
         )}
       >
         <AppIcon name="search" size="sm" className="shrink-0" />
         <span className="truncate">{searchPlaceholder}</span>
-        <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-ck-xs border border-ck-line bg-ck-surface px-1 py-0.5 text-[12px] font-medium text-ck-subtle">
+        <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-ck-xs border border-ck-line bg-ck-surface px-1 py-0.5 text-ck-meta font-medium text-ck-subtle">
           <AppIcon name="command" size="sm" style={{ width: 12, height: 12 }} />K
         </span>
       </button>
@@ -390,7 +393,7 @@ export function TopbarIconButton({
     >
       <AppIcon name={icon} size="md" />
       {badge ? (
-        <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-ck-danger-solid px-1 text-[12px] font-semibold leading-none text-ck-on-danger">
+        <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-danger-solid px-1 text-ck-meta font-semibold leading-none text-on-danger">
           {badge > 9 ? "9+" : badge}
         </span>
       ) : null}

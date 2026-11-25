@@ -26,8 +26,18 @@ import type { Tone } from "@/lib/cockpit/dashboard-types";
    À ne pas confondre avec le `KpiCard` du cockpit
    (`cockpit/dashboard-components.tsx`), lié au type `KpiData`
    et à l'écran Tableau de bord : celui-ci est la fondation
-   générique réutilisable ; leur convergence est un chantier
-   phase 4.
+   générique réutilisable.
+
+   Décision phase 4, étape 1 — NON-convergence (documentée dans
+   `_tools/premium/phase4-step1-structural.md`) : le cockpit garde
+   le sien. Un adaptateur `KpiData` → ces props exigerait 3
+   extensions du générique (valeur scindée nombre + unité « MAD »,
+   2ᵉ ligne de contexte `foot` en plus de `compareLabel`, sparkline
+   18/20 px mobile/desktop avec en-tête replié `sm:block`) et
+   changerait le rendu du cockpit (mise en page de l'en-tête,
+   poids de l'unité, section `breakdown` bordurée au lieu de la
+   2ᵉ ligne nue) — sans gain, le générique n'étant consommé
+   aujourd'hui que par la page /design-system.
    ============================================================ */
 
 export type KpiCardProps = {
@@ -121,12 +131,18 @@ export function KpiCard({
         <p className={cn("ck-kpi truncate", tone === "danger" && "text-ck-danger")} title={value}>
           {value}
         </p>
-        <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-ck-meta text-ck-subtle">
-          {delta !== undefined ? (
-            <Delta value={delta} unit={deltaUnit} invert={deltaInvert} />
-          ) : null}
-          <span className="truncate">{context}</span>
-        </p>
+        {/* Phase 4, étape 13 — la ligne de contexte ne se rend que si elle
+            porte quelque chose (delta ou texte) : avec `context=""` et sans
+            delta (4 KPI Infractions), le <p> vide réservait une ligne
+            disgracieuse. Aucun texte inventé : rien ne s'affiche. */}
+        {delta !== undefined || context ? (
+          <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-ck-meta text-ck-subtle">
+            {delta !== undefined ? (
+              <Delta value={delta} unit={deltaUnit} invert={deltaInvert} />
+            ) : null}
+            <span className="truncate">{context}</span>
+          </p>
+        ) : null}
       </div>
 
       {segments && segments.length > 0 ? (

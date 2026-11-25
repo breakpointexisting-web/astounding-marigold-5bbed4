@@ -19,6 +19,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { AppIcon } from "@/components/shared/app-icon";
+import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
 import { formatBytes } from "@/lib/format";
 import {
@@ -217,7 +218,11 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
   }
 
   if (chargement) {
-    return <Card className="h-40 animate-pulse bg-surface-card-hover" />;
+    return (
+      <div role="status" aria-label={tx("Chargement des pièces", "جارٍ تحميل الوثائق")}>
+        <Skeleton className="h-40 rounded-card" />
+      </div>
+    );
   }
   if (!etat) {
     return (
@@ -233,9 +238,9 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
   return (
     <div className="space-y-4">
       {/* ---------------- Indicateur « dossier complet » ---------------- */}
-      <Card
+      <div
         className={cn(
-          "flex flex-wrap items-center gap-4 p-4",
+          "flex flex-col flex-wrap items-center gap-4 rounded-card border border-border p-4 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none",
           dossier.dossierComplet ? "tone-success" : resume.tone === "danger" ? "tone-danger" : "tone-warning"
         )}
       >
@@ -243,26 +248,26 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
         <div className="min-w-0 flex-1">
           <p className="h-data-1">{resume.titre}</p>
           <p className="h-meta mt-0.5">{resume.detail}</p>
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-th-line">
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line">
             <div
-              className="h-full rounded-full bg-current transition-all"
+              className="h-full rounded-full bg-current transition-[width] duration-200 motion-reduce:transition-none"
               style={{ width: `${dossier.progression}%` }}
             />
           </div>
         </div>
         <span className="h-data-1 text-2xl tabular-nums">{dossier.progression}%</span>
-      </Card>
+      </div>
 
       {!etat.stockageConfigure && (
-        <Card className="tone-warning flex items-start gap-3 p-4">
+        <div className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-4 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
           <AppIcon name="warning" size="sm" className="mt-0.5" />
-          <p className="text-sm">
+          <p className="text-sm text-warning">
             {tx(
               "Le stockage des pièces n'est pas configuré sur ce serveur (SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY). La check-list reste consultable, mais aucun fichier ne peut être déposé.",
               "لم يتم إعداد تخزين الوثائق على هذا الخادم. تبقى قائمة التحقق متاحة للاطلاع، لكن لا يمكن إيداع أي ملف."
             )}
           </p>
-        </Card>
+        </div>
       )}
 
       {/* ---------------- Barre de téléversement ---------------- */}
@@ -301,7 +306,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
                   <SelectContent>
                     {VUES_PHOTO.map((v) => (
                       <SelectItem key={v.id} value={v.id}>
-                        {v.recommandee ? "★ " : ""}
+                        {v.recommandee ? <AppIcon name="new" size="sm" className="me-1 inline-block" /> : null}
                         {v.label[lang]}
                       </SelectItem>
                     ))}
@@ -361,10 +366,10 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
       )}
 
       {erreur && (
-        <Card className="tone-danger flex items-start gap-3 p-3">
+        <div className="tone-danger flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
           <AppIcon name="warning" size="sm" className="mt-0.5" />
-          <p className="text-sm">{erreur}</p>
-        </Card>
+          <p className="text-sm text-danger">{erreur}</p>
+        </div>
       )}
 
       {/* ---------------- Envois en cours ---------------- */}
@@ -378,7 +383,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
                 <AppIcon name="document" tone="neutral" size="lg" />
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium">{e.nom}</p>
+                <p className="truncate text-sm font-medium text-ink">{e.nom}</p>
                 <p className="h-meta">
                   {e.etape === "compression" && tx("Compression…", "جارٍ الضغط…")}
                   {e.etape === "envoi" && tx("Envoi vers le stockage…", "جارٍ الإرسال إلى التخزين…")}
@@ -395,6 +400,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
                 <Button
                   variant="ghost"
                   size="sm"
+                  aria-label={tx("Fermer", "إغلاق")}
                   onClick={() => setEnvois((l) => l.filter((x) => x.cle !== e.cle))}
                 >
                   <AppIcon name="remove" size="sm" />
@@ -497,7 +503,7 @@ function LignePieceCard({
                     size="sm"
                   />
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-medium">
+                    <p className="truncate text-xs font-medium text-ink">
                       {d.nomFichier}
                       {d.vue && (
                         <span className="h-ref ms-2">· {libelleVuePhoto(d.vue, lang)}</span>
@@ -514,7 +520,7 @@ function LignePieceCard({
                       {d.largeurPx && d.hauteurPx && ` · ${d.largeurPx}×${d.hauteurPx}`}
                     </p>
                   </div>
-                  <Button variant="ghost" size="sm" onClick={() => onOuvrir(d)} title={tx("Ouvrir", "فتح")}>
+                  <Button variant="ghost" size="sm" onClick={() => onOuvrir(d)} title={tx("Ouvrir", "فتح")} aria-label={`${tx("Ouvrir", "فتح")} — ${d.nomFichier}`}>
                     <AppIcon name="external-link" size="sm" />
                   </Button>
                   {peutSupprimer && (
@@ -523,6 +529,7 @@ function LignePieceCard({
                       size="sm"
                       onClick={() => onSupprimer(d)}
                       title={tx("Retirer", "إزالة")}
+                      aria-label={`${tx("Retirer", "إزالة")} — ${d.nomFichier}`}
                     >
                       <AppIcon name="delete" tone="danger" size="sm" />
                     </Button>
@@ -563,22 +570,22 @@ function PiecesHorsChecklist({
 
   return (
     <Card className="p-3">
-      <h4 className="h-eyebrow mb-2">{tx("Autres pièces du dossier", "وثائق أخرى في الملف")}</h4>
+      <h3 className="h-eyebrow mb-2">{tx("Autres pièces du dossier", "وثائق أخرى في الملف")}</h3>
       <div className="space-y-1.5">
         {autres.map((d) => (
           <div key={d.id} className="flex items-center gap-2 rounded-lg bg-surface-hover px-2.5 py-1.5">
             <AppIcon name="document" tone="neutral" size="sm" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-medium">{d.nomFichier}</p>
+              <p className="truncate text-xs font-medium text-ink">{d.nomFichier}</p>
               <p className="h-ref">
                 {libelleTypeDocument(d.type, lang)} · {formatBytes(d.tailleOctets)}
               </p>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => onOuvrir(d)}>
+            <Button variant="ghost" size="sm" onClick={() => onOuvrir(d)} aria-label={`${tx("Ouvrir", "فتح")} — ${d.nomFichier}`}>
               <AppIcon name="external-link" size="sm" />
             </Button>
             {peutSupprimer && (
-              <Button variant="ghost" size="sm" onClick={() => onSupprimer(d)}>
+              <Button variant="ghost" size="sm" onClick={() => onSupprimer(d)} aria-label={`${tx("Retirer", "إزالة")} — ${d.nomFichier}`}>
                 <AppIcon name="delete" tone="danger" size="sm" />
               </Button>
             )}

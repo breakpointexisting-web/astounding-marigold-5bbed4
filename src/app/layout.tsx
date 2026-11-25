@@ -4,11 +4,11 @@ import { Providers } from "@/components/providers";
 
 /* Polices — phase 3 « Le registre » (IBM Plex, OFL, 100 % auto-hébergées) :
    - Sans latin : « Plex Cockpit », variable 100–700,
-     /fonts/v2/ibm-plex-sans-latin.woff2 (@font-face dans cockpit.css).
+     /fonts/v2/ibm-plex-sans-latin.woff2 (@font-face dans tokens.css).
    - Sans arabe : « Plex Cockpit Arabic » 400/500/600/700,
-     /fonts/plex-arabic/*.woff2 (@font-face dans cockpit.css).
+     /fonts/plex-arabic/*.woff2 (@font-face dans tokens.css).
    - Mono (plaques, références) : « Plex Mono » 400/500/600,
-     /fonts/v2/ibm-plex-mono-latin-*.woff2 (@font-face dans cockpit.css).
+     /fonts/v2/ibm-plex-mono-latin-*.woff2 (@font-face dans tokens.css).
    Zéro dépendance réseau au build et au runtime ; les 4 paquets
    @fontsource sortent. Piles : cf. --font-sans / --font-mono /
    --font-arabic dans globals.css. Chiffres latins partout.
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 
 /* color-scheme : champs, sélecteurs et barres de défilement natifs suivent le
    thème, et Chrome ne ré-inverse pas les couleurs (le CSS fixe light / dark).
-   themeColor : couleur de la barre d'état (clair #FFFFFF, sombre --th-app du
+   themeColor : couleur de la barre d'état (clair #FFFFFF, sombre --ck-bg du
    thème sombre). Suit d'abord la préférence système ; ThemeToggle la remet
    en phase avec le choix manuel de l'utilisateur. */
 export const viewport: Viewport = {
@@ -65,14 +65,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" suppressHydrationWarning className="bg-th-app text-th-ink">
+    <html lang="fr" suppressHydrationWarning className="bg-ck-bg text-ck-ink">
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       </head>
       {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
-          bg-th-app (clair #FFFFFF · sombre #0B0F19) et text-th-ink.
+          bg-ck-bg (clair #FFFFFF · sombre #0B0F19) et text-ck-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}
-      <body className="antialiased bg-th-app text-th-ink font-sans">
+      <body className="antialiased bg-ck-bg text-ck-ink font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>

@@ -31,7 +31,7 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
-import { LinkAction } from "@/components/shared/semantic-colors";
+import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { AGING_TIER_TEXT, ErrorState, agingTier } from "./ck-primitives";
 import { ActionItem, AgingBar, DataRow, FleetSplit, KpiCard, PlanningGantt, ScreenHeader } from "./dashboard-components";
@@ -196,7 +196,7 @@ export function CockpitDashboard({
             {/* Deux lignes sur mobile, une seule au bureau : la période de
                 comparaison est une information, pas une décoration — elle
                 ne doit jamais finir en « comparé à la mê… ». */}
-            <p className="mt-0.5 text-[13px] leading-5 text-ck-subtle">
+            <p className="mt-0.5 text-ck-sm text-ck-subtle">
               <span className="lg:whitespace-nowrap">
                 {lang === "fr"
                   ? `1er – ${now.getDate()} ${now.toLocaleDateString("fr-FR", { month: "long" })}`
@@ -242,12 +242,12 @@ export function CockpitDashboard({
                   {lang === "fr" ? "À traiter maintenant" : "للمعالجة الآن"}
                 </h2>
                 {criticalCount > 0 ? (
-                  <span className="ck-num inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-ck-xs bg-ck-danger-solid px-1 text-[13px] font-semibold leading-none text-ck-on-danger">
+                  <span className="ck-num inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-ck-xs bg-danger-solid px-1 text-ck-sm font-semibold leading-none text-on-danger">
                     {criticalCount}
                   </span>
                 ) : null}
               </div>
-              <p className="mt-1 text-[13px] text-ck-subtle">
+              <p className="mt-1 text-ck-sm text-ck-subtle">
                 {lang === "fr"
                   ? `${actions.length} dossiers · triés par gravité, le plus ancien d’abord`
                   : `${actions.length} ملفًا · مرتبة حسب الخطورة`}
@@ -292,7 +292,7 @@ export function CockpitDashboard({
                 ))}
               </ul>
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/40 px-4 py-2.5">
-                <span className="text-[13px] text-ck-subtle">
+                <span className="text-ck-sm text-ck-subtle">
                   {actions.length > 6
                     ? lang === "fr"
                       ? `${actions.length - 6} de plus, moins urgents`
@@ -332,33 +332,42 @@ export function CockpitDashboard({
                 <li key={action.id} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
                     <p className="truncate text-ck-meta font-medium text-ck-ink">{localized(action.title, lang)}</p>
-                    <p className={cn("text-[13px]", AGING_TIER_TEXT[agingTier(action.ageDays ?? 0)])}>
+                    <p className={cn("text-ck-sm", AGING_TIER_TEXT[agingTier(action.ageDays ?? 0)])}>
                       <span className="ck-num" dir="ltr">{action.ageDays}</span>{" "}
                       {lang === "fr" ? "jours de retard" : "يومًا متأخر"}
                     </p>
                   </div>
-                  <span className="ck-num shrink-0 text-ck-meta font-medium text-ck-ink" dir="ltr">
-                    {formatMAD(action.amount ?? 0)}
-                  </span>
+                  <Amount
+                    value={formatMAD(action.amount ?? 0)}
+                    size="sm"
+                    dir="ltr"
+                    className="shrink-0 font-medium"
+                  />
                 </li>
               ))}
               <li className="flex items-center justify-between gap-3 py-2">
-                <span className="text-[13px] text-ck-subtle">
+                <span className="text-ck-sm text-ck-subtle">
                   {lang === "fr" ? "Autres dossiers impayés" : "ملفات أخرى غير مؤداة"}
                 </span>
-                <span className="ck-num text-ck-meta font-medium text-ck-muted" dir="ltr">
-                  {formatMAD(Math.max(0, unpaid - unpaidShown))}
-                </span>
+                <Amount
+                  value={formatMAD(Math.max(0, unpaid - unpaidShown))}
+                  size="sm"
+                  dir="ltr"
+                  className="font-medium text-ck-muted"
+                />
               </li>
             </ul>
             <AgingBar ages={unpaidRows.map((action) => action.ageDays ?? 0)} lang={lang} />
             <div className="mt-1 flex items-center justify-between border-t border-ck-line pt-2">
-              <span className="text-[13px] text-ck-subtle">
+              <span className="text-ck-sm text-ck-subtle">
                 {lang === "fr" ? "dont TVA collectée (20 %)" : "منها الضريبة (20٪)"}
               </span>
-              <span className="ck-num text-ck-meta font-medium text-ck-text" dir="ltr">
-                {formatMAD(Math.round((unpaid * 20) / 120))}
-              </span>
+              <Amount
+                value={formatMAD(Math.round((unpaid * 20) / 120))}
+                size="sm"
+                dir="ltr"
+                className="font-medium text-ck-text"
+              />
             </div>
           </div>
 
@@ -372,7 +381,7 @@ export function CockpitDashboard({
             <h2 id="ck-movements-title" className="ck-h2">
               {lang === "fr" ? "Le jour même" : "اليوم"}
             </h2>
-            <p className="mb-2.5 mt-0.5 text-[13px] text-ck-subtle">
+            <p className="mb-2.5 mt-0.5 text-ck-sm text-ck-subtle">
               {lang === "fr"
                 ? "Retours et départs triés par urgence · action sans quitter l’écran"
                 : "العودات والمغادرات مرتبة حسب الإلحاح"}
@@ -450,7 +459,7 @@ export function CockpitDashboard({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line px-4 py-2">
           {/* Légende des montants : une fois, sous l'onglet qui les porte.
               Pluriel marocain correct : jamais « retard(s) ». */}
-          <span className="text-[13px] text-ck-subtle">
+          <span className="text-ck-sm text-ck-subtle">
             {(() => {
               const late = returns.filter((row) => row.offsetDays < 0).length;
               if (lang === "ar") return `${late} تأخير · المبالغ = المتبقي للأداء`;
@@ -483,7 +492,7 @@ export function CockpitDashboard({
       >
         <span className="ck-micro shrink-0">{lang === "fr" ? "Pour information" : "للعلم"}</span>
         {snapshot.notices.slice(0, 2).map((notice) => (
-          <span key={notice.id} className="flex min-w-0 items-center gap-1.5 text-[13px] text-ck-muted">
+          <span key={notice.id} className="flex min-w-0 items-center gap-1.5 text-ck-sm text-ck-muted">
             <span
               className={cn(
                 "size-1.5 shrink-0 rounded-full",
@@ -529,14 +538,14 @@ function TabButton({
       aria-selected={active}
       onClick={onClick}
       className={cn(
-        "ck-tap inline-flex h-8 items-center gap-1.5 rounded-ck-sm px-2.5 text-ck-meta font-medium transition-colors",
+        "ck-tap inline-flex h-10 items-center gap-1.5 rounded-ck-sm px-2.5 text-ck-meta font-medium transition-colors",
         active ? "bg-ck-surface text-ck-ink shadow-ck-1" : "text-ck-muted hover:text-ck-ink",
       )}
     >
       {label}
       <span
         className={cn(
-          "ck-num rounded-ck-xs px-1 text-[12px] leading-4",
+          "ck-num rounded-ck-xs px-1 text-ck-meta leading-4",
           alert
             ? "bg-ck-danger-soft font-semibold text-ck-danger"
             : active

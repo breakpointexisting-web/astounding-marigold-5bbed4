@@ -13,12 +13,12 @@ export const ICON_TONES = {
   // décorative : neutre = gris, et seuls les quatre états sémantiques
   // (succès, avertissement, information, erreur) reçoivent une teinte.
   current: { fg: "currentColor", bg: null, fgDark: "currentColor", bgDark: null },
-  neutral: { fg: "var(--text-subtitle)", bg: "var(--surface-subtle)", fgDark: "var(--th-muted)", bgDark: "var(--th-raised)" },
-  brand: { fg: "var(--brand-text)", bg: "var(--brand-soft)", fgDark: "var(--th-brand-text)", bgDark: "var(--th-brand-soft)" },
-  success: { fg: "var(--success-text)", bg: "var(--success-bg)", fgDark: "var(--th-success)", bgDark: "var(--th-success-soft)" },
-  warning: { fg: "var(--warning-text)", bg: "var(--warning-bg)", fgDark: "var(--th-warning)", bgDark: "var(--th-warning-soft)" },
-  info: { fg: "var(--info-text)", bg: "var(--info-bg)", fgDark: "var(--th-info)", bgDark: "var(--th-info-soft)" },
-  danger: { fg: "var(--danger-text)", bg: "var(--danger-bg)", fgDark: "var(--th-danger)", bgDark: "var(--th-danger-soft)" },
+  neutral: { fg: "var(--text-subtitle)", bg: "var(--surface-subtle)", fgDark: "var(--ck-muted)", bgDark: "var(--ck-raised)" },
+  brand: { fg: "var(--brand-text)", bg: "var(--brand-soft)", fgDark: "var(--ck-brand-ink)", bgDark: "var(--ck-brand-soft)" },
+  success: { fg: "var(--success-text)", bg: "var(--success-bg)", fgDark: "var(--ck-success)", bgDark: "var(--ck-success-soft)" },
+  warning: { fg: "var(--warning-text)", bg: "var(--warning-bg)", fgDark: "var(--ck-warning)", bgDark: "var(--ck-warning-soft)" },
+  info: { fg: "var(--info-text)", bg: "var(--info-bg)", fgDark: "var(--ck-info)", bgDark: "var(--ck-info-soft)" },
+  danger: { fg: "var(--danger-text)", bg: "var(--danger-bg)", fgDark: "var(--ck-danger)", bgDark: "var(--ck-danger-soft)" },
 } as const satisfies Record<string, IconToneTokens>;
 export type IconTone = keyof typeof ICON_TONES;
 export const TONE_ALIASES: Record<string, IconTone> = {

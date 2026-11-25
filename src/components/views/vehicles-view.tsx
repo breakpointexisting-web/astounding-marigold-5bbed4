@@ -2,8 +2,8 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
-import { motion } from "framer-motion";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -19,7 +19,7 @@ import { VehicleCard } from "@/components/shared/vehicle-card";
 import { IconTile, PeekList } from "@/components/shared/icon-tile";
 import { VehicleImage, vehicleImageSrc } from "@/components/shared/vehicle-image";
 import { BrandEmblem } from "@/components/shared/brand-emblem";
-import { ReservationStatusBadge, PaymentStatusBadge } from "@/components/shared/badges";
+import { ReservationStatusBadge, PaymentStatusBadge, StatusBadge } from "@/components/shared/badges";
 import { toast } from "@/lib/sonner-util";
 import {
   readAndCompressVehiclePhoto,
@@ -35,6 +35,8 @@ import {
 import { TasrihVehicleInfoBlock } from "@/components/views/tasrih-vehicle-info";
 
 import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
+import type { StatusTone } from "@/components/shared/icon-tile";
+import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { PageShell } from "@/components/ui/PageShell";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -268,13 +270,13 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
                 key={k}
                 onClick={() => setStatusFilter(active ? "all" : k)}
                 className={cn(
-                  "status-chip h-badge min-h-9 gap-2 px-3 py-1.5 transition-colors",
-                  active ? "bg-brand-solid text-brand-foreground" : cn(v.color, "hover:opacity-90")
+                  "status-chip h-badge min-h-11 gap-2 px-3 py-1.5 transition-colors",
+                  active ? "bg-brand-solid text-on-brand" : cn(v.color, "hover:opacity-90")
                 )}
               >
-                <span className={cn("status-dot", active ? "bg-brand-foreground" : v.dot)} />
+                <span className={cn("status-dot", active ? "bg-on-brand" : v.dot)} />
                 {v.label}
-                <span className={cn("font-semibold tabular-nums", active ? "text-brand-foreground/80" : "")}>{count}</span>
+                <span className={cn("font-semibold tabular-nums", active ? "text-on-brand/80" : "")}>{count}</span>
               </button>
             );
           })}
@@ -282,7 +284,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
       )}
 
       {/* Filtres */}
-      <FilterBar className="sticky top-0 z-20 bg-th-surface dark:bg-surface-card">
+      <FilterBar className="sticky top-0 z-20 bg-surface-card">
         <div className="relative min-w-0 flex-1">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -294,7 +296,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
         <div className="flex min-w-0 gap-2 overflow-x-auto whitespace-nowrap scrollbar-hide md:contents">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent>
@@ -305,7 +307,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             </SelectContent>
           </Select>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-th-line/60 bg-th-surface shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
               <SelectValue placeholder="Catégorie" />
             </SelectTrigger>
             <SelectContent>
@@ -332,7 +334,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
       {loading ? (
         <div className="grid gap-3 grid-cols-1 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
-            <Card key={i} className="h-72 animate-pulse bg-surface-card-hover" />
+            <Skeleton key={i} className="h-72 rounded-xl" />
           ))}
         </div>
       ) : vehicles.length === 0 ? (
@@ -389,7 +391,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
                 <AppIcon name="delete" tone="danger" size="sm" /> Supprimer le véhicule ?
               </DialogTitle>
               <DialogDescription>
-                {vehicleToDelete.brand} {vehicleToDelete.model} · {vehicleToDelete.plate}
+                {vehicleToDelete.brand} {vehicleToDelete.model} · <PlateBadge plate={vehicleToDelete.plate} compact />
               </DialogDescription>
             </DialogHeader>
             <p className="text-sm text-muted-foreground">
@@ -455,16 +457,13 @@ function VehicleDetailDialog({
                 <span>{vehicle.brand} {vehicle.model}</span>
               </DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
-                <span className="plate-chip">{vehicle.plate}</span>
+                <PlateBadge plate={vehicle.plate} />
                 <span className="h-meta tabular-nums">{vehicle.year}</span>
                 <span className="text-text-faint">·</span>
                 <span className="h-meta">{vehicle.category.name}</span>
               </DialogDescription>
             </div>
-            <span className={cn("status-chip h-badge px-2.5 py-1", status.color)}>
-              <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
-              {status.label}
-            </span>
+            <StatusBadge tone={status.color.replace("tone-", "") as StatusTone} label={status.label} className="px-2.5 py-1" />
           </div>
         </DialogHeader>
 
@@ -480,7 +479,7 @@ function VehicleDetailDialog({
         </div>
 
         <Tabs defaultValue="info" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 [&>*]:px-1 [&>*]:text-[11px] sm:[&>*]:px-3 sm:[&>*]:text-sm">
+          <TabsList className="grid w-full grid-cols-4 [&>*]:px-1 [&>*]:text-ck-micro sm:[&>*]:px-3 sm:[&>*]:text-sm">
             <TabsTrigger value="info">Infos</TabsTrigger>
             <TabsTrigger value="documents">Documents</TabsTrigger>
             <TabsTrigger value="expenses">Dépenses</TabsTrigger>
@@ -505,12 +504,12 @@ function VehicleDetailDialog({
                 contrat, dates et statut portail saisi manuellement. */}
             <TasrihVehicleInfoBlock vehicle={vehicle} />
 
-            <Card className="bg-surface-secondary dark:bg-th-raised">
+            <Card className="bg-surface-secondary dark:bg-surface-raised">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <p className="h-eyebrow">Tarification journalière</p>
                   {vehicle.priceDay != null && (
-                    <span className="status-chip h-badge tone-info">Prix spécifique au véhicule</span>
+                    <StatusBadge tone="info" label="Prix spécifique au véhicule" dot={false} />
                   )}
                 </div>
                 <div className="mt-1.5 flex items-baseline gap-2">
@@ -524,12 +523,12 @@ function VehicleDetailDialog({
                   <div className="rounded bg-surface-field p-2 dark:bg-surface-card/60">
                     <span className="h-meta">3-6 jours : </span>
                     <span className="h-amount-sm">{formatMAD(vehicle.price3to6Days ?? vehicle.category.price3to6Days)}</span>
-                    {vehicle.price3to6Days != null && <span className="h-ref ml-1">(spécifique)</span>}
+                    {vehicle.price3to6Days != null && <span className="h-ref ms-1">(spécifique)</span>}
                   </div>
                   <div className="rounded bg-surface-field p-2 dark:bg-surface-card/60">
                     <span className="h-meta">7+ jours : </span>
                     <span className="h-amount-sm">{formatMAD(vehicle.price7plusDays ?? vehicle.category.price7plusDays)}</span>
-                    {vehicle.price7plusDays != null && <span className="h-ref ml-1">(spécifique)</span>}
+                    {vehicle.price7plusDays != null && <span className="h-ref ms-1">(spécifique)</span>}
                   </div>
                 </div>
                 <p className="h-ref mt-2">
@@ -612,11 +611,11 @@ function VehicleDetailDialog({
                           <ReservationStatusBadge status={r.status} />
                         </div>
                         <p className="h-meta mt-0.5 tabular-nums">
-                          <span className="h-ref mr-1.5">{r.reference}</span>
+                          <span className="h-ref me-1.5">{r.reference}</span>
                           {formatDate(r.startDate)} → {formatDate(r.endDate)} ({r.days}j)
                         </p>
                         {r.startMileage && r.endMileage && (
-                          <p className="mt-0.5 text-[11px] text-muted-foreground">
+                          <p className="mt-0.5 text-ck-micro text-muted-foreground">
                             Km : {formatNumber(r.startMileage)} → {formatNumber(r.endMileage)} ({formatNumber(r.endMileage - r.startMileage)} km parcourus)
                           </p>
                         )}
@@ -651,10 +650,7 @@ function VehicleDetailDialog({
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                             <p className="h-data-2">{m.title}</p>
                             {mStatus && (
-                              <span className={cn("status-chip h-badge", mStatus.color)}>
-                                <span className="status-dot" />
-                                {mStatus.label}
-                              </span>
+                              <StatusBadge tone={mStatus.color.replace("tone-", "") as StatusTone} label={mStatus.label} />
                             )}
                           </div>
                           <p className="h-meta mt-0.5 tabular-nums">
@@ -662,12 +658,12 @@ function VehicleDetailDialog({
                             {m.completedDate && ` → terminée le ${formatDate(m.completedDate)}`}
                           </p>
                           {m.description && (
-                            <p className="mt-1 text-[11px] text-muted-foreground">{m.description}</p>
+                            <p className="mt-1 text-ck-micro text-muted-foreground">{m.description}</p>
                           )}
-                          <div className="mt-1 flex flex-wrap gap-2 text-[11px]">
-                            {m.providerName && <span className="text-muted-foreground">🔧 {m.providerName}</span>}
-                            {m.mileageAtService && <span className="text-muted-foreground">📏 {formatNumber(m.mileageAtService)} km</span>}
-                            {m.costHT && <span className="text-muted-foreground">💰 {formatMAD(m.costHT)} HT</span>}
+                          <div className="mt-1 flex flex-wrap gap-2 text-ck-micro">
+                            {m.providerName && <span className="inline-flex items-center gap-1 text-muted-foreground"><AppIcon name="maintenance" size="sm" /> {m.providerName}</span>}
+                            {m.mileageAtService && <span className="inline-flex items-center gap-1 text-muted-foreground"><AppIcon name="mileage" size="sm" /> {formatNumber(m.mileageAtService)} km</span>}
+                            {m.costHT && <span className="inline-flex items-center gap-1 text-muted-foreground"><AppIcon name="wallet" size="sm" /> {formatMAD(m.costHT)} HT</span>}
                           </div>
                         </div>
                       </div>
@@ -788,9 +784,7 @@ export function DocumentTile({ icon, label, date, critical }: { icon: AppIconNam
         </div>
       </div>
       {days !== null && (
-        <span className={cn("status-chip h-badge", urgencyClass(days))}>
-          {urgencyLabel(days)}
-        </span>
+        <StatusBadge tone={urgencyClass(days).replace("tone-", "") as StatusTone} label={urgencyLabel(days)} />
       )}
     </div>
   );
@@ -945,12 +939,13 @@ export function VehicleFormDialog({
 
         <form onSubmit={onSubmit} className="space-y-4">
           {/* Identification */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="plate">Immatriculation *</Label>
               <Input
                 id="plate"
                 name="plate"
+                dir="ltr"
                 required
                 defaultValue={vehicle?.plate}
                 placeholder="12345-A-6"
@@ -962,6 +957,7 @@ export function VehicleFormDialog({
               <Input
                 id="vin"
                 name="vin"
+                dir="ltr"
                 defaultValue={vehicle?.vin || ""}
                 onChange={(e) => setCurrentVin(e.target.value)}
               />
@@ -985,11 +981,11 @@ export function VehicleFormDialog({
           </div>
 
           {/* Catégorie et statut */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="categoryId">Catégorie *</Label>
               <Select name="categoryId" defaultValue={vehicle?.categoryId || categories[0]?.id}>
-                <SelectTrigger><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="categoryId"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
                 <SelectContent>
                   {categories.map((c) => (
                     <SelectItem key={c.id} value={c.id}>{c.name} — {formatMAD(c.basePriceDay)}/j</SelectItem>
@@ -1000,7 +996,7 @@ export function VehicleFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="status">Statut</Label>
               <Select name="status" defaultValue={vehicle?.status || "available"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="status"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(VEHICLE_STATUS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v.label}</SelectItem>
@@ -1012,8 +1008,8 @@ export function VehicleFormDialog({
 
           {/* Tarification spécifique (libre) — sinon héritée de la catégorie */}
           <div className="rounded-lg bg-surface-card p-3">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Tarifs de ce véhicule (MAD HT)</p>
-            <p className="mb-3 text-[11px] text-muted-foreground">
+            <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Tarifs de ce véhicule (MAD HT)</p>
+            <p className="mb-3 text-ck-micro text-muted-foreground">
               Laissez vide pour appliquer le tarif de la catégorie. Renseignez un prix pour le changer librement — le site public l'affiche immédiatement.
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -1045,11 +1041,11 @@ export function VehicleFormDialog({
           </div>
 
           {/* Caractéristiques */}
-          <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
+          <div className="grid grid-cols-1 gap-2 sm:gap-3 sm:grid-cols-4">
             <div className="space-y-1.5">
               <Label htmlFor="fuelType">Carburant</Label>
               <Select name="fuelType" defaultValue={vehicle?.fuelType || "essence"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="fuelType"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(FUEL_TYPES).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v}</SelectItem>
@@ -1060,7 +1056,7 @@ export function VehicleFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="transmission">Boîte</Label>
               <Select name="transmission" defaultValue={vehicle?.transmission || "manuelle"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="transmission"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(TRANSMISSION_TYPES).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v}</SelectItem>
@@ -1078,7 +1074,7 @@ export function VehicleFormDialog({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="mileage">Kilométrage</Label>
               <Input id="mileage" name="mileage" type="number" inputMode="numeric" defaultValue={vehicle?.mileage || 0} />
@@ -1096,7 +1092,7 @@ export function VehicleFormDialog({
 
           {/* Documents */}
           <div className="rounded-lg bg-surface-card p-3">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Documents & échéances</p>
+            <p className="mb-3 text-xs font-semibold uppercase text-muted-foreground">Documents & échéances</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="insuranceExpiry" className="text-xs">Assurance</Label>
@@ -1115,11 +1111,11 @@ export function VehicleFormDialog({
 
           {/* AdBlue (si véhicule diesel) */}
           <div className="rounded-lg bg-info/10 p-3 space-y-3">
-            <p className="text-xs font-semibold uppercase tracking-wider text-info">Configuration AdBlue (véhicules diesel)</p>
+            <p className="text-xs font-semibold uppercase text-info">Configuration AdBlue (véhicules diesel)</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="space-y-1.5">
                 <Label htmlFor="hasAdBlue" className="text-xs">AdBlue actif</Label>
-                <select id="hasAdBlue" name="hasAdBlue" className="flex h-9 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
+                <select id="hasAdBlue" name="hasAdBlue" className="flex h-11 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
                   <option value="false">Non</option>
                   <option value="true">Oui</option>
                 </select>
@@ -1133,13 +1129,13 @@ export function VehicleFormDialog({
                 <Input id="lastAdBlueFillMileage" name="lastAdBlueFillMileage" type="number" inputMode="numeric" defaultValue={vehicle?.lastAdBlueFillMileage || ""} placeholder="0" />
               </div>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-ck-micro text-muted-foreground">
               Le système générera automatiquement une maintenance quand le véhicule aura parcouru l'intervalle configuré depuis le dernier remplissage.
             </p>
           </div>
 
           {/* Achat */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="purchaseDate">Date d'achat</Label>
               <Input id="purchaseDate" name="purchaseDate" type="date" defaultValue={vehicle?.purchaseDate ? new Date(vehicle.purchaseDate).toISOString().split("T")[0] : ""} />
@@ -1275,7 +1271,7 @@ function VehiclePhotoInput({
             aria-label="Retirer la photo"
             title="Retirer la photo"
             onClick={removePhoto}
-            className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/60 text-white"
+            className="absolute end-1 top-1 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white"
           >
             <AppIcon name="close" size="sm" />
           </button>
@@ -1364,23 +1360,23 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
     else { toast.error("Erreur"); }
   };
 
-  if (loading) return <div className="h-40 animate-pulse rounded-xl bg-surface-field" />;
+  if (loading) return <Skeleton className="h-40 rounded-xl" />;
 
   return (
     <div className="space-y-4">
       {/* Stats */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <div className="rounded-lg p-2.5 sm:p-3 bg-surface-card">
-          <p className="text-[10px] uppercase text-muted-foreground">Total dépenses HT</p>
-          <p className="mt-1 text-lg font-bold">{formatMAD(stats.totalHT)}</p>
+          <p className="text-ck-micro uppercase text-muted-foreground">Total dépenses HT</p>
+          <p className="mt-1 text-lg font-bold text-ink">{formatMAD(stats.totalHT)}</p>
         </div>
         <div className="rounded-lg p-3 bg-surface-card">
-          <p className="text-[10px] uppercase text-muted-foreground">Total TTC</p>
-          <p className="mt-1 text-lg font-bold">{formatMAD(stats.totalTTC)}</p>
+          <p className="text-ck-micro uppercase text-muted-foreground">Total TTC</p>
+          <p className="mt-1 text-lg font-bold text-ink">{formatMAD(stats.totalTTC)}</p>
         </div>
         <div className="rounded-lg p-3 bg-surface-card">
-          <p className="text-[10px] uppercase text-muted-foreground">Nombre</p>
-          <p className="mt-1 text-lg font-bold">{stats.count}</p>
+          <p className="text-ck-micro uppercase text-muted-foreground">Nombre</p>
+          <p className="mt-1 text-lg font-bold text-ink">{stats.count}</p>
         </div>
       </div>
 
@@ -1395,10 +1391,10 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
 
       {showForm && (
         <form onSubmit={handleSubmit} className="space-y-3 rounded-lg p-4 bg-surface-card">
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="exp-type">Type</Label>
-              <select id="exp-type" name="type" className="flex h-9 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue="fuel">
+              <select id="exp-type" name="type" className="flex h-11 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue="fuel">
                 {Object.entries(EXPENSE_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
             </div>
@@ -1420,7 +1416,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="exp-tva">Taux TVA</Label>
-              <select id="exp-tva" name="tvaRate" className="flex h-9 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue="0.2">
+              <select id="exp-tva" name="tvaRate" className="flex h-11 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue="0.2">
                 <option value="0.2">20%</option>
                 <option value="0.14">14%</option>
                 <option value="0.1">10%</option>
@@ -1450,21 +1446,21 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
             const type = EXPENSE_TYPES[e.type as keyof typeof EXPENSE_TYPES];
             return (
               <div className="flex items-center gap-3 rounded-lg p-3 hover:bg-surface-card-hover">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover dark:bg-[var(--neutral-tint)]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-hover dark:bg-surface-raised">
                   {type && <AppIcon name={type.icon} tone="neutral" size="sm" />}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{e.title}</p>
+                  <p className="text-sm font-medium text-ink">{e.title}</p>
                   <p className="text-xs text-muted-foreground">
                     {type?.label} · {formatDate(e.expenseDate)}{e.vendor ? ` · ${e.vendor}` : ""}
                   </p>
-                  {e.description && <p className="mt-0.5 text-[11px] text-muted-foreground">{e.description}</p>}
+                  {e.description && <p className="mt-0.5 text-ck-micro text-muted-foreground">{e.description}</p>}
                 </div>
                 <div className="shrink-0 text-right">
-                  <p className="text-sm font-semibold">{formatMAD(e.amountTTC)}</p>
-                  <p className="text-[10px] text-muted-foreground">HT {formatMAD(e.amountHT)} + TVA {formatMAD(e.tvaAmount)}</p>
+                  <p className="text-sm font-semibold text-ink">{formatMAD(e.amountTTC)}</p>
+                  <p className="text-ck-micro text-muted-foreground">HT {formatMAD(e.amountHT)} + TVA {formatMAD(e.tvaAmount)}</p>
                 </div>
-                <Button variant="ghost" size="icon" className="h-7 w-7 text-danger hover:bg-danger-soft" onClick={() => handleDelete(e.id)}>
+                <Button variant="ghost" size="icon" aria-label="Supprimer cette dépense" className="text-danger hover:bg-danger-soft" onClick={() => handleDelete(e.id)}>
                   <AppIcon name="delete" size="sm" />
                 </Button>
               </div>
@@ -1579,22 +1575,22 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
 
   return (
     <form onSubmit={save} className="rounded-lg p-3 bg-surface-card">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
         <div className="space-y-1.5 sm:col-span-2">
-          <Label className="text-xs">Nom</Label>
-          <Input name="name" defaultValue={category.name} required />
+          <Label htmlFor={`cat-${category.id}-name`} className="text-xs">Nom</Label>
+          <Input id={`cat-${category.id}-name`} name="name" defaultValue={category.name} required />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">Prix / jour *</Label>
-          <Input name="basePriceDay" type="number" inputMode="numeric" min="1" required defaultValue={category.basePriceDay} />
+          <Label htmlFor={`cat-${category.id}-base`} className="text-xs">Prix / jour *</Label>
+          <Input id={`cat-${category.id}-base`} name="basePriceDay" type="number" inputMode="numeric" min="1" required defaultValue={category.basePriceDay} />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">3-6 jours</Label>
-          <Input name="price3to6Days" type="number" inputMode="numeric" min="0" defaultValue={category.price3to6Days ?? ""} placeholder="—" />
+          <Label htmlFor={`cat-${category.id}-3to6`} className="text-xs">3-6 jours</Label>
+          <Input id={`cat-${category.id}-3to6`} name="price3to6Days" type="number" inputMode="numeric" min="0" defaultValue={category.price3to6Days ?? ""} placeholder="—" />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">7 jours et +</Label>
-          <Input name="price7plusDays" type="number" inputMode="numeric" min="0" defaultValue={category.price7plusDays ?? ""} placeholder="—" />
+          <Label htmlFor={`cat-${category.id}-7plus`} className="text-xs">7 jours et +</Label>
+          <Input id={`cat-${category.id}-7plus`} name="price7plusDays" type="number" inputMode="numeric" min="0" defaultValue={category.price7plusDays ?? ""} placeholder="—" />
         </div>
       </div>
       <div className="mt-2 flex items-center justify-between">
@@ -1670,22 +1666,22 @@ function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
 
   return (
     <form onSubmit={create} className="rounded-lg p-3 bg-surface-card">
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
         <div className="space-y-1.5 sm:col-span-2">
-          <Label className="text-xs">Nom *</Label>
-          <Input name="name" required placeholder="Ex : Berline Premium" />
+          <Label htmlFor="newcat-name" className="text-xs">Nom *</Label>
+          <Input id="newcat-name" name="name" required placeholder="Ex : Berline Premium" />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">Prix / jour *</Label>
-          <Input name="basePriceDay" type="number" inputMode="numeric" min="1" required placeholder="450" />
+          <Label htmlFor="newcat-base" className="text-xs">Prix / jour *</Label>
+          <Input id="newcat-base" name="basePriceDay" type="number" inputMode="numeric" min="1" required placeholder="450" />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">3-6 jours</Label>
-          <Input name="price3to6Days" type="number" inputMode="numeric" min="0" placeholder="—" />
+          <Label htmlFor="newcat-3to6" className="text-xs">3-6 jours</Label>
+          <Input id="newcat-3to6" name="price3to6Days" type="number" inputMode="numeric" min="0" placeholder="—" />
         </div>
         <div className="space-y-1.5">
-          <Label className="text-xs">7 jours et +</Label>
-          <Input name="price7plusDays" type="number" inputMode="numeric" min="0" placeholder="—" />
+          <Label htmlFor="newcat-7plus" className="text-xs">7 jours et +</Label>
+          <Input id="newcat-7plus" name="price7plusDays" type="number" inputMode="numeric" min="0" placeholder="—" />
         </div>
       </div>
       <div className="mt-2 flex justify-end gap-2">

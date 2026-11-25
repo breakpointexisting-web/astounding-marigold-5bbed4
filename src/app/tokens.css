@@ -347,9 +347,18 @@
 
 /* ============================================================
    2. THÈME CLAIR
+   ------------------------------------------------------------
+   Phase 4, étape 1 : `.ck` a été retiré de ce sélecteur. Avant,
+   `:root, .ck` re-déclarait les valeurs claires sur chaque ancêtre
+   `.ck` (racine du cockpit, `cockpit-app.tsx`) : sous `html.dark`
+   (next-themes), la règle `.ck` — posée directement sur l'élément —
+   l'emportait sur les valeurs sombres héritées de `html` et figeait
+   tout le sous-arbre en clair. Les tokens ne vivent plus que sur
+   `:root` (clair) et `.dark` (sombre, § 3) ; la classe `.ck` reste
+   utilisée comme portée des primitives de composants (§ 5) mais ne
+   porte plus aucune valeur de token.
    ============================================================ */
-:root,
-.ck {
+:root {
   --ck-bg: #F7F8FA;
   --ck-surface: #FFFFFF;
   --ck-raised: #FFFFFF;
@@ -645,6 +654,32 @@
   --color-ck-teal-solid: var(--ck-teal-solid);
   --color-ck-on-teal: var(--ck-on-teal);
 
+  /* Alias canoniques (phase 4, étape 1 — voie (a)) : la table de
+     migration phase 2 § 9.4 écrivait `bg-{famille}-solid` +
+     `text-on-{famille}` ; ces noms résolvent désormais vers les
+     solides `ck-*` (mêmes valeurs, mêmes contrastes AA § 6).
+     `bg-brand-solid` n'est PAS redéfini ici : il existe déjà dans
+     `globals.css` (@theme) avec les mêmes valeurs clair/sombre
+     (#8E1B2B / #A9374B). Les écrans utilisent les noms canoniques ;
+     les noms `ck-*` restent valides (compatibilité). */
+  --color-danger-solid: var(--ck-danger-solid);
+  --color-on-danger: var(--ck-on-danger);
+  --color-warning-solid: var(--ck-warning-solid);
+  --color-on-warning: var(--ck-on-warning);
+  --color-success-solid: var(--ck-success-solid);
+  --color-on-success: var(--ck-on-success);
+  --color-info-solid: var(--ck-info-solid);
+  --color-on-info: var(--ck-on-info);
+  --color-reserved-solid: var(--ck-reserved-solid);
+  --color-on-reserved: var(--ck-on-reserved);
+  --color-slate-solid: var(--ck-slate-solid);
+  --color-on-slate: var(--ck-on-slate);
+  --color-orange-solid: var(--ck-orange-solid);
+  --color-on-orange: var(--ck-on-orange);
+  --color-teal-solid: var(--ck-teal-solid);
+  --color-on-teal: var(--ck-on-teal);
+  --color-on-brand: var(--ck-on-brand);
+
   --color-ck-chart-1: var(--ck-chart-1);
   --color-ck-chart-2: var(--ck-chart-2);
   --color-ck-chart-3: var(--ck-chart-3);
@@ -737,12 +772,19 @@
   letter-spacing: -0.01em;
 }
 
-.ck-kpi {
-  font-size: var(--ck-t-kpi);
-  line-height: var(--ck-t-kpi-lh);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ck-ink);
+/* Phase 4, étape 13 — layerée (était non layerée : `color: var(--ck-ink)`
+   écrasait tout `text-ck-*` passé à côté de `.ck-kpi`, ex. le rouge
+   `text-ck-danger` de la valeur d'un KPI — même piège que la règle Card
+   de globals.css). Le défaut reste l'encre ; une couleur explicite
+   (couche utilities) l'emporte désormais. Taille/poids inchangés. */
+@layer components {
+  .ck-kpi {
+    font-size: var(--ck-t-kpi);
+    line-height: var(--ck-t-kpi-lh);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ck-ink);
+  }
 }
 .ck-h1 {
   font-size: var(--ck-t-h1);

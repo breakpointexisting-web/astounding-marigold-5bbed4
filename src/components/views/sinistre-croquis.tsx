@@ -24,7 +24,7 @@ import type { Lang } from "@/lib/sinistres/declaration";
 /** Rapport largeur / hauteur de la case croquis du PDF. */
 const RATIO = 16 / 9;
 /* Encre du croquis — encre neutre #171717 (tokens du thème clair). */
-const COULEUR_ENCRE = "#171717"; // --th-ink
+const COULEUR_ENCRE = "#171717"; // --ck-ink
 const EPAISSEUR = 2.4;
 
 type Trait = { x: number; y: number }[];
@@ -69,7 +69,7 @@ export function SinistreCroquis({ valeur, onChange, lang, lectureSeule }: Props)
     ctx.fillRect(0, 0, w, h);
 
     // Repère discret : aide à placer les véhicules sans alourdir le PDF.
-    ctx.strokeStyle = "#E5E5E5"; // --th-line
+    ctx.strokeStyle = "#E5E5E5"; // --ck-line
     ctx.lineWidth = 1;
     for (let i = 1; i < 4; i += 1) {
       ctx.beginPath();
@@ -178,9 +178,11 @@ export function SinistreCroquis({ valeur, onChange, lang, lectureSeule }: Props)
 
   return (
     <div className="space-y-2">
-      <div className="relative overflow-hidden rounded-xl bg-th-surface">
+      <div className="relative overflow-hidden rounded-xl bg-surface-card">
         <canvas
           ref={canvasRef}
+          role="img"
+          aria-label={tx("Croquis du constat — zone de dessin tactile", "رسم المحضر — منطقة رسم باللمس")}
           className={cnTouch(lectureSeule)}
           onPointerDown={commencer}
           onPointerMove={continuer}

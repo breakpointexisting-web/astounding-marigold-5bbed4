@@ -11,8 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
-import { cn } from "@/lib/utils";
-import { formatMAD, formatNumber, formatDate, daysBetween } from "@/lib/format";
+import { formatMAD, formatDate } from "@/lib/format";
 import { PAYMENT_STATUS, PAYMENT_METHOD } from "@/lib/constants";
 import { StatusBadge } from "@/components/shared/badges";
 import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
@@ -25,6 +24,8 @@ import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { motionDuration } from "@/lib/motion-durations";
 
 interface Invoice {
   id: string;
@@ -169,10 +170,10 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
 
   const headerSubtitle = <><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>;
   const headerActions = <>
-    <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 rounded-xl border border-th-line bg-th-surface/70 px-5 font-semibold text-th-ink hover:bg-th-hover sm:flex-none">
+    <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 px-5 font-semibold sm:flex-none">
       <AppIcon name="spreadsheet" size="sm" /> Export CSV
     </Button>
-    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 rounded-xl px-5 font-semibold sm:flex-none" variant="brand">
+    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 px-5 font-semibold sm:flex-none" variant="brand">
       <AppIcon name="add" size="sm" /> Nouvelle facture
     </Button>
   </>;
@@ -202,6 +203,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
+              aria-label="Rechercher une facture (numéro, client, véhicule)"
               placeholder="Rechercher (numéro, client, véhicule)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -209,7 +211,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
             />
           </div>
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-full md:w-44">
+            <SelectTrigger className="w-full md:w-44" aria-label="Filtrer par statut">
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent>
@@ -220,7 +222,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
             </SelectContent>
           </Select>
           <Select value={paymentFilter} onValueChange={setPaymentFilter}>
-            <SelectTrigger className="w-full md:w-44">
+            <SelectTrigger className="w-full md:w-44" aria-label="Filtrer par paiement">
               <SelectValue placeholder="Paiement" />
             </SelectTrigger>
             <SelectContent>
@@ -234,9 +236,16 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
 
       {/* Liste */}
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-3" aria-hidden="true">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i} className="h-24 animate-pulse bg-surface-card-hover" />
+            <div key={i} className="flex items-center gap-3 rounded-card border border-line bg-surface-card p-3">
+              <Skeleton className="size-10 shrink-0 rounded-lg" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-4 w-2/5" />
+                <Skeleton className="h-3 w-3/5" />
+              </div>
+              <Skeleton className="h-5 w-20 shrink-0" />
+            </div>
           ))}
         </div>
       ) : invoices.length === 0 ? (
@@ -244,6 +253,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
           icon="document"
           title="Aucune facture"
           description="Créez une nouvelle facture pour commencer"
+          action={<Button onClick={() => setShowForm(true)}>Nouvelle facture</Button>}
         />
       ) : (
         <div className="space-y-3">
@@ -279,7 +289,7 @@ function StatCard({ label, value, icon, tone }: { label: string; value: string; 
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
-          <p className="h-amount-lg mt-1.5 truncate">{value}</p>
+          <p className="h-amount-lg mt-1.5 truncate" title={value}>{value}</p>
         </div>
         <IconTile name={icon} tone={tone} />
       </div>
@@ -291,8 +301,15 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   const status = INVOICE_STATUS[i.status as keyof typeof INVOICE_STATUS];
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.1 }}>
-      <Card className="cursor-pointer transition-colors hover:bg-surface-hover dark:hover:bg-surface-card-hover" onClick={onClick}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast") }}>
+      <Card
+        role="button"
+        tabIndex={0}
+        aria-label={`Ouvrir la facture ${i.number} — ${i.clientCompany || i.clientName} — ${formatMAD(i.totalTTC)}`}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
+        className="cursor-pointer transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand dark:hover:bg-surface-card-hover"
+        onClick={onClick}
+      >
         <CardContent className="flex items-center gap-3 p-3">
           {/* IconTile */}
           <IconTile name="invoice" tone={i.paymentStatus === "unpaid" ? "danger" : "neutral"} />
@@ -356,19 +373,13 @@ function InvoiceDetailDialog({
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div>
-              <DialogTitle className="font-mono text-xl">{i.number}</DialogTitle>
+              <DialogTitle className="text-xl">{i.number}</DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
                 {status && (
-                  <span className={cn("status-chip h-badge", status.color)}>
-                    <span className="status-dot" />
-                    {status.label}
-                  </span>
+                  <StatusBadge tone={status.color.replace("tone-", "") as never} label={status.label} />
                 )}
                 {payStatus && (
-                  <span className={cn("status-chip h-badge", payStatus.color)}>
-                    <span className="status-dot" />
-                    Paiement : {payStatus.label}
-                  </span>
+                  <StatusBadge tone={payStatus.color.replace("tone-", "") as never} label={`Paiement : ${payStatus.label}`} />
                 )}
                 <span className="h-meta tabular-nums">Émise le {formatDate(i.issueDate)}</span>
                 {i.dueDate && <span className="h-meta tabular-nums">· Échéance {formatDate(i.dueDate)}</span>}
@@ -388,7 +399,7 @@ function InvoiceDetailDialog({
               {i.clientCompany && <p className="h-data-2 mt-0.5">{i.clientCompany}</p>}
               {i.clientCin && <p className="h-ref mt-0.5">CIN : {i.clientCin}</p>}
             </div>
-            <div className="text-right">
+            <div className="text-end">
               {i.clientPhone && <p className="h-data-2 tabular-nums">{i.clientPhone}</p>}
               {i.clientEmail && <p className="h-meta mt-0.5">{i.clientEmail}</p>}
               {(i.clientAddress || i.clientCity) && (
@@ -427,24 +438,26 @@ function InvoiceDetailDialog({
 
         {/* Lignes */}
         <Card className="p-0 overflow-hidden">
-          <div className="h-eyebrow grid grid-cols-12 gap-2 bg-surface-card-hover px-4 py-2">
+          <div className="h-eyebrow grid grid-cols-6 gap-2 bg-surface-card-hover px-4 py-2 sm:grid-cols-12">
             <div className="col-span-6">Désignation</div>
-            <div className="col-span-1 text-center">Qté</div>
-            <div className="col-span-2 text-right">P.U. HT</div>
-            <div className="col-span-3 text-right">Total HT</div>
+            <div className="col-span-2 text-start sm:col-span-1 sm:text-center">Qté</div>
+            <div className="col-span-2 text-end">P.U. HT</div>
+            <div className="col-span-2 text-end sm:col-span-3">Total HT</div>
           </div>
           {lines.map((l, idx) => (
-            <div key={idx} className="grid grid-cols-12 gap-2 px-4 py-2.5">
+            <div key={idx} className="grid grid-cols-6 gap-2 px-4 py-2.5 sm:grid-cols-12">
               <div className="col-span-6 h-data-2 font-normal text-ink-mute">{l.designation}</div>
-              <div className="col-span-1 text-center h-meta tabular-nums">{l.quantity}</div>
-              <div className="col-span-2 text-right h-meta tabular-nums">{formatMAD(l.unitPriceHT)}</div>
-              <div className="col-span-3 text-right h-amount-sm">{formatMAD(l.totalHT)}</div>
+              <div className="col-span-2 text-start h-meta tabular-nums sm:col-span-1 sm:text-center">{l.quantity}</div>
+              <div className="col-span-2 text-end h-meta tabular-nums">{formatMAD(l.unitPriceHT)}</div>
+              <div className="col-span-2 text-end h-amount-sm sm:col-span-3">{formatMAD(l.totalHT)}</div>
             </div>
           ))}
         </Card>
 
-        {/* Totaux */}
-        <Card className="bg-surface-secondary dark:bg-th-raised">
+        {/* Totaux — div au rendu Card : la regle globale non layeree
+            [data-slot="card"] (globals.css:1353) ecrase tout bg-* passe a
+            <Card> ; le fond secondaire ne rendrait jamais (cf. etape 6). */}
+        <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-secondary shadow-hairline dark:border-line dark:shadow-none">
           <CardContent className="space-y-2 p-3">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Sous-total HT</span>
@@ -473,7 +486,7 @@ function InvoiceDetailDialog({
               </div>
             )}
           </CardContent>
-        </Card>
+        </div>
 
         {/* Actions */}
         <div className="flex flex-wrap gap-2">
@@ -488,14 +501,14 @@ function InvoiceDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 text-success hover:bg-success/10"
+              className="gap-1.5 text-success hover:bg-success/10 dark:text-success"
               onClick={() => window.open(`/api/invoices/${i.id}/receipt`, "_blank")}
             >
               <AppIcon name="receipt" size="sm" /> Quittance
             </Button>
           )}
           {i.paymentStatus !== "paid" && i.status !== "cancelled" && (
-            <Button size="sm" className="gap-1.5 bg-success hover:bg-success" onClick={onMarkPaid}>
+            <Button size="sm" variant="outline" className="gap-1.5 text-success hover:bg-success/10 dark:text-success" onClick={onMarkPaid}>
               <AppIcon name="success" size="sm" /> Marquer payée
             </Button>
           )}
@@ -594,8 +607,8 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Client */}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5 col-span-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="clientName">Client / Raison sociale *</Label>
               <Input id="clientName" required value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Sophie Dubois ou TechMaroc SARL" />
             </div>
@@ -607,7 +620,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
               <Label htmlFor="clientPhone">Téléphone</Label>
               <Input id="clientPhone" value={clientPhone} onChange={(e) => setClientPhone(e.target.value)} placeholder="+212 6XX-XXXXXX" />
             </div>
-            <div className="space-y-1.5 col-span-2">
+            <div className="space-y-1.5 sm:col-span-2">
               <Label htmlFor="vehicleLabel">Véhicule (optionnel)</Label>
               <Input id="vehicleLabel" value={vehicleLabel} onChange={(e) => setVehicleLabel(e.target.value)} placeholder="Mercedes Classe C · 24680-L-8" />
             </div>
@@ -625,41 +638,41 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
               {lines.map((l, idx) => (
                 <div key={idx} className="grid grid-cols-2 gap-2 rounded-lg p-2.5 sm:grid-cols-12 sm:items-end sm:p-0 bg-surface-card">
                   <div className="col-span-2 space-y-1 sm:col-span-5">
-                    <Label className="text-[10px] uppercase">Désignation</Label>
+                    <Label>Désignation</Label>
                     <Input
                       value={l.designation}
                       onChange={(e) => updateLine(idx, "designation", e.target.value)}
                       placeholder="Location Mercedes 7 jours..."
-                      className="h-9 text-sm"
+                      className="text-sm"
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <Label className="text-[10px] uppercase">Qté</Label>
+                    <Label>Qté</Label>
                     <Input
                       type="number" inputMode="decimal"
                       value={l.quantity}
                       onChange={(e) => updateLine(idx, "quantity", parseInt(e.target.value) || 0)}
-                      className="h-9 text-sm"
+                      className="text-sm"
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <Label className="text-[10px] uppercase">P.U. HT</Label>
+                    <Label>P.U. HT</Label>
                     <Input
                       type="number" inputMode="decimal"
                       value={l.unitPriceHT}
                       onChange={(e) => updateLine(idx, "unitPriceHT", parseInt(e.target.value) || 0)}
-                      className="h-9 text-sm"
+                      className="text-sm"
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <Label className="text-[10px] uppercase">Total HT</Label>
-                    <div className="flex h-9 items-center justify-end rounded-md bg-surface-card px-2 text-sm font-medium">
+                    <Label>Total HT</Label>
+                    <div className="flex h-11 items-center justify-end rounded-md bg-surface-card px-2 text-sm font-medium">
                       {formatMAD(l.totalHT)}
                     </div>
                   </div>
                   <div className="flex items-end justify-end sm:col-span-1 sm:justify-center">
                     {lines.length > 1 && (
-                      <Button type="button" variant="ghost" size="icon" className="h-9 w-9 text-danger hover:bg-danger-soft" onClick={() => removeLine(idx)}>
+                      <Button type="button" variant="ghost" size="icon" aria-label={`Supprimer la ligne ${idx + 1}`} className="text-danger hover:bg-danger-soft" onClick={() => removeLine(idx)}>
                         <AppIcon name="delete" size="sm" />
                       </Button>
                     )}
@@ -669,8 +682,9 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             </div>
           </div>
 
-          {/* Aperçu totaux */}
-          <Card className="bg-surface-secondary dark:bg-th-raised">
+          {/* Aperçu totaux — div au rendu Card (meme piege que le detail :
+              [data-slot="card"] ecrase bg-surface-secondary). */}
+          <div className="flex flex-col gap-3 rounded-card border border-border bg-surface-secondary shadow-hairline dark:border-line dark:shadow-none">
             <CardContent className="p-4 space-y-1.5 text-sm">
               <div className="flex justify-between">
                 <span className="text-muted-foreground">Sous-total HT</span>
@@ -687,14 +701,14 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                 <span className="text-lg font-bold">{formatMAD(totalTTC)}</span>
               </div>
             </CardContent>
-          </Card>
+          </div>
 
           {/* Paiement */}
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="paymentStatus">Statut paiement</Label>
               <Select value={paymentStatus} onValueChange={setPaymentStatus}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="paymentStatus"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(PAYMENT_STATUS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v.label}</SelectItem>
@@ -705,7 +719,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             <div className="space-y-1.5">
               <Label htmlFor="paymentMethod">Méthode</Label>
               <Select value={paymentMethod} onValueChange={setPaymentMethod}>
-                <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+                <SelectTrigger id="paymentMethod"><SelectValue placeholder="—" /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(PAYMENT_METHOD).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v}</SelectItem>
