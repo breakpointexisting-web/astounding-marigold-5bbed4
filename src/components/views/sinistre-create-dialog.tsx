@@ -204,7 +204,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="sinistre-create-vehicle" className="h-eyebrow">{tx("Véhicule *", "المركبة *")}</Label>
                 <Select value={form.vehicleId} onValueChange={(v) => set("vehicleId", v)}>
-                  <SelectTrigger id="sinistre-create-vehicle" aria-required="true">
+                  <SelectTrigger id="sinistre-create-vehicle" aria-required="true" className="w-full">
                     <SelectValue placeholder={tx("Choisir un véhicule", "اختر مركبة")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -230,7 +230,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
               <div className="space-y-1.5">
                 <Label htmlFor="sinistre-create-type" className="h-eyebrow">{tx("Type *", "نوع الحادث *")}</Label>
                 <Select value={form.type} onValueChange={(v) => set("type", v)}>
-                  <SelectTrigger id="sinistre-create-type" aria-required="true">
+                  <SelectTrigger id="sinistre-create-type" aria-required="true" className="w-full">
                     <SelectValue placeholder={tx("Choisir le type", "اختر النوع")} />
                   </SelectTrigger>
                   <SelectContent>
@@ -266,7 +266,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="sinistre-create-responsabilite" className="h-eyebrow">{tx("Responsabilité", "المسؤولية")}</Label>
                 <Select value={form.responsabilite} onValueChange={(v) => set("responsabilite", v)}>
-                  <SelectTrigger id="sinistre-create-responsabilite">
+                  <SelectTrigger id="sinistre-create-responsabilite" className="w-full">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -368,7 +368,7 @@ export function SinistreCreateDialog({ open, lang, vehicles, assureurs, onClose,
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="sinistre-create-assureur" className="h-eyebrow">{tx("Assureur", "شركة التأمين")}</Label>
                 <Select value={form.assureurId} onValueChange={(v) => set("assureurId", v)}>
-                  <SelectTrigger id="sinistre-create-assureur">
+                  <SelectTrigger id="sinistre-create-assureur" className="w-full">
                     <SelectValue placeholder={tx("Choisir l'assureur (optionnel)", "اختر شركة التأمين (اختياري)")} />
                   </SelectTrigger>
                   <SelectContent>

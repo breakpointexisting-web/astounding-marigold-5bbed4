@@ -270,7 +270,7 @@ export function CalendarMobile({
                   !selected && todayDot && "ring-2 ring-ink"
                 )}
               >
-                <span className={cn("text-ck-micro font-semibold uppercase", selected ? "text-ck-on-ink" : "text-ck-muted")}>
+                <span className={cn("text-ck-micro font-semibold", selected ? "text-ck-on-ink" : "text-ck-muted")}>
                   {weekdayShortFmt.format(new Date(year, month, d))}
                 </span>
                 <span className="text-sm font-semibold tabular-nums">{d}</span>
@@ -541,7 +541,7 @@ function MonthGrid({
 
   return (
     <div className="px-4 pb-6">
-      <div className="grid grid-cols-7 gap-1 text-center text-ck-micro font-semibold uppercase text-ck-subtle">
+      <div className="grid grid-cols-7 gap-1 text-center text-ck-micro font-semibold text-ck-subtle">
         {weekdayLabels.map((w, i) => (
           <span key={i}>{w}</span>
         ))}

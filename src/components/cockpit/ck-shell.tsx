@@ -336,7 +336,7 @@ export function Topbar({
         onClick={onOpenSearch}
         aria-label={searchPlaceholder}
         className={cn(
-          "group hidden h-9 w-75 shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors hover:border-ck-line-strong hover:bg-ck-surface md:flex",
+          "group hidden h-9 w-56 shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors hover:border-ck-line-strong hover:bg-ck-surface md:flex lg:w-75",
         )}
       >
         <AppIcon name="search" size="sm" className="shrink-0" />

@@ -114,7 +114,10 @@ export function PlateBadge({
 }
 
 function splitPlate(plate: string): string[] {
-  const classic = plate.trim().match(/^(\d+)\s*[-–]\s*([A-Za-zÀ-ÿ]{1,3})\s*[-–]\s*(\d+)$/);
+  // Lettres latines + arabes (U+0600–U+06FF) : les plaques à lettre arabe
+  // (« 12345 - أ - 6 ») se découpent en 3 cellules comme les latines,
+  // sinon le bidi inverse l'ordre d'affichage (phase 6, QA B n° 10).
+  const classic = plate.trim().match(/^(\d+)\s*[-–]\s*([A-Za-zÀ-ÿ\u0600-\u06FF]{1,3})\s*[-–]\s*(\d+)$/);
   if (classic) return [classic[1], classic[2].toUpperCase(), classic[3]];
   return [plate.trim()];
 }
@@ -266,7 +269,7 @@ export function Delta({
     >
       {iconName ? <AppIcon name={iconName} size="sm" /> : null}
       {value > 0 ? "+" : value < 0 ? "−" : "±"}
-      {Math.abs(value)}
+      {new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(Math.abs(value))}
       {unit === "pp" ? " pt" : " %"}
     </span>
   );

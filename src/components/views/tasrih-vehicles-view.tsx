@@ -430,7 +430,7 @@ export function TasrihVehiclesView() {
                     <TableCell>
                       <p className="font-medium text-ink">{v.brand} {v.model}</p>
                       <p className="text-xs text-muted-foreground">
-                        {v.plate} · {v.vin || (ar ? "بدون رقم هيكل" : "châssis manquant")}
+                        <span dir="ltr">{v.plate}</span> · {v.vin || (ar ? "بدون رقم هيكل" : "châssis manquant")}
                       </p>
                     </TableCell>
                     <TableCell>
@@ -492,7 +492,7 @@ export function TasrihVehiclesView() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-ink">{v.brand} {v.model}</p>
-                      <p className="truncate text-xs text-muted-foreground">{v.plate}</p>
+                      <p className="truncate text-xs text-muted-foreground" dir="ltr">{v.plate}</p>
                     </div>
                     <StatusBadge tone={TASRIH_VEHICLE_TONE[v.tasrihVehicleStatus]} label={label(v.tasrihVehicleStatus)} className="shrink-0" />
                   </div>
@@ -543,7 +543,7 @@ export function TasrihVehiclesView() {
           <DialogHeader className="text-start">
             <DialogTitle>{ar ? "تغيير حالة البوابة (يدويًا)" : "Changer le statut portail (manuel)"}</DialogTitle>
             <DialogDescription>
-              {statusTarget ? `${statusTarget.brand} ${statusTarget.model} · ${statusTarget.portalPlate || statusTarget.plate}` : ""}
+              {statusTarget ? <>{statusTarget.brand} {statusTarget.model} · <span dir="ltr">{statusTarget.portalPlate || statusTarget.plate}</span></> : ""}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">

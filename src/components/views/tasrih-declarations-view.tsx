@@ -359,7 +359,7 @@ function AttentionCard({
     >
       <div className="min-w-0">
         <p className="truncate text-sm font-medium text-ink">
-          {item.reference} · {plateLabel(item.vehicle)}
+          {item.reference} · <span dir="ltr">{plateLabel(item.vehicle)}</span>
         </p>
         <p className="truncate text-xs text-muted-foreground">
           {clientName(item.client)} · {ar ? "البداية" : "Début"} {formatDateTime(item.startDate)}
@@ -367,14 +367,9 @@ function AttentionCard({
       </div>
       <Button
         size="sm"
-        variant="outline"
+        variant="brand"
         onClick={onDeclare}
-        className={cn(
-          "w-full shrink-0 gap-1.5 sm:w-auto",
-          danger
-            ? "text-destructive hover:bg-destructive/10 dark:text-destructive"
-            : "text-warning hover:bg-warning-bg dark:text-warning dark:hover:bg-warning/10"
-        )}
+        className="w-full shrink-0 gap-1.5 sm:w-auto"
       >
         <AppIcon name="attention" size="sm" />
         {ar ? "تصريح" : "Déclarer"}

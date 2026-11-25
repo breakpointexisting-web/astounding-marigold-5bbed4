@@ -31,6 +31,7 @@ import {
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
+import { plural } from "@/lib/cockpit/dashboard-cockpit";
 
 /* ------------------------------------------------------------------
    FRISE (timeline) — refonte visuelle uniquement.
@@ -365,7 +366,7 @@ export function CalendarView() {
             <span className="h-ref">{block.reference}</span>
           </p>
           <p className="h-meta mt-1 tabular-nums">
-            {formatDate(block.startDate)} → {block.openEnded ? tx("durée indéterminée", "مدة غير محددة") : formatDate(block.endDate)}
+            {formatDate(block.startDate)} <span className="inline-block rtl:-scale-x-100">→</span> {block.openEnded ? tx("durée indéterminée", "مدة غير محددة") : formatDate(block.endDate)}
           </p>
         </div>
       ))}
@@ -381,7 +382,7 @@ export function CalendarView() {
           </p>
           <div className="mt-1.5 flex items-end justify-between gap-2">
             <p className="h-ref tabular-nums">
-              {e.reference} · {formatDate(e.startDate)} → {formatDate(e.endDate)} ({e.days}j)
+              {e.reference} · {formatDate(e.startDate)} <span className="inline-block rtl:-scale-x-100">→</span> {formatDate(e.endDate)} ({e.days}j)
             </p>
             <p className="h-amount-sm">{formatMAD(e.totalTTC)}</p>
           </div>
@@ -555,7 +556,7 @@ export function CalendarView() {
                   {/* En-tête des jours */}
                   <div className="sticky top-0 z-30 flex border-b border-line/60 bg-surface-card">
                     <div className="sticky start-0 z-20 flex h-12 w-35 shrink-0 items-center border-e border-line/60 bg-surface-card px-3 md:w-55">
-                      <span className="text-ck-micro font-semibold uppercase text-ck-muted">
+                      <span className="text-ck-micro font-semibold text-ck-muted">
                         {tx("Véhicule", "المركبة")}
                       </span>
                     </div>
@@ -570,7 +571,7 @@ export function CalendarView() {
                               t && "border-s-2 border-s-ink bg-surface-hover"
                             )}
                           >
-                            <span className={cn("text-ck-micro font-semibold uppercase", t ? "text-ink" : "text-ck-muted")}>
+                            <span className={cn("text-ck-micro font-semibold", t ? "text-ink" : "text-ck-muted")}>
                               {weekdayFmt.format(new Date(year, month, d))}
                             </span>
                             <span className={cn("text-sm font-semibold tabular-nums", t ? "text-ink" : "text-ink")}>
@@ -633,7 +634,15 @@ export function CalendarView() {
                                 )}
                               >
                                 {free && (
-                                  <span className="pointer-events-none absolute inset-0 flex items-center justify-center text-ck-meta text-ck-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                                  <span className={cn(
+                                    // « Libre » n'était visible qu'au survol :
+                                    // invisible au tactile (phase 6, critique
+                                    // P1-6). Il s'affiche aussi quand le jour
+                                    // est sélectionné (tap), sans bruit visuel
+                                    // sur les autres cellules libres.
+                                    "pointer-events-none absolute inset-0 flex items-center justify-center text-ck-meta text-ck-subtle opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100",
+                                    selectedDay === d && "opacity-100",
+                                  )}>
                                     {tx("Libre", "متاح")}
                                   </span>
                                 )}
@@ -734,7 +743,9 @@ export function CalendarView() {
             </SheetTitle>
             <SheetDescription className="text-xs">
               {selectedDay
-                ? `${selectedDayEvents.length} ${tx("réservation(s)", "حجز")} · ${selectedDayBlocks.length} ${tx("immobilisation(s)", "توقف")}`
+                ? ar
+                  ? `${selectedDayEvents.length} حجز · ${selectedDayBlocks.length} توقف`
+                  : `${plural(selectedDayEvents.length, "réservation")} · ${plural(selectedDayBlocks.length, "immobilisation")}`
                 : tx("Cliquez sur un jour du calendrier", "انقر على يوم في التقويم")}
             </SheetDescription>
           </SheetHeader>
@@ -751,7 +762,9 @@ export function CalendarView() {
             </DrawerTitle>
             <DrawerDescription className="text-xs">
               {selectedDay
-                ? `${selectedDayEvents.length} ${tx("réservation(s)", "حجز")} · ${selectedDayBlocks.length} ${tx("immobilisation(s)", "توقف")}`
+                ? ar
+                  ? `${selectedDayEvents.length} حجز · ${selectedDayBlocks.length} توقف`
+                  : `${plural(selectedDayEvents.length, "réservation")} · ${plural(selectedDayBlocks.length, "immobilisation")}`
                 : tx("Cliquez sur un jour du calendrier", "انقر على يوم في التقويم")}
             </DrawerDescription>
           </DrawerHeader>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -181,15 +181,15 @@ function DesktopRow({
     >
       {/* Tâche */}
       <td className="px-5 py-3.5">
-        <div className="flex items-center gap-3">
+        <div className="flex min-w-0 items-center gap-3">
           <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} className="shrink-0" />
-          <span className="h-data-2 truncate font-medium">{record.title}</span>
+          <span className="h-data-2 min-w-0 truncate font-medium" title={record.title}>{record.title}</span>
         </div>
       </td>
       {/* Véhicule */}
       <td className="px-4 py-3.5">
         <div>
-          <p className="h-data-2 truncate">
+          <p className="h-data-2 truncate" title={`${record.vehicle.brand} ${record.vehicle.model}`}>
             {record.vehicle.brand} {record.vehicle.model}
           </p>
           <PlateBadge plate={record.vehicle.plate} compact className="mt-0.5" />
@@ -212,7 +212,7 @@ function DesktopRow({
       </td>
       {/* Prestataire */}
       <td className="px-4 py-3.5">
-        <span className="h-data-2 truncate">{record.providerName || "—"}</span>
+        <span className="h-data-2 block truncate" title={record.providerName || undefined}>{record.providerName || "—"}</span>
       </td>
       {/* Coût HT */}
       <td className="px-4 py-3.5 text-end">
@@ -778,6 +778,12 @@ export function MaintenanceView() {
   // Detail & form state
   const [selected, setSelected] = useState<MaintenanceRecord | null>(null);
   const [showForm, setShowForm] = useState(false);
+  // Restitution du focus (a11y) : le formulaire est démonté à la fermeture,
+  // Radix ne peut donc pas restituer le focus tout seul — on mémorise le
+  // déclencheur à l'ouverture et on y revient.
+  const formTriggerRef = useRef<HTMLElement | null>(null);
+  const captureFormTrigger = () => { formTriggerRef.current = document.activeElement as HTMLElement | null; };
+  const closeForm = () => { setShowForm(false); requestAnimationFrame(() => formTriggerRef.current?.focus()); };
   const [editing, setEditing] = useState<MaintenanceRecord | null>(null);
 
   /* ---- Data loading ---- */
@@ -994,6 +1000,7 @@ export function MaintenanceView() {
     }
   };
   const openNewRecord = () => {
+    captureFormTrigger();
     setEditing(null);
     setShowForm(true);
   };
@@ -1102,8 +1109,8 @@ export function MaintenanceView() {
 
       {/* ───────────────── 3-COLUMN LAYOUT (DESKTOP) ───────────────── */}
       <div className="hidden gap-3 lg:flex">
-        {/* ─── Left Filter Sidebar [280px] ─── */}
-        <div className="w-[280px] shrink-0">
+        {/* ─── Left Filter Sidebar [240px] ─── */}
+        <div className="w-[240px] shrink-0">
           <Card className="sticky top-3 p-4">
             <div className="mb-3 flex items-center gap-2">
               <AppIcon name="filter" size="sm" tone="neutral" />
@@ -1190,8 +1197,20 @@ export function MaintenanceView() {
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full">
+              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tableau des maintenances">
+                {/* Région de défilement clavier : le tableau dépasse le
+                    conteneur sans aucune affordance (phase 6, critique B-8). */}
+                <table className="w-full table-fixed">
+                  <colgroup>
+                    <col className="w-[150px]" />
+                    <col className="w-[130px]" />
+                    <col className="w-[135px]" />
+                    <col className="w-[105px]" />
+                    <col className="w-[120px]" />
+                    <col className="w-[95px]" />
+                    <col className="w-[110px]" />
+                    <col className="w-10" />
+                  </colgroup>
                   <thead>
                     <tr className="border-b border-line text-start">
                       <th className="px-5 py-3 h-eyebrow">Tâche</th>
@@ -1374,6 +1393,7 @@ export function MaintenanceView() {
         onDelete={() => selected && handleDelete(selected.id)}
         onEdit={() => {
           if (selected) {
+            captureFormTrigger();
             setEditing(selected);
             setSelected(null);
             setShowForm(true);
@@ -1425,7 +1445,7 @@ export function MaintenanceView() {
         <MaintenanceFormDialog
           record={editing}
           vehicles={vehicles}
-          onClose={() => setShowForm(false)}
+          onClose={closeForm}
           onSaved={() => {
             setShowForm(false);
             loadData();
@@ -1497,7 +1517,7 @@ function MaintenanceFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="vehicleId">Véhicule *</Label>
             <Select name="vehicleId" defaultValue={record?.vehicleId || ""}>
-              <SelectTrigger id="vehicleId">
+              <SelectTrigger id="vehicleId" className="w-full">
                 <SelectValue placeholder="Sélectionner..." />
               </SelectTrigger>
               <SelectContent>
@@ -1514,7 +1534,7 @@ function MaintenanceFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="type">Type d'intervention *</Label>
               <Select name="type" defaultValue={record?.type || "oil_change"}>
-                <SelectTrigger id="type">
+                <SelectTrigger id="type" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1529,7 +1549,7 @@ function MaintenanceFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="status">Statut</Label>
               <Select name="status" defaultValue={record?.status || "scheduled"}>
-                <SelectTrigger id="status">
+                <SelectTrigger id="status" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

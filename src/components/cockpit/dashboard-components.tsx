@@ -52,6 +52,7 @@ import {
   formatKpiValue,
   formatMAD,
   localized,
+  plural,
   splitClientName,
 } from "@/lib/cockpit/dashboard-cockpit";
 
@@ -168,7 +169,7 @@ export function KpiCard({
         <p
           className={cn(
             "flex items-baseline gap-1 truncate",
-            // La taille mobile du KPI vit dans cockpit.css (media query),
+            // La taille mobile du KPI vit dans tokens.css (media query),
             // pas dans une classe arbitraire : une seule source de vérité.
             "ck-kpi",
             kpi.tone === "danger" && "text-ck-danger",
@@ -185,18 +186,22 @@ export function KpiCard({
             value
           )}
         </p>
-        <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
-          {typeof kpi.delta === "number" ? (
-            <>
-              <Delta value={kpi.delta} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} />
-              {kpi.compareLabel ? (
-                <span className="text-ck-meta text-ck-subtle">{tr(kpi.compareLabel, lang)}</span>
-              ) : null}
-            </>
-          ) : kpi.foot ? (
-            <span className="text-ck-meta text-ck-subtle">{tr(kpi.foot, lang)}</span>
-          ) : null}
-        </div>
+        {/* Ligne delta / pied : ne se rend que si elle porte quelque chose
+            (même règle que le KpiCard générique, phase 4 étape 13). */}
+        {typeof kpi.delta === "number" || kpi.foot ? (
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
+            {typeof kpi.delta === "number" ? (
+              <>
+                <Delta value={kpi.delta} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} />
+                {kpi.compareLabel ? (
+                  <span className="text-ck-meta text-ck-subtle">{tr(kpi.compareLabel, lang)}</span>
+                ) : null}
+              </>
+            ) : kpi.foot ? (
+              <span className="text-ck-meta text-ck-subtle">{tr(kpi.foot, lang)}</span>
+            ) : null}
+          </div>
+        ) : null}
         {typeof kpi.delta === "number" && kpi.foot ? (
           // Deux lignes lisibles valent mieux qu'une ligne rognée : le
           // contexte ne disparaît jamais derrière une ellipse.
@@ -494,7 +499,7 @@ export function FleetSplit({
         title={lang === "fr" ? "Répartition de la flotte" : "توزيع الأسطول"}
         hint={
           lang === "fr"
-            ? `${formatCount(total)} véhicules actifs · ${formatCount(available)} libres aujourd’hui`
+            ? `${plural(total, "véhicule actif", "véhicules actifs")} · ${plural(available, "libre")} aujourd’hui`
             : `${formatCount(total)} مركبة نشطة · ${formatCount(available)} متوفرة اليوم`
         }
         action={onOpen ? <LinkAction onClick={onOpen}>{lang === "fr" ? "Flotte" : "الأسطول"}</LinkAction> : undefined}

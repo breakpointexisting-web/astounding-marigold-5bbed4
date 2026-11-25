@@ -25,6 +25,18 @@ export const metadata: Metadata = {
     title: "Red Cars",
     statusBarStyle: "default",
   },
+  // Icônes — monogramme « AR » bordeaux (phase 6, finitions) : public/icon.png
+  // (512), public/favicon.ico (16/32/48) et public/apple-icon.png (180),
+  // dessinés en IBM Plex Sans SemiBold ; les icônes PWA /icons/*.png du
+  // manifeste sont issues du même monogramme.
+  icons: {
+    icon: [
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+      { url: "/favicon.ico", type: "image/x-icon", sizes: "any" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
+  },
 };
 
 /* color-scheme : champs, sélecteurs et barres de défilement natifs suivent le

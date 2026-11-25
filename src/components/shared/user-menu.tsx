@@ -240,7 +240,10 @@ export function UserMenu({
             )}
           >
             <UserAvatar user={user} size={28} />
-            <div className="hidden text-left sm:block">
+            {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient le
+                titre de section jusqu'à « T… » (phase 6, QA A n° 7).
+                L'avatar reste visible, le `title` porte le nom. */}
+            <div className="hidden text-left lg:block">
               <p className="max-w-[130px] truncate text-xs font-semibold leading-tight">{user.name}</p>
               <p className="max-w-[130px] truncate text-[10px] text-muted-foreground">
                 {label} · {user.agency || "Casablanca"}

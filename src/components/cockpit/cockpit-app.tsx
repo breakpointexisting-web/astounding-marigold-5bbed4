@@ -329,6 +329,7 @@ export function CockpitApp({
                 type="button"
                 onClick={() => setLang((value) => (value === "fr" ? "ar" : "fr"))}
                 aria-label={t({ fr: "العربية", ar: "Français" })}
+                aria-pressed={lang === "ar"}
                 title={t({ fr: "العربية", ar: "Français" })}
                 className="flex h-10 items-center gap-1.5 rounded-ck-md px-2 text-ck-meta font-medium text-ck-muted transition-colors hover:bg-ck-hover hover:text-ck-ink max-sm:h-11"
               >
@@ -348,7 +349,10 @@ export function CockpitApp({
                 >
                   AB
                 </span>
-                <span className="text-start leading-tight">
+                {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient
+                    le titre de section jusqu'à « T… » (phase 6, QA A n° 7).
+                    L'avatar reste visible, le menu profil est inchangé. */}
+                <span className="hidden text-start leading-tight lg:block">
                   <span className="block max-w-[120px] truncate text-ck-meta font-medium text-ck-ink">
                     {snapshot.user.fullName}
                   </span>

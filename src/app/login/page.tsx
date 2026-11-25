@@ -13,7 +13,7 @@ const loginCopy = {
     languageLabel: "Afficher l’interface en arabe",
     preferencesLabel: "Préférences d’affichage",
     secureAccess: "Accès sécurisé",
-    identification: "IDENTIFICATION",
+    identification: "Identification",
     title: "Connexion interne",
     help: "Connectez-vous pour gérer les réservations, les véhicules et les opérations de l'agence.",
     email: "Adresse email professionnelle",
@@ -159,6 +159,7 @@ export default function LoginPage() {
             className="login-language-toggle"
             onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
             aria-label={copy.languageLabel}
+            aria-pressed={lang === "ar"}
             title={copy.languageLabel}
           >
             <AppIcon name="language" size="sm" aria-hidden="true" />

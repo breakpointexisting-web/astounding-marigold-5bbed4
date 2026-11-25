@@ -374,7 +374,7 @@
   --ck-text: var(--ck-n-700);       /* 10,12:1 sur blanc */
   --ck-muted: var(--ck-n-600);      /* 7,30:1 sur blanc */
   --ck-subtle: var(--ck-n-500);     /* 5,15:1 sur blanc */
-  --ck-disabled: #737373;           /* 4,74:1 sur blanc */
+  --ck-disabled: #6E6E6E;           /* 4,80:1 sur canevas #F7F8FA (phase 6, critique P2-9) */
   --ck-inverse: #FFFFFF;
   --ck-on-ink: #FFFFFF;             /* texte sur encre — jamais text-white */
 
@@ -546,7 +546,7 @@
   --ck-teal-solid: var(--ck-teal-600);
   --ck-on-teal: #FFFFFF;
 
-  --ck-focus: #E3A0A9;
+  --ck-focus: #ECB2BA;             /* 3,49:1 sur CTA brand sombre #A9374B (phase 6, critique P2-7) */
   --ck-selection-bg: #4A1B25;
   --ck-selection-text: #EEF1F5;
   --ck-plate-bg: var(--ck-raised);

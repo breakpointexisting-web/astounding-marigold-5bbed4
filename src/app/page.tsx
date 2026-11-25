@@ -314,7 +314,10 @@ export default function Home() {
             // `bottom-nav-label` : étiquette fonctionnelle de la rangée du bas
             // — seul palier « petit » (12/16) autorisé sur mobile, cf. le bloc
             // « SYSTÈME MOBILE MATERIAL / APPLE » de globals.css.
-            "bottom-nav-label max-w-full break-words text-[0.6875rem] leading-tight [overflow-wrap:anywhere]",
+            // Césure par traits d'union (pas de coupure arbitraire :
+            // « Réservation / s », phase 6 QA A n° 8) ; `break-words` ne
+            // coupe qu'en dernier recours si le mot déborde encore.
+            "bottom-nav-label max-w-full break-words hyphens-auto text-[0.6875rem] leading-tight",
             isActive ? "font-semibold" : "font-medium",
           )}
         >
@@ -389,7 +392,7 @@ export default function Home() {
             <span className="relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-solid text-on-brand transition-colors hover:bg-brand-solid-hover">
               <AppIcon name={quickAddOpen ? "close" : "add"} size="lg" tone="current" />
             </span>
-            <span className="max-w-full break-words text-[0.6875rem] leading-tight text-ck-muted [overflow-wrap:anywhere]">
+            <span className="max-w-full break-words hyphens-auto text-[0.6875rem] leading-tight text-ck-muted">
               {quickAddOpen ? t("common.close") : t("quickadd.trigger")}
             </span>
           </button>
