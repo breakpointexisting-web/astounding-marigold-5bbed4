@@ -14,17 +14,17 @@ import {
   ArrowLeft, ArrowRight, ArrowUpRight, Ban, Banknote, Bell, Building2,
   Calendar, CalendarCheck, CalendarClock, CalendarPlus, Camera, Car, Check,
   CheckCheck, CheckCircle2, ChevronDown, ChevronLeft, ChevronRight, ChevronUp,
-  CircleDot, ClipboardCheck, ClipboardList, Clock, Copy, CopyCheck, CreditCard,
+  CircleAlert, CircleDot, ClipboardCheck, ClipboardList, Clock, Command, Copy, CopyCheck, CreditCard,
   Database, Disc, Disc3, DoorOpen, Download, Droplets, Eraser, ExternalLink, Eye,
   EyeOff, FileCheck2, FileLock2, FilePlus2, FileQuestion, FileSpreadsheet,
   FileText, Filter, FlaskConical, Fuel, Gauge, Gavel, Globe, HardDrive,
   HelpCircle, History, Image as ImageIcon, Inbox, Info, KeyRound, Landmark,
   Languages, LayoutDashboard, Lightbulb, Link2, Loader2, LockKeyhole, LogIn,
   LogOut, Mail, MapPin, Menu, MessageCircle, Minus, Moon, MoreHorizontal,
-  PanelLeft, PenLine, Pencil, Percent, Phone, Plus, Printer, Receipt,
+  PanelLeft, PanelLeftClose, PanelLeftOpen, PenLine, Pencil, Percent, Phone, Plus, Printer, Receipt,
   RectangleHorizontal, RefreshCw, Save, Search, SearchX, Send, Settings,
   ShieldAlert, ShieldCheck, Sparkles, Square, SquareParking, Sun, Tags,
-  TrafficCone, TrendingDown, TrendingUp, Trash2, Unlock, Upload, User,
+  TrafficCone, TrendingDown, TrendingUp, Trash2, Unlock, Upload, User, UserRound,
   UserCheck, UserCog, Users, Wallet, Wand2, Weight, Wrench, X, XCircle,
   type LucideIcon,
 } from "lucide-react";
@@ -43,6 +43,7 @@ export const ICON_REGISTRY = {
   calendar: Calendar,
   clients: Users,
   client: User,
+  user: UserRound,
   blacklist: Ban,
   invoice: FileText,
   maintenance: Wrench,
@@ -53,6 +54,9 @@ export const ICON_REGISTRY = {
   audit: History,
   menu: Menu,
   panel: PanelLeft,
+  "panel-close": PanelLeftClose,
+  "panel-open": PanelLeftOpen,
+  command: Command,
   more: MoreHorizontal,
 
   /* ---------- Actions ---------- */
@@ -85,6 +89,7 @@ export const ICON_REGISTRY = {
 
   /* ---------- États & retours ---------- */
   success: CheckCircle2,
+  danger: CircleAlert,
   check: Check,
   "check-all": CheckCheck,
   error: XCircle,

@@ -201,7 +201,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const canPay = role === "admin" || role === "comptable";
 
   const headerSubtitle = "Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements";
-  const headerActions = canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
+  const headerActions = canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
 
   return (
     <PageShell
@@ -464,7 +464,7 @@ function InfractionCard({
             <p className="h-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
               <AppIcon name="calendar" tone="neutral" size="sm" className="shrink-0" />
               <span className="tabular-nums">{formatDate(i.offenseDate)}</span>
-              <span className="text-n400 hidden sm:inline">·</span>
+              <span className="text-text-faint hidden sm:inline">·</span>
               <span className={cn("h-amount-sm", remaining > 0 ? "text-ink-soft" : "text-success")}>
                 {formatMAD(i.amount)}
                 {i.amountPaid > 0 && remaining > 0 && (
@@ -474,7 +474,7 @@ function InfractionCard({
               </span>
               {i.dueDate && open && (
                 <>
-                  <span className="text-n400 hidden sm:inline">·</span>
+                  <span className="text-text-faint hidden sm:inline">·</span>
                   <span className="tabular-nums">échéance {formatDate(i.dueDate)}</span>
                 </>
               )}
@@ -487,7 +487,7 @@ function InfractionCard({
 
             {i.lastAction && (
               <p className="h-meta mt-1 truncate text-text-faint">
-                <span className="text-n400">Dernière action :</span> {i.lastAction.label}
+                <span className="text-text-faint">Dernière action :</span> {i.lastAction.label}
               </p>
             )}
           </div>

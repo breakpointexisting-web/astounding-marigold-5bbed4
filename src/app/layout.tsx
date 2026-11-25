@@ -1,13 +1,19 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource-variable/inter";
-import "@fontsource-variable/jetbrains-mono";
-/* Police arabe (OFL) — @font-face avec unicode-range : le subset arabe
-   (~162 Ko) ne se télécharge QUE si l'écran contient des glyphes arabes.
-   Pile : cf. --font-sans / --font-mono dans globals.css. Chiffres latins. */
-import "@fontsource-variable/noto-sans-arabic";
 import "./globals.css";
 import { Providers } from "@/components/providers";
+
+/* Polices — phase 3 « Le registre » (IBM Plex, OFL, 100 % auto-hébergées) :
+   - Sans latin : « Plex Cockpit », variable 100–700,
+     /fonts/v2/ibm-plex-sans-latin.woff2 (@font-face dans cockpit.css).
+   - Sans arabe : « Plex Cockpit Arabic » 400/500/600/700,
+     /fonts/plex-arabic/*.woff2 (@font-face dans cockpit.css).
+   - Mono (plaques, références) : « Plex Mono » 400/500/600,
+     /fonts/v2/ibm-plex-mono-latin-*.woff2 (@font-face dans cockpit.css).
+   Zéro dépendance réseau au build et au runtime ; les 4 paquets
+   @fontsource sortent. Piles : cf. --font-sans / --font-mono /
+   --font-arabic dans globals.css. Chiffres latins partout.
+   (next/font/google a été écarté : le téléchargement au build échoue
+   dans cette VM — TLS coupé par le proxy sortant — cf. phase3-fonts.md.) */
 
 export const metadata: Metadata = {
   title: "AHMED RED CARS — Gestion d'agence de location automobile",

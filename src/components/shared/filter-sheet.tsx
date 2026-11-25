@@ -93,7 +93,7 @@ export function FilterSheet({
               <Button
                 type="button"
                 variant="brand"
-                className="h-11 rounded-xl bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue"
+                className="h-11 rounded-xl"
               >
                 {applyLabel}
               </Button>

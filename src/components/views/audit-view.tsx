@@ -248,11 +248,11 @@ export function AuditView() {
                           <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />
                           {log.userName || log.userEmail || "Système"}
                         </span>
-                        <span className="text-n400">·</span>
+                        <span className="text-text-faint">·</span>
                         <span className="tabular-nums">{formatDateTime(log.createdAt)}</span>
                         {log.details && (
                           <>
-                            <span className="text-n400">·</span>
+                            <span className="text-text-faint">·</span>
                             <span className="truncate italic">{log.details}</span>
                           </>
                         )}

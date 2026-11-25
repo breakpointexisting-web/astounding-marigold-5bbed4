@@ -1039,7 +1039,7 @@ export function ReservationsView({
   };
 
   const headerSubtitle = `${allReservations.length} réservation${allReservations.length === 1 ? "" : "s"} · ${newCount} nouvelle${newCount === 1 ? "" : "s"} (48h) · Triées par ${SORT_OPTIONS[sortBy].hint}`;
-  const headerActions = <Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue lg:inline-flex">
+  const headerActions = <Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl px-5 font-semibold lg:inline-flex" variant="brand">
     <Plus className="size-4" /> Nouvelle réservation
   </Button>;
 
@@ -1219,7 +1219,7 @@ export function ReservationsView({
           <SheetFooter className="border-t border-th-line bg-th-surface px-5 py-4">
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" className="h-11" onClick={clearFilters}>Effacer</Button>
-              <Button type="button" className="h-11 bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
+              <Button type="button" className="h-11" variant="brand" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
             </div>
           </SheetFooter>
         </SheetContent>
@@ -1734,7 +1734,7 @@ function ReservationDetailDialog({
               est dans le payload ; clientSignature est omise globalement) */}
           <Button
             size="sm"
-            variant={r.signedAt ? "outline" : "default"}
+            variant={r.signedAt ? "outline" : "brand"}
             className={cn(
               "gap-1.5",
               r.signedAt
@@ -1854,7 +1854,7 @@ function ReservationDetailDialog({
             ) : r.status === "active" ? (
               <Button type="button" className="h-11 gap-1.5 bg-success text-white hover:bg-success dark:bg-th-success-soft dark:text-th-success dark:hover:bg-th-success-soft" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
             ) : (
-              <Button type="button" className="h-11 gap-1.5 bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
+              <Button type="button" className="h-11 gap-1.5" variant="brand" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
             )}
           </div>
         )}

@@ -38,7 +38,7 @@ function TableHeader({ className, ...props }: React.ComponentProps<"thead">) {
         // Bande d'en-tête : surface subtile, un seul filet sous les libellés.
         "[&_tr]:bg-surface-subtle [&_tr:hover]:bg-surface-subtle",
         "[&_tr]:border-b [&_tr]:border-border",
-        "dark:[&_tr]:bg-th-raised dark:[&_tr:hover]:bg-th-raised dark:[&_tr]:border-th-line",
+        "dark:[&_tr]:bg-surface-raised dark:[&_tr:hover]:bg-surface-raised dark:[&_tr]:border-line",
         className
       )}
       {...props}
@@ -56,7 +56,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<"tfoot">) {
   return (
     <tfoot
       data-slot="table-footer"
-      className={cn("border-t border-border bg-surface-secondary font-medium [&>tr:hover]:bg-surface-secondary dark:border-th-line dark:bg-th-raised", className)}
+      className={cn("border-t border-border bg-surface-secondary font-medium [&>tr:hover]:bg-surface-secondary dark:border-line dark:bg-surface-raised", className)}
       {...props}
     />
   )
@@ -70,7 +70,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
         // Rangées : filet subtil, hauteur posée par les cellules.
         "border-b border-separator transition-colors duration-150",
         "hover:bg-surface-card-hover data-[state=selected]:bg-surface-selected",
-        "dark:border-th-line dark:hover:bg-th-hover dark:data-[state=selected]:bg-th-brand-soft",
+        "dark:border-line dark:hover:bg-surface-hover dark:data-[state=selected]:bg-brand-soft",
         className
       )}
       {...props}
@@ -85,8 +85,8 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
       className={cn(
         // Libellés de colonnes : 11 px, capitales, secondaire AA sur la
         // surface subtile (#5D6779).
-        "h-9 whitespace-nowrap px-3 text-left align-middle text-[11px] font-semibold uppercase tracking-[0.06em] text-text-subtitle dark:text-th-muted",
-        "data-[align=end]:text-right data-[align=center]:text-center",
+        "h-9 whitespace-nowrap px-3 text-start align-middle text-[11px] font-semibold uppercase tracking-[0.06em] text-text-subtitle dark:text-muted-foreground",
+        "data-[align=end]:text-end data-[align=center]:text-center",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}
@@ -101,7 +101,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
       data-slot="table-cell"
       className={cn(
         "h-[52px] px-3 align-middle text-[13px] text-text-body",
-        "data-[align=end]:text-right data-[align=end]:tabular-nums data-[align=center]:text-center",
+        "data-[align=end]:text-end data-[align=end]:tabular-nums data-[align=center]:text-center",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
       )}

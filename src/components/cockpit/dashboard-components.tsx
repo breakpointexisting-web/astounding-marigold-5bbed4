@@ -13,22 +13,21 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CkIcon, type CkIconName } from "./ck-icon";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { LinkAction } from "@/components/shared/semantic-colors";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/shared/badges";
 import {
   AGING_TIER_BAR,
   AGING_TIER_TEXT,
-  Amount,
-  CkButton,
   Delta,
-  EmptyState,
-  LinkAction,
   MetricRow,
   PlateBadge,
-  SectionHeader,
-  Skeleton,
   Sparkline,
   StackedBar,
-  StatusBadge,
   agingTier,
   toneBar,
   toneDot,
@@ -68,11 +67,11 @@ const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? rec
    ================================================================== */
 /** Rôle visuel de chaque KPI : icône + ton de la tuile. Mapping
     d'affichage par identifiant (les données ne portent pas le rôle). */
-const KPI_TILE: Record<KpiData["id"], { icon: CkIconName; tone: Tone }> = {
-  revenue: { icon: "money", tone: "success" },
-  occupancy: { icon: "gauge", tone: "info" },
+const KPI_TILE: Record<KpiData["id"], { icon: AppIconName; tone: Tone }> = {
+  revenue: { icon: "cash", tone: "success" },
+  occupancy: { icon: "mileage", tone: "info" },
   available: { icon: "fleet", tone: "success" },
-  unpaid: { icon: "invoices", tone: "danger" },
+  unpaid: { icon: "invoice", tone: "danger" },
   active: { icon: "calendar", tone: "info" },
 };
 export function KpiCard({
@@ -123,7 +122,7 @@ export function KpiCard({
             )}
             aria-hidden="true"
           >
-            <CkIcon name={KPI_TILE[kpi.id].icon} size={15} />
+            <AppIcon name={KPI_TILE[kpi.id].icon} size="sm" />
           </span>
           <p className="ck-micro">{tr(kpi.label, lang)}</p>
         </div>
@@ -198,11 +197,11 @@ export function KpiCard({
    bouton. Le bouton est TOUJOURS visible (jamais au survol seul :
    un comptoir travaille au clavier et au doigt).
    ================================================================== */
-const ACTION_ICON: Record<ActionKind, CkIconName> = {
+const ACTION_ICON: Record<ActionKind, AppIconName> = {
   late_return: "fleet",
-  unpaid: "invoices",
+  unpaid: "invoice",
   maintenance: "maintenance",
-  infraction: "infractions",
+  infraction: "infraction",
   document: "calendar",
   claim: "claims",
 };
@@ -255,7 +254,7 @@ export function ActionItem({
         )}
         aria-hidden="true"
       >
-        <CkIcon name={ACTION_ICON[item.kind]} size={15} />
+        <AppIcon name={ACTION_ICON[item.kind]} size="sm" />
       </span>
 
       <div className="min-w-0 flex-1">
@@ -298,9 +297,9 @@ export function ActionItem({
             <span className="ck-num">{formatMAD(item.amount)}</span>
           </span>
         ) : null}
-        <CkButton size="sm" variant="secondary" onClick={() => onAction(item)}>
+        <Button variant="outline" size="sm" onClick={() => onAction(item)}>
           {tr(item.actionLabel, lang)}
-        </CkButton>
+        </Button>
       </div>
     </li>
   );
@@ -408,12 +407,12 @@ export function DataRow({
             onClick={() => onCall(row)}
             aria-label={`Appeler ${display}`}
             title={lang === "fr" ? "Appeler" : "اتصال"}
-            className="flex size-8 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-surface hover:text-ck-ink"
+            className="flex size-10 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-surface hover:text-ck-ink max-sm:size-11"
           >
-            <CkIcon name="phone" size={14} />
+            <AppIcon name="phone" size="sm" />
           </button>
         ) : null}
-        <CkButton size="sm" variant="secondary" onClick={() => onAction?.(row)}>
+        <Button variant="outline" size="sm" onClick={() => onAction?.(row)}>
           {row.kind === "return"
             ? lang === "fr"
               ? "Clôturer"
@@ -421,7 +420,7 @@ export function DataRow({
             : lang === "fr"
               ? "Ouvrir"
               : "فتح"}
-        </CkButton>
+        </Button>
       </div>
     </li>
   );
@@ -462,7 +461,7 @@ export function FleetSplit({
 
   return (
     <div className="ck-card flex h-full flex-col p-4">
-      <SectionHeader
+      <PageHeader level="h2"
         title={lang === "fr" ? "Répartition de la flotte" : "توزيع الأسطول"}
         hint={
           lang === "fr"
@@ -511,7 +510,7 @@ export function FleetSplit({
         </ul>
       </div>
       <div className="mt-3 flex items-start gap-1.5 border-t border-ck-line pt-2.5 text-[13px] leading-[17px] text-ck-subtle">
-        <CkIcon name="info" size={12} className="mt-0.5 shrink-0" />
+        <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
         <p>
           {lang === "fr"
             ? `${blocked} immobilisations atelier (carrosserie, révision) comptent dans l’occupation.`
@@ -790,17 +789,14 @@ export function ScreenHeader({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
-        <CkButton
-          variant="secondary"
-          icon="search"
-          onClick={onOpenSearch}
-          className="lg:hidden"
-        >
+        <Button variant="outline" size="sm" onClick={onOpenSearch} className="lg:hidden">
+          <AppIcon name="search" size="sm" />
           {searchLabel}
-        </CkButton>
-        <CkButton variant="primary" icon="add" onClick={onNewReservation} className="h-10 px-4 text-ck-sm">
+        </Button>
+        <Button variant="brand" onClick={onNewReservation} className="px-4 text-ck-sm">
+          <AppIcon name="add" size="sm" />
           {ctaLabel}
-        </CkButton>
+        </Button>
       </div>
     </div>
   );
@@ -884,4 +880,3 @@ export function Notice({ tone, message }: { tone: Tone; message: string }) {
   );
 }
 
-export { EmptyState, LinkAction };

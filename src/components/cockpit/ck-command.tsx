@@ -1,25 +1,29 @@
 "use client";
 
 /* ============================================================
-   RECHERCHE GLOBALE — ⌘K
+   RECHERCHE GLOBALE — ⌘K — PALETTE CANONIQUE (phase 3).
    ------------------------------------------------------------
-   Une palette, trois états : requête vide (accès rapides),
-   résultats, aucun résultat. Navigation clavier complète
-   (↑ ↓ ⏎ Échap), focus piégé, restitution du focus à la fermeture.
-   Aucune dépendance : 120 lignes plutôt qu'un composant opaque.
+   `CommandPalette` est la palette unique de l'app (cf. spec
+   phase 2 § 2.3) : trois états (requête vide / résultats /
+   aucun résultat), navigation clavier complète (↑ ↓ ⏎ Échap),
+   focus piégé, restitution du focus à la fermeture, branchée sur
+   l'index réel de l'API (`snapshot.searchIndex`). Aucune
+   dépendance : 120 lignes plutôt qu'un composant opaque.
+   `global-search.tsx` (coque legacy) survit jusqu'à la bascule
+   de la coque en phase 4 — il n'est PAS remplacé ici.
    ============================================================ */
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CkIcon, type CkIconName } from "./ck-icon";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PlateBadge } from "./ck-primitives";
 import type { Locale, SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
 
-const KIND_ICON: Record<SearchIndexEntry["kind"], CkIconName> = {
+const KIND_ICON: Record<SearchIndexEntry["kind"], AppIconName> = {
   vehicle: "fleet",
   client: "clients",
-  reservation: "bookings",
-  invoice: "invoices",
+  reservation: "reservation",
+  invoice: "invoice",
 };
 
 const KIND_LABEL: Record<SearchIndexEntry["kind"], Record<Locale, string>> = {
@@ -46,7 +50,7 @@ export function CommandPalette({
   onSelect: (entry: SearchIndexEntry) => void;
   placeholder: string;
   emptyLabel: string;
-  quickActions?: { id: string; label: string; icon: CkIconName; onSelect: () => void }[];
+  quickActions?: { id: string; label: string; icon: AppIconName; onSelect: () => void }[];
 }) {
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
@@ -137,7 +141,7 @@ export function CommandPalette({
         className="w-full max-w-[560px] overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop ck-rise"
       >
         <div className="flex items-center gap-2.5 border-b border-ck-line px-3.5">
-          <CkIcon name="search" size={16} className="shrink-0 text-ck-subtle" />
+          <AppIcon name="search" size="sm" className="shrink-0 text-ck-subtle" />
           <input
             ref={inputRef}
             value={query}
@@ -169,9 +173,9 @@ export function CommandPalette({
                       index === active ? "bg-ck-selected text-ck-ink" : "text-ck-text hover:bg-ck-hover",
                     )}
                   >
-                    <CkIcon name={action.icon} size={15} className="text-ck-subtle" />
+                    <AppIcon name={action.icon} size="sm" className="text-ck-subtle" />
                     <span className="flex-1 truncate">{action.label}</span>
-                    <CkIcon name="chevronRight" size={13} className="text-ck-disabled rtl:rotate-180" />
+                    <AppIcon name="chevron-right" size="sm" className="text-ck-disabled" />
                   </button>
                 </li>
               ))
@@ -189,7 +193,7 @@ export function CommandPalette({
                       index === active ? "bg-ck-selected" : "hover:bg-ck-hover",
                     )}
                   >
-                    <CkIcon name={KIND_ICON[entry.kind]} size={15} className="shrink-0 text-ck-subtle" />
+                    <AppIcon name={KIND_ICON[entry.kind]} size="sm" className="shrink-0 text-ck-subtle" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-ck-sm font-medium text-ck-ink">{entry.label}</span>
                       <span className="block truncate text-[13px] text-ck-subtle">{entry.meta}</span>

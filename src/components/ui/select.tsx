@@ -46,8 +46,8 @@ function SelectTrigger({
         "aria-[invalid=true]:border-danger aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger/20",
         "disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-secondary disabled:text-text-disabled",
         "data-[placeholder]:text-text-muted",
-        "dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink dark:hover:border-th-muted",
-        "data-[size=default]:h-[42px] data-[size=sm]:h-8",
+        "dark:border-line-strong dark:bg-surface-raised dark:text-ink dark:hover:border-line-strong",
+        "data-[size=default]:h-11 data-[size=sm]:h-10 data-[size=sm]:max-sm:h-11",
         "*:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className
@@ -124,7 +124,7 @@ function SelectItem({
       )}
       {...props}
     >
-      <span className="absolute right-2 flex size-3.5 items-center justify-center">
+      <span className="absolute end-2 flex size-3.5 items-center justify-center">
         <SelectPrimitive.ItemIndicator>
           <CheckIcon className="size-4" />
         </SelectPrimitive.ItemIndicator>

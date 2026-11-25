@@ -291,7 +291,7 @@ export function NotificationsMenu({
               <span
                 className={cn(
                   "absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full",
-                  onBrand ? "bg-th-brand" : "bg-n500",
+                  onBrand ? "bg-th-brand" : "bg-ink-subtle",
                 )}
               />
             )

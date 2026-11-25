@@ -36,6 +36,23 @@ import {
 export type { AppIconName } from "@/components/shared/icon-registry";
 export type { IconTone, IconSize } from "@/lib/icon-tokens";
 
+/**
+ * Icônes directionnelles — retournées en RTL (phase 3, § 3 de la
+ * spec : `chevron-left/right`, `arrow-left/right`, `arrow-up-right`,
+ * `arrow-down-right`). `chevron-up/down`, `menu`, `panel` exclus ;
+ * les icônes non directionnelles ne sont jamais retournées.
+ * Le retournement est logique (`rtl:` = selon `dir` du document),
+ * jamais appliqué à la main sur les sites d'appel.
+ */
+const DIRECTIONAL_ICONS: ReadonlySet<AppIconName> = new Set([
+  "chevron-right",
+  "chevron-left",
+  "arrow-right",
+  "arrow-left",
+  "arrow-up-right",
+  "arrow-down-right",
+]);
+
 export interface AppIconProps extends Omit<React.SVGProps<SVGSVGElement>, "ref" | "color" | "name"> {
   /** Nom sémantique du concept (cf. icon-registry.ts). */
   name: AppIconName;
@@ -79,6 +96,7 @@ export function AppIcon({
     className: cn(
       "app-icon shrink-0",
       `app-icon-size-${size}`,
+      DIRECTIONAL_ICONS.has(name) && "rtl:-scale-x-100",
       resolvedHover && "app-icon-hoverable",
       className,
     ),

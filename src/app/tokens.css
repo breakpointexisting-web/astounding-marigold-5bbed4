@@ -1,0 +1,899 @@
+/* ============================================================
+   TOKENS — SYSTÈME VISUEL UNIFIÉ (phase 3, refonte « Le registre »)
+   ------------------------------------------------------------
+   Ex-`cockpit.css` renommé : le système n'est plus « cockpit », il
+   est l'app. Architecture DTCG, 3 niveaux (cf. phase2-tokens.md) :
+
+   Niveau 1 — PRIMITIFS (valeurs brutes, identiques dans les 2 thèmes)
+     rampes --ck-{n,brand,danger,warning,success,info,reserved,
+     slate,orange,teal}-* + variantes sombres *-300-dark / *-soft-dark.
+     Jamais consommés directement par un composant.
+   Niveau 2 — SÉMANTIQUES (rôles, redéfinis par thème)
+     --ck-{bg,surface,raised,sunken,hover,selected,line,ink,text,
+     muted,subtle,disabled,inverse} + familles
+     --ck-{famille} / -soft / -line / -solid / on-{famille}
+     + --ck-focus, --ck-selection-*, --ck-scrollbar-*, --ck-plate-*,
+     --ck-chart-*, --ck-on-ink. Seul niveau consommé par les composants.
+   Niveau 3 — COMPOSANTS (portée composant, valeurs figées)
+     --ck-radius-*, --ck-elev-*, --ck-fs-* / --ck-t-*, --ck-dur-*,
+     --ck-ease-*, --ck-control-h-*, --ck-app-*.
+
+   Règles cardinales :
+   1. NEUTRES TRANCHÉS. 10 paliers, graphite bleuté (hue ≈ 260).
+   2. UN SEUL ROUGE CHROMATIQUE : la marque (#8E1B2B, bordeaux,
+      usage rare : CTA primaire, verrou de marque, repère actif).
+      Le rouge de DANGER (#B42318, orangé) est une autre teinte,
+      un autre rôle, et ne cohabite jamais avec lui sur le même
+      élément. #D52832 est retiré.
+   3. L'ACCENT D'INTERACTION EST L'ENCRE, pas une couleur de plus :
+      liens, focus, sélection = encre + filet. Zéro bleu décoratif.
+   4. LES SÉMANTIQUES SONT DES STATUTS, jamais de la décoration.
+   5. AUCUNE ombre portée lourde, aucun dégradé, aucun verre.
+   6. UNE COULEUR = UNE FONCTION, partout pareil : marque bordeaux
+      (logo, CTA primaire, verrou) ; danger rouge orangé (retard,
+      impayé critique, delta négatif) ; attention ambre (échéance
+      ≤ 7 j, maintenance à planifier, à confirmer) ; succès vert
+      (disponible, paiement reçu, delta positif, retour effectué) ;
+      info bleu (loué, en cours) ; réservé violet, aplat plein
+      (jamais en dégradé) ; hors service ardoise ; palier
+      d'ancienneté 30-60 j orange. Les segments de la barre de
+      flotte utilisent les aplats -500 (sans texte dessus) ; tout
+      texte blanc sur aplat utilise les -solid (≥ 4,5:1, WCAG AA).
+   7. UN APLAT NE PORTE JAMAIS DE TEXTE BLANC SUPPOSÉ : chaque
+      famille expose `solid` + `on-solid` (blanc, sauf ambre :
+      encre #12151B). En sombre, le solide monte d'un cran de rampe
+      (brand 600→500, danger 600→500, reserved 600→600*) sauf
+      success/info qui gardent leur solide clair (#067647/#175CD3).
+
+   Contraste : chaque couple texte/fond ci-dessous est vérifié
+   ≥ 4,5:1 (WCAG AA) par _tools/premium/contrast-phase2.py
+   (95 paires : 93 PASS, 2 exceptions documentées § 6).
+   ============================================================ */
+
+/* ---------- POLICES (auto-hébergées, OFL) ---------- */
+@font-face {
+  font-family: "Plex Cockpit";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 700;
+  src: url("/fonts/v2/ibm-plex-sans-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plex Cockpit Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Plex Cockpit Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Plex Cockpit Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Plex Cockpit Arabic";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+@font-face {
+  font-family: "Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url("/fonts/v2/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url("/fonts/v2/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Plex Mono";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url("/fonts/v2/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ============================================================
+   1. PALETTE — VALEURS BRUTES (identiques dans les deux thèmes)
+   ============================================================ */
+:root {
+  /* Neutres — 10 paliers. Aucun n'est un « gris chaud ». */
+  --ck-n-50:  #F7F8FA;
+  --ck-n-100: #F1F3F6;
+  --ck-n-200: #E5E8ED;
+  --ck-n-300: #D4D9E1;
+  --ck-n-400: #9AA3B2;
+  --ck-n-500: #656E7C;
+  --ck-n-600: #4E5765;
+  --ck-n-700: #3A4250;
+  --ck-n-800: #262B35;
+  --ck-n-900: #12151B;
+
+  /* Marque « AHMED RED » — bordeaux, distinct du danger. */
+  --ck-brand-50:  #FBF3F4;
+  --ck-brand-100: #F6E3E6;
+  --ck-brand-200: #EBC3C9;
+  --ck-brand-300: #DB98A3;
+  --ck-brand-400: #C25F70;
+  --ck-brand-500: #A9374B;
+  --ck-brand-600: #8E1B2B; /* aplat CTA — blanc 8,97:1 */
+  --ck-brand-700: #7A1624;
+  --ck-brand-800: #65121E;
+  --ck-brand-900: #4F0E18;
+
+  /* Danger — rouge orangé (#B42318), jamais confondu avec la marque. */
+  --ck-danger-50:  #FEF3F2;
+  --ck-danger-100: #FEE4E2;
+  --ck-danger-200: #FECDCA;
+  --ck-danger-500: #D92D20;
+  --ck-danger-600: #B42318;
+  --ck-danger-700: #912018;
+  --ck-danger-300-dark: #FDA29B;
+  --ck-danger-soft-dark: #2A1414;
+
+  /* Attention. */
+  --ck-warning-50:  #FFFAEB;
+  --ck-warning-100: #FEF0C7;
+  --ck-warning-200: #FEDF89;
+  --ck-warning-500: #F5A524;
+  --ck-warning-600: #DC6803;
+  --ck-warning-800: #8A4B08;
+  --ck-warning-300-dark: #F7C77A;
+  --ck-warning-soft-dark: #251B0C;
+
+  /* Succès. */
+  --ck-success-50:  #ECFDF3;
+  --ck-success-100: #D1FADF;
+  --ck-success-200: #ABEFC6;
+  --ck-success-500: #12B76A;
+  --ck-success-600: #079455;
+  --ck-success-700: #067647;
+  --ck-success-300-dark: #7AD8A9;
+  --ck-success-soft-dark: #0B2118;
+
+  /* Information (statut « en cours », « loué »). */
+  --ck-info-50:  #EFF8FF;
+  --ck-info-100: #D1E9FF;
+  --ck-info-200: #B2DDFF;
+  --ck-info-500: #2E90FA;
+  --ck-info-600: #1570EF;
+  --ck-info-700: #175CD3;
+  --ck-info-300-dark: #86BEFC;
+  --ck-info-soft-dark: #0D1B2E;
+
+  /* Réservé — violet, aplat plein, jamais en dégradé. Rôle sémantique
+     (statut véhicule), jamais décoratif. Texte #6D28D9 sur #F5F3FF 6,48:1 ;
+     blanc sur aplat #6D28D9 7,10:1 (clair) / #7C3AED 5,70:1 (sombre). */
+  --ck-reserved-50:  #F5F3FF;
+  --ck-reserved-100: #EDE9FE;
+  --ck-reserved-200: #DDD6FE;
+  --ck-reserved-500: #8B5CF6;
+  --ck-reserved-600: #7C3AED;
+  --ck-reserved-700: #6D28D9;
+  --ck-reserved-300-dark: #C4B5FD;
+  --ck-reserved-soft-dark: #211C38;
+
+  /* Hors service — ardoise. Texte #475569 sur #F1F5F9 6,92:1 ;
+     blanc sur aplat #64748B 4,76:1. */
+  --ck-slate-50:  #F8FAFC;
+  --ck-slate-100: #F1F5F9;
+  --ck-slate-200: #E2E8F0;
+  --ck-slate-500: #64748B;
+  --ck-slate-600: #475569;
+  --ck-slate-700: #334155;
+  --ck-slate-300-dark: #A3AEC2;
+  --ck-slate-soft-dark: #1B2028;
+
+  /* Palier d'ancienneté 30-60 j (recouvrement) — orange. Texte #9A3412
+     sur #FFF7ED 6,88:1 ; blanc sur aplat #C2410C 5,18:1. */
+  --ck-orange-50:  #FFF7ED;
+  --ck-orange-100: #FFEDD5;
+  --ck-orange-200: #FED7AA;
+  --ck-orange-500: #F97316;
+  --ck-orange-600: #EA580C;
+  --ck-orange-700: #C2410C;
+  --ck-orange-800: #9A3412;
+  --ck-orange-300-dark: #FDBA74;
+  --ck-orange-soft-dark: #2F1C15;
+
+  /* Administratif / teal — filet uniquement, jamais de texte sur le
+     filet : `teal-line` est un color-mix (25 % du texte sur le lavis). */
+  --ck-teal-50:  #E4F5F3;
+  --ck-teal-600: #0F766E;
+  --ck-teal-700: #0F6E68;
+  --ck-teal-300-dark: #67E8F9;
+  --ck-teal-soft-dark: #0D2A33;
+
+  /* ---------- RAYONS, ÉLÉVATIONS, MOUVEMENT ---------- */
+  /* Espacement : grille 4 px, échelle Tailwind native uniquement
+     (p-1…p-12). Les anciens --ck-space-* sont supprimés (doublons). */
+  --ck-radius-xs: 4px;
+  --ck-radius-sm: 6px;
+  --ck-radius-md: 8px;
+  --ck-radius-lg: 12px;
+  --ck-radius-xl: 16px;
+  --ck-radius-full: 999px;
+
+  /* Élévations — 3 niveaux max (mission). En sombre, 1 et 2 = none
+     (l'élévation passe par les surfaces plus claires) ; 3 garde la
+     recette sombre (définie dans .dark). */
+  --ck-elev-1: 0 1px 2px rgb(18 21 27 / 0.04);
+  --ck-elev-2: 0 1px 2px rgb(18 21 27 / 0.04), 0 8px 24px -16px rgb(18 21 27 / 0.18);
+  --ck-elev-3: 0 12px 32px -8px rgb(18 21 27 / 0.18), 0 2px 6px -2px rgb(18 21 27 / 0.08);
+  --ck-shadow-1: var(--ck-elev-1);
+  --ck-shadow-2: var(--ck-elev-2);
+  --ck-shadow-pop: var(--ck-elev-3);
+
+  /* Mouvement — 120–250 ms (plafond mission). Les alias --dur-*
+     (sans préfixe) sont la lecture partagée : la media query
+     prefers-reduced-motion les met à 0, et les durées framer-motion
+     lisent les mêmes variables (constante JS partagée, phase 3). */
+  --ck-dur-1: 120ms;
+  --ck-dur-2: 180ms;
+  --ck-dur-3: 250ms;
+  --dur-1: var(--ck-dur-1);
+  --dur-2: var(--ck-dur-2);
+  --dur-3: var(--ck-dur-3);
+  --ck-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: var(--ck-ease);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  --ck-icon-stroke: 1.5;
+  --ck-font-sans: "Plex Cockpit", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ck-font-arabic: "Plex Cockpit Arabic", "Plex Cockpit", ui-sans-serif, system-ui, sans-serif;
+  --ck-font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* ---------- TYPOGRAPHIE — échelle direction (§ 7) ----------
+     Modulaire 1,25, base 14 px. Chiffres tabulaires obligatoires
+     (montants, dates, plaques, compteurs). Arabe : interligne +0,1,
+     minimum 12 px (le micro 11 px latin passe à 12 px en arabe). */
+  --ck-fw-regular: 400;
+  --ck-fw-medium: 500;
+  --ck-fw-semibold: 600;
+  --ck-fw-bold: 700;
+
+  --ck-fs-micro: 0.6875rem;   /* 11 px · libellé de section · 600 · 1,3 */
+  --ck-fs-micro-lh: 1.3;
+  --ck-fs-meta: 0.75rem;      /* 12 px · métadonnée · 500 · 1,4 */
+  --ck-fs-meta-lh: 1.4;
+  --ck-fs-body: 0.875rem;     /* 14 px · texte UI courant · 400 · 1,5 */
+  --ck-fs-body-lh: 1.5;
+  --ck-fs-data-1: 0.875rem;   /* 14 px · titre de ligne · 600 · 1,4 */
+  --ck-fs-data-1-lh: 1.4;
+  --ck-fs-data-2: 1rem;       /* 16 px · valeur de fiche · 600 · 1,4 */
+  --ck-fs-data-2-lh: 1.4;
+  --ck-fs-amount: 1rem;       /* 16–20 px · montant · 700 · 1,2 · -0,01 em */
+  --ck-fs-amount-lh: 1.2;
+  --ck-fs-section: 1.125rem;  /* 18 px · titre de section · 700 · 1,3 · -0,01 em */
+  --ck-fs-section-lh: 1.3;
+  --ck-fs-page: 1.5rem;       /* 24 px · titre de page (un seul par écran) · 700 · 1,25 · -0,02 em */
+  --ck-fs-page-lh: 1.25;
+  --ck-fs-display: 1.875rem;  /* 30 px · KPI · 700 · 1,1 · -0,02 em */
+  --ck-fs-display-lh: 1.1;
+
+  /* Rôles typographiques cockpit, re-pointés sur l'échelle § 7.
+     --ck-t-sm (13 px) est conservé tel quel : méta dense du cockpit,
+     sans rôle § 7 équivalent. */
+  --ck-t-kpi: var(--ck-fs-display);
+  --ck-t-kpi-lh: 2.0625rem;
+  --ck-t-h1: var(--ck-fs-page);
+  --ck-t-h1-lh: 1.875rem;
+  --ck-t-h2: var(--ck-fs-section);
+  --ck-t-h2-lh: 1.4625rem;
+  --ck-t-body: var(--ck-fs-body);
+  --ck-t-body-lh: 1.3125rem;
+  --ck-t-sm: 0.8125rem;       /* 13 px — méta dense cockpit */
+  --ck-t-sm-lh: 1.25rem;
+  --ck-t-meta: var(--ck-fs-meta);
+  --ck-t-meta-lh: 1.05rem;
+  --ck-t-micro: var(--ck-fs-micro);
+  --ck-t-micro-lh: 0.875rem;
+
+  /* ---------- CONTRÔLES & COQUE ---------- */
+  --ck-control-h: 44px;
+  --ck-control-h-sm: 40px;
+  --ck-control-h-lg: 48px;
+  --ck-button-h: 44px;
+  --ck-button-h-sm: 40px;
+  --ck-button-h-lg: 48px;
+  --ck-touch-min: 44px;
+  --ck-app-sidebar-w: 232px;
+  --ck-app-sidebar-w-collapsed: 64px;
+  --ck-app-header-h: 64px;
+  --ck-app-gutter: 28px;
+
+  /* Barre de défilement : pouce seul (piste transparente). */
+  --ck-scrollbar-thumb: var(--ck-line-strong);
+}
+
+/* Coque : en-tête 56 px / gouttière 16 px sur mobile. */
+@media (max-width: 767px) {
+  :root {
+    --ck-app-header-h: 56px;
+    --ck-app-gutter: 16px;
+  }
+}
+
+/* ============================================================
+   2. THÈME CLAIR
+   ============================================================ */
+:root,
+.ck {
+  --ck-bg: #F7F8FA;
+  --ck-surface: #FFFFFF;
+  --ck-raised: #FFFFFF;
+  --ck-sunken: var(--ck-n-100);
+  --ck-hover: var(--ck-n-50);
+  --ck-selected: var(--ck-n-100);
+
+  --ck-line: var(--ck-n-200);
+  --ck-line-strong: var(--ck-n-300);
+  --ck-line-focus: var(--ck-n-900);
+
+  --ck-ink: var(--ck-n-900);        /* 18,28:1 sur le canevas */
+  --ck-text: var(--ck-n-700);       /* 10,12:1 sur blanc */
+  --ck-muted: var(--ck-n-600);      /* 7,30:1 sur blanc */
+  --ck-subtle: var(--ck-n-500);     /* 5,15:1 sur blanc */
+  --ck-disabled: #737373;           /* 4,74:1 sur blanc */
+  --ck-inverse: #FFFFFF;
+  --ck-on-ink: #FFFFFF;             /* texte sur encre — jamais text-white */
+
+  --ck-brand: var(--ck-brand-600);
+  --ck-brand-solid: var(--ck-brand);
+  --ck-brand-hover: var(--ck-brand-700);
+  --ck-brand-press: var(--ck-brand-800);
+  --ck-brand-soft: var(--ck-brand-50);
+  --ck-brand-line: var(--ck-brand-200);
+  --ck-brand-ink: var(--ck-brand-700); /* texte marque sur blanc/lavis */
+  --ck-on-brand: #FFFFFF;
+
+  --ck-danger: var(--ck-danger-600);
+  --ck-danger-soft: var(--ck-danger-50);
+  --ck-danger-line: var(--ck-danger-200);
+  --ck-danger-solid: var(--ck-danger-600);
+  --ck-on-danger: #FFFFFF;
+
+  --ck-warning: var(--ck-warning-800);
+  --ck-warning-soft: var(--ck-warning-50);
+  --ck-warning-line: var(--ck-warning-200);
+  --ck-warning-solid: var(--ck-warning-500);
+  --ck-on-warning: var(--ck-n-900);   /* 8,96:1 sur #F5A524 */
+
+  --ck-success: var(--ck-success-700);
+  --ck-success-soft: var(--ck-success-50);
+  --ck-success-line: var(--ck-success-200);
+  --ck-success-solid: var(--ck-success-700);
+  --ck-on-success: #FFFFFF;
+
+  --ck-info: var(--ck-info-700);
+  --ck-info-soft: var(--ck-info-50);
+  --ck-info-line: var(--ck-info-200);
+  --ck-info-solid: var(--ck-info-700);
+  --ck-on-info: #FFFFFF;
+
+  /* Réservé (violet) — statut véhicule, aplat plein. */
+  --ck-reserved: var(--ck-reserved-700);
+  --ck-reserved-soft: var(--ck-reserved-50);
+  --ck-reserved-line: var(--ck-reserved-200);
+  --ck-reserved-solid: var(--ck-reserved-700);
+  --ck-on-reserved: #FFFFFF;
+
+  /* Hors service (ardoise) — statut véhicule, jamais un danger. */
+  --ck-slate: var(--ck-slate-600);
+  --ck-slate-soft: var(--ck-slate-100);
+  --ck-slate-line: var(--ck-slate-200);
+  --ck-slate-solid: var(--ck-slate-500);
+  --ck-on-slate: #FFFFFF;
+
+  /* Palier 30-60 j (recouvrement) — orange. */
+  --ck-orange: var(--ck-orange-800);
+  --ck-orange-soft: var(--ck-orange-50);
+  --ck-orange-line: var(--ck-orange-200);
+  --ck-orange-solid: var(--ck-orange-700);
+  --ck-on-orange: #FFFFFF;
+
+  /* Administratif — teal. */
+  --ck-teal: var(--ck-teal-700);
+  --ck-teal-soft: var(--ck-teal-50);
+  --ck-teal-line: color-mix(in srgb, var(--ck-teal) 25%, transparent);
+  --ck-teal-solid: var(--ck-teal-600);
+  --ck-on-teal: #FFFFFF;
+
+  --ck-focus: var(--ck-n-900);   /* anneau 2 px + offset 2 px */
+  --ck-selection-bg: var(--ck-brand-200);
+  --ck-selection-text: var(--ck-n-900);
+  --ck-plate-bg: var(--ck-n-100);
+  --ck-plate-text: var(--ck-n-700);
+
+  /* Graphiques — chart-6 clair (2,09:1) est remplissage seul :
+     jamais texte, jamais filet fin (utiliser chart-5, 4,97:1). */
+  --ck-chart-1: #2867B2;
+  --ck-chart-2: #16805D;
+  --ck-chart-3: #C48327;
+  --ck-chart-4: #6D45C8;
+  --ck-chart-5: #667085;
+  --ck-chart-6: #AEB4BE;
+  --ck-chart-positive: #16805D;
+  --ck-chart-negative: #C62828;
+
+  --ck-chart: var(--ck-n-800);
+  --ck-scrim: rgb(11 13 18 / 0.44);
+  color-scheme: light;
+}
+
+/* ============================================================
+   3. THÈME SOMBRE — mêmes rôles, mêmes contrastes
+   ============================================================ */
+.dark {
+  --ck-bg: #06080B;
+  --ck-surface: #0E1117;
+  --ck-raised: #141922;
+  --ck-sunken: #0A0D12;
+  --ck-hover: #161B23;
+  --ck-selected: #1A212B;
+
+  --ck-line: #1F2632;
+  --ck-line-strong: #2D3644;
+  --ck-line-focus: #E7EAEF;
+
+  --ck-ink: #EEF1F5;                /* 16,68:1 sur la surface sombre */
+  --ck-text: #CBD3DE;               /* 12,52:1 */
+  --ck-muted: #9CA7B6;              /* 7,75:1 */
+  --ck-subtle: #8A95A5;             /* 6,23:1 */
+  --ck-disabled: #7A8598;           /* 5,07:1 */
+  --ck-inverse: #0A0D12;
+  --ck-on-ink: #0A0D12;             /* 17,18:1 sur ink */
+
+  /* Marque sombre = rampe 500 (l'ancien #A82438 était hors rampe). */
+  --ck-brand: var(--ck-brand-500);  /* aplat CTA sombre — blanc 6,30:1 */
+  --ck-brand-solid: var(--ck-brand);
+  --ck-brand-hover: #B92B41;
+  --ck-brand-press: #8E1B2B;
+  --ck-brand-soft: #2B1218;
+  --ck-brand-line: #4A1B25;
+  --ck-brand-ink: #F4A5AE;          /* 9,01:1 sur le lavis sombre */
+  --ck-on-brand: #FFFFFF;
+
+  --ck-danger: var(--ck-danger-300-dark);
+  --ck-danger-soft: var(--ck-danger-soft-dark);
+  --ck-danger-line: #4A1F1F;
+  --ck-danger-solid: var(--ck-danger-500);
+  --ck-on-danger: #FFFFFF;
+
+  --ck-warning: var(--ck-warning-300-dark);
+  --ck-warning-soft: var(--ck-warning-soft-dark);
+  --ck-warning-line: #45321A;
+  --ck-warning-solid: var(--ck-warning-500);
+  --ck-on-warning: var(--ck-n-900);
+
+  --ck-success: var(--ck-success-300-dark);
+  --ck-success-soft: var(--ck-success-soft-dark);
+  --ck-success-line: #1C3A2B;
+  --ck-success-solid: var(--ck-success-700);
+  --ck-on-success: #FFFFFF;
+
+  --ck-info: var(--ck-info-300-dark);
+  --ck-info-soft: var(--ck-info-soft-dark);
+  --ck-info-line: #1E3552;
+  --ck-info-solid: var(--ck-info-700);
+  --ck-on-info: #FFFFFF;
+
+  /* Réservé (violet) — texte #C4B5FD sur lavis #211C38 8,83:1. */
+  --ck-reserved: var(--ck-reserved-300-dark);
+  --ck-reserved-soft: var(--ck-reserved-soft-dark);
+  --ck-reserved-line: #3A2F5C;
+  --ck-reserved-solid: var(--ck-reserved-600);
+  --ck-on-reserved: #FFFFFF;
+
+  /* Hors service (ardoise) — texte #A3AEC2 sur lavis #1B2028 7,31:1. */
+  --ck-slate: var(--ck-slate-300-dark);
+  --ck-slate-soft: var(--ck-slate-soft-dark);
+  --ck-slate-line: #2D3644;
+  --ck-slate-solid: var(--ck-slate-500);
+  --ck-on-slate: #FFFFFF;
+
+  /* Palier 30-60 j (recouvrement) — texte #FDBA74 sur lavis #2F1C15 9,59:1. */
+  --ck-orange: var(--ck-orange-300-dark);
+  --ck-orange-soft: var(--ck-orange-soft-dark);
+  --ck-orange-line: #452A12;
+  --ck-orange-solid: var(--ck-orange-700);
+  --ck-on-orange: #FFFFFF;
+
+  /* Administratif — teal. */
+  --ck-teal: var(--ck-teal-300-dark);
+  --ck-teal-soft: var(--ck-teal-soft-dark);
+  --ck-teal-line: color-mix(in srgb, var(--ck-teal) 25%, transparent);
+  --ck-teal-solid: var(--ck-teal-600);
+  --ck-on-teal: #FFFFFF;
+
+  --ck-focus: #E3A0A9;
+  --ck-selection-bg: #4A1B25;
+  --ck-selection-text: #EEF1F5;
+  --ck-plate-bg: var(--ck-raised);
+  --ck-plate-text: var(--ck-ink);
+
+  --ck-chart-1: #7DA8FF;
+  --ck-chart-2: #6EE7B7;
+  --ck-chart-3: #FCD34D;
+  --ck-chart-4: #C4B5FD;
+  --ck-chart-5: #A3AEC2;
+  --ck-chart-6: #98A5BB;
+  --ck-chart-positive: #6EE7B7;
+  --ck-chart-negative: #FCA5A5;
+
+  /* Élévations sombres : 1 et 2 = none, 3 garde sa recette. */
+  --ck-elev-1: none;
+  --ck-elev-2: none;
+  --ck-elev-3: 0 18px 40px -18px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+
+  --ck-chart: #E7EAEF;
+  --ck-scrim: rgb(3 5 8 / 0.62);
+  color-scheme: dark;
+}
+
+/* ============================================================
+   4. EXPOSITION TAILWIND — bg-ck-*, text-ck-*, border-ck-*
+   ============================================================ */
+@theme inline {
+  --color-ck-bg: var(--ck-bg);
+  --color-ck-surface: var(--ck-surface);
+  --color-ck-raised: var(--ck-raised);
+  --color-ck-sunken: var(--ck-sunken);
+  --color-ck-hover: var(--ck-hover);
+  --color-ck-selected: var(--ck-selected);
+  --color-ck-line: var(--ck-line);
+  --color-ck-line-strong: var(--ck-line-strong);
+  --color-ck-ink: var(--ck-ink);
+  --color-ck-text: var(--ck-text);
+  --color-ck-muted: var(--ck-muted);
+  --color-ck-subtle: var(--ck-subtle);
+  --color-ck-disabled: var(--ck-disabled);
+  --color-ck-inverse: var(--ck-inverse);
+  --color-ck-on-ink: var(--ck-on-ink);
+  --color-ck-focus: var(--ck-focus);
+  --color-ck-selection-bg: var(--ck-selection-bg);
+  --color-ck-selection-text: var(--ck-selection-text);
+  --color-ck-scrollbar-thumb: var(--ck-scrollbar-thumb);
+  --color-ck-plate-bg: var(--ck-plate-bg);
+  --color-ck-plate-text: var(--ck-plate-text);
+
+  --color-ck-brand: var(--ck-brand);
+  --color-ck-brand-solid: var(--ck-brand-solid);
+  --color-ck-brand-hover: var(--ck-brand-hover);
+  --color-ck-brand-press: var(--ck-brand-press);
+  --color-ck-brand-soft: var(--ck-brand-soft);
+  --color-ck-brand-line: var(--ck-brand-line);
+  --color-ck-brand-ink: var(--ck-brand-ink);
+  --color-ck-on-brand: var(--ck-on-brand);
+
+  --color-ck-danger: var(--ck-danger);
+  --color-ck-danger-soft: var(--ck-danger-soft);
+  --color-ck-danger-line: var(--ck-danger-line);
+  --color-ck-danger-solid: var(--ck-danger-solid);
+  --color-ck-on-danger: var(--ck-on-danger);
+
+  --color-ck-warning: var(--ck-warning);
+  --color-ck-warning-soft: var(--ck-warning-soft);
+  --color-ck-warning-line: var(--ck-warning-line);
+  --color-ck-warning-solid: var(--ck-warning-solid);
+  --color-ck-on-warning: var(--ck-on-warning);
+
+  --color-ck-success: var(--ck-success);
+  --color-ck-success-soft: var(--ck-success-soft);
+  --color-ck-success-line: var(--ck-success-line);
+  --color-ck-success-solid: var(--ck-success-solid);
+  --color-ck-on-success: var(--ck-on-success);
+
+  --color-ck-info: var(--ck-info);
+  --color-ck-info-soft: var(--ck-info-soft);
+  --color-ck-info-line: var(--ck-info-line);
+  --color-ck-info-solid: var(--ck-info-solid);
+  --color-ck-on-info: var(--ck-on-info);
+
+  --color-ck-reserved: var(--ck-reserved);
+  --color-ck-reserved-soft: var(--ck-reserved-soft);
+  --color-ck-reserved-line: var(--ck-reserved-line);
+  --color-ck-reserved-solid: var(--ck-reserved-solid);
+  --color-ck-on-reserved: var(--ck-on-reserved);
+
+  --color-ck-slate: var(--ck-slate);
+  --color-ck-slate-soft: var(--ck-slate-soft);
+  --color-ck-slate-line: var(--ck-slate-line);
+  --color-ck-slate-solid: var(--ck-slate-solid);
+  --color-ck-on-slate: var(--ck-on-slate);
+
+  --color-ck-orange: var(--ck-orange);
+  --color-ck-orange-soft: var(--ck-orange-soft);
+  --color-ck-orange-line: var(--ck-orange-line);
+  --color-ck-orange-solid: var(--ck-orange-solid);
+  --color-ck-on-orange: var(--ck-on-orange);
+
+  --color-ck-teal: var(--ck-teal);
+  --color-ck-teal-soft: var(--ck-teal-soft);
+  --color-ck-teal-line: var(--ck-teal-line);
+  --color-ck-teal-solid: var(--ck-teal-solid);
+  --color-ck-on-teal: var(--ck-on-teal);
+
+  --color-ck-chart-1: var(--ck-chart-1);
+  --color-ck-chart-2: var(--ck-chart-2);
+  --color-ck-chart-3: var(--ck-chart-3);
+  --color-ck-chart-4: var(--ck-chart-4);
+  --color-ck-chart-5: var(--ck-chart-5);
+  --color-ck-chart-6: var(--ck-chart-6);
+  --color-ck-chart-positive: var(--ck-chart-positive);
+  --color-ck-chart-negative: var(--ck-chart-negative);
+
+  --radius-ck-xs: var(--ck-radius-xs);
+  --radius-ck-sm: var(--ck-radius-sm);
+  --radius-ck-md: var(--ck-radius-md);
+  --radius-ck-lg: var(--ck-radius-lg);
+  --radius-ck-xl: var(--ck-radius-xl);
+
+  --font-ck: var(--ck-font-sans);
+  --font-ck-ar: var(--ck-font-arabic);
+  --font-ck-mono: var(--ck-font-mono);
+
+  /* Rôles typographiques exposés comme utilitaires : `text-ck-meta` vaut
+     12/16,8, `text-ck-sm` 13/20, `text-ck-body` 14/21, `text-ck-h2`
+     18/23,4. Une seule source — les jetons ci-dessus — donc aucun
+     11,5 px orphelin dans le JSX. */
+  --text-ck-micro: var(--ck-t-micro);
+  --text-ck-micro--line-height: var(--ck-t-micro-lh);
+  --text-ck-meta: var(--ck-t-meta);
+  --text-ck-meta--line-height: var(--ck-t-meta-lh);
+  --text-ck-sm: var(--ck-t-sm);
+  --text-ck-sm--line-height: var(--ck-t-sm-lh);
+  --text-ck-body: var(--ck-t-body);
+  --text-ck-body--line-height: var(--ck-t-body-lh);
+  --text-ck-h2: var(--ck-t-h2);
+  --text-ck-h2--line-height: var(--ck-t-h2-lh);
+  --text-ck-section: var(--ck-t-h2);
+  --text-ck-section--line-height: var(--ck-t-h2-lh);
+  --text-ck-page: var(--ck-t-h1);
+  --text-ck-page--line-height: var(--ck-t-h1-lh);
+  --text-ck-display: var(--ck-t-kpi);
+  --text-ck-display--line-height: var(--ck-t-kpi-lh);
+
+  --shadow-ck-1: var(--ck-elev-1);
+  --shadow-ck-2: var(--ck-elev-2);
+  --shadow-ck-pop: var(--ck-elev-3);
+
+  --ease-ck: var(--ck-ease);
+  --ease-ck-in-out: var(--ease-in-out);
+}
+
+/* ============================================================
+   5. PRIMITIVES DE COMPOSANTS (scopées .ck)
+   ============================================================ */
+
+.ck {
+  font-family: var(--ck-font-sans);
+  font-size: var(--ck-t-body);
+  line-height: var(--ck-t-body-lh);
+  color: var(--ck-text);
+  background: var(--ck-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv05" 1, "cv11" 1;
+}
+.ck[dir="rtl"],
+.ck :lang(ar) {
+  font-family: var(--ck-font-arabic);
+  letter-spacing: 0;
+}
+/* Le texte arabe ne subit jamais l'interlettrage latin. */
+.ck[dir="rtl"] .ck-micro,
+.ck[dir="rtl"] .ck-kpi,
+.ck[dir="rtl"] .ck-h1,
+.ck[dir="rtl"] .ck-h2 {
+  letter-spacing: 0;
+}
+
+/* Chiffres : tabulaires partout où un montant, une date ou un compteur. */
+.ck-num,
+.ck-kpi,
+.ck-h1,
+.ck table,
+.ck time {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+/* `font-variant-numeric` ne s'hérite pas sous Safari : on force sur les
+   cellules chiffrées via la classe .ck-num (toujours explicite). */
+.ck-num {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.ck-kpi {
+  font-size: var(--ck-t-kpi);
+  line-height: var(--ck-t-kpi-lh);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ck-ink);
+}
+.ck-h1 {
+  font-size: var(--ck-t-h1);
+  line-height: var(--ck-t-h1-lh);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--ck-ink);
+}
+.ck-h2 {
+  font-size: var(--ck-t-h2);
+  line-height: var(--ck-t-h2-lh);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ck-ink);
+}
+/* Libellé de section (rôle `micro`) : casse de phrase, sans tracking —
+   les capitales trackées sont bannies (direction § 3). */
+.ck-micro {
+  font-size: var(--ck-t-micro);
+  line-height: var(--ck-t-micro-lh);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ck-subtle);
+}
+.ck-meta {
+  font-size: var(--ck-t-meta);
+  line-height: var(--ck-t-meta-lh);
+  color: var(--ck-subtle);
+}
+
+/* Carte : filet 1 px + ombre de contact. Pas de bordure colorée. */
+.ck-card {
+  background: var(--ck-surface);
+  border: 1px solid var(--ck-line);
+  border-radius: var(--ck-radius-lg);
+  box-shadow: var(--ck-elev-1);
+}
+
+/* Focus clavier : 2 px d'encre + halo, toujours visible, jamais supprimé. */
+.ck :is(a, button, [tabindex], input, select, summary):focus-visible,
+.ck-focusable:focus-visible {
+  outline: 2px solid var(--ck-focus);
+  outline-offset: 2px;
+  border-radius: var(--ck-radius-sm);
+}
+/* Sur les surfaces sombres et les aplats, le halo blanc garantit le contraste. */
+.ck-on-dark:focus-visible,
+.ck-btn-brand:focus-visible {
+  outline-color: var(--ck-focus);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ck-focus) 22%, transparent);
+}
+
+.ck-btn-brand {
+  background: var(--ck-brand);
+  color: var(--ck-on-brand);
+}
+.ck-btn-brand:hover {
+  background: var(--ck-brand-hover);
+}
+.ck-btn-brand:active {
+  background: var(--ck-brand-press);
+}
+
+/* Barre de défilement discrète (Gantt, listes denses). */
+.ck-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ck-scrollbar-thumb) transparent;
+}
+.ck-scroll::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+.ck-scroll::-webkit-scrollbar-thumb {
+  background: var(--ck-scrollbar-thumb);
+  border-radius: var(--ck-radius-full);
+}
+
+/* Squelettes : un seul motif, jamais de dégradé animé « shiny ». */
+.ck-skel {
+  background: var(--ck-sunken);
+  border-radius: var(--ck-radius-sm);
+  animation: ck-pulse 1.6s var(--ck-ease) infinite;
+}
+@keyframes ck-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+/* Apparition des panneaux : 180 ms, translation de 2 px, pas plus. */
+@keyframes ck-rise {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: none; }
+}
+.ck-rise {
+  animation: ck-rise var(--ck-dur-2) var(--ck-ease) both;
+}
+
+/* Mobile : la valeur d'un KPI descend à 22/28 px. Cinq cartes empilées
+   sur 390 px ne peuvent pas porter du 30 px sans tronquer le montant ;
+   le rôle typographique reste le même, seul le pas change. */
+@media (max-width: 639px) {
+  .ck-kpi {
+    font-size: 1.375rem;
+    line-height: 1.75rem;
+    letter-spacing: -0.018em;
+  }
+}
+
+/* Cible tactile mobile : 44 px minimum, sans casser la densité desktop. */
+@media (max-width: 1023px) {
+  .ck-tap {
+    min-height: 44px;
+  }
+  .ck-tap-icon {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* `prefers-reduced-motion` (§ 8) : on met les durées du système à 0 —
+   les animations qui lisent les tokens deviennent instantanées, et les
+   durées framer-motion lisent les mêmes variables. Pas de kill global
+   sur `*` (anti-pattern : framer-motion n'en tenait pas compte). Les
+   pulsations décoratives (.ck-skel) et apparitions (.ck-rise) sont
+   coupées, elles ne portent pas d'information. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ck-dur-1: 0.01ms;
+    --ck-dur-2: 0.01ms;
+    --ck-dur-3: 0.01ms;
+    --dur-1: 0.01ms;
+    --dur-2: 0.01ms;
+    --dur-3: 0.01ms;
+  }
+  .ck-skel,
+  .ck-rise {
+    animation: none;
+  }
+}
+
+/* Plaque d'immatriculation : toujours LTR, même en arabe (objet physique). */
+.ck-plate {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+.ck-plate-cell + .ck-plate-cell {
+  border-inline-start: 1px solid var(--ck-line-strong);
+}
+
+/* Gantt : le temps va de gauche à droite dans les deux langues. */
+.ck-timeline {
+  direction: ltr;
+}

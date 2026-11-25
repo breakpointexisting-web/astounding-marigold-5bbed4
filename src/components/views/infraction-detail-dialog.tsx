@@ -622,7 +622,7 @@ export function InfractionDetailDialog({
               <div className="space-y-2">
                 {history.map((h) => (
                   <div key={h.id} className="flex items-start gap-3 pb-2 last:pb-0">
-                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-n500" />
+                    <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-ink-subtle" />
                     <div className="min-w-0 flex-1">
                       <p className="h-data-2 font-medium">{h.details || h.action}</p>
                       <p className="h-meta text-muted-foreground">
@@ -647,7 +647,7 @@ export function InfractionDetailDialog({
                   <Button
                     key={t}
                     size="sm"
-                    variant={t === "PAID" ? "default" : "outline"}
+                    variant={t === "PAID" ? "brand" : "outline"}
                     className={cn(t === "PAID" && "bg-success hover:bg-success/90")}
                     onClick={() => act("PATCH", `/api/infractions/${data.id}/status`, { status: t }, "Statut mis à jour")}
                   >

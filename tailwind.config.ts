@@ -71,12 +71,12 @@ const config: Config = {
           overlay: cssVar("surface-overlay"),
         },
         /**
-         * Marque — BLEU (#2563EB aplat · #1D4ED8 texte/liens).
+         * Marque — BORDEAUX (#8E1B2B aplat · #7A1624 texte/liens).
          *
          * Quatre nuances officielles :
-         *   brand            #2563EB  · aplat (boutons, actif, identité)
-         *   brand-hover      #1D4ED8  · survol (CTA) · texte et liens
-         *   brand-light      #E8F0FE  · fond léger (nav active, pastille)
+         *   brand            #8E1B2B  · aplat (boutons, actif, identité)
+         *   brand-hover      #7A1624  · survol (CTA) · texte et liens
+         *   brand-light      #FBF3F4  · fond léger (nav active, pastille)
          *   brand-foreground #FFFFFF  · texte posé sur un aplat de marque
          *
          * Les valeurs restent des références CSS (`var(--brand*)`) : la
@@ -84,6 +84,7 @@ const config: Config = {
          * où le thème sombre substitue ses propres nuances claires. Les noms
          * suivants (base, active, text, bg, deep, soft, border, solid…)
          * sont des alias historiques branchés sur les mêmes variables.
+         * Le rouge vif legacy #D52832 est retiré (phase 3, tokens § 2).
          */
         brand: {
           DEFAULT: cssVar("brand"),
@@ -119,24 +120,10 @@ const config: Config = {
           text: cssVar("accent-amber-text"),
           foreground: cssVar("accent-amber-foreground"),
         },
-        type: {
-          "vehicle-fg": cssVar("type-vehicle-fg"),
-          "vehicle-bg": cssVar("type-vehicle-bg"),
-          "client-fg": cssVar("type-client-fg"),
-          "client-bg": cssVar("type-client-bg"),
-          "date-fg": cssVar("type-date-fg"),
-          "date-bg": cssVar("type-date-bg"),
-          "money-fg": cssVar("type-money-fg"),
-          "money-bg": cssVar("type-money-bg"),
-          "tool-fg": cssVar("type-tool-fg"),
-          "tool-bg": cssVar("type-tool-bg"),
-          "alert-fg": cssVar("type-alert-fg"),
-          "alert-bg": cssVar("type-alert-bg"),
-          "legal-fg": cssVar("type-legal-fg"),
-          "legal-bg": cssVar("type-legal-bg"),
-          "doc-fg": cssVar("type-doc-fg"),
-          "doc-bg": cssVar("type-doc-bg"),
-        },
+        /* `type-*` supprimés (phase 3, tokens § 2) : les rôles
+           vehicle/date → info, client → reserved, money → success,
+           tool → warning, alert → danger, legal → teal, doc → neutral
+           sont portés par les tokens sémantiques directs. */
         chart: {
           "1": cssVar("chart-1"),
           "2": cssVar("chart-2"),

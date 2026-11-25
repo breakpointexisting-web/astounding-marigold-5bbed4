@@ -77,7 +77,7 @@ export const PAYMENT_METHOD = {
 
 export const MAINTENANCE_STATUS = {
   scheduled: { label: "Planifiée", color: "tone-warning" },
-  in_progress: { label: "En cours", color: "tone-warning" },
+  in_progress: { label: "En cours", color: "tone-info" },
   completed: { label: "Terminée", color: "tone-success" },
   cancelled: { label: "Annulée", color: "tone-neutral" },
 } as const;

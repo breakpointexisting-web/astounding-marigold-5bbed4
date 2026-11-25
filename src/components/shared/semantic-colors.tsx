@@ -111,15 +111,66 @@ const AMOUNT_CLASS: Record<AmountVariant, string> = {
   muted: "text-faint",
 };
 
-/** Tabular financial value with a consistent semantic color. */
+/** Ton cockpit → classe de texte canonique (branche `value`, compatibilité). */
+const AMOUNT_TONE_CLASS: Record<string, string> = {
+  neutral: "text-ink",
+  success: "text-success",
+  danger: "text-danger",
+  info: "text-info",
+  warning: "text-warning",
+  brand: "text-brand",
+};
+
+const AMOUNT_SIZE_CLASS: Record<"sm" | "md" | "lg", string> = {
+  sm: "text-xs",
+  md: "text-sm font-medium",
+  lg: "text-lg font-semibold tracking-tight",
+};
+
+/**
+ * Tabular financial value with a consistent semantic color.
+ *
+ * Composant unique (phase 3) : fusion de `shared/semantic-colors.tsx:
+ * Amount` (API `variant` + enfants, utilisée par les vues) et de
+ * `cockpit/ck-primitives.tsx: Amount` (API `value` + `tone` + `size`,
+ * sans site d'appel — conservée pour compatibilité).
+ */
 export function Amount({
   variant = "neutral",
+  value,
+  tone = "neutral",
+  size = "md",
   className,
   children,
   ...props
 }: React.HTMLAttributes<HTMLSpanElement> & {
   variant?: AmountVariant;
+  /** Branche cockpit : valeur brute (« 32 544 MAD »), devise détachée. */
+  value?: string;
+  tone?: "neutral" | "info" | "success" | "warning" | "danger" | "brand";
+  size?: "sm" | "md" | "lg";
 }) {
+  if (value !== undefined) {
+    // Devise détachée : l'espace avant « MAD » peut être insécable
+    // (U+00A0), fine insécable (U+202F, formatMAD) ou ordinaire.
+    const match = value.match(/^(.*?)[\s\u00A0\u202F]*MAD$/);
+    const number = match ? match[1] : value;
+    const hasUnit = Boolean(match);
+    return (
+      <span
+        className={cn(
+          "inline-flex items-baseline gap-1 whitespace-nowrap tabular-nums",
+          AMOUNT_SIZE_CLASS[size],
+          AMOUNT_TONE_CLASS[tone] ?? AMOUNT_TONE_CLASS.neutral,
+          className,
+        )}
+        {...props}
+      >
+        {number}
+        {hasUnit ? <span className="text-[0.92em] font-normal text-text-faint">MAD</span> : null}
+      </span>
+    );
+  }
   return (
     <span
       className={cn("font-semibold tabular-nums", AMOUNT_CLASS[variant], className)}
@@ -161,15 +212,24 @@ export function CountdownPill({
   );
 }
 
-/** A low-emphasis navigation action with the shared brand-link treatment. */
+/**
+ * A low-emphasis navigation action with the shared brand-link treatment.
+ *
+ * Composant unique (phase 3) : fusion de `shared/semantic-colors.tsx:
+ * LinkAction` (API `expanded`, utilisée par les vues) et de
+ * `cockpit/ck-primitives.tsx: LinkAction` (API `icon`, utilisée par le
+ * cockpit) — même rendu (texte + chevron), icône paramétrable.
+ */
 export function LinkAction({
   children,
   className,
   expanded = false,
+  icon = "chevron-right",
   type = "button",
   ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & {
   expanded?: boolean;
+  icon?: AppIconName;
 }) {
   return (
     <button
@@ -182,7 +242,7 @@ export function LinkAction({
     >
       {children}
       <AppIcon
-        name="chevron-right"
+        name={icon}
         size="sm"
         className={cn("transition-transform", expanded && "rotate-90")}
       />

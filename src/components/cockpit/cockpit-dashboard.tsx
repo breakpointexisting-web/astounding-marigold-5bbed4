@@ -27,17 +27,13 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CkIcon } from "./ck-icon";
-import {
-  AGING_TIER_TEXT,
-  CkButton,
-  EmptyState,
-  ErrorState,
-  LinkAction,
-  SectionHeader,
-  Skeleton,
-  agingTier,
-} from "./ck-primitives";
+import { AppIcon } from "@/components/shared/app-icon";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { LinkAction } from "@/components/shared/semantic-colors";
+import { Skeleton } from "@/components/ui/skeleton";
+import { AGING_TIER_TEXT, ErrorState, agingTier } from "./ck-primitives";
 import { ActionItem, AgingBar, DataRow, FleetSplit, KpiCard, PlanningGantt, ScreenHeader } from "./dashboard-components";
 import type {
   ActionItemData,
@@ -240,7 +236,7 @@ export function CockpitDashboard({
                   )}
                   aria-hidden="true"
                 >
-                  <CkIcon name="attention" size={12} />
+                  <AppIcon name="attention" size="sm" />
                 </span>
                 <h2 id="ck-actions-title" className="ck-h2">
                   {lang === "fr" ? "À traiter maintenant" : "للمعالجة الآن"}
@@ -262,9 +258,9 @@ export function CockpitDashboard({
                 type="button"
                 onClick={onRefresh}
                 aria-label={lang === "fr" ? "Rafraîchir" : "تحديث"}
-                className="flex size-8 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-hover hover:text-ck-ink"
+                className="flex size-10 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-hover hover:text-ck-ink max-sm:size-11"
               >
-                <CkIcon name="refresh" size={14} className={cn(refreshing && "animate-spin")} />
+                <AppIcon name="refresh" size="sm" className={cn(refreshing && "animate-spin")} />
               </button>
             ) : null}
           </div>
@@ -322,7 +318,7 @@ export function CockpitDashboard({
           />
 
           <div className="ck-card p-4">
-            <SectionHeader
+            <PageHeader level="h2"
               title={lang === "fr" ? "Recouvrement" : "التحصيل"}
               hint={lang === "fr" ? "Plus ancien impayé : 19 jours" : "أقدم غير مؤدى: 19 يومًا"}
               action={
@@ -436,9 +432,10 @@ export function CockpitDashboard({
                   : "أنشئ حجزًا لتعبئة تخطيط اليوم."
               }
               action={
-                <CkButton size="sm" icon="add" onClick={onNewReservation}>
+                <Button variant="brand" size="sm" onClick={onNewReservation}>
+                  <AppIcon name="add" size="sm" />
                   {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
-                </CkButton>
+                </Button>
               }
             />
           </div>

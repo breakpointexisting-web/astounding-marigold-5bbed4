@@ -1065,7 +1065,7 @@ export function MaintenanceView() {
     </Button>
     <Button
       onClick={openNewRecord}
-      className="h-11 flex-1 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:flex-none"
+      className="h-11 flex-1 gap-2 rounded-xl px-5 font-semibold sm:flex-none"
       variant="brand"
     >
       <AppIcon name="add" size="sm" /> Planifier une maintenance
@@ -1091,7 +1091,7 @@ export function MaintenanceView() {
         "maintenance-hdr-btn maintenance-hdr-primary h-10 gap-2 rounded-full bg-th-brand px-4 font-semibold text-white",
         "[&.maintenance-hdr-btn]:!w-full",
         "[&.maintenance-hdr-primary]:!border-th-brand-text [&.maintenance-hdr-primary]:!bg-th-brand [&.maintenance-hdr-primary]:!text-white",
-        "[&.maintenance-hdr-primary]:hover:!bg-brand-strong [&.maintenance-hdr-primary]:dark:hover:!bg-brand-blue",
+        "[&.maintenance-hdr-primary]:hover:!bg-brand-strong [&.maintenance-hdr-primary]:dark:hover:!bg-brand-solid-hover",
         "[&.maintenance-hdr-primary]:dark:!bg-th-brand [&.maintenance-hdr-primary]:dark:!text-white"
       )}
     >

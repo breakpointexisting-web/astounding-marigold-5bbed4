@@ -18,12 +18,12 @@
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CkIcon, type CkIconName } from "./ck-icon";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 export interface NavItem {
   id: string;
   label: string;
-  icon: CkIconName;
+  icon: AppIconName;
   /** Nombre d'éléments à traiter. 0 ou absent = pas de badge. */
   count?: number;
   /** Donne au badge sa charge : critique (retards, impayés) ou neutre. */
@@ -48,12 +48,12 @@ export function BrandLock({
 }) {
   return (
     <div className={cn("flex min-w-0 items-center gap-2.5", collapsed && "justify-center")}>
-      <span
+      <img
+        src="/logo-agence.png"
+        alt=""
         aria-hidden="true"
-        className="flex size-8 shrink-0 items-center justify-center rounded-ck-md bg-ck-brand text-ck-sm font-semibold tracking-tight text-ck-on-brand"
-      >
-        AR
-      </span>
+        className="size-8 shrink-0 rounded-ck-md object-cover"
+      />
       {!collapsed ? (
         <span className="min-w-0 leading-tight">
           <span className="block truncate text-ck-sm font-semibold tracking-tight text-ck-ink">
@@ -119,9 +119,9 @@ export function SidebarItem({
             className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-ck-ink"
           />
         ) : null}
-        <CkIcon
+        <AppIcon
           name={item.icon}
-          size={16}
+          size="sm"
           className={cn("shrink-0", active ? "text-ck-ink" : "text-ck-subtle group-hover:text-ck-text")}
         />
         {!collapsed ? (
@@ -204,7 +204,7 @@ export function Sidebar({
             aria-label="Fermer le menu"
             className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover hover:text-ck-ink lg:hidden"
           >
-            <CkIcon name="close" size={18} />
+            <AppIcon name="close" size="md" />
           </button>
         </div>
 
@@ -268,7 +268,7 @@ export function Sidebar({
                   collapsed && "hidden",
                 )}
               >
-                <CkIcon name="logout" size={15} />
+                <AppIcon name="logout" size="sm" />
               </button>
             ) : null}
           </div>
@@ -281,7 +281,7 @@ export function Sidebar({
               collapsed && "justify-center px-0",
             )}
           >
-            <CkIcon name={collapsed ? "expand" : "collapse"} size={14} className="shrink-0 rtl:rotate-180" />
+            <AppIcon name={collapsed ? "panel-open" : "panel-close"} size="sm" className="shrink-0 rtl:rotate-180" />
             {!collapsed ? <span>Replier</span> : null}
           </button>
         </div>
@@ -318,12 +318,12 @@ export function Topbar({
         aria-label="Ouvrir le menu"
         className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover lg:hidden"
       >
-        <CkIcon name="menu" size={18} />
+        <AppIcon name="menu" size="md" />
       </button>
 
       <div className="hidden min-w-0 items-center gap-1.5 text-ck-meta lg:flex">
         <span className="truncate text-ck-subtle">AHMED RED CARS</span>
-        <CkIcon name="chevronRight" size={14} className="shrink-0 text-ck-disabled rtl:rotate-180" />
+        <AppIcon name="chevron-right" size="sm" className="shrink-0 text-ck-disabled" />
         <span className="truncate font-medium text-ck-ink">{section}</span>
       </div>
       <p className="min-w-0 flex-1 truncate text-ck-body font-medium text-ck-ink lg:hidden">{section}</p>
@@ -336,10 +336,10 @@ export function Topbar({
           "group hidden h-9 w-[300px] shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors hover:border-ck-line-strong hover:bg-ck-surface md:flex",
         )}
       >
-        <CkIcon name="search" size={15} className="shrink-0" />
+        <AppIcon name="search" size="sm" className="shrink-0" />
         <span className="truncate">{searchPlaceholder}</span>
         <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-ck-xs border border-ck-line bg-ck-surface px-1 py-0.5 text-[12px] font-medium text-ck-subtle">
-          <CkIcon name="command" size={10} />K
+          <AppIcon name="command" size="sm" style={{ width: 12, height: 12 }} />K
         </span>
       </button>
 
@@ -349,7 +349,7 @@ export function Topbar({
         aria-label={searchPlaceholder}
         className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover md:hidden"
       >
-        <CkIcon name="search" size={18} />
+        <AppIcon name="search" size="md" />
       </button>
 
       <div className="flex flex-1 items-center justify-end gap-1 sm:gap-2">
@@ -371,7 +371,7 @@ export function TopbarIconButton({
   badge,
   className,
 }: {
-  icon: CkIconName;
+  icon: AppIconName;
   label: string;
   onClick?: () => void;
   badge?: number;
@@ -388,7 +388,7 @@ export function TopbarIconButton({
         className,
       )}
     >
-      <CkIcon name={icon} size={17} />
+      <AppIcon name={icon} size="md" />
       {badge ? (
         <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-ck-danger-solid px-1 text-[12px] font-semibold leading-none text-ck-on-danger">
           {badge > 9 ? "9+" : badge}

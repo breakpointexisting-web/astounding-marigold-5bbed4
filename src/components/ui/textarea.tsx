@@ -17,7 +17,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
         "focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 focus-visible:ring-offset-0",
         "disabled:pointer-events-none disabled:cursor-not-allowed disabled:border-line disabled:bg-surface-secondary disabled:text-text-disabled",
         "aria-[invalid=true]:border-danger aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger/20",
-        "dark:border-th-line-strong dark:bg-th-raised dark:text-th-ink dark:placeholder:text-th-faint dark:hover:border-th-muted dark:focus-visible:border-th-brand-text",
+        "dark:border-line-strong dark:bg-surface-raised dark:text-ink dark:placeholder:text-text-faint dark:hover:border-line-strong dark:focus-visible:border-brand",
         className
       )}
       {...props}

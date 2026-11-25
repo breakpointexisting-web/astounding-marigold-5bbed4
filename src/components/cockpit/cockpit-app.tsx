@@ -18,8 +18,9 @@ import { cn } from "@/lib/utils";
 import { Sidebar, Topbar, TopbarIconButton, type NavGroup } from "./ck-shell";
 import { CommandPalette } from "./ck-command";
 import { CockpitDashboard } from "./cockpit-dashboard";
-import { CkIcon } from "./ck-icon";
-import { CkButton } from "./ck-primitives";
+import { AppIcon } from "@/components/shared/app-icon";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import type {
   ActionItemData,
   DashboardSnapshot,
@@ -88,7 +89,6 @@ export function CockpitApp({
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState<CockpitTab>("dashboard");
-  const [toast, setToast] = React.useState<string | null>(null);
   const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
 
   /* Langue + direction sur le document (pour les portails Radix, etc.). */
@@ -117,11 +117,6 @@ export function CockpitApp({
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  React.useEffect(() => {
-    if (!toast) return;
-    const timer = window.setTimeout(() => setToast(null), 2600);
-    return () => window.clearTimeout(timer);
-  }, [toast]);
 
   const t = (record: Record<Locale, string>) => record[lang] ?? record.fr;
 
@@ -143,7 +138,7 @@ export function CockpitApp({
         label: lang === "fr" ? "Opérations" : "العمليات",
         items: [
           { id: "vehicles", label: t(SECTIONS.vehicles), icon: "fleet" },
-          { id: "reservations", label: t(SECTIONS.reservations), icon: "bookings", count: count("reservations"), critical: critical("reservations") },
+          { id: "reservations", label: t(SECTIONS.reservations), icon: "reservation", count: count("reservations"), critical: critical("reservations") },
           { id: "clients", label: t(SECTIONS.clients), icon: "clients" },
           { id: "blacklist", label: t(SECTIONS.blacklist), icon: "blacklist" },
         ],
@@ -152,7 +147,7 @@ export function CockpitApp({
         key: "money",
         label: lang === "fr" ? "Finance" : "المالية",
         items: [
-          { id: "invoices", label: t(SECTIONS.invoices), icon: "invoices", count: count("invoices"), critical: critical("invoices") },
+          { id: "invoices", label: t(SECTIONS.invoices), icon: "invoice", count: count("invoices"), critical: critical("invoices") },
           { id: "maintenance", label: t(SECTIONS.maintenance), icon: "maintenance", count: count("maintenance") },
         ],
       },
@@ -161,7 +156,7 @@ export function CockpitApp({
         label: lang === "fr" ? "Risques & conformité" : "المخاطر والامتثال",
         items: [
           { id: "sinistres", label: t(SECTIONS.sinistres), icon: "claims" },
-          { id: "infractions", label: t(SECTIONS.infractions), icon: "infractions", count: count("infractions") },
+          { id: "infractions", label: t(SECTIONS.infractions), icon: "infraction", count: count("infractions") },
           { id: "tasrih", label: t(SECTIONS.tasrih), icon: "tasrih" },
         ],
       },
@@ -175,7 +170,7 @@ export function CockpitApp({
 
   const handleAction = (item: ActionItemData) => {
     const verb = t(item.actionLabel);
-    setToast(
+    toast(
       lang === "fr"
         ? `« ${verb} » · ${localized(item.title, lang)} — action simulée dans cet aperçu`
         : `« ${verb} » · ${localized(item.title, lang)} — إجراء تجريبي`,
@@ -183,7 +178,7 @@ export function CockpitApp({
   };
 
   const handleMovement = (row: MovementRow) => {
-    setToast(
+    toast(
       lang === "fr"
         ? `${row.kind === "return" ? "Retour clôturé" : "Dossier ouvert"} · ${row.vehicle}`
         : `${row.vehicle} — إجراء تجريبي`,
@@ -191,7 +186,7 @@ export function CockpitApp({
   };
 
   const handleCall = (row: MovementRow) => {
-    setToast(lang === "fr" ? `Appel de ${row.client} (simulé)` : `اتصال بـ ${row.client} (تجريبي)`);
+    toast(lang === "fr" ? `Appel de ${row.client} (simulé)` : `اتصال بـ ${row.client} (تجريبي)`);
   };
 
   const handleNavigate = (tab: string) => {
@@ -206,7 +201,7 @@ export function CockpitApp({
       return;
     }
     setActiveTab(tab as CockpitTab);
-    setToast(
+    toast(
       lang === "fr"
         ? `« ${SECTIONS[tab as CockpitTab][lang]} » sera branché dans la prochaine itération`
         : `« ${SECTIONS[tab as CockpitTab][lang]} » سيُدمج في المرحلة القادمة`,
@@ -214,7 +209,7 @@ export function CockpitApp({
   };
 
   const handleSearchSelect = (entry: SearchIndexEntry) => {
-    setToast(`${t({ fr: "Ouverture de", ar: "فتح" })} ${entry.label}`);
+    toast(`${t({ fr: "Ouverture de", ar: "فتح" })} ${entry.label}`);
   };
 
   return (
@@ -233,7 +228,7 @@ export function CockpitApp({
         onSelect={(id) => handleNavigate(id)}
         onToggleCollapsed={() => setCollapsed((value) => !value)}
         user={{ name: snapshot.user.fullName, role: t(snapshot.user.role) }}
-        onSignOut={() => setToast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" }))}
+        onSignOut={() => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" }))}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         navLabel={t({ fr: "Navigation principale", ar: "التنقل الرئيسي" })}
@@ -255,7 +250,7 @@ export function CockpitApp({
                 onClick={() => setNotificationsOpen((open) => !open)}
               />
               <TopbarIconButton
-                icon={theme === "dark" ? "themeLight" : "themeDark"}
+                icon={theme === "dark" ? "theme-light" : "theme-dark"}
                 label={t({ fr: "Basculer le thème", ar: "تغيير المظهر" })}
                 onClick={() => setTheme((value) => (value === "dark" ? "light" : "dark"))}
               />
@@ -273,7 +268,7 @@ export function CockpitApp({
               <button
                 type="button"
                 className="hidden items-center gap-2 rounded-ck-md py-1 pe-1 ps-1 transition-colors hover:bg-ck-hover sm:flex"
-                onClick={() => setToast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
+                onClick={() => toast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
               >
                 <span
                   aria-hidden="true"
@@ -307,7 +302,7 @@ export function CockpitApp({
                   onCreateReservation();
                   return;
                 }
-                setToast(
+                toast(
                   t({
                     fr: "« Nouvelle réservation » ouvre l’assistant de réservation",
                     ar: "« حجز جديد » يفتح معالج الحجز",
@@ -339,7 +334,7 @@ export function CockpitApp({
             id: "qa-new",
             label: t({ fr: "Nouvelle réservation", ar: "حجز جديد" }),
             icon: "add",
-            onSelect: () => setToast(t({ fr: "Assistant de réservation", ar: "معالج الحجز" })),
+            onSelect: () => toast(t({ fr: "Assistant de réservation", ar: "معالج الحجز" })),
           },
           {
             id: "qa-vehicles",
@@ -350,7 +345,7 @@ export function CockpitApp({
           {
             id: "qa-invoices",
             label: t({ fr: "Voir les impayés", ar: "عرض غير المؤداة" }),
-            icon: "invoices",
+            icon: "invoice",
             onSelect: () => handleNavigate("invoices"),
           },
           {
@@ -394,7 +389,7 @@ export function CockpitApp({
                       className="w-full px-3.5 py-2.5 text-start hover:bg-ck-hover"
                     >
                       <span className="flex items-center gap-1.5">
-                        <CkIcon name="danger" size={13} className="shrink-0 text-ck-danger" />
+                        <AppIcon name="danger" size="sm" className="shrink-0 text-ck-danger" />
                         <span className="truncate text-ck-meta font-medium text-ck-ink">
                           {localized(item.title, lang)}
                         </span>
@@ -407,7 +402,7 @@ export function CockpitApp({
                 ))}
             </ul>
             <div className="flex justify-end border-t border-ck-line px-2 py-1.5">
-              <CkButton
+              <Button
                 size="sm"
                 variant="ghost"
                 onClick={() => {
@@ -416,21 +411,12 @@ export function CockpitApp({
                 }}
               >
                 {t({ fr: "Tout voir", ar: "عرض الكل" })}
-              </CkButton>
+              </Button>
             </div>
           </div>
         </div>
       ) : null}
 
-      {toast ? (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-5 start-1/2 z-[80] -translate-x-1/2 rounded-ck-md border border-ck-line bg-ck-inverse px-3.5 py-2 text-ck-meta font-medium text-ck-surface shadow-ck-pop ck-rise rtl:translate-x-1/2"
-        >
-          {toast}
-        </div>
-      ) : null}
     </div>
   );
 }

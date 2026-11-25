@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
  * CARTE — surface blanche posée sur le canevas BLANC (#FFFFFF).
  *
  * Recette unique du design system (cf. globals.css) : fond blanc, filet
- * `--th-line` (#E5E5E5), rayon `xl` et ombre de contact très basse
+ * `--line`, rayon `xl` et ombre de contact très basse
  * (`shadow-xs` → `--elevation-xs`, 0 1px 2px rgba(23,23,23,0.06)) : comme
  * le canevas et la carte sont tous deux blancs, c'est le FILET qui porte la
  * séparation, l'ombre ne fait que décoller la surface. Le thème sombre
@@ -16,7 +16,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card"
       className={cn(
-        "bg-surface-card text-card-foreground flex flex-col gap-3 rounded-card border border-border shadow-hairline dark:border-th-line dark:shadow-none dark:bg-th-surface",
+        "bg-surface-card text-card-foreground flex flex-col gap-3 rounded-card border border-border shadow-hairline dark:border-line dark:shadow-none dark:bg-surface-card",
         "transition-colors duration-150",
         className
       )}
@@ -29,7 +29,7 @@ function CardHeader({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="card-header" className={cn("@container/card-header grid auto-rows-min grid-rows-[auto_auto] items-start gap-1.5 px-4", className)} {...props} />
 }
 function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="card-title" className={cn("h-card leading-snug text-text-title dark:text-th-ink", className)} {...props} />
+  return <div data-slot="card-title" className={cn("h-card leading-snug text-text-title dark:text-ink", className)} {...props} />
 }
 function CardDescription({ className, ...props }: React.ComponentProps<"div">) {
   return <div data-slot="card-description" className={cn("h-meta", className)} {...props} />

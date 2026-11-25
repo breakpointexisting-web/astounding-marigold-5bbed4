@@ -2,10 +2,38 @@
 
 import * as React from "react"
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group"
-import { type VariantProps } from "class-variance-authority"
+import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
-import { toggleVariants } from "@/components/ui/toggle"
+
+/**
+ * Variantes des éléments du groupe — reprises de `ui/toggle.tsx`
+ * (phase 3 : `toggle.tsx` supprimé, 0 usage du composant `Toggle` ;
+ * seul `toggleVariants` servait, ici, à `ToggleGroupItem`).
+ * Tailles alignées phase 3 : 44 / 40 / 48 px (défaut / sm / lg),
+ * 44 px minimum sur mobile.
+ */
+const toggleVariants = cva(
+  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium hover:bg-surface-card-hover hover:text-text-title disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-surface-selected data-[state=on]:text-brand-text [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:ring-2 focus-visible:ring-ring/60 outline-none transition-[color,box-shadow] aria-invalid:ring-2 aria-invalid:ring-destructive/60 whitespace-nowrap",
+  {
+    variants: {
+      variant: {
+        default: "bg-transparent",
+        outline:
+          "bg-surface-field hover:bg-surface-card-hover hover:text-accent-foreground",
+      },
+      size: {
+        default: "h-11 px-2 min-w-11",
+        sm: "h-10 max-sm:h-11 px-1.5 min-w-10",
+        lg: "h-12 px-2.5 min-w-12",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+      size: "default",
+    },
+  }
+)
 
 const ToggleGroupContext = React.createContext<
   VariantProps<typeof toggleVariants>
