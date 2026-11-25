@@ -151,7 +151,7 @@ function ChampOuiNon({
             key={c.id}
             type="button"
             size="sm"
-            variant={actuel === c.id ? "default" : "outline"}
+            variant={actuel === c.id ? "brand" : "outline"}
             className="flex-1"
             onClick={() => onChange(c.id === "nsp" ? null : c.id === "oui")}
           >
@@ -769,7 +769,7 @@ export function SinistreDeclarationWizard({ claim, lang, agence, open, onClose, 
                       key={l}
                       type="button"
                       size="sm"
-                      variant={langueMessage === l ? "default" : "outline"}
+                      variant={langueMessage === l ? "brand" : "outline"}
                       onClick={() => setLangueMessage(l)}
                     >
                       {l === "fr" ? "Français" : "العربية"}

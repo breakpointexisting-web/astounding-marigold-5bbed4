@@ -457,7 +457,7 @@ function VehicleDetailDialog({
               <DialogDescription className="flex flex-wrap items-center gap-x-2 gap-y-1.5 mt-1.5">
                 <span className="plate-chip">{vehicle.plate}</span>
                 <span className="h-meta tabular-nums">{vehicle.year}</span>
-                <span className="text-n400">·</span>
+                <span className="text-text-faint">·</span>
                 <span className="h-meta">{vehicle.category.name}</span>
               </DialogDescription>
             </div>

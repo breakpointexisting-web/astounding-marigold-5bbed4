@@ -28,7 +28,7 @@ function TabsList({
       className={cn(
         // Piste : bg-hover (clair) — aplats, jamais des soulignés.
         // Le sombre conserve sa piste creusée historique.
-        "bg-surface-hover dark:bg-th-raised text-text-subtitle inline-flex h-10 w-fit items-center justify-center rounded-control p-1",
+        "bg-surface-hover dark:bg-surface-raised text-text-subtitle inline-flex h-11 w-fit items-center justify-center rounded-control p-1",
         className
       )}
       {...props}
@@ -48,10 +48,10 @@ function TabsTrigger({
         // font-semibold + ombre légère : TOUJOURS visible sur la piste
         // bg-hover. Le sombre conserve sa pilule surface-sheet historique.
         "data-[state=active]:bg-surface-card data-[state=active]:text-text-title data-[state=active]:font-semibold data-[state=active]:shadow-xs",
-        "dark:data-[state=active]:bg-th-raised dark:data-[state=active]:text-th-ink dark:data-[state=active]:shadow-none",
-        "hover:text-text-title dark:hover:text-th-ink",
+        "dark:data-[state=active]:bg-surface-raised dark:data-[state=active]:text-ink dark:data-[state=active]:shadow-none",
+        "hover:text-text-title dark:hover:text-ink",
         "focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:outline-none",
-        "text-text-subtitle dark:text-th-muted inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-sm px-3 py-1 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
+        "text-text-subtitle dark:text-muted-foreground inline-flex h-[calc(100%-1px)] flex-1 items-center justify-center gap-1.5 rounded-sm px-3 py-1 text-[13px] font-medium whitespace-nowrap transition-colors duration-150",
         "focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-50",
         "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
         className

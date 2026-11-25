@@ -172,7 +172,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
     <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 rounded-xl border border-th-line bg-th-surface/70 px-5 font-semibold text-th-ink hover:bg-th-hover sm:flex-none">
       <AppIcon name="spreadsheet" size="sm" /> Export CSV
     </Button>
-    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:flex-none" variant="brand">
+    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 rounded-xl px-5 font-semibold sm:flex-none" variant="brand">
       <AppIcon name="add" size="sm" /> Nouvelle facture
     </Button>
   </>;
@@ -317,8 +317,8 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
             <p className="h-meta mt-0.5 flex flex-wrap items-center gap-x-2">
               <AppIcon name="calendar" tone="neutral" size="sm" className="shrink-0" />
               <span className="tabular-nums">{formatDate(i.issueDate)}</span>
-              {i.dueDate && (<><span className="text-n400 hidden sm:inline">·</span><span className="tabular-nums">Échéance {formatDate(i.dueDate)}</span></>)}
-              {i.vehicleLabel && (<><span className="text-n400 hidden sm:inline">·</span><span className="truncate">{i.vehicleLabel}</span></>)}
+              {i.dueDate && (<><span className="text-text-faint hidden sm:inline">·</span><span className="tabular-nums">Échéance {formatDate(i.dueDate)}</span></>)}
+              {i.vehicleLabel && (<><span className="text-text-faint hidden sm:inline">·</span><span className="truncate">{i.vehicleLabel}</span></>)}
             </p>
           </div>
 

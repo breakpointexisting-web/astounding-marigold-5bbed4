@@ -685,7 +685,7 @@ export function FleetManagementView({
           <SheetFooter className="border-t border-th-line bg-th-surface px-4 py-3">
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" onClick={clearFilters} className="h-11 rounded-xl border-th-line/60 bg-th-surface">Effacer</Button>
-              <Button type="button" onClick={() => setFilterSheetOpen(false)} className="h-11 rounded-xl bg-th-brand text-white hover:bg-brand-strong dark:hover:bg-brand-blue">Afficher {filteredVehicles.length} résultat{filteredVehicles.length === 1 ? "" : "s"}</Button>
+              <Button type="button" onClick={() => setFilterSheetOpen(false)} className="h-11 rounded-xl" variant="brand">Afficher {filteredVehicles.length} résultat{filteredVehicles.length === 1 ? "" : "s"}</Button>
             </div>
           </SheetFooter>
         </SheetContent>

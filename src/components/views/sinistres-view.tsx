@@ -117,14 +117,14 @@ export function SinistresView() {
   ];
   const resetFilters = () => setFilters({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
   const mobileHeaderActions = canCreate ? (
-    <Button type="button" variant="brand" data-compact="true" className="mt-3 h-10 gap-2 rounded-full bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue" onClick={() => setShowCreate(true)}>
+    <Button type="button" variant="brand" data-compact="true" className="mt-3 h-10 gap-2 rounded-full px-5 font-semibold" onClick={() => setShowCreate(true)}>
       <AppIcon name="add" size="sm" /> {tx("Nouveau sinistre", "حادث جديد")}
     </Button>
   ) : undefined;
 
   const headerTitle = tx("Sinistres", "الحوادث");
   const headerSubtitle = tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99");
-  const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl bg-th-brand px-5 font-semibold text-white hover:bg-brand-strong dark:hover:bg-brand-blue sm:w-auto" onClick={() => setShowCreate(true)}>
+  const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" onClick={() => setShowCreate(true)}>
     <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
   </Button> : undefined;
 

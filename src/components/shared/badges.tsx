@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { cn } from "@/lib/utils";
 import {
   RESERVATION_STATUS,
@@ -13,8 +14,19 @@ import type { StatusTone } from "@/components/shared/icon-tile";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
 /* ============================================================
-   STATUS BADGE — composant unique de statut.
-   Toujours : pastille (point) + texte, jamais la couleur seule.
+   STATUS BADGE — composant unique de statut (phase 3).
+   ------------------------------------------------------------
+   Fusion de `shared/badges.tsx: StatusBadge/StatusChip` et de
+   `cockpit/ck-primitives.tsx: StatusBadge` : UN seul mapping
+   statut → (couleur + point + libellé), UN seul rendu
+   (pastille `status-chip` + point, jamais la couleur seule).
+
+   Les deux tailles historiques ont convergé : le rendu partagé
+   (~20 px, 11 px/600) et le `sm` cockpit (h-5, 13 px) sont
+   visuellement équivalents — la prop `size` est conservée pour
+   la compatibilité des sites d'appel, sans variante visuelle.
+   Les wrappers métier ci-dessous survivent comme fines
+   correspondances domaine → StatusBadge unique.
 
    Mapping sémantique (cf. constants.ts) :
      Vert   : Confirmée, Payée, Contrat signé, Disponible, KYC vérifié
@@ -27,20 +39,26 @@ import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 export function StatusBadge({
   tone,
   label,
+  children,
   dot = true,
   icon,
+  size = "sm",
   className,
 }: {
   tone: StatusTone;
-  label: string;
+  label?: string;
+  children?: React.ReactNode;
   dot?: boolean;
   icon?: AppIconName;
   className?: string;
+  /** Conservée pour compatibilité (cockpit) — les deux tailles ont convergé. */
+  size?: "sm" | "md";
 }) {
+  void size;
   return (
     <span className={cn("status-chip h-badge", `tone-${tone}`, className)}>
       {icon ? <AppIcon name={icon} size="sm" /> : dot ? <span className="status-dot" /> : null}
-      {label}
+      {label ?? children}
     </span>
   );
 }

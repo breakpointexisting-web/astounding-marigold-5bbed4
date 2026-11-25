@@ -6,11 +6,19 @@
    Un seul fichier pour garantir la cohérence : chaque primitive
    ne connaît que les tokens `ck-*`. Aucune couleur en dur, aucune
    valeur arbitraire, aucune variante « au cas où ».
+
+   Phase 3 — fusions : `StatusBadge`, `Amount`, `LinkAction`,
+   `EmptyState`, `Skeleton`, `SectionHeader` et `CkButton` ont
+   migré vers leurs canoniques (`@/components/shared/badges`,
+   `semantic-colors`, `empty-state`, `page-header`,
+   `@/components/ui/button`, `@/components/ui/skeleton`) ; ce
+   fichier ne garde que les primitives sans équivalent.
    ============================================================ */
 
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { CkIcon, type CkIconName } from "./ck-icon";
+import { AppIcon } from "@/components/shared/app-icon";
+import { Button } from "@/components/ui/button";
 import type { Tone } from "@/lib/cockpit/dashboard-types";
 
 /* ------------------------------------------------------------------
@@ -62,35 +70,6 @@ export const toneText = (tone: Tone) => TONE_TEXT[tone];
 export const toneSoft = (tone: Tone) => TONE_SOFT[tone];
 export const toneDot = (tone: Tone) => TONE_DOT[tone];
 export const toneBar = (tone: Tone) => TONE_BAR[tone];
-
-/* ------------------------------------------------------------------
-   1. STATUS BADGE — point + libellé. Jamais la couleur seule.
-   ------------------------------------------------------------------ */
-export function StatusBadge({
-  tone,
-  children,
-  className,
-  size = "md",
-}: {
-  tone: Tone;
-  children: React.ReactNode;
-  className?: string;
-  size?: "sm" | "md";
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-ck-sm font-medium whitespace-nowrap",
-        size === "sm" ? "h-5 px-1.5 text-[13px]" : "h-6 px-2 text-ck-meta",
-        TONE_SOFT[tone],
-        className,
-      )}
-    >
-      <span className={cn("size-1.5 shrink-0 rounded-full", TONE_DOT[tone])} aria-hidden="true" />
-      <span className="truncate">{children}</span>
-    </span>
-  );
-}
 
 /* ------------------------------------------------------------------
    2. PLATE BADGE — numéro | lettre | préfecture
@@ -173,145 +152,7 @@ export function Initials({
 }
 
 /* ------------------------------------------------------------------
-   4. SECTION HEADER — titre 15 px + contexte + une action.
-   ------------------------------------------------------------------ */
-export function SectionHeader({
-  id,
-  title,
-  hint,
-  action,
-  className,
-}: {
-  id?: string;
-  title: React.ReactNode;
-  hint?: React.ReactNode;
-  action?: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <div className={cn("flex min-h-8 items-start justify-between gap-3", className)}>
-      <div className="min-w-0">
-        <h2 id={id} className="ck-h2 truncate">
-          {title}
-        </h2>
-        {hint ? <p className="ck-meta mt-0.5 truncate">{hint}</p> : null}
-      </div>
-      {action ? <div className="shrink-0">{action}</div> : null}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------
-   5. BOUTONS — 3 variantes, 2 tailles. Rien d'autre.
-   ------------------------------------------------------------------ */
-type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: "primary" | "secondary" | "ghost" | "danger";
-  size?: "sm" | "md" | "icon";
-  icon?: CkIconName;
-  iconEnd?: CkIconName;
-};
-
-export function CkButton({
-  variant = "secondary",
-  size = "md",
-  icon,
-  iconEnd,
-  className,
-  children,
-  ...props
-}: ButtonProps) {
-  return (
-    <button
-      type="button"
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-ck-md font-medium transition-colors duration-[var(--ck-dur-1)] disabled:pointer-events-none disabled:opacity-45",
-        size === "md" && "h-9 px-3 text-ck-sm",
-        size === "sm" && "h-7 gap-1 px-2 text-ck-meta",
-        size === "icon" && "ck-tap-icon size-9 px-0",
-        variant === "primary" && "ck-btn-brand shadow-ck-1",
-        variant === "secondary" &&
-          "border border-ck-line-strong bg-ck-surface text-ck-ink hover:bg-ck-hover active:bg-ck-selected",
-        variant === "ghost" && "text-ck-muted hover:bg-ck-hover hover:text-ck-ink",
-        variant === "danger" && "bg-ck-danger-solid text-ck-on-danger hover:opacity-90",
-        className,
-      )}
-      {...props}
-    >
-      {icon ? <CkIcon name={icon} size={size === "sm" ? 14 : 16} /> : null}
-      {children}
-      {iconEnd ? <CkIcon name={iconEnd} size={size === "sm" ? 14 : 16} /> : null}
-    </button>
-  );
-}
-
-/* ------------------------------------------------------------------
-   6. LIEN D'ACTION — « Voir tout », « Relancer ». Texte + chevron.
-   ------------------------------------------------------------------ */
-export function LinkAction({
-  children,
-  onClick,
-  className,
-  icon = "chevronRight",
-}: {
-  children: React.ReactNode;
-  onClick?: () => void;
-  className?: string;
-  icon?: CkIconName;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={cn(
-        "group inline-flex items-center gap-0.5 rounded-ck-sm text-ck-meta font-medium text-ck-muted transition-colors hover:text-ck-ink",
-        className,
-      )}
-    >
-      {children}
-      <CkIcon
-        name={icon}
-        size={14}
-        className="transition-transform duration-[var(--ck-dur-1)] group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-      />
-    </button>
-  );
-}
-
-/* ------------------------------------------------------------------
-   7. VALEUR DE MONTANT — tabulaire, devise alignée, jamais cassée.
-   ------------------------------------------------------------------ */
-export function Amount({
-  value,
-  tone = "neutral",
-  size = "md",
-  className,
-}: {
-  value: string;
-  tone?: Tone;
-  size?: "sm" | "md" | "lg";
-  className?: string;
-}) {
-  const [number, ...unit] = value.split("\u00A0MAD");
-  const hasUnit = unit.length > 0;
-  return (
-    <span
-      className={cn(
-        "ck-num inline-flex items-baseline gap-1 whitespace-nowrap",
-        size === "sm" && "text-ck-meta",
-        size === "md" && "text-ck-body font-medium",
-        size === "lg" && "text-ck-h2 font-semibold tracking-tight",
-        TONE_TEXT[tone],
-        className,
-      )}
-    >
-      {number}
-      {hasUnit ? <span className="text-[0.92em] font-normal text-ck-subtle">MAD</span> : null}
-    </span>
-  );
-}
-
-/* ------------------------------------------------------------------
-   8. SPARKLINE — 12 points, pas d'axes, pas de grille, pas d'infobulle.
+   7. SPARKLINE — 12 points, pas d'axes, pas de grille, pas d'infobulle.
    Ce n'est pas un graphique : c'est une forme de tendance.
    ------------------------------------------------------------------ */
 export function Sparkline({
@@ -370,7 +211,7 @@ export function Sparkline({
 }
 
 /* ------------------------------------------------------------------
-   9. DELTA — « +8 % » toujours accompagné de sa période de référence.
+   8. DELTA — « +8 % » toujours accompagné de sa période de référence.
    Pastille teintée : vert si favorable, rouge si défavorable, neutre
    si nul. La flèche double le sens (jamais la couleur seule).
    ------------------------------------------------------------------ */
@@ -414,7 +255,7 @@ export function Delta({
   const good = invert ? value <= 0 : value >= 0;
   const flat = value === 0;
   const tone: Tone = flat ? "neutral" : good ? "success" : "danger";
-  const Icon = flat ? null : value > 0 ? "trendUp" : "trendDown";
+  const iconName = flat ? null : value > 0 ? "trend-up" : "trend-down";
   return (
     <span
       className={cn(
@@ -423,7 +264,7 @@ export function Delta({
         className,
       )}
     >
-      {Icon ? <CkIcon name={Icon} size={13} /> : null}
+      {iconName ? <AppIcon name={iconName} size="sm" /> : null}
       {value > 0 ? "+" : value < 0 ? "−" : "±"}
       {Math.abs(value)}
       {unit === "pp" ? " pt" : " %"}
@@ -432,40 +273,7 @@ export function Delta({
 }
 
 /* ------------------------------------------------------------------
-   10. ÉTAT VIDE — une phrase, une action. Pas d'illustration.
-   ------------------------------------------------------------------ */
-export function EmptyState({
-  icon = "check",
-  title,
-  hint,
-  action,
-  compact = false,
-}: {
-  icon?: CkIconName;
-  title: string;
-  hint?: string;
-  action?: React.ReactNode;
-  compact?: boolean;
-}) {
-  return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center rounded-ck-md border border-dashed border-ck-line text-center",
-        compact ? "gap-1 px-4 py-6" : "gap-1.5 px-6 py-10",
-      )}
-    >
-      <span className="mb-1 flex size-8 items-center justify-center rounded-full bg-ck-sunken text-ck-subtle">
-        <CkIcon name={icon} size={16} />
-      </span>
-      <p className="text-ck-sm font-medium text-ck-ink">{title}</p>
-      {hint ? <p className="max-w-[42ch] text-ck-meta leading-5 text-ck-subtle">{hint}</p> : null}
-      {action ? <div className="mt-2">{action}</div> : null}
-    </div>
-  );
-}
-
-/* ------------------------------------------------------------------
-   11. ERREUR — même géométrie que l'état vide, ton danger, 1 action.
+   9. ERREUR — même géométrie que l'état vide, ton danger, 1 action.
    ------------------------------------------------------------------ */
 export function ErrorState({
   title,
@@ -481,34 +289,22 @@ export function ErrorState({
   return (
     <div className="flex flex-col items-center justify-center gap-1.5 rounded-ck-md border border-ck-danger-line bg-ck-danger-soft px-6 py-8 text-center">
       <span className="mb-1 flex size-8 items-center justify-center rounded-full bg-ck-surface text-ck-danger">
-        <CkIcon name="danger" size={16} />
+        <AppIcon name="danger" size="sm" />
       </span>
       <p className="text-ck-sm font-medium text-ck-ink">{title}</p>
       <p className="max-w-[46ch] text-ck-meta leading-5 text-ck-text">{hint}</p>
       {onRetry ? (
-        <CkButton className="mt-2" icon="refresh" onClick={onRetry}>
+        <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>
+          <AppIcon name="refresh" size="sm" />
           {retryLabel}
-        </CkButton>
+        </Button>
       ) : null}
     </div>
   );
 }
 
 /* ------------------------------------------------------------------
-   12. SQUELETTE — une seule forme, animée par le CSS (pas de JS).
-   ------------------------------------------------------------------ */
-export function Skeleton({
-  className,
-  style,
-}: {
-  className?: string;
-  style?: React.CSSProperties;
-}) {
-  return <div className={cn("ck-skel", className)} style={style} aria-hidden="true" />;
-}
-
-/* ------------------------------------------------------------------
-   13. BARRE DE RÉPARTITION — une seule ligne, segments proportionnels.
+   10. BARRE DE RÉPARTITION — une seule ligne, segments proportionnels.
    ------------------------------------------------------------------ */
 /**
  * Barre empilée SÉMANTIQUE. Chaque segment porte la couleur de son
@@ -548,7 +344,7 @@ export function StackedBar({
 }
 
 /* ------------------------------------------------------------------
-   14. LIGNE DE MÉTRIQUE — libellé / valeur alignés pour la répartition.
+   11. LIGNE DE MÉTRIQUE — libellé / valeur alignés pour la répartition.
    ------------------------------------------------------------------ */
 export function MetricRow({
   label,

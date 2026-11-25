@@ -1,32 +1,52 @@
 import * as React from "react";
-import { Card } from "@/components/ui/card";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { cn } from "@/lib/utils";
 
 /**
- * État vide discret, destiné aux vues métier.
- * Référence : carte neutre de Sinistres, icône secondaire, texte utile et
- * action optionnelle — aucun traitement décoratif supplémentaire.
+ * État vide unique (phase 3).
+ *
+ * Fusion de `shared/empty-state.tsx` (API `description`, utilisée par
+ * 10 vues) et de `cockpit/ck-primitives.tsx: EmptyState` (API `hint` +
+ * `compact`, utilisée par le cockpit) : UN seul rendu — bordure en
+ * pointillés, icône 16 px en pastille neutre, titre + texte utile +
+ * action optionnelle. Le rendu Carte de l'ancienne version partagée
+ * disparaît (il créait des cartes dans des cartes, interdit par la
+ * direction « Le registre ») ; les sites d'appel des vues gardent
+ * la même API (`icon`, `title`, `description`, `action`).
  */
 export function EmptyState({
-  icon,
+  icon = "check",
   title,
   description,
+  hint,
   action,
+  compact = false,
   className,
 }: {
-  icon: AppIconName;
+  icon?: AppIconName;
   title: React.ReactNode;
   description?: React.ReactNode;
+  /** Alias cockpit de `description`. */
+  hint?: React.ReactNode;
   action?: React.ReactNode;
+  compact?: boolean;
   className?: string;
 }) {
+  const text = description ?? hint;
   return (
-    <Card className={cn("p-6 text-center", className)}>
-      <AppIcon name={icon} tone="neutral" size="xl" className="mx-auto mb-3" />
-      <p className="h-data-1">{title}</p>
-      {description ? <p className="h-meta mt-1">{description}</p> : null}
-      {action ? <div className="mt-4">{action}</div> : null}
-    </Card>
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center rounded-ck-md border border-dashed border-ck-line text-center",
+        compact ? "gap-1 px-4 py-6" : "gap-1.5 px-6 py-10",
+        className,
+      )}
+    >
+      <span className="mb-1 flex size-8 items-center justify-center rounded-full bg-ck-sunken text-ck-subtle">
+        <AppIcon name={icon} size="sm" />
+      </span>
+      <p className="text-ck-sm font-medium text-ck-ink">{title}</p>
+      {text ? <p className="max-w-[42ch] text-ck-meta leading-5 text-ck-subtle">{text}</p> : null}
+      {action ? <div className="mt-2">{action}</div> : null}
+    </div>
   );
 }

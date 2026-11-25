@@ -210,7 +210,7 @@ function MobileAttentionGroup({
                   <button
                     type="button"
                     onClick={() => onDeclare(item.reservationId)}
-                    className="inline-flex h-9 shrink-0 items-center rounded-full bg-th-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-strong dark:hover:bg-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
+                    className="inline-flex h-9 shrink-0 items-center rounded-full bg-brand-solid px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-th-brand-text/60"
                   >
                     {ar ? "تصريح" : "Déclarer"}
                   </button>
