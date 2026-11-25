@@ -11,7 +11,7 @@ function Textarea({ className, ...props }: React.ComponentProps<"textarea">) {
       className={cn(
         "flex field-sizing-content min-h-[84px] w-full rounded-control border border-line-strong bg-surface-card px-3 py-2 text-sm text-ink",
         "shadow-[inset_0_1px_1px_rgba(23,25,28,0.02)]",
-        "transition-[border-color,box-shadow,background-color] duration-150 outline-none",
+        "transition-[border-color,background-color] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] outline-none",
         "placeholder:text-text-muted",
         "hover:border-line-strong",
         "focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/20 focus-visible:ring-offset-0",

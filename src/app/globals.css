@@ -53,6 +53,12 @@
    le filet des cartes maintenance est porté par les classes des vues. */
 
 @theme inline {
+  /* Durée/easing par défaut des transitions (phase 5, §C) : les
+     `transition-*` sans durée explicite résolvent à 120 ms /
+     --ck-ease, et tombent à ~0 sous prefers-reduced-motion
+     puisque --dur-1 y vaut 0.01ms. */
+  --default-transition-duration: var(--dur-1);
+  --default-transition-timing-function: var(--ck-ease);
   /* Tokens « th- » (thème clair / sombre) — cf. bloc THÈME en fin de fichier. */
   --color-th-app: var(--th-app);
   --color-th-surface: var(--th-surface);
@@ -906,6 +912,22 @@ html.dark {
     html {
       scroll-behavior: auto !important;
     }
+    /* Phase 5 (§G/§F) : les loaders et signaux infinis (spin/pulse/ping,
+       spinner de connexion) et les feuilles mobiles sont coupés sous
+       mouvement réduit — `!important` car ce bloc vit dans `@layer base`,
+       sous les utilitaires Tailwind. Un seul endroit, pas 32 edits. */
+    .animate-spin,
+    .animate-pulse,
+    .animate-ping,
+    .login-spinner,
+    [data-slot="dialog-content"],
+    [data-slot="dialog-overlay"],
+    [data-slot="select-content"],
+    [data-slot="dropdown-menu-content"],
+    [data-slot="popover-content"],
+    [data-radix-popper-content-wrapper]::before {
+      animation: none !important;
+    }
   }
 }
 
@@ -1304,7 +1326,7 @@ html.dark {
 }
 
 .app-sidebar nav button {
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color var(--ck-dur-1) var(--ck-ease), color var(--ck-dur-1) var(--ck-ease);
 }
 
 .app-sidebar nav button:not([aria-current="page"]):hover {
@@ -1398,7 +1420,7 @@ html {
    chargement. Aucune vue ne redéfinit un focus.
    ============================================================ */
 .hover-row {
-  transition: background-color 120ms ease;
+  transition: background-color var(--ck-dur-1) var(--ck-ease);
 }
 .hover-row:hover { background-color: var(--surface-card-hover); }
 
@@ -1413,20 +1435,6 @@ html {
 [data-slot="table"] td,
 [data-slot="table"] th {
   border-color: var(--separator);
-}
-
-/* Squelettes de chargement — pulsation lente, sans décalage. */
-@keyframes premium-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.55; }
-}
-.skeleton {
-  background-color: var(--surface-subtle);
-  border-radius: var(--radius-control);
-  animation: premium-pulse 1.6s ease-in-out infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .skeleton { animation: none; }
 }
 
 /* ============================================================
@@ -1504,7 +1512,7 @@ html {
   font-size: 0.75rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 120ms ease, color 120ms ease;
+  transition: background-color var(--ck-dur-1) var(--ck-ease), color var(--ck-dur-1) var(--ck-ease);
 }
 .login-language-toggle:hover,
 .login-theme-toggle:hover {
@@ -1654,7 +1662,7 @@ html {
   border: 1px solid var(--login-input-border);
   border-radius: var(--radius-control);
   background: var(--login-input);
-  transition: border-color 120ms ease, box-shadow 120ms ease;
+  transition: border-color var(--ck-dur-1) var(--ck-ease), box-shadow var(--ck-dur-1) var(--ck-ease);
 }
 .login-input-shell:hover { border-color: var(--line-strong); }
 .login-input-shell:focus-within {
@@ -1700,7 +1708,7 @@ html {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: color 120ms ease, background-color 120ms ease;
+  transition: color var(--ck-dur-1) var(--ck-ease), background-color var(--ck-dur-1) var(--ck-ease);
 }
 .login-password-toggle:hover { background: var(--surface-hover); color: var(--text-title); }
 .login-password-toggle svg { width: 1rem; height: 1rem; }
@@ -1745,7 +1753,7 @@ html {
   border: 1px solid var(--line-strong);
   border-radius: 0.25rem;
   background: var(--surface-card);
-  transition: background-color 120ms ease, border-color 120ms ease;
+  transition: background-color var(--ck-dur-1) var(--ck-ease), border-color var(--ck-dur-1) var(--ck-ease);
 }
 .login-remember input:checked + .login-checkbox {
   border-color: var(--brand);
@@ -1778,13 +1786,13 @@ html {
   font-size: 0.875rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 120ms ease;
+  transition: background-color var(--ck-dur-1) var(--ck-ease);
 }
 .login-submit:hover:not(:disabled) { background: var(--brand-hover); }
 .login-submit:active:not(:disabled) { background: var(--brand-solid-active); }
 .login-submit:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .login-submit:disabled { opacity: 0.6; cursor: not-allowed; }
-.login-submit-arrow { transition: transform 120ms ease; }
+.login-submit-arrow { transition: transform var(--ck-dur-1) var(--ck-ease); }
 .login-submit:hover:not(:disabled) .login-submit-arrow { transform: translateX(2px); }
 [dir="rtl"] .login-submit-arrow { transform: rotate(180deg); }
 [dir="rtl"] .login-submit:hover:not(:disabled) .login-submit-arrow { transform: rotate(180deg) translateX(2px); }
@@ -1915,7 +1923,7 @@ html {
     border-radius: 1rem 1rem 0 0 !important;
     max-height: min(90vh, 100dvh);
     padding-bottom: calc(1rem + env(safe-area-inset-bottom, 0px)) !important;
-    animation: sheet-in-transform 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    animation: sheet-in-transform var(--ck-dur-3) var(--ck-ease) !important;
     box-shadow: 0 -8px 32px -12px color-mix(in srgb, var(--ink) 18%, transparent) !important;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -1934,7 +1942,7 @@ html {
     background: color-mix(in srgb, var(--ink) 22%, transparent);
   }
   [data-slot="dialog-overlay"] {
-    animation: fade-in 200ms ease-out !important;
+    animation: fade-in var(--ck-dur-2) var(--ck-ease) !important;
   }
 
   /* Bouton principal collant en bas de la feuille */
@@ -1962,7 +1970,7 @@ html {
     border-radius: 1rem 1rem 0 0 !important;
     max-height: min(70vh, 100dvh) !important;
     padding-bottom: env(safe-area-inset-bottom, 0px) !important;
-    animation: sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    animation: sheet-in var(--ck-dur-3) var(--ck-ease) !important;
     box-shadow: 0 -8px 32px -12px color-mix(in srgb, var(--ink) 18%, transparent) !important;
   }
   [data-slot="select-content"]::before {
@@ -2017,7 +2025,7 @@ html {
     position: fixed;
     inset: 0;
     background: color-mix(in srgb, var(--ink) 38%, transparent);
-    animation: fade-in 180ms ease-out;
+    animation: fade-in var(--ck-dur-2) var(--ck-ease);
   }
 
   /* --- Menus (DropdownMenu / Popover) → feuille depuis le bas --- */
@@ -2035,7 +2043,7 @@ html {
     max-height: min(85vh, 100dvh);
     overflow-y: auto;
     padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px)) !important;
-    animation: sheet-in 240ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+    animation: sheet-in var(--ck-dur-3) var(--ck-ease) !important;
     box-shadow: 0 -8px 32px -12px color-mix(in srgb, var(--ink) 18%, transparent) !important;
   }
   [data-slot="dropdown-menu-content"]::before,
@@ -2146,19 +2154,6 @@ html {
   outline-offset: 2px;
 }
 
-
-@keyframes sheet-in-transform {
-  from { transform: translateY(100%); }
-  to { transform: translateY(0); }
-}
-@keyframes sheet-in {
-  from { translate: 0 100%; }
-  to { translate: 0 0; }
-}
-@keyframes fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 
 .bottom-nav-safe {
   padding-bottom: env(safe-area-inset-bottom, 0px);

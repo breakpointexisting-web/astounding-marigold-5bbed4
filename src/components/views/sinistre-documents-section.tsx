@@ -240,7 +240,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
       {/* ---------------- Indicateur « dossier complet » ---------------- */}
       <div
         className={cn(
-          "flex flex-col flex-wrap items-center gap-4 rounded-card border border-border p-4 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none",
+          "flex flex-col flex-wrap items-center gap-4 rounded-card border border-border p-4 shadow-hairline transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] dark:border-line dark:shadow-none",
           dossier.dossierComplet ? "tone-success" : resume.tone === "danger" ? "tone-danger" : "tone-warning"
         )}
       >
@@ -250,8 +250,8 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
           <p className="h-meta mt-0.5">{resume.detail}</p>
           <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line">
             <div
-              className="h-full rounded-full bg-current transition-[width] duration-200 motion-reduce:transition-none"
-              style={{ width: `${dossier.progression}%` }}
+              className="h-full w-full origin-left rounded-full bg-current transition-transform duration-[var(--ck-dur-3)] ease-[var(--ck-ease)] motion-reduce:transition-none"
+              style={{ transform: `scaleX(${dossier.progression / 100})` }}
             />
           </div>
         </div>
@@ -259,7 +259,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
       </div>
 
       {!etat.stockageConfigure && (
-        <div className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-4 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
+        <div className="tone-warning flex flex-col items-start gap-3 rounded-card border border-border p-4 shadow-hairline transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] dark:border-line dark:shadow-none">
           <AppIcon name="warning" size="sm" className="mt-0.5" />
           <p className="text-sm text-warning">
             {tx(
@@ -366,7 +366,7 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
       )}
 
       {erreur && (
-        <div className="tone-danger flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-150 dark:border-line dark:shadow-none">
+        <div className="tone-danger flex flex-col items-start gap-3 rounded-card border border-border p-3 shadow-hairline transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] dark:border-line dark:shadow-none">
           <AppIcon name="warning" size="sm" className="mt-0.5" />
           <p className="text-sm text-danger">{erreur}</p>
         </div>

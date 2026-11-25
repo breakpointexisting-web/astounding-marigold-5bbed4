@@ -84,12 +84,29 @@ export function KpiCard({
   loading?: boolean;
 }) {
   if (loading) {
+    // Squelette calé sur la carte chargée (phase 5 étape 3) : mêmes
+    // classes de conteneur, mêmes hauteurs de lignes — la carte chargée
+    // mesure 154 px (bureau) / ~153 px (mobile) avec des données de
+    // production (pas de sparkline : `spark: null` côté API ; delta +
+    // pied toujours présents). Avant : 108 px, soit ~46 px de saut.
+    // Ligne 1 : tuile 28 px ; valeur 28 mobile / 33 bureau (`.ck-kpi`) ;
+    // rangée delta : deux pastilles qui se replient sur mobile comme le
+    // contenu réel (24 px bureau, 40 px mobile) ; pied 17 px.
+    // Résidu connu : /cockpit (données démo, sparkline 20 px) charge à
+    // 176 px — la démo seule dépasse le squelette de 22 px.
     return (
-      <div className="ck-card flex flex-col justify-between gap-4 p-4">
-        <Skeleton className="h-2.5 w-24" />
-        <div className="space-y-2">
-          <Skeleton className="h-7 w-32" />
-          <Skeleton className="h-3 w-36" />
+      <div className="ck-card flex flex-col justify-between gap-2 p-3 sm:min-h-26 sm:gap-3 sm:p-4">
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-7 shrink-0 rounded-ck-sm" />
+          <Skeleton className="h-2.5 w-24" />
+        </div>
+        <div className="min-w-0">
+          <Skeleton className="h-7 w-32 sm:h-[33px]" />
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
+            <Skeleton className="h-6 w-14" />
+            <Skeleton className="h-4 w-28" />
+          </div>
+          <Skeleton className="mt-0.5 h-[17px] w-36" />
         </div>
       </div>
     );
@@ -107,7 +124,7 @@ export function KpiCard({
         // tronquaient chaque chiffre : illisible, donc inutile.
         "ck-card group relative flex flex-col justify-between gap-2 p-3",
         "sm:min-h-26 sm:gap-3 sm:p-4",
-        "transition-[border-color,box-shadow] duration-[var(--ck-dur-2)] hover:border-ck-line-strong hover:shadow-ck-2",
+        "transition-[border-color,box-shadow] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:shadow-ck-2",
       )}
     >
       {/* Desktop : libellé + sparkline sur une ligne, deux lignes réservées

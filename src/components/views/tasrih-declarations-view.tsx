@@ -19,7 +19,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
-import { motionDuration } from "@/lib/motion-durations";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -349,7 +349,7 @@ function AttentionCard({
     <motion.div
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: motionDuration("fast") }}
+      transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
       className={cn(
         "flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
         danger

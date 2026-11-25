@@ -43,7 +43,7 @@ import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
-import { motionDuration } from "@/lib/motion-durations";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
@@ -163,7 +163,7 @@ function DesktopRow({
     <motion.tr
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: motionDuration("fast") }}
+      transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
       onClick={onClick}
       role="button"
       tabIndex={0}
@@ -175,7 +175,7 @@ function DesktopRow({
         }
       }}
       className={cn(
-        "group cursor-pointer border-b border-line transition-colors hover:bg-surface-card-hover",
+        "group cursor-pointer border-b border-line transition-colors hover:bg-surface-card-hover active:bg-surface-hover",
         isOverdue && "border-s-2 border-s-danger bg-danger-soft/30"
       )}
     >
@@ -272,9 +272,9 @@ function MobileCard({
       <motion.div
         initial={{ opacity: 0, y: 4 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: motionDuration("fast") }}
+        transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
         className={cn(
-          "relative rounded-card border border-s-[3px] border-border border-s-transparent bg-surface-card dark:bg-surface-card shadow-none",
+          "relative rounded-card border border-s-[3px] border-border border-s-transparent bg-surface-card dark:bg-surface-card shadow-none transition-colors active:bg-surface-hover",
           isOverdue
             ? "border-s-danger-strong"
             : days !== null && days >= 0 && days <= 7
@@ -1159,7 +1159,7 @@ export function MaintenanceView() {
                   {activeTab === tab.key && (
                     <motion.span
                       layoutId="maintenance-tab-indicator"
-                      transition={{ duration: motionDuration("fast") }}
+                      transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
                       className="absolute -bottom-px inset-x-0 h-0.5 rounded-full bg-ink"
                     />
                   )}

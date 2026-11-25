@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils"
  * 44 px minimum sur mobile.
  */
 const toggleVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium hover:bg-surface-card-hover hover:text-text-title disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-surface-selected data-[state=on]:text-brand-text [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:ring-2 focus-visible:ring-ring/60 outline-none transition-[color,box-shadow] aria-invalid:ring-2 aria-invalid:ring-destructive/60 whitespace-nowrap",
+  "inline-flex items-center justify-center gap-2 rounded-lg text-sm font-medium hover:bg-surface-card-hover hover:text-text-title disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-surface-selected data-[state=on]:text-brand-text [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 focus-visible:ring-2 focus-visible:ring-ring/60 outline-none transition-[color] aria-invalid:ring-2 aria-invalid:ring-destructive/60 whitespace-nowrap",
   {
     variants: {
       variant: {

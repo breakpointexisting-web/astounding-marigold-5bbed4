@@ -15,7 +15,7 @@ import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { motionDuration } from "@/lib/motion-durations";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 
 import { AppIcon } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
@@ -262,7 +262,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
     : `${c.firstName?.[0] ?? ""}${c.lastName?.[0] ?? ""}`.toUpperCase();
 
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration("base") }}>
+    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration("base"), ease: MOTION_EASE }}>
       <Card className="">
         <CardContent className="p-3">
           <div className="flex items-start gap-3">

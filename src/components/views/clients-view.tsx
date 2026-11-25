@@ -17,7 +17,7 @@ import { CLIENT_KYC_STATUS, RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge, StatusBadge } from "@/components/shared/badges";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { Skeleton } from "@/components/ui/skeleton";
-import { motionDuration } from "@/lib/motion-durations";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { avatarTintClass } from "@/components/shared/icon-tile";
 import { toast } from "@/lib/sonner-util";
 // Réutilisation stricte du module Infractions existant (aucune logique nouvelle).
@@ -417,7 +417,7 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
       onClick={onClick}
       aria-label={`Voir la fiche de ${name}`}
       className={cn(
-        "flex min-h-18 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
+        "flex min-h-18 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
         client.blacklisted && "border-s-[3px] border-s-danger-solid",
       )}
     >
@@ -452,10 +452,10 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
     : `${c.firstName?.[0] ?? ""}${c.lastName?.[0] ?? ""}`.toUpperCase();
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast") }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
       <Card
         className={cn(
-          "cursor-pointer transition-all hover:shadow-(--shadow-card-hover) focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
+          "cursor-pointer transition-[box-shadow,transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:shadow-(--shadow-card-hover) active:scale-[0.99] focus-visible:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
           c.blacklisted && ""
         )}
         onClick={onClick}

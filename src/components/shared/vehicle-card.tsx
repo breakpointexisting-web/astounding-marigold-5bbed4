@@ -52,7 +52,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
       className={cn(
         // Carte véhicule — surface blanche, filet pierre à 60 %, rayon xl et
         // ombre de contact très basse (recette unique du design system).
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none transition-colors duration-150 hover:bg-surface-card-hover dark:border-surface-card-hover dark:bg-surface-card",
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none transition-[background-color,border-color,color,transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover active:scale-[0.99] dark:border-surface-card-hover dark:bg-surface-card",
         "flex flex-col"
       )}
     >

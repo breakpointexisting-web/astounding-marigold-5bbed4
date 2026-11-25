@@ -87,7 +87,7 @@ import { StatusBadge } from "@/components/shared/badges";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
-import { motionDuration } from "@/lib/motion-durations";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 
 interface Reservation {
   id: string;
@@ -501,7 +501,7 @@ function ReservationTable({
                     onOpen(r);
                   }
                 }}
-                className={cn("h-19 cursor-pointer border-b border-line bg-surface-card outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ck-focus", pending && "border-s-4 border-s-warning bg-warning-soft hover:bg-warning-soft/70")}
+                className={cn("h-19 cursor-pointer border-b border-line bg-surface-card outline-none transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ck-focus", pending && "border-s-4 border-s-warning bg-warning-soft hover:bg-warning-soft/70")}
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
@@ -584,17 +584,17 @@ function MobileReservationCard({
   };
 
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast") }} className="relative overflow-hidden rounded-xl">
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }} className="relative overflow-hidden rounded-xl">
       {pending && (
         <div className="absolute inset-y-0 right-0 z-0 flex w-28 items-stretch gap-1 p-1">
-          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger-solid text-ck-meta font-semibold text-on-danger"><X className="size-4" />Refuser</button>
-          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-success-solid text-ck-meta font-semibold text-on-success"><Check className="size-4" />OK</button>
+          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger-solid text-ck-meta font-semibold text-on-danger transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><X className="size-4" />Refuser</button>
+          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-success-solid text-ck-meta font-semibold text-on-success transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><Check className="size-4" />OK</button>
         </div>
       )}
       <Card
         onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
         onTouchEnd={(event) => handleSwipeEnd(event.changedTouches[0]?.clientX ?? 0)}
-        className={cn("relative z-10 rounded-xl border border-line/60 bg-surface-card shadow-sm dark:shadow-none transition-transform duration-200", pending && "border-s-4 border-s-warning bg-warning-soft", swipeOpen && pending && "-translate-x-28")}
+        className={cn("relative z-10 rounded-xl border border-line/60 bg-surface-card shadow-sm dark:shadow-none transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", pending && "border-s-4 border-s-warning bg-warning-soft", swipeOpen && pending && "-translate-x-28")}
       >
         <CardContent className="p-3.5">
           <div
@@ -608,7 +608,7 @@ function MobileReservationCard({
                 if (swipeOpen) setSwipeOpen(false); else onOpen();
               }
             }}
-            className="cursor-pointer rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="cursor-pointer rounded-lg transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
           <div className="flex gap-3">
             <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-surface-hover">

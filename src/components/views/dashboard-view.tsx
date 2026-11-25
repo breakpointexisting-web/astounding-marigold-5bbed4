@@ -3,6 +3,7 @@
 import { useState, useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -370,11 +371,21 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       >
         {/* Même gabarit que la vue chargée : KPI (4) + statuts (7) + alertes (5). */}
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-24 animate-pulse rounded-xl bg-surface-field" />)}
+          {/* Même hauteur que les cartes KPI chargées (phase 5 étape 3) :
+              124 px mesurés au bureau ; avant h-24 (96 px), soit 28 px de
+              saut. Résidu mobile connu : les cartes « Revenus » (pastille
+              + « vs mois dernier ») passent sur 2 lignes à 390 px (142 px),
+              le squelette fixe ne peut pas le prévoir. */}
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="h-[124px] animate-pulse rounded-xl bg-surface-field" />)}
         </div>
         <div className="grid gap-3 lg:grid-cols-12">
-          <div className="h-80 animate-pulse rounded-xl bg-surface-field lg:col-span-7" />
-          <div className="h-56 animate-pulse rounded-xl bg-surface-field lg:col-span-5" />
+          {/* Hauteurs mesurées sur les panneaux chargés (phase 5 étape 3,
+              données démo) : 400 px (flotte, 4 barres) et 251 px (statuts).
+              Avant : 320 / 224 px, soit −80 / −27 px de saut au bureau
+              (−92 / −51 px à 390 px). Reste une approximation : les
+              hauteurs chargées varient avec les données. */}
+          <div className="h-[400px] animate-pulse rounded-xl bg-surface-field lg:col-span-7" />
+          <div className="h-[251px] animate-pulse rounded-xl bg-surface-field lg:col-span-5" />
         </div>
       </PageShell>
     );
@@ -498,7 +509,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("invoices")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover"
                   >
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="invoice" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
@@ -523,7 +534,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                       toujours visible sur mobile). */}
                   <button
                     onClick={() => onNavigate?.("maintenance")}
-                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-ck-warning-soft dark:hover:bg-ck-warning-soft"
+                    className="group flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-warning-soft dark:hover:bg-ck-warning-soft"
                   >
                     <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "var(--ck-warning)" }} />} />
                     <span className="min-w-0 flex-1">
@@ -538,7 +549,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                       name="chevron-right"
                       tone="neutral"
                       size="sm"
-                      className="shrink-0 transition-opacity duration-150 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100"
+                      className="shrink-0 transition-opacity duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-visible:opacity-100"
                     />
                   </button>
                 </li>
@@ -547,7 +558,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover"
                   >
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="warning" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
@@ -567,7 +578,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover"
                   >
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="clock" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
@@ -587,7 +598,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 <li>
                   <button
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-150 hover:bg-surface-card-hover"
+                    className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2.5 text-start text-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover"
                   >
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="reservation" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
@@ -903,7 +914,7 @@ function NewReservationsCard({
                   key={r.id}
                   onClick={() => onNavigate?.("reservations")}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-card p-3 text-start transition-colors duration-150 hover:bg-surface-card-hover",
+                    "flex w-full items-center gap-3 rounded-card p-3 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover",
                     fresh ? "bg-amber-bg/60 dark:bg-info/10" : "bg-transparent"
                   )}
                 >
@@ -972,7 +983,7 @@ function FleetBar({ label, count, total, color }: { label: string; count: number
         <span className="h-data-2 tabular-nums">{count}</span>
       </div>
       <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-field">
-        <motion.div initial={{ width: 0 }} animate={{ width: `${pct}%` }} transition={{ duration: 0.6, ease: "easeOut" }} className={cn("h-full rounded-full", color)} />
+        <motion.div initial={{ scaleX: 0 }} animate={{ scaleX: pct / 100 }} transition={{ duration: motionDuration("slow"), ease: MOTION_EASE }} style={{ transformOrigin: "left" }} className={cn("h-full w-full rounded-full", color)} />
       </div>
     </div>
   );
@@ -1047,7 +1058,7 @@ function MaintenanceHierarchyCard({
                           // (Les tailles sont écrites en utilitaires plutôt
                           //  qu'en .h-data-2 / .h-meta : ces classes figent la
                           //  couleur en #171717, qui bloquerait le survol.)
-                          className="flex w-full items-center gap-2.5 rounded-xl border border-ck-line bg-ck-surface px-2.5 py-2.5 text-start text-ck-ink transition-colors duration-150 hover:border-brand-red hover:text-brand-red"
+                          className="flex w-full items-center gap-2.5 rounded-xl border border-ck-line bg-ck-surface px-2.5 py-2.5 text-start text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-brand-red hover:text-brand-red"
                         >
                           <AppIcon name="maintenance" tone="neutral" size="sm" className="shrink-0" />
                           <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
@@ -1340,7 +1351,7 @@ function ReservationsByStatusCard({
                   <button
                     key={s.status}
                     onClick={() => onNavigate?.("reservations")}
-                    className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-start transition-colors duration-150 hover:bg-surface-card-hover"
+                    className="flex items-center justify-between gap-2 rounded-lg px-2 py-2 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover"
                   >
                     <div className="flex min-w-0 items-center gap-2">
                       <span className="h-2.5 w-2.5 shrink-0 rounded-sm" style={{ backgroundColor: color }} />

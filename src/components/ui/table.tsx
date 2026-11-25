@@ -68,7 +68,7 @@ function TableRow({ className, ...props }: React.ComponentProps<"tr">) {
       data-slot="table-row"
       className={cn(
         // Rangées : filet subtil, hauteur posée par les cellules.
-        "border-b border-separator transition-colors duration-150",
+        "border-b border-separator transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
         "hover:bg-surface-card-hover data-[state=selected]:bg-surface-selected",
         "dark:border-line dark:hover:bg-surface-hover dark:data-[state=selected]:bg-brand-soft",
         className

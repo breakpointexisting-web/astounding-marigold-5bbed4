@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { getMotionDurations, MOTION_EASE } from "@/lib/motion-durations"
 
 function Dialog({
   ...props
@@ -38,7 +39,7 @@ function DialogOverlay({
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-overlay",
+        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-overlay duration-[var(--ck-dur-2)] [--tw-ease:var(--ck-ease)]",
         className
       )}
       {...props}
@@ -82,7 +83,7 @@ function DialogContent({
     drag.current.active = false
     const el = contentRef.current
     if (el) {
-      el.style.transition = "transform 200ms ease-out"
+      el.style.transition = `transform ${getMotionDurations().base * 1000}ms cubic-bezier(${MOTION_EASE.join(", ")})`
       el.style.transform = ""
     }
     if (drag.current.dy > 90) closeRef.current?.click()
@@ -95,7 +96,7 @@ function DialogContent({
         ref={contentRef}
         data-slot="dialog-content"
         className={cn(
-          "bg-surface-overlay text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-card p-4 shadow-(--shadow-popover) duration-200 sm:p-6 sm:max-w-lg",
+          "bg-surface-overlay text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid w-full max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-card p-4 shadow-(--shadow-popover) duration-[var(--ck-dur-2)] [--tw-ease:var(--ck-ease)] sm:p-6 sm:max-w-lg",
           className
         )}
         onTouchStart={onTouchStart}

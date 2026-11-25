@@ -108,7 +108,7 @@ export function SidebarItem({
         }
         title={collapsed ? `${label}${item.count ? ` · ${item.count}` : ""}` : undefined}
         className={cn(
-          "group relative flex w-full items-center gap-2.5 rounded-ck-md text-ck-sm transition-colors duration-[var(--ck-dur-1)]",
+          "group relative flex w-full items-center gap-2.5 rounded-ck-md text-ck-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-brand",
           collapsed ? "ck-tap h-10 justify-center px-0" : "ck-tap h-10 px-2.5",
           active
@@ -179,7 +179,7 @@ export function Sidebar({
         onClick={onCloseMobile}
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-40 bg-[var(--ck-scrim)] transition-opacity duration-[var(--ck-dur-2)] lg:hidden",
+          "fixed inset-0 z-40 bg-[var(--ck-scrim)] transition-opacity duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -188,7 +188,7 @@ export function Sidebar({
         style={{ width: collapsed ? 64 : 232 }}
         className={cn(
           "z-50 flex shrink-0 flex-col border-e border-ck-line bg-ck-surface",
-          "fixed inset-y-0 start-0 max-w-[84vw] transition-transform duration-[var(--ck-dur-2)] lg:static lg:max-w-none",
+          "fixed inset-y-0 start-0 max-w-[84vw] transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:static lg:max-w-none",
           mobileOpen
             ? "translate-x-0 shadow-ck-pop"
             : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full",

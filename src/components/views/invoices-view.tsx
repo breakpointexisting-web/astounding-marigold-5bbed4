@@ -25,7 +25,7 @@ import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
-import { motionDuration } from "@/lib/motion-durations";
+import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 
 interface Invoice {
   id: string;
@@ -240,11 +240,22 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="flex items-center gap-3 rounded-card border border-line bg-surface-card p-3">
               <Skeleton className="size-10 shrink-0 rounded-lg" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-4 w-2/5" />
-                <Skeleton className="h-3 w-3/5" />
+              {/* Mêmes dimensions que la ligne chargée (phase 5 étape 3) :
+                  3 lignes de texte (20 + 4 + 16 + 2 + 18 = 60 px, cf. h-data-1 /
+                  h-ref / h-meta de InvoiceRow), montant (20 mobile / 26 bureau,
+                  cf. h-amount-md / h-amount-lg) + ligne HT (bureau), chevron.
+                  Avant : 2 lignes + montant h-5 seul = 64 px contre ~83 px
+                  chargés, soit ~19 px de saut par ligne. */}
+              <div className="min-w-0 flex-1">
+                <Skeleton className="h-5 w-2/5" />
+                <Skeleton className="mt-1 h-4 w-3/5" />
+                <Skeleton className="mt-0.5 h-[18px] w-1/2" />
               </div>
-              <Skeleton className="h-5 w-20 shrink-0" />
+              <div className="flex shrink-0 flex-col items-end">
+                <Skeleton className="h-5 w-20 sm:h-[26px]" />
+                <Skeleton className="mt-0.5 hidden h-4 w-24 sm:block" />
+              </div>
+              <Skeleton className="size-4 shrink-0 rounded-sm" />
             </div>
           ))}
         </div>
@@ -301,13 +312,13 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
   const status = INVOICE_STATUS[i.status as keyof typeof INVOICE_STATUS];
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
   return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast") }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
       <Card
         role="button"
         tabIndex={0}
         aria-label={`Ouvrir la facture ${i.number} — ${i.clientCompany || i.clientName} — ${formatMAD(i.totalTTC)}`}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
-        className="cursor-pointer transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand dark:hover:bg-surface-card-hover"
+        className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand dark:hover:bg-surface-card-hover"
         onClick={onClick}
       >
         <CardContent className="flex items-center gap-3 p-3">

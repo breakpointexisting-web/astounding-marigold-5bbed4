@@ -17,7 +17,7 @@ function Card({ className, ...props }: React.ComponentProps<"div">) {
       data-slot="card"
       className={cn(
         "bg-surface-card text-card-foreground flex flex-col gap-3 rounded-card border border-border shadow-hairline dark:border-line dark:shadow-none dark:bg-surface-card",
-        "transition-colors duration-150",
+        "transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
         className
       )}
       {...props}
