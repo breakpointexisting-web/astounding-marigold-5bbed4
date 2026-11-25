@@ -149,7 +149,10 @@ export function AuditView() {
   };
 
   const headerSubtitle = "Traçabilité de toutes les actions effectuées dans l'application";
-  const headerActions = <Button variant="outline" onClick={handleClear} className="h-11 w-full gap-2 rounded-xl border border-ck-line bg-ck-surface/70 px-5 font-semibold text-ck-ink hover:bg-ck-hover sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>;
+  // Action irréversible : affordance danger (variante destructive-outline).
+  // La confirmation reste le confirm() natif existant — son remplacement
+  // par un Dialog est une décision « À valider » (phase 6, QA B n° 17).
+  const headerActions = <Button variant="destructive-outline" onClick={handleClear} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>;
 
   return (
     <PageShell

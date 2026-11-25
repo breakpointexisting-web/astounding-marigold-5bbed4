@@ -20,6 +20,7 @@ import { FilterSheet } from "@/components/shared/filter-sheet";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { canModify } from "@/lib/permissions";
+import { formatMAD } from "@/lib/format";
 import { SinistreCreateDialog } from "@/components/views/sinistre-create-dialog";
 import { SinistreDeadlineBanner, SinistreDeadlineChip, evaluerDelaiSinistre } from "@/components/views/sinistre-deadline";
 import { SinistreDeclarationWizard } from "@/components/views/sinistre-declaration-wizard";
@@ -75,6 +76,12 @@ export function SinistresView() {
   // Création d'un dossier : le bouton n'apparaît que pour les rôles qui
   // ont le droit d'écriture (même règle que la route POST côté serveur).
   const [showCreate, setShowCreate] = useState(false);
+  // Restitution du focus (a11y) : le dialogue est démonté à la fermeture
+  // (`showCreate && <Dialog>`), Radix ne peut donc pas restituer le focus
+  // tout seul — on mémorise le déclencheur à l'ouverture et on y revient.
+  const createTriggerRef = useRef<HTMLElement | null>(null);
+  const openCreate = () => { createTriggerRef.current = document.activeElement as HTMLElement | null; setShowCreate(true); };
+  const closeCreate = () => { setShowCreate(false); requestAnimationFrame(() => createTriggerRef.current?.focus()); };
   const [role, setRole] = useState("");
 
   const load = useCallback(async () => {
@@ -106,7 +113,6 @@ export function SinistresView() {
     if (r.ok) setSelected(await r.json());
     setDetailLoading(false);
   }
-  const money = (v: unknown) => new Intl.NumberFormat(ar ? "ar-MA" : "fr-MA", { style: "currency", currency: "MAD" }).format(Number(v || 0));
   const date = (v: string) => new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-MA", { dateStyle: "medium", timeStyle: "short" }).format(new Date(v));
   const canCreate = canModify(role, "sinistres");
   const filtresActifs = Boolean(filters.q) || filters.statut !== "all" || filters.vehicleId !== "all" || filters.assureurId !== "all" || Boolean(filters.du) || Boolean(filters.au);
@@ -121,14 +127,14 @@ export function SinistresView() {
   ];
   const resetFilters = () => setFilters({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
   const mobileHeaderActions = canCreate ? (
-    <Button type="button" variant="brand" data-compact="true" className="mt-3 h-11 gap-2 rounded-full px-5 font-semibold" onClick={() => setShowCreate(true)}>
+    <Button type="button" variant="brand" data-compact="true" className="mt-3 h-11 gap-2 rounded-full px-5 font-semibold" onClick={openCreate}>
       <AppIcon name="add" size="sm" /> {tx("Nouveau sinistre", "حادث جديد")}
     </Button>
   ) : undefined;
 
   const headerTitle = tx("Sinistres", "الحوادث");
   const headerSubtitle = tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99");
-  const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" onClick={() => setShowCreate(true)}>
+  const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" onClick={openCreate}>
     <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
   </Button> : undefined;
 
@@ -205,28 +211,28 @@ export function SinistresView() {
       )}
     </div>
 
-    <Card className="hidden p-3 lg:block"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+    <Card className="hidden p-3 lg:block"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
       <div className="relative md:col-span-2 xl:col-span-2"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
       <Filter value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
       <Filter value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
       <Filter value={filters.assureurId} onChange={v => setFilters(f => ({...f, assureurId:v}))} placeholder={tx("Assureur", "شركة التأمين")} all={tx("Tous les assureurs", "كل شركات التأمين")} options={options.assureurs.map(v => ({ id:v.id, label:(ar && v.nomAr) || v.nom || "" }))}/>
-      <div className="grid grid-cols-2 gap-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
+      <div className="grid grid-cols-2 gap-2 xl:col-span-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
     </div></Card>
 
     {loading ? <div className="space-y-3" role="status" aria-busy="true" aria-label={tx("Chargement des sinistres", "جارٍ تحميل الحوادث")}>{[1,2,3].map(i => <Skeleton key={i} className="h-28 rounded-card" />)}</div> : items.length === 0 ?
-      <EmptyState icon="claims" title={tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")} description={tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")} action={canCreate && !filtresActifs ? <Button variant="outline" className="gap-2" onClick={() => setShowCreate(true)}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button> : undefined} /> :
+      <EmptyState icon="claims" title={tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")} description={tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")} action={canCreate && !filtresActifs ? <Button variant="outline" className="gap-2" onClick={openCreate}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button> : undefined} /> :
       <>
         <div className="space-y-3 px-1 lg:hidden">
           {items.map(s => <SinistreMobileCard key={s.id} claim={s} lang={lang} detailLoading={detailLoading} onOpen={() => openDetail(s.id)} />)}
         </div>
-        <div className="hidden space-y-3 lg:block">{items.map(s => <Card key={s.id} role="button" tabIndex={0} aria-label={`${tx("Ouvrir le sinistre", "فتح ملف الحادث")} ${s.reference} — ${s.vehicle.brand} ${s.vehicle.model} — ${money(s.montantEstime)}`} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(s.id); } }} className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-3 p-3">
-        <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><StatusBadge tone={(STATUS[s.statut]?.cls ?? "tone-neutral").replace("tone-", "") as StatusTone} label={STATUS[s.statut]?.[lang]} />{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <StatusBadge tone="danger" label={tx("Blessé(s)", "إصابات")} />}</div><p className="mt-1 flex flex-wrap items-center gap-2 text-ink"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><PlateBadge plate={s.vehicle.plate} compact /><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{money(s.montantEstime)}</p></div>
+        <div className="hidden space-y-3 lg:block">{items.map(s => <Card key={s.id} role="button" tabIndex={0} aria-label={`${tx("Ouvrir le sinistre", "فتح ملف الحادث")} ${s.reference} — ${s.vehicle.brand} ${s.vehicle.model} — ${formatMAD(s.montantEstime)}`} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(s.id); } }} className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-3 p-3">
+        <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><StatusBadge tone={(STATUS[s.statut]?.cls ?? "tone-neutral").replace("tone-", "") as StatusTone} label={STATUS[s.statut]?.[lang]} />{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <StatusBadge tone="danger" label={tx("Blessé(s)", "إصابات")} />}</div><p className="mt-1 flex flex-wrap items-center gap-2 text-ink"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><PlateBadge plate={s.vehicle.plate} compact /><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{formatMAD(s.montantEstime)}</p></div>
         <Button variant="outline" size="sm" className="hidden shrink-0 lg:inline-flex" onClick={e => { e.stopPropagation(); openWizard(s.id); }}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Déclaration", "التصريح") : tx("Déclarer", "تصريح")}</Button>
         <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
       </CardContent></Card>)}</div>
       </>}
 
-    {showCreate && <SinistreCreateDialog open lang={lang} vehicles={options.vehicles} assureurs={options.assureurs} onClose={() => setShowCreate(false)} onCreated={created => { setShowCreate(false); load(); if (created?.id) openDetail(created.id); }} />}
+    {showCreate && <SinistreCreateDialog open lang={lang} vehicles={options.vehicles} assureurs={options.assureurs} onClose={closeCreate} onCreated={created => { setShowCreate(false); load(); if (created?.id) openDetail(created.id); }} />}
     {selected && <ClaimDetail claim={selected} ar={ar} close={() => setSelected(null)} onDeclare={() => { setWizard(selected); setSelected(null); }} onConstat={() => { setConstat(selected); setSelected(null); }} onDocsChange={load} />}
     {constat && <SinistreConstatDialog open claim={constat} lang={lang} onClose={() => setConstat(null)} onSaved={load} />}
     {wizard && <SinistreDeclarationWizard open claim={wizard} lang={lang} agence={agence} onClose={() => setWizard(null)} onSaved={updated => { if (updated) setWizard((w: Item) => w ? { ...w, ...updated } : w); load(); }} />}
@@ -336,7 +342,6 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
   const [savingImmobilisation, setSavingImmobilisation] = useState(false);
   const [immobilisationError, setImmobilisationError] = useState("");
   const tx=(fr:string,a:string)=>ar?a:fr; const lang=ar?"ar":"fr";
-  const money=(v:unknown)=>new Intl.NumberFormat(ar?"ar-MA":"fr-MA",{style:"currency",currency:"MAD"}).format(Number(v||0));
   const date=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
   const dateOnly=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(v));
   const history = s.historique?.length ? s.historique : [{id:"created",action:tx("Dossier créé","تم إنشاء الملف"),statut:s.statut,createdAt:s.createdAt}];
@@ -375,7 +380,7 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
     </div>
     <div className="grid gap-3 md:grid-cols-2"><Section title={tx("Dossier","الملف")}><Line label={tx("Statut","الحالة")} value={STATUS[s.statut]?.[lang]}/><Line label={tx("Véhicule","المركبة")} value={<>{s.vehicle.brand} {s.vehicle.model} · <PlateBadge plate={s.vehicle.plate} compact /></>}/><Line label={tx("Réservation","الحجز")} value={s.reservation?.reference}/><Line label={tx("Client / conducteur","العميل / السائق")} value={s.client?`${s.client.firstName} ${s.client.lastName}`:s.conducteurNom}/><Line label={tx("Responsabilité","المسؤولية")} value={RESPONSIBILITY[s.responsabilite]?.[lang]}/><Line label={tx("Déclaré le","تاريخ التصريح")} value={s.dateDeclaration?date(s.dateDeclaration):tx("Non déclaré","لم يتم التصريح")}/><Line label={tx("Canal","القناة")} value={s.canalDeclaration?CANAUX[s.canalDeclaration]?.[lang]:null}/><Line label={tx("Accusé de réception","وصل التوصل")} value={s.accuseReception}/></Section>
     <Section title={tx("Constat et autorités","المعاينة والسلطات")}><Line label={tx("Lieu","المكان")} value={[s.ville,s.adresse].filter(Boolean).join(" · ")}/><Line label={tx("Blessés","الإصابات")} value={s.blesses?tx("Oui","نعم"):tx("Non","لا")}/><Line label={tx("PV","المحضر")} value={s.pvPolice?`${s.pvAutorite||""} · ${s.pvNumero||""}`:tx("Non","لا")}/><Line label={tx("Constat amiable","المعاينة الودية")} value={s.constatAmiable?tx("Oui","نعم"):tx("Non","لا")}/></Section>
-    <Section title={tx("Assurance et montants","التأمين والمبالغ")}><Line label={tx("Assureur","شركة التأمين")} value={(ar&&s.assureur?.nomAr)||s.assureur?.nom}/><Line label={tx("Police","رقم الوثيقة")} value={s.numeroPolice}/><Line label={tx("Dossier assureur","ملف شركة التأمين")} value={s.numeroDossierAssureur}/><Line label={tx("Franchise","التحمل")} value={money(s.franchise)}/><Line label={tx("Estimé / indemnisé","المقدر / المعوض")} value={`${money(s.montantEstime)} / ${money(s.montantIndemnise)}`}/><Line label={tx("Charge client","على عاتق العميل")} value={money(s.montantChargeClient)}/></Section>
+    <Section title={tx("Assurance et montants","التأمين والمبالغ")}><Line label={tx("Assureur","شركة التأمين")} value={(ar&&s.assureur?.nomAr)||s.assureur?.nom}/><Line label={tx("Police","رقم الوثيقة")} value={s.numeroPolice}/><Line label={tx("Dossier assureur","ملف شركة التأمين")} value={s.numeroDossierAssureur}/><Line label={tx("Franchise","التحمل")} value={formatMAD(s.franchise)}/><Line label={tx("Estimé / indemnisé","المقدر / المعوض")} value={`${formatMAD(s.montantEstime)} / ${formatMAD(s.montantIndemnise)}`}/><Line label={tx("Charge client","على عاتق العميل")} value={formatMAD(s.montantChargeClient)}/></Section>
     <Section title={tx("Tiers et description","الأطراف والوصف")}><Line label={tx("Tiers impliqués","الأطراف المعنية")} value={String(s.parties?.length||0)}/><Line label={tx("Constat amiable signé","المحضر الودي موقع")} value={s.constatSigneLe?date(s.constatSigneLe):tx("Non","لا")}/>{s.description&&<p className="mt-2 text-sm leading-relaxed text-muted-foreground">{s.description}</p>}</Section></div>
 
     {/* Phase 4.1 — blocage calendrier et réservations impactées. */}

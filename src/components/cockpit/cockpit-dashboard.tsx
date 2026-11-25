@@ -47,6 +47,7 @@ import {
   greetingFirst,
   localized,
   isAllClear,
+  plural,
   sortActions,
   sortMovements,
   statusLine,
@@ -333,8 +334,8 @@ export function CockpitDashboard({
                   <div className="min-w-0">
                     <p className="truncate text-ck-meta font-medium text-ck-ink">{localized(action.title, lang)}</p>
                     <p className={cn("text-ck-sm", AGING_TIER_TEXT[agingTier(action.ageDays ?? 0)])}>
-                      <span className="ck-num" dir="ltr">{action.ageDays}</span>{" "}
-                      {lang === "fr" ? "jours de retard" : "يومًا متأخر"}
+                      <span className="ck-num" dir="ltr">{lang === "fr" ? plural(action.ageDays ?? 0, "jour") : action.ageDays}</span>{" "}
+                      {lang === "fr" ? "de retard" : "يومًا متأخر"}
                     </p>
                   </div>
                   <Amount

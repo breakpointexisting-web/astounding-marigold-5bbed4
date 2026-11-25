@@ -114,7 +114,9 @@ export function KpiCard({
               <AppIcon name={icon} size="sm" />
             </span>
           ) : null}
-          <p className="ck-micro truncate">{label}</p>
+          {/* Libellé sur 2 lignes si besoin : « Paiements en attente »
+              tronqué à 390 px sinon (phase 6, QA B n° 16). */}
+          <p className="ck-micro">{label}</p>
         </div>
         {segments && segments.length > 0 ? null : spark && spark.length > 1 ? (
           <Sparkline

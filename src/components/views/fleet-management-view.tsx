@@ -761,7 +761,7 @@ function DesktopFleetKpis({
             )}
           >
             <div className="min-w-0">
-              <p className="truncate text-ck-meta font-normal uppercase text-ck-muted">{stat.label}</p>
+              <p className="truncate text-ck-meta font-normal text-ck-muted">{stat.label}</p>
               <p className="mt-1 ck-kpi">{stat.count}</p>
             </div>
             <span className={cn("ms-2 flex size-9 shrink-0 items-center justify-center rounded-xl", iconColor)}><Icon className="size-4" /></span>
@@ -770,7 +770,7 @@ function DesktopFleetKpis({
       })}
       <div className="flex min-w-0 flex-col justify-center rounded-xl border border-line/60 bg-surface-card px-4 py-3 shadow-sm dark:shadow-none">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-ck-meta font-normal uppercase text-ck-muted">Taux d'occupation</span>
+          <span className="text-ck-meta font-normal text-ck-muted">Taux d'occupation</span>
           <span className="ck-kpi">{occupancy}%</span>
         </div>
         <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-hover"><div className="h-full rounded-full bg-info-strong" style={{ width: `${occupancy}%` }} /></div>
@@ -890,7 +890,7 @@ function FleetVehicleCard({
             vehicle={vehicle}
             alt={`${vehicle.brand} ${vehicle.model}`}
             className="h-full w-full object-cover transition-transform duration-[var(--ck-dur-3)] ease-[var(--ck-ease)] group-hover:scale-[1.025]"
-            fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-secondary text-text-subtitle"><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-ck-micro font-bold uppercase">{vehicle.brand}</span></div>}
+            fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-surface-secondary text-text-subtitle"><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-ck-micro font-bold">{vehicle.brand}</span></div>}
           />
           <div className="absolute start-3 top-3"><FleetStatusBadge status={vehicle.status} className="" /></div>
           <div className="absolute end-3 top-3 rounded-md bg-ink/70 px-1.5 py-0.5 text-ck-micro font-semibold text-white">{vehicle.category?.name ?? "Sans catégorie"}</div>
@@ -923,10 +923,12 @@ function FleetVehicleCard({
           </div>
           <div className="mt-3 flex items-end justify-between gap-3 border-t border-line pt-3">
             <div className="min-w-0">
-              <p className="flex items-center gap-2 text-ck-micro font-semibold uppercase text-ck-muted"><TypeIcon type="money" /> Tarif / jour TTC</p>
+              <p className="flex items-center gap-2 text-ck-micro font-semibold text-ck-muted"><TypeIcon type="money" /> Tarif / jour TTC</p>
               <Amount variant="neutral" className="mt-0.5 block text-[20px] leading-none tracking-tight">{formatNumber(effectivePrice(vehicle))} <span className="text-xs font-semibold text-ck-muted">MAD</span></Amount>
             </div>
-            <span className="pb-0.5 text-ck-micro font-medium text-ck-muted">TVA 20 % incluse</span>
+            {effectivePrice(vehicle) > 0 && (
+              <span className="pb-0.5 text-ck-micro font-medium text-ck-muted">TVA 20 % incluse</span>
+            )}
           </div>
         </div>
       </button>
@@ -1178,7 +1180,7 @@ function VehicleDetailSheet({
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent side="right" className="w-full gap-0 overflow-hidden border-l border-line/60 bg-surface-card p-0 sm:max-w-xl">
         <SheetHeader className="border-b border-line px-5 py-4 pe-14 text-start">
-          <p className="text-ck-micro font-bold uppercase text-ck-muted">Fiche du véhicule</p>
+          <p className="text-ck-micro font-bold text-ck-muted">Fiche du véhicule</p>
           <div className="flex flex-wrap items-center gap-2"><SheetTitle className="text-xl font-bold tracking-tight text-ink">{vehicle.brand} {vehicle.model}</SheetTitle><FleetStatusBadge status={vehicle.status} /></div>
           <SheetDescription className="flex flex-wrap items-center gap-2 text-xs text-ck-muted">
             <PlateBadge plate={vehicle.plate} />
@@ -1228,8 +1230,8 @@ function VehicleDetailSheet({
               <TasrihVehicleInfoBlock vehicle={vehicle} />
               <Card className="rounded-xl border border-line/60 bg-surface-canvas shadow-none">
                 <CardContent className="p-4">
-                  <p className="flex items-center gap-1.5 text-ck-micro font-bold uppercase text-ck-muted"><CircleDollarSign className="size-3.5" /> Tarif journalier TTC</p>
-                  <div className="mt-1 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums tracking-tight text-ink">{formatNumber(price)} MAD</span><span className="text-xs font-medium text-ck-muted">TVA 20 % incluse</span></div>
+                  <p className="flex items-center gap-1.5 text-ck-micro font-bold text-ck-muted"><CircleDollarSign className="size-3.5" /> Tarif journalier TTC</p>
+                  <div className="mt-1 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums tracking-tight text-ink">{formatNumber(price)} MAD</span>{price > 0 && <span className="text-xs font-medium text-ck-muted">TVA 20 % incluse</span>}</div>
                   <p className="mt-2 text-xs text-ck-muted">Tarif de catégorie {vehicle.category?.name}: {formatMAD(vehicle.category?.basePriceDay ?? price)}. Les montants affichés sont TTC.</p>
                 </CardContent>
               </Card>
@@ -1318,7 +1320,7 @@ function AvailabilityCalendar({
         </div>
       </div>
       <div className="mt-4 grid grid-cols-7 gap-1 text-center">
-        {["Lu", "Ma", "Me", "Je", "Ve", "Sa", "Di"].map((day) => <span key={day} className="py-1 text-ck-micro font-semibold uppercase text-ck-muted">{day}</span>)}
+        {["Lu", "Ma", "Me", "Je", "Ve", "Sa", "Di"].map((day) => <span key={day} className="py-1 text-ck-micro font-semibold text-ck-muted">{day}</span>)}
         {days.map(({ date, reserved }, index) => {
           if (!date) return <span aria-hidden="true" key={`blank-${index}`} />;
           const past = date < new Date(today.getFullYear(), today.getMonth(), today.getDate());

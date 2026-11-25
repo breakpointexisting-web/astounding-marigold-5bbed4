@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -136,6 +136,12 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const [selected, setSelected] = useState<InfractionItem | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [role, setRole] = useState<string>("");
+  // Restitution du focus (a11y) : le formulaire est démonté à la fermeture,
+  // Radix ne peut donc pas restituer le focus tout seul — on mémorise le
+  // déclencheur à l'ouverture et on y revient.
+  const formTriggerRef = useRef<HTMLElement | null>(null);
+  const captureFormTrigger = () => { formTriggerRef.current = document.activeElement as HTMLElement | null; };
+  const closeForm = () => { setShowForm(false); requestAnimationFrame(() => formTriggerRef.current?.focus()); };
 
   // Filtres
   const [search, setSearch] = useState("");
@@ -223,7 +229,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const canPay = role === "admin" || role === "comptable";
 
   const headerSubtitle = "Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements";
-  const headerActions = canCreate ? <Button onClick={() => setShowForm(true)} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
+  const headerActions = canCreate ? <Button onClick={() => { captureFormTrigger(); setShowForm(true); }} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
 
   return (
     <PageShell
@@ -385,7 +391,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
         <InfractionFormDialog
           vehicles={vehicles}
           clients={clients}
-          onClose={() => setShowForm(false)}
+          onClose={closeForm}
           onSaved={(created) => {
             setShowForm(false);
             loadData();
@@ -592,7 +598,7 @@ function InfractionFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="infraction-create-type">Type d'infraction *</Label>
               <Select name="type" defaultValue="speeding">
-                <SelectTrigger id="infraction-create-type"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="infraction-create-type" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {INFRACTION_TYPES.map((t) => (
                     <SelectItem key={t} value={t}>{INFRACTION_TYPE_LABELS[t]}</SelectItem>
@@ -603,7 +609,7 @@ function InfractionFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="infraction-create-vehicle">Véhicule *</Label>
               <Select name="vehicleId" required>
-                <SelectTrigger id="infraction-create-vehicle" aria-required="true"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="infraction-create-vehicle" aria-required="true" className="w-full"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
                 <SelectContent>
                   {vehicles.map((v) => (
                     <SelectItem key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate}</SelectItem>
@@ -636,7 +642,7 @@ function InfractionFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="infraction-create-driver">Conducteur (si identifié)</Label>
               <Select name="driverClientId">
-                <SelectTrigger id="infraction-create-driver"><SelectValue placeholder="À identifier" /></SelectTrigger>
+                <SelectTrigger id="infraction-create-driver" className="w-full"><SelectValue placeholder="À identifier" /></SelectTrigger>
                 <SelectContent>
                   {clients.map((c) => (
                     <SelectItem key={c.id} value={c.id}>{clientDisplayName(c)}</SelectItem>

@@ -7,19 +7,24 @@ import { cn } from "@/lib/utils"
 /**
  * TABLEAU — composant d'entreprise.
  *
- * · en-tête sur surface subtile (#F1F3F5), libellés 11 px capitales,
- *   texte secondaire AA (#5D6779) ;
+ * · en-tête sur surface subtile (#F1F3F5), libellés 11 px en casse de
+ *   phrase, texte secondaire AA (#5D6779) ;
  * · rangées de 52 px, séparées par un filet 1 px (#EFF1F4) ;
  * · survol d'une rangée : surface secondaire, jamais d'ombre ;
  * · colonnes numériques alignées à droite et chiffres tabulaires
  *   (`data-align="end"` sur <TableHead>/<TableCell>).
  * Aucune grille lourde, aucune carte par rangée.
  */
-function Table({ className, containerClassName, ...props }: React.ComponentProps<"table"> & { containerClassName?: string }) {
+function Table({ className, containerClassName, scrollRegionLabel, ...props }: React.ComponentProps<"table"> & { containerClassName?: string; scrollRegionLabel?: string }) {
   return (
     <div
       data-slot="table-container"
       className={cn("relative w-full overflow-x-auto", containerClassName)}
+      // Région de défilement clavier : quand le tableau déborde, le
+      // conteneur est atteignable au clavier (flèches) et nommé.
+      tabIndex={scrollRegionLabel ? 0 : undefined}
+      role={scrollRegionLabel ? "region" : undefined}
+      aria-label={scrollRegionLabel}
     >
       <table
         data-slot="table"
@@ -83,9 +88,10 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        // Libellés de colonnes : 11 px, capitales, secondaire AA sur la
+        // Libellés de colonnes : 11 px, casse de phrase (direction
+        // phase 2 : sans capitales ni tracking), secondaire AA sur la
         // surface subtile (#5D6779).
-        "h-9 whitespace-nowrap px-3 text-start align-middle text-[11px] font-semibold uppercase tracking-[0.06em] text-text-subtitle dark:text-muted-foreground",
+        "h-9 whitespace-nowrap px-3 text-start align-middle text-[11px] font-semibold text-text-subtitle dark:text-muted-foreground",
         "data-[align=end]:text-end data-[align=center]:text-center",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className

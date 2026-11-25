@@ -59,27 +59,10 @@
      puisque --dur-1 y vaut 0.01ms. */
   --default-transition-duration: var(--dur-1);
   --default-transition-timing-function: var(--ck-ease);
-  /* Tokens « th- » (thème clair / sombre) — cf. bloc THÈME en fin de fichier. */
-  --color-th-app: var(--th-app);
-  --color-th-surface: var(--th-surface);
-  --color-th-raised: var(--th-raised);
-  --color-th-hover: var(--th-hover);
-  --color-th-line: var(--th-line);
-  --color-th-line-strong: var(--th-line-strong);
-  --color-th-ink: var(--th-ink);
-  --color-th-muted: var(--th-muted);
-  --color-th-faint: var(--th-faint);
-  --color-th-brand: var(--th-brand);
-  --color-th-brand-text: var(--th-brand-text);
-  --color-th-brand-soft: var(--th-brand-soft);
-  --color-th-success: var(--th-success);
-  --color-th-success-soft: var(--th-success-soft);
-  --color-th-warning: var(--th-warning);
-  --color-th-warning-soft: var(--th-warning-soft);
-  --color-th-danger: var(--th-danger);
-  --color-th-danger-soft: var(--th-danger-soft);
-  --color-th-info: var(--th-info);
-  --color-th-info-soft: var(--th-info-soft);
+  /* Aliases « th- » supprimés (phase 6, finitions) : aucune consommation —
+     ni classe bg-/text- th-* ni var(--color-th-*) dans src/ (vérifié par
+     grep). Les variables de base --th-* survivent : le bloc .dark en fin
+     de fichier les consomme (--background, --surface-*, --text-*, …). */
 
   /* Types d'information — chaque rôle expose une encre et une teinte. */
   --color-type-vehicle-fg: var(--type-vehicle-fg);
@@ -100,8 +83,8 @@
   --color-type-doc-bg: var(--type-doc-bg);
 
   /* Plaques et pastilles neutres (fond #EFEFEF · texte #404040 en clair). */
-  --color-th-plate-bg: var(--th-plate-bg);
-  --color-th-plate-text: var(--th-plate-text);
+  /* (Aliases --color-th-plate-* supprimés phase 6 : 0 consommation ;
+     les variables de base --th-plate-* restent définies plus bas.) */
   /* Polices IBM Plex (OFL), auto-hébergées : « Plex Cockpit » (latin, variable
      100–700) et « Plex Cockpit Arabic » (400/500/600/700) via les @font-face
      de tokens.css ; « Plex Mono » (400/500/600) pour plaques et références.
@@ -633,7 +616,7 @@
   /* ── SÉLECTION & BARRES DE DÉFILEMENT (§ 8) ── */
   --selection-bg:     #EBC3C9;
   --selection-text:   #12151B;
-  --scrollbar-thumb:  #D4D9E1;
+  --scrollbar-thumb:  #8A94A3;
 
   /* ── ÉLÉVATIONS — discrètes, teintées graphite (jamais du noir pur) ── */
   --elev-1: 0 1px 2px rgb(18 21 27 / 0.04);
@@ -1623,8 +1606,8 @@ html {
   margin: 0;
   font-size: 0.6875rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
+  /* Casse de phrase, sans tracking (direction phase 2, comme les
+     autres eyebrows ; phase 6, QA B n° 18). */
   color: var(--text-muted);
 }
 .login-card-heading h1 {
@@ -1868,8 +1851,8 @@ html {
     margin: 0 0 1rem;
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    /* Casse de phrase, sans tracking (direction phase 2 ; phase 6,
+       QA B n° 18). */
     color: rgba(255, 255, 255, 0.7);
   }
   .login-hero-eyebrow span {
@@ -2459,7 +2442,7 @@ html[lang="ar"] body * {
   --line-strong: var(--th-line-strong);
   --form-border: var(--th-line-strong);
   --input: var(--th-line-strong);
-  --ring: #E3A0A9;
+  --ring: #ECB2BA;
   --form-background: var(--ck-raised);
 
   /* Marque. */
@@ -2570,7 +2553,7 @@ html[lang="ar"] body * {
   --overlay: rgba(3, 6, 12, 0.66);
   --selection-bg: #4A1B25;
   --selection-text: #EEF1F5;
-  --scrollbar-thumb: #2D3644;
+  --scrollbar-thumb: #5B6B84;
   --elevation-2xs: none;
   --elevation-xs: none;
   --elevation-sm: none;
@@ -3164,4 +3147,72 @@ html[lang="ar"] body * {
   .login-input-shell input,
   .login-submit { height: 3rem; }
   .login-password-toggle { width: 3rem; height: 3rem; }
+}
+
+/* ------------------------------------------------------------------
+   IMPRESSION (phase 6, finitions) — dans globals.css : le rendu
+   d'impression est un état du même document, pas une page à part.
+   État des lieux : AUCUNE fonction d'impression n'existe dans le code
+   (ni window.print, ni bouton « Imprimer », ni route d'impression —
+   les factures sortent en PDF via /api/invoices/[id]/pdf). Ce bloc ne
+   sert donc que l'impression navigateur (Ctrl+P / menu) d'une vue
+   liste ou détail : fond blanc, encre sombre, chrome masqué, lignes
+   de tableau jamais coupées. Le détail facture est un dialogue Radix
+   ([data-slot="dialog-content"]) : il est masqué à l'impression, on
+   imprime la liste derrière — une impression dédiée du détail
+   demanderait un bouton « Imprimer » + une vue printable (suivi).
+   ------------------------------------------------------------------ */
+@media print {
+  @page { margin: 12mm; }
+
+  :root { color-scheme: light; }
+  html, body {
+    background: #FFFFFF !important;
+    color: #111318 !important;
+  }
+
+  /* Chrome de la coque : sidebar, barre haute, navigations (dont la
+     barre mobile du bas), pied de page, contrôles et dialogues.
+     `aside` = la barre latérale cockpit (ck-shell, sans classe
+     `.app-sidebar` — sinon elle sortait sur le papier, phase 6). */
+  .app-sidebar,
+  aside,
+  header,
+  nav,
+  footer,
+  button,
+  input,
+  select,
+  textarea,
+  [data-slot="dialog-overlay"],
+  [data-slot="dialog-content"] {
+    display: none !important;
+  }
+
+  /* Zones défilantes : tout le contenu doit sortir, sans coupure
+     artificielle liée à une hauteur max. */
+  .overflow-y-auto,
+  .overflow-auto,
+  .ck-scroll {
+    overflow: visible !important;
+    max-height: none !important;
+  }
+
+  /* Encre sombre, aucun fond ni ombre : lisible sur papier, sans
+     gaspiller d'encre ; les liens restent du texte (liens internes,
+     inutiles sur papier). */
+  * {
+    background: transparent !important;
+    color: #111318 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+  a { text-decoration: none; }
+
+  /* Lignes de facture : jamais coupées en deux ; l'en-tête de tableau
+     se répète sur chaque page. */
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  table { break-inside: auto; }
+  h1, h2, h3 { break-after: avoid; }
 }

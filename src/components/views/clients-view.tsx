@@ -88,6 +88,12 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   const [selected, setSelected] = useState<Client | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
+  // Restitution du focus (a11y) : le formulaire est démonté à la fermeture,
+  // Radix ne peut donc pas restituer le focus tout seul — on mémorise le
+  // déclencheur à l'ouverture et on y revient.
+  const formTriggerRef = useRef<HTMLElement | null>(null);
+  const captureFormTrigger = () => { formTriggerRef.current = document.activeElement as HTMLElement | null; };
+  const closeForm = () => { setShowForm(false); requestAnimationFrame(() => formTriggerRef.current?.focus()); };
   // Rôle utilisateur — requis par le dossier d'infraction existant (lecture seule ici).
   const [role, setRole] = useState<string>("");
 
@@ -192,7 +198,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
 
   const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>;
   const mobileHeaderSubtitle = <span className="font-medium text-text-body tabular-nums">{clients.length} clients</span>;
-  const handleAddClient = () => { setEditing(null); setShowForm(true); };
+  const handleAddClient = () => { captureFormTrigger(); setEditing(null); setShowForm(true); };
   const headerActions = (
     <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand">
       <AppIcon name="add" size="sm" /> Ajouter un client
@@ -348,7 +354,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       {showForm && (
         <ClientFormDialog
           client={editing}
-          onClose={() => setShowForm(false)}
+          onClose={closeForm}
           onSaved={() => { setShowForm(false); loadData(); }}
         />
       )}
@@ -358,7 +364,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           client={selected}
           role={role}
           onClose={() => setSelected(null)}
-          onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
+          onEdit={() => { captureFormTrigger(); setEditing(selected); setSelected(null); setShowForm(true); }}
           onDelete={() => handleDelete(selected.id)}
           onInfractionsChanged={() => refreshClientInfractions(selected.id)}
         />
@@ -426,15 +432,15 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center justify-between gap-2 text-sm leading-4">
-          <span className="truncate font-semibold text-ink">{name}</span>
+          <span className="truncate font-semibold text-ink" title={name}>{name}</span>
           <span className={cn("inline-flex h-5 shrink-0 items-center rounded-full px-2.5 text-xs font-medium", statusClass)}>
             {statusLabel}
           </span>
         </span>
-        <span className="block truncate text-sm leading-[14px] text-ck-muted tabular-nums">
+        <span className="block truncate text-sm leading-[14px] text-ck-muted tabular-nums" title={`${formatPhoneForDisplay(client.phone)}${client.city ? ` · ${formatDisplayWords(client.city)}` : ""}`}>
           {formatPhoneForDisplay(client.phone)}{client.city ? ` · ${formatDisplayWords(client.city)}` : ""}
         </span>
-        <span className="block truncate text-xs leading-3 text-ck-subtle tabular-nums">
+        <span className="block truncate text-xs leading-3 text-ck-subtle tabular-nums" title={`CIN ${client.cin?.trim() || "—"} · ${reservationCount} ${reservationCount <= 1 ? "réservation" : "réservations"}`}>
           CIN {client.cin?.trim() || "—"} · {reservationCount} {reservationCount <= 1 ? "réservation" : "réservations"}
         </span>
       </span>
@@ -488,11 +494,11 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
               {/* N2 — le nom du client ressort */}
               <div className="flex items-center gap-1.5">
                 {isCompany ? <AppIcon name="company" tone="neutral" size="sm" className="shrink-0" /> : <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />}
-                <p className="h-data-1 truncate">{name}</p>
+                <p className="h-data-1 truncate" title={name ?? undefined}>{name}</p>
               </div>
               {/* N4 — coordonnées discrètes */}
               <p className="h-meta mt-1 flex items-center gap-1.5">
-                <AppIcon name="phone" tone="neutral" size="sm" className="shrink-0" /> <span className="tabular-nums">{c.phone}</span>
+                <AppIcon name="phone" tone="neutral" size="sm" className="shrink-0" /> <span className="tabular-nums">{formatPhoneForDisplay(c.phone)}</span>
               </p>
               {c.city && (
                 <p className="h-meta mt-0.5 flex items-center gap-1.5">
@@ -582,7 +588,7 @@ function ClientDetailDialog({
 
         {/* Coordonnées */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <InfoRow icon="phone" label="Téléphone" value={c.phone} />
+          <InfoRow icon="phone" label="Téléphone" value={formatPhoneForDisplay(c.phone)} />
           {c.email && <InfoRow icon="mail" label="Email" value={c.email} />}
           {c.address && <InfoRow icon="location" label="Adresse" value={`${c.address}${c.city ? `, ${c.city}` : ""}`} />}
           <InfoRow icon="globe" label="Nationalité" value={c.nationality || "—"} />
@@ -622,7 +628,7 @@ function ClientDetailDialog({
               {(showAllReservations ? c.reservations : c.reservations.slice(0, 3)).map((r: any) => (
                 <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg p-2.5 bg-surface-card">
                   <div className="min-w-0">
-                    <p className="h-data-2 truncate">{r.vehicle.brand} {r.vehicle.model}</p>
+                    <p className="h-data-2 truncate" title={`${r.vehicle.brand} ${r.vehicle.model}`}>{r.vehicle.brand} {r.vehicle.model}</p>
                     <p className="h-meta mt-0.5 tabular-nums">
                       <span className="h-ref me-1.5">{r.reference}</span>
                       {formatDate(r.startDate)} → {formatDate(r.endDate)}
@@ -684,8 +690,8 @@ function ClientDetailDialog({
                     className="flex w-full items-center justify-between gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-surface-card-hover"
                   >
                     <div className="min-w-0">
-                      <p className="h-data-2 truncate">{typeLabel}</p>
-                      <p className="h-meta mt-0.5 truncate tabular-nums">
+                      <p className="h-data-2 truncate" title={typeLabel}>{typeLabel}</p>
+                      <p className="h-meta mt-0.5 truncate tabular-nums" title={`${inf.reference} · ${formatDate(inf.offenseDate)}${inf.vehicle ? ` · ${vehicleLabel(inf.vehicle)}` : ""}`}>
                         <span className="h-ref me-1.5">{inf.reference}</span>
                         {formatDate(inf.offenseDate)}
                         {inf.vehicle ? ` · ${vehicleLabel(inf.vehicle)}` : ""}
@@ -810,7 +816,7 @@ function ClientFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="type">Type de client</Label>
             <Select name="type" defaultValue={client?.type || "individual"}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="individual">Particulier</SelectItem>
                 <SelectItem value="company">Entreprise</SelectItem>
@@ -919,7 +925,7 @@ function ClientFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="kycStatus">Statut KYC</Label>
               <Select name="kycStatus" defaultValue={client?.kycStatus || "pending"}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(CLIENT_KYC_STATUS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v.label}</SelectItem>

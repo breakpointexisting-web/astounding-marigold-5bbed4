@@ -302,7 +302,7 @@ function StatCard({ label, value, icon, tone }: { label: string; value: string; 
           <p className="h-eyebrow">{label}</p>
           <p className="h-amount-lg mt-1.5 truncate" title={value}>{value}</p>
         </div>
-        <IconTile name={icon} tone={tone} />
+        <IconTile name={icon} tone={tone} className="hidden shrink-0 xl:inline-flex" />
       </div>
     </Card>
   );
