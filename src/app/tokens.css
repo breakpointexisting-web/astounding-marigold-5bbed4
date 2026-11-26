@@ -28,7 +28,9 @@
    3. L'ACCENT D'INTERACTION EST L'ENCRE, pas une couleur de plus :
       liens, focus, sélection = encre + filet. Zéro bleu décoratif.
    4. LES SÉMANTIQUES SONT DES STATUTS, jamais de la décoration.
-   5. AUCUNE ombre portée lourde, aucun dégradé, aucun verre.
+   5. OMBRES DOUCES UNIQUEMENT : --ck-elev-1/2 relevées (direction
+      « Sidebar ardoise » : cartes flottantes, effet 2D), toujours
+      diffuses, jamais lourdes ; aucun dégradé, aucun verre.
    6. UNE COULEUR = UNE FONCTION, partout pareil : marque bordeaux
       (logo, CTA primaire, verrou) ; danger rouge orangé (retard,
       impayé critique, delta négatif) ; attention ambre (échéance
@@ -245,11 +247,14 @@
   --ck-radius-xl: 16px;
   --ck-radius-full: 999px;
 
-  /* Élévations — 3 niveaux max (mission). En sombre, 1 et 2 = none
+  /* Élévations — 3 niveaux max (mission). Direction « Sidebar
+     ardoise » : 1 et 2 relevées en clair (cartes flottantes, effet
+     2D), toujours diffuses — la carte porte désormais une ombre
+     visible sans devenir lourde. En sombre, 1 et 2 = none
      (l'élévation passe par les surfaces plus claires) ; 3 garde la
      recette sombre (définie dans .dark). */
-  --ck-elev-1: 0 1px 2px rgb(18 21 27 / 0.04);
-  --ck-elev-2: 0 1px 2px rgb(18 21 27 / 0.04), 0 8px 24px -16px rgb(18 21 27 / 0.18);
+  --ck-elev-1: 0 1px 2px rgb(18 21 27 / 0.06), 0 8px 24px -12px rgb(18 21 27 / 0.14);
+  --ck-elev-2: 0 1px 3px rgb(18 21 27 / 0.08), 0 16px 32px -16px rgb(18 21 27 / 0.20);
   --ck-elev-3: 0 12px 32px -8px rgb(18 21 27 / 0.18), 0 2px 6px -2px rgb(18 21 27 / 0.08);
   --ck-shadow-1: var(--ck-elev-1);
   --ck-shadow-2: var(--ck-elev-2);
@@ -359,7 +364,7 @@
    porte plus aucune valeur de token.
    ============================================================ */
 :root {
-  --ck-bg: #F7F8FA;
+  --ck-bg: #FFFFFF; /* blanc pur (direction « Sidebar ardoise ») */
   --ck-surface: #FFFFFF;
   --ck-raised: #FFFFFF;
   --ck-sunken: var(--ck-n-100);
@@ -374,7 +379,7 @@
   --ck-text: var(--ck-n-700);       /* 10,12:1 sur blanc */
   --ck-muted: var(--ck-n-600);      /* 7,30:1 sur blanc */
   --ck-subtle: var(--ck-n-500);     /* 5,15:1 sur blanc */
-  --ck-disabled: #6E6E6E;           /* 4,80:1 sur canevas #F7F8FA (phase 6, critique P2-9) */
+  --ck-disabled: #6E6E6E;           /* ≈5,1:1 sur blanc #FFFFFF (phase 6, critique P2-9) */
   --ck-inverse: #FFFFFF;
   --ck-on-ink: #FFFFFF;             /* texte sur encre — jamais text-white */
 
@@ -438,6 +443,33 @@
   --ck-teal-line: color-mix(in srgb, var(--ck-teal) 25%, transparent);
   --ck-teal-solid: var(--ck-teal-600);
   --ck-on-teal: #FFFFFF;
+
+  /* Navigation ardoise (direction « Sidebar ardoise ») — la sidebar
+     est sombre dans les DEUX thèmes : mêmes valeurs clair/sombre
+     (seul l'actif suit la marque du thème : #8E1B2B clair, #A9374B
+     sombre). Fond #262B35 (n-800) ; textes vérifiés AA sur ce fond
+     (sonde ardoise, styles calculés). */
+  --ck-nav-bg: var(--ck-n-800);
+  --ck-nav-line: rgb(255 255 255 / 0.10);
+  --ck-nav-ink: #FFFFFF;
+  --ck-nav-text: #E7EAEF;
+  --ck-nav-muted: #AEB4BE;
+  --ck-nav-subtle: #9AA3B2;
+  --ck-nav-hover: rgb(255 255 255 / 0.06);
+  --ck-nav-active: var(--ck-brand);
+  --ck-nav-focus: #FFFFFF;
+  --ck-nav-badge: rgb(255 255 255 / 0.12);
+
+  /* Icônes de navigation — une couleur par rubrique : alias des
+     rampes *-300-dark, vives sur #262B35, jamais de teinte inventée. */
+  --ck-nav-icon-blue: var(--ck-info-300-dark);
+  --ck-nav-icon-teal: var(--ck-teal-300-dark);
+  --ck-nav-icon-green: var(--ck-success-300-dark);
+  --ck-nav-icon-amber: var(--ck-warning-300-dark);
+  --ck-nav-icon-orange: var(--ck-orange-300-dark);
+  --ck-nav-icon-red: var(--ck-danger-300-dark);
+  --ck-nav-icon-violet: var(--ck-reserved-300-dark);
+  --ck-nav-icon-slate: var(--ck-slate-300-dark);
 
   --ck-focus: var(--ck-n-900);   /* anneau 2 px + offset 2 px */
   --ck-selection-bg: var(--ck-brand-200);
@@ -546,6 +578,29 @@
   --ck-teal-solid: var(--ck-teal-600);
   --ck-on-teal: #FFFFFF;
 
+  /* Navigation ardoise — mêmes valeurs qu'en clair (la sidebar est
+     sombre dans les deux thèmes) ; seul l'actif suit la marque du
+     thème (#A9374B en sombre). */
+  --ck-nav-bg: var(--ck-n-800);
+  --ck-nav-line: rgb(255 255 255 / 0.10);
+  --ck-nav-ink: #FFFFFF;
+  --ck-nav-text: #E7EAEF;
+  --ck-nav-muted: #AEB4BE;
+  --ck-nav-subtle: #9AA3B2;
+  --ck-nav-hover: rgb(255 255 255 / 0.06);
+  --ck-nav-active: var(--ck-brand);
+  --ck-nav-focus: #FFFFFF;
+  --ck-nav-badge: rgb(255 255 255 / 0.12);
+
+  --ck-nav-icon-blue: var(--ck-info-300-dark);
+  --ck-nav-icon-teal: var(--ck-teal-300-dark);
+  --ck-nav-icon-green: var(--ck-success-300-dark);
+  --ck-nav-icon-amber: var(--ck-warning-300-dark);
+  --ck-nav-icon-orange: var(--ck-orange-300-dark);
+  --ck-nav-icon-red: var(--ck-danger-300-dark);
+  --ck-nav-icon-violet: var(--ck-reserved-300-dark);
+  --ck-nav-icon-slate: var(--ck-slate-300-dark);
+
   --ck-focus: #ECB2BA;             /* 3,49:1 sur CTA brand sombre #A9374B (phase 6, critique P2-7) */
   --ck-selection-bg: #4A1B25;
   --ck-selection-text: #EEF1F5;
@@ -653,6 +708,26 @@
   --color-ck-teal-line: var(--ck-teal-line);
   --color-ck-teal-solid: var(--ck-teal-solid);
   --color-ck-on-teal: var(--ck-on-teal);
+
+  /* Navigation ardoise (direction « Sidebar ardoise »). */
+  --color-ck-nav-bg: var(--ck-nav-bg);
+  --color-ck-nav-line: var(--ck-nav-line);
+  --color-ck-nav-ink: var(--ck-nav-ink);
+  --color-ck-nav-text: var(--ck-nav-text);
+  --color-ck-nav-muted: var(--ck-nav-muted);
+  --color-ck-nav-subtle: var(--ck-nav-subtle);
+  --color-ck-nav-hover: var(--ck-nav-hover);
+  --color-ck-nav-active: var(--ck-nav-active);
+  --color-ck-nav-focus: var(--ck-nav-focus);
+  --color-ck-nav-badge: var(--ck-nav-badge);
+  --color-ck-nav-icon-blue: var(--ck-nav-icon-blue);
+  --color-ck-nav-icon-teal: var(--ck-nav-icon-teal);
+  --color-ck-nav-icon-green: var(--ck-nav-icon-green);
+  --color-ck-nav-icon-amber: var(--ck-nav-icon-amber);
+  --color-ck-nav-icon-orange: var(--ck-nav-icon-orange);
+  --color-ck-nav-icon-red: var(--ck-nav-icon-red);
+  --color-ck-nav-icon-violet: var(--ck-nav-icon-violet);
+  --color-ck-nav-icon-slate: var(--ck-nav-icon-slate);
 
   /* Alias canoniques (phase 4, étape 1 — voie (a)) : la table de
      migration phase 2 § 9.4 écrivait `bg-{famille}-solid` +
@@ -835,6 +910,13 @@
 .ck-btn-brand:focus-visible {
   outline-color: var(--ck-focus);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--ck-focus) 22%, transparent);
+}
+/* Sidebar ardoise : l'anneau focus encre (#12151B) est invisible sur
+   fond sombre — la coque porte la classe `.ck-nav` (ck-shell.tsx).
+   Même spécificité que la règle `.ck` ci-dessus, placée après elle :
+   c'est elle qui l'emporte dans la sidebar. */
+.ck-nav :is(a, button, [tabindex], input, select, summary):focus-visible {
+  outline-color: var(--ck-nav-focus);
 }
 
 .ck-btn-brand {
