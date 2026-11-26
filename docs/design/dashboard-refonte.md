@@ -1,3 +1,16 @@
+> **⚠️ Document historique — ne décrit plus l'état du code.**
+>
+> La direction visuelle en vigueur est **« Premium Clarity »** : voir `DESIGN-SYSTEM.md`, `docs/refonte/01…05*.md` et `src/app/tokens.css`.
+> Ce qui suit (style verre, flou, bleu `#2563EB`) a été **remplacé** :
+>
+> - Le tableau de bord utilise des **surfaces solides** : aucun verre, aucun `backdrop-filter` (voir le commentaire « Tableau de bord — surfaces SOLIDES » dans `src/app/globals.css`).
+> - La couleur de marque est le grenat `#8E1B2B` (danger : `#B42318`, information : `#175CD3`), et non plus le bleu `#2563EB`.
+> - Les compteurs de tests ci-dessous datent de l'époque de la refonte « verre » et ne sont plus à jour.
+>
+> Le texte d'origine est conservé tel quel pour mémoire.
+
+---
+
 # Refonte du tableau de bord — « verre » (opérationnel d'abord)
 
 ## Source et décisions
