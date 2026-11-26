@@ -20,6 +20,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/shared/badges";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   AGING_TIER_BAR,
   AGING_TIER_TEXT,
@@ -59,12 +60,20 @@ import {
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
 /* ==================================================================
-   1. KPI CARD
+   1. KPI CELL — une cellule de la bande unique « Le Pouls »
    ------------------------------------------------------------------
-   Structure constante : tuile d'icône teintée du rôle · étiquette
-   11 px · valeur 28 px tabulaire · delta en pastille + période de
-   référence · sparkline 12 points. La carte ne porte AUCUNE
-   bordure colorée : seuls la tuile et le delta sont teintés.
+   Étape 1 (dashboard pro) : les 5 cartes séparées deviennent UNE
+   bande bordée (`ck-card` portée par la grille parente), 5 cellules
+   séparées par des filets 1 px `--ck-line`. Structure constante par
+   cellule : tuile 28 px + libellé micro (2 lignes max) + sparkline
+   20 px à droite (≥ sm) · valeur 30 px tabulaire · delta + période
+   + pied sur UNE seule ligne (rognée, texte complet en `title`).
+   Hauteur mesurée : 121 px bureau (12 + 28 + 8 + 33 + 4 + 24 +
+   12 ; la rangée delta fait 24 px — pastille 23 px + alignement
+   baseline — et non 22 px comme estimé avant mesure).
+   La cellule ne porte AUCUNE bordure colorée : seuls la tuile et
+   le delta sont teintés. Pas d'effet de survol : la cellule n'est
+   pas interactive, la bande est une seule carte.
    ================================================================== */
 /** Rôle visuel de chaque KPI : icône + ton de la tuile. Mapping
     d'affichage par identifiant (les données ne portent pas le rôle). */
@@ -75,39 +84,60 @@ const KPI_TILE: Record<KpiData["id"], { icon: AppIconName; tone: Tone }> = {
   unpaid: { icon: "invoice", tone: "danger" },
   active: { icon: "calendar", tone: "info" },
 };
+/** Filets de la bande, par position (0–4, ordre API inchangé).
+    Verticaux dès `md:` ; horizontaux seulement sur la 2e rangée du
+    palier 3 colonnes (`md:`) — à `xl:` (5 colonnes, une rangée) ils
+    disparaissent. `border-s` est logique (RTL OK). `divide-x` ne
+    convient pas : en grille à retour à la ligne il mettrait un
+    filet au début de chaque rangée. En dessous de `md:` (2 col.),
+    aucun filet : la bande reste une grille espacée. */
+const KPI_DIVIDER: Record<number, string> = {
+  0: "",
+  1: "md:border-s md:border-ck-line",
+  2: "md:border-s md:border-ck-line",
+  3: "md:border-t md:border-ck-line xl:border-s xl:border-t-0",
+  4: "md:border-s md:border-t md:border-ck-line xl:border-t-0",
+};
 export function KpiCard({
   kpi,
   lang,
   loading,
+  index = 0,
 }: {
   kpi: KpiData;
   lang: Locale;
   loading?: boolean;
+  /** Position 0–4 dans la bande (filets). */
+  index?: number;
 }) {
   if (loading) {
-    // Squelette calé sur la carte chargée (phase 5 étape 3) : mêmes
-    // classes de conteneur, mêmes hauteurs de lignes — la carte chargée
-    // mesure 154 px (bureau) / ~153 px (mobile) avec des données de
-    // production (pas de sparkline : `spark: null` côté API ; delta +
-    // pied toujours présents). Avant : 108 px, soit ~46 px de saut.
-    // Ligne 1 : tuile 28 px ; valeur 28 mobile / 33 bureau (`.ck-kpi`) ;
-    // rangée delta : deux pastilles qui se replient sur mobile comme le
-    // contenu réel (24 px bureau, 40 px mobile) ; pied 17 px.
-    // Résidu connu : /cockpit (données démo, sparkline 20 px) charge à
-    // 176 px — la démo seule dépasse le squelette de 22 px.
+    // Squelette calé sur la cellule chargée (étape 1) : mêmes classes
+    // de conteneur, mêmes hauteurs de lignes — 121 px bureau (valeur
+    // 33 px, pastille delta 24 px), 115 px mobile (valeur 28 px,
+    // pastille seule 23 px). La pastille du squelette est `h-6`
+    // (24 px) dès `sm:` et 23 px en dessous : la vraie rangée delta
+    // mesure 24,3 px au bureau (pastille 23 px + alignement baseline
+    // avec le texte) mais 23 px sur mobile (pastille seule) — un
+    // `h-[22px]` donnait 119 px et un saut de 2 px au chargement.
+    // La sparkline du squelette est masquée sous `sm:`, comme la
+    // vraie. L'ancien écart démo (176 px chargée vs squelette) a
+    // disparu avec la carte : squelette et bande ont la même hauteur.
     return (
-      <div className="ck-card flex flex-col justify-between gap-2 p-3 sm:min-h-26 sm:gap-3 sm:p-4">
-        <div className="flex items-center gap-2">
+      <div className={cn("flex min-w-0 flex-col gap-2 bg-ck-surface p-3", KPI_DIVIDER[index] ?? "")}>
+        <div className="flex min-w-0 items-center gap-2">
           <Skeleton className="size-7 shrink-0 rounded-ck-sm" />
-          <Skeleton className="h-2.5 w-24" />
+          <Skeleton className="h-2.5 min-w-0 flex-1" />
+          <Skeleton className="hidden h-5 w-16 shrink-0 sm:block" />
         </div>
         <div className="min-w-0">
           <Skeleton className="h-7 w-32 sm:h-[33px]" />
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
-            <Skeleton className="h-6 w-14" />
-            <Skeleton className="h-4 w-28" />
+          <div className="mt-1 flex items-baseline gap-x-1.5">
+            <Skeleton className="h-[23px] w-14 shrink-0 rounded-ck-sm sm:h-6" />
+            {/* Sous `sm:`, la cellule chargée ne montre que la pastille
+                (comparaison + pied masqués) : la barre suit, sinon le
+                squelette serait plus large que le contenu réel. */}
+            <Skeleton className="h-4 min-w-0 flex-1 max-sm:hidden" />
           </div>
-          <Skeleton className="mt-0.5 h-[17px] w-36" />
         </div>
       </div>
     );
@@ -116,51 +146,36 @@ export function KpiCard({
   const value = formatKpiValue(kpi);
   const isMoney = kpi.format === "mad";
   const compact = isMoney ? compactMAD(kpi.value) : null;
+  const hasDelta = typeof kpi.delta === "number";
+  const compare = kpi.compareLabel ? tr(kpi.compareLabel, lang) : null;
+  const foot = kpi.foot ? tr(kpi.foot, lang) : null;
+  const contextTitle = [compare, foot].filter(Boolean).join(" · ");
 
   return (
-    <div
-      className={cn(
-        // Mobile : une ligne compacte par KPI — libellé à gauche, valeur à
-        // droite, contexte dessous. Cinq cartes empilées en 2 colonnes
-        // tronquaient chaque chiffre : illisible, donc inutile.
-        "ck-card group relative flex flex-col justify-between gap-2 p-3",
-        "sm:min-h-26 sm:gap-3 sm:p-4",
-        "transition-[border-color,box-shadow] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:shadow-ck-2",
-      )}
-    >
-      {/* Desktop : libellé + sparkline sur une ligne, deux lignes réservées
-          pour que les cinq valeurs s'alignent. Mobile : libellé et
-          sparkline côte à côte, valeur en dessous. */}
-      <div className="flex items-start justify-between gap-2 sm:min-h-7 sm:block">
-        <div className="flex items-center gap-2">
-          <span
-            className={cn(
-              "flex size-7 shrink-0 items-center justify-center rounded-ck-sm",
-              toneSoft(KPI_TILE[kpi.id].tone),
-            )}
-            aria-hidden="true"
-          >
-            <AppIcon name={KPI_TILE[kpi.id].icon} size="sm" />
-          </span>
-          <p className="ck-micro">{tr(kpi.label, lang)}</p>
-        </div>
-        {kpi.spark && kpi.spark.length > 1 ? (
-          <Sparkline
-            points={kpi.spark}
-            tone={kpi.tone === "danger" ? "danger" : kpi.tone === "success" ? "success" : "neutral"}
-            width={64}
-            height={18}
-            className="mt-0.5 shrink-0 opacity-70 transition-opacity group-hover:opacity-100 sm:hidden"
-          />
-        ) : null}
-        {/* Desktop : la sparkline partage la ligne du libellé. */}
+    <div className={cn("flex min-w-0 flex-col gap-2 bg-ck-surface p-3", KPI_DIVIDER[index] ?? "")}>
+      {/* Ligne 1 : tuile + libellé, sparkline à droite (≥ sm). Le
+          libellé peut tenir sur 2 lignes sans grandir la rangée
+          (2 × 14 px = tuile 28 px). */}
+      <div className="flex min-w-0 items-center gap-2">
+        <span
+          className={cn(
+            "flex size-7 shrink-0 items-center justify-center rounded-ck-sm",
+            toneSoft(KPI_TILE[kpi.id].tone),
+          )}
+          aria-hidden="true"
+        >
+          <AppIcon name={KPI_TILE[kpi.id].icon} size="sm" />
+        </span>
+        <p className="ck-micro min-w-0 flex-1 line-clamp-2" title={tr(kpi.label, lang)}>
+          {tr(kpi.label, lang)}
+        </p>
         {kpi.spark && kpi.spark.length > 1 ? (
           <Sparkline
             points={kpi.spark}
             tone={kpi.tone === "danger" ? "danger" : kpi.tone === "success" ? "success" : "neutral"}
             width={64}
             height={20}
-            className="mt-0.5 hidden shrink-0 opacity-70 transition-opacity group-hover:opacity-100 sm:block"
+            className="hidden shrink-0 sm:block"
           />
         ) : null}
       </div>
@@ -186,26 +201,53 @@ export function KpiCard({
             value
           )}
         </p>
-        {/* Ligne delta / pied : ne se rend que si elle porte quelque chose
-            (même règle que le KpiCard générique, phase 4 étape 13). */}
-        {typeof kpi.delta === "number" || kpi.foot ? (
-          <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-0">
-            {typeof kpi.delta === "number" ? (
+        {/* Ligne delta / contexte : une seule ligne, rognée — le texte
+            complet reste accessible en `title`. Sous `sm:`, seuls la
+            pastille delta (ou le pied quand il n'y a pas de delta)
+            sont visibles : à 2 colonnes, comparaison + pied rognés
+            ensemble ne laissaient que des fragments illisibles
+            (« v · T. »). Sans delta ni contexte, la ligne n'est pas
+            rendue : la grille étire la cellule et les valeurs restent
+            alignées (contenu calé en haut). */}
+        {hasDelta || compare || foot ? (
+          <div
+            className="mt-1 flex min-w-0 items-baseline gap-x-1.5 overflow-hidden whitespace-nowrap"
+            title={contextTitle || undefined}
+          >
+            {hasDelta ? (
               <>
-                <Delta value={kpi.delta} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} />
-                {kpi.compareLabel ? (
-                  <span className="text-ck-meta text-ck-subtle">{tr(kpi.compareLabel, lang)}</span>
+                {/* Étape 7 — `dir="ltr"` sur la pastille : c'est un nombre
+                    (« +8 % », « −3 pt »). Sans isolation, l'algorithme
+                    bidi la réordonne en arabe (« % 8+ », « pt 3− »,
+                    flèche du mauvais côté). Même convention que les
+                    valeurs, montants et plaques du dashboard. */}
+                <span dir="ltr" className="inline-flex shrink-0">
+                  <Delta value={kpi.delta ?? null} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} />
+                </span>
+                {compare ? (
+                  <span className="min-w-0 truncate text-ck-meta text-ck-subtle max-sm:hidden">{compare}</span>
                 ) : null}
               </>
-            ) : kpi.foot ? (
-              <span className="text-ck-meta text-ck-subtle">{tr(kpi.foot, lang)}</span>
+            ) : null}
+            {foot ? (
+              <>
+                {hasDelta && compare ? (
+                  <span aria-hidden="true" className="shrink-0 text-ck-meta text-ck-subtle max-sm:hidden">
+                    ·
+                  </span>
+                ) : null}
+                {/* `cn()` est interdit ici : tailwind-merge voit deux
+                    classes `text-*` (`text-ck-meta` = taille 12 px,
+                    `text-ck-subtle` = couleur) et supprime la première
+                    — le pied passait à 14 px et la rangée à 25,5 px. */}
+                <span
+                  className={`min-w-0 truncate text-ck-meta text-ck-subtle${hasDelta ? " max-sm:hidden" : ""}`}
+                >
+                  {foot}
+                </span>
+              </>
             ) : null}
           </div>
-        ) : null}
-        {typeof kpi.delta === "number" && kpi.foot ? (
-          // Deux lignes lisibles valent mieux qu'une ligne rognée : le
-          // contexte ne disparaît jamais derrière une ellipse.
-          <p className="mt-0.5 text-ck-meta text-ck-subtle/90">{tr(kpi.foot, lang)}</p>
         ) : null}
       </div>
     </div>
@@ -255,14 +297,14 @@ export function ActionItem({
   return (
     <li
       className={cn(
-        "group relative flex items-center gap-3 py-2.5 ps-4 pe-3 transition-colors hover:bg-ck-hover",
+        "group relative flex items-center gap-3 py-2 ps-4 pe-3 transition-colors hover:bg-ck-hover",
         !last && "border-b border-ck-line/70",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
-          "absolute inset-y-2.5 start-0 w-[3px] rounded-full",
+          "absolute inset-y-2 start-0 w-[3px] rounded-full",
           tone === "danger" ? "bg-ck-danger" : tone === "warning" ? "bg-ck-warning" : "bg-transparent",
         )}
       />
@@ -287,7 +329,10 @@ export function ActionItem({
           disabled={!onOpen}
         >
           <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <span className="truncate text-ck-sm font-medium text-ck-ink">
+            {/* Étape 7 — `title` : le titre est rogné dès 1280 (et sur
+                mobile) ; le texte complet reste lisible au survol,
+                comme le libellé KPI et le libellé Gantt. */}
+            <span className="truncate text-ck-sm font-medium text-ck-ink" title={localized(item.title, lang)}>
               {localized(item.title, lang)}
             </span>
             {item.ageDays ? (
@@ -302,18 +347,21 @@ export function ActionItem({
               </span>
             ) : null}
           </span>
+          {/* Étape 7 — `title` : le détail est rogné dès 1280 (et sur
+              mobile) ; le texte complet reste lisible au survol. */}
           <span
             className={cn(
-              "mt-0.5 block truncate text-ck-meta leading-[18px] text-ck-subtle",
+              "mt-0 block truncate text-ck-meta leading-[18px] text-ck-subtle",
               isDocSoon && "text-ck-warning",
             )}
+            title={localized(item.detail, lang)}
           >
             {localized(item.detail, lang)}
           </span>
         </button>
       </div>
 
-      <div className="mt-0.5 flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-2">
         {item.amount && item.amount > 0 ? (
           <span className="hidden sm:block" dir="ltr">
             <Amount value={formatMAD(item.amount)} size="sm" className="font-medium" />
@@ -352,7 +400,7 @@ export function DataRow({
   return (
     <li
       className={cn(
-        "group relative grid items-center gap-x-3 gap-y-1 border-b border-ck-line/70 px-3 py-2.5 last:border-b-0",
+        "group relative grid items-center gap-x-3 gap-y-1 border-b border-ck-line/70 px-3 py-2 last:border-b-0",
         "grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[56px_minmax(0,1.35fr)_minmax(0,1fr)_auto_auto]",
         "transition-colors hover:bg-ck-hover",
       )}
@@ -380,10 +428,13 @@ export function DataRow({
       {/* Véhicule + plaque */}
       <div className="flex min-w-0 items-center gap-2">
         <span className="min-w-0">
-          <span className="block truncate text-ck-sm font-medium text-ck-ink">{row.vehicle}</span>
+          {/* Étape 7 — `title` sur le véhicule (rogné dès 1920 : la
+              colonne ne fait que 168 px) et sur le client mobile
+              (seule occurrence du nom sous `sm:`, rognée à 360). */}
+          <span className="block truncate text-ck-sm font-medium text-ck-ink" title={row.vehicle}>{row.vehicle}</span>
           <span className="mt-0.5 flex items-center gap-1.5">
             <PlateBadge plate={row.plate} compact />
-            <span className="truncate text-ck-sm text-ck-subtle sm:hidden">{display}</span>
+            <span className="truncate text-ck-sm text-ck-subtle sm:hidden" title={display}>{display}</span>
           </span>
         </span>
       </div>
@@ -436,15 +487,27 @@ export function DataRow({
           elle ne tenait qu'à l'ordre ; la forme directe est robuste.) */}
       <div className="col-span-3 flex items-center justify-end gap-1 sm:col-span-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
         {onCall ? (
-          <button
-            type="button"
-            onClick={() => onCall(row)}
-            aria-label={`Appeler ${display}`}
-            title={lang === "fr" ? "Appeler" : "اتصال"}
-            className="flex size-10 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-surface hover:text-ck-ink max-sm:size-11"
-          >
-            <AppIcon name="phone" size="sm" />
-          </button>
+          /* Étape 4 — Tooltip Radix sur le bouton icône « Appeler » :
+             `asChild` obligatoire (le Trigger rend un <button> par
+             défaut — sans lui, bouton dans bouton). Le `title` natif
+             est retiré : même libellé, pas de double infobulle.
+             Le primitif `Tooltip` monte son propre `TooltipProvider`
+             (tooltip.tsx) : aucun Provider global, coque non touchée.
+             Radix ouvre le tooltip au survol ET au focus clavier.
+             `hover:bg-ck-hover` + anneau focus du primitif `Button`. */
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={() => onCall(row)}
+                aria-label={`Appeler ${display}`}
+                className="flex size-10 items-center justify-center rounded-ck-sm text-ck-subtle outline-none hover:bg-ck-hover hover:text-ck-ink focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card max-sm:size-11"
+              >
+                <AppIcon name="phone" size="sm" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent>{lang === "fr" ? "Appeler" : "اتصال"}</TooltipContent>
+          </Tooltip>
         ) : null}
         <Button variant="outline" size="sm" onClick={() => onAction?.(row)}>
           {row.kind === "return"
@@ -646,7 +709,7 @@ export function PlanningGantt({
 
   return (
     <section className="ck-card flex flex-col" aria-labelledby="ck-planning-title">
-      <div className="flex flex-wrap items-end justify-between gap-2 border-b border-ck-line px-4 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-ck-line px-4 py-3">
         <div className="min-w-0">
           <h2 id="ck-planning-title" className="ck-h2">
             {lang === "fr" ? "Planning de la flotte · 7 jours" : "تخطيط الأسطول · 7 أيام"}
@@ -657,7 +720,35 @@ export function PlanningGantt({
               : "الكراءات والحجوزات والورشة · الشريط دائمًا من اليسار إلى اليمين"}
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        {/* Légende en en-tête (motif chart-card dashboard-1, direction § 2.5) :
+            pastilles + libellés en ligne, à droite du titre, avec le lien
+            d'ouverture. La ligne de légende sous le ruban est supprimée. */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          {(["rented", "reserved", "maintenance"] as const).map((state) => (
+            <span key={state} className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
+              <span
+                className={cn("size-2.5 shrink-0 rounded-ck-xs border", STATE_CLASS[state])}
+                aria-hidden="true"
+              />
+              {STATE_LABEL[state][lang]}
+            </span>
+          ))}
+          <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
+            <span
+              className="size-2.5 shrink-0 rounded-ck-xs border border-dashed border-ck-danger bg-ck-danger-soft"
+              aria-hidden="true"
+            />
+            {lang === "fr" ? "Retour dépassé" : "إرجاع متجاوز"}
+          </span>
+          <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-subtle">
+            <span className="size-2.5 shrink-0 rounded-ck-xs bg-ck-sunken" aria-hidden="true" />
+            {lang === "fr" ? "Week-end" : "نهاية الأسبوع"}
+          </span>
+          {full && rows.length > visible.length ? (
+            <span className="text-ck-sm text-ck-subtle">
+              · {rows.length - visible.length} {lang === "fr" ? "autres véhicules" : "مركبات أخرى"}
+            </span>
+          ) : null}
           {onOpen ? (
             <LinkAction onClick={onOpen}>{lang === "fr" ? "Ouvrir le calendrier" : "فتح التقويم"}</LinkAction>
           ) : null}
@@ -715,7 +806,7 @@ export function PlanningGantt({
                   <PlateBadge plate={row.plate} compact className="shrink-0" />
                 </div>
                 <div
-                  className="relative grid h-9 items-center"
+                  className="relative grid h-8 items-center"
                   style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}
                 >
                   {/* Colonnes de fond : week-end + aujourd'hui */}
@@ -761,27 +852,6 @@ export function PlanningGantt({
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ck-line px-4 py-2">
-        {(["rented", "reserved", "maintenance"] as const).map((state) => (
-          <span key={state} className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
-            <span className={cn("size-2.5 rounded-ck-xs border", STATE_CLASS[state])} aria-hidden="true" />
-            {STATE_LABEL[state][lang]}
-          </span>
-        ))}
-        <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
-          <span className="size-2.5 rounded-ck-xs border border-dashed border-ck-danger bg-ck-danger-soft" aria-hidden="true" />
-          {lang === "fr" ? "Retour dépassé" : "إرجاع متجاوز"}
-        </span>
-        <span className="ms-auto inline-flex items-center gap-1.5 text-ck-sm text-ck-subtle">
-          <span className="size-2.5 rounded-ck-xs bg-ck-sunken" aria-hidden="true" />
-          {lang === "fr" ? "Week-end" : "نهاية الأسبوع"}
-        </span>
-        {full && rows.length > visible.length ? (
-          <span className="text-ck-sm text-ck-subtle">
-            · {rows.length - visible.length} {lang === "fr" ? "autres véhicules" : "مركبات أخرى"}
-          </span>
-        ) : null}
-      </div>
     </section>
   );
 }
@@ -814,12 +884,27 @@ export function ScreenHeader({
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
-        <div className="flex items-center gap-2">
-          <span className="size-1.5 rounded-full bg-ck-subtle" aria-hidden="true" />
-          <p className="text-ck-sm font-medium text-ck-subtle">{date}</p>
+        {/* Étape 2 — une seule ligne méta desktop : date + statut
+            (« … · Casablanca — 2 dossiers critiques »). Le segment
+            statut garde sa couleur de ton. Mobile inchangé : la méta
+            reste en colonne (date puis statut). Concaténation de
+            chaîne, pas `cn()` : tailwind-merge supprimerait
+            `text-ck-sm` face au `text-*` de `toneText()` (piège
+            documenté étape 1) — au passage le statut retrouve sa
+            taille 13 px voulue au lieu d'hériter 14 px. */}
+        <div className="flex min-w-0 flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="size-1.5 shrink-0 rounded-full bg-ck-subtle" aria-hidden="true" />
+            <p className="truncate text-ck-sm font-medium text-ck-subtle">{date}</p>
+          </div>
+          <span aria-hidden="true" className="hidden text-ck-sm text-ck-subtle lg:inline">
+            —
+          </span>
+          <p className={"min-w-0 truncate text-ck-sm font-medium " + toneText(statusTone)}>
+            {status}
+          </p>
         </div>
-        <h1 className="ck-h1 mt-1.5 truncate">{greeting}</h1>
-        <p className={cn("mt-1 truncate text-ck-sm font-medium", toneText(statusTone))}>{status}</p>
+        <h1 className="ck-h1 mt-1.5 truncate lg:mt-1">{greeting}</h1>
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
