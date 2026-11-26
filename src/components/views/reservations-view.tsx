@@ -1121,14 +1121,14 @@ export function ReservationsView({
           <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher un client, véhicule, référence…" placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-surface-canvas ps-9 shadow-none placeholder:text-ck-muted focus-visible:ring-1 focus-visible:ring-ck-line-strong" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="h-10 w-40 shrink-0 border-line/60 bg-surface-card text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrer par statut" className="h-10 w-40 shrink-0 border-line/60 bg-surface-card text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous les statuts</SelectItem>
             {Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-          <SelectTrigger className="h-10 w-48 shrink-0 border-line/60 bg-surface-card text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="mr-1 size-3.5 text-ck-muted" /><span className="text-ck-muted">Trier :</span><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Trier par" className="h-10 w-48 shrink-0 border-line/60 bg-surface-card text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="mr-1 size-3.5 text-ck-muted" /><span className="text-ck-muted">Trier :</span><SelectValue /></SelectTrigger>
           <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
         </Select>
       </div>
@@ -1221,14 +1221,14 @@ export function ReservationsView({
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-ink">Statut</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="h-11 w-full border-line/60 bg-surface-card"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+                <SelectTrigger aria-label="Statut" className="h-11 w-full border-line/60 bg-surface-card"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
                 <SelectContent><SelectItem value="all">Tous les statuts</SelectItem>{Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
               <Label className="text-xs font-semibold text-ink">Trier par</Label>
               <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-                <SelectTrigger className="h-11 w-full border-line/60 bg-surface-card"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Trier par" className="h-11 w-full border-line/60 bg-surface-card"><SelectValue /></SelectTrigger>
                 <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
@@ -2109,7 +2109,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="paymentMethod">Méthode</Label>
               <Select name="paymentMethod" defaultValue={reservation?.paymentMethod || ""}>
-                <SelectTrigger><SelectValue placeholder="—" /></SelectTrigger>
+                <SelectTrigger id="paymentMethod"><SelectValue placeholder="—" /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(PAYMENT_METHOD).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v}</SelectItem>

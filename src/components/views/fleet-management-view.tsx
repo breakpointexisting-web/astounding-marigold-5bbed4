@@ -514,14 +514,14 @@ export function FleetManagementView({
           <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="h-10 rounded-xl border border-line/60 bg-surface-card ps-10 text-sm shadow-none placeholder:text-ck-muted focus-visible:ring-brand/20" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="h-10 w-39 shrink-0 rounded-xl border border-line/60 bg-surface-card text-xs shadow-none"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrer par statut" className="h-10 w-39 shrink-0 rounded-xl border border-line/60 bg-surface-card text-xs shadow-none"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous les statuts</SelectItem>
             {Object.entries(VEHICLE_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger className="h-10 w-40 shrink-0 rounded-xl border border-line/60 bg-surface-card text-xs shadow-none"><SelectValue placeholder="Toutes catégories" /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrer par catégorie" className="h-10 w-40 shrink-0 rounded-xl border border-line/60 bg-surface-card text-xs shadow-none"><SelectValue placeholder="Toutes catégories" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Toutes catégories</SelectItem>
             {categories.map((category) => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}
@@ -810,7 +810,7 @@ function FilterSelect({
     <div className="space-y-2">
       <Label className="text-xs font-semibold text-ink">{label}</Label>
       <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger className="h-11 w-full rounded-xl border-line/60 bg-surface-card"><SelectValue placeholder={placeholder} /></SelectTrigger>
+        <SelectTrigger aria-label={label} className="h-11 w-full rounded-xl border-line/60 bg-surface-card"><SelectValue placeholder={placeholder} /></SelectTrigger>
         <SelectContent>{children}</SelectContent>
       </Select>
     </div>

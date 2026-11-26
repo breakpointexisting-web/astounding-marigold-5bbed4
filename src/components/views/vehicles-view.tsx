@@ -289,6 +289,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
             placeholder="Rechercher un véhicule..."
+            aria-label="Rechercher un véhicule"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="ps-9"
@@ -296,7 +297,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
         <div className="flex min-w-0 gap-2 overflow-x-auto whitespace-nowrap scrollbar-hide md:contents">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+            <SelectTrigger aria-label="Filtrer par statut" className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent>
@@ -307,7 +308,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             </SelectContent>
           </Select>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+            <SelectTrigger aria-label="Filtrer par catégorie" className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
               <SelectValue placeholder="Catégorie" />
             </SelectTrigger>
             <SelectContent>

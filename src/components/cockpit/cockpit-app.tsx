@@ -366,7 +366,7 @@ export function CockpitApp({
           }
         />
 
-        <main className="ck-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:px-5 lg:px-6 lg:py-6 lg:pb-8">
+        <main id="contenu-principal" tabIndex={-1} className="ck-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 pb-[calc(5rem+env(safe-area-inset-bottom,0px))] sm:px-5 lg:px-6 lg:py-6 lg:pb-8">
           <div className="mx-auto w-full max-w-[1320px]">
             {/* Phase 4, étape 13 — migration de coque : hors tableau de bord,
                 la coque rend la vue de l'app (children) ; le tableau de bord

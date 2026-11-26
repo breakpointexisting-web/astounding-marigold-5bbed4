@@ -160,6 +160,7 @@ export function BlacklistView() {
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
+            aria-label="Rechercher dans la liste noire (nom, CIN, téléphone)..."
             placeholder="Rechercher dans la liste noire (nom, CIN, téléphone)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -212,7 +213,7 @@ export function BlacklistView() {
               <div className="space-y-1.5">
                 <Label htmlFor="client">Client à bloquer *</Label>
                 <Select value={addClientId} onValueChange={setAddClientId}>
-                  <SelectTrigger><SelectValue placeholder="Sélectionner un client..." /></SelectTrigger>
+                  <SelectTrigger id="client"><SelectValue placeholder="Sélectionner un client..." /></SelectTrigger>
                   <SelectContent>
                     {allClients.map((c) => (
                       <SelectItem key={c.id} value={c.id}>

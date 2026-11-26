@@ -214,6 +214,7 @@ export function InspectionFormDialog({
                     </div>
                     {status !== "good" && (
                       <Input
+                        aria-label={`Observation sur ${item.label.toLowerCase()}`}
                         placeholder={`Observation sur ${item.label.toLowerCase()}...`}
                         value={checklistNotes[item.key] || ""}
                         onChange={(e) => setChecklistNotes({ ...checklistNotes, [item.key]: e.target.value })}
@@ -275,12 +276,14 @@ export function InspectionFormDialog({
               <p className="text-xs font-medium text-muted-foreground">Ajouter un dommage</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <Input
+                  aria-label="Description (ex: rayure portière)"
                   placeholder="Description (ex: rayure portière)"
                   value={newDamage.description}
                   onChange={(e) => setNewDamage({ ...newDamage, description: e.target.value })}
                   className="text-xs h-8"
                 />
                 <select
+                  aria-label="Emplacement du dommage"
                   className="h-8 rounded-md bg-surface-field px-2 text-xs"
                   value={newDamage.location}
                   onChange={(e) => setNewDamage({ ...newDamage, location: e.target.value })}
@@ -288,6 +291,7 @@ export function InspectionFormDialog({
                   {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
                 <select
+                  aria-label="Gravité du dommage"
                   className="h-8 rounded-md bg-surface-field px-2 text-xs"
                   value={newDamage.severity}
                   onChange={(e) => setNewDamage({ ...newDamage, severity: e.target.value })}

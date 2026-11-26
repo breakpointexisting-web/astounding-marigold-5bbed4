@@ -649,8 +649,9 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
               {lines.map((l, idx) => (
                 <div key={idx} className="grid grid-cols-2 gap-2 rounded-lg p-2.5 sm:grid-cols-12 sm:items-end sm:p-0 bg-surface-card">
                   <div className="col-span-2 space-y-1 sm:col-span-5">
-                    <Label>Désignation</Label>
+                    <Label htmlFor={`line-designation-${idx}`}>Désignation</Label>
                     <Input
+                      id={`line-designation-${idx}`}
                       value={l.designation}
                       onChange={(e) => updateLine(idx, "designation", e.target.value)}
                       placeholder="Location Mercedes 7 jours..."
@@ -658,8 +659,9 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <Label>Qté</Label>
+                    <Label htmlFor={`line-quantity-${idx}`}>Qté</Label>
                     <Input
+                      id={`line-quantity-${idx}`}
                       type="number" inputMode="decimal"
                       value={l.quantity}
                       onChange={(e) => updateLine(idx, "quantity", parseInt(e.target.value) || 0)}
@@ -667,8 +669,9 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
                     />
                   </div>
                   <div className="space-y-1 sm:col-span-2">
-                    <Label>P.U. HT</Label>
+                    <Label htmlFor={`line-unitPriceHT-${idx}`}>P.U. HT</Label>
                     <Input
+                      id={`line-unitPriceHT-${idx}`}
                       type="number" inputMode="decimal"
                       value={l.unitPriceHT}
                       onChange={(e) => updateLine(idx, "unitPriceHT", parseInt(e.target.value) || 0)}

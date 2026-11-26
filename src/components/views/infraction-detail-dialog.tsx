@@ -258,6 +258,10 @@ export function InfractionDetailDialog({
     return (
       <Dialog open onOpenChange={(o) => !o && onClose()}>
         <DialogContent className="max-w-3xl w-[95vw] sm:w-auto">
+          {/* Titre masqué : le titre visible (la référence du dossier) n'est
+              connu qu'une fois les données chargées ; ce titre sr-only donne
+              son nom accessible au dialogue pendant le chargement. */}
+          <DialogTitle className="sr-only">Dossier d&apos;infraction</DialogTitle>
           <div className="space-y-3 py-6" role="status" aria-busy="true" aria-label="Chargement du dossier">
             <Skeleton className="h-16" />
             <Skeleton className="h-16" />

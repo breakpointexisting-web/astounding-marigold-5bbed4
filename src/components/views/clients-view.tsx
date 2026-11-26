@@ -286,6 +286,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       <div className="relative mx-1 lg:hidden">
         <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
         <Input
+          aria-label="Rechercher (nom, CIN, téléphone, email)..."
           placeholder="Rechercher (nom, CIN, téléphone, email)..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
@@ -298,6 +299,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
+            aria-label="Rechercher (nom, CIN, téléphone, email)..."
             placeholder="Rechercher (nom, CIN, téléphone, email)..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -816,7 +818,7 @@ function ClientFormDialog({
           <div className="space-y-1.5">
             <Label htmlFor="type">Type de client</Label>
             <Select name="type" defaultValue={client?.type || "individual"}>
-              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+              <SelectTrigger id="type" className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="individual">Particulier</SelectItem>
                 <SelectItem value="company">Entreprise</SelectItem>
@@ -925,7 +927,7 @@ function ClientFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="kycStatus">Statut KYC</Label>
               <Select name="kycStatus" defaultValue={client?.kycStatus || "pending"}>
-                <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="kycStatus" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(CLIENT_KYC_STATUS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v.label}</SelectItem>
