@@ -8,10 +8,12 @@
    · UN SEUL type de badge : la pastille numérique. Elle n'apparaît
      que s'il y a quelque chose à traiter, et elle est chargée
      (rouge danger) uniquement pour un retard ou un impayé critique.
-   · L'état actif est SOBRE : fond creusé + texte encre + repère
-     vertical de 2 px. Jamais un bloc rouge.
-   · Le rouge de marque ne vit QUE dans le verrou de marque et le
-     CTA primaire.
+   · L'état actif est une PASTILLE BORDEAUX (direction « Sidebar
+     ardoise ») : fond marque + texte blanc, icône blanche. Les
+     autres entrées portent une icône colorée (une couleur
+     sémantique existante par rubrique).
+   · Le rouge de marque ne vit QUE dans le verrou de marque, le
+     CTA primaire et la pastille active.
    · Repli à 64 px, mémorisé.
    · ⌘K / Ctrl K toujours visible dans la barre de recherche.
    ============================================================ */
@@ -56,10 +58,10 @@ export function BrandLock({
       />
       {!collapsed ? (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-ck-sm font-semibold tracking-tight text-ck-ink">
+          <span className="block truncate text-ck-sm font-semibold tracking-tight text-ck-nav-ink">
             AHMED RED CARS
           </span>
-          <span className="block truncate text-ck-sm text-ck-subtle">{subtitle}</span>
+          <span className="block truncate text-ck-sm text-ck-nav-subtle">{subtitle}</span>
         </span>
       ) : null}
     </div>
@@ -77,13 +79,35 @@ function NavBadge({ count, critical }: { count: number; critical?: boolean }) {
         "ck-num ms-auto inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-ck-xs px-1 text-ck-sm font-semibold leading-none",
         critical
           ? "bg-danger-solid text-on-danger"
-          : "bg-ck-sunken text-ck-muted",
+          : "bg-ck-nav-badge text-ck-nav-text",
       )}
     >
       {count > 99 ? "99+" : count}
     </span>
   );
 }
+
+/* ------------------------------------------------------------------
+   ICÔNE COLORÉE PAR RUBRIQUE (direction « Sidebar ardoise ») —
+   une couleur sémantique existante par entrée (tokens
+   --ck-nav-icon-*), jamais de teinte inventée. L'actif porte
+   l'icône blanche sur la pastille bordeaux.
+   ------------------------------------------------------------------ */
+const NAV_ICON_TONE: Record<string, string> = {
+  dashboard: "text-ck-nav-icon-slate",
+  calendar: "text-ck-nav-icon-blue",
+  vehicles: "text-ck-nav-icon-teal",
+  reservations: "text-ck-nav-icon-orange",
+  clients: "text-ck-nav-icon-violet",
+  blacklist: "text-ck-nav-icon-red",
+  invoices: "text-ck-nav-icon-green",
+  maintenance: "text-ck-nav-icon-amber",
+  sinistres: "text-ck-nav-icon-red",
+  infractions: "text-ck-nav-icon-orange",
+  tasrih: "text-ck-nav-icon-teal",
+  settings: "text-ck-nav-icon-slate",
+  audit: "text-ck-nav-icon-blue",
+};
 
 export function SidebarItem({
   item,
@@ -109,23 +133,20 @@ export function SidebarItem({
         title={collapsed ? `${label}${item.count ? ` · ${item.count}` : ""}` : undefined}
         className={cn(
           "group relative flex w-full items-center gap-2.5 rounded-ck-md text-ck-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
-          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-brand",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
           collapsed ? "ck-tap h-10 justify-center px-0" : "ck-tap h-10 px-2.5",
           active
-            ? "bg-ck-selected font-medium text-ck-ink"
-            : "font-normal text-ck-muted hover:bg-ck-hover hover:text-ck-ink",
+            ? "bg-ck-nav-active font-medium text-ck-on-brand"
+            : "font-normal text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text",
         )}
       >
-        {active ? (
-          <span
-            aria-hidden="true"
-            className="absolute inset-y-1.5 start-0 w-0.5 rounded-full bg-ck-ink"
-          />
-        ) : null}
         <AppIcon
           name={item.icon}
           size="sm"
-          className={cn("shrink-0", active ? "text-ck-ink" : "text-ck-subtle group-hover:text-ck-text")}
+          className={cn(
+            "shrink-0",
+            active ? "text-ck-on-brand" : (NAV_ICON_TONE[item.id] ?? "text-ck-nav-icon-slate"),
+          )}
         />
         {!collapsed ? (
           <>
@@ -137,7 +158,7 @@ export function SidebarItem({
             aria-hidden="true"
             className={cn(
               "absolute end-1 top-1 size-1.5 rounded-full",
-              item.critical ? "bg-ck-danger" : "bg-ck-subtle",
+              item.critical ? "bg-ck-nav-icon-red" : "bg-ck-nav-subtle",
             )}
           />
         ) : null}
@@ -187,7 +208,7 @@ export function Sidebar({
         aria-label={navLabel}
         style={{ width: collapsed ? 64 : 232 }}
         className={cn(
-          "z-50 flex shrink-0 flex-col border-e border-ck-line bg-ck-surface",
+          "ck-nav z-50 flex shrink-0 flex-col border-e border-ck-nav-line bg-ck-nav-bg",
           "fixed inset-y-0 start-0 max-w-[84vw] transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:static lg:max-w-none",
           mobileOpen
             ? "translate-x-0 shadow-ck-pop"
@@ -196,7 +217,7 @@ export function Sidebar({
       >
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-ck-line",
+            "flex h-16 shrink-0 items-center border-b border-ck-nav-line",
             collapsed ? "justify-center px-2" : "px-4",
           )}
         >
@@ -205,7 +226,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Fermer le menu"
-            className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover hover:text-ck-ink lg:hidden"
+            className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text lg:hidden"
           >
             <AppIcon name="close" size="md" />
           </button>
@@ -217,11 +238,11 @@ export function Sidebar({
             return (
               <div key={group.key} className={cn(index > 0 && "mt-4")}>
                 {!collapsed ? (
-                  <p className="px-2 pb-2 pt-1 text-ck-meta font-semibold text-ck-subtle">
+                  <p className="px-2 pb-2 pt-1 text-ck-meta font-semibold text-ck-nav-subtle">
                     {group.label}
                   </p>
                 ) : index > 0 ? (
-                  <div className="mx-2 mb-2 border-t border-ck-line" aria-hidden="true" />
+                  <div className="mx-2 mb-2 border-t border-ck-nav-line" aria-hidden="true" />
                 ) : null}
                 <ul className="flex flex-col gap-0.5">
                   {group.items.map((item) => (
@@ -242,12 +263,12 @@ export function Sidebar({
           })}
         </nav>
 
-        <div className="shrink-0 border-t border-ck-line p-2.5">
+        <div className="shrink-0 border-t border-ck-nav-line p-2.5">
           {footerExtra ? <div className="mb-2">{footerExtra}</div> : null}
           <div className={cn("flex items-center gap-2", collapsed && "justify-center")}>
             <span
               aria-hidden="true"
-              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-ck-line bg-ck-sunken text-ck-meta font-semibold text-ck-text"
+              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-ck-nav-line bg-ck-nav-badge text-ck-meta font-semibold text-ck-nav-text"
             >
               {user.name
                 .split(/\s+/)
@@ -257,8 +278,8 @@ export function Sidebar({
             </span>
             {!collapsed ? (
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate text-ck-meta font-medium text-ck-ink">{user.name}</span>
-                <span className="block truncate text-ck-sm text-ck-subtle">{user.role}</span>
+                <span className="block truncate text-ck-meta font-medium text-ck-nav-ink">{user.name}</span>
+                <span className="block truncate text-ck-sm text-ck-nav-subtle">{user.role}</span>
               </span>
             ) : null}
             {onSignOut ? (
@@ -267,7 +288,7 @@ export function Sidebar({
                 onClick={onSignOut}
                 aria-label="Se déconnecter"
                 className={cn(
-                  "flex size-10 max-sm:size-11 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-hover hover:text-ck-ink",
+                  "flex size-10 max-sm:size-11 shrink-0 items-center justify-center rounded-ck-sm text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text",
                   collapsed && "hidden",
                 )}
               >
@@ -280,7 +301,7 @@ export function Sidebar({
             onClick={onToggleCollapsed}
             aria-label={collapsed ? "Déplier la navigation" : "Replier la navigation"}
             className={cn(
-              "mt-2 hidden h-10 w-full items-center gap-2 rounded-ck-sm px-2 text-ck-sm font-medium text-ck-subtle hover:bg-ck-hover hover:text-ck-ink lg:flex",
+              "mt-2 hidden h-10 w-full items-center gap-2 rounded-ck-sm px-2 text-ck-sm font-medium text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text lg:flex",
               collapsed && "justify-center px-0",
             )}
           >

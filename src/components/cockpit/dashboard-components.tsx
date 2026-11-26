@@ -172,7 +172,9 @@ export function KpiCard({
         {kpi.spark && kpi.spark.length > 1 ? (
           <Sparkline
             points={kpi.spark}
-            tone={kpi.tone === "danger" ? "danger" : kpi.tone === "success" ? "success" : "neutral"}
+            /* Direction ardoise : la sparkline reprend le ton de la
+               tuile (jamais neutre) — les 5 courbes sont vives. */
+            tone={KPI_TILE[kpi.id].tone}
             width={64}
             height={20}
             className="hidden shrink-0 sm:block"
