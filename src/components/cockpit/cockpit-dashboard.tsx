@@ -33,6 +33,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AGING_TIER_TEXT, ErrorState, agingTier } from "./ck-primitives";
 import { ActionItem, AgingBar, DataRow, FleetSplit, KpiCard, PlanningGantt, ScreenHeader } from "./dashboard-components";
 import type {
@@ -127,23 +128,27 @@ export function CockpitDashboard({
 
   if (loading) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         {header}
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
+        {/* Bande KPI (étape 1) : une seule carte, 5 cellules à filets —
+            mêmes paliers de colonnes que la bande chargée, mêmes
+            hauteurs de squelette (pas de saut au chargement). */}
+        <div className="ck-card grid grid-cols-2 gap-2.5 overflow-hidden p-2.5 md:grid-cols-3 md:gap-0 md:p-0 xl:grid-cols-5">
           {Array.from({ length: 5 }).map((_, index) => (
             <KpiCard
               key={index}
               lang={lang}
               loading
+              index={index}
               kpi={{ id: "revenue", label: { fr: "", ar: "" }, value: 0, format: "mad" }}
             />
           ))}
         </div>
         <div className="grid gap-3 lg:grid-cols-12">
-          <div className="ck-card space-y-3 p-4 lg:col-span-7">
+          <div className="ck-card space-y-3 p-4 lg:col-span-7 2xl:col-span-8">
             <Skeleton className="h-3 w-44" />
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="flex items-center gap-3 py-1.5">
+              <div key={index} className="flex items-center gap-3 py-3.5">
                 <Skeleton className="size-7 rounded-ck-sm" />
                 <div className="flex-1 space-y-1.5">
                   <Skeleton className="h-3 w-2/3" />
@@ -153,7 +158,7 @@ export function CockpitDashboard({
               </div>
             ))}
           </div>
-          <div className="ck-card space-y-3 p-4 lg:col-span-5">
+          <div className="ck-card space-y-3 p-4 lg:col-span-5 2xl:col-span-4">
             <Skeleton className="h-3 w-40" />
             <Skeleton className="h-2.5 w-full rounded-full" />
             {Array.from({ length: 4 }).map((_, index) => (
@@ -167,7 +172,7 @@ export function CockpitDashboard({
 
   if (error) {
     return (
-      <div className="space-y-4">
+      <div className="space-y-3">
         {header}
         <ErrorState
           title={lang === "fr" ? "Le tableau de bord n’a pas pu se charger" : "تعذّر تحميل لوحة التحكم"}
@@ -184,20 +189,19 @@ export function CockpitDashboard({
   }
 
   return (
-    <div className="space-y-4 lg:space-y-4">
+    <div className="space-y-3">
       {header}
 
       {/* ─────────── 2. LE POULS ─────────── */}
       <section aria-labelledby="ck-kpi-title">
         <div className="mb-2 flex items-end justify-between gap-3">
-          <div className="min-w-0">
-            <h2 id="ck-kpi-title" className="ck-h2">
+          {/* Titre + période sur une seule ligne au bureau ; la période
+              reste sous le titre sur mobile (deux lignes). */}
+          <div className="min-w-0 lg:flex lg:items-baseline lg:gap-x-2">
+            <h2 id="ck-kpi-title" className="ck-h2 shrink-0">
               {lang === "fr" ? "Activité du mois" : "نشاط الشهر"}
             </h2>
-            {/* Deux lignes sur mobile, une seule au bureau : la période de
-                comparaison est une information, pas une décoration — elle
-                ne doit jamais finir en « comparé à la mê… ». */}
-            <p className="mt-0.5 text-ck-sm text-ck-subtle">
+            <p className="mt-0.5 text-ck-sm text-ck-subtle lg:mt-0">
               <span className="lg:whitespace-nowrap">
                 {lang === "fr"
                   ? `1er – ${now.getDate()} ${now.toLocaleDateString("fr-FR", { month: "long" })}`
@@ -213,17 +217,20 @@ export function CockpitDashboard({
             {lang === "fr" ? "Rapports" : "التقارير"}
           </LinkAction>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-5">
-          {snapshot.kpis.map((kpi) => (
-            <KpiCard key={kpi.id} kpi={kpi} lang={lang} />
+        {/* Bande KPI unique à filets (étape 1) : une seule carte, 5
+            cellules — mêmes paliers de colonnes qu'avant (2 → 3 md →
+            5 xl), filets verticaux dès `md:` (voir KpiCard). */}
+        <div className="ck-card grid grid-cols-2 gap-2.5 overflow-hidden p-2.5 md:grid-cols-3 md:gap-0 md:p-0 xl:grid-cols-5">
+          {snapshot.kpis.map((kpi, index) => (
+            <KpiCard key={kpi.id} kpi={kpi} lang={lang} index={index} />
           ))}
         </div>
       </section>
 
       {/* ─────────── 3. L'ACTION ─────────── */}
       <div className="grid items-start gap-3 lg:grid-cols-12">
-        <section aria-labelledby="ck-actions-title" className="ck-card flex flex-col overflow-hidden lg:col-span-7">
-          <div className="flex items-start justify-between gap-3 border-b border-ck-line px-4 py-3">
+        <section aria-labelledby="ck-actions-title" className="ck-card flex flex-col overflow-hidden lg:col-span-7 2xl:col-span-8">
+          <div className="flex items-start justify-between gap-3 border-b border-ck-line px-4 py-2">
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <span
@@ -248,21 +255,33 @@ export function CockpitDashboard({
                   </span>
                 ) : null}
               </div>
-              <p className="mt-1 text-ck-sm text-ck-subtle">
+              <p className="mt-0.5 text-ck-sm text-ck-subtle">
                 {lang === "fr"
                   ? `${actions.length} dossiers · triés par gravité, le plus ancien d’abord`
                   : `${actions.length} ملفًا · مرتبة حسب الخطورة`}
               </p>
             </div>
             {onRefresh ? (
-              <button
-                type="button"
-                onClick={onRefresh}
-                aria-label={lang === "fr" ? "Rafraîchir" : "تحديث"}
-                className="flex size-10 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle hover:bg-ck-hover hover:text-ck-ink max-sm:size-11"
-              >
-                <AppIcon name="refresh" size="sm" className={cn(refreshing && "animate-spin")} />
-              </button>
+              /* Étape 4 — Tooltip Radix sur le bouton icône
+                 « Rafraîchir » (`asChild` : pas de bouton dans
+                 bouton). Même libellé que l'aria-label existant.
+                 `hover:bg-ck-hover` déjà présent ; anneau focus
+                 ajouté (même motif que le primitif `Button`).
+                 Le `Tooltip` monte son propre Provider : coque
+                 non touchée. Survol + focus clavier (Radix). */
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <button
+                    type="button"
+                    onClick={onRefresh}
+                    aria-label={lang === "fr" ? "Rafraîchir" : "تحديث"}
+                    className="flex size-10 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle outline-none hover:bg-ck-hover hover:text-ck-ink focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card max-sm:size-11"
+                  >
+                    <AppIcon name="refresh" size="sm" className={cn(refreshing && "animate-spin")} />
+                  </button>
+                </TooltipTrigger>
+                <TooltipContent>{lang === "fr" ? "Rafraîchir" : "تحديث"}</TooltipContent>
+              </Tooltip>
             ) : null}
           </div>
 
@@ -292,7 +311,7 @@ export function CockpitDashboard({
                   />
                 ))}
               </ul>
-              <div className="mt-auto flex items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/40 px-4 py-2.5">
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/40 px-4 py-1">
                 <span className="text-ck-sm text-ck-subtle">
                   {actions.length > 6
                     ? lang === "fr"
@@ -310,7 +329,13 @@ export function CockpitDashboard({
           )}
         </section>
 
-        <div className="flex flex-col gap-3 lg:col-span-5">
+        {/* Étape 7 — `min-w-0` : sans lui, le `min-content` de la liste
+            Recouvrement (titre rogné « FACT-2025-0187 · … », 300 px)
+            forçait l'item de grille à 334 px à 360 px de large — les
+            deux cartes de la colonne dépassaient de 22 px à droite
+            de toutes les autres. Les cartes tiennent déjà à 312 px
+            par leurs propres `truncate`/`min-w-0` internes. */}
+        <div className="flex min-w-0 flex-col gap-3 lg:col-span-5 2xl:col-span-4">
           <FleetSplit
             slices={snapshot.fleet}
             total={totalVehicles}
@@ -332,7 +357,10 @@ export function CockpitDashboard({
               {unpaidRows.slice(0, 2).map((action) => (
                 <li key={action.id} className="flex items-center justify-between gap-3 py-2">
                   <div className="min-w-0">
-                    <p className="truncate text-ck-meta font-medium text-ck-ink">{localized(action.title, lang)}</p>
+                    {/* Étape 7 — `title` : le titre est rogné à 360 px
+                        (carte désormais à 312 px) ; texte complet au
+                        survol, comme les titres « À traiter ». */}
+                    <p className="truncate text-ck-meta font-medium text-ck-ink" title={localized(action.title, lang)}>{localized(action.title, lang)}</p>
                     <p className={cn("text-ck-sm", AGING_TIER_TEXT[agingTier(action.ageDays ?? 0)])}>
                       <span className="ck-num" dir="ltr">{lang === "fr" ? plural(action.ageDays ?? 0, "jour") : action.ageDays}</span>{" "}
                       {lang === "fr" ? "de retard" : "يومًا متأخر"}
@@ -507,7 +535,10 @@ export function CockpitDashboard({
               )}
               aria-hidden="true"
             />
-            <span className="truncate">{tr(notice.message, lang)}</span>
+            {/* Étape 7 — `title` : la notice est rognée à 360 px (et
+                au-delà dès qu'elle est longue) ; le texte complet
+                reste lisible au survol. */}
+            <span className="truncate" title={tr(notice.message, lang)}>{tr(notice.message, lang)}</span>
           </span>
         ))}
         <LinkAction className="ms-auto" onClick={() => onNavigate("settings")}>
