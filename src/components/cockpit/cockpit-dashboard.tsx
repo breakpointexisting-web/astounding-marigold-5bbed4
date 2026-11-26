@@ -201,7 +201,7 @@ export function CockpitDashboard({
             <h2 id="ck-kpi-title" className="ck-h2 shrink-0">
               {lang === "fr" ? "Activité du mois" : "نشاط الشهر"}
             </h2>
-            <p className="mt-0.5 text-ck-sm text-ck-subtle lg:mt-0">
+            <p className="mt-0.5 text-ck-sm font-medium text-ck-muted lg:mt-0">
               <span className="lg:whitespace-nowrap">
                 {lang === "fr"
                   ? `1er – ${now.getDate()} ${now.toLocaleDateString("fr-FR", { month: "long" })}`
@@ -255,7 +255,7 @@ export function CockpitDashboard({
                   </span>
                 ) : null}
               </div>
-              <p className="mt-0.5 text-ck-sm text-ck-subtle">
+              <p className="mt-0.5 text-ck-sm font-medium text-ck-muted">
                 {lang === "fr"
                   ? `${actions.length} dossiers · triés par gravité, le plus ancien d’abord`
                   : `${actions.length} ملفًا · مرتبة حسب الخطورة`}
@@ -312,7 +312,7 @@ export function CockpitDashboard({
                 ))}
               </ul>
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/40 px-4 py-1">
-                <span className="text-ck-sm text-ck-subtle">
+                <span className="text-ck-sm text-ck-muted">
                   {actions.length > 6
                     ? lang === "fr"
                       ? `${actions.length - 6} de plus, moins urgents`
@@ -346,7 +346,11 @@ export function CockpitDashboard({
           <div className="ck-card p-4">
             <PageHeader level="h2"
               title={lang === "fr" ? "Recouvrement" : "التحصيل"}
-              hint={lang === "fr" ? "Plus ancien impayé : 19 jours" : "أقدم غير مؤدى: 19 يومًا"}
+              hint={
+                <span className="text-ck-sm font-medium text-ck-muted">
+                  {lang === "fr" ? "Plus ancien impayé : 19 jours" : "أقدم غير مؤدى: 19 يومًا"}
+                </span>
+              }
               action={
                 <LinkAction onClick={() => onNavigate("invoices")}>
                   {lang === "fr" ? "Factures" : "الفواتير"}
@@ -375,7 +379,7 @@ export function CockpitDashboard({
                 </li>
               ))}
               <li className="flex items-center justify-between gap-3 py-2">
-                <span className="text-ck-sm text-ck-subtle">
+                <span className="text-ck-sm text-ck-muted">
                   {lang === "fr" ? "Autres dossiers impayés" : "ملفات أخرى غير مؤداة"}
                 </span>
                 <Amount
@@ -388,7 +392,7 @@ export function CockpitDashboard({
             </ul>
             <AgingBar ages={unpaidRows.map((action) => action.ageDays ?? 0)} lang={lang} />
             <div className="mt-1 flex items-center justify-between border-t border-ck-line pt-2">
-              <span className="text-ck-sm text-ck-subtle">
+              <span className="text-ck-sm text-ck-muted">
                 {lang === "fr" ? "dont TVA collectée (20 %)" : "منها الضريبة (20٪)"}
               </span>
               <Amount
@@ -410,7 +414,7 @@ export function CockpitDashboard({
             <h2 id="ck-movements-title" className="ck-h2">
               {lang === "fr" ? "Le jour même" : "اليوم"}
             </h2>
-            <p className="mb-2.5 mt-0.5 text-ck-sm text-ck-subtle">
+            <p className="mb-2.5 mt-0.5 text-ck-sm font-medium text-ck-muted">
               {lang === "fr"
                 ? "Retours et départs triés par urgence · action sans quitter l’écran"
                 : "العودات والمغادرات مرتبة حسب الإلحاح"}
@@ -488,7 +492,7 @@ export function CockpitDashboard({
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line px-4 py-2">
           {/* Légende des montants : une fois, sous l'onglet qui les porte.
               Pluriel marocain correct : jamais « retard(s) ». */}
-          <span className="text-ck-sm text-ck-subtle">
+          <span className="text-ck-sm text-ck-muted">
             {(() => {
               const late = returns.filter((row) => row.offsetDays < 0).length;
               if (lang === "ar") return `${late} تأخير · المبالغ = المتبقي للأداء`;
@@ -582,7 +586,7 @@ function TabButton({
             ? "bg-ck-danger-soft font-semibold text-ck-danger"
             : active
               ? "bg-ck-sunken text-ck-text"
-              : "text-ck-subtle",
+              : "text-ck-muted",
         )}
       >
         {count}

@@ -65,7 +65,8 @@ const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? rec
    Étape 1 (dashboard pro) : les 5 cartes séparées deviennent UNE
    bande bordée (`ck-card` portée par la grille parente), 5 cellules
    séparées par des filets 1 px `--ck-line`. Structure constante par
-   cellule : tuile 28 px + libellé micro (2 lignes max) + sparkline
+   cellule : tuile 28 px + libellé 12 px / 600 gris foncé (variante A,
+   2 lignes max) + sparkline
    20 px à droite (≥ sm) · valeur 30 px tabulaire · delta + période
    + pied sur UNE seule ligne (rognée, texte complet en `title`).
    Hauteur mesurée : 121 px bureau (12 + 28 + 8 + 33 + 4 + 24 +
@@ -166,7 +167,7 @@ export function KpiCard({
         >
           <AppIcon name={KPI_TILE[kpi.id].icon} size="sm" />
         </span>
-        <p className="ck-micro min-w-0 flex-1 line-clamp-2" title={tr(kpi.label, lang)}>
+        <p className="min-w-0 flex-1 text-ck-meta font-semibold text-ck-muted line-clamp-2" title={tr(kpi.label, lang)}>
           {tr(kpi.label, lang)}
         </p>
         {kpi.spark && kpi.spark.length > 1 ? (
@@ -197,7 +198,7 @@ export function KpiCard({
           {compact && isMoney ? (
             <span className="inline-flex items-baseline gap-1">
               <span className="ck-num">{compact.value.split("\u00A0MAD")[0]}</span>
-              <span className="text-ck-meta font-medium text-ck-subtle">MAD</span>
+              <span className="text-ck-meta font-medium text-ck-muted">MAD</span>
             </span>
           ) : (
             value
@@ -227,14 +228,14 @@ export function KpiCard({
                   <Delta value={kpi.delta ?? null} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} />
                 </span>
                 {compare ? (
-                  <span className="min-w-0 truncate text-ck-meta text-ck-subtle max-sm:hidden">{compare}</span>
+                  <span className="min-w-0 truncate text-ck-meta text-ck-muted max-sm:hidden">{compare}</span>
                 ) : null}
               </>
             ) : null}
             {foot ? (
               <>
                 {hasDelta && compare ? (
-                  <span aria-hidden="true" className="shrink-0 text-ck-meta text-ck-subtle max-sm:hidden">
+                  <span aria-hidden="true" className="shrink-0 text-ck-meta text-ck-muted max-sm:hidden">
                     ·
                   </span>
                 ) : null}
@@ -243,7 +244,7 @@ export function KpiCard({
                     `text-ck-subtle` = couleur) et supprime la première
                     — le pied passait à 14 px et la rangée à 25,5 px. */}
                 <span
-                  className={`min-w-0 truncate text-ck-meta text-ck-subtle${hasDelta ? " max-sm:hidden" : ""}`}
+                  className={`min-w-0 truncate text-ck-meta text-ck-muted${hasDelta ? " max-sm:hidden" : ""}`}
                 >
                   {foot}
                 </span>
@@ -259,8 +260,12 @@ export function KpiCard({
 /* ==================================================================
    2. ACTION ITEM — une ligne = un problème = une action
    ------------------------------------------------------------------
-   Colonne de gravité (3 px), icône, texte, montant/ancienneté,
-   bouton. Le bouton est TOUJOURS visible (jamais au survol seul :
+   Variante A : 3 zones — (a) icône + titre 14 px / 600 encre +
+   détail 13 px gris foncé ; (b) pastille d'ancienneté + montant
+   en gras, empilés ; (c) un seul bouton d'action. L'âge quitte le
+   titre (il y était collé en petit rouge) et devient une pastille
+   au ton de la sévérité (voir `AgePill`). Colonne de gravité
+   (3 px). Le bouton est TOUJOURS visible (jamais au survol seul :
    un comptoir travaille au clavier et au doigt).
    ================================================================== */
 const ACTION_ICON: Record<ActionKind, AppIconName> = {
@@ -277,6 +282,62 @@ const SEVERITY_TONE: Record<ActionItemData["severity"], Tone> = {
   high: "warning",
   medium: "neutral",
 };
+/** Pastille d'ancienneté (variante A) : l'âge quitte le titre et
+    devient une pastille au ton de la sévérité (`toneSoft`, mapping
+    unique — aucune teinte inventée). Le libellé dépend du SENS de
+    l'âge, porté par `kind` : `late_return` / `unpaid` /
+    `maintenance` = retard avéré (« N j de retard ») ; `infraction`
+    / `claim` = âge du dossier ; `document` = compte à rebours
+    (détail : « Échéance dans 3 jours ») — « de retard » y serait
+    faux. En arabe, « متأخر N يومًا » suit la convention des
+    détails API (« منذ N يومًا »). La valeur est affichée telle
+    quelle : un signe négatif éventuel (bug API connu, hors
+    périmètre) n'est pas corrigé ici. */
+const AGE_PILL_LATE: Record<ActionKind, boolean> = {
+  late_return: true,
+  unpaid: true,
+  maintenance: true,
+  infraction: false,
+  document: false,
+  claim: false,
+};
+
+function AgePill({ item, lang, tone }: { item: ActionItemData; lang: Locale; tone: Tone }) {
+  const age = item.ageDays ?? 0;
+  const late = AGE_PILL_LATE[item.kind];
+  return (
+    <span
+      className={
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-ck-sm px-1.5 py-0.5 text-ck-meta font-semibold " +
+        toneSoft(tone)
+      }
+    >
+      {late ? (
+        lang === "fr" ? (
+          <>
+            <span className="ck-num" dir="ltr">
+              {age}
+            </span>{" "}
+            j de retard
+          </>
+        ) : (
+          <>
+            متأخر{" "}
+            <span className="ck-num" dir="ltr">
+              {age}
+            </span>{" "}
+            يومًا
+          </>
+        )
+      ) : (
+        <span className="ck-num" dir="ltr">
+          {age} j
+        </span>
+      )}
+    </span>
+  );
+}
+
 
 export function ActionItem({
   item,
@@ -330,32 +391,18 @@ export function ActionItem({
           className="block w-full text-start disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!onOpen}
         >
-          <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            {/* Étape 7 — `title` : le titre est rogné dès 1280 (et sur
-                mobile) ; le texte complet reste lisible au survol,
-                comme le libellé KPI et le libellé Gantt. */}
-            <span className="truncate text-ck-sm font-medium text-ck-ink" title={localized(item.title, lang)}>
-              {localized(item.title, lang)}
-            </span>
-            {item.ageDays ? (
-              <span
-                className={cn(
-                  "shrink-0 text-ck-sm font-medium",
-                  tone === "danger" ? "text-ck-danger" : tone === "warning" ? "text-ck-warning" : "text-ck-muted",
-                )}
-                dir="ltr"
-              >
-                <span className="ck-num">{item.ageDays}</span> j
-              </span>
-            ) : null}
+          {/* Variante A — titre 14 px / 600 encre, détail 13 px gris
+              foncé (le gris clair 12 px ne se lisait pas). Les
+              `title` restent : titre et détail sont rognés dès 1280
+              (et sur mobile), texte complet au survol (étape 7). */}
+          <span className="block truncate text-ck-body font-semibold text-ck-ink" title={localized(item.title, lang)}>
+            {localized(item.title, lang)}
           </span>
-          {/* Étape 7 — `title` : le détail est rogné dès 1280 (et sur
-              mobile) ; le texte complet reste lisible au survol. */}
           <span
-            className={cn(
-              "mt-0 block truncate text-ck-meta leading-[18px] text-ck-subtle",
-              isDocSoon && "text-ck-warning",
-            )}
+            className={
+              "mt-0 block truncate text-ck-sm " +
+              (isDocSoon ? "text-ck-warning" : "text-ck-muted")
+            }
             title={localized(item.detail, lang)}
           >
             {localized(item.detail, lang)}
@@ -363,12 +410,19 @@ export function ActionItem({
         </button>
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
-        {item.amount && item.amount > 0 ? (
-          <span className="hidden sm:block" dir="ltr">
-            <Amount value={formatMAD(item.amount)} size="sm" className="font-medium" />
-          </span>
-        ) : null}
+      {/* Variante A — zone « quand / combien » : pastille
+          d'ancienneté + montant en gras, empilés, puis le bouton.
+          Sur mobile la zone devient une colonne (pastille puis
+          bouton) pour ne pas écraser le titre. */}
+      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-2">
+        <div className="flex flex-col items-end gap-0.5">
+          {item.ageDays ? <AgePill item={item} lang={lang} tone={tone} /> : null}
+          {item.amount && item.amount > 0 ? (
+            <span className="hidden leading-4 sm:block" dir="ltr">
+              <Amount value={formatMAD(item.amount)} size="sm" className="font-bold" />
+            </span>
+          ) : null}
+        </div>
         <Button variant="outline" size="sm" onClick={() => onAction(item)}>
           {tr(item.actionLabel, lang)}
         </Button>
@@ -421,9 +475,9 @@ export function DataRow({
             {row.lateLabel}
           </span>
         ) : today ? (
-          <span className="text-ck-sm text-ck-subtle">{lang === "fr" ? "auj." : "اليوم"}</span>
+          <span className="text-ck-sm text-ck-muted">{lang === "fr" ? "auj." : "اليوم"}</span>
         ) : (
-          <span className="text-ck-sm text-ck-subtle">{lang === "fr" ? "demain" : "غدًا"}</span>
+          <span className="text-ck-sm text-ck-muted">{lang === "fr" ? "demain" : "غدًا"}</span>
         )}
       </div>
 
@@ -433,10 +487,10 @@ export function DataRow({
           {/* Étape 7 — `title` sur le véhicule (rogné dès 1920 : la
               colonne ne fait que 168 px) et sur le client mobile
               (seule occurrence du nom sous `sm:`, rognée à 360). */}
-          <span className="block truncate text-ck-sm font-medium text-ck-ink" title={row.vehicle}>{row.vehicle}</span>
+          <span className="block truncate text-ck-sm font-semibold text-ck-ink" title={row.vehicle}>{row.vehicle}</span>
           <span className="mt-0.5 flex items-center gap-1.5">
             <PlateBadge plate={row.plate} compact />
-            <span className="truncate text-ck-sm text-ck-subtle sm:hidden" title={display}>{display}</span>
+            <span className="truncate text-ck-sm text-ck-muted sm:hidden" title={display}>{display}</span>
           </span>
         </span>
       </div>
@@ -456,7 +510,7 @@ export function DataRow({
             </span>
           ) : null}
         </span>
-        <span className="block text-ck-sm text-ck-subtle tabular-nums" dir="ltr">
+        <span className="block text-ck-sm text-ck-muted tabular-nums" dir="ltr">
           {row.phone}
         </span>
       </div>
@@ -467,13 +521,13 @@ export function DataRow({
           {tr(row.status.label, lang)}
         </StatusBadge>
         {row.balance ? (
-          <span className="text-ck-sm text-ck-subtle">
+          <span className="text-ck-sm text-ck-muted">
             {lang === "fr" ? "Reste " : "الباقي "}
             <Amount
               value={formatMAD(row.balance)}
               size="sm"
               dir="ltr"
-              className="text-ck-sm text-ck-subtle"
+              className="text-ck-sm text-ck-muted"
             />
           </span>
         ) : null}
@@ -503,7 +557,7 @@ export function DataRow({
                 type="button"
                 onClick={() => onCall(row)}
                 aria-label={`Appeler ${display}`}
-                className="flex size-10 items-center justify-center rounded-ck-sm text-ck-subtle outline-none hover:bg-ck-hover hover:text-ck-ink focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card max-sm:size-11"
+                className="flex size-10 items-center justify-center rounded-ck-sm text-ck-muted outline-none hover:bg-ck-hover hover:text-ck-ink focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card max-sm:size-11"
               >
                 <AppIcon name="phone" size="sm" />
               </button>
@@ -563,9 +617,11 @@ export function FleetSplit({
       <PageHeader level="h2"
         title={lang === "fr" ? "Répartition de la flotte" : "توزيع الأسطول"}
         hint={
-          lang === "fr"
-            ? `${plural(total, "véhicule actif", "véhicules actifs")} · ${plural(available, "libre")} aujourd’hui`
-            : `${formatCount(total)} مركبة نشطة · ${formatCount(available)} متوفرة اليوم`
+          <span className="text-ck-sm font-medium text-ck-muted">
+            {lang === "fr"
+              ? `${plural(total, "véhicule actif", "véhicules actifs")} · ${plural(available, "libre")} aujourd’hui`
+              : `${formatCount(total)} مركبة نشطة · ${formatCount(available)} متوفرة اليوم`}
+          </span>
         }
         action={onOpen ? <LinkAction onClick={onOpen}>{lang === "fr" ? "Flotte" : "الأسطول"}</LinkAction> : undefined}
       />
@@ -598,7 +654,7 @@ export function FleetSplit({
                 value={
                   <span dir="ltr" className="inline-flex items-baseline">
                     <span className="ck-num text-ck-ink">{formatCount(slice.count)}</span>
-                    <span className="ck-num ms-1 text-ck-meta font-normal text-ck-subtle">
+                    <span className="ck-num ms-1 text-ck-meta font-normal text-ck-muted">
                       {Math.round((slice.count / Math.max(total, 1)) * 100)} %
                     </span>
                   </span>
@@ -608,7 +664,7 @@ export function FleetSplit({
           ))}
         </ul>
       </div>
-      <div className="mt-3 flex items-start gap-1.5 border-t border-ck-line pt-2.5 text-ck-sm leading-[17px] text-ck-subtle">
+      <div className="mt-3 flex items-start gap-1.5 border-t border-ck-line pt-2.5 text-ck-sm leading-[17px] text-ck-muted">
         <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
         <p>
           {lang === "fr"
@@ -716,7 +772,7 @@ export function PlanningGantt({
           <h2 id="ck-planning-title" className="ck-h2">
             {lang === "fr" ? "Planning de la flotte · 7 jours" : "تخطيط الأسطول · 7 أيام"}
           </h2>
-          <p className="mt-0.5 text-ck-sm text-ck-subtle">
+          <p className="mt-0.5 text-ck-sm font-medium text-ck-muted">
             {lang === "fr"
               ? "Locations, réservations et atelier · le ruban va toujours de gauche à droite"
               : "الكراءات والحجوزات والورشة · الشريط دائمًا من اليسار إلى اليمين"}
@@ -742,12 +798,12 @@ export function PlanningGantt({
             />
             {lang === "fr" ? "Retour dépassé" : "إرجاع متجاوز"}
           </span>
-          <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-subtle">
+          <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
             <span className="size-2.5 shrink-0 rounded-ck-xs bg-ck-sunken" aria-hidden="true" />
             {lang === "fr" ? "Week-end" : "نهاية الأسبوع"}
           </span>
           {full && rows.length > visible.length ? (
-            <span className="text-ck-sm text-ck-subtle">
+            <span className="text-ck-sm text-ck-muted">
               · {rows.length - visible.length} {lang === "fr" ? "autres véhicules" : "مركبات أخرى"}
             </span>
           ) : null}
@@ -774,7 +830,7 @@ export function PlanningGantt({
                   <span
                     className={cn(
                       "text-ck-meta",
-                      day.today ? "font-semibold text-ck-ink" : "text-ck-subtle",
+                      day.today ? "font-semibold text-ck-ink" : "text-ck-muted",
                     )}
                   >
                     {day.short[lang].split(" ")[0]}
@@ -785,7 +841,7 @@ export function PlanningGantt({
                       day.today
                         ? "bg-ck-ink font-semibold text-ck-inverse"
                         : day.off
-                          ? "text-ck-subtle"
+                          ? "text-ck-muted"
                           : "text-ck-text",
                     )}
                   >
@@ -897,9 +953,9 @@ export function ScreenHeader({
         <div className="flex min-w-0 flex-col gap-1 lg:flex-row lg:items-center lg:gap-2">
           <div className="flex min-w-0 items-center gap-2">
             <span className="size-1.5 shrink-0 rounded-full bg-ck-subtle" aria-hidden="true" />
-            <p className="truncate text-ck-sm font-medium text-ck-subtle">{date}</p>
+            <p className="truncate text-ck-sm font-medium text-ck-muted">{date}</p>
           </div>
-          <span aria-hidden="true" className="hidden text-ck-sm text-ck-subtle lg:inline">
+          <span aria-hidden="true" className="hidden text-ck-sm text-ck-muted lg:inline">
             —
           </span>
           <p className={"min-w-0 truncate text-ck-sm font-medium " + toneText(statusTone)}>
@@ -936,7 +992,7 @@ export function ScreenHeader({
    ================================================================== */
 export function Notice({ tone, message }: { tone: Tone; message: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-subtle">
+    <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
       <span className={cn("size-1 rounded-full", toneDot(tone))} aria-hidden="true" />
       <span className="truncate">{message}</span>
     </span>
