@@ -16,6 +16,14 @@
      CTA primaire et la pastille active.
    · Repli à 64 px, mémorisé.
    · ⌘K / Ctrl K toujours visible dans la barre de recherche.
+
+   Phase 4 (cohérence premium) : TOUS les contrôles interactifs de
+   la coque suivent la même grammaire de mouvement que le tableau
+   de bord — `transition-colors duration-[var(--ck-dur-1)]
+   ease-[var(--ck-ease)]` — et portent un anneau de focus visible :
+   outline bordeaux (`--ck-nav-focus`) sur fond navigation, anneau
+   `ring-ring/45` sur fond clair (topbar), même motif que les
+   lignes d'action du dashboard.
    ============================================================ */
 
 import * as React from "react";
@@ -226,7 +234,9 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Fermer le menu"
-            className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text lg:hidden"
+            /* Phase 4 — même grammaire que les entrées de navigation :
+               courbe tokenisée + outline bordeaux au focus. */
+            className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus lg:hidden"
           >
             <AppIcon name="close" size="md" />
           </button>
@@ -287,8 +297,10 @@ export function Sidebar({
                 type="button"
                 onClick={onSignOut}
                 aria-label="Se déconnecter"
+                /* Phase 4 — même grammaire que les entrées de navigation :
+                   courbe tokenisée + outline bordeaux au focus. */
                 className={cn(
-                  "flex size-10 max-sm:size-11 shrink-0 items-center justify-center rounded-ck-sm text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text",
+                  "flex size-10 max-sm:size-11 shrink-0 items-center justify-center rounded-ck-sm text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
                   collapsed && "hidden",
                 )}
               >
@@ -300,8 +312,10 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapsed}
             aria-label={collapsed ? "Déplier la navigation" : "Replier la navigation"}
+            /* Phase 4 — même grammaire que les entrées de navigation :
+               courbe tokenisée + outline bordeaux au focus. */
             className={cn(
-              "mt-2 hidden h-10 w-full items-center gap-2 rounded-ck-sm px-2 text-ck-sm font-medium text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text lg:flex",
+              "mt-2 hidden h-10 w-full items-center gap-2 rounded-ck-sm px-2 text-ck-sm font-medium text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus lg:flex",
               collapsed && "justify-center px-0",
             )}
           >
@@ -340,7 +354,9 @@ export function Topbar({
         type="button"
         onClick={onOpenMobileNav}
         aria-label="Ouvrir le menu"
-        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover lg:hidden"
+        /* Phase 4 — courbe tokenisée + anneau `ring-ring/45` (fond
+           clair), même motif que les boutons du dashboard. */
+        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 lg:hidden"
       >
         <AppIcon name="menu" size="md" />
       </button>
@@ -356,8 +372,10 @@ export function Topbar({
         type="button"
         onClick={onOpenSearch}
         aria-label={searchPlaceholder}
+        /* Phase 4 — courbe tokenisée (était `transition-colors` nu)
+           + anneau de focus clair. */
         className={cn(
-          "group hidden h-9 w-56 shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors hover:border-ck-line-strong hover:bg-ck-surface md:flex lg:w-75",
+          "group hidden h-9 w-56 shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-ck-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 md:flex lg:w-75",
         )}
       >
         <AppIcon name="search" size="sm" className="shrink-0" />
@@ -371,7 +389,8 @@ export function Topbar({
         type="button"
         onClick={onOpenSearch}
         aria-label={searchPlaceholder}
-        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted hover:bg-ck-hover md:hidden"
+        /* Phase 4 — courbe tokenisée + anneau de focus clair. */
+        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 md:hidden"
       >
         <AppIcon name="search" size="md" />
       </button>
@@ -407,8 +426,10 @@ export function TopbarIconButton({
       onClick={onClick}
       aria-label={badge ? `${label} (${badge})` : label}
       title={label}
+      /* Phase 4 — courbe tokenisée (était `transition-colors` nu)
+         + anneau de focus clair, même motif que le dashboard. */
       className={cn(
-        "relative flex size-10 items-center justify-center rounded-ck-md text-ck-muted transition-colors hover:bg-ck-hover hover:text-ck-ink max-sm:size-11",
+        "relative flex size-10 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 max-sm:size-11",
         className,
       )}
     >

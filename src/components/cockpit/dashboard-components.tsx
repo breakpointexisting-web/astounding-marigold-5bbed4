@@ -190,6 +190,10 @@ export function KpiCard({
             // La taille mobile du KPI vit dans tokens.css (media query),
             // pas dans une classe arbitraire : une seule source de vérité.
             "ck-kpi",
+            // Passe premium (phase 3) : resserrement typographique des
+            // grands chiffres — la valeur reste tabulaire (`ck-num` en
+            // aval), seule l'interlettrage change.
+            "tracking-[-0.015em]",
             kpi.tone === "danger" && "text-ck-danger",
           )}
           title={compact ? compact.full : value}
@@ -360,7 +364,7 @@ export function ActionItem({
   return (
     <li
       className={cn(
-        "group relative flex items-center gap-3 py-2 ps-4 pe-3 transition-colors hover:bg-ck-hover",
+        "group relative flex items-center gap-3 py-2 ps-4 pe-3 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover",
         !last && "border-b border-ck-line/70",
       )}
     >
@@ -388,7 +392,7 @@ export function ActionItem({
         <button
           type="button"
           onClick={() => onOpen?.(item)}
-          className="block w-full text-start disabled:cursor-not-allowed disabled:opacity-45"
+          className="block w-full rounded-ck-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!onOpen}
         >
           {/* Variante A — titre 14 px / 600 encre, détail 13 px gris
@@ -458,7 +462,7 @@ export function DataRow({
       className={cn(
         "group relative grid items-center gap-x-3 gap-y-1 border-b border-ck-line/70 px-3 py-2 last:border-b-0",
         "grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[56px_minmax(0,1.35fr)_minmax(0,1fr)_auto_auto]",
-        "transition-colors hover:bg-ck-hover",
+        "transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover",
       )}
     >
       {/* Heure + retard */}
@@ -857,7 +861,7 @@ export function PlanningGantt({
             {visible.map((row) => (
               <li
                 key={row.id}
-                className="group grid grid-cols-[168px_minmax(0,1fr)] items-center rounded-ck-xs transition-colors hover:bg-ck-hover"
+                className="group grid grid-cols-[168px_minmax(0,1fr)] items-center rounded-ck-xs transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover"
               >
                 <div className="flex min-w-0 items-center gap-2 pe-3" title={`${row.vehicle} · ${row.client}`}>
                   <span className="truncate text-ck-meta font-medium text-ck-ink">{row.vehicle}</span>
@@ -998,4 +1002,3 @@ export function Notice({ tone, message }: { tone: Tone; message: string }) {
     </span>
   );
 }
-

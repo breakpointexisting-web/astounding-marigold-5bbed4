@@ -11,6 +11,13 @@
      /                    → snapshot réel via /api/dashboard/cockpit
      /cockpit             → démonstration statique (aucune session)
      /cockpit?state=…     → loading · error · empty · extreme
+
+   Phase 4 (cohérence premium) : les derniers contrôles de la coque
+   qui restaient en `transition-colors` nu (bascule de langue, menu
+   profil, lignes du panneau notifications) suivent désormais la
+   même grammaire que le reste — courbe tokenisée
+   `duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]` + anneau de
+   focus visible `ring-ring/45` sur fond clair.
    ============================================================ */
 
 import * as React from "react";
@@ -331,7 +338,8 @@ export function CockpitApp({
                 aria-label={t({ fr: "العربية", ar: "Français" })}
                 aria-pressed={lang === "ar"}
                 title={t({ fr: "العربية", ar: "Français" })}
-                className="flex h-10 items-center gap-1.5 rounded-ck-md px-2 text-ck-meta font-medium text-ck-muted transition-colors hover:bg-ck-hover hover:text-ck-ink max-sm:h-11"
+                /* Phase 4 — courbe tokenisée + anneau de focus clair. */
+                className="flex h-10 items-center gap-1.5 rounded-ck-md px-2 text-ck-meta font-medium text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 max-sm:h-11"
               >
                 <span className="text-ck-sm">ع</span>
                 <span className="hidden sm:inline">{lang === "fr" ? "العربية" : "Français"}</span>
@@ -340,7 +348,8 @@ export function CockpitApp({
               {userMenu ?? (
               <button
                 type="button"
-                className="hidden min-h-10 items-center gap-2 rounded-ck-md py-1 pe-1 ps-1 transition-colors hover:bg-ck-hover sm:flex"
+                /* Phase 4 — courbe tokenisée + anneau de focus clair. */
+                className="hidden min-h-10 items-center gap-2 rounded-ck-md py-1 pe-1 ps-1 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 sm:flex"
                 onClick={() => toast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
               >
                 <span
@@ -482,7 +491,8 @@ export function CockpitApp({
                         setNotificationsOpen(false);
                         handleAction(item);
                       }}
-                      className="w-full px-3.5 py-2.5 text-start hover:bg-ck-hover"
+                      /* Phase 4 — courbe tokenisée + anneau de focus clair. */
+                      className="w-full px-3.5 py-2.5 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-inset"
                     >
                       <span className="flex items-center gap-1.5">
                         <AppIcon name="danger" size="sm" className="shrink-0 text-ck-danger" />
