@@ -130,7 +130,7 @@ export function SidebarItem({
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
           collapsed ? "ck-tap h-10 justify-center px-0" : "ck-tap h-10 px-2.5",
           active
-            ? "bg-ck-nav-active font-medium text-ck-on-brand"
+            ? "bg-ck-brand font-medium text-ck-on-brand"
             : "font-normal text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text",
         )}
       >
@@ -421,7 +421,7 @@ export function TopbarIconButton({
     >
       <AppIcon name={icon} size="md" />
       {badge ? (
-        <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-danger-solid px-1 text-ck-meta font-semibold leading-none text-on-danger">
+        <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-ck-brand-soft px-1 text-ck-brand-ink font-medium leading-none text-on-brand">
           {badge > 9 ? "9+" : badge}
         </span>
       ) : null}

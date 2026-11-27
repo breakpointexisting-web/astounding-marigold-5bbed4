@@ -84,6 +84,7 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
 import { StatusBadge } from "@/components/shared/badges";
+import { toneSoft, toneBarBg, toneDotBg, toneFg } from "@/lib/icon-tokens";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -180,56 +181,56 @@ const STATUS_VISUALS: Record<string, {
   groupText: string;
   groupCount: string;
 }> = {
-  // Aplats = solides canoniques + `text-on-{famille}` (jamais de blanc nu) ;
+  // Aplats = aplats canoniques (tokens `ck-*`) + `text-on-{famille}` ;
   // textes et lavis = tokens sémantiques (thème clair/sombre natif).
-  // `badge`/`solid` supprimés : le statut est rendu par le `StatusBadge`
-  // unique (phase 3), alimenté par le mapping canonique
-  // `RESERVATION_STATUS` (PR #605) — voir `StatusPill`.
+  // Le statut est rendu par le `StatusBadge` unique (phase 3), alimenté
+  // par le mapping canonique `RESERVATION_STATUS`. Ces visuals servent
+  // uniquement de classes statiques pour les barres, compteurs et légendes.
   pending: {
     label: "En attente",
-    dot: "bg-warning-solid",
+    dot: toneDotBg("warning"),
     calendar: "border-warning/30 bg-warning-soft text-warning hover:bg-warning-soft",
-    bar: "bg-warning-solid",
+    bar: toneBarBg("warning"),
     groupText: "text-warning",
     groupCount: "bg-warning-soft text-warning",
   },
   confirmed: {
     label: "Confirmée",
-    dot: "bg-reserved-solid",
+    dot: toneDotBg("reserved"),
     calendar: "border-ck-reserved-line bg-ck-reserved-soft text-ck-reserved hover:bg-ck-reserved-soft",
-    bar: "bg-reserved-solid",
+    bar: toneBarBg("reserved"),
     groupText: "text-ck-reserved",
     groupCount: "bg-ck-reserved-soft text-ck-reserved",
   },
   active: {
     label: "En cours",
-    dot: "bg-info-solid",
+    dot: toneDotBg("info"),
     calendar: "border-info/30 bg-info-soft text-info hover:bg-info-soft",
-    bar: "bg-info-solid",
+    bar: toneBarBg("info"),
     groupText: "text-info",
     groupCount: "bg-info-soft text-info",
   },
   completed: {
     label: "Terminée",
-    dot: "bg-success-solid",
+    dot: toneDotBg("success"),
     calendar: "border-line/60 bg-surface-hover text-ink hover:bg-surface-hover",
-    bar: "bg-success-solid",
+    bar: toneBarBg("success"),
     groupText: "text-ck-muted",
     groupCount: "border border-line bg-surface-secondary text-text-subtitle",
   },
   cancelled: {
     label: "Annulée",
-    dot: "bg-slate-solid",
+    dot: toneDotBg("slate"),
     calendar: "border-line/60 bg-surface-hover text-ink hover:bg-surface-hover",
-    bar: "bg-slate-solid",
+    bar: toneBarBg("slate"),
     groupText: "text-ck-muted",
     groupCount: "border border-line bg-surface-secondary text-text-subtitle",
   },
   no_show: {
     label: "Absent",
-    dot: "bg-danger-solid",
+    dot: toneDotBg("danger"),
     calendar: "border-danger/30 bg-danger-soft text-danger hover:bg-danger-soft",
-    bar: "bg-danger-solid",
+    bar: toneBarBg("danger"),
     groupText: "text-danger",
     groupCount: "bg-danger-soft text-danger",
   },

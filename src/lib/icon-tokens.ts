@@ -24,14 +24,57 @@ export type IconTone = keyof typeof ICON_TONES;
 export const TONE_ALIASES: Record<string, IconTone> = {
   default: "neutral", muted: "neutral", secondary: "neutral", amber: "warning", pending: "warning", teal: "info", violet: "info", scheduled: "info", rented: "info", admin: "brand", primary: "brand", destructive: "danger", error: "danger", overdue: "danger", done: "success", available: "success",
 };
+
+/* Resolve a tone string to an IconTone key, using aliases as fallback. */
 export function resolveTone(tone?: string | null): IconTone {
   if (!tone) return "current";
   if (tone in ICON_TONES) return tone as IconTone;
   return TONE_ALIASES[tone] ?? "neutral";
 }
+
+/* Derive CSS custom properties from a resolved tone. */
 export function toneStyle(tone: IconTone, hoverTone?: IconTone): React.CSSProperties {
   const t = ICON_TONES[tone];
   const style: Record<string, string> = { "--ai-fg": t.fg, "--ai-fg-dark": t.fgDark, "--ai-bg": t.bg ?? "transparent", "--ai-bg-dark": t.bgDark ?? "transparent" };
   if (hoverTone) { const h = ICON_TONES[hoverTone]; style["--ai-fg-hover"] = h.fg; style["--ai-fg-hover-dark"] = h.fgDark; }
   return style as React.CSSProperties;
+}
+
+/* --- NEW: Safe tone helpers that never throw at build time --- */
+
+/* Read the BG value from the tone, falling back to surface-subtle. */
+function safeToneBg(tone: string): string {
+  try {
+    const resolved = resolveTone(tone);
+    const bg = ICON_TONES[resolved].bg;
+    return bg ?? "var(--surface-subtle)";
+  } catch {
+    return "var(--surface-subtle)";
+  }
+}
+
+/* Read the FG value from the tone, falling back to text-subtle. */
+function safeToneFg(tone: string): string {
+  try {
+    const resolved = resolveTone(tone);
+    const fg = ICON_TONES[resolved].fg;
+    return fg ?? "var(--text-subtitle)";
+  } catch {
+    return "var(--text-subtitle)";
+  }
+}
+
+/* Bar background CSS value for a tone name. */
+export function toneBarBg(tone: string): string {
+  return safeToneBg(tone);
+}
+
+/* Dot background CSS value for a tone name. */
+export function toneDotBg(tone: string): string {
+  return safeToneBg(tone);
+}
+
+/* Text color CSS value for a tone name. */
+export function toneFg(tone: string): string {
+  return safeToneFg(tone);
 }
