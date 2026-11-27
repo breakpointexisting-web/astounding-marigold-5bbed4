@@ -1,15 +1,21 @@
 "use client";
 
 /* ============================================================
-   TABLEAU DE BORD — COMPOSITION
+   TABLEAU DE BORD — COMPOSITION (réf. « Cars », nov. 2026)
    ------------------------------------------------------------
-   Ordre de lecture :
+   Référence visuelle : « Screenshot_…050459_ChatGPT.jpg » — la
+   grille d'appareils automobiles (cartes véhicules + panneau
+   secondaire « Recent Activity »), transposée à la gestion de
+   flotte locative. Ordre de lecture :
 
-   1. EN-TÊTE      salutation + prénom · date · UNE ligne de statut · CTA
-   2. LE POULS     5 KPI — 100 px, chaque valeur avec sa période
-   3. L'ACTION     « À traiter maintenant » (7/12) + flotte & recouvrement (5/12)
-   4. LE JOUR      retours / départs (pleine largeur, deux onglets)
+   1. EN-TÊTE      titre « Tableau de bord » · salutation + date · CTA
+   2. VUE D'ENSEMBLE  5 KPI — bande unique à filets
+   3. LA FLOTTE    barre de filtres + véhicules DISPONIBLES (cartes
+                   photo) (8/12) + « Activité récente » : retours /
+                   départs du jour (4/12)
+   4. L'ACTION     « À traiter maintenant » (7/12) + flotte & recouvrement (5/12)
    5. LA SEMAINE   planning 7 jours, ruban pleine largeur
+   6. POUR INFO    notices non actionnables
 
    POURQUOI LES KPI AVANT L'ACTION
    L'en-tête dit déjà *combien* de choses sont critiques : le gérant sait
@@ -34,8 +40,10 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { AGING_TIER_TEXT, ErrorState, agingTier } from "./ck-primitives";
-import { ActionItem, AgingBar, DataRow, FleetSplit, KpiCard, PlanningGantt, ScreenHeader } from "./dashboard-components";
+import { AGING_TIER_TEXT, ErrorState, PlateBadge, agingTier, toneText } from "./ck-primitives";
+import { ActionItem, AgingBar, FleetSplit, KpiCard, PlanningGantt } from "./dashboard-components";
+import { AvailableFleet } from "./available-fleet";
+import { StatusBadge } from "@/components/shared/badges";
 import type {
   ActionItemData,
   DashboardSnapshot,
@@ -51,6 +59,7 @@ import {
   plural,
   sortActions,
   sortMovements,
+  splitClientName,
   statusLine,
   todayLabel,
 } from "@/lib/cockpit/dashboard-cockpit";
@@ -113,17 +122,39 @@ export function CockpitDashboard({
   const unpaidRows = actions.filter((a) => a.kind === "unpaid");
   const unpaidShown = unpaidRows.reduce((sum, a) => sum + (a.amount ?? 0), 0);
 
+  /* En-tête réf. « Cars » : titre de page clair + une seule ligne
+     méta contextuelle (salutation · date · agence), segment statut
+     tonal, CTA principal à droite. Le bouton « Rechercher » n'existe
+     que sous lg (la coque porte déjà la recherche ⌘K au-dessus). */
   const header = (
-    <ScreenHeader
-      greeting={greetingFirst(snapshot.user.firstName, now, lang)}
-      date={`${todayLabel(now, lang)} · ${snapshot.user.agency}`}
-      status={status}
-      statusTone={tone}
-      onOpenSearch={onOpenSearch}
-      onNewReservation={onNewReservation}
-      ctaLabel={lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
-      searchLabel={lang === "fr" ? "Rechercher" : "بحث"}
-    />
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="ck-h1 truncate">{lang === "fr" ? "Tableau de bord" : "لوحة التحكم"}</h1>
+        <p className="mt-1 truncate text-ck-meta font-medium text-ck-muted">
+          {greetingFirst(snapshot.user.firstName, now, lang)}
+          <span aria-hidden="true" className="text-ck-disabled"> · </span>
+          {`${todayLabel(now, lang)} · ${snapshot.user.agency}`}
+        </p>
+        <p className={"mt-0.5 truncate text-ck-sm font-medium " + toneText(tone)}>
+          {status}
+        </p>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <Button variant="outline" size="sm" onClick={onOpenSearch} className="lg:hidden">
+          <AppIcon name="search" size="sm" />
+          {lang === "fr" ? "Rechercher" : "بحث"}
+        </Button>
+        {/* `text-[13px]` (et non `text-ck-sm`) — voir la note
+            historique de ScreenHeader : la valeur arbitraire est
+            classée TAILLE de police, donc la couleur de la
+            variante `brand` survit à tailwind-merge. */}
+        <Button variant="brand" onClick={onNewReservation} className="px-4 text-[13px]">
+          <AppIcon name="add" size="sm" />
+          {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
+        </Button>
+      </div>
+    </div>
   );
 
   if (loading) {
@@ -199,7 +230,7 @@ export function CockpitDashboard({
               reste sous le titre sur mobile (deux lignes). */}
           <div className="min-w-0 lg:flex lg:items-baseline lg:gap-x-2">
             <h2 id="ck-kpi-title" className="ck-h2 shrink-0">
-              {lang === "fr" ? "Activité du mois" : "نشاط الشهر"}
+              {lang === "fr" ? "Vue d’ensemble" : "نظرة عامة"}
             </h2>
             <p className="mt-0.5 text-ck-sm font-medium text-ck-muted lg:mt-0">
               <span className="lg:whitespace-nowrap">
@@ -227,7 +258,117 @@ export function CockpitDashboard({
         </div>
       </section>
 
-      {/* ─────────── 3. L'ACTION ─────────── */}
+      {/* ─────────── 3. LA FLOTTE + L'ACTIVITÉ (réf. « Cars ») ───────────
+          À gauche : les véhicules DISPONIBLES (données réelles, photos
+          réelles). À droite : « Activité récente » — retours et départs
+          du jour, même source que l'ancien panneau « Le jour même »,
+          condensé en colonne secondaire. */}
+      <div className="grid items-start gap-3 lg:grid-cols-12">
+        <div className="min-w-0 lg:col-span-8">
+          <AvailableFleet lang={lang} onOpenFleet={() => onNavigate("vehicles")} />
+        </div>
+
+        <section
+          aria-labelledby="ck-activity-title"
+          className="ck-card flex min-w-0 flex-col overflow-hidden lg:col-span-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ck-line px-4 py-2">
+            <div className="flex min-w-0 items-center gap-2">
+              <span
+                className="flex size-5 shrink-0 items-center justify-center rounded-ck-xs bg-ck-info-soft text-ck-info"
+                aria-hidden="true"
+              >
+                <AppIcon name="clock" size="sm" />
+              </span>
+              <h2 id="ck-activity-title" className="ck-h2 truncate">
+                {lang === "fr" ? "Activité récente" : "النشاط الأخير"}
+              </h2>
+            </div>
+            <div
+              role="tablist"
+              aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
+              className="flex items-center gap-0.5 rounded-ck-md bg-ck-sunken p-0.5"
+            >
+              <TabButton
+                active={movementTab === "returns"}
+                onClick={() => setMovementTab("returns")}
+                label={lang === "fr" ? "Retours" : "العودات"}
+                count={returns.length}
+                alert={returns.some((row) => row.offsetDays < 0)}
+              />
+              <TabButton
+                active={movementTab === "departures"}
+                onClick={() => setMovementTab("departures")}
+                label={lang === "fr" ? "Départs" : "المغادرات"}
+                count={departures.length}
+              />
+            </div>
+          </div>
+
+          {movementTab === "returns" ? (
+            returns.length === 0 ? (
+              <div className="p-4">
+                <EmptyState
+                  compact
+                  icon="calendar"
+                  title={lang === "fr" ? "Aucun retour aujourd’hui" : "لا عودة اليوم"}
+                  hint={
+                    lang === "fr"
+                      ? "Les retours de la semaine apparaissent dans le planning ci-dessous."
+                      : "تظهر عودات الأسبوع في التخطيط أدناه."
+                  }
+                />
+              </div>
+            ) : (
+              <ul>
+                {returns.slice(0, 6).map((row) => (
+                  <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} onCall={onCall} />
+                ))}
+              </ul>
+            )
+          ) : departures.length === 0 ? (
+            <div className="p-4">
+              <EmptyState
+                compact
+                icon="calendar"
+                title={lang === "fr" ? "Aucun départ aujourd’hui" : "لا مغادرة اليوم"}
+                hint={
+                  lang === "fr"
+                    ? "Crée une réservation pour remplir le planning de la journée."
+                    : "أنشئ حجزًا لتعبئة تخطيط اليوم."
+                }
+                action={
+                  <Button variant="brand" size="sm" onClick={onNewReservation}>
+                    <AppIcon name="add" size="sm" />
+                    {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
+                  </Button>
+                }
+              />
+            </div>
+          ) : (
+            <ul>
+              {departures.slice(0, 6).map((row) => (
+                <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} onCall={onCall} />
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-ck-line px-4 py-2">
+            <span className="text-ck-sm text-ck-muted">
+              {(() => {
+                const late = returns.filter((row) => row.offsetDays < 0).length;
+                if (lang === "ar") return `${late} تأخير`;
+                return late > 1 ? `${late} retards` : `${late} retard`;
+              })()}
+            </span>
+            <LinkAction onClick={() => onNavigate("reservations")}>
+              {lang === "fr" ? "Tout voir" : "عرض الكل"}
+            </LinkAction>
+          </div>
+        </section>
+      </div>
+
+      {/* ─────────── 4. L'ACTION ─────────── */}
       <div className="grid items-start gap-3 lg:grid-cols-12">
         <section aria-labelledby="ck-actions-title" className="ck-card flex flex-col overflow-hidden lg:col-span-7 2xl:col-span-8">
           <div className="flex items-start justify-between gap-3 border-b border-ck-line px-4 py-2">
@@ -407,106 +548,6 @@ export function CockpitDashboard({
         </div>
       </div>
 
-      {/* ─────────── 4. LE JOUR ─────────── */}
-      <section aria-labelledby="ck-movements-title" className="ck-card overflow-hidden">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-ck-line px-4 pb-0 pt-3">
-          <div className="min-w-0">
-            <h2 id="ck-movements-title" className="ck-h2">
-              {lang === "fr" ? "Le jour même" : "اليوم"}
-            </h2>
-            <p className="mb-2.5 mt-0.5 text-ck-sm font-medium text-ck-muted">
-              {lang === "fr"
-                ? "Retours et départs triés par urgence · action sans quitter l’écran"
-                : "العودات والمغادرات مرتبة حسب الإلحاح"}
-            </p>
-          </div>
-          <div
-            role="tablist"
-            aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
-            className="mb-2 flex items-center gap-0.5 rounded-ck-md bg-ck-sunken p-0.5"
-          >
-            <TabButton
-              active={movementTab === "returns"}
-              onClick={() => setMovementTab("returns")}
-              label={lang === "fr" ? "Retours" : "العودات"}
-              count={returns.length}
-              alert={returns.some((row) => row.offsetDays < 0)}
-            />
-            <TabButton
-              active={movementTab === "departures"}
-              onClick={() => setMovementTab("departures")}
-              label={lang === "fr" ? "Départs" : "المغادرات"}
-              count={departures.length}
-            />
-          </div>
-        </div>
-
-        {movementTab === "returns" ? (
-          returns.length === 0 ? (
-            <div className="p-4">
-              <EmptyState
-                compact
-                icon="calendar"
-                title={lang === "fr" ? "Aucun retour aujourd’hui" : "لا عودة اليوم"}
-                hint={
-                  lang === "fr"
-                    ? "Les retours de la semaine apparaissent dans le planning ci-dessous."
-                    : "تظهر عودات الأسبوع في التخطيط أدناه."
-                }
-              />
-            </div>
-          ) : (
-            <ul>
-              {returns.map((row) => (
-                <DataRow key={row.id} row={row} lang={lang} onAction={onMovementAction} onCall={onCall} />
-              ))}
-            </ul>
-          )
-        ) : departures.length === 0 ? (
-          <div className="p-4">
-            <EmptyState
-              compact
-              icon="calendar"
-              title={lang === "fr" ? "Aucun départ aujourd’hui" : "لا مغادرة اليوم"}
-              hint={
-                lang === "fr"
-                  ? "Crée une réservation pour remplir le planning de la journée."
-                  : "أنشئ حجزًا لتعبئة تخطيط اليوم."
-              }
-              action={
-                <Button variant="brand" size="sm" onClick={onNewReservation}>
-                  <AppIcon name="add" size="sm" />
-                  {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
-                </Button>
-              }
-            />
-          </div>
-        ) : (
-          <ul>
-            {departures.map((row) => (
-              <DataRow key={row.id} row={row} lang={lang} onAction={onMovementAction} onCall={onCall} />
-            ))}
-          </ul>
-        )}
-
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line px-4 py-2">
-          {/* Légende des montants : une fois, sous l'onglet qui les porte.
-              Pluriel marocain correct : jamais « retard(s) ». */}
-          <span className="text-ck-sm text-ck-muted">
-            {(() => {
-              const late = returns.filter((row) => row.offsetDays < 0).length;
-              if (lang === "ar") return `${late} تأخير · المبالغ = المتبقي للأداء`;
-              return late > 1
-                ? `${late} retards · montants = restes à payer`
-                : `${late} retard · montants = restes à payer`;
-            })()}
-          </span>
-          <LinkAction onClick={() => onNavigate("reservations")}>
-            {lang === "fr" ? "Toutes les réservations" : "كل الحجوزات"}
-          </LinkAction>
-        </div>
-      </section>
-
       {/* ─────────── 5. LA SEMAINE ─────────── */}
       <PlanningGantt
         days={snapshot.planning.days}
@@ -592,5 +633,111 @@ function TabButton({
         {count}
       </span>
     </button>
+  );
+}
+
+/* ------------------------------------------------------------------
+   ACTIVITÉ RÉCENTE — ligne compacte (colonne secondaire, réf.
+   « Recent Activity »). Heure + horizon à gauche, véhicule + plaque,
+   client, statut + solde ; action principale = toute la ligne,
+   appel téléphonique en bouton séparé (jamais de bouton dans bouton).
+   ------------------------------------------------------------------ */
+function ActivityRow({
+  row,
+  lang,
+  onAction,
+  onCall,
+}: {
+  row: MovementRow;
+  lang: Locale;
+  onAction?: (row: MovementRow) => void;
+  onCall?: (row: MovementRow) => void;
+}) {
+  const { display } = splitClientName(row.client);
+  const late = row.offsetDays < 0;
+  const today = row.offsetDays === 0;
+  const time = new Intl.DateTimeFormat("fr-FR", {
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Africa/Casablanca",
+  }).format(new Date(row.at));
+  const offsetLabel = row.lateLabel
+    ? row.lateLabel
+    : today
+      ? lang === "fr"
+        ? "auj."
+        : "اليوم"
+      : row.offsetDays === 1
+        ? lang === "fr"
+          ? "demain"
+          : "غدًا"
+        : `+${row.offsetDays} j`;
+
+  return (
+    <li className="flex items-center gap-1.5 border-b border-ck-line/70 px-2 py-1.5 transition-colors last:border-b-0 hover:bg-ck-hover">
+      {/* Heure + horizon */}
+      <div className="flex w-10 shrink-0 flex-col leading-tight">
+        <span className="ck-num text-ck-meta font-semibold text-ck-ink" dir="ltr">
+          {time}
+        </span>
+        <span
+          className={cn(
+            "ck-num text-ck-micro font-semibold",
+            late ? "text-ck-danger" : "text-ck-muted",
+          )}
+          dir="ltr"
+        >
+          {offsetLabel}
+        </span>
+      </div>
+
+      {/* Corps cliquable — ouvre le dossier (clôture / ouverture) */}
+      <button
+        type="button"
+        onClick={() => onAction?.(row)}
+        className="min-w-0 flex-1 rounded-ck-sm px-1 py-0.5 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+        aria-label={`${row.vehicle} · ${row.plate} · ${display}`}
+      >
+        <span className="flex items-center gap-1.5">
+          <span className="truncate text-ck-sm font-semibold text-ck-ink" title={row.vehicle}>
+            {row.vehicle}
+          </span>
+          {row.flagged ? (
+            <span
+              className="shrink-0 rounded-ck-xs bg-ck-danger-soft px-1 py-0.5 text-ck-micro font-semibold text-ck-danger"
+              title={lang === "fr" ? "Client en liste noire" : "عميل في القائمة السوداء"}
+            >
+              {lang === "fr" ? "LN" : "ق.س"}
+            </span>
+          ) : null}
+        </span>
+        <span className="mt-0.5 flex items-center gap-1.5">
+          <PlateBadge plate={row.plate} compact />
+          <span className="truncate text-ck-meta text-ck-muted" title={display}>
+            {display}
+          </span>
+        </span>
+        <span className="mt-1 flex flex-wrap items-center gap-1.5">
+          <StatusBadge tone={row.status.tone} size="sm">
+            {tr(row.status.label, lang)}
+          </StatusBadge>
+          {typeof row.balance === "number" && row.balance > 0 ? (
+            <Amount value={formatMAD(row.balance)} size="sm" dir="ltr" className="font-medium" />
+          ) : null}
+        </span>
+      </button>
+
+      {/* Appel — bouton séparé, cible ≥ 40 px */}
+      {onCall ? (
+        <button
+          type="button"
+          onClick={() => onCall(row)}
+          aria-label={`${lang === "fr" ? "Appeler" : "اتصال"} ${display}`}
+          className="flex size-9 shrink-0 items-center justify-center rounded-ck-sm text-ck-muted transition-colors hover:bg-ck-surface hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 max-sm:size-11"
+        >
+          <AppIcon name="phone" size="sm" />
+        </button>
+      ) : null}
+    </li>
   );
 }

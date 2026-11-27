@@ -3,27 +3,30 @@
 /* ============================================================
    COQUE — BARRE LATÉRALE + BARRE SUPÉRIEURE
    ------------------------------------------------------------
-   Principes appliqués :
+   Référence « Cars » (tableau de bord automobile, nov. 2026) :
    · 4 groupes, 11 entrées, un seul niveau. Aucun sous-menu.
    · UN SEUL type de badge : la pastille numérique. Elle n'apparaît
      que s'il y a quelque chose à traiter, et elle est chargée
      (rouge danger) uniquement pour un retard ou un impayé critique.
-   · L'état actif est une PASTILLE BORDEAUX (direction « Sidebar
-     ardoise ») : fond marque + texte blanc, icône blanche. Les
-     autres entrées portent une icône colorée (une couleur
-     sémantique existante par rubrique).
+   · L'état actif est une PASTILLE BORDEAUX PLEINE (texte et icône
+     blancs) ; le survol est un lavis neutre. Les icônes sont
+     monochromes, le seul volume coloré de la sidebar est la
+     pastille active et le verrou de marque.
    · Le rouge de marque ne vit QUE dans le verrou de marque, le
      CTA primaire et la pastille active.
    · Repli à 64 px, mémorisé.
    · ⌘K / Ctrl K toujours visible dans la barre de recherche.
+   · Thème clair : sidebar BLANCHE (texte ink), insérée dans le
+     canevas blanc de l'app ; thème sombre : sidebar ardoise
+     historique. Les tokens `--ck-nav-*` portent les deux jeux.
 
    Phase 4 (cohérence premium) : TOUS les contrôles interactifs de
    la coque suivent la même grammaire de mouvement que le tableau
    de bord — `transition-colors duration-[var(--ck-dur-1)]
    ease-[var(--ck-ease)]` — et portent un anneau de focus visible :
-   outline bordeaux (`--ck-nav-focus`) sur fond navigation, anneau
-   `ring-ring/45` sur fond clair (topbar), même motif que les
-   lignes d'action du dashboard.
+   outline ink en clair / halo blanc en sombre (`--ck-nav-focus`)
+   sur fond navigation, anneau `ring-ring/45` sur fond clair
+   (topbar), même motif que les lignes d'action du dashboard.
    ============================================================ */
 
 import * as React from "react";
@@ -96,26 +99,9 @@ function NavBadge({ count, critical }: { count: number; critical?: boolean }) {
 }
 
 /* ------------------------------------------------------------------
-   ICÔNE COLORÉE PAR RUBRIQUE (direction « Sidebar ardoise ») —
-   une couleur sémantique existante par entrée (tokens
-   --ck-nav-icon-*), jamais de teinte inventée. L'actif porte
-   l'icône blanche sur la pastille bordeaux.
+   ICÔNES DE NAVIGATION — réf. « Cars » : monochromes, encre douce ;
+   l'entrée active porte l'icône blanche sur la pastille bordeaux.
    ------------------------------------------------------------------ */
-const NAV_ICON_TONE: Record<string, string> = {
-  dashboard: "text-ck-nav-icon-slate",
-  calendar: "text-ck-nav-icon-blue",
-  vehicles: "text-ck-nav-icon-teal",
-  reservations: "text-ck-nav-icon-orange",
-  clients: "text-ck-nav-icon-violet",
-  blacklist: "text-ck-nav-icon-red",
-  invoices: "text-ck-nav-icon-green",
-  maintenance: "text-ck-nav-icon-amber",
-  sinistres: "text-ck-nav-icon-red",
-  infractions: "text-ck-nav-icon-orange",
-  tasrih: "text-ck-nav-icon-teal",
-  settings: "text-ck-nav-icon-slate",
-  audit: "text-ck-nav-icon-blue",
-};
 
 export function SidebarItem({
   item,
@@ -153,7 +139,7 @@ export function SidebarItem({
           size="sm"
           className={cn(
             "shrink-0",
-            active ? "text-ck-on-brand" : (NAV_ICON_TONE[item.id] ?? "text-ck-nav-icon-slate"),
+            active ? "text-ck-on-brand" : "text-ck-nav-muted group-hover:text-ck-nav-text",
           )}
         />
         {!collapsed ? (

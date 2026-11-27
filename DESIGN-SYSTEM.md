@@ -31,6 +31,45 @@ page du dashboard ne définit sa propre palette.
 
 ---
 
+## 0. Addendum — référence « Cars » (nov. 2026)
+
+> Redesign piloté par les deux captures fournies (tableau de bord automobile
+> « Cars » + tableau de bord « LawBridge »), transposé à la gestion de flotte
+> locative. Le **contenu** métier et les modules sont inchangés ; seule la
+> **composition** et la **coque** changent.
+
+**Coque (clair).** La sidebar est **BLANCHE** (`--ck-nav-bg: #FFFFFF`, filet
+`--ck-nav-line: #E5E8ED`), insérée dans une **feuille blanche** aux angles
+16 px (`rounded-ck-xl`, `sm:border`, `shadow-ck-2`) posée sur un canevas gris
+très clair (`--ck-sunken`) avec gouttière dès `sm` (`p-2` → `lg:p-3` →
+`xl:p-4`). Sous `sm` l'app reste plein écran. Textes : ink → muted `#4E5765`
+→ subtle `#656E7C`. L'actif est une **pastille bordeaux pleine** (texte et
+icône blancs, `--ck-nav-active`), le survol un lavis `#F7F8FA`. Les icônes de
+navigation sont **monochromes** ; le seul volume coloré de la sidebar est la
+pastille active et le verrou de marque. Le thème sombre conserve la sidebar
+ardoise historique (`--ck-n-800`).
+
+**Tableau de bord.** Deux blocs repris des références :
+(1) « **Véhicules disponibles** » — barre de filtres unique en cellules à
+filets (Catégorie · Carburant · Boîte · Trier) + grille de cartes photo
+(photo centrée sur lavis `--ck-sunken`, nom, ligne année/carburant/boîte,
+tarif MAD/jour, pastille « Disponible ») alimentée par
+`GET /api/vehicles?status=available` — **aucune donnée inventée** ;
+(2) « **Activité récente** » en colonne secondaire 4/12 — onglets
+Retours/Départs (source identique à l'ancien panneau « Le jour même »),
+heure + horizon, véhicule, plaque, client, statut et solde.
+L'ancien panneau pleine largeur « Le jour même » est supprimé (son contenu
+vit dans la colonne secondaire). Le reste est inchangé : en-tête (titre +
+salutation + CTA), bande « Vue d'ensemble » (5 KPI), « À traiter maintenant »,
+recouvrement, planning 7 jours, notices.
+
+**Non négociable.** Les tokens épinglés par `tests/color-system.test.ts`
+(`--surface-canvas #F7F8FA`, `--radius-card .75rem`, marque `#8E1B2B`, …) sont
+conservés ; le rouge de marque est la SEULE accentuation (les prix utilisent
+`--ck-brand-ink`). Aucun dégradé, aucun verre, aucune couleur décorative.
+
+---
+
 ## 1. Surfaces et texte (thème clair)
 
 ### 1.1 Échelle de neutres — 10 niveaux
