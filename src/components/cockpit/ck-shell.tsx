@@ -50,7 +50,7 @@ export interface NavGroup {
 }
 
 /* ------------------------------------------------------------------
-   VERROU DE MARQUE — le seul endroit où le rouge de marque « habite ».
+   VERROU DE MARQUE — identité premium.
    ------------------------------------------------------------------ */
 export function BrandLock({
   collapsed,
@@ -60,19 +60,19 @@ export function BrandLock({
   subtitle: string;
 }) {
   return (
-    <div className={cn("flex min-w-0 items-center gap-2.5", collapsed && "justify-center")}>
-      <img
-        src="/logo-agence.png"
-        alt=""
+    <div className={cn("flex min-w-0 items-center gap-3", collapsed && "justify-center")}>
+      <span
+        className="flex size-9 shrink-0 items-center justify-center rounded-ck-lg bg-ck-brand text-white font-bold tracking-tight"
         aria-hidden="true"
-        className="size-8 shrink-0 rounded-ck-md object-cover"
-      />
+      >
+        AR
+      </span>
       {!collapsed ? (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-ck-sm font-semibold tracking-tight text-ck-nav-ink">
+          <span className="block truncate text-ck-sm font-bold text-ck-nav-ink tracking-tight">
             AHMED RED CARS
           </span>
-          <span className="block truncate text-ck-sm text-ck-nav-subtle">{subtitle}</span>
+          <span className="block truncate text-ck-micro font-medium text-ck-nav-subtle uppercase tracking-wide">{subtitle}</span>
         </span>
       ) : null}
     </div>
@@ -126,12 +126,12 @@ export function SidebarItem({
         }
         title={collapsed ? `${label}${item.count ? ` · ${item.count}` : ""}` : undefined}
         className={cn(
-          "group relative flex w-full items-center gap-2.5 rounded-ck-md text-ck-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
+          "group relative flex w-full items-center gap-3 rounded-ck-md text-ck-sm font-medium transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
-          collapsed ? "ck-tap h-10 justify-center px-0" : "ck-tap h-10 px-2.5",
+          collapsed ? "ck-tap h-10 justify-center px-0" : "ck-tap h-10 px-3",
           active
-            ? "bg-ck-brand font-medium text-ck-on-brand"
-            : "font-normal text-ck-nav-muted hover:bg-ck-nav-hover hover:text-ck-nav-text",
+            ? "bg-ck-brand-soft text-ck-brand"
+            : "text-ck-nav-muted hover:bg-ck-sunken hover:text-ck-nav-ink",
         )}
       >
         <AppIcon
@@ -139,7 +139,7 @@ export function SidebarItem({
           size="sm"
           className={cn(
             "shrink-0",
-            active ? "text-ck-on-brand" : "text-ck-nav-muted group-hover:text-ck-nav-text",
+            active ? "text-ck-brand" : "text-ck-nav-muted group-hover:text-ck-nav-ink",
           )}
         />
         {!collapsed ? (
@@ -152,7 +152,7 @@ export function SidebarItem({
             aria-hidden="true"
             className={cn(
               "absolute end-1 top-1 size-1.5 rounded-full",
-              item.critical ? "bg-ck-nav-icon-red" : "bg-ck-nav-subtle",
+              item.critical ? "bg-ck-danger" : "bg-ck-brand/30",
             )}
           />
         ) : null}
@@ -200,19 +200,19 @@ export function Sidebar({
       />
       <aside
         aria-label={navLabel}
-        style={{ width: collapsed ? 64 : 232 }}
+        style={{ width: collapsed ? 72 : 256 }}
         className={cn(
-          "ck-nav z-50 flex shrink-0 flex-col border-e border-ck-nav-line bg-ck-nav-bg",
-          "fixed inset-y-0 start-0 max-w-[84vw] transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:static lg:max-w-none",
+          "ck-nav z-50 flex shrink-0 flex-col bg-ck-nav-bg",
+          "fixed inset-y-0 start-0 max-w-[88vw] transition-all duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:static lg:max-w-none",
           mobileOpen
-            ? "translate-x-0 shadow-ck-pop"
+            ? "translate-x-0 shadow-xl"
             : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full",
         )}
       >
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-ck-nav-line",
-            collapsed ? "justify-center px-2" : "px-4",
+            "flex h-16 shrink-0 items-center border-b border-ck-nav-line px-4",
+            collapsed && "justify-center",
           )}
         >
           <BrandLock collapsed={collapsed} subtitle={brandSubtitle} />
@@ -220,27 +220,25 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label="Fermer le menu"
-            /* Phase 4 — même grammaire que les entrées de navigation :
-               courbe tokenisée + outline bordeaux au focus. */
             className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus lg:hidden"
           >
             <AppIcon name="close" size="md" />
           </button>
         </div>
 
-        <nav className="ck-scroll flex-1 overflow-y-auto px-2.5 py-3">
+        <nav className="ck-scroll flex-1 overflow-y-auto px-3 py-4 space-y-6">
           {groups.map((group, index) => {
             if (group.items.length === 0) return null;
             return (
-              <div key={group.key} className={cn(index > 0 && "mt-4")}>
+              <div key={group.key}>
                 {!collapsed ? (
-                  <p className="px-2 pb-2 pt-1 text-ck-meta font-semibold text-ck-nav-subtle">
+                  <p className="px-2 pb-1.5 pt-0.5 text-ck-micro font-semibold text-ck-nav-subtle uppercase tracking-wider">
                     {group.label}
                   </p>
                 ) : index > 0 ? (
-                  <div className="mx-2 mb-2 border-t border-ck-nav-line" aria-hidden="true" />
+                  <div className="mx-2 my-1 border-t border-ck-nav-line" aria-hidden="true" />
                 ) : null}
-                <ul className="flex flex-col gap-0.5">
+                <ul className="flex flex-col gap-1">
                   {group.items.map((item) => (
                     <SidebarItem
                       key={item.id}
@@ -259,12 +257,12 @@ export function Sidebar({
           })}
         </nav>
 
-        <div className="shrink-0 border-t border-ck-nav-line p-2.5">
-          {footerExtra ? <div className="mb-2">{footerExtra}</div> : null}
-          <div className={cn("flex items-center gap-2", collapsed && "justify-center")}>
+        <div className="shrink-0 border-t border-ck-nav-line p-3 pt-4">
+          {footerExtra ? <div className="mb-3">{footerExtra}</div> : null}
+          <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
             <span
               aria-hidden="true"
-              className="flex size-7 shrink-0 items-center justify-center rounded-full border border-ck-nav-line bg-ck-nav-badge text-ck-meta font-semibold text-ck-nav-text"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ck-brand-soft text-ck-brand font-bold text-ck-sm"
             >
               {user.name
                 .split(/\s+/)
@@ -274,8 +272,8 @@ export function Sidebar({
             </span>
             {!collapsed ? (
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate text-ck-meta font-medium text-ck-nav-ink">{user.name}</span>
-                <span className="block truncate text-ck-sm text-ck-nav-subtle">{user.role}</span>
+                <span className="block truncate text-ck-sm font-semibold text-ck-nav-ink">{user.name}</span>
+                <span className="block truncate text-ck-micro font-medium text-ck-nav-subtle">{user.role}</span>
               </span>
             ) : null}
             {onSignOut ? (
@@ -283,10 +281,8 @@ export function Sidebar({
                 type="button"
                 onClick={onSignOut}
                 aria-label="Se déconnecter"
-                /* Phase 4 — même grammaire que les entrées de navigation :
-                   courbe tokenisée + outline bordeaux au focus. */
                 className={cn(
-                  "flex size-10 max-sm:size-11 shrink-0 items-center justify-center rounded-ck-sm text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
+                  "flex size-10 shrink-0 items-center justify-center rounded-ck-md text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
                   collapsed && "hidden",
                 )}
               >
@@ -298,10 +294,8 @@ export function Sidebar({
             type="button"
             onClick={onToggleCollapsed}
             aria-label={collapsed ? "Déplier la navigation" : "Replier la navigation"}
-            /* Phase 4 — même grammaire que les entrées de navigation :
-               courbe tokenisée + outline bordeaux au focus. */
             className={cn(
-              "mt-2 hidden h-10 w-full items-center gap-2 rounded-ck-sm px-2 text-ck-sm font-medium text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus lg:flex",
+              "mt-3 hidden h-10 w-full items-center gap-2 rounded-ck-md px-3 text-ck-sm font-medium text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus lg:flex",
               collapsed && "justify-center px-0",
             )}
           >
@@ -335,39 +329,35 @@ export function Topbar({
   right?: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-ck-line bg-ck-surface px-3 sm:h-16 sm:gap-4 sm:px-5 lg:px-6">
+    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-3 border-b border-ck-line bg-ck-surface/80 backdrop-blur-sm px-3 sm:h-16 sm:gap-4 sm:px-5 lg:px-6">
       <button
         type="button"
         onClick={onOpenMobileNav}
         aria-label="Ouvrir le menu"
-        /* Phase 4 — courbe tokenisée + anneau `ring-ring/45` (fond
-           clair), même motif que les boutons du dashboard. */
-        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 lg:hidden"
+        className="flex size-11 items-center justify-center rounded-ck-md text-ck-nav-text transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 lg:hidden"
       >
         <AppIcon name="menu" size="md" />
       </button>
 
-      <div className="hidden min-w-0 items-center gap-1.5 text-ck-meta lg:flex">
-        <span className="truncate text-ck-subtle">AHMED RED CARS</span>
+      <div className="hidden min-w-0 items-center gap-2 text-ck-nav-muted lg:flex">
+        <span className="truncate text-ck-nav-subtle font-medium tracking-wide uppercase">Ahmed Red Cars</span>
         <AppIcon name="chevron-right" size="sm" className="shrink-0 text-ck-disabled" />
-        <span className="truncate font-medium text-ck-ink">{section}</span>
+        <span className="truncate font-semibold text-ck-nav-ink">{section}</span>
       </div>
-      <p className="min-w-0 flex-1 truncate text-ck-body font-medium text-ck-ink lg:hidden">{section}</p>
+      <p className="min-w-0 flex-1 truncate text-ck-nav-ink font-medium lg:hidden">{section}</p>
 
       <button
         type="button"
         onClick={onOpenSearch}
         aria-label={searchPlaceholder}
-        /* Phase 4 — courbe tokenisée (était `transition-colors` nu)
-           + anneau de focus clair. */
         className={cn(
-          "group hidden h-9 w-56 shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-ck-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 md:flex lg:w-75",
+          "group hidden h-10 w-60 shrink-0 items-center gap-2.5 rounded-ck-lg border border-ck-line bg-ck-sunken/50 px-3 text-ck-sm font-medium text-ck-subtle transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-brand/30 hover:bg-ck-surface hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ck-brand/40 focus-visible:ring-offset-2 md:flex lg:w-80",
         )}
       >
-        <AppIcon name="search" size="sm" className="shrink-0" />
-        <span className="truncate">{searchPlaceholder}</span>
-        <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-ck-xs border border-ck-line bg-ck-surface px-1 py-0.5 text-ck-meta font-medium text-ck-subtle">
-          <AppIcon name="command" size="sm" style={{ width: 12, height: 12 }} />K
+        <AppIcon name="search" size="sm" className="shrink-0 text-ck-brand/60" />
+        <span className="truncate text-ck-muted">{searchPlaceholder}</span>
+        <span className="ms-auto flex shrink-0 items-center gap-1 rounded-ck-xs border border-ck-line bg-ck-surface px-2 py-0.5 text-ck-micro font-semibold text-ck-subtle">
+          <AppIcon name="command" size="sm" style={{ width: 10, height: 10 }} />K
         </span>
       </button>
 
@@ -375,13 +365,12 @@ export function Topbar({
         type="button"
         onClick={onOpenSearch}
         aria-label={searchPlaceholder}
-        /* Phase 4 — courbe tokenisée + anneau de focus clair. */
-        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 md:hidden"
+        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 md:hidden"
       >
         <AppIcon name="search" size="md" />
       </button>
 
-      <div className="flex flex-1 items-center justify-end gap-1 sm:gap-2">
+      <div className="flex flex-1 items-center justify-end gap-2 sm:gap-3">
         {children}
         <span className="sr-only">{searchHint}</span>
         {right}

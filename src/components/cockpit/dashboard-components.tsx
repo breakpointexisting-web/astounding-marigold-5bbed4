@@ -124,16 +124,16 @@ export function KpiCard({
     // vraie. L'ancien écart démo (176 px chargée vs squelette) a
     // disparu avec la carte : squelette et bande ont la même hauteur.
     return (
-      <div className={cn("flex min-w-0 flex-col gap-2 bg-ck-surface p-3", KPI_DIVIDER[index] ?? "")}>
-        <div className="flex min-w-0 items-center gap-2">
-          <Skeleton className="size-7 shrink-0 rounded-ck-sm" />
-          <Skeleton className="h-2.5 min-w-0 flex-1" />
-          <Skeleton className="hidden h-5 w-16 shrink-0 sm:block" />
+      <div className={cn("flex min-w-0 flex-col gap-2.5 bg-ck-surface p-4", KPI_DIVIDER[index] ?? "")}>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Skeleton className="size-8 shrink-0 rounded-ck-md" />
+          <Skeleton className="h-3 min-w-0 flex-1" />
+          <Skeleton className="hidden h-5 w-18 shrink-0 sm:block" />
         </div>
         <div className="min-w-0">
-          <Skeleton className="h-7 w-32 sm:h-[33px]" />
-          <div className="mt-1 flex items-baseline gap-x-1.5">
-            <Skeleton className="h-[23px] w-14 shrink-0 rounded-ck-sm sm:h-6" />
+          <Skeleton className="h-8 w-36 sm:h-[38px]" />
+          <div className="mt-1.5 flex items-baseline gap-x-1.5">
+            <Skeleton className="h-6 w-16 shrink-0 rounded-ck-sm" />
             {/* Sous `sm:`, la cellule chargée ne montre que la pastille
                 (comparaison + pied masqués) : la barre suit, sinon le
                 squelette serait plus large que le contenu réel. */}
@@ -153,21 +153,20 @@ export function KpiCard({
   const contextTitle = [compare, foot].filter(Boolean).join(" · ");
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-2 bg-ck-surface p-3", KPI_DIVIDER[index] ?? "")}>
-      {/* Ligne 1 : tuile + libellé, sparkline à droite (≥ sm). Le
-          libellé peut tenir sur 2 lignes sans grandir la rangée
-          (2 × 14 px = tuile 28 px). */}
-      <div className="flex min-w-0 items-center gap-2">
+    <div className={cn("flex min-w-0 flex-col gap-2.5 bg-ck-surface p-4", KPI_DIVIDER[index] ?? "")}>
+      <div className="flex min-w-0 items-center gap-2.5">
         <span
           className={cn(
-            "flex size-7 shrink-0 items-center justify-center rounded-ck-sm",
+            "flex size-8 shrink-0 items-center justify-center rounded-ck-md",
             toneSoft(KPI_TILE[kpi.id].tone),
           )}
-          aria-hidden="true"
         >
-          <AppIcon name={KPI_TILE[kpi.id].icon} size="sm" />
+          <span aria-hidden="true">
+            <AppIcon name={KPI_TILE[kpi.id].icon} size="md" />
+          </span>
         </span>
-        <p className="min-w-0 flex-1 text-ck-meta font-semibold text-ck-muted line-clamp-2" title={tr(kpi.label, lang)}>
+
+        <p className="min-w-0 flex-1 text-ck-sm font-semibold text-ck-muted line-clamp-2" title={tr(kpi.label, lang)}>
           {tr(kpi.label, lang)}
         </p>
         {kpi.spark && kpi.spark.length > 1 ? (
@@ -176,8 +175,8 @@ export function KpiCard({
             /* Direction ardoise : la sparkline reprend le ton de la
                tuile (jamais neutre) — les 5 courbes sont vives. */
             tone={KPI_TILE[kpi.id].tone}
-            width={64}
-            height={20}
+            width={72}
+            height={22}
             className="hidden shrink-0 sm:block"
           />
         ) : null}
@@ -187,14 +186,7 @@ export function KpiCard({
         <p
           className={cn(
             "flex items-baseline gap-1 truncate",
-            // La taille mobile du KPI vit dans tokens.css (media query),
-            // pas dans une classe arbitraire : une seule source de vérité.
             "ck-kpi",
-            // Passe premium (phase 3) : resserrement typographique des
-            // grands chiffres — la valeur reste tabulaire (`ck-num` en
-            // aval), seule l'interlettrage change.
-            "tracking-[-0.015em]",
-            kpi.tone === "danger" && "text-ck-danger",
           )}
           title={compact ? compact.full : value}
           dir="ltr"
