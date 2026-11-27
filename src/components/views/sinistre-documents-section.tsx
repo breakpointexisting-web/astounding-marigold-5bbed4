@@ -275,9 +275,9 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
         <Card className="space-y-3 p-4">
           <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
             <div>
-              <label className="h-eyebrow mb-1 block">{tx("Type de pièce", "نوع الوثيقة")}</label>
+              <label htmlFor="sinistre-doc-type" className="h-eyebrow mb-1 block">{tx("Type de pièce", "نوع الوثيقة")}</label>
               <Select value={typeChoisi} onValueChange={setTypeChoisi}>
-                <SelectTrigger>
+                <SelectTrigger id="sinistre-doc-type">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -298,9 +298,9 @@ export function SinistreDocumentsSection({ sinistreId, lang, onChange }: Props) 
             {/* La vue ne concerne que les photos de dégâts. */}
             {typeAccepteVue(typeChoisi) && (
               <div>
-                <label className="h-eyebrow mb-1 block">{tx("Vue", "الزاوية")}</label>
+                <label htmlFor="sinistre-doc-vue" className="h-eyebrow mb-1 block">{tx("Vue", "الزاوية")}</label>
                 <Select value={vueChoisie} onValueChange={setVueChoisie}>
-                  <SelectTrigger>
+                  <SelectTrigger id="sinistre-doc-vue">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

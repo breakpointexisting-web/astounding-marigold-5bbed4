@@ -676,6 +676,7 @@ function PartieFormulaire({
 
       <Bloc numero={10} titre={tx("Point de choc initial", "نقطة الصدم الأولى")}>
         <Input
+          aria-label={tx("Point de choc initial", "نقطة الصدم الأولى")}
           value={partie.pointChoc}
           onChange={set("pointChoc")}
           placeholder={tx("Ex. aile avant droite", "مثال: الجناح الأمامي الأيمن")}
@@ -683,7 +684,7 @@ function PartieFormulaire({
       </Bloc>
 
       <Bloc numero={11} titre={tx("Dégâts apparents", "الأضرار الظاهرة")}>
-        <Textarea rows={3} value={partie.degatsApparents} onChange={set("degatsApparents")} />
+        <Textarea rows={3} aria-label={tx("Dégâts apparents", "الأضرار الظاهرة")} value={partie.degatsApparents} onChange={set("degatsApparents")} />
       </Bloc>
 
       <p className="h-meta">

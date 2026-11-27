@@ -85,6 +85,18 @@ export default function RootLayout({
           bg-ck-bg (clair #FFFFFF · sombre #0B0F19) et text-ck-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}
       <body className="antialiased bg-ck-bg text-ck-ink font-sans">
+        {/* Lien d'évitement — premier élément focusable du DOM, visible
+            au focus clavier uniquement (sr-only sinon) ; cible le <main>
+            de la coque cockpit (id="contenu-principal"). Présent sur
+            toutes les routes via ce layout ; les pages hors coque
+            (login, demo, design-system, erreurs) ont leur propre <main>
+            sans cette cible — à compléter dans un lot ultérieur. */}
+        <a
+          href="#contenu-principal"
+          className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-[100] focus:rounded-ck-md focus:bg-ck-surface focus:px-3 focus:py-2 focus:text-ck-sm focus:font-medium focus:text-ck-ink focus:outline-2 focus:outline-offset-2 focus:outline-ck-nav-focus"
+        >
+          Aller au contenu principal
+        </a>
         <Providers>{children}</Providers>
       </body>
     </html>

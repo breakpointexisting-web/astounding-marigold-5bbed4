@@ -212,10 +212,10 @@ export function SinistresView() {
     </div>
 
     <Card className="hidden p-3 lg:block"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
-      <div className="relative md:col-span-2 xl:col-span-2"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
-      <Filter value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
-      <Filter value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
-      <Filter value={filters.assureurId} onChange={v => setFilters(f => ({...f, assureurId:v}))} placeholder={tx("Assureur", "شركة التأمين")} all={tx("Tous les assureurs", "كل شركات التأمين")} options={options.assureurs.map(v => ({ id:v.id, label:(ar && v.nomAr) || v.nom || "" }))}/>
+      <div className="relative md:col-span-2 xl:col-span-2"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input aria-label={tx("Rechercher un sinistre", "البحث عن حادث")} className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
+      <Filter ariaLabel={tx("Statut", "الحالة")} value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
+      <Filter ariaLabel={tx("Véhicule", "المركبة")} value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
+      <Filter ariaLabel={tx("Assureur", "شركة التأمين")} value={filters.assureurId} onChange={v => setFilters(f => ({...f, assureurId:v}))} placeholder={tx("Assureur", "شركة التأمين")} all={tx("Tous les assureurs", "كل شركات التأمين")} options={options.assureurs.map(v => ({ id:v.id, label:(ar && v.nomAr) || v.nom || "" }))}/>
       <div className="grid grid-cols-2 gap-2 xl:col-span-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
     </div></Card>
 
@@ -332,8 +332,8 @@ function SinistreMobileCard({ claim: s, lang, detailLoading, onOpen }: { claim: 
   );
 }
 
-function Filter({value,onChange,placeholder,all,options,className,id}:{value:string;onChange:(v:string)=>void;placeholder:string;all:string;options:{id:string;label:string}[];className?:string;id?:string}) {
-  return <Select value={value} onValueChange={onChange}><SelectTrigger id={id} className={className}><SelectValue placeholder={placeholder}/></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent></Select>;
+function Filter({value,onChange,placeholder,all,options,className,id,ariaLabel}:{value:string;onChange:(v:string)=>void;placeholder:string;all:string;options:{id:string;label:string}[];className?:string;id?:string;ariaLabel?:string}) {
+  return <Select value={value} onValueChange={onChange}><SelectTrigger id={id} aria-label={ariaLabel} className={className}><SelectValue placeholder={placeholder}/></SelectTrigger><SelectContent><SelectItem value="all">{all}</SelectItem>{options.map(o => <SelectItem key={o.id} value={o.id}>{o.label}</SelectItem>)}</SelectContent></Select>;
 }
 
 function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:any;ar:boolean;close:()=>void;onDeclare:()=>void;onConstat:()=>void;onDocsChange:()=>void}) {

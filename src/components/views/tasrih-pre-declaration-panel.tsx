@@ -559,7 +559,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
                 value=""
                 onValueChange={(v) => setPendingStatus({ declarationId: declaration.id, to: v as PreDeclarationStatus })}
               >
-                <SelectTrigger>
+                <SelectTrigger aria-label={ar ? "تغيير الحالة (يدويًا)" : "Changer le statut (manuel)"}>
                   <SelectValue placeholder={ar ? "اختر الحالة" : "Choisir un statut"} />
                 </SelectTrigger>
                 <SelectContent>

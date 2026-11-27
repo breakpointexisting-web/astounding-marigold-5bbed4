@@ -171,6 +171,7 @@ export function AuditView() {
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
+              aria-label="Rechercher (utilisateur, entité, action)..."
               placeholder="Rechercher (utilisateur, entité, action)..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -178,7 +179,7 @@ export function AuditView() {
             />
           </div>
           <Select value={actionFilter} onValueChange={setActionFilter}>
-            <SelectTrigger className="w-full md:w-44">
+            <SelectTrigger className="w-full md:w-44" aria-label="Action">
               <SelectValue placeholder="Action" />
             </SelectTrigger>
             <SelectContent>
@@ -189,7 +190,7 @@ export function AuditView() {
             </SelectContent>
           </Select>
           <Select value={entityFilter} onValueChange={setEntityFilter}>
-            <SelectTrigger className="w-full md:w-44">
+            <SelectTrigger className="w-full md:w-44" aria-label="Entité">
               <SelectValue placeholder="Entité" />
             </SelectTrigger>
             <SelectContent>
