@@ -142,31 +142,17 @@
   --ck-n-800: #262B35;
   --ck-n-900: #12151B;
 
-  /* Marque « AHMED RED » — bleu profond, identité premium.
-     Utilisée pour les CTA principaux, le verrou de marque,
-     et les états actifs. La teinte bordeaux signature est conservée
-     comme accent secondaire (--ck-brand-red). */
-  --ck-brand-50:  #F0F7FF;
-  --ck-brand-100: #E0EFFF;
-  --ck-brand-200: #BADAFF;
-  --ck-brand-300: #84BDFF;
-  --ck-brand-400: #429AFF;
-  --ck-brand-500: #007AFF;
-  --ck-brand-600: #1D4ED8;   /* bleu action pro */
-  --ck-brand-700: #1E40AF;
-  --ck-brand-800: #1E3A8A;
-  --ck-brand-900: #172554;
-  --ck-brand-soft:  #EFF6FF;
-  --ck-brand-solid: #1D4ED8;
-  --ck-brand-solid-hover: #1E40AF;
-  --ck-brand-ink:   #1E3A8A;   /* texte marque sur blanc/lavis */
-  --ck-brand-text:  #1D4ED8;   /* liens, onglets actifs */
-  --ck-brand-hover: #1E40AF;
-  --ck-brand-active:#1E3A8A;
-
-  /* Teinte signature Ahmed Red — à utiliser avec parcimonie */
-  --ck-brand-red: #8E1B2B;
-  --ck-brand-red-hover: #7A1624;
+  /* Marque « AHMED RED » — bordeaux, distinct du danger. */
+  --ck-brand-50:  #FBF3F4;
+  --ck-brand-100: #F6E3E6;
+  --ck-brand-200: #EBC3C9;
+  --ck-brand-300: #DB98A3;
+  --ck-brand-400: #C25F70;
+  --ck-brand-500: #A9374B;
+  --ck-brand-600: #8E1B2B; /* aplat CTA — blanc 8,97:1 */
+  --ck-brand-700: #7A1624;
+  --ck-brand-800: #65121E;
+  --ck-brand-900: #4F0E18;
 
   /* Danger — rouge orangé (#B42318), jamais confondu avec la marque. */
   --ck-danger-50:  #FEF3F2;
