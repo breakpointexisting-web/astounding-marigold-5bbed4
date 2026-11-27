@@ -169,6 +169,7 @@ export function CockpitApp({
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
+
   const t = (record: Record<Locale, string>) => record[lang] ?? record.fr;
 
   const groups: NavGroup[] = React.useMemo(() => {
