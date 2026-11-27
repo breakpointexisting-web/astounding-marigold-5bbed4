@@ -289,14 +289,20 @@ export function CockpitApp({
     toast(`${t({ fr: "Ouverture de", ar: "فتح" })} ${entry.label}`);
   };
 
+  /* Réf. « Cars » : l'app n'est pas plein écran — elle est posée sur
+     un canevas gris très clair, dans une « feuille » blanche aux
+     angles arrondis, filet 1 px et ombre douce (dès sm). Sur mobile
+     elle reste plein écran (jamais compressée), avec la rangée de
+     navigation inférieure de l'app. */
   return (
     <div
       dir={dir}
       className={cn(
-        "ck flex h-dvh overflow-hidden bg-ck-bg",
+        "ck ck-shell-canvas flex h-dvh w-full overflow-hidden p-0 sm:p-2 lg:p-3 xl:p-4",
         theme === "dark" ? "dark text-ck-text" : "text-ck-text",
       )}
     >
+      <div className="flex h-full min-h-0 w-full overflow-hidden border-ck-line bg-ck-bg sm:rounded-ck-xl sm:border sm:shadow-ck-2">
       <Sidebar
         groups={groups}
         activeId={activeTab}
@@ -416,6 +422,7 @@ export function CockpitApp({
         {/* Restauration (audit pertes §4.1) — pied de page de l'app
             réelle, desktop seul, mêmes classes que l'ancien footer. */}
         {footer ? <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-ck-subtle lg:block">{footer}</footer> : null}
+      </div>
       </div>
 
       <CommandPalette

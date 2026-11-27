@@ -444,32 +444,33 @@
   --ck-teal-solid: var(--ck-teal-600);
   --ck-on-teal: #FFFFFF;
 
-  /* Navigation ardoise (direction « Sidebar ardoise ») — la sidebar
-     est sombre dans les DEUX thèmes : mêmes valeurs clair/sombre
-     (seul l'actif suit la marque du thème : #8E1B2B clair, #A9374B
-     sombre). Fond #262B35 (n-800) ; textes vérifiés AA sur ce fond
-     (sonde ardoise, styles calculés). */
-  --ck-nav-bg: var(--ck-n-800);
-  --ck-nav-line: rgb(255 255 255 / 0.10);
-  --ck-nav-ink: #FFFFFF;
-  --ck-nav-text: #E7EAEF;
-  --ck-nav-muted: #AEB4BE;
-  --ck-nav-subtle: #9AA3B2;
-  --ck-nav-hover: rgb(255 255 255 / 0.06);
+  /* Navigation claire (réf. « Cars » — tableau de bord automobile, nov. 2026) :
+     la sidebar est BLANCHE en thème clair, insérée dans le canevas blanc de
+     l'app. L'actif est une pastille bordeaux pleine (texte blanc), le survol
+     un lavis neutre ; les libellés secondaires redescendent d'un cran sans
+     jamais passer sous 4,5:1 sur blanc. Le thème sombre conserve la
+     sidebar ardoise historique (§ 3). */
+  --ck-nav-bg: #FFFFFF;
+  --ck-nav-line: var(--ck-n-200);
+  --ck-nav-ink: var(--ck-n-900);
+  --ck-nav-text: var(--ck-n-700);
+  --ck-nav-muted: var(--ck-n-600);
+  --ck-nav-subtle: var(--ck-n-500);
+  --ck-nav-hover: var(--ck-n-50);
   --ck-nav-active: var(--ck-brand);
-  --ck-nav-focus: #FFFFFF;
-  --ck-nav-badge: rgb(255 255 255 / 0.12);
+  --ck-nav-focus: var(--ck-n-900);
+  --ck-nav-badge: var(--ck-n-100);
 
-  /* Icônes de navigation — une couleur par rubrique : alias des
-     rampes *-300-dark, vives sur #262B35, jamais de teinte inventée. */
-  --ck-nav-icon-blue: var(--ck-info-300-dark);
-  --ck-nav-icon-teal: var(--ck-teal-300-dark);
-  --ck-nav-icon-green: var(--ck-success-300-dark);
-  --ck-nav-icon-amber: var(--ck-warning-300-dark);
-  --ck-nav-icon-orange: var(--ck-orange-300-dark);
-  --ck-nav-icon-red: var(--ck-danger-300-dark);
-  --ck-nav-icon-violet: var(--ck-reserved-300-dark);
-  --ck-nav-icon-slate: var(--ck-slate-300-dark);
+  /* Icônes de navigation — monochromes (encre douce), comme la
+     référence ; le seul volume coloré est la pastille active. */
+  --ck-nav-icon-blue: var(--ck-n-600);
+  --ck-nav-icon-teal: var(--ck-n-600);
+  --ck-nav-icon-green: var(--ck-n-600);
+  --ck-nav-icon-amber: var(--ck-n-600);
+  --ck-nav-icon-orange: var(--ck-n-600);
+  --ck-nav-icon-red: var(--ck-n-600);
+  --ck-nav-icon-violet: var(--ck-n-600);
+  --ck-nav-icon-slate: var(--ck-n-600);
 
   --ck-focus: var(--ck-n-900);   /* anneau 2 px + offset 2 px */
   --ck-selection-bg: var(--ck-brand-200);
@@ -578,9 +579,9 @@
   --ck-teal-solid: var(--ck-teal-600);
   --ck-on-teal: #FFFFFF;
 
-  /* Navigation ardoise — mêmes valeurs qu'en clair (la sidebar est
-     sombre dans les deux thèmes) ; seul l'actif suit la marque du
-     thème (#A9374B en sombre). */
+  /* Navigation ardoise — la sidebar sombre reste propre au thème sombre
+     (le thème clair est passé à la sidebar blanche, § 2). Seul l'actif
+     suit la marque du thème (#A9374B en sombre). */
   --ck-nav-bg: var(--ck-n-800);
   --ck-nav-line: rgb(255 255 255 / 0.10);
   --ck-nav-ink: #FFFFFF;
@@ -818,6 +819,12 @@
   text-rendering: optimizeLegibility;
   font-feature-settings: "cv05" 1, "cv11" 1;
 }
+/* Canevas de la coque (réf. « Cars ») : l'app-feuille est posée sur le
+   gris très clair `--ck-sunken`. Déclaré APRÈS `.ck` — à spécificité
+   égale (0,1,0), c'est l'ordre qui décide (vérifié sur le CSS compilé). */
+.ck-shell-canvas {
+  background: var(--ck-sunken);
+}
 .ck[dir="rtl"],
 .ck :lang(ar) {
   font-family: var(--ck-font-arabic);
@@ -911,8 +918,9 @@
   outline-color: var(--ck-focus);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--ck-focus) 22%, transparent);
 }
-/* Sidebar ardoise : l'anneau focus encre (#12151B) est invisible sur
-   fond sombre — la coque porte la classe `.ck-nav` (ck-shell.tsx).
+/* Coque : l'anneau focus de la sidebar suit --ck-nav-focus. En clair la
+   sidebar est blanche (encre), en sombre elle est ardoise (blanc) —
+   la coque porte la classe `.ck-nav` (ck-shell.tsx).
    Même spécificité que la règle `.ck` ci-dessus, placée après elle :
    c'est elle qui l'emporte dans la sidebar. */
 .ck-nav :is(a, button, [tabindex], input, select, summary):focus-visible {
