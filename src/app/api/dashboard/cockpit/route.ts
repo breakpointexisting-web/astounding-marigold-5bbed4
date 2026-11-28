@@ -89,7 +89,7 @@ export async function GET(req: NextRequest) {
   /* ---------------- Flotte ---------------- */
   let fleet: FleetSlice[] = [];
   let totalVehicles = 0;
-  let docsDue: Array<{ id: string; label: string; plate: string; kind: string; date: Date }> = [];
+  let docsDue: Array<{ id: string; label: Record<Locale, string>; brand: string; model: string; plate: string; kind: string; date: Date }> = [];
 
   try {
     const vehicles = await db.vehicle.findMany({
@@ -125,14 +125,14 @@ export async function GET(req: NextRequest) {
     // Échéances documentaires dans les 30 jours (assurance, CT, vignette).
     const horizon = addDays(now, 30);
     for (const vehicle of vehicles) {
-      const checks: Array<[string, string, Date | null]> = [
-        ["Assurance", "document", vehicle.insuranceExpiry],
-        ["Visite technique", "document", vehicle.technicalInspection],
-        ["Vignette", "document", vehicle.vignetteExpiry],
+      const checks: Array<[Record<Locale, string>, string, Date | null]> = [
+        [FR_AR("Assurance", "التأمين"), "document", vehicle.insuranceExpiry],
+        [FR_AR("Visite technique", "الفحص التقني"), "document", vehicle.technicalInspection],
+        [FR_AR("Vignette", "الضريبة السنوية"), "document", vehicle.vignetteExpiry],
       ];
       for (const [label, kind, date] of checks) {
         if (date && date >= startOfDay(now) && date <= horizon) {
-          docsDue.push({ id: `${vehicle.id}-${label}`, label, plate: vehicle.plate, kind, date });
+          docsDue.push({ id: `${vehicle.id}-${label.fr}`, label, brand: vehicle.brand, model: vehicle.model, plate: vehicle.plate, kind, date });
         }
       }
     }
@@ -397,8 +397,8 @@ export async function GET(req: NextRequest) {
         severity: late >= 7 ? "critical" : "high",
         title: `${record.vehicle.brand} ${record.vehicle.model} · ${record.vehicle.plate}`,
         detail: FR_AR(
-          `${record.title} · planifiée il y a ${late} jours`,
-          `${record.title} · مبرمجة منذ ${late} يومًا`,
+          `${record.title} · planifiée il y a ${Math.abs(late)} jours`,
+          `${record.title} · مبرمجة منذ ${Math.abs(late)} يومًا`,
         ),
         ageDays: late,
         actionLabel: FR_AR("Replanifier", "إعادة برمجة"),
@@ -432,7 +432,7 @@ export async function GET(req: NextRequest) {
         id: `claim-${claim.id}`,
         kind: "claim",
         severity: "medium",
-        title: `${claim.reference} · ${claim.vehicle.brand} ${claim.vehicle.model}`,
+        title: `${claim.vehicle.brand} ${claim.vehicle.model} · ${claim.reference} · ${claim.vehicle.plate}`,
         detail: FR_AR("Dossier non déclaré à l’assureur", "ملف غير مصرّح به لشركة التأمين"),
         amount: Number(claim.montantEstime) || 0,
         ageDays: daysDiff(claim.dateHeure, now),
@@ -449,12 +449,16 @@ export async function GET(req: NextRequest) {
         id: `doc-${doc.id}`,
         kind: "document",
         severity: inDays <= 7 ? "high" : "medium",
-        title: `${doc.label} · ${doc.plate}`,
+        title: FR_AR(
+          `${doc.brand} ${doc.model} · ${doc.label.fr} · ${doc.plate}`,
+          `${doc.brand} ${doc.model} · ${doc.label.ar} · ${doc.plate}`,
+        ),
         detail: FR_AR(
           inDays === 0 ? "Échéance aujourd’hui" : `Échéance dans ${inDays} jours`,
           inDays === 0 ? "الاستحقاق اليوم" : `الاستحقاق بعد ${inDays} يومًا`,
         ),
         ageDays: 0,
+        inDays,
         actionLabel: FR_AR("Planifier", "برمجة"),
         action: "plan",
         target: "vehicles",
@@ -472,8 +476,8 @@ export async function GET(req: NextRequest) {
         severity,
         title: `${row.vehicle} · ${row.plate}`,
         detail: FR_AR(
-          `${row.client} n’a pas rendu le véhicule · +${overdue} j`,
-          `${row.client} لم يُرجع المركبة · +${overdue} يومًا`,
+          `${row.client} n’a pas rendu le véhicule`,
+          `${row.client} لم يُرجع المركبة`,
         ),
         amount: row.balance,
         ageDays: overdue,

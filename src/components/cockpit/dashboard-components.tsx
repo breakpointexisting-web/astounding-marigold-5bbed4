@@ -12,6 +12,7 @@
    ============================================================ */
 
 import * as React from "react";
+import { Car, FileText, Receipt, ShieldCheck, Siren, Wrench, type Icon } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
@@ -573,13 +574,17 @@ export function KpiBand({
 /* ==================================================================
    2. ACTION ITEM — une ligne = un problème = une action
    ------------------------------------------------------------------
-   Variante A : 3 zones — (a) icône + titre 14 px / 600 encre +
-   détail 13 px gris foncé ; (b) pastille d'ancienneté + montant
-   en gras, empilés ; (c) un seul bouton d'action. L'âge quitte le
-   titre (il y était collé en petit rouge) et devient une pastille
-   au ton de la sévérité (voir `AgePill`). Colonne de gravité
-   (3 px). Le bouton est TOUJOURS visible (jamais au survol seul :
-   un comptoir travaille au clavier et au doigt).
+   Mobile (< 768 px) : layout d'origine inchangé (colonne flexible,
+   montant masqué, tuile Lucide 28 px, bouton `outline`).
+   Bureau (≥ `md`) : grille fixe 5 colonnes
+   `[36px minmax(0,1fr) auto auto 158px]`, hauteur ≈ 64 px
+   (`md:min-h-16`) — tuile Phosphor 36 px, titre + plaque,
+   pastille d'ancienneté (`formatActionAge`), montant, bouton
+   d'action 158 × 38 px. Les conteneurs de droite passent en
+   `md:contents` pour que pastille, montant et bouton deviennent
+   des cellules directes de la grille. Le bouton est TOUJOURS
+   visible (jamais au survol seul : un comptoir travaille au
+   clavier et au doigt). Propriétés logiques partout (RTL arabe).
    ================================================================== */
 const ACTION_ICON: Record<ActionKind, AppIconName> = {
   late_return: "fleet",
@@ -595,58 +600,108 @@ const SEVERITY_TONE: Record<ActionItemData["severity"], Tone> = {
   high: "warning",
   medium: "neutral",
 };
-/** Pastille d'ancienneté (variante A) : l'âge quitte le titre et
-    devient une pastille au ton de la sévérité (`toneSoft`, mapping
-    unique — aucune teinte inventée). Le libellé dépend du SENS de
-    l'âge, porté par `kind` : `late_return` / `unpaid` /
-    `maintenance` = retard avéré (« N j de retard ») ; `infraction`
-    / `claim` = âge du dossier ; `document` = compte à rebours
-    (détail : « Échéance dans 3 jours ») — « de retard » y serait
-    faux. En arabe, « متأخر N يومًا » suit la convention des
-    détails API (« منذ N يومًا »). La valeur est affichée telle
-    quelle : un signe négatif éventuel (bug API connu, hors
-    périmètre) n'est pas corrigé ici. */
-const AGE_PILL_LATE: Record<ActionKind, boolean> = {
-  late_return: true,
-  unpaid: true,
-  maintenance: true,
-  infraction: false,
-  document: false,
-  claim: false,
+/* ------------------------------------------------------------------
+   Glyphe Phosphor par kind (bloc « À traiter » uniquement, ≥ md ;
+   `weight="fill"`, 20 px, blanc sur tuile iOS unie — décoratif).
+   Choix pour les kinds sans glyphe imposé par la mission :
+   `unpaid` → Receipt (facture), `infraction` → Siren (police),
+   `claim` → FileText (dossier). Famille de tuile : Retards
+   (`late_return` + `unpaid`) → rouge iOS ; tous les autres →
+   orange iOS. Les glyphes blancs sur ces tuiles sont des remplis
+   décoratifs, pas du texte (blanc sur #FF9500 = 2,20:1 — ordonné
+   par la mission, non « corrigé »).
+   ------------------------------------------------------------------ */
+const ACTION_PHOSPHOR_ICON: Record<ActionKind, Icon> = {
+  late_return: Car,
+  unpaid: Receipt,
+  maintenance: Wrench,
+  infraction: Siren,
+  document: ShieldCheck,
+  claim: FileText,
 };
 
+/** Formateur UNIQUE de la pastille d'ancienneté (remplace le rendu
+    verbatim d'`AgePill`) : prend la VALEUR ABSOLUE — aucun nombre
+    négatif, aucun signe n'est jamais rendu (le bug de signe API
+    reste hors périmètre : il est masqué ici, pas corrigé). Le
+    libellé dépend du SENS porté par `kind` :
+    · `late_return` / `unpaid` : retard avéré (« Retard N j »),
+      ton danger ;
+    · `maintenance` : dépassement (« Dépassée N j »), ton danger ;
+    · `document` : compte à rebours sur `inDays` (« Dans N j » /
+      « Aujourd'hui »), ton warning ; sans `inDays` (données démo),
+      repli neutre « N j » sur l'âge absolu ;
+    · `infraction` / `claim` : âge neutre du dossier (« N j »),
+      ton de sévérité existant (`fallbackTone`).
+    Retourne `null` quand aucun âge n'est disponible (pastille
+    absente — `AgePill` rend alors une cellule vide dès `md`). */
+function formatActionAge(
+  item: ActionItemData,
+  lang: Locale,
+  fallbackTone: Tone,
+): { tone: Tone; label: string } | null {
+  /* `inDays` (Worker 1) : jours avant échéance documentaire. */
+  const inDays = item.inDays;
+  const age = item.ageDays ? Math.abs(item.ageDays) : undefined;
+  switch (item.kind) {
+    case "late_return":
+    case "unpaid":
+      if (age === undefined) return null;
+      return {
+        tone: "danger",
+        label: lang === "fr" ? `Retard ${age} j` : `متأخر ${age} يومًا`,
+      };
+    case "maintenance":
+      if (age === undefined) return null;
+      return {
+        tone: "danger",
+        label: lang === "fr" ? `Dépassée ${age} j` : `متجاوزة ${age} يومًا`,
+      };
+    case "document": {
+      if (inDays !== undefined && inDays >= 0) {
+        return {
+          tone: "warning",
+          label:
+            inDays === 0
+              ? lang === "fr"
+                ? "Aujourd'hui"
+                : "اليوم"
+              : lang === "fr"
+                ? `Dans ${inDays} j`
+                : `خلال ${inDays} يومًا`,
+        };
+      }
+      const n = inDays !== undefined ? Math.abs(inDays) : age;
+      if (n === undefined) return null;
+      return { tone: fallbackTone, label: `${n} j` };
+    }
+    case "infraction":
+    case "claim":
+    default:
+      if (age === undefined) return null;
+      return { tone: fallbackTone, label: `${age} j` };
+  }
+}
+
 function AgePill({ item, lang, tone }: { item: ActionItemData; lang: Locale; tone: Tone }) {
-  const age = item.ageDays ?? 0;
-  const late = AGE_PILL_LATE[item.kind];
+  const formatted = formatActionAge(item, lang, tone);
+  if (!formatted) {
+    /* Aucun âge à afficher : cellule vide dès `md` pour garder les
+       5 colonnes alignées ; `hidden` sous `md` = rien ne change. */
+    return <span aria-hidden="true" className="hidden md:block" />;
+  }
+  /* Pastille neutre « N j » (infraction / sinistre, repli document) :
+     libellé latin — `dir="ltr"` évite qu'il se lise « j N » en RTL
+     (l'ancien code portait déjà ce `dir="ltr"` sur la pastille). */
+  const neutral = /^\d+ j$/.test(formatted.label);
   return (
     <span
       className={
-        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-ck-sm px-1.5 py-0.5 text-ck-meta font-semibold " +
-        toneSoft(tone)
+        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-ck-sm px-1.5 py-0.5 text-ck-meta font-semibold tabular-nums " +
+        toneSoft(formatted.tone)
       }
     >
-      {late ? (
-        lang === "fr" ? (
-          <>
-            <span className="ck-num" dir="ltr">
-              {age}
-            </span>{" "}
-            j de retard
-          </>
-        ) : (
-          <>
-            متأخر{" "}
-            <span className="ck-num" dir="ltr">
-              {age}
-            </span>{" "}
-            يومًا
-          </>
-        )
-      ) : (
-        <span className="ck-num" dir="ltr">
-          {age} j
-        </span>
-      )}
+      {neutral ? <span dir="ltr">{formatted.label}</span> : formatted.label}
     </span>
   );
 }
@@ -669,11 +724,29 @@ export function ActionItem({
   /** Échéance documentaire proche (≤ 7 j) : le détail passe en ambre.
       La sévérité `high` est déjà fournie par les données. */
   const isDocSoon = item.kind === "document" && item.severity === "high";
+  /* Titre garanti par la route (contrat Worker 1) : segments joints
+     par « · », PREMIER segment = identifiant principal (véhicule
+     ou référence), DERNIER segment = plaque — sauf `unpaid`
+     (« n° facture · client », sans plaque). Le titre complet reste
+     en `title` (infobulle) : les segments médians rognés ne sont
+     pas perdus. */
+  const fullTitle = localized(item.title, lang);
+  const segments = fullTitle
+    .split("·")
+    .map((segment) => segment.trim())
+    .filter(Boolean);
+  const primary = segments[0] ?? fullTitle;
+  const plate = item.kind === "unpaid" || segments.length < 2 ? null : segments[segments.length - 1];
+  const hasAmount = typeof item.amount === "number" && item.amount > 0;
+  const PhosphorGlyph = ACTION_PHOSPHOR_ICON[item.kind];
+  const tileRed = item.kind === "late_return" || item.kind === "unpaid";
+  const isBrandAction = item.kind === "late_return";
 
   return (
     <li
       className={cn(
         "group relative flex items-center gap-3 py-2 ps-4 pe-3 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover",
+        "md:grid md:min-h-16 md:grid-cols-[36px_minmax(0,1fr)_auto_auto_158px]",
         !last && "border-b border-ck-line/70",
       )}
     >
@@ -685,9 +758,11 @@ export function ActionItem({
         )}
       />
 
+      {/* Tuile mobile d'origine (Lucide, ton de sévérité) — masquée
+          dès `md`, où la tuile Phosphor ci-dessous prend le relais. */}
       <span
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-ck-sm",
+          "flex size-7 shrink-0 items-center justify-center rounded-ck-sm md:hidden",
           tone === "danger" && "bg-ck-danger-soft text-ck-danger",
           tone === "warning" && "bg-ck-warning-soft text-ck-warning",
           tone === "neutral" && "bg-ck-sunken text-ck-subtle",
@@ -697,6 +772,18 @@ export function ActionItem({
         <AppIcon name={ACTION_ICON[item.kind]} size="sm" />
       </span>
 
+      {/* Tuile bureau : 36 × 36, coins 9 px, fond UNI (ni dégradé
+          ni ombre), glyphe blanc 20 px, couleur par famille. */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "hidden size-9 shrink-0 items-center justify-center rounded-[9px] text-white md:flex",
+          tileRed ? "bg-ios-red" : "bg-ios-orange",
+        )}
+      >
+        <PhosphorGlyph size={20} weight="fill" aria-hidden="true" />
+      </span>
+
       <div className="min-w-0 flex-1">
         <button
           type="button"
@@ -704,12 +791,24 @@ export function ActionItem({
           className="block w-full rounded-ck-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!onOpen}
         >
-          {/* Variante A — titre 14 px / 600 encre, détail 13 px gris
-              foncé (le gris clair 12 px ne se lisait pas). Les
-              `title` restent : titre et détail sont rognés dès 1280
-              (et sur mobile), texte complet au survol (étape 7). */}
-          <span className="block truncate text-ck-body font-semibold text-ck-ink" title={localized(item.title, lang)}>
-            {localized(item.title, lang)}
+          {/* Titre mobile d'origine (14 px, chaîne complète rognée)
+              — masqué dès `md`. */}
+          <span className="block truncate text-ck-body font-semibold text-ck-ink md:hidden" title={fullTitle}>
+            {fullTitle}
+          </span>
+          {/* Titre bureau : identifiant principal 15 px / 600 encre
+              + plaque monospace ; segments médians rognés, texte
+              complet en infobulle (`title`). */}
+          <span className="hidden min-w-0 md:flex md:items-center md:gap-2" title={fullTitle}>
+            <span className="min-w-0 truncate text-[15px] font-semibold leading-6 text-ck-ink">{primary}</span>
+            {plate ? (
+              <span
+                dir="ltr"
+                className="shrink-0 rounded-[6px] bg-ck-plate-bg px-1.5 py-0.5 font-mono text-[12px] leading-4 text-ck-plate-text"
+              >
+                {plate}
+              </span>
+            ) : null}
           </span>
           <span
             className={
@@ -723,22 +822,51 @@ export function ActionItem({
         </button>
       </div>
 
-      {/* Variante A — zone « quand / combien » : pastille
-          d'ancienneté + montant en gras, empilés, puis le bouton.
-          Sur mobile la zone devient une colonne (pastille puis
-          bouton) pour ne pas écraser le titre. */}
-      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-        <div className="flex flex-col items-end gap-0.5">
-          {item.ageDays ? <AgePill item={item} lang={lang} tone={tone} /> : null}
-          {item.amount && item.amount > 0 ? (
-            <span className="hidden leading-4 sm:block" dir="ltr">
-              <Amount value={formatMAD(item.amount)} size="sm" className="font-bold" />
-            </span>
-          ) : null}
+      {/* Zone « quand / combien / action » : colonne mobile d'origine
+          sous `md` ; `md:contents` fait de la pastille, du montant
+          et du bouton des cellules directes de la grille bureau. */}
+      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-2 md:contents">
+        <div className="flex flex-col items-end gap-0.5 md:contents">
+          <AgePill item={item} lang={lang} tone={tone} />
+          {hasAmount ? (
+            <div className="hidden text-end tabular-nums sm:block md:flex md:flex-col md:items-end">
+              <span className="leading-4" dir="ltr">
+                <Amount value={formatMAD(item.amount)} size="sm" className="font-bold" />
+              </span>
+              <span className="hidden text-[11px] leading-4 text-ck-muted md:block">
+                {lang === "fr" ? "Montant dû" : "المبلغ المستحق"}
+              </span>
+            </div>
+          ) : (
+            /* Sans montant (maintenance, document) : « — » dès `md`
+               uniquement — rien ne change sous `md`. */
+            <div className="hidden text-end tabular-nums md:flex md:flex-col md:items-end">
+              <span className="text-[13px] leading-5 text-ck-muted">—</span>
+            </div>
+          )}
         </div>
-        <Button variant="outline" size="sm" onClick={() => onAction(item)}>
+        {/* Bouton mobile d'origine — masqué dès `md`. */}
+        <Button variant="outline" size="sm" onClick={() => onAction(item)} className="md:hidden">
           {tr(item.actionLabel, lang)}
         </Button>
+        {/* Bouton bureau : 158 × 38 px, coins 10 px, 14 px / 500,
+            sans retour à la ligne. `late_return` = brand bordeaux ;
+            autres kinds = info doux. Survol = une teinte plus
+            sombre (brand-700 / info-100 #D1E9FF) ; actif = scale
+            0,98 (+ press brand-800) ; focus = anneau brand 2 px,
+            offset 2 px. Jamais de bouton blanc à filet gris. */}
+        <button
+          type="button"
+          onClick={() => onAction(item)}
+          className={cn(
+            "hidden w-[158px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border text-[14px] font-medium leading-5 transition-[background-color,border-color,color,transform] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ck-focus-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ck-surface active:scale-[0.98] md:inline-flex md:h-[38px]",
+            isBrandAction
+              ? "border-ck-brand bg-ck-brand text-white hover:bg-ck-brand-hover active:bg-ck-brand-press"
+              : "border-ck-info-line bg-ck-info-soft text-ck-info hover:bg-[var(--ck-info-100)]",
+          )}
+        >
+          {tr(item.actionLabel, lang)}
+        </button>
       </div>
     </li>
   );
