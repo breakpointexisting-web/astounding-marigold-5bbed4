@@ -226,7 +226,7 @@ export function ContractSignDialog({
               <AppIcon name="client" tone="brand" size="sm" /> Signature du locataire
             </h3>
             {signedAt && padClientSignature && (
-              <span className="text-[11px] text-success">
+              <span className="text-ck-meta tabular-nums text-success">
                 Signé le {formatDate(signedAt)}
               </span>
             )}
@@ -255,7 +255,7 @@ export function ContractSignDialog({
               <AppIcon name="company" size="sm" /> Signature du propriétaire (agence)
             </h3>
             {ownerSignedAt && padOwnerSignature && (
-              <span className="text-[11px] text-success">
+              <span className="text-ck-meta tabular-nums text-success">
                 Signé le {formatDate(ownerSignedAt)}
               </span>
             )}

@@ -1096,14 +1096,14 @@ function FleetVehicleTable({
               <TableHead className="bg-ck-surface">Plaque</TableHead>
               <TableHead className="bg-ck-surface">Catégorie</TableHead>
               <TableHead className="bg-ck-surface">Statut</TableHead>
-              <TableHead className="bg-ck-surface text-right">
+              <TableHead className="bg-ck-surface text-end">
                 <button type="button" onClick={onSortMileage} className="inline-flex items-center gap-1.5 font-semibold text-ck-muted hover:text-ck-ink" aria-label="Trier par kilométrage">
                   Kilométrage
                   {sortMileage === "asc" ? <ArrowUp className="size-3.5" /> : sortMileage === "desc" ? <ArrowDown className="size-3.5" /> : <ArrowDownUp className="size-3.5" />}
                 </button>
               </TableHead>
               <TableHead className="bg-ck-surface">Carburant / Boîte</TableHead>
-              <TableHead className="bg-ck-surface text-right">Tarif HT</TableHead>
+              <TableHead className="bg-ck-surface text-end">Tarif HT</TableHead>
               <TableHead className="bg-ck-surface">Disponibilité</TableHead>
               <TableHead className="w-12 bg-ck-surface pe-4"><span className="sr-only">Actions</span></TableHead>
             </TableRow>
@@ -1126,9 +1126,9 @@ function FleetVehicleTable({
                 <TableCell><PlateBadge plate={vehicle.plate} /></TableCell>
                 <TableCell><Badge variant="secondary" className="rounded-full bg-ck-hover px-2.5 text-ck-micro font-semibold text-ck-ink">{vehicle.category?.name ?? "—"}</Badge></TableCell>
                 <TableCell><FleetStatusBadge status={vehicle.status} /></TableCell>
-                <TableCell className="text-right"><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(vehicle.mileage)} km</span></TableCell>
+                <TableCell className="text-end"><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(vehicle.mileage)} km</span></TableCell>
                 <TableCell><span className="text-xs font-medium text-ck-ink">{FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType}</span><span className="mx-1.5 text-ck-muted">/</span><span className="text-xs text-ck-muted">{TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission}</span></TableCell>
-                <TableCell className="text-right"><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(effectivePrice(vehicle))} <span className="text-ck-meta font-medium text-ck-muted">MAD</span></span></TableCell>
+                <TableCell className="text-end"><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(effectivePrice(vehicle))} <span className="text-ck-meta font-medium text-ck-muted">MAD</span></span></TableCell>
                 <TableCell><span className={cn("text-xs font-medium", vehicle.status === "rented" ? "text-ck-info" : vehicle.status === "available" ? "text-ck-success" : "text-ck-muted")}>{availabilityLabel(vehicle)}</span></TableCell>
                 <TableCell className="pe-4" onClick={(event) => event.stopPropagation()}>
                   <DropdownMenu>
@@ -1178,7 +1178,7 @@ function VehicleDetailSheet({
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-hidden border-l border-ck-line/60 bg-ck-surface p-0 sm:max-w-xl">
+      <SheetContent side="right" className="w-full gap-0 overflow-hidden border-s border-ck-line/60 bg-ck-surface p-0 sm:max-w-xl">
         <SheetHeader className="border-b border-ck-line px-5 py-4 pe-12 text-start">
           <p className="text-ck-micro font-bold text-ck-muted">Fiche du véhicule</p>
           <div className="flex flex-wrap items-center gap-2"><SheetTitle className="text-xl font-bold tracking-tight text-ck-ink">{vehicle.brand} {vehicle.model}</SheetTitle><FleetStatusBadge status={vehicle.status} /></div>
@@ -1254,7 +1254,7 @@ function VehicleDetailSheet({
 
             <TabsContent value="pricing" className="space-y-3 pt-2">
               <div className="rounded-xl border border-ck-line/60 bg-ck-surface p-4">
-                <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-semibold text-ck-ink">Tarif en vigueur</p><p className="mt-1 text-ck-micro text-ck-muted">{vehicle.priceDay != null ? "Tarif spécifique au véhicule" : `Tarif de la catégorie ${vehicle.category?.name ?? ""}`}</p></div><div className="text-right"><p className="text-lg font-bold tabular-nums text-ck-ink">{formatNumber(price)} MAD</p><p className="text-ck-meta text-ck-muted">HT / jour</p></div></div>
+                <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-semibold text-ck-ink">Tarif en vigueur</p><p className="mt-1 text-ck-micro text-ck-muted">{vehicle.priceDay != null ? "Tarif spécifique au véhicule" : `Tarif de la catégorie ${vehicle.category?.name ?? ""}`}</p></div><div className="text-end"><p className="text-lg font-bold tabular-nums text-ck-ink">{formatNumber(price)} MAD</p><p className="text-ck-meta text-ck-muted">HT / jour</p></div></div>
               </div>
               <div className="overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface">
                 <div className="border-b border-ck-line px-4 py-3"><h3 className="text-xs font-bold text-ck-ink">Historique des tarifs appliqués</h3><p className="mt-0.5 text-ck-micro text-ck-muted">Tarifs journaliers TTC observés sur les locations précédentes.</p></div>
