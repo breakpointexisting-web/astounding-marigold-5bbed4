@@ -97,7 +97,7 @@ export function KpiCard({
     <div
       className={cn(
         "ck-card group relative flex flex-col justify-between gap-2 p-3 sm:min-h-[104px] sm:gap-3 sm:p-4",
-        "transition-[border-color,box-shadow] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:shadow-ck-2",
+        "transition-colors duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:border-ck-line-strong",
         className,
       )}
     >

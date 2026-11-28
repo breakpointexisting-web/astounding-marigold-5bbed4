@@ -704,7 +704,7 @@ function ClientDetailDialog({
                         <span className="h-amount-sm">{formatMAD(inf.amount)}</span>
                         <span className={cn("status-chip h-badge", statusColor)}>{statusLabel}</span>
                       </div>
-                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0 rtl:rotate-180" />
+                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
                     </div>
                   </button>
                 );

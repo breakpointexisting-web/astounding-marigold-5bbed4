@@ -755,7 +755,7 @@ function DesktopFleetKpis({
             onClick={() => onSelect(active ? "all" : stat.key)}
             aria-pressed={active}
             className={cn(
-              "flex min-w-0 items-center justify-between rounded-xl border border-ck-line/60 border-s-4 bg-ck-surface px-4 py-3.5 text-start shadow-ck-1  transition hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 active:shadow-ck-1 focus-visible:transition-none dark:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
+              "flex min-w-0 items-center justify-between rounded-xl border border-ck-line/60 border-s-4 bg-ck-surface px-4 py-3.5 text-start shadow-ck-1 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-ck-hover/40 focus-visible:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
               active ? borderColor : "border-s-transparent",
               active && stat.key === "all" && "ring-1 ring-ck-line-strong",
             )}
@@ -881,15 +881,15 @@ function FleetVehicleCard({
 
   return (
     <Card className={cn(
-      "group relative gap-0 overflow-hidden rounded-xl border bg-ck-surface p-0 shadow-ck-1  transition-[transform,border-color,box-shadow] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:-translate-y-0.5 hover:border-ck-line hover:shadow-md dark:hover:shadow-none",
+      "group relative gap-0 overflow-hidden rounded-xl border bg-ck-surface p-0 shadow-ck-1 transition-colors duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:border-ck-line-strong",
       STATUS_BORDER_CLASS[vehicle.status] ?? "border-ck-line dark:border-ck-line",
     )}>
-      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-start transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50">
+      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50">
         <div className="relative aspect-[16/10] overflow-hidden bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
           <VehicleImage
             vehicle={vehicle}
             alt={`${vehicle.brand} ${vehicle.model}`}
-            className="h-full w-full object-cover transition-transform duration-[var(--ck-dur-3)] ease-[var(--ck-ease)] group-hover:scale-[1.025]"
+            className="h-full w-full object-cover"
             fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-ck-raised text-ck-muted"><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-ck-micro font-bold">{vehicle.brand}</span></div>}
           />
           <div className="absolute start-3 top-3"><FleetStatusBadge status={vehicle.status} className="" /></div>

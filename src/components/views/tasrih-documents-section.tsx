@@ -504,7 +504,7 @@ export function TasrihDocumentsSection({
           })}
         </ul>
         {checklistMode === "preDeclaration" && (
-          <p className="mt-3 flex items-start gap-2 rounded-lg bg-surface-card-hover p-2.5 text-[11px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 flex items-start gap-2 rounded-lg bg-surface-card-hover p-2.5 text-ck-meta leading-relaxed text-muted-foreground">
             <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
             <span>{ar ? TASRIH_PRE_DECLARATION_DOC_NOTICE_AR : TASRIH_PRE_DECLARATION_DOC_NOTICE}</span>
           </p>

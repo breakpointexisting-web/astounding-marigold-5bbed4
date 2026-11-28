@@ -90,7 +90,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
         </div>
       </div>
 
-      <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
+      <p className="flex items-start gap-1.5 text-ck-meta text-muted-foreground">
         <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
         <span>{ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.</span>
       </p>
@@ -98,7 +98,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
       {/* Plaque au format du portail (copiable) */}
       <div className="flex items-center gap-2 rounded-lg bg-surface-card px-3 py-2">
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-ck-meta text-muted-foreground">
             {ar ? "اللوحة (تنسيق البوابة)" : "Plaque (format portail)"}
           </p>
           <p className="truncate text-sm font-medium text-ink" dir="ltr">
@@ -109,7 +109,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
           <button
             type="button"
             onClick={copyPlate}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover dark:hover:bg-surface-field hover:text-foreground"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-hover dark:hover:bg-surface-field hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
             aria-label={ar ? "نسخ اللوحة" : "Copier la plaque"}
             title={ar ? "نسخ اللوحة" : "Copier la plaque"}
           >
@@ -120,7 +120,7 @@ export function TasrihVehicleInfoBlock({ vehicle }: { vehicle: TasrihVehicleInfo
 
       {/* Champs manquants / invalides */}
       {!completeness.complete && (
-        <p className="rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-[11px] text-warning">
+        <p className="rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-ck-meta text-warning">
           {ar ? "حقول ناقصة أو غير صالحة" : "Champs manquants ou invalides"} :{" "}
           {completeness.missing.map((f) => fieldLabels[f]).join(" · ")}
         </p>

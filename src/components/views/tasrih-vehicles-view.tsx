@@ -138,7 +138,7 @@ function StatusCountChip({
     >
       <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" />
       <span className="whitespace-nowrap">{label}</span>
-      <span className="rounded-full bg-current/15 px-1.5 text-[11px] font-semibold tabular-nums">
+      <span className="rounded-full bg-current/15 px-1.5 text-ck-meta font-semibold tabular-nums">
         {count}
       </span>
     </button>
@@ -453,7 +453,7 @@ export function TasrihVehiclesView() {
                       <div className="flex flex-col gap-1">
                         <StatusBadge tone={TASRIH_VEHICLE_TONE[v.tasrihVehicleStatus]} label={label(v.tasrihVehicleStatus)} className="w-fit" />
                         {v.tasrihVehicleStatus === "REJETE" && v.tasrihRejectReason && (
-                          <span className="max-w-[14rem] truncate text-[11px] text-destructive" title={v.tasrihRejectReason}>
+                          <span className="max-w-[14rem] truncate text-ck-meta text-destructive" title={v.tasrihRejectReason}>
                             {v.tasrihRejectReason}
                           </span>
                         )}
@@ -503,7 +503,7 @@ export function TasrihVehiclesView() {
                   </p>
                   <CompletenessBadge item={v} ar={ar} fieldLabels={fieldLabels} />
                   {v.tasrihVehicleStatus === "REJETE" && v.tasrihRejectReason && (
-                    <p className="rounded-md bg-destructive/10 p-2 text-[11px] text-destructive">
+                    <p className="rounded-md bg-destructive/10 p-2 text-ck-meta text-destructive">
                       {ar ? "سبب الرفض" : "Motif de rejet"} : {v.tasrihRejectReason}
                     </p>
                   )}
@@ -618,7 +618,7 @@ export function TasrihVehiclesView() {
           <div className="space-y-3">
             {/* Périmètre : véhicules affichés (filtres et recherche actifs) */}
             {(statusFilter !== "all" || completenessFilter !== "all" || search.trim()) && (
-              <p className="flex items-start gap-1.5 rounded-md bg-surface-card-hover p-2.5 text-[11px] text-muted-foreground">
+              <p className="flex items-start gap-1.5 rounded-md bg-surface-card-hover p-2.5 text-ck-meta text-muted-foreground">
                 <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
                 <span>
                   {ar
@@ -719,7 +719,7 @@ export function TasrihVehiclesView() {
               </div>
             )}
 
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-ck-meta text-muted-foreground">
               {ar
                 ? "يُنشأ الملف على الخادم دون تخزين أي بيانات. النوع « normale »، التواريخ JJ/MM/AAAA، نوع العقد بأحرف صغيرة."
                 : "Le fichier est généré côté serveur sans stockage de données. Type « normale », dates JJ/MM/AAAA, type de contrat en minuscules."}

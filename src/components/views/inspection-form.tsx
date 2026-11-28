@@ -413,11 +413,13 @@ function PhotoUploader({ onPhoto, photo }: { onPhoto: (p?: string) => void; phot
       <input ref={inputRef} type="file" accept="image/*" capture="environment" onChange={handleFile} className="hidden" />
       {photo ? (
         <div className="relative h-9 w-9">
-          <img src={photo} alt="" className="h-9 w-9 rounded object-cover" />
+          <img src={photo} alt="" width={36} height={36} className="h-9 w-9 rounded object-cover" />
           <button
             type="button"
+            data-compact="true"
+            aria-label="Retirer la photo"
             onClick={() => onPhoto(undefined)}
-            className="absolute -right-1 -top-1 flex h-4 w-4 items-center justify-center rounded-full bg-danger text-danger-foreground"
+            className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-danger-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
           >
             <AppIcon name="close" size="sm" />
           </button>
