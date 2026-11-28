@@ -52,7 +52,7 @@ import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AGING_TIER_TEXT, ErrorState, PlateBadge, agingTier, toneText } from "./ck-primitives";
-import { ActionItem, AgingBar, FleetSplit, KpiCard, PlanningGantt } from "./dashboard-components";
+import { ActionItem, AgingBar, FleetSplit, KpiBand, PlanningGantt } from "./dashboard-components";
 import { AvailableFleet } from "./available-fleet";
 import { StatusBadge } from "@/components/shared/badges";
 import type {
@@ -194,20 +194,9 @@ export function CockpitDashboard({
     return (
       <div className="space-y-3" aria-busy="true">
         {header}
-        {/* Bande KPI (étape 1) : une seule carte, 5 cellules à filets —
-            mêmes paliers de colonnes que la bande chargée, mêmes
-            hauteurs de squelette (pas de saut au chargement). */}
-        <div className="ck-card grid grid-cols-2 gap-2.5 overflow-hidden p-2.5 md:grid-cols-3 md:gap-0 md:p-0 xl:grid-cols-5">
-          {Array.from({ length: 5 }).map((_, index) => (
-            <KpiCard
-              key={index}
-              lang={lang}
-              loading
-              index={index}
-              kpi={{ id: "revenue", label: { fr: "", ar: "" }, value: 0, format: "mad" }}
-            />
-          ))}
-        </div>
+        {/* Bande KPI : squelettes calés sur la bande chargée (même
+            géométrie — pas de saut au chargement). */}
+        <KpiBand kpis={[]} lang={lang} loading onNavigate={onNavigate} />
         <div className="grid gap-3 lg:grid-cols-12">
           <div className="ck-card space-y-3 p-4 lg:col-span-7 2xl:col-span-8">
             <Skeleton className="h-3 w-44" />
@@ -284,24 +273,10 @@ export function CockpitDashboard({
             </p>
           </div>
         </div>
-        {/* Bande KPI unique à filets : 5 cellules — paliers 2/3/5 cols, filets verticaux dès md. */}
-        <div className="ck-card relative overflow-hidden">
-          {/* Reprise en cours : filet pulsé 2 px en tête de bande.
-              Posé en absolu → aucun décalage de mise en page, la
-              donnée reste affichée pendant le rechargement. La
-              pulsation lit `.ck-skel` (tokens.css § 5), coupée par
-              `prefers-reduced-motion` (§ 8) : il ne reste qu'un filet
-              statique. Décoratif : `aria-busy` sur la zone porte
-              l'information pour les lecteurs d'écran. */}
-          {refreshing ? (
-            <div className="ck-skel absolute inset-x-0 top-0 z-10 h-0.5" aria-hidden="true" />
-          ) : null}
-          <div className="grid grid-cols-2 gap-0 md:grid-cols-3 xl:grid-cols-5">
-            {snapshot.kpis.map((kpi, index) => (
-              <KpiCard key={kpi.id} kpi={kpi} lang={lang} index={index} />
-            ))}
-          </div>
-        </div>
+        {/* Bande KPI unique : grille, filets, squelettes et filet de
+            reprise silencieuse vivent dans `KpiBand` (PR #628
+            préservée : `refreshing` + `aria-busy` sur la zone). */}
+        <KpiBand kpis={snapshot.kpis} lang={lang} refreshing={refreshing} onNavigate={onNavigate} />
       </section>
 
       {/* ─────────── 3. LA FLOTTE + L’ACTIVITÉ (réf. « Cars ») ───────────

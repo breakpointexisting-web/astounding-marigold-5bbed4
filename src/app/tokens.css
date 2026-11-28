@@ -365,6 +365,7 @@
    ============================================================ */
 :root {
   --ck-bg: #FFFFFF; /* blanc pur (direction « Sidebar ardoise ») */
+  --ck-canvas: #F7F8FA; /* fond de page (canevas de la coque, spec KPI) — --ck-bg reste blanc pur */
   --ck-surface: #FFFFFF;
   --ck-raised: #FFFFFF;
   --ck-sunken: var(--ck-n-100);
@@ -374,11 +375,13 @@
   --ck-line: var(--ck-n-200);
   --ck-line-strong: var(--ck-n-300);
   --ck-line-focus: var(--ck-n-900);
+  --ck-line-soft: #EAECF0; /* séparateurs verticaux de la bande KPI + piste de la barre d'occupation */
 
   --ck-ink: var(--ck-n-900);        /* 18,28:1 sur le canevas */
   --ck-text: var(--ck-n-700);       /* 10,12:1 sur blanc */
   --ck-muted: var(--ck-n-600);      /* 7,30:1 sur blanc */
   --ck-subtle: var(--ck-n-500);     /* 5,15:1 sur blanc */
+  --ck-label: #475467; /* libellé KPI — distinct du contexte (--ck-subtle) */
   --ck-disabled: #6E6E6E;           /* ≈5,1:1 sur blanc #FFFFFF (phase 6, critique P2-9) */
   --ck-inverse: #FFFFFF;
   --ck-on-ink: #FFFFFF;             /* texte sur encre — jamais text-white */
@@ -390,6 +393,7 @@
   --ck-brand-soft: var(--ck-brand-50);
   --ck-brand-line: var(--ck-brand-200);
   --ck-brand-ink: var(--ck-brand-700); /* texte marque sur blanc/lavis */
+  --ck-spark: var(--ck-brand-600); /* courbe sparkline brand — clair #8E1B2B */
   --ck-on-brand: #FFFFFF;
 
   --ck-danger: var(--ck-danger-600);
@@ -473,6 +477,8 @@
   --ck-nav-icon-slate: var(--ck-n-600);
 
   --ck-focus: var(--ck-n-900);   /* anneau 2 px + offset 2 px */
+  --ck-focus-brand: rgba(142, 27, 43, 0.4); /* anneau brand, bande KPI uniquement (inset −2 px) */
+  --ck-icon-info: #98A2B3; /* remplissage de l'icône info (bande KPI) */
   --ck-selection-bg: var(--ck-brand-200);
   --ck-selection-text: var(--ck-n-900);
   --ck-plate-bg: var(--ck-n-100);
@@ -499,6 +505,7 @@
    ============================================================ */
 .dark {
   --ck-bg: #06080B;
+  --ck-canvas: #06080B; /* fond de page sombre (spec) — identique à --ck-bg */
   --ck-surface: #0E1117;
   --ck-raised: #141922;
   --ck-sunken: #0A0D12;
@@ -508,11 +515,13 @@
   --ck-line: #1F2632;
   --ck-line-strong: #2D3644;
   --ck-line-focus: #E7EAEF;
+  --ck-line-soft: var(--ck-line); /* #1F2632 — séparateurs + piste (sombre) */
 
   --ck-ink: #EEF1F5;                /* 16,68:1 sur la surface sombre */
   --ck-text: #CBD3DE;               /* 12,52:1 */
   --ck-muted: #9CA7B6;              /* 7,75:1 */
   --ck-subtle: #8A95A5;             /* 6,23:1 */
+  --ck-label: #B4BDCA; /* libellé KPI (sombre) */
   --ck-disabled: #7A8598;           /* 5,07:1 */
   --ck-inverse: #0A0D12;
   --ck-on-ink: #0A0D12;             /* 17,18:1 sur ink */
@@ -525,6 +534,7 @@
   --ck-brand-soft: #2B1218;
   --ck-brand-line: #4A1B25;
   --ck-brand-ink: #F4A5AE;          /* 9,01:1 sur le lavis sombre */
+  --ck-spark: var(--ck-brand-ink); /* courbe sparkline brand — sombre #F4A5AE */
   --ck-on-brand: #FFFFFF;
 
   --ck-danger: var(--ck-danger-300-dark);
@@ -603,6 +613,8 @@
   --ck-nav-icon-slate: var(--ck-slate-300-dark);
 
   --ck-focus: #ECB2BA;             /* 3,49:1 sur CTA brand sombre #A9374B (phase 6, critique P2-7) */
+  --ck-focus-brand: color-mix(in srgb, var(--ck-brand-ink) 45%, transparent); /* anneau brand sombre (≈ #F4A5AE à 45 %) */
+  --ck-icon-info: #6B7686; /* remplissage de l'icône info (sombre) */
   --ck-selection-bg: #4A1B25;
   --ck-selection-text: #EEF1F5;
   --ck-plate-bg: var(--ck-raised);
@@ -632,6 +644,7 @@
    ============================================================ */
 @theme inline {
   --color-ck-bg: var(--ck-bg);
+  --color-ck-canvas: var(--ck-canvas);
   --color-ck-surface: var(--ck-surface);
   --color-ck-raised: var(--ck-raised);
   --color-ck-sunken: var(--ck-sunken);
@@ -639,14 +652,18 @@
   --color-ck-selected: var(--ck-selected);
   --color-ck-line: var(--ck-line);
   --color-ck-line-strong: var(--ck-line-strong);
+  --color-ck-line-soft: var(--ck-line-soft);
   --color-ck-ink: var(--ck-ink);
   --color-ck-text: var(--ck-text);
   --color-ck-muted: var(--ck-muted);
   --color-ck-subtle: var(--ck-subtle);
+  --color-ck-label: var(--ck-label);
   --color-ck-disabled: var(--ck-disabled);
   --color-ck-inverse: var(--ck-inverse);
   --color-ck-on-ink: var(--ck-on-ink);
   --color-ck-focus: var(--ck-focus);
+  --color-ck-focus-brand: var(--ck-focus-brand);
+  --color-ck-icon-info: var(--ck-icon-info);
   --color-ck-selection-bg: var(--ck-selection-bg);
   --color-ck-selection-text: var(--ck-selection-text);
   --color-ck-scrollbar-thumb: var(--ck-scrollbar-thumb);
@@ -660,6 +677,7 @@
   --color-ck-brand-soft: var(--ck-brand-soft);
   --color-ck-brand-line: var(--ck-brand-line);
   --color-ck-brand-ink: var(--ck-brand-ink);
+  --color-ck-spark: var(--ck-spark);
   --color-ck-on-brand: var(--ck-on-brand);
 
   --color-ck-danger: var(--ck-danger);
@@ -820,10 +838,15 @@
   font-feature-settings: "cv05" 1, "cv11" 1;
 }
 /* Canevas de la coque (réf. « Cars ») : l'app-feuille est posée sur le
-   gris très clair `--ck-sunken`. Déclaré APRÈS `.ck` — à spécificité
-   égale (0,1,0), c'est l'ordre qui décide (vérifié sur le CSS compilé). */
+   gris très clair `--ck-canvas` (#F7F8FA clair / #06080B sombre — fond
+   de page de la spec KPI). C'est CE gris que montre la capture : le
+   cadre autour de la feuille blanche (p-2 à p-4 dès sm). `--ck-bg`
+   reste blanc pur et `--ck-sunken` (#F1F3F6) garde ses autres
+   consommateurs (squelettes, pistes) — seul le canevas change.
+   Déclaré APRÈS `.ck` — à spécificité égale (0,1,0), c'est l'ordre
+   qui décide (vérifié sur le CSS compilé). */
 .ck-shell-canvas {
-  background: var(--ck-sunken);
+  background: var(--ck-canvas);
 }
 .ck[dir="rtl"],
 .ck :lang(ar) {
@@ -925,6 +948,49 @@
    c'est elle qui l'emporte dans la sidebar. */
 .ck-nav :is(a, button, [tabindex], input, select, summary):focus-visible {
   outline-color: var(--ck-nav-focus);
+}
+
+/* ------------------------------------------------------------
+   BANDE KPI (redesign) — portée `.ck-kpi-band` uniquement.
+   La bande porte la classe `ck-kpi-band` (KpiBand,
+   dashboard-components.tsx). Rien ici ne touche les règles
+   globales : ni `.ck-kpi`, ni l'anneau focus global.
+   ------------------------------------------------------------ */
+/* Anneau focus de marque, INSET −2 px (décision 6) : remplace
+   l'anneau encre outset +2 px du global, uniquement dans la bande.
+   Même spécificité que la règle globale (0,3,0), placée après elle :
+   c'est elle qui l'emporte dans la bande. */
+.ck-kpi-band :is(a, button, [tabindex], input, select, summary):focus-visible {
+  outline: 2px solid var(--ck-focus-brand);
+  outline-offset: -2px;
+}
+/* Valeur KPI de la bande : 32 px / 600 (décision 7), chiffres
+   tabulaires. Ne touche pas `.ck-kpi` (30 px / 700, autres
+   consommateurs inchangés). */
+.ck-kpi-band .ck-kpi-value {
+  font-size: 2rem;
+  line-height: 2.25rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ck-ink);
+}
+/* Le texte arabe ne subit jamais l'interlettrage latin. */
+.ck[dir="rtl"] .ck-kpi-band .ck-kpi-value {
+  letter-spacing: 0;
+}
+/* Mobile (< 768 px, même palier que la grille de la bande) : héro
+   28 px, autres cartes 24 px (le 22 px global de `.ck-kpi` reste
+   inchangé hors bande). */
+@media (max-width: 767px) {
+  .ck-kpi-band .ck-kpi-value {
+    font-size: 1.5rem;
+    line-height: 1.75rem;
+  }
+  .ck-kpi-band .ck-kpi-value--hero {
+    font-size: 1.75rem;
+    line-height: 2rem;
+  }
 }
 
 .ck-btn-brand {

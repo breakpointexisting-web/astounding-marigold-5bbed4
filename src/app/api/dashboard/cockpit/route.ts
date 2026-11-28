@@ -33,6 +33,11 @@ const FR_AR = (fr: string, ar: string): Record<Locale, string> => ({ fr, ar });
 
 const DAYS_FR = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
 const DAYS_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+// Mois abrégés pour le libellé « vs 1–27 oct. » (mois de la fenêtre
+// comparée). FR : formes courtes usuelles ; AR : noms MSA usuels
+// (pas d'abréviation standardisée) — à valider par l'utilisateur.
+const MONTHS_FR = ["janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc."];
+const MONTHS_AR = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
 
 function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
@@ -179,12 +184,19 @@ export async function GET(req: NextRequest) {
   let revenueThisMonth = 0;
   let revenueSameWindowLastMonth = 0;
   let activeRentals = 0;
+  let overdueCount = 0;
 
   try {
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const dayOffset = now.getDate();
+    // Défini ici (et non plus après le `Promise.all`) : le seuil « en
+    // retard » sert déjà au comptage des locations dépassées.
+    const todayStart = startOfDay(now);
 
-    const [current, previous, active] = await Promise.all([
+    // Le KPI « Locations en cours » est un `count` : la liste `active`
+    // reste plafonnée à 40 (`take`) pour les retours du jour, mais le
+    // compteur ne doit pas plafonner (écart plan KPI §4).
+    const [current, previous, active, activeRentalsCount, overdueRentalsCount] = await Promise.all([
       db.reservation.findMany({
         where: { status: { in: ["completed", "active", "confirmed"] }, startDate: { gte: monthStart, lte: now } },
         select: { totalTTC: true },
@@ -215,11 +227,17 @@ export async function GET(req: NextRequest) {
         orderBy: { endDate: "asc" },
         take: 40,
       }),
+      db.reservation.count({ where: { status: "active" } }),
+      // « En retard » = retour prévu avant aujourd'hui — même seuil que
+      // la liste des retours (`offsetDays < 0`), pas « avant
+      // maintenant » (un retour prévu aujourd'hui n'est pas en retard).
+      db.reservation.count({ where: { status: "active", endDate: { lt: todayStart } } }),
     ]);
 
     revenueThisMonth = current.reduce((sum, r) => sum + r.totalTTC, 0);
     revenueSameWindowLastMonth = previous.reduce((sum, r) => sum + r.totalTTC, 0);
-    activeRentals = active.length;
+    activeRentals = activeRentalsCount;
+    overdueCount = overdueRentalsCount;
 
     returns = active
       .filter((rental) => rental.endDate.getTime() <= endOfDay(now).getTime())
@@ -248,7 +266,7 @@ export async function GET(req: NextRequest) {
       .slice(0, 8);
 
     // Départs du jour : réservations confirmées qui commencent aujourd'hui.
-    const todayStart = startOfDay(now);
+    // `todayStart` est défini plus haut (seuil « en retard »).
     const todayEnd = endOfDay(now);
     const todayDepartures = await db.reservation.findMany({
       where: { status: { in: ["confirmed", "pending"] }, startDate: { gte: todayStart, lte: todayEnd } },
@@ -293,6 +311,27 @@ export async function GET(req: NextRequest) {
     });
   } catch (error) {
     warnings.push(`réservations: ${(error as Error).message}`);
+  }
+
+  /* ---------------- Sparkline revenus (mensuelle, par jour) ----------------
+     Un point par jour du mois en cours (max ~31), zéros inclus : la
+     somme vaut `revenueThisMonth`. Requête séparée de celle des
+     revenus (même filtre) pour que son échec ne casse que la courbe
+     (`spark: null`), pas le KPI. */
+  let revenueSpark: number[] | null = null;
+  try {
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const dailyRevenue = await db.reservation.findMany({
+      where: { status: { in: ["completed", "active", "confirmed"] }, startDate: { gte: monthStart, lte: now } },
+      select: { startDate: true, totalTTC: true },
+    });
+    const days = Array.from({ length: now.getDate() }, () => 0);
+    for (const row of dailyRevenue) {
+      days[row.startDate.getDate() - 1] += row.totalTTC;
+    }
+    revenueSpark = days.length >= 2 ? days : null;
+  } catch (error) {
+    warnings.push(`spark revenus: ${(error as Error).message}`);
   }
 
   /* ---------------- Centre d'action ---------------- */
@@ -450,13 +489,20 @@ export async function GET(req: NextRequest) {
   /* ---------------- Impayés (KPI, tous statuts) ---------------- */
   let unpaidTotal = 0;
   let unpaidCount = 0;
+  let oldestUnpaidDays: number | null = null;
   try {
     const unpaid = await db.reservation.findMany({
       where: { paymentStatus: { not: "paid" }, status: { notIn: ["cancelled"] } },
-      select: { totalTTC: true, paidAmount: true },
+      select: { totalTTC: true, paidAmount: true, createdAt: true },
     });
     unpaidTotal = unpaid.reduce((sum, r) => sum + Math.max(0, r.totalTTC - r.paidAmount), 0);
     unpaidCount = unpaid.length;
+    // Ancienneté max sur TOUS les impayés (même ensemble que le KPI),
+    // ancrée à la création du dossier — même convention que `issueDate`
+    // pour les factures dans le centre d'action. `null` s'il n'y a
+    // aucun impayé : la ligne « Plus ancienne » est alors masquée.
+    oldestUnpaidDays =
+      unpaid.length === 0 ? null : Math.max(...unpaid.map((r) => daysDiff(r.createdAt, now)));
   } catch (error) {
     warnings.push(`impayés: ${(error as Error).message}`);
   }
@@ -465,6 +511,11 @@ export async function GET(req: NextRequest) {
   const rentedCount = fleet.find((slice) => slice.id === "rented")?.count ?? 0;
   const maintenanceCount = fleet.find((slice) => slice.id === "maintenance")?.count ?? 0;
   const availableCount = fleet.find((slice) => slice.id === "available")?.count ?? 0;
+  const occupiedCount = rentedCount + maintenanceCount;
+  // Mois de la période de comparaison (mois dernier) pour le libellé
+  // « vs 1–27 oct. » : le jour est celui d'aujourd'hui, le mois celui
+  // de la fenêtre comparée.
+  const prevMonthIndex = (now.getMonth() + 11) % 12;
 
   const kpis: KpiData[] = [
     {
@@ -474,9 +525,14 @@ export async function GET(req: NextRequest) {
       format: "mad",
       delta: comparableDelta(revenueThisMonth, revenueSameWindowLastMonth) ?? undefined,
       deltaUnit: "pct",
-      compareLabel: FR_AR(`vs 1–${now.getDate()} du mois dernier`, "مقابل نفس الفترة من الشهر الماضي"),
-      spark: null,
+      compareLabel: FR_AR(
+        `vs 1–${now.getDate()} ${MONTHS_FR[prevMonthIndex]}`,
+        `مقابل 1–${now.getDate()} ${MONTHS_AR[prevMonthIndex]}`,
+      ),
+      spark: revenueSpark,
       foot: FR_AR("TTC, TVA 20 % incluse", "شامل الضريبة 20٪"),
+      prevTotal: revenueSameWindowLastMonth,
+      shortLabel: FR_AR("Revenus", "المداخيل"),
     },
     {
       id: "occupancy",
@@ -486,6 +542,9 @@ export async function GET(req: NextRequest) {
       compareLabel: FR_AR(`${rentedCount + maintenanceCount} indisponibles sur ${totalVehicles}`, `${rentedCount + maintenanceCount} غير متوفرة من ${totalVehicles}`),
       spark: null,
       foot: FR_AR("loués + atelier, jamais les réservations à venir", "الكراءات + الورشة"),
+      occupiedCount,
+      totalVehicles,
+      shortLabel: FR_AR("Occupation", "الإشغال"),
     },
     {
       id: "available",
@@ -495,15 +554,27 @@ export async function GET(req: NextRequest) {
       compareLabel: FR_AR(`sur ${totalVehicles} véhicules actifs`, `من ${totalVehicles} مركبة`),
       spark: null,
       tone: "success",
+      totalActive: totalVehicles,
+      shortLabel: FR_AR("Disponibles", "متوفرة"),
     },
     {
       id: "unpaid",
       label: FR_AR("Impayés", "غير المؤداة"),
       value: unpaidTotal,
       format: "mad",
-      compareLabel: FR_AR(`${unpaidCount} dossier(s)`, `${unpaidCount} ملفًا`),
+      // Décision utilisateur : « factures en retard », pas « dossiers ».
+      compareLabel: FR_AR(`${unpaidCount} factures en retard`, `${unpaidCount} فاتورة متأخرة`),
       spark: null,
       tone: "danger",
+      unpaidCount,
+      oldestUnpaidDays,
+      // Ligne « Plus ancienne » : absente quand il n'y a aucun impayé
+      // (`oldestUnpaidDays === null`) — la carte masque la ligne.
+      foot:
+        oldestUnpaidDays !== null
+          ? FR_AR(`Plus ancienne : ${oldestUnpaidDays} j`, `أقدم فاتورة : ${oldestUnpaidDays} يومًا`)
+          : undefined,
+      shortLabel: FR_AR("Impayés", "غير المؤداة"),
     },
     {
       id: "active",
@@ -513,6 +584,11 @@ export async function GET(req: NextRequest) {
       compareLabel: FR_AR(`sur ${totalVehicles} véhicules`, `من ${totalVehicles}`),
       spark: null,
       tone: "info",
+      overdueCount,
+      // Ligne « dont N en retard » : absente quand rien n'est en
+      // retard — la carte masque la partie rouge.
+      foot: overdueCount > 0 ? FR_AR(`dont ${overdueCount} en retard`, `منها ${overdueCount} متأخرة`) : undefined,
+      shortLabel: FR_AR("En cours", "جارية"),
     },
   ];
 

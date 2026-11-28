@@ -24,7 +24,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import {
   AGING_TIER_BAR,
   AGING_TIER_TEXT,
-  Delta,
   MetricRow,
   PlateBadge,
   Sparkline,
@@ -50,7 +49,6 @@ import type {
 import {
   compactMAD,
   formatCount,
-  formatKpiValue,
   formatMAD,
   localized,
   plural,
@@ -60,202 +58,513 @@ import {
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
 /* ==================================================================
-   1. KPI CELL — une cellule de la bande unique « Le Pouls »
+   1. KPI — bande unique « Le Pouls » (refonte KPI, nov. 2026)
    ------------------------------------------------------------------
-   Étape 1 (dashboard pro) : les 5 cartes séparées deviennent UNE
-   bande bordée (`ck-card` portée par la grille parente), 5 cellules
-   séparées par des filets 1 px `--ck-line`. Structure constante par
-   cellule : tuile 28 px + libellé 12 px / 600 gris foncé (variante A,
-   2 lignes max) + sparkline
-   20 px à droite (≥ sm) · valeur 30 px tabulaire · delta + période
-   + pied sur UNE seule ligne (rognée, texte complet en `title`).
-   Hauteur mesurée : 121 px bureau (12 + 28 + 8 + 33 + 4 + 24 +
-   12 ; la rangée delta fait 24 px — pastille 23 px + alignement
-   baseline — et non 22 px comme estimé avant mesure).
-   La cellule ne porte AUCUNE bordure colorée : seuls la tuile et
-   le delta sont teintés. Pas d'effet de survol : la cellule n'est
-   pas interactive, la bande est une seule carte.
+   UNE bande bordée (`ck-kpi-band`) : bureau = grille 9 colonnes
+   `1.5fr 1px 1fr 1px 1fr 1px 1fr 1px 1fr` (les colonnes 1 px sont
+   des filets `--ck-line-soft`, marge verticale 18 px) ; mobile
+   (< 768 px) = héros pleine largeur puis 4 cartes 2×2, chacune
+   bordée, min-height 112 px. Chaque carte est un `<button>` qui
+   appelle `onNavigate(target)` (pas d'URL par module — précédent
+   PR #622). Valeur 32 px / 600 bureau, 28 px héros / 24 px autres
+   sur mobile (règle `.ck-kpi-band .ck-kpi-value`, tokens.css).
+   Rouge réservé aux
+   exceptions (impayés, retards, delta négatif) ; delta positif ou
+   nul = pastille NEUTRE (le vert est réservé aux pastilles
+   « disponibles »). Aucun texte de contexte n'est rogné.
    ================================================================== */
-/** Rôle visuel de chaque KPI : icône + ton de la tuile. Mapping
-    d'affichage par identifiant (les données ne portent pas le rôle). */
-const KPI_TILE: Record<KpiData["id"], { icon: AppIconName; tone: Tone }> = {
-  revenue: { icon: "cash", tone: "success" },
-  occupancy: { icon: "mileage", tone: "info" },
-  available: { icon: "fleet", tone: "success" },
-  unpaid: { icon: "invoice", tone: "danger" },
-  active: { icon: "calendar", tone: "info" },
+
+/** Champs ajoutés par l'API — tous optionnels : chaque ligne qui dépend
+    d'un champ absent est MASQUÉE, jamais inventée. */
+
+/** Cible de navigation par KPI (noms d'onglets `onNavigate`). */
+const KPI_TARGET: Record<KpiData["id"], string> = {
+  revenue: "invoices",
+  occupancy: "vehicles",
+  available: "vehicles",
+  unpaid: "invoices",
+  active: "reservations",
 };
-/** Filets de la bande, par position (0–4, ordre API inchangé).
-    Verticaux dès `md:` ; horizontaux seulement sur la 2e rangée du
-    palier 3 colonnes (`md:`) — à `xl:` (5 colonnes, une rangée) ils
-    disparaissent. `border-s` est logique (RTL OK). `divide-x` ne
-    convient pas : en grille à retour à la ligne il mettrait un
-    filet au début de chaque rangée. En dessous de `md:` (2 col.),
-    aucun filet : la bande reste une grille espacée. */
-const KPI_DIVIDER: Record<number, string> = {
-  0: "",
-  1: "md:border-s md:border-ck-line",
-  2: "md:border-s md:border-ck-line",
-  3: "md:border-t md:border-ck-line xl:border-s xl:border-t-0",
-  4: "md:border-s md:border-t md:border-ck-line xl:border-t-0",
+/** Ordre canonique de la bande (le héros Revenus en premier). */
+const KPI_ORDER: KpiData["id"][] = ["revenue", "occupancy", "available", "unpaid", "active"];
+/** Libellés courts mobiles (FR, spec) — repli = libellé complet. */
+const KPI_SHORT_FR: Record<Exclude<KpiData["id"], "revenue">, string> = {
+  occupancy: "Occupation",
+  available: "Disponibles",
+  unpaid: "Impayés",
+  active: "En cours",
 };
+
+/* ------------------------------------------------------------------
+   Tuile d'icône « app icon » : 28 px (24 px mobile), glyphe blanc
+   18 px (16 px mobile), dégradé linéaire 180° — les SEULS hexadécimaux
+   en ligne du fichier. Glyphe SVG dessiné à la main (style SF),
+   jamais Lucide ici. Décoratif : `aria-hidden`.
+   ------------------------------------------------------------------ */
+export type KpiIconName = "banknote" | "activity" | "car" | "document" | "calendar";
+const KPI_ICON_GRADIENT: Record<KpiIconName, [string, string]> = {
+  banknote: ["#BC2F45", "#7E1626"],
+  activity: ["#9A9AA0", "#5E5E63"],
+  car: ["#47D96B", "#2BAE4B"],
+  document: ["#FF6B60", "#E0342A"],
+  calendar: ["#40A0FF", "#0A68EE"],
+};
+const KPI_ICON_FOR_KPI: Record<KpiData["id"], KpiIconName> = {
+  revenue: "banknote",
+  occupancy: "activity",
+  available: "car",
+  unpaid: "document",
+  active: "calendar",
+};
+
+export function KpiIconTile({ name, pct }: { name: KpiIconName; pct?: number }) {
+  const [top, bottom] = KPI_ICON_GRADIENT[name];
+  return (
+    <span
+      aria-hidden="true"
+      className="flex size-6 shrink-0 items-center justify-center rounded-[7px] shadow-[inset_0_0_0_.5px_rgba(0,0,0,.16),inset_0_1px_0_rgba(255,255,255,.28),0_1px_2px_rgba(16,24,40,.14)] dark:shadow-[inset_0_0_0_.5px_rgba(255,255,255,.14),inset_0_1px_0_rgba(255,255,255,.28),0_1px_2px_rgba(0,0,0,.5)] md:size-7"
+      style={{ background: `linear-gradient(180deg, ${top}, ${bottom})` }}
+    >
+      <svg viewBox="0 0 24 24" className="size-4 md:size-[18px]" fill="#fff" focusable="false">
+        {name === "banknote" ? (
+          <path
+            fillRule="evenodd"
+            d="M5.5 6h13A2.5 2.5 0 0 1 21 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 15.5v-7A2.5 2.5 0 0 1 5.5 6ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM6.2 11.1a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8ZM17.8 11.1a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z"
+          />
+        ) : name === "activity" ? (
+          <>
+            <circle cx="12" cy="12" r="7" fill="none" stroke="#fff" strokeWidth="3" strokeOpacity=".4" />
+            <circle
+              cx="12"
+              cy="12"
+              r="7"
+              fill="none"
+              stroke="#fff"
+              strokeWidth="3"
+              strokeLinecap="round"
+              transform="rotate(-90 12 12)"
+              strokeDasharray={`${(((pct ?? 0) * 43.98) / 100).toFixed(2)} 44`}
+            />
+          </>
+        ) : name === "car" ? (
+          <path
+            fillRule="evenodd"
+            d="M5.2 9.5 6.6 6.2c.4-.7.8-.9 1.4-.9h8c.6 0 1 .2 1.4.9l1.4 3.3c1.7.3 2.4 1.1 2.4 2.5v3.1c0 .6-.4 1-1 1H19V17.2c0 .6-.4 1-1 1h-.8c-.6 0-1-.4-1-1v-1.4H7.3v1.4c0 .6-.4 1-1 1h-.8c-.6 0-1-.4-1-1v-1.4h-.9c-.6 0-1-.4-1-1V12c0-1.4.7-2.2 2.4-2.5ZM7.2 9.3h9.6l-.9-2.1H8.1l-.9 2.1ZM6.6 11.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM17.4 11.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"
+          />
+        ) : name === "document" ? (
+          <path
+            fillRule="evenodd"
+            d="M8 3h5.2c.4 0 .8.2 1.1.4l3.3 3.3c.3.3.4.7.4 1.1V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 9.6a.8.8 0 0 0-.8.8v3.5a.8.8 0 0 0 1.6 0v-3.5a.8.8 0 0 0-.8-.8ZM12 15.6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"
+          />
+        ) : (
+          <>
+            <path
+              fillRule="evenodd"
+              d="M7.5 5h9A3.5 3.5 0 0 1 20 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 16.5v-8A3.5 3.5 0 0 1 7.5 5Z"
+            />
+            <circle cx="8.5" cy="13.25" r=".95" />
+            <circle cx="12" cy="13.25" r=".95" />
+            <circle cx="15.5" cy="13.25" r=".95" />
+            <circle cx="8.5" cy="16.75" r=".95" />
+            <circle cx="12" cy="16.75" r=".95" />
+            <rect x="8" y="3" width="2" height="4" rx="1" />
+            <rect x="14" y="3" width="2" height="4" rx="1" />
+          </>
+        )}
+      </svg>
+    </span>
+  );
+}
+
+/* ------------------------------------------------------------------
+   Pastille delta : le primitif `Delta` colore un delta favorable en
+   vert — ici le vert est réservé aux pastilles « disponibles ».
+   Donc : rouge si négatif, NEUTRE sinon (positif ou nul).
+   ------------------------------------------------------------------ */
+function KpiDeltaPill({ value, unit }: { value: number; unit?: "pct" | "pp" }) {
+  const negative = value < 0;
+  const arrow = value > 0 ? "↗" : value < 0 ? "↘" : "±";
+  const text = `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(Math.abs(value))}${unit === "pp" ? " pt" : " %"}`;
+  return (
+    <span
+      dir="ltr"
+      className={cn(
+        "inline-flex shrink-0 items-center gap-1 rounded-[6px] px-1.5 py-px text-[12.5px] font-medium tabular-nums",
+        negative ? "bg-ck-danger-soft text-ck-danger" : "bg-ck-sunken text-ck-muted",
+      )}
+    >
+      <span aria-hidden="true">{arrow}</span>
+      {text}
+    </span>
+  );
+}
+
+/** Flèche « ouvrir » (14 px, `--ck-subtle`) : apparaît au survol /
+    focus de la carte ; miroir en RTL (`rtl:scale-x-[-1]`). */
+function KpiOpenArrow() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      className="pointer-events-none absolute end-4 top-4 size-3.5 text-ck-subtle opacity-0 transition-opacity duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] group-hover:opacity-100 group-focus-visible:opacity-100 rtl:scale-x-[-1]"
+    >
+      <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 export function KpiCard({
   kpi,
   lang,
   loading,
   index = 0,
+  onNavigate,
 }: {
   kpi: KpiData;
   lang: Locale;
   loading?: boolean;
-  /** Position 0–4 dans la bande (filets). */
+  /** Position 0–4 dans la bande (conservée pour compatibilité). */
   index?: number;
+  onNavigate?: (tab: string) => void;
 }) {
+  const isHero = kpi.id === "revenue";
+  void index;
+
   if (loading) {
-    // Squelette calé sur la cellule chargée (étape 1) : mêmes classes
-    // de conteneur, mêmes hauteurs de lignes — 121 px bureau (valeur
-    // 33 px, pastille delta 24 px), 115 px mobile (valeur 28 px,
-    // pastille seule 23 px). La pastille du squelette est `h-6`
-    // (24 px) dès `sm:` et 23 px en dessous : la vraie rangée delta
-    // mesure 24,3 px au bureau (pastille 23 px + alignement baseline
-    // avec le texte) mais 23 px sur mobile (pastille seule) — un
-    // `h-[22px]` donnait 119 px et un saut de 2 px au chargement.
-    // La sparkline du squelette est masquée sous `sm:`, comme la
-    // vraie. L'ancien écart démo (176 px chargée vs squelette) a
-    // disparu avec la carte : squelette et bande ont la même hauteur.
+    // Squelette calé sur la carte chargée : mêmes classes de
+    // conteneur, mêmes lignes, mêmes hauteurs mesurées (bureau /
+    // mobile) — valeur 36 px bureau (28 px mobile, 32 px héros),
+    // ligne delta 22 px (28 px mobile), sparkline 36 px + pt-1,
+    // barre de progression 4 px, rangée de pastilles 8 px bureau
+    // (20 px mobile : 14 pastilles sur 2 rangées), lignes de
+    // contexte 20 px, ligne rouge 20 px (40 px mobile : 2 lignes).
+    // Chaque ligne chargée a son double : une ligne absente du
+    // squelette = un décalage de mise en page au chargement.
     return (
-      <div className={cn("flex min-w-0 flex-col gap-2 bg-ck-surface p-3", KPI_DIVIDER[index] ?? "")}>
-        <div className="flex min-w-0 items-center gap-2">
-          <Skeleton className="size-7 shrink-0 rounded-ck-sm" />
-          <Skeleton className="h-2.5 min-w-0 flex-1" />
-          <Skeleton className="hidden h-5 w-16 shrink-0 sm:block" />
+      <div
+        aria-hidden="true"
+        className={cn(
+          "flex min-w-0 flex-col gap-2",
+          "min-h-[112px] rounded-[14px] border border-ck-line bg-ck-surface p-4 md:min-h-0 md:rounded-none md:border-0 md:bg-transparent md:p-[22px_24px]",
+          isHero && "col-span-2 md:col-span-1",
+        )}
+      >
+        <div className="flex items-center gap-2.5">
+          <Skeleton className="size-6 shrink-0 rounded-[7px] md:size-7" />
+          <Skeleton className="h-3 w-24" />
         </div>
-        <div className="min-w-0">
-          <Skeleton className="h-7 w-32 sm:h-[33px]" />
-          <div className="mt-1 flex items-baseline gap-x-1.5">
-            <Skeleton className="h-[23px] w-14 shrink-0 rounded-ck-sm sm:h-6" />
-            {/* Sous `sm:`, la cellule chargée ne montre que la pastille
-                (comparaison + pied masqués) : la barre suit, sinon le
-                squelette serait plus large que le contenu réel. */}
-            <Skeleton className="h-4 min-w-0 flex-1 max-sm:hidden" />
-          </div>
-        </div>
+        {/* Valeur : 36 px bureau (28 px mobile, 32 px héros) —
+            la ligne avec unité (MAD, %) mesure 29 px sur mobile
+            (alignement de la base de l'unité 14 px), 28 px sans
+            unité ; 1 px d'écart = 1 px de décalage au chargement. */}
+        <Skeleton className={cn("w-32", isHero ? "h-8 md:h-9" : kpi.format === "count" ? "h-7 md:h-9" : "h-[29px] md:h-9")} />
+        {isHero ? (
+          <>
+            <Skeleton className="h-7 w-36 md:h-[22px]" />
+            <span className="mt-auto block pt-1">
+              <Skeleton className="h-9 w-full" />
+            </span>
+          </>
+        ) : kpi.id === "occupancy" ? (
+          <>
+            <Skeleton className="h-1 w-full" />
+            <Skeleton className="h-5 w-28" />
+          </>
+        ) : kpi.id === "available" ? (
+          <>
+            <Skeleton className="h-5 w-full md:h-2" />
+            <Skeleton className="h-5 w-28" />
+          </>
+        ) : kpi.id === "unpaid" ? (
+          <>
+            <Skeleton className="h-10 w-32 md:h-5" />
+            <Skeleton className="h-5 w-24" />
+          </>
+        ) : (
+          <Skeleton className="h-5 w-24" />
+        )}
       </div>
     );
   }
 
-  const value = formatKpiValue(kpi);
+  const label = tr(kpi.label, lang);
+  const shortLabel = isHero
+    ? label
+    : (kpi.shortLabel?.[lang] ?? (lang === "fr" ? KPI_SHORT_FR[kpi.id as Exclude<KpiData["id"], "revenue">] : label));
+  const foot = kpi.foot ? tr(kpi.foot, lang) : null;
   const isMoney = kpi.format === "mad";
   const compact = isMoney ? compactMAD(kpi.value) : null;
-  const hasDelta = typeof kpi.delta === "number";
+  /* Valeur : nombre tabulaire LTR + unité 14 px / 500 `--ck-subtle`.
+     L'argent est compacté (≥ 1 M → « 1,2 M MAD »), montant complet
+     en `title`. La valeur reste encre : le rouge est réservé aux
+     lignes d'exception, jamais au chiffre. */
+  const valueNumber = compact
+    ? compact.value.split("\u00A0MAD")[0]
+    : kpi.format === "pct"
+      ? formatCount(kpi.value)
+      : formatCount(kpi.value);
+  const valueUnit = compact ? "MAD" : kpi.format === "pct" ? "%" : null;
+  const valueTitle = compact ? compact.full : undefined;
+  /* Delta : masqué s'il n'y a pas de période précédente (`prevTotal`
+     nul ou 0 quand Worker A le fournit ; sinon présence du delta). */
+  const hasPrev = kpi.prevTotal === undefined ? typeof kpi.delta === "number" : typeof kpi.prevTotal === "number" && kpi.prevTotal > 0;
+  const hasDelta = hasPrev && typeof kpi.delta === "number";
   const compare = kpi.compareLabel ? tr(kpi.compareLabel, lang) : null;
-  const foot = kpi.foot ? tr(kpi.foot, lang) : null;
-  const contextTitle = [compare, foot].filter(Boolean).join(" · ");
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-2 bg-ck-surface p-3", KPI_DIVIDER[index] ?? "")}>
-      {/* Ligne 1 : tuile + libellé, sparkline à droite (≥ sm). Le
-          libellé peut tenir sur 2 lignes sans grandir la rangée
-          (2 × 14 px = tuile 28 px). */}
-      <div className="flex min-w-0 items-center gap-2">
-        <span
-          className={cn(
-            "flex size-7 shrink-0 items-center justify-center rounded-ck-sm",
-            toneSoft(KPI_TILE[kpi.id].tone),
-          )}
-          aria-hidden="true"
-        >
-          <AppIcon name={KPI_TILE[kpi.id].icon} size="sm" />
-        </span>
-        <p className="min-w-0 flex-1 text-ck-meta font-semibold text-ck-muted line-clamp-2" title={tr(kpi.label, lang)}>
-          {tr(kpi.label, lang)}
-        </p>
-        {kpi.spark && kpi.spark.length > 1 ? (
-          <Sparkline
-            points={kpi.spark}
-            /* Direction ardoise : la sparkline reprend le ton de la
-               tuile (jamais neutre) — les 5 courbes sont vives. */
-            tone={KPI_TILE[kpi.id].tone}
-            width={64}
-            height={20}
-            className="hidden shrink-0 sm:block"
-          />
-        ) : null}
-      </div>
+    <button
+      type="button"
+      onClick={() => onNavigate?.(KPI_TARGET[kpi.id])}
+      className={cn(
+        "ck-kpi-card group relative flex min-w-0 flex-col gap-2 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover",
+        "min-h-[112px] rounded-[14px] border border-ck-line bg-ck-surface p-4 md:min-h-0 md:rounded-none md:border-0 md:bg-transparent md:p-[22px_24px]",
+        isHero && "col-span-2 md:col-span-1",
+      )}
+    >
+      <KpiOpenArrow />
 
-      <div className="min-w-0">
-        <p
-          className={cn(
-            "flex items-baseline gap-1 truncate",
-            // La taille mobile du KPI vit dans tokens.css (media query),
-            // pas dans une classe arbitraire : une seule source de vérité.
-            "ck-kpi",
-            // Passe premium (phase 3) : resserrement typographique des
-            // grands chiffres — la valeur reste tabulaire (`ck-num` en
-            // aval), seule l'interlettrage change.
-            "tracking-[-0.015em]",
-            kpi.tone === "danger" && "text-ck-danger",
-          )}
-          title={compact ? compact.full : value}
-          dir="ltr"
+      {/* Ligne 1 : tuile + libellé (court sur mobile, complet dès md).
+          Le libellé s'enroule, jamais rogné. L'icône info de
+          l'occupation porte le texte `foot` en infobulle Radix.
+          Mobile : pas de réserve `pe-8` — la flèche (absolute,
+          14 px à 16 px du bord) ne recouvre pas le libellé court
+          (« Occupation », 72 px) ; la réserve reste dès `md`. */}
+      <span className="flex min-w-0 items-center gap-2.5 pe-8 max-md:pe-0">
+        <KpiIconTile name={KPI_ICON_FOR_KPI[kpi.id]} pct={kpi.id === "occupancy" ? kpi.value : undefined} />
+        <span
+          className="min-w-0 flex-1 text-[13px] font-medium leading-5"
+          style={{ color: "var(--ck-label, var(--ck-muted))" }}
         >
-          {compact && isMoney ? (
-            <span className="inline-flex items-baseline gap-1">
-              <span className="ck-num">{compact.value.split("\u00A0MAD")[0]}</span>
-              <span className="text-ck-meta font-medium text-ck-muted">MAD</span>
-            </span>
-          ) : (
-            value
-          )}
-        </p>
-        {/* Ligne delta / contexte : une seule ligne, rognée — le texte
-            complet reste accessible en `title`. Sous `sm:`, seuls la
-            pastille delta (ou le pied quand il n'y a pas de delta)
-            sont visibles : à 2 colonnes, comparaison + pied rognés
-            ensemble ne laissaient que des fragments illisibles
-            (« v · T. »). Sans delta ni contexte, la ligne n'est pas
-            rendue : la grille étire la cellule et les valeurs restent
-            alignées (contenu calé en haut). */}
-        {hasDelta || compare || foot ? (
-          <div
-            className="mt-1 flex min-w-0 items-baseline gap-x-1.5 overflow-hidden whitespace-nowrap"
-            title={contextTitle || undefined}
-          >
-            {hasDelta ? (
-              <>
-                {/* Étape 7 — `dir="ltr"` sur la pastille : c'est un nombre
-                    (« +8 % », « −3 pt »). Sans isolation, l'algorithme
-                    bidi la réordonne en arabe (« % 8+ », « pt 3− »,
-                    flèche du mauvais côté). Même convention que les
-                    valeurs, montants et plaques du dashboard. */}
-                <span dir="ltr" className="inline-flex shrink-0">
-                  <Delta value={kpi.delta ?? null} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} />
-                </span>
-                {compare ? (
-                  <span className="min-w-0 truncate text-ck-meta text-ck-muted max-sm:hidden">{compare}</span>
-                ) : null}
-              </>
-            ) : null}
-            {foot ? (
-              <>
-                {hasDelta && compare ? (
-                  <span aria-hidden="true" className="shrink-0 text-ck-meta text-ck-muted max-sm:hidden">
-                    ·
-                  </span>
-                ) : null}
-                {/* `cn()` est interdit ici : tailwind-merge voit deux
-                    classes `text-*` (`text-ck-meta` = taille 12 px,
-                    `text-ck-subtle` = couleur) et supprime la première
-                    — le pied passait à 14 px et la rangée à 25,5 px. */}
-                <span
-                  className={`min-w-0 truncate text-ck-meta text-ck-muted${hasDelta ? " max-sm:hidden" : ""}`}
-                >
-                  {foot}
-                </span>
-              </>
-            ) : null}
-          </div>
+          <span className="md:hidden">{shortLabel}</span>
+          <span className="max-md:hidden">{label}</span>
+        </span>
+        {kpi.id === "occupancy" && foot ? (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <span
+                className="flex size-3.5 shrink-0 cursor-default items-center justify-center rounded-full bg-ck-icon-info text-[10px] font-bold leading-none text-ck-inverse"
+                aria-hidden="true"
+              >
+                i
+              </span>
+            </TooltipTrigger>
+            <TooltipContent>{foot}</TooltipContent>
+          </Tooltip>
         ) : null}
+      </span>
+      {kpi.id === "occupancy" && foot ? <span className="sr-only">{foot}</span> : null}
+
+      {/* Valeur : 32 px / 600, -0.02 em, tabulaire, LTR (règle
+          `.ck-kpi-band .ck-kpi-value`, tokens.css). Mobile :
+          28 px héros, 24 px autres. */}
+      <span
+        className={cn(
+          "ck-kpi-value flex items-baseline gap-1.5 tabular-nums",
+          isHero && "ck-kpi-value--hero",
+          "text-ck-ink",
+        )}
+        title={valueTitle}
+      >
+        <span dir="ltr">{valueNumber}</span>
+        {valueUnit ? <span className="text-[14px] font-medium leading-5 text-ck-subtle">{valueUnit}</span> : null}
+      </span>
+
+      {/* Corps par identifiant — chaque ligne disparaît si son champ
+          API est absent (jamais de valeur inventée). */}
+      {kpi.id === "revenue" ? (
+        <>
+          {hasDelta || compare ? (
+            <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[13px] leading-5 text-ck-subtle">
+              {hasDelta ? <KpiDeltaPill value={kpi.delta ?? 0} unit={kpi.deltaUnit} /> : null}
+              {compare ? <span>{compare}</span> : null}
+            </span>
+          ) : null}
+          {kpi.spark && kpi.spark.length > 1 ? (
+            <span className="mt-auto block pt-1">
+              <Sparkline
+                points={kpi.spark}
+                tone="brand"
+                width={220}
+                height={36}
+                className="h-9 w-full"
+                ariaLabel={lang === "fr" ? "Tendance des revenus du mois" : "اتجاه إيرادات الشهر"}
+              />
+            </span>
+          ) : null}
+        </>
+      ) : kpi.id === "occupancy" ? (
+        <>
+          <span
+            className="block h-1 overflow-hidden rounded-full"
+            style={{ background: "var(--ck-line-soft, var(--ck-line))" }}
+            role="progressbar"
+            aria-valuenow={Math.round(kpi.value)}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={lang === "fr" ? `Occupation ${Math.round(kpi.value)} %` : `الإشغال ${Math.round(kpi.value)}٪`}
+          >
+            <span className="block h-full rounded-full bg-ck-ink" style={{ width: `${Math.min(100, Math.max(0, kpi.value))}%` }} />
+          </span>
+          {typeof kpi.occupiedCount === "number" && typeof kpi.totalVehicles === "number" ? (
+            <span className="block text-[13px] leading-5 text-ck-subtle">
+              {lang === "fr" ? (
+                <>
+                  <span dir="ltr" className="ck-num">{formatCount(kpi.occupiedCount)}</span> sur{" "}
+                  <span dir="ltr" className="ck-num">{formatCount(kpi.totalVehicles)}</span> véhicules
+                </>
+              ) : (
+                <>
+                  <span dir="ltr" className="ck-num">{formatCount(kpi.occupiedCount)}</span> من أصل{" "}
+                  <span dir="ltr" className="ck-num">{formatCount(kpi.totalVehicles)}</span> مركبة
+                </>
+              )}
+            </span>
+          ) : null}
+        </>
+      ) : kpi.id === "available" ? (
+        <>
+          {typeof kpi.totalActive === "number" ? (
+            <>
+              <span
+                className="flex flex-wrap items-center gap-1"
+                role="img"
+                aria-label={
+                  lang === "fr"
+                    ? `${formatCount(kpi.value)} sur ${formatCount(kpi.totalActive)} véhicules disponibles`
+                    : `${formatCount(kpi.value)} من أصل ${formatCount(kpi.totalActive)} مركبة متوفرة`
+                }
+              >
+                {Array.from({ length: kpi.totalActive }).map((_, dot) => (
+                  <span
+                    key={dot}
+                    aria-hidden="true"
+                    className={cn("size-2 rounded-full", dot < kpi.value ? "bg-ck-success" : "bg-ck-line")}
+                  />
+                ))}
+              </span>
+              <span className="block text-[13px] leading-5 text-ck-subtle">
+                {lang === "fr" ? (
+                  <>
+                    sur <span dir="ltr" className="ck-num">{formatCount(kpi.totalActive)}</span> véhicules actifs
+                  </>
+                ) : (
+                  <>
+                    من أصل <span dir="ltr" className="ck-num">{formatCount(kpi.totalActive)}</span> مركبة نشطة
+                  </>
+                )}
+              </span>
+            </>
+          ) : null}
+        </>
+      ) : kpi.id === "unpaid" ? (
+        <>
+          {typeof kpi.unpaidCount === "number" ? (
+            <span className="flex items-center gap-1.5 text-[13px] font-medium leading-5 text-ck-danger">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-ck-danger" />
+              {lang === "fr" ? (
+                <>
+                  <span dir="ltr" className="ck-num">{formatCount(kpi.unpaidCount)}</span>{" "}
+                  {kpi.unpaidCount > 1 ? "factures en retard" : "facture en retard"}
+                </>
+              ) : (
+                <>
+                  <span dir="ltr" className="ck-num">{formatCount(kpi.unpaidCount)}</span> فواتير متأخرة
+                </>
+              )}
+            </span>
+          ) : null}
+          {typeof kpi.oldestUnpaidDays === "number" ? (
+            <span className="block text-[13px] leading-5 text-ck-subtle">
+              {lang === "fr" ? (
+                <>
+                  Plus ancienne : <span dir="ltr" className="ck-num">{formatCount(kpi.oldestUnpaidDays)}</span> j
+                </>
+              ) : (
+                <>
+                  أقدم غير مؤدى: <span dir="ltr" className="ck-num">{formatCount(kpi.oldestUnpaidDays)}</span> يومًا
+                </>
+              )}
+            </span>
+          ) : null}
+        </>
+      ) : (
+        /* active */
+        typeof kpi.overdueCount === "number" && kpi.overdueCount > 0 ? (
+          <span className="block text-[13px] leading-5 text-ck-subtle">
+            {lang === "fr" ? (
+              <>
+                dont{" "}
+                <span className="font-medium text-ck-danger">
+                  <span dir="ltr" className="ck-num">{formatCount(kpi.overdueCount)}</span> en retard
+                </span>
+              </>
+            ) : (
+              <>
+                منها{" "}
+                <span className="font-medium text-ck-danger">
+                  <span dir="ltr" className="ck-num">{formatCount(kpi.overdueCount)}</span> متأخرة
+                </span>
+              </>
+            )}
+          </span>
+        ) : null
+      )}
+    </button>
+  );
+}
+
+/* ------------------------------------------------------------------
+   BANDE KPI — possède la bande, les filets, les paliers mobiles, le
+   squelette et le filet de reprise silencieuse (`aria-busy` est porté
+   par l'appelant, voir `cockpit-dashboard.tsx`). Remplace la grille
+   de `cockpit-dashboard.tsx` et la logique `KPI_DIVIDER`.
+   ------------------------------------------------------------------ */
+export function KpiBand({
+  kpis,
+  lang,
+  loading,
+  refreshing,
+  onNavigate,
+}: {
+  kpis: KpiData[];
+  lang: Locale;
+  loading?: boolean;
+  refreshing?: boolean;
+  onNavigate: (tab: string) => void;
+}) {
+  const ordered = loading
+    ? KPI_ORDER.map(
+        (id): KpiData => ({
+          id,
+          label: { fr: "", ar: "" },
+          value: 0,
+          /* Même `format` que la vraie carte : la hauteur de la
+             ligne valeur en dépend (29 px avec unité sur mobile). */
+          format: id === "revenue" || id === "unpaid" ? "mad" : id === "occupancy" ? "pct" : "count",
+        }),
+      )
+    : KPI_ORDER.map((id) => kpis.find((kpi) => kpi.id === id)).filter(
+        (kpi): kpi is KpiData => Boolean(kpi),
+      );
+  return (
+    <div className="ck-kpi-band relative overflow-hidden rounded-[14px] border border-ck-line bg-ck-surface shadow-[0_1px_2px_rgba(16,24,40,.04),0_8px_24px_-12px_rgba(16,24,40,.08)] max-md:border-0 max-md:bg-transparent max-md:shadow-none">
+      {/* Reprise silencieuse (PR #628, préservée) : filet pulsé 2 px
+          en tête de bande, posé en absolu → aucun décalage de mise
+          en page, la donnée reste affichée. */}
+      {refreshing ? <div className="ck-skel absolute inset-x-0 top-0 z-10 h-0.5" aria-hidden="true" /> : null}
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-[1.5fr_1px_1fr_1px_1fr_1px_1fr_1px_1fr] md:gap-0">
+        {ordered.flatMap((kpi, index) => [
+          <KpiCard key={kpi.id} kpi={kpi} lang={lang} loading={loading} index={index} onNavigate={onNavigate} />,
+          index < ordered.length - 1 ? (
+            <div
+              key={`sep-${kpi.id}`}
+              aria-hidden="true"
+              className="my-[18px] hidden w-px md:block"
+              style={{ background: "var(--ck-line-soft, var(--ck-line))" }}
+            />
+          ) : null,
+        ])}
       </div>
     </div>
   );

@@ -59,11 +59,28 @@ export interface KpiData {
   deltaUnit?: "pct" | "pp";
   /** Période de comparaison, lisible (« vs même période en octobre »). */
   compareLabel?: Record<Locale, string>;
-  /** Série de 12 points pour la sparkline (null = pas de tendance). */
+  /** Série journalière du mois en cours (max ~31 points) pour la
+      sparkline (null = pas de tendance). */
   spark?: number[] | null;
   /** Sous-ligne : contexte chiffré (« sur 38 véhicules »). */
   foot?: Record<Locale, string>;
   tone?: Tone;
+  /** Total de la période précédente (même fenêtre, mois dernier) — revenus. */
+  prevTotal?: number;
+  /** Nombre de dossiers impayés (réservations non soldées). */
+  unpaidCount?: number;
+  /** Ancienneté max en jours sur tous les impayés — null s'il n'y en a aucun. */
+  oldestUnpaidDays?: number | null;
+  /** Locations en cours dont le retour est dépassé. */
+  overdueCount?: number;
+  /** Véhicules occupés (loués + atelier). */
+  occupiedCount?: number;
+  /** Nombre total de véhicules de la flotte. */
+  totalVehicles?: number;
+  /** Dénominateur des pastilles : véhicules actifs — disponibles. */
+  totalActive?: number;
+  /** Libellé court (mobile). */
+  shortLabel?: Record<Locale, string>;
 }
 
 /** Segment de répartition de la flotte. */

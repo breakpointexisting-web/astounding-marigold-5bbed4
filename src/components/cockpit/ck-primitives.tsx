@@ -157,6 +157,11 @@ export function Initials({
 /* ------------------------------------------------------------------
    7. SPARKLINE — 12 points, pas d'axes, pas de grille, pas d'infobulle.
    Ce n'est pas un graphique : c'est une forme de tendance.
+   Ton `brand` (bande KPI) : trait 1,5 px couleur `--ck-spark` + aire
+   sous la courbe (dégradé .10 → 0) ; les autres tons gardent leur
+   trait 1,75 px sans aire. `ariaLabel` expose la courbe comme image
+   (`role="img"`) ; sans lui elle reste décorative (`aria-hidden`).
+   `showEndDot={false}` masque le point final (sparkline du héro).
    ------------------------------------------------------------------ */
 export function Sparkline({
   points,
@@ -164,13 +169,24 @@ export function Sparkline({
   width = 96,
   height = 28,
   className,
+  ariaLabel,
+  showEndDot = true,
 }: {
   points: number[];
   tone?: Tone;
   width?: number;
   height?: number;
   className?: string;
+  /** Nom accessible : quand il est fourni, la courbe est exposée comme
+      une image (`role="img"`) ; sinon elle reste décorative. */
+  ariaLabel?: string;
+  /** Masquer le point final (sparkline du héro). Vrai par défaut : les
+      autres appelants gardent leur point. */
+  showEndDot?: boolean;
 }) {
+  /* useId AVANT le retour anticipé (règle des hooks) ; les « : » sont
+     retirés — un id référencé par `url(#…)` ne doit pas en contenir. */
+  const gradientId = `ck-spark-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (!points || points.length < 2) return null;
   const min = Math.min(...points);
   const max = Math.max(...points);
@@ -181,34 +197,58 @@ export function Sparkline({
     const y = height - 3 - ((p - min) / span) * (height - 6);
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
+  const isBrand = tone === "brand";
   const stroke =
-    tone === "danger"
-      ? "var(--ck-danger)"
-      : tone === "success"
-        ? "var(--ck-success)"
-        : tone === "info"
-          ? "var(--ck-info)"
-          : "var(--ck-subtle)";
+    isBrand
+      ? "var(--ck-spark)"
+      : tone === "danger"
+        ? "var(--ck-danger)"
+        : tone === "success"
+          ? "var(--ck-success)"
+          : tone === "info"
+            ? "var(--ck-info)"
+            : "var(--ck-subtle)";
+  /* Aire sous la courbe (ton brand uniquement) : le tracé redescend
+     jusqu'au bas du viewBox, rempli par le dégradé .10 → 0. */
+  const last = coords[coords.length - 1].split(",");
+  const areaPath = isBrand
+    ? `M${coords[0]} ${coords
+        .slice(1)
+        .map((c) => `L${c}`)
+        .join(" ")} L${last[0]},${height} L0,${height} Z`
+    : null;
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       width={width}
       height={height}
+      preserveAspectRatio="none"
       className={cn("overflow-visible", className)}
-      aria-hidden="true"
+      role={ariaLabel ? "img" : undefined}
+      aria-label={ariaLabel}
+      aria-hidden={ariaLabel ? undefined : true}
       focusable="false"
     >
+      {isBrand ? (
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" style={{ stopColor: "var(--ck-spark)" }} stopOpacity="0.10" />
+            <stop offset="100%" style={{ stopColor: "var(--ck-spark)" }} stopOpacity="0" />
+          </linearGradient>
+        </defs>
+      ) : null}
+      {areaPath ? <path d={areaPath} fill={`url(#${gradientId})`} /> : null}
       <polyline
         points={coords.join(" ")}
         fill="none"
         stroke={stroke}
-        strokeWidth="1.75"
+        strokeWidth={isBrand ? "1.5" : "1.75"}
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
         opacity="0.9"
       />
-      <circle cx={coords[coords.length - 1].split(",")[0]} cy={coords[coords.length - 1].split(",")[1]} r="2" fill={stroke} />
+      {showEndDot ? <circle cx={last[0]} cy={last[1]} r="2" fill={stroke} /> : null}
     </svg>
   );
 }
