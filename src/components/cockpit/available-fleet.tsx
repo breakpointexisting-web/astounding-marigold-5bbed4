@@ -224,7 +224,7 @@ export function AvailableFleet({
             <button
               type="button"
               onClick={resetFilters}
-              className="inline-flex min-h-8 items-center gap-1 text-xs font-semibold text-ck-muted transition-colors hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+              className="inline-flex min-h-8 items-center gap-1 rounded-ck-xs text-xs font-semibold text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
             >
               <AppIcon name="close" size="sm" />
               {tr({ fr: "Réinitialiser", ar: "إعادة الضبط" }, lang)}
@@ -337,16 +337,16 @@ function FilterCell({
   options: Array<{ value: string; label: string }>;
 }) {
   return (
-    <label className="group relative block cursor-pointer bg-ck-sunken px-3 py-1.5 transition-colors hover:bg-ck-hover focus-within:bg-ck-hover">
+    <label className="group relative block cursor-pointer bg-ck-sunken px-3 py-1.5 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-within:bg-ck-hover has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring/45 has-[:focus-visible]:ring-inset">
       <span className="ck-micro block">{label}</span>
       <span className="relative mt-0.5 flex items-center gap-1">
         <select
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          className="w-full cursor-pointer appearance-none truncate bg-transparent pe-5 text-ck-sm font-semibold text-ck-ink outline-none"
+          className="w-full cursor-pointer appearance-none truncate bg-transparent pe-5 text-ck-sm font-semibold text-ck-ink focus:outline-none"
         >
           {options.map((option) => (
-            <option key={option.value} value={option.value}>
+            <option key={option.value} value={option.value} className="bg-ck-surface text-ck-ink">
               {option.label}
             </option>
           ))}
@@ -387,8 +387,8 @@ function VehicleCard({
         aria-label={`${vehicle.brand} ${vehicle.model} · ${vehicle.plate}`}
         className={cn(
           "group flex h-full w-full flex-col overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface text-start shadow-ck-1",
-          "transition-[border-color,box-shadow,transform] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]",
-          "hover:-translate-y-0.5 hover:border-ck-line-strong hover:shadow-ck-2",
+          "transition-[border-color,transform] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
+          "[@media(hover:hover)_and_(pointer:fine)]:hover:border-ck-line-strong active:scale-[0.99]",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2",
         )}
       >
@@ -401,7 +401,7 @@ function VehicleCard({
             /* `mix-blend-multiply` : les photos fond blanc se
                fondent dans le lavis au lieu d'afficher un cadre
                blanc opaque (le blanc × lavis = lavis). */
-            className="absolute inset-0 h-full w-full object-contain p-2 mix-blend-multiply transition-transform duration-[var(--ck-dur-3)] ease-[var(--ck-ease)] group-hover:scale-[1.04] dark:mix-blend-normal"
+            className="absolute inset-0 h-full w-full object-contain p-2 mix-blend-multiply transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.02] dark:mix-blend-normal"
             fallbackTextClassName="max-h-10 max-w-10"
           />
           <span className="absolute end-2 top-2 inline-flex h-5 items-center gap-1 rounded-ck-xs bg-ck-success-soft px-1.5 text-ck-micro font-semibold leading-none text-ck-success">

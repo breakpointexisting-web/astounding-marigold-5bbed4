@@ -59,15 +59,19 @@ export function CockpitLive({
   const [snapshot, setSnapshot] = React.useState<DashboardSnapshot | null>(null);
   const [refreshing, setRefreshing] = React.useState(false);
 
+  const fetchSnapshot = React.useCallback(async () => {
+    const response = await fetch("/api/dashboard/cockpit", {
+      credentials: "include",
+      cache: "no-store",
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return (await response.json()) as DashboardSnapshot;
+  }, []);
+
   const load = React.useCallback(async () => {
     setRefreshing(true);
     try {
-      const response = await fetch("/api/dashboard/cockpit", {
-        credentials: "include",
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = (await response.json()) as DashboardSnapshot;
+      const data = await fetchSnapshot();
       setSnapshot(data);
       setState("ready");
     } catch (error) {
@@ -76,11 +80,28 @@ export function CockpitLive({
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [fetchSnapshot]);
 
   React.useEffect(() => {
-    void load();
-  }, [load]);
+    let cancelled = false;
+    void (async () => {
+      try {
+        const data = await fetchSnapshot();
+        if (!cancelled) {
+          setSnapshot(data);
+          setState("ready");
+        }
+      } catch (error) {
+        console.error("[cockpit] chargement impossible", error);
+        if (!cancelled) {
+          setState((current) => (current === "ready" ? "ready" : "error"));
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchSnapshot]);
 
   if (state === "loading") {
     return (

@@ -55,12 +55,21 @@ export function CommandPalette({
 }) {
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
+  const [prevOpen, setPrevOpen] = React.useState(open);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
   // Déclencheur à restituer à la fermeture (phase 5 étape 3) : la palette
   // ne restituait pas le focus — après Échap, le focus retombait sur
   // <body> au lieu du bouton qui avait ouvert ⌘K (vérifié au clavier).
   const triggerRef = React.useRef<HTMLElement | null>(null);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (open) {
+      setQuery("");
+      setActive(0);
+    }
+  }
 
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -79,8 +88,6 @@ export function CommandPalette({
     if (open) {
       // Mémorise le déclencheur AVANT de déplacer le focus vers l'input.
       triggerRef.current = document.activeElement as HTMLElement | null;
-      setQuery("");
-      setActive(0);
       const timer = window.setTimeout(() => inputRef.current?.focus(), 30);
       return () => window.clearTimeout(timer);
     }
@@ -91,8 +98,6 @@ export function CommandPalette({
     }
     triggerRef.current = null;
   }, [open]);
-
-  React.useEffect(() => setActive(0), [query]);
 
   React.useEffect(() => {
     if (!open) return;
@@ -157,13 +162,21 @@ export function CommandPalette({
           <AppIcon name="search" size="sm" className="shrink-0 text-ck-subtle" />
           <input
             ref={inputRef}
+            type="search"
+            autoComplete="off"
             value={query}
-            onChange={(event) => setQuery(event.target.value)}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              setActive(0);
+            }}
             placeholder={placeholder}
             aria-label={placeholder}
+            role="combobox"
+            aria-expanded="true"
+            aria-autocomplete="list"
             aria-controls="ck-search-results"
             aria-activedescendant={rows > 0 ? `ck-search-row-${active}` : undefined}
-            className="h-12 w-full bg-transparent text-ck-body text-ck-ink outline-none placeholder:text-ck-subtle"
+            className="h-12 w-full bg-transparent text-ck-body text-ck-ink focus:outline-none placeholder:text-ck-subtle [&::-webkit-search-cancel-button]:hidden"
           />
           <kbd className="shrink-0 rounded-ck-xs border border-ck-line px-1.5 py-0.5 text-ck-meta font-medium text-ck-subtle">
             ESC
@@ -188,7 +201,7 @@ export function CommandPalette({
                   >
                     <AppIcon name={action.icon} size="sm" className="text-ck-subtle" />
                     <span className="flex-1 truncate">{action.label}</span>
-                    <AppIcon name="chevron-right" size="sm" className="text-ck-disabled" />
+                    <AppIcon name="chevron-right" size="sm" className="text-ck-disabled rtl:rotate-180" />
                   </button>
                 </li>
               ))
