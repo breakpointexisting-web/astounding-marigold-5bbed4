@@ -265,7 +265,7 @@ export function Sidebar({
 
         <div className="shrink-0 border-t border-ck-nav-line p-2.5">
           {footerExtra ? <div className="mb-2">{footerExtra}</div> : null}
-          <div className={cn("flex items-center gap-2", collapsed && "justify-center")}>
+          <div className={cn("flex items-center gap-2", collapsed && "flex-col justify-center gap-1")}>
             <span
               aria-hidden="true"
               className="flex size-7 shrink-0 items-center justify-center rounded-full border border-ck-nav-line bg-ck-nav-badge text-ck-meta font-semibold text-ck-nav-text"
@@ -287,11 +287,12 @@ export function Sidebar({
                 type="button"
                 onClick={onSignOut}
                 aria-label={lang === "fr" ? "Se déconnecter" : "تسجيل الخروج"}
+                title={lang === "fr" ? "Se déconnecter" : "تسجيل الخروج"}
                 /* Phase 4 — même grammaire que les entrées de navigation :
                    courbe tokenisée + outline bordeaux au focus. */
                 className={cn(
                   "flex size-10 max-sm:size-11 shrink-0 items-center justify-center rounded-ck-sm text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
-                  collapsed && "hidden",
+                  collapsed && "mt-1",
                 )}
               >
                 <AppIcon name="logout" size="sm" />

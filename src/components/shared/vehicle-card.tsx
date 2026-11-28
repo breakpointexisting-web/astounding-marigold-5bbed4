@@ -132,7 +132,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
               {formatNumber(effectivePriceDay(vehicle))} <span className="h-meta font-normal">MAD</span>
             </p>
           </div>
-          <div className="h-ref text-right">
+          <div className="h-ref text-end">
             {vehicle.priceDay != null ? (
               <span className="status-chip h-badge tone-info">Prix spécifique</span>
             ) : (

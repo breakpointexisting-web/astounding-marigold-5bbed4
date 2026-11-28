@@ -31,6 +31,9 @@ const loginCopy = {
     heroText: "L’exigence automobile, pilotée avec précision.",
     vehicleAlt: "Voiture sportive noire dans un décor premium aux lumières rouges",
     signaturePrefix: "Powered by",
+    serverError: "Service de connexion temporairement indisponible. Réessayez dans quelques instants.",
+    invalidCredentials: "Identifiants invalides",
+    networkError: "Erreur de connexion. Vérifiez votre réseau puis réessayez.",
   },
   ar: {
     languageLabel: "عرض الواجهة بالفرنسية",
@@ -54,6 +57,9 @@ const loginCopy = {
     heroText: "التميّز في عالم السيارات، بإدارة دقيقة.",
     vehicleAlt: "سيارة رياضية سوداء في أجواء فاخرة بإضاءة حمراء",
     signaturePrefix: "Powered by",
+    serverError: "خدمة تسجيل الدخول غير متاحة مؤقتاً. يرجى المحاولة بعد قليل.",
+    invalidCredentials: "بيانات الدخول غير صحيحة",
+    networkError: "تعذّر الاتصال. تحقق من الشبكة ثم أعد المحاولة.",
   },
 } as const;
 
@@ -130,8 +136,8 @@ export default function LoginPage() {
         setError(
           data?.error ||
             (res.status >= 500
-              ? "Service de connexion temporairement indisponible. Réessayez dans quelques instants."
-              : "Identifiants invalides")
+              ? copy.serverError
+              : copy.invalidCredentials)
         );
         setLoading(false);
         return;
@@ -141,7 +147,7 @@ export default function LoginPage() {
       router.push("/");
       router.refresh();
     } catch {
-      setError("Erreur de connexion. Réessaie.");
+      setError(copy.networkError);
       setLoading(false);
     }
   }

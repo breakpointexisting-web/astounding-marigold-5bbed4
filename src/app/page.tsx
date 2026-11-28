@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
-import { LogoutButton, UserMenu, postLogout } from "@/components/shared/user-menu";
+import { UserMenu, postLogout } from "@/components/shared/user-menu";
 import { useI18n } from "@/lib/i18n";
 import { CockpitLive } from "@/components/cockpit/cockpit-live";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
@@ -356,7 +356,6 @@ export default function Home() {
         onSearchSelect={handleCockpitSearchSelect}
         onSignOut={handleSignOut}
         userMenu={<UserMenu user={user} onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))} />}
-        footerExtra={<LogoutButton className="!h-9 !min-h-0 !px-2 !text-[12px]" />}
         footer={<>AHMED RED CARS · {t("nav.tva")}</>}
       >
         {renderTab(effectiveTab)}
