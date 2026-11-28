@@ -276,20 +276,21 @@ export function CockpitDashboard({
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ck-line px-4 py-2.5 bg-ck-sunken/50">
             <div className="flex min-w-0 items-center gap-2">
-            <button
-              type="button"
-              onClick={() => onNavigate("reservations")}
-              className="flex min-w-0 items-center gap-2 ck-h2 font-semibold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
-              aria-label={lang === "fr" ? "Voir l’activité complète" : "عرض النشاط الكامل"}
-            >
-              <span
-                className="flex size-6 shrink-0 items-center justify-center rounded-ck-sm bg-ck-brand-soft text-ck-brand"
-                aria-hidden="true"
+              <button
+                type="button"
+                onClick={() => onNavigate("reservations")}
+                className="flex min-w-0 items-center gap-2 ck-h2 font-semibold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
+                aria-label={lang === "fr" ? "Voir l’activité complète" : "عرض النشاط الكامل"}
               >
-                <AppIcon name="clock" size="sm" />
-              </span>
-              <span className="truncate">{lang === "fr" ? "Activité récente" : "النشاط الأخير"}</span>
-            </button>
+                <span
+                  className="flex size-6 shrink-0 items-center justify-center rounded-ck-sm bg-ck-brand-soft text-ck-brand"
+                  aria-hidden="true"
+                >
+                  <AppIcon name="clock" size="sm" />
+                </span>
+                <span className="truncate">{lang === "fr" ? "Activité récente" : "النشاط الأخير"}</span>
+              </button>
+            </div>
             <div
               role="tablist"
               aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
@@ -408,7 +409,6 @@ export function CockpitDashboard({
                   : `${actions.length} ملفًا · مرتبة حسب الخطورة`}
               </p>
             </div>
-          </div>
           </div>
 
           {isAllClear({ actions }) ? (
