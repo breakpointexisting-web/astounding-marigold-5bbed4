@@ -64,6 +64,8 @@ export function BrandLock({
       <img
         src="/logo-agence.png"
         alt=""
+        width={32}
+        height={32}
         aria-hidden="true"
         className="size-8 shrink-0 rounded-ck-md object-cover"
       />
@@ -174,6 +176,7 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   navLabel,
+  lang = "fr",
 }: {
   groups: NavGroup[];
   activeId: string;
@@ -187,6 +190,7 @@ export function Sidebar({
   mobileOpen: boolean;
   onCloseMobile: () => void;
   navLabel: string;
+  lang?: "fr" | "ar";
 }) {
   return (
     <>
@@ -219,7 +223,7 @@ export function Sidebar({
           <button
             type="button"
             onClick={onCloseMobile}
-            aria-label="Fermer le menu"
+            aria-label={lang === "fr" ? "Fermer le menu" : "إغلاق القائمة"}
             /* Phase 4 — même grammaire que les entrées de navigation :
                courbe tokenisée + outline bordeaux au focus. */
             className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus lg:hidden"
@@ -282,7 +286,7 @@ export function Sidebar({
               <button
                 type="button"
                 onClick={onSignOut}
-                aria-label="Se déconnecter"
+                aria-label={lang === "fr" ? "Se déconnecter" : "تسجيل الخروج"}
                 /* Phase 4 — même grammaire que les entrées de navigation :
                    courbe tokenisée + outline bordeaux au focus. */
                 className={cn(
@@ -297,7 +301,15 @@ export function Sidebar({
           <button
             type="button"
             onClick={onToggleCollapsed}
-            aria-label={collapsed ? "Déplier la navigation" : "Replier la navigation"}
+            aria-label={
+              collapsed
+                ? lang === "fr"
+                  ? "Déplier la navigation"
+                  : "توسيع القائمة"
+                : lang === "fr"
+                  ? "Replier la navigation"
+                  : "طي القائمة"
+            }
             /* Phase 4 — même grammaire que les entrées de navigation :
                courbe tokenisée + outline bordeaux au focus. */
             className={cn(
@@ -306,7 +318,7 @@ export function Sidebar({
             )}
           >
             <AppIcon name={collapsed ? "panel-open" : "panel-close"} size="sm" className="shrink-0 rtl:rotate-180" />
-            {!collapsed ? <span>Replier</span> : null}
+            {!collapsed ? <span>{lang === "fr" ? "Replier" : "طي"}</span> : null}
           </button>
         </div>
       </aside>
@@ -323,6 +335,7 @@ export function Topbar({
   searchPlaceholder,
   searchHint,
   onOpenMobileNav,
+  lang = "fr",
   children,
   right,
 }: {
@@ -331,6 +344,7 @@ export function Topbar({
   searchPlaceholder: string;
   searchHint: string;
   onOpenMobileNav: () => void;
+  lang?: "fr" | "ar";
   children?: React.ReactNode;
   right?: React.ReactNode;
 }) {
@@ -339,7 +353,7 @@ export function Topbar({
       <button
         type="button"
         onClick={onOpenMobileNav}
-        aria-label="Ouvrir le menu"
+        aria-label={lang === "fr" ? "Ouvrir le menu" : "فتح القائمة"}
         /* Phase 4 — courbe tokenisée + anneau `ring-ring/45` (fond
            clair), même motif que les boutons du dashboard. */
         className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 lg:hidden"
@@ -349,7 +363,7 @@ export function Topbar({
 
       <div className="hidden min-w-0 items-center gap-1.5 text-ck-meta lg:flex">
         <span className="truncate text-ck-subtle">AHMED RED CARS</span>
-        <AppIcon name="chevron-right" size="sm" className="shrink-0 text-ck-disabled" />
+        <AppIcon name="chevron-right" size="sm" className="shrink-0 text-ck-disabled rtl:rotate-180" />
         <span className="truncate font-medium text-ck-ink">{section}</span>
       </div>
       <p className="min-w-0 flex-1 truncate text-ck-body font-medium text-ck-ink lg:hidden">{section}</p>
@@ -393,24 +407,40 @@ export function Topbar({
 /* ------------------------------------------------------------------
    PASTILLE D'ICÔNE DE BARRE — 40 px desktop, 44 px mobile.
    ------------------------------------------------------------------ */
-export function TopbarIconButton({
-  icon,
-  label,
-  onClick,
-  badge,
-  className,
-}: {
-  icon: AppIconName;
-  label: string;
-  onClick?: () => void;
-  badge?: number;
-  className?: string;
-}) {
+export const TopbarIconButton = React.forwardRef<
+  HTMLButtonElement,
+  {
+    icon: AppIconName;
+    label: string;
+    onClick?: () => void;
+    badge?: number;
+    ariaExpanded?: boolean;
+    ariaHasPopup?: React.ButtonHTMLAttributes<HTMLButtonElement>["aria-haspopup"];
+    ariaControls?: string;
+    className?: string;
+  }
+>(function TopbarIconButton(
+  {
+    icon,
+    label,
+    onClick,
+    badge,
+    ariaExpanded,
+    ariaHasPopup,
+    ariaControls,
+    className,
+  },
+  ref,
+) {
   return (
     <button
+      ref={ref}
       type="button"
       onClick={onClick}
       aria-label={badge ? `${label} (${badge})` : label}
+      aria-expanded={ariaExpanded}
+      aria-haspopup={ariaHasPopup}
+      aria-controls={ariaControls}
       title={label}
       /* Phase 4 — courbe tokenisée (était `transition-colors` nu)
          + anneau de focus clair, même motif que le dashboard. */
@@ -421,10 +451,10 @@ export function TopbarIconButton({
     >
       <AppIcon name={icon} size="md" />
       {badge ? (
-        <span className="absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-ck-brand-soft px-1 text-ck-brand-ink font-medium leading-none text-on-brand">
+        <span className="ck-num absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-ck-brand-soft px-1 text-ck-brand-ink font-medium leading-none">
           {badge > 9 ? "9+" : badge}
         </span>
       ) : null}
     </button>
   );
-}
+});

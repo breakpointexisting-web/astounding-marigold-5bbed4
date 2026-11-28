@@ -121,6 +121,7 @@ export function CockpitDashboard({
   const unpaid = snapshot.kpis.find((k) => k.id === "unpaid")?.value ?? 0;
   const unpaidRows = actions.filter((a) => a.kind === "unpaid");
   const unpaidShown = unpaidRows.reduce((sum, a) => sum + (a.amount ?? 0), 0);
+  const oldestUnpaidDays = unpaidRows.reduce((max, a) => Math.max(max, a.ageDays ?? 0), 0);
 
   /* En-tête réf. « Cars » : titre de page clair + une seule ligne
      méta contextuelle (salutation · date · agence), segment statut
@@ -229,14 +230,15 @@ export function CockpitDashboard({
           {/* Titre + période sur une seule ligne au bureau ; la période
               reste sous le titre sur mobile (deux lignes). */}
           <div className="min-w-0 lg:flex lg:items-baseline lg:gap-x-2">
-<button
-              type="button"
-              onClick={() => onNavigate("invoices")}
-              className="ck-h2 shrink-0 font-bold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
-              aria-label={lang === "fr" ? "Voir les rapports" : "عرض التقارير"}
-            >
-              {lang === "fr" ? "Vue d’ensemble" : "نظرة عامة"}
-            </button>
+            <h2 id="ck-kpi-title" className="shrink-0">
+              <button
+                type="button"
+                onClick={() => onNavigate("invoices")}
+                className="ck-h2 font-bold text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
+              >
+                {lang === "fr" ? "Vue d’ensemble" : "نظرة عامة"}
+              </button>
+            </h2>
             <p className="mt-0.5 text-ck-sm font-medium text-ck-muted lg:mt-0">
               <span className="lg:whitespace-nowrap">
                 {lang === "fr"
@@ -275,12 +277,11 @@ export function CockpitDashboard({
           className="ck-card flex min-w-0 flex-col overflow-hidden lg:col-span-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ck-line px-4 py-2.5 bg-ck-sunken/50">
-            <div className="flex min-w-0 items-center gap-2">
+            <h2 id="ck-activity-title" className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => onNavigate("reservations")}
-                className="flex min-w-0 items-center gap-2 ck-h2 font-semibold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
-                aria-label={lang === "fr" ? "Voir l’activité complète" : "عرض النشاط الكامل"}
+                className="flex min-w-0 items-center gap-2 ck-h2 font-semibold text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
               >
                 <span
                   className="flex size-6 shrink-0 items-center justify-center rounded-ck-sm bg-ck-brand-soft text-ck-brand"
@@ -290,13 +291,24 @@ export function CockpitDashboard({
                 </span>
                 <span className="truncate">{lang === "fr" ? "Activité récente" : "النشاط الأخير"}</span>
               </button>
-            </div>
+            </h2>
             <div
               role="tablist"
               aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                  event.preventDefault();
+                  const next = movementTab === "returns" ? "departures" : "returns";
+                  setMovementTab(next);
+                  const nextId = next === "returns" ? "ck-tab-returns" : "ck-tab-departures";
+                  document.getElementById(nextId)?.focus();
+                }
+              }}
               className="flex items-center gap-0.5 rounded-ck-md bg-ck-surface p-0.5 border border-ck-line"
             >
               <TabButton
+                id="ck-tab-returns"
+                controlsId="ck-panel-movements"
                 active={movementTab === "returns"}
                 onClick={() => setMovementTab("returns")}
                 label={lang === "fr" ? "Retours" : "العودات"}
@@ -304,6 +316,8 @@ export function CockpitDashboard({
                 alert={returns.some((row) => row.offsetDays < 0)}
               />
               <TabButton
+                id="ck-tab-departures"
+                controlsId="ck-panel-movements"
                 active={movementTab === "departures"}
                 onClick={() => setMovementTab("departures")}
                 label={lang === "fr" ? "Départs" : "المغادرات"}
@@ -312,6 +326,11 @@ export function CockpitDashboard({
             </div>
           </div>
 
+          <div
+            id="ck-panel-movements"
+            role="tabpanel"
+            aria-labelledby={movementTab === "returns" ? "ck-tab-returns" : "ck-tab-departures"}
+          >
           {movementTab === "returns" ? (
             returns.length === 0 ? (
               <div className="p-4">
@@ -359,6 +378,7 @@ export function CockpitDashboard({
               ))}
             </ul>
           )}
+          </div>
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-ck-line px-4 py-2">
             <span className="text-ck-sm text-ck-muted">
@@ -377,32 +397,33 @@ export function CockpitDashboard({
         <section aria-labelledby="ck-actions-title" className="ck-card flex flex-col overflow-hidden lg:col-span-8 2xl:col-span-8">
           <div className="flex items-start justify-between gap-3 border-b border-ck-line px-4 py-2.5 bg-ck-sunken/50">
             <div className="min-w-0">
-              <button
-                type="button"
-                onClick={() => onNavigate("reservations")}
-                className="flex items-center gap-2 ck-h2 font-semibold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
-                aria-label={lang === "fr" ? "Voir toutes les actions" : "عرض جميع الإجراءات"}
-              >
-                <span
-                  className={cn(
-                    "flex size-5 items-center justify-center rounded-ck-xs",
-                    tone === "danger"
-                      ? "bg-ck-danger-soft text-ck-danger"
-                      : tone === "warning"
-                        ? "bg-ck-warning-soft text-ck-warning"
-                        : "bg-ck-success-soft text-ck-success",
-                  )}
-                  aria-hidden="true"
+              <h2 id="ck-actions-title">
+                <button
+                  type="button"
+                  onClick={() => onNavigate("reservations")}
+                  className="flex items-center gap-2 ck-h2 font-semibold text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
                 >
-                  <AppIcon name="attention" size="sm" />
-                </span>
-                <span>{lang === "fr" ? "À traiter maintenant" : "للمعالجة الآن"}</span>
-                {criticalCount > 0 ? (
-                  <span className="ck-num inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-ck-xs bg-danger-solid px-1 text-ck-sm font-semibold leading-none text-on-danger">
-                    {criticalCount}
+                  <span
+                    className={cn(
+                      "flex size-5 items-center justify-center rounded-ck-xs",
+                      tone === "danger"
+                        ? "bg-ck-danger-soft text-ck-danger"
+                        : tone === "warning"
+                          ? "bg-ck-warning-soft text-ck-warning"
+                          : "bg-ck-success-soft text-ck-success",
+                    )}
+                    aria-hidden="true"
+                  >
+                    <AppIcon name="attention" size="sm" />
                   </span>
-                ) : null}
-              </button>
+                  <span>{lang === "fr" ? "À traiter maintenant" : "للمعالجة الآن"}</span>
+                  {criticalCount > 0 ? (
+                    <span className="ck-num inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-ck-xs bg-danger-solid px-1 text-ck-sm font-semibold leading-none text-on-danger">
+                      {criticalCount}
+                    </span>
+                  ) : null}
+                </button>
+              </h2>
               <p className="mt-0.5 text-ck-sm font-medium text-ck-muted">
                 {lang === "fr"
                   ? `${actions.length} dossiers · triés par gravité, le plus ancien d’abord`
@@ -472,15 +493,20 @@ export function CockpitDashboard({
                 <button
                   type="button"
                   onClick={() => onNavigate("invoices")}
-                  className="ck-h2 font-semibold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
-                  aria-label={lang === "fr" ? "Voir les factures" : "عرض الفواتير"}
+                  className="ck-h2 font-semibold text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
                 >
                   {lang === "fr" ? "Recouvrement" : "التحصيل"}
                 </button>
               }
               hint={
                 <span className="text-ck-sm font-medium text-ck-muted">
-                  {lang === "fr" ? "Plus ancien impayé : 19 jours" : "أقدم غير مؤدى: 19 يومًا"}
+                  {oldestUnpaidDays > 0
+                    ? lang === "fr"
+                      ? `Plus ancien impayé : ${plural(oldestUnpaidDays, "jour")}`
+                      : `أقدم غير مؤدى: ${oldestUnpaidDays} يومًا`
+                    : lang === "fr"
+                      ? "Aucun dossier échu"
+                      : "لا ملفات متأخرة"}
                 </span>
               }
             />
@@ -553,8 +579,7 @@ export function CockpitDashboard({
         <button
           type="button"
           onClick={() => onNavigate("settings")}
-          className="ck-micro shrink-0 text-ck-muted hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
-          aria-label={lang === "fr" ? "Ouvrir les réglages" : "فتح الإعدادات"}
+          className="ck-micro shrink-0 text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
         >
           {lang === "fr" ? "Pour information" : "للعلم"}
         </button>
@@ -586,12 +611,16 @@ export function CockpitDashboard({
 
 /* ------------------------------------------------------------------ */
 function TabButton({
+  id,
+  controlsId,
   active,
   onClick,
   label,
   count,
   alert,
 }: {
+  id: string;
+  controlsId: string;
   active: boolean;
   onClick: () => void;
   label: string;
@@ -600,12 +629,15 @@ function TabButton({
 }) {
   return (
     <button
+      id={id}
       type="button"
       role="tab"
       aria-selected={active}
+      aria-controls={controlsId}
+      tabIndex={active ? 0 : -1}
       onClick={onClick}
       className={cn(
-        "ck-tap inline-flex h-10 items-center gap-1.5 rounded-ck-sm px-2.5 text-ck-meta font-medium transition-colors",
+        "ck-tap inline-flex h-10 items-center gap-1.5 rounded-ck-sm px-2.5 text-ck-meta font-medium transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
         active ? "bg-ck-surface text-ck-ink shadow-ck-1" : "text-ck-muted hover:text-ck-ink",
       )}
     >
@@ -664,7 +696,7 @@ function ActivityRow({
         : `+${row.offsetDays} j`;
 
   return (
-    <li className="flex items-center gap-1.5 border-b border-ck-line/70 px-2 py-1.5 transition-colors last:border-b-0 hover:bg-ck-hover">
+    <li className="flex items-center gap-1.5 border-b border-ck-line/70 px-2 py-1.5 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] last:border-b-0 hover:bg-ck-hover">
       {/* Heure + horizon */}
       <div className="flex w-10 shrink-0 flex-col leading-tight">
         <span className="ck-num text-ck-meta font-semibold text-ck-ink" dir="ltr">
@@ -685,7 +717,7 @@ function ActivityRow({
       <button
         type="button"
         onClick={() => onAction?.(row)}
-        className="min-w-0 flex-1 rounded-ck-sm px-1 py-0.5 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+        className="min-w-0 flex-1 rounded-ck-sm px-1 py-0.5 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
         aria-label={`${row.vehicle} · ${row.plate} · ${display}`}
       >
         <span className="flex items-center gap-1.5">
@@ -723,7 +755,7 @@ function ActivityRow({
           type="button"
           onClick={() => onCall(row)}
           aria-label={`${lang === "fr" ? "Appeler" : "اتصال"} ${display}`}
-          className="flex size-9 shrink-0 items-center justify-center rounded-ck-sm text-ck-muted transition-colors hover:bg-ck-surface hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 max-sm:size-11"
+          className="flex size-9 shrink-0 items-center justify-center rounded-ck-sm text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-surface hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 max-sm:size-11"
         >
           <AppIcon name="phone" size="sm" />
         </button>

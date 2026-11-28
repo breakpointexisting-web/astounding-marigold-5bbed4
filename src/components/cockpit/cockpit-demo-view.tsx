@@ -13,6 +13,7 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { CockpitApp } from "@/components/cockpit/cockpit-app";
 import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
+import { Toaster } from "@/components/ui/sonner";
 import type { DashboardSnapshot, DemoFlags } from "@/lib/cockpit/dashboard-types";
 
 export function CockpitDemoView() {
@@ -30,11 +31,14 @@ export function CockpitDemoView() {
   const snapshot: DashboardSnapshot = React.useMemo(() => buildDemoSnapshot(flags), [raw]);
 
   return (
-    <CockpitApp
-      snapshot={snapshot}
-      loading={flags.loading}
-      error={flags.error}
-      onRetry={() => window.location.reload()}
-    />
+    <>
+      <CockpitApp
+        snapshot={snapshot}
+        loading={flags.loading}
+        error={flags.error}
+        onRetry={() => window.location.reload()}
+      />
+      <Toaster />
+    </>
   );
 }

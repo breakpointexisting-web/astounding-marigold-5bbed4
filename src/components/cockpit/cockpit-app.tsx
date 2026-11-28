@@ -21,7 +21,9 @@
    ============================================================ */
 
 import * as React from "react";
+import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
+import { useI18n } from "@/lib/i18n";
 import { Sidebar, Topbar, TopbarIconButton, type NavGroup } from "./ck-shell";
 import { CommandPalette } from "./ck-command";
 import { CockpitDashboard } from "./cockpit-dashboard";
@@ -131,17 +133,55 @@ export function CockpitApp({
   /** Pied de page sous `main` (desktop seul). Défaut : rien. */
   footer?: React.ReactNode;
 }) {
-  const [lang, setLang] = React.useState<Locale>(initialLanguage);
-  const [theme, setTheme] = React.useState<"light" | "dark">("light");
-  const [collapsed, setCollapsed] = React.useState(false);
+  const { lang: contextLang, setLang: setContextLang } = useI18n();
+  const { resolvedTheme, setTheme: setNextTheme } = useTheme();
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const lang: Locale = contextLang ?? initialLanguage;
+  const theme: "light" | "dark" = mounted && resolvedTheme === "dark" ? "dark" : "light";
+  const collapsed = React.useSyncExternalStore(
+    (onStoreChange) => {
+      if (typeof window === "undefined") return () => {};
+      window.addEventListener("ck-sidebar-toggle", onStoreChange);
+      window.addEventListener("storage", onStoreChange);
+      return () => {
+        window.removeEventListener("ck-sidebar-toggle", onStoreChange);
+        window.removeEventListener("storage", onStoreChange);
+      };
+    },
+    () => {
+      try {
+        return localStorage.getItem("ck-sidebar-collapsed") === "1";
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
   const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
   const [internalTab, setInternalTab] = React.useState<CockpitTab>("dashboard");
+  const notificationsTriggerRef = React.useRef<HTMLButtonElement>(null);
+  const notificationsPanelRef = React.useRef<HTMLDivElement>(null);
   /* Onglet effectif : piloté par l'app quand `activeTab` est fourni,
      interne sinon (démo /cockpit, sans branchement réel). */
   const activeTab = controlledTab ?? internalTab;
   const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
+
+  /* Persistance du repli de la barre latérale (spec § 2.1 : « Repli à 64 px, mémorisé »). */
+  const toggleCollapsed = React.useCallback(() => {
+    try {
+      const next = localStorage.getItem("ck-sidebar-collapsed") !== "1";
+      localStorage.setItem("ck-sidebar-collapsed", next ? "1" : "0");
+      window.dispatchEvent(new Event("ck-sidebar-toggle"));
+    } catch {
+      /* stockage indisponible */
+    }
+  }, []);
 
   /* Langue + direction sur le document (pour les portails Radix, etc.). */
   React.useEffect(() => {
@@ -149,13 +189,14 @@ export function CockpitApp({
     document.documentElement.dir = dir;
   }, [lang, dir]);
 
-  /* Thème : la classe vit sur <html> pour rester compatible next-themes. */
+  /* Synchronise <meta name="theme-color"> avec le thème actif. */
   React.useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove("light", "dark");
-    root.classList.add(theme);
-    root.style.colorScheme = theme;
-  }, [theme]);
+    if (!mounted) return;
+    const color = theme === "dark" ? "#0B0F19" : "#FFFFFF";
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute("content", color));
+  }, [mounted, theme]);
 
   /* ⌘K / Ctrl K */
   React.useEffect(() => {
@@ -168,6 +209,24 @@ export function CockpitApp({
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, []);
+
+  /* Échap sur le tiroir mobile et le panneau de notifications, avec restitution du focus. */
+  React.useEffect(() => {
+    if (!notificationsOpen && !mobileOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        if (notificationsOpen) {
+          setNotificationsOpen(false);
+          notificationsTriggerRef.current?.focus({ preventScroll: true });
+        } else if (mobileOpen) {
+          setMobileOpen(false);
+        }
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [notificationsOpen, mobileOpen]);
 
 
   const t = (record: Record<Locale, string>) => record[lang] ?? record.fr;
@@ -309,13 +368,14 @@ export function CockpitApp({
         collapsed={collapsed}
         brandSubtitle={t({ fr: "Gestion d’agence", ar: "إدارة الوكالة" })}
         onSelect={(id) => handleNavigate(id)}
-        onToggleCollapsed={() => setCollapsed((value) => !value)}
+        onToggleCollapsed={toggleCollapsed}
         user={{ name: snapshot.user.fullName, role: t(snapshot.user.role) }}
         onSignOut={onSignOut ?? (() => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" })))}
         footerExtra={footerExtra}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         navLabel={t({ fr: "Navigation principale", ar: "التنقل الرئيسي" })}
+        lang={lang}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -325,22 +385,27 @@ export function CockpitApp({
           searchPlaceholder={t({ fr: "Véhicule, client, plaque, facture…", ar: "مركبة، عميل، لوحة، فاتورة…" })}
           searchHint={t({ fr: "Recherche globale", ar: "بحث شامل" })}
           onOpenMobileNav={() => setMobileOpen(true)}
+          lang={lang}
           right={
             <>
               <TopbarIconButton
+                ref={notificationsTriggerRef}
                 icon="notification"
                 label={t({ fr: "Notifications", ar: "الإشعارات" })}
                 badge={snapshot.actions.filter((a) => a.severity === "critical").length}
+                ariaExpanded={notificationsOpen}
+                ariaHasPopup="dialog"
+                ariaControls={notificationsOpen ? "ck-notifications-panel" : undefined}
                 onClick={() => setNotificationsOpen((open) => !open)}
               />
               <TopbarIconButton
                 icon={theme === "dark" ? "theme-light" : "theme-dark"}
                 label={t({ fr: "Basculer le thème", ar: "تغيير المظهر" })}
-                onClick={() => setTheme((value) => (value === "dark" ? "light" : "dark"))}
+                onClick={() => setNextTheme(theme === "dark" ? "light" : "dark")}
               />
               <button
                 type="button"
-                onClick={() => setLang((value) => (value === "fr" ? "ar" : "fr"))}
+                onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}
                 aria-label={t({ fr: "العربية", ar: "Français" })}
                 aria-pressed={lang === "ar"}
                 title={t({ fr: "العربية", ar: "Français" })}
@@ -477,7 +542,13 @@ export function CockpitApp({
           }}
           role="presentation"
         >
-          <div className="absolute end-3 top-14 w-[min(92vw,360px)] overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop ck-rise sm:end-5">
+          <div
+            ref={notificationsPanelRef}
+            id="ck-notifications-panel"
+            role="dialog"
+            aria-label={t({ fr: "Notifications", ar: "الإشعارات" })}
+            className="absolute end-3 top-14 w-[min(92vw,360px)] origin-top-end overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop ck-rise sm:end-5"
+          >
             <div className="flex items-center justify-between border-b border-ck-line px-3.5 py-2.5">
               <p className="text-ck-sm font-medium text-ck-ink">
                 {t({ fr: "Notifications", ar: "الإشعارات" })}
@@ -486,34 +557,40 @@ export function CockpitApp({
                 {snapshot.actions.filter((a) => a.severity === "critical").length}
               </span>
             </div>
-            <ul className="max-h-[50vh] overflow-y-auto">
-              {snapshot.actions
-                .filter((a) => a.severity === "critical")
-                .slice(0, 4)
-                .map((item) => (
-                  <li key={item.id} className="border-b border-ck-line/70 last:border-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setNotificationsOpen(false);
-                        handleAction(item);
-                      }}
-                      /* Phase 4 — courbe tokenisée + anneau de focus clair. */
-                      className="w-full px-3.5 py-2.5 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-inset"
-                    >
-                      <span className="flex items-center gap-1.5">
-                        <AppIcon name="danger" size="sm" className="shrink-0 text-ck-danger" />
-                        <span className="truncate text-ck-meta font-medium text-ck-ink">
-                          {localized(item.title, lang)}
+            {snapshot.actions.some((a) => a.severity === "critical") ? (
+              <ul className="max-h-[50vh] overflow-y-auto">
+                {snapshot.actions
+                  .filter((a) => a.severity === "critical")
+                  .slice(0, 4)
+                  .map((item) => (
+                    <li key={item.id} className="border-b border-ck-line/70 last:border-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setNotificationsOpen(false);
+                          handleAction(item);
+                        }}
+                        /* Phase 4 — courbe tokenisée + anneau de focus clair. */
+                        className="w-full px-3.5 py-2.5 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-inset"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <AppIcon name="danger" size="sm" className="shrink-0 text-ck-danger" />
+                          <span className="truncate text-ck-meta font-medium text-ck-ink">
+                            {localized(item.title, lang)}
+                          </span>
                         </span>
-                      </span>
-                      <span className="mt-0.5 block truncate text-ck-sm text-ck-subtle">
-                        {localized(item.detail, lang)}
-                      </span>
-                    </button>
-                  </li>
-                ))}
-            </ul>
+                        <span className="mt-0.5 block truncate text-ck-sm text-ck-subtle">
+                          {localized(item.detail, lang)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+              </ul>
+            ) : (
+              <p className="px-3.5 py-6 text-center text-ck-sm text-ck-muted">
+                {t({ fr: "Aucune alerte critique.", ar: "لا تنبيهات حرجة." })}
+              </p>
+            )}
             <div className="flex justify-end border-t border-ck-line px-2 py-1.5">
               <Button
                 size="sm"

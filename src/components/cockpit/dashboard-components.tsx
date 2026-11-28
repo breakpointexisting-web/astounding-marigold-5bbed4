@@ -560,8 +560,8 @@ export function DataRow({
               <button
                 type="button"
                 onClick={() => onCall(row)}
-                aria-label={`Appeler ${display}`}
-                className="flex size-10 items-center justify-center rounded-ck-sm text-ck-muted outline-none hover:bg-ck-hover hover:text-ck-ink focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card max-sm:size-11"
+                aria-label={`${lang === "fr" ? "Appeler" : "اتصال"} ${display}`}
+                className="flex size-10 items-center justify-center rounded-ck-sm text-ck-muted hover:bg-ck-hover hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card max-sm:size-11"
               >
                 <AppIcon name="phone" size="sm" />
               </button>

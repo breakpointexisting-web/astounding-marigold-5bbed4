@@ -72,7 +72,7 @@ export interface ParsedPlate {
   spoken: string;
 }
 
-const PLATE_SPLIT = /^(\d+)\s*[-–]\s*([A-Za-zÀ-ÿ]{1,3})\s*[-–]\s*(\d+)$/;
+const PLATE_SPLIT = /^(\d+)\s*[-–]\s*([A-Za-zÀ-ÿ\u0600-\u06FF]{1,3})\s*[-–]\s*(\d+)$/;
 const PLATE_WILAYA = /^([A-Z]{2,6})\s*[-–]\s*(\d+)$/;
 
 export function parsePlate(plate: string | null | undefined): ParsedPlate | null {
