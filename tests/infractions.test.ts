@@ -91,7 +91,7 @@ describe("paymentSummary", () => {
 
 describe("findMatchingContracts (détection de contrat)", () => {
   const now = "2026-10-08T10:00:00.000Z";
-  const base = { id: "r1", reference: "RES-2026-0001", startDate: "2026-10-05T00:00:00.000Z", endDate: "2026-10-10T00:00:00.000Z" };
+  const base = { id: "r1", reference: "RES-2026-0001", startDate: new Date("2026-10-05T00:00:00.000Z"), endDate: new Date("2026-10-10T00:00:00.000Z") };
 
   it("attribue automatiquement le contrat UNIQUE qui recouvre la date", () => {
     const m = findMatchingContracts([base], new Date(now));
@@ -100,14 +100,14 @@ describe("findMatchingContracts (détection de contrat)", () => {
   });
 
   it("NE JAMAIS auto-attribue en cas de MULTIPLES correspondances", () => {
-    const second = { id: "r2", reference: "RES-2026-0002", startDate: "2026-10-07T00:00:00.000Z", endDate: "2026-10-09T00:00:00.000Z" };
+    const second = { id: "r2", reference: "RES-2026-0002", startDate: new Date("2026-10-07T00:00:00.000Z"), endDate: new Date("2026-10-09T00:00:00.000Z") };
     const m = findMatchingContracts([base, second], new Date(now));
     expect(m.single).toBeNull();
     expect(m.candidates).toHaveLength(2);
   });
 
   it("retourne zéro candidat si aucune période ne recouvre la date", () => {
-    const outside = { ...base, startDate: "2026-09-01T00:00:00.000Z", endDate: "2026-09-05T00:00:00.000Z" };
+    const outside = { ...base, startDate: new Date("2026-09-01T00:00:00.000Z"), endDate: new Date("2026-09-05T00:00:00.000Z") };
     const m = findMatchingContracts([outside], new Date(now));
     expect(m.single).toBeNull();
     expect(m.candidates).toHaveLength(0);

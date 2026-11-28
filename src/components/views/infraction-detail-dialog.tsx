@@ -186,11 +186,13 @@ export function InfractionDetailDialog({
     [role]
   );
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (signal?: { cancelled: boolean }) => {
     try {
       const res = await fetch(`/api/infractions/${initial.id}`);
+      if (signal?.cancelled) return;
       if (res.ok) {
         const d = await res.json();
+        if (signal?.cancelled) return;
         setData(d.infraction);
         setHistory(d.history || []);
       } else {
@@ -198,18 +200,22 @@ export function InfractionDetailDialog({
         onClose();
       }
     } catch {
-      toast.error("Erreur de chargement");
+      if (!signal?.cancelled) toast.error("Erreur de chargement");
     }
   }, [initial.id, onClose]);
 
   useEffect(() => {
-    load();
-    (async () => {
+    const signal = { cancelled: false };
+    void (async () => {
+      await load(signal);
       try {
         const res = await fetch("/api/clients");
-        if (res.ok) setClients(await res.json());
+        if (!signal.cancelled && res.ok) setClients(await res.json());
       } catch {}
     })();
+    return () => {
+      signal.cancelled = true;
+    };
   }, [load]);
 
   // Chargement des candidats contrat quand le dossier n'en a pas
@@ -217,19 +223,24 @@ export function InfractionDetailDialog({
   const dataId = data?.id;
   const dataReservationId = data?.reservationId;
   useEffect(() => {
-    if (dataId && !dataReservationId) {
-      (async () => {
+    let cancelled = false;
+    void (async () => {
+      if (dataId && !dataReservationId) {
         try {
           const res = await fetch(`/api/infractions/${dataId}/contract`);
-          if (res.ok) {
+          if (!cancelled && res.ok) {
             const d = await res.json();
             setContractState({ loading: false, candidates: d.candidates || [], chosen: "" });
           }
         } catch {}
-      })();
-    } else if (dataId) {
-      setContractState(null);
-    }
+      } else if (dataId) {
+        await Promise.resolve();
+        if (!cancelled) setContractState(null);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [dataId, dataReservationId]);
 
   const act = async (method: string, path: string, body?: any, okMsg?: string) => {

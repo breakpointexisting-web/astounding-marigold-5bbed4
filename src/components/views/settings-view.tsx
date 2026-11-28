@@ -221,15 +221,25 @@ function UsersTab() {
   const [showForm, setShowForm] = useState(false);
   const [editingUser, setEditingUser] = useState<UserItem | null>(null);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const fetchUsers = useCallback(async (signal?: { cancelled: boolean }) => {
     try {
       const res = await fetch("/api/users");
-      if (res.ok) setUsers(await res.json());
-    } finally { setLoading(false); }
+      if (!signal?.cancelled && res.ok) setUsers(await res.json());
+    } finally {
+      if (!signal?.cancelled) setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    await fetchUsers();
+  }, [fetchUsers]);
+
+  useEffect(() => {
+    const signal = { cancelled: false };
+    void fetchUsers(signal);
+    return () => { signal.cancelled = true; };
+  }, [fetchUsers]);
 
   const handleDelete = async (id: string) => {
     if (!confirm("Supprimer cet utilisateur ?")) return;
@@ -404,18 +414,31 @@ function BackupTab() {
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const fetchBackups = useCallback(async (signal?: { cancelled: boolean }) => {
     try {
       const res = await fetch("/api/backup");
-      if (res.ok) {
+      if (!signal?.cancelled && res.ok) {
         const data = await res.json();
         setBackups(data.backups || []);
       }
-    } catch {} finally { setLoading(false); }
+    } catch {} finally {
+      if (!signal?.cancelled) setLoading(false);
+    }
   }, []);
 
-  useEffect(() => { loadData(); }, [loadData]);
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    await fetchBackups();
+  }, [fetchBackups]);
+
+  useEffect(() => {
+    const signal = { cancelled: false };
+    void (async () => {
+      await Promise.resolve();
+      if (!signal.cancelled) await fetchBackups(signal);
+    })();
+    return () => { signal.cancelled = true; };
+  }, [fetchBackups]);
 
   const handleCreateBackup = async () => {
     setCreating(true);

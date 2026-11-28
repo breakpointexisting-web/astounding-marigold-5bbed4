@@ -169,28 +169,46 @@ export function TasrihDocumentsSection({
     return params.toString();
   }, [scope]);
 
-  const load = useCallback(async () => {
-    setLoading(true);
-    setForbidden(false);
+  const fetchDocuments = useCallback(async (signal?: { cancelled: boolean }) => {
     try {
       const res = await fetch(`/api/tasrih/documents?${scopeQuery}`, { credentials: "include" });
+      if (signal?.cancelled) return;
       if (res.status === 403) {
         setForbidden(true);
         setData(null);
         return;
       }
       if (!res.ok) throw new Error();
-      setData(await res.json());
+      const json = await res.json();
+      if (signal?.cancelled) return;
+      setForbidden(false);
+      setData(json);
     } catch {
-      setData(null);
+      if (!signal?.cancelled) setData(null);
     } finally {
-      setLoading(false);
+      if (!signal?.cancelled) setLoading(false);
     }
   }, [scopeQuery]);
 
+  const load = useCallback(async () => {
+    setLoading(true);
+    setForbidden(false);
+    await fetchDocuments();
+  }, [fetchDocuments]);
+
   useEffect(() => {
-    load();
-  }, [load]);
+    const signal = { cancelled: false };
+    void (async () => {
+      await Promise.resolve();
+      if (signal.cancelled) return;
+      setLoading(true);
+      setForbidden(false);
+      await fetchDocuments(signal);
+    })();
+    return () => {
+      signal.cancelled = true;
+    };
+  }, [fetchDocuments]);
 
   const items = data?.items ?? [];
   const checklist =
