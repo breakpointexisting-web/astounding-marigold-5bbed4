@@ -220,7 +220,7 @@ export function CockpitDashboard({
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       {header}
 
       {/* ─────────── 2. LE POULS ─────────── */}
@@ -229,9 +229,14 @@ export function CockpitDashboard({
           {/* Titre + période sur une seule ligne au bureau ; la période
               reste sous le titre sur mobile (deux lignes). */}
           <div className="min-w-0 lg:flex lg:items-baseline lg:gap-x-2">
-            <h2 id="ck-kpi-title" className="ck-h2 shrink-0">
+<button
+              type="button"
+              onClick={() => onNavigate("invoices")}
+              className="ck-h2 shrink-0 font-bold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
+              aria-label={lang === "fr" ? "Voir les rapports" : "عرض التقارير"}
+            >
               {lang === "fr" ? "Vue d’ensemble" : "نظرة عامة"}
-            </h2>
+            </button>
             <p className="mt-0.5 text-ck-sm font-medium text-ck-muted lg:mt-0">
               <span className="lg:whitespace-nowrap">
                 {lang === "fr"
@@ -244,24 +249,21 @@ export function CockpitDashboard({
               </span>
             </p>
           </div>
-          <LinkAction onClick={() => onNavigate("invoices")}>
-            {lang === "fr" ? "Rapports" : "التقارير"}
-          </LinkAction>
-        </div>
-        {/* Bande KPI unique à filets (étape 1) : une seule carte, 5
-            cellules — mêmes paliers de colonnes qu'avant (2 → 3 md →
-            5 xl), filets verticaux dès `md:` (voir KpiCard). */}
-        <div className="ck-card grid grid-cols-2 gap-2.5 overflow-hidden p-2.5 md:grid-cols-3 md:gap-0 md:p-0 xl:grid-cols-5">
-          {snapshot.kpis.map((kpi, index) => (
-            <KpiCard key={kpi.id} kpi={kpi} lang={lang} index={index} />
-          ))}
+</div>
+        {/* Bande KPI unique à filets : 5 cellules — paliers 2/3/5 cols, filets verticaux dès md. */}
+        <div className="ck-card overflow-hidden">
+          <div className="grid grid-cols-2 gap-0 md:grid-cols-3 xl:grid-cols-5">
+            {snapshot.kpis.map((kpi, index) => (
+              <KpiCard key={kpi.id} kpi={kpi} lang={lang} index={index} />
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ─────────── 3. LA FLOTTE + L'ACTIVITÉ (réf. « Cars ») ───────────
+      {/* ─────────── 3. LA FLOTTE + L’ACTIVITÉ (réf. « Cars ») ───────────
           À gauche : les véhicules DISPONIBLES (données réelles, photos
           réelles). À droite : « Activité récente » — retours et départs
-          du jour, même source que l'ancien panneau « Le jour même »,
+          du jour, même source que l’ancien panneau « Le jour même »,
           condensé en colonne secondaire. */}
       <div className="grid items-start gap-3 lg:grid-cols-12">
         <div className="min-w-0 lg:col-span-8">
@@ -272,22 +274,28 @@ export function CockpitDashboard({
           aria-labelledby="ck-activity-title"
           className="ck-card flex min-w-0 flex-col overflow-hidden lg:col-span-4"
         >
+<<<<<<< HEAD
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ck-line px-4 py-2">
             <div className="flex min-w-0 items-center gap-2">
+<div className="flex flex-wrap items-center justify-between gap-2 border-b border-ck-line px-4 py-2.5 bg-ck-sunken/50">
+            <button
+              type="button"
+              onClick={() => onNavigate("reservations")}
+              className="flex min-w-0 items-center gap-2 ck-h2 font-semibold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
+              aria-label={lang === "fr" ? "Voir l’activité complète" : "عرض النشاط الكامل"}
+            >
               <span
-                className="flex size-5 shrink-0 items-center justify-center rounded-ck-xs bg-ck-info-soft text-ck-info"
+                className="flex size-6 shrink-0 items-center justify-center rounded-ck-sm bg-ck-brand-soft text-ck-brand"
                 aria-hidden="true"
               >
                 <AppIcon name="clock" size="sm" />
               </span>
-              <h2 id="ck-activity-title" className="ck-h2 truncate">
-                {lang === "fr" ? "Activité récente" : "النشاط الأخير"}
-              </h2>
-            </div>
+              <span className="truncate">{lang === "fr" ? "Activité récente" : "النشاط الأخير"}</span>
+            </button>
             <div
               role="tablist"
               aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
-              className="flex items-center gap-0.5 rounded-ck-md bg-ck-sunken p-0.5"
+              className="flex items-center gap-0.5 rounded-ck-md bg-ck-surface p-0.5 border border-ck-line"
             >
               <TabButton
                 active={movementTab === "returns"}
@@ -361,19 +369,21 @@ export function CockpitDashboard({
                 return late > 1 ? `${late} retards` : `${late} retard`;
               })()}
             </span>
-            <LinkAction onClick={() => onNavigate("reservations")}>
-              {lang === "fr" ? "Tout voir" : "عرض الكل"}
-            </LinkAction>
           </div>
         </section>
       </div>
 
       {/* ─────────── 4. L'ACTION ─────────── */}
-      <div className="grid items-start gap-3 lg:grid-cols-12">
-        <section aria-labelledby="ck-actions-title" className="ck-card flex flex-col overflow-hidden lg:col-span-7 2xl:col-span-8">
-          <div className="flex items-start justify-between gap-3 border-b border-ck-line px-4 py-2">
+      <div className="grid items-start gap-4 lg:grid-cols-12">
+        <section aria-labelledby="ck-actions-title" className="ck-card flex flex-col overflow-hidden lg:col-span-8 2xl:col-span-8">
+          <div className="flex items-start justify-between gap-3 border-b border-ck-line px-4 py-2.5 bg-ck-sunken/50">
             <div className="min-w-0">
-              <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => onNavigate("reservations")}
+                className="flex items-center gap-2 ck-h2 font-semibold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
+                aria-label={lang === "fr" ? "Voir toutes les actions" : "عرض جميع الإجراءات"}
+              >
                 <span
                   className={cn(
                     "flex size-5 items-center justify-center rounded-ck-xs",
@@ -387,43 +397,20 @@ export function CockpitDashboard({
                 >
                   <AppIcon name="attention" size="sm" />
                 </span>
-                <h2 id="ck-actions-title" className="ck-h2">
-                  {lang === "fr" ? "À traiter maintenant" : "للمعالجة الآن"}
-                </h2>
+                <span>{lang === "fr" ? "À traiter maintenant" : "للمعالجة الآن"}</span>
                 {criticalCount > 0 ? (
                   <span className="ck-num inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-ck-xs bg-danger-solid px-1 text-ck-sm font-semibold leading-none text-on-danger">
                     {criticalCount}
                   </span>
                 ) : null}
-              </div>
+              </button>
               <p className="mt-0.5 text-ck-sm font-medium text-ck-muted">
                 {lang === "fr"
                   ? `${actions.length} dossiers · triés par gravité, le plus ancien d’abord`
                   : `${actions.length} ملفًا · مرتبة حسب الخطورة`}
               </p>
             </div>
-            {onRefresh ? (
-              /* Étape 4 — Tooltip Radix sur le bouton icône
-                 « Rafraîchir » (`asChild` : pas de bouton dans
-                 bouton). Même libellé que l'aria-label existant.
-                 `hover:bg-ck-hover` déjà présent ; anneau focus
-                 ajouté (même motif que le primitif `Button`).
-                 Le `Tooltip` monte son propre Provider : coque
-                 non touchée. Survol + focus clavier (Radix). */
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={onRefresh}
-                    aria-label={lang === "fr" ? "Rafraîchir" : "تحديث"}
-                    className="flex size-10 shrink-0 items-center justify-center rounded-ck-sm text-ck-subtle outline-none hover:bg-ck-hover hover:text-ck-ink focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card max-sm:size-11"
-                  >
-                    <AppIcon name="refresh" size="sm" className={cn(refreshing && "animate-spin")} />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent>{lang === "fr" ? "Rafraîchir" : "تحديث"}</TooltipContent>
-              </Tooltip>
-            ) : null}
+          </div>
           </div>
 
           {isAllClear({ actions }) ? (
@@ -462,9 +449,6 @@ export function CockpitDashboard({
                       ? "Chaque ligne porte son action — rien n’est caché derrière un menu."
                       : "كل سطر يحمل إجراءه."}
                 </span>
-                <LinkAction onClick={() => onNavigate("reservations")}>
-                  {lang === "fr" ? "Tout voir" : "عرض الكل"}
-                </LinkAction>
               </div>
             </>
           )}
@@ -472,11 +456,11 @@ export function CockpitDashboard({
 
         {/* Étape 7 — `min-w-0` : sans lui, le `min-content` de la liste
             Recouvrement (titre rogné « FACT-2025-0187 · … », 300 px)
-            forçait l'item de grille à 334 px à 360 px de large — les
+            forçait l’item de grille à 334 px à 360 px de large — les
             deux cartes de la colonne dépassaient de 22 px à droite
             de toutes les autres. Les cartes tiennent déjà à 312 px
             par leurs propres `truncate`/`min-w-0` internes. */}
-        <div className="flex min-w-0 flex-col gap-3 lg:col-span-5 2xl:col-span-4">
+        <div className="flex min-w-0 flex-col gap-3 lg:col-span-4 2xl:col-span-4">
           <FleetSplit
             slices={snapshot.fleet}
             total={totalVehicles}
@@ -486,16 +470,20 @@ export function CockpitDashboard({
 
           <div className="ck-card p-4">
             <PageHeader level="h2"
-              title={lang === "fr" ? "Recouvrement" : "التحصيل"}
+              title={
+                <button
+                  type="button"
+                  onClick={() => onNavigate("invoices")}
+                  className="ck-h2 font-semibold text-ck-ink hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
+                  aria-label={lang === "fr" ? "Voir les factures" : "عرض الفواتير"}
+                >
+                  {lang === "fr" ? "Recouvrement" : "التحصيل"}
+                </button>
+              }
               hint={
                 <span className="text-ck-sm font-medium text-ck-muted">
                   {lang === "fr" ? "Plus ancien impayé : 19 jours" : "أقدم غير مؤدى: 19 يومًا"}
                 </span>
-              }
-              action={
-                <LinkAction onClick={() => onNavigate("invoices")}>
-                  {lang === "fr" ? "Factures" : "الفواتير"}
-                </LinkAction>
               }
             />
             <ul className="mt-2 divide-y divide-ck-line/70">
@@ -559,12 +547,19 @@ export function CockpitDashboard({
 
       {/* ─────────── 6. POUR INFORMATION ───────────
           Les informations non actionnables vivent ICI, en fin de page :
-          elles ne doivent jamais occuper la zone d'attention. */}
+          elles ne doivent jamais occuper la zone d’attention. */}
       <section
         aria-label={lang === "fr" ? "Pour information" : "للعلم"}
         className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-ck-lg border border-ck-line bg-ck-surface/60 px-4 py-2.5"
       >
-        <span className="ck-micro shrink-0">{lang === "fr" ? "Pour information" : "للعلم"}</span>
+        <button
+          type="button"
+          onClick={() => onNavigate("settings")}
+          className="ck-micro shrink-0 text-ck-muted hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
+          aria-label={lang === "fr" ? "Ouvrir les réglages" : "فتح الإعدادات"}
+        >
+          {lang === "fr" ? "Pour information" : "للعلم"}
+        </button>
         {snapshot.notices.slice(0, 2).map((notice) => (
           <span key={notice.id} className="flex min-w-0 items-center gap-1.5 text-ck-sm text-ck-muted">
             <span
@@ -581,14 +576,11 @@ export function CockpitDashboard({
               aria-hidden="true"
             />
             {/* Étape 7 — `title` : la notice est rognée à 360 px (et
-                au-delà dès qu'elle est longue) ; le texte complet
+                au-delà dès qu’elle est longue) ; le texte complet
                 reste lisible au survol. */}
             <span className="truncate" title={tr(notice.message, lang)}>{tr(notice.message, lang)}</span>
           </span>
         ))}
-        <LinkAction className="ms-auto" onClick={() => onNavigate("settings")}>
-          {lang === "fr" ? "Réglages" : "الإعدادات"}
-        </LinkAction>
       </section>
     </div>
   );
