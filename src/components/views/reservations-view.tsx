@@ -189,10 +189,10 @@ const STATUS_VISUALS: Record<string, {
   pending: {
     label: "En attente",
     dot: toneDotBg("warning"),
-    calendar: "border-warning/30 bg-warning-soft text-warning hover:bg-warning-soft",
+    calendar: "border-ck-warning-line bg-ck-warning-soft text-ck-warning hover:bg-ck-warning-soft",
     bar: toneBarBg("warning"),
-    groupText: "text-warning",
-    groupCount: "bg-warning-soft text-warning",
+    groupText: "text-ck-warning",
+    groupCount: "bg-ck-warning-soft text-ck-warning",
   },
   confirmed: {
     label: "Confirmée",
@@ -205,34 +205,34 @@ const STATUS_VISUALS: Record<string, {
   active: {
     label: "En cours",
     dot: toneDotBg("info"),
-    calendar: "border-info/30 bg-info-soft text-info hover:bg-info-soft",
+    calendar: "border-ck-info-line bg-ck-info-soft text-ck-info hover:bg-ck-info-soft",
     bar: toneBarBg("info"),
-    groupText: "text-info",
-    groupCount: "bg-info-soft text-info",
+    groupText: "text-ck-info",
+    groupCount: "bg-ck-info-soft text-ck-info",
   },
   completed: {
     label: "Terminée",
     dot: toneDotBg("success"),
-    calendar: "border-line/60 bg-surface-hover text-ink hover:bg-surface-hover",
+    calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
     bar: toneBarBg("success"),
     groupText: "text-ck-muted",
-    groupCount: "border border-line bg-surface-secondary text-text-subtitle",
+    groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
   cancelled: {
     label: "Annulée",
     dot: toneDotBg("slate"),
-    calendar: "border-line/60 bg-surface-hover text-ink hover:bg-surface-hover",
+    calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
     bar: toneBarBg("slate"),
     groupText: "text-ck-muted",
-    groupCount: "border border-line bg-surface-secondary text-text-subtitle",
+    groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
   no_show: {
     label: "Absent",
     dot: toneDotBg("danger"),
-    calendar: "border-danger/30 bg-danger-soft text-danger hover:bg-danger-soft",
+    calendar: "border-ck-danger-line bg-ck-danger-soft text-ck-danger hover:bg-ck-danger-soft",
     bar: toneBarBg("danger"),
-    groupText: "text-danger",
-    groupCount: "bg-danger-soft text-danger",
+    groupText: "text-ck-danger",
+    groupCount: "bg-ck-danger-soft text-ck-danger",
   },
 };
 
@@ -327,17 +327,15 @@ function StatusFilterChip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ck-focus focus-visible:ring-offset-2",
+        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ck-focus focus-visible:ring-offset-2",
         active
-          ? // État actif neutre (convention cockpit : TabButton) : le statut
-            // est porté par le point coloré, jamais par un aplat de marque.
-            "border-ck-line-strong bg-surface-card text-ink shadow-sm"
-          : "border-line bg-surface-card text-ink hover:border-ck-line-strong hover:bg-surface-hover",
+          ? "border-ck-line-strong bg-ck-surface text-ck-ink shadow-ck-1"
+          : "border-ck-line bg-ck-surface text-ck-ink hover:border-ck-line-strong hover:bg-ck-hover",
       )}
     >
       <span className={cn("size-2 rounded-full", visual.dot, status === "pending" && !active && "animate-pulse")} />
       <span>{visual.label}</span>
-      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", "bg-surface-hover text-ink")}>{count}</span>
+      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", "bg-ck-hover text-ck-ink")}>{count}</span>
     </button>
   );
 }
@@ -383,9 +381,9 @@ function SortableHead({
 }) {
   return (
     <TableHead className={className} aria-sort={active ? (direction === "asc" ? "ascending" : "descending") : "none"}>
-      <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-start transition-colors hover:text-ink" aria-label={`Trier par ${label}`}>
+      <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-start transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:text-ck-ink" aria-label={`Trier par ${label}`}>
         {label}
-        <ArrowDownUp className={cn("size-3.5", active ? "text-ink" : "text-ck-subtle", active && direction === "asc" && "rotate-180")} />
+        <ArrowDownUp className={cn("size-3.5", active ? "text-ck-ink" : "text-ck-subtle", active && direction === "asc" && "rotate-180")} />
       </button>
     </TableHead>
   );
@@ -397,10 +395,10 @@ function PeriodTimeline({ status, days }: { status: string; days: number }) {
   const visual = STATUS_VISUALS[status] || STATUS_VISUALS.completed;
   return (
     <div className="mt-2 flex items-center gap-2" aria-label={`Durée ${days} jours`}>
-      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-hover">
+      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-ck-hover">
         <div className={cn("h-full rounded-full", visual.bar)} style={{ width: `${width}%` }} />
       </div>
-      <span className="rounded-full bg-info-soft px-2 py-0.5 text-ck-meta font-semibold text-info">{days}j</span>
+      <span className="rounded-full bg-ck-info-soft px-2 py-0.5 text-ck-meta font-semibold text-ck-info">{days}j</span>
     </div>
   );
 }
@@ -474,8 +472,8 @@ function ReservationTable({
     <Card className="hidden overflow-hidden rounded-xl lg:block">
       {/* 360 px = en-tête + filtres + pied de tableau (hauteur magique historique, inchangée). */}
         <Table containerClassName="max-h-[calc(100dvh_-_360px)] min-h-80 overflow-auto" scrollRegionLabel="Tableau des réservations">
-        <TableHeader className="sticky top-0 z-20 bg-surface-card [&_tr]:bg-surface-card [&_tr:hover]:bg-surface-card">
-          <TableRow className="h-11 border-b border-line hover:bg-surface-hover">
+        <TableHeader className="sticky top-0 z-20 bg-ck-surface [&_tr]:bg-ck-surface [&_tr:hover]:bg-ck-surface">
+          <TableRow className="h-11 border-b border-ck-line hover:bg-ck-hover">
             <SortableHead label="Véhicule" active={sortBy === "vehicle_asc" || sortBy === "vehicle_desc"} direction={sortBy === "vehicle_desc" ? "desc" : "asc"} onClick={() => requestSort("vehicle")} />
             <SortableHead label="Client" active={sortBy === "client_asc" || sortBy === "client_desc"} direction={sortBy === "client_desc" ? "desc" : "asc"} onClick={() => requestSort("client")} />
             <SortableHead label="Référence" active={sortBy === "reference_asc" || sortBy === "reference_desc"} direction={sortBy === "reference_desc" ? "desc" : "asc"} onClick={() => requestSort("reference")} />
@@ -483,7 +481,7 @@ function ReservationTable({
             <SortableHead label="Créée le" active={sortBy === "recent" || sortBy === "oldest"} direction={sortBy === "oldest" ? "asc" : "desc"} onClick={() => requestSort("createdAt")} />
             <SortableHead label="Montant" active={sortBy === "amount_desc" || sortBy === "amount_asc"} direction={sortBy === "amount_asc" ? "asc" : "desc"} onClick={() => requestSort("amount")} className="text-right" />
             <SortableHead label="Statut" active={sortBy === "status_asc" || sortBy === "status_desc"} direction={sortBy === "status_desc" ? "desc" : "asc"} onClick={() => requestSort("status")} />
-            <TableHead className="sticky end-0 z-30 border-s border-line bg-surface-subtle text-right dark:bg-surface-raised">Actions</TableHead>
+            <TableHead className="sticky end-0 z-30 border-s border-ck-line bg-ck-subtle text-right dark:bg-ck-raised">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -502,28 +500,28 @@ function ReservationTable({
                     onOpen(r);
                   }
                 }}
-                className={cn("h-19 cursor-pointer border-b border-line bg-surface-card outline-none transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ck-focus", pending && "border-s-4 border-s-warning bg-warning-soft hover:bg-warning-soft/70")}
+                className={cn("h-19 cursor-pointer border-b border-ck-line bg-ck-surface outline-none transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:bg-ck-hover active:bg-ck-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ck-focus", pending && "border-l-4 border-l-ck-warning bg-ck-warning-soft hover:bg-ck-warning-soft/70")}
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-surface-hover">
+                    <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-ck-hover">
                       <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
                     </div>
                     <div className="min-w-0">
-                      <p className="max-w-40 truncate text-ck-sm font-semibold text-ink">{r.vehicle.brand} {r.vehicle.model}</p>
+                      <p className="max-w-40 truncate text-ck-sm font-semibold text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p>
                       <PlateBadge plate={r.vehicle.plate} compact className="mt-1" />
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="flex max-w-44 items-center gap-2 text-ck-sm font-medium text-ink">
+                  <div className="flex max-w-44 items-center gap-2 text-ck-sm font-medium text-ck-ink">
                     <TypeIcon type="client" />
                     <span className="truncate">{client}</span>
                   </div>
                 </TableCell>
                 <TableCell><span className="font-mono text-ck-micro font-semibold tracking-wide text-ck-subtle">{r.reference}</span></TableCell>
                 <TableCell>
-                  <p className="text-xs font-medium text-ink">{formatDate(r.startDate)} <span className="inline-block text-ck-muted rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</p>
+                  <p className="text-xs font-medium text-ck-ink">{formatDate(r.startDate)} <span className="inline-block text-ck-muted rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</p>
                   <PeriodTimeline status={r.status} days={reservationDays(r)} />
                 </TableCell>
                 <TableCell>
@@ -539,7 +537,7 @@ function ReservationTable({
                   )}
                 </TableCell>
                 <TableCell><StatusPill status={r.status} /></TableCell>
-                <TableCell className="sticky end-0 z-10 border-s border-line bg-inherit">
+                <TableCell className="sticky end-0 z-10 border-s border-ck-line bg-inherit">
                   <div className="flex items-center justify-end gap-0.5" onClick={(event) => event.stopPropagation()}>
                     <ActionIconButton title="Voir le détail" onClick={() => onOpen(r)}><Eye className="size-4" /></ActionIconButton>
                     {pending && <ActionIconButton title="Confirmer" onClick={() => onStatusChange(r, "confirmed")} className="text-success hover:bg-success-soft"><Check className="size-4" /></ActionIconButton>}
@@ -553,7 +551,7 @@ function ReservationTable({
           })}
         </TableBody>
       </Table>
-      <div className="flex items-center justify-between border-t border-line px-4 py-3 text-xs text-ck-muted">
+      <div className="flex items-center justify-between border-t border-ck-line px-4 py-3 text-xs text-ck-muted">
         <span>{reservations.length} réservation{reservations.length > 1 ? "s" : ""}</span>
         <span>Montants exprimés en MAD · TTC</span>
       </div>
@@ -593,13 +591,13 @@ function MobileReservationCard({
       {pending && (
         <div className="absolute inset-y-0 right-0 z-0 flex w-28 items-stretch gap-1 p-1">
           <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger-solid text-ck-meta font-semibold text-on-danger transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><X className="size-4" />Refuser</button>
-          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-success-solid text-ck-meta font-semibold text-on-success transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><Check className="size-4" />OK</button>
+          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-ck-success-solid text-ck-meta font-semibold text-ck-on-success transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><Check className="size-4" />OK</button>
         </div>
       )}
       <Card
         onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
         onTouchEnd={(event) => handleSwipeEnd(event.changedTouches[0]?.clientX ?? 0)}
-        className={cn("relative z-10 rounded-xl border border-line/60 bg-surface-card shadow-sm dark:shadow-none transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", pending && "border-s-4 border-s-warning bg-warning-soft", swipeOpen && pending && "-translate-x-28")}
+        className={cn("relative z-10 rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1  transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", pending && "border-l-4 border-l-ck-warning bg-ck-warning-soft", swipeOpen && pending && "-translate-x-28")}
       >
         <CardContent className="p-3.5">
           <div
@@ -616,27 +614,27 @@ function MobileReservationCard({
             className="cursor-pointer rounded-lg transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
           <div className="flex gap-3">
-            <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-surface-hover">
+            <div className="size-16 shrink-0 overflow-hidden rounded-lg bg-ck-hover">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="truncate text-ck-body font-bold leading-5 text-ink">{r.vehicle.brand} {r.vehicle.model}</p>
+                  <p className="truncate text-ck-body font-bold leading-5 text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p>
                   <PlateBadge plate={r.vehicle.plate} compact className="mt-0.5" />
                 </div>
                 <StatusPill status={r.status} className="mt-0.5" />
               </div>
-              <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs font-medium text-ink"><TypeIcon type="client" /><span className="truncate">{client}</span></div>
+              <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs font-medium text-ck-ink"><TypeIcon type="client" /><span className="truncate">{client}</span></div>
               <p className="mt-1 font-mono text-ck-meta tracking-wide text-ck-subtle">{r.reference}</p>
             </div>
           </div>
-          <div className="mt-3 flex items-center gap-2 text-xs text-ink">
+          <div className="mt-3 flex items-center gap-2 text-xs text-ck-ink">
             <TypeIcon type="date" />
             <span className="min-w-0 truncate">{formatDate(r.startDate)} <span className="inline-block text-ck-muted rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</span>
-            <span className="ms-auto shrink-0 rounded-full bg-info-soft px-2 py-1 text-ck-meta font-semibold text-info">{reservationDays(r)}j</span>
+            <span className="ms-auto shrink-0 rounded-full bg-ck-info-soft px-2 py-1 text-ck-meta font-semibold text-ck-info">{reservationDays(r)}j</span>
           </div>
-          <div className="mt-3 flex items-end justify-between gap-3 border-t border-line/80 pt-3">
+          <div className="mt-3 flex items-end justify-between gap-3 border-t border-ck-line/80 pt-3">
             <div className="min-w-0">
               <p className="truncate text-ck-meta text-ck-subtle">{createdAtLabel(r.createdAt)}</p>
               <p className="mt-0.5 text-ck-meta text-ck-subtle">{timeAgoLabel(r.createdAt)}</p>
@@ -650,7 +648,7 @@ function MobileReservationCard({
             </div>
           </div>
           {(hasPaidAmount || remainingToPay !== null || hasDepositAmount) && (
-            <div className="mt-3 grid grid-cols-3 gap-2 border-t border-line/80 pt-2">
+            <div className="mt-3 grid grid-cols-3 gap-2 border-t border-ck-line/80 pt-2">
               {hasPaidAmount && (
                 <div className="min-w-0">
                   <p className="text-ck-meta text-ck-subtle">Payé</p>
@@ -677,9 +675,9 @@ function MobileReservationCard({
           )}
           </div>
           {pending && (
-            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-warning/30 pt-3">
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-ck-warning-line pt-3">
               <Button type="button" variant="destructive-outline" className="h-11 gap-1.5 rounded-lg" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
-              <Button type="button" className="h-11 gap-1.5 rounded-lg bg-success-solid text-on-success hover:bg-success-solid" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
+              <Button type="button" className="h-11 gap-1.5 rounded-lg bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
             </div>
           )}
         </CardContent>
@@ -710,18 +708,18 @@ function CalendarMonthView({
 
   return (
     <Card className="hidden overflow-hidden rounded-xl lg:block">
-      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-line px-5 py-4">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-ck-line px-5 py-4">
         <div>
           <CardTitle className="text-sm font-bold">Calendrier des locations</CardTitle>
           <p className="mt-1 text-xs text-ck-muted">Les périodes sont colorées selon le statut de réservation.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="icon" aria-label="Mois précédent" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="size-4 rtl:-scale-x-100" /></Button>
-          <p className="min-w-36 text-center text-sm font-semibold text-ink">{titleCase(month.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }))}</p>
+          <p className="min-w-36 text-center text-sm font-semibold text-ck-ink">{titleCase(month.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }))}</p>
           <Button type="button" variant="outline" size="icon" aria-label="Mois suivant" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
         </div>
       </CardHeader>
-      <div className="grid grid-cols-7 border-b border-line bg-surface-canvas/80">
+      <div className="grid grid-cols-7 border-b border-ck-line bg-ck-sunken/80">
         {weekdays.map((weekday) => <div key={weekday} className="px-3 py-2.5 text-center text-ck-micro font-bold text-ck-muted">{weekday}</div>)}
       </div>
       <div>
@@ -745,15 +743,15 @@ function CalendarMonthView({
             segment.lane = lane;
           }
           return (
-            <div key={`${weekStart.toISOString()}-${weekIndex}`} className="relative border-b border-line last:border-b-0" style={{ paddingBottom: `${Math.max(segments.length ? laneEnds.length * 29 : 12, 14)}px` }}>
+            <div key={`${weekStart.toISOString()}-${weekIndex}`} className="relative border-b border-ck-line last:border-b-0" style={{ paddingBottom: `${Math.max(segments.length ? laneEnds.length * 29 : 12, 14)}px` }}>
               <div className="grid grid-cols-7">
                 {weekDays.map((day) => {
                   const isCurrentMonth = day.getMonth() === month.getMonth();
                   const today = new Date();
                   const isToday = day.toDateString() === today.toDateString();
                   return (
-                    <div key={day.toISOString()} className={cn("h-12 border-r border-line px-2 py-1.5 last:border-r-0", !isCurrentMonth && "bg-surface-canvas/50")}>
-                      <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-xs font-medium", isToday ? "bg-ink font-bold text-ck-on-ink" : isCurrentMonth ? "text-ink" : "text-ck-subtle")}>{day.getDate()}</span>
+                    <div key={day.toISOString()} className={cn("h-12 border-r border-ck-line px-2 py-1.5 last:border-r-0", !isCurrentMonth && "bg-ck-sunken/50")}>
+                      <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-xs font-medium", isToday ? "bg-ck-ink font-bold text-ck-on-ink" : isCurrentMonth ? "text-ck-ink" : "text-ck-subtle")}>{day.getDate()}</span>
                     </div>
                   );
                 })}
@@ -768,7 +766,7 @@ function CalendarMonthView({
                       type="button"
                       title={`${r.vehicle.brand} ${r.vehicle.model} · ${r.reference}`}
                       onClick={() => onOpen(r)}
-                      className={cn("pointer-events-auto mx-0.5 flex min-w-0 items-center overflow-hidden rounded-md border px-2 text-start text-ck-meta font-semibold transition-colors", visual.calendar)}
+                      className={cn("pointer-events-auto mx-0.5 flex min-w-0 items-center overflow-hidden rounded-md border px-2 text-start text-ck-meta font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", visual.calendar)}
                       style={{ gridColumn: `${segment.start + 1} / ${segment.end + 2}`, gridRowStart: segment.lane + 1 }}
                     >
                       <span className="truncate">{r.vehicle.brand} {r.vehicle.model}</span>
@@ -780,8 +778,8 @@ function CalendarMonthView({
           );
         })}
       </div>
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-line px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ck-line px-5 py-3">
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
       </div>
     </Card>
   );
@@ -807,18 +805,18 @@ function PlanningWeekView({
 
   return (
     <Card className="hidden overflow-hidden rounded-xl lg:block">
-      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-line px-5 py-4">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-ck-line px-5 py-4">
         <div>
           <CardTitle className="text-sm font-bold">Planning de flotte</CardTitle>
           <p className="mt-1 text-xs text-ck-muted">Vue hebdomadaire · chaque ligne représente une réservation.</p>
         </div>
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="icon" aria-label="Semaine précédente" onClick={() => onWeekChange(addDays(weekStart, -7))}><ChevronLeft className="size-4 rtl:-scale-x-100" /></Button>
-          <p className="min-w-36 text-center text-sm font-semibold text-ink">{periodLabel}</p>
+          <p className="min-w-36 text-center text-sm font-semibold text-ck-ink">{periodLabel}</p>
           <Button type="button" variant="outline" size="icon" aria-label="Semaine suivante" onClick={() => onWeekChange(addDays(weekStart, 7))}><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
           <Popover>
             <PopoverTrigger asChild><Button type="button" variant="outline" size="icon" aria-label="Choisir une date"><CalendarDays className="size-4" /></Button></PopoverTrigger>
-            <PopoverContent align="end" className="w-auto border-line/60 bg-surface-card p-2">
+            <PopoverContent align="end" className="w-auto border-ck-line/60 bg-ck-surface p-2">
               <Calendar mode="single" selected={weekDate} onSelect={(date) => date && onWeekChange(date)} />
             </PopoverContent>
           </Popover>
@@ -826,9 +824,9 @@ function PlanningWeekView({
       </CardHeader>
       <div className="overflow-x-auto">
         <div className="min-w-255">
-          <div className="grid grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-line bg-surface-canvas/80">
+          <div className="grid grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-ck-line bg-ck-sunken/80">
             <div className="px-4 py-3 text-ck-micro font-bold text-ck-muted">Véhicule · réservation</div>
-            {days.map((day) => <div key={day.toISOString()} className="border-l border-line px-2 py-2 text-center"><p className="text-ck-micro font-semibold text-ck-muted">{day.toLocaleDateString("fr-FR", { weekday: "short" })}</p><p className="mt-0.5 text-xs font-bold text-ink">{day.getDate()} {day.toLocaleDateString("fr-FR", { month: "short" })}</p></div>)}
+            {days.map((day) => <div key={day.toISOString()} className="border-l border-ck-line px-2 py-2 text-center"><p className="text-ck-micro font-semibold text-ck-muted">{day.toLocaleDateString("fr-FR", { weekday: "short" })}</p><p className="mt-0.5 text-xs font-bold text-ck-ink">{day.getDate()} {day.toLocaleDateString("fr-FR", { month: "short" })}</p></div>)}
           </div>
           {rows.length ? rows.map((r) => {
             const start = Math.max(0, dateDiffInDays(days[0], localDate(r.startDate)));
@@ -838,17 +836,17 @@ function PlanningWeekView({
             const spanRatio = span / 7;
             const visual = STATUS_VISUALS[r.status] || STATUS_VISUALS.completed;
             return (
-              <div key={r.id} className="relative grid min-h-16 grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-line last:border-b-0">
-                <div className="z-[1] flex min-w-0 items-center gap-2.5 bg-surface-card px-3 py-2">
-                  <div className="size-9 shrink-0 overflow-hidden rounded-md bg-surface-hover"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /></div>
-                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-ink">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-ck-meta text-ck-muted">{r.reference}</p></div>
+              <div key={r.id} className="relative grid min-h-16 grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-ck-line last:border-b-0">
+                <div className="z-[1] flex min-w-0 items-center gap-2.5 bg-ck-surface px-3 py-2">
+                  <div className="size-9 shrink-0 overflow-hidden rounded-md bg-ck-hover"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /></div>
+                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-ck-meta text-ck-muted">{r.reference}</p></div>
                 </div>
-                {days.map((day) => <div key={day.toISOString()} className="border-l border-line bg-surface-card" />)}
+                {days.map((day) => <div key={day.toISOString()} className="border-l border-ck-line bg-ck-surface" />)}
                 <button
                   type="button"
                   onClick={() => onOpen(r)}
                   title={`${r.reference} · ${formatDate(r.startDate)} au ${formatDate(r.endDate)}`}
-                  className={cn("absolute top-1/2 z-[2] flex h-8 -translate-y-1/2 items-center gap-2 overflow-hidden rounded-lg border px-2.5 text-start text-ck-micro font-semibold shadow-sm dark:shadow-none", visual.calendar)}
+                  className={cn("absolute top-1/2 z-[2] flex h-8 -translate-y-1/2 items-center gap-2 overflow-hidden rounded-lg border px-2.5 text-start text-ck-micro font-semibold shadow-ck-1 ", visual.calendar)}
                   style={{
                     insetInlineStart: `calc(${(startRatio * 100).toFixed(4)}% + ${(220 * (1 - startRatio)).toFixed(2)}px)`,
                     width: `calc(${(spanRatio * 100).toFixed(4)}% - ${(220 * spanRatio + 8).toFixed(2)}px)`,
@@ -864,8 +862,8 @@ function PlanningWeekView({
           )}
         </div>
       </div>
-      <div className="flex items-center gap-5 border-t border-line px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
+      <div className="flex items-center gap-5 border-t border-ck-line px-5 py-3">
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
       </div>
     </Card>
   );
@@ -1060,7 +1058,7 @@ export function ReservationsView({
   return (
     <PageShell
       // Les puces restent collantes sous la barre mobile, désormais dans main.
-      className="-m-3 min-h-full p-3 pb-8 text-ink lg:pb-3 max-lg:[&>div.sticky]:top-[calc(3.5rem+env(safe-area-inset-top,0px))]"
+      className="-m-3 min-h-full p-3 pb-8 text-ck-ink lg:pb-3 max-lg:[&>div.sticky]:top-[calc(3.5rem+env(safe-area-inset-top,0px))]"
       header={<>
         <div className="contents lg:hidden">
           <AppHeader
@@ -1079,14 +1077,14 @@ export function ReservationsView({
     >
 
       {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
-      <div className="sticky top-0 z-30 -mx-3 space-y-3 bg-surface-canvas px-3 pb-3 pt-2 lg:hidden">
+      <div className="sticky top-0 z-30 -mx-3 space-y-3 bg-ck-sunken px-3 pb-3 pt-2 lg:hidden">
         {pendingCount > 0 && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-soft px-3 py-2.5 text-warning shadow-sm dark:shadow-none">
+          <div className="flex items-center justify-between gap-3 rounded-xl border border-ck-warning-line bg-ck-warning-soft px-3 py-2.5 text-ck-warning shadow-ck-1 ">
             <div className="flex min-w-0 items-center gap-2.5">
-              <span className="relative flex size-2.5 shrink-0"><span className="absolute inline-flex size-full animate-ping rounded-full bg-warning-solid opacity-50" /><span className="relative inline-flex size-2.5 rounded-full bg-warning-solid" /></span>
-              <p className="text-xs font-semibold leading-snug text-warning">{pendingCount} réservation{pendingCount > 1 ? "s" : ""} en attente nécessitent votre attention</p>
+              <span className="relative flex size-2.5 shrink-0"><span className="absolute inline-flex size-full animate-ping rounded-full bg-ck-warning-solid opacity-50" /><span className="relative inline-flex size-2.5 rounded-full bg-ck-warning-solid" /></span>
+              <p className="text-xs font-semibold leading-snug text-ck-warning">{pendingCount} réservation{pendingCount > 1 ? "s" : ""} en attente nécessitent votre attention</p>
             </div>
-            <Button type="button" size="sm" className="shrink-0 rounded-lg border border-warning bg-warning-solid px-3 text-xs font-bold text-on-warning hover:bg-warning-solid" onClick={() => setStatusFilter("pending")}>Traiter</Button>
+            <Button type="button" size="sm" className="shrink-0 rounded-lg border border-warning bg-ck-warning-solid px-3 text-xs font-bold text-on-warning hover:bg-ck-warning-solid" onClick={() => setStatusFilter("pending")}>Traiter</Button>
           </div>
         )}
         <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtres par statut">
@@ -1102,34 +1100,34 @@ export function ReservationsView({
             <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />
           ))}
         </div>
-        <div className="ms-auto flex shrink-0 items-center gap-3 rounded-xl border border-line/60 bg-surface-card px-4 py-2.5 shadow-sm dark:shadow-none">
+        <div className="ms-auto flex shrink-0 items-center gap-3 rounded-xl border border-ck-line/60 bg-ck-surface px-4 py-2.5 shadow-ck-1 ">
           <span className="flex size-9 items-center justify-center rounded-lg bg-success-soft text-success"><Wallet className="size-4.5" /></span>
-          <div><p className="text-ck-micro font-bold text-ck-muted">Total CA</p><p className="text-sm font-extrabold tabular-nums text-ink">{formatMAD(totalRevenue)}</p></div>
+          <div><p className="text-ck-micro font-bold text-ck-muted">Total CA</p><p className="text-sm font-extrabold tabular-nums text-ck-ink">{formatMAD(totalRevenue)}</p></div>
         </div>
       </div>
 
       {/* Outils de recherche / affichage. */}
-      <div className="hidden items-center gap-3 rounded-xl border border-line/60 bg-surface-card p-2 shadow-sm dark:shadow-none lg:flex lg:flex-wrap xl:flex-nowrap">
+      <div className="hidden items-center gap-3 rounded-xl border border-ck-line/60 bg-ck-surface p-2 shadow-ck-1  lg:flex lg:flex-wrap xl:flex-nowrap">
         <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
-          <TabsList className="h-10 rounded-lg bg-surface-hover p-1">
-            <TabsTrigger value="list" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-surface-card data-[state=active]:shadow-sm dark:data-[state=active]:shadow-none"><List className="size-3.5" />Liste</TabsTrigger>
-            <TabsTrigger value="calendar" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-surface-card data-[state=active]:shadow-sm dark:data-[state=active]:shadow-none"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
-            <TabsTrigger value="planning" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-surface-card data-[state=active]:shadow-sm dark:data-[state=active]:shadow-none"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
+          <TabsList className="h-10 rounded-lg bg-ck-hover p-1">
+            <TabsTrigger value="list" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><List className="size-3.5" />Liste</TabsTrigger>
+            <TabsTrigger value="calendar" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
+            <TabsTrigger value="planning" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
           </TabsList>
         </Tabs>
         <div className="relative min-w-36 flex-1">
           <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher un client, véhicule, référence…" placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-surface-canvas ps-9 shadow-none placeholder:text-ck-muted focus-visible:ring-1 focus-visible:ring-ck-line-strong" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher un client, véhicule, référence…" placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-ck-sunken ps-9 shadow-none placeholder:text-ck-muted focus-visible:ring-1 focus-visible:ring-ck-line-strong" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger aria-label="Filtrer par statut" className="h-10 w-40 shrink-0 border-line/60 bg-surface-card text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrer par statut" className="h-10 w-40 shrink-0 border-ck-line/60 bg-ck-surface text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Tous les statuts</SelectItem>
             {Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-          <SelectTrigger aria-label="Trier par" className="h-10 w-48 shrink-0 border-line/60 bg-surface-card text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="mr-1 size-3.5 text-ck-muted" /><span className="text-ck-muted">Trier :</span><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Trier par" className="h-10 w-48 shrink-0 border-ck-line/60 bg-ck-surface text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="mr-1 size-3.5 text-ck-muted" /><span className="text-ck-muted">Trier :</span><SelectValue /></SelectTrigger>
           <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
         </Select>
       </div>
@@ -1137,19 +1135,19 @@ export function ReservationsView({
       <div className="flex gap-2 lg:hidden">
         <div className="relative min-w-0 flex-1">
           <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation…" placeholder="Rechercher une réservation…" className="h-11 rounded-xl border-line/60 bg-surface-card ps-9 shadow-sm dark:shadow-none placeholder:text-ck-muted" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation…" placeholder="Rechercher une réservation…" className="h-11 rounded-xl border-ck-line/60 bg-ck-surface ps-9 shadow-ck-1  placeholder:text-ck-muted" />
         </div>
-        <Button type="button" variant="outline" size="icon" aria-label="Ouvrir les filtres" onClick={() => setFiltersOpen(true)} className="size-11 shrink-0 rounded-xl border-line/60 bg-surface-card shadow-sm dark:shadow-none"><SlidersHorizontal className="size-4" /><span className="sr-only">Filtres</span></Button>
+        <Button type="button" variant="outline" size="icon" aria-label="Ouvrir les filtres" onClick={() => setFiltersOpen(true)} className="size-11 shrink-0 rounded-xl border-ck-line/60 bg-ck-surface shadow-ck-1 "><SlidersHorizontal className="size-4" /><span className="sr-only">Filtres</span></Button>
       </div>
 
-      <div className="grid grid-cols-5 gap-1 rounded-xl bg-surface-hover p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
+      <div className="grid grid-cols-5 gap-1 rounded-xl bg-ck-hover p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
         {SEGMENTS.map((segment) => (
-          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(segment.key)} className={cn("min-h-10 rounded-lg px-0.5 text-ck-meta font-semibold transition-colors sm:text-xs", statusFilter === segment.key ? "bg-surface-card text-text-title shadow-hairline dark:bg-surface-raised dark:text-ink" : "text-text-subtitle hover:text-text-title dark:text-ck-muted")}>{segment.label}</button>
+          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(segment.key)} className={cn("min-h-10 rounded-lg px-0.5 text-ck-meta font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] sm:text-xs", statusFilter === segment.key ? "bg-ck-surface text-ck-ink shadow-ck-1 dark:bg-ck-raised dark:text-ck-ink" : "text-ck-muted hover:text-ck-ink dark:text-ck-muted")}>{segment.label}</button>
         ))}
       </div>
 
       {loadError && allReservations.length > 0 && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface-card px-4 py-3 text-ink">
+        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-ck-line bg-ck-surface px-4 py-3 text-ck-ink">
           <TypeIcon type="alert" />
           <span className="min-w-0 flex-1 text-sm">Impossible de charger les réservations. Vérifie ta connexion puis réessaie.</span>
           <Button type="button" variant="outline" className="h-11" onClick={() => void loadData()}>Réessayer</Button>
@@ -1213,28 +1211,28 @@ export function ReservationsView({
       )}
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <SheetContent side="bottom" className="max-h-[88vh] rounded-t-2xl border-t border-line/60 bg-surface-card p-0">
-          <SheetHeader className="border-b border-line px-5 py-4 text-start">
-            <SheetTitle className="text-sm font-bold text-ink">Filtres des réservations</SheetTitle>
+        <SheetContent side="bottom" className="max-h-[88vh] rounded-t-2xl border-t border-ck-line/60 bg-ck-surface p-0">
+          <SheetHeader className="border-b border-ck-line px-5 py-4 text-start">
+            <SheetTitle className="text-sm font-bold text-ck-ink">Filtres des réservations</SheetTitle>
             <SheetDescription className="text-xs text-ck-muted">Affinez la liste par statut et par ordre d'affichage.</SheetDescription>
           </SheetHeader>
           <div className="space-y-4 overflow-y-auto px-4 py-4">
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-ink">Statut</Label>
+              <Label className="text-xs font-semibold text-ck-ink">Statut</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger aria-label="Statut" className="h-11 w-full border-line/60 bg-surface-card"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+                <SelectTrigger aria-label="Statut" className="h-11 w-full border-ck-line/60 bg-ck-surface"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
                 <SelectContent><SelectItem value="all">Tous les statuts</SelectItem>{Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-ink">Trier par</Label>
+              <Label className="text-xs font-semibold text-ck-ink">Trier par</Label>
               <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-                <SelectTrigger aria-label="Trier par" className="h-11 w-full border-line/60 bg-surface-card"><SelectValue /></SelectTrigger>
+                <SelectTrigger aria-label="Trier par" className="h-11 w-full border-ck-line/60 bg-ck-surface"><SelectValue /></SelectTrigger>
                 <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
-          <SheetFooter className="border-t border-line bg-surface-card px-5 py-4">
+          <SheetFooter className="border-t border-ck-line bg-ck-surface px-5 py-4">
             <div className="grid grid-cols-2 gap-2">
               <Button type="button" variant="outline" className="h-11" onClick={clearFilters}>Effacer</Button>
               <Button type="button" className="h-11" variant="brand" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
@@ -1291,13 +1289,13 @@ function ReservationStatusTimeline({ status }: { status: string }) {
   const cancelled = status === "cancelled" || status === "no_show";
 
   if (cancelled) {
-    return <div className="flex items-center gap-2 rounded-xl border border-line/60 bg-surface-canvas px-4 py-3 text-xs font-semibold text-ink"><CircleX className="size-4 text-ck-muted" />Réservation {STATUS_VISUALS[status]?.label.toLocaleLowerCase("fr-FR") || "clôturée"}</div>;
+    return <div className="flex items-center gap-2 rounded-xl border border-ck-line/60 bg-ck-sunken px-4 py-3 text-xs font-semibold text-ck-ink"><CircleX className="size-4 text-ck-muted" />Réservation {STATUS_VISUALS[status]?.label.toLocaleLowerCase("fr-FR") || "clôturée"}</div>;
   }
 
   return (
-    <div className="rounded-xl border border-line/60 bg-surface-card px-4 py-4">
+    <div className="rounded-xl border border-ck-line/60 bg-ck-surface px-4 py-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-xs font-bold text-ink">Suivi de la réservation</p>
+        <p className="text-xs font-bold text-ck-ink">Suivi de la réservation</p>
         <span className="text-ck-meta font-medium text-ck-muted">Étape {Math.max(1, currentIndex + 1)} sur 4</span>
       </div>
       <div className="grid grid-cols-4 gap-1">
@@ -1306,11 +1304,11 @@ function ReservationStatusTimeline({ status }: { status: string }) {
           const current = index === currentIndex;
           return (
             <div key={step.key} className="relative flex min-w-0 flex-col items-center gap-2 text-center">
-              {index < steps.length - 1 && <span className={cn("absolute start-1/2 top-3 h-0.5 w-full", index < currentIndex ? "bg-success-solid" : "bg-surface-hover")} />}
-              <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-surface-card", done ? "border-success-solid bg-success-solid text-on-success" : current ? "border-warning-solid text-warning" : "border-line/60 text-ck-subtle")}>
-                {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-warning-solid" : "bg-surface-hover")} />}
+              {index < steps.length - 1 && <span className={cn("absolute start-1/2 top-3 h-0.5 w-full", index < currentIndex ? "bg-ck-success-solid" : "bg-ck-hover")} />}
+              <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-ck-surface", done ? "border-ck-success-solid bg-ck-success-solid text-ck-on-success" : current ? "border-ck-warning-solid text-ck-warning" : "border-ck-line/60 text-ck-subtle")}>
+                {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-ck-warning-solid" : "bg-ck-hover")} />}
               </span>
-              <span className={cn("max-w-full truncate text-ck-meta font-semibold", current ? "text-ink" : done ? "text-success" : "text-ck-muted")}>{step.label}</span>
+              <span className={cn("max-w-full truncate text-ck-meta font-semibold", current ? "text-ck-ink" : done ? "text-success" : "text-ck-muted")}>{step.label}</span>
             </div>
           );
         })}
@@ -1403,13 +1401,13 @@ function ReservationDetailDialog({
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-l border-line/60 bg-surface-card p-0 scrollbar-thin sm:max-w-155">
-        <SheetHeader className="border-b border-line px-5 py-4 pr-14 text-start">
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-l border-ck-line/60 bg-ck-surface p-0 scrollbar-thin sm:max-w-155">
+        <SheetHeader className="border-b border-ck-line px-5 py-4 pr-14 text-start">
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">
-              <SheetTitle className="truncate text-xl font-bold text-ink">Réservation</SheetTitle>
+              <SheetTitle className="truncate text-xl font-bold text-ck-ink">Réservation</SheetTitle>
               <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ck-muted">
-                <span className="font-mono font-semibold text-ink">{r.reference}</span>
+                <span className="font-mono font-semibold text-ck-ink">{r.reference}</span>
                 <span aria-hidden="true">·</span>
                 <span>{createdAtLabel(r.createdAt)}</span>
               </SheetDescription>
@@ -1419,62 +1417,62 @@ function ReservationDetailDialog({
         </SheetHeader>
 
         <div className="space-y-4 px-5 py-5">
-          <div className="overflow-hidden rounded-xl border border-line/60 bg-surface-card shadow-xs dark:shadow-none">
-            <div className="relative h-48 overflow-hidden bg-surface-secondary sm:h-56">
+          <div className="overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1 ">
+            <div className="relative h-48 overflow-hidden bg-ck-raised sm:h-56">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-ck-muted" />} />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white">
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-ck-on-ink">
                 <div className="min-w-0">
-                  <p className="truncate text-xl font-bold tracking-tight text-white">{r.vehicle.brand} {r.vehicle.model}</p>
+                  <p className="truncate text-xl font-bold tracking-tight text-ck-on-ink">{r.vehicle.brand} {r.vehicle.model}</p>
                   <PlateBadge plate={r.vehicle.plate} className="mt-1" />
                 </div>
-                <span className="shrink-0 rounded-sm bg-ink/60 px-1.5 py-0.5 text-ck-meta font-semibold text-white">{r.vehicle.year}</span>
+                <span className="shrink-0 rounded-sm bg-ck-ink/60 px-1.5 py-0.5 text-ck-meta font-semibold text-ck-on-ink">{r.vehicle.year}</span>
               </div>
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <span className="text-xs font-medium text-ck-muted">{r.vehicle.category.name} · {fuelLabel(r.vehicle.fuelType)}</span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink"><CarFront className="size-3.5" /> {formatNumber(r.vehicle.mileage)} km</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ck-ink"><CarFront className="size-3.5" /> {formatNumber(r.vehicle.mileage)} km</span>
             </div>
           </div>
 
           <ReservationStatusTimeline status={r.status} />
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <Card className="rounded-xl border-line/60 p-4 shadow-none">
+            <Card className="rounded-xl border-ck-line/60 p-4 shadow-none">
               <div className="flex items-center gap-2 text-ck-micro font-bold text-ck-muted"><UserRound className="size-3.5" /> Client</div>
-              <p className="mt-2 truncate text-sm font-bold text-ink">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
-              <a href={`tel:${r.client.phone}`} className="mt-1.5 flex items-center gap-1.5 text-xs text-ink hover:text-ink"><Phone className="size-3.5" />{r.client.phone}</a>
-              {r.client.email && <a href={`mailto:${r.client.email}`} className="mt-1 flex items-center gap-1.5 truncate text-xs text-ck-muted hover:text-ink"><Mail className="size-3.5 shrink-0" /><span className="truncate">{r.client.email}</span></a>}
+              <p className="mt-2 truncate text-sm font-bold text-ck-ink">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
+              <a href={`tel:${r.client.phone}`} className="mt-1.5 flex items-center gap-1.5 text-xs text-ck-ink hover:text-ck-ink"><Phone className="size-3.5" />{r.client.phone}</a>
+              {r.client.email && <a href={`mailto:${r.client.email}`} className="mt-1 flex items-center gap-1.5 truncate text-xs text-ck-muted hover:text-ck-ink"><Mail className="size-3.5 shrink-0" /><span className="truncate">{r.client.email}</span></a>}
               {r.client.cin && <p className="mt-1.5 font-mono text-ck-meta text-ck-muted">CIN · {r.client.cin}</p>}
             </Card>
-            <Card className="rounded-xl border-line/60 p-4 shadow-none">
+            <Card className="rounded-xl border-ck-line/60 p-4 shadow-none">
               <div className="flex items-center gap-2 text-ck-micro font-bold text-ck-muted"><CalendarDays className="size-3.5" /> Période de location</div>
-              <p className="mt-2 text-sm font-bold text-ink">{formatDate(r.startDate)} <span className="inline-block rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</p>
+              <p className="mt-2 text-sm font-bold text-ck-ink">{formatDate(r.startDate)} <span className="inline-block rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</p>
               <p className="mt-1 text-xs text-ck-muted">{formatDateTime(r.startDate)} au {formatDateTime(r.endDate)}</p>
-              <span className="mt-2 inline-flex rounded-full bg-surface-hover px-2 py-1 text-ck-meta font-semibold text-ink">{reservationDays(r)} jours</span>
+              <span className="mt-2 inline-flex rounded-full bg-ck-hover px-2 py-1 text-ck-meta font-semibold text-ck-ink">{reservationDays(r)} jours</span>
             </Card>
             {secondDriver && (
-              <Card className="rounded-xl border-line/60 p-4 shadow-none sm:col-span-2">
+              <Card className="rounded-xl border-ck-line/60 p-4 shadow-none sm:col-span-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <div className="flex items-center gap-2 text-ck-micro font-bold text-ck-muted">
                     <UserRound className="size-3.5" /> {t("reservation.second_driver.title")}
                   </div>
-                  <span className="rounded-full bg-surface-hover px-2 py-0.5 text-ck-meta font-semibold text-ink">
+                  <span className="rounded-full bg-ck-hover px-2 py-0.5 text-ck-meta font-semibold text-ck-ink">
                     {t("reservation.second_driver.free")}
                   </span>
                 </div>
-                <p className="mt-2 truncate text-sm font-bold text-ink">{displaySecondDriverName(secondDriver)}</p>
-                <div className="mt-1.5 grid gap-1 text-xs text-ink sm:grid-cols-2">
-                  <p className="flex items-center gap-1.5 text-ink">
+                <p className="mt-2 truncate text-sm font-bold text-ck-ink">{displaySecondDriverName(secondDriver)}</p>
+                <div className="mt-1.5 grid gap-1 text-xs text-ck-ink sm:grid-cols-2">
+                  <p className="flex items-center gap-1.5 text-ck-ink">
                     <span className="text-ck-muted">{t("reservation.second_driver.id")} ·</span>
                     <span className="font-mono text-ck-micro">{secondDriver.idNumber || "—"}</span>
                   </p>
-                  <p className="flex items-center gap-1.5 text-ink">
+                  <p className="flex items-center gap-1.5 text-ck-ink">
                     <span className="text-ck-muted">{t("reservation.second_driver.license")} ·</span>
                     <span className="font-mono text-ck-micro">{secondDriver.licenseNumber || "—"}</span>
                   </p>
                   {secondDriver.phone && (
-                    <a href={`tel:${secondDriver.phone}`} title={t("reservation.second_driver.phone")} className="flex items-center gap-1.5 text-xs text-ink hover:text-ink sm:col-span-2">
+                    <a href={`tel:${secondDriver.phone}`} title={t("reservation.second_driver.phone")} className="flex items-center gap-1.5 text-xs text-ck-ink hover:text-ck-ink sm:col-span-2">
                       <Phone className="size-3.5" /> {secondDriver.phone}
                     </a>
                   )}
@@ -1504,7 +1502,7 @@ function ReservationDetailDialog({
         </Card>
 
         {/* Pricing */}
-        <Card className="bg-surface-secondary dark:bg-surface-raised">
+        <Card className="bg-ck-raised dark:bg-ck-raised">
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
               <span className="h-meta">Tarif journalier TTC</span>
@@ -1536,7 +1534,7 @@ function ReservationDetailDialog({
             </div>
             {r.paidAmount > 0 && r.paidAmount < r.totalTTC && (
               <div className="flex justify-between text-xs">
-                <span className="font-medium text-danger">Reste à payer</span>
+                <span className="font-medium text-ck-danger">Reste à payer</span>
                 <Amount variant="negative" className="text-sm">{formatMAD(r.totalTTC - r.paidAmount)}</Amount>
               </div>
             )}
@@ -1549,7 +1547,7 @@ function ReservationDetailDialog({
             {r.options && (() => {
               const opts = parseBookingOptions(r.options);
               return (
-                <div className="rounded-lg p-3 bg-surface-card">
+                <div className="rounded-lg p-3 bg-ck-surface">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-ck-muted">
                     <AppIcon name="document" size="sm" /> Options
                   </p>
@@ -1593,7 +1591,7 @@ function ReservationDetailDialog({
               );
             })()}
             {r.checkoutNotes && (
-              <div className="rounded-lg p-3 bg-surface-card">
+              <div className="rounded-lg p-3 bg-ck-surface">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-ck-muted">
                   <AppIcon name="document" size="sm" /> État des lieux de départ
                 </p>
@@ -1601,7 +1599,7 @@ function ReservationDetailDialog({
               </div>
             )}
             {r.checkinNotes && (
-              <div className="rounded-lg p-3 bg-surface-card">
+              <div className="rounded-lg p-3 bg-ck-surface">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-ck-muted">
                   <AppIcon name="document" size="sm" /> État des lieux de retour
                 </p>
@@ -1612,7 +1610,7 @@ function ReservationDetailDialog({
         )}
 
         {/* Section États des lieux */}
-        <div className="rounded-lg p-4 bg-surface-field/20">
+        <div className="rounded-lg p-4 bg-ck-sunken/20">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
               <AppIcon name="checklist-done" tone="neutral" size="sm" /> États des lieux
@@ -1625,7 +1623,7 @@ function ReservationDetailDialog({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             {/* État des lieux de départ */}
             <div className={cn(
-              "rounded-md p-3 bg-surface-card",
+              "rounded-md p-3 bg-ck-surface",
               checkout ? "bg-success-soft" : ""
             )}>
               <div className="flex items-center justify-between">
@@ -1676,7 +1674,7 @@ function ReservationDetailDialog({
 
             {/* État des lieux de retour */}
             <div className={cn(
-              "rounded-md p-3 bg-surface-card",
+              "rounded-md p-3 bg-ck-surface",
               checkin ? "bg-success-soft" : ""
             )}>
               <div className="flex items-center justify-between">
@@ -1735,7 +1733,7 @@ function ReservationDetailDialog({
             </Button>
           )}
           {r.status === "active" && (
-            <Button size="sm" className="gap-1.5 bg-success-solid text-on-success hover:bg-success-solid" onClick={() => onStatusChange("completed")}>
+            <Button size="sm" className="gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}>
               <AppIcon name="success" size="sm" /> Clôturer la location
             </Button>
           )}
@@ -1775,7 +1773,7 @@ function ReservationDetailDialog({
           <Button
             size="sm"
             variant="outline"
-            className="gap-1.5 text-info hover:bg-info-soft"
+            className="gap-1.5 text-ck-info hover:bg-ck-info-soft"
             onClick={handleSendSignLink}
             disabled={sendingLink}
           >
@@ -1825,7 +1823,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 text-warning hover:bg-warning-soft"
+              className="gap-1.5 text-ck-warning hover:bg-ck-warning-soft"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
             >
               <AppIcon name="security" size="sm" /> Reçu caution (prise)
@@ -1836,7 +1834,7 @@ function ReservationDetailDialog({
             <Button
               size="sm"
               variant="outline"
-              className="gap-1.5 text-info hover:bg-info-soft"
+              className="gap-1.5 text-ck-info hover:bg-ck-info-soft"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
             >
               <AppIcon name="security" size="sm" /> Reçu caution (retour)
@@ -1845,11 +1843,11 @@ function ReservationDetailDialog({
         </div>
 
         {/* Déclaration préalable Tasrih-Saeq (saisie manuelle sur le portail) */}
-        <div className="mt-4 rounded-xl p-4 bg-surface-card">
+        <div className="mt-4 rounded-xl p-4 bg-ck-surface">
           <TasrihPreDeclarationPanel reservationId={r.id} />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line pt-3">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <AppIcon name="delete" size="sm" /> Supprimer
           </Button>
@@ -1858,11 +1856,11 @@ function ReservationDetailDialog({
           </Button>
         </div>
       </div>
-      <SheetFooter className="sticky bottom-0 z-10 border-t border-line/60 bg-surface-card/95 px-5 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] dark:bg-surface-card/95">
+      <SheetFooter className="sticky bottom-0 z-10 border-t border-ck-line/60 bg-ck-surface/95 px-5 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] dark:bg-ck-surface/95">
         {r.status === "pending" ? (
           <div className="grid grid-cols-[0.8fr_1.5fr] gap-2">
             <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />Annuler</Button>
-            <Button type="button" className="h-11 gap-1.5 bg-success-solid font-semibold text-on-success hover:bg-success-solid" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
+            <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid font-semibold text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-2">
@@ -1870,7 +1868,7 @@ function ReservationDetailDialog({
             {r.status === "confirmed" ? (
               <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
             ) : r.status === "active" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-success-solid text-on-success hover:bg-success-solid" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
             ) : (
               <Button type="button" className="h-11 gap-1.5" variant="brand" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
             )}
@@ -2122,7 +2120,7 @@ function ReservationFormDialog({
 
           {/* Aperçu pricing */}
           {preview && (
-            <Card className="bg-surface-secondary dark:bg-surface-raised">
+            <Card className="bg-ck-raised dark:bg-ck-raised">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold text-ck-muted">
                   <AppIcon name="wallet" size="sm" /> Aperçu tarification (calculé)
