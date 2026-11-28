@@ -29,6 +29,17 @@
    « À traiter maintenant » et les compteurs suivent la gravité la plus
    haute (critique = rouge, haute = ambre, sinon neutre) ; le recouvrement
    colore uniquement le palier d'ancienneté, jamais les montants.
+
+   REPRISE EN ARRIÈRE-PLAN (audit 2026-11-29)
+   `CockpitLive` déclenche `load()` (reprise silencieuse) et remonte
+   `refreshing` via `CockpitApp`, mais cet écran ne lisait ni `refreshing`
+   ni `onRefresh` : l'état mourrait ici, sans bouton pour déclencher la
+   reprise et sans retour visible pendant le rechargement. Complétude des
+   états d'interaction : bouton icône 44 px (encre discrète, jamais une
+   couleur de plus), `aria-busy` sur la zone de données, filet pulsé
+   2 px en tête de la bande KPI — motif `.ck-skel`, déjà coupé par
+   `prefers-reduced-motion` (tokens.css § 8). Aucune disposition ne bouge :
+   le filet est posé en absolu sur la carte, la donnée reste affichée.
    ============================================================ */
 
 import * as React from "react";
@@ -142,6 +153,27 @@ export function CockpitDashboard({
       </div>
 
       <div className="flex shrink-0 items-center gap-2">
+        {/* Reprise des données : `onRefresh` existait dans la chaîne
+            (CockpitLive → CockpitApp → ici) mais aucun contrôle ne
+            l'appelait. Bouton icône seul (44 px, taille `icon`),
+            variante `outline` : l'accent d'interaction est l'encre,
+            jamais une couleur de plus (tokens, règle 3). Désactivé
+            pendant la reprise — `disabled:` de la base (opacité 45,
+            pointer-events none). Pas d'icône tournante : `animate-spin`
+            est hors des durées tokenisées et ignorerait
+            `prefers-reduced-motion` ; le retour visible passe par le
+            filet pulsé de la bande KPI. */}
+        {onRefresh ? (
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={onRefresh}
+            disabled={refreshing}
+            aria-label={lang === "fr" ? "Actualiser les données" : "تحديث البيانات"}
+          >
+            <AppIcon name="refresh" size="sm" />
+          </Button>
+        ) : null}
         <Button variant="outline" size="sm" onClick={onOpenSearch} className="lg:hidden">
           <AppIcon name="search" size="sm" />
           {lang === "fr" ? "Rechercher" : "بحث"}
@@ -160,7 +192,7 @@ export function CockpitDashboard({
 
   if (loading) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-3" aria-busy="true">
         {header}
         {/* Bande KPI (étape 1) : une seule carte, 5 cellules à filets —
             mêmes paliers de colonnes que la bande chargée, mêmes
@@ -221,7 +253,7 @@ export function CockpitDashboard({
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4" aria-busy={refreshing || undefined}>
       {header}
 
       {/* ─────────── 2. LE POULS ─────────── */}
@@ -251,9 +283,19 @@ export function CockpitDashboard({
               </span>
             </p>
           </div>
-</div>
+        </div>
         {/* Bande KPI unique à filets : 5 cellules — paliers 2/3/5 cols, filets verticaux dès md. */}
-        <div className="ck-card overflow-hidden">
+        <div className="ck-card relative overflow-hidden">
+          {/* Reprise en cours : filet pulsé 2 px en tête de bande.
+              Posé en absolu → aucun décalage de mise en page, la
+              donnée reste affichée pendant le rechargement. La
+              pulsation lit `.ck-skel` (tokens.css § 5), coupée par
+              `prefers-reduced-motion` (§ 8) : il ne reste qu'un filet
+              statique. Décoratif : `aria-busy` sur la zone porte
+              l'information pour les lecteurs d'écran. */}
+          {refreshing ? (
+            <div className="ck-skel absolute inset-x-0 top-0 z-10 h-0.5" aria-hidden="true" />
+          ) : null}
           <div className="grid grid-cols-2 gap-0 md:grid-cols-3 xl:grid-cols-5">
             {snapshot.kpis.map((kpi, index) => (
               <KpiCard key={kpi.id} kpi={kpi} lang={lang} index={index} />
