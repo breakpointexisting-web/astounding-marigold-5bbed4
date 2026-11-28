@@ -43,6 +43,7 @@
    ============================================================ */
 
 import * as React from "react";
+import { CaretRight, Warning } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
@@ -51,12 +52,13 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { AGING_TIER_TEXT, ErrorState, PlateBadge, agingTier, toneText } from "./ck-primitives";
+import { AGING_TIER_TEXT, ErrorState, PlateBadge, agingTier, toneSoft, toneText } from "./ck-primitives";
 import { ActionItem, AgingBar, FleetSplit, KpiBand, PlanningGantt } from "./dashboard-components";
 import { AvailableFleet } from "./available-fleet";
 import { StatusBadge } from "@/components/shared/badges";
 import type {
   ActionItemData,
+  ActionKind,
   DashboardSnapshot,
   Locale,
   MovementRow,
@@ -82,6 +84,18 @@ function statusTone(actions: ActionItemData[]): Tone {
   if (actions.some((a) => a.severity === "high")) return "warning";
   return "success";
 }
+
+/* Onglets du centre d'action (D1) : 6 kinds → 4 onglets. Les kinds
+   partitionnent l'ensemble, donc les compteurs des onglets somment
+   à Tout. « Retards » = la famille « N j de retard » d'AgePill ;
+   « Échéances » = les dossiers de suivi restants. */
+type ActionTab = "all" | "late" | "due" | "maintenance";
+
+const TAB_KINDS: Record<Exclude<ActionTab, "all">, ActionKind[]> = {
+  late: ["late_return", "unpaid"],
+  due: ["document", "infraction", "claim"],
+  maintenance: ["maintenance"],
+};
 
 export function CockpitDashboard({
   snapshot,
@@ -113,6 +127,11 @@ export function CockpitDashboard({
   refreshing?: boolean;
 }) {
   const [movementTab, setMovementTab] = React.useState<"returns" | "departures">("returns");
+  const [actionTab, setActionTab] = React.useState<ActionTab>("all");
+  /* Dépliage du pied de liste (« Voir les M dossiers ») : le seul
+     autre état du bloc, exigé par le pied lui-même — il se replie
+     à chaque changement d'onglet. */
+  const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
   const actions = React.useMemo(() => sortActions(snapshot.actions), [snapshot.actions]);
@@ -127,7 +146,80 @@ export function CockpitDashboard({
 
   const tone = statusTone(actions);
   const status = statusLine({ actions, movements: snapshot.movements }, lang);
-  const criticalCount = actions.filter((a) => a.severity === "critical").length;
+  /* UN SEUL calcul (D3) sur la liste plafonnée retournée : badge
+     critique, onglets, groupes et pied lisent tous cet objet —
+     aucun second filtre de `actions` pour compter. Les compteurs
+     d'onglets somment à Tout (les kinds partitionnent l'ensemble).
+     `statusLine()` n'est pas rebranché dessus : il compte déjà
+     depuis le même tableau `actions` (voir dashboard-cockpit.ts) et
+     son 3e fait (retours en retard, `movements`) n'est pas l'un des
+     compteurs unifiés. */
+  const actionCounts = React.useMemo(() => {
+    const countIn = (kinds?: ActionKind[]) => {
+      const list = kinds ? actions.filter((a) => kinds.includes(a.kind)) : actions;
+      return {
+        total: list.length,
+        /* Groupe « Retards de retour » = late_return seul ; groupe
+           « Échéances et maintenance » = tout le reste du filtre. */
+        lateReturns: list.filter((a) => a.kind === "late_return").length,
+        others: list.filter((a) => a.kind !== "late_return").length,
+      };
+    };
+    return {
+      total: actions.length,
+      critical: actions.filter((a) => a.severity === "critical").length,
+      high: actions.filter((a) => a.severity === "high").length,
+      tabs: {
+        all: countIn(),
+        late: countIn(TAB_KINDS.late),
+        due: countIn(TAB_KINDS.due),
+        maintenance: countIn(TAB_KINDS.maintenance),
+      },
+    };
+  }, [actions]);
+  const criticalCount = actionCounts.critical;
+  /* Onglet actif → liste filtrée (ordre `sortActions` conservé),
+     puis les 5 PREMIÈRES lignes, puis le regroupement de ces 5
+     pour l'affichage (la découpe précède le regroupement). Les
+     compteurs des barres de groupe, eux, portent sur la liste
+     filtrée entière (avant la découpe). */
+  const tabCounts = actionCounts.tabs[actionTab];
+  const filteredActions = React.useMemo(
+    () =>
+      actionTab === "all"
+        ? actions
+        : actions.filter((a) => TAB_KINDS[actionTab].includes(a.kind)),
+    [actions, actionTab],
+  );
+  const displayedActions = React.useMemo(
+    () => (actionsExpanded ? filteredActions : filteredActions.slice(0, 5)),
+    [filteredActions, actionsExpanded],
+  );
+  /* Barres de groupe : une barre n'apparaît que si son groupe a au
+     moins une ligne AFFICHÉE (après la découpe à 5) ; son N est le
+     compte du groupe dans la liste filtrée entière. `start` sert au
+     `last` d'ActionItem (filet de la toute dernière ligne). */
+  const actionGroups = React.useMemo(() => {
+    const lateRows = displayedActions.filter((a) => a.kind === "late_return");
+    const otherRows = displayedActions.filter((a) => a.kind !== "late_return");
+    let offset = 0;
+    return [
+      { key: "late" as const, rows: lateRows, count: tabCounts.lateReturns, barClass: toneSoft("danger") },
+      { key: "other" as const, rows: otherRows, count: tabCounts.others, barClass: toneSoft("warning") },
+    ]
+      .map((group) => {
+        const start = offset;
+        offset += group.rows.length;
+        return { ...group, start };
+      })
+      .filter((group) => group.rows.length > 0);
+  }, [displayedActions, tabCounts]);
+  const actionTabs: { id: ActionTab; label: string; count: number }[] = [
+    { id: "all", label: lang === "fr" ? "Tout" : "الكل", count: actionCounts.tabs.all.total },
+    { id: "late", label: lang === "fr" ? "Retards" : "التأخيرات", count: actionCounts.tabs.late.total },
+    { id: "due", label: lang === "fr" ? "Échéances" : "الاستحقاقات", count: actionCounts.tabs.due.total },
+    { id: "maintenance", label: lang === "fr" ? "Maintenance" : "الصيانة", count: actionCounts.tabs.maintenance.total },
+  ];
   const totalVehicles = snapshot.fleet.reduce((sum, slice) => sum + slice.count, 0);
   const unpaid = snapshot.kpis.find((k) => k.id === "unpaid")?.value ?? 0;
   const unpaidRows = actions.filter((a) => a.kind === "unpaid");
@@ -201,7 +293,7 @@ export function CockpitDashboard({
           <div className="ck-card space-y-3 p-4 lg:col-span-7 2xl:col-span-8">
             <Skeleton className="h-3 w-44" />
             {Array.from({ length: 6 }).map((_, index) => (
-              <div key={index} className="flex items-center gap-3 py-3.5">
+              <div key={index} className={cn("flex items-center gap-3 py-3.5", index === 5 && "md:hidden")}>
                 <Skeleton className="size-7 rounded-ck-sm" />
                 <div className="flex-1 space-y-1.5">
                   <Skeleton className="h-3 w-2/3" />
@@ -420,9 +512,12 @@ export function CockpitDashboard({
                   onClick={() => onNavigate("reservations")}
                   className="flex items-center gap-2 ck-h2 font-semibold text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
                 >
+                  {/* Tuile mobile d'origine (20 px, ton de sévérité) —
+                      masquée dès `md`, où la tuile iOS 28 px prend le
+                      relais (mobile < 768 px identique). */}
                   <span
                     className={cn(
-                      "flex size-5 items-center justify-center rounded-ck-xs",
+                      "flex size-5 items-center justify-center rounded-ck-xs md:hidden",
                       tone === "danger"
                         ? "bg-ck-danger-soft text-ck-danger"
                         : tone === "warning"
@@ -433,6 +528,18 @@ export function CockpitDashboard({
                   >
                     <AppIcon name="attention" size="sm" />
                   </span>
+                  {/* Tuile bureau 28 px, coins 7 px : rouge si un dossier
+                      critique, orange sinon — jamais de texte blanc sur
+                      ces aplats (le glyphe seul y est posé, cf. D5). */}
+                  <span
+                    className={cn(
+                      "hidden size-7 items-center justify-center rounded-[7px] text-white md:flex",
+                      tone === "danger" ? "bg-ios-red" : "bg-ios-orange",
+                    )}
+                    aria-hidden="true"
+                  >
+                    <Warning weight="fill" size={20} aria-hidden="true" />
+                  </span>
                   <span>{lang === "fr" ? "À traiter maintenant" : "للمعالجة الآن"}</span>
                   {criticalCount > 0 ? (
                     <span className="ck-num inline-flex h-4.5 min-w-4.5 items-center justify-center rounded-ck-xs bg-danger-solid px-1 text-ck-sm font-semibold leading-none text-on-danger">
@@ -441,7 +548,10 @@ export function CockpitDashboard({
                   ) : null}
                 </button>
               </h2>
-              <p className="mt-0.5 text-ck-sm font-medium text-ck-muted">
+              {/* Sous-titre mobile d'origine uniquement (`md:hidden`) :
+                  sous `md` le bloc reste identique à avant ; dès `md`
+                  le nombre de dossiers vit dans les onglets et le pied. */}
+              <p className="mt-0.5 text-ck-sm font-medium text-ck-muted md:hidden">
                 {lang === "fr"
                   ? `${actions.length} dossiers · triés par gravité, le plus ancien d’abord`
                   : `${actions.length} ملفًا · مرتبة حسب الخطورة`}
@@ -463,7 +573,136 @@ export function CockpitDashboard({
             </div>
           ) : (
             <>
-              <ul>
+              {/* Onglets de filtre — compteurs issus de `actionCounts`.
+                  Vrais boutons (`aria-selected`), atteignables au Tab,
+                  flèches ←/→ comme les onglets « Activité récente ». */}
+              <div
+                role="tablist"
+                aria-label={lang === "fr" ? "Filtrer les dossiers à traiter" : "تصفية الملفات للمعالجة"}
+                onKeyDown={(event) => {
+                  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                  event.preventDefault();
+                  const order: ActionTab[] = ["all", "late", "due", "maintenance"];
+                  const at = order.indexOf(actionTab);
+                  const delta = event.key === "ArrowRight" ? 1 : -1;
+                  const next = order[(at + delta + order.length) % order.length];
+                  setActionTab(next);
+                  setActionsExpanded(false);
+                  document.getElementById(`ck-action-tab-${next}`)?.focus();
+                }}
+                className="hidden flex-wrap items-center gap-1.5 border-b border-ck-line px-4 py-2 md:flex"
+              >
+                {actionTabs.map((tab) => {
+                  const active = tab.id === actionTab;
+                  return (
+                    <button
+                      key={tab.id}
+                      id={`ck-action-tab-${tab.id}`}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      aria-controls="ck-panel-actions"
+                      onClick={() => {
+                        setActionTab(tab.id);
+                        setActionsExpanded(false);
+                      }}
+                      className={cn(
+                        "inline-flex h-8 items-center gap-1.5 rounded-ck-md px-2.5 text-ck-sm font-semibold transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
+                        active ? "bg-ck-ink text-ck-on-ink" : "text-ck-text hover:bg-ck-hover",
+                      )}
+                    >
+                      {tab.label}
+                      <span
+                        className={cn(
+                          "ck-num rounded-ck-xs px-1 text-ck-meta leading-4",
+                          tab.id === "late"
+                            ? toneSoft("danger")
+                            : active
+                              ? "bg-ck-inverse/15 text-ck-on-ink"
+                              : "bg-ck-sunken text-ck-text",
+                        )}
+                      >
+                        {tab.count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div id="ck-panel-actions" role="tabpanel" aria-labelledby={`ck-action-tab-${actionTab}`} className="hidden md:block">
+                {filteredActions.length === 0 ? (
+                  <div className="p-4">
+                    <EmptyState
+                      icon="success"
+                      title={lang === "fr" ? "Tout est traité" : "تمت معالجة كل شيء"}
+                      hint={
+                        lang === "fr"
+                          ? "Aucun retard, aucun impayé critique, aucune échéance dans les 7 jours. Le comptoir peut respirer."
+                          : "لا تأخير، لا غير مؤدى حرج، لا استحقاق في الأيام السبعة القادمة."
+                      }
+                    />
+                  </div>
+                ) : (
+                  <>
+                    {actionGroups.map((group) => (
+                      <div key={group.key}>
+                        <div
+                          className={cn(
+                            "flex items-center gap-2 px-4 py-1.5 text-ck-sm font-semibold",
+                            group.barClass,
+                          )}
+                        >
+                          {group.key === "late"
+                            ? lang === "fr"
+                              ? `Retards de retour · ${group.count}`
+                              : `تأخيرات الإرجاع · ${group.count}`
+                            : lang === "fr"
+                              ? `Échéances et maintenance · ${group.count}`
+                              : `الاستحقاقات والصيانة · ${group.count}`}
+                        </div>
+                        <ul>
+                          {group.rows.map((item, index) => (
+                            <ActionItem
+                              key={item.id}
+                              item={item}
+                              lang={lang}
+                              onAction={onAction}
+                              onOpen={() => onNavigate(item.target)}
+                              last={group.start + index === displayedActions.length - 1}
+                            />
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/40 px-4 py-1">
+                      <span className="text-ck-sm text-ck-muted">
+                        {lang === "fr"
+                          ? `${displayedActions.length} dossiers affichés sur ${tabCounts.total}`
+                          : `${displayedActions.length} ملفًا معروضًا من أصل ${tabCounts.total}`}
+                      </span>
+                      {/* Dépliage en place (pas de navigation) : une fois
+                          déplié, le lien disparaît et le pied lit M sur M. */}
+                      {!actionsExpanded && tabCounts.total > displayedActions.length ? (
+                        <button
+                          type="button"
+                          onClick={() => setActionsExpanded(true)}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-ck-xs px-1 py-1 text-ck-sm font-semibold text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+                        >
+                          {lang === "fr"
+                            ? `Voir les ${tabCounts.total} dossiers`
+                            : `عرض ${tabCounts.total} ملفًا`}
+                          <CaretRight weight="bold" size={14} aria-hidden="true" />
+                        </button>
+                      ) : null}
+                    </div>
+                  </>
+                )}
+              </div>
+              {/* Mobile (< md) : structure d'origine — 6 lignes max,
+                  ancien pied (« N de plus »). Le bloc y est identique
+                  à avant la refonte (seuls les libellés de pastille
+                  suivent le formateur unique, §5 global). */}
+              <ul className="md:hidden">
                 {actions.slice(0, 6).map((item, index) => (
                   <ActionItem
                     key={item.id}
@@ -475,7 +714,7 @@ export function CockpitDashboard({
                   />
                 ))}
               </ul>
-              <div className="mt-auto flex items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/40 px-4 py-1">
+              <div className="mt-auto flex items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/40 px-4 py-1 md:hidden">
                 <span className="text-ck-sm text-ck-muted">
                   {actions.length > 6
                     ? lang === "fr"

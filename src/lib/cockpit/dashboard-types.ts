@@ -40,6 +40,8 @@ export interface ActionItemData {
   amount?: number;
   /** Ancienneté en jours (positif = il y a N jours). */
   ageDays?: number;
+  /** Échéance en jours, documents uniquement (0 = aujourd'hui). */
+  inDays?: number;
   /** Libellé de l'action proposée, traduit. */
   actionLabel: Record<Locale, string>;
   action: QuickActionKind;

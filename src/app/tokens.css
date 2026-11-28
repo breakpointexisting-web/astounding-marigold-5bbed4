@@ -229,6 +229,14 @@
   --ck-orange-300-dark: #FDBA74;
   --ck-orange-soft-dark: #2F1C15;
 
+  /* iOS — tuiles d'icônes du bloc « À traiter maintenant » uniquement
+     (mission 2026-11-28). Blanc sur #FF3B30 = 3,55:1, blanc sur
+     #FF9500 = 2,20:1 : remplissage décoratif d'icône seulement, jamais
+     de texte blanc dessus. Noms nus --ios-* ordonnés par la mission
+     (hors convention ck-* du fichier). */
+  --ios-red: #FF3B30;
+  --ios-orange: #FF9500;
+
   /* Administratif / teal — filet uniquement, jamais de texte sur le
      filet : `teal-line` est un color-mix (25 % du texte sur le lavis). */
   --ck-teal-50:  #E4F5F3;
@@ -720,6 +728,8 @@
   --color-ck-orange-soft: var(--ck-orange-soft);
   --color-ck-orange-line: var(--ck-orange-line);
   --color-ck-orange-solid: var(--ck-orange-solid);
+  --color-ios-red: var(--ios-red);
+  --color-ios-orange: var(--ios-orange);
   --color-ck-on-orange: var(--ck-on-orange);
 
   --color-ck-teal: var(--ck-teal);
