@@ -276,10 +276,10 @@ export function NotificationsMenu({
             // pastille bleue à texte blanc, cerclée du fond de la barre.
             <span
               className={cn(
-                "absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-bold tabular-nums",
+                "absolute -end-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 font-bold tabular-nums",
                 onBrand
-                  ? "bg-ck-brand text-[11px] text-white ring-2 ring-ck-bg max-lg:dark:ring-ck-bg dark:lg:ring-surface-sheet"
-                  : "bg-brand text-[10px] text-white dark:bg-ck-brand",
+                  ? "bg-ck-brand text-ck-meta text-white ring-2 ring-ck-bg max-lg:dark:ring-ck-bg dark:lg:ring-surface-sheet"
+                  : "bg-brand text-ck-micro text-white dark:bg-ck-brand",
               )}
             >
               {unreadCount > BADGE_MAX ? `${BADGE_MAX}+` : unreadCount}
@@ -290,7 +290,7 @@ export function NotificationsMenu({
             items.length > 0 && (
               <span
                 className={cn(
-                  "absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full",
+                  "absolute end-1.5 top-1.5 h-1.5 w-1.5 rounded-full",
                   onBrand ? "bg-ck-brand" : "bg-ink-subtle",
                 )}
               />
@@ -322,6 +322,7 @@ export function NotificationsMenu({
             <Button
               variant="ghost"
               size="icon"
+              aria-label="Actualiser les notifications"
               className="h-7 w-7 text-muted-foreground"
               onClick={() => {
                 setLoading(true);
@@ -339,7 +340,7 @@ export function NotificationsMenu({
               <Button
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1 px-2 text-[11px] font-medium text-muted-foreground"
+                className="h-7 gap-1 px-2 text-ck-meta font-medium text-muted-foreground"
                 onClick={markAllRead}
                 title="Tout marquer comme lu"
               >
@@ -379,11 +380,11 @@ export function NotificationsMenu({
           className="max-h-[min(30rem,70vh)] overflow-y-auto scrollbar-thin"
         >
           {loading && items.length === 0 ? (
-            <div className="space-y-2 p-3">
+            <div className="space-y-2 p-3" role="status" aria-busy="true" aria-label="Chargement des notifications">
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-16 animate-pulse rounded-lg bg-surface-card-hover"
+                  className="ck-skel h-16 rounded-lg"
                 />
               ))}
             </div>
@@ -415,7 +416,7 @@ export function NotificationsMenu({
               : "—"}
           </span>
           <LinkAction
-            className="text-[11px]"
+            className="text-ck-meta"
             onClick={() => {
               setOpen(false);
               onNavigate?.("reservations");

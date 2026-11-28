@@ -227,6 +227,7 @@ export function TasrihLetterMapTab() {
                 <Button
                   variant="ghost"
                   size="icon"
+                  aria-label={ar ? `حذف ${row.latinLetter || ""}`.trim() : `Supprimer la correspondance ${row.latinLetter || ""}`.trim()}
                   className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => removeRow(row.key)}
                   title={ar ? "حذف" : "Supprimer"}
@@ -250,7 +251,7 @@ export function TasrihLetterMapTab() {
 
           {/* Alphabet arabe de référence (liste de choix du formulaire) */}
           <div className={cn("rounded-md bg-surface-card p-2.5")}>
-            <p className="text-[11px] font-medium text-muted-foreground">
+            <p className="text-ck-meta font-medium text-muted-foreground">
               {ar ? "الأبجدية العربية المتاحة في الاستمارة" : "Alphabet arabe disponible dans le formulaire"}
             </p>
             <p className="mt-1 text-sm leading-relaxed text-ink" dir="rtl">

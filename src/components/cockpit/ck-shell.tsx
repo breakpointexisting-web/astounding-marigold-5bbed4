@@ -366,7 +366,7 @@ export function Topbar({
 
       <div className="hidden min-w-0 items-center gap-1.5 text-ck-meta lg:flex">
         <span className="truncate text-ck-subtle">AHMED RED CARS</span>
-        <AppIcon name="chevron-right" size="sm" className="shrink-0 text-ck-disabled rtl:rotate-180" />
+        <AppIcon name="chevron-right" size="sm" className="shrink-0 text-ck-disabled" />
         <span className="truncate font-medium text-ck-ink">{section}</span>
       </div>
       <p className="min-w-0 flex-1 truncate text-ck-body font-medium text-ck-ink lg:hidden">{section}</p>

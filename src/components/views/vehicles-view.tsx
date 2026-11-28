@@ -544,7 +544,7 @@ function VehicleDetailDialog({
                   <AppIcon name="receipt" tone="neutral" size="sm" />
                   <span className="h-meta">Achat</span>
                 </div>
-                <div className="text-right">
+                <div className="text-end">
                   <p className="h-amount-sm">{formatMAD(vehicle.purchasePrice)}</p>
                   <p className="h-ref mt-0.5">{formatDate(vehicle.purchaseDate)}</p>
                 </div>
@@ -621,7 +621,7 @@ function VehicleDetailDialog({
                           </p>
                         )}
                       </div>
-                      <div className="shrink-0 text-right">
+                      <div className="shrink-0 text-end">
                         <p className="h-amount-sm">{formatMAD(r.totalTTC)}</p>
                         <p className="h-ref">TTC</p>
                       </div>
@@ -1457,7 +1457,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
                   </p>
                   {e.description && <p className="mt-0.5 text-ck-micro text-muted-foreground">{e.description}</p>}
                 </div>
-                <div className="shrink-0 text-right">
+                <div className="shrink-0 text-end">
                   <p className="text-sm font-semibold text-ink">{formatMAD(e.amountTTC)}</p>
                   <p className="text-ck-micro text-muted-foreground">HT {formatMAD(e.amountHT)} + TVA {formatMAD(e.tvaAmount)}</p>
                 </div>

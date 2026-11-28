@@ -201,7 +201,7 @@ export function CommandPalette({
                   >
                     <AppIcon name={action.icon} size="sm" className="text-ck-subtle" />
                     <span className="flex-1 truncate">{action.label}</span>
-                    <AppIcon name="chevron-right" size="sm" className="text-ck-disabled rtl:rotate-180" />
+                    <AppIcon name="chevron-right" size="sm" className="text-ck-disabled" />
                   </button>
                 </li>
               ))

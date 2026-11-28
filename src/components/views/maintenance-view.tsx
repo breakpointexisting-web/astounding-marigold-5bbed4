@@ -161,8 +161,8 @@ function DesktopRow({
 
   return (
     <motion.tr
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
       onClick={onClick}
       role="button"
@@ -175,7 +175,7 @@ function DesktopRow({
         }
       }}
       className={cn(
-        "group cursor-pointer border-b border-line transition-colors hover:bg-surface-card-hover active:bg-surface-hover",
+        "group cursor-pointer border-b border-line transition-colors hover:bg-surface-card-hover active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/45",
         isOverdue && "border-s-2 border-s-danger bg-danger-soft/30"
       )}
     >
@@ -270,11 +270,11 @@ function MobileCard({
 
   return (
       <motion.div
-        initial={{ opacity: 0, y: 4 }}
-        animate={{ opacity: 1, y: 0 }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
         transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
         className={cn(
-          "relative rounded-card border border-s-[3px] border-border border-s-transparent bg-surface-card dark:bg-surface-card shadow-none transition-colors active:bg-surface-hover",
+          "relative rounded-card border border-s-[3px] border-border border-s-transparent bg-surface-card dark:bg-surface-card shadow-none transition-colors active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
           isOverdue
             ? "border-s-danger-strong"
             : days !== null && days >= 0 && days <= 7

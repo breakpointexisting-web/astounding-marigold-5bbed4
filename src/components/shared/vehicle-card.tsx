@@ -49,10 +49,22 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
   return (
     <div
       onClick={onClick}
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={
+        onClick
+          ? (e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onClick();
+              }
+            }
+          : undefined
+      }
       className={cn(
         // Carte véhicule — surface blanche, filet pierre à 60 %, rayon xl et
-        // ombre de contact très basse (recette unique du design system).
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none transition-[background-color,border-color,color,transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover active:scale-[0.99] dark:border-surface-card-hover dark:bg-surface-card",
+        // survol par contraste de bordure (recette unique du design system).
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none transition-[background-color,border-color,color] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 dark:border-surface-card-hover dark:bg-surface-card",
         "flex flex-col"
       )}
     >
@@ -62,18 +74,18 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         <VehicleImage
           vehicle={vehicle}
           alt={`${vehicle.brand} ${vehicle.model}`}
-          className="h-full w-full object-cover transition-transform group-hover:scale-105"
+          className="h-full w-full object-cover"
         />
         {/* Statut — niveau 5 : pastille sémantique */}
-        <div className="absolute left-3 top-3">
+        <div className="absolute start-3 top-3">
           <span className={cn("status-chip h-badge", status.color)}>
             <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
             {status.label}
           </span>
         </div>
         {/* Catégorie — contexte discret sur l'image */}
-        <div className="absolute right-3 top-3">
-          <span className="rounded-sm bg-[rgba(17,19,22,0.72)] px-1.5 py-0.5 text-[10px] font-semibold text-white">
+        <div className="absolute end-3 top-3">
+          <span className="rounded-sm bg-[rgba(17,19,22,0.72)] px-1.5 py-0.5 text-ck-micro font-semibold text-white">
             {vehicle.category.name}
           </span>
         </div>

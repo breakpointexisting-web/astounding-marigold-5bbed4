@@ -131,7 +131,7 @@ function CopyField({
     >
       <div className="min-w-0 flex-1">
         {/* Libellé en minuscules — plus lisible que des capitales espacées. */}
-        <p className="text-[11px] normal-case tracking-normal text-muted-foreground">{field.label}</p>
+        <p className="text-ck-meta normal-case tracking-normal text-muted-foreground">{field.label}</p>
         <p
           className={cn(
             "truncate text-sm font-medium text-ink",
@@ -141,7 +141,7 @@ function CopyField({
           {field.value || "—"}
         </p>
         {invalid && (
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] text-destructive">
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-ck-meta text-destructive">
             <AppIcon name="alert" size="sm" className="shrink-0" />
             <span>{field.error}</span>
             {field.fixHref && (

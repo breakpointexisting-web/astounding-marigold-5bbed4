@@ -448,11 +448,11 @@ export function AppHeaderStat({
       <p className="h-eyebrow">{label}</p>
       <p className="mt-1 text-[26px] font-semibold leading-8 tracking-[-0.02em] tabular-nums text-text-title dark:text-ck-ink">{amount}</p>
       {delta !== undefined || caption ? (
-        <p className="mt-1.5 flex items-center gap-2 text-[12px] leading-4 text-text-meta">
+        <p className="mt-1.5 flex items-center gap-2 text-ck-meta leading-4 text-text-meta">
           {delta !== undefined ? (
             <span
               className={cn(
-                "inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
+                "inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-ck-meta font-semibold tabular-nums",
                 up
                   ? "bg-success-soft text-success dark:bg-ck-success-soft dark:text-ck-success"
                   : "bg-danger-soft text-danger dark:bg-ck-danger-soft dark:text-ck-danger",
@@ -521,7 +521,7 @@ export function PageHeaderBanner({
             {title}
           </h1>
           {subtitle ? (
-            <div className="mt-1.5 max-w-2xl text-[13px] text-text-subtitle dark:text-ck-muted">
+            <div className="mt-1.5 max-w-2xl text-ck-sm text-text-subtitle dark:text-ck-muted">
               {subtitle}
             </div>
           ) : null}

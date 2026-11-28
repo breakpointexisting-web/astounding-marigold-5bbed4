@@ -174,7 +174,7 @@ function StatusCountChip({
     >
       <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70", !active && TONE_DOT_TEXT[tone])} />
       <span className="whitespace-nowrap">{label}</span>
-      <span className="rounded-full bg-current/15 px-1.5 text-[11px] font-semibold tabular-nums">
+      <span className="rounded-full bg-current/15 px-1.5 text-ck-meta font-semibold tabular-nums">
         {count}
       </span>
     </button>
@@ -347,8 +347,8 @@ function AttentionCard({
   const danger = tone === "danger";
   return (
     <motion.div
-      initial={{ opacity: 0, y: 4 }}
-      animate={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
       transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
       className={cn(
         "flex flex-col gap-2 rounded-lg p-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4",
@@ -411,7 +411,7 @@ function AttentionGroup({
           {title}
           <span
             className={cn(
-              "rounded-full px-1.5 text-[11px] font-semibold tabular-nums",
+              "rounded-full px-1.5 text-ck-meta font-semibold tabular-nums",
               danger ? "bg-destructive/15" : "bg-warning-bg dark:bg-warning/15"
             )}
           >

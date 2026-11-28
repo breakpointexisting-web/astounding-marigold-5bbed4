@@ -140,7 +140,7 @@ export function AppShellSidebar({
                         aria-label={item.label}
                         title={collapsed ? item.label : undefined}
                         className={cn(
-                          "group relative flex w-full items-center gap-2.5 rounded-control text-[13px] font-medium transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
+                          "group relative flex w-full items-center gap-2.5 rounded-control text-ck-sm font-medium transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
                           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-1 focus-visible:ring-offset-surface-card",
                           collapsed ? "h-9 justify-center px-0" : "h-9 px-2.5",
                           isActive
@@ -165,7 +165,7 @@ export function AppShellSidebar({
                         {!collapsed && item.badge ? (
                           <span
                             className={cn(
-                              "shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums leading-none",
+                              "shrink-0 rounded-full px-1.5 py-0.5 text-ck-micro font-semibold tabular-nums leading-none",
                               item.alert
                                 ? "bg-danger-soft text-danger"
                                 : "bg-surface-subtle text-text-subtitle",
@@ -212,14 +212,14 @@ export function AppShellSidebar({
             onClick={onToggleCollapsed}
             aria-label={collapsed ? "Déplier la navigation" : "Replier la navigation"}
             className={cn(
-              "hidden h-8 w-full items-center gap-2 rounded-control text-[12px] font-medium text-text-muted hover:bg-surface-hover hover:text-text-title lg:flex",
+              "hidden h-8 w-full items-center gap-2 rounded-control text-ck-meta font-medium text-text-muted hover:bg-surface-hover hover:text-text-title lg:flex",
               collapsed ? "justify-center" : "px-2",
             )}
           >
             <AppIcon
               name={collapsed ? "chevron-right" : "chevron-left"}
               size="sm"
-              className={cn("shrink-0", dir === "rtl" && "rotate-180")}
+              className="shrink-0"
             />
             {!collapsed && <span>Replier</span>}
           </button>
@@ -247,7 +247,7 @@ export function AppShellTopbar({
   const { t } = useI18n();
   return (
     <header className="sticky top-0 z-30 hidden h-16 shrink-0 items-center gap-4 border-b border-border bg-surface-card px-6 lg:flex">
-      <div className="flex min-w-0 items-center gap-1.5 text-[13px]">
+      <div className="flex min-w-0 items-center gap-1.5 text-ck-sm">
         <span className="truncate font-medium text-text-muted">{workspace}</span>
         <AppIcon name="chevron-right" size="sm" className="shrink-0 text-text-disabled" />
         <span className="truncate font-semibold text-text-title">{section}</span>

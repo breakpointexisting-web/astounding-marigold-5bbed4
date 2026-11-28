@@ -151,7 +151,7 @@ export function SignaturePad({ onChange, initialSignature }: SignaturePadProps) 
         )}
       </div>
       <div className="mt-2 flex items-center justify-between">
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-ck-meta text-muted-foreground">
           {hasSigned ? "✓ Signature enregistrée" : "Aucune signature"}
         </p>
         <Button type="button" variant="ghost" size="sm" className="gap-1.5 text-xs" onClick={clear}>

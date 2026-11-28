@@ -433,9 +433,9 @@ function InfractionCard({
   const remaining = i.amount - i.amountPaid;
 
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
       <Card
-        className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle dark:hover:bg-surface-card-hover"
+        className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 dark:hover:bg-surface-card-hover"
         onClick={onClick}
         role="button"
         tabIndex={0}

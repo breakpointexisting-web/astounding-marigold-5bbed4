@@ -539,7 +539,7 @@ function ProfileDialog({
             <UserAvatar user={previewUser} src={pendingPhoto} size={72} />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-medium">Photo de profil</p>
-              <p className="text-[11px] leading-relaxed text-muted-foreground">
+              <p className="text-ck-meta leading-relaxed text-muted-foreground">
                 JPG, PNG ou WebP — recadrée automatiquement en carré.
               </p>
               <div className="mt-2 flex flex-wrap gap-2">

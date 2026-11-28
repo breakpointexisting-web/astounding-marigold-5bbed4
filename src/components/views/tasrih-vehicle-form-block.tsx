@@ -237,7 +237,7 @@ export function TasrihVehicleFormBlock({
         />
       </div>
 
-      <p className="flex items-start gap-1.5 text-[11px] text-muted-foreground">
+      <p className="flex items-start gap-1.5 text-ck-meta text-muted-foreground">
         <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_VEHICLE_UNSYNCED_NOTICE_AR : TASRIH_VEHICLE_UNSYNCED_NOTICE}.
@@ -249,7 +249,7 @@ export function TasrihVehicleFormBlock({
       </p>
 
       {/* Avertissement : formats de plaque actuels = données de test */}
-      <p className="flex items-start gap-1.5 rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-[11px] text-warning">
+      <p className="flex items-start gap-1.5 rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-ck-meta text-warning">
         <AppIcon name="warning" size="sm" className="mt-0.5 shrink-0" />
         <span>
           {ar ? TASRIH_PLATE_TEST_DATA_NOTICE_AR : TASRIH_PLATE_TEST_DATA_NOTICE}
@@ -311,7 +311,7 @@ export function TasrihVehicleFormBlock({
       {parsedPlate && (
         <div className="space-y-1.5 rounded-md bg-surface-card p-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="inline-flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground">
+            <p className="inline-flex flex-wrap items-center gap-1 text-ck-meta text-muted-foreground">
               {ar
                 ? (<>اللوحة الحالية « {currentPlate} » <AppIcon name="arrow-right" size="sm" /> رقم {parsedPlate.number}، العمالة {parsedPlate.wilaya}</>)
                 : (<>Plaque actuelle « {currentPlate} » <AppIcon name="arrow-right" size="sm" /> numéro {parsedPlate.number}, préfecture {parsedPlate.wilaya}</>)}
@@ -321,7 +321,7 @@ export function TasrihVehicleFormBlock({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="gap-1 px-2 text-[11px]"
+                className="gap-1 px-2 text-ck-meta"
                 onClick={() =>
                   onChange({
                     plateNumber: parsedPlate.number,
@@ -337,7 +337,7 @@ export function TasrihVehicleFormBlock({
           {/* Lettre latine détectée : suggestion NON BLOQUANTE ou signal. */}
           <p
             className={cn(
-              "flex items-start gap-1.5 text-[11px]",
+              "flex items-start gap-1.5 text-ck-meta",
               value.plateLetterAr ? "text-muted-foreground" : letterSuggestion ? "text-info" : "text-warning"
             )}
           >
@@ -359,7 +359,7 @@ export function TasrihVehicleFormBlock({
 
       {/* Aperçu plaque portail */}
       {preview && (
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-ck-meta text-muted-foreground">
           {ar ? "تنسيق البوابة" : "Format portail"} :{" "}
           <PlateBadge plate={preview} compact />
         </p>
@@ -367,7 +367,7 @@ export function TasrihVehicleFormBlock({
 
       {/* Champs manquants / invalides */}
       {!completeness.complete && (
-        <p className="rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-[11px] text-warning">
+        <p className="rounded-md bg-warning-bg dark:bg-warning/15 p-2 text-ck-meta text-warning">
           {ar ? "حقول ناقصة أو غير صالحة" : "Champs manquants ou invalides"} :{" "}
           {completeness.missing.map((f) => fieldLabels[f]).join(" · ")}
           {completeness.invalid.map((f) => fieldLabels[f]).length > 0 && (
@@ -402,7 +402,7 @@ export function TasrihVehicleFormBlock({
               ))}
             </SelectContent>
           </Select>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-ck-meta text-muted-foreground">
             {ar
               ? "« شراء » إذا كانت الوكالة مالكة، « كراء » خلاف ذلك."
               : "« Achat » si l'agence est propriétaire, « location » sinon."}
@@ -418,7 +418,7 @@ export function TasrihVehicleFormBlock({
             value={value.tasrihPurchaseDate}
             onChange={(e) => onChange({ tasrihPurchaseDate: e.target.value })}
           />
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-ck-meta text-muted-foreground">
             {ar
               ? "تاريخ أول دخول للخدمة بالمغرب إذا كانت جديدة، أو تاريخ التحويل إذا اشتُريت بعد تحويل."
               : "Première mise en circulation au Maroc (neuf) ou date de mutation (achat après mutation)."}
@@ -443,7 +443,7 @@ export function TasrihVehicleFormBlock({
               type="button"
               variant="outline"
               size="sm"
-              className="shrink-0 gap-1 text-[11px]"
+              className="shrink-0 gap-1 text-ck-meta"
               disabled={!value.firstRegistrationDate}
               title={
                 ar
@@ -472,7 +472,7 @@ export function TasrihVehicleFormBlock({
               type="button"
               variant="outline"
               size="sm"
-              className="shrink-0 gap-1 text-[11px]"
+              className="shrink-0 gap-1 text-ck-meta"
               disabled={!value.mutationDate}
               title={
                 ar
@@ -515,7 +515,7 @@ export function TasrihVehicleFormBlock({
             {value.contractStart &&
               value.contractEnd &&
               new Date(value.contractEnd) <= new Date(value.contractStart) && (
-                <p className="text-[11px] text-destructive">
+                <p className="text-ck-meta text-destructive">
                   {ar
                     ? "نهاية العقد يجب أن تكون بعد بدايته."
                     : "La fin de contrat doit suivre le début."}
