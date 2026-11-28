@@ -274,18 +274,19 @@ const ICON_SAMPLE: AppIconName[] = [
 
 export default function DesignSystemPage() {
   const { theme, setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-  const [dir, setDir] = React.useState<"ltr" | "rtl">("ltr");
+  const mounted = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const [dir, setDir] = React.useState<"ltr" | "rtl">(() =>
+    typeof document !== "undefined" && document.documentElement.dir === "rtl" ? "rtl" : "ltr",
+  );
   const [paletteOpen, setPaletteOpen] = React.useState(false);
   const [selectedRow, setSelectedRow] = React.useState<string | null>("res-demo-2");
   const [activeNav, setActiveNav] = React.useState("reservations");
   const [agreed, setAgreed] = React.useState(false);
   const [notify, setNotify] = React.useState(true);
-
-  React.useEffect(() => {
-    setMounted(true);
-    setDir(document.documentElement.dir === "rtl" ? "rtl" : "ltr");
-  }, []);
 
   const toggleDir = () => {
     const next = dir === "ltr" ? "rtl" : "ltr";
@@ -304,7 +305,7 @@ export default function DesignSystemPage() {
        sont donc héritées de `:root` / `.dark` et suivent la bascule. */
     <div className="min-h-dvh bg-ck-bg text-ck-text">
       <Toaster />
-      <header className="sticky top-0 z-40 border-b border-line bg-surface-card/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-surface-card">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-2 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="ck-micro">AHMED RED CARS · Le registre</p>

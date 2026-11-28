@@ -1179,7 +1179,7 @@ function VehicleDetailSheet({
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
       <SheetContent side="right" className="w-full gap-0 overflow-hidden border-l border-ck-line/60 bg-ck-surface p-0 sm:max-w-xl">
-        <SheetHeader className="border-b border-ck-line px-5 py-4 pe-14 text-start">
+        <SheetHeader className="border-b border-ck-line px-5 py-4 pe-12 text-start">
           <p className="text-ck-micro font-bold text-ck-muted">Fiche du véhicule</p>
           <div className="flex flex-wrap items-center gap-2"><SheetTitle className="text-xl font-bold tracking-tight text-ck-ink">{vehicle.brand} {vehicle.model}</SheetTitle><FleetStatusBadge status={vehicle.status} /></div>
           <SheetDescription className="flex flex-wrap items-center gap-2 text-xs text-ck-muted">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 
 /* Erreur du layout racine lui-même : cette page REMPLACE le layout, elle
    ne peut donc pas utiliser <Providers> ni le contexte i18n. Elle rend
@@ -34,14 +34,17 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
-  const [lang, setLang] = useState<"fr" | "ar">("fr");
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("app-lang") === "ar") setLang("ar");
-    } catch {
-      /* stockage indisponible : on reste en français. */
-    }
-  }, []);
+  const lang = useSyncExternalStore<"fr" | "ar">(
+    () => () => {},
+    () => {
+      try {
+        return localStorage.getItem("app-lang") === "ar" ? "ar" : "fr";
+      } catch {
+        return "fr";
+      }
+    },
+    () => "fr",
+  );
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";

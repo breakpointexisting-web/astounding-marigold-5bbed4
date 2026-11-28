@@ -336,6 +336,7 @@ export function Topbar({
   searchHint,
   onOpenMobileNav,
   lang = "fr",
+  className,
   children,
   right,
 }: {
@@ -345,11 +346,12 @@ export function Topbar({
   searchHint: string;
   onOpenMobileNav: () => void;
   lang?: "fr" | "ar";
+  className?: string;
   children?: React.ReactNode;
   right?: React.ReactNode;
 }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center gap-2 border-b border-ck-line bg-ck-surface px-3 sm:h-16 sm:gap-4 sm:px-5 lg:px-6">
+    <header className={cn("sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-2 border-b border-ck-line bg-ck-surface px-3 sm:min-h-16 sm:gap-4 sm:px-5 lg:px-6", className)}>
       <button
         type="button"
         onClick={onOpenMobileNav}

@@ -2678,6 +2678,10 @@ html[lang="ar"] body * {
     --m-body: 1rem;             --m-body-lh: 1.5rem;       /* 16 / 24 */
     --m-secondary: 0.875rem;    --m-secondary-lh: 1.25rem; /* 14 / 20 */
     --m-small: 0.75rem;         --m-small-lh: 1rem;        /* 12 / 16 */
+    --fs-meta: var(--m-secondary);
+  }
+  .dark {
+    --fs-meta: var(--m-secondary);
   }
   /* L'échelle § 7 est désormais le canon mobile comme bureau : les
      overrides --fs-* historiques sont supprimés (ils ne faisaient que
@@ -2799,6 +2803,9 @@ html[lang="ar"] body * {
   }
 
   /* → 4px */
+  .gap-px {
+    gap: 4px;
+  }
   .gap-0\.5 {
     gap: 4px;
   }
@@ -2806,6 +2813,9 @@ html[lang="ar"] body * {
     row-gap: 4px;
   }
   .lg\:py-px {
+    padding-block: 4px;
+  }
+  .py-px {
     padding-block: 4px;
   }
   .mt-0\.5 {
@@ -2896,6 +2906,9 @@ html[lang="ar"] body * {
   .mb-2\.5 {
     margin-block-end: 12px;
   }
+  .mt-2\.5 {
+    margin-block-start: 12px;
+  }
   .p-2\.5 {
     padding: 12px;
   }
@@ -2928,6 +2941,9 @@ html[lang="ar"] body * {
   }
 
   /* → 16px */
+  .max-sm\:p-3\.5 {
+    padding: 16px;
+  }
   .mx-3\.5 {
     margin-inline: 16px;
   }
@@ -2960,6 +2976,9 @@ html[lang="ar"] body * {
   .pb-5 {
     padding-block-end: 24px;
   }
+  .pe-5 {
+    padding-inline-end: 24px;
+  }
   .px-5 {
     padding-inline: 24px;
   }
@@ -2974,6 +2993,9 @@ html[lang="ar"] body * {
   }
 
   /* → 32px */
+  .gap-7 {
+    gap: 32px;
+  }
   .md\:p-10 {
     padding: 32px;
   }
@@ -3066,6 +3088,13 @@ html[lang="ar"] body * {
      pas — seul le TEXTE est concerné). */
   .text-n400 { color: var(--text-faint); }
 
+  /* Sous-titre de marque sur mobile : relevé au plancher petit 12 px
+     (WCAG 2.2 AA mobile — aucun texte sous 12 px). */
+  .login-brand-subtitle {
+    font-size: var(--m-small);
+    line-height: var(--m-small-lh);
+  }
+
   /* ------------------------------------------------------------
      5. POLICE ARABE — « Plex Cockpit Arabic »
      ------------------------------------------------------------
@@ -3075,14 +3104,14 @@ html[lang="ar"] body * {
        · en direction RTL elle passe en tête — les écrans arabes ne
          dépendent plus du repli glyphique du navigateur ;
        · les deux vues à police dédiée (Flotte, Réservations) utilisent
-         la famille unique ;
+         la famille unique avec repli arabe explicite ;
        · la pile système générique la mentionne en dernier recours. */
   [dir="rtl"] {
     font-family: var(--font-arabic), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
   .fleet-ui,
   .reservations-ui {
-    font-family: var(--font-sans);
+    font-family: "Plex Cockpit", var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
   }
   /* Le texte arabe n'est jamais étiré par l'interlettrage latin. */
   :lang(ar) .h-eyebrow,
@@ -3129,8 +3158,8 @@ html[lang="ar"] body * {
 .login-input-shell:has(.login-password-toggle) input { padding-inline-end: 3rem; }
 /* Rangee "Se souvenir de moi" 24 -> 44 px (C-P2-5). */
 .login-remember { min-height: 2.75rem; }
-/* Sous-titre de marque 9 -> 11 px, plancher micro (C-P1-2). */
-.login-brand-subtitle { font-size: 0.6875rem; letter-spacing: 0.06em; }
+/* Sous-titre de marque 9 -> 12 px, plancher micro AA (C-P1-2). */
+.login-brand-subtitle { font-size: 0.75rem; letter-spacing: 0.06em; }
 /* Ancrage mobile (C-P2-3) : le sous-titre reste visible dans la
    topbar, la page n'est plus nue sous 1024 px. */
 .login-brand-lockup--compact .login-brand-subtitle { display: block; }
