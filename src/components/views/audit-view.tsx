@@ -16,6 +16,7 @@ import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { EmptyState } from "@/components/shared/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { IconTone } from "@/lib/icon-tokens";
 const ACTION_ICONS: Record<string, AppIconName> = {
   create: "add",
@@ -204,16 +205,16 @@ export function AuditView() {
 
       {/* Liste */}
       {loading ? (
-        <div className="space-y-2">
+        <div className="space-y-2" role="status" aria-busy="true" aria-label="Chargement du journal d'audit">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Card key={i} className="h-16 animate-pulse bg-surface-card-hover" />
+            <Skeleton key={i} className="h-16 rounded-card" />
           ))}
         </div>
       ) : logs.length === 0 ? (
         <EmptyState icon="history" title="Aucune entrée dans le journal" description="Les actions seront enregistrées ici automatiquement" />
       ) : (
         <div className="space-y-2">
-          {logs.map((log, idx) => {
+          {logs.map((log) => {
             const actionIcon = ACTION_ICONS[log.action] ?? "history";
             const actionTone = ACTION_TONES[log.action] ?? "neutral";
             const entityIcon = ENTITY_ICONS[log.entity] ?? "document";
@@ -223,9 +224,9 @@ export function AuditView() {
             return (
               <motion.div
                 key={log.id}
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: motionDuration("base"), ease: MOTION_EASE, delay: Math.min(idx * 0.02, 0.1) }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
               >
                 <Card className="transition-colors hover:bg-surface-hover dark:hover:bg-surface-card">
                   <CardContent className="flex items-center gap-3 p-3">

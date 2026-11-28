@@ -355,7 +355,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
             <p className="h-amount-md sm:h-amount-lg">{formatMAD(i.totalTTC)}</p>
             <p className="h-ref mt-0.5 hidden sm:block">HT {formatMAD(i.subtotalHT)} + TVA {formatMAD(i.tvaAmount)}</p>
           </div>
-          <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
+          <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0 rtl:rotate-180" />
         </CardContent>
       </Card>
     </motion.div>

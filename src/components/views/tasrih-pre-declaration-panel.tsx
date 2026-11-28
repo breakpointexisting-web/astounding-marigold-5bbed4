@@ -194,24 +194,41 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
 
   /** Statut de déclaration → ton du StatusBadge unique (affichage pur). */
   const preDeclarationTone = (s: PreDeclarationStatus): StatusTone =>
-    s === "ACTIVE" ? "success" : s === "REJETEE" ? "danger" : s === "A_DECLARER" || s === "EN_ATTENTE_TRANSMISSION" ? "warning" : "neutral";
+    s === "ACTIVE" ? "success" : s === "REJETEE" ? "danger" : s === "A_DECLARER" ? "info" : s === "EN_ATTENTE_TRANSMISSION" ? "warning" : "neutral";
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const fetchPrefill = useCallback(async (signal?: { cancelled: boolean }) => {
     try {
       const res = await fetch(`/api/tasrih/prefill?reservationId=${reservationId}`, { credentials: "include" });
+      if (signal?.cancelled) return;
       if (!res.ok) throw new Error();
       const json = await res.json();
+      if (signal?.cancelled) return;
       setData(json);
       setRefInput(json.declarations?.[0]?.externalRef || "");
     } catch {
-      setData(null);
+      if (!signal?.cancelled) setData(null);
     } finally {
-      setLoading(false);
+      if (!signal?.cancelled) setLoading(false);
     }
   }, [reservationId]);
 
-  useEffect(() => { load(); }, [load]);
+  const load = useCallback(async () => {
+    setLoading(true);
+    await fetchPrefill();
+  }, [fetchPrefill]);
+
+  useEffect(() => {
+    const signal = { cancelled: false };
+    void (async () => {
+      await Promise.resolve();
+      if (signal.cancelled) return;
+      setLoading(true);
+      await fetchPrefill(signal);
+    })();
+    return () => {
+      signal.cancelled = true;
+    };
+  }, [fetchPrefill]);
 
   if (loading) {
     return (

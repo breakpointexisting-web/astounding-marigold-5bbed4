@@ -41,14 +41,14 @@ export const metadata: Metadata = {
 
 /* color-scheme : champs, sélecteurs et barres de défilement natifs suivent le
    thème, et Chrome ne ré-inverse pas les couleurs (le CSS fixe light / dark).
-   themeColor : couleur de la barre d'état (clair #FFFFFF, sombre --ck-bg du
-   thème sombre). Suit d'abord la préférence système ; ThemeToggle la remet
+   themeColor : couleur de la barre d'état (clair #F7F8FA, sombre #06080B = --ck-bg).
+   Suit d'abord la préférence système ; ThemeToggle et CockpitApp la remettent
    en phase avec le choix manuel de l'utilisateur. */
 export const viewport: Viewport = {
   colorScheme: "light dark",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#FFFFFF" },
-    { media: "(prefers-color-scheme: dark)", color: "#0B0F19" },
+    { media: "(prefers-color-scheme: light)", color: "#F7F8FA" },
+    { media: "(prefers-color-scheme: dark)", color: "#06080B" },
   ],
 };
 
@@ -82,7 +82,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
       </head>
       {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
-          bg-ck-bg (clair #FFFFFF · sombre #0B0F19) et text-ck-ink.
+          bg-ck-bg (clair #F7F8FA · sombre #06080B) et text-ck-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}
       <body className="antialiased bg-ck-bg text-ck-ink font-sans">
         {/* Lien d'évitement — premier élément focusable du DOM, visible

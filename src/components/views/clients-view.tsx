@@ -425,7 +425,7 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
       onClick={onClick}
       aria-label={`Voir la fiche de ${name}`}
       className={cn(
-        "flex min-h-18 w-full items-center gap-3 px-4 py-3 text-left transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
+        "flex min-h-18 w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
         client.blacklisted && "border-s-[3px] border-s-danger-solid",
       )}
     >
@@ -463,7 +463,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
       <Card
         className={cn(
-          "cursor-pointer transition-[box-shadow,transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:shadow-(--shadow-card-hover) active:scale-[0.99] focus-visible:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
+          "cursor-pointer transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong active:scale-[0.99] focus-visible:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
           c.blacklisted && ""
         )}
         onClick={onClick}
@@ -689,7 +689,7 @@ function ClientDetailDialog({
                     key={inf.id}
                     type="button"
                     onClick={() => setSelectedInfraction(inf)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg p-2.5 text-left transition-colors hover:bg-surface-card-hover"
+                    className="flex w-full items-center justify-between gap-3 rounded-lg p-2.5 text-start transition-colors hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/45"
                   >
                     <div className="min-w-0">
                       <p className="h-data-2 truncate" title={typeLabel}>{typeLabel}</p>
@@ -704,7 +704,7 @@ function ClientDetailDialog({
                         <span className="h-amount-sm">{formatMAD(inf.amount)}</span>
                         <span className={cn("status-chip h-badge", statusColor)}>{statusLabel}</span>
                       </div>
-                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0" />
+                      <AppIcon name="chevron-right" tone="neutral" size="sm" className="shrink-0 rtl:rotate-180" />
                     </div>
                   </button>
                 );

@@ -479,9 +479,9 @@ function ReservationTable({
             <SortableHead label="Référence" active={sortBy === "reference_asc" || sortBy === "reference_desc"} direction={sortBy === "reference_desc" ? "desc" : "asc"} onClick={() => requestSort("reference")} />
             <SortableHead label="Période" active={sortBy === "start_asc" || sortBy === "start_desc"} direction={sortBy === "start_desc" ? "desc" : "asc"} onClick={() => requestSort("startDate")} />
             <SortableHead label="Créée le" active={sortBy === "recent" || sortBy === "oldest"} direction={sortBy === "oldest" ? "asc" : "desc"} onClick={() => requestSort("createdAt")} />
-            <SortableHead label="Montant" active={sortBy === "amount_desc" || sortBy === "amount_asc"} direction={sortBy === "amount_asc" ? "asc" : "desc"} onClick={() => requestSort("amount")} className="text-right" />
+            <SortableHead label="Montant" active={sortBy === "amount_desc" || sortBy === "amount_asc"} direction={sortBy === "amount_asc" ? "asc" : "desc"} onClick={() => requestSort("amount")} className="text-end" />
             <SortableHead label="Statut" active={sortBy === "status_asc" || sortBy === "status_desc"} direction={sortBy === "status_desc" ? "desc" : "asc"} onClick={() => requestSort("status")} />
-            <TableHead className="sticky end-0 z-30 border-s border-ck-line bg-ck-subtle text-right dark:bg-ck-raised">Actions</TableHead>
+            <TableHead className="sticky end-0 z-30 border-s border-ck-line bg-ck-subtle text-end dark:bg-ck-raised">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -500,7 +500,7 @@ function ReservationTable({
                     onOpen(r);
                   }
                 }}
-                className={cn("h-19 cursor-pointer border-b border-ck-line bg-ck-surface outline-none transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:bg-ck-hover active:bg-ck-subtle focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ck-focus", pending && "border-l-4 border-l-ck-warning bg-ck-warning-soft hover:bg-ck-warning-soft/70")}
+                className={cn("h-19 cursor-pointer border-b border-ck-line bg-ck-surface transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:bg-ck-hover active:bg-ck-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ck-focus", pending && "border-s-4 border-s-ck-warning bg-ck-warning-soft hover:bg-ck-warning-soft/70")}
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
@@ -528,7 +528,7 @@ function ReservationTable({
                   <p className="whitespace-nowrap text-xs font-medium text-ck-subtle">{formatDate(r.createdAt)}</p>
                   <p className="mt-1 whitespace-nowrap text-ck-meta text-ck-subtle">{timeAgoLabel(r.createdAt)}</p>
                 </TableCell>
-                <TableCell className="text-right">
+                <TableCell className="text-end">
                   <p className="whitespace-nowrap text-sm"><Amount variant="neutral">{formatMAD(r.totalTTC)}</Amount></p>
                   {/* La mention TVA ne s'affiche que si un montant est en jeu :
                       « 0 MAD — TVA 20 % incluse » est contradictoire (phase 6). */}
@@ -578,9 +578,10 @@ function MobileReservationCard({
     ? Math.max(0, r.totalTTC - r.paidAmount)
     : null;
 
-  const handleSwipeEnd = (x: number) => {
+  const handleSwipeEnd = (x: number, isRtl: boolean) => {
     if (touchX.current === null) return;
-    const delta = touchX.current - x;
+    const rawDelta = touchX.current - x;
+    const delta = isRtl ? -rawDelta : rawDelta;
     if (delta > 50 && pending) setSwipeOpen(true);
     if (delta < -45) setSwipeOpen(false);
     touchX.current = null;
@@ -589,15 +590,15 @@ function MobileReservationCard({
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }} className="relative overflow-hidden rounded-xl">
       {pending && (
-        <div className="absolute inset-y-0 right-0 z-0 flex w-28 items-stretch gap-1 p-1">
+        <div className="absolute inset-y-0 end-0 z-0 flex w-28 items-stretch gap-1 p-1">
           <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger-solid text-ck-meta font-semibold text-on-danger transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><X className="size-4" />Refuser</button>
           <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-ck-success-solid text-ck-meta font-semibold text-ck-on-success transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><Check className="size-4" />OK</button>
         </div>
       )}
       <Card
         onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
-        onTouchEnd={(event) => handleSwipeEnd(event.changedTouches[0]?.clientX ?? 0)}
-        className={cn("relative z-10 rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1  transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", pending && "border-l-4 border-l-ck-warning bg-ck-warning-soft", swipeOpen && pending && "-translate-x-28")}
+        onTouchEnd={(event) => handleSwipeEnd(event.changedTouches[0]?.clientX ?? 0, typeof document !== "undefined" && document.documentElement.dir === "rtl")}
+        className={cn("relative z-10 rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1  transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", pending && "border-s-4 border-s-ck-warning bg-ck-warning-soft", swipeOpen && pending && "ltr:-translate-x-28 rtl:translate-x-28")}
       >
         <CardContent className="p-3.5">
           <div
@@ -639,7 +640,7 @@ function MobileReservationCard({
               <p className="truncate text-ck-meta text-ck-subtle">{createdAtLabel(r.createdAt)}</p>
               <p className="mt-0.5 text-ck-meta text-ck-subtle">{timeAgoLabel(r.createdAt)}</p>
             </div>
-            <div className="shrink-0 text-right">
+            <div className="shrink-0 text-end">
               <p className="text-ck-micro font-medium text-ck-muted">Total TTC</p>
               <Amount variant="neutral" className="text-xl leading-6 tracking-tight">{formatMAD(r.totalTTC)}</Amount>
               {(r.tvaAmount > 0 || r.totalTTC > 0) && (
@@ -750,7 +751,7 @@ function CalendarMonthView({
                   const today = new Date();
                   const isToday = day.toDateString() === today.toDateString();
                   return (
-                    <div key={day.toISOString()} className={cn("h-12 border-r border-ck-line px-2 py-1.5 last:border-r-0", !isCurrentMonth && "bg-ck-sunken/50")}>
+                    <div key={day.toISOString()} className={cn("h-12 border-e border-ck-line px-2 py-1.5 last:border-e-0", !isCurrentMonth && "bg-ck-sunken/50")}>
                       <span className={cn("inline-flex size-7 items-center justify-center rounded-full text-xs font-medium", isToday ? "bg-ck-ink font-bold text-ck-on-ink" : isCurrentMonth ? "text-ck-ink" : "text-ck-subtle")}>{day.getDate()}</span>
                     </div>
                   );
@@ -1127,7 +1128,7 @@ export function ReservationsView({
           </SelectContent>
         </Select>
         <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-          <SelectTrigger aria-label="Trier par" className="h-10 w-48 shrink-0 border-ck-line/60 bg-ck-surface text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="mr-1 size-3.5 text-ck-muted" /><span className="text-ck-muted">Trier :</span><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Trier par" className="h-10 w-48 shrink-0 border-ck-line/60 bg-ck-surface text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="me-1 size-3.5 text-ck-muted" /><span className="text-ck-muted">Trier :</span><SelectValue /></SelectTrigger>
           <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
         </Select>
       </div>
@@ -1401,8 +1402,8 @@ function ReservationDetailDialog({
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-l border-ck-line/60 bg-ck-surface p-0 scrollbar-thin sm:max-w-155">
-        <SheetHeader className="border-b border-ck-line px-5 py-4 pr-14 text-start">
+      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-s border-ck-line/60 bg-ck-surface p-0 scrollbar-thin sm:max-w-155">
+        <SheetHeader className="border-b border-ck-line px-5 py-4 pe-12 text-start">
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">
               <SheetTitle className="truncate text-xl font-bold text-ck-ink">Réservation</SheetTitle>
@@ -1494,7 +1495,7 @@ function ReservationDetailDialog({
               <p className="h-eyebrow mt-0.5">jours</p>
             </div>
             <div className="flex-1 mx-4" />
-            <div className="text-right">
+            <div className="text-end">
               <p className="h-eyebrow">Retour</p>
               <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.endDate)}</p>
             </div>

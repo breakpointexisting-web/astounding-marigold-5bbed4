@@ -43,29 +43,44 @@ export function TasrihDocumentsSettings() {
   const [maxBundleMb, setMaxBundleMb] = useState("2");
   const [preDeclarationDocNote, setPreDeclarationDocNote] = useState("");
 
-  const load = useCallback(async () => {
-    setLoading(true);
+  const fetchSettings = useCallback(async (signal?: { cancelled: boolean }) => {
     try {
       const res = await fetch("/api/tasrih/document-settings", { credentials: "include" });
+      if (signal?.cancelled) return;
       if (!res.ok) throw new Error();
       const json: DocumentSettings = await res.json();
+      if (signal?.cancelled) return;
       setRetention(json.documentRetentionDays === null ? "" : String(json.documentRetentionDays));
       setMaxFileMb(String(json.maxFileMb));
       setMaxBundleMb(String(json.maxBundleMb));
       setPreDeclarationDocNote(json.preDeclarationDocNote || "");
     } catch {
-      // Table absente (migration non appliquée) : valeurs par défaut.
-      setRetention("");
-      setMaxFileMb("10");
-      setMaxBundleMb("2");
+      if (!signal?.cancelled) {
+        // Table absente (migration non appliquée) : valeurs par défaut.
+        setRetention("");
+        setMaxFileMb("10");
+        setMaxBundleMb("2");
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.cancelled) setLoading(false);
     }
   }, []);
 
+  const load = useCallback(async () => {
+    setLoading(true);
+    await fetchSettings();
+  }, [fetchSettings]);
+
   useEffect(() => {
-    load();
-  }, [load]);
+    const signal = { cancelled: false };
+    void (async () => {
+      await Promise.resolve();
+      if (!signal.cancelled) await fetchSettings(signal);
+    })();
+    return () => {
+      signal.cancelled = true;
+    };
+  }, [fetchSettings]);
 
   const save = async () => {
     setSaving(true);

@@ -192,7 +192,7 @@ export function CockpitApp({
   /* Synchronise <meta name="theme-color"> avec le thème actif. */
   React.useEffect(() => {
     if (!mounted) return;
-    const color = theme === "dark" ? "#0B0F19" : "#FFFFFF";
+    const color = theme === "dark" ? "#06080B" : "#F7F8FA";
     document
       .querySelectorAll('meta[name="theme-color"]')
       .forEach((meta) => meta.setAttribute("content", color));

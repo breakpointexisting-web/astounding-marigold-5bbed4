@@ -164,12 +164,12 @@ export function InspectionFormDialog({
                   onChange={(e) => setMileage(parseInt(e.target.value) || 0)}
                   className="text-lg font-semibold"
                 />
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-ck-meta tabular-nums text-muted-foreground">
                   Kilométrage actuel : {formatNumber(vehicle.mileage)} km
                 </p>
               </div>
               <div className="space-y-1.5">
-                <Label className="flex items-center gap-1.5">
+                <Label id="fuel-level-label" className="flex items-center gap-1.5">
                   <AppIcon name="fuel" size="sm" /> Niveau de carburant
                 </Label>
                 <FuelGauge level={fuelLevel} onChange={setFuelLevel} />
@@ -237,7 +237,7 @@ export function InspectionFormDialog({
                 {damages.map((d, idx) => (
                   <div key={idx} className="flex items-center gap-3 rounded-md bg-surface-card/60 p-3">
                     {d.photo ? (
-                      <img src={d.photo} alt="" className="h-12 w-12 rounded object-cover" />
+                      <img src={d.photo} alt="" width={48} height={48} className="h-12 w-12 rounded object-cover" />
                     ) : (
                       <div className="flex h-12 w-12 items-center justify-center rounded bg-surface-field">
                         <AppIcon name="camera" tone="neutral" size="sm" />
@@ -245,9 +245,9 @@ export function InspectionFormDialog({
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-[10px]">{d.location}</Badge>
+                        <Badge variant="outline" className="text-ck-micro">{d.location}</Badge>
                         <Badge className={cn(
-                          "text-[10px]",
+                          "text-ck-micro",
                           d.severity === "minor" && "bg-warning-bg dark:bg-warning/10 text-warning",
                           d.severity === "major" && "bg-warning-bg dark:bg-warning/10 text-warning",
                           d.severity === "critical" && "bg-destructive/10 text-destructive"
@@ -261,7 +261,8 @@ export function InspectionFormDialog({
                       type="button"
                       variant="ghost"
                       size="icon"
-                      className="h-7 w-7 text-danger hover:bg-danger-soft"
+                      aria-label={`Supprimer le dommage (${d.location})`}
+                      className="h-9 w-9 text-danger hover:bg-danger-soft"
                       onClick={() => setDamages(damages.filter((_, i) => i !== idx))}
                     >
                       <AppIcon name="delete" size="sm" />
@@ -363,20 +364,24 @@ export function InspectionFormDialog({
 function FuelGauge({ level, onChange }: { level: number; onChange: (l: number) => void }) {
   return (
     <div>
-      <div className="flex items-center gap-1">
+      <div role="radiogroup" aria-labelledby="fuel-level-label" className="flex items-center gap-1">
         {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
           <button
             key={i}
             type="button"
+            role="radio"
+            aria-checked={level === i}
+            aria-label={`Niveau de carburant ${i} sur 8${i === 0 ? " (vide)" : i === 8 ? " (plein)" : ""}`}
+            data-compact="true"
             onClick={() => onChange(i)}
             className={cn(
-              "h-8 flex-1 rounded-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
+              "h-8 flex-1 rounded-sm transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
               i < level ? "bg-primary" : "bg-surface-field hover:bg-surface-hover dark:hover:bg-surface-field/80"
             )}
           />
         ))}
       </div>
-      <div className="mt-1 flex justify-between text-[10px] text-muted-foreground">
+      <div className="mt-1 flex justify-between text-ck-meta tabular-nums text-muted-foreground">
         <span>Vide</span>
         <span className="font-semibold text-primary">{level}/8 {level === 8 ? "(Plein)" : level === 0 ? "(Vide)" : ""}</span>
         <span>Plein</span>

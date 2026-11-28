@@ -1,11 +1,12 @@
 "use client";
 
 import { useState, useEffect, useRef, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
-import { LogoutButton, UserMenu, postLogout } from "@/components/shared/user-menu";
+import { UserMenu, postLogout } from "@/components/shared/user-menu";
 import { useI18n } from "@/lib/i18n";
 import { CockpitLive } from "@/components/cockpit/cockpit-live";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
@@ -71,6 +72,7 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: AppIconName; roles?: Rol
 
 export default function Home() {
   const { t } = useI18n();
+  const router = useRouter();
   // Utilisateur réel de la session (vérifiée par le middleware).
   // Le repli n'est utilisé que le temps du chargement.
   const [user, setUser] = useState<SessionUser>({
@@ -88,7 +90,7 @@ export default function Home() {
       try {
         const res = await fetch("/api/auth/me", { credentials: "include" });
         if (res.status === 401) {
-          window.location.href = "/login";
+          router.replace("/login");
           return;
         }
         const data = await res.json();
@@ -98,7 +100,7 @@ export default function Home() {
       }
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [router]);
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   // Lien profond « ?tab=clients&client=<id> » : utilisé par les écrans qui
   // renvoient vers une fiche à corriger (ex. GSM invalide dans la
@@ -265,8 +267,8 @@ export default function Home() {
   // puis redirect /login.
   const handleSignOut = useCallback(async () => {
     await postLogout();
-    window.location.href = "/login";
-  }, []);
+    router.replace("/login");
+  }, [router]);
 
   // Sélection dans la palette ⌘K de la coque : ouvre la section du résultat
   // et pré-remplit sa recherche interne (qui isole la fiche exacte).
@@ -354,7 +356,6 @@ export default function Home() {
         onSearchSelect={handleCockpitSearchSelect}
         onSignOut={handleSignOut}
         userMenu={<UserMenu user={user} onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))} />}
-        footerExtra={<LogoutButton className="!h-9 !min-h-0 !px-2 !text-[12px]" />}
         footer={<>AHMED RED CARS · {t("nav.tva")}</>}
       >
         {renderTab(effectiveTab)}

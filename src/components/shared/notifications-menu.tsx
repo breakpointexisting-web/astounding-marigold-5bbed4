@@ -505,20 +505,20 @@ function NotificationRow({
   const alert = n.group === "alert";
   const severity =
     n.tone === "danger"
-      ? "border-l-ck-danger bg-ck-danger-soft text-ck-danger"
+      ? "border-s-ck-danger bg-ck-danger-soft text-ck-danger"
       : n.tone === "warning"
-        ? "border-l-ck-warning bg-ck-warning-soft text-ck-warning"
-        : "border-l-ck-brand-ink bg-ck-brand-soft text-ck-brand-ink";
+        ? "border-s-ck-warning bg-ck-warning-soft text-ck-warning"
+        : "border-s-ck-brand-ink bg-ck-brand-soft text-ck-brand-ink";
   return (
     <button
       onClick={() => onSelect(n)}
       title={n.dateLabel}
       className={cn(
-        "flex w-full min-w-0 gap-3 rounded-card border-l-4 p-4 text-start transition-colors",
+        "flex w-full min-w-0 gap-3 rounded-card border-s-4 p-4 text-start transition-colors",
         unread
           ? "border border-ck-line bg-ck-surface shadow-sm dark:shadow-none"
           : "border border-ck-line bg-transparent text-ck-muted",
-        unread && !alert && "border-l-ck-brand-ink",
+        unread && !alert && "border-s-ck-brand-ink",
         alert && severity.split(" ")[0],
       )}
     >
@@ -542,7 +542,7 @@ function NotificationRow({
           <span className="shrink-0 text-xs text-ck-muted" title={n.dateLabel}>
             {timeAgoLabel(n.occurredAt)}{" "}
             {unread && (
-              <i className="ml-1 inline-block h-1.5 w-1.5 rounded-full bg-ck-brand" />
+              <i className="ms-1 inline-block h-1.5 w-1.5 rounded-full bg-ck-brand" />
             )}
           </span>
         </span>

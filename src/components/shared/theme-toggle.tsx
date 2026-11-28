@@ -28,7 +28,7 @@ export function ThemeToggle({ className }: { className?: string }) {
   // (la balise de viewport suit seulement la préférence système).
   useEffect(() => {
     if (!resolvedTheme) return;
-    const color = resolvedTheme === "dark" ? "#0B0F19" : "#FFFFFF";
+    const color = resolvedTheme === "dark" ? "#06080B" : "#F7F8FA";
     document
       .querySelectorAll('meta[name="theme-color"]')
       .forEach((meta) => meta.setAttribute("content", color));

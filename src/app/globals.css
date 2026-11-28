@@ -1783,6 +1783,17 @@ html {
 .login-spinner { animation: login-spin 900ms linear infinite; }
 @keyframes login-spin { to { transform: rotate(360deg); } }
 
+@media (prefers-reduced-motion: reduce) {
+  .login-spinner { animation: none; }
+  .login-submit:hover:not(:disabled) .login-submit-arrow,
+  [dir="rtl"] .login-submit:hover:not(:disabled) .login-submit-arrow {
+    transform: none;
+  }
+  [dir="rtl"] .login-submit-arrow {
+    transform: rotate(180deg);
+  }
+}
+
 .login-card-footer {
   display: flex;
   flex-direction: column;

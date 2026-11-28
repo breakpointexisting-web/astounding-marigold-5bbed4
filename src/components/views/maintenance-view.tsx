@@ -789,23 +789,32 @@ export function MaintenanceView() {
   /* ---- Data loading ---- */
 
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
+  const fetchMaintenanceAndVehicles = useCallback(async (signal?: { cancelled: boolean }) => {
     try {
       const [resRes, vehRes] = await Promise.all([
         fetch("/api/maintenance"),
         fetch("/api/vehicles"),
       ]);
+      if (signal?.cancelled) return;
       if (resRes.ok) setRecords(await resRes.json());
       if (vehRes.ok) setVehicles(await vehRes.json());
     } finally {
-      setLoading(false);
+      if (!signal?.cancelled) setLoading(false);
     }
   }, []);
 
+  const loadData = useCallback(async () => {
+    setLoading(true);
+    await fetchMaintenanceAndVehicles();
+  }, [fetchMaintenanceAndVehicles]);
+
   useEffect(() => {
-    loadData();
-  }, [loadData]);
+    const signal = { cancelled: false };
+    void fetchMaintenanceAndVehicles(signal);
+    return () => {
+      signal.cancelled = true;
+    };
+  }, [fetchMaintenanceAndVehicles]);
 
   /* ---- Derived data ---- */
 

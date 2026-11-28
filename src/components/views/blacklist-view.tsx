@@ -263,7 +263,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
     : `${c.firstName?.[0] ?? ""}${c.lastName?.[0] ?? ""}`.toUpperCase();
 
   return (
-    <motion.div initial={{ opacity: 0, y: 5 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: motionDuration("base"), ease: MOTION_EASE }}>
+    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
       <Card className="">
         <CardContent className="p-3">
           <div className="flex items-start gap-3">

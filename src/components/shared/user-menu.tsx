@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "@/lib/sonner-util";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -103,7 +104,9 @@ export function UserAvatar({
     >
       {showImage ? (
         <img
-          src={effective}
+        width={size}
+        height={size}
+        src={effective}
           alt={user.name ? `Photo de ${user.name}` : "Photo de profil"}
           className="h-full w-full object-cover"
           onError={() => {
@@ -143,6 +146,7 @@ export function LogoutButton({
   /** Classes du libellé — permet de le masquer (barre repliée : icône seule). */
   labelClassName?: string;
 }) {
+  const router = useRouter();
   const [busy, setBusy] = useState(false);
 
   const signOut = async () => {
@@ -153,7 +157,7 @@ export function LogoutButton({
       onSignedOut();
       return;
     }
-    window.location.href = redirectTo;
+    router.replace(redirectTo);
   };
 
   return (
@@ -199,6 +203,7 @@ export function UserMenu({
   className?: string;
   onBrand?: boolean;
 }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -215,8 +220,8 @@ export function UserMenu({
       onSignedOut();
       return;
     }
-    window.location.href = redirectTo;
-  }, [onSignedOut, redirectTo]);
+    router.replace(redirectTo);
+  }, [onSignedOut, redirectTo, router]);
 
   return (
     <>
@@ -243,9 +248,9 @@ export function UserMenu({
             {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient le
                 titre de section jusqu'à « T… » (phase 6, QA A n° 7).
                 L'avatar reste visible, le `title` porte le nom. */}
-            <div className="hidden text-left lg:block">
+            <div className="hidden text-start lg:block">
               <p className="max-w-[130px] truncate text-xs font-semibold leading-tight">{user.name}</p>
-              <p className="max-w-[130px] truncate text-[10px] text-muted-foreground">
+              <p className="max-w-[130px] truncate text-ck-micro text-muted-foreground">
                 {label} · {user.agency || "Casablanca"}
               </p>
             </div>
@@ -262,14 +267,14 @@ export function UserMenu({
               <div className="mt-1.5 flex flex-wrap items-center gap-1">
                 <span
                   className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                    "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ck-micro font-semibold",
                     perms?.color || "bg-surface-field text-muted-foreground",
                   )}
                 >
                   <AppIcon name="security" size="sm" />
                   {label}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-full bg-surface-field px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
+                <span className="inline-flex items-center gap-1 rounded-full bg-surface-field px-2 py-0.5 text-ck-micro font-medium text-muted-foreground">
                   <AppIcon name="company" size="sm" />
                   {user.agency || "Casablanca"}
                 </span>
@@ -278,7 +283,7 @@ export function UserMenu({
           </div>
 
           {user.lastLoginAt && (
-            <p className="flex items-center gap-1.5 px-3 pb-2.5 text-[10.5px] text-muted-foreground">
+            <p className="flex items-center gap-1.5 px-3 pb-2.5 text-ck-meta text-muted-foreground">
               <AppIcon name="clock" size="sm" />
               Dernière connexion · {formatDateTime(user.lastLoginAt)}
             </p>
@@ -297,8 +302,8 @@ export function UserMenu({
             >
               <AppIcon name="client-settings" size="sm" className="mt-0.5" />
               <span className="flex flex-col">
-                <span className="text-[13px] font-medium leading-tight">Mon profil</span>
-                <span className="text-[11px] text-muted-foreground">Nom, e-mail et photo</span>
+                <span className="text-ck-sm font-medium leading-tight">Mon profil</span>
+                <span className="text-ck-meta text-muted-foreground">Nom, e-mail et photo</span>
               </span>
             </DropdownMenuItem>
 
@@ -311,8 +316,8 @@ export function UserMenu({
             >
               <AppIcon name="key" size="sm" className="mt-0.5" />
               <span className="flex flex-col">
-                <span className="text-[13px] font-medium leading-tight">Changer le mot de passe</span>
-                <span className="text-[11px] text-muted-foreground">Mot de passe actuel requis</span>
+                <span className="text-ck-sm font-medium leading-tight">Changer le mot de passe</span>
+                <span className="text-ck-meta text-muted-foreground">Mot de passe actuel requis</span>
               </span>
             </DropdownMenuItem>
           </div>
@@ -324,7 +329,7 @@ export function UserMenu({
             <DropdownMenuItem
               variant="destructive"
               disabled={signingOut}
-              className="justify-center gap-2 py-2 text-[13px] font-semibold"
+              className="justify-center gap-2 py-2 text-ck-sm font-semibold"
               onSelect={(e) => {
                 e.preventDefault();
                 void handleLogout();
@@ -567,12 +572,12 @@ function ProfileDialog({
                 )}
               </div>
               {pendingPhoto && (
-                <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-success">
+                <p className="mt-1.5 flex items-center gap-1 text-ck-meta font-medium text-success">
                   <AppIcon name="check" size="sm" /> Nouvelle photo prête — enregistrez pour l&apos;appliquer.
                 </p>
               )}
               {removePhoto && !pendingPhoto && (
-                <p className="mt-1.5 text-[11px] font-medium text-destructive">
+                <p className="mt-1.5 text-ck-meta font-medium text-destructive">
                   La photo sera retirée à l&apos;enregistrement.
                 </p>
               )}
@@ -616,22 +621,22 @@ function ProfileDialog({
           {/* Informations non modifiables */}
           <div className="grid grid-cols-2 gap-2 rounded-card bg-surface-card p-3 text-xs">
             <div>
-              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Rôle</p>
+              <p className="text-ck-micro font-semibold text-muted-foreground">Rôle</p>
               <p className="mt-0.5 font-semibold">{perms?.label || roleLabel(user.role)}</p>
             </div>
             <div>
-              <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Agence</p>
+              <p className="text-ck-micro font-semibold text-muted-foreground">Agence</p>
               <p className="mt-0.5 font-semibold">{user.agency || "Casablanca"}</p>
             </div>
             {user.createdAt && (
               <div>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Compte créé le</p>
+                <p className="text-ck-micro font-semibold text-muted-foreground">Compte créé le</p>
                 <p className="mt-0.5 font-medium text-muted-foreground">{formatDate(user.createdAt)}</p>
               </div>
             )}
             {user.lastLoginAt && (
               <div>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Dernière connexion</p>
+                <p className="text-ck-micro font-semibold text-muted-foreground">Dernière connexion</p>
                 <p className="mt-0.5 font-medium text-muted-foreground">{formatDateTime(user.lastLoginAt)}</p>
               </div>
             )}
@@ -749,7 +754,8 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
               <button
                 type="button"
                 onClick={() => setShow((v) => !v)}
-                className="flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground"
+                aria-pressed={show}
+                className="flex items-center gap-1 rounded-ck-xs text-ck-meta font-medium text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
               >
                 {show ? <AppIcon name="hide" size="sm" /> : <AppIcon name="view" size="sm" />}
                 {show ? "Masquer" : "Afficher"}
@@ -777,11 +783,11 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
                   />
                 ))}
               </div>
-              <span className="w-16 text-right text-[10.5px] font-medium text-muted-foreground">
+              <span className="w-16 text-end text-ck-meta font-medium text-muted-foreground">
                 {strength.label}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-ck-meta text-muted-foreground">
               {PASSWORD_MIN_LENGTH} caractères minimum. Mélangez majuscules, chiffres et symboles.
             </p>
           </div>
@@ -799,7 +805,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
               required
             />
             {confirm && confirm !== next && (
-              <p className="text-[11px] font-medium text-destructive">
+              <p className="text-ck-meta font-medium text-destructive">
                 La confirmation ne correspond pas.
               </p>
             )}
