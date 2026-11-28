@@ -312,8 +312,9 @@ describe("système mobile Material / Apple — espacements sur le pas unique", (
     for (const reserved of ["pl-9", "pl-10", "ps-9", "ps-10", "pr-12", "pr-14", "pe-12"]) {
       expect(mobileBlock, reserved).not.toContain(`  .${reserved} {`);
     }
-    // Dégagement de la barre inférieure (encoche) : hors barème par nature.
-    const shell = readFileSync(resolve(process.cwd(), "src/app/page.tsx"), "utf8");
+    // Dégagement de la barre inférieure et de l'encoche haute : hors barème
+    // par nature, porté par la coque unifiée (cockpit-app.tsx / ck-shell.tsx).
+    const shell = readFileSync(resolve(process.cwd(), "src/components/cockpit/cockpit-app.tsx"), "utf8");
     expect(shell).toContain("pb-[calc(8rem+env(safe-area-inset-bottom,0px))]");
     expect(shell).toContain("pt-[env(safe-area-inset-top,0px)]");
   });
@@ -370,26 +371,33 @@ describe("système mobile Material / Apple — zones tactiles et WCAG 2.2 AA", (
     }
   });
 
-  it("applique ces valeurs dans le bloc mobile (clair et sombre)", () => {
-    expect(mobileBlock).toMatch(/--text-faint: #404040;/);
-    expect(mobileBlock).toMatch(/--neutral-600: #404040;/);
-    expect(mobileBlock).toMatch(/--th-faint: #404040;/);
-    expect(mobileBlock).toMatch(/--text-disabled: #737373;/);
-    expect(mobileBlock).toMatch(/\.dark \{[\s\S]*?--th-faint: #98A5BB;/);
+  it("applique ces valeurs AA dans les tokens clair/sombre et le bloc mobile", () => {
+    const tokens = readFileSync(resolve(process.cwd(), "src/app/tokens.css"), "utf8");
+    // Thème clair « Le registre » : --text-faint (#656E7C, 4,84:1 sur #F7F8FA / 5,18:1 sur #FFFFFF)
+    // et --text-disabled (#737373, 4,74:1 sur #FFFFFF) sont désormais AA dès :root.
+    expect(globalStyles).toMatch(/--text-faint:\s*#656E7C;/);
+    expect(globalStyles).toMatch(/--th-faint:\s*#656E7C;/);
+    expect(globalStyles).toMatch(/--text-disabled:\s*#737373;/);
+    expect(globalStyles).toMatch(/\.dark \{[\s\S]*?--th-faint:\s*#8A95A5;/);
+    expect(tokens).toMatch(/--ck-n-500:\s*#656E7C;/);
+    expect(tokens).toMatch(/--ck-subtle:\s*var\(--ck-n-500\);/);
+    expect(contrast("#656E7C", "#F7F8FA")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast("#8A95A5", "#161B23")).toBeGreaterThanOrEqual(4.5);
     expect(mobileBlock).toContain(".app-sidebar .drawer-label { color: #404040 !important; }");
   });
 });
 
 describe("système mobile — police arabe de secours", () => {
-  it("charge Noto Sans Arabic et la garde en repli partout", () => {
-    const layout = readFileSync(resolve(process.cwd(), "src/app/layout.tsx"), "utf8");
-    expect(layout).toContain('import "@fontsource-variable/noto-sans-arabic";');
-    expect(globalStyles).toContain('--font-arabic: "Noto Sans Arabic Variable"');
-    expect(globalStyles).toContain('"Plus Jakarta Sans Variable", "Noto Sans Arabic Variable"');
-    expect(mobileBlock).toContain('font-family: var(--font-arabic), "Plus Jakarta Sans Variable"');
+  it("charge Plex Cockpit Arabic auto-hébergée et la garde en repli partout", () => {
+    const tokens = readFileSync(resolve(process.cwd(), "src/app/tokens.css"), "utf8");
+    expect(tokens).toContain('font-family: "Plex Cockpit Arabic";');
+    expect(tokens).toContain("unicode-range: U+0600-06FF");
+    expect(globalStyles).toContain('--font-arabic: "Plex Cockpit Arabic"');
+    expect(globalStyles).toContain('"Plex Cockpit", "Plex Cockpit Arabic"');
+    expect(mobileBlock).toContain("font-family: var(--font-arabic)");
   });
 
-  it("donne la priorité à Noto Sans Arabic en direction RTL et dans les vues dédiées", () => {
+  it("donne la priorité à Plex Cockpit Arabic en direction RTL et dans les vues dédiées", () => {
     expect(mobileBlock).toMatch(/\[dir="rtl"\] \{[\s\S]*?font-family: var\(--font-arabic\)/);
     expect(mobileBlock).toMatch(/\.fleet-ui,\s*\.reservations-ui \{[\s\S]*?var\(--font-arabic\)/);
     // L'interlettrage latin ne s'applique jamais au texte arabe.
@@ -414,12 +422,12 @@ describe("Flotte mobile — carte allégée et bascule liste / cartes", () => {
     for (const component of [mobileRow, mobileCard]) {
       expect(component).toContain("aspect-[16/9]");          // photo 16/9
       expect(component).toContain("<FleetStatusBadge");       // badge de statut
-      expect(component).toContain("PLATE_CHIP_CLASS");        // plaque
+      expect(component).toContain("<PlateBadge");             // plaque unifiée cockpit
       expect(component).toContain("FleetSpecsLine");          // une ligne de specs
       expect(component).toContain("FleetMobilePrice");        // prix / jour
       expect(component).toContain("formatNumber(vehicle.mileage)} km"); // km discret
       expect(component).not.toContain("portes");              // plus de ligne portes
-      expect(component).not.toContain("bg-type-vehicle-bg");  // plus de barre de km
+      expect(component).not.toContain("bg-ck-info-soft");     // plus de barre de km
       expect(component).not.toContain("<TypeIcon");           // carte allégée
     }
   });
@@ -433,7 +441,7 @@ describe("Flotte mobile — carte allégée et bascule liste / cartes", () => {
   it("laisse la carte desktop intacte (16/10, barre de km, portes, quick actions)", () => {
     const desktopCard = fleet.split("function FleetVehicleCard(")[1]?.split("/* ============================================================\n   FLOTTE — MOBILE UNIQUEMENT")[0] ?? "";
     expect(desktopCard).toContain("aspect-[16/10]");
-    expect(desktopCard).toContain("bg-type-vehicle-bg");
+    expect(desktopCard).toContain("bg-ck-info-soft");
     expect(desktopCard).toContain("portes");
     expect(desktopCard).toContain("Actions rapides");
   });

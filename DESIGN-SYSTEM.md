@@ -9,25 +9,30 @@
 > d’abord portée par la typographie, l’espacement et le poids ; la couleur vient
 > uniquement compléter le sens d’une information, d’un statut ou d’une action.
 
-La source de vérité technique est `src/app/globals.css` : les tokens de `:root`
-(clair) et `.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune
-page du dashboard ne définit sa propre palette.
+La source de vérité technique est le couple `src/app/tokens.css` +
+`src/app/globals.css` (vérifié automatiquement par `tests/color-system.test.ts`
+et `tests/mobile-design-system.test.ts`) : les tokens de `:root` (clair) et
+`.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune page du
+dashboard ne définit sa propre palette.
 
-> **Direction actuelle — thème BLANC MINIMAL (réf. Adidas).** Les directions
-> claires **chaude** (stone, canevas `#F9F8F6`) et **froide bleutée** (slate,
-> canevas `#F2F5FA`, filets `#DDE3EC`, encre `#0F172A`) sont **abandonnées**.
-> Le thème clair est **neutre pur et blanc** : canevas **`#FFFFFF`**, surfaces
-> secondaires `#F5F5F5`, filets `#E5E5E5`, typographie neutre (`#171717` →
-> `#404040` → `#525252` → `#737373`), actions principales en **bleu `#2563EB`**
-> et appel à l’action n° 1 en **rouge de marque `#D90429`** (`--brand-red`).
-> Comme le canevas ET les cartes sont blancs, ce sont le **filet 1 px** et
-> l’**ombre de contact très basse** `0 1px 2px rgba(23,23,23,0.06)` qui
-> détachent les cartes : jamais un fond assombri, jamais une ombre appuyée,
-> jamais de dégradé décoratif. Aucun gris bleuté ne doit subsister dans les
-> valeurs du thème clair, et le test `tests/color-system.test.ts` échoue dans
-> ce cas. Le rendu **sombre historique est conservé à l’identique** ; les
-> nouveaux rôles d’information disposent de paires explicites clair/sombre
-> ci-dessous.
+> **Direction actuelle — « PREMIUM CLARITY / LE REGISTRE » (`tokens.css` + § 0 ci-dessous).**
+> Les anciennes directions **chaude** (`#F9F8F6`), **froide bleutée** (`#F2F5FA`)
+> et **bleu électrique / rouge vif** (`#2563EB` / `#D90429` — §§ 1–2 historiques
+> conservées plus bas à titre d’archive) ont été **remplacées** lors de la refonte
+> unifiée :
+> - **Canevas & surfaces (clair)** : canevas `--ck-bg` / `--surface-canvas` **`#F7F8FA`**,
+>   cartes et sidebar **`#FFFFFF`**, surfaces creusées `#F1F3F6`, filets 1 px `#E5E8ED`
+>   (fort `#D4D9E1`), encre `#12151B` → `#3A4250` → `#4E5765` → `#656E7C` (tous ≥ 4,5:1 AA).
+> - **Thème sombre (graphite)** : canevas `#06080B`, surface `#0E1117`, élevé `#141922`,
+>   sidebar ardoise `#262B35`, filets `#1F2632`, encre `#EEF1F5`.
+> - **Marque unique** : bordeaux AHMED **`#8E1B2B`** (survol `#7A1624`, actif `#65121E`,
+>   lavis `#FBF3F4`, CTA sombre `#A9374B`), distinct du rouge de danger **`#B42318`**.
+>   L’accent d’interaction courant (focus, sélection neutre) est l’**encre** (`#12151B` / `#EEF1F5`),
+>   sans bleu décoratif (`#2563EB` et `#D90429` sont bannis par `tests/color-system.test.ts`).
+> - **Typographie auto-hébergée** : `"Plex Cockpit"`, `"Plex Cockpit Arabic"` et `"Plex Mono"`,
+>   avec `tabular-nums` sur tous les montants, compteurs, dates et plaques (`.ck-num`, `.ck-plate`).
+> - **Les §§ 3 à 6** (rôles sémantiques, types d’information, statuts métier, règles
+>   anti-bruit) restent pleinement en vigueur.
 
 ---
 

@@ -230,7 +230,7 @@ export const REQUIRED_PRE_DECLARATION_KINDS: TasrihDocumentKind[] = [
  * déclaration préalable (le guide ne précise pas le type de pièce).
  */
 export const TASRIH_PRE_DECLARATION_DOC_NOTICE =
-  "Type de pièce justificative non précisé dans le guide : à vérifier avec NARSA";
+  "Type de pièce justificative non précisé dans le guide : contrat de location retenu par défaut — à vérifier avec NARSA.";
 
 export const TASRIH_PRE_DECLARATION_DOC_NOTICE_AR =
   "نوع الوثيقة المطلوبة غير محدد في الدليل: تم اعتماد عقد الإيجار افتراضياً — يجب التأكد مع النارسة (NARSA).";

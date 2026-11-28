@@ -84,7 +84,7 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
 import { StatusBadge } from "@/components/shared/badges";
-import { toneSoft, toneBarBg, toneDotBg, toneFg } from "@/lib/icon-tokens";
+import { toneBarBg, toneDotBg, toneFg } from "@/lib/icon-tokens";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -329,7 +329,7 @@ function StatusFilterChip({
       className={cn(
         "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ck-focus focus-visible:ring-offset-2",
         active
-          ? "border-ck-line-strong bg-ck-surface text-ck-ink shadow-ck-1"
+          ? "border-ck-line-strong bg-surface-card text-ink shadow-sm"
           : "border-ck-line bg-ck-surface text-ck-ink hover:border-ck-line-strong hover:bg-ck-hover",
       )}
     >
