@@ -274,10 +274,8 @@ export function CockpitDashboard({
           aria-labelledby="ck-activity-title"
           className="ck-card flex min-w-0 flex-col overflow-hidden lg:col-span-4"
         >
-<<<<<<< HEAD
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ck-line px-4 py-2">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ck-line px-4 py-2.5 bg-ck-sunken/50">
             <div className="flex min-w-0 items-center gap-2">
-<div className="flex flex-wrap items-center justify-between gap-2 border-b border-ck-line px-4 py-2.5 bg-ck-sunken/50">
             <button
               type="button"
               onClick={() => onNavigate("reservations")}
