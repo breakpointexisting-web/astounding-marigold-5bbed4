@@ -43,7 +43,7 @@
    ============================================================ */
 
 import * as React from "react";
-import { CaretRight, Warning } from "@phosphor-icons/react";
+import { Car, CaretRight, Clock, Key, Phone, Warning } from "@phosphor-icons/react";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
@@ -53,7 +53,7 @@ import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AGING_TIER_TEXT, ErrorState, PlateBadge, agingTier, toneSoft, toneText } from "./ck-primitives";
-import { ActionItem, AgingBar, FleetSplit, KpiBand, PlanningGantt } from "./dashboard-components";
+import { ActionItem, AgingBar, FleetSplit, KpiBand, PlanningGantt, formatMovementAge } from "./dashboard-components";
 import { AvailableFleet } from "./available-fleet";
 import { StatusBadge } from "@/components/shared/badges";
 import type {
@@ -65,6 +65,7 @@ import type {
   Tone,
 } from "@/lib/cockpit/dashboard-types";
 import {
+  formatCount,
   formatMAD,
   greetingFirst,
   localized,
@@ -108,7 +109,6 @@ export function CockpitDashboard({
   onNavigate,
   onAction,
   onMovementAction,
-  onCall,
   onRefresh,
   refreshing,
 }: {
@@ -122,7 +122,6 @@ export function CockpitDashboard({
   onNavigate: (tab: string) => void;
   onAction: (item: ActionItemData) => void;
   onMovementAction: (row: MovementRow) => void;
-  onCall: (row: MovementRow) => void;
   onRefresh?: () => void;
   refreshing?: boolean;
 }) {
@@ -392,11 +391,23 @@ export function CockpitDashboard({
                 onClick={() => onNavigate("reservations")}
                 className="flex min-w-0 items-center gap-2 ck-h2 font-semibold text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
               >
+                {/* Tuile mobile d'origine (24 px, marque douce) —
+                    masquée dès `md`, où la tuile 28 px prend le relais
+                    (mobile < 768 px identique). */}
                 <span
-                  className="flex size-6 shrink-0 items-center justify-center rounded-ck-sm bg-ck-brand-soft text-ck-brand"
+                  className="flex size-6 shrink-0 items-center justify-center rounded-ck-sm bg-ck-brand-soft text-ck-brand md:hidden"
                   aria-hidden="true"
                 >
                   <AppIcon name="clock" size="sm" />
+                </span>
+                {/* Tuile bureau 28 px, coins 7 px, marque : même motif
+                    que la tuile d'en-tête « À traiter » (glyphe blanc
+                    sur aplat, 8,97:1 en clair). */}
+                <span
+                  className="hidden size-7 shrink-0 items-center justify-center rounded-[7px] bg-ck-brand text-white md:flex"
+                  aria-hidden="true"
+                >
+                  <Clock weight="fill" size={20} aria-hidden="true" />
                 </span>
                 <span className="truncate">{lang === "fr" ? "Activité récente" : "النشاط الأخير"}</span>
               </button>
@@ -457,7 +468,7 @@ export function CockpitDashboard({
             ) : (
               <ul>
                 {returns.slice(0, 6).map((row) => (
-                  <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} onCall={onCall} />
+                  <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} />
                 ))}
               </ul>
             )
@@ -483,7 +494,7 @@ export function CockpitDashboard({
           ) : (
             <ul>
               {departures.slice(0, 6).map((row) => (
-                <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} onCall={onCall} />
+                <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} />
               ))}
             </ul>
           )}
@@ -493,7 +504,13 @@ export function CockpitDashboard({
             <span className="text-ck-sm text-ck-muted">
               {(() => {
                 const late = returns.filter((row) => row.offsetDays < 0).length;
-                if (lang === "ar") return `${late} تأخير`;
+                if (lang === "ar") {
+                  if (late === 0) return "لا تأخير";
+                  if (late === 1) return "تأخير واحد";
+                  if (late === 2) return "تأخيران";
+                  if (late <= 10) return `${late} تأخيرات`;
+                  return `${late} تأخيرًا`;
+                }
                 return late > 1 ? `${late} retards` : `${late} retard`;
               })()}
             </span>
@@ -893,7 +910,7 @@ function TabButton({
       tabIndex={active ? 0 : -1}
       onClick={onClick}
       className={cn(
-        "ck-tap inline-flex h-10 items-center gap-1.5 rounded-ck-sm px-2.5 text-ck-meta font-medium transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
+        "ck-tap inline-flex h-10 items-center gap-1.5 rounded-ck-sm px-2.5 text-ck-sm font-semibold transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
         active ? "bg-ck-surface text-ck-ink shadow-ck-1" : "text-ck-muted hover:text-ck-ink",
       )}
     >
@@ -915,21 +932,46 @@ function TabButton({
 }
 
 /* ------------------------------------------------------------------
-   ACTIVITÉ RÉCENTE — ligne compacte (colonne secondaire, réf.
-   « Recent Activity »). Heure + horizon à gauche, véhicule + plaque,
-   client, statut + solde ; action principale = toute la ligne,
-   appel téléphonique en bouton séparé (jamais de bouton dans bouton).
+   ACTIVITÉ RÉCENTE — ligne (refonte D1, Option 1). Bureau (dès `md`) :
+   grille 4 colonnes 64 px `[28px_minmax(0,1fr)_auto_32px]`, gaps 6 px
+   (même écriture qu'`ActionItem`, adaptée à la carte réelle de 416 px)
+   — tuile Phosphor 28 px couleur = ton de statut, heure 13 px en
+   préfixe gras de la ligne 1, véhicule 14 px, plaque, ligne 2 = client
+   + pastille fusionnée (`formatMovementAge`, sinon libellé serveur) +
+   pastille LN, montant seul en colonne 3 (nombre sans « MAD » +
+   « Montant dû » 11 px dessous, « — » sans solde), téléphone 32 px
+   en 4e colonne. Mobile (< 768 px) : structure d'origine conservée
+   (flex, 3 zones) — les éléments bureau sont `hidden` et l'ancien
+   corps `md:hidden`. La pastille suit le §9c du rapport de lecture
+   (pastille de statut en ligne 2), pas la maquette à 560 px (pastille
+   en colonne 3 — ne tenait pas). Les cotes 32 px / 8 px / 15 px de
+   l'Option 1 approuvée ont dû être resserrées (tuile 28, gaps 6,
+   heure 13, téléphone 32, montant sans « MAD », corps sans `px-1`) :
+   la plaque (`PlateBadge`, 82 px) + le montant + le téléphone ne
+   laissaient sinon que 89 px au véhicule — « Renault Kangoo »
+   (101 px) et « Volkswagen Polo » (108 px) étaient tronqués.
    ------------------------------------------------------------------ */
+/* Tuile de ligne : aplat solide du ton de statut (bascule en sombre,
+   contrairement aux `--ios-*` / `--nav-*` fixes) + glyphe de la
+   couleur « on » du ton — blanc partout sauf warning (2,04:1), où le
+   glyphe est encre `--ck-on-warning` (8,96:1). */
+const MOVEMENT_TILE_TONE: Record<Tone, string> = {
+  neutral: "bg-ck-line-strong text-ck-ink",
+  info: "bg-ck-info-solid text-ck-on-info",
+  success: "bg-ck-success-solid text-ck-on-success",
+  warning: "bg-ck-warning-solid text-ck-on-warning",
+  danger: "bg-ck-danger-solid text-ck-on-danger",
+  brand: "bg-ck-brand text-white",
+};
+
 function ActivityRow({
   row,
   lang,
   onAction,
-  onCall,
 }: {
   row: MovementRow;
   lang: Locale;
   onAction?: (row: MovementRow) => void;
-  onCall?: (row: MovementRow) => void;
 }) {
   const { display } = splitClientName(row.client);
   const late = row.offsetDays < 0;
@@ -950,11 +992,30 @@ function ActivityRow({
           ? "demain"
           : "غدًا"
         : `+${row.offsetDays} j`;
+  /* Pastille de la colonne 3 : âge fusionné pour un retour en retard,
+     sinon libellé serveur — une seule pastille par ligne, `toneSoft`
+     (sans bordure ni point, comme `AgePill`). */
+  const age = formatMovementAge(row, lang);
+  const pill = age ?? { tone: row.status.tone, label: tr(row.status.label, lang) };
+  const hasAmount = typeof row.balance === "number" && row.balance > 0;
+  const TileIcon = row.kind === "return" ? Car : Key;
 
   return (
-    <li className="flex items-center gap-1.5 border-b border-ck-line/70 px-2 py-1.5 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] last:border-b-0 hover:bg-ck-hover">
-      {/* Heure + horizon */}
-      <div className="flex w-10 shrink-0 flex-col leading-tight">
+    <li className="flex items-center gap-1.5 border-b border-ck-line/70 px-2 py-1.5 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] last:border-b-0 hover:bg-ck-hover md:grid md:min-h-16 md:grid-cols-[28px_minmax(0,1fr)_auto_32px] md:gap-1.5 md:px-4 md:py-0">
+      {/* Tuile Phosphor — bureau seulement (28 px : la carte ne laisse
+          pas la place à 32 px + noms de véhicules entiers) */}
+      <span
+        aria-hidden="true"
+        className={cn(
+          "hidden size-7 shrink-0 items-center justify-center rounded-[7px] md:flex",
+          MOVEMENT_TILE_TONE[row.status.tone],
+        )}
+      >
+        <TileIcon weight="fill" size={16} aria-hidden="true" />
+      </span>
+
+      {/* Heure + horizon — mobile seulement */}
+      <div className="flex w-10 shrink-0 flex-col leading-tight md:hidden">
         <span className="ck-num text-ck-meta font-semibold text-ck-ink" dir="ltr">
           {time}
         </span>
@@ -969,11 +1030,11 @@ function ActivityRow({
         </span>
       </div>
 
-      {/* Corps cliquable — ouvre le dossier (clôture / ouverture) */}
+      {/* Corps mobile d'origine — masqué dès `md` */}
       <button
         type="button"
         onClick={() => onAction?.(row)}
-        className="min-w-0 flex-1 rounded-ck-sm px-1 py-0.5 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
+        className="min-w-0 flex-1 rounded-ck-sm px-1 py-0.5 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 md:hidden"
         aria-label={`${row.vehicle} · ${row.plate} · ${display}`}
       >
         <span className="flex items-center gap-1.5">
@@ -1005,16 +1066,82 @@ function ActivityRow({
         </span>
       </button>
 
-      {/* Appel — bouton séparé, cible ≥ 40 px */}
-      {onCall ? (
-        <button
-          type="button"
-          onClick={() => onCall(row)}
+      {/* Corps bureau — masqué sous `md` (sans `px-1` : chaque pixel
+          compte pour le nom du véhicule dans cette carte étroite) */}
+      <button
+        type="button"
+        onClick={() => onAction?.(row)}
+        className="hidden min-w-0 rounded-ck-sm py-0.5 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 md:block"
+        aria-label={`${row.vehicle} · ${row.plate} · ${display}`}
+      >
+        <span className="flex items-center gap-1.5">
+          <span className="ck-num shrink-0 text-[13px] font-bold text-ck-ink" dir="ltr">
+            {time}
+          </span>
+          <span className="min-w-0 truncate text-sm font-semibold text-ck-ink" title={row.vehicle}>
+            {row.vehicle}
+          </span>
+          <PlateBadge plate={row.plate} compact />
+        </span>
+        <span className="mt-0.5 flex items-center gap-1.5">
+          <span className="min-w-0 flex-1 truncate text-ck-sm text-ck-muted" title={display}>
+            {display}
+          </span>
+          {/* Pastille (âge fusionné ou statut serveur) + LN — ligne 2 */}
+          <span
+            className={
+              "shrink-0 whitespace-nowrap rounded-ck-sm px-1.5 py-0.5 text-ck-meta font-semibold tabular-nums " +
+              toneSoft(pill.tone)
+            }
+          >
+            {pill.label}
+          </span>
+          {row.flagged ? (
+            <span
+              className="shrink-0 rounded-ck-xs bg-ck-danger-soft px-1 py-0.5 text-ck-micro font-semibold text-ck-danger"
+              title={lang === "fr" ? "Client en liste noire" : "عميل في القائمة السوداء"}
+            >
+              {lang === "fr" ? "LN" : "ق.س"}
+            </span>
+          ) : null}
+        </span>
+      </button>
+
+      {/* Montant — bureau seulement (« — » sans solde). Sans le suffixe
+          « MAD » : la carte (384 px de contenu) ne laisse pas la place
+          au nombre + « MAD » + heure + véhicule + plaque — le suffixe
+          coûtait ~30 px et tronquait « Renault Kangoo » / « Volkswagen
+          Polo ». Le libellé « Montant dû » dessous lève l'ambiguïté
+          (le MAD est la seule devise de l'app) ; le mobile garde
+          « formatMAD » comme avant. */}
+      {hasAmount ? (
+        <span className="hidden text-end tabular-nums md:flex md:flex-col md:items-end">
+          <span className="leading-4" dir="ltr">
+            <Amount value={formatCount(row.balance)} size="sm" className="font-bold" />
+          </span>
+          <span className="text-[11px] leading-4 text-ck-muted">
+            {lang === "fr" ? "Montant dû" : "المبلغ المستحق"}
+          </span>
+        </span>
+      ) : (
+        <span className="hidden text-end tabular-nums md:flex md:flex-col md:items-end">
+          <span className="text-[13px] leading-5 text-ck-muted">—</span>
+        </span>
+      )}
+
+      {/* Appel — lien `tel:` réel (D3) : le numéro est une vraie donnée
+          du dossier ; le toast « (simulé) » et le câblage `onCall` /
+          `handleCall` sont supprimés. Survol corrigé (`hover:bg-ck-hover`,
+          l'ancien `hover:bg-ck-surface` était invisible sur fond
+          `--ck-surface`). */}
+      {row.phone.trim() ? (
+        <a
+          href={`tel:${row.phone.replace(/[\s()-]/g, "")}`}
           aria-label={`${lang === "fr" ? "Appeler" : "اتصال"} ${display}`}
-          className="flex size-9 shrink-0 items-center justify-center rounded-ck-sm text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-surface hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 max-sm:size-11"
+          className="flex size-8 shrink-0 items-center justify-center rounded-ck-sm text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 max-sm:size-11"
         >
-          <AppIcon name="phone" size="sm" />
-        </button>
+          <Phone weight="fill" size={16} aria-hidden="true" />
+        </a>
       ) : null}
     </li>
   );
