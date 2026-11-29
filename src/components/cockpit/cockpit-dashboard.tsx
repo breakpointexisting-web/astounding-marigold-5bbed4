@@ -10,9 +10,7 @@
 
    1. EN-TÊTE      titre « Tableau de bord » · salutation + date · CTA
    2. VUE D'ENSEMBLE  5 KPI — bande unique à filets
-   3. LA FLOTTE    barre de filtres + véhicules DISPONIBLES (cartes
-                   photo) (8/12) + « Activité récente » : retours /
-                   départs du jour (4/12)
+   3. L’ACTIVITÉ   « Activité récente » : retours / départs du jour (4/12)
    4. L'ACTION     « À traiter maintenant » (7/12) + flotte & recouvrement (5/12)
    5. LA SEMAINE   planning 7 jours, ruban pleine largeur
    6. POUR INFO    notices non actionnables
@@ -54,7 +52,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { AGING_TIER_TEXT, ErrorState, PlateBadge, agingTier, toneSoft, toneText } from "./ck-primitives";
 import { ActionItem, AgingBar, FleetSplit, KpiBand, PlanningGantt, formatMovementAge } from "./dashboard-components";
-import { AvailableFleet } from "./available-fleet";
 import { StatusBadge } from "@/components/shared/badges";
 import type {
   ActionItemData,
@@ -370,16 +367,12 @@ export function CockpitDashboard({
         <KpiBand kpis={snapshot.kpis} lang={lang} refreshing={refreshing} onNavigate={onNavigate} />
       </section>
 
-      {/* ─────────── 3. LA FLOTTE + L’ACTIVITÉ (réf. « Cars ») ───────────
-          À gauche : les véhicules DISPONIBLES (données réelles, photos
-          réelles). À droite : « Activité récente » — retours et départs
-          du jour, même source que l’ancien panneau « Le jour même »,
-          condensé en colonne secondaire. */}
+      {/* ─────────── 3. L’ACTIVITÉ (réf. « Cars ») ───────────
+          « Activité récente » — retours et départs du jour, même source
+          que l’ancien panneau « Le jour même », condensé en colonne
+          secondaire. Les véhicules disponibles ne sont plus affichés
+          ici (voir l’onglet Flotte). */}
       <div className="grid items-start gap-3 lg:grid-cols-12">
-        <div className="min-w-0 lg:col-span-8">
-          <AvailableFleet lang={lang} onOpenFleet={() => onNavigate("vehicles")} />
-        </div>
-
         <section
           aria-labelledby="ck-activity-title"
           className="ck-card flex min-w-0 flex-col overflow-hidden lg:col-span-4"
