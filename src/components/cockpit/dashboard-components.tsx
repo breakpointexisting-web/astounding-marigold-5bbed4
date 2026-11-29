@@ -6,7 +6,6 @@
    Chacun correspond à UN bloc de l'écran et à UNE question :
    · KpiCard     → « comment va l'activité ? »
    · ActionItem  → « que dois-je faire maintenant ? »
-   · DataRow     → « que se passe-t-il cette semaine ? »
    · FleetSplit  → « de quoi est faite ma flotte ? »
    · PlanningGantt → « qu'est-ce qui bloque dans 3 jours ? »
    ============================================================ */
@@ -683,6 +682,28 @@ function formatActionAge(
   }
 }
 
+/* ------------------------------------------------------------------
+   `formatMovementAge` — frère de `formatActionAge` pour les lignes
+   de mouvement (« Activité récente », D1). Pour un retour en retard,
+   la pastille fusionne le statut serveur (« En retard ») et l'âge
+   (« +23 j ») en « Retard N j » (même libellé que `formatActionAge`,
+   déjà validé par la mission « À traiter ») ; sinon `null` et le
+   composant rend la pastille de statut serveur. Jamais de nombre
+   négatif : valeur absolue, comme `formatActionAge` (corrige aussi
+   le repli latent « +-2 j »). Les départs n'ont pas d'âge
+   (`offsetDays` toujours 0) : `null`, rien n'est inventé. */
+export function formatMovementAge(
+  row: MovementRow,
+  lang: Locale,
+): { tone: Tone; label: string } | null {
+  if (row.kind !== "return" || row.offsetDays >= 0) return null;
+  const age = Math.abs(row.offsetDays);
+  return {
+    tone: "danger",
+    label: lang === "fr" ? `Retard ${age} j` : `متأخر ${age} يومًا`,
+  };
+}
+
 function AgePill({ item, lang, tone }: { item: ActionItemData; lang: Locale; tone: Tone }) {
   const formatted = formatActionAge(item, lang, tone);
   if (!formatted) {
@@ -873,155 +894,7 @@ export function ActionItem({
 }
 
 /* ==================================================================
-   3. DATA ROW — départ ou retour du jour
-   ------------------------------------------------------------------
-   Grille : heure · véhicule + plaque · client · statut · action.
-   Survol : l'action rapide devient visible, mais un bouton discret
-   reste accessible au clavier (focus-visible).
-   ================================================================== */
-export function DataRow({
-  row,
-  lang,
-  onAction,
-  onCall,
-}: {
-  row: MovementRow;
-  lang: Locale;
-  onAction?: (row: MovementRow) => void;
-  onCall?: (row: MovementRow) => void;
-}) {
-  const { display } = splitClientName(row.client);
-  const late = row.offsetDays < 0;
-  const today = row.offsetDays === 0;
-
-  return (
-    <li
-      className={cn(
-        "group relative grid items-center gap-x-3 gap-y-1 border-b border-ck-line/70 px-3 py-2 last:border-b-0",
-        "grid-cols-[auto_minmax(0,1fr)_auto] sm:grid-cols-[56px_minmax(0,1.35fr)_minmax(0,1fr)_auto_auto]",
-        "transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover",
-      )}
-    >
-      {/* Heure + retard */}
-      <div className="flex flex-col leading-tight">
-        <span className="ck-num text-ck-meta font-medium text-ck-ink" dir="ltr">
-          {new Intl.DateTimeFormat("fr-FR", {
-            hour: "2-digit",
-            minute: "2-digit",
-            timeZone: "Africa/Casablanca",
-          }).format(new Date(row.at))}
-        </span>
-        {row.lateLabel ? (
-          <span className="ck-num text-ck-sm font-semibold text-ck-danger" dir="ltr">
-            {row.lateLabel}
-          </span>
-        ) : today ? (
-          <span className="text-ck-sm text-ck-muted">{lang === "fr" ? "auj." : "اليوم"}</span>
-        ) : (
-          <span className="text-ck-sm text-ck-muted">{lang === "fr" ? "demain" : "غدًا"}</span>
-        )}
-      </div>
-
-      {/* Véhicule + plaque */}
-      <div className="flex min-w-0 items-center gap-2">
-        <span className="min-w-0">
-          {/* Étape 7 — `title` sur le véhicule (rogné dès 1920 : la
-              colonne ne fait que 168 px) et sur le client mobile
-              (seule occurrence du nom sous `sm:`, rognée à 360). */}
-          <span className="block truncate text-ck-sm font-semibold text-ck-ink" title={row.vehicle}>{row.vehicle}</span>
-          <span className="mt-0.5 flex items-center gap-1.5">
-            <PlateBadge plate={row.plate} compact />
-            <span className="truncate text-ck-sm text-ck-muted sm:hidden" title={display}>{display}</span>
-          </span>
-        </span>
-      </div>
-
-      {/* Client — masqué en très petit écran (déjà répété sous la plaque) */}
-      <div className="hidden min-w-0 sm:block">
-        <span className="flex items-center gap-1.5">
-          <span className="truncate text-ck-meta text-ck-text" title={display}>
-            {display}
-          </span>
-          {row.flagged ? (
-            <span
-              className="shrink-0 rounded-ck-xs bg-ck-danger-soft px-1 py-0.5 text-ck-meta font-semibold text-ck-danger"
-              title={lang === "fr" ? "Client en liste noire" : "عميل في القائمة السوداء"}
-            >
-              {lang === "fr" ? "LN" : "ق.س"}
-            </span>
-          ) : null}
-        </span>
-        <span className="block text-ck-sm text-ck-muted tabular-nums" dir="ltr">
-          {row.phone}
-        </span>
-      </div>
-
-      {/* Statut + solde */}
-      <div className="flex flex-col items-end gap-0.5 sm:items-start">
-        <StatusBadge tone={row.status.tone} size="sm">
-          {tr(row.status.label, lang)}
-        </StatusBadge>
-        {row.balance ? (
-          <span className="text-ck-sm text-ck-muted">
-            {lang === "fr" ? "Reste " : "الباقي "}
-            <Amount
-              value={formatMAD(row.balance)}
-              size="sm"
-              dir="ltr"
-              className="text-ck-sm text-ck-muted"
-            />
-          </span>
-        ) : null}
-      </div>
-
-      {/* Actions rapides — visibles au survol, TOUJOURS au focus clavier.
-          `sm:focus-within:opacity-100` (et non `sm:group-focus-within:…`) :
-          le conteneur porte lui-même le focus (ses boutons sont dedans),
-          donc `:focus-within` direct a une spécificité (0,2,0) qui gagne
-          sur `sm:opacity-0` quel que soit l'ordre d'émission Tailwind.
-          (La variante `group-…` résolvait aussi, par ordre de source
-          uniquement — vérifié par sonde après transition : 1 — mais
-          elle ne tenait qu'à l'ordre ; la forme directe est robuste.) */}
-      <div className="col-span-3 flex items-center justify-end gap-1 sm:col-span-1 sm:opacity-0 sm:transition-opacity sm:group-hover:opacity-100 sm:focus-within:opacity-100">
-        {onCall ? (
-          /* Étape 4 — Tooltip Radix sur le bouton icône « Appeler » :
-             `asChild` obligatoire (le Trigger rend un <button> par
-             défaut — sans lui, bouton dans bouton). Le `title` natif
-             est retiré : même libellé, pas de double infobulle.
-             Le primitif `Tooltip` monte son propre `TooltipProvider`
-             (tooltip.tsx) : aucun Provider global, coque non touchée.
-             Radix ouvre le tooltip au survol ET au focus clavier.
-             `hover:bg-ck-hover` + anneau focus du primitif `Button`. */
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                onClick={() => onCall(row)}
-                aria-label={`${lang === "fr" ? "Appeler" : "اتصال"} ${display}`}
-                className="flex size-10 items-center justify-center rounded-ck-sm text-ck-muted hover:bg-ck-hover hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card max-sm:size-11"
-              >
-                <AppIcon name="phone" size="sm" />
-              </button>
-            </TooltipTrigger>
-            <TooltipContent>{lang === "fr" ? "Appeler" : "اتصال"}</TooltipContent>
-          </Tooltip>
-        ) : null}
-        <Button variant="outline" size="sm" onClick={() => onAction?.(row)}>
-          {row.kind === "return"
-            ? lang === "fr"
-              ? "Clôturer"
-              : "إغلاق"
-            : lang === "fr"
-              ? "Ouvrir"
-              : "فتح"}
-        </Button>
-      </div>
-    </li>
-  );
-}
-
-/* ==================================================================
-   4. RÉPARTITION DE LA FLOTTE
+   3. RÉPARTITION DE LA FLOTTE
    ------------------------------------------------------------------
    Un anneau serait joli ; une barre empilée + 4 lignes chiffrées est
    PLUS LISIBLE en 1 seconde et tient dans 1/3 de colonne.
@@ -1167,7 +1040,7 @@ export function AgingBar({ ages, lang }: { ages: number[]; lang: Locale }) {
 }
 
 /* ==================================================================
-   5. PLANNING — mini-Gantt 7 jours
+   4. PLANNING — mini-Gantt 7 jours
    ------------------------------------------------------------------
    Le temps va TOUJOURS de gauche à droite, même en arabe : une
    frise chronologique inversée serait illisible.
@@ -1356,7 +1229,7 @@ export function PlanningGantt({
 }
 
 /* ==================================================================
-   6. EN-TÊTE DE L'ÉCRAN
+   5. EN-TÊTE DE L'ÉCRAN
    ------------------------------------------------------------------
    Une salutation avec prénom, une date, UNE ligne de statut
    (construite depuis les actions, donc sans doublon), un CTA unique.
@@ -1429,7 +1302,7 @@ export function ScreenHeader({
 }
 
 /* ==================================================================
-   7. NOTICE — information non actionnable. Maximum 2, jamais plus.
+   6. NOTICE — information non actionnable. Maximum 2, jamais plus.
    ================================================================== */
 export function Notice({ tone, message }: { tone: Tone; message: string }) {
   return (

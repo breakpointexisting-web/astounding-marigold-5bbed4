@@ -309,10 +309,6 @@ export function CockpitApp({
     );
   };
 
-  const handleCall = (row: MovementRow) => {
-    toast(lang === "fr" ? `Appel de ${row.client} (simulé)` : `اتصال بـ ${row.client} (تجريبي)`);
-  };
-
   const handleNavigate = (tab: string) => {
     if (!(tab in SECTIONS)) return;
     /* Phase 4, étape 13 — quand l'app pilote la navigation, TOUTES les
@@ -478,7 +474,6 @@ export function CockpitApp({
               onNavigate={handleNavigate}
               onAction={handleAction}
               onMovementAction={handleMovement}
-              onCall={handleCall}
               onRefresh={onRefresh}
               refreshing={refreshing}
             />
