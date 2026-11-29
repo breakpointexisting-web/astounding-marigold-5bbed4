@@ -263,7 +263,7 @@ export default function Home() {
   };
 
   // Déconnexion réelle (restauration, audit pertes §4.3) : exactement le
-  // mécanisme de `LogoutButton`, sans réécriture — POST /api/auth/logout
+  // mécanisme de `postLogout`, sans réécriture — POST /api/auth/logout
   // puis redirect /login.
   const handleSignOut = useCallback(async () => {
     await postLogout();

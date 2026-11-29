@@ -1,7 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "@/lib/sonner-util";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -49,8 +48,9 @@ import { HEADER_BAR_CONTROL } from "@/components/shared/app-header";
  * Désormais le menu contient, dans cet ordre :
  *  1. l'identité (photo, nom, e-mail, rôle, agence, dernière connexion) ;
  *  2. « Mon profil » — nom, e-mail et photo modifiables par l'utilisateur ;
- *  3. « Changer le mot de passe » — avec vérification du mot de passe actuel ;
- *  4. « Déconnexion » — en rouge, détachée du reste, impossible à manquer.
+ *  3. « Changer le mot de passe » — avec vérification du mot de passe actuel.
+ *
+ * La déconnexion se fait depuis le bouton dédié en bas de la barre latérale.
  */
 
 export interface MenuUser {
@@ -133,50 +133,6 @@ export async function postLogout(): Promise<void> {
   }
 }
 
-/** Bouton de déconnexion autonome (bas de la barre latérale). */
-export function LogoutButton({
-  onSignedOut,
-  redirectTo = "/login",
-  className,
-  labelClassName,
-}: {
-  onSignedOut?: () => void;
-  redirectTo?: string;
-  className?: string;
-  /** Classes du libellé — permet de le masquer (barre repliée : icône seule). */
-  labelClassName?: string;
-}) {
-  const router = useRouter();
-  const [busy, setBusy] = useState(false);
-
-  const signOut = async () => {
-    setBusy(true);
-    await postLogout();
-    if (onSignedOut) {
-      setBusy(false);
-      onSignedOut();
-      return;
-    }
-    router.replace(redirectTo);
-  };
-
-  return (
-    <Button
-      variant="outline"
-      onClick={signOut}
-      disabled={busy}
-      className={cn(
-        // Bouton neutre de la barre latérale : surface blanche, filet, encre secondaire.
-        "w-full justify-start gap-2 border-transparent bg-transparent text-text-subtitle shadow-none hover:bg-surface-hover hover:text-text-title dark:text-ck-muted dark:hover:bg-ck-hover dark:hover:text-ck-ink",
-        className,
-      )}
-    >
-      {busy ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="logout" size="sm" />}
-      <span className={cn("truncate", labelClassName)}>{busy ? "Déconnexion…" : "Déconnexion"}</span>
-    </Button>
-  );
-}
-
 /* ------------------------------------------------------------------ */
 /* Menu utilisateur                                                    */
 /* ------------------------------------------------------------------ */
@@ -203,25 +159,12 @@ export function UserMenu({
   className?: string;
   onBrand?: boolean;
 }) {
-  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
-  const [signingOut, setSigningOut] = useState(false);
 
   const perms = PERMISSIONS[user.role as Role];
   const label = perms?.label || roleLabel(user.role);
-
-  const handleLogout = useCallback(async () => {
-    setSigningOut(true);
-    await postLogout();
-    if (onSignedOut) {
-      setSigningOut(false);
-      onSignedOut();
-      return;
-    }
-    router.replace(redirectTo);
-  }, [onSignedOut, redirectTo, router]);
 
   return (
     <>
@@ -322,23 +265,6 @@ export function UserMenu({
             </DropdownMenuItem>
           </div>
 
-          <DropdownMenuSeparator className="my-0" />
-
-          {/* 4 — Déconnexion : dernier bloc, en rouge, jamais noyée */}
-          <div className="p-1">
-            <DropdownMenuItem
-              variant="destructive"
-              disabled={signingOut}
-              className="justify-center gap-2 py-2 text-ck-sm font-semibold"
-              onSelect={(e) => {
-                e.preventDefault();
-                void handleLogout();
-              }}
-            >
-              {signingOut ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="logout" size="sm" />}
-              {signingOut ? "Déconnexion…" : "Déconnexion"}
-            </DropdownMenuItem>
-          </div>
         </DropdownMenuContent>
       </DropdownMenu>
 

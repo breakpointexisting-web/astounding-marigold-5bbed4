@@ -249,7 +249,7 @@ export function CockpitApp({
         label: lang === "fr" ? "Opérations" : "العمليات",
         items: [
           { id: "vehicles", label: t(SECTIONS.vehicles), icon: "fleet" },
-          { id: "reservations", label: t(SECTIONS.reservations), icon: "reservation", count: count("reservations"), critical: critical("reservations") },
+          { id: "reservations", label: t(SECTIONS.reservations), icon: "reservation", count: count("reservations") },
           { id: "clients", label: t(SECTIONS.clients), icon: "clients" },
           { id: "blacklist", label: t(SECTIONS.blacklist), icon: "blacklist" },
         ],
@@ -258,7 +258,7 @@ export function CockpitApp({
         key: "money",
         label: lang === "fr" ? "Finance" : "المالية",
         items: [
-          { id: "invoices", label: t(SECTIONS.invoices), icon: "invoice", count: count("invoices"), critical: critical("invoices") },
+          { id: "invoices", label: t(SECTIONS.invoices), icon: "invoice", count: count("invoices") },
           { id: "maintenance", label: t(SECTIONS.maintenance), icon: "maintenance", count: count("maintenance") },
         ],
       },
