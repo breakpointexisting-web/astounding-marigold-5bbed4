@@ -237,6 +237,29 @@
   --ios-red: #FF3B30;
   --ios-orange: #FF9500;
 
+  /* Sidebar — couleurs des tuiles d'icônes (mission 2026-11-28).
+     Remplissage plat uniquement, glyphe blanc par-dessus. Flotte et
+     Clients sont les variantes assombries D3 (les couleurs ordonnées
+     #34C759 / #32ADE6 échouaient la barre graphique 3:1) ; les 5
+     couleurs nouvelles (sinistres, infractions, tasrih, settings,
+     audit) ont été choisies par le coordinateur, la mission n'en
+     précisait aucune. Jamais de rouge ni d'orange pour les tuiles.
+     Noms --nav-* littéraux de la mission (une famille --ck-nav-*
+     existe déjà — tension de nommage notée, pas résolue ici). */
+  --nav-dashboard: #8E1B2B;
+  --nav-calendar: #007AFF;
+  --nav-fleet: #2CA84F;
+  --nav-reservations: #AF52DE;
+  --nav-clients: #1E9AD6;
+  --nav-blacklist: #3A3A3C;
+  --nav-invoices: #5856D6;
+  --nav-maintenance: #8E8E93;
+  --nav-sinistres: #0F766E;
+  --nav-infractions: #BE185D;
+  --nav-tasrih: #4D7C0F;
+  --nav-settings: #334155;
+  --nav-audit: #6B21A8;
+
   /* Administratif / teal — filet uniquement, jamais de texte sur le
      filet : `teal-line` est un color-mix (25 % du texte sur le lavis). */
   --ck-teal-50:  #E4F5F3;
@@ -730,6 +753,19 @@
   --color-ck-orange-solid: var(--ck-orange-solid);
   --color-ios-red: var(--ios-red);
   --color-ios-orange: var(--ios-orange);
+  --color-nav-dashboard: var(--nav-dashboard);
+  --color-nav-calendar: var(--nav-calendar);
+  --color-nav-fleet: var(--nav-fleet);
+  --color-nav-reservations: var(--nav-reservations);
+  --color-nav-clients: var(--nav-clients);
+  --color-nav-blacklist: var(--nav-blacklist);
+  --color-nav-invoices: var(--nav-invoices);
+  --color-nav-maintenance: var(--nav-maintenance);
+  --color-nav-sinistres: var(--nav-sinistres);
+  --color-nav-infractions: var(--nav-infractions);
+  --color-nav-tasrih: var(--nav-tasrih);
+  --color-nav-settings: var(--nav-settings);
+  --color-nav-audit: var(--nav-audit);
   --color-ck-on-orange: var(--ck-on-orange);
 
   --color-ck-teal: var(--ck-teal);
@@ -955,9 +991,44 @@
    sidebar est blanche (encre), en sombre elle est ardoise (blanc) —
    la coque porte la classe `.ck-nav` (ck-shell.tsx).
    Même spécificité que la règle `.ck` ci-dessus, placée après elle :
-   c'est elle qui l'emporte dans la sidebar. */
+   c'est elle qui l'emporte dans la sidebar.
+   Mission sidebar 2026-11-28 : en CLAIR l'anneau est bordeaux
+   (`--ck-brand`, 2 px, offset 2 px — cf. `focus-visible:outline-ck-brand`
+   sur les entrées) ; l'utilitaire seul ne suffit pas, cette règle
+   (0,3,0) l'emporte sur lui (0,2,0). En SOMBRE l'anneau blanc est
+   conservé (règle `.dark` ci-dessous, 0,4,0) : thème sombre inchangé. */
 .ck-nav :is(a, button, [tabindex], input, select, summary):focus-visible {
+  outline-color: var(--ck-brand);
+}
+.dark .ck-nav :is(a, button, [tabindex], input, select, summary):focus-visible {
   outline-color: var(--ck-nav-focus);
+}
+
+/* Mission sidebar 2026-11-28 — CORRECTIF SOMBRE (régression introduite
+   par la refonte : les couleurs ordonnées en clair sont des valeurs
+   FIXES qui ne basculent pas en sombre).
+   - Libellés inactifs : `text-[var(--ck-n-800)]` (#262B35) sur fond
+     ardoise #262B35 = 1,00:1, invisibles en sombre. Restaure la
+     valeur d'avant refonte `--ck-nav-muted` (#AEB4BE, ~7:1), avec
+     le survol d'avant (`--ck-nav-text` #E7EAEF).
+   - Titres de section : `text-ck-slate-solid` (#64748B, fixe) = 2,98:1
+     en sombre. Restaure `--ck-nav-subtle` (#9AA3B2, 5,58:1).
+   - Entrée active : `--ck-brand` (#A9374B) sur `--ck-brand-soft`
+     (#2B1218) = 2,77:1 en sombre. La teinte bordeaux claire
+     `--ck-brand-300` (#DB98A3) donne 7,51:1 sur le même fond.
+   En CLAIR ces règles ne s'appliquent pas (portée `.dark`) : les
+   valeurs ordonnées (#262B35, #64748B, #8E1B2B) sont inchangées. */
+.dark .ck-nav nav button:not([aria-current="page"]) {
+  color: var(--ck-nav-muted);
+}
+.dark .ck-nav nav button:not([aria-current="page"]):hover {
+  color: var(--ck-nav-text);
+}
+.dark .ck-nav nav p {
+  color: var(--ck-nav-subtle);
+}
+.dark .ck-nav nav button[aria-current="page"] {
+  color: var(--ck-brand-300);
 }
 
 /* ------------------------------------------------------------
