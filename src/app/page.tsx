@@ -6,7 +6,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
-import { UserMenu, postLogout } from "@/components/shared/user-menu";
+import { UserMenu, postLogout, type MenuUser } from "@/components/shared/user-menu";
+import { isCockpitTab, SEARCH_DESTINATION, type CockpitTab as Tab } from "@/components/cockpit/cockpit-app";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { CockpitLive } from "@/components/cockpit/cockpit-live";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
@@ -26,37 +28,9 @@ import type { SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
-type Tab = "dashboard" | "vehicles" | "reservations" | "calendar" | "maintenance" | "clients" | "invoices" | "blacklist" | "settings" | "audit" | "infractions" | "tasrih" | "sinistres";
-
-interface SessionUser {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-  agency: string;
-  lastLoginAt?: string | null;
-  createdAt?: string | null;
-  /** Versionne l'URL de la photo de profil (cache navigateur). */
-  updatedAt?: string | null;
-}
-
-// Une section = un nom d'icône sémantique (cf. icon-registry.ts).
-// Aucun composant d'icône n'est manipulé ici.
-const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: AppIconName; roles?: Role[]; groupKey: string }[] = [
-  { id: "dashboard", labelKey: "nav.dashboard", icon: "dashboard", groupKey: "nav.group.overview" },
-  { id: "vehicles", labelKey: "nav.vehicles", icon: "fleet", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
-  { id: "reservations", labelKey: "nav.reservations", icon: "reservation", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
-  { id: "calendar", labelKey: "nav.calendar", icon: "calendar", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
-  { id: "clients", labelKey: "nav.clients", icon: "clients", groupKey: "nav.group.operations" },
-  { id: "blacklist", labelKey: "nav.blacklist", icon: "blacklist", roles: ["admin", "agent"], groupKey: "nav.group.operations" },
-  { id: "invoices", labelKey: "nav.invoices", icon: "invoice", roles: ["admin", "comptable"], groupKey: "nav.group.finance" },
-  { id: "maintenance", labelKey: "nav.maintenance", icon: "maintenance", roles: ["admin", "agent"], groupKey: "nav.group.management" },
-  { id: "sinistres", labelKey: "nav.sinistres", icon: "claims", roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
-  { id: "infractions", labelKey: "nav.infractions", icon: "infraction", roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
-  { id: "tasrih", labelKey: "nav.tasrih", icon: "tasrih", roles: ["admin", "agent", "comptable"], groupKey: "nav.group.management" },
-  { id: "settings", labelKey: "nav.settings", icon: "settings", roles: ["admin"], groupKey: "nav.group.management" },
-  { id: "audit", labelKey: "nav.audit", icon: "audit", roles: ["admin"], groupKey: "nav.group.management" },
-];
+type Session =
+  | { state: "pending" | "unavailable" | "expired" | "forbidden" }
+  | { state: "ready"; user: MenuUser };
 
 /* ------------------------------------------------------------------
    COQUE UNIQUE — phase 4, étape 13 (migration de coque finale)
@@ -71,37 +45,69 @@ const ALL_NAV_ITEMS: { id: Tab; labelKey: string; icon: AppIconName; roles?: Rol
    ------------------------------------------------------------------ */
 
 export default function Home() {
-  const { t } = useI18n();
+  const { lang } = useI18n();
+  const [session, setSession] = useState<Session>({ state: "pending" });
+  const [attempt, setAttempt] = useState(0);
   const router = useRouter();
-  // Utilisateur réel de la session (vérifiée par le middleware).
-  // Le repli n'est utilisé que le temps du chargement.
-  const [user, setUser] = useState<SessionUser>({
-    id: "",
-    email: "",
-    name: "Administrateur",
-    role: "admin",
-    agency: "Casablanca",
-  });
+  const onAccessDenied = useCallback((status: 401 | 403) => {
+    setSession({ state: status === 401 ? "expired" : "forbidden" });
+    if (status === 401) router.replace("/login");
+  }, [router]);
 
-  // Charge l'utilisateur connecté ; redirige vers /login si la session a expiré.
   useEffect(() => {
-    let cancelled = false;
-    (async () => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void (async () => {
       try {
-        const res = await fetch("/api/auth/me", { credentials: "include" });
-        if (res.status === 401) {
-          router.replace("/login");
-          return;
-        }
-        const data = await res.json();
-        if (!cancelled && data?.user) setUser(data.user);
+        const res = await fetch("/api/auth/me", { signal, credentials: "include", cache: "no-store" });
+        if (signal.aborted) return;
+        if (res.status === 401 || res.status === 403) return onAccessDenied(res.status);
+        if (!res.ok) throw new Error("Session indisponible");
+        const { user } = await res.json();
+        if (signal.aborted) return;
+        if (!user?.id || !Object.hasOwn(PERMISSIONS, user.role)) return onAccessDenied(403);
+        setSession({ state: "ready", user });
       } catch {
-        /* réseau indisponible : on garde le repli */
+        if (!signal.aborted) setSession({ state: "unavailable" });
       }
     })();
-    return () => { cancelled = true; };
-  }, [router]);
+    return () => controller.abort();
+  }, [attempt, onAccessDenied]);
+
+  if (session.state !== "ready") {
+    const fr = lang === "fr";
+    const message = {
+      pending: fr ? "Vérification de la session…" : "جارٍ التحقق من الجلسة…",
+      unavailable: fr ? "Impossible de vérifier votre session." : "تعذّر التحقق من جلستك.",
+      expired: fr ? "Votre session a expiré." : "انتهت صلاحية جلستك.",
+      forbidden: fr ? "Vous n’avez pas accès à ce tableau de bord." : "لا تملك صلاحية عرض لوحة التحكم.",
+    }[session.state];
+    return (
+      <main id="contenu-principal" tabIndex={-1} className="grid min-h-dvh place-content-center gap-4 px-4 text-center" dir={fr ? "ltr" : "rtl"}>
+        <p role="status">{message}</p>
+        {session.state === "unavailable" && <Button variant="outline" onClick={() => { setSession({ state: "pending" }); setAttempt(n => n + 1); }}>{fr ? "Réessayer" : "إعادة المحاولة"}</Button>}
+        {(session.state === "expired" || session.state === "forbidden") && <a className="underline underline-offset-4" href="/login">{fr ? "Se connecter" : "تسجيل الدخول"}</a>}
+      </main>
+    );
+  }
+
+  const { user } = session;
+  return <AuthenticatedHome key={JSON.stringify([user.id, user.role, user.agency])} user={user} onAccessDenied={onAccessDenied}
+    onUserChange={updated => setSession(prev => prev.state === "ready" && prev.user.id === updated.id
+      ? { state: "ready", user: { ...prev.user, name: updated.name, email: updated.email, updatedAt: updated.updatedAt } }
+      : prev)} />;
+}
+
+function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
+  user: MenuUser; onUserChange: (user: MenuUser) => void; onAccessDenied: (status: 401 | 403) => void;
+}) {
+  const { t } = useI18n();
+  const { canView, canEdit } = PERMISSIONS[user.role as Role];
+  const canCreateReservation = canView.includes("reservations") && canEdit.includes("reservations");
+  const canCreateVehicle = canView.includes("vehicles") && canEdit.includes("vehicles");
+  const canUseQuickAdd = canCreateReservation || canCreateVehicle;
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
+  const effectiveTab = canView.includes(activeTab) ? activeTab : "dashboard";
   // Lien profond « ?tab=clients&client=<id> » : utilisé par les écrans qui
   // renvoient vers une fiche à corriger (ex. GSM invalide dans la
   // déclaration préalable). Lu une seule fois, au montage.
@@ -115,12 +121,12 @@ export default function Home() {
       if (cancelled || typeof window === "undefined") return;
       const params = new URLSearchParams(window.location.search);
       const tab = params.get("tab");
-      if (tab && ALL_NAV_ITEMS.some((i) => i.id === tab)) setActiveTab(tab as Tab);
-      const client = params.get("client");
-      if (client) setDeepLinkClientId(client);
+      if (!tab || !isCockpitTab(tab) || !canView.includes(tab)) return;
+      setActiveTab(tab);
+      if (tab === "clients") setDeepLinkClientId(params.get("client"));
     })();
     return () => { cancelled = true; };
-  }, []);
+  }, [canView]);
   // Résultat choisi dans la palette ⌘K de la coque : la section cible
   // s'ouvre avec sa propre recherche pré-remplie (immatriculation, référence…).
   // `nonce` force la ré-application même si on choisit deux fois le même terme.
@@ -138,19 +144,6 @@ export default function Home() {
   const quickAddMenuRef = useRef<HTMLDivElement>(null);
   const quickAddFirstActionRef = useRef<HTMLButtonElement>(null);
   const [vehicleCreateIntent, setVehicleCreateIntent] = useState<{ nonce: number } | null>(null);
-
-  const userRole = user?.role as Role | undefined;
-  const perms = userRole ? PERMISSIONS[userRole] : null;
-
-  const NAV_ITEMS = ALL_NAV_ITEMS.filter(item => {
-    if (!perms) return true;
-    return perms.canView.includes(item.id);
-  });
-
-  const effectiveTab = perms && !perms.canView.includes(activeTab) ? "dashboard" : activeTab;
-  const canCreateReservation = Boolean(perms?.canView.includes("reservations"));
-  const canCreateVehicle = Boolean(perms?.canView.includes("vehicles"));
-  const canUseQuickAdd = canCreateReservation || canCreateVehicle;
 
   // Remise en haut du scrollport à chaque changement d'onglet : sans cela la
   // vue entrante hérite du défilement de la vue quittée. Le scrollport est
@@ -225,66 +218,47 @@ export default function Home() {
     };
   }, [quickAddOpen]);
 
-  const requestTab = (tab: Tab) => {
-    // Bascule immédiate : la vue cible monte aussitôt et affiche ses
-    // squelettes de chargement sur-le-champ.
-    setActiveTab(tab);
-  };
-
   const handleNavigate = (tab: Tab) => {
-    // Navigation manuelle : tout pré-remplissage issu d'une recherche
-    // précédente est effacé, sinon une ancienne recherche refiltrerait la
-    // section à la prochaine visite.
+    if (!canView.includes(tab)) return;
     setSearchFocus(null);
-    requestTab(tab);
+    setActiveTab(tab);
     setQuickAddOpen(false);
   };
 
   const createReservationForVehicle = (vehicleId: string) => {
+    if (!canCreateReservation || !canView.includes("vehicles") || !vehicleId) return;
+    setReservationCreateIntent(null);
     setFleetReservationIntent({ vehicleId, nonce: Date.now() });
     handleNavigate("reservations");
   };
 
-  // L'action « Nouvelle réservation » de la coque ouvre le formulaire
-  // EXISTANT de la section Réservations dès son montage (même mécanisme
-  // que `fleetReservationIntent`, aucun formulaire n'est dupliqué).
   const openReservationForm = () => {
+    if (!canCreateReservation) return;
+    setFleetReservationIntent(null);
     setReservationCreateIntent({ nonce: Date.now() });
     handleNavigate("reservations");
   };
 
-  // Actions du menu de choix : la section cible ouvre son propre formulaire
-  // de création dès son montage (mêmes composants et mêmes handlers que les
-  // boutons desktop « Nouvelle réservation » / « Ajouter un véhicule »).
-  // (Restauration, audit pertes §4.4 — report de l'ancien page.tsx.)
   const openVehicleForm = () => {
+    if (!canCreateVehicle) return;
     setVehicleCreateIntent({ nonce: Date.now() });
     handleNavigate("vehicles");
   };
 
-  // Déconnexion réelle (restauration, audit pertes §4.3) : exactement le
-  // mécanisme de `postLogout`, sans réécriture — POST /api/auth/logout
-  // puis redirect /login.
+  // Déconnexion réelle : POST /api/auth/logout puis retour à /login via le
+  // routeur (jamais de rechargement complet — l'état de coque survit).
+  const signedOut = useCallback(() => onAccessDenied(401), [onAccessDenied]);
   const handleSignOut = useCallback(async () => {
     await postLogout();
-    router.replace("/login");
-  }, [router]);
+    signedOut();
+  }, [signedOut]);
 
-  // Sélection dans la palette ⌘K de la coque : ouvre la section du résultat
-  // et pré-remplit sa recherche interne (qui isole la fiche exacte).
-  // La plaque est la requête naturelle pour un véhicule, le libellé
-  // (nom / référence) pour les autres natures.
   const handleCockpitSearchSelect = (entry: SearchIndexEntry) => {
-    const tabByKind: Record<SearchIndexEntry["kind"], Tab> = {
-      vehicle: "vehicles",
-      client: "clients",
-      reservation: "reservations",
-      invoice: "invoices",
-    };
-    const tab = tabByKind[entry.kind];
-    const query = entry.plate ?? entry.label;
-    setSearchFocus({ tab, query, nonce: Date.now() });
-    requestTab(tab);
+    const tab = SEARCH_DESTINATION[entry.kind];
+    if (!canView.includes(tab)) return;
+    setSearchFocus({ tab, query: entry.plate ?? entry.label, nonce: Date.now() });
+    setActiveTab(tab);
+    setQuickAddOpen(false);
   };
 
   // Barre de navigation inférieure mobile — report de l'ancien page.tsx
@@ -292,7 +266,7 @@ export default function Home() {
   // équivalents canoniques (phase2-tokens §9.4 ; correction Phase 4 :
   // l'ancien muted → `text-ck-muted`, jamais `text-muted`).
   const renderBottomNavItem = (tab: Tab, labelKey: string, icon: AppIconName) => {
-    if (!NAV_ITEMS.some((item) => item.id === tab)) {
+    if (!canView.includes(tab)) {
       // Garde la place fixe sans afficher une destination interdite au rôle.
       return <span key={`${tab}-empty`} aria-hidden="true" className="min-h-11 min-w-0" />;
     }
@@ -331,7 +305,7 @@ export default function Home() {
 
   const renderTab = (tab: Tab) => (
     <>
-      {tab === "vehicles" && <FleetManagementView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={createReservationForVehicle} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
+      {tab === "vehicles" && <FleetManagementView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
       {tab === "reservations" && <ReservationsView initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
       {tab === "tasrih" && <TasrihView />}
       {tab === "calendar" && <CalendarView />}
@@ -350,12 +324,13 @@ export default function Home() {
     <>
       <CockpitLive
         activeTab={effectiveTab}
-        visibleTabs={NAV_ITEMS.map((item) => item.id)}
-        onNavigateModule={(tab) => handleNavigate(tab as Tab)}
+        visibleTabs={canView}
+        onAccessDenied={onAccessDenied}
+        onNavigateModule={handleNavigate}
         onCreateReservation={canCreateReservation ? openReservationForm : undefined}
         onSearchSelect={handleCockpitSearchSelect}
         onSignOut={handleSignOut}
-        userMenu={<UserMenu user={user} onUserChange={(u) => setUser((prev) => ({ ...prev, ...u }))} />}
+        userMenu={<UserMenu user={user} onUserChange={onUserChange} onSignedOut={signedOut} />}
         footer={<>AHMED RED CARS · {t("nav.tva")}</>}
       >
         {renderTab(effectiveTab)}

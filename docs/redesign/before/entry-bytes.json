@@ -1,0 +1,95 @@
+{
+  "buildId": "u7ztmHj3SE_d-Q8vPuVKd",
+  "route": "/cockpit",
+  "method": "Deduplicated local .js and .css linked from the generated route HTML by script or link. Raw minified bytes on disk, not compressed/network transfer, not inline or lazy-loaded modules. Modern excludes noModule-only scripts.",
+  "modern": {
+    "jsBytes": 779355,
+    "cssBytes": 229500
+  },
+  "includingLegacy": {
+    "jsBytes": 891949,
+    "cssBytes": 229500
+  },
+  "assets": [
+    {
+      "url": "/_next/static/chunks/0965hlpe1ruw2.js",
+      "bytes": 14375,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/0cz1d0mv5g_q7.js",
+      "bytes": 112594,
+      "legacyOnly": true
+    },
+    {
+      "url": "/_next/static/chunks/0d0tnxkii69o6.js",
+      "bytes": 7637,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/0k_0lg3kiwm2u.js",
+      "bytes": 234170,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/11jq0c2_zavac.js",
+      "bytes": 31917,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/123d9nmrnwjr4.js",
+      "bytes": 42087,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/1aph43n5z58j5.js",
+      "bytes": 11308,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/1ctktk4_xnizi.js",
+      "bytes": 102883,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/1s0p20u75qwa4.js",
+      "bytes": 33855,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/1u8kjz8rgta3z.css",
+      "bytes": 229500,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/22i3i5yscevn_.js",
+      "bytes": 2772,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/25-hv119qw2fx.js",
+      "bytes": 10784,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/2ae3sr2qok_pq.js",
+      "bytes": 66454,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/3lve2qe8-efj8.js",
+      "bytes": 155430,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/3wa6ensjsl0r8.js",
+      "bytes": 54737,
+      "legacyOnly": false
+    },
+    {
+      "url": "/_next/static/chunks/turbopack-2tnjq-4q-f6l3.js",
+      "bytes": 10946,
+      "legacyOnly": false
+    }
+  ]
+}

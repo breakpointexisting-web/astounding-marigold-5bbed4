@@ -13,20 +13,20 @@
 import type {
   ActionItemData,
   DashboardSnapshot,
+  DashboardPeriodKey,
   DemoFlags,
   FleetSlice,
   KpiData,
   MovementRow,
-  PlanningDay,
   PlanningRow,
   SearchIndexEntry,
 } from "./dashboard-types";
-
-const DAY = 86_400_000;
+import { ajouterJours, instantEnMaroc, jourCivilMaroc } from "../date-maroc";
+import { comparableDelta } from "./dashboard-cockpit";
+import { dashboardPeriod, planningDays } from "./dashboard-period";
 
 function at(base: Date, dayOffset: number, hour = 9, minute = 0): Date {
-  const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() + dayOffset, hour, minute, 0, 0);
-  return d;
+  return instantEnMaroc(ajouterJours(jourCivilMaroc(base), dayOffset), hour, minute);
 }
 
 function iso(d: Date): string {
@@ -48,31 +48,36 @@ export function demoNow(): Date {
 /* ------------------------------------------------------------------ */
 /*  KPI                                                               */
 /* ------------------------------------------------------------------ */
-function kpis(base: Date): KpiData[] {
-  const daysElapsed = base.getDate();
-  const lastMonthDays = new Date(base.getFullYear(), base.getMonth(), 0).getDate();
+function kpis(base: Date, windows: ReturnType<typeof dashboardPeriod>, extreme: boolean): KpiData[] {
+  // Lots de départs fictifs. Les trois filtres interrogent le même jeu de données.
+  const batches = [
+    [0, 6_840], [-3, 25_200], [-8, 82_944], [-14, 64_800], [-22, 106_616],
+    [-30, 72_600], [-36, 83_500], [-45, 97_800], [-54, 54_100], [-64, 81_600], [-78, 65_500], [-88, 49_700],
+  ].map(([days, ttc]) => ({ start: at(base, days), ttc: extreme ? ttc * 20 : ttc }));
+  const sum = ({ gte, lt }: typeof windows.current) => batches.reduce((total, b) => total + (b.start >= gte && b.start < lt ? b.ttc : 0), 0);
+  const value = sum(windows.current);
   return [
     {
       id: "revenue",
-      label: FR_AR("Revenus du mois", "مداخيل الشهر"),
-      value: 286_400,
+      label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"),
+      value,
       format: "mad",
-      delta: 8,
+      delta: comparableDelta(value, sum(windows.reference)) ?? undefined,
       deltaUnit: "pct",
-      compareLabel: FR_AR(`vs 1–${daysElapsed} oct.`, `مقابل 1–${daysElapsed} كتوبر`),
-      spark: [182, 204, 197, 233, 218, 251, 262, 246, 271, 258, 279, 286],
-      foot: FR_AR("TTC, TVA 20 % incluse", "شامل الضريبة 20٪"),
+      compareLabel: windows.compareLabel,
+      spark: null,
+      foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة، وليس المبالغ المحصّلة"),
     },
     {
       id: "occupancy",
-      label: FR_AR("Taux d’occupation", "نسبة الإشغال"),
+      label: FR_AR("Parc loué ou en atelier", "الأسطول المؤجّر أو قيد الصيانة"),
       value: 76,
       format: "pct",
       delta: -3,
       deltaUnit: "pp",
-      compareLabel: FR_AR("vs moyenne oct.", "مقابل متوسط كتوبر"),
+      compareLabel: FR_AR("vs moyenne du mois dernier", "مقابل متوسط الشهر الماضي"),
       spark: [68, 72, 74, 70, 76, 73, 69, 72, 75, 74, 79, 76],
-      foot: FR_AR("29 véhicules indisponibles sur 38", "29 مركبة غير متوفرة من 38"),
+      foot: FR_AR("29 véhicules sur 38", "29 مركبة من 38"),
     },
     {
       id: "available",
@@ -86,12 +91,12 @@ function kpis(base: Date): KpiData[] {
     },
     {
       id: "unpaid",
-      label: FR_AR("Impayés", "غير المؤداة"),
+      label: FR_AR("Reste à encaisser", "المتبقي للتحصيل"),
       value: 186_352,
       format: "mad",
       delta: -12,
       deltaUnit: "pct",
-      compareLabel: FR_AR("vs 1er nov.", "مقابل 1 نونبر"),
+      compareLabel: FR_AR("vs début du mois", "مقابل بداية الشهر"),
       spark: [241, 232, 228, 219, 224, 208, 212, 201, 197, 193, 190, 186],
       foot: FR_AR("9 dossiers · 2 en recouvrement", "9 ملفات · 2 قيد التحصيل"),
       tone: "danger",
@@ -114,7 +119,7 @@ function kpis(base: Date): KpiData[] {
 /* ------------------------------------------------------------------ */
 /*  CENTRE D'ACTION                                                   */
 /* ------------------------------------------------------------------ */
-function actions(base: Date): ActionItemData[] {
+function actions(): ActionItemData[] {
   return [
     {
       id: "act-late-1",
@@ -230,23 +235,6 @@ const FLEET: FleetSlice[] = [
 /* ------------------------------------------------------------------ */
 /*  PLANNING 7 JOURS                                                  */
 /* ------------------------------------------------------------------ */
-const AR_DAYS = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-const FR_DAYS = ["dim.", "lun.", "mar.", "mer.", "jeu.", "ven.", "sam."];
-
-function planningDays(base: Date): PlanningDay[] {
-  const start = at(base, 0);
-  return Array.from({ length: 7 }, (_, index) => {
-    const d = new Date(start.getTime() + index * DAY);
-    const weekDay = d.getDay();
-    return {
-      key: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`,
-      short: FR_AR(`${FR_DAYS[weekDay]} ${d.getDate()}`, `${AR_DAYS[weekDay]} ${d.getDate()}`),
-      today: index === 0,
-      off: weekDay === 0 || weekDay === 6,
-    };
-  });
-}
-
 const PLANNING_SOURCE: Omit<PlanningRow, "id">[] = [
   { plate: "12345-A-6", vehicle: "Dacia Logan", start: 0, end: 2, state: "rented", client: "Imane Sefrioui" },
   { plate: "34567-C-8", vehicle: "Renault Clio 5", start: 0, end: 0, state: "rented", client: "Youssef Amrani", late: true },
@@ -391,11 +379,17 @@ export const DEMO_SEARCH_INDEX = SEARCH_INDEX;
 /* ------------------------------------------------------------------ */
 /*  COMPOSITION                                                       */
 /* ------------------------------------------------------------------ */
-export function buildDemoSnapshot(flags: DemoFlags = {}, now: Date = demoNow()): DashboardSnapshot {
+/** Le deuxième argument accepte toujours une Date (ancien appel de test/démo). */
+export function buildDemoSnapshot(
+  flags: DemoFlags = {},
+  periodOrDate: DashboardPeriodKey | Date = "month",
+  now = periodOrDate instanceof Date ? periodOrDate : demoNow(),
+): DashboardSnapshot {
+  const windows = dashboardPeriod(now, periodOrDate instanceof Date ? "month" : periodOrDate);
   const empty = flags.empty;
   const extreme = flags.extreme;
 
-  const baseActions = empty ? [] : actions(now);
+  const baseActions = empty ? [] : actions();
   const baseMovements = empty
     ? { departures: [], returns: [] }
     : movements(now);
@@ -434,18 +428,19 @@ export function buildDemoSnapshot(flags: DemoFlags = {}, now: Date = demoNow()):
         ),
         returns: baseMovements.returns.map((row, i) =>
           i === 0
-            ? { ...row, lateLabel: "+60\u00A0j", offsetDays: -60, balance: 1_248_600 }
+            ? { ...row, at: iso(at(now, -60, 15)), lateLabel: "+60\u00A0j", offsetDays: -60, balance: 1_248_600 }
             : row,
         ),
       }
     : baseMovements;
 
-  const baseKpis = kpis(now);
-  const allKpis: KpiData[] = extreme
-    ? baseKpis.map((k) => (k.id === "revenue" ? { ...k, value: 1_248_600 } : k))
-    : baseKpis;
-
   return {
+    source: "demo",
+    warnings: flags.partial ? ["todayCounts.returns"] : [],
+    todayCounts: {
+      departures: allMovements.departures.filter((r) => r.offsetDays === 0).length,
+      returns: flags.partial ? null : allMovements.returns.filter((r) => r.offsetDays === 0).length,
+    },
     user: {
       firstName: "Ahmed",
       fullName: "Ahmed Bennani",
@@ -453,7 +448,7 @@ export function buildDemoSnapshot(flags: DemoFlags = {}, now: Date = demoNow()):
       agency: "Casablanca",
     },
     now: iso(now),
-    kpis: allKpis,
+    kpis: kpis(now, windows, Boolean(extreme)),
     actions: allActions,
     fleet: FLEET,
     planning: { days: planningDays(now), rows: planningRows() },
@@ -477,10 +472,6 @@ export function buildDemoSnapshot(flags: DemoFlags = {}, now: Date = demoNow()):
       },
     ],
     searchIndex: SEARCH_INDEX,
-    period: {
-      from: iso(new Date(now.getFullYear(), now.getMonth(), 1)),
-      to: iso(now),
-      label: FR_AR(`1er – ${now.getDate()} nov.`, `1 – ${now.getDate()} نونبر`),
-    },
+    period: windows.period,
   };
 }
