@@ -57,26 +57,15 @@ import {
 
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
-/* ==================================================================
-   1. KPI — bande unique « Le Pouls » (refonte KPI, nov. 2026)
-   ------------------------------------------------------------------
-   UNE bande bordée (`ck-kpi-band`) : bureau = grille 9 colonnes
-   `1.5fr 1px 1fr 1px 1fr 1px 1fr 1px 1fr` (les colonnes 1 px sont
-   des filets `--ck-line-soft`, marge verticale 18 px) ; mobile
-   (< 768 px) = héros pleine largeur puis 4 cartes 2×2, chacune
-   bordée, min-height 112 px. Chaque carte est un `<button>` qui
-   appelle `onNavigate(target)` (pas d'URL par module — précédent
-   PR #622). Valeur 32 px / 600 bureau, 28 px héros / 24 px autres
-   sur mobile (règle `.ck-kpi-band .ck-kpi-value`, tokens.css).
-   Rouge réservé aux
-   exceptions (impayés, retards, delta négatif) ; delta positif ou
-   nul = pastille NEUTRE (le vert est réservé aux pastilles
-   « disponibles »). Aucun texte de contexte n'est rogné.
-   ================================================================== */
-
-/** Champs ajoutés par l'API — tous optionnels : chaque ligne qui dépend
-    d'un champ absent est MASQUÉE, jamais inventée. */
-
+/** Rôle visuel de chaque KPI : icône + ton de la tuile. Mapping
+    d'affichage par identifiant (les données ne portent pas le rôle). */
+const KPI_TILE: Record<KpiData["id"], { icon: AppIconName; tone: Tone }> = {
+  revenue: { icon: "cash", tone: "success" },
+  occupancy: { icon: "mileage", tone: "info" },
+  available: { icon: "fleet", tone: "success" },
+  unpaid: { icon: "invoice", tone: "danger" },
+  active: { icon: "calendar", tone: "info" },
+};
 /** Cible de navigation par KPI (noms d'onglets `onNavigate`). */
 const KPI_TARGET: Record<KpiData["id"], string> = {
   revenue: "invoices",
@@ -84,6 +73,20 @@ const KPI_TARGET: Record<KpiData["id"], string> = {
   available: "vehicles",
   unpaid: "invoices",
   active: "reservations",
+};
+/** Filets de la bande, par position (0–4, ordre API inchangé).
+    Verticaux dès `md:` ; horizontaux seulement sur la 2e rangée du
+    palier 3 colonnes (`md:`) — à `xl:` (5 colonnes, une rangée) ils
+    disparaissent. `border-s` est logique (RTL OK). `divide-x` ne
+    convient pas : en grille à retour à la ligne il mettrait un
+    filet au début de chaque rangée. En dessous de `md:` (2 col.),
+    aucun filet : la bande reste une grille espacée. */
+const KPI_DIVIDER: Record<number, string> = {
+  0: "",
+  1: "md:border-s md:border-ck-line",
+  2: "md:border-s md:border-ck-line",
+  3: "md:border-t md:border-ck-line xl:border-s xl:border-t-0",
+  4: "md:border-s md:border-t md:border-ck-line xl:border-t-0",
 };
 /** Ordre canonique de la bande (le héros Revenus en premier). */
 const KPI_ORDER: KpiData["id"][] = ["revenue", "occupancy", "available", "unpaid", "active"];

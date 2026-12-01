@@ -73,8 +73,19 @@ const SECTIONS: Record<CockpitTab, Record<Locale, string>> = {
   audit: { fr: "Audit", ar: "التدقيق" },
 };
 
+export function isCockpitTab(tab: string): tab is CockpitTab {
+  return Object.hasOwn(SECTIONS, tab);
+}
+
+export const SEARCH_DESTINATION: Record<SearchIndexEntry["kind"], CockpitTab> = {
+  vehicle: "vehicles", reservation: "reservations", client: "clients", invoice: "invoices",
+};
+const NO_TABS: readonly string[] = [];
+
 export function CockpitApp({
-  snapshot,
+  snapshot: rawSnapshot,
+  staleAt,
+  onAccessDenied,
   loading,
   error,
   onRetry,
@@ -100,6 +111,8 @@ export function CockpitApp({
   footer,
 }: {
   snapshot: DashboardSnapshot;
+  staleAt?: string;
+  onAccessDenied?: (status: 401 | 403) => void;
   loading?: boolean;
   error?: boolean;
   onRetry?: () => void;
@@ -107,7 +120,7 @@ export function CockpitApp({
   onRefresh?: () => void;
   initialLanguage?: Locale;
   /** Branchement réel : ouvre un module de l'application existante. */
-  onNavigateModule?: (tab: string) => void;
+  onNavigateModule?: (tab: CockpitTab) => void;
   /** Branchement réel : ouvre le formulaire de réservation. */
   onCreateReservation?: () => void;
   /** Onglet piloté par l'app (page.tsx) : quand il est fourni, la coque
@@ -120,12 +133,11 @@ export function CockpitApp({
   onSearchSelect?: (entry: SearchIndexEntry) => void;
   /** Onglets visibles dans la navigation (filtrage par rôle de l'app) :
       sans elle, tous les onglets s'affichent (démo). */
-  visibleTabs?: string[];
+  visibleTabs?: readonly string[];
   /** Branchement réel : déconnexion de l'app (POST /api/auth/logout).
       Défaut : toast « Déconnexion simulée » (aperçu /cockpit). */
   onSignOut?: () => void;
-  /** Menu profil réel de l'app. Défaut : bouton aperçu actuel
-      (initiales « AB » en dur + toast « Profil : aperçu »). */
+  /** Menu profil réel de l'app. La démo affiche les initiales du snapshot. */
   userMenu?: React.ReactNode;
   /** Contenu additionnel en pied de sidebar (relayé vers le
       `footerExtra` de `Sidebar`). Défaut : rien. */
@@ -169,7 +181,18 @@ export function CockpitApp({
   const notificationsPanelRef = React.useRef<HTMLDivElement>(null);
   /* Onglet effectif : piloté par l'app quand `activeTab` est fourni,
      interne sinon (démo /cockpit, sans branchement réel). */
+  const isDemo = rawSnapshot.source === "demo";
+  const allowedTabs = visibleTabs ?? (isDemo ? undefined : NO_TABS);
+  const canVisit = React.useCallback((tab: string): tab is CockpitTab =>
+    isCockpitTab(tab) && (!allowedTabs || allowedTabs.includes(tab)), [allowedTabs]);
   const activeTab = controlledTab ?? internalTab;
+  const snapshot = React.useMemo<DashboardSnapshot>(() => ({
+    ...rawSnapshot,
+    actions: rawSnapshot.actions.filter(item => canVisit(item.target)).map(item => ({
+      ...item, action: "open", actionLabel: SECTIONS[item.target as CockpitTab],
+    })),
+    searchIndex: rawSnapshot.searchIndex.filter(entry => canVisit(SEARCH_DESTINATION[entry.kind])),
+  }), [rawSnapshot, canVisit]);
   const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
 
   /* Persistance du repli de la barre latérale (spec § 2.1 : « Repli à 64 px, mémorisé »). */
@@ -283,34 +306,13 @@ export function CockpitApp({
     /* Phase 4, étape 13 — filtrage par rôle (visibleTabs de l'app) : sans
        lui, la coque afficherait des onglets interdits au rôle (ex. Flotte
        pour un comptable). Les groupes vidés disparaissent. */
-    if (!visibleTabs) return all;
     return all
-      .map((group) => ({
-        ...group,
-        items: group.items.filter((item) => visibleTabs.includes(item.id)),
-      }))
-      .filter((group) => group.items.length > 0);
-  }, [lang, snapshot.actions, visibleTabs]);
-
-  const handleAction = (item: ActionItemData) => {
-    const verb = t(item.actionLabel);
-    toast(
-      lang === "fr"
-        ? `« ${verb} » · ${localized(item.title, lang)} — action simulée dans cet aperçu`
-        : `« ${verb} » · ${localized(item.title, lang)} — إجراء تجريبي`,
-    );
-  };
-
-  const handleMovement = (row: MovementRow) => {
-    toast(
-      lang === "fr"
-        ? `${row.kind === "return" ? "Retour clôturé" : "Dossier ouvert"} · ${row.vehicle}`
-        : `${row.vehicle} — إجراء تجريبي`,
-    );
-  };
+      .map(group => ({ ...group, items: group.items.filter(item => canVisit(item.id)) }))
+      .filter(group => group.items.length > 0);
+  }, [lang, snapshot.actions, canVisit]);
 
   const handleNavigate = (tab: string) => {
-    if (!(tab in SECTIONS)) return;
+    if (!canVisit(tab)) return;
     /* Phase 4, étape 13 — quand l'app pilote la navigation, TOUTES les
        destinations (tableau de bord compris) lui sont déléguées : sinon
        l'état interne et l'onglet effectif de l'app se désynchroniseraient
@@ -333,7 +335,23 @@ export function CockpitApp({
     );
   };
 
+  const handleAction = (item: ActionItemData) => handleNavigate(item.target);
+  const handleMovement = () => handleNavigate("reservations");
+  const handleCall = (row: MovementRow) => {
+    if (!canVisit("reservations")) return;
+    if (isDemo) {
+      toast(t({ fr: "Appel simulé dans la démonstration", ar: "اتصال تجريبي" }));
+      return;
+    }
+    const phone = row.phone.replace(/[\s().-]/g, "");
+    if (/^\+?\d{5,15}$/.test(phone)) window.location.assign(`tel:${phone}`);
+    else toast(t({ fr: "Numéro de téléphone indisponible", ar: "رقم الهاتف غير متاح" }));
+  };
+  const newReservation = canVisit("reservations")
+    ? onCreateReservation ?? (isDemo ? () => toast(t({ fr: "Réservation en démonstration", ar: "حجز تجريبي" })) : undefined)
+    : undefined;
   const handleSearchSelect = (entry: SearchIndexEntry) => {
+    if (!canVisit(SEARCH_DESTINATION[entry.kind])) return;
     /* Phase 4, étape 13 — branchée sur l'app quand elle est fournie
        (ouverture de la section + recherche pré-remplie) ; sinon toast
        de démonstration, comme avant. */
@@ -366,7 +384,7 @@ export function CockpitApp({
         onSelect={(id) => handleNavigate(id)}
         onToggleCollapsed={toggleCollapsed}
         user={{ name: snapshot.user.fullName, role: t(snapshot.user.role) }}
-        onSignOut={onSignOut ?? (() => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" })))}
+        onSignOut={onSignOut ?? (isDemo ? () => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" })) : undefined)}
         footerExtra={footerExtra}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
@@ -378,7 +396,7 @@ export function CockpitApp({
         <Topbar
           section={t(SECTIONS[activeTab])}
           onOpenSearch={() => setSearchOpen(true)}
-          searchPlaceholder={t({ fr: "Véhicule, client, plaque, facture…", ar: "مركبة، عميل، لوحة، فاتورة…" })}
+          searchPlaceholder={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
           searchHint={t({ fr: "Recherche globale", ar: "بحث شامل" })}
           onOpenMobileNav={() => setMobileOpen(true)}
           lang={lang}
@@ -424,7 +442,7 @@ export function CockpitApp({
                   aria-hidden="true"
                   className="flex size-7 items-center justify-center rounded-full border border-ck-line bg-ck-sunken text-ck-meta font-semibold text-ck-text"
                 >
-                  AB
+                  {snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}
                 </span>
                 {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient
                     le titre de section jusqu'à « T… » (phase 6, QA A n° 7).
@@ -449,7 +467,17 @@ export function CockpitApp({
                 la coque rend la vue de l'app (children) ; le tableau de bord
                 garde son rendu cockpit. Sans children (démo), le tableau de
                 bord s'affiche toujours. */}
-            {activeTab !== "dashboard" && children ? (
+            {staleAt && (
+              <p role="status" className="mb-3 rounded-ck-sm border border-ck-line px-3 py-2 text-ck-sm text-ck-text">
+                {t({ fr: "Actualisation impossible. Dernières données du cockpit : ", ar: "تعذّر التحديث. آخر بيانات لوحة التحكم: " })}
+                <time dateTime={staleAt}>{new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", {
+                  dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Casablanca",
+                }).format(new Date(staleAt))}</time>
+              </p>
+            )}
+            {!canVisit(activeTab) ? (
+              <p role="status">{t({ fr: "Section inaccessible.", ar: "هذا القسم غير متاح." })}</p>
+            ) : activeTab !== "dashboard" && children ? (
               children
             ) : (
             <CockpitDashboard
@@ -458,18 +486,7 @@ export function CockpitApp({
               loading={loading}
               error={error}
               onRetry={onRetry}
-              onNewReservation={() => {
-                if (onCreateReservation) {
-                  onCreateReservation();
-                  return;
-                }
-                toast(
-                  t({
-                    fr: "« Nouvelle réservation » ouvre l’assistant de réservation",
-                    ar: "« حجز جديد » يفتح معالج الحجز",
-                  }),
-                );
-              }}
+              onNewReservation={newReservation}
               onOpenSearch={() => setSearchOpen(true)}
               onNavigate={handleNavigate}
               onAction={handleAction}
@@ -492,41 +509,15 @@ export function CockpitApp({
         index={snapshot.searchIndex}
         lang={lang}
         onSelect={handleSearchSelect}
-        placeholder={t({ fr: "Rechercher un véhicule, un client, une plaque…", ar: "ابحث عن مركبة، عميل، لوحة…" })}
+        placeholder={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
         emptyLabel={t({ fr: "Aucun résultat", ar: "لا نتائج" })}
         quickActions={[
-          {
-            id: "qa-new",
-            label: t({ fr: "Nouvelle réservation", ar: "حجز جديد" }),
-            icon: "add",
-            /* Phase 4, étape 13 — ouvre le vrai formulaire quand l'app le
-               fournit ; sinon toast de démonstration, comme avant. */
-            onSelect: () => {
-              if (onCreateReservation) {
-                onCreateReservation();
-                return;
-              }
-              toast(t({ fr: "Assistant de réservation", ar: "معالج الحجز" }));
-            },
-          },
-          {
-            id: "qa-vehicles",
-            label: t({ fr: "Ouvrir la flotte", ar: "فتح الأسطول" }),
-            icon: "fleet",
-            onSelect: () => handleNavigate("vehicles"),
-          },
-          {
-            id: "qa-invoices",
-            label: t({ fr: "Voir les impayés", ar: "عرض غير المؤداة" }),
-            icon: "invoice",
-            onSelect: () => handleNavigate("invoices"),
-          },
-          {
-            id: "qa-calendar",
-            label: t({ fr: "Calendrier des 7 jours", ar: "تقويم 7 أيام" }),
-            icon: "calendar",
-            onSelect: () => handleNavigate("calendar"),
-          },
+          ...(newReservation ? [{ id: "qa-new", label: t({ fr: "Nouvelle réservation", ar: "حجز جديد" }), icon: "add" as const, onSelect: newReservation }] : []),
+          ...(["vehicles", "invoices", "calendar"] as const).filter(canVisit).map(tab => ({
+            id: `qa-${tab}`, label: t(SECTIONS[tab]),
+            icon: ({ vehicles: "fleet", invoices: "invoice", calendar: "calendar" } as const)[tab],
+            onSelect: () => handleNavigate(tab),
+          })),
         ]}
       />
 
@@ -591,12 +582,9 @@ export function CockpitApp({
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => {
-                  setNotificationsOpen(false);
-                  handleNavigate("reservations");
-                }}
+                onClick={() => setNotificationsOpen(false)}
               >
-                {t({ fr: "Tout voir", ar: "عرض الكل" })}
+                {t({ fr: "Fermer", ar: "إغلاق" })}
               </Button>
             </div>
           </div>

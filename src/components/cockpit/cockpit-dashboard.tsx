@@ -114,7 +114,10 @@ export function CockpitDashboard({
   loading?: boolean;
   error?: boolean;
   onRetry?: () => void;
-  onNewReservation: () => void;
+  /** Action principale de l'écran. Absente quand le rôle ne peut pas
+      créer de réservation : le CTA n'est alors pas rendu (jamais un
+      bouton inerte). */
+  onNewReservation?: () => void;
   onOpenSearch: () => void;
   onNavigate: (tab: string) => void;
   onAction: (item: ActionItemData) => void;
@@ -270,10 +273,12 @@ export function CockpitDashboard({
             historique de ScreenHeader : la valeur arbitraire est
             classée TAILLE de police, donc la couleur de la
             variante `brand` survit à tailwind-merge. */}
-        <Button variant="brand" onClick={onNewReservation} className="px-4 text-[13px]">
-          <AppIcon name="add" size="sm" />
-          {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
-        </Button>
+        {onNewReservation ? (
+          <Button variant="brand" onClick={onNewReservation} className="px-4 text-[13px]">
+            <AppIcon name="add" size="sm" />
+            {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
+          </Button>
+        ) : null}
       </div>
     </div>
   );
@@ -477,10 +482,12 @@ export function CockpitDashboard({
                     : "أنشئ حجزًا لتعبئة تخطيط اليوم."
                 }
                 action={
-                  <Button variant="brand" size="sm" onClick={onNewReservation}>
-                    <AppIcon name="add" size="sm" />
-                    {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
-                  </Button>
+                  onNewReservation ? (
+                    <Button variant="brand" size="sm" onClick={onNewReservation}>
+                      <AppIcon name="add" size="sm" />
+                      {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
+                    </Button>
+                  ) : undefined
                 }
               />
             </div>

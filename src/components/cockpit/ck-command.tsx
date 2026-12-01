@@ -237,8 +237,8 @@ export function CommandPalette({
               <p className="text-ck-sm font-medium text-ck-ink">{emptyLabel}</p>
               <p className="mt-1 text-ck-meta text-ck-subtle">
                 {lang === "fr"
-                  ? "Essaie une plaque (« 34567 »), un nom ou une référence de facture."
-                  : "جرّب رقم لوحة أو اسمًا أو مرجع فاتورة."}
+                  ? "Essaie un nom ou une référence."
+                  : "جرّب اسمًا أو مرجعًا."}
               </p>
             </li>
           ) : null}
@@ -256,7 +256,7 @@ export function CommandPalette({
               {lang === "fr" ? "ouvrir" : "فتح"}
             </span>
           </span>
-          <span>{lang === "fr" ? "Recherche dans 4 registres" : "بحث في 4 سجلات"}</span>
+          <span>{lang === "fr" ? "Recherche globale" : "بحث شامل"}</span>
         </div>
       </div>
     </div>
