@@ -1,0 +1,62 @@
+{
+  "revision": "d9444befed779927e727093e7dc9194db7c3ba25",
+  "buildId": "u7ztmHj3SE_d-Q8vPuVKd",
+  "mode": "Next standalone production",
+  "next": "16.3.4",
+  "node": "v26.13.1",
+  "browser": "159.0.8154.6",
+  "playwright": "1.65.1",
+  "axe": "4.13.0",
+  "measuredAt": "2026-12-01T00:22:52.095Z",
+  "origin": "http://127.0.0.1:3417",
+  "routes": [
+    {
+      "route": "/",
+      "status": 307,
+      "redirect": "/login?from=%2F"
+    },
+    {
+      "route": "/api/dashboard/cockpit",
+      "status": 401
+    },
+    {
+      "route": "/api/vehicles?status=available",
+      "status": 401
+    },
+    {
+      "route": "/cockpit",
+      "status": 200
+    }
+  ],
+  "viewports": [
+    {
+      "width": 1440,
+      "height": 900
+    },
+    {
+      "width": 1024,
+      "height": 768
+    },
+    {
+      "width": 390,
+      "height": 844
+    }
+  ],
+  "themes": [
+    "light",
+    "dark"
+  ],
+  "states": {
+    "ready": "/cockpit",
+    "empty": "/cockpit?state=empty",
+    "error": "/cockpit?state=error",
+    "loading": "/cockpit?state=loading"
+  },
+  "fixedTime": "2026-12-01T10:00:00.000Z",
+  "timezone": "Africa/Casablanca",
+  "locale": "fr-FR",
+  "dpr": 1,
+  "reducedMotion": true,
+  "scope": "Anonymous /cockpit fixture only; empty clears actions and movements, not KPIs/fleet/planning. Error/loading are explicit rendering states, not outages. No /demo, login or live data. Each image is the viewport at scrollTop=0; use the internal main for lower sections.",
+  "metrics": "Five serial cold browser contexts per viewport, light/ready only, warm server, no CPU/network throttling; routing disables browser cache. Measure until 500 ms after ready + fonts. headingMs and fixtureReadyMs are DOM observations; LCP and CLS are pre-interaction lab observations. Bytes per .js/.css request via Resource Timing: encoded body, decoded body, transfer incl. estimated headers. Excludes HTML, inline JS/CSS, fonts, images and axe."
+}

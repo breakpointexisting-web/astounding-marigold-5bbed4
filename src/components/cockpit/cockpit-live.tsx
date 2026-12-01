@@ -1,161 +1,107 @@
 "use client";
 
-/* ============================================================
-   COCKPIT LIVE — branchement du tableau de bord sur l'API réelle
-   ------------------------------------------------------------
-   Charge /api/dashboard/cockpit, expose les TROIS états obligatoires
-   (chargement, erreur, données), et délègue le rendu à <CockpitApp />.
-
-   Si l'API répond sans aucune donnée exploitable (base vide, pas
-   d'actions, pas de flotte, pas de mouvements), on bascule sur
-   l'état VIDE : l'écran ne doit jamais afficher un cadre néant sans
-   explication.
-   ============================================================ */
-
 import * as React from "react";
-import { CockpitApp, type CockpitTab } from "./cockpit-app";
-import type { DashboardSnapshot, SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
+import { CockpitApp } from "./cockpit-app";
+import { useDashboardUrl } from "@/lib/cockpit/dashboard-url";
+import type { DashboardPeriodKey, DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
 
-type State = "loading" | "ready" | "error";
+type LiveProps = Pick<React.ComponentProps<typeof CockpitApp>,
+  | "onNavigateModule" | "onCreateReservation" | "onReserveVehicle" | "activeTab" | "children"
+  | "onSearchSelect" | "onSignOut" | "userMenu" | "footerExtra" | "footer"
+> & {
+  visibleTabs: readonly string[];
+  onAccessDenied: (status: 401 | 403) => void;
+};
 
-export function CockpitLive({
-  onNavigateModule,
-  onCreateReservation,
-  /* Phase 4, étape 13 — migration de coque : ces props sont relayées
-     telles quelles à <CockpitApp /> dans les trois états (chargement,
-     erreur, données), pour que la coque reste la même pendant le
-     chargement. */
-  activeTab,
-  children,
-  onSearchSelect,
-  visibleTabs,
-  /* Restauration (audit pertes §4.2) — relayées telles quelles à
-     <CockpitApp /> dans les trois états (chargement, erreur, données). */
-  onSignOut,
-  userMenu,
-  footerExtra,
-  footer,
-}: {
-  onNavigateModule?: (tab: string) => void;
-  onCreateReservation?: () => void;
-  /** Onglet piloté par l'app (page.tsx). */
-  activeTab?: CockpitTab;
-  /** Contenu des onglets autres que le tableau de bord (vues de l'app). */
-  children?: React.ReactNode;
-  /** Branchement réel de la palette ⌘K. */
-  onSearchSelect?: (entry: SearchIndexEntry) => void;
-  /** Onglets visibles dans la navigation (filtrage par rôle). */
-  visibleTabs?: string[];
-  /** Branchement réel : déconnexion de l'app. */
-  onSignOut?: () => void;
-  /** Menu profil réel de l'app. */
-  userMenu?: React.ReactNode;
-  /** Contenu additionnel en pied de sidebar. */
-  footerExtra?: React.ReactNode;
-  /** Pied de page sous `main` (desktop seul). */
-  footer?: React.ReactNode;
-} = {}) {
-  const [state, setState] = React.useState<State>("loading");
-  const [snapshot, setSnapshot] = React.useState<DashboardSnapshot | null>(null);
-  const [refreshing, setRefreshing] = React.useState(false);
+type Result = {
+  period: DashboardPeriodKey;
+  snapshot: DashboardSnapshot | null;
+  pending: boolean;
+  failed: boolean;
+};
+
+export function CockpitLive({ onAccessDenied, ...shell }: LiveProps) {
+  const { period } = useDashboardUrl();
+  const [result, setResult] = React.useState<Result | null>(null);
+  const [placeholder] = React.useState(emptySnapshot);
+  const request = React.useRef<AbortController | null>(null);
+  const denied = React.useRef(false);
+
+  const denyAccess = React.useCallback((status: 401 | 403) => {
+    if (denied.current || request.current?.signal.aborted) return;
+    denied.current = true;
+    request.current?.abort();
+    setResult(null);
+    // L’hôte démonte toute la session : profil, palette, panneaux et vues métier.
+    onAccessDenied(status);
+  }, [onAccessDenied]);
 
   const load = React.useCallback(async () => {
-    setRefreshing(true);
-    try {
-      const response = await fetch("/api/dashboard/cockpit", {
-        credentials: "include",
-        cache: "no-store",
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const data = (await response.json()) as DashboardSnapshot;
-      setSnapshot(data);
-      setState("ready");
-    } catch (error) {
-      console.error("[cockpit] chargement impossible", error);
-      setState((current) => (current === "ready" ? "ready" : "error"));
-    } finally {
-      setRefreshing(false);
-    }
-  }, []);
+    if (denied.current) return;
+    request.current?.abort();
+    const controller = new AbortController();
+    request.current = controller;
+    const { signal } = controller;
+    setResult(last => last?.period === period
+      ? { ...last, pending: true }
+      : { period, snapshot: null, pending: true, failed: false });
 
-  React.useEffect(() => {
+    // Une panne réseau peut conserver la dernière lecture. Un refus, une
+    // réponse incohérente ou une autre erreur client ne le peuvent pas.
+    let transient = true;
+    try {
+      const response = await fetch(`/api/dashboard/cockpit?period=${period}`, {
+        signal, credentials: "include", cache: "no-store",
+      });
+      if (signal.aborted) return;
+      if (response.status === 401 || response.status === 403) {
+        denyAccess(response.status);
+        return;
+      }
+      transient = response.status === 408 || response.status === 429 || response.status >= 500;
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const snapshot: DashboardSnapshot = await response.json();
+      if (signal.aborted) return;
+      if (snapshot.period.key !== period || snapshot.source !== "live" || !Number.isFinite(Date.parse(snapshot.now))) {
+        throw new Error("Instantané incompatible");
+      }
+      setResult({ period, snapshot, pending: false, failed: false });
+    } catch {
+      if (signal.aborted) return;
+      setResult(last => ({ period, pending: false, failed: true,
+        snapshot: transient && last?.period === period ? last.snapshot : null }));
+    }
+  }, [period, denyAccess]);
+
+  React.useLayoutEffect(() => {
     void load();
+    return () => request.current?.abort();
   }, [load]);
 
-  if (state === "loading") {
-    return (
-      <CockpitApp
-        loading
-        snapshot={emptySnapshot()}
-        onNavigateModule={onNavigateModule}
-        activeTab={activeTab}
-        onSearchSelect={onSearchSelect}
-        visibleTabs={visibleTabs}
-        onSignOut={onSignOut}
-        userMenu={userMenu}
-        footerExtra={footerExtra}
-        footer={footer}
-      >
-        {children}
-      </CockpitApp>
-    );
-  }
-
-  if (state === "error" || !snapshot) {
-    return (
-      <CockpitApp
-        error
-        onRetry={() => void load()}
-        snapshot={emptySnapshot()}
-        onNavigateModule={onNavigateModule}
-        onCreateReservation={onCreateReservation}
-        activeTab={activeTab}
-        onSearchSelect={onSearchSelect}
-        visibleTabs={visibleTabs}
-        onSignOut={onSignOut}
-        userMenu={userMenu}
-        footerExtra={footerExtra}
-        footer={footer}
-      >
-        {children}
-      </CockpitApp>
-    );
-  }
-
+  // Ne pas attendre l’effet pour cacher les données de la période quittée.
+  const current = result?.period === period ? result : null;
+  const snapshot = current?.snapshot;
   return (
     <CockpitApp
-      snapshot={snapshot}
-      refreshing={refreshing}
-      onRefresh={() => void load()}
-      onRetry={() => void load()}
-      onNavigateModule={onNavigateModule}
-      onCreateReservation={onCreateReservation}
-      activeTab={activeTab}
-      onSearchSelect={onSearchSelect}
-      visibleTabs={visibleTabs}
-      onSignOut={onSignOut}
-      userMenu={userMenu}
-      footerExtra={footerExtra}
-      footer={footer}
-    >
-      {children}
-    </CockpitApp>
+      {...shell}
+      snapshot={snapshot ?? placeholder}
+      loading={!snapshot && (!current || current.pending)}
+      error={!snapshot && current?.failed && !current.pending}
+      refreshing={Boolean(snapshot && current?.pending)}
+      staleAt={current?.failed ? snapshot?.now : undefined}
+      onAccessDenied={denyAccess}
+      onRetry={load}
+      onRefresh={load}
+    />
   );
 }
 
-/** Snapshot neutre : sert d'ossature pendant le chargement et en erreur. */
 function emptySnapshot(): DashboardSnapshot {
-  const now = new Date();
+  const now = new Date().toISOString();
   return {
-    user: { firstName: "—", fullName: "—", role: { fr: "Agent", ar: "الموظف" }, agency: "Casablanca" },
-    now: now.toISOString(),
-    kpis: [],
-    actions: [],
-    fleet: [],
-    planning: { days: [], rows: [] },
-    movements: { departures: [], returns: [] },
-    notices: [],
-    searchIndex: [],
-    period: { from: now.toISOString(), to: now.toISOString(), label: { fr: "", ar: "" } },
+    source: "live", user: { firstName: "", fullName: "", role: { fr: "", ar: "" }, agency: "" }, now,
+    kpis: [], actions: [], fleet: [], planning: { days: [], rows: [] },
+    movements: { departures: [], returns: [] }, notices: [], searchIndex: [],
+    period: { from: now, to: now, label: { fr: "", ar: "" } },
   };
 }

@@ -1,0 +1,193 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import type { DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
+
+// Remplacés avant l'import de la route : aucun PrismaClient ni connexion réelle.
+const { db, requireUser } = vi.hoisted(() => ({
+  db: {
+    reservation: { aggregate: vi.fn(), count: vi.fn(), findMany: vi.fn(), fields: { paidAmount: "paidAmount" } },
+    vehicle: { findMany: vi.fn() }, client: { findMany: vi.fn() }, invoice: { findMany: vi.fn() },
+    maintenanceRecord: { findMany: vi.fn() }, infraction: { findMany: vi.fn() }, sinistre: { findMany: vi.fn() },
+  },
+  requireUser: vi.fn(),
+}));
+vi.mock("@/lib/db", () => ({ db }));
+vi.mock("@/lib/api-auth", () => ({ requireUser }));
+import { GET } from "@/app/api/dashboard/cockpit/route";
+
+const now = new Date("2025-11-23T23:30:00Z"); // déjà le 24 à Casablanca
+const gte = new Date("2025-11-23T23:00:00Z"), lt = new Date("2025-11-24T23:00:00Z");
+const reads = [db.vehicle.findMany, db.client.findMany, db.reservation.findMany, db.invoice.findMany,
+  db.maintenanceRecord.findMany, db.infraction.findMany, db.sinistre.findMany];
+const secret = new Error("private connection diagnostics");
+const sum = (n: number | null) => ({ _sum: { totalTTC: n } });
+const row = { id: "r", totalTTC: 100, paidAmount: 80, startDate: gte, endDate: gte, signedAt: null,
+  vehicle: { plate: "1-A-1", brand: "Test", model: "A" }, client: { firstName: "Test", lastName: "Client", phone: "", companyName: null, blacklisted: false } };
+const signIn = (role: "admin" | "agent" | "comptable", agency = "Casa") =>
+  requireUser.mockResolvedValue({ ok: true, user: { name: "Test", email: "test@example.invalid", role, agency } });
+const request = (query = "") => GET(new NextRequest(`http://localhost/api/dashboard/cockpit${query}`));
+const body = async (query = ""): Promise<DashboardSnapshot> => (await request(query)).json();
+
+describe("Snapshot live du cockpit", () => {
+  beforeEach(() => {
+    vi.useFakeTimers(); vi.setSystemTime(now); vi.resetAllMocks();
+    signIn("admin");
+    for (const read of reads) read.mockResolvedValue([]);
+    db.reservation.count.mockResolvedValue(0);
+    db.reservation.aggregate.mockImplementation(async q => q._count ? { _count: 0, _sum: { totalTTC: null, paidAmount: null } } : sum(null));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it("renvoie le refus d’authentification sans consulter Prisma", async () => {
+    const denied = new Response(null, { status: 401 });
+    requireUser.mockResolvedValueOnce({ ok: false, response: denied });
+    expect(await request("?period=week")).toBe(denied);
+    for (const read of [...reads, db.reservation.count, db.reservation.aggregate]) expect(read).not.toHaveBeenCalled();
+  });
+
+  it("n’interroge ni le planning ni les sinistres pour un agent sans calendrier ni agence", async () => {
+    signIn("agent", "");
+    db.vehicle.findMany.mockResolvedValueOnce([{ id: "v", plate: row.vehicle.plate, status: "available" }]);
+    db.reservation.findMany.mockImplementation(async q => q.select.reference
+      ? [{ id: "r", reference: "R-1", startDate: gte, endDate: lt }] : []);
+    const data = await body();
+    expect(db.vehicle.findMany.mock.calls.every(([q]) => !("reservations" in q.select))).toBe(true);
+    expect(db.sinistre.findMany).not.toHaveBeenCalled();
+    expect(db.invoice.findMany).not.toHaveBeenCalled();
+    expect(data.user.agency).toBe("—");
+    expect(data.fleet.find(s => s.id === "available")?.count).toBe(1);
+    expect(data.planning.rows).toEqual([]);
+    expect(data.searchIndex).toContainEqual({ id: "r-r", kind: "reservation", label: "R-1", meta: "24/11/2025 → 25/11/2025" });
+    expect(data.warnings).toEqual([]);
+  });
+
+  it("affiche les dossiers du comptable sans lire de véhicule ni supposer un solde ou une déclaration", async () => {
+    signIn("comptable", "Rabat");
+    db.infraction.findMany.mockResolvedValue([{ id: "f", reference: "PV-1", amount: 300, amountPaid: 300, offenseDate: now }]);
+    db.sinistre.findMany.mockResolvedValue([{ id: "s", reference: "S-1", statut: "brouillon", montantEstime: 250, dateHeure: now }]);
+    db.invoice.findMany.mockResolvedValue([{ id: "i", number: "F-1", totalTTC: 100, paidAmount: 0, issueDate: now }]);
+    const data = await body();
+    expect(db.vehicle.findMany).not.toHaveBeenCalled();
+    expect(db.reservation.findMany).not.toHaveBeenCalled();
+    expect(db.maintenanceRecord.findMany).not.toHaveBeenCalled();
+    expect(db.infraction.findMany.mock.calls[0][0].select).not.toHaveProperty("vehicle");
+    const claimQuery = db.sinistre.findMany.mock.calls[0][0];
+    expect(claimQuery.where.agencyId).toBe("Rabat");
+    expect(claimQuery.select).not.toHaveProperty("vehicle");
+    expect(data.actions.find(a => a.kind === "unpaid")?.title).toBe("F-1");
+    expect(data.actions.find(a => a.kind === "infraction")).toMatchObject({ title: "PV-1", amount: 0, detail: { fr: "Dossier ouvert · infraction du 24/11/2025" } });
+    expect(data.actions.find(a => a.kind === "claim")).toMatchObject({ title: "S-1", detail: { fr: "Dossier en brouillon" } });
+    expect(data.warnings).toEqual([]);
+  });
+
+  it("sépare un zéro connu d’un échec et ne met pas en cache la réponse", async () => {
+    const response = await request();
+    expect(response.headers.get("Cache-Control")).toBe("no-store");
+    const data: DashboardSnapshot = await response.json();
+    expect(data).toMatchObject({ source: "live", warnings: [], period: { key: "month" }, todayCounts: { departures: 0, returns: 0 } });
+    expect(data.kpis.map(k => k.value)).toEqual([0, 0, 0, 0, 0]);
+    expect(data.kpis.find(k => k.id === "revenue")).not.toHaveProperty("delta");
+  });
+
+  it("interroge les bonnes fenêtres TTC pour chaque période, sans déplacer le jour opérationnel", async () => {
+    const starts = { month: "2025-10-31T23:00:00Z", previous: "2025-09-30T23:00:00Z", week: "2025-11-16T23:30:00Z" };
+    const refs = { month: ["2025-09-30T23:00:00Z", "2025-10-23T23:30:00Z"], previous: ["2025-08-31T23:00:00Z", starts.previous], week: ["2025-11-09T23:30:00Z", starts.week] };
+    for (const key of ["month", "previous", "week"] as const) {
+      db.reservation.count.mockClear();
+      db.reservation.aggregate.mockClear().mockResolvedValueOnce(sum(120)).mockResolvedValueOnce(sum(100));
+      const data = await body(`?period=${key}`);
+      const to = key === "previous" ? new Date(starts.month) : now;
+      const [refStart, refEnd] = refs[key];
+      const ttcQuery = (gte: Date, lt: Date) => ({ where: { status: { in: ["completed", "active", "confirmed"] }, startDate: { gte, lt } }, _sum: { totalTTC: true } });
+      expect(db.reservation.aggregate).toHaveBeenNthCalledWith(1, ttcQuery(new Date(starts[key]), to));
+      expect(db.reservation.aggregate).toHaveBeenNthCalledWith(2, ttcQuery(new Date(refStart), new Date(refEnd)));
+      expect(data.period).toMatchObject({ key, from: new Date(starts[key]).toISOString(), to: to.toISOString() });
+      expect(data.kpis.find(k => k.id === "revenue")).toMatchObject({ value: 120, delta: 20 });
+      expect(data.planning.days[0].key).toBe("2025-11-24");
+      expect(db.reservation.count).toHaveBeenCalledWith({ where: { status: "active", endDate: { gte, lt } } });
+    }
+  });
+
+  it("calcule les totaux par count sans take ; seuls les aperçus sont plafonnés et incluent les retards", async () => {
+    db.reservation.count.mockImplementation(async ({ where }) => where.startDate ? 24 : where.endDate ? 19 : 64);
+    db.reservation.findMany.mockImplementation(async q => q.select.signedAt ? Array(q.take).fill(row)
+      : q.where?.endDate ? Array(q.take).fill({ ...row, endDate: new Date(+gte - 1) }) : []);
+    db.maintenanceRecord.findMany.mockResolvedValue([{ id: "m1", scheduledDate: new Date("2025-11-16T23:55:00Z"), title: "Révision", vehicle: row.vehicle }]);
+    const data = await body("?period=previous");
+    expect(db.reservation.count.mock.calls.map(([q]) => q)).toEqual([
+      { where: { status: "active" } }, { where: { status: { in: ["confirmed", "pending"] }, startDate: { gte, lt } } },
+      { where: { status: "active", endDate: { gte, lt } } },
+    ]);
+    expect(db.reservation.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: "active", endDate: { lt } }, take: 8 }));
+    expect(data.todayCounts).toEqual({ departures: 24, returns: 19 });
+    expect(data.kpis.find(k => k.id === "active")?.value).toBe(64);
+    expect(data.movements.departures).toHaveLength(10);
+    expect(data.movements.returns).toHaveLength(8);
+    expect(data.movements.returns.every(r => r.offsetDays === -1)).toBe(true);
+    expect(data.actions.find(a => a.kind === "maintenance")).toMatchObject({ ageDays: 7, severity: "critical", detail: { fr: "Révision · prévue le 17/11/2025" } });
+    expect(data.actions.find(a => a.kind === "late_return")).toMatchObject({ action: "open", target: "reservations" });
+  });
+
+  it("distingue TTC des réservations, solde à encaisser et parc loué ou en atelier", async () => {
+    db.vehicle.findMany.mockResolvedValueOnce(["rented", "maintenance", "reserved", "available"].map((status, i) => ({ ...row.vehicle, id: String(i), status, reservations: [] })));
+    db.reservation.aggregate.mockResolvedValueOnce(sum(800)).mockResolvedValueOnce(sum(0))
+      .mockResolvedValueOnce({ _sum: { totalTTC: 500, paidAmount: 350 }, _count: 2 });
+    const data = await body();
+    expect(db.reservation.aggregate).toHaveBeenCalledWith({
+      where: { status: { not: "cancelled" }, paymentStatus: { not: "paid" }, totalTTC: { gt: db.reservation.fields.paidAmount } },
+      _sum: { totalTTC: true, paidAmount: true }, _count: true,
+    });
+    expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 150, label: { fr: "Reste à encaisser" } });
+    expect(data.kpis.find(k => k.id === "occupancy")).toMatchObject({ value: 50, label: { fr: "Parc loué ou en atelier" } });
+    const ttc = data.kpis.find(k => k.id === "revenue");
+    expect(ttc).toMatchObject({ value: 800, label: { fr: "Montant des réservations TTC" } });
+    expect(ttc).not.toHaveProperty("delta");
+    expect(data.warnings).toEqual([]);
+  });
+
+  it("conserve le montant courant, les aperçus et le compteur frère si la comparaison et un count échouent", async () => {
+    db.reservation.aggregate.mockResolvedValueOnce(sum(123)).mockRejectedValueOnce(secret);
+    db.reservation.count.mockResolvedValueOnce(42).mockResolvedValueOnce(1).mockRejectedValueOnce(secret);
+    db.reservation.findMany.mockResolvedValueOnce([row]).mockResolvedValueOnce([row]);
+    const data = await body();
+    expect(data.warnings).toEqual(["kpis.revenue.delta", "todayCounts.returns"]);
+    expect(data.todayCounts).toEqual({ departures: 1, returns: null });
+    expect(data.movements.returns).toHaveLength(1);
+    const kpi = data.kpis.find(k => k.id === "revenue");
+    expect(kpi?.value).toBe(123);
+    expect(kpi).not.toHaveProperty("delta");
+    expect(kpi).not.toHaveProperty("compareLabel");
+    expect(JSON.stringify(data)).not.toContain(secret.message);
+  });
+
+  it("propage uniquement les dépendances touchées ; index et centre d’action restent partiels", async () => {
+    db.vehicle.findMany.mockRejectedValueOnce(secret).mockResolvedValueOnce([
+      { ...row.vehicle, id: "v", status: "rented", reservations: [{ ...row, status: "active" }] },
+      { ...row.vehicle, id: "out", status: "out_of_service", reservations: [] },
+    ]);
+    db.client.findMany.mockResolvedValueOnce([{ ...row.client, id: "c" }]);
+    db.reservation.findMany.mockResolvedValueOnce([]).mockRejectedValueOnce(secret).mockRejectedValueOnce(secret);
+    db.invoice.findMany.mockResolvedValue([{ id: "i", number: "F", clientName: "Test", totalTTC: 100, paidAmount: 80, issueDate: now }]);
+    db.maintenanceRecord.findMany.mockRejectedValueOnce(secret);
+    const data = await body();
+    expect(data.warnings).toEqual(["actions.document", "actions.late_return", "actions.maintenance", "fleet", "kpis.available", "kpis.occupancy", "movements.returns", "searchIndex"]);
+    expect(data.kpis.map(k => k.id)).toEqual(["revenue", "unpaid", "active"]);
+    expect(data.todayCounts).toEqual({ departures: 0, returns: 0 });
+    expect(data.actions.map(a => a.kind)).toEqual(["unpaid"]);
+    expect(data.searchIndex.map(s => s.kind)).toEqual(["client"]);
+    expect(data.planning.days).toHaveLength(7);
+    expect(data.planning.rows).toEqual([expect.objectContaining({ id: "v", state: "rented", client: "Test Client" })]);
+  });
+
+  it("expose exclusivement les clés publiques même en cas d’échec de toutes les lectures", async () => {
+    for (const read of [...reads, db.reservation.count, db.reservation.aggregate]) read.mockRejectedValue(secret);
+    const data = await body();
+    expect(data.warnings).toEqual([
+      "actions.claim", "actions.document", "actions.infraction", "actions.late_return", "actions.maintenance", "actions.unpaid",
+      "fleet", "kpis.active", "kpis.available", "kpis.occupancy", "kpis.revenue", "kpis.revenue.delta", "kpis.unpaid",
+      "movements.departures", "movements.returns", "planning", "searchIndex", "todayCounts.departures", "todayCounts.returns",
+    ]);
+    expect(data).toMatchObject({ source: "live", kpis: [], todayCounts: { departures: null, returns: null }, actions: [], fleet: [] });
+    expect(JSON.stringify(data)).not.toContain(secret.message);
+  });
+});

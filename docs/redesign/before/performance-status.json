@@ -1,0 +1,13 @@
+{
+  "buildId": "u7ztmHj3SE_d-Q8vPuVKd",
+  "timingStatus": "unavailable",
+  "validBrowserTimingRuns": 0,
+  "plannedRunsPerViewport": 5,
+  "firstAttempt": "After all 24 image and axe cases were saved, performance.getEntriesByType('navigation')[0] was undefined with Playwright's clock enabled. No timing or network-byte sample was accepted.",
+  "retry": "The driver was changed to freeze Date only during timing runs; syntax checked. Execution of the performance-only retry was denied. No rerun or substitute timing values.",
+  "staticEntryAssetEvidence": "entry-bytes.json",
+  "buildCommandGitBash": "cd 'C:/Users/AhmedRedCars/dashboard-redesign' && DATABASE_URL='postgresql://offline:offline@127.0.0.1:1/offline' DIRECT_URL='postgresql://offline:offline@127.0.0.1:1/offline' NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1 npm_config_script_shell='C:/Program Files/Git/bin/bash.exe' npm run build",
+  "serverCommandGitBash": "cd 'C:/Users/AhmedRedCars/dashboard-redesign' && DATABASE_URL='postgresql://offline:offline@127.0.0.1:1/offline' DIRECT_URL='postgresql://offline:offline@127.0.0.1:1/offline' NEXT_TELEMETRY_DISABLED=1 CHECKPOINT_DISABLE=1 NODE_ENV=production HOSTNAME=127.0.0.1 PORT=3417 node .next/standalone/server.js",
+  "comparisonCommandGitBash": "PLAYWRIGHT_CORE=\"$(cygpath -m \"$LOCALAPPDATA\")/npm-cache/_npx/e41f203b7505f1fb/node_modules/playwright-core\" node 'C:/Users/AhmedRedCars/dashboard-redesign/scripts/visual-tests/dashboard-baseline.mjs' after",
+  "inventoryCommandGitBash": "node 'C:/Users/AhmedRedCars/dashboard-redesign/scripts/visual-tests/dashboard-entry-bytes.mjs' after"
+}

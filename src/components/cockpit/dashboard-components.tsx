@@ -59,23 +59,8 @@ import {
 
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
-/* ==================================================================
-   1. KPI CELL — une cellule de la bande unique « Le Pouls »
-   ------------------------------------------------------------------
-   Étape 1 (dashboard pro) : les 5 cartes séparées deviennent UNE
-   bande bordée (`ck-card` portée par la grille parente), 5 cellules
-   séparées par des filets 1 px `--ck-line`. Structure constante par
-   cellule : tuile 28 px + libellé 12 px / 600 gris foncé (variante A,
-   2 lignes max) + sparkline
-   20 px à droite (≥ sm) · valeur 30 px tabulaire · delta + période
-   + pied sur UNE seule ligne (rognée, texte complet en `title`).
-   Hauteur mesurée : 121 px bureau (12 + 28 + 8 + 33 + 4 + 24 +
-   12 ; la rangée delta fait 24 px — pastille 23 px + alignement
-   baseline — et non 22 px comme estimé avant mesure).
-   La cellule ne porte AUCUNE bordure colorée : seuls la tuile et
-   le delta sont teintés. Pas d'effet de survol : la cellule n'est
-   pas interactive, la bande est une seule carte.
-   ================================================================== */
+/* KPI : chaque valeur reste accompagnée de son périmètre et de sa période,
+   même si la source ne permet pas de calculer une variation. */
 /** Rôle visuel de chaque KPI : icône + ton de la tuile. Mapping
     d'affichage par identifiant (les données ne portent pas le rôle). */
 const KPI_TILE: Record<KpiData["id"], { icon: AppIconName; tone: Tone }> = {
@@ -112,17 +97,6 @@ export function KpiCard({
   index?: number;
 }) {
   if (loading) {
-    // Squelette calé sur la cellule chargée (étape 1) : mêmes classes
-    // de conteneur, mêmes hauteurs de lignes — 121 px bureau (valeur
-    // 33 px, pastille delta 24 px), 115 px mobile (valeur 28 px,
-    // pastille seule 23 px). La pastille du squelette est `h-6`
-    // (24 px) dès `sm:` et 23 px en dessous : la vraie rangée delta
-    // mesure 24,3 px au bureau (pastille 23 px + alignement baseline
-    // avec le texte) mais 23 px sur mobile (pastille seule) — un
-    // `h-[22px]` donnait 119 px et un saut de 2 px au chargement.
-    // La sparkline du squelette est masquée sous `sm:`, comme la
-    // vraie. L'ancien écart démo (176 px chargée vs squelette) a
-    // disparu avec la carte : squelette et bande ont la même hauteur.
     return (
       <div className={cn("flex min-w-0 flex-col gap-2 bg-ck-surface p-3", KPI_DIVIDER[index] ?? "")}>
         <div className="flex min-w-0 items-center gap-2">
@@ -134,10 +108,7 @@ export function KpiCard({
           <Skeleton className="h-7 w-32 sm:h-[33px]" />
           <div className="mt-1 flex items-baseline gap-x-1.5">
             <Skeleton className="h-[23px] w-14 shrink-0 rounded-ck-sm sm:h-6" />
-            {/* Sous `sm:`, la cellule chargée ne montre que la pastille
-                (comparaison + pied masqués) : la barre suit, sinon le
-                squelette serait plus large que le contenu réel. */}
-            <Skeleton className="h-4 min-w-0 flex-1 max-sm:hidden" />
+            <Skeleton className="h-4 min-w-0 flex-1" />
           </div>
         </div>
       </div>
@@ -150,7 +121,6 @@ export function KpiCard({
   const hasDelta = typeof kpi.delta === "number";
   const compare = kpi.compareLabel ? tr(kpi.compareLabel, lang) : null;
   const foot = kpi.foot ? tr(kpi.foot, lang) : null;
-  const contextTitle = [compare, foot].filter(Boolean).join(" · ");
 
   return (
     <div className={cn("flex min-w-0 flex-col gap-2 bg-ck-surface p-3", KPI_DIVIDER[index] ?? "")}>
@@ -208,54 +178,17 @@ export function KpiCard({
             value
           )}
         </p>
-        {/* Ligne delta / contexte : une seule ligne, rognée — le texte
-            complet reste accessible en `title`. Sous `sm:`, seuls la
-            pastille delta (ou le pied quand il n'y a pas de delta)
-            sont visibles : à 2 colonnes, comparaison + pied rognés
-            ensemble ne laissaient que des fragments illisibles
-            (« v · T. »). Sans delta ni contexte, la ligne n'est pas
-            rendue : la grille étire la cellule et les valeurs restent
-            alignées (contenu calé en haut). */}
-        {hasDelta || compare || foot ? (
-          <div
-            className="mt-1 flex min-w-0 items-baseline gap-x-1.5 overflow-hidden whitespace-nowrap"
-            title={contextTitle || undefined}
-          >
-            {hasDelta ? (
-              <>
-                {/* Étape 7 — `dir="ltr"` sur la pastille : c'est un nombre
-                    (« +8 % », « −3 pt »). Sans isolation, l'algorithme
-                    bidi la réordonne en arabe (« % 8+ », « pt 3− »,
-                    flèche du mauvais côté). Même convention que les
-                    valeurs, montants et plaques du dashboard. */}
-                <span dir="ltr" className="inline-flex shrink-0">
-                  <Delta value={kpi.delta ?? null} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} />
-                </span>
-                {compare ? (
-                  <span className="min-w-0 truncate text-ck-meta text-ck-muted max-sm:hidden">{compare}</span>
-                ) : null}
-              </>
-            ) : null}
-            {foot ? (
-              <>
-                {hasDelta && compare ? (
-                  <span aria-hidden="true" className="shrink-0 text-ck-meta text-ck-muted max-sm:hidden">
-                    ·
-                  </span>
-                ) : null}
-                {/* `cn()` est interdit ici : tailwind-merge voit deux
-                    classes `text-*` (`text-ck-meta` = taille 12 px,
-                    `text-ck-subtle` = couleur) et supprime la première
-                    — le pied passait à 14 px et la rangée à 25,5 px. */}
-                <span
-                  className={`min-w-0 truncate text-ck-meta text-ck-muted${hasDelta ? " max-sm:hidden" : ""}`}
-                >
-                  {foot}
-                </span>
-              </>
-            ) : null}
+        {(hasDelta || compare) && (
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
+            {hasDelta && (
+              <bdi dir="ltr" className="inline-flex shrink-0">
+                <Delta value={kpi.delta ?? null} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} />
+              </bdi>
+            )}
+            {compare && <span className="min-w-0 text-ck-meta text-ck-muted">{compare}</span>}
           </div>
-        ) : null}
+        )}
+        {foot && <p className="mt-1 text-ck-meta text-ck-muted">{foot}</p>}
       </div>
     </div>
   );
@@ -614,7 +547,11 @@ export function FleetSplit({
     return { background: "var(--ck-slate-500)" };
   };
 
-  const available = slices.find((slice) => slice.id === "available")?.count ?? 0;
+  const available = slices.find((slice) => slice.id === "available")?.count;
+  const totalLabel = lang === "fr" ? plural(total, "véhicule") : `${formatCount(total)} مركبة`;
+  const availableLabel = available === undefined ? null : lang === "fr"
+    ? `${plural(available, "disponible")} aujourd’hui`
+    : `${formatCount(available)} متوفرة اليوم`;
 
   return (
     <div className="ck-card flex h-full flex-col p-4">

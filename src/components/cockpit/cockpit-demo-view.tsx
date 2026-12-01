@@ -12,29 +12,32 @@
 import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { CockpitApp } from "@/components/cockpit/cockpit-app";
-import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
-import type { DashboardSnapshot, DemoFlags } from "@/lib/cockpit/dashboard-types";
+import { buildDemoSnapshot, demoNow } from "@/lib/cockpit/dashboard-demo";
+import { useDashboardUrl } from "@/lib/cockpit/dashboard-url";
+
+function retryDemo() {
+  const url = new URL(window.location.href);
+  if (url.searchParams.get("state") !== "error") return;
+  url.searchParams.delete("state", "error");
+  window.history.replaceState(null, "", url);
+  window.dispatchEvent(new Event("dashboard-url-change"));
+}
 
 export function CockpitDemoView() {
-  const params = useSearchParams();
-  const raw = params.get("state") ?? "";
-  const flags: DemoFlags = {
-    loading: raw === "loading",
-    error: raw === "error",
+  const raw = useSearchParams().get("state");
+  const { period } = useDashboardUrl();
+  // Changer la période compare les mêmes données au même instant.
+  const [now] = React.useState(demoNow);
+  const snapshot = React.useMemo(() => buildDemoSnapshot({
     empty: raw === "empty",
     extreme: raw === "extreme",
-  };
-
-  // Le snapshot est figé au montage : la démo ne doit pas se réécrire
-  // sous les yeux de l'utilisateur pendant qu'il lit un écart de retard.
-  const snapshot: DashboardSnapshot = React.useMemo(() => buildDemoSnapshot(flags), [raw]);
+    partial: raw === "partial",
+  }, period, now), [raw, period, now]);
 
   return (
-    <CockpitApp
-      snapshot={snapshot}
-      loading={flags.loading}
-      error={flags.error}
-      onRetry={() => window.location.reload()}
-    />
+    <>
+      {raw === "loading" && <span hidden data-demo-state="loading" />}
+      <CockpitApp snapshot={snapshot} loading={raw === "loading"} error={raw === "error"} onRetry={retryDemo} />
+    </>
   );
 }

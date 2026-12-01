@@ -129,7 +129,19 @@ export type SearchIndexEntry = {
   plate?: string;
 };
 
+export type DashboardPeriodKey = "month" | "previous" | "week";
+
+/** Identifiants publics des données indisponibles, jamais des messages d'exception. */
+export type DashboardWarning =
+  | `kpis.${KpiData["id"]}` | "kpis.revenue.delta"
+  | "fleet" | "planning" | "searchIndex"
+  | `actions.${ActionKind}`
+  | `movements.${"departures" | "returns"}` | `todayCounts.${"departures" | "returns"}`;
+
 export interface DashboardSnapshot {
+  /** Ne jamais substituer le jeu de démonstration à une section live en échec. */
+  source?: "demo" | "live";
+  warnings?: string[];
   /** Identité affichée. */
   user: { firstName: string; fullName: string; role: Record<Locale, string>; agency: string };
   /** Instant de référence (ISO) — pilote salutation, date, fenêtres. */
@@ -142,8 +154,10 @@ export interface DashboardSnapshot {
   /** Annonces non actionnables (info). Toujours ≤ 2. */
   notices: Array<{ id: string; tone: Tone; message: Record<Locale, string> }>;
   searchIndex: SearchIndexEntry[];
-  /** Période couverte par les comparaisons KPI. */
-  period: { from: string; to: string; label: Record<Locale, string> };
+  /** Comptages non plafonnés du jour civil de Casablanca, hors retards des jours précédents. Null = inconnu. */
+  todayCounts?: { departures: number | null; returns: number | null };
+  /** Fenêtre [from, to[ par date de départ, pour le montant des réservations TTC uniquement. */
+  period: { key?: DashboardPeriodKey; from: string; to: string; label: Record<Locale, string> };
 }
 
 export interface DemoFlags {
@@ -153,6 +167,8 @@ export interface DemoFlags {
   error?: boolean;
   /** Force l'état vide (aucun mouvement, aucun impayé). */
   empty?: boolean;
+  /** Rend indisponible uniquement le nombre de retours du jour. */
+  partial?: boolean;
   /** Injecte des données extrêmes (retard 60 j, nom très long, 7 chiffres). */
   extreme?: boolean;
 }
