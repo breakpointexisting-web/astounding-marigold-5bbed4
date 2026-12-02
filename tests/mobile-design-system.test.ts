@@ -312,10 +312,12 @@ describe("système mobile Material / Apple — espacements sur le pas unique", (
     for (const reserved of ["pl-9", "pl-10", "ps-9", "ps-10", "pr-12", "pr-14", "pe-12"]) {
       expect(mobileBlock, reserved).not.toContain(`  .${reserved} {`);
     }
-    // Dégagement de la barre inférieure et de l'encoche haute : hors barème
-    // par nature, porté par la coque unifiée (cockpit-app.tsx / ck-shell.tsx).
+    // Le dock occupe sa hauteur dans la coque et gère sa propre zone sûre.
     const shell = readFileSync(resolve(process.cwd(), "src/components/cockpit/cockpit-app.tsx"), "utf8");
-    expect(shell).toContain("pb-[calc(8rem+env(safe-area-inset-bottom,0px))]");
+    const page = readFileSync(resolve(process.cwd(), "src/app/page.tsx"), "utf8");
+    expect(shell).toMatch(/<\/main>[\s\S]*?\{mobileNavigation\}/);
+    expect(shell).not.toContain("pb-[calc(8rem");
+    expect(page).toMatch(/dispatch-mobile-dock bottom-nav-safe relative [^"]*shrink-0/);
     expect(shell).toContain("pt-[env(safe-area-inset-top,0px)]");
   });
 });

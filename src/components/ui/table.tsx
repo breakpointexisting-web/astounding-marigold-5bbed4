@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils"
  *   (`data-align="end"` sur <TableHead>/<TableCell>).
  * Aucune grille lourde, aucune carte par rangée.
  */
-function Table({ className, containerClassName, scrollRegionLabel, ...props }: React.ComponentProps<"table"> & { containerClassName?: string; scrollRegionLabel?: string }) {
+function Table({ className, containerClassName, scrollRegionLabel, stickyHeader, ...props }: React.ComponentProps<"table"> & { containerClassName?: string; scrollRegionLabel?: string; stickyHeader?: boolean }) {
   return (
     <div
       data-slot="table-container"
@@ -28,6 +28,7 @@ function Table({ className, containerClassName, scrollRegionLabel, ...props }: R
     >
       <table
         data-slot="table"
+        data-sticky-table={stickyHeader || undefined}
         className={cn("w-full caption-bottom border-collapse text-sm", className)}
         {...props}
       />

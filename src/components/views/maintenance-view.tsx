@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
+import { Table } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ import {
 } from "@/components/ui/select";
 import {
   Dialog,
+  DialogBody,
   DialogContent,
   DialogHeader,
   DialogTitle,
@@ -370,28 +372,28 @@ function DetailSheet({
     days !== null && days < 0 && record.status !== "completed" && record.status !== "cancelled";
 
   return (
-    <Sheet open={open} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent className="w-full overflow-y-auto p-0 sm:max-w-md">
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent layout="sections" className="max-w-2xl">
         {/* Header */}
-        <SheetHeader className="border-b border-separator p-5 pb-4">
+        <DialogHeader className="border-b border-separator p-5 pb-4">
           <div className="flex items-start gap-3">
             <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} />
             <div className="min-w-0 flex-1">
-              <SheetTitle className="text-lg font-bold text-text-title">
+              <DialogTitle className="text-lg font-bold text-text-title">
                 {record.title}
-              </SheetTitle>
-              <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-2">
+              </DialogTitle>
+              <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-2">
                 <MaintenanceTypeChip type={record.type} />
                 <StatusBadge
                   tone={(status?.color ?? "tone-neutral").replace("tone-", "") as StatusTone}
                   label={status?.label}
                 />
-              </SheetDescription>
+              </DialogDescription>
             </div>
           </div>
-        </SheetHeader>
+        </DialogHeader>
 
-        <div className="space-y-4 p-4">
+        <DialogBody className="space-y-4 p-4">
           {/* Vehicle */}
           <div className="rounded-xl border border-border p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
@@ -546,8 +548,9 @@ function DetailSheet({
             )}
           </div>
 
+        </DialogBody>
           {/* Footer actions */}
-          <div className="flex items-center gap-2 pt-2">
+          <DialogFooter className="flex-row flex-wrap items-center">
             <Button
               variant="destructive-outline"
               size="sm"
@@ -563,10 +566,9 @@ function DetailSheet({
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
               <AppIcon name="edit" size="sm" /> Modifier
             </Button>
-          </div>
-        </div>
-      </SheetContent>
-    </Sheet>
+          </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -1131,7 +1133,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
 
         {/* ─── Center Table View ─── */}
         <div className="min-w-0 flex-1">
-          <Card className="overflow-hidden p-0">
+          <Card className="maintenance-table min-w-0 p-0">
             {/* Tabs header */}
             <div className="flex flex-wrap items-center gap-1 border-b border-line px-4 pb-0 pt-4">
               {[
@@ -1201,10 +1203,9 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
                 />
               </div>
             ) : (
-              <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Tableau des maintenances">
-                {/* Région de défilement clavier : le tableau dépasse le
-                    conteneur sans aucune affordance (phase 6, critique B-8). */}
-                <table className="w-full table-fixed">
+              <Table stickyHeader className="min-w-[885px] table-fixed"
+                containerClassName="max-h-[65dvh] overflow-auto overscroll-contain"
+                scrollRegionLabel="Tableau des maintenances">
                   <colgroup>
                     <col className="w-[150px]" />
                     <col className="w-[130px]" />
@@ -1236,8 +1237,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
                       />
                     ))}
                   </tbody>
-                </table>
-              </div>
+              </Table>
             )}
           </Card>
         </div>
@@ -1502,7 +1502,7 @@ function MaintenanceFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto scrollbar-thin sm:w-auto">
+      <DialogContent layout="sections" className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>
             {isEdit ? "Modifier la maintenance" : "Planifier une maintenance"}
@@ -1512,7 +1512,8 @@ function MaintenanceFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} data-dialog-form="">
+          <DialogBody className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="vehicleId">Véhicule *</Label>
             <Select name="vehicleId" defaultValue={record?.vehicleId ?? initialVehicleId ?? ""}>
@@ -1646,6 +1647,7 @@ function MaintenanceFormDialog({
             </div>
           </div>
 
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
               Annuler

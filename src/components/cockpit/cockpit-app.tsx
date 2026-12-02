@@ -120,6 +120,7 @@ export function CockpitApp({
   userMenu,
   footerExtra,
   footer,
+  mobileNavigation,
 }: {
   snapshot: DashboardSnapshot;
   staleAt?: string;
@@ -155,6 +156,7 @@ export function CockpitApp({
   footerExtra?: React.ReactNode;
   /** Pied de page sous `main` (desktop seul). Défaut : rien. */
   footer?: React.ReactNode;
+  mobileNavigation?: React.ReactNode;
 }) {
   const { lang: contextLang, setLang: setContextLang } = useI18n();
   const lang: Locale = contextLang ?? initialLanguage;
@@ -426,7 +428,7 @@ export function CockpitApp({
             extra={footerExtra}
           />
           <div className="dispatch-workspace">
-            <main ref={scrollport} id="contenu-principal" tabIndex={-1} className="dispatch-scroll ck-scroll pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
+            <main ref={scrollport} id="contenu-principal" tabIndex={-1} className="dispatch-scroll ck-scroll">
               <div className="dispatch-content">
             {staleAt && (
               <p role="status" className="mb-3 rounded-ds-control border border-ds-line px-3 py-2 text-ds-sm text-ds-text">
@@ -471,6 +473,8 @@ export function CockpitApp({
             {footer ? <footer className="dispatch-footer">{footer}</footer> : null}
           </div>
         </div>
+
+      {mobileNavigation}
 
       <CommandPalette
         open={searchOpen}

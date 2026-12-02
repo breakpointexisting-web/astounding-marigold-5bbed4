@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { formatMAD, formatDate } from "@/lib/format";
 import { PAYMENT_STATUS, PAYMENT_METHOD } from "@/lib/constants";
 import { StatusBadge } from "@/components/shared/badges";
@@ -401,7 +401,7 @@ function InvoiceDetailDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent layout="sections" className="max-w-3xl">
         <DialogHeader>
           <div className="flex items-start justify-between">
             <div>
@@ -419,6 +419,7 @@ function InvoiceDetailDialog({
             </div>
           </div>
         </DialogHeader>
+        <DialogBody className="space-y-4">
 
         {/* Client */}
         <Card className="p-3">
@@ -551,6 +552,7 @@ function InvoiceDetailDialog({
           )}
         </div>
 
+        </DialogBody>
         <DialogFooter>
           <Button size="sm" onClick={onClose}>Fermer</Button>
         </DialogFooter>
@@ -627,7 +629,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl max-h-[92vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent layout="sections" className="max-w-3xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <AppIcon name="document" tone="neutral" size="md" /> Nouvelle facture
@@ -637,7 +639,8 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} data-dialog-form="">
+          <DialogBody className="space-y-4">
           {/* Client */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5 sm:col-span-2">
@@ -769,6 +772,7 @@ function InvoiceFormDialog({ onClose, onSaved }: { onClose: () => void; onSaved:
             <Textarea id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Notes internes..." />
           </div>
 
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
             <Button type="submit" disabled={saving} className="gap-1.5">

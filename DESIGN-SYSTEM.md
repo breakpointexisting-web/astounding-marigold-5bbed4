@@ -680,7 +680,7 @@ Deux familles restent **hors barème**, car ce sont des dégagements structurels
 
 | Exception | Rôle |
 |---|---|
-| `pt-[env(safe-area-inset-top,0px)]`, `pb-[calc(8rem+env(safe-area-inset-bottom,0px))]` | encoche et dégagement de la barre de navigation inférieure |
+| `pt-[env(safe-area-inset-top,0px)]`, `.bottom-nav-safe` | zones sûres de l’en-tête et de la navigation inférieure |
 | `pl-9`, `pl-10`, `ps-9`, `ps-10` | place de l'icône de recherche dans un champ |
 | `pr-12`, `pr-14`, `pe-12` | place du bouton de fermeture d'une feuille |
 
@@ -724,14 +724,20 @@ les contextes :
 
 <!-- coderabbit-ai-generated:v1 -->
 
-<!-- coderabbit-ai-generated-section:v1:1d3854a227b45ad2919479bf17eb35d8504eac4ad5217235ac3e4b526d969194 -->
+<!-- coderabbit-ai-generated-section:v1:ec5be2a525a3f1c4459b6af2d04bf5055f563977f7eb87df575c2a64855f596e -->
 
 ### 6. Flotte — liste, grille et fiche véhicule
 
 La vue mobile s’ouvre sur **Liste** : miniature 16/9, plaque, statut, kilométrage, caractéristiques essentielles et tarif journalier TTC. La bascule **Cartes** utilise la même carte que la grille du bureau : photo compacte, badges de statut et de catégorie, identité, quatre caractéristiques, kilométrage, tarif et action Modifier. La grille comporte une à quatre colonnes selon la largeur. Le tableau du bureau reste disponible.
 
-La fiche s’ouvre dans une feuille latérale de 608 px au bureau et en plein écran sur téléphone. L’en-tête et les actions restent visibles pendant le défilement. Les onglets distinguent l’aperçu, les réservations et le calendrier, les documents et les tarifs. Maintenance ouvre le formulaire existant avec le véhicule présélectionné ; le changement immédiat de statut et la suppression sont accessibles dans le menu de la fiche.
+La fiche s’ouvre dans un dialogue centré, avec une largeur maximale de 768 px et une marge de sécurité sur téléphone. L’en-tête et les actions restent visibles pendant le défilement. Les onglets distinguent l’aperçu, les réservations et le calendrier, les documents et les tarifs. Maintenance ouvre le formulaire existant avec le véhicule présélectionné ; le changement immédiat de statut et la suppression sont accessibles dans le menu de la fiche.
 
 La Flotte sert de référence : les espacements avancent par pas de 4 px et s’appuient sur les couleurs, rayons et contrôles Signature. La barre d’outils rassemble la recherche et les filtres ; le tableau rapproche l’identité, l’état, les caractéristiques et les chiffres. Les formulaires regroupent les champs par sujet et gardent leurs actions visibles pendant le défilement.
+
+### 7. Défilement, tableaux et dialogues
+
+La zone principale défile entre l’en-tête et le pied de page ou la navigation mobile. Les registres utilisent le défilement principal lorsque leur tableau tient en largeur, et une zone dédiée lorsqu’il doit déborder. Les en-têtes fixes font partie du même tableau que les lignes.
+
+Les dialogues centrés s’adaptent à la tâche. Les fiches et formulaires longs utilisent un corps défilant entre le titre et les actions. Les feuilles mobiles de filtres et le menu de navigation restent accessibles séparément.
 
 <!-- /coderabbit-ai-generated:v1 -->

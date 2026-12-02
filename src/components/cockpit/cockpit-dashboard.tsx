@@ -1,20 +1,20 @@
 "use client";
 
 import * as React from "react";
-import { CaretRight, Clock } from "@phosphor-icons/react";
-import { ArrowDown, ArrowRight, Phone } from "lucide-react";
+import { CaretRight } from "@phosphor-icons/react";
+import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpFromLine, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AppIcon } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Amount } from "@/components/shared/semantic-colors";
+import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ErrorState, PlateBadge } from "./ck-primitives";
-import { ActionItem, AgingBar, FleetSplit, KpiBand, PlanningGantt, formatMovementAge } from "./dashboard-components";
+import { FleetPlanning } from "./fleet-planning";
+import { ActionItem, AgingBar, FleetSplit, KpiBand, PRIORITY_LABEL, formatMovementAge } from "./dashboard-components";
 import { DailyRevenue } from "./daily-revenue";
 import { DispatchHero } from "./dispatch-hero";
-import { StatusBadge } from "@/components/shared/badges";
+import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
 import type {
   ActionItemData,
   ActionKind,
@@ -23,7 +23,6 @@ import type {
   FleetSlice,
   Locale,
   MovementRow,
-  Tone,
 } from "@/lib/cockpit/dashboard-types";
 import { dashboardPeriod, parseDashboardPeriod } from "@/lib/cockpit/dashboard-period";
 import { updateDashboardUrl } from "@/lib/cockpit/dashboard-url";
@@ -37,12 +36,6 @@ import {
 } from "@/lib/cockpit/dashboard-cockpit";
 
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
-
-function statusTone(actions: ActionItemData[]): Tone {
-  if (actions.some((a) => a.severity === "critical")) return "danger";
-  if (actions.some((a) => a.severity === "high")) return "warning";
-  return "success";
-}
 
 /* Onglets du centre d'action (D1) : 6 kinds → 4 onglets. Les kinds
    partitionnent l'ensemble, donc les compteurs des onglets somment
@@ -122,8 +115,9 @@ export function CockpitDashboard({
 
   const actions = React.useMemo(() => sortActions(snapshot.actions), [snapshot.actions]);
   const { returns, departures } = snapshot.movements;
-  const tone = statusTone(actions);
+
   const criticalCount = actions.filter(item => item.severity === "critical").length;
+  const tone = criticalCount ? "danger" : actions.some(item => item.severity === "high") ? "warning" : "success";
   const matchAction = (item: ActionItemData, tab: ActionTab) => tab === "all" ||
     (tab === "critical" ? item.severity === "critical" : TAB_KINDS[tab].includes(item.kind));
   const actionTabs = ([
@@ -170,32 +164,47 @@ export function CockpitDashboard({
     setMovementTab(tab);
     setMovementsExpanded(false);
   };
-  const renderActions = (items: ActionItemData[]) => (
-    <ul>
-      {items.map((item, index) => <ActionItem key={item.id} item={item} lang={lang}
-        onAction={onAction} last={index === items.length - 1} />)}
+  const renderActions = (items: ActionItemData[], previous?: ActionItemData) => (
+    <ul className="dispatch-ops-list">
+      {items.map((item, index) => {
+        const before = items[index - 1] ?? previous;
+        const heading = PRIORITY_LABEL[item.severity][lang];
+        return <React.Fragment key={item.id}>
+          {before?.severity !== item.severity && <li className="dispatch-ops-group">
+            <h3 data-tone={item.severity === "critical" ? "danger" : item.severity === "high" ? "warning" : "info"}>
+              {heading}
+            </h3>
+          </li>}
+          <ActionItem item={item} lang={lang} onAction={onAction} />
+        </React.Fragment>;
+      })}
     </ul>
   );
-  const renderMovements = (items: MovementRow[], previous?: MovementRow) => {
-    const bucket = (row: MovementRow) => row.offsetDays < 0 ? "late" : row.offsetDays === 0 ? "today" : "upcoming";
-    const headings = {
-      late: lang === "fr" ? "Retours en retard" : "العودات المتأخرة",
-      today: lang === "fr" ? "Aujourd’hui" : "اليوم",
-      upcoming: lang === "fr" ? "À venir" : "القادمة",
-    };
-    return (
-      <ol className="dispatch-timeline">
-        {items.map((row, index) => {
-          const before = index > 0 ? items[index - 1] : previous;
-          return <React.Fragment key={`${row.kind}:${row.id}`}>
-            {(!before || bucket(before) !== bucket(row)) &&
-              <li className="dispatch-timeline-group">{headings[bucket(row)]}</li>}
-            <ActivityRow row={row} lang={lang} onAction={onMovementAction} />
-          </React.Fragment>;
-        })}
-      </ol>
-    );
-  };
+
+  const today = jourCivilMaroc(now);
+  const todayKey = cleJour(today);
+  const yesterdayKey = cleJour(ajouterJours(today, -1));
+  const movementDate = new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", {
+    weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Casablanca",
+  });
+  const dayKey = (row: MovementRow) => cleJour(jourCivilMaroc(new Date(row.at)));
+  const renderMovements = (items: MovementRow[], previous?: MovementRow) => (
+    <ol className="dispatch-ops-list dispatch-ops-movements">
+      {items.map((row, index) => {
+        const before = items[index - 1] ?? previous;
+        const key = dayKey(row);
+        return <React.Fragment key={`${row.kind}:${row.id}`}>
+          {(!before || dayKey(before) !== key) &&
+            <li className="dispatch-ops-group"><h3>
+              {key === todayKey ? (lang === "fr" ? "Aujourd’hui" : "اليوم")
+                : key === yesterdayKey ? (lang === "fr" ? "Hier" : "أمس")
+                : <time dateTime={key}>{movementDate.format(new Date(row.at))}</time>}
+            </h3></li>}
+          <ActivityRow row={row} lang={lang} onAction={onMovementAction} />
+        </React.Fragment>;
+      })}
+    </ol>
+  );
 
   const totalVehicles = snapshot.fleet.reduce((sum, slice) => sum + slice.count, 0);
   const unpaid = snapshot.kpis.find((k) => k.id === "unpaid")?.value;
@@ -304,22 +313,19 @@ export function CockpitDashboard({
       <div className="dispatch-band-label"><span>01</span>{lang === "fr" ? "Exploitation" : "العمليات"}</div>
       <div className="dispatch-work-grid">
         <section aria-labelledby="ck-actions-title" className="dispatch-panel dispatch-action-panel">
-          <div className="flex items-start gap-3 border-b border-ds-line px-4 py-4">
-            <div className="min-w-0">
+          <header className="dispatch-ops-header">
+            <div>
               <h2 id="ck-actions-title" tabIndex={-1} className="dispatch-command-title">
-                <span className="dispatch-panel-icon" data-tone={tone} aria-hidden="true"><AppIcon name="attention" size="sm" tone="current" /></span>
                 {lang === "fr" ? "Centre de priorités" : "مركز الأولويات"}
               </h2>
-              {/* Sous-titre visible à toutes les largeurs (maquette) :
-                  aligné sous le titre (tuile 20 px + gap 8 px sous
-                  `md`, tuile 28 px + gap 8 px dès `md`). */}
-              <p className="mt-0.5 ps-9 text-ds-xs font-medium text-ds-muted">
-                {lang === "fr"
-                  ? `${actions.length} dossiers · triés par gravité, le plus ancien d’abord`
-                  : `${actions.length} ملفًا · مرتبة حسب الخطورة`}
-              </p>
+              <p>{lang === "fr" ? "Dossiers à traiter, classés par gravité" : "الملفات المطلوب معالجتها حسب الخطورة"}</p>
             </div>
-          </div>
+            {actions.length > 0 && <span className="dispatch-ops-state" data-tone={criticalCount ? "danger" : "neutral"}>
+              {criticalCount
+                ? lang === "fr" ? `${criticalCount} critique${criticalCount === 1 ? "" : "s"}` : `${criticalCount} حرجة`
+                : lang === "fr" ? `${actions.length} à suivre` : `${actions.length} للمتابعة`}
+            </span>}
+          </header>
 
           {hasActionWarning && (
             <p role="status" className="dispatch-data-notice">
@@ -332,10 +338,10 @@ export function CockpitDashboard({
                 icon="success"
                 title={hasActionWarning
                   ? lang === "fr" ? "Dossiers indisponibles" : "الملفات غير متاحة"
-                  : lang === "fr" ? "Tout est traité" : "تمت معالجة كل شيء"}
+                  : lang === "fr" ? "Aucune priorité signalée" : "لا توجد أولويات مسجلة"}
                 hint={hasActionWarning ? undefined :
                   lang === "fr"
-                    ? "Aucun retard, aucun impayé critique, aucune échéance dans les 7 jours. Le comptoir peut respirer."
+                    ? "Les dossiers à traiter s’afficheront ici."
                     : "لا تأخير، لا غير مؤدى حرج، لا استحقاق في الأيام السبعة القادمة."
                 }
               />
@@ -373,22 +379,10 @@ export function CockpitDashboard({
                       tabIndex={active ? 0 : -1}
                       aria-controls="ck-panel-actions"
                       onClick={() => selectActionTab(tab.id)}
-                      className={cn(
-                        "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-ds-sm font-medium tabular-nums transition-colors duration-[var(--ds-dur-1)] ease-ds focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand",
-                        active ? "bg-ds-ink font-semibold text-ds-on-ink" : "text-ds-muted hover:text-ds-ink",
-                      )}
+                      className="dispatch-ops-tab"
                     >
                       {tab.label}
-                      <span
-                        className={cn(
-                          "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-ds-xs font-semibold leading-none tabular-nums",
-                          tab.id === "late"
-                            ? "bg-ds-danger-soft text-ds-danger"
-                            : active
-                              ? "bg-ds-on-ink/15 text-ds-on-ink"
-                              : "bg-ds-surface text-ds-muted",
-                        )}
-                      >
+                      <span className="dispatch-ops-tab-count">
                         {tab.count}
                       </span>
                     </button>
@@ -413,7 +407,7 @@ export function CockpitDashboard({
                     <OverviewDisclosure id="ck-more-actions" label={lang === "fr" ? "dossiers" : "ملفات"} lang={lang}
                       expanded={actionsExpanded} onToggle={() => setActionsExpanded(value => !value)}
                       remaining={filteredActions.length - ACTION_LIMIT}>
-                      {renderActions(filteredActions.slice(ACTION_LIMIT))}
+                      {renderActions(filteredActions.slice(ACTION_LIMIT), filteredActions[ACTION_LIMIT - 1])}
                     </OverviewDisclosure>
                   </>
                 )}
@@ -439,15 +433,20 @@ export function CockpitDashboard({
       <div className="dispatch-band-label"><span>02</span>{lang === "fr" ? "Pilotage" : "المتابعة"}</div>
       <div className="dispatch-command-insights">
         {canSeeMovements && <section aria-labelledby="ck-activity-title" className="dispatch-panel dispatch-movement-panel">
-          <div className="dispatch-timeline-header">
-            <h2 id="ck-activity-title" tabIndex={-1} className="dispatch-command-title">
-              <span className="dispatch-panel-icon" aria-hidden="true"><Clock size={16} weight="bold" /></span>
-              {lang === "fr" ? "Journal des mouvements" : "سجل الحركات"}
-            </h2>
-            {canNavigate("calendar") && <button type="button" onClick={() => onNavigate("calendar")} className="dispatch-command-link">
-              {lang === "fr" ? "À venir" : "القادمة"} <ArrowRight size={14} aria-hidden="true"/>
-            </button>}
-          </div>
+          <header className="dispatch-ops-header">
+            <div>
+              <h2 id="ck-activity-title" tabIndex={-1} className="dispatch-command-title">
+                {lang === "fr" ? "Journal des mouvements" : "سجل الحركات"}
+              </h2>
+              <p>{lang === "fr" ? "Départs du jour et retours à suivre" : "مغادرات اليوم والعودات التي تتطلب المتابعة"}</p>
+            </div>
+            <div className="dispatch-ops-links">
+              <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Voir les réservations" : "عرض الحجوزات"}</LinkAction>
+              {canNavigate("calendar") && <LinkAction onClick={() => onNavigate("calendar")}>
+                {lang === "fr" ? "Calendrier" : "التقويم"}
+              </LinkAction>}
+            </div>
+          </header>
           <div role="tablist" aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
             className="dispatch-queue-tabs dispatch-timeline-tabs"
             onKeyDown={event => {
@@ -577,12 +576,13 @@ export function CockpitDashboard({
       </div>
 
       <div className="dispatch-planning-grid">
-      {canNavigate("calendar") && <PlanningGantt
-        days={snapshot.planning.days}
-        rows={snapshot.planning.rows}
+      {canNavigate("calendar") && <FleetPlanning
+        now={snapshot.now}
+        live={snapshot.source === "live"}
+        allowed={["vehicles", "reservations", "clients"].every(canNavigate)}
+        preview={snapshot.planning.rows}
         lang={lang}
         onOpen={() => onNavigate("calendar")}
-        full
       />}
 
           {canNavigate("invoices") && <div className="dispatch-panel dispatch-collections p-4">
@@ -725,10 +725,7 @@ function TabButton({
       aria-controls={controlsId}
       tabIndex={active ? 0 : -1}
       onClick={onClick}
-      className={cn(
-        "inline-flex h-[30px] flex-1 items-center justify-center gap-1.5 rounded-full text-ds-sm font-semibold tabular-nums transition-colors duration-[var(--ds-dur-1)] ease-ds focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand",
-        active ? "bg-ds-tab-active-bg text-ds-tab-active-text shadow-ds-tab" : "text-ds-muted hover:text-ds-ink",
-      )}
+      className="dispatch-ops-tab"
     >
       {label}
     </button>
@@ -773,35 +770,33 @@ function ActivityRow({ row, lang, onAction }: {
   const pill = formatMovementAge(row, lang) ?? { tone: row.status.tone, label: tr(row.status.label, lang) };
   const hasAmount = typeof row.balance === "number" && row.balance > 0;
   const phone = row.phone.trim();
+  const departure = row.kind === "departure";
+  const kind = departure ? (lang === "fr" ? "Départ" : "مغادرة") : (lang === "fr" ? "Retour" : "عودة");
+  const EventIcon = departure ? ArrowUpFromLine : ArrowDownToLine;
   return (
-    <li className="dispatch-movement-row" data-late={row.offsetDays < 0 || undefined}>
-      <div className="dispatch-timeline-time">
+    <li className="dispatch-ops-movement" data-tone={row.offsetDays < 0 ? "danger" : departure ? "info" : "brand"}>
+      <div className="dispatch-ops-time">
+        <span className="dispatch-ops-symbol" aria-hidden="true"><EventIcon size={15} /></span>
         <time dateTime={row.at} dir="ltr">{time}</time>
-        {row.offsetDays !== 0 && <small dir="ltr">{new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", { day: "numeric", month: "short", timeZone: "Africa/Casablanca" }).format(new Date(row.at))}</small>}
       </div>
       <button type="button" onClick={() => onAction?.(row)} disabled={!onAction}
-        aria-label={[row.vehicle, row.plate, display].join(" · ")} className="dispatch-movement-details">
-        <span className="dispatch-movement-name">
-          <strong title={row.vehicle}>{row.vehicle}</strong>
-          <PlateBadge plate={row.plate} compact />
-        </span>
-        <span className="dispatch-movement-person">
-          <small title={display}>{display}</small>
-          {row.flagged && <StatusBadge tone="danger" size="sm">
+        aria-label={[kind, time, row.vehicle, row.plate, display, pill.label].join(" · ")} className="dispatch-ops-movement-main">
+        <span className="dispatch-ops-movement-kind">{kind} <span className="dispatch-ops-state" data-tone={pill.tone}>{pill.label}</span></span>
+        <span className="dispatch-ops-vehicle"><strong>{row.vehicle}</strong><PlateBadge plate={row.plate} compact /></span>
+        <span className="dispatch-ops-person">
+          {display}
+          {row.flagged && <span className="dispatch-ops-state" data-tone="danger">
             {lang === "fr" ? "Liste noire" : "القائمة السوداء"}
-          </StatusBadge>}
-        </span>
-        <span className="dispatch-movement-status">
-          <small className="dispatch-movement-kind">{row.kind === "departure"
-            ? (lang === "fr" ? "Départ" : "مغادرة") : (lang === "fr" ? "Retour" : "عودة")}</small>
-          <StatusBadge tone={pill.tone} size="sm">{pill.label}</StatusBadge>
+          </span>}
           {hasAmount && <Amount value={formatMAD(row.balance)} size="sm" dir="ltr" className="font-medium" />}
         </span>
       </button>
-      {phone && <a href={"tel:" + phone.replace(/[\s()-]/g, "")} className="dispatch-plain-icon"
-        aria-label={(lang === "fr" ? "Appeler " : "اتصال ") + display}>
-        <Phone size={15} aria-hidden="true" />
-      </a>}
+      {phone && <Button asChild variant="ghost" size="icon">
+        <a href={"tel:" + phone.replace(/[\s()-]/g, "")}
+          aria-label={(lang === "fr" ? "Appeler " : "اتصال ") + display}>
+          <Phone aria-hidden="true" />
+        </a>
+      </Button>}
     </li>
   );
 }

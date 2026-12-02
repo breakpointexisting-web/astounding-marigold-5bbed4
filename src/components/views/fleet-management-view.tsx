@@ -30,7 +30,7 @@ import {
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -904,12 +904,12 @@ function FleetVehicleTable({
 }) {
   return (
     <Card className="fleet-table hidden min-w-0 gap-0 lg:block">
-      <Table className="min-w-[44rem] table-fixed" containerClassName="max-h-[65dvh] overflow-auto overscroll-contain" scrollRegionLabel="Tableau de la flotte">
+      <Table stickyHeader className="min-w-[44rem] table-fixed" containerClassName="max-h-[65dvh] overflow-auto overscroll-contain" scrollRegionLabel="Tableau de la flotte">
         <colgroup>
           <col className="w-[30%]" /><col className="w-[20%]" /><col className="w-[19%]" />
           <col className="w-[13%]" /><col className="w-[13%]" /><col className="w-[5%]" />
         </colgroup>
-        <TableHeader className="sticky top-0 z-10">
+        <TableHeader>
           <TableRow>
             <TableHead>Véhicule</TableHead>
             <TableHead>Disponibilité</TableHead>
@@ -1027,21 +1027,21 @@ function VehicleDetailSheet({
   const maintenanceDisabled = savingStatus || vehicle.status === "maintenance";
 
   return (
-    <Sheet open={open} onOpenChange={next => { if (!next) onClose(); }}>
-      <SheetContent side="right" data-fleet-detail="" onOpenAutoFocus={event => { event.preventDefault(); titleRef.current?.focus(); }}
+    <Dialog open={open} onOpenChange={next => { if (!next) onClose(); }}>
+      <DialogContent layout="sections" data-fleet-detail="" onOpenAutoFocus={event => { event.preventDefault(); titleRef.current?.focus(); }}
         onCloseAutoFocus={event => { event.preventDefault(); onRestoreFocus(); }}
-        className="h-dvh w-full max-w-none gap-0 overflow-hidden border-s border-line bg-surface-card p-0 sm:max-w-[min(38rem,calc(100vw-3rem))]">
-        <SheetHeader className="fleet-detail-header border-b border-line text-start">
+        className="max-w-3xl">
+        <DialogHeader className="fleet-detail-header border-b border-line text-start">
           <p className="dispatch-label">Fiche du véhicule</p>
-          <SheetTitle ref={titleRef} tabIndex={-1} className="fleet-detail-title break-words text-xl font-bold tracking-tight text-ck-ink sm:text-2xl">{name}</SheetTitle>
+          <DialogTitle ref={titleRef} tabIndex={-1} className="fleet-detail-title break-words text-xl font-bold tracking-tight text-ck-ink sm:text-2xl">{name}</DialogTitle>
           <div className="mt-1 flex flex-wrap items-center gap-2">
             <FleetStatusBadge status={vehicle.status} />
             <PlateBadge compact plate={vehicle.plate} />
           </div>
-          <SheetDescription className="mt-0.5 text-xs text-ck-muted">
+          <DialogDescription className="mt-0.5 text-xs text-ck-muted">
             {vehicle.year} · {vehicle.color || "Couleur non renseignée"} · {vehicle.category?.name ?? "Sans catégorie"}
-          </SheetDescription>
-        </SheetHeader>
+          </DialogDescription>
+        </DialogHeader>
 
         <DropdownMenu modal={false}>
           <DropdownMenuTrigger asChild>
@@ -1067,10 +1067,10 @@ function VehicleDetailSheet({
               <TabsTrigger value="pricing" className="min-w-0 px-1 text-[12px]">Tarifs</TabsTrigger>
             </TabsList>
           </div>
-          <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5" data-fleet-detail-body="" tabIndex={0} role="region" aria-label="Contenu de la fiche véhicule">
-            <TabsContent value="overview" className="space-y-5">
+          <DialogBody ref={bodyRef} className="flex-1 px-4 py-4 sm:px-5" data-fleet-detail-body="" tabIndex={0} role="region" aria-label="Contenu de la fiche véhicule">
+            <TabsContent value="overview" className="grid gap-4 md:grid-cols-2">
               <figure className="relative overflow-hidden rounded-card bg-ck-hover">
-                <div className="h-[clamp(8rem,25vw,12rem)]">
+                <div className="h-[clamp(8rem,25vw,13rem)]">
                   {photoIndex === 0 || !gallery[photoIndex - 1] ? (
                     <VehicleImage vehicle={vehicle} alt={name} className="h-full w-full object-contain" fallback={<FleetPhotoPlaceholder />} />
                   ) : (
@@ -1096,7 +1096,7 @@ function VehicleDetailSheet({
                   </div>)}
                 </dl>
               </section>
-              <TasrihVehicleInfoBlock vehicle={vehicle} />
+              <div className="md:col-span-2"><TasrihVehicleInfoBlock vehicle={vehicle} /></div>
             </TabsContent>
 
             <TabsContent value="availability" className="space-y-4">
@@ -1145,16 +1145,16 @@ function VehicleDetailSheet({
                 {priceRows.length ? <ul className="divide-y divide-line">{priceRows.map(r => <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"><div><p className="text-sm font-medium text-ck-ink">{r.reference || "Location"}</p><p className="text-xs text-ck-muted">{formatDate(r.startDate)}</p></div><p className="text-sm font-semibold tabular-nums text-ck-ink">{formatMAD(r.dailyPriceHT)} TTC</p></li>)}</ul> : <p className="px-4 py-4 text-sm text-ck-muted">Aucune réservation avec un tarif enregistré.</p>}
               </div>
             </TabsContent>
-          </div>
+          </DialogBody>
         </Tabs>
 
-        <SheetFooter className="grid grid-cols-2 gap-2 border-t border-line bg-surface-card px-4 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom,0px))] sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:px-5">
+        <DialogFooter className="grid grid-cols-2 gap-2 sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:px-5">
           <Button type="button" variant="outline" onClick={onEdit}><Pencil /> Modifier</Button>
           {onScheduleMaintenance && <Button type="button" variant="ghost" onClick={onScheduleMaintenance} aria-label="Planifier une maintenance"><Wrench /> Maintenance</Button>}
           {onCreateReservation && <Button type="button" onClick={onCreateReservation} className="col-span-2"><Plus /> Créer une réservation</Button>}
-        </SheetFooter>
-      </SheetContent>
-    </Sheet>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -324,32 +324,11 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
     </>
   );
 
-  return (
-    <>
-      <CockpitLive
-        activeTab={effectiveTab}
-        visibleTabs={canView}
-        onAccessDenied={onAccessDenied}
-        onNavigateModule={handleNavigate}
-        onCreateReservation={canCreateReservation ? openReservationForm : undefined}
-        onSearchSelect={handleCockpitSearchSelect}
-        onSignOut={handleSignOut}
-        userMenu={<UserMenu user={user} onUserChange={onUserChange} onSignedOut={signedOut} />}
-        footer={<>AHMED RED CARS · {t("nav.tva")}</>}
-      >
-        {renderTab(effectiveTab)}
-      </CockpitLive>
-
-      {/* === Navigation du bas — mobile uniquement ===
-          Cinq emplacements fixes : tableau de bord · flotte · ajout ·
-          réservations · clients. Le menu latéral garde toutes les autres
-          destinations ; aucun lien n'est dupliqué dans cette barre.
-          (Restauration, audit pertes §4.4 — report de l'ancien page.tsx,
-          tokens legacy traduits, cf. `renderBottomNavItem`.) */}
+  const mobileNavigation = (
       <nav
         aria-label={t("nav.mobile")}
         className={cn(
-          "dispatch-mobile-dock bottom-nav-safe fixed inset-x-0 bottom-0 z-40 bg-ds-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-[5px]",
+          "dispatch-mobile-dock bottom-nav-safe relative z-40 shrink-0 bg-ds-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-[5px]",
           quickAddOpen && "z-[60]",
         )}
       >
@@ -438,6 +417,24 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
           )}
         </AnimatePresence>
       </nav>
+  );
+
+  return (
+    <>
+      <CockpitLive
+        activeTab={effectiveTab}
+        visibleTabs={canView}
+        onAccessDenied={onAccessDenied}
+        onNavigateModule={handleNavigate}
+        onCreateReservation={canCreateReservation ? openReservationForm : undefined}
+        onSearchSelect={handleCockpitSearchSelect}
+        onSignOut={handleSignOut}
+        userMenu={<UserMenu user={user} onUserChange={onUserChange} onSignedOut={signedOut} />}
+        mobileNavigation={mobileNavigation}
+        footer={<>AHMED RED CARS · {t("nav.tva")}</>}
+      >
+        {renderTab(effectiveTab)}
+      </CockpitLive>
 
       <Toaster />
     </>
