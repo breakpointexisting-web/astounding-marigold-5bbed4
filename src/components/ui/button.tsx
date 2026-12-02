@@ -48,11 +48,11 @@ const buttonVariants = cva(
       size: {
         // Taille neutre : la variante décide de la géométrie.
         none: "",
-        default: "h-11 px-4 has-[>svg]:px-3.5",
-        sm: "h-10 max-sm:h-11 gap-1.5 rounded-lg px-3 has-[>svg]:px-2.5 text-[13px]",
-        lg: "h-12 rounded-lg px-5 has-[>svg]:px-4",
+        default: "h-(--button-h) px-4 has-[>svg]:px-3.5",
+        sm: "h-(--button-h-sm) max-sm:h-(--button-h) gap-1.5 rounded-lg px-3 has-[>svg]:px-2.5 text-[13px]",
+        lg: "h-(--button-h-lg) rounded-lg px-5 has-[>svg]:px-4",
         // Zone tactile ≥ 44 px, sur tous les écrans.
-        icon: "size-11",
+        icon: "size-(--button-h)",
         "table-icon": "size-8 max-lg:size-12",
       },
     },

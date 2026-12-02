@@ -425,7 +425,7 @@ export function CalendarView() {
 
   const headerTitle = tx("Calendrier", "التقويم");
   const headerSubtitle = tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات");
-  const headerActions = <Button variant="outline" onClick={goToday} className="h-11 gap-2 rounded-xl border border-line bg-surface-card/70 px-5 font-semibold text-ink hover:bg-surface-hover">{tx("Aujourd'hui", "اليوم")}</Button>;
+  const headerActions = <Button variant="outline" onClick={goToday}>{tx("Aujourd'hui", "اليوم")}</Button>;
 
   return (
     <PageShell

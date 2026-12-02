@@ -1227,9 +1227,8 @@ html.dark {
 
   /* ------------------------------------------------------------
      CHAMPS & BOUTONS — géométrie du système
-     40 px de haut pour les boutons, 42 px pour les champs, rayon
-     8 px, filet 1 px. Un seul endroit décrit cette géométrie : les
-     primitives shadcn la consomment par variables.
+     Les primitives partagent les tailles compacte, standard et large.
+     Les cibles tactiles sur mobile sont définies séparément.
      ------------------------------------------------------------ */
   :root {
     --control-h: 44px;

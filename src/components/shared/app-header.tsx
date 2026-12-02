@@ -338,7 +338,7 @@ export function AppHeader({
               <div
                 className={cn(
                   // Lisibilité (clair) : sous-titre 15 px. Le sombre garde 14 px.
-                  "mt-1 line-clamp-1 text-[15px] dark:text-sm lg:max-w-xl lg:text-sm lg:line-clamp-none",
+                  "mt-1 line-clamp-2 text-[15px] dark:text-sm lg:max-w-xl lg:text-sm lg:line-clamp-none",
                   HEADER_TOKENS.fgMuted,
                   subtitleClassName,
                 )}
@@ -348,21 +348,8 @@ export function AppHeader({
             )
           )}
 
-          {/* Actions visibles sur mobile — pilules blanches sous le sous-titre.
-              Les boutons existants des vues sont gardés (mêmes handlers) ;
-              la rangée les présente en pilules `h-10 rounded-full bg-ck-surface
-              border border-ck-line`. Les `!` neutralisent la règle non
-              layerée de globals.css qui force le bleu des boutons marque. */}
           {mobileActions ? (
-            <div
-              className={cn(
-                "mt-3 flex flex-wrap gap-2",
-                "[&_button]:h-10 [&_button]:w-auto [&_button]:flex-none [&_button]:rounded-full [&_button]:border [&_button]:border-ck-line [&_button]:!bg-ck-surface [&_button]:!text-ck-ink [&_button]:hover:!bg-ck-hover [&_button]:active:!bg-ck-line/60",
-                "dark:[&_button]:!bg-ck-surface dark:[&_button]:!border-ck-line dark:[&_button]:!text-ck-ink dark:[&_button]:hover:!bg-ck-hover",
-              )}
-            >
-              {mobileActions}
-            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-2">{mobileActions}</div>
           ) : null}
 
         </div>

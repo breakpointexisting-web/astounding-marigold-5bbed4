@@ -15,7 +15,10 @@
   --dispatch-gap: clamp(16px, 2.45vw, 36px);
   --workspace-section: clamp(18px, 2vw, 28px);
   --workspace-group: clamp(12px, 1.2vw, 18px);
-  --workspace-inset: clamp(14px, 1.4vw, 20px);
+  --ui-card-inset: clamp(16px, 1.4vw, 20px);
+  --ui-table-inset: clamp(12px, 1.1vw, 16px);
+  --ui-table-row: 52px;
+  --workspace-inset: var(--ui-card-inset);
   --dispatch-mono: "Plex Mono", "Plex Cockpit Arabic", monospace;
   --dispatch-display: "Archivo", "Plex Cockpit Arabic", sans-serif;
 }
@@ -60,7 +63,7 @@
   padding-inline: clamp(14px, 2vw, 28px);
   background: var(--dispatch-mast);
   color: var(--dispatch-mast-text);
-  border-block-end: 1px solid #385148;
+  padding-block-end: 1px;
 }
 .dispatch-brand { display: flex; align-items: center; gap: 11px; min-inline-size: 0; }
 .dispatch-brand-mark { display: grid; place-items: center; inline-size: 36px; block-size: 36px; flex: none; background: var(--dispatch-signal); color: var(--dispatch-signal-ink); border-radius: 8px; }
@@ -233,7 +236,7 @@
   text-wrap: balance;
 }
 .dispatch-module .dispatch-module-label { display: block; margin-block-end: 8px; }
-.dispatch-module [data-slot=table-container] { border-radius: 10px; }
+.dispatch-module [data-slot=table-container] { border-radius: var(--radius-control); }
 .dispatch-module [data-slot=table-header] { background: var(--dispatch-tint); }
 .dispatch-module [data-slot=table-head] { height: 44px; color: var(--dispatch-muted); font-size: 12px; font-weight: 650; }
 .dispatch-module [data-slot=table-row]:hover { background: var(--dispatch-tint); }
@@ -241,7 +244,7 @@
 .dispatch-module .dispatch-filter { border-radius: var(--dispatch-radius); box-shadow: none; }
 .dispatch-empty { border: 1px dashed var(--dispatch-line); border-radius: 10px; background: var(--dispatch-tint); }
 .dispatch-empty .dispatch-empty-icon { border-radius: 9px; border: 1px solid var(--dispatch-line); color: var(--dispatch-ink); background: var(--dispatch-paper); }
-.dispatch-mobile-dock { background: var(--dispatch-mast); border-color: #465a50; }
+.dispatch-mobile-dock { background: var(--dispatch-mast); }
 .dispatch-mobile-dock button:not([aria-current=page]) { color: #d1ded2; }
 .dispatch-mobile-dock button[aria-current=page] { color: var(--dispatch-signal); }
 .dispatch-mobile-dock button > span:last-child { color: inherit; }
@@ -523,11 +526,8 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: #0f1f19a8; }
 .reservation-summary small { color: var(--dispatch-muted); font-size: 12px; }
 .reservation-toolbar {
   display: grid;
-  gap: var(--workspace-group);
-  padding: var(--workspace-inset);
-  border: 1px solid var(--dispatch-line);
-  border-radius: var(--dispatch-radius);
-  background: var(--dispatch-paper);
+  gap: 12px;
+  min-inline-size: 0;
 }
 .reservation-statuses { display: flex; gap: 4px 6px; flex-wrap: wrap; }
 .reservation-statuses .dispatch-status-choice { gap: 8px; padding-inline: 10px; }
@@ -540,10 +540,16 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: #0f1f19a8; }
 }
 .reservation-controls [data-slot=tabs] { justify-self: end; }
 .reservation-filter-dot { inline-size: 6px; block-size: 6px; background: var(--studio-brand); border-radius: 50%; }
-.reservation-results { border-block-start: 1px solid var(--dispatch-line); padding-block-start: 10px; }
-.reservation-results [data-slot=button] { margin-block: -5px; }
+.reservation-results { padding-inline: 0; }
+.reservation-table { container: reservation-register / inline-size; }
+/* A wide register can use the workspace scrollport and keep its sticky header. */
+@container reservation-register (min-width: 970px) {
+  .reservation-table [data-slot=table-container] { overflow: visible; max-block-size: none; }
+}
+.reservation-table th:first-child { border-start-start-radius: var(--radius-control); }
+.reservation-table th:last-child { border-start-end-radius: var(--radius-control); }
 .reservation-table :is(th, td) { padding-inline: clamp(8px, 1vw, 16px); }
-.reservation-table [data-slot=table-cell] { padding-block: 14px; }
+.reservation-table [data-slot=table-cell] { padding-block: 12px; }
 .reservation-table [data-slot=table-body] tr:last-child td { border-block-end: 0; }
 .reservation-table [data-slot=table-header] tr { background: var(--dispatch-canvas); }
 .reservation-filter-sheet { inline-size: min(100%, 34rem); margin-inline: auto; }
@@ -563,5 +569,4 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: #0f1f19a8; }
   .reservation-controls [data-slot=tabs] { grid-column: 1 / -1; justify-self: stretch; }
   .reservation-controls [data-slot=tabs-list] { display: flex; inline-size: 100%; }
   .reservation-controls [role=tab] { flex: 1; padding-inline: 6px; }
-  .reservation-toolbar { gap: 12px; }
 }

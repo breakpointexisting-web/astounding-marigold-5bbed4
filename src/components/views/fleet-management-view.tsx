@@ -408,23 +408,12 @@ export function FleetManagementView({
 
   return (
     <PageShell
-      /* Mobile : plus de fond propre à la vue — la page hérite du BLANC
-         peint par la zone principale (main), identique derrière l'en-tête
-         (transparent) et derrière le contenu. px-4 sur les côtés (le -m-3
-         annule le p-3 de main) ; le double vide de bas (pb-28 de la vue +
-         pb-28 de main) est supprimé — seul le dégagement de la barre du bas
-         (main) reste. Desktop inchangé. */
-      className="-m-3 min-h-full px-4 py-3 text-ck-ink gap-4 max-lg:bg-transparent lg:px-3 lg:gap-3 lg:pb-3"
+      className="min-h-full text-ck-ink lg:pb-3"
       header={
-        /* Conteneur `contents` : la barre sticky du haut doit être bornée par
-           la PAGE entière (PageShell), pas par le seul bloc titre — sinon elle
-           sort de l'écran au premier défilement. Le plein bord mobile (-mx-4,
-           le px-4 de PageShell) est passé à la barre et au bloc titre. */
         <div className="contents">
         <AppHeader
           title="Flotte de véhicules"
           typeIcon="vehicle"
-          className="max-lg:-mx-4"
           subtitle={
             <>
               {/* Mobile : le compte seul — jamais tronqué. Desktop : le
@@ -434,13 +423,13 @@ export function FleetManagementView({
             </>
           }
           actions={<>
-            <Button type="button" variant="outline" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden h-10 gap-2 px-4 lg:inline-flex">
+            <Button type="button" variant="outline" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden lg:inline-flex">
               <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
             </Button>
-            <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden h-10 gap-2 px-4 lg:inline-flex">
+            <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden lg:inline-flex">
               <Tags className="size-4" /> Tarifs & catégories
             </Button>
-            <Button type="button" variant="brand" onClick={addVehicle} className="hidden h-10 gap-2 px-4 lg:inline-flex">
+            <Button type="button" variant="brand" onClick={addVehicle} className="hidden lg:inline-flex">
               <Plus className="size-4" /> Ajouter un véhicule
             </Button>
           </>}
@@ -466,8 +455,8 @@ export function FleetManagementView({
           le vide entre la recherche et la première carte tombe à 16 px
           (le gap-4 de PageShell), tout en gardant un tampon de défilement
           quand le bandeau est collé. */}
-      <div className={cn("sticky top-[var(--app-header-h)] z-20 -mx-4 space-y-3 bg-ck-sunken px-4 pb-3 pt-2 lg:hidden", !hasActiveFilterOrSearch && "-mb-3")}>
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
+      <div className={cn("sticky top-[var(--app-header-h)] z-20 space-y-3 bg-ck-sunken pb-3 pt-2 lg:hidden", !hasActiveFilterOrSearch && "-mb-3")}>
+        <div className="flex gap-2 overflow-x-auto pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
           {statCards.map((stat) => {
             const active = statusFilter === stat.key;
             return (
@@ -496,7 +485,7 @@ export function FleetManagementView({
               onChange={(event) => setSearch(event.target.value)}
               placeholder="Rechercher un véhicule…"
               aria-label="Rechercher un véhicule"
-              className="h-11 rounded-xl border border-ck-line/60 bg-ck-surface ps-10 text-sm shadow-ck-1  placeholder:text-ck-muted focus-visible:ring-brand/20"
+              className="ps-10"
             />
           </div>
           <Button
@@ -505,7 +494,7 @@ export function FleetManagementView({
             size="icon"
             aria-label="Ouvrir les filtres"
             onClick={() => setFilterSheetOpen(true)}
-            className="relative size-11 shrink-0 rounded-xl border border-ck-line/60 bg-ck-surface text-ck-ink shadow-ck-1  hover:bg-ck-hover"
+            className="relative"
           >
             <SlidersHorizontal className="size-4" />
             {activeAdvancedFilters > 0 && <span className="absolute -end-1 -top-1 flex size-5 items-center justify-center rounded-full bg-ck-ink text-ck-micro font-bold text-ck-on-ink">{activeAdvancedFilters}</span>}
@@ -514,7 +503,7 @@ export function FleetManagementView({
       </div>
 
       {/* Commande desktop : vue, recherche, filtres rapides et filtres avancés. */}
-      <div className="hidden flex-wrap items-center gap-2 rounded-xl border border-ck-line/60 bg-ck-surface p-3 shadow-ck-1  lg:flex xl:flex-nowrap">
+      <div className="dispatch-filter hidden flex-wrap items-center gap-3 rounded-card border border-line bg-ck-surface p-(--workspace-inset) lg:flex xl:flex-nowrap">
         <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as FleetViewMode)} className="shrink-0">
           <TabsList className="h-10 rounded-xl bg-ck-hover p-1">
             <TabsTrigger value="grid" className="h-8 gap-1.5 rounded-lg px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><LayoutGrid className="size-3.5" /> Grille</TabsTrigger>
@@ -523,7 +512,7 @@ export function FleetManagementView({
         </Tabs>
         <div className="relative min-w-47.5 flex-1">
           <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="h-10 rounded-xl border border-ck-line/60 bg-ck-surface ps-10 text-sm shadow-none placeholder:text-ck-muted focus-visible:ring-brand/20" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="ps-10" />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger aria-label="Filtrer par statut" className="h-10 w-39 shrink-0 rounded-xl border border-ck-line/60 bg-ck-surface text-xs shadow-none"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
@@ -1156,7 +1145,7 @@ function FleetVehicleTable({
                 <TableCell className="text-end"><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(effectivePrice(vehicle))} <span className="text-ck-meta font-medium text-ck-muted">MAD</span></span></TableCell>
                 <TableCell><span className={cn("text-xs font-medium", vehicle.status === "rented" ? "text-ck-info" : vehicle.status === "available" ? "text-ck-success" : "text-ck-muted")}>{availabilityLabel(vehicle)}</span></TableCell>
                 <TableCell className="pe-4" onClick={(event) => event.stopPropagation()}>
-                  <DropdownMenu>
+                  <DropdownMenu modal={false}>
                     <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="table-icon" aria-label={`Actions pour ${vehicle.brand} ${vehicle.model}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48 rounded-xl border border-ck-line/60 bg-ck-surface">
                       <DropdownMenuItem onSelect={() => onView(vehicle)}><Eye className="size-4" /> Voir la fiche</DropdownMenuItem>
