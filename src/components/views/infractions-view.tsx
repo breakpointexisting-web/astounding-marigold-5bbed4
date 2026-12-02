@@ -247,7 +247,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
     </button>
   );
   const headerSubtitle = "Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements";
-  const headerActions = canCreate ? <Button onClick={() => { captureFormTrigger(); setShowForm(true); }} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
+  const headerActions = canCreate ? <Button onClick={() => { captureFormTrigger(); setShowForm(true); }} className="w-full sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
 
   return (
     <PageShell

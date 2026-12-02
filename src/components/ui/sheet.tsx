@@ -5,6 +5,7 @@ import * as SheetPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { overlayClose } from "./appearance"
 
 function Sheet({ ...props }: React.ComponentProps<typeof SheetPrimitive.Root>) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -72,7 +73,7 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close className="focus-visible:ring-2 focus-visible:ring-ring/60 absolute top-4 end-4 rounded-full p-3 text-text-subtitle opacity-80 transition-colors hover:bg-surface-card-hover hover:opacity-100 focus-visible:outline-hidden disabled:pointer-events-none max-sm:p-3.5">
+        <SheetPrimitive.Close className={overlayClose}>
           <XIcon className="size-4" />
           <span className="sr-only">Fermer</span>
         </SheetPrimitive.Close>
@@ -85,7 +86,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-4", className)}
+      className={cn("flex shrink-0 flex-col gap-1.5 p-(--ui-card-inset) pe-14", className)}
       {...props}
     />
   )
@@ -95,7 +96,7 @@ function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      className={cn("mt-auto flex shrink-0 flex-col gap-2 p-(--ui-card-inset)", className)}
       {...props}
     />
   )

@@ -129,7 +129,7 @@ export function BlacklistView() {
 
   const headerTitle = <span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="md" /> Liste noire</span>;
   const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{loading || loadError ? "—" : records.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>;
-  const headerActions = <Button onClick={() => setShowAddDialog(true)} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>;
+  const headerActions = <Button onClick={() => setShowAddDialog(true)} className="w-full sm:w-auto" variant="brand"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>;
 
   return (
     <PageShell

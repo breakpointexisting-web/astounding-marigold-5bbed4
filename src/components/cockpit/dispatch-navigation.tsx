@@ -18,7 +18,7 @@ function Directory({ groups, active, lang, onSelect, compact }: NavigationProps 
   compact?: boolean;
 }) {
   return (
-    <nav className="dispatch-directory ck-scroll" aria-label={lang === "fr" ? "Navigation principale" : "التنقل الرئيسي"}>
+    <nav className="dispatch-directory scrollbar-hide" aria-label={lang === "fr" ? "Navigation principale" : "التنقل الرئيسي"}>
       {groups.map(group => {
         const items = group.items;
         if (!items.length) return null;

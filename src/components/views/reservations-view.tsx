@@ -409,7 +409,7 @@ function ReservationTable({
 
   if (loading) {
     return (
-      <Card className="reservation-table hidden overflow-hidden shadow-none xl:block">
+      <Card className="reservation-table hidden min-w-0 xl:block">
         <div className="space-y-0 divide-y divide-line">
           {Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} className="h-19 rounded-none" />)}
         </div>
@@ -418,7 +418,7 @@ function ReservationTable({
   }
 
   return (
-    <Card className="reservation-table hidden overflow-hidden shadow-none xl:block">
+    <Card className="reservation-table hidden min-w-0 xl:block">
       <Table className="min-w-[60rem] table-fixed" containerClassName="max-h-[min(70dvh,48rem)] overflow-auto" scrollRegionLabel="Tableau des réservations">
         <colgroup>
           {[16, 13, 10, 12, 10, 16, 11, 12].map((width, index) =>
@@ -490,7 +490,7 @@ function ReservationTable({
                   <div className="flex items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
                     <ActionIconButton title="Voir le détail" onClick={() => onOpen(r)}><Eye className="size-4" /></ActionIconButton>
                     {pending && <ActionIconButton title="Confirmer" onClick={() => onStatusChange(r, "confirmed")} className="text-success hover:bg-success-soft"><Check className="size-4" /></ActionIconButton>}
-                    <DropdownMenu>
+                    <DropdownMenu modal={false}>
                       <DropdownMenuTrigger asChild>
                         <Button type="button" variant="ghost" size="table-icon" aria-label={`Plus d’actions pour ${r.reference}`}>
                           <MoreHorizontal className="size-4" />
@@ -1056,106 +1056,109 @@ export function ReservationsView({
       </dl>
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <section className="reservation-toolbar" aria-label="Commandes du registre">
-          <div className="reservation-statuses" role="group" aria-label="Filtrer les réservations">
-            {SEGMENTS.map(({ key, label }) => (
-              <button key={key} type="button" aria-pressed={statusFilter === key}
-                onClick={() => setStatusFilter(key)} className="dispatch-status-choice">
-                {label}<span>{showTotals ? (key === "all" ? allReservations.length : statusCounts[key]) : "—"}</span>
-              </button>
-            ))}
-          </div>
-          <div className="reservation-controls">
-            <div className="dispatch-reservation-search relative min-w-0">
-              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-              <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation"
-                placeholder="Client, véhicule, réf.…" className="h-11 ps-9 shadow-none" />
+        <div className="grid gap-(--workspace-group)">
+          <section className="reservation-toolbar" aria-label="Commandes du registre">
+            <div className="reservation-statuses" role="group" aria-label="Filtrer les réservations">
+              {SEGMENTS.map(({ key, label }) => (
+                <button key={key} type="button" aria-pressed={statusFilter === key}
+                  onClick={() => setStatusFilter(key)} className="dispatch-status-choice">
+                  {label}<span>{showTotals ? (key === "all" ? allReservations.length : statusCounts[key]) : "—"}</span>
+                </button>
+              ))}
             </div>
-            <SheetTrigger asChild>
-              <Button type="button" variant="outline" className="reservation-filter" aria-label="Ouvrir les filtres">
-                <SlidersHorizontal /> Filtres
-                {(statusFilter !== "all" || sortBy !== "recent") && <span className="reservation-filter-dot" aria-hidden="true" />}
-              </Button>
-            </SheetTrigger>
-            <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
-              <TabsList aria-label="Affichage des réservations" className="h-auto min-h-10 rounded-lg bg-ck-hover p-1 [@media(max-width:1023px)]:[&>button]:min-h-10">
-                <TabsTrigger value="list" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><List className="size-3.5" />Liste</TabsTrigger>
-                <TabsTrigger value="calendar" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
-                <TabsTrigger value="planning" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
-              </TabsList>
-            </Tabs>
-          </div>
-          <div className="dispatch-results-summary reservation-results">
-            <p role="status">{loading ? "Chargement des réservations…" : loadError ? (allReservations.length ? "Dernier résultat disponible" : "Réservations indisponibles") :
-              `${reservations.length} réservation${reservations.length !== 1 ? "s" : ""}${hasFilters ? ` sur ${allReservations.length}` : ""}${filteredStatusLabel ? ` · ${filteredStatusLabel}` : ""}`}</p>
-            {(hasFilters || sortBy !== "recent") &&
-              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>Réinitialiser</Button>}
-          </div>
-        </section>
+            <div className="reservation-controls">
+              <div className="dispatch-reservation-search relative min-w-0">
+                <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
+                <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation"
+                  placeholder="Client, véhicule, réf.…" className="h-11 ps-9 shadow-none" />
+              </div>
+              <SheetTrigger asChild>
+                <Button type="button" variant="outline" className="reservation-filter" aria-label="Ouvrir les filtres">
+                  <SlidersHorizontal /> Filtres
+                  {(statusFilter !== "all" || sortBy !== "recent") && <span className="reservation-filter-dot" aria-hidden="true" />}
+                </Button>
+              </SheetTrigger>
+              <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
+                <TabsList aria-label="Affichage des réservations" className="h-auto min-h-10">
+                  <TabsTrigger value="list" className="h-8 px-3 text-xs"><List className="size-3.5" />Liste</TabsTrigger>
+                  <TabsTrigger value="calendar" className="h-8 px-3 text-xs"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
+                  <TabsTrigger value="planning" className="h-8 px-3 text-xs"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+            <div className="dispatch-results-summary reservation-results">
+              <p role="status">{loading ? "Chargement des réservations…" : loadError ? (allReservations.length ? "Dernier résultat disponible" : "Réservations indisponibles") :
+                `${reservations.length} réservation${reservations.length !== 1 ? "s" : ""}${hasFilters ? ` sur ${allReservations.length}` : ""}${filteredStatusLabel ? ` · ${filteredStatusLabel}` : ""}`}</p>
+              {(hasFilters || sortBy !== "recent") &&
+                <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>Réinitialiser</Button>}
+            </div>
+          </section>
 
-        {loadError && allReservations.length > 0 && (
-          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-ck-line bg-ck-surface px-4 py-3 text-ck-ink">
-            <TypeIcon type="alert" />
-            <span className="min-w-0 flex-1 text-sm">Impossible de charger les réservations. Vérifie ta connexion puis réessaie.</span>
-            <Button type="button" variant="outline" className="h-11" onClick={() => void loadData()}>Réessayer</Button>
-          </div>
-        )}
+          {loadError && allReservations.length > 0 && (
+            <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-ck-line bg-ck-surface px-4 py-3 text-ck-ink">
+              <TypeIcon type="alert" />
+              <span className="min-w-0 flex-1 text-sm">Impossible de charger les réservations. Vérifie ta connexion puis réessaie.</span>
+              <Button type="button" variant="outline" className="h-11" onClick={() => void loadData()}>Réessayer</Button>
+            </div>
+          )}
 
-        {loading && allReservations.length === 0 ? (
-          <>
-            {viewMode === "list" ? (
-              <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
-            ) : (
-              <Skeleton className="hidden h-96 rounded-xl xl:block" />
-            )}
-            <div className="space-y-5 xl:hidden">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-75 rounded-xl" />)}</div>
-          </>
-        ) : loadError && allReservations.length === 0 ? (
-          <div role="alert">
-            <EmptyState
-              icon="alert"
-              title="Impossible de charger les réservations"
-              description="Vérifie ta connexion puis réessaie."
-              action={<Button type="button" className="h-11" onClick={() => void loadData()}>Réessayer</Button>}
-            />
-          </div>
-        ) : reservations.length === 0 ? (
-          <ReservationEmptyState onReset={clearFilters} hasFilters={hasFilters} />
-        ) : (
-          <>
-            {viewMode === "list" && (
-              <>
-                <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
-                <div className="space-y-5 xl:hidden">
-                  {[
-                    { key: "pending", label: "En attente", rows: reservations.filter((r) => r.status === "pending") },
-                    { key: "active", label: "En cours aujourd'hui", rows: reservations.filter((r) => r.status === "active") },
-                    { key: "confirmed", label: "À venir", rows: reservations.filter((r) => r.status === "confirmed") },
-                    { key: "history", label: "Historique", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
-                  ].filter((group) => group.rows.length > 0).map((group) => {
-                    const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
-                    return (
-                      <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
-                        <div className="mb-3 flex items-center justify-between px-0.5">
-                          <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-micro font-extrabold", groupVisual.groupText)}>
-                            <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
-                            {group.label}
-                          </h2>
-                          <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
-                        </div>
-                        <div className="grid gap-3 lg:grid-cols-2">
-                          {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
-                        </div>
-                      </section>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-            {viewMode === "calendar" && <CalendarMonthView reservations={reservations} month={calendarMonth} onMonthChange={setCalendarMonth} onOpen={setSelected} />}
-            {viewMode === "planning" && <PlanningWeekView reservations={reservations} weekDate={planningWeek} onWeekChange={setPlanningWeek} onOpen={setSelected} />}
-          </>
-        )}
+          {loading && allReservations.length === 0 ? (
+            <>
+              {viewMode === "list" ? (
+                <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+              ) : (
+                <Skeleton className="hidden h-96 rounded-xl xl:block" />
+              )}
+              <div className="space-y-5 xl:hidden">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-75 rounded-xl" />)}</div>
+            </>
+          ) : loadError && allReservations.length === 0 ? (
+            <div role="alert">
+              <EmptyState
+                icon="alert"
+                title="Impossible de charger les réservations"
+                description="Vérifie ta connexion puis réessaie."
+                action={<Button type="button" className="h-11" onClick={() => void loadData()}>Réessayer</Button>}
+              />
+            </div>
+          ) : reservations.length === 0 ? (
+            <ReservationEmptyState onReset={clearFilters} hasFilters={hasFilters} />
+          ) : (
+            <>
+              {viewMode === "list" && (
+                <>
+                  <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+                  <div className="space-y-5 xl:hidden">
+                    {[
+                      { key: "pending", label: "En attente", rows: reservations.filter((r) => r.status === "pending") },
+                      { key: "active", label: "En cours aujourd'hui", rows: reservations.filter((r) => r.status === "active") },
+                      { key: "confirmed", label: "À venir", rows: reservations.filter((r) => r.status === "confirmed") },
+                      { key: "history", label: "Historique", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
+                    ].filter((group) => group.rows.length > 0).map((group) => {
+                      const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
+                      return (
+                        <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
+                          <div className="mb-3 flex items-center justify-between px-0.5">
+                            <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-micro font-extrabold", groupVisual.groupText)}>
+                              <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
+                              {group.label}
+                            </h2>
+                            <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
+                          </div>
+                          <div className="grid gap-3 md:grid-cols-2">
+                            {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
+                          </div>
+                        </section>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+              {viewMode === "calendar" && <CalendarMonthView reservations={reservations} month={calendarMonth} onMonthChange={setCalendarMonth} onOpen={setSelected} />}
+              {viewMode === "planning" && <PlanningWeekView reservations={reservations} weekDate={planningWeek} onWeekChange={setPlanningWeek} onOpen={setSelected} />}
+            </>
+          )}
+
+        </div>
 
         <SheetContent side="bottom" className="reservation-filter-sheet max-h-[88dvh] rounded-t-2xl border-t border-ck-line/60 bg-ck-surface p-0">
           <SheetHeader className="border-b border-ck-line px-5 py-4 text-start">

@@ -1046,40 +1046,11 @@ export function MaintenanceView() {
     </Button>
   </>;
 
-  /* Actions d'en-tête — MOBILE : deux pilules pleine largeur de 40 px,
-     action principale bleue #2563EB (texte blanc), action secondaire
-     blanche à filet #E5E5E5 (texte #171717). Mêmes handlers, mêmes
-     libellés.
-
-     La rangée `mobileActions` de <AppHeader /> repeint tous ses boutons
-     en pilule blanche (`[&_button]:!bg-ck-surface` — spécificité 0,1,1,
-     !important). Les classes marqueuses `maintenance-hdr-btn` /
-     `maintenance-hdr-primary` portées par les boutons remontent la
-     spécificité à 0,2,0 pour imposer la largeur pleine et le bleu du
-     CTA sans toucher au composant partagé. */
   const mobileHeaderActions = <>
-    <Button
-      variant="brand"
-      onClick={openNewRecord}
-      className={cn(
-        "maintenance-hdr-btn maintenance-hdr-primary h-11 gap-2 rounded-full bg-brand-solid px-4 font-semibold text-on-brand",
-        "[&.maintenance-hdr-btn]:!w-full",
-        "[&.maintenance-hdr-primary]:!border-brand-text [&.maintenance-hdr-primary]:!bg-brand-solid [&.maintenance-hdr-primary]:!text-on-brand",
-        "[&.maintenance-hdr-primary]:hover:!bg-brand-strong [&.maintenance-hdr-primary]:dark:hover:!bg-brand-solid-hover",
-        "[&.maintenance-hdr-primary]:dark:!bg-brand-solid [&.maintenance-hdr-primary]:dark:!text-on-brand"
-      )}
-    >
+    <Button variant="brand" onClick={openNewRecord}>
       <AppIcon name="add" size="sm" tone="current" /> Planifier une maintenance
     </Button>
-    <Button
-      variant="outline"
-      onClick={handleCheckAdBlue}
-      className={cn(
-        "maintenance-hdr-btn h-11 gap-2 rounded-full border border-line bg-surface-card px-4 font-semibold text-ink hover:bg-surface-hover",
-        "[&.maintenance-hdr-btn]:!w-full",
-        "dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground"
-      )}
-    >
+    <Button variant="outline" onClick={handleCheckAdBlue}>
       <AppIcon name="adblue" size="sm" tone="current" /> Vérifier AdBlue
     </Button>
   </>;

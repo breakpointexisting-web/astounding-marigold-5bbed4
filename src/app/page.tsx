@@ -340,7 +340,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       <nav
         aria-label={t("nav.mobile")}
         className={cn(
-          "dispatch-mobile-dock bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-ds-line bg-ds-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-1",
+          "dispatch-mobile-dock bottom-nav-safe fixed inset-x-0 bottom-0 z-40 bg-ds-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-[5px]",
           quickAddOpen && "z-[60]",
         )}
       >

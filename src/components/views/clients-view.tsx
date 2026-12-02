@@ -209,16 +209,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   const mobileHeaderSubtitle = <span className="font-medium text-text-body tabular-nums">{clients.length} clients</span>;
   const handleAddClient = () => { captureFormTrigger(); setEditing(null); setShowForm(true); };
   const headerActions = (
-    <Button onClick={handleAddClient} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand">
-      <AppIcon name="add" size="sm" /> Ajouter un client
-    </Button>
-  );
-  const mobileHeaderActions = (
-    <Button
-      onClick={handleAddClient}
-      variant="brand"
-      className="h-10 w-auto gap-2 px-5 font-semibold [&&&]:!h-10 [&&&]:!w-auto"
-    >
+    <Button onClick={handleAddClient} className="w-full sm:w-auto" variant="brand">
       <AppIcon name="add" size="sm" /> Ajouter un client
     </Button>
   );
@@ -245,7 +236,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       className="max-lg:gap-4"
       header={<>
         <div className="contents lg:hidden">
-          <AppHeader variant="page" title="Clients" subtitle={mobileHeaderSubtitle} mobileActions={mobileHeaderActions} className="max-lg:pb-0" />
+          <AppHeader variant="page" title="Clients" subtitle={mobileHeaderSubtitle} mobileActions={headerActions} className="max-lg:pb-0" />
         </div>
         <div className="hidden lg:contents">
           <PageHeaderBanner title="Clients" subtitle={headerSubtitle} actions={headerActions} />

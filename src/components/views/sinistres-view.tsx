@@ -149,7 +149,7 @@ export function SinistresView() {
 
   const headerTitle = tx("Sinistres", "الحوادث");
   const headerSubtitle = tx("Déclarations, suivi assureur et indemnisation — Loi 17-99", "التصريحات وتتبع التأمين والتعويض — القانون 17-99");
-  const headerActions = canCreate ? <Button variant="brand" className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" onClick={openCreate}>
+  const headerActions = canCreate ? <Button variant="brand" className="w-full sm:w-auto" onClick={openCreate}>
     <AppIcon name="add" size="sm"/> {tx("Nouveau sinistre", "حادث جديد")}
   </Button> : undefined;
 

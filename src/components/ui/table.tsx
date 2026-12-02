@@ -19,7 +19,7 @@ function Table({ className, containerClassName, scrollRegionLabel, ...props }: R
   return (
     <div
       data-slot="table-container"
-      className={cn("relative w-full overflow-x-auto", containerClassName)}
+      className={cn("relative w-full overflow-x-auto overscroll-x-contain", containerClassName)}
       // Région de défilement clavier : quand le tableau déborde, le
       // conteneur est atteignable au clavier (flèches) et nommé.
       tabIndex={scrollRegionLabel ? 0 : undefined}
@@ -91,7 +91,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
         // Libellés de colonnes : 11 px, casse de phrase (direction
         // phase 2 : sans capitales ni tracking), secondaire AA sur la
         // surface subtile (#5D6779).
-        "h-9 whitespace-nowrap px-3 text-start align-middle text-[11px] font-semibold text-text-subtitle dark:text-muted-foreground",
+        "h-(--control-h) whitespace-nowrap px-(--ui-table-inset) text-start align-middle text-xs font-semibold text-text-subtitle dark:text-muted-foreground",
         "data-[align=end]:text-end data-[align=center]:text-center",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className
@@ -106,7 +106,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "h-[52px] px-3 align-middle text-[13px] text-text-body",
+        "h-(--ui-table-row) px-(--ui-table-inset) align-middle text-[13px] text-text-body",
         "data-[align=end]:text-end data-[align=end]:tabular-nums data-[align=center]:text-center",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className

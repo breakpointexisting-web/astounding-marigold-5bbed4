@@ -174,10 +174,10 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
 
   const headerSubtitle = <><span className="h-subtitle-data">{invoices.length} factures</span> · Numérotation séquentielle FACT-2026-XXXX · TVA 20% Maroc</>;
   const headerActions = <>
-    <Button variant="outline" onClick={handleExport} className="h-11 flex-1 gap-2 px-5 font-semibold sm:flex-none">
+    <Button variant="outline" onClick={handleExport} className="flex-1 sm:flex-none">
       <AppIcon name="spreadsheet" size="sm" /> Export CSV
     </Button>
-    <Button onClick={() => setShowForm(true)} className="h-11 flex-1 gap-2 px-5 font-semibold sm:flex-none" variant="brand">
+    <Button onClick={() => setShowForm(true)} className="flex-1 sm:flex-none" variant="brand">
       <AppIcon name="add" size="sm" /> Nouvelle facture
     </Button>
   </>;
