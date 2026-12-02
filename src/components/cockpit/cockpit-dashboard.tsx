@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpFromLine, Phone } from "lucide-react";
+import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpFromLine, CarFront, Phone, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -233,23 +233,23 @@ export function CockpitDashboard({
     </DispatchHero>;
 
   const brief = [
-    { label: lang === "fr" ? "Dossiers critiques" : "ملفات حرجة", value: hasActionWarning ? undefined : criticalCount,
+    { id: "critical", Icon: TriangleAlert, label: lang === "fr" ? "Dossiers critiques" : "ملفات حرجة", value: hasActionWarning ? undefined : criticalCount,
       hint: lang === "fr" ? "Priorités signalées" : "الأولويات المسجلة",
       tone: criticalCount ? "danger" : "neutral", onSelect: () => {
         if (criticalCount) selectActionTab("critical");
         focusSection("ck-actions-title");
       }, visible: true },
-    { label: lang === "fr" ? "Véhicules disponibles" : "مركبات متوفرة", value: available?.value,
+    { id: "available", Icon: CarFront, label: lang === "fr" ? "Véhicules disponibles" : "مركبات متوفرة", value: available?.value,
       hint: totalVehicles ? (lang === "fr" ? `Sur ${formatCount(totalVehicles)} véhicules` : `من ${formatCount(totalVehicles)} مركبة`) : undefined,
       tone: "success", onSelect: () => onFleetStatus("available"), visible: canNavigate("vehicles") },
-    { label: lang === "fr" ? "Départs aujourd’hui" : "مغادرات اليوم", value: snapshot.todayCounts?.departures,
+    { id: "departure", Icon: ArrowUpFromLine, label: lang === "fr" ? "Départs aujourd’hui" : "مغادرات اليوم", value: snapshot.todayCounts?.departures,
       hint: lang === "fr" ? "Prévus" : "مجدولة", tone: "neutral", onSelect: () => {
         setTodayOnly(true);
         setMovementsExpanded(false);
         selectMovementTab("departures");
         focusSection("ck-activity-title");
       }, visible: canSeeMovements },
-    { label: lang === "fr" ? "Retours aujourd’hui" : "عودات اليوم", value: snapshot.todayCounts?.returns,
+    { id: "return", Icon: ArrowDownToLine, label: lang === "fr" ? "Retours aujourd’hui" : "عودات اليوم", value: snapshot.todayCounts?.returns,
       hint: overdue ? (lang === "fr" ? `+${formatCount(overdue)} en retard` : `+${formatCount(overdue)} متأخرة`)
         : (lang === "fr" ? "Attendus" : "منتظرة"),
       tone: overdue ? "warning" : "neutral", onSelect: () => {
@@ -303,7 +303,8 @@ export function CockpitDashboard({
       {hero}
       <section className="dispatch-command-brief" aria-label={lang === "fr" ? "Situation du jour" : "وضع اليوم"}>
         {brief.map(metric => <button key={metric.label} type="button" className="dispatch-command-metric"
-          data-tone={metric.tone} onClick={metric.onSelect}>
+          data-tone={metric.tone} data-metric={metric.id} onClick={metric.onSelect}>
+          <span className="vivid-only dispatch-metric-symbol" aria-hidden="true"><metric.Icon size={21} /></span>
           <span>{metric.label}</span>
           <strong dir="ltr">{metric.value == null ? "—" : formatCount(metric.value)}</strong>
           <small>{metric.value == null ? (lang === "fr" ? "Non disponible" : "غير متاح") : metric.hint}</small>

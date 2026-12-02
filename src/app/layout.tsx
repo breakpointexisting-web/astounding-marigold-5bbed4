@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./studio.css";
+import "./vivid.css";
 import { Providers } from "@/components/providers";
 
 /* Polices — direction « Plein Jour » (OFL, 100 % auto-hébergées) :

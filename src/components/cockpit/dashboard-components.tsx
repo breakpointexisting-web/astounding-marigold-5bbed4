@@ -541,8 +541,9 @@ export function FleetSplit({
   const [highlight, setHighlight] = React.useState<FleetSlice["id"] | null>(null);
   const highlighted = slices.find(slice => slice.id === highlight);
   const segmentColors: Record<FleetSlice["id"], string> = {
-    rented: "var(--ds-info)", reserved: "var(--ds-reserved)", available: "var(--ds-forest)",
-    maintenance: "var(--ds-warning)", out: "var(--ds-slate)",
+    rented: "var(--fleet-color-rented, var(--ds-info))", reserved: "var(--fleet-color-reserved, var(--ds-reserved))",
+    available: "var(--fleet-color-available, var(--ds-forest))", maintenance: "var(--fleet-color-maintenance, var(--ds-warning))",
+    out: "var(--fleet-color-out, var(--ds-slate))",
   };
   const radius = 43;
   const perimeter = 2 * Math.PI * radius;
@@ -597,6 +598,9 @@ export function FleetSplit({
       </div>
       <div className="dispatch-fleet-note">
         {occupancy && <p><strong>{formatCount(occupancy.value)} %</strong> · {tr(occupancy.label, lang)}</p>}
+        {occupancy && <div className="vivid-only dispatch-fleet-occupancy" aria-hidden="true">
+          <i style={{ inlineSize: `${Math.max(0, Math.min(100, occupancy.value))}%` }} />
+        </div>}
         {occupancy && blocked > 0 && <p>{lang === "fr" ? `${blocked} en atelier comptent dans l’occupation.` : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}</p>}
         {availableContext && <p>{tr(availableContext, lang)}</p>}
       </div>

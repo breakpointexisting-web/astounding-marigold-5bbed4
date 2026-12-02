@@ -86,7 +86,7 @@ export function SettingsView() {
           <h2>Apparence de l’espace de travail</h2><p>Ce choix est enregistré dans votre navigateur.</p>
           <div className="studio-editions">{[
             { id: "signature", name: "Signature Light", detail: "Vert forêt · Citron vert" },
-            { id: "vivid", name: "Vivid Light", detail: "Indigo · Cobalt · Sarcelle" },
+            { id: "vivid", name: "Vivid premium", detail: "Cramoisi · Bordeaux" },
           ].map(edition => <button type="button" key={edition.id} data-edition={edition.id} aria-pressed={theme === edition.id}
             onClick={() => setTheme(edition.id)}><i aria-hidden="true" /><strong>{edition.name}</strong><small>{edition.detail}</small>{theme === edition.id && <span className="studio-current-edition">Sélection actuelle</span>}</button>)}</div>
         </TabsContent>

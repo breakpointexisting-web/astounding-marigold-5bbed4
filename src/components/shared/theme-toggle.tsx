@@ -9,8 +9,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const vivid = mounted && theme === "vivid";
-  const target = vivid ? "Signature Light" : "Vivid Light";
+  const target = vivid ? "Signature Light" : "Vivid premium";
   return <button type="button" className={`studio-theme ${className}`} onClick={() => setTheme(vivid ? "signature" : "vivid")}
     title={target} aria-label={target}><Palette size={17} aria-hidden="true" />
-    <span>{vivid ? "Vivid Light" : "Signature Light"}</span></button>;
+    <span>{vivid ? "Vivid premium" : "Signature Light"}</span></button>;
 }

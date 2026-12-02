@@ -314,7 +314,7 @@ export default function DesignSystemPage() {
           <div className="flex items-center gap-2" role="group" aria-label="Bascules d'aperçu">
             <Button variant="outline" size="sm" onClick={toggleTheme} aria-label="Changer d’édition lumineuse" disabled={!mounted}>
               <AppIcon name={mounted && resolvedTheme === "vivid" ? "theme-light" : "theme-dark"} size="sm" />
-              {mounted ? (resolvedTheme === "vivid" ? "Vivid Light" : "Signature Light") : "Thème"}
+              {mounted ? (resolvedTheme === "vivid" ? "Vivid premium" : "Signature Light") : "Thème"}
             </Button>
             <Button variant="outline" size="sm" onClick={toggleDir} aria-label="Basculer LTR / RTL" disabled={!mounted}>
               <AppIcon name="language" size="sm" />
@@ -349,7 +349,7 @@ export default function DesignSystemPage() {
             Cette page documente les composants fondation de la refonte premium. Elle ne lit aucune donnée
             réelle : tous les montants, plaques, noms et références affichés sont des exemples fictifs.
             Thème actuel : {mounted ? `${theme ?? "système"} (${resolvedTheme ?? "—"})` : "—"} · Direction : {mounted ? dir.toUpperCase() : "—"} ·
-            chaque section est disponible en Signature Light et Vivid Light, en LTR et RTL.
+            chaque section est disponible en Signature Light et Vivid premium, en LTR et RTL.
           </AlertDescription>
         </Alert>
 
