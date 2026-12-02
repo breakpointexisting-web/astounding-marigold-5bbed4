@@ -7,7 +7,6 @@
    · KpiCard     → « comment va l'activité ? »
    · ActionItem  → « que dois-je faire maintenant ? »
    · FleetSplit  → « de quoi est faite ma flotte ? »
-   · PlanningGantt → « qu'est-ce qui bloque dans 3 jours ? »
    ============================================================ */
 
 import * as React from "react";
@@ -22,7 +21,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/shared/badges";
 import {
   AGING_TIER_BAR,
-  PlateBadge,
   Sparkline,
   StackedBar,
   agingTier,
@@ -38,8 +36,6 @@ import type {
   KpiData,
   Locale,
   MovementRow,
-  PlanningDay,
-  PlanningRow,
   Tone,
 } from "@/lib/cockpit/dashboard-types";
 import {
@@ -380,33 +376,8 @@ const ACTION_ICON: Record<ActionKind, AppIconName> = {
 const SEVERITY_TONE: Record<ActionItemData["severity"], Tone> = {
   critical: "danger",
   high: "warning",
-  medium: "neutral",
+  medium: "info",
 };
-/* Pastille d'ancienneté (maquette) : lavis + texte 600 du ton,
-   pastille pleine 22 px — même table que `toneSoft`
-   (ck-primitives), renommée en `--ds-*` (les alias `--ck-*`
-   sont dépréciés dans le code neuf). */
-const ACTION_PILL_TONE: Record<Tone, string> = {
-  neutral: "bg-ds-sunken text-ds-text",
-  info: "bg-ds-info-soft text-ds-info",
-  success: "bg-ds-success-soft text-ds-success",
-  warning: "bg-ds-warning-soft text-ds-warning",
-  danger: "bg-ds-danger-soft text-ds-danger",
-  brand: "bg-ds-brand-soft text-ds-brand-ink",
-};
-/* ------------------------------------------------------------------
-   Glyphe Phosphor par kind (bloc « À traiter » uniquement, ≥ md ;
-   `weight="fill"`, 20 px, blanc sur tuile iOS unie — décoratif).
-   Choix pour les kinds sans glyphe imposé par la mission :
-   `unpaid` → Receipt (facture), `infraction` → Siren (police),
-   `claim` → FileText (dossier). Famille de tuile : Retards
-   (`late_return` + `unpaid`) → rouge iOS ; tous les autres →
-   orange iOS. Les glyphes blancs sur ces tuiles sont des remplis
-   décoratifs, pas du texte (blanc sur #FF9500 = 2,20:1 — ordonné
-   par la mission, non « corrigé »).
-   ------------------------------------------------------------------ */
-
-
 /** Formateur UNIQUE de la pastille d'ancienneté (remplace le rendu
     verbatim d'`AgePill`) : prend la VALEUR ABSOLUE — aucun nombre
     négatif, aucun signe n'est jamais rendu (le bug de signe API
@@ -421,7 +392,7 @@ const ACTION_PILL_TONE: Record<Tone, string> = {
     · `infraction` / `claim` : âge neutre du dossier (« N j »),
       ton de sévérité existant (`fallbackTone`).
     Retourne `null` quand aucun âge n'est disponible (pastille
-    absente — `AgePill` rend alors une cellule vide dès `md`). */
+    absente). */
 function formatActionAge(
   item: ActionItemData,
   lang: Locale,
@@ -492,69 +463,51 @@ export function formatMovementAge(
   };
 }
 
-function AgePill({ item, lang, tone }: { item: ActionItemData; lang: Locale; tone: Tone }) {
-  const formatted = formatActionAge(item, lang, tone);
-  if (!formatted) {
-    /* Aucun âge à afficher : cellule vide dès `md` pour garder les
-       5 colonnes alignées ; `hidden` sous `md` = rien ne change. */
-    return <span aria-hidden="true" className="hidden md:block" />;
-  }
-  /* Pastille neutre « N j » (infraction / sinistre, repli document) :
-     libellé latin — `dir="ltr"` évite qu'il se lise « j N » en RTL
-     (l'ancien code portait déjà ce `dir="ltr"` sur la pastille). */
-  const neutral = /^\d+ j$/.test(formatted.label);
-  return (
-    <span
-      className={
-        "inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-full px-2 text-ds-xs font-semibold tabular-nums " +
-        ACTION_PILL_TONE[formatted.tone]
-      }
-    >
-      {neutral ? <span dir="ltr">{formatted.label}</span> : formatted.label}
-    </span>
-  );
-}
-
-
-const PRIORITY_LABEL: Record<ActionItemData["severity"], Record<Locale, string>> = {
+export const PRIORITY_LABEL: Record<ActionItemData["severity"], Record<Locale, string>> = {
   critical: { fr: "Critique", ar: "حرج" },
-  high: { fr: "Prioritaire", ar: "أولوية" },
+  high: { fr: "Urgent", ar: "عاجل" },
   medium: { fr: "À suivre", ar: "للمتابعة" },
 };
 
-export function ActionItem({ item, lang, onAction, last }: {
+const ACTION_CATEGORY: Record<ActionKind, Record<Locale, string>> = {
+  late_return: { fr: "Retour en retard", ar: "إرجاع متأخر" },
+  unpaid: { fr: "Facturation", ar: "الفوترة" },
+  maintenance: { fr: "Maintenance", ar: "الصيانة" },
+  infraction: { fr: "Infraction", ar: "مخالفة" },
+  document: { fr: "Document", ar: "وثيقة" },
+  claim: { fr: "Sinistre", ar: "حادث" },
+};
+
+export function ActionItem({ item, lang, onAction }: {
   item: ActionItemData;
   lang: Locale;
   onAction: (item: ActionItemData) => void;
-  last?: boolean;
 }) {
   const tone = SEVERITY_TONE[item.severity];
   const subject = localized(item.title, lang);
-  const reason = localized(item.detail, lang);
-  const hasAmount = typeof item.amount === "number" && item.amount > 0;
+  const deadline = formatActionAge(item, lang, tone);
 
   return (
-    <li className={cn("dispatch-queue-row", !last && "border-b border-ds-line")} data-tone={tone}>
-      <span className="dispatch-queue-kind" aria-hidden="true">
+    <li className="dispatch-ops-task" data-tone={tone}>
+      <span className="dispatch-ops-symbol" aria-hidden="true">
         <AppIcon name={ACTION_ICON[item.kind]} size="sm" tone="current" />
       </span>
-      <details className="dispatch-task-details">
-        <summary title={subject}>
-          <strong>{subject}</strong>
-          <small>{reason}</small>
-        </summary>
-        <p>{reason}</p>
-      </details>
-      <div className="dispatch-queue-meta">
-        <span className="dispatch-task-severity">{tr(PRIORITY_LABEL[item.severity], lang)}</span>
-        <AgePill item={item} lang={lang} tone={tone} />
-        {hasAmount && <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="font-bold" />}
+      <div className="dispatch-ops-task-main">
+        <div className="dispatch-ops-task-meta">
+          <span>{ACTION_CATEGORY[item.kind][lang]}</span>
+          {deadline && <span data-tone={deadline.tone} className="dispatch-ops-state">{deadline.label}</span>}
+        </div>
+        <h4>{subject}</h4>
+        <p>{localized(item.detail, lang)}</p>
       </div>
-      <button type="button" onClick={() => onAction(item)} className="dispatch-queue-open"
-        aria-label={`${tr(item.actionLabel, lang)} : ${subject}`}>
-        {tr(item.actionLabel, lang)}
-        <ArrowUpRight size={14} aria-hidden="true" />
-      </button>
+      <div className="dispatch-ops-task-actions">
+        {typeof item.amount === "number" && item.amount > 0 &&
+          <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="font-semibold" />}
+        <Button type="button" size="sm" variant="outline" onClick={() => onAction(item)}
+          aria-label={`${tr(item.actionLabel, lang)} : ${subject}`}>
+          {tr(item.actionLabel, lang)} <ArrowUpRight aria-hidden="true" />
+        </Button>
+      </div>
     </li>
   );
 }
@@ -705,204 +658,6 @@ export function AgingBar({ ages, lang }: { ages: number[]; lang: Locale }) {
         })}
       </ul>
     </div>
-  );
-}
-
-/* ==================================================================
-   4. PLANNING — mini-Gantt 7 jours
-   ------------------------------------------------------------------
-   Le temps va TOUJOURS de gauche à droite, même en arabe : une
-   frise chronologique inversée serait illisible.
-   Ligne du jour marquée (fond creusé), week-end teinté.
-   ================================================================== */
-/* Trois états, TROIS COULEURS SÉMANTIQUES (Règle 2.1) : loué = bleu,
-   réservé = violet (aplat plein), atelier = ambre. Phase 7 « Plein
-   Jour » : barres plates de 8 px, aplats pleins sans texte dedans —
-   le nom de l'état vit dans la légende d'en-tête (et en `title` /
-   sr-only par barre). L'atelier passe en aplat ambre plein
-   (`--ds-warning`, comme le segment Maintenance de FleetSplit) :
-   le fond doux serait illisible à 8 px. Le rouge n'apparaît que si
-   un retour est dépassé (bordure pointillée danger). */
-const BAR_CLASS: Record<PlanningRow["state"], string> = {
-  rented: "bg-ds-info",
-  reserved: "bg-ds-reserved",
-  maintenance: "bg-ds-warning",
-};
-
-const STATE_LABEL: Record<PlanningRow["state"], Record<Locale, string>> = {
-  rented: { fr: "Loué", ar: "مكتراة" },
-  reserved: { fr: "Réservé", ar: "محجوزة" },
-  maintenance: { fr: "Atelier", ar: "ورشة" },
-};
-
-export function PlanningGantt({
-  days,
-  rows,
-  lang,
-  onOpen,
-  full = false,
-}: {
-  days: PlanningDay[];
-  rows: PlanningRow[];
-  lang: Locale;
-  onOpen?: () => void;
-  full?: boolean;
-}) {
-  const visible = full ? rows.slice(0, 8) : rows.slice(0, 5);
-  const dayCount = days.length;
-
-  return (
-    <section
-      className="flex flex-col rounded-ds-card border border-ds-line bg-ds-surface transition-shadow duration-[var(--ds-dur-1)] ease-ds hover:shadow-ds-hover"
-      aria-labelledby="ck-planning-title"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-4">
-        <div className="min-w-0">
-          <h2 id="ck-planning-title" className="text-[15px] font-semibold text-ds-ink">
-            {lang === "fr" ? "Planning de la flotte · 7 jours" : "تخطيط الأسطول · 7 أيام"}
-          </h2>
-          <p className="mt-0.5 text-ds-xs text-ds-muted">
-            {lang === "fr"
-              ? "Locations, réservations et atelier · le ruban va toujours de gauche à droite"
-              : "الكراءات والحجوزات والورشة · الشريط دائمًا من اليسار إلى اليمين"}
-          </p>
-        </div>
-        {/* Légende en en-tête (motif chart-card dashboard-1, direction § 2.5) :
-            pastilles + libellés en ligne, à droite du titre, avec le lien
-            d'ouverture. La ligne de légende sous le ruban est supprimée. */}
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-          {(["rented", "reserved", "maintenance"] as const).map((state) => (
-            <span key={state} className="inline-flex items-center gap-1.5 text-ds-xs text-ds-muted">
-              <span
-                className={cn("size-2.5 shrink-0 rounded-[3px]", BAR_CLASS[state])}
-                aria-hidden="true"
-              />
-              {STATE_LABEL[state][lang]}
-            </span>
-          ))}
-          <span className="inline-flex items-center gap-1.5 text-ds-xs text-ds-muted">
-            <span
-              className="size-2.5 shrink-0 rounded-[3px] border border-dashed border-ds-danger bg-ds-danger-soft"
-              aria-hidden="true"
-            />
-            {lang === "fr" ? "Retour dépassé" : "إرجاع متجاوز"}
-          </span>
-          <span className="inline-flex items-center gap-1.5 text-ds-xs text-ds-muted">
-            <span className="size-2.5 shrink-0 rounded-[3px] bg-ds-sunken" aria-hidden="true" />
-            {lang === "fr" ? "Week-end" : "نهاية الأسبوع"}
-          </span>
-          {full && rows.length > visible.length ? (
-            <span className="text-ds-xs text-ds-muted">
-              · {rows.length - visible.length} {lang === "fr" ? "autres véhicules" : "مركبات أخرى"}
-            </span>
-          ) : null}
-          {onOpen ? (
-            <LinkAction onClick={onOpen}>{lang === "fr" ? "Ouvrir le calendrier" : "فتح التقويم"}</LinkAction>
-          ) : null}
-        </div>
-      </div>
-
-      <div className="ck-timeline overflow-x-auto ck-scroll" dir="ltr">
-        <div className="min-w-180 px-4 pb-4 pt-2">
-          {/* En-tête des jours — mêmes colonnes que les barres */}
-          <div className="grid grid-cols-[220px_minmax(0,1fr)] gap-0 2xl:grid-cols-[240px_minmax(0,1fr)]">
-            <div />
-            <div className="grid" style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}>
-              {days.map((day) => (
-                <div
-                  key={day.key}
-                  className={cn(
-                    "flex flex-col items-center gap-0.5 border-b border-s pb-2",
-                    day.today ? "border-b-ds-ink border-s-ds-line" : "border-ds-line",
-                    day.off && "bg-ds-sunken",
-                  )}
-                >
-                  <span
-                    className={cn(
-                      "text-ds-xs",
-                      day.today ? "font-semibold text-ds-ink" : "text-ds-muted",
-                    )}
-                  >
-                    {day.short[lang].split(" ")[0]}
-                  </span>
-                  <span
-                    className={cn(
-                      "flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1 text-ds-sm font-semibold tabular-nums",
-                      day.today
-                        ? "bg-ds-ink text-ds-surface"
-                        : day.off
-                          ? "text-ds-muted"
-                          : "text-ds-ink",
-                    )}
-                  >
-                    {day.short[lang].split(" ").slice(-1)[0]}
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Lignes */}
-          <ul className="pt-1">
-            {visible.map((row) => (
-              <li
-                key={row.id}
-                className="group grid grid-cols-[220px_minmax(0,1fr)] items-center rounded-[4px] transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-hover 2xl:grid-cols-[240px_minmax(0,1fr)]"
-              >
-                <div className="flex min-w-0 items-center gap-2 pe-3" title={`${row.vehicle} · ${row.client}`}>
-                  <span className="truncate text-ds-base font-medium text-ds-ink">{row.vehicle}</span>
-                  <PlateBadge plate={row.plate} compact className="shrink-0" />
-                </div>
-                <div
-                  className="relative grid h-8 items-center"
-                  style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}
-                >
-                  {/* Colonnes de fond : week-end + aujourd'hui */}
-                  {days.map((day) => (
-                    <span
-                      key={`bg-${day.key}`}
-                      aria-hidden="true"
-                      className={cn(
-                        "absolute inset-y-0 border-e border-ds-line/50",
-                        day.off && "bg-ds-sunken/60",
-                      )}
-                      style={{
-                        left: `${(days.indexOf(day) / dayCount) * 100}%`,
-                        width: `${(1 / dayCount) * 100}%`,
-                      }}
-                    />
-                  ))}
-                  {/* Barre plate de 8 px — le libellé d'état n'y tient
-                      pas : il vit dans la légende d'en-tête, gardé ici
-                      en sr-only + `title` pour ne rien perdre. */}
-                  <span
-                    className={cn(
-                      "absolute top-3 h-2 rounded-[2px]",
-                      BAR_CLASS[row.state],
-                      row.late && "border border-dashed border-ds-danger",
-                    )}
-                    style={{
-                      left: `calc(${(row.start / dayCount) * 100}% + 1px)`,
-                      width: `calc(${((row.end - row.start + 1) / dayCount) * 100}% - 2px)`,
-                    }}
-                    title={`${row.vehicle} · ${STATE_LABEL[row.state][lang]} · ${row.start + 1}–${row.end + 1}`}
-                  >
-                    <span className="sr-only">
-                      {row.late
-                        ? lang === "fr"
-                          ? "retour dépassé"
-                          : "إرجاع متجاوز"
-                        : STATE_LABEL[row.state][lang]}
-                    </span>
-                  </span>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
-
-    </section>
   );
 }
 

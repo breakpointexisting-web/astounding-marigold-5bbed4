@@ -18,20 +18,7 @@ import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useI18n } from "@/lib/i18n";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { CalendarMobile } from "@/components/views/calendar-mobile";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@/components/ui/drawer";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { plural } from "@/lib/cockpit/dashboard-cockpit";
 
 /* ------------------------------------------------------------------
@@ -746,45 +733,23 @@ export function CalendarView() {
           </div>
       </div>
 
-      {/* Panneau latéral coulissant — détails du jour (desktop et tablette).
-          Masqué par défaut : aucune place réservée dans la mise en page.
-          Il s'ouvre au clic sur un jour, avec voile et bouton de fermeture. */}
-      <Sheet open={!isMobile && selectedDay !== null} onOpenChange={(o) => { if (!o) setSelectedDay(null); }}>
-        <SheetContent side="right" className="w-85 gap-0 overflow-y-auto p-0 sm:max-w-85">
-          <SheetHeader className="border-b border-line p-4 pe-12 text-start">
-            <SheetTitle className="text-sm">
+      <Dialog open={selectedDay !== null} onOpenChange={(o) => { if (!o) setSelectedDay(null); }}>
+        <DialogContent layout="sections" className="max-w-lg">
+          <DialogHeader className="border-b border-line p-4 pe-12 text-start">
+            <DialogTitle className="text-sm">
               {selectedDay ? formatDate(new Date(year, month, selectedDay)) : tx("Sélectionnez un jour", "اختر يوماً")}
-            </SheetTitle>
-            <SheetDescription className="text-xs">
+            </DialogTitle>
+            <DialogDescription className="text-xs">
               {selectedDay
                 ? ar
                   ? `${selectedDayEvents.length} حجز · ${selectedDayBlocks.length} توقف`
                   : `${plural(selectedDayEvents.length, "réservation")} · ${plural(selectedDayBlocks.length, "immobilisation")}`
                 : tx("Cliquez sur un jour du calendrier", "انقر على يوم في التقويم")}
-            </SheetDescription>
-          </SheetHeader>
-          <div className="p-3">{detailBody}</div>
-        </SheetContent>
-      </Sheet>
-
-      {/* Tiroir mobile — mêmes détails, logique existante (selectedDay) */}
-      <Drawer open={isMobile && selectedDay !== null} onOpenChange={(o) => { if (!o) setSelectedDay(null); }}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle className="text-sm">
-              {selectedDay ? formatDate(new Date(year, month, selectedDay)) : tx("Sélectionnez un jour", "اختر يوماً")}
-            </DrawerTitle>
-            <DrawerDescription className="text-xs">
-              {selectedDay
-                ? ar
-                  ? `${selectedDayEvents.length} حجز · ${selectedDayBlocks.length} توقف`
-                  : `${plural(selectedDayEvents.length, "réservation")} · ${plural(selectedDayBlocks.length, "immobilisation")}`
-                : tx("Cliquez sur un jour du calendrier", "انقر على يوم في التقويم")}
-            </DrawerDescription>
-          </DrawerHeader>
-          <div className="max-h-[60vh] overflow-y-auto px-4 pb-6">{detailBody}</div>
-        </DrawerContent>
-      </Drawer>
+            </DialogDescription>
+          </DialogHeader>
+          <DialogBody className="p-4">{detailBody}</DialogBody>
+        </DialogContent>
+      </Dialog>
       </>}
     </PageShell>
   );

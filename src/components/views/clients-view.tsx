@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatDate, formatMAD } from "@/lib/format";
 import { CLIENT_KYC_STATUS, RESERVATION_STATUS } from "@/lib/constants";
@@ -525,7 +525,7 @@ function ClientDetailDialog({
   return (
     <>
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent layout="sections" className="max-w-2xl">
         <DialogHeader>
           <div className="flex items-start gap-3">
             <div className={cn(
@@ -551,6 +551,7 @@ function ClientDetailDialog({
             </div>
           </div>
         </DialogHeader>
+        <DialogBody className="space-y-4">
 
         {/* Coordonnées */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -691,6 +692,7 @@ function ClientDetailDialog({
         {/* Même hiérarchie d'actions que les autres fiches détail :
             « Supprimer » en contour danger à gauche, « Fermer » neutre,
             « Modifier » en action forte neutre. */}
+        </DialogBody>
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
             <AppIcon name="delete" size="sm" /> Supprimer
@@ -770,7 +772,7 @@ function ClientFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent layout="sections" className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Modifier le client" : "Ajouter un client"}</DialogTitle>
           <DialogDescription>
@@ -778,7 +780,8 @@ function ClientFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} data-dialog-form="">
+          <DialogBody className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="type">Type de client</Label>
             <Select name="type" defaultValue={client?.type || "individual"}>
@@ -906,6 +909,7 @@ function ClientFormDialog({
             <Textarea id="notes" name="notes" defaultValue={client?.notes || ""} rows={2} />
           </div>
 
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
             <Button type="submit" disabled={saving} variant="brand">

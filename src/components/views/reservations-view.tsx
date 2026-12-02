@@ -54,7 +54,7 @@ import {
   SheetTrigger,
 } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, formatDateTime, daysBetween } from "@/lib/format";
 import {
@@ -419,12 +419,12 @@ function ReservationTable({
 
   return (
     <Card className="reservation-table hidden min-w-0 xl:block">
-      <Table className="min-w-[60rem] table-fixed" containerClassName="max-h-[min(70dvh,48rem)] overflow-auto" scrollRegionLabel="Tableau des réservations">
+      <Table stickyHeader className="min-w-[60rem] table-fixed" containerClassName="max-h-[min(70dvh,48rem)] overflow-auto" scrollRegionLabel="Tableau des réservations">
         <colgroup>
           {[16, 13, 10, 12, 10, 16, 11, 12].map((width, index) =>
             <col key={index} style={{ width: `${width}%` }} />)}
         </colgroup>
-        <TableHeader className="sticky top-0 z-20 bg-ck-surface [&_tr]:bg-ck-surface [&_tr:hover]:bg-ck-surface">
+        <TableHeader>
           <TableRow className="h-11 border-b border-ck-line hover:bg-ck-hover">
             <SortableHead label="Véhicule" active={sortBy === "vehicle_asc" || sortBy === "vehicle_desc"} direction={sortBy === "vehicle_desc" ? "desc" : "asc"} onClick={() => requestSort("vehicle")} />
             <SortableHead label="Client" active={sortBy === "client_asc" || sortBy === "client_desc"} direction={sortBy === "client_desc" ? "desc" : "asc"} onClick={() => requestSort("client")} />
@@ -1257,7 +1257,7 @@ function ReservationStatusTimeline({ status }: { status: string }) {
               <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-ck-surface", done ? "border-ck-success-solid bg-ck-success-solid text-ck-on-success" : current ? "border-ck-warning-solid text-ck-warning" : "border-ck-line/60 text-ck-subtle")}>
                 {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-ck-warning-solid" : "bg-ck-hover")} />}
               </span>
-              <span className={cn("max-w-full truncate text-ck-meta font-semibold", current ? "text-ck-ink" : done ? "text-success" : "text-ck-muted")}>{step.label}</span>
+              <span className={cn("max-w-full whitespace-normal break-words text-center text-xs leading-tight font-semibold", current ? "text-ck-ink" : done ? "text-success" : "text-ck-muted")}>{step.label}</span>
             </div>
           );
         })}
@@ -1349,25 +1349,25 @@ function ReservationDetailDialog({
   };
 
   return (
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-y-auto border-s border-ck-line/60 bg-ck-surface p-0 scrollbar-thin sm:max-w-155">
-        <SheetHeader className="border-b border-ck-line px-5 py-4 pe-12 text-start">
+    <Dialog open onOpenChange={(open) => !open && onClose()}>
+      <DialogContent layout="sections" className="max-w-4xl" data-reservation-detail="">
+        <DialogHeader className="border-b border-ck-line px-5 py-4 pe-12 text-start">
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">
-              <SheetTitle className="truncate text-xl font-bold text-ck-ink">Réservation</SheetTitle>
-              <SheetDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ck-muted">
+              <DialogTitle className="truncate text-xl font-bold text-ck-ink">Réservation</DialogTitle>
+              <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ck-muted">
                 <span className="font-mono font-semibold text-ck-ink">{r.reference}</span>
                 <span aria-hidden="true">·</span>
                 <span>{createdAtLabel(r.createdAt)}</span>
-              </SheetDescription>
+              </DialogDescription>
             </div>
             <StatusPill status={r.status} />
           </div>
-        </SheetHeader>
+        </DialogHeader>
 
-        <div className="space-y-4 px-5 py-5">
+        <DialogBody className="space-y-4 px-5 py-5">
           <div className="overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1 ">
-            <div className="relative h-48 overflow-hidden bg-ck-raised sm:h-56">
+            <div className="relative h-36 overflow-hidden bg-ck-raised sm:h-44">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-ck-muted" />} />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-ck-on-ink">
@@ -1804,15 +1804,15 @@ function ReservationDetailDialog({
             <AppIcon name="edit" size="sm" /> Modifier la réservation
           </Button>
         </div>
-      </div>
-      <SheetFooter className="sticky bottom-0 z-10 border-t border-ck-line/60 bg-ck-surface/95 px-5 py-4 pb-[calc(1rem_+_env(safe-area-inset-bottom))] dark:bg-ck-surface/95">
+      </DialogBody>
+      <DialogFooter className="block">
         {r.status === "pending" ? (
-          <div className="grid grid-cols-[0.8fr_1.5fr] gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-[0.8fr_1.5fr] gap-2">
             <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />Annuler</Button>
-            <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid font-semibold text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
+            <Button type="button" className="min-h-11 whitespace-normal gap-1.5 bg-ck-success-solid font-semibold text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>Fermer</Button>
             {r.status === "confirmed" ? (
               <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
@@ -1823,8 +1823,8 @@ function ReservationDetailDialog({
             )}
           </div>
         )}
-      </SheetFooter>
-      </SheetContent>
+      </DialogFooter>
+      </DialogContent>
 
       {/* Formulaire d'état des lieux */}
       {showInspectionForm && (
@@ -1865,7 +1865,7 @@ function ReservationDetailDialog({
           }}
         />
       )}
-    </Sheet>
+    </Dialog>
   );
 }
 
@@ -1945,7 +1945,7 @@ function ReservationFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
+      <DialogContent layout="sections" className="max-w-2xl">
         <DialogHeader>
           <DialogTitle>{isEdit ? "Modifier la réservation" : "Nouvelle réservation"}</DialogTitle>
           <DialogDescription>
@@ -1953,7 +1953,8 @@ function ReservationFormDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-4">
+        <form onSubmit={onSubmit} data-dialog-form="">
+          <DialogBody className="space-y-4">
           {/* Véhicule + Client */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -2104,6 +2105,7 @@ function ReservationFormDialog({
             <Input id="options" name="options" defaultValue={reservation?.options || ""} placeholder="Siège bébé, GPS..." />
           </div>
 
+          </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
             <Button type="submit" disabled={saving} aria-busy={saving}>

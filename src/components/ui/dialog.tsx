@@ -6,7 +6,6 @@ import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { overlayClose } from "./appearance"
-import { getMotionDurations, MOTION_EASE } from "@/lib/motion-durations"
 
 function Dialog({
   ...props
@@ -52,65 +51,42 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  layout = "flow",
+  onOpenAutoFocus,
+  onCloseAutoFocus,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  layout?: "flow" | "sections"
 }) {
-  // Feuille du bas (< 640 px) : fermeture au glissement vers le bas.
-  // Le déclencheur est un <DialogPrimitive.Close> masqué, cliqué
-  // programmatiquement — Radix propage alors onOpenChange(false),
-  // exactement comme le bouton de fermeture visible.
-  const contentRef = React.useRef<HTMLDivElement>(null)
-  const closeRef = React.useRef<HTMLButtonElement>(null)
-  const drag = React.useRef({ startY: 0, dy: 0, active: false })
-
-  const onTouchStart = (e: React.TouchEvent) => {
-    if (typeof window !== "undefined" && window.innerWidth >= 640) return
-    const el = contentRef.current
-    if (!el || el.scrollTop > 4) return
-    drag.current = { startY: e.touches[0].clientY, dy: 0, active: true }
-  }
-  const onTouchMove = (e: React.TouchEvent) => {
-    if (!drag.current.active) return
-    drag.current.dy = e.touches[0].clientY - drag.current.startY
-    const el = contentRef.current
-    if (el && drag.current.dy > 0) {
-      el.style.transition = "none"
-      el.style.transform = `translateY(${drag.current.dy}px)`
-    }
-  }
-  const onTouchEnd = () => {
-    if (!drag.current.active) return
-    drag.current.active = false
-    const el = contentRef.current
-    if (el) {
-      el.style.transition = `transform ${getMotionDurations().base * 1000}ms cubic-bezier(${MOTION_EASE.join(", ")})`
-      el.style.transform = ""
-    }
-    if (drag.current.dy > 90) closeRef.current?.click()
-  }
+  const opener = React.useRef<HTMLElement | null>(null)
 
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
-        ref={contentRef}
         data-slot="dialog-content"
+        data-dialog-layout={layout}
+        onOpenAutoFocus={event => {
+          const active = document.activeElement
+          opener.current = active instanceof HTMLElement && active !== document.body ? active : null
+          onOpenAutoFocus?.(event)
+        }}
+        onCloseAutoFocus={event => {
+          onCloseAutoFocus?.(event)
+          if (event.defaultPrevented) return
+          const target = opener.current
+          if (target?.isConnected && document.activeElement === document.body && !target.closest("[aria-hidden=true], [inert]")) {
+            event.preventDefault()
+            target.focus({ preventScroll: true })
+          }
+        }}
         className={cn(
-          "bg-surface-overlay text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-full overflow-y-auto overscroll-contain max-w-[calc(100%-2rem)] translate-x-[-50%] translate-y-[-50%] gap-4 rounded-card p-4 shadow-(--shadow-popover) duration-[var(--ck-dur-2)] [--tw-ease:var(--ck-ease)] sm:p-6 sm:max-w-lg",
+          "bg-surface-overlay text-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 fixed top-[50%] left-[50%] z-50 grid max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] overflow-y-auto overscroll-contain max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 rounded-card p-4 shadow-(--shadow-popover) duration-[var(--ck-dur-2)] [--tw-ease:var(--ck-ease)] sm:p-6",
           className
         )}
-        onTouchStart={onTouchStart}
-        onTouchMove={onTouchMove}
-        onTouchEnd={onTouchEnd}
         {...props}
       >
-        <DialogPrimitive.Close
-          ref={closeRef}
-          aria-hidden="true"
-          tabIndex={-1}
-          className="pointer-events-none absolute h-px w-px overflow-hidden"
-        />
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
@@ -134,6 +110,10 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
       {...props}
     />
   )
+}
+
+function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
+  return <div data-slot="dialog-body" className={cn("min-w-0 min-h-0 overflow-y-auto overscroll-contain", className)} {...props} />
 }
 
 function DialogFooter({ className, ...props }: React.ComponentProps<"div">) {
@@ -177,6 +157,7 @@ function DialogDescription({
 
 export {
   Dialog,
+  DialogBody,
   DialogClose,
   DialogContent,
   DialogDescription,
