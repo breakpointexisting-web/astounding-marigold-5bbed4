@@ -91,7 +91,7 @@ export function PlateBadge({
   return (
     <span
       className={cn(
-        "ck-plate inline-flex shrink-0 items-stretch overflow-hidden rounded-ck-sm border border-ck-line-strong bg-ck-surface text-ck-text",
+        "ck-plate inline-flex shrink-0 items-stretch overflow-hidden rounded-ck-sm border border-ds-line-strong bg-ds-surface text-ds-text",
         compact ? "h-5" : "h-6",
         className,
       )}
@@ -102,8 +102,8 @@ export function PlateBadge({
           key={`${part}-${index}`}
           className={cn(
             "ck-plate-cell flex items-center font-medium tabular-nums",
-            compact ? "px-1 text-ck-meta" : "px-1.5 text-ck-sm",
-            index === 1 && "min-w-[1.25rem] justify-center bg-ck-sunken font-semibold uppercase",
+            compact ? "px-1 text-ds-xs" : "px-1.5 text-ds-sm",
+            index === 1 && "min-w-[1.25rem] justify-center bg-ds-sunken font-semibold uppercase",
           )}
         >
           {part}
@@ -162,6 +162,9 @@ export function Initials({
    trait 1,75 px sans aire. `ariaLabel` expose la courbe comme image
    (`role="img"`) ; sans lui elle reste décorative (`aria-hidden`).
    `showEndDot={false}` masque le point final (sparkline du héro).
+   Ton `band` (bande KPI « Plein Jour », direction 3) : trait 2 px
+   blanc-40 % (`--ds-kpi-band-spark`) + aire en fondu .14 → 0, sans
+   point final (le passe `showEndDot={false}`).
    ------------------------------------------------------------------ */
 export function Sparkline({
   points,
@@ -173,7 +176,9 @@ export function Sparkline({
   showEndDot = true,
 }: {
   points: number[];
-  tone?: Tone;
+  /** Ton `band` : blanc-40 % sur la bande encre (direction 3). Les
+      autres tons sont inchangés (`brand` = `--ck-spark`). */
+  tone?: Tone | "band";
   width?: number;
   height?: number;
   className?: string;
@@ -198,20 +203,25 @@ export function Sparkline({
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   const isBrand = tone === "brand";
+  const isBand = tone === "band";
+  const withArea = isBrand || isBand;
   const stroke =
-    isBrand
-      ? "var(--ck-spark)"
-      : tone === "danger"
-        ? "var(--ck-danger)"
-        : tone === "success"
-          ? "var(--ck-success)"
-          : tone === "info"
-            ? "var(--ck-info)"
-            : "var(--ck-subtle)";
-  /* Aire sous la courbe (ton brand uniquement) : le tracé redescend
-     jusqu'au bas du viewBox, rempli par le dégradé .10 → 0. */
+    isBand
+      ? "var(--ds-kpi-band-spark)"
+      : isBrand
+        ? "var(--ck-spark)"
+        : tone === "danger"
+          ? "var(--ck-danger)"
+          : tone === "success"
+            ? "var(--ck-success)"
+            : tone === "info"
+              ? "var(--ck-info)"
+              : "var(--ck-subtle)";
+  /* Aire sous la courbe (tons brand et band uniquement) : le tracé
+     redescend jusqu'au bas du viewBox, rempli par le dégradé
+     .10 → 0 (brand) ou .14 → 0 (band, maquette). */
   const last = coords[coords.length - 1].split(",");
-  const areaPath = isBrand
+  const areaPath = withArea
     ? `M${coords[0]} ${coords
         .slice(1)
         .map((c) => `L${c}`)
@@ -229,11 +239,11 @@ export function Sparkline({
       aria-hidden={ariaLabel ? undefined : true}
       focusable="false"
     >
-      {isBrand ? (
+      {withArea ? (
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" style={{ stopColor: "var(--ck-spark)" }} stopOpacity="0.10" />
-            <stop offset="100%" style={{ stopColor: "var(--ck-spark)" }} stopOpacity="0" />
+            <stop offset="0%" style={{ stopColor: stroke }} stopOpacity={isBand ? "0.14" : "0.10"} />
+            <stop offset="100%" style={{ stopColor: stroke }} stopOpacity="0" />
           </linearGradient>
         </defs>
       ) : null}
@@ -242,7 +252,7 @@ export function Sparkline({
         points={coords.join(" ")}
         fill="none"
         stroke={stroke}
-        strokeWidth={isBrand ? "1.5" : "1.75"}
+        strokeWidth={isBand ? "2" : isBrand ? "1.5" : "1.75"}
         strokeLinecap="round"
         strokeLinejoin="round"
         vectorEffect="non-scaling-stroke"
@@ -268,17 +278,13 @@ export function agingTier(ageDays: number): AgingTier {
   if (ageDays > 30) return "orange";
   return "warning";
 }
-/** Texte coloré du palier (ex. « N jours de retard »). */
-export const AGING_TIER_TEXT: Record<AgingTier, string> = {
-  warning: "text-ck-warning",
-  orange: "text-ck-orange",
-  danger: "text-ck-danger",
-};
-/** Aplat du palier (segments de la barre d'ancienneté, sans texte). */
+/** Aplat du palier (segments de la barre d'ancienneté, sans texte).
+    « Plein Jour » (phase 6, maquette) : pas 700 sémantiques `--ds-*`
+    (ambre #B54708, orange #9A3412, rouge #B42318 en clair). */
 export const AGING_TIER_BAR: Record<AgingTier, string> = {
-  warning: "var(--ck-warning-500)",
-  orange: "var(--ck-orange-500)",
-  danger: "var(--ck-danger-500)",
+  warning: "var(--ds-warning)",
+  orange: "var(--ds-orange)",
+  danger: "var(--ds-danger)",
 };
 export function Delta({
   value,
@@ -330,12 +336,12 @@ export function ErrorState({
   retryLabel?: string;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-1.5 rounded-ck-md border border-ck-danger-line bg-ck-danger-soft px-6 py-8 text-center">
-      <span className="mb-1 flex size-8 items-center justify-center rounded-full bg-ck-surface text-ck-danger">
+    <div className="flex flex-col items-center justify-center gap-1.5 rounded-ds-card border border-ds-danger-line bg-ds-danger-soft px-6 py-8 text-center">
+      <span className="mb-1 flex size-8 items-center justify-center rounded-full bg-ds-surface text-ds-danger">
         <AppIcon name="danger" size="sm" />
       </span>
-      <p className="text-ck-sm font-medium text-ck-ink">{title}</p>
-      <p className="max-w-[46ch] text-ck-meta leading-5 text-ck-text">{hint}</p>
+      <p className="text-ds-sm font-semibold text-ds-ink">{title}</p>
+      <p className="max-w-[46ch] text-ds-xs leading-5 text-ds-text">{hint}</p>
       {onRetry ? (
         <Button variant="outline" size="sm" className="mt-2" onClick={onRetry}>
           <AppIcon name="refresh" size="sm" />

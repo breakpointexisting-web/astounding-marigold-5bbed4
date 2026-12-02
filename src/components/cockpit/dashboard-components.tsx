@@ -16,22 +16,17 @@ import { cn } from "@/lib/utils";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { PageHeader } from "@/components/shared/page-header";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/shared/badges";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import {
   AGING_TIER_BAR,
-  AGING_TIER_TEXT,
-  MetricRow,
   PlateBadge,
   Sparkline,
   StackedBar,
   agingTier,
   toneBar,
   toneDot,
-  toneSoft,
   toneText,
   type AgingTier,
 } from "./ck-primitives";
@@ -57,15 +52,6 @@ import {
 
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
-/** Rôle visuel de chaque KPI : icône + ton de la tuile. Mapping
-    d'affichage par identifiant (les données ne portent pas le rôle). */
-const KPI_TILE: Record<KpiData["id"], { icon: AppIconName; tone: Tone }> = {
-  revenue: { icon: "cash", tone: "success" },
-  occupancy: { icon: "mileage", tone: "info" },
-  available: { icon: "fleet", tone: "success" },
-  unpaid: { icon: "invoice", tone: "danger" },
-  active: { icon: "calendar", tone: "info" },
-};
 /** Cible de navigation par KPI (noms d'onglets `onNavigate`). */
 const KPI_TARGET: Record<KpiData["id"], string> = {
   revenue: "invoices",
@@ -74,146 +60,31 @@ const KPI_TARGET: Record<KpiData["id"], string> = {
   unpaid: "invoices",
   active: "reservations",
 };
-/** Filets de la bande, par position (0–4, ordre API inchangé).
-    Verticaux dès `md:` ; horizontaux seulement sur la 2e rangée du
-    palier 3 colonnes (`md:`) — à `xl:` (5 colonnes, une rangée) ils
-    disparaissent. `border-s` est logique (RTL OK). `divide-x` ne
-    convient pas : en grille à retour à la ligne il mettrait un
-    filet au début de chaque rangée. En dessous de `md:` (2 col.),
-    aucun filet : la bande reste une grille espacée. */
-const KPI_DIVIDER: Record<number, string> = {
-  0: "",
-  1: "md:border-s md:border-ck-line",
-  2: "md:border-s md:border-ck-line",
-  3: "md:border-t md:border-ck-line xl:border-s xl:border-t-0",
-  4: "md:border-s md:border-t md:border-ck-line xl:border-t-0",
-};
 /** Ordre canonique de la bande (le héros Revenus en premier). */
 const KPI_ORDER: KpiData["id"][] = ["revenue", "occupancy", "available", "unpaid", "active"];
-/** Libellés courts mobiles (FR, spec) — repli = libellé complet. */
-const KPI_SHORT_FR: Record<Exclude<KpiData["id"], "revenue">, string> = {
-  occupancy: "Occupation",
-  available: "Disponibles",
-  unpaid: "Impayés",
-  active: "En cours",
-};
-
 /* ------------------------------------------------------------------
-   Tuile d'icône « app icon » : 28 px (24 px mobile), glyphe blanc
-   18 px (16 px mobile), dégradé linéaire 180° — les SEULS hexadécimaux
-   en ligne du fichier. Glyphe SVG dessiné à la main (style SF),
-   jamais Lucide ici. Décoratif : `aria-hidden`.
-   ------------------------------------------------------------------ */
-export type KpiIconName = "banknote" | "activity" | "car" | "document" | "calendar";
-const KPI_ICON_GRADIENT: Record<KpiIconName, [string, string]> = {
-  banknote: ["#BC2F45", "#7E1626"],
-  activity: ["#9A9AA0", "#5E5E63"],
-  car: ["#47D96B", "#2BAE4B"],
-  document: ["#FF6B60", "#E0342A"],
-  calendar: ["#40A0FF", "#0A68EE"],
-};
-const KPI_ICON_FOR_KPI: Record<KpiData["id"], KpiIconName> = {
-  revenue: "banknote",
-  occupancy: "activity",
-  available: "car",
-  unpaid: "document",
-  active: "calendar",
-};
-
-export function KpiIconTile({ name, pct }: { name: KpiIconName; pct?: number }) {
-  const [top, bottom] = KPI_ICON_GRADIENT[name];
-  return (
-    <span
-      aria-hidden="true"
-      className="flex size-6 shrink-0 items-center justify-center rounded-[7px] shadow-[inset_0_0_0_.5px_rgba(0,0,0,.16),inset_0_1px_0_rgba(255,255,255,.28),0_1px_2px_rgba(16,24,40,.14)] dark:shadow-[inset_0_0_0_.5px_rgba(255,255,255,.14),inset_0_1px_0_rgba(255,255,255,.28),0_1px_2px_rgba(0,0,0,.5)] md:size-7"
-      style={{ background: `linear-gradient(180deg, ${top}, ${bottom})` }}
-    >
-      <svg viewBox="0 0 24 24" className="size-4 md:size-[18px]" fill="#fff" focusable="false">
-        {name === "banknote" ? (
-          <path
-            fillRule="evenodd"
-            d="M5.5 6h13A2.5 2.5 0 0 1 21 8.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 15.5v-7A2.5 2.5 0 0 1 5.5 6ZM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6ZM6.2 11.1a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8ZM17.8 11.1a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8Z"
-          />
-        ) : name === "activity" ? (
-          <>
-            <circle cx="12" cy="12" r="7" fill="none" stroke="#fff" strokeWidth="3" strokeOpacity=".4" />
-            <circle
-              cx="12"
-              cy="12"
-              r="7"
-              fill="none"
-              stroke="#fff"
-              strokeWidth="3"
-              strokeLinecap="round"
-              transform="rotate(-90 12 12)"
-              strokeDasharray={`${(((pct ?? 0) * 43.98) / 100).toFixed(2)} 44`}
-            />
-          </>
-        ) : name === "car" ? (
-          <path
-            fillRule="evenodd"
-            d="M5.2 9.5 6.6 6.2c.4-.7.8-.9 1.4-.9h8c.6 0 1 .2 1.4.9l1.4 3.3c1.7.3 2.4 1.1 2.4 2.5v3.1c0 .6-.4 1-1 1H19V17.2c0 .6-.4 1-1 1h-.8c-.6 0-1-.4-1-1v-1.4H7.3v1.4c0 .6-.4 1-1 1h-.8c-.6 0-1-.4-1-1v-1.4h-.9c-.6 0-1-.4-1-1V12c0-1.4.7-2.2 2.4-2.5ZM7.2 9.3h9.6l-.9-2.1H8.1l-.9 2.1ZM6.6 11.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM17.4 11.2a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2Z"
-          />
-        ) : name === "document" ? (
-          <path
-            fillRule="evenodd"
-            d="M8 3h5.2c.4 0 .8.2 1.1.4l3.3 3.3c.3.3.4.7.4 1.1V19a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM12 9.6a.8.8 0 0 0-.8.8v3.5a.8.8 0 0 0 1.6 0v-3.5a.8.8 0 0 0-.8-.8ZM12 15.6a1 1 0 1 0 0 2 1 1 0 0 0 0-2Z"
-          />
-        ) : (
-          <>
-            <path
-              fillRule="evenodd"
-              d="M7.5 5h9A3.5 3.5 0 0 1 20 8.5v8a3.5 3.5 0 0 1-3.5 3.5h-9A3.5 3.5 0 0 1 4 16.5v-8A3.5 3.5 0 0 1 7.5 5Z"
-            />
-            <circle cx="8.5" cy="13.25" r=".95" />
-            <circle cx="12" cy="13.25" r=".95" />
-            <circle cx="15.5" cy="13.25" r=".95" />
-            <circle cx="8.5" cy="16.75" r=".95" />
-            <circle cx="12" cy="16.75" r=".95" />
-            <rect x="8" y="3" width="2" height="4" rx="1" />
-            <rect x="14" y="3" width="2" height="4" rx="1" />
-          </>
-        )}
-      </svg>
-    </span>
-  );
-}
-
-/* ------------------------------------------------------------------
-   Pastille delta : le primitif `Delta` colore un delta favorable en
-   vert — ici le vert est réservé aux pastilles « disponibles ».
-   Donc : rouge si négatif, NEUTRE sinon (positif ou nul).
+   Pastille delta « Plein Jour » : grenat plein, texte blanc (delta
+   négatif), blanc-10 % sinon (positif ou nul, maquette) — la flèche
+   double le sens, jamais la couleur seule. Hauteur 22 px, 12 px/600.
    ------------------------------------------------------------------ */
 function KpiDeltaPill({ value, unit }: { value: number; unit?: "pct" | "pp" }) {
   const negative = value < 0;
   const arrow = value > 0 ? "↗" : value < 0 ? "↘" : "±";
-  const text = `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(Math.abs(value))}${unit === "pp" ? " pt" : " %"}`;
+  const text = `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(Math.abs(value))}${unit === "pp" ? " pp" : " %"}`;
   return (
     <span
       dir="ltr"
       className={cn(
-        "inline-flex shrink-0 items-center gap-1 rounded-[6px] px-1.5 py-px text-[12.5px] font-medium tabular-nums",
-        negative ? "bg-ck-danger-soft text-ck-danger" : "bg-ck-sunken text-ck-muted",
+        "inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full px-2 text-[12.5px] font-semibold tabular-nums md:text-xs",
+        /* Pastille positive : blanc-10 % — aucun token `--ds-*` ne
+           porte ce rôle (cf. rapport phase 3 : token manquant
+           `--ds-kpi-band-delta-pos-bg`). */
+        negative ? "bg-ds-kpi-band-delta-bg text-ds-kpi-band-delta-text" : "bg-white/10 text-ds-kpi-band-value",
       )}
     >
       <span aria-hidden="true">{arrow}</span>
       {text}
     </span>
-  );
-}
-
-/** Flèche « ouvrir » (14 px, `--ck-subtle`) : apparaît au survol /
-    focus de la carte ; miroir en RTL (`rtl:scale-x-[-1]`). */
-function KpiOpenArrow() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      className="pointer-events-none absolute end-4 top-4 size-3.5 text-ck-subtle opacity-0 transition-opacity duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] group-hover:opacity-100 group-focus-visible:opacity-100 rtl:scale-x-[-1]"
-    >
-      <path d="M7 17 17 7M9 7h8v8" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 
@@ -235,73 +106,72 @@ export function KpiCard({
   void index;
 
   if (loading) {
-    // Squelette calé sur la carte chargée : mêmes classes de
-    // conteneur, mêmes lignes, mêmes hauteurs mesurées (bureau /
-    // mobile) — valeur 36 px bureau (28 px mobile, 32 px héros),
-    // ligne delta 22 px (28 px mobile), sparkline 36 px + pt-1,
-    // barre de progression 4 px, rangée de pastilles 8 px bureau
-    // (20 px mobile : 14 pastilles sur 2 rangées), lignes de
-    // contexte 20 px, ligne rouge 20 px (40 px mobile : 2 lignes).
-    // Chaque ligne chargée a son double : une ligne absente du
-    // squelette = un décalage de mise en page au chargement.
+    // Squelette calé sur la carte chargée (direction « Plein Jour ») :
+    // mêmes classes de conteneur, mêmes lignes, mêmes hauteurs
+    // mesurées (bureau / mobile) — libellé 16 px (32 px mobile quand
+    // il tient sur 2 lignes), valeur 36 px bureau (24 px mobile,
+    // 48 px / 32 px héros), ligne delta 22 px (42 px quand la
+    // comparaison passe à la ligne), pied 16 px (32 px mobile quand
+    // il tient sur 2 lignes), sparkline 28 px + pt-1. Chaque ligne
+    // chargée a son double : une ligne absente du squelette = un
+    // décalage de mise en page au chargement. La hauteur de la bande
+    // est celle de la carte la plus haute (occupation, delta en
+    // 2 lignes) ; c'est elle qui cale l'ensemble — cf. rapport
+    // phase 3, § mesures. La démo ne porte pas de spark revenus
+    // (`spark: null`) : le squelette du héros n'en a pas non plus.
+    // Calage mobile (mesuré, cf. rapport phase 3) : la ligne valeur
+    // fait 32 px (remap `--m-title` de `text-2xl` < 1024 px, pas 27),
+    // le libellé 17 px (12,5 px × 1,35) / 34 px sur 2 lignes, la
+    // comparaison d'occupation 2 lignes (58 px de rangée).
+    const deltaSkeleton =
+      kpi.id === "available" ? (
+        <Skeleton className="h-4 w-28" />
+      ) : (
+        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Skeleton className="h-[22px] w-16 shrink-0" />
+          <Skeleton
+            className={cn(
+              "h-4",
+              kpi.id === "occupancy" && "max-md:h-8",
+              kpi.id === "revenue" ? "w-36" : kpi.id === "occupancy" ? "w-44" : kpi.id === "unpaid" ? "w-24" : "w-20",
+            )}
+          />
+        </span>
+      );
     return (
       <div
         aria-hidden="true"
         className={cn(
-          "flex min-w-0 flex-col gap-2",
-          "min-h-[112px] rounded-[14px] border border-ck-line bg-ck-surface p-4 md:min-h-0 md:rounded-none md:border-0 md:bg-transparent md:p-[22px_24px]",
+          "flex min-w-0 flex-col gap-[6px]",
+          "min-h-[112px] px-[20px] pb-4 pt-5 md:min-h-0 md:px-4 2xl:px-5",
           isHero && "col-span-2 md:col-span-1",
         )}
       >
-        <div className="flex items-center gap-2.5">
-          <Skeleton className="size-6 shrink-0 rounded-[7px] md:size-7" />
-          <Skeleton className="h-3 w-24" />
-        </div>
-        {/* Valeur : 36 px bureau (28 px mobile, 32 px héros) —
-            la ligne avec unité (MAD, %) mesure 29 px sur mobile
-            (alignement de la base de l'unité 14 px), 28 px sans
-            unité ; 1 px d'écart = 1 px de décalage au chargement. */}
-        <Skeleton className={cn("w-32", isHero ? "h-8 md:h-9" : kpi.format === "count" ? "h-7 md:h-9" : "h-[29px] md:h-9")} />
-        {isHero ? (
-          <>
-            <Skeleton className="h-7 w-36 md:h-[22px]" />
-            <span className="mt-auto block pt-1">
-              <Skeleton className="h-9 w-full" />
-            </span>
-          </>
-        ) : kpi.id === "occupancy" ? (
-          <>
-            <Skeleton className="h-1 w-full" />
-            <Skeleton className="h-5 w-28" />
-          </>
-        ) : kpi.id === "available" ? (
-          <>
-            <Skeleton className="h-5 w-full md:h-2" />
-            <Skeleton className="h-5 w-28" />
-          </>
-        ) : kpi.id === "unpaid" ? (
-          <>
-            <Skeleton className="h-10 w-32 md:h-5" />
-            <Skeleton className="h-5 w-24" />
-          </>
-        ) : (
-          <Skeleton className="h-5 w-24" />
+        <Skeleton className={cn("h-4 w-28 max-md:h-[17px]", (kpi.id === "occupancy" || kpi.id === "available") && "max-md:h-[34px]")} />
+        <Skeleton className={cn("w-32", isHero ? "h-[35px] md:h-12" : "h-8 md:h-9")} />
+        {deltaSkeleton}
+        <Skeleton
+          className={cn(
+            "h-4 w-32",
+            (kpi.id === "available" || kpi.id === "unpaid") && "max-md:h-8",
+          )}
+        />
+        {kpi.id === "revenue" ? null : (
+          <span className="mt-auto block pt-1">
+            <Skeleton className="h-7 w-full" />
+          </span>
         )}
       </div>
     );
   }
 
   const label = tr(kpi.label, lang);
-  const shortLabel = isHero
-    ? label
-    : (kpi.shortLabel?.[lang] ?? (lang === "fr" ? KPI_SHORT_FR[kpi.id as Exclude<KpiData["id"], "revenue">] : label));
   const foot = kpi.foot ? tr(kpi.foot, lang) : null;
   const isMoney = kpi.format === "mad";
   const compact = isMoney ? compactMAD(kpi.value) : null;
-  /* Valeur : nombre tabulaire LTR + unité 14 px / 500 `--ck-subtle`.
-     L'argent est compacté (≥ 1 M → « 1,2 M MAD »), montant complet
-     en `title`. La valeur reste encre : le rouge est réservé aux
-     lignes d'exception, jamais au chiffre. */
+  /* Valeur : nombre tabulaire LTR + unité blanc-60 % (16 px, 18 px
+     héros). L'argent est compacté (≥ 1 M → « 1,2 M MAD »), montant
+     complet en `title`. */
   const valueNumber = compact
     ? compact.value.split("\u00A0MAD")[0]
     : kpi.format === "pct"
@@ -320,208 +190,103 @@ export function KpiCard({
       type="button"
       onClick={() => onNavigate?.(KPI_TARGET[kpi.id])}
       className={cn(
-        "ck-kpi-card group relative flex min-w-0 flex-col gap-2 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover",
-        "min-h-[112px] rounded-[14px] border border-ck-line bg-ck-surface p-4 md:min-h-0 md:rounded-none md:border-0 md:bg-transparent md:p-[22px_24px]",
+        "group relative flex min-w-0 flex-col gap-[6px] text-start",
+        "min-h-[112px] px-[20px] pb-4 pt-5 md:min-h-0 md:px-4 2xl:px-5",
         isHero && "col-span-2 md:col-span-1",
       )}
     >
-      <KpiOpenArrow />
+      {/* Libellé : 12 px / 600 blanc-60 %, complet à tous les paliers
+          (les libellés courts mobiles disparaissent avec la maquette :
+          le libellé s'enroule, jamais rogné). */}
+      <span className="min-w-0 text-[12.5px] font-semibold leading-[1.35] text-ds-kpi-band-label md:text-xs">{label}</span>
 
-      {/* Ligne 1 : tuile + libellé (court sur mobile, complet dès md).
-          Le libellé s'enroule, jamais rogné. L'icône info de
-          l'occupation porte le texte `foot` en infobulle Radix.
-          Mobile : pas de réserve `pe-8` — la flèche (absolute,
-          14 px à 16 px du bord) ne recouvre pas le libellé court
-          (« Occupation », 72 px) ; la réserve reste dès `md`. */}
-      <span className="flex min-w-0 items-center gap-2.5 pe-8 max-md:pe-0">
-        <KpiIconTile name={KPI_ICON_FOR_KPI[kpi.id]} pct={kpi.id === "occupancy" ? kpi.value : undefined} />
-        <span
-          className="min-w-0 flex-1 text-[13px] font-medium leading-5"
-          style={{ color: "var(--ck-label, var(--ck-muted))" }}
-        >
-          <span className="md:hidden">{shortLabel}</span>
-          <span className="max-md:hidden">{label}</span>
-        </span>
-        {kpi.id === "occupancy" && foot ? (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <span
-                className="flex size-3.5 shrink-0 cursor-default items-center justify-center rounded-full bg-ck-icon-info text-[10px] font-bold leading-none text-ck-inverse"
-                aria-hidden="true"
-              >
-                i
-              </span>
-            </TooltipTrigger>
-            <TooltipContent>{foot}</TooltipContent>
-          </Tooltip>
-        ) : null}
-      </span>
-      {kpi.id === "occupancy" && foot ? <span className="sr-only">{foot}</span> : null}
-
-      {/* Valeur : 32 px / 600, -0.02 em, tabulaire, LTR (règle
-          `.ck-kpi-band .ck-kpi-value`, tokens.css). Mobile :
-          28 px héros, 24 px autres. */}
+      {/* Valeur : Archivo largeur régulière (pas d'Expanded — révision
+          maquette), tabulaire, blanche — héros 44 px, autres 32 px
+          (32 px / 24 px sur mobile). La classe `.ck-kpi-value` n'est
+          plus posée : sa règle tokens.css (32 px, encre) écraserait
+          les utilitaires canoniques. */}
       <span
         className={cn(
-          "ck-kpi-value flex items-baseline gap-1.5 tabular-nums",
-          isHero && "ck-kpi-value--hero",
-          "text-ck-ink",
+          "flex items-baseline gap-1.5 font-ds-display font-semibold tabular-nums tracking-[-0.02em] text-ds-kpi-band-value",
+          isHero ? "text-[2rem] leading-[1.09] md:text-ds-hero" : "text-2xl leading-[1.125] md:text-ds-kpi",
         )}
         title={valueTitle}
       >
-        <span dir="ltr">{valueNumber}</span>
-        {valueUnit ? <span className="text-[14px] font-medium leading-5 text-ck-subtle">{valueUnit}</span> : null}
+        {/* Chiffres toujours latins : la règle non stratifiée
+            `.ck :lang(ar)` (tokens.css) impose sinon la police arabe
+            sur chaque descendant — chiffres plus larges, « 186 352 MAD »
+            rogné à 1440 AR. Le style en ligne (référence au token
+            canonique) doit être posé sur chaque portée de texte : une
+            règle directe l'emporte sur l'héritage du parent. */}
+        <span dir="ltr" style={{ fontFamily: "var(--ds-font-display)" }}>{valueNumber}</span>
+        {valueUnit ? (
+          <span
+            className={cn("font-semibold leading-5 text-ds-kpi-band-label", isHero ? "text-lg" : "text-base")}
+            style={{ fontFamily: "var(--ds-font-display)" }}
+          >
+            {valueUnit}
+          </span>
+        ) : null}
       </span>
 
-      {/* Corps par identifiant — chaque ligne disparaît si son champ
-          API est absent (jamais de valeur inventée). */}
-      {kpi.id === "revenue" ? (
-        <>
-          {hasDelta || compare ? (
-            <span className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1 text-[13px] leading-5 text-ck-subtle">
-              {hasDelta ? <KpiDeltaPill value={kpi.delta ?? 0} unit={kpi.deltaUnit} /> : null}
-              {compare ? <span>{compare}</span> : null}
+      {/* Ligne delta + comparaison (maquette) : pastille + texte de
+          comparaison blanc-50 %. La ligne s'enroule : la comparaison
+          passe à la ligne quand pastille + texte ne tiennent pas sur
+          une seule (occupation à 1440/1920) — jamais rognée, l'ellipse
+          ne sert que de filet pour une chaîne serveur plus longue.
+          11 px sous `2xl`, 12 px dès `2xl`. */}
+      {hasDelta || compare ? (
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+          {hasDelta ? <KpiDeltaPill value={kpi.delta ?? 0} unit={kpi.deltaUnit} /> : null}
+          {compare ? (
+            <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[11.5px] leading-4 text-ds-kpi-band-sub md:text-[11px] 2xl:text-xs max-md:whitespace-normal">
+              {compare}
             </span>
           ) : null}
-          {kpi.spark && kpi.spark.length > 1 ? (
-            <span className="mt-auto block pt-1">
-              <Sparkline
-                points={kpi.spark}
-                tone="brand"
-                width={220}
-                height={36}
-                className="h-9 w-full"
-                ariaLabel={lang === "fr" ? "Tendance des revenus du mois" : "اتجاه إيرادات الشهر"}
-              />
-            </span>
-          ) : null}
-        </>
-      ) : kpi.id === "occupancy" ? (
-        <>
-          <span
-            className="block h-1 overflow-hidden rounded-full"
-            style={{ background: "var(--ck-line-soft, var(--ck-line))" }}
-            role="progressbar"
-            aria-valuenow={Math.round(kpi.value)}
-            aria-valuemin={0}
-            aria-valuemax={100}
-            aria-label={lang === "fr" ? `Occupation ${Math.round(kpi.value)} %` : `الإشغال ${Math.round(kpi.value)}٪`}
-          >
-            <span className="block h-full rounded-full bg-ck-ink" style={{ width: `${Math.min(100, Math.max(0, kpi.value))}%` }} />
-          </span>
-          {typeof kpi.occupiedCount === "number" && typeof kpi.totalVehicles === "number" ? (
-            <span className="block text-[13px] leading-5 text-ck-subtle">
-              {lang === "fr" ? (
-                <>
-                  <span dir="ltr" className="ck-num">{formatCount(kpi.occupiedCount)}</span> sur{" "}
-                  <span dir="ltr" className="ck-num">{formatCount(kpi.totalVehicles)}</span> véhicules
-                </>
-              ) : (
-                <>
-                  <span dir="ltr" className="ck-num">{formatCount(kpi.occupiedCount)}</span> من أصل{" "}
-                  <span dir="ltr" className="ck-num">{formatCount(kpi.totalVehicles)}</span> مركبة
-                </>
-              )}
-            </span>
-          ) : null}
-        </>
-      ) : kpi.id === "available" ? (
-        <>
-          {typeof kpi.totalActive === "number" ? (
-            <>
-              <span
-                className="flex flex-wrap items-center gap-1"
-                role="img"
-                aria-label={
-                  lang === "fr"
-                    ? `${formatCount(kpi.value)} sur ${formatCount(kpi.totalActive)} véhicules disponibles`
-                    : `${formatCount(kpi.value)} من أصل ${formatCount(kpi.totalActive)} مركبة متوفرة`
-                }
-              >
-                {Array.from({ length: kpi.totalActive }).map((_, dot) => (
-                  <span
-                    key={dot}
-                    aria-hidden="true"
-                    className={cn("size-2 rounded-full", dot < kpi.value ? "bg-ck-success" : "bg-ck-line")}
-                  />
-                ))}
-              </span>
-              <span className="block text-[13px] leading-5 text-ck-subtle">
-                {lang === "fr" ? (
-                  <>
-                    sur <span dir="ltr" className="ck-num">{formatCount(kpi.totalActive)}</span> véhicules actifs
-                  </>
-                ) : (
-                  <>
-                    من أصل <span dir="ltr" className="ck-num">{formatCount(kpi.totalActive)}</span> مركبة نشطة
-                  </>
-                )}
-              </span>
-            </>
-          ) : null}
-        </>
-      ) : kpi.id === "unpaid" ? (
-        <>
-          {typeof kpi.unpaidCount === "number" ? (
-            <span className="flex items-center gap-1.5 text-[13px] font-medium leading-5 text-ck-danger">
-              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-ck-danger" />
-              {lang === "fr" ? (
-                <>
-                  <span dir="ltr" className="ck-num">{formatCount(kpi.unpaidCount)}</span>{" "}
-                  {kpi.unpaidCount > 1 ? "factures en retard" : "facture en retard"}
-                </>
-              ) : (
-                <>
-                  <span dir="ltr" className="ck-num">{formatCount(kpi.unpaidCount)}</span> فواتير متأخرة
-                </>
-              )}
-            </span>
-          ) : null}
-          {typeof kpi.oldestUnpaidDays === "number" ? (
-            <span className="block text-[13px] leading-5 text-ck-subtle">
-              {lang === "fr" ? (
-                <>
-                  Plus ancienne : <span dir="ltr" className="ck-num">{formatCount(kpi.oldestUnpaidDays)}</span> j
-                </>
-              ) : (
-                <>
-                  أقدم غير مؤدى: <span dir="ltr" className="ck-num">{formatCount(kpi.oldestUnpaidDays)}</span> يومًا
-                </>
-              )}
-            </span>
-          ) : null}
-        </>
-      ) : (
-        /* active */
-        typeof kpi.overdueCount === "number" && kpi.overdueCount > 0 ? (
-          <span className="block text-[13px] leading-5 text-ck-subtle">
-            {lang === "fr" ? (
-              <>
-                dont{" "}
-                <span className="font-medium text-ck-danger">
-                  <span dir="ltr" className="ck-num">{formatCount(kpi.overdueCount)}</span> en retard
-                </span>
-              </>
-            ) : (
-              <>
-                منها{" "}
-                <span className="font-medium text-ck-danger">
-                  <span dir="ltr" className="ck-num">{formatCount(kpi.overdueCount)}</span> متأخرة
-                </span>
-              </>
-            )}
-          </span>
-        ) : null
-      )}
+        </span>
+      ) : null}
+
+      {/* Pied : contexte chiffré du serveur (`foot`), blanc-50 % —
+          désormais visible sur les 5 cartes (avant : seul le pied
+          d'occupation existait, en infobulle « i » + sr-only). */}
+      {foot ? (
+        <span className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[11.5px] leading-4 text-ds-kpi-band-sub md:text-[11px] 2xl:text-xs max-md:whitespace-normal">
+          {foot}
+        </span>
+      ) : null}
+
+      {/* Sparkline (maquette) : dessinée quand la donnée existe
+          (`spark`, > 1 point) — jamais inventée. Démo : 4 sur 5
+          (revenus `spark: null`) ; API live : 1 sur 5 (revenus
+          seuls) — cf. rapport phase 3, § écarts. Sans point final,
+          trait 2 px blanc-40 % + fondu (ton `band`). */}
+      {kpi.spark && kpi.spark.length > 1 ? (
+        <span className="mt-auto block pt-1">
+          <Sparkline
+            points={kpi.spark}
+            tone="band"
+            width={220}
+            height={28}
+            showEndDot={false}
+            className="h-7 w-full"
+            ariaLabel={
+              isHero ? (lang === "fr" ? "Tendance des revenus du mois" : "اتجاه إيرادات الشهر") : undefined
+            }
+          />
+        </span>
+      ) : null}
     </button>
   );
 }
 
 /* ------------------------------------------------------------------
-   BANDE KPI — possède la bande, les filets, les paliers mobiles, le
-   squelette et le filet de reprise silencieuse (`aria-busy` est porté
-   par l'appelant, voir `cockpit-dashboard.tsx`). Remplace la grille
-   de `cockpit-dashboard.tsx` et la logique `KPI_DIVIDER`.
+   BANDE KPI « Plein Jour » — une seule bande encre pleine
+   (`--ds-kpi-band-bg`, #101828 clair / #171C25 sombre), chiffres
+   blancs, filets 1 px blanc-10 % dès `md:`, empilée sous `md:`
+   (héros + 2×2, encre préservée). Le squelette et le filet de
+   reprise silencieuse vivent ici (`aria-busy` est porté par
+   l'appelant, voir `cockpit-dashboard.tsx`). L'anneau focus
+   inset −2 px vient de la règle `.ck-kpi-band` (tokens.css).
    ------------------------------------------------------------------ */
 export function KpiBand({
   kpis,
@@ -542,8 +307,9 @@ export function KpiBand({
           id,
           label: { fr: "", ar: "" },
           value: 0,
-          /* Même `format` que la vraie carte : la hauteur de la
-             ligne valeur en dépend (29 px avec unité sur mobile). */
+          /* `format` requis par le type ; la hauteur de la ligne
+             valeur ne dépend plus que du héros (44/32 px bureau,
+             32/24 px mobile). */
           format: id === "revenue" || id === "unpaid" ? "mad" : id === "occupancy" ? "pct" : "count",
         }),
       )
@@ -551,20 +317,29 @@ export function KpiBand({
         (kpi): kpi is KpiData => Boolean(kpi),
       );
   return (
-    <div className="ck-kpi-band relative overflow-hidden rounded-[14px] border border-ck-line bg-ck-surface shadow-[0_1px_2px_rgba(16,24,40,.04),0_8px_24px_-12px_rgba(16,24,40,.08)] max-md:border-0 max-md:bg-transparent max-md:shadow-none">
+    <div className="ck-kpi-band relative overflow-hidden rounded-2xl border border-[var(--ds-kpi-band-line)] bg-ds-kpi-band-bg">
       {/* Reprise silencieuse (PR #628, préservée) : filet pulsé 2 px
           en tête de bande, posé en absolu → aucun décalage de mise
-          en page, la donnée reste affichée. */}
-      {refreshing ? <div className="ck-skel absolute inset-x-0 top-0 z-10 h-0.5" aria-hidden="true" /> : null}
-      <div className="grid grid-cols-2 gap-2 md:grid-cols-[1.5fr_1px_1fr_1px_1fr_1px_1fr_1px_1fr] md:gap-0">
+          en page, la donnée reste affichée. « Plein Jour » : le
+          filet est marque (`--ds-brand`, grenat clair / vin sombre)
+          — la pulsation reste le motif `.ck-skel` (coupé par
+          `prefers-reduced-motion`, tokens.css § 8), seul son fond
+          creusé est remplacé. */}
+      {refreshing ? (
+        <div
+          className="ck-skel absolute inset-x-0 top-0 z-10 h-0.5"
+          style={{ background: "var(--ds-brand)" }}
+          aria-hidden="true"
+        />
+      ) : null}
+      <div className="grid grid-cols-2 gap-[2px] md:grid-cols-[1.5fr_1px_1fr_1px_1fr_1px_1fr_1px_1fr] md:gap-0">
         {ordered.flatMap((kpi, index) => [
           <KpiCard key={kpi.id} kpi={kpi} lang={lang} loading={loading} index={index} onNavigate={onNavigate} />,
           index < ordered.length - 1 ? (
             <div
               key={`sep-${kpi.id}`}
               aria-hidden="true"
-              className="my-[18px] hidden w-px md:block"
-              style={{ background: "var(--ck-line-soft, var(--ck-line))" }}
+              className="my-[18px] hidden w-px bg-[var(--ds-kpi-band-line)] md:block"
             />
           ) : null,
         ])}
@@ -587,6 +362,11 @@ export function KpiBand({
    des cellules directes de la grille. Le bouton est TOUJOURS
    visible (jamais au survol seul : un comptoir travaille au
    clavier et au doigt). Propriétés logiques partout (RTL arabe).
+   Restyle « Plein Jour » (phase 5) : tokens `--ds-*` uniquement,
+   pastille pleine 22 px (maquette), tuile 36 px coins 10 px,
+   filet de sévérité `--ds-danger` / `--ds-warning`, survol
+   `--ds-hover` ; tuiles iOS pleines + glyphes blancs conservés
+   (exception décorative ordonnée, mission « À traiter » D5).
    ================================================================== */
 const ACTION_ICON: Record<ActionKind, AppIconName> = {
   late_return: "fleet",
@@ -601,6 +381,18 @@ const SEVERITY_TONE: Record<ActionItemData["severity"], Tone> = {
   critical: "danger",
   high: "warning",
   medium: "neutral",
+};
+/* Pastille d'ancienneté (maquette) : lavis + texte 600 du ton,
+   pastille pleine 22 px — même table que `toneSoft`
+   (ck-primitives), renommée en `--ds-*` (les alias `--ck-*`
+   sont dépréciés dans le code neuf). */
+const ACTION_PILL_TONE: Record<Tone, string> = {
+  neutral: "bg-ds-sunken text-ds-text",
+  info: "bg-ds-info-soft text-ds-info",
+  success: "bg-ds-success-soft text-ds-success",
+  warning: "bg-ds-warning-soft text-ds-warning",
+  danger: "bg-ds-danger-soft text-ds-danger",
+  brand: "bg-ds-brand-soft text-ds-brand-ink",
 };
 /* ------------------------------------------------------------------
    Glyphe Phosphor par kind (bloc « À traiter » uniquement, ≥ md ;
@@ -721,8 +513,8 @@ function AgePill({ item, lang, tone }: { item: ActionItemData; lang: Locale; ton
   return (
     <span
       className={
-        "inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-ck-sm px-1.5 py-0.5 text-ck-meta font-semibold tabular-nums " +
-        toneSoft(formatted.tone)
+        "inline-flex h-[22px] shrink-0 items-center whitespace-nowrap rounded-full px-2 text-ds-xs font-semibold tabular-nums " +
+        ACTION_PILL_TONE[formatted.tone]
       }
     >
       {neutral ? <span dir="ltr">{formatted.label}</span> : formatted.label}
@@ -769,16 +561,16 @@ export function ActionItem({
   return (
     <li
       className={cn(
-        "group relative flex items-center gap-3 py-2 ps-4 pe-3 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover",
-        "md:grid md:min-h-16 md:grid-cols-[36px_minmax(0,1fr)_auto_auto_158px]",
-        !last && "border-b border-ck-line/70",
+        "group relative flex items-center gap-3 py-2 ps-4 pe-3 transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-hover",
+        "md:grid md:min-h-16 md:grid-cols-[36px_minmax(0,1fr)_auto_auto_158px] md:gap-2",
+        !last && "border-b border-ds-line/70",
       )}
     >
       <span
         aria-hidden="true"
         className={cn(
           "absolute inset-y-2 start-0 w-[3px] rounded-full",
-          tone === "danger" ? "bg-ck-danger" : tone === "warning" ? "bg-ck-warning" : "bg-transparent",
+          tone === "danger" ? "bg-ds-danger" : tone === "warning" ? "bg-ds-warning" : "bg-transparent",
         )}
       />
 
@@ -786,22 +578,22 @@ export function ActionItem({
           dès `md`, où la tuile Phosphor ci-dessous prend le relais. */}
       <span
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-ck-sm md:hidden",
-          tone === "danger" && "bg-ck-danger-soft text-ck-danger",
-          tone === "warning" && "bg-ck-warning-soft text-ck-warning",
-          tone === "neutral" && "bg-ck-sunken text-ck-subtle",
+          "flex size-7 shrink-0 items-center justify-center rounded-ds-control md:hidden",
+          tone === "danger" && "bg-ds-danger-soft text-ds-danger",
+          tone === "warning" && "bg-ds-warning-soft text-ds-warning",
+          tone === "neutral" && "bg-ds-sunken text-ds-subtle",
         )}
         aria-hidden="true"
       >
         <AppIcon name={ACTION_ICON[item.kind]} size="sm" />
       </span>
 
-      {/* Tuile bureau : 36 × 36, coins 9 px, fond UNI (ni dégradé
+      {/* Tuile bureau : 36 × 36, coins 10 px, fond UNI (ni dégradé
           ni ombre), glyphe blanc 20 px, couleur par famille. */}
       <span
         aria-hidden="true"
         className={cn(
-          "hidden size-9 shrink-0 items-center justify-center rounded-[9px] text-white md:flex",
+          "hidden size-9 shrink-0 items-center justify-center rounded-ds-control text-white md:flex",
           tileRed ? "bg-ios-red" : "bg-ios-orange",
         )}
       >
@@ -812,23 +604,23 @@ export function ActionItem({
         <button
           type="button"
           onClick={() => onOpen?.(item)}
-          className="block w-full rounded-ck-sm text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 disabled:cursor-not-allowed disabled:opacity-45"
+          className="block w-full rounded-[7px] text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand disabled:cursor-not-allowed disabled:opacity-45"
           disabled={!onOpen}
         >
           {/* Titre mobile d'origine (14 px, chaîne complète rognée)
               — masqué dès `md`. */}
-          <span className="block truncate text-ck-body font-semibold text-ck-ink md:hidden" title={fullTitle}>
+          <span className="block truncate text-ds-base font-semibold text-ds-ink md:hidden" title={fullTitle}>
             {fullTitle}
           </span>
           {/* Titre bureau : identifiant principal 15 px / 600 encre
               + plaque monospace ; segments médians rognés, texte
               complet en infobulle (`title`). */}
           <span className="hidden min-w-0 md:flex md:items-center md:gap-2" title={fullTitle}>
-            <span className="min-w-0 truncate text-[15px] font-semibold leading-6 text-ck-ink">{primary}</span>
+            <span className="min-w-0 truncate text-[15px] font-semibold leading-6 text-ds-ink">{primary}</span>
             {plate ? (
               <span
                 dir="ltr"
-                className="shrink-0 rounded-[6px] bg-ck-plate-bg px-1.5 py-0.5 font-mono text-[12px] leading-4 text-ck-plate-text"
+                className="shrink-0 rounded-[6px] border border-ds-line bg-ds-plate-bg px-1.5 py-0.5 font-mono text-[12px] leading-4 text-ds-plate-text"
               >
                 {plate}
               </span>
@@ -836,8 +628,8 @@ export function ActionItem({
           </span>
           <span
             className={
-              "mt-0 block truncate text-ck-sm " +
-              (isDocSoon ? "text-ck-warning" : "text-ck-muted")
+              "mt-0 block truncate text-ds-sm " +
+              (isDocSoon ? "text-ds-warning" : "text-ds-muted")
             }
             title={localized(item.detail, lang)}
           >
@@ -857,7 +649,7 @@ export function ActionItem({
               <span className="leading-4" dir="ltr">
                 <Amount value={formatMAD(item.amount)} size="sm" className="font-bold" />
               </span>
-              <span className="hidden text-[11px] leading-4 text-ck-muted md:block">
+              <span className="hidden text-[11px] leading-4 text-ds-muted md:block">
                 {lang === "fr" ? "Montant dû" : "المبلغ المستحق"}
               </span>
             </div>
@@ -865,7 +657,7 @@ export function ActionItem({
             /* Sans montant (maintenance, document) : « — » dès `md`
                uniquement — rien ne change sous `md`. */
             <div className="hidden text-end tabular-nums md:flex md:flex-col md:items-end">
-              <span className="text-[13px] leading-5 text-ck-muted">—</span>
+              <span className="text-[13px] leading-5 text-ds-muted">—</span>
             </div>
           )}
         </div>
@@ -883,10 +675,10 @@ export function ActionItem({
           type="button"
           onClick={() => onAction(item)}
           className={cn(
-            "hidden w-[158px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border text-[14px] font-medium leading-5 transition-[background-color,border-color,color,transform] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ck-focus-brand focus-visible:ring-offset-2 focus-visible:ring-offset-ck-surface active:scale-[0.98] md:inline-flex md:h-[38px]",
+            "hidden w-[158px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border text-[14px] font-medium leading-5 transition-[background-color,border-color,color,transform] duration-[var(--ds-dur-1)] ease-ds focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand active:scale-[0.98] md:inline-flex md:h-[38px]",
             isBrandAction
-              ? "border-ck-brand bg-ck-brand text-white hover:bg-ck-brand-hover active:bg-ck-brand-press"
-              : "border-ck-info-line bg-ck-info-soft text-ck-info hover:bg-[var(--ck-info-100)]",
+              ? "border-ds-brand bg-ds-brand text-ds-on-brand hover:bg-ds-brand-hover active:bg-ds-brand-press"
+              : "border-ds-info-line bg-ds-info-soft text-ds-info hover:bg-ds-info-100",
           )}
         >
           {tr(item.actionLabel, lang)}
@@ -916,33 +708,41 @@ export function FleetSplit({
   blocked?: number;
 }) {
   /* Mapping unique statut → couleur (Règle 2.1) : loué = bleu,
-     réservé = violet (aplat plein), disponible = vert,
-     maintenance = ambre, hors service = ardoise. Aplats -500 :
-     aucun texte ne repose dessus, donc pas de contrainte AA ici. */
+     réservé = violet (aplat plein), disponible = vert FORÊT,
+     maintenance = ambre, hors service = ardoise. « Plein Jour »
+     (phase 6, maquette) : pas 700 sémantiques `--ds-*` — aucun
+     texte ne repose sur ces aplats, donc pas de contrainte AA ici. */
   const barStyle = (id: FleetSlice["id"]): React.CSSProperties => {
-    if (id === "rented") return { background: "var(--ck-info-500)" };
-    if (id === "reserved") return { background: "var(--ck-reserved-500)" };
-    if (id === "available") return { background: "var(--ck-success-500)" };
-    if (id === "maintenance") return { background: "var(--ck-warning-500)" };
-    return { background: "var(--ck-slate-500)" };
+    if (id === "rented") return { background: "var(--ds-info)" };
+    if (id === "reserved") return { background: "var(--ds-reserved)" };
+    if (id === "available") return { background: "var(--ds-forest)" };
+    if (id === "maintenance") return { background: "var(--ds-warning)" };
+    return { background: "var(--ds-slate)" };
   };
 
   const available = slices.find((slice) => slice.id === "available")?.count ?? 0;
 
   return (
-    <div className="ck-card flex h-full flex-col p-4">
-      <PageHeader level="h2"
-        title={lang === "fr" ? "Répartition de la flotte" : "توزيع الأسطول"}
-        hint={
-          <span className="text-ck-sm font-medium text-ck-muted">
-            {lang === "fr"
-              ? `${plural(total, "véhicule actif", "véhicules actifs")} · ${plural(available, "libre")} aujourd’hui`
-              : `${formatCount(total)} مركبة نشطة · ${formatCount(available)} متوفرة اليوم`}
-          </span>
-        }
-        action={onOpen ? <LinkAction onClick={onOpen}>{lang === "fr" ? "Flotte" : "الأسطول"}</LinkAction> : undefined}
-      />
-      <div className="mt-3">
+    <div className="flex h-full flex-col overflow-hidden rounded-ds-card border border-ds-line bg-ds-surface p-4 transition-shadow duration-[var(--ds-dur-1)] ease-ds hover:shadow-ds-hover">
+      {/* En-tête « Plein Jour » (maquette, mini-h) : titre 15 px/600 +
+          indice 12 px sur une ligne de base commune, retour à la ligne
+          libre, lien « Flotte » repoussé à droite. */}
+      <div className="flex flex-wrap items-baseline gap-x-2">
+        <h2 className="text-[15px] font-semibold text-ds-ink">
+          {lang === "fr" ? "Répartition de la flotte" : "توزيع الأسطول"}
+        </h2>
+        <span className="min-w-0 text-ds-xs text-ds-muted">
+          {lang === "fr"
+            ? `${plural(total, "véhicule actif", "véhicules actifs")} · ${plural(available, "libre")} aujourd’hui`
+            : `${formatCount(total)} مركبة نشطة · ${formatCount(available)} متوفرة اليوم`}
+        </span>
+        {onOpen ? (
+          <LinkAction onClick={onOpen} className="ms-auto min-h-0 text-[13px]">
+            {lang === "fr" ? "Flotte" : "الأسطول"}
+          </LinkAction>
+        ) : undefined}
+      </div>
+      <div className="mt-4">
         <StackedBar
           height={10}
           segments={slices.map((slice) => ({
@@ -952,38 +752,31 @@ export function FleetSplit({
             style: barStyle(slice.id),
           }))}
         />
-        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-0.5">
+        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
           {slices.map((slice) => (
-            <li key={slice.id}>
-              <MetricRow
-                tone={slice.tone}
-                dot={false}
-                label={
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className="size-2.5 shrink-0 rounded-ck-xs"
-                      style={barStyle(slice.id)}
-                      aria-hidden="true"
-                    />
-                    {tr(slice.label, lang)}
-                  </span>
-                }
-                value={
-                  <span dir="ltr" className="inline-flex items-baseline">
-                    <span className="ck-num text-ck-ink">{formatCount(slice.count)}</span>
-                    <span className="ck-num ms-1 text-ck-meta font-normal text-ck-muted">
-                      {Math.round((slice.count / Math.max(total, 1)) * 100)} %
-                    </span>
-                  </span>
-                }
+            <li key={slice.id} className="flex min-w-0 items-center gap-2 text-ds-sm text-ds-ink">
+              <span
+                className="size-2.5 shrink-0 rounded-[3px]"
+                style={barStyle(slice.id)}
+                aria-hidden="true"
               />
+              <span className="min-w-0 truncate">{tr(slice.label, lang)}</span>
+              <span dir="ltr" className="ms-auto flex shrink-0 items-baseline gap-1 tabular-nums">
+                <span className="font-semibold text-ds-ink">{formatCount(slice.count)}</span>
+                <span className="text-ds-xs font-normal text-ds-muted">
+                  {Math.round((slice.count / Math.max(total, 1)) * 100)} %
+                </span>
+              </span>
             </li>
           ))}
         </ul>
       </div>
-      <div className="mt-3 flex items-start gap-1.5 border-t border-ck-line pt-2.5 text-ck-sm leading-[17px] text-ck-muted">
-        <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
-        <p>
+      <div className="mt-4 flex items-start gap-2 border-t border-ds-line pt-3 text-ds-sm text-ds-muted">
+        <AppIcon name="info" size="sm" className="mt-px shrink-0" />
+        {/* Couleur + interligne posés SUR le <p> : la règle de base
+            `p { color: var(--text-body); line-height: 1.55 }`
+            (globals.css, @layer base) écrase l'héritage du parent. */}
+        <p className="leading-[17px] text-ds-muted">
           {lang === "fr"
             ? `${blocked} immobilisations atelier (carrosserie, révision) comptent dans l’occupation.`
             : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}
@@ -1023,20 +816,28 @@ export function AgingBar({ ages, lang }: { ages: number[]; lang: Locale }) {
           style: { background: AGING_TIER_BAR[tier] },
         }))}
       />
-      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5">
-        {tiers.map((tier, index) => (
-          <li key={tier} className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
-            <span
-              className="size-2.5 shrink-0 rounded-ck-xs"
-              style={{ background: AGING_TIER_BAR[tier] }}
-              aria-hidden="true"
-            />
-            <span className={AGING_TIER_TEXT[tier]}>{tierLabel[tier][lang]}</span>
-            <span className="ck-num font-medium text-ck-ink" dir="ltr">
-              {formatCount(counts[index])}
-            </span>
-          </li>
-        ))}
+      <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-0.5 text-ds-xs text-ds-muted">
+        {tiers.map((tier, index) => {
+          /* Maquette : légende sans pastille (la barre au-dessus
+             porte déjà les couleurs), plage en encre 600, unité
+             en atténué, compteur en encre 600 tabulaire. La découpe
+             plage/unité se fait au dernier espace — les 6 chaînes
+             existantes s'y prêtent toutes (« 0–30 jours »,
+             « 0–30 يومًا », « > 60 jours », « أكثر من 60 يومًا »). */
+          const label = tierLabel[tier][lang];
+          const splitAt = label.lastIndexOf(" ");
+          const range = splitAt > 0 ? label.slice(0, splitAt) : label;
+          const unit = splitAt > 0 ? label.slice(splitAt + 1) : "";
+          return (
+            <li key={tier}>
+              <span className="font-semibold text-ds-ink">{range}</span>
+              {unit ? <span>{` ${unit} : `}</span> : null}
+              <span className="tabular-nums font-semibold text-ds-ink" dir="ltr">
+                {formatCount(counts[index])}
+              </span>
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -1050,14 +851,17 @@ export function AgingBar({ ages, lang }: { ages: number[]; lang: Locale }) {
    Ligne du jour marquée (fond creusé), week-end teinté.
    ================================================================== */
 /* Trois états, TROIS COULEURS SÉMANTIQUES (Règle 2.1) : loué = bleu,
-   réservé = violet (aplat plein), atelier = ambre. Texte blanc sur
-   aplats -solid (≥ 4,5:1) ; l'atelier garde un fond doux + texte
-   ambre, sans hachures. Le rouge n'apparaît que si un retour est
-   dépassé (bordure pointillée danger). */
-const STATE_CLASS: Record<PlanningRow["state"], string> = {
-  rented: "border-transparent bg-info-solid text-on-info",
-  reserved: "border-transparent bg-reserved-solid text-on-reserved",
-  maintenance: "border-ck-warning-line bg-ck-warning-soft text-ck-warning",
+   réservé = violet (aplat plein), atelier = ambre. Phase 7 « Plein
+   Jour » : barres plates de 8 px, aplats pleins sans texte dedans —
+   le nom de l'état vit dans la légende d'en-tête (et en `title` /
+   sr-only par barre). L'atelier passe en aplat ambre plein
+   (`--ds-warning`, comme le segment Maintenance de FleetSplit) :
+   le fond doux serait illisible à 8 px. Le rouge n'apparaît que si
+   un retour est dépassé (bordure pointillée danger). */
+const BAR_CLASS: Record<PlanningRow["state"], string> = {
+  rented: "bg-ds-info",
+  reserved: "bg-ds-reserved",
+  maintenance: "bg-ds-warning",
 };
 
 const STATE_LABEL: Record<PlanningRow["state"], Record<Locale, string>> = {
@@ -1083,13 +887,16 @@ export function PlanningGantt({
   const dayCount = days.length;
 
   return (
-    <section className="ck-card flex flex-col" aria-labelledby="ck-planning-title">
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-ck-line px-4 py-3">
+    <section
+      className="flex flex-col rounded-ds-card border border-ds-line bg-ds-surface transition-shadow duration-[var(--ds-dur-1)] ease-ds hover:shadow-ds-hover"
+      aria-labelledby="ck-planning-title"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-4">
         <div className="min-w-0">
-          <h2 id="ck-planning-title" className="ck-h2">
+          <h2 id="ck-planning-title" className="text-[15px] font-semibold text-ds-ink">
             {lang === "fr" ? "Planning de la flotte · 7 jours" : "تخطيط الأسطول · 7 أيام"}
           </h2>
-          <p className="mt-0.5 text-ck-sm font-medium text-ck-muted">
+          <p className="mt-0.5 text-ds-xs text-ds-muted">
             {lang === "fr"
               ? "Locations, réservations et atelier · le ruban va toujours de gauche à droite"
               : "الكراءات والحجوزات والورشة · الشريط دائمًا من اليسار إلى اليمين"}
@@ -1100,27 +907,27 @@ export function PlanningGantt({
             d'ouverture. La ligne de légende sous le ruban est supprimée. */}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           {(["rented", "reserved", "maintenance"] as const).map((state) => (
-            <span key={state} className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
+            <span key={state} className="inline-flex items-center gap-1.5 text-ds-xs text-ds-muted">
               <span
-                className={cn("size-2.5 shrink-0 rounded-ck-xs border", STATE_CLASS[state])}
+                className={cn("size-2.5 shrink-0 rounded-[3px]", BAR_CLASS[state])}
                 aria-hidden="true"
               />
               {STATE_LABEL[state][lang]}
             </span>
           ))}
-          <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
+          <span className="inline-flex items-center gap-1.5 text-ds-xs text-ds-muted">
             <span
-              className="size-2.5 shrink-0 rounded-ck-xs border border-dashed border-ck-danger bg-ck-danger-soft"
+              className="size-2.5 shrink-0 rounded-[3px] border border-dashed border-ds-danger bg-ds-danger-soft"
               aria-hidden="true"
             />
             {lang === "fr" ? "Retour dépassé" : "إرجاع متجاوز"}
           </span>
-          <span className="inline-flex items-center gap-1.5 text-ck-sm text-ck-muted">
-            <span className="size-2.5 shrink-0 rounded-ck-xs bg-ck-sunken" aria-hidden="true" />
+          <span className="inline-flex items-center gap-1.5 text-ds-xs text-ds-muted">
+            <span className="size-2.5 shrink-0 rounded-[3px] bg-ds-sunken" aria-hidden="true" />
             {lang === "fr" ? "Week-end" : "نهاية الأسبوع"}
           </span>
           {full && rows.length > visible.length ? (
-            <span className="text-ck-sm text-ck-muted">
+            <span className="text-ds-xs text-ds-muted">
               · {rows.length - visible.length} {lang === "fr" ? "autres véhicules" : "مركبات أخرى"}
             </span>
           ) : null}
@@ -1131,35 +938,36 @@ export function PlanningGantt({
       </div>
 
       <div className="ck-timeline overflow-x-auto ck-scroll" dir="ltr">
-        <div className="min-w-180 px-4 pb-1 pt-2">
+        <div className="min-w-180 px-4 pb-4 pt-2">
           {/* En-tête des jours — mêmes colonnes que les barres */}
-          <div className="grid grid-cols-[208px_minmax(0,1fr)] gap-0">
+          <div className="grid grid-cols-[220px_minmax(0,1fr)] gap-0 2xl:grid-cols-[240px_minmax(0,1fr)]">
             <div />
             <div className="grid" style={{ gridTemplateColumns: `repeat(${dayCount}, minmax(0, 1fr))` }}>
               {days.map((day) => (
                 <div
                   key={day.key}
                   className={cn(
-                    "flex flex-col items-center gap-0.5 border-b pb-2",
-                    day.today ? "border-ck-ink" : "border-ck-line",
+                    "flex flex-col items-center gap-0.5 border-b border-s pb-2",
+                    day.today ? "border-b-ds-ink border-s-ds-line" : "border-ds-line",
+                    day.off && "bg-ds-sunken",
                   )}
                 >
                   <span
                     className={cn(
-                      "text-ck-meta",
-                      day.today ? "font-semibold text-ck-ink" : "text-ck-muted",
+                      "text-ds-xs",
+                      day.today ? "font-semibold text-ds-ink" : "text-ds-muted",
                     )}
                   >
                     {day.short[lang].split(" ")[0]}
                   </span>
                   <span
                     className={cn(
-                      "ck-num flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-ck-sm",
+                      "flex h-[22px] min-w-[22px] items-center justify-center rounded-full px-1 text-ds-sm font-semibold tabular-nums",
                       day.today
-                        ? "bg-ck-ink font-semibold text-ck-inverse"
+                        ? "bg-ds-ink text-ds-surface"
                         : day.off
-                          ? "text-ck-muted"
-                          : "text-ck-text",
+                          ? "text-ds-muted"
+                          : "text-ds-ink",
                     )}
                   >
                     {day.short[lang].split(" ").slice(-1)[0]}
@@ -1174,10 +982,10 @@ export function PlanningGantt({
             {visible.map((row) => (
               <li
                 key={row.id}
-                className="group grid grid-cols-[168px_minmax(0,1fr)] items-center rounded-ck-xs transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover"
+                className="group grid grid-cols-[220px_minmax(0,1fr)] items-center rounded-[4px] transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-hover 2xl:grid-cols-[240px_minmax(0,1fr)]"
               >
                 <div className="flex min-w-0 items-center gap-2 pe-3" title={`${row.vehicle} · ${row.client}`}>
-                  <span className="truncate text-ck-meta font-medium text-ck-ink">{row.vehicle}</span>
+                  <span className="truncate text-ds-base font-medium text-ds-ink">{row.vehicle}</span>
                   <PlateBadge plate={row.plate} compact className="shrink-0" />
                 </div>
                 <div
@@ -1190,8 +998,8 @@ export function PlanningGantt({
                       key={`bg-${day.key}`}
                       aria-hidden="true"
                       className={cn(
-                        "absolute inset-y-0 border-e border-ck-line/50",
-                        day.off && "bg-ck-sunken/60",
+                        "absolute inset-y-0 border-e border-ds-line/50",
+                        day.off && "bg-ds-sunken/60",
                       )}
                       style={{
                         left: `${(days.indexOf(day) / dayCount) * 100}%`,
@@ -1199,12 +1007,14 @@ export function PlanningGantt({
                       }}
                     />
                   ))}
-                  {/* Barre */}
+                  {/* Barre plate de 8 px — le libellé d'état n'y tient
+                      pas : il vit dans la légende d'en-tête, gardé ici
+                      en sr-only + `title` pour ne rien perdre. */}
                   <span
                     className={cn(
-                      "absolute inset-y-1.5 flex items-center gap-1 overflow-hidden rounded-ck-xs border px-1.5",
-                      STATE_CLASS[row.state],
-                      row.late && "border-dashed border-ck-danger",
+                      "absolute top-3 h-2 rounded-[2px]",
+                      BAR_CLASS[row.state],
+                      row.late && "border border-dashed border-ds-danger",
                     )}
                     style={{
                       left: `calc(${(row.start / dayCount) * 100}% + 1px)`,
@@ -1212,7 +1022,7 @@ export function PlanningGantt({
                     }}
                     title={`${row.vehicle} · ${STATE_LABEL[row.state][lang]} · ${row.start + 1}–${row.end + 1}`}
                   >
-                    <span className="truncate text-ck-meta font-medium leading-none">
+                    <span className="sr-only">
                       {row.late
                         ? lang === "fr"
                           ? "retour dépassé"
