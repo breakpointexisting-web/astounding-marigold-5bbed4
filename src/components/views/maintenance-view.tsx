@@ -752,8 +752,12 @@ function groupRecords(
 
   const groups: { label: string; records: MaintenanceRecord[]; alert?: boolean }[] = [];
   if (overdue.length > 0) groups.push({ label: "EN RETARD", records: overdue, alert: true });
+  const inProgress = records.filter(r => r.status === "in_progress" && !overdue.includes(r));
+  if (inProgress.length > 0) groups.push({ label: "EN COURS", records: inProgress });
   if (thisWeek.length > 0) groups.push({ label: "PLANIFIÉE CETTE SEMAINE", records: thisWeek });
   if (later.length > 0) groups.push({ label: "ULTÉRIEUREMENT", records: later });
+  const unscheduled = records.filter(r => r.status === "scheduled" && daysUntil(r.scheduledDate) === null);
+  if (unscheduled.length > 0) groups.push({ label: "SANS ÉCHÉANCE", records: unscheduled });
   return groups;
 }
 
@@ -932,7 +936,7 @@ export function MaintenanceView() {
     [mobileFiltered, mobileTab]
   );
 
-  // Dérivations spec « à faire » : compteur d'onglet + section EN RETARD.
+  // Totaux de navigation avant le filtrage de la liste.
   const aFaireCount = useMemo(
     () => records.filter((r) => r.status === "scheduled" || r.status === "in_progress").length,
     [records]
@@ -1281,6 +1285,8 @@ export function MaintenanceView() {
           ).map((t) => (
             <button
               key={t.key}
+              type="button"
+              aria-pressed={mobileTab === t.key}
               onClick={() => setMobileTab(t.key)}
               className={cn(
                 "relative flex h-11 flex-col items-center justify-center rounded-xl border text-xs transition-colors",
@@ -1292,7 +1298,10 @@ export function MaintenanceView() {
               <span className="flex items-center gap-1.5">
                 <span className="truncate">{t.label}</span>
                 <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-ink" : "text-text-subtitle")}>{t.count}</span>
-                {t.dot && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />}
+                {t.dot && <>
+                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
+                  <span className="sr-only">{overdueCount} en retard</span>
+                </>}
               </span>
             </button>
           ))}
@@ -1335,23 +1344,6 @@ export function MaintenanceView() {
             <AppIcon name="filter" size="sm" tone="current" />
           </Button>
         </div>
-
-        {/* Section EN RETARD (n) — la bannière générique est supprimée,
-            l'information reste comme section-scoped avec point rouge.
-            Visible uniquement sur l'onglet « À faire ». */}
-        {mobileTab === "a_faire" && overdueCount > 0 && (
-          <div>
-            <p className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-danger">
-              <span className="h-2 w-2 rounded-full bg-danger" />
-              EN RETARD ({overdueCount})
-            </p>
-            <div className="space-y-3">
-              {overdueMobileRecords.map((r) => (
-                <MobileCard key={r.id} record={r} onClick={() => setSelected(r)} />
-              ))}
-            </div>
-          </div>
-        )}
 
         {!loading && !loadError && <SectionResults label={`${mobileFiltered.length} intervention${mobileFiltered.length === 1 ? "" : "s"}`}
           onReset={search || typeFilter !== "all" || vehicleFilter !== "all" ? resetFilters : undefined} />}
@@ -1455,7 +1447,7 @@ export function MaintenanceView() {
               setVehicleFilter={setVehicleFilter}
               vehicles={vehicleOptions}
               filteredCount={mobileFiltered.length}
-              filteredCost={filteredCost}
+              filteredCost={mobileFiltered.reduce((sum, record) => sum + (record.costHT || 0), 0)}
               onReset={resetFilters}
             />
           </div>

@@ -585,6 +585,8 @@ export function FleetSplit({
   availableContext?: Record<Locale, string>;
 }) {
   const reduceMotion = useReducedMotion();
+  const [highlight, setHighlight] = React.useState<FleetSlice["id"] | null>(null);
+  const highlighted = slices.find(slice => slice.id === highlight);
   const segmentColors: Record<FleetSlice["id"], string> = {
     rented: "var(--ds-info)", reserved: "var(--ds-reserved)", available: "var(--ds-forest)",
     maintenance: "var(--ds-warning)", out: "var(--ds-slate)",
@@ -613,7 +615,7 @@ export function FleetSplit({
             <g transform="rotate(-90 50 50)">
               {segments.map(({ start, length, slice }, index) => (
                 <motion.circle key={slice.id} cx="50" cy="50" r={radius}
-                  stroke={segmentColors[slice.id]} strokeWidth="8" strokeDashoffset={-start}
+                  opacity={highlight && highlight !== slice.id ? 0.22 : 1} stroke={segmentColors[slice.id]} strokeWidth="8" strokeDashoffset={-start}
                   initial={reduceMotion ? false : { strokeDasharray: `0 ${perimeter}` }}
                   animate={{ strokeDasharray: `${segments.length > 1 ? Math.max(0, length - 3) : length} ${perimeter}` }}
                   transition={{ duration: .46, delay: index * .045, ease: "easeOut" }} />
@@ -621,8 +623,8 @@ export function FleetSplit({
             </g>
           </svg>
           <div className="dispatch-dial-value">
-            <strong dir="ltr">{formatCount(total)}</strong>
-            <small>{lang === "fr" ? "véhicules" : "مركبة"}</small>
+            <strong dir="ltr">{formatCount(highlighted?.count ?? total)}</strong>
+            <small>{highlighted ? tr(highlighted.label, lang) : lang === "fr" ? "véhicules" : "مركبة"}</small>
           </div>
         </div>
         <ul className="dispatch-fleet-legend">
@@ -634,7 +636,7 @@ export function FleetSplit({
                 <b>{formatCount(slice.count)}</b><small>{Math.round(slice.count / Math.max(total, 1) * 100)} %</small>
               </span>
             </>;
-            return <li key={slice.id}>
+            return <li key={slice.id} onMouseEnter={() => setHighlight(slice.id)} onMouseLeave={() => setHighlight(null)} onFocus={() => setHighlight(slice.id)} onBlur={() => setHighlight(null)}>
               {onCategory ? <button type="button" onClick={() => onCategory(slice.id)}>{content}</button> : <div>{content}</div>}
             </li>;
           })}

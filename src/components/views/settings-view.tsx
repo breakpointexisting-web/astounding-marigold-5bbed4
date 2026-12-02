@@ -88,7 +88,7 @@ export function SettingsView() {
             { id: "signature", name: "Signature Light", detail: "Vert forêt · Citron vert" },
             { id: "vivid", name: "Vivid Light", detail: "Indigo · Cobalt · Sarcelle" },
           ].map(edition => <button type="button" key={edition.id} data-edition={edition.id} aria-pressed={theme === edition.id}
-            onClick={() => setTheme(edition.id)}><i aria-hidden="true" /><strong>{edition.name}</strong><small>{edition.detail}</small></button>)}</div>
+            onClick={() => setTheme(edition.id)}><i aria-hidden="true" /><strong>{edition.name}</strong><small>{edition.detail}</small>{theme === edition.id && <span className="studio-current-edition">Sélection actuelle</span>}</button>)}</div>
         </TabsContent>
         <TabsContent value="users">
           <UsersTab />

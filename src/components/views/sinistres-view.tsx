@@ -234,6 +234,10 @@ export function SinistresView() {
       <div className="grid grid-cols-2 gap-2 xl:col-span-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
     </div></Card>
 
+    {!loading && !loadError && items.length > 0 && <div className="studio-exposure">
+      <span>{tx("Estimation des dossiers affichés", "تقدير الملفات المعروضة")}</span>
+      <b dir="ltr">{formatMAD(items.reduce((total, claim) => total + Number(claim.montantEstime || 0), 0))}</b>
+    </div>}
     {!loading && !loadError && items.length > 1 && <label className="studio-order">{tx("Ordre des dossiers", "ترتيب الملفات")}
       <select value={order} onChange={e => setOrder(e.target.value)}>
         <option value="default">{tx("Ordre du registre", "ترتيب السجل")}</option>

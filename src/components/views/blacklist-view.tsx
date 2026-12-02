@@ -41,7 +41,7 @@ interface BlacklistedClient {
 }
 
 export function BlacklistView() {
-  const [clients, setClients] = useState<BlacklistedClient[]>([]);
+  const [records, setRecords] = useState<BlacklistedClient[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState("");
@@ -50,6 +50,9 @@ export function BlacklistView() {
   const [selectedClient, setSelectedClient] = useState<BlacklistedClient | null>(null);
   const [addReason, setAddReason] = useState("");
   const [addClientId, setAddClientId] = useState("");
+
+  const query = search.trim().toLocaleLowerCase();
+  const clients = records.filter(c => !query || [`${c.firstName} ${c.lastName}`, c.companyName, c.cin, c.phone].some(value => value?.toLocaleLowerCase().includes(query)));
 
   const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
@@ -63,18 +66,8 @@ export function BlacklistView() {
       ]);
       if (!blRes.ok) throw new Error("Liste noire indisponible");
       {
-        let data: BlacklistedClient[] = await blRes.json();
-        if (search) {
-          const s = search.toLowerCase();
-          data = data.filter(c =>
-            c.firstName.toLowerCase().includes(s) ||
-            c.lastName.toLowerCase().includes(s) ||
-            c.companyName?.toLowerCase().includes(s) ||
-            c.cin?.toLowerCase().includes(s) ||
-            c.phone.includes(s)
-          );
-        }
-        if (request === latestRequest.current) setClients(data);
+        const data: BlacklistedClient[] = await blRes.json();
+        if (request === latestRequest.current) setRecords(data);
       }
       if (allRes.ok) {
         const all: BlacklistedClient[] = await allRes.json();
@@ -85,7 +78,7 @@ export function BlacklistView() {
       setLoadError(true); } finally {
       if (request === latestRequest.current) setLoading(false);
     }
-  }, [search]);
+  }, []);
 
   useEffect(() => {
     const t = setTimeout(loadData, 200);
@@ -94,14 +87,17 @@ export function BlacklistView() {
 
   const handleUnblock = async (client: BlacklistedClient) => {
     if (!confirm(`Débloquer ${client.firstName} ${client.lastName} ?`)) return;
-    const res = await fetch(`/api/clients/${client.id}/blacklist`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ blacklisted: false }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch(`/api/clients/${client.id}/blacklist`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ blacklisted: false }),
+      });
+      if (!res.ok) throw new Error();
       toast.success("Client débloqué");
       loadData();
+    } catch {
+      toast.error("Impossible de débloquer ce client.");
     }
   };
 
@@ -114,22 +110,25 @@ export function BlacklistView() {
       toast.error("Veuillez indiquer le motif du blacklist");
       return;
     }
-    const res = await fetch(`/api/clients/${addClientId}/blacklist`, {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ blacklisted: true, reason: addReason }),
-    });
-    if (res.ok) {
+    try {
+      const res = await fetch(`/api/clients/${addClientId}/blacklist`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ blacklisted: true, reason: addReason }),
+      });
+      if (!res.ok) throw new Error();
       toast.success("Client ajouté à la liste noire");
       setShowAddDialog(false);
       setAddReason("");
       setAddClientId("");
       loadData();
+    } catch {
+      toast.error("Impossible d’ajouter ce client à la liste noire.");
     }
   };
 
   const headerTitle = <span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="md" /> Liste noire</span>;
-  const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{clients.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>;
+  const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{loading || loadError ? "—" : records.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>;
   const headerActions = <Button onClick={() => setShowAddDialog(true)} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>;
 
   return (

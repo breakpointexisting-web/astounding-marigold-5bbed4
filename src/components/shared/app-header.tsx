@@ -480,6 +480,7 @@ export function AppHeaderStat({
    ============================================================ */
 export function PageHeaderBanner({
   title,
+  typeIcon,
   subtitle,
   label,
   actions,
@@ -490,6 +491,7 @@ export function PageHeaderBanner({
 }: {
   /** Titre de la page (obligatoire). */
   title: React.ReactNode;
+  typeIcon?: InformationType;
   /** Sous-titre / contexte sous le titre (optionnel). */
   subtitle?: React.ReactNode;
   /** Petit texte avec icône au-dessus du titre (optionnel). */
@@ -518,9 +520,12 @@ export function PageHeaderBanner({
           {label ? (
             <div className="mb-2 inline-flex items-center gap-2 h-eyebrow">{label}</div>
           ) : <ModuleOverline />}
-          <h1 className={cn("h-page text-text-title dark:text-ck-ink", large && "lg:text-[26px]")}>
-            {title}
-          </h1>
+          <div className="flex min-w-0 items-center gap-3">
+            {typeIcon && <TypeIcon type={typeIcon} size={36} className="lg:hidden" />}
+            <h1 className={cn("min-w-0 h-page text-text-title dark:text-ck-ink", large && "lg:text-[26px]")}>
+              {title}
+            </h1>
+          </div>
           {subtitle ? (
             <div className="mt-1.5 max-w-2xl text-ck-sm text-text-subtitle dark:text-ck-muted">
               {subtitle}

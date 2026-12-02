@@ -1,23 +1,12 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import type { InformationType } from "@/components/shared/semantic-colors";
 import { PageHeaderBanner } from "@/components/shared/app-header";
 
-/**
- * Coquille de page compacte — système de densité global.
- *
- * Chaque vue métier (Tableau de bord, Flotte, Réservations, Calendrier,
- * Clients, Liste noire, Factures, …) l'utilise comme racine :
- *  - en-tête : par défaut la bannière historique (PageHeaderBanner) ;
- *    une vue migrée vers l'en-tête unifié passe son propre
- *    `header={<AppHeader … />}` (cf. Tableau de bord, Flotte) ;
- *  - corps en colonne avec `gap-3` (aucun `space-y-6` / `p-6` / `gap-6`) ;
- *  - aucun padding propre : le `p-3` est fourni par la zone de contenu
- *    principale (`main`), pour éviter tout double padding.
- *
- * Seule la mise en page change ici — aucune logique métier.
- */
+/** Shared section spacing for workspace pages. Each module owns its content layout. */
 export function PageShell({
   title,
+  typeIcon,
   description,
   actions,
   children,
@@ -33,6 +22,7 @@ export function PageShell({
   /** Titre de la bannière par défaut — requis sauf si `header` est fourni
       (la vue migrée construit elle-même son en-tête). */
   title?: React.ReactNode;
+  typeIcon?: InformationType;
   description?: React.ReactNode;
   actions?: React.ReactNode;
   children: React.ReactNode;
@@ -49,12 +39,13 @@ export function PageShell({
   header?: React.ReactNode;
 } & Omit<React.ComponentProps<"div">, "title" | "children">) {
   return (
-    <div className={cn("flex min-w-0 flex-col gap-3", className)} {...rest}>
+    <div data-slot="page-shell" className={cn("flex min-w-0 flex-col gap-3", className)} {...rest}>
       {header ?? (
         <PageHeaderBanner
           // Les vues non migrées passent toujours `title` ; le `?? ""` ne
           // sert que si une vue n'apporte QUE son propre `header`.
           title={title ?? ""}
+          typeIcon={typeIcon}
           subtitle={description}
           label={label}
           actions={actions}

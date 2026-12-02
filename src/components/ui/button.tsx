@@ -4,21 +4,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  // Géométrie unique : 44 px de haut (défaut), rayon 8 px, texte 14 px/500,
-  // transitions de 120 ms sur la couleur. Les états (survol, focus,
-  // actif, désactivé) sont décrits UNE fois, ici. Hauteurs alignées
-  // phase 3 : 44 / 40 / 48 px (défaut / sm / lg) ; 44 px minimum sur
-  // mobile, quelle que soit la taille.
-  // Press (phase 5 étape 3) : `active:scale-[0.98]` discret sur la base,
-  // donc toutes les variantes/tailles — y compris `ghost`/`link`/
-  // `destructive`, qui n'ont pas d'`active:bg`. `transform` est dans la
-  // liste des transitions (120 ms, token) ; `box-shadow` en est exclu
-  // à dessein : l'anneau `focus-visible:ring-2` (box-shadow en Tailwind
-  // v4) apparaît alors instantanément, jamais retardé par une transition.
-  // `scale` est aussi dans la liste : en Tailwind v4 `scale-*` utilise la
-  // propriété CSS `scale` (distincte de `transform`), sinon le press
-  // serait instantané au lieu d'être animé à 120 ms.
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-control text-sm font-medium transition-[background-color,border-color,color,transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 disabled:cursor-not-allowed disabled:shadow-none [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 shrink-0 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card aria-invalid:ring-2 aria-invalid:ring-danger/40 [&_svg]:stroke-[1.75]",
+  // Keep dimensions and interaction states shared across page, form and table actions.
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] disabled:pointer-events-none disabled:opacity-45 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card aria-invalid:ring-2 aria-invalid:ring-danger/40 [&_svg]:stroke-[1.75]",
   {
     variants: {
       variant: {
@@ -29,7 +16,7 @@ const buttonVariants = cva(
         // utilise `text-on-brand` (phase 4, étape 1), alias de
         // `--ck-on-brand`, au lieu de `text-white` nu.
         brand:
-          "bg-brand-solid text-on-brand shadow-hairline hover:bg-brand-solid-hover active:bg-brand-solid-active",
+          "bg-brand-solid text-on-brand hover:bg-brand-solid-hover active:bg-brand-solid-active",
         // Action neutre forte — graphite (états des lieux, signatures).
         ink:
           "bg-ink text-white hover:bg-ink-muted active:bg-ink dark:bg-ink dark:text-surface-canvas dark:hover:bg-[color-mix(in_srgb,var(--ink)_88%,#000)]",
@@ -49,7 +36,7 @@ const buttonVariants = cva(
         // « Marquer payée ») puis gagnait à la cascade. Sans lui, la
         // couleur explicite l'emporte ; le défaut reste l'encre.
         outline:
-          "border border-line-strong bg-surface-card text-ink shadow-hairline hover:bg-surface-card-hover hover:border-line-strong active:bg-surface-hover dark:border-line-strong dark:bg-surface-raised dark:hover:bg-surface-hover",
+          "border border-line bg-surface-card text-ink hover:bg-surface-card-hover hover:border-line-strong active:bg-surface-hover dark:border-line-strong dark:bg-surface-raised dark:hover:bg-surface-hover",
         secondary:
           "border border-line bg-surface-secondary text-ink hover:bg-surface-hover active:bg-surface-subtle dark:border-transparent dark:bg-surface-raised dark:hover:bg-surface-hover",
         // Action tertiaire — texte seulement.
@@ -62,10 +49,11 @@ const buttonVariants = cva(
         // Taille neutre : la variante décide de la géométrie.
         none: "",
         default: "h-11 px-4 has-[>svg]:px-3.5",
-        sm: "h-10 max-sm:h-11 gap-1.5 rounded-control px-3 has-[>svg]:px-2.5 text-[13px]",
-        lg: "h-12 rounded-control px-5 has-[>svg]:px-4",
+        sm: "h-10 max-sm:h-11 gap-1.5 rounded-lg px-3 has-[>svg]:px-2.5 text-[13px]",
+        lg: "h-12 rounded-lg px-5 has-[>svg]:px-4",
         // Zone tactile ≥ 44 px, sur tous les écrans.
         icon: "size-11",
+        "table-icon": "size-8 max-lg:size-12",
       },
     },
     defaultVariants: { variant: "brand", size: "default" },
