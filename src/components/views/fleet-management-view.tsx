@@ -159,10 +159,12 @@ function availabilityLabel(vehicle: Vehicle) {
 
 export function FleetManagementView({
   initialSearch,
+  initialStatus,
   onCreateReservation,
   createFormIntent,
   onCreateFormIntentHandled,
 }: {
+  initialStatus?: import("@/lib/cockpit/dashboard-types").FleetSlice["id"];
   initialSearch?: { query: string; nonce: number };
   onCreateReservation?: (vehicleId: string) => void;
   /**
@@ -179,7 +181,7 @@ export function FleetManagementView({
   const [loadError, setLoadError] = useState(false);
   useNavigationReady(!loading);
   const [search, setSearch] = useInitialSearch(initialSearch);
-  const [statusFilter, setStatusFilter] = useState<FleetStatusFilter>("all");
+  const [statusFilter, setStatusFilter] = useState<FleetStatusFilter>(initialStatus === "out" ? "out_of_service" : initialStatus ?? "all");
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [fuelFilter, setFuelFilter] = useState("all");
   const [transmissionFilter, setTransmissionFilter] = useState("all");
