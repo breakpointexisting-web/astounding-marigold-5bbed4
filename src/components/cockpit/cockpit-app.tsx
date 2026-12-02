@@ -39,6 +39,8 @@ import { toast } from "sonner";
 import type {
   ActionItemData,
   DashboardSnapshot,
+  FleetSlice,
+  MovementRow,
   Locale,
   SearchIndexEntry,
 } from "@/lib/cockpit/dashboard-types";
@@ -58,6 +60,10 @@ export type CockpitTab =
   | "tasrih"
   | "settings"
   | "audit";
+
+export type CockpitDestination =
+  | { kind: "fleet-status"; status: FleetSlice["id"] }
+  | { kind: "reservation"; id: string };
 
 const SECTIONS: Record<CockpitTab, Record<Locale, string>> = {
   dashboard: { fr: "Tableau de bord", ar: "لوحة التحكم" },
@@ -125,7 +131,7 @@ export function CockpitApp({
   onRefresh?: () => void;
   initialLanguage?: Locale;
   /** Branchement réel : ouvre un module de l'application existante. */
-  onNavigateModule?: (tab: CockpitTab) => void;
+  onNavigateModule?: (tab: CockpitTab, destination?: CockpitDestination) => void;
   /** Branchement réel : ouvre le formulaire de réservation. */
   onCreateReservation?: () => void;
   /** Onglet piloté par l'app (page.tsx) : quand il est fourni, la coque
@@ -313,7 +319,7 @@ export function CockpitApp({
       .filter(group => group.items.length > 0);
   }, [lang, snapshot.actions, canVisit, t]);
 
-  const handleNavigate = (tab: string) => {
+  const handleNavigate = (tab: string, destination?: CockpitDestination) => {
     if (!canVisit(tab)) return;
     /* Phase 4, étape 13 — quand l'app pilote la navigation, TOUTES les
        destinations (tableau de bord compris) lui sont déléguées : sinon
@@ -322,7 +328,7 @@ export function CockpitApp({
        encore l'ancienne vue). Sans branchement (démo), comportement
        inchangé : onglet interne + toast « sera branché ». */
     if (onNavigateModule) {
-      onNavigateModule(tab);
+      onNavigateModule(tab, destination);
       return;
     }
     if (tab === "dashboard") {
@@ -337,8 +343,13 @@ export function CockpitApp({
     );
   };
 
-  const handleAction = (item: ActionItemData) => handleNavigate(item.target);
-  const handleMovement = () => handleNavigate("reservations");
+  const handleMovement = (row: MovementRow) => handleNavigate("reservations",
+    isDemo ? undefined : { kind: "reservation", id: row.id });
+  const handleAction = (item: ActionItemData) => {
+    const lateReturn = item.kind === "late_return" && snapshot.movements.returns.find(row => `ret-${row.id}` === item.id);
+    if (lateReturn) handleMovement(lateReturn);
+    else handleNavigate(item.target);
+  };
   const newReservation = canVisit("reservations")
     ? onCreateReservation ?? (isDemo ? () => toast(t({ fr: "Réservation en démonstration", ar: "حجز تجريبي" })) : undefined)
     : undefined;
@@ -468,6 +479,8 @@ export function CockpitApp({
               onRetry={onRetry}
               onNewReservation={newReservation}
               onNavigate={handleNavigate}
+              canNavigate={canVisit}
+              onFleetStatus={status => handleNavigate("vehicles", { kind: "fleet-status", status })}
               onAction={handleAction}
               onMovementAction={handleMovement}
               onRefresh={onRefresh}

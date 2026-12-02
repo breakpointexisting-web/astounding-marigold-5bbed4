@@ -95,12 +95,14 @@ export function KpiCard({
   loading,
   index = 0,
   onNavigate,
+  navigationAllowed = true,
 }: {
   kpi: KpiData;
   lang: Locale;
   loading?: boolean;
   /** Position 0–4 dans la bande (conservée pour compatibilité). */
   index?: number;
+  navigationAllowed?: boolean;
   onNavigate?: (tab: string) => void;
 }) {
   const isHero = kpi.id === "revenue";
@@ -186,17 +188,18 @@ export function KpiCard({
   const hasDelta = hasPrev && typeof kpi.delta === "number";
   const compare = kpi.compareLabel ? tr(kpi.compareLabel, lang) : null;
 
+  const CardElement = navigationAllowed ? "button" : "div";
   return (
-    <button
-      type="button"
-      onClick={() => onNavigate?.(KPI_TARGET[kpi.id])}
+    <CardElement
+      type={navigationAllowed ? "button" : undefined}
+      onClick={navigationAllowed ? () => onNavigate?.(KPI_TARGET[kpi.id]) : undefined}
       className={cn(
         "dispatch-kpi group relative flex min-w-0 flex-col gap-[6px] text-start",
         "min-h-[112px] px-[20px] pb-4 pt-5 md:min-h-0 md:px-4 2xl:px-5",
         isHero && "col-span-2 md:col-span-1",
       )}
     >
-      <ArrowUpRight size={14} className="dispatch-kpi-arrow" aria-hidden="true" />
+      {navigationAllowed && <ArrowUpRight size={14} className="dispatch-kpi-arrow" aria-hidden="true" />}
       {/* Libellé : 12 px / 600 blanc-60 %, complet à tous les paliers
           (les libellés courts mobiles disparaissent avec la maquette :
           le libellé s'enroule, jamais rogné). */}
@@ -277,7 +280,7 @@ export function KpiCard({
           />
         </span>
       ) : null}
-    </button>
+    </CardElement>
   );
 }
 
@@ -296,11 +299,13 @@ export function KpiBand({
   loading,
   refreshing,
   onNavigate,
+  canNavigate,
 }: {
   kpis: KpiData[];
   lang: Locale;
   loading?: boolean;
   refreshing?: boolean;
+  canNavigate?: (tab: string) => boolean;
   onNavigate: (tab: string) => void;
 }) {
   const ordered = loading
@@ -336,7 +341,7 @@ export function KpiBand({
       ) : null}
       <div className="grid">
         {ordered.map((kpi, index) => (
-          <KpiCard key={kpi.id} kpi={kpi} lang={lang} loading={loading} index={index} onNavigate={onNavigate} />
+          <KpiCard key={kpi.id} kpi={kpi} lang={lang} loading={loading} index={index} onNavigate={onNavigate} navigationAllowed={canNavigate?.(KPI_TARGET[kpi.id])} />
         ))}
       </div>
     </div>
@@ -511,57 +516,42 @@ function AgePill({ item, lang, tone }: { item: ActionItemData; lang: Locale; ton
 }
 
 
-export function ActionItem({
-  item,
-  lang,
-  onAction,
-  onOpen,
-  last,
-}: {
+const PRIORITY_LABEL: Record<ActionItemData["severity"], Record<Locale, string>> = {
+  critical: { fr: "Critique", ar: "حرج" },
+  high: { fr: "Prioritaire", ar: "أولوية" },
+  medium: { fr: "À suivre", ar: "للمتابعة" },
+};
+
+export function ActionItem({ item, lang, onAction, last }: {
   item: ActionItemData;
   lang: Locale;
   onAction: (item: ActionItemData) => void;
-  onOpen?: (item: ActionItemData) => void;
   last?: boolean;
 }) {
   const tone = SEVERITY_TONE[item.severity];
-  /** Échéance documentaire proche (≤ 7 j) : le détail passe en ambre.
-      La sévérité `high` est déjà fournie par les données. */
-  const isDocSoon = item.kind === "document" && item.severity === "high";
-  /* Titre garanti par la route (contrat Worker 1) : segments joints
-     par « · », PREMIER segment = identifiant principal (véhicule
-     ou référence), DERNIER segment = plaque — sauf `unpaid`
-     (« n° facture · client », sans plaque). Le titre complet reste
-     en `title` (infobulle) : les segments médians rognés ne sont
-     pas perdus. */
-  const fullTitle = localized(item.title, lang);
-  const segments = fullTitle
-    .split("·")
-    .map((segment) => segment.trim())
-    .filter(Boolean);
-  const primary = segments[0] ?? fullTitle;
-  const plate = item.kind === "unpaid" || segments.length < 2 ? null : segments[segments.length - 1];
+  const subject = localized(item.title, lang);
+  const reason = localized(item.detail, lang);
   const hasAmount = typeof item.amount === "number" && item.amount > 0;
+
   return (
     <li className={cn("dispatch-queue-row", !last && "border-b border-ds-line")} data-tone={tone}>
       <span className="dispatch-queue-kind" aria-hidden="true">
         <AppIcon name={ACTION_ICON[item.kind]} size="sm" tone="current" />
       </span>
-      <button type="button" onClick={() => onOpen?.(item)} disabled={!onOpen}
-        className="dispatch-queue-title" title={fullTitle} aria-label={fullTitle}>
-        <span>
-          <strong>{primary}</strong>
-          {plate && <PlateBadge plate={plate} compact />}
-        </span>
-        <small className={isDocSoon ? "text-ds-warning" : undefined} title={localized(item.detail, lang)}>
-          {localized(item.detail, lang)}
-        </small>
-      </button>
+      <details className="dispatch-task-details">
+        <summary title={subject}>
+          <strong>{subject}</strong>
+          <small>{reason}</small>
+        </summary>
+        <p>{reason}</p>
+      </details>
       <div className="dispatch-queue-meta">
+        <span className="dispatch-task-severity">{tr(PRIORITY_LABEL[item.severity], lang)}</span>
         <AgePill item={item} lang={lang} tone={tone} />
         {hasAmount && <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="font-bold" />}
       </div>
-      <button type="button" onClick={() => onAction(item)} className="dispatch-queue-open">
+      <button type="button" onClick={() => onAction(item)} className="dispatch-queue-open"
+        aria-label={`${tr(item.actionLabel, lang)} : ${subject}`}>
         {tr(item.actionLabel, lang)}
         <ArrowUpRight size={14} aria-hidden="true" />
       </button>
@@ -580,20 +570,25 @@ export function FleetSplit({
   total,
   lang,
   onOpen,
-  blocked = 2,
+  blocked = 0,
+  onCategory,
+  occupancy,
+  availableContext,
 }: {
   slices: FleetSlice[];
   total: number;
   lang: Locale;
   onOpen?: () => void;
   blocked?: number;
+  onCategory?: (category: FleetSlice["id"]) => void;
+  occupancy?: KpiData;
+  availableContext?: Record<Locale, string>;
 }) {
   const reduceMotion = useReducedMotion();
   const segmentColors: Record<FleetSlice["id"], string> = {
     rented: "var(--ds-info)", reserved: "var(--ds-reserved)", available: "var(--ds-forest)",
     maintenance: "var(--ds-warning)", out: "var(--ds-slate)",
   };
-  const available = slices.find(slice => slice.id === "available")?.count ?? 0;
   const radius = 43;
   const perimeter = 2 * Math.PI * radius;
   const segments = slices.reduce<{ start: number; length: number; slice: FleetSlice }[]>((arcs, slice) => {
@@ -607,7 +602,7 @@ export function FleetSplit({
       <div className="dispatch-fleet-heading">
         <div>
           <div className="dispatch-label">{lang === "fr" ? "Disponibilité" : "التوفر"}</div>
-          <h2 id="dispatch-fleet-title">{lang === "fr" ? "État du parc" : "حالة الأسطول"}</h2>
+          <h2 id="dispatch-fleet-title" tabIndex={-1}>{lang === "fr" ? "État du parc" : "حالة الأسطول"}</h2>
         </div>
         {onOpen && <LinkAction onClick={onOpen}>{lang === "fr" ? "Flotte" : "الأسطول"}</LinkAction>}
       </div>
@@ -631,21 +626,24 @@ export function FleetSplit({
           </div>
         </div>
         <ul className="dispatch-fleet-legend">
-          {slices.map(slice => (
-            <li key={slice.id}>
+          {slices.map(slice => {
+            const content = <>
               <span className="size-2 shrink-0 rounded-full" style={{ background: segmentColors[slice.id] }} aria-hidden="true" />
               <span>{tr(slice.label, lang)}</span>
               <span dir="ltr" className="tabular-nums">
                 <b>{formatCount(slice.count)}</b><small>{Math.round(slice.count / Math.max(total, 1) * 100)} %</small>
               </span>
-            </li>
-          ))}
+            </>;
+            return <li key={slice.id}>
+              {onCategory ? <button type="button" onClick={() => onCategory(slice.id)}>{content}</button> : <div>{content}</div>}
+            </li>;
+          })}
         </ul>
       </div>
       <div className="dispatch-fleet-note">
-        <p><strong>{lang === "fr" ? plural(available, "véhicule libre", "véhicules libres") : `${formatCount(available)} مركبة متوفرة`}</strong>
-          {" · "}{lang === "fr" ? "Aujourd’hui" : "اليوم"}</p>
-        <p>{lang === "fr" ? `${blocked} en atelier comptent dans l’occupation.` : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}</p>
+        {occupancy && <p><strong>{formatCount(occupancy.value)} %</strong> · {tr(occupancy.label, lang)}</p>}
+        {occupancy && blocked > 0 && <p>{lang === "fr" ? `${blocked} en atelier comptent dans l’occupation.` : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}</p>}
+        {availableContext && <p>{tr(availableContext, lang)}</p>}
       </div>
     </section>
   );

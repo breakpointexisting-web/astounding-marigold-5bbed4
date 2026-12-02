@@ -7,7 +7,7 @@ import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
 import { UserMenu, postLogout, type MenuUser } from "@/components/shared/user-menu";
-import { isCockpitTab, SEARCH_DESTINATION, type CockpitTab as Tab } from "@/components/cockpit/cockpit-app";
+import { isCockpitTab, SEARCH_DESTINATION, type CockpitDestination, type CockpitTab as Tab } from "@/components/cockpit/cockpit-app";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/lib/i18n";
 import { CockpitLive } from "@/components/cockpit/cockpit-live";
@@ -209,9 +209,12 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
     };
   }, [quickAddOpen]);
 
-  const handleNavigate = (tab: Tab) => {
+  const [cockpitDestination, setCockpitDestination] = useState<CockpitDestination>();
+
+  const handleNavigate = (tab: Tab, destination?: CockpitDestination) => {
     if (!canView.includes(tab)) return;
     setSearchFocus(null);
+    setCockpitDestination(destination);
     setActiveTab(tab);
     setQuickAddOpen(false);
   };
@@ -247,6 +250,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   const handleCockpitSearchSelect = (entry: SearchIndexEntry) => {
     const tab = SEARCH_DESTINATION[entry.kind];
     if (!canView.includes(tab)) return;
+    setCockpitDestination(undefined);
     setSearchFocus({ tab, query: entry.plate ?? entry.label, nonce: Date.now() });
     setActiveTab(tab);
     setQuickAddOpen(false);
@@ -296,8 +300,8 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
 
   const renderTab = (tab: Tab) => (
     <>
-      {tab === "vehicles" && <FleetManagementView initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
-      {tab === "reservations" && <ReservationsView initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
+      {tab === "vehicles" && <FleetManagementView initialStatus={cockpitDestination?.kind === "fleet-status" ? cockpitDestination.status : undefined} initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
+      {tab === "reservations" && <ReservationsView initialReservationId={cockpitDestination?.kind === "reservation" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
       {tab === "tasrih" && <TasrihView />}
       {tab === "calendar" && <CalendarView />}
       {tab === "maintenance" && <MaintenanceView />}

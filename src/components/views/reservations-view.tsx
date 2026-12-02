@@ -883,11 +883,13 @@ function ReservationEmptyState({ onReset, hasFilters }: { onReset: () => void; h
 
 export function ReservationsView({
   initialSearch,
+  initialReservationId,
   createForVehicle,
   onCreateForVehicleHandled,
   createFormIntent,
   onCreateFormIntentHandled,
 }: {
+  initialReservationId?: string;
   initialSearch?: { query: string; nonce: number };
   createForVehicle?: { vehicleId: string; nonce: number } | null;
   onCreateForVehicleHandled?: () => void;
@@ -973,6 +975,18 @@ export function ReservationsView({
     setShowForm(true);
     onCreateFormIntentHandled?.();
   }, [createFormIntent, onCreateFormIntentHandled]);
+
+  const openedReservationId = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!initialReservationId || loading || loadError || openedReservationId.current === initialReservationId) return;
+    const frame = requestAnimationFrame(() => {
+      openedReservationId.current = initialReservationId;
+      const match = allReservations.find(reservation => reservation.id === initialReservationId);
+      if (match) setSelected(match);
+      else toast.error("Cette réservation n’est plus disponible.");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [initialReservationId, loading, loadError, allReservations]);
 
   const reservations = useMemo(() => {
     const normalizedSearch = search.trim().toLocaleLowerCase("fr-FR");

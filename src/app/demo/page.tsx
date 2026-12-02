@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CockpitApp, SEARCH_DESTINATION, type CockpitTab } from "@/components/cockpit/cockpit-app";
+import { CockpitApp, SEARCH_DESTINATION, type CockpitDestination, type CockpitTab } from "@/components/cockpit/cockpit-app";
 import { buildDemoSnapshot, demoNow } from "@/lib/cockpit/dashboard-demo";
 import { useDashboardUrl } from "@/lib/cockpit/dashboard-url";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
@@ -496,6 +496,7 @@ const TABS: readonly CockpitTab[] = [
 
 export default function DemoPage() {
   const [ready, setReady] = useState(false);
+  const [fleetDestination, setFleetDestination] = useState<Extract<CockpitDestination, { kind: "fleet-status" }>>();
   const [tab, setTab] = useState<CockpitTab>("vehicles");
   const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
   const [createIntent, setCreateIntent] = useState<{ nonce: number } | null>(null);
@@ -528,8 +529,9 @@ export default function DemoPage() {
   return (
     <>
       <CockpitApp snapshot={snapshot} activeTab={tab} visibleTabs={TABS} loading={!ready}
-        onNavigateModule={next => { setSearch(null); setTab(next); }}
+        onNavigateModule={(next, destination) => { setSearch(null); setFleetDestination(destination?.kind === "fleet-status" ? destination : undefined); setTab(next); }}
         onSearchSelect={entry => {
+          setFleetDestination(undefined);
           const destination = SEARCH_DESTINATION[entry.kind];
           setSearch({ tab: destination, query: entry.plate ?? entry.label, nonce: Date.now() });
           setTab(destination);
@@ -539,7 +541,7 @@ export default function DemoPage() {
           onSignedOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })} /> : undefined}
       >
         {ready && <>
-          {tab === "vehicles" && <FleetManagementView initialSearch={currentSearch} onCreateReservation={vehicleId => {
+          {tab === "vehicles" && <FleetManagementView initialStatus={fleetDestination?.status} initialSearch={currentSearch} onCreateReservation={vehicleId => {
             setSearch(null); setFleetReservationIntent({ vehicleId, nonce: Date.now() }); setTab("reservations");
           }} />}
           {tab === "reservations" && <ReservationsView initialSearch={currentSearch} createForVehicle={fleetReservationIntent}
