@@ -722,17 +722,16 @@ les contextes :
   tête de pile ;
 - l'interlettrage latin est neutralisé sur les étiquettes arabes.
 
-### 6. Flotte mobile — carte allégée (défaut : liste)
+<!-- coderabbit-ai-generated:v1 -->
 
-| Vue | Contenu |
-|---|---|
-| **Liste** (défaut) | miniature 16/9 à gauche, informations à droite |
-| **Cartes** | photo 16/9 pleine largeur, informations dessous |
+<!-- coderabbit-ai-generated-section:v1:1d3854a227b45ad2919479bf17eb35d8504eac4ad5217235ac3e4b526d969194 -->
 
-Dans les deux vues : badge de statut, nom, plaque, **kilométrage en texte
-discret** sous le nom, **une seule ligne de specs** (carburant · boîte ·
-places) et **prix / jour HT**. La barre de kilométrage et la ligne « portes »
-sont supprimées côté mobile ; la carte bureau (`aspect-[16/10]`, barre de
-kilométrage, actions rapides) reste **intacte**. La bascule liste/cartes est un
-groupe de deux boutons (`aria-pressed`), mobile uniquement, et ne touche à
-aucune logique (mêmes données, mêmes gestionnaires).
+### 6. Flotte — liste, grille et fiche véhicule
+
+La vue mobile s’ouvre sur **Liste** : miniature 16/9, plaque, statut, kilométrage, caractéristiques essentielles et tarif journalier TTC. La bascule **Cartes** utilise la même carte que la grille du bureau : photo compacte, badges de statut et de catégorie, identité, quatre caractéristiques, kilométrage, tarif et action Modifier. La grille comporte une à quatre colonnes selon la largeur. Le tableau du bureau reste disponible.
+
+La fiche s’ouvre dans une feuille latérale de 608 px au bureau et en plein écran sur téléphone. L’en-tête et les actions restent visibles pendant le défilement. Les onglets distinguent l’aperçu, les réservations et le calendrier, les documents et les tarifs. Maintenance ouvre le formulaire existant avec le véhicule présélectionné ; le changement immédiat de statut et la suppression sont accessibles dans le menu de la fiche.
+
+La Flotte sert de référence : les espacements avancent par pas de 4 px et s’appuient sur les couleurs, rayons et contrôles Signature. La barre d’outils rassemble la recherche et les filtres ; le tableau rapproche l’identité, l’état, les caractéristiques et les chiffres. Les formulaires regroupent les champs par sujet et gardent leurs actions visibles pendant le défilement.
+
+<!-- /coderabbit-ai-generated:v1 -->

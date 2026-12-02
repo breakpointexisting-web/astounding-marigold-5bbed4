@@ -6,15 +6,11 @@ import {
   ArrowDownUp,
   ArrowUp,
   CalendarDays,
-  CalendarRange,
   CarFront,
-  CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  CircleDollarSign,
   DoorOpen,
   Eye,
-  FileText,
   Fuel,
   LayoutGrid,
   List,
@@ -32,9 +28,8 @@ import {
   X,
 } from "lucide-react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -65,7 +60,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader } from "@/components/shared/app-header";
-import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
+import { TypeIcon } from "@/components/shared/semantic-colors";
 import { StatusBadge } from "@/components/shared/badges";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -86,17 +81,19 @@ import {
   TRANSMISSION_TYPES,
   VEHICLE_STATUS,
 } from "@/lib/constants";
+import { effectiveVehicleRates } from "@/lib/booking-price";
 import { formatDate, formatMAD, formatNumber } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 import {
   CategoriesDialog,
   DocumentTile,
-  InfoTile,
   VehicleFormDialog,
   type Category,
   type Vehicle,
 } from "@/components/views/vehicles-view";
 import { TasrihVehicleInfoBlock } from "@/components/views/tasrih-vehicle-info";
+
+const FLEET_CARD_GRID = "fleet-card-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
 type FleetViewMode = "grid" | "table";
 type MileageSort = "asc" | "desc" | null;
@@ -119,22 +116,6 @@ const FLEET_STATUS_BADGE: Record<string, { tone: StatusTone; label: string }> = 
   out_of_service: { tone: "slate" as StatusTone, label: "Hors service" },
 };
 
-/**
- * Bordure de carte selon le statut — 1 px (le filet `border` de Card) :
- * on met en évidence les EXCEPTIONS (loué, maintenance, indisponible),
- * l'état normal reste neutre (border-ck-line). Le `!` suit le motif existant
- * de l'app : la règle non layerée « [data-slot="card"] » de globals.css
- * force sinon var(--ck-line) sur TOUTE carte, et écraserait la teinte.
- * Loué = bleu · Réservé = violet · Maintenance = warning (ambre) ·
- * Hors service = ardoise (neutre, jamais rouge : ce n'est pas un danger).
- */
-const STATUS_BORDER_CLASS: Record<string, string> = {
-  rented: "!border-ck-info-solid",
-  reserved: "!border-ck-reserved-solid",
-  maintenance: "!border-ck-warning-solid",
-  out_of_service: "!border-ck-slate-solid",
-};
-
 /* Plaques : `PlateBadge` canonique (`cockpit/ck-primitives.tsx`, 3 cellules
    numéro | lettre | préfecture, toujours LTR) — phase 4, étape 1.
    L'ancienne pastille unique `PLATE_CHIP_CLASS` est supprimée. */
@@ -143,14 +124,18 @@ function effectivePrice(vehicle: Vehicle) {
   return vehicle.priceDay ?? vehicle.category?.basePriceDay ?? 0;
 }
 
+function activeRentalEnd(vehicle: Vehicle) {
+  return vehicle.reservations?.find(r => r.status === "active" && r.endDate)?.endDate;
+}
+
 function availabilityLabel(vehicle: Vehicle) {
   if (vehicle.status === "rented") {
-    const rental = vehicle.reservations?.find((reservation: any) => reservation.endDate);
-    if (rental?.endDate) {
-      const dayMonth = new Intl.DateTimeFormat("fr-MA", { day: "2-digit", month: "2-digit" }).format(new Date(rental.endDate));
+    const end = activeRentalEnd(vehicle);
+    if (end) {
+      const dayMonth = new Intl.DateTimeFormat("fr-MA", { day: "2-digit", month: "2-digit" }).format(new Date(end));
       return `Loué jusqu'au ${dayMonth}`;
     }
-    return "Loué jusqu'au 18/10";
+    return "Loué · retour non renseigné";
   }
   if (vehicle.status === "maintenance" || vehicle.status === "out_of_service") return "Indisponible";
   if (vehicle.status === "reserved") return "Réservation à venir";
@@ -161,12 +146,14 @@ export function FleetManagementView({
   initialSearch,
   initialStatus,
   onCreateReservation,
+  onScheduleMaintenance,
   createFormIntent,
   onCreateFormIntentHandled,
 }: {
   initialStatus?: import("@/lib/cockpit/dashboard-types").FleetSlice["id"];
   initialSearch?: { query: string; nonce: number };
   onCreateReservation?: (vehicleId: string) => void;
+  onScheduleMaintenance?: (vehicleId: string) => void;
   /**
    * Ouverture directe du formulaire d'ajout de véhicule, demandée depuis
    * n'importe quelle section (bouton « + » de la barre de navigation mobile).
@@ -188,14 +175,15 @@ export function FleetManagementView({
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1200]);
   const [mileageRange, setMileageRange] = useState<[number, number]>([0, 100000]);
   const [viewMode, setViewMode] = useState<FleetViewMode>("grid");
-  /* Affichage MOBILE de la flotte — présentation pure, aucun effet sur les
-     données ni sur les filtres. La vue LISTE (miniature à gauche,
-     informations à droite) est le défaut ; la vue CARTES montre la photo
-     en 16/9 pleine largeur. Le desktop garde son propre mode (`viewMode`). */
   const [mobileViewMode, setMobileViewMode] = useState<"list" | "cards">("list");
   const [sortMileage, setSortMileage] = useState<MileageSort>(null);
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
+  const filterTriggerRef = useRef<HTMLButtonElement>(null);
+  const detailRequest = useRef(0);
+  const [openingVehicleId, setOpeningVehicleId] = useState<string | null>(null);
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const detailTriggerRef = useRef<HTMLElement | null>(null);
   const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
@@ -277,26 +265,33 @@ export function FleetManagementView({
 
   const activeAdvancedFilters = Number(fuelFilter !== "all") + Number(transmissionFilter !== "all") +
     Number(priceRange[0] > 0 || priceRange[1] < 1200) + Number(mileageRange[0] > 0 || mileageRange[1] < 100000);
-  // Un filtre ou une recherche est-il actif ? Sert au bouton « Réinitialiser »
-  // et, sur mobile, à masquer « N véhicules affichés » quand il n'y a rien à
-  // filtrer (le compteur n'apporte alors aucune information).
-  const hasActiveFilterOrSearch = Boolean(search) || statusFilter !== "all" || categoryFilter !== "all" || activeAdvancedFilters > 0;
+  const activeFilterCount = Number(statusFilter !== "all") + Number(categoryFilter !== "all") + activeAdvancedFilters;
+  const hasActiveFilterOrSearch = Boolean(search) || activeFilterCount > 0;
   const occupancy = vehicles.length ? Math.floor((statusCounts.rented / vehicles.length) * 100) : 0;
 
   const statCards = [
-    { key: "all", label: "Total", count: vehicles.length, Icon: CarFront, tone: "slate" },
-    { key: "available", label: "Disponible", count: statusCounts.available, Icon: CheckCircle2, tone: "emerald" },
-    { key: "rented", label: "Loué", count: statusCounts.rented, Icon: CalendarRange, tone: "blue" },
-    { key: "maintenance", label: "En maintenance", count: statusCounts.maintenance, Icon: Wrench, tone: "amber" },
+    { key: "all", label: "Total", count: vehicles.length },
+    { key: "available", label: "Disponible", count: statusCounts.available },
+    { key: "rented", label: "Loué", count: statusCounts.rented },
+    { key: "maintenance", label: "En maintenance", count: statusCounts.maintenance },
   ] as const;
 
   const handleView = async (vehicle: Vehicle) => {
+    const trigger = document.activeElement;
+    const request = ++detailRequest.current;
+    setOpeningVehicleId(vehicle.id);
     try {
       const response = await fetch(`/api/vehicles/${vehicle.id}`);
       if (!response.ok) throw new Error("Fiche introuvable");
-      setSelectedVehicle(await response.json());
+      const detail = await response.json();
+      if (request !== detailRequest.current) return;
+      detailTriggerRef.current = trigger instanceof HTMLElement ? trigger : null;
+      setSelectedVehicle(detail);
+      setDetailOpen(true);
     } catch {
-      toast.error("Impossible de charger le détail du véhicule.");
+      if (request === detailRequest.current) toast.error("Impossible de charger le détail du véhicule.");
+    } finally {
+      if (request === detailRequest.current) setOpeningVehicleId(null);
     }
   };
 
@@ -355,7 +350,7 @@ export function FleetManagementView({
         return;
       }
       toast.success("Véhicule mis en maintenance.");
-      setSelectedVehicle(null);
+      setDetailOpen(false);
       await loadData();
     } catch {
       toast.error("Erreur réseau lors de la mise à jour du véhicule.");
@@ -408,7 +403,7 @@ export function FleetManagementView({
 
   return (
     <PageShell
-      className="min-h-full text-ck-ink lg:pb-3"
+      className="fleet-workspace min-h-full text-ck-ink lg:pb-3"
       header={
         <div className="contents">
         <AppHeader
@@ -423,12 +418,21 @@ export function FleetManagementView({
             </>
           }
           actions={<>
-            <Button type="button" variant="outline" onClick={syncPublicSite} disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches" className="hidden lg:inline-flex">
-              <RefreshCw className={cn("size-4", syncing && "animate-spin")} />{syncing ? "Synchronisation…" : "Synchro site public"}
-            </Button>
-            <Button type="button" variant="outline" onClick={() => setShowCategories(true)} className="hidden lg:inline-flex">
-              <Tags className="size-4" /> Tarifs & catégories
-            </Button>
+            <div className="hidden lg:block">
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger asChild>
+                  <Button type="button" variant="outline" aria-label="Actions de la flotte" aria-busy={syncing}>
+                    <MoreHorizontal /> Actions
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => setShowCategories(true)}><Tags /> Tarifs & catégories</DropdownMenuItem>
+                  <DropdownMenuItem onSelect={() => void syncPublicSite()} disabled={syncing}>
+                    <RefreshCw /> {syncing ? "Synchronisation…" : "Synchroniser le site public"}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
             <Button type="button" variant="brand" onClick={addVehicle} className="hidden lg:inline-flex">
               <Plus className="size-4" /> Ajouter un véhicule
             </Button>
@@ -438,7 +442,7 @@ export function FleetManagementView({
       }
     >
 
-      <DesktopFleetKpis stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={vehicles.length} onSelect={setStatusFilter} />
+      <DesktopFleetKpis loading={loading && !vehicles.length} stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={vehicles.length} onSelect={setStatusFilter} />
 
       {loadError && vehicles.length > 0 && (
         <div role="alert" className="dispatch-results-summary rounded-lg border border-ck-line bg-ck-surface px-3 py-2">
@@ -447,158 +451,84 @@ export function FleetManagementView({
         </div>
       )}
 
-      {/* KPI mobiles : filtres instantanés, puis recherche collée SOUS la
-          barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30).
-          Le trait pleine largeur sous la recherche est supprimé ; le bandeau
-          reprend le fond de page #FFFFFF (bg-ck-sunken) pour fondre avec le
-          reste. Le -mb-3 compense le pb-3 du bandeau : sans filtre actif,
-          le vide entre la recherche et la première carte tombe à 16 px
-          (le gap-4 de PageShell), tout en gardant un tampon de défilement
-          quand le bandeau est collé. */}
-      <div className={cn("sticky top-[var(--app-header-h)] z-20 space-y-3 bg-ck-sunken pb-3 pt-2 lg:hidden", !hasActiveFilterOrSearch && "-mb-3")}>
-        <div className="flex gap-2 overflow-x-auto pb-0.5 scrollbar-hide" aria-label="Filtrer les véhicules par statut">
-          {statCards.map((stat) => {
+      <section aria-label="Registre de flotte" className="fleet-register-tools">
+        <div className="flex flex-wrap gap-2 lg:hidden" aria-label="Filtrer les véhicules par statut">
+          {statCards.map(stat => {
             const active = statusFilter === stat.key;
             return (
-              <button
-                key={stat.key}
-                type="button"
+              <Button key={stat.key} type="button" size="sm" variant="ghost" aria-pressed={active}
                 onClick={() => setStatusFilter(active ? "all" : stat.key)}
-                aria-pressed={active}
-                className={cn(
-                  "inline-flex h-11 shrink-0 items-center gap-2 rounded-full border px-3 text-xs font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]",
-                  active ? statusChipActiveClass(stat.key) : "border-ck-line/60 bg-ck-surface text-ck-ink",
-                )}
-              >
-                <span className={cn("size-1.5 rounded-full", statusChipDotClass(stat.key))} />
+                className={cn("border border-transparent px-2.5", active && "border-line bg-surface-selected text-ck-ink")}>
+                <span aria-hidden="true" className={cn("size-1.5 rounded-full", statusChipDotClass(stat.key))} />
                 {stat.key === "maintenance" ? "Maintenance" : stat.label}
-                <span className={cn("tabular-nums", "text-ck-muted")}>{stat.count}</span>
-              </button>
+                <span className="tabular-nums text-ck-muted">{loading && !vehicles.length ? "—" : stat.count}</span>
+              </Button>
             );
           })}
         </div>
-        <div className="flex items-center gap-2">
-          <div className="relative min-w-0 flex-1">
-            <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-            <Input
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Rechercher un véhicule…"
-              aria-label="Rechercher un véhicule"
-              className="ps-10"
-            />
+
+        <div className="fleet-toolbar">
+          <div className="fleet-search relative min-w-0">
+            <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
+            <Input type="search" value={search} onChange={event => setSearch(event.target.value)}
+              placeholder="Marque, modèle, immatriculation…" aria-label="Rechercher un véhicule" className="ps-9" />
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            aria-label="Ouvrir les filtres"
-            onClick={() => setFilterSheetOpen(true)}
-            className="relative"
-          >
-            <SlidersHorizontal className="size-4" />
-            {activeAdvancedFilters > 0 && <span className="absolute -end-1 -top-1 flex size-5 items-center justify-center rounded-full bg-ck-ink text-ck-micro font-bold text-ck-on-ink">{activeAdvancedFilters}</span>}
+          <div className="fleet-selects hidden min-w-0 gap-2 lg:grid lg:grid-cols-2">
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger aria-label="Filtrer par statut" className="w-full"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Tous les statuts</SelectItem>
+                {Object.entries(VEHICLE_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
+              </SelectContent>
+            </Select>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger aria-label="Filtrer par catégorie" className="w-full"><SelectValue placeholder="Toutes catégories" /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Toutes catégories</SelectItem>
+                {categories.map(category => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+          <Button ref={filterTriggerRef} type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="fleet-filters"
+            aria-label="Ouvrir les filtres avancés" aria-haspopup="dialog">
+            <SlidersHorizontal /> <span className="hidden sm:inline">Filtres</span>
+            {activeFilterCount > 0 && <span className="rounded-md bg-brand-soft px-1.5 text-xs tabular-nums text-brand-text">{activeFilterCount}</span>}
           </Button>
+          <Tabs value={viewMode} onValueChange={value => setViewMode(value as FleetViewMode)} className="fleet-views hidden lg:flex">
+            <TabsList aria-label="Affichage de la flotte au bureau" className="h-(--control-h)">
+              <TabsTrigger value="grid"><LayoutGrid /> Grille</TabsTrigger>
+              <TabsTrigger value="table"><List /> Tableau</TabsTrigger>
+            </TabsList>
+          </Tabs>
         </div>
-      </div>
 
-      {/* Commande desktop : vue, recherche, filtres rapides et filtres avancés. */}
-      <div className="dispatch-filter hidden flex-wrap items-center gap-3 rounded-card border border-line bg-ck-surface p-(--workspace-inset) lg:flex xl:flex-nowrap">
-        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as FleetViewMode)} className="shrink-0">
-          <TabsList className="h-10 rounded-xl bg-ck-hover p-1">
-            <TabsTrigger value="grid" className="h-8 gap-1.5 rounded-lg px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><LayoutGrid className="size-3.5" /> Grille</TabsTrigger>
-            <TabsTrigger value="table" className="h-8 gap-1.5 rounded-lg px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><List className="size-3.5" /> Tableau</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <div className="relative min-w-47.5 flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Rechercher un véhicule…" aria-label="Rechercher un véhicule" className="ps-10" />
-        </div>
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger aria-label="Filtrer par statut" className="h-10 w-39 shrink-0 rounded-xl border border-ck-line/60 bg-ck-surface text-xs shadow-none"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tous les statuts</SelectItem>
-            {Object.entries(VEHICLE_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-          <SelectTrigger aria-label="Filtrer par catégorie" className="h-10 w-40 shrink-0 rounded-xl border border-ck-line/60 bg-ck-surface text-xs shadow-none"><SelectValue placeholder="Toutes catégories" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Toutes catégories</SelectItem>
-            {categories.map((category) => <SelectItem key={category.id} value={category.id}>{category.name}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Button type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="h-10 shrink-0 gap-2 rounded-xl border border-ck-line/60 bg-ck-surface px-3 text-xs text-ck-ink shadow-none hover:bg-ck-hover">
-          <SlidersHorizontal className="size-4" /> Filtres avancés
-          {activeAdvancedFilters > 0 && <span className="flex size-5 items-center justify-center rounded-full bg-ck-ink text-ck-micro font-bold text-ck-on-ink">{activeAdvancedFilters}</span>}
-        </Button>
-      </div>
-
-      {/* Compteur desktop — la ligne mobile équivalente (compteur + bascule
-          liste/cartes) est rendue plus bas, dans le bloc mobile. */}
-      <div className="hidden items-center justify-between gap-3 px-0.5 text-xs text-ck-muted lg:flex">
-        <p aria-live="polite" className="text-ck-muted">
-          {loading ? "Chargement de la flotte…" : `${filteredVehicles.length} véhicule${filteredVehicles.length === 1 ? "" : "s"} affiché${filteredVehicles.length === 1 ? "" : "s"}`}
-          {!loading && filteredVehicles.length !== vehicles.length && <span> sur {vehicles.length}</span>}
-        </p>
-        {hasActiveFilterOrSearch && (
-          <Button type="button" variant="ghost" size="sm" onClick={clearFilters} className="gap-1.5 px-2 text-xs text-ck-muted hover:text-ck-ink"><RotateCcw className="size-3.5" /> Réinitialiser</Button>
-        )}
-      </div>
-
-      {/* Bascule d'affichage MOBILE — en tête de liste, mobile uniquement.
-          Vue LISTE par défaut (miniature à gauche, informations à droite) ;
-          vue CARTES (photo 16/9 pleine largeur). Les deux segments sont des
-          cibles de 48 px et exposent leur état (`aria-pressed`). */}
-      <div className="flex items-center justify-between gap-3 lg:hidden">
-        <p aria-live="polite" className="h-meta min-w-0 truncate">
-          {loading ? "Chargement…" : `${filteredVehicles.length} véhicule${filteredVehicles.length === 1 ? "" : "s"}`}
-          {!loading && filteredVehicles.length !== vehicles.length && <span> sur {vehicles.length}</span>}
-        </p>
-        <div role="group" aria-label="Affichage de la flotte" className="flex shrink-0 items-center gap-1 rounded-xl bg-ck-hover p-1">
-          <button
-            type="button"
-            aria-pressed={mobileViewMode === "list"}
-            onClick={() => setMobileViewMode("list")}
-            className={cn(
-              "flex h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]",
-              mobileViewMode === "list" ? "bg-ck-surface text-ck-ink shadow-ck-1 dark:bg-ck-raised dark:text-ck-ink" : "text-ck-muted dark:text-ck-muted",
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p role="status" className="text-sm text-ck-muted">
+            {openingVehicleId ? "Chargement de la fiche…" : loading ? "Chargement de la flotte…" :
+              <><strong className="font-semibold text-ck-ink">{formatNumber(filteredVehicles.length)}</strong> véhicule{filteredVehicles.length === 1 ? "" : "s"}{filteredVehicles.length !== vehicles.length ? ` sur ${formatNumber(vehicles.length)}` : ""}</>}
+          </p>
+          <div className="ms-auto flex flex-wrap items-center gap-2">
+            {hasActiveFilterOrSearch && (
+              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}><RotateCcw /> Réinitialiser</Button>
             )}
-          >
-            <List className="size-4" /> Liste
-          </button>
-          <button
-            type="button"
-            aria-pressed={mobileViewMode === "cards"}
-            onClick={() => setMobileViewMode("cards")}
-            className={cn(
-              "flex h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]",
-              mobileViewMode === "cards" ? "bg-ck-surface text-ck-ink shadow-ck-1 dark:bg-ck-raised dark:text-ck-ink" : "text-ck-muted dark:text-ck-muted",
-            )}
-          >
-            <LayoutGrid className="size-4" /> Cartes
-          </button>
+            <div role="group" aria-label="Affichage de la flotte" className="flex gap-1 rounded-lg bg-surface-hover p-1 lg:hidden">
+              <Button type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "list"} onClick={() => setMobileViewMode("list")}
+                className={cn(mobileViewMode === "list" && "bg-surface-card text-ck-ink")}><List /> Liste</Button>
+              <Button type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "cards"} onClick={() => setMobileViewMode("cards")}
+                className={cn(mobileViewMode === "cards" && "bg-surface-card text-ck-ink")}><LayoutGrid /> Cartes</Button>
+            </div>
+          </div>
         </div>
-      </div>
-
-      {hasActiveFilterOrSearch && (
-        <div className="dispatch-results-summary lg:hidden">
-          <Button type="button" variant="ghost" size="sm" onClick={clearFilters}><RotateCcw className="size-3.5" /> Réinitialiser les filtres</Button>
-        </div>
-      )}
+      </section>
 
       {loading ? (
         <>
-          {/* Mobile : lignes de liste (~112 px, fideles aux vraies lignes) ;
-              desktop : cartes (~384 px). `Skeleton` unique (phase 3,
-              audit P2-6 : l'ancien squelette montrait 8 cartes vierges
-              de 390 px sur tous les viewports, mobile compris). */}
-          <div className="flex flex-col gap-3 lg:hidden">
-            {Array.from({ length: 5 }).map((_, index) => <Skeleton key={index} className="h-28 rounded-xl" />)}
+          <div className={cn(FLEET_CARD_GRID, mobileViewMode === "list" && "hidden lg:grid")}>
+            {Array.from({ length: 8 }).map((_, index) => <Skeleton key={index} className="fleet-card-skeleton rounded-card" />)}
           </div>
-          <div className="hidden gap-3 lg:grid lg:grid-cols-3 xl:grid-cols-4">
-            {Array.from({ length: 8 }).map((_, index) => <Skeleton key={index} className="h-96 rounded-xl" />)}
-          </div>
+          {mobileViewMode === "list" && <div className="grid gap-3 lg:hidden">
+            {Array.from({ length: 5 }).map((_, index) => <Skeleton key={index} className="h-28 rounded-card" />)}
+          </div>}
         </>
       ) : loadError && vehicles.length === 0 ? (
         <div role="alert">
@@ -616,28 +546,19 @@ export function FleetManagementView({
               {vehicles.length === 0 ? <><Plus className="size-4" /> Ajouter un véhicule</> : <><RotateCcw className="size-4" /> Effacer les filtres</>}
             </Button>
           }
-          className="min-h-80"
+          className="fleet-empty"
         />
       ) : (
         <>
-          {/* La liste mobile reste mono-colonne quel que soit le mode
-              desktop, et suit la bascule liste/cartes ci-dessus. La carte
-              mobile est allégée : photo 16/9, badge de statut, nom, plaque,
-              UNE ligne de specs et le prix / jour (le kilométrage reste en
-              texte discret sous le nom ; ni barre de kilométrage ni ligne
-              « portes »). Desktop inchangé : `FleetVehicleCard` ci-dessous. */}
-          {mobileViewMode === "list" ? (
-            <div className="flex flex-col gap-3 lg:hidden">
-              {filteredVehicles.map((vehicle) => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} />)}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-3 lg:hidden">
-              {filteredVehicles.map((vehicle) => <FleetVehicleMobileCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} />)}
+          {mobileViewMode === "list" && (
+            <div className="grid gap-3 lg:hidden">
+              {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} />)}
             </div>
           )}
-          {viewMode === "grid" && (
-            <div className="hidden gap-3 lg:grid lg:grid-cols-3 xl:grid-cols-4">
-              {filteredVehicles.map((vehicle) => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
+          {(mobileViewMode === "cards" || viewMode === "grid") && (
+            <div className={cn(FLEET_CARD_GRID, mobileViewMode === "list" && "hidden lg:grid", viewMode === "table" && "lg:hidden")}>
+              {filteredVehicles.map(vehicle => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)}
+                onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
             </div>
           )}
           {viewMode === "table" && (
@@ -655,12 +576,12 @@ export function FleetManagementView({
       )}
 
       <Sheet open={filterSheetOpen} onOpenChange={setFilterSheetOpen}>
-        <SheetContent side="bottom" className="max-h-[90vh] gap-0 rounded-t-2xl border-t border-ck-line/60 bg-ck-surface p-0">
-          <SheetHeader className="border-b border-ck-line px-4 py-3 pe-12 text-start">
+        <SheetContent side="bottom" className="fleet-filter-sheet max-h-[min(88dvh,44rem)] gap-0 rounded-t-card border-t border-line bg-ck-surface p-0" onCloseAutoFocus={event => { event.preventDefault(); filterTriggerRef.current?.focus(); }}>
+          <SheetHeader className="fleet-filter-header border-b border-line text-start">
             <SheetTitle className="text-sm font-bold text-ck-ink">Filtres avancés</SheetTitle>
             <SheetDescription className="text-xs text-ck-muted">Affinez la flotte par statut, catégorie et caractéristiques.</SheetDescription>
           </SheetHeader>
-          <div className="space-y-4 overflow-y-auto px-4 py-4">
+          <div className="min-h-0 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <FilterSelect label="Statut" value={statusFilter} onValueChange={setStatusFilter} placeholder="Tous les statuts">
                 <SelectItem value="all">Tous les statuts</SelectItem>
@@ -679,13 +600,13 @@ export function FleetManagementView({
                 {Object.entries(TRANSMISSION_TYPES).map(([key, label]) => <SelectItem key={key} value={key}>{label}</SelectItem>)}
               </FilterSelect>
             </div>
-            <RangeFilter title="Prix HT / jour" suffix="MAD" min={0} max={1200} step={50} range={priceRange} onChange={(value) => setPriceRange(value as [number, number])} />
+            <RangeFilter title="Prix TTC / jour" suffix="MAD" min={0} max={1200} step={50} range={priceRange} onChange={(value) => setPriceRange(value as [number, number])} />
             <RangeFilter title="Kilométrage" suffix="km" min={0} max={100000} step={5000} range={mileageRange} onChange={(value) => setMileageRange(value as [number, number])} />
           </div>
           <SheetFooter className="border-t border-ck-line bg-ck-surface px-4 py-3">
             <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="outline" onClick={clearFilters} className="h-11 rounded-xl border-ck-line/60 bg-ck-surface">Effacer</Button>
-              <Button type="button" onClick={() => setFilterSheetOpen(false)} className="h-11 rounded-xl" variant="brand">Afficher {filteredVehicles.length} résultat{filteredVehicles.length === 1 ? "" : "s"}</Button>
+              <Button type="button" variant="outline" onClick={clearFilters}>Effacer</Button>
+              <Button type="button" onClick={() => setFilterSheetOpen(false)} variant="brand">Afficher {filteredVehicles.length} résultat{filteredVehicles.length === 1 ? "" : "s"}</Button>
             </div>
           </SheetFooter>
         </SheetContent>
@@ -700,11 +621,15 @@ export function FleetManagementView({
       {showCategories && <CategoriesDialog categories={categories} onClose={() => setShowCategories(false)} onChanged={() => { void loadData(); }} />}
       {selectedVehicle && (
         <VehicleDetailSheet
+          key={selectedVehicle.id}
           vehicle={selectedVehicle}
-          onClose={() => setSelectedVehicle(null)}
+          open={detailOpen}
+          onClose={() => setDetailOpen(false)}
+          onRestoreFocus={() => detailTriggerRef.current?.focus({ preventScroll: true })}
           onEdit={() => { setEditingVehicle(selectedVehicle); setSelectedVehicle(null); setShowForm(true); }}
           onDelete={() => { const vehicle = selectedVehicle; setSelectedVehicle(null); void requestDelete(vehicle); }}
-          onCreateReservation={() => createReservation(selectedVehicle)}
+          onCreateReservation={onCreateReservation ? () => createReservation(selectedVehicle) : undefined}
+          onScheduleMaintenance={onScheduleMaintenance ? () => onScheduleMaintenance(selectedVehicle.id) : undefined}
           onMarkMaintenance={() => void updateVehicleStatus(selectedVehicle, "maintenance")}
           savingStatus={savingStatus}
         />
@@ -740,64 +665,38 @@ export function FleetManagementView({
 }
 
 function DesktopFleetKpis({
-  stats,
-  selectedStatus,
-  occupancy,
-  rentedCount,
-  total,
-  onSelect,
+  stats, selectedStatus, occupancy, rentedCount, total, onSelect, loading,
 }: {
-  stats: ReadonlyArray<{ key: string; label: string; count: number; Icon: React.ComponentType<{ className?: string }>; tone: string }>;
+  stats: ReadonlyArray<{ key: string; label: string; count: number }>;
   selectedStatus: string;
   occupancy: number;
   rentedCount: number;
   total: number;
   onSelect: (status: string) => void;
+  loading: boolean;
 }) {
   return (
-    <section aria-label="Indicateurs de la flotte" className="dispatch-metrics dispatch-fleet-metrics hidden gap-3 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(180px,0.95fr)]">
-      {stats.map((stat) => {
-        const active = selectedStatus === stat.key;
-        const borderColor = stat.key === "available" ? "border-s-success-solid" : stat.key === "rented" ? "border-s-info-solid" : stat.key === "maintenance" ? "border-s-warning-solid" : "border-s-slate-solid";
-        const Icon = stat.Icon;
-        const iconColor = stat.tone === "emerald" ? "bg-ck-success-soft text-ck-success" : stat.tone === "blue" ? "bg-ck-info-soft text-ck-info" : stat.tone === "amber" ? "bg-ck-warning-soft text-ck-warning" : "bg-ck-hover text-ck-ink";
-        return (
-          <button
-            key={stat.key}
-            type="button"
-            onClick={() => onSelect(active ? "all" : stat.key)}
-            aria-pressed={active}
-            className={cn(
-              "flex min-w-0 items-center justify-between rounded-xl border border-ck-line/60 border-s-4 bg-ck-surface px-4 py-3.5 text-start shadow-ck-1 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-ck-hover/40 focus-visible:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
-              active ? borderColor : "border-s-transparent",
-              active && stat.key === "all" && "ring-1 ring-ck-line-strong",
-            )}
-          >
-            <div className="min-w-0">
-              <p className="truncate text-ck-meta font-normal text-ck-muted">{stat.label}</p>
-              <p className="mt-1 ck-kpi">{stat.count}</p>
-              <span aria-hidden="true" className="studio-fleet-meter"><i style={{ width: `${total ? stat.count * 100 / total : 0}%` }} /></span>
-            </div>
-            <span className={cn("ms-2 flex size-9 shrink-0 items-center justify-center rounded-xl", iconColor)}><Icon className="size-4" /></span>
-          </button>
-        );
-      })}
-      <div className="flex min-w-0 flex-col justify-center rounded-xl border border-ck-line/60 bg-ck-surface px-4 py-3 shadow-ck-1 ">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-ck-meta font-normal text-ck-muted">Taux d'occupation</span>
-          <span className="ck-kpi">{occupancy}%</span>
+    <section aria-label="Indicateurs de la flotte" aria-busy={loading} className="fleet-metrics hidden lg:grid">
+      {stats.map(stat => (
+        <button key={stat.key} type="button" aria-pressed={selectedStatus === stat.key}
+          onClick={() => onSelect(selectedStatus === stat.key ? "all" : stat.key)}
+          className="fleet-metric flex min-w-0 flex-col items-start gap-1 text-start">
+          <span className="flex items-center gap-2 text-xs text-ck-muted">
+            <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", statusChipDotClass(stat.key))} />
+            {stat.label}
+          </span>
+          <strong className="text-2xl font-semibold leading-none tabular-nums text-ck-ink">{loading ? "—" : formatNumber(stat.count)}</strong>
+        </button>
+      ))}
+      <div className="fleet-metric flex min-w-0 flex-col gap-1">
+        <span className="text-xs text-ck-muted">Taux d’occupation</span>
+        <div className="flex flex-wrap items-baseline gap-x-2">
+          <strong className="text-2xl font-semibold leading-none tabular-nums text-ck-ink">{loading ? "—" : `${occupancy} %`}</strong>
+          {!loading && <small className="text-ck-muted">{rentedCount} sur {total}</small>}
         </div>
-        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-ck-hover"><div className="h-full rounded-full bg-ck-info-strong" style={{ width: `${occupancy}%` }} /></div>
-        <span className="mt-1.5 text-ck-meta text-ck-muted">{rentedCount} véhicule{rentedCount === 1 ? "" : "s"} sur {total}</span>
       </div>
     </section>
   );
-}
-
-function statusChipActiveClass(key: string) {
-  // État actif neutre (convention cockpit : TabButton) : le statut reste
-  // porté par le point coloré, jamais par un aplat de marque.
-  return "border-ck-line-strong bg-ck-surface text-ck-ink shadow-ck-1";
 }
 
 function statusChipDotClass(key: string) {
@@ -824,7 +723,7 @@ function FilterSelect({
     <div className="space-y-2">
       <Label className="text-xs font-semibold text-ck-ink">{label}</Label>
       <Select value={value} onValueChange={onValueChange}>
-        <SelectTrigger aria-label={label} className="h-11 w-full rounded-xl border-ck-line/60 bg-ck-surface"><SelectValue placeholder={placeholder} /></SelectTrigger>
+        <SelectTrigger aria-label={label} className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
         <SelectContent>{children}</SelectContent>
       </Select>
     </div>
@@ -849,12 +748,12 @@ function RangeFilter({
   onChange: (value: number[]) => void;
 }) {
   return (
-    <div className="space-y-3 rounded-xl border border-ck-line bg-ck-sunken px-4 py-4">
+    <div className="space-y-3 rounded-card bg-ck-sunken p-4">
       <div className="flex items-center justify-between gap-3">
         <Label className="text-xs font-semibold text-ck-ink">{title}</Label>
         <span className="text-xs font-semibold tabular-nums text-ck-ink">{formatNumber(range[0])} – {formatNumber(range[1])} {suffix}</span>
       </div>
-      <Slider min={min} max={max} step={step} value={range} onValueChange={onChange} aria-label={title} />
+      <Slider min={min} max={max} step={step} value={range} onValueChange={onChange} thumbLabels={[`${title} minimum`, `${title} maximum`]} />
     </div>
   );
 }
@@ -862,6 +761,13 @@ function RangeFilter({
 function FleetStatusBadge({ status, className }: { status: string; className?: string }) {
   const badge = FLEET_STATUS_BADGE[status] ?? { tone: "neutral" as StatusTone, label: "Statut inconnu" };
   return <StatusBadge tone={badge.tone} label={badge.label} className={className} />;
+}
+
+function FleetPhotoPlaceholder() {
+  return <div className="flex flex-col items-center gap-2 text-ck-muted">
+    <CarFront aria-hidden="true" className="size-8 stroke-[1.25]" />
+    <span className="text-xs">Photo non renseignée</span>
+  </div>;
 }
 
 function FleetVehicleCard({
@@ -873,105 +779,61 @@ function FleetVehicleCard({
   onClick: () => void;
   onEdit: () => void;
 }) {
-  const mileageProgress = Math.min(100, Math.round((vehicle.mileage / 100000) * 100));
+  const price = effectivePrice(vehicle);
+  const name = `${vehicle.brand} ${vehicle.model}`;
+  const rental = vehicle.status === "rented" ? activeRentalEnd(vehicle) : undefined;
   const specs = [
     { label: FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType, Icon: Fuel },
     { label: TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission, Icon: Settings2 },
     { label: `${vehicle.seats} places`, Icon: UsersRound },
     { label: `${vehicle.doors} portes`, Icon: DoorOpen },
   ];
-  /* Ligne d'état — construite UNIQUEMENT à partir des réservations déjà
-     chargées par /api/vehicles (location active : statut + date de fin).
-     Le nom du client n'est pas renvoyé par cette route : on n'ajoute
-     AUCUNE requête, la ligne se limite à « jusqu'au JJ/MM ». */
-  const activeRental = vehicle.reservations?.find((reservation: any) => reservation.endDate);
-  const statusLine =
-    vehicle.status === "rented" && activeRental?.endDate ? (
-      <p className="mt-2 flex min-w-0 items-center gap-2 text-xs font-medium text-ck-ink">
-        <TypeIcon type="date" />
-        <span className="min-w-0">jusqu'au {new Intl.DateTimeFormat("fr-MA", { day: "2-digit", month: "2-digit" }).format(new Date(activeRental.endDate))}</span>
-      </p>
-    ) : null;
 
   return (
-    <Card className={cn(
-      "group relative gap-0 overflow-hidden rounded-xl border bg-ck-surface p-0 shadow-ck-1 transition-colors duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:border-ck-line-strong",
-      STATUS_BORDER_CLASS[vehicle.status] ?? "border-ck-line dark:border-ck-line",
-    )}>
-      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`} className="block w-full text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50">
-        <div className="relative aspect-[16/10] overflow-hidden bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
-          <VehicleImage
-            vehicle={vehicle}
-            alt={`${vehicle.brand} ${vehicle.model}`}
-            className="h-full w-full object-cover"
-            fallback={<div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-ck-raised text-ck-muted"><CarFront className="relative size-12 stroke-[1.2]" /><span className="relative mt-2 text-ck-micro font-bold">{vehicle.brand}</span></div>}
-          />
-          <div className="absolute start-3 top-3"><FleetStatusBadge status={vehicle.status} className="" /></div>
-          <div className="absolute end-3 top-3 rounded-md bg-ck-ink/70 px-1.5 py-0.5 text-ck-micro font-semibold text-ck-on-ink">{vehicle.category?.name ?? "Sans catégorie"}</div>
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/25 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+    <Card className="fleet-vehicle-card group relative min-w-0 gap-0 overflow-hidden">
+      <button type="button" onClick={onClick} aria-label={`Ouvrir la fiche ${name}, ${vehicle.plate}`}
+        className="flex h-full w-full min-w-0 flex-col rounded-card text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+        <div className="fleet-card-image relative w-full shrink-0 overflow-hidden bg-ck-hover">
+          <VehicleImage vehicle={vehicle} alt={name} className="absolute inset-0 h-full w-full object-cover" fallback={<FleetPhotoPlaceholder />} />
+          <div className="absolute inset-x-2 top-2 flex flex-wrap items-start justify-between gap-1.5">
+            <FleetStatusBadge status={vehicle.status} />
+            <span className="max-w-full break-words rounded-md bg-surface-card px-1.5 py-0.5 text-xs font-medium text-ck-ink">{vehicle.category?.name ?? "Sans catégorie"}</span>
+          </div>
         </div>
-        <div className="p-4">
-          {/* Titre + plaque : la rangée passe à la ligne quand l'espace manque
-              (zoom 200 %) — la plaque n'est jamais rognée. */}
-          <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-            <h3 className="min-w-0 text-base font-bold leading-5 tracking-tight text-ck-ink">{vehicle.brand} {vehicle.model}</h3>
-            <PlateBadge plate={vehicle.plate} />
+        <div className="fleet-card-body flex w-full flex-1 flex-col">
+          <div>
+            <h3 className="break-words text-base font-semibold leading-tight text-ck-ink">{name}</h3>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <PlateBadge compact plate={vehicle.plate} />
+              <span className="text-xs text-ck-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</span>
+            </div>
+            {rental && <p className="mt-1.5 text-xs text-ck-muted">{availabilityLabel(vehicle)}</p>}
           </div>
-          <p className="mt-1 text-ck-sm font-normal text-ck-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</p>
-          {statusLine}
-          {/* Spécifications : pastilles neutres en flex-wrap — elles passent
-              à la ligne au lieu d'être coupées (« 4 portes » tronqué). */}
-          <div className="mt-3 flex flex-wrap items-center gap-2 text-ck-micro font-medium lg:grid lg:grid-cols-2 lg:gap-x-2 lg:gap-y-2">
+          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-ck-ink">
             {specs.map(({ label, Icon }) => (
-              <div key={label} className="flex max-w-full items-center gap-1.5 rounded-lg bg-ck-raised px-2 py-1 text-ck-ink">
-                <Icon className="size-3.5 shrink-0" /><span>{label}</span>
-              </div>
+              <li key={label} className="flex min-w-0 items-center gap-1.5">
+                <Icon aria-hidden="true" className="size-3.5 shrink-0 text-ck-muted" />
+                <span className="[overflow-wrap:anywhere]">{label}</span>
+              </li>
             ))}
-          </div>
-          <div className="mt-3 border-t border-ck-line pt-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="flex min-w-0 items-center gap-2 text-xs text-ck-muted"><TypeIcon type="vehicle" name="mileage" /> Kilométrage</span>
-              <span className="shrink-0 font-semibold tabular-nums text-ck-ink">{formatNumber(vehicle.mileage)} km</span>
+          </ul>
+          <div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-ck-muted">
+              <span>Kilométrage</span><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(vehicle.mileage)} km</span>
             </div>
-            <div className="mt-2 h-1 overflow-hidden rounded-full bg-ck-info-soft" aria-label={`Kilométrage : ${mileageProgress}% du repère de 100 000 km`}><div className="h-full rounded-full bg-ck-info-solid" style={{ width: `${mileageProgress}%` }} /></div>
+            {vehicle.mileage > 0 && vehicle.mileage < 100000 && <meter className="fleet-mileage-meter mt-1" aria-label="Kilométrage sur un repère de 100 000 km" max={100000} value={vehicle.mileage} />}
           </div>
-          <div className="mt-3 flex items-end justify-between gap-3 border-t border-ck-line pt-3">
-            <div className="min-w-0">
-              <p className="flex items-center gap-2 text-ck-micro font-semibold text-ck-muted"><TypeIcon type="money" /> Tarif / jour TTC</p>
-              <Amount variant="neutral" className="mt-0.5 block text-[20px] leading-none tracking-tight">{formatNumber(effectivePrice(vehicle))} <span className="text-xs font-semibold text-ck-muted">MAD</span></Amount>
-            </div>
-            {effectivePrice(vehicle) > 0 && (
-              <span className="pb-0.5 text-ck-micro font-medium text-ck-muted">TVA 20 % incluse</span>
-            )}
+          <div className="fleet-card-price mt-auto border-t border-line pe-12">
+            <p className="text-base font-bold tabular-nums text-ck-ink">{formatNumber(price)} <span className="text-xs font-medium text-ck-muted">MAD / jour TTC</span></p>
+            {price > 0 && <p className="text-xs text-ck-muted">TVA 20 % incluse</p>}
           </div>
         </div>
       </button>
-      <div className="hidden items-center justify-between border-t border-ck-line bg-ck-surface/95 px-4 py-2.5 text-xs transition lg:flex lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100">
-        <span className="font-medium text-ck-muted">Actions rapides</span>
-        <div className="flex items-center gap-1">
-          <Button type="button" size="sm" variant="ghost" onClick={onClick} className="gap-1.5 px-2 text-ck-ink"><Eye className="size-3.5" /> Détails</Button>
-          <Button type="button" size="sm" variant="ghost" onClick={onEdit} className="gap-1.5 px-2 text-ck-ink"><Pencil className="size-3.5" /> Modifier</Button>
-        </div>
-      </div>
+      <Button type="button" size="icon" variant="ghost" onClick={onEdit} className="absolute bottom-2 end-2"
+        aria-label={`Modifier ${name}`} title="Modifier le véhicule"><Pencil /></Button>
     </Card>
   );
 }
-
-/* ============================================================
-   FLOTTE — MOBILE UNIQUEMENT (< 1024 px)
-   ------------------------------------------------------------
-   Deux présentations, UNE seule source de données (`filteredVehicles`) :
-   aucune requête, aucun état métier, aucune règle de filtrage modifiée.
-   Le desktop garde `FleetVehicleCard` (au-dessus), intact.
-
-     · LISTE (défaut) — miniature 16/9 à gauche, informations à droite ;
-     · CARTES         — photo 16/9 pleine largeur, informations dessous.
-
-   Contenu conservé : photo, badge de statut, nom, plaque, UNE ligne de
-   specs (carburant · boîte · places) et prix / jour. Le kilométrage reste
-   en texte discret sous le nom — plus de barre de kilométrage, plus de
-   ligne « portes ».
-   ============================================================ */
 
 /** Ligne unique de caractéristiques : carburant · boîte · places. */
 function FleetSpecsLine({ vehicle }: { vehicle: Vehicle }) {
@@ -979,24 +841,6 @@ function FleetSpecsLine({ vehicle }: { vehicle: Vehicle }) {
   const transmission =
     TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission;
   return <>{`${fuel} · ${transmission} · ${vehicle.seats} places`}</>;
-}
-
-/** Photo 16/9 avec repli dégradé (aucune photo en base pour ce véhicule). */
-function FleetMobilePhoto({ vehicle, compact = false }: { vehicle: Vehicle; compact?: boolean }) {
-  return (
-    <VehicleImage
-      vehicle={vehicle}
-      alt={`${vehicle.brand} ${vehicle.model}`}
-      className="h-full w-full object-cover"
-      fallback={
-        <div className="relative flex h-full w-full flex-col items-center justify-center overflow-hidden bg-ck-raised text-ck-muted">
-          
-          <CarFront className={cn("relative stroke-[1.2]", compact ? "size-7" : "size-12")} />
-          {!compact && <span className="h-eyebrow relative mt-2 font-bold">{vehicle.brand}</span>}
-        </div>
-      }
-    />
-  );
 }
 
 /** Prix journalier — la donnée financière domine son étiquette. */
@@ -1016,13 +860,10 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
       type="button"
       onClick={onClick}
       aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
-      className={cn(
-        "group flex w-full items-stretch gap-3 rounded-xl border bg-ck-surface p-3 text-start shadow-ck-1  transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:bg-ck-surface-hover active:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50",
-        STATUS_BORDER_CLASS[vehicle.status] ?? "border-ck-line dark:border-ck-line",
-      )}
+      className="group flex w-full items-stretch gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
     >
       <div className="relative aspect-[16/9] w-[38%] max-w-36 shrink-0 overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
-        <FleetMobilePhoto vehicle={vehicle} compact />
+        <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
         <h3 className="min-w-0 truncate text-sm font-semibold text-ck-ink">{vehicle.brand} {vehicle.model}</h3>
@@ -1037,45 +878,6 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
         </p>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
           <FleetStatusBadge status={vehicle.status} className="shrink-0" />
-          <FleetMobilePrice vehicle={vehicle} />
-        </div>
-      </div>
-    </button>
-  );
-}
-
-/** Vue CARTES — photo 16/9 pleine largeur, informations en dessous. */
-function FleetVehicleMobileCard({ vehicle, onClick }: { vehicle: Vehicle; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
-      className={cn(
-        "group flex w-full flex-col overflow-hidden rounded-xl border bg-ck-surface text-start shadow-ck-1  transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:bg-ck-surface-hover active:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/50",
-        STATUS_BORDER_CLASS[vehicle.status] ?? "border-ck-line dark:border-ck-line",
-      )}
-    >
-      {/* Photo en 16/9 (le 16/10 reste la recette desktop). */}
-      <div className="relative aspect-[16/9] overflow-hidden bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
-        <FleetMobilePhoto vehicle={vehicle} />
-        <div className="absolute start-3 top-3">
-          <FleetStatusBadge status={vehicle.status} className="" />
-        </div>
-      </div>
-      <div className="flex flex-col gap-1 p-3">
-        {/* Nom + plaque : la rangée passe à la ligne si la place manque. */}
-        <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-2 gap-y-1">
-          <h3 className="h-data-1 min-w-0 break-words">{vehicle.brand} {vehicle.model}</h3>
-          <PlateBadge plate={vehicle.plate} />
-        </div>
-        {/* Kilométrage discret sous le nom. */}
-        <p className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} km</p>
-        {/* UNE ligne de specs : carburant · boîte · places. */}
-        <p className="h-meta truncate">
-          <FleetSpecsLine vehicle={vehicle} />
-        </p>
-        <div className="mt-1 border-t border-ck-line pt-2">
           <FleetMobilePrice vehicle={vehicle} />
         </div>
       </div>
@@ -1101,190 +903,255 @@ function FleetVehicleTable({
   onMaintenance: (vehicle: Vehicle) => void;
 }) {
   return (
-    <div className="hidden overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1  lg:block">
-      <div className="max-h-[68vh] overflow-auto" role="region" aria-label="Tableau de la flotte" tabIndex={0}>
-        <Table containerClassName="overflow-visible" className="min-w-280">
-          <TableHeader className="sticky top-0 z-20 bg-ck-surface shadow-ck-1 ">
-            <TableRow className="h-11 hover:bg-ck-hover">
-              <TableHead className="w-65 bg-ck-surface ps-4">Véhicule</TableHead>
-              <TableHead className="bg-ck-surface">Plaque</TableHead>
-              <TableHead className="bg-ck-surface">Catégorie</TableHead>
-              <TableHead className="bg-ck-surface">Statut</TableHead>
-              <TableHead className="bg-ck-surface text-end">
-                <button type="button" onClick={onSortMileage} className="inline-flex items-center gap-1.5 font-semibold text-ck-muted hover:text-ck-ink" aria-label="Trier par kilométrage">
-                  Kilométrage
-                  {sortMileage === "asc" ? <ArrowUp className="size-3.5" /> : sortMileage === "desc" ? <ArrowDown className="size-3.5" /> : <ArrowDownUp className="size-3.5" />}
-                </button>
-              </TableHead>
-              <TableHead className="bg-ck-surface">Carburant / Boîte</TableHead>
-              <TableHead className="bg-ck-surface text-end">Tarif HT</TableHead>
-              <TableHead className="bg-ck-surface">Disponibilité</TableHead>
-              <TableHead className="w-12 bg-ck-surface pe-4"><span className="sr-only">Actions</span></TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {vehicles.map((vehicle) => (
-              <TableRow
-                key={vehicle.id}
-                onClick={() => onView(vehicle)}
-                onKeyDown={(event) => { if ((event.key === "Enter" || event.key === " ") && event.target === event.currentTarget) { event.preventDefault(); onView(vehicle); } }}
-                tabIndex={0}
-                className={cn("h-17 cursor-pointer border-b border-ck-line focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/30", vehicle.status === "rented" && "bg-ck-info-soft/50 hover:bg-ck-info-soft")}
-              >
-                <TableCell className="ps-4">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-ck-hover"><VehicleImage vehicle={vehicle} alt={`${vehicle.brand} ${vehicle.model}`} className="h-full w-full object-cover" /></div>
-                    <div className="min-w-0"><p className="truncate text-sm font-semibold text-ck-ink">{vehicle.brand} {vehicle.model}</p><p className="mt-0.5 truncate text-ck-micro text-ck-muted">{vehicle.year} · {vehicle.color || "Couleur non renseignée"}</p></div>
-                  </div>
+    <Card className="fleet-table hidden min-w-0 gap-0 lg:block">
+      <Table className="min-w-[44rem] table-fixed" containerClassName="max-h-[65dvh] overflow-auto overscroll-contain" scrollRegionLabel="Tableau de la flotte">
+        <colgroup>
+          <col className="w-[30%]" /><col className="w-[20%]" /><col className="w-[19%]" />
+          <col className="w-[13%]" /><col className="w-[13%]" /><col className="w-[5%]" />
+        </colgroup>
+        <TableHeader className="sticky top-0 z-10">
+          <TableRow>
+            <TableHead>Véhicule</TableHead>
+            <TableHead>Disponibilité</TableHead>
+            <TableHead>Caractéristiques</TableHead>
+            <TableHead data-align="end" aria-sort={sortMileage === "asc" ? "ascending" : sortMileage === "desc" ? "descending" : "none"}>
+              <button type="button" onClick={onSortMileage} className="inline-flex items-center gap-1.5" aria-label="Trier par kilométrage">
+                Kilométrage {sortMileage === "asc" ? <ArrowUp className="size-3.5" /> : sortMileage === "desc" ? <ArrowDown className="size-3.5" /> : <ArrowDownUp className="size-3.5" />}
+              </button>
+            </TableHead>
+            <TableHead data-align="end">MAD / j TTC</TableHead>
+            <TableHead><span className="sr-only">Actions</span></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {vehicles.map(vehicle => {
+            const name = `${vehicle.brand} ${vehicle.model}`;
+            return (
+              <TableRow key={vehicle.id} onClick={() => onView(vehicle)} className="cursor-pointer">
+                <TableCell className="py-2">
+                  <button type="button" aria-label={`Ouvrir la fiche ${name}, ${vehicle.plate}`}
+                    onClick={event => { event.stopPropagation(); onView(vehicle); }}
+                    className="flex w-full min-w-0 items-center gap-2 rounded-lg text-start">
+                    <span className="size-10 shrink-0 overflow-hidden rounded-lg bg-ck-hover"><VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" /></span>
+                    <span className="min-w-0">
+                      <strong className="block break-words text-sm font-semibold text-ck-ink">{name}</strong>
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ck-muted">
+                        <PlateBadge compact plate={vehicle.plate} />
+                        <span>{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</span>
+                        {vehicle.category?.name && <span>{vehicle.category.name}</span>}
+                      </span>
+                    </span>
+                  </button>
                 </TableCell>
-                <TableCell><PlateBadge plate={vehicle.plate} /></TableCell>
-                <TableCell><Badge variant="secondary" className="rounded-full bg-ck-hover px-2.5 text-ck-micro font-semibold text-ck-ink">{vehicle.category?.name ?? "—"}</Badge></TableCell>
-                <TableCell><FleetStatusBadge status={vehicle.status} /></TableCell>
-                <TableCell className="text-end"><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(vehicle.mileage)} km</span></TableCell>
-                <TableCell><span className="text-xs font-medium text-ck-ink">{FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType}</span><span className="mx-1.5 text-ck-muted">/</span><span className="text-xs text-ck-muted">{TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission}</span></TableCell>
-                <TableCell className="text-end"><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(effectivePrice(vehicle))} <span className="text-ck-meta font-medium text-ck-muted">MAD</span></span></TableCell>
-                <TableCell><span className={cn("text-xs font-medium", vehicle.status === "rented" ? "text-ck-info" : vehicle.status === "available" ? "text-ck-success" : "text-ck-muted")}>{availabilityLabel(vehicle)}</span></TableCell>
-                <TableCell className="pe-4" onClick={(event) => event.stopPropagation()}>
+                <TableCell className="py-2">
+                  <FleetStatusBadge status={vehicle.status} />
+                  <p className="mt-1 text-xs text-ck-muted">{availabilityLabel(vehicle)}</p>
+                </TableCell>
+                <TableCell className="py-2">
+                  <p>{FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType}</p>
+                  <p className="text-xs text-ck-muted">{TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission}</p>
+                </TableCell>
+                <TableCell data-align="end" className="font-medium whitespace-nowrap">{formatNumber(vehicle.mileage)} km</TableCell>
+                <TableCell data-align="end" className="font-semibold">{formatNumber(effectivePrice(vehicle))}</TableCell>
+                <TableCell className="px-1" data-align="center" onClick={event => event.stopPropagation()}>
                   <DropdownMenu modal={false}>
-                    <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="table-icon" aria-label={`Actions pour ${vehicle.brand} ${vehicle.model}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
-                    <DropdownMenuContent align="end" className="w-48 rounded-xl border border-ck-line/60 bg-ck-surface">
-                      <DropdownMenuItem onSelect={() => onView(vehicle)}><Eye className="size-4" /> Voir la fiche</DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => onEdit(vehicle)}><Pencil className="size-4" /> Modifier</DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => onMaintenance(vehicle)}><Wrench className="size-4" /> Mettre en maintenance</DropdownMenuItem>
+                    <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="table-icon" aria-label={`Actions pour ${name}`}><MoreHorizontal /></Button></DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => onView(vehicle)}><Eye /> Voir la fiche</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => onEdit(vehicle)}><Pencil /> Modifier</DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => onMaintenance(vehicle)}><Wrench /> Mettre en maintenance</DropdownMenuItem>
                       <DropdownMenuSeparator />
-                      <DropdownMenuItem variant="destructive" onSelect={() => onDelete(vehicle)}><X className="size-4" /> Supprimer</DropdownMenuItem>
+                      <DropdownMenuItem variant="destructive" onSelect={() => onDelete(vehicle)}><X /> Supprimer</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </TableCell>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
-    </div>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </Card>
+  );
+}
+
+function FleetGalleryPhoto({ src, alt }: { src: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? <FleetPhotoPlaceholder /> : (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={src} alt={alt} decoding="async" onError={() => setFailed(true)} className="h-full w-full object-contain" />
   );
 }
 
 function VehicleDetailSheet({
   vehicle,
+  open,
   onClose,
+  onRestoreFocus,
   onEdit,
   onDelete,
   onCreateReservation,
+  onScheduleMaintenance,
   onMarkMaintenance,
   savingStatus,
 }: {
   vehicle: Vehicle;
+  open: boolean;
   onClose: () => void;
+  onRestoreFocus: () => void;
   onEdit: () => void;
   onDelete: () => void;
-  onCreateReservation: () => void;
+  onCreateReservation?: () => void;
+  onScheduleMaintenance?: () => void;
   onMarkMaintenance: () => void;
   savingStatus: boolean;
 }) {
-  const [activeTab, setActiveTab] = useState("overview");
+  const titleRef = useRef<HTMLHeadingElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const [visibleMonth, setVisibleMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [photoIndex, setPhotoIndex] = useState(0);
-  const gallery = Array.isArray((vehicle as any).galleryUrls) ? (vehicle as any).galleryUrls as string[] : [];
+  const gallery = Array.isArray(vehicle.galleryUrls) ? vehicle.galleryUrls.filter(url => typeof url === "string" && url.trim()) : [];
   const photoCount = 1 + gallery.length;
-  const priceRows = (vehicle.reservations || []).filter((reservation: any) => Number(reservation.dailyPriceHT) > 0).slice(0, 5);
-  const price = effectivePrice(vehicle);
+  const name = `${vehicle.brand} ${vehicle.model}`;
+  const reservations = vehicle.reservations ?? [];
+  const upcoming = reservations.filter(r => r.status === "confirmed" && Date.parse(r.startDate) > Date.now())
+    .sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
+  const priceRows = reservations.filter(r => Number(r.dailyPriceHT) > 0).slice(0, 5);
+  const rates = effectiveVehicleRates(vehicle);
+  const specs = [
+    ["Carburant", FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType],
+    ["Transmission", TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission],
+    ["Places", vehicle.seats], ["Portes", vehicle.doors], ["Kilométrage", `${formatNumber(vehicle.mileage)} km`],
+    ["Année", vehicle.year], ["Couleur", vehicle.color || "Non renseignée"],
+  ];
+  const showPhoto = (step: number) => setPhotoIndex(index => (index + step + photoCount) % photoCount);
+  const maintenanceDisabled = savingStatus || vehicle.status === "maintenance";
 
   return (
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 overflow-hidden border-s border-ck-line/60 bg-ck-surface p-0 sm:max-w-xl">
-        <SheetHeader className="border-b border-ck-line px-5 py-4 pe-12 text-start">
-          <p className="text-ck-micro font-bold text-ck-muted">Fiche du véhicule</p>
-          <div className="flex flex-wrap items-center gap-2"><SheetTitle className="text-xl font-bold tracking-tight text-ck-ink">{vehicle.brand} {vehicle.model}</SheetTitle><FleetStatusBadge status={vehicle.status} /></div>
-          <SheetDescription className="flex flex-wrap items-center gap-2 text-xs text-ck-muted">
-            <PlateBadge plate={vehicle.plate} />
-            <span>{vehicle.year} · {vehicle.color || "Couleur non renseignée"}</span><span>·</span><span>{vehicle.category?.name ?? "Sans catégorie"}</span>
+    <Sheet open={open} onOpenChange={next => { if (!next) onClose(); }}>
+      <SheetContent side="right" data-fleet-detail="" onOpenAutoFocus={event => { event.preventDefault(); titleRef.current?.focus(); }}
+        onCloseAutoFocus={event => { event.preventDefault(); onRestoreFocus(); }}
+        className="h-dvh w-full max-w-none gap-0 overflow-hidden border-s border-line bg-surface-card p-0 sm:max-w-[min(38rem,calc(100vw-3rem))]">
+        <SheetHeader className="fleet-detail-header border-b border-line text-start">
+          <p className="dispatch-label">Fiche du véhicule</p>
+          <SheetTitle ref={titleRef} tabIndex={-1} className="fleet-detail-title break-words text-xl font-bold tracking-tight text-ck-ink sm:text-2xl">{name}</SheetTitle>
+          <div className="mt-1 flex flex-wrap items-center gap-2">
+            <FleetStatusBadge status={vehicle.status} />
+            <PlateBadge compact plate={vehicle.plate} />
+          </div>
+          <SheetDescription className="mt-0.5 text-xs text-ck-muted">
+            {vehicle.year} · {vehicle.color || "Couleur non renseignée"} · {vehicle.category?.name ?? "Sans catégorie"}
           </SheetDescription>
         </SheetHeader>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
-          <div className="relative mt-4 aspect-[16/9] overflow-hidden rounded-xl bg-ck-hover">
-            {photoIndex === 0 ? (
-              <VehicleImage
-                vehicle={vehicle}
-                alt={`${vehicle.brand} ${vehicle.model}`}
-                className="h-full w-full object-cover"
-                fallback={<div className="flex h-full w-full flex-col items-center justify-center bg-ck-raised text-ck-muted"><CarFront className="size-16 stroke-[1.1]" /><span className="mt-2 text-xs font-semibold">{vehicle.brand} {vehicle.model}</span></div>}
-              />
-            ) : <img src={gallery[photoIndex - 1]} alt={`${vehicle.brand} ${vehicle.model} — photo ${photoIndex + 1}`} className="h-full w-full object-cover" />}
-            <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-gradient-to-t from-ink/80 to-transparent px-3 pb-3 pt-9 text-ck-on-ink">
-              <span className="text-ck-micro font-medium">Photo {photoIndex + 1} / {photoCount}</span>
-              <div className="flex items-center gap-1.5">
-                <Button type="button" variant="ghost" size="icon" aria-label="Photo précédente" disabled={photoCount < 2} onClick={() => setPhotoIndex((index) => (index - 1 + photoCount) % photoCount)} className="size-10 rounded-full bg-white/15 text-ck-on-ink hover:bg-white/25 disabled:opacity-40"><ChevronLeft className="size-4 rtl:-scale-x-100" /></Button>
-                <Button type="button" variant="ghost" size="icon" aria-label="Photo suivante" disabled={photoCount < 2} onClick={() => setPhotoIndex((index) => (index + 1) % photoCount)} className="size-10 rounded-full bg-white/15 text-ck-on-ink hover:bg-white/25 disabled:opacity-40"><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
-              </div>
-            </div>
-          </div>
+        <DropdownMenu modal={false}>
+          <DropdownMenuTrigger asChild>
+            <Button type="button" size="icon" variant="ghost" aria-label="Actions du véhicule" className="absolute end-15 top-3">
+              <MoreHorizontal />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={onMarkMaintenance} disabled={maintenanceDisabled}>
+              <Wrench /> {savingStatus ? "Mise à jour…" : vehicle.status === "maintenance" ? "Déjà en maintenance" : "Mettre en maintenance"}
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem variant="destructive" onSelect={onDelete}><X /> Supprimer le véhicule</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
 
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="mt-4 w-full">
-            <TabsList className="sticky top-0 z-10 grid h-10 w-full grid-cols-4 rounded-xl bg-ck-hover p-1">
-              <TabsTrigger value="overview" className="rounded-lg px-1 text-ck-micro sm:text-xs">Aperçu</TabsTrigger>
-              <TabsTrigger value="availability" className="rounded-lg px-1 text-ck-micro sm:text-xs">Disponibilité</TabsTrigger>
-              <TabsTrigger value="documents" className="rounded-lg px-1 text-ck-micro sm:text-xs">Documents</TabsTrigger>
-              <TabsTrigger value="pricing" className="rounded-lg px-1 text-ck-micro sm:text-xs">Tarifs</TabsTrigger>
+        <Tabs defaultValue="overview" onValueChange={() => bodyRef.current?.scrollTo({ top: 0 })} className="min-h-0 flex-1 gap-0">
+          <div className="shrink-0 border-b border-line px-4 py-2 sm:px-5">
+            <TabsList aria-label="Sections de la fiche véhicule" className="grid w-full grid-cols-4">
+              <TabsTrigger value="overview" className="min-w-0 px-1 text-[12px]">Aperçu</TabsTrigger>
+              <TabsTrigger value="availability" aria-label="Disponibilité" className="min-w-0 px-1 text-[12px]">Planning</TabsTrigger>
+              <TabsTrigger value="documents" className="min-w-0 px-1 text-[12px]">Documents</TabsTrigger>
+              <TabsTrigger value="pricing" className="min-w-0 px-1 text-[12px]">Tarifs</TabsTrigger>
             </TabsList>
-
-            <TabsContent value="overview" className="space-y-4 pt-2">
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                <InfoTile icon="fuel" label="Carburant" value={FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType} />
-                <InfoTile icon="settings" label="Boîte" value={TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission} />
-                <InfoTile icon="seat" label="Places" value={String(vehicle.seats)} />
-                <InfoTile icon="door" label="Portes" value={String(vehicle.doors)} />
-              </div>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                <InfoTile icon="mileage" label="Kilométrage" value={`${formatNumber(vehicle.mileage)} km`} />
-                <InfoTile icon="vehicle" label="Couleur" value={vehicle.color || "—"} />
-                <InfoTile icon="calendar" label="Année" value={String(vehicle.year)} />
-              </div>
-              <TasrihVehicleInfoBlock vehicle={vehicle} />
-              <Card className="rounded-xl border border-ck-line/60 bg-ck-sunken shadow-none">
-                <CardContent className="p-4">
-                  <p className="flex items-center gap-1.5 text-ck-micro font-bold text-ck-muted"><CircleDollarSign className="size-3.5" /> Tarif journalier TTC</p>
-                  <div className="mt-1 flex items-baseline gap-2"><span className="text-3xl font-bold tabular-nums tracking-tight text-ck-ink">{formatNumber(price)} MAD</span>{price > 0 && <span className="text-xs font-medium text-ck-muted">TVA 20 % incluse</span>}</div>
-                  <p className="mt-2 text-xs text-ck-muted">Tarif de catégorie {vehicle.category?.name}: {formatMAD(vehicle.category?.basePriceDay ?? price)}. Les montants affichés sont TTC.</p>
-                </CardContent>
-              </Card>
-              <div className="rounded-xl border border-ck-line/60 bg-ck-surface p-4">
-                <p className="text-xs font-semibold text-ck-ink">Disponibilité actuelle</p>
-                <div className="mt-2 flex items-center gap-2 text-sm font-semibold text-ck-ink"><CalendarDays className="size-4 text-ck-muted" />{availabilityLabel(vehicle)}</div>
-              </div>
-            </TabsContent>
-
-            <TabsContent value="availability" className="pt-2">
-              <AvailabilityCalendar month={visibleMonth} onMonthChange={setVisibleMonth} reservations={vehicle.reservations || []} status={vehicle.status} />
-            </TabsContent>
-
-            <TabsContent value="documents" className="space-y-2 pt-2">
-              <DocumentTile icon="security" label="Assurance auto" date={vehicle.insuranceExpiry} />
-              <DocumentTile icon="checklist-done" label="Visite technique (CTM)" date={vehicle.technicalInspection} critical />
-              <DocumentTile icon="receipt" label="Vignette annuelle" date={vehicle.vignetteExpiry} />
-              <div className="flex items-start gap-2 rounded-xl border border-ck-line bg-ck-sunken p-3 text-xs text-ck-muted"><FileText className="mt-0.5 size-4 shrink-0 text-ck-muted" /><span>Les échéances documentaires sont calculées à partir des dates enregistrées pour ce véhicule.</span></div>
-            </TabsContent>
-
-            <TabsContent value="pricing" className="space-y-3 pt-2">
-              <div className="rounded-xl border border-ck-line/60 bg-ck-surface p-4">
-                <div className="flex items-center justify-between gap-2"><div><p className="text-xs font-semibold text-ck-ink">Tarif en vigueur</p><p className="mt-1 text-ck-micro text-ck-muted">{vehicle.priceDay != null ? "Tarif spécifique au véhicule" : `Tarif de la catégorie ${vehicle.category?.name ?? ""}`}</p></div><div className="text-end"><p className="text-lg font-bold tabular-nums text-ck-ink">{formatNumber(price)} MAD</p><p className="text-ck-meta text-ck-muted">HT / jour</p></div></div>
-              </div>
-              <div className="overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface">
-                <div className="border-b border-ck-line px-4 py-3"><h3 className="text-xs font-bold text-ck-ink">Historique des tarifs appliqués</h3><p className="mt-0.5 text-ck-micro text-ck-muted">Tarifs journaliers TTC observés sur les locations précédentes.</p></div>
-                {priceRows.length ? <div className="divide-y divide-line">{priceRows.map((reservation: any) => <div key={reservation.id} className="flex items-center justify-between gap-3 px-4 py-3"><div className="min-w-0"><p className="truncate text-xs font-semibold text-ck-ink">{reservation.reference || "Location"}</p><p className="mt-0.5 text-ck-micro text-ck-muted">{formatDate(reservation.startDate)}</p></div><p className="shrink-0 text-sm font-bold tabular-nums text-ck-ink">{formatNumber(reservation.dailyPriceHT)} MAD <span className="text-ck-meta font-medium text-ck-muted">HT</span></p></div>)}</div> : <p className="px-4 py-5 text-center text-xs text-ck-muted">Aucune location passée avec un tarif enregistré.</p>}
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        <SheetFooter className="border-t border-ck-line/60 bg-ck-surface px-4 py-3 sm:px-5">
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            <Button type="button" variant="outline" onClick={onEdit} className="h-10 rounded-xl border-ck-line/60 bg-ck-surface text-ck-ink"><Pencil className="size-4" /> Modifier</Button>
-            <Button type="button" onClick={onCreateReservation} className="h-10 rounded-xl"><Plus className="size-4" /> Créer une réservation</Button>
-            <Button type="button" variant="outline" onClick={onMarkMaintenance} disabled={savingStatus || vehicle.status === "maintenance"} className="col-span-2 h-10 rounded-xl border-ck-warning-line bg-ck-warning-soft text-ck-warning hover:bg-ck-warning-soft sm:col-span-1"><Wrench className="size-4" /> {savingStatus ? "Mise à jour…" : vehicle.status === "maintenance" ? "En maintenance" : "Mettre en maintenance"}</Button>
-            <Button type="button" variant="ghost" onClick={onDelete} className="col-span-2 h-10 text-xs text-ck-danger hover:bg-ck-danger-soft hover:text-ck-danger sm:col-span-3">Supprimer ce véhicule</Button>
           </div>
+          <div ref={bodyRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5" data-fleet-detail-body="" tabIndex={0} role="region" aria-label="Contenu de la fiche véhicule">
+            <TabsContent value="overview" className="space-y-5">
+              <figure className="relative overflow-hidden rounded-card bg-ck-hover">
+                <div className="h-[clamp(8rem,25vw,12rem)]">
+                  {photoIndex === 0 || !gallery[photoIndex - 1] ? (
+                    <VehicleImage vehicle={vehicle} alt={name} className="h-full w-full object-contain" fallback={<FleetPhotoPlaceholder />} />
+                  ) : (
+                    <FleetGalleryPhoto key={photoIndex} src={gallery[photoIndex - 1]} alt={`${name} — photo ${photoIndex + 1}`} />
+                  )}
+                </div>
+                {photoCount > 1 && (
+                  <figcaption className="flex items-center justify-between gap-2 border-t border-line bg-surface-card px-2 py-1">
+                    <span aria-live="polite" className="ps-2 text-xs text-ck-muted">Photo {photoIndex + 1} / {photoCount}</span>
+                    <div className="flex gap-1">
+                      <Button type="button" variant="ghost" size="icon" aria-label="Photo précédente" onClick={() => showPhoto(-1)}><ChevronLeft className="size-4 rtl:-scale-x-100" /></Button>
+                      <Button type="button" variant="ghost" size="icon" aria-label="Photo suivante" onClick={() => showPhoto(1)}><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
+                    </div>
+                  </figcaption>
+                )}
+              </figure>
+              <section aria-labelledby="fleet-vehicle-specifications">
+                <h3 id="fleet-vehicle-specifications" className="mb-3 text-sm font-semibold text-ck-ink">Caractéristiques</h3>
+                <dl className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-card border border-line p-3.5 sm:grid-cols-3">
+                  {specs.map(([label, value]) => <div key={label} className="min-w-0">
+                    <dt className="text-xs text-ck-muted">{label}</dt>
+                    <dd className="mt-0.5 break-words text-sm font-semibold tabular-nums text-ck-ink">{value}</dd>
+                  </div>)}
+                </dl>
+              </section>
+              <TasrihVehicleInfoBlock vehicle={vehicle} />
+            </TabsContent>
+
+            <TabsContent value="availability" className="space-y-4">
+              <section className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-line p-3.5">
+                <h3 className="text-sm font-semibold text-ck-ink">Disponibilité actuelle</h3>
+                <span className="text-sm text-ck-muted">{availabilityLabel(vehicle)}</span>
+              </section>
+              <AvailabilityCalendar month={visibleMonth} onMonthChange={setVisibleMonth} reservations={reservations} status={vehicle.status} />
+              <section className="rounded-card border border-line p-3.5" aria-labelledby="fleet-upcoming">
+                <h3 id="fleet-upcoming" className="text-sm font-semibold text-ck-ink">Réservations à venir</h3>
+                {upcoming.length ? <ul className="mt-2 divide-y divide-line">
+                  {upcoming.map(r => <li className="flex flex-wrap justify-between gap-x-3 gap-y-1 py-2 text-sm" key={r.id}>
+                    <span className="font-medium text-ck-ink">{r.reference || "Réservation"}</span>
+                    <span className="text-ck-muted">{formatDate(r.startDate)} — {formatDate(r.endDate)}</span>
+                  </li>)}
+                </ul> : <p className="mt-2 text-sm text-ck-muted">Aucun départ à venir dans les réservations chargées.</p>}
+              </section>
+            </TabsContent>
+
+            <TabsContent value="documents">
+              <div className="divide-y divide-line rounded-card border border-line">
+                <DocumentTile icon="security" label="Assurance auto" date={vehicle.insuranceExpiry} />
+                <div className="flex items-center gap-3 p-3">
+                  <TypeIcon type="doc" />
+                  <div><p className="h-data-2">Carte grise</p><p className="h-meta mt-0.5">{vehicle.carteGriseExpiry ? `Date enregistrée : ${formatDate(vehicle.carteGriseExpiry)}` : "Date non renseignée"}</p></div>
+                </div>
+                <DocumentTile icon="checklist-done" label="Visite technique (CTM)" date={vehicle.technicalInspection} critical />
+                <DocumentTile icon="receipt" label="Vignette annuelle" date={vehicle.vignetteExpiry} />
+              </div>
+            </TabsContent>
+
+            <TabsContent value="pricing" className="space-y-4">
+              <section className="rounded-card border border-line p-3.5">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="text-sm font-semibold text-ck-ink">Tarif journalier</h3>
+                  <p className="font-bold tabular-nums text-ck-ink">{formatMAD(rates.basePriceDay)} <span className="text-xs font-medium text-ck-muted">TTC</span></p>
+                </div>
+                <p className="mt-1 text-xs text-ck-muted">{vehicle.priceDay != null ? "Tarif spécifique au véhicule" : `Tarif de la catégorie ${vehicle.category?.name ?? ""}`}{rates.basePriceDay > 0 ? " · TVA 20 % incluse" : ""}</p>
+                {(rates.price3to6Days != null || rates.price7plusDays != null) && <dl className="mt-3 space-y-2 border-t border-line pt-3 text-sm">
+                  {rates.price3to6Days != null && <div className="flex justify-between gap-2"><dt>3 à 6 jours</dt><dd>{formatMAD(rates.price3to6Days)} / jour</dd></div>}
+                  {rates.price7plusDays != null && <div className="flex justify-between gap-2"><dt>7 jours et plus</dt><dd>{formatMAD(rates.price7plusDays)} / jour</dd></div>}
+                </dl>}
+              </section>
+              <div className="rounded-card border border-line">
+                <div className="border-b border-line px-4 py-3"><h3 className="text-sm font-semibold text-ck-ink">Tarifs enregistrés</h3><p className="mt-0.5 text-xs text-ck-muted">Montants journaliers issus des réservations chargées.</p></div>
+                {priceRows.length ? <ul className="divide-y divide-line">{priceRows.map(r => <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 px-4 py-3"><div><p className="text-sm font-medium text-ck-ink">{r.reference || "Location"}</p><p className="text-xs text-ck-muted">{formatDate(r.startDate)}</p></div><p className="text-sm font-semibold tabular-nums text-ck-ink">{formatMAD(r.dailyPriceHT)} TTC</p></li>)}</ul> : <p className="px-4 py-4 text-sm text-ck-muted">Aucune réservation avec un tarif enregistré.</p>}
+              </div>
+            </TabsContent>
+          </div>
+        </Tabs>
+
+        <SheetFooter className="grid grid-cols-2 gap-2 border-t border-line bg-surface-card px-4 pt-3 pb-[calc(.75rem+env(safe-area-inset-bottom,0px))] sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:px-5">
+          <Button type="button" variant="outline" onClick={onEdit}><Pencil /> Modifier</Button>
+          {onScheduleMaintenance && <Button type="button" variant="ghost" onClick={onScheduleMaintenance} aria-label="Planifier une maintenance"><Wrench /> Maintenance</Button>}
+          {onCreateReservation && <Button type="button" onClick={onCreateReservation} className="col-span-2"><Plus /> Créer une réservation</Button>}
         </SheetFooter>
       </SheetContent>
     </Sheet>
@@ -1307,6 +1174,7 @@ function AvailabilityCalendar({
   const mondayOffset = (firstDay.getDay() + 6) % 7;
   const today = new Date();
   const monthLabel = new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric" }).format(month);
+  const unavailable = status === "maintenance" || status === "out_of_service";
   const activeReservations = reservations.filter((reservation) => !["cancelled", "no_show", "completed"].includes(reservation.status));
   const days: Array<{ date: Date | null; reserved: boolean }> = [];
 
@@ -1342,10 +1210,10 @@ function AvailabilityCalendar({
           return (
             <span
               key={date.toISOString()}
-              title={reserved ? "Réservation" : status === "maintenance" ? "Véhicule en maintenance" : "Disponible"}
+              title={reserved ? "Réservation" : unavailable ? "Véhicule indisponible" : past ? undefined : "Disponible"}
               className={cn(
                 "mx-auto flex size-8 items-center justify-center rounded-full text-xs tabular-nums",
-                reserved ? "bg-ck-reserved-soft font-bold text-ck-reserved" : past ? "text-ck-muted" : status === "maintenance" ? "bg-ck-warning-soft text-ck-warning" : "bg-ck-success-soft text-ck-success",
+                reserved ? "bg-ck-reserved-soft font-bold text-ck-reserved" : past ? "text-ck-muted" : unavailable ? "bg-ck-warning-soft text-ck-warning" : "bg-ck-success-soft text-ck-success",
                 isToday && "ring-2 ring-inset ring-ck-ink",
               )}
             >{date.getDate()}</span>
@@ -1358,7 +1226,7 @@ function AvailabilityCalendar({
         <span className="inline-flex items-center gap-1.5"><span className="size-2 rounded-full bg-ck-warning-solid" />Non disponible</span>
       </div>
       <div className="mt-3 rounded-lg bg-ck-sunken px-3 py-2.5 text-ck-micro text-ck-muted">
-        Les créneaux réservés sont issus des réservations actives et confirmées de ce véhicule.
+        Les créneaux réservés sont issus des réservations ouvertes chargées pour ce véhicule.
       </div>
     </div>
   );

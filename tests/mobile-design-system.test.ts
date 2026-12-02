@@ -411,25 +411,17 @@ describe("Flotte mobile — carte allégée et bascule liste / cartes", () => {
     expect(fleet).toContain('role="group" aria-label="Affichage de la flotte"');
     expect(fleet).toContain('aria-pressed={mobileViewMode === "list"}');
     expect(fleet).toContain('aria-pressed={mobileViewMode === "cards"}');
-    // Les deux vues mobiles sont mono-colonne et masquées en desktop.
-    expect(fleet).toContain('<div className="flex flex-col gap-3 lg:hidden">');
-    expect(fleet).toContain('<div className="grid grid-cols-1 gap-3 lg:hidden">');
   });
 
-  it("garde photo 16/9, badge, nom, plaque, kilométrage discret, specs et prix", () => {
-    const mobileRow = fleet.split("function FleetVehicleRow(")[1]?.split("function FleetVehicleMobileCard(")[0] ?? "";
-    const mobileCard = fleet.split("function FleetVehicleMobileCard(")[1]?.split("function FleetVehicleTable(")[0] ?? "";
-    for (const component of [mobileRow, mobileCard]) {
-      expect(component).toContain("aspect-[16/9]");          // photo 16/9
-      expect(component).toContain("<FleetStatusBadge");       // badge de statut
-      expect(component).toContain("<PlateBadge");             // plaque unifiée cockpit
-      expect(component).toContain("FleetSpecsLine");          // une ligne de specs
-      expect(component).toContain("FleetMobilePrice");        // prix / jour
-      expect(component).toContain("formatNumber(vehicle.mileage)} km"); // km discret
-      expect(component).not.toContain("portes");              // plus de ligne portes
-      expect(component).not.toContain("bg-ck-info-soft");     // plus de barre de km
-      expect(component).not.toContain("<TypeIcon");           // carte allégée
-    }
+  it("garde photo, badge, plaque, kilométrage, specs et prix dans la liste compacte", () => {
+    const mobileRow = fleet.split("function FleetVehicleRow(")[1]?.split("function FleetVehicleTable(")[0] ?? "";
+    expect(mobileRow).toContain("aspect-[16/9]");
+    expect(mobileRow).toContain("<FleetStatusBadge");
+    expect(mobileRow).toContain("<PlateBadge");
+    expect(mobileRow).toContain("FleetSpecsLine");
+    expect(mobileRow).toContain("FleetMobilePrice");
+    expect(mobileRow).toContain("formatNumber(vehicle.mileage)} km");
+    expect(mobileRow).not.toContain("<meter");
   });
 
   it("construit la ligne de specs avec carburant · boîte · places", () => {
@@ -438,12 +430,11 @@ describe("Flotte mobile — carte allégée et bascule liste / cartes", () => {
     expect(fleet).toContain("TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES]");
   });
 
-  it("laisse la carte desktop intacte (16/10, barre de km, portes, quick actions)", () => {
-    const desktopCard = fleet.split("function FleetVehicleCard(")[1]?.split("/* ============================================================\n   FLOTTE — MOBILE UNIQUEMENT")[0] ?? "";
-    expect(desktopCard).toContain("aspect-[16/10]");
-    expect(desktopCard).toContain("bg-ck-info-soft");
-    expect(desktopCard).toContain("portes");
-    expect(desktopCard).toContain("Actions rapides");
+  it("conserve les caractéristiques et l’édition directe de la carte partagée", () => {
+    const card = fleet.split("function FleetVehicleCard(")[1]?.split("/** Ligne unique")[0] ?? "";
+    for (const field of ["VehicleImage", "FleetStatusBadge", "category", "PlateBadge", "portes", "mileage", "TVA 20 % incluse", "onClick={onEdit}"]) {
+      expect(card).toContain(field);
+    }
   });
 
   it("ne change aucune logique : aucun appel réseau nouveau dans la vue", () => {
