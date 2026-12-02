@@ -52,6 +52,7 @@ import { portalPlate } from "@/lib/tasrih/vehicles";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { FilterBar } from "@/components/shared/filter-bar";
+import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/badges";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
@@ -450,13 +451,17 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
   const [attention, setAttention] = useState<AttentionItem[]>([]);
   const [settings, setSettings] = useState<{ portalUrl: string; attentionWindowHours: number } | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [openReservation, setOpenReservation] = useState<string | null>(null);
 
   const label = (s: PreDeclarationStatus) =>
     ar ? PRE_DECLARATION_STATUS_LABELS_AR[s] : PRE_DECLARATION_STATUS_LABELS[s];
 
+  const latestRequest = useRef(0);
   const load = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
+    setLoadError(false);
     try {
       const params = new URLSearchParams();
       if (status !== "all") params.set("status", status);
@@ -464,15 +469,20 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
       const res = await fetch(`/api/tasrih/pre-declarations?${params}`, { credentials: "include" });
       if (!res.ok) throw new Error();
       const json = await res.json();
+      if (request !== latestRequest.current) return;
       setItems(json.items || []);
       setCounts(json.counts || {});
       setAttention(json.attention || []);
       setSettings(json.settings || null);
       if (json.settings?.portalUrl) onPortalUrl?.(json.settings.portalUrl);
     } catch {
+      if (request !== latestRequest.current) return;
       setItems([]);
+      setAttention([]);
+      setCounts({});
+      setLoadError(true);
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [status, search, onPortalUrl]);
 
@@ -535,16 +545,16 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
       </div>
 
       {/* Mobile : carte unique « Nécessite votre attention » */}
-      <MobileAttentionPanel
+      {!loadError && <MobileAttentionPanel
         ongoing={ongoing}
         upcoming={upcoming}
         windowHours={windowHours}
         ar={ar}
         onDeclare={setOpenReservation}
-      />
+      />}
 
       {/* Nécessite votre attention — « Déjà en cours » puis « Commence bientôt » (ordinateur) */}
-      <Card className="hidden p-4 lg:flex">
+      {!loadError && <Card className="hidden p-4 lg:flex">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <AppIcon name="warning" tone="warning" size="sm" />
           {ar ? "يتطلب انتباهكم" : "Nécessite votre attention"}
@@ -579,7 +589,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
             onDeclare={setOpenReservation}
           />
         </div>
-      </Card>
+      </Card>}
 
       {/* Recherche */}
       <FilterBar contentClassName="block" className="max-lg:border-0 max-lg:bg-transparent max-lg:p-0 max-lg:shadow-none">
@@ -589,6 +599,11 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
         </div>
       </FilterBar>
 
+      {!loading && loadError && <SectionLoadError title={ar ? "التصاريح غير متاحة" : "Déclarations indisponibles"}
+        retryLabel={ar ? "إعادة المحاولة" : "Réessayer"} onRetry={load} />}
+      {!loading && !loadError && <SectionResults label={ar ? `${items.length} نتيجة` : `${items.length} résultat${items.length === 1 ? "" : "s"}`}
+        onReset={search || status !== "all" ? () => { setSearch(""); setStatus("all"); } : undefined}
+        resetLabel={ar ? "إعادة ضبط الفلاتر" : "Réinitialiser les filtres"} />}
       {/* Liste */}
       {loading && (
         <div role="status" aria-busy="true" aria-label={ar ? "جارٍ تحميل التصاريح" : "Chargement des déclarations"}>
@@ -596,11 +611,11 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
           <Skeleton className="mt-2 h-24" />
         </div>
       )}
-      {!loading && items.length === 0 && (
-        <EmptyState icon="tasrih" title={ar ? "لا يوجد تصريح مسبق" : "Aucune déclaration préalable"} description={ar ? "ستظهر الملفات المسجلة هنا." : "Les dossiers enregistrés apparaîtront ici."} />
+      {!loading && !loadError && items.length === 0 && (
+        <EmptyState icon="tasrih" title={ar ? "لا يوجد تصريح مسبق" : "Aucune déclaration préalable"} description={search || status !== "all" ? (ar ? "لا نتائج لهذه الفلاتر." : "Aucun dossier ne correspond aux filtres.") : (ar ? "ستظهر الملفات المسجلة هنا." : "Les dossiers enregistrés apparaîtront ici.")} />
       )}
 
-      {!loading && items.length > 0 && (
+      {!loading && !loadError && items.length > 0 && (
         <>
           {/* Ordinateur (≥ 1024 px) : tableau dense et alignable */}
           <Card className="hidden overflow-hidden p-0 lg:block">

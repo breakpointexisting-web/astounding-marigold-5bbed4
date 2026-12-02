@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { CaretRight, Clock } from "@phosphor-icons/react";
-import { Phone } from "lucide-react";
+import { ArrowDown, Phone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
@@ -29,7 +29,6 @@ import {
   formatCount,
   formatMAD,
   localized,
-  isAllClear,
   plural,
   sortActions,
   sortMovements,
@@ -59,6 +58,9 @@ const TAB_KINDS: Record<Exclude<ActionTab, "all">, ActionKind[]> = {
 
 /* Options du contrôle de période (D4, direction « Plein Jour ») :
    l'ordre suit la maquette (en cours / dernier / 7 jours). */
+const ACTION_LIMIT = 5;
+const MOVEMENT_LIMIT = 6;
+
 const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
 
 export function CockpitDashboard({
@@ -91,10 +93,11 @@ export function CockpitDashboard({
 }) {
   const [movementTab, setMovementTab] = React.useState<"returns" | "departures">("returns");
   const [actionTab, setActionTab] = React.useState<ActionTab>("all");
-  /* Dépliage du pied de liste (« Voir les M dossiers ») : le seul
-     autre état du bloc, exigé par le pied lui-même — il se replie
-     à chaque changement d'onglet. */
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
+  const [movementsExpanded, setMovementsExpanded] = React.useState(false);
+  const actionsTitle = React.useRef<HTMLHeadingElement>(null);
+  const movementsTitle = React.useRef<HTMLHeadingElement>(null);
+  const performanceTitle = React.useRef<HTMLHeadingElement>(null);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
   /* Période financière (D4, direction « Plein Jour ») : la clé vient
      de l'URL (`snapshot.period.key`, validée par
@@ -123,88 +126,63 @@ export function CockpitDashboard({
 
   const tone = statusTone(actions);
   const status = statusLine({ actions, movements: snapshot.movements }, lang);
-  /* UN SEUL calcul (D3) sur la liste plafonnée retournée : badge
-     critique, onglets, groupes et pied lisent tous cet objet —
-     aucun second filtre de `actions` pour compter. Les compteurs
-     d'onglets somment à Tout (les kinds partitionnent l'ensemble).
-     `statusLine()` n'est pas rebranché dessus : il compte déjà
-     depuis le même tableau `actions` (voir dashboard-cockpit.ts) et
-     son 3e fait (retours en retard, `movements`) n'est pas l'un des
-     compteurs unifiés. */
-  const actionCounts = React.useMemo(() => {
-    const countIn = (kinds?: ActionKind[]) => {
-      const list = kinds ? actions.filter((a) => kinds.includes(a.kind)) : actions;
-      return {
-        total: list.length,
-        /* Groupe « Retards de retour » = late_return seul ; groupe
-           « Échéances et maintenance » = tout le reste du filtre. */
-        lateReturns: list.filter((a) => a.kind === "late_return").length,
-        others: list.filter((a) => a.kind !== "late_return").length,
-      };
-    };
-    return {
-      total: actions.length,
-      critical: actions.filter((a) => a.severity === "critical").length,
-      high: actions.filter((a) => a.severity === "high").length,
-      tabs: {
-        all: countIn(),
-        late: countIn(TAB_KINDS.late),
-        due: countIn(TAB_KINDS.due),
-        maintenance: countIn(TAB_KINDS.maintenance),
-      },
-    };
-  }, [actions]);
-  const criticalCount = actionCounts.critical;
-  /* Onglet actif → liste filtrée (ordre `sortActions` conservé),
-     puis les 5 PREMIÈRES lignes, puis le regroupement de ces 5
-     pour l'affichage (la découpe précède le regroupement). Les
-     compteurs des barres de groupe, eux, portent sur la liste
-     filtrée entière (avant la découpe). */
-  const tabCounts = actionCounts.tabs[actionTab];
-  const filteredActions = React.useMemo(
-    () =>
-      actionTab === "all"
-        ? actions
-        : actions.filter((a) => TAB_KINDS[actionTab].includes(a.kind)),
-    [actions, actionTab],
-  );
-  const displayedActions = React.useMemo(
-    () => (actionsExpanded ? filteredActions : filteredActions.slice(0, 5)),
-    [filteredActions, actionsExpanded],
-  );
-  /* Barres de groupe : une barre n'apparaît que si son groupe a au
-     moins une ligne AFFICHÉE (après la découpe à 5) ; son N est le
-     compte du groupe dans la liste filtrée entière. `start` sert au
-     `last` d'ActionItem (filet de la toute dernière ligne). */
-  const actionGroups = React.useMemo(() => {
-    const lateRows = displayedActions.filter((a) => a.kind === "late_return");
-    const otherRows = displayedActions.filter((a) => a.kind !== "late_return");
-    let offset = 0;
-    return [
-      { key: "late" as const, rows: lateRows, count: tabCounts.lateReturns, barClass: "bg-ds-danger-soft text-ds-danger" },
-      { key: "other" as const, rows: otherRows, count: tabCounts.others, barClass: "bg-ds-warning-soft text-ds-warning" },
-    ]
-      .map((group) => {
-        const start = offset;
-        offset += group.rows.length;
-        return { ...group, start };
-      })
-      .filter((group) => group.rows.length > 0);
-  }, [displayedActions, tabCounts]);
   const actionTabs: { id: ActionTab; label: string; count: number }[] = [
-    { id: "all", label: lang === "fr" ? "Tout" : "الكل", count: actionCounts.tabs.all.total },
-    { id: "late", label: lang === "fr" ? "Retards" : "التأخيرات", count: actionCounts.tabs.late.total },
-    { id: "due", label: lang === "fr" ? "Échéances" : "الاستحقاقات", count: actionCounts.tabs.due.total },
-    { id: "maintenance", label: lang === "fr" ? "Maintenance" : "الصيانة", count: actionCounts.tabs.maintenance.total },
+    { id: "all", label: lang === "fr" ? "Tout" : "الكل", count: actions.length },
+    { id: "late", label: lang === "fr" ? "Retards" : "التأخيرات", count: actions.filter(item => TAB_KINDS.late.includes(item.kind)).length },
+    { id: "due", label: lang === "fr" ? "Échéances" : "الاستحقاقات", count: actions.filter(item => TAB_KINDS.due.includes(item.kind)).length },
+    { id: "maintenance", label: lang === "fr" ? "Maintenance" : "الصيانة", count: actions.filter(item => TAB_KINDS.maintenance.includes(item.kind)).length },
   ];
+  const criticalCount = actions.filter(item => item.severity === "critical").length;
+  const filteredActions = actionTab === "all" ? actions : actions.filter(item => TAB_KINDS[actionTab].includes(item.kind));
+  const movements = movementTab === "returns" ? returns : departures;
+  const overdue = returns.filter(row => row.offsetDays < 0).length;
+  const hasActionWarning = snapshot.warnings?.some(key => key.startsWith("actions."));
+  const hasMovementWarning = snapshot.warnings?.includes(`movements.${movementTab}`);
+
+  const selectActionTab = (tab: ActionTab) => {
+    if (tab === actionTab) return;
+    setActionTab(tab);
+    setActionsExpanded(false);
+  };
+  const selectMovementTab = (tab: typeof movementTab) => {
+    if (tab === movementTab) return;
+    setMovementTab(tab);
+    setMovementsExpanded(false);
+  };
+  const renderActions = (items: ActionItemData[]) => (
+    <ul>
+      {items.map((item, index) => <ActionItem key={item.id} item={item} lang={lang}
+        onAction={onAction} onOpen={() => onNavigate(item.target)} last={index === items.length - 1} />)}
+    </ul>
+  );
+  const renderMovements = (items: MovementRow[]) => (
+    <ul>
+      {items.map(row => <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} />)}
+    </ul>
+  );
+
   const totalVehicles = snapshot.fleet.reduce((sum, slice) => sum + slice.count, 0);
-  const unpaid = snapshot.kpis.find((k) => k.id === "unpaid")?.value ?? 0;
+  const unpaid = snapshot.kpis.find((k) => k.id === "unpaid")?.value;
   const unpaidRows = actions.filter((a) => a.kind === "unpaid");
   const unpaidShown = unpaidRows.reduce((sum, a) => sum + (a.amount ?? 0), 0);
   const oldestUnpaidDays = unpaidRows.reduce((max, a) => Math.max(max, a.ageDays ?? 0), 0);
 
-  const hero = <DispatchHero snapshot={snapshot} lang={lang} status={status} tone={tone}
-    loading={loading} error={error} refreshing={refreshing} onRefresh={onRefresh} onNew={onNewReservation} />;
+  const hero = <DispatchHero snapshot={snapshot} lang={lang} status={hasActionWarning ? (lang === "fr" ? "Certains dossiers n’ont pas pu être chargés." : "تعذّر تحميل بعض الملفات.") : status}
+    tone={hasActionWarning ? "warning" : tone}
+    loading={loading} error={error} refreshing={refreshing} onRefresh={onRefresh} onNew={onNewReservation}>
+      {!loading && !error && (
+        <nav className="dispatch-overview-jumps" aria-label={lang === "fr" ? "Accès rapide au tableau de bord" : "وصول سريع إلى لوحة التحكم"}>
+          {[
+            { target: actionsTitle, label: lang === "fr" ? "À traiter" : "للمعالجة" },
+            { target: movementsTitle, label: lang === "fr" ? "Mouvements" : "الحركات" },
+            { target: performanceTitle, label: lang === "fr" ? "Performance" : "الأداء" },
+          ].map(({ target, label }) => <button key={label} type="button" onClick={() => {
+            target.current?.scrollIntoView({ block: "start" });
+            target.current?.focus({ preventScroll: true });
+          }}>{label}<ArrowDown size={12} aria-hidden="true" /></button>)}
+        </nav>
+      )}
+    </DispatchHero>;
 
   if (loading) {
     return (
@@ -270,7 +248,7 @@ export function CockpitDashboard({
         <section aria-labelledby="ck-actions-title" className="dispatch-panel dispatch-action-panel">
           <div className="flex items-start gap-3 border-b border-ds-line px-4 py-4">
             <div className="min-w-0">
-              <h2 id="ck-actions-title">
+              <h2 id="ck-actions-title" ref={actionsTitle} tabIndex={-1}>
                 <button
                   type="button"
                   onClick={() => onNavigate("reservations")}
@@ -296,12 +274,19 @@ export function CockpitDashboard({
             </div>
           </div>
 
-          {isAllClear({ actions }) ? (
+          {hasActionWarning && (
+            <p role="status" className="dispatch-data-notice">
+              {lang === "fr" ? "Liste partielle : certains dossiers sont indisponibles." : "القائمة غير مكتملة: بعض الملفات غير متاحة."}
+            </p>
+          )}
+          {actions.length === 0 ? (
             <div className="p-4">
               <EmptyState
                 icon="success"
-                title={lang === "fr" ? "Tout est traité" : "تمت معالجة كل شيء"}
-                hint={
+                title={hasActionWarning
+                  ? lang === "fr" ? "Dossiers indisponibles" : "الملفات غير متاحة"
+                  : lang === "fr" ? "Tout est traité" : "تمت معالجة كل شيء"}
+                hint={hasActionWarning ? undefined :
                   lang === "fr"
                     ? "Aucun retard, aucun impayé critique, aucune échéance dans les 7 jours. Le comptoir peut respirer."
                     : "لا تأخير، لا غير مؤدى حرج، لا استحقاق في الأيام السبعة القادمة."
@@ -310,25 +295,18 @@ export function CockpitDashboard({
             </div>
           ) : (
             <>
-              {/* Onglets de filtre — compteurs issus de `actionCounts`.
-                  Segmenté « Plein Jour » (maquette) : piste
-                  `--ds-tab-track`, actif = pastille encre + texte
-                  clair (en sombre, l'encre claire donne la pastille
-                  blanche de la maquette — inversion voulue).
-                  Vrais boutons (`aria-selected`), atteignables au Tab,
-                  flèches ←/→ comme les onglets « Activité récente ». */}
               <div
                 role="tablist"
                 aria-label={lang === "fr" ? "Filtrer les dossiers à traiter" : "تصفية الملفات للمعالجة"}
                 onKeyDown={(event) => {
-                  if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
                   event.preventDefault();
                   const order: ActionTab[] = ["all", "late", "due", "maintenance"];
                   const at = order.indexOf(actionTab);
                   const delta = (event.key === "ArrowRight" ? 1 : -1) * (lang === "ar" ? -1 : 1);
-                  const next = order[(at + delta + order.length) % order.length];
-                  setActionTab(next);
-                  setActionsExpanded(false);
+                  const next = event.key === "Home" ? order[0] : event.key === "End" ? order[order.length - 1]
+                    : order[(at + delta + order.length) % order.length];
+                  selectActionTab(next);
                   document.getElementById(`ck-action-tab-${next}`)?.focus();
                 }}
                 className="dispatch-queue-tabs"
@@ -344,10 +322,7 @@ export function CockpitDashboard({
                       aria-selected={active}
                       tabIndex={active ? 0 : -1}
                       aria-controls="ck-panel-actions"
-                      onClick={() => {
-                        setActionTab(tab.id);
-                        setActionsExpanded(false);
-                      }}
+                      onClick={() => selectActionTab(tab.id)}
                       className={cn(
                         "inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 text-ds-sm font-medium tabular-nums transition-colors duration-[var(--ds-dur-1)] ease-ds focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand",
                         active ? "bg-ds-ink font-semibold text-ds-on-ink" : "text-ds-muted hover:text-ds-ink",
@@ -374,65 +349,22 @@ export function CockpitDashboard({
               <div id="ck-panel-actions" role="tabpanel" aria-labelledby={`ck-action-tab-${actionTab}`}>
                 {filteredActions.length === 0 ? (
                   <div className="p-4">
-                    <EmptyState
-                      icon="success"
-                      title={lang === "fr" ? "Tout est traité" : "تمت معالجة كل شيء"}
-                      hint={lang === "fr" ? "Aucun dossier ne correspond à ce filtre." : "لا توجد ملفات مطابقة لهذا الفلتر."}
+                    <EmptyState compact icon="attention"
+                      title={lang === "fr" ? "Aucun dossier affiché" : "لا توجد ملفات معروضة"}
+                      action={<Button variant="outline" size="sm" onClick={() => {
+                        selectActionTab("all");
+                        document.getElementById("ck-action-tab-all")?.focus();
+                      }}>{lang === "fr" ? "Voir tous les dossiers" : "عرض جميع الملفات"}</Button>}
                     />
                   </div>
                 ) : (
                   <>
-                    {actionGroups.map((group) => (
-                      <div key={group.key}>
-                        <div
-                          className={cn(
-                            "mx-4 mt-3 flex items-center gap-2 rounded-[10px] px-3 py-2 text-ds-sm font-semibold",
-                            group.barClass,
-                          )}
-                        >
-                          {group.key === "late"
-                            ? lang === "fr"
-                              ? `Retards de retour · ${group.count}`
-                              : `تأخيرات الإرجاع · ${group.count}`
-                            : lang === "fr"
-                              ? `Autres dossiers · ${group.count}`
-                              : `ملفات أخرى · ${group.count}`}
-                        </div>
-                        <ul>
-                          {group.rows.map((item, index) => (
-                            <ActionItem
-                              key={item.id}
-                              item={item}
-                              lang={lang}
-                              onAction={onAction}
-                              onOpen={() => onNavigate(item.target)}
-                              last={group.start + index === displayedActions.length - 1}
-                            />
-                          ))}
-                        </ul>
-                      </div>
-                    ))}
-                    <div className="mt-auto flex items-center justify-between gap-2 border-t border-ds-line px-4 py-2.5">
-                      <span className="text-ds-sm text-ds-muted">
-                        {lang === "fr"
-                          ? `${displayedActions.length} dossiers affichés sur ${tabCounts.total}`
-                          : `${displayedActions.length} ملفًا معروضًا من أصل ${tabCounts.total}`}
-                      </span>
-                      {/* Dépliage en place (pas de navigation) : une fois
-                          déplié, le lien disparaît et le pied lit M sur M. */}
-                      {!actionsExpanded && tabCounts.total > displayedActions.length ? (
-                        <button
-                          type="button"
-                          onClick={() => setActionsExpanded(true)}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-[7px] px-1 py-1 text-ds-sm font-semibold text-ds-brand-ink transition-colors duration-[var(--ds-dur-1)] ease-ds focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand"
-                        >
-                          {lang === "fr"
-                            ? `Voir les ${tabCounts.total} dossiers`
-                            : `عرض ${tabCounts.total} ملفًا`}
-                          <CaretRight weight="bold" size={14} aria-hidden="true" />
-                        </button>
-                      ) : null}
-                    </div>
+                    {renderActions(filteredActions.slice(0, ACTION_LIMIT))}
+                    <OverviewDisclosure id="ck-more-actions" label={lang === "fr" ? "dossiers" : "ملفات"} lang={lang}
+                      expanded={actionsExpanded} onToggle={() => setActionsExpanded(value => !value)}
+                      remaining={filteredActions.length - ACTION_LIMIT}>
+                      {renderActions(filteredActions.slice(ACTION_LIMIT))}
+                    </OverviewDisclosure>
                   </>
                 )}
               </div>
@@ -444,11 +376,8 @@ export function CockpitDashboard({
           aria-labelledby="ck-activity-title"
           className="dispatch-panel dispatch-movement-panel"
         >
-          {/* En-tête « Plein Jour » (maquette) : tuile 28 px marque +
-              titre 15 px/600, filet bas, sans fond teinté ; les onglets
-              vivent sous l'en-tête, sur la piste segmentée. */}
           <div className="flex items-center gap-2.5 border-b border-ds-line px-4 py-4">
-            <h2 id="ck-activity-title" className="flex min-w-0 items-center gap-2">
+            <h2 id="ck-activity-title" ref={movementsTitle} tabIndex={-1} className="flex min-w-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => onNavigate("reservations")}
@@ -459,17 +388,15 @@ export function CockpitDashboard({
               </button>
             </h2>
           </div>
-          {/* Onglets segmentés « Plein Jour » (maquette) : piste
-              `#F7F8FA` (`--ds-tab-track`), pastille blanche active +
-              ombre, 13 px/600, compteurs = longueurs des listes. */}
           <div
             role="tablist"
             aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
             onKeyDown={(event) => {
-              if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+              if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
                 event.preventDefault();
-                const next = movementTab === "returns" ? "departures" : "returns";
-                setMovementTab(next);
+                const next = event.key === "Home" ? "returns" : event.key === "End" ? "departures"
+                  : movementTab === "returns" ? "departures" : "returns";
+                selectMovementTab(next);
                 const nextId = next === "returns" ? "ck-tab-returns" : "ck-tab-departures";
                 document.getElementById(nextId)?.focus();
               }
@@ -480,16 +407,16 @@ export function CockpitDashboard({
               id="ck-tab-returns"
               controlsId="ck-panel-movements"
               active={movementTab === "returns"}
-              onClick={() => setMovementTab("returns")}
+              onClick={() => selectMovementTab("returns")}
               label={lang === "fr" ? "Retours" : "العودات"}
               count={returns.length}
-              alert={returns.some((row) => row.offsetDays < 0)}
+              alert={overdue > 0}
             />
             <TabButton
               id="ck-tab-departures"
               controlsId="ck-panel-movements"
               active={movementTab === "departures"}
-              onClick={() => setMovementTab("departures")}
+              onClick={() => selectMovementTab("departures")}
               label={lang === "fr" ? "Départs" : "المغادرات"}
               count={departures.length}
             />
@@ -501,74 +428,39 @@ export function CockpitDashboard({
             aria-labelledby={movementTab === "returns" ? "ck-tab-returns" : "ck-tab-departures"}
             className="mt-3"
           >
-          {movementTab === "returns" ? (
-            returns.length === 0 ? (
+            {hasMovementWarning ? (
+              <p role="status" className="dispatch-data-notice">
+                {lang === "fr" ? "Ces mouvements n’ont pas pu être chargés." : "تعذّر تحميل هذه الحركات."}
+              </p>
+            ) : movements.length === 0 ? (
               <div className="p-4">
-                <EmptyState
-                  compact
-                  icon="calendar"
-                  title={lang === "fr" ? "Aucun retour aujourd’hui" : "لا عودة اليوم"}
-                  hint={
-                    lang === "fr"
-                      ? "Les retours de la semaine apparaissent dans le planning ci-dessous."
-                      : "تظهر عودات الأسبوع في التخطيط أدناه."
-                  }
-                />
-              </div>
-            ) : (
-              <ul>
-                {returns.slice(0, 6).map((row) => (
-                  <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} />
-                ))}
-              </ul>
-            )
-          ) : departures.length === 0 ? (
-            <div className="p-4">
-              <EmptyState
-                compact
-                icon="calendar"
-                title={lang === "fr" ? "Aucun départ aujourd’hui" : "لا مغادرة اليوم"}
-                hint={
-                  lang === "fr"
-                    ? "Crée une réservation pour remplir le planning de la journée."
-                    : "أنشئ حجزًا لتعبئة تخطيط اليوم."
-                }
-                action={
-                  onNewReservation ? (
+                <EmptyState compact icon="calendar"
+                  title={movementTab === "returns"
+                    ? lang === "fr" ? "Aucun retour aujourd’hui" : "لا عودة اليوم"
+                    : lang === "fr" ? "Aucun départ aujourd’hui" : "لا مغادرة اليوم"}
+                  action={movementTab === "departures" && onNewReservation && (
                     <Button variant="brand" size="sm" onClick={onNewReservation}>
                       <AppIcon name="add" size="sm" />
                       {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
                     </Button>
-                  ) : undefined
-                }
-              />
-            </div>
-          ) : (
-            <ul>
-              {departures.slice(0, 6).map((row) => (
-                <ActivityRow key={row.id} row={row} lang={lang} onAction={onMovementAction} />
-              ))}
-            </ul>
-          )}
-          </div>
-
-          {/* Pied : « N retards » seul — le qualificatif `todayCounts`
-              (« N retours · N départs aujourd'hui ») est SUPPRIMÉ sur
-              décision de Danvers (maquette approuvée 2026-12-01). */}
-          <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-ds-line px-4 py-2.5">
-            <span className="text-ds-sm text-ds-muted">
-              {(() => {
-                const late = returns.filter((row) => row.offsetDays < 0).length;
-                if (lang === "ar") {
-                  if (late === 0) return "لا تأخير";
-                  if (late === 1) return "تأخير واحد";
-                  if (late === 2) return "تأخيران";
-                  if (late <= 10) return `${late} تأخيرات`;
-                  return `${late} تأخيرًا`;
-                }
-                return late > 1 ? `${late} retards` : `${late} retard`;
-              })()}
-            </span>
+                  )}
+                />
+              </div>
+            ) : (
+              <>
+                {movementTab === "returns" && overdue > 0 && (
+                  <p className="dispatch-data-notice">
+                    {lang === "fr" ? plural(overdue, "retour en retard", "retours en retard") : `العودات المتأخرة: ${overdue}`}
+                  </p>
+                )}
+                {renderMovements(movements.slice(0, MOVEMENT_LIMIT))}
+                <OverviewDisclosure id="ck-more-movements" label={lang === "fr" ? "mouvements" : "حركات"} lang={lang}
+                  expanded={movementsExpanded} onToggle={() => setMovementsExpanded(value => !value)}
+                  remaining={movements.length - MOVEMENT_LIMIT}>
+                  {renderMovements(movements.slice(MOVEMENT_LIMIT))}
+                </OverviewDisclosure>
+              </>
+            )}
           </div>
         </section>
       </div>
@@ -582,7 +474,7 @@ export function CockpitDashboard({
               libellé de période + comparaison des revenus (chaînes
               serveur existantes). */}
           <div className="min-w-0 lg:flex lg:items-baseline lg:gap-x-2">
-            <h2 id="ck-kpi-title" className="shrink-0">
+            <h2 id="ck-kpi-title" ref={performanceTitle} tabIndex={-1} className="shrink-0">
               <button
                 type="button"
                 onClick={() => onNavigate("invoices")}
@@ -679,8 +571,8 @@ export function CockpitDashboard({
                     ? `Plus ancien impayé : ${plural(oldestUnpaidDays, "jour")}`
                     : `أقدم غير مؤدى: ${oldestUnpaidDays} يومًا`
                   : lang === "fr"
-                    ? "Aucun dossier échu"
-                    : "لا ملفات متأخرة"}
+                    ? unpaid === undefined ? "Solde indisponible" : "Aucun dossier échu"
+                    : unpaid === undefined ? "الرصيد غير متاح" : "لا ملفات متأخرة"}
               </span>
             </div>
             <ul className="mt-2 divide-y divide-ds-line">
@@ -707,9 +599,9 @@ export function CockpitDashboard({
                   />
                 </li>
               ))}
-              <li className="flex items-center justify-between gap-2 py-2.5">
+              {unpaid !== undefined && <li className="flex items-center justify-between gap-2 py-2.5">
                 <span className="text-ds-sm text-ds-muted">
-                  {lang === "fr" ? "Autres dossiers impayés" : "ملفات أخرى غير مؤداة"}
+                  {lang === "fr" ? "Hors dossiers recensés" : "خارج الملفات المحصاة"}
                 </span>
                 <Amount
                   value={formatMAD(Math.max(0, unpaid - unpaidShown))}
@@ -717,10 +609,10 @@ export function CockpitDashboard({
                   dir="ltr"
                   className="text-[13px] font-semibold"
                 />
-              </li>
+              </li>}
             </ul>
             <AgingBar ages={unpaidRows.map((action) => action.ageDays ?? 0)} lang={lang} />
-            <div className="mt-3 flex items-center justify-between gap-2 border-t border-ds-line py-2.5">
+            {unpaid !== undefined && <div className="mt-3 flex items-center justify-between gap-2 border-t border-ds-line py-2.5">
               <span className="text-ds-sm text-ds-muted">
                 {lang === "fr" ? "dont TVA collectée (20 %)" : "منها الضريبة (20٪)"}
               </span>
@@ -730,7 +622,7 @@ export function CockpitDashboard({
                 dir="ltr"
                 className="text-[13px] font-semibold"
               />
-            </div>
+            </div>}
           </div>
       </div>
       <section
@@ -823,6 +715,32 @@ function TabButton({
         {count}
       </span>
     </button>
+  );
+}
+
+function OverviewDisclosure({ id, label, lang, expanded, remaining, onToggle, children }: {
+  id: string;
+  label: string;
+  lang: Locale;
+  expanded: boolean;
+  remaining: number;
+  onToggle: () => void;
+  children: React.ReactNode;
+}) {
+  if (remaining <= 0) return null;
+  return (
+    <>
+      <div className="dispatch-list-disclosure">
+        <button type="button" aria-expanded={expanded} aria-controls={id} onClick={onToggle}>
+          {expanded
+            ? lang === "fr" ? "Réduire la liste" : "طي القائمة"
+            : lang === "fr" ? `Afficher la suite (+${remaining})` : `عرض المزيد (+${remaining})`}
+          <span className="sr-only"> · {label}</span>
+          <CaretRight size={14} aria-hidden="true" />
+        </button>
+      </div>
+      <div id={id} hidden={!expanded}>{expanded && children}</div>
+    </>
   );
 }
 

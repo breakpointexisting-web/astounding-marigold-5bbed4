@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatDate } from "@/lib/format";
 import { RESERVATION_STATUS } from "@/lib/constants";
 import { ReservationStatusBadge } from "@/components/shared/badges";
+import { SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
@@ -138,6 +139,8 @@ export function CalendarView() {
   const [events, setEvents] = useState<CalEvent[]>([]);
   const [blocks, setBlocks] = useState<ImmobilisationBlock[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   /* --- État purement visuel de la frise (aucune incidence sur les données) --- */
@@ -153,22 +156,31 @@ export function CalendarView() {
   const monthKey = `${year}-${String(month + 1).padStart(2, "0")}`;
   const monthLabel = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { month: "long", year: "numeric" }).format(currentDate);
 
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/calendar?month=${monthKey}`);
-      if (res.ok) {
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    const frame = window.requestAnimationFrame(async () => {
+      setLoading(true);
+      setLoadError(false);
+      try {
+        const res = await fetch(`/api/calendar?month=${monthKey}`, { signal });
+        if (!res.ok) throw new Error("Calendrier indisponible");
         const data = await res.json();
+        if (signal.aborted) return;
         setEvents(data.events || []);
         setBlocks(data.blocks || []);
+      } catch {
+        if (!signal.aborted) {
+          setEvents([]);
+          setBlocks([]);
+          setLoadError(true);
+        }
+      } finally {
+        if (!signal.aborted) setLoading(false);
       }
-    } catch {} finally { setLoading(false); }
-  }, [monthKey]);
-
-  useEffect(() => {
-    const frame = window.requestAnimationFrame(() => { void loadData(); });
-    return () => window.cancelAnimationFrame(frame);
-  }, [loadData]);
+    });
+    return () => { window.cancelAnimationFrame(frame); controller.abort(); };
+  }, [monthKey, retryCount]);
 
   // Jours du mois (la fenêtre de la frise est toujours contenue dans ce mois :
   // le fetch mensuel existant couvre donc tout ce qui est affiché).
@@ -427,6 +439,8 @@ export function CalendarView() {
         </div>
       </>}
     >
+      {loadError ? <SectionLoadError title={tx("Calendrier indisponible", "التقويم غير متاح")}
+        retryLabel={tx("Réessayer", "إعادة المحاولة")} onRetry={() => setRetryCount(count => count + 1)} /> : <>
       {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}
       <div className="dispatch-metrics hidden gap-3 lg:grid lg:grid-cols-4">
         <Card className="p-3">
@@ -771,6 +785,7 @@ export function CalendarView() {
           <div className="max-h-[60vh] overflow-y-auto px-4 pb-6">{detailBody}</div>
         </DrawerContent>
       </Drawer>
+      </>}
     </PageShell>
   );
 }

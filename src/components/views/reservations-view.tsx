@@ -15,6 +15,7 @@ import {
   FileText,
   List,
   Mail,
+  MoreHorizontal,
   Pencil,
   Phone,
   Plus,
@@ -53,6 +54,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatNumber, formatDate, formatDateTime, daysBetween } from "@/lib/format";
@@ -245,7 +247,7 @@ const SEGMENTS = [
   { key: "pending", label: "À traiter" },
   { key: "active", label: "En cours" },
   { key: "confirmed", label: "À venir" },
-  { key: "completed", label: "Historique" },
+  { key: "completed", label: "Terminées" },
 ] as const;
 
 function sortReservations(list: Reservation[], sort: SortKey): Reservation[] {
@@ -306,37 +308,6 @@ function StatusPill({ status, className }: { status: string; className?: string 
       label={entry.label}
       className={className}
     />
-  );
-}
-
-function StatusFilterChip({
-  status,
-  count,
-  active,
-  onClick,
-}: {
-  status: typeof KPI_STATUS_KEYS[number];
-  count: number;
-  active: boolean;
-  onClick: () => void;
-}) {
-  const visual = STATUS_VISUALS[status];
-  return (
-    <button
-      type="button"
-      aria-pressed={active}
-      onClick={onClick}
-      className={cn(
-        "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ck-focus focus-visible:ring-offset-2",
-        active
-          ? "border-ck-line-strong bg-surface-card text-ink shadow-sm"
-          : "border-ck-line bg-ck-surface text-ck-ink hover:border-ck-line-strong hover:bg-ck-hover",
-      )}
-    >
-      <span className={cn("size-2 rounded-full", visual.dot, status === "pending" && !active && "animate-pulse")} />
-      <span>{visual.label}</span>
-      <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", "bg-ck-hover text-ck-ink")}>{count}</span>
-    </button>
   );
 }
 
@@ -471,7 +442,17 @@ function ReservationTable({
   return (
     <Card className="hidden overflow-hidden rounded-xl lg:block">
       {/* 360 px = en-tête + filtres + pied de tableau (hauteur magique historique, inchangée). */}
-        <Table containerClassName="max-h-[calc(100dvh_-_360px)] min-h-80 overflow-auto" scrollRegionLabel="Tableau des réservations">
+        <Table className="min-w-[69rem] table-fixed" containerClassName="max-h-[calc(100dvh_-_360px)] min-h-80 overflow-auto" scrollRegionLabel="Tableau des réservations">
+        <colgroup>
+          <col className="w-[16%]" />
+          <col className="w-[13%]" />
+          <col className="w-[9%]" />
+          <col className="w-[13%]" />
+          <col className="w-[9%]" />
+          <col className="w-[17%]" />
+          <col className="w-[10%]" />
+          <col className="w-[13%]" />
+        </colgroup>
         <TableHeader className="sticky top-0 z-20 bg-ck-surface [&_tr]:bg-ck-surface [&_tr:hover]:bg-ck-surface">
           <TableRow className="h-11 border-b border-ck-line hover:bg-ck-hover">
             <SortableHead label="Véhicule" active={sortBy === "vehicle_asc" || sortBy === "vehicle_desc"} direction={sortBy === "vehicle_desc" ? "desc" : "asc"} onClick={() => requestSort("vehicle")} />
@@ -481,7 +462,7 @@ function ReservationTable({
             <SortableHead label="Créée le" active={sortBy === "recent" || sortBy === "oldest"} direction={sortBy === "oldest" ? "asc" : "desc"} onClick={() => requestSort("createdAt")} />
             <SortableHead label="Montant" active={sortBy === "amount_desc" || sortBy === "amount_asc"} direction={sortBy === "amount_asc" ? "asc" : "desc"} onClick={() => requestSort("amount")} className="text-end" />
             <SortableHead label="Statut" active={sortBy === "status_asc" || sortBy === "status_desc"} direction={sortBy === "status_desc" ? "desc" : "asc"} onClick={() => requestSort("status")} />
-            <TableHead className="sticky end-0 z-30 border-s border-ck-line bg-ck-subtle text-end dark:bg-ck-raised">Actions</TableHead>
+            <TableHead className="border-s border-ck-line text-end">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -495,7 +476,7 @@ function ReservationTable({
                 aria-label={`Ouvrir la réservation ${r.reference}`}
                 onClick={() => onOpen(r)}
                 onKeyDown={(event) => {
-                  if (event.key === "Enter" || event.key === " ") {
+                  if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
                     event.preventDefault();
                     onOpen(r);
                   }
@@ -504,7 +485,7 @@ function ReservationTable({
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
-                    <div className="size-12 shrink-0 overflow-hidden rounded-lg bg-ck-hover">
+                    <div className="size-10 shrink-0 overflow-hidden rounded-lg bg-ck-hover">
                       <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
                     </div>
                     <div className="min-w-0">
@@ -533,17 +514,30 @@ function ReservationTable({
                   {/* La mention TVA ne s'affiche que si un montant est en jeu :
                       « 0 MAD — TVA 20 % incluse » est contradictoire (phase 6). */}
                   {(r.tvaAmount > 0 || r.totalTTC > 0) && (
-                    <p className="mt-1 whitespace-nowrap text-ck-meta"><Amount variant="muted">{r.tvaAmount > 0 ? `HT ${formatMAD(r.subtotalHT)} + TVA ${formatMAD(r.tvaAmount)}` : "TVA 20 % incluse"}</Amount></p>
+                    <p className="mt-1 text-ck-meta"><Amount variant="muted">{r.tvaAmount > 0 ? `HT ${formatMAD(r.subtotalHT)} + TVA ${formatMAD(r.tvaAmount)}` : "TVA 20 % incluse"}</Amount></p>
                   )}
                 </TableCell>
                 <TableCell><StatusPill status={r.status} /></TableCell>
-                <TableCell className="sticky end-0 z-10 border-s border-ck-line bg-inherit">
+                <TableCell className="border-s border-ck-line">
                   <div className="flex items-center justify-end gap-0.5" onClick={(event) => event.stopPropagation()}>
                     <ActionIconButton title="Voir le détail" onClick={() => onOpen(r)}><Eye className="size-4" /></ActionIconButton>
                     {pending && <ActionIconButton title="Confirmer" onClick={() => onStatusChange(r, "confirmed")} className="text-success hover:bg-success-soft"><Check className="size-4" /></ActionIconButton>}
-                    {pending && <ActionIconButton title="Refuser" variant="destructive-outline" onClick={() => onStatusChange(r, "cancelled")}><X className="size-4" /></ActionIconButton>}
-                    <ActionIconButton title="Modifier" onClick={() => onEdit(r)}><Pencil className="size-4" /></ActionIconButton>
-                    <ActionIconButton title="Télécharger le contrat PDF" onClick={() => window.open(`/api/reservations/${r.id}/contract`, "_blank", "noopener,noreferrer")}><FileText className="size-4" /></ActionIconButton>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button type="button" variant="ghost" size="icon" aria-label={`Plus d’actions pour ${r.reference}`}>
+                          <MoreHorizontal className="size-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem onSelect={() => onEdit(r)}><Pencil className="size-4" /> Modifier</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => window.open(`/api/reservations/${r.id}/contract`, "_blank", "noopener,noreferrer")}>
+                          <FileText className="size-4" /> Télécharger le contrat PDF
+                        </DropdownMenuItem>
+                        {pending && <DropdownMenuItem variant="destructive" onSelect={() => onStatusChange(r, "cancelled")}>
+                          <X className="size-4" /> Refuser la réservation
+                        </DropdownMenuItem>}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
                   </div>
                 </TableCell>
               </TableRow>
@@ -708,7 +702,7 @@ function CalendarMonthView({
   const visible = reservations.filter((r) => r.status !== "cancelled" && r.status !== "no_show");
 
   return (
-    <Card className="hidden overflow-hidden rounded-xl lg:block">
+    <Card className="dispatch-reservation-calendar overflow-hidden rounded-xl">
       <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-ck-line px-5 py-4">
         <div>
           <CardTitle className="text-sm font-bold">Calendrier des locations</CardTitle>
@@ -720,6 +714,8 @@ function CalendarMonthView({
           <Button type="button" variant="outline" size="icon" aria-label="Mois suivant" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
         </div>
       </CardHeader>
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Grille du calendrier">
+        <div className="min-w-[42rem]">
       <div className="grid grid-cols-7 border-b border-ck-line bg-ck-sunken/80">
         {weekdays.map((weekday) => <div key={weekday} className="px-3 py-2.5 text-center text-ck-micro font-bold text-ck-muted">{weekday}</div>)}
       </div>
@@ -782,6 +778,8 @@ function CalendarMonthView({
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ck-line px-5 py-3">
         {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
       </div>
+        </div>
+      </div>
     </Card>
   );
 }
@@ -805,7 +803,7 @@ function PlanningWeekView({
   const periodLabel = `${formatDate(days[0])} — ${formatDate(days[6])}`;
 
   return (
-    <Card className="hidden overflow-hidden rounded-xl lg:block">
+    <Card className="dispatch-reservation-calendar overflow-hidden rounded-xl">
       <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-ck-line px-5 py-4">
         <div>
           <CardTitle className="text-sm font-bold">Planning de flotte</CardTitle>
@@ -823,7 +821,7 @@ function PlanningWeekView({
           </Popover>
         </div>
       </CardHeader>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Grille du planning">
         <div className="min-w-255">
           <div className="grid grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-ck-line bg-ck-sunken/80">
             <div className="px-4 py-3 text-ck-micro font-bold text-ck-muted">Véhicule · réservation</div>
@@ -1002,7 +1000,6 @@ export function ReservationsView({
     });
     return counts;
   }, [allReservations]);
-  const pendingCount = statusCounts.pending;
   const newCount = allReservations.filter((r) => isFreshReservation(r.createdAt)).length;
   const totalRevenue = allReservations.reduce((sum, r) => sum + (r.status === "cancelled" ? 0 : Number(r.totalTTC) || 0), 0);
 
@@ -1051,15 +1048,15 @@ export function ReservationsView({
     setShowForm(true);
   };
 
-  const headerSubtitle = `${allReservations.length} réservation${allReservations.length === 1 ? "" : "s"} · ${newCount} nouvelle${newCount === 1 ? "" : "s"} (48h) · Triées par ${SORT_OPTIONS[sortBy].hint}`;
+  const hasFilters = statusFilter !== "all" || search.trim().length > 0;
+  const headerSubtitle = `${allReservations.length} réservation${allReservations.length === 1 ? "" : "s"} · ${newCount} nouvelle${newCount === 1 ? "" : "s"} (48h)`;
   const headerActions = <Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl px-5 font-semibold lg:inline-flex" variant="brand">
     <Plus className="size-4" /> Nouvelle réservation
   </Button>;
 
   return (
     <PageShell
-      // Les puces restent collantes sous la barre mobile, désormais dans main.
-      className="-m-3 min-h-full p-3 pb-8 text-ck-ink lg:pb-3 max-lg:[&>div.sticky]:top-[calc(3.5rem+env(safe-area-inset-top,0px))]"
+      className="min-h-full pb-8 text-ck-ink lg:pb-3"
       header={<>
         <div className="contents lg:hidden">
           <AppHeader
@@ -1067,6 +1064,7 @@ export function ReservationsView({
             title="Réservations"
             typeIcon="date"
             subtitle={headerSubtitle}
+            mobileActions={<Button type="button" variant="brand" onClick={() => openForm()}><Plus className="size-4" /> Nouvelle réservation</Button>}
             // Compense uniquement le gap-3 de PageShell (AppHeader attend gap-4).
             className="max-lg:mt-1"
           />
@@ -1077,49 +1075,40 @@ export function ReservationsView({
       </>}
     >
 
-      {/* KPIs — barre compacte et collante sur mobile, total CA en desktop. */}
-      <div className="sticky top-0 z-30 -mx-3 space-y-3 bg-ck-sunken px-3 pb-3 pt-2 lg:hidden">
-        {pendingCount > 0 && (
-          <div className="flex items-center justify-between gap-3 rounded-xl border border-ck-warning-line bg-ck-warning-soft px-3 py-2.5 text-ck-warning shadow-ck-1 ">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="relative flex size-2.5 shrink-0"><span className="absolute inline-flex size-full animate-ping rounded-full bg-ck-warning-solid opacity-50" /><span className="relative inline-flex size-2.5 rounded-full bg-ck-warning-solid" /></span>
-              <p className="text-xs font-semibold leading-snug text-ck-warning">{pendingCount} réservation{pendingCount > 1 ? "s" : ""} en attente nécessitent votre attention</p>
-            </div>
-            <Button type="button" size="sm" className="shrink-0 rounded-lg border border-warning bg-ck-warning-solid px-3 text-xs font-bold text-on-warning hover:bg-ck-warning-solid" onClick={() => setStatusFilter("pending")}>Traiter</Button>
-          </div>
-        )}
-        <div className="-mx-3 flex gap-2 overflow-x-auto px-3 pb-0.5 scrollbar-hide" aria-label="Filtres par statut">
-          {KPI_STATUS_KEYS.map((status) => (
-            <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />
+      <div className="dispatch-reservation-register flex flex-wrap items-center justify-between gap-2">
+        <div className="dispatch-status-strip flex min-w-0 flex-wrap gap-1.5" role="group" aria-label="Filtrer les réservations">
+          {SEGMENTS.map(({ key, label }) => (
+            <button key={key} type="button" aria-pressed={statusFilter === key}
+              onClick={() => setStatusFilter(key)} className="dispatch-status-choice">
+              {label}<span>{key === "all" ? allReservations.length : statusCounts[key]}</span>
+            </button>
           ))}
         </div>
-      </div>
-
-      <div className="dispatch-reservation-register hidden items-center justify-between gap-3 lg:flex lg:flex-wrap xl:flex-nowrap">
-        <div className="flex min-w-0 flex-wrap items-center gap-2.5">
-          {KPI_STATUS_KEYS.map((status) => (
-            <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />
-          ))}
-        </div>
-        <div className="ms-auto flex shrink-0 items-center gap-3 rounded-xl border border-ck-line/60 bg-ck-surface px-4 py-2.5 shadow-ck-1 ">
+        <div className="ms-auto hidden shrink-0 items-center gap-3 rounded-lg bg-ck-surface px-3 py-2 lg:flex">
           <span className="flex size-9 items-center justify-center rounded-lg bg-success-soft text-success"><Wallet className="size-4.5" /></span>
           <div><p className="text-ck-micro font-bold text-ck-muted">Total CA</p><p className="text-sm font-extrabold tabular-nums text-ck-ink">{formatMAD(totalRevenue)}</p></div>
         </div>
       </div>
 
       {/* Outils de recherche / affichage. */}
-      <div className="hidden items-center gap-3 rounded-xl border border-ck-line/60 bg-ck-surface p-2 shadow-ck-1  lg:flex lg:flex-wrap xl:flex-nowrap">
+      <div className="dispatch-reservation-tools">
         <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
-          <TabsList className="h-10 rounded-lg bg-ck-hover p-1">
+          <TabsList aria-label="Affichage des réservations" className="h-auto min-h-10 rounded-lg bg-ck-hover p-1 [@media(max-width:1023px)]:[&>button]:min-h-10">
             <TabsTrigger value="list" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><List className="size-3.5" />Liste</TabsTrigger>
             <TabsTrigger value="calendar" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
             <TabsTrigger value="planning" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
           </TabsList>
         </Tabs>
-        <div className="relative min-w-36 flex-1">
-          <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher un client, véhicule, référence…" placeholder="Rechercher un client, véhicule, référence…" className="h-10 border-0 bg-ck-sunken ps-9 shadow-none placeholder:text-ck-muted focus-visible:ring-1 focus-visible:ring-ck-line-strong" />
+        <div className="dispatch-reservation-search relative min-w-0 flex-1">
+          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
+          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation"
+            placeholder="Client, véhicule, référence…" className="h-11 bg-ck-sunken ps-9 shadow-none" />
         </div>
+        <Button type="button" variant="outline" aria-label="Ouvrir les filtres" aria-haspopup="dialog"
+          onClick={() => setFiltersOpen(true)} className="h-11 shrink-0 gap-2 lg:hidden">
+          <SlidersHorizontal className="size-4" /> Filtres
+        </Button>
+        <div className="hidden items-center gap-2 lg:flex">
         <Select value={statusFilter} onValueChange={setStatusFilter}>
           <SelectTrigger aria-label="Filtrer par statut" className="h-10 w-40 shrink-0 border-ck-line/60 bg-ck-surface text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
           <SelectContent>
@@ -1131,20 +1120,14 @@ export function ReservationsView({
           <SelectTrigger aria-label="Trier par" className="h-10 w-48 shrink-0 border-ck-line/60 bg-ck-surface text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="me-1 size-3.5 text-ck-muted" /><span className="text-ck-muted">Trier :</span><SelectValue /></SelectTrigger>
           <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
         </Select>
-      </div>
-
-      <div className="flex gap-2 lg:hidden">
-        <div className="relative min-w-0 flex-1">
-          <Search className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation…" placeholder="Rechercher une réservation…" className="h-11 rounded-xl border-ck-line/60 bg-ck-surface ps-9 shadow-ck-1  placeholder:text-ck-muted" />
         </div>
-        <Button type="button" variant="outline" size="icon" aria-label="Ouvrir les filtres" onClick={() => setFiltersOpen(true)} className="size-11 shrink-0 rounded-xl border-ck-line/60 bg-ck-surface shadow-ck-1 "><SlidersHorizontal className="size-4" /><span className="sr-only">Filtres</span></Button>
       </div>
 
-      <div className="grid grid-cols-5 gap-1 rounded-xl bg-ck-hover p-1 lg:hidden" role="group" aria-label="Filtrer les réservations">
-        {SEGMENTS.map((segment) => (
-          <button key={segment.key} type="button" aria-pressed={statusFilter === segment.key} onClick={() => setStatusFilter(segment.key)} className={cn("min-h-10 rounded-lg px-0.5 text-ck-meta font-semibold transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] sm:text-xs", statusFilter === segment.key ? "bg-ck-surface text-ck-ink shadow-ck-1 dark:bg-ck-raised dark:text-ck-ink" : "text-ck-muted hover:text-ck-ink dark:text-ck-muted")}>{segment.label}</button>
-        ))}
+      <div className="dispatch-results-summary">
+        <p role="status">{loading ? "Chargement des réservations…" : loadError ? (allReservations.length ? "Dernier résultat disponible" : "Réservations indisponibles") :
+          `${reservations.length} réservation${reservations.length !== 1 ? "s" : ""}${hasFilters ? ` sur ${allReservations.length}` : ""}`}</p>
+        {(hasFilters || sortBy !== "recent") &&
+          <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>Réinitialiser les filtres</Button>}
       </div>
 
       {loadError && allReservations.length > 0 && (
@@ -1174,7 +1157,7 @@ export function ReservationsView({
           />
         </div>
       ) : reservations.length === 0 ? (
-        <ReservationEmptyState onReset={clearFilters} hasFilters={statusFilter !== "all" || search.trim().length > 0} />
+        <ReservationEmptyState onReset={clearFilters} hasFilters={hasFilters} />
       ) : (
         <>
           {viewMode === "list" && (

@@ -36,6 +36,7 @@ import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { FilterBar } from "@/components/shared/filter-bar";
+import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 
 /** Infraction telle que renvoyée par l'API existante `/api/infractions`. */
@@ -82,6 +83,7 @@ interface Client {
 export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: string | null; initialSearch?: { query: string; nonce: number } } = {}) {
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   useNavigationReady(!loading);
   // Pré-rempli par la recherche globale de l'en-tête (client choisi).
   const [search, setSearch] = useInitialSearch(initialSearch);
@@ -109,16 +111,23 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     })();
   }, []);
 
+  const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
+    setLoadError(false);
     const params = new URLSearchParams();
     if (search) params.set("search", search);
 
     try {
       const res = await fetch(`/api/clients?${params.toString()}`);
-      if (res.ok) setClients(await res.json());
-    } finally {
-      setLoading(false);
+      if (!res.ok) throw new Error("Chargement indisponible");
+      const data = await res.json();
+      if (request === latestRequest.current) setClients(data);
+    } catch {
+      if (request !== latestRequest.current) return;
+      setLoadError(true); } finally {
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [search]);
 
@@ -282,20 +291,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         </>
       )}
 
-      {/* Recherche mobile : champ direct, sans carte. */}
-      <div className="relative mx-1 lg:hidden">
-        <AppIcon name="search" tone="neutral" size="sm" className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2" />
-        <Input
-          aria-label="Rechercher (nom, CIN, téléphone, email)..."
-          placeholder="Rechercher (nom, CIN, téléphone, email)..."
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="h-11 !min-h-11 rounded-xl border border-line bg-surface-card ps-10 text-sm shadow-none placeholder:text-ck-subtle hover:!bg-surface-hover focus-visible:ring-brand/20"
-        />
-      </div>
-
-      {/* Recherche desktop : inchangée. */}
-      <FilterBar className="hidden lg:block" contentClassName="block">
+      <FilterBar contentClassName="block">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
@@ -307,6 +303,9 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           />
         </div>
       </FilterBar>
+
+      {!loading && !loadError && <SectionResults label={`${clients.length} client${clients.length === 1 ? "" : "s"} affiché${clients.length === 1 ? "" : "s"}`}
+        onReset={search ? () => setSearch("") : undefined} resetLabel="Effacer la recherche" />}
 
       {/* Liste : lignes compactes dans une seule surface sur mobile. */}
       {loading ? (
@@ -331,8 +330,10 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
             ))}
           </div>
         </>
+      ) : loadError ? (
+        <SectionLoadError title="Répertoire client indisponible" onRetry={loadData} />
       ) : clients.length === 0 ? (
-        <EmptyState icon="clients" title="Aucun client trouvé" description="Modifiez votre recherche ou ajoutez un nouveau client." />
+        <EmptyState icon="clients" title={search ? "Aucun client ne correspond" : "Aucun client enregistré"} description={search ? "Essayez un autre nom ou identifiant." : "Ajoutez un client pour démarrer le répertoire."} />
       ) : (
         <>
           <div className="mx-1 lg:hidden">

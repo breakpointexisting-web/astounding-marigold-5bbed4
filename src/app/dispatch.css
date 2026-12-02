@@ -408,3 +408,38 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: #0f1f19a8; }
 @media (max-width: 739px) {
   body:has(.dispatch-mobile-dock) .dispatch-primary { display: none; }
 }
+
+/* Overview shortcuts and inline progressive disclosure. */
+.dispatch-overview-jumps { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-block-start: 10px; }
+.dispatch-overview-jumps button { display: inline-flex; align-items: center; gap: 4px; min-block-size: 36px; color: #e8f3e9; font-size: 13px; font-weight: 600; }
+.dispatch-overview-jumps button:hover { color: var(--dispatch-signal); }
+.dispatch-dashboard h2[tabindex="-1"] { scroll-margin-block-start: 12px; }
+.dispatch-dashboard h2[tabindex="-1"]:focus { outline: 2px solid var(--dispatch-muted); outline-offset: 4px; border-radius: 3px; }
+.dispatch-data-notice { margin: 10px 14px; padding: 8px 10px; border-inline-start: 2px solid currentColor; background: var(--ds-warning-soft); color: var(--ds-warning); font-size: 13px; }
+.dispatch-list-disclosure { padding-inline: 14px; border-block-start: 1px solid var(--dispatch-line); }
+.dispatch-list-disclosure button { display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; color: var(--dispatch-ink); font-size: 13px; font-weight: 600; }
+.dispatch-list-disclosure button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.dispatch-list-disclosure svg { rotate: 90deg; }
+.dispatch-list-disclosure [aria-expanded="true"] svg { rotate: -90deg; }
+@media (max-width: 739px) {
+  .dispatch-dashboard .dispatch-hero { padding-block: 16px; }
+  .dispatch-dashboard .dispatch-hero-actions { margin-block-start: 12px; }
+  .dispatch-dashboard .dispatch-fleet { min-block-size: 0; padding: 14px; }
+  .dispatch-dashboard .dispatch-fleet-plot { margin-block: 6px; min-block-size: 94px; grid-template-columns: 88px minmax(0, 1fr); }
+  .dispatch-overview-jumps button, .dispatch-list-disclosure button { min-block-size: 44px; }
+}
+
+/* Controls shared across the reservation register and section search results. */
+.dispatch-reservation-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px; background: var(--dispatch-paper); border: 1px solid var(--dispatch-line); border-radius: 10px; }
+.dispatch-reservation-search { min-inline-size: min(14rem, 100%); }
+.dispatch-status-choice { display: inline-flex; align-items: center; gap: 6px; min-block-size: 36px; padding: 4px 8px; border-radius: 7px; color: var(--dispatch-muted); font-size: 13px; font-weight: 600; }
+.dispatch-status-choice span { font-variant-numeric: tabular-nums; border-radius: 4px; padding-inline: 4px; background: var(--dispatch-paper); color: var(--dispatch-ink); }
+.dispatch-status-choice[aria-pressed="true"], .dispatch-status-choice:hover { background: var(--dispatch-selected); color: var(--dispatch-ink); }
+.dispatch-results-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding-inline: 2px; min-block-size: 24px; font-size: 13px; color: var(--dispatch-muted); }
+@media (max-width: 1023px) {
+  .dispatch-status-choice { min-block-size: 44px; }
+  .dispatch-reservation-tools > :first-child { flex-basis: 100%; }
+  .dispatch-reservation-search { min-inline-size: 0; }
+  .dispatch-reservation-calendar [data-slot="card-header"] { flex-wrap: wrap; padding: 12px; }
+  .dispatch-reservation-calendar [data-slot="card-header"] > div { min-width: 0; flex-wrap: wrap; }
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -15,6 +15,7 @@ import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
+import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IconTone } from "@/lib/icon-tokens";
@@ -105,12 +106,16 @@ interface AuditEntry {
 export function AuditView() {
   const [logs, setLogs] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState("");
   const [actionFilter, setActionFilter] = useState("all");
   const [entityFilter, setEntityFilter] = useState("all");
 
+  const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
+    setLoadError(false);
     const params = new URLSearchParams();
     if (actionFilter !== "all") params.set("action", actionFilter);
     if (entityFilter !== "all") params.set("entity", entityFilter);
@@ -118,6 +123,7 @@ export function AuditView() {
 
     try {
       const res = await fetch(`/api/audit?${params.toString()}`);
+      if (!res.ok) throw new Error("Chargement indisponible");
       if (res.ok) {
         let data: AuditEntry[] = await res.json();
         if (search) {
@@ -130,9 +136,11 @@ export function AuditView() {
             l.action.toLowerCase().includes(s)
           );
         }
-        setLogs(data);
+        if (request === latestRequest.current) setLogs(data);
       }
-    } finally { setLoading(false); }
+    } catch {
+      if (request !== latestRequest.current) return;
+      setLoadError(true); } finally { if (request === latestRequest.current) setLoading(false); }
   }, [search, actionFilter, entityFilter]);
 
   useEffect(() => {
@@ -203,6 +211,9 @@ export function AuditView() {
           </Select>
       </FilterBar>
 
+      {!loading && !loadError && <SectionResults label={`${logs.length} entrée${logs.length === 1 ? "" : "s"} affichée${logs.length === 1 ? "" : "s"}`}
+        onReset={search || actionFilter !== "all" || entityFilter !== "all"
+          ? () => { setSearch(""); setActionFilter("all"); setEntityFilter("all"); } : undefined} />}
       {/* Liste */}
       {loading ? (
         <div className="space-y-2" role="status" aria-busy="true" aria-label="Chargement du journal d'audit">
@@ -210,8 +221,10 @@ export function AuditView() {
             <Skeleton key={i} className="h-16 rounded-card" />
           ))}
         </div>
+      ) : loadError ? (
+        <SectionLoadError title="Journal d’audit indisponible" onRetry={loadData} />
       ) : logs.length === 0 ? (
-        <EmptyState icon="history" title="Aucune entrée dans le journal" description="Les actions seront enregistrées ici automatiquement" />
+        <EmptyState icon="history" title={search || actionFilter !== "all" || entityFilter !== "all" ? "Aucune entrée ne correspond" : "Aucune entrée dans le journal"} />
       ) : (
         <div className="space-y-2">
           {logs.map((log) => {

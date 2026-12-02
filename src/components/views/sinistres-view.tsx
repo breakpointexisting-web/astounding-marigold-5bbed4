@@ -12,6 +12,7 @@ import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { AppIcon } from "@/components/shared/app-icon";
 import { IconTile } from "@/components/shared/icon-tile";
 import { StatusBadge } from "@/components/shared/badges";
+import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
@@ -64,6 +65,7 @@ export function SinistresView() {
   const [filters, setFilters] = useState({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   useNavigationReady(!loading);
   const [selected, setSelected] = useState<Item | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -84,11 +86,22 @@ export function SinistresView() {
   const closeCreate = () => { setShowCreate(false); requestAnimationFrame(() => createTriggerRef.current?.focus()); };
   const [role, setRole] = useState("");
 
+  const latestRequest = useRef(0);
   const load = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
+    setLoadError(false);
     const p = new URLSearchParams();
     Object.entries(filters).forEach(([k, v]) => v && v !== "all" && p.set(k, v));
-    try { const r = await fetch(`/api/sinistres?${p}`); if (r.ok) setItems(await r.json()); } finally { setLoading(false); }
+    try {
+      const r = await fetch(`/api/sinistres?${p}`);
+      if (!r.ok) throw new Error("Sinistres indisponibles");
+      const data = await r.json();
+      if (request === latestRequest.current) setItems(data);
+    } catch {
+      if (request !== latestRequest.current) return;
+      setLoadError(true);
+    } finally { if (request === latestRequest.current) setLoading(false); }
   }, [filters]);
   const firstLoad = useRef(true);
   useEffect(() => {
@@ -219,8 +232,12 @@ export function SinistresView() {
       <div className="grid grid-cols-2 gap-2 xl:col-span-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
     </div></Card>
 
-    {loading ? <div className="space-y-3" role="status" aria-busy="true" aria-label={tx("Chargement des sinistres", "جارٍ تحميل الحوادث")}>{[1,2,3].map(i => <Skeleton key={i} className="h-28 rounded-card" />)}</div> : items.length === 0 ?
-      <EmptyState icon="claims" title={tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")} description={tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")} action={canCreate && !filtresActifs ? <Button variant="outline" className="gap-2" onClick={openCreate}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button> : undefined} /> :
+    {!loading && !loadError && <SectionResults
+      label={tx(`${items.length} dossier${items.length === 1 ? "" : "s"}`, `${items.length} ملف`)}
+      onReset={filtresActifs ? resetFilters : undefined} resetLabel={tx("Réinitialiser les filtres", "إعادة ضبط الفلاتر")} />}
+    {loading ? <div className="space-y-3" role="status" aria-busy="true" aria-label={tx("Chargement des sinistres", "جارٍ تحميل الحوادث")}>{[1,2,3].map(i => <Skeleton key={i} className="h-28 rounded-card" />)}</div> : loadError ?
+      <SectionLoadError title={tx("Sinistres indisponibles", "ملفات الحوادث غير متاحة")} retryLabel={tx("Réessayer", "إعادة المحاولة")} onRetry={load} /> : items.length === 0 ?
+      <EmptyState icon="claims" title={tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")} description={filtresActifs ? tx("Aucun dossier ne correspond aux filtres choisis.", "لا ملفات مطابقة للفلاتر.") : tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")} action={canCreate && !filtresActifs ? <Button variant="outline" className="gap-2" onClick={openCreate}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button> : undefined} /> :
       <>
         <div className="space-y-3 px-1 lg:hidden">
           {items.map(s => <SinistreMobileCard key={s.id} claim={s} lang={lang} detailLoading={detailLoading} onOpen={() => openDetail(s.id)} />)}

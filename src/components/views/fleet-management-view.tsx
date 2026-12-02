@@ -176,6 +176,7 @@ export function FleetManagementView({
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   useNavigationReady(!loading);
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState<FleetStatusFilter>("all");
@@ -207,6 +208,7 @@ export function FleetManagementView({
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
       const [vehiclesResponse, categoriesResponse] = await Promise.all([
         fetch("/api/vehicles"),
@@ -214,14 +216,15 @@ export function FleetManagementView({
       ]);
       if (!vehiclesResponse.ok) throw new Error("Chargement de la flotte impossible");
       const vehicleData = await vehiclesResponse.json();
-      setVehicles(Array.isArray(vehicleData) ? vehicleData : []);
+      if (!Array.isArray(vehicleData)) throw new Error("Réponse flotte invalide");
+      setVehicles(vehicleData);
       if (categoriesResponse.ok) {
         const categoryData = await categoriesResponse.json();
         setCategories(Array.isArray(categoryData) ? categoryData : []);
       }
     } catch (error) {
       console.error("Erreur de chargement de la flotte", error);
-      toast.error("Impossible de charger la flotte. Réessayez dans un instant.");
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -446,6 +449,13 @@ export function FleetManagementView({
 
       <DesktopFleetKpis stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={vehicles.length} onSelect={setStatusFilter} />
 
+      {loadError && vehicles.length > 0 && (
+        <div role="alert" className="dispatch-results-summary rounded-lg border border-ck-line bg-ck-surface px-3 py-2">
+          Dernière flotte chargée affichée.
+          <Button type="button" variant="outline" size="sm" onClick={() => void loadData()}>Réessayer</Button>
+        </div>
+      )}
+
       {/* KPI mobiles : filtres instantanés, puis recherche collée SOUS la
           barre de l'en-tête (h-14 + safe-area) qui reste au-dessus (z-30).
           Le trait pleine largeur sous la recherche est supprimé ; le bandeau
@@ -580,6 +590,12 @@ export function FleetManagementView({
         </div>
       </div>
 
+      {hasActiveFilterOrSearch && (
+        <div className="dispatch-results-summary lg:hidden">
+          <Button type="button" variant="ghost" size="sm" onClick={clearFilters}><RotateCcw className="size-3.5" /> Réinitialiser les filtres</Button>
+        </div>
+      )}
+
       {loading ? (
         <>
           {/* Mobile : lignes de liste (~112 px, fideles aux vraies lignes) ;
@@ -593,6 +609,12 @@ export function FleetManagementView({
             {Array.from({ length: 8 }).map((_, index) => <Skeleton key={index} className="h-96 rounded-xl" />)}
           </div>
         </>
+      ) : loadError && vehicles.length === 0 ? (
+        <div role="alert">
+          <EmptyState icon="alert" title="Flotte indisponible"
+            description="Impossible de charger les véhicules. Vérifiez votre connexion puis réessayez."
+            action={<Button type="button" variant="outline" onClick={() => void loadData()}>Réessayer</Button>} />
+        </div>
       ) : filteredVehicles.length === 0 ? (
         <EmptyState
           icon="vehicle"

@@ -40,6 +40,7 @@ import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
+import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -764,6 +765,7 @@ export function MaintenanceView() {
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   // Desktop filters (desktop unchanged)
   const [statusFilter, setStatusFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -796,8 +798,14 @@ export function MaintenanceView() {
         fetch("/api/vehicles"),
       ]);
       if (signal?.cancelled) return;
-      if (resRes.ok) setRecords(await resRes.json());
+      if (!resRes.ok) throw new Error("Maintenance indisponible");
+      const data = await resRes.json();
+      if (signal?.cancelled) return;
+      setRecords(data);
+      setLoadError(false);
       if (vehRes.ok) setVehicles(await vehRes.json());
+    } catch {
+      if (!signal?.cancelled) setLoadError(true);
     } finally {
       if (!signal?.cancelled) setLoading(false);
     }
@@ -1155,6 +1163,8 @@ export function MaintenanceView() {
               ].map((tab) => (
                 <button
                   key={tab.key}
+                  type="button"
+                  aria-pressed={activeTab === tab.key}
                   onClick={() => setActiveTab(tab.key)}
                   className={cn(
                     "relative flex items-center gap-1.5 px-3 pb-3 pt-2 text-sm font-medium transition-colors",
@@ -1183,6 +1193,9 @@ export function MaintenanceView() {
               ))}
             </div>
 
+            <div className="px-5 pt-2">
+              {!loading && !loadError && <SectionResults label={`${desktopFiltered.length} intervention${desktopFiltered.length === 1 ? "" : "s"}`} />}
+            </div>
             {/* Table content */}
             {loading ? (
               <div className="space-y-3 p-5">
@@ -1190,6 +1203,8 @@ export function MaintenanceView() {
                   <Skeleton key={i} className="h-16 rounded-xl" />
                 ))}
               </div>
+            ) : loadError ? (
+              <div className="p-5"><SectionLoadError title="Maintenance indisponible" onRetry={loadData} /></div>
             ) : desktopFiltered.length === 0 ? (
               <div className="p-5">
                 <EmptyState
@@ -1335,6 +1350,8 @@ export function MaintenanceView() {
           </div>
         )}
 
+        {!loading && !loadError && <SectionResults label={`${mobileFiltered.length} intervention${mobileFiltered.length === 1 ? "" : "s"}`}
+          onReset={search || typeFilter !== "all" || vehicleFilter !== "all" ? resetFilters : undefined} />}
         {/* Mobile Content */}
         {loading ? (
           <div className="space-y-3">
@@ -1342,6 +1359,8 @@ export function MaintenanceView() {
               <Skeleton key={i} className="h-24 rounded-card" />
             ))}
           </div>
+        ) : loadError ? (
+          <SectionLoadError title="Maintenance indisponible" onRetry={loadData} />
         ) : mobileFiltered.length === 0 ? (
           <EmptyState
             icon={mobileTab === "en_cours" ? "maintenance" : "search"}
