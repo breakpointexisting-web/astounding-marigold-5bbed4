@@ -1,58 +1,86 @@
 /* ============================================================
-   TOKENS — SYSTÈME VISUEL UNIFIÉ (phase 3, refonte « Le registre »)
+   TOKENS — SYSTÈME VISUEL UNIFIÉ « PLEIN JOUR » (refonte, phase 1)
    ------------------------------------------------------------
-   Ex-`cockpit.css` renommé : le système n'est plus « cockpit », il
-   est l'app. Architecture DTCG, 3 niveaux (cf. phase2-tokens.md) :
+   Direction 3, maquette approuvée 2026-12-01. Architecture DTCG,
+   3 niveaux (cf. phase2-tokens.md) :
 
-   Niveau 1 — PRIMITIFS (valeurs brutes, identiques dans les 2 thèmes)
-     rampes --ck-{n,brand,danger,warning,success,info,reserved,
-     slate,orange,teal}-* + variantes sombres *-300-dark / *-soft-dark.
-     Jamais consommés directement par un composant.
-   Niveau 2 — SÉMANTIQUES (rôles, redéfinis par thème)
-     --ck-{bg,surface,raised,sunken,hover,selected,line,ink,text,
-     muted,subtle,disabled,inverse} + familles
-     --ck-{famille} / -soft / -line / -solid / on-{famille}
-     + --ck-focus, --ck-selection-*, --ck-scrollbar-*, --ck-plate-*,
-     --ck-chart-*, --ck-on-ink. Seul niveau consommé par les composants.
-   Niveau 3 — COMPOSANTS (portée composant, valeurs figées)
-     --ck-radius-*, --ck-elev-*, --ck-fs-* / --ck-t-*, --ck-dur-*,
-     --ck-ease-*, --ck-control-h-*, --ck-app-*.
+   Niveau 0 — CANONIQUE `--ds-*` (ce fichier, §§ 0–2)
+     LA source unique de vérité. Primitifs : rampes OKLCH 11 paliers
+     (50…950, une par famille) + polices + rayons + ombres + échelle
+     typographique + contrôles. Sémantiques : rôles redéfinis par thème
+     (clair § 1, sombre § 2). Composants : CTA, onglets, pastilles,
+     tuiles d'icônes, bande KPI. Aucun composant ne consomme autre
+     chose ; aucun littéral couleur / font-family passé ce bloc.
+   Niveau D — ALIAS DÉPRÉCIÉS `--ck-*` (§ 3, à retirer en phase finale)
+     Les anciens noms pointent sur les valeurs canoniques, pour que
+     chaque composant continue de résoudre après cette phase seule.
+     Les phases suivantes migrent les composants un par un vers les
+     noms `--ds-*`, puis ce § 3 disparaît. Ne rien ajouter ici.
+   Niveau T — EXPOSITION TAILWIND (§ 4, `@theme inline`)
+     Utilitaires `bg-ds-*` / `text-ds-*` / `border-ds-*` (+ les
+     `bg-ck-*` historiques, inchangés).
 
-   Règles cardinales :
-   1. NEUTRES TRANCHÉS. 10 paliers, graphite bleuté (hue ≈ 260).
-   2. UN SEUL ROUGE CHROMATIQUE : la marque (#8E1B2B, bordeaux,
-      usage rare : CTA primaire, verrou de marque, repère actif).
-      Le rouge de DANGER (#B42318, orangé) est une autre teinte,
-      un autre rôle, et ne cohabite jamais avec lui sur le même
-      élément. #D52832 est retiré.
-   3. L'ACCENT D'INTERACTION EST L'ENCRE, pas une couleur de plus :
-      liens, focus, sélection = encre + filet. Zéro bleu décoratif.
-   4. LES SÉMANTIQUES SONT DES STATUTS, jamais de la décoration.
-   5. OMBRES DOUCES UNIQUEMENT : --ck-elev-1/2 relevées (direction
-      « Sidebar ardoise » : cartes flottantes, effet 2D), toujours
-      diffuses, jamais lourdes ; aucun dégradé, aucun verre.
-   6. UNE COULEUR = UNE FONCTION, partout pareil : marque bordeaux
-      (logo, CTA primaire, verrou) ; danger rouge orangé (retard,
-      impayé critique, delta négatif) ; attention ambre (échéance
-      ≤ 7 j, maintenance à planifier, à confirmer) ; succès vert
-      (disponible, paiement reçu, delta positif, retour effectué) ;
-      info bleu (loué, en cours) ; réservé violet, aplat plein
-      (jamais en dégradé) ; hors service ardoise ; palier
-      d'ancienneté 30-60 j orange. Les segments de la barre de
-      flotte utilisent les aplats -500 (sans texte dessus) ; tout
-      texte blanc sur aplat utilise les -solid (≥ 4,5:1, WCAG AA).
-   7. UN APLAT NE PORTE JAMAIS DE TEXTE BLANC SUPPOSÉ : chaque
-      famille expose `solid` + `on-solid` (blanc, sauf ambre :
-      encre #12151B). En sombre, le solide monte d'un cran de rampe
-      (brand 600→500, danger 600→500, reserved 600→600*) sauf
-      success/info qui gardent leur solide clair (#067647/#175CD3).
+   Règles cardinales (direction « Plein Jour ») :
+   1. BLANC PUR. Canevas #FFFFFF, surfaces #FFFFFF, teinte #F7F8FA
+      réservée aux pistes en creux (onglets, contrôles segmentés).
+   2. UN SEUL ROUGE CHROMATIQUE : la marque #8E1B2B (CTA primaire,
+      verrou de marque, repère actif). Le rouge de DANGER #B42318 est
+      une autre teinte, un autre rôle, et ne cohabite jamais avec lui
+      sur le même élément.
+   3. LES SÉMANTIQUES SONT DES STATUTS, jamais de la décoration.
+      Violet UNIQUEMENT pour le statut Réservée (carve-out décidé
+      en refonte color-system) ; jamais un accent de design.
+   4. FILETS, PAS D'OMBRES. Au repos, la structure est portée par les
+      filets 1 px #E8EAED ; l'ombre n'existe qu'au survol
+      (`--ds-shadow-hover`). Aucun verre, aucun dégradé.
+   5. RAYONS DIFFÉRENCIÉS PAR RÔLE : 16 px cartes de section,
+      10 px éléments internes, pastilles pleines (999 px).
+   6. UN APLAT NE PORTE JAMAIS DE TEXTE BLANC SUPPOSÉ : chaque
+      famille expose `solid` + `on-solid` (blanc, sauf ambre : encre
+      #101828). Les textes sur fond blanc utilisent le pas 700
+      (≥ 4,5:1, WCAG AA) ; le pas 500 est un pas de remplissage /
+      graphique, jamais du texte (il échoue 4,5:1 sur ambre, succès,
+      info, réservé, orange, teal — vérifié par /tmp/ramps.py) ;
+      le pas 600 passe partout la porte 3:1 (UI).
+   7. TYPOGRAPHIE : display Archivo (Expanded pour le H1, largeur
+      régulière pour les chiffres), UI Inter, arabe IBM Plex Sans
+      Arabic (auto-hébergé, inchangé). Chiffres tabulaires partout.
 
-   Contraste : chaque couple texte/fond ci-dessous est vérifié
-   ≥ 4,5:1 (WCAG AA) par _tools/premium/contrast-phase2.py
-   (95 paires : 93 PASS, 2 exceptions documentées § 6).
+   Contraste (vérifié par /tmp/ramps.py, 31 paires, 31 PASS) :
+   encre #101828 17,75 · muted #475467 7,69 · subtle #667085 4,97 ·
+   blanc sur marque #8E1B2B 8,97 · sur forêt #0E3B2E 12,47 · sur
+   réservé #6D28D9 7,10 · sur info #175CD3 5,99 · #B54708 5,43 ·
+   blanc sur marque sombre #C22E42 5,58 · #32D583 sur #0C0E12 10,10.
    ============================================================ */
 
 /* ---------- POLICES (auto-hébergées, OFL) ---------- */
+/* Archivo variable (largeur 62,5–125 %, poids 100–900) : display de la
+   direction — Expanded (font-stretch: 125 %) pour le H1, largeur
+   régulière pour les chiffres (révision maquette : pas d'Expanded sur
+   les chiffres). Sous-ensemble latin (accents français U+0000–00FF). */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  font-stretch: 62.5% 125%;
+  src: url("/fonts/archivo/archivo-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Inter variable (poids 100–900) : UI de la direction. Sous-ensemble
+   latin, même plage unicode que Archivo. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("/fonts/inter/inter-latin.woff2") format("woff2-variations");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
 @font-face {
   font-family: "Plex Cockpit";
   font-style: normal;
@@ -127,125 +155,665 @@
 }
 
 /* ============================================================
-   1. PALETTE — VALEURS BRUTES (identiques dans les deux thèmes)
+   0. CANONIQUE — PRIMITIFS (valeurs brutes, identiques dans les
+   deux thèmes). Jamais consommés directement par un composant.
    ============================================================ */
 :root {
-  /* Neutres — 10 paliers. Aucun n'est un « gris chaud ». */
-  --ck-n-50:  #F7F8FA;
-  --ck-n-100: #F1F3F6;
-  --ck-n-200: #E5E8ED;
-  --ck-n-300: #D4D9E1;
-  --ck-n-400: #9AA3B2;
-  --ck-n-500: #656E7C;
-  --ck-n-600: #4E5765;
-  --ck-n-700: #3A4250;
-  --ck-n-800: #262B35;
-  --ck-n-900: #12151B;
+  /* neutral — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-neutral-50: oklch(0.9789 0.0029 264.54); /* #F7F8FA */  /* ancre */
+  --ds-neutral-100: oklch(0.9635 0.0045 258.32); /* #F1F3F6 */  /* ancre */
+  --ds-neutral-200: oklch(0.9301 0.0075 260.73); /* #E5E8ED */  /* ancre */
+  --ds-neutral-300: oklch(0.8838 0.0122 259.82); /* #D4D9E1 */  /* ancre */
+  --ds-neutral-400: oklch(0.7131 0.0241 260.71); /* #9AA3B2 */  /* ancre */
+  --ds-neutral-500: oklch(0.5356 0.0245 259.19); /* #656E7C */  /* ancre */
+  --ds-neutral-600: oklch(0.4542 0.0256 259.18); /* #4E5765 */  /* ancre */
+  --ds-neutral-700: oklch(0.3775 0.0263 261.62); /* #3A4250 */  /* ancre */
+  --ds-neutral-800: oklch(0.2885 0.0197 264.20); /* #262B35 */  /* ancre */
+  --ds-neutral-900: oklch(0.1953 0.0130 264.21); /* #12151B */  /* ancre */
+  --ds-neutral-950: oklch(0.1200 0.0064 264.22); /* #050608 */
+  /* brand — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-brand-50: oklch(0.9706 0.0087 8.54); /* #FBF3F4 */  /* ancre */
+  --ds-brand-100: oklch(0.9319 0.0211 6.63); /* #F6E3E6 */  /* ancre */
+  --ds-brand-200: oklch(0.8534 0.0462 7.94); /* #EBC3C9 */  /* ancre */
+  --ds-brand-300: oklch(0.7480 0.0815 8.40); /* #DB98A3 */  /* ancre */
+  --ds-brand-400: oklch(0.6088 0.1274 10.83); /* #C25F70 */  /* ancre */
+  --ds-brand-500: oklch(0.5075 0.1489 13.92); /* #A9374B */  /* ancre */
+  --ds-brand-600: oklch(0.4249 0.1491 19.48); /* #8E1B2B */  /* ancre */
+  --ds-brand-700: oklch(0.3810 0.1334 19.37); /* #7A1624 */  /* ancre */
+  --ds-brand-800: oklch(0.3349 0.1151 18.68); /* #65121E */  /* ancre */
+  --ds-brand-900: oklch(0.2852 0.0950 17.42); /* #4F0E18 */  /* ancre */
+  --ds-brand-950: oklch(0.2356 0.0748 16.16); /* #3A0A12 */
+  /* danger — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-danger-50: oklch(0.9725 0.0119 23.70); /* #FEF3F2 */  /* ancre */
+  --ds-danger-100: oklch(0.9394 0.0288 22.95); /* #FEE4E2 */  /* ancre */
+  --ds-danger-200: oklch(0.8900 0.0559 22.35); /* #FECDCA */  /* ancre */
+  --ds-danger-300: oklch(0.7853 0.1069 24.72); /* #F69E97 */
+  --ds-danger-400: oklch(0.6806 0.1579 27.10); /* #EA6C61 */
+  --ds-danger-500: oklch(0.5758 0.2088 29.48); /* #D92D20 */  /* ancre */
+  --ds-danger-600: oklch(0.5003 0.1821 29.51); /* #B42318 */  /* ancre */
+  --ds-danger-700: oklch(0.4322 0.1500 28.99); /* #912018 */  /* ancre */
+  --ds-danger-800: oklch(0.3641 0.1180 28.47); /* #6F1C16 */
+  --ds-danger-900: oklch(0.2960 0.0860 27.95); /* #4F1712 */
+  --ds-danger-950: oklch(0.2278 0.0539 27.42); /* #31110E */
+  /* amber — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-amber-50: oklch(0.9849 0.0204 91.58); /* #FFFAEB */  /* ancre */
+  --ds-amber-100: oklch(0.9560 0.0552 91.41); /* #FEF0C7 */  /* ancre */
+  --ds-amber-200: oklch(0.9112 0.1109 90.28); /* #FEDF89 */  /* ancre */
+  --ds-amber-300: oklch(0.8681 0.1268 84.29); /* #FBCD6B */
+  --ds-amber-400: oklch(0.8250 0.1426 78.31); /* #F8B94B */
+  --ds-amber-500: oklch(0.7819 0.1585 72.33); /* #F5A524 */  /* ancre */
+  --ds-amber-600: oklch(0.6463 0.1695 50.20); /* #DC6803 */  /* ancre */
+  --ds-amber-700: oklch(0.5394 0.1562 42.99); /* #B54708 */  /* ancre */
+  --ds-amber-800: oklch(0.4793 0.1104 58.60); /* #8A4B08 */  /* ancre */
+  --ds-amber-900: oklch(0.4061 0.1142 40.57); /* #7A2E0E */  /* ancre */
+  --ds-amber-950: oklch(0.3082 0.0833 42.07); /* #511E07 */  /* ancre */
+  /* success — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-success-50: oklch(0.9788 0.0221 160.24); /* #ECFDF3 */  /* ancre */
+  --ds-success-100: oklch(0.9489 0.0556 156.34); /* #D1FADF */  /* ancre */
+  --ds-success-200: oklch(0.8958 0.0886 157.59); /* #ABEFC6 */  /* ancre */
+  --ds-success-300: oklch(0.8258 0.1146 156.68); /* #84DDA8 */
+  --ds-success-400: oklch(0.7559 0.1406 155.77); /* #58CA89 */
+  --ds-success-500: oklch(0.6859 0.1667 154.86); /* #12B76A */  /* ancre */
+  --ds-success-600: oklch(0.5862 0.1429 155.15); /* #079455 */  /* ancre */
+  --ds-success-700: oklch(0.4987 0.1168 157.07); /* #067647 */  /* ancre */
+  --ds-success-800: oklch(0.4113 0.0906 158.99); /* #095938 */
+  --ds-success-900: oklch(0.3238 0.0645 160.90); /* #0B3E29 */
+  --ds-success-950: oklch(0.2363 0.0384 162.82); /* #0A2419 */
+  /* forest — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-forest-50: oklch(0.9788 0.0221 160.24); /* #ECFDF3 */  /* ancre */
+  --ds-forest-100: oklch(0.9489 0.0556 156.34); /* #D1FADF */  /* ancre */
+  --ds-forest-200: oklch(0.8958 0.0886 157.59); /* #ABEFC6 */  /* ancre */
+  --ds-forest-300: oklch(0.8344 0.1320 156.54); /* #79E2A5 */
+  --ds-forest-400: oklch(0.7730 0.1754 155.50); /* #32D583 */  /* ancre */
+  --ds-forest-500: oklch(0.6859 0.1667 154.86); /* #12B76A */  /* ancre */
+  --ds-forest-600: oklch(0.4987 0.1168 157.07); /* #067647 */  /* ancre */
+  --ds-forest-700: oklch(0.3178 0.0539 169.99); /* #0E3B2E */  /* ancre */
+  --ds-forest-800: oklch(0.2719 0.0458 169.09); /* #0A2E23 */  /* ancre */
+  --ds-forest-900: oklch(0.2280 0.0375 167.97); /* #072219 */  /* ancre */
+  --ds-forest-950: oklch(0.1853 0.0302 167.51); /* #041710 */  /* ancre */
+  /* info — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-info-50: oklch(0.9744 0.0134 240.95); /* #EFF8FF */  /* ancre */
+  --ds-info-100: oklch(0.9232 0.0394 245.90); /* #D1E9FF */  /* ancre */
+  --ds-info-200: oklch(0.8784 0.0652 242.31); /* #B2DDFF */  /* ancre */
+  --ds-info-300: oklch(0.8029 0.1038 246.18); /* #85C5FE */
+  --ds-info-400: oklch(0.7273 0.1423 250.05); /* #5AACFC */
+  --ds-info-500: oklch(0.6518 0.1809 253.92); /* #2E90FA */  /* ancre */
+  --ds-info-600: oklch(0.5720 0.2076 258.93); /* #1570EF */  /* ancre */
+  --ds-info-700: oklch(0.5093 0.1955 260.89); /* #175CD3 */  /* ancre */
+  --ds-info-800: oklch(0.4466 0.1833 262.85); /* #1649B7 */
+  --ds-info-900: oklch(0.3839 0.1711 264.81); /* #14369C */
+  --ds-info-950: oklch(0.3212 0.1589 266.77); /* #102382 */
+  /* reserved — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-reserved-50: oklch(0.9691 0.0161 293.76); /* #F5F3FF */  /* ancre */
+  --ds-reserved-100: oklch(0.9433 0.0284 294.59); /* #EDE9FE */  /* ancre */
+  --ds-reserved-200: oklch(0.8943 0.0549 293.28); /* #DDD6FE */  /* ancre */
+  --ds-reserved-300: oklch(0.7981 0.1096 293.09); /* #C0B0FD */
+  --ds-reserved-400: oklch(0.7018 0.1642 292.91); /* #A488FB */
+  --ds-reserved-500: oklch(0.6056 0.2189 292.72); /* #8B5CF6 */  /* ancre */
+  --ds-reserved-600: oklch(0.5413 0.2466 293.01); /* #7C3AED */  /* ancre */
+  --ds-reserved-700: oklch(0.4907 0.2412 292.58); /* #6D28D9 */  /* ancre */
+  --ds-reserved-800: oklch(0.4400 0.2359 292.15); /* #5F11C5 */
+  --ds-reserved-900: oklch(0.3893 0.2305 291.72); /* #5100B2 */
+  --ds-reserved-950: oklch(0.3387 0.2252 291.30); /* #44009F */
+  /* slate — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-slate-50: oklch(0.9842 0.0034 247.86); /* #F8FAFC */  /* ancre */
+  --ds-slate-100: oklch(0.9683 0.0069 247.90); /* #F1F5F9 */  /* ancre */
+  --ds-slate-200: oklch(0.9288 0.0126 255.51); /* #E2E8F0 */  /* ancre */
+  --ds-slate-300: oklch(0.8040 0.0220 256.14); /* #B6C0CD */
+  --ds-slate-400: oklch(0.6792 0.0314 256.78); /* #8C99AC */
+  --ds-slate-500: oklch(0.5544 0.0407 257.42); /* #64748B */  /* ancre */
+  --ds-slate-600: oklch(0.4455 0.0374 257.28); /* #475569 */  /* ancre */
+  --ds-slate-700: oklch(0.3717 0.0392 257.29); /* #334155 */  /* ancre */
+  --ds-slate-800: oklch(0.2979 0.0409 257.29); /* #202E42 */
+  --ds-slate-900: oklch(0.2240 0.0426 257.30); /* #0E1C2F */
+  --ds-slate-950: oklch(0.1502 0.0443 257.31); /* #010B1D */
+  /* orange — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-orange-50: oklch(0.9796 0.0158 73.68); /* #FFF7ED */  /* ancre */
+  --ds-orange-100: oklch(0.9542 0.0372 75.16); /* #FFEDD5 */  /* ancre */
+  --ds-orange-200: oklch(0.9015 0.0729 70.70); /* #FED7AA */  /* ancre */
+  --ds-orange-300: oklch(0.8359 0.1109 63.00); /* #FDB97B */
+  --ds-orange-400: oklch(0.7704 0.1488 55.30); /* #FC984D */
+  --ds-orange-500: oklch(0.7049 0.1867 47.60); /* #F97316 */  /* ancre */
+  --ds-orange-600: oklch(0.6461 0.1943 41.12); /* #EA580C */  /* ancre */
+  --ds-orange-700: oklch(0.5534 0.1739 38.40); /* #C2410C */  /* ancre */
+  --ds-orange-800: oklch(0.4698 0.1430 37.30); /* #9A3412 */  /* ancre */
+  --ds-orange-900: oklch(0.3862 0.1122 36.20); /* #742812 */
+  --ds-orange-950: oklch(0.3025 0.0814 35.11); /* #4F1C0F */
+  /* teal — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
+     exactement leur hex d'origine ; les pas intermédiaires sont
+     interpolés en OKLCH, le 950 extrapolé. */
+  --ds-teal-50: oklch(0.9570 0.0181 188.39); /* #E4F5F3 */  /* ancre */
+  --ds-teal-100: oklch(0.8827 0.0294 188.06); /* #C4DFDC */
+  --ds-teal-200: oklch(0.8083 0.0407 187.72); /* #A3C9C5 */
+  --ds-teal-300: oklch(0.7340 0.0521 187.39); /* #83B4AF */
+  --ds-teal-400: oklch(0.6596 0.0634 187.06); /* #639F99 */
+  --ds-teal-500: oklch(0.5853 0.0747 186.72); /* #408A83 */
+  --ds-teal-600: oklch(0.5109 0.0861 186.39); /* #0F766E */  /* ancre */
+  --ds-teal-700: oklch(0.4868 0.0809 188.04); /* #0F6E68 */  /* ancre */
+  --ds-teal-800: oklch(0.4627 0.0758 189.68); /* #0F6662 */
+  --ds-teal-900: oklch(0.4386 0.0707 191.33); /* #105E5C */
+  --ds-teal-950: oklch(0.4144 0.0655 192.98); /* #105755 */
 
-  /* Marque « AHMED RED » — bordeaux, distinct du danger. */
-  --ck-brand-50:  #FBF3F4;
-  --ck-brand-100: #F6E3E6;
-  --ck-brand-200: #EBC3C9;
-  --ck-brand-300: #DB98A3;
-  --ck-brand-400: #C25F70;
-  --ck-brand-500: #A9374B;
-  --ck-brand-600: #8E1B2B; /* aplat CTA — blanc 8,97:1 */
-  --ck-brand-700: #7A1624;
-  --ck-brand-800: #65121E;
-  --ck-brand-900: #4F0E18;
+  /* ---------- POLICES ---------- */
+  --ds-font-display: "Archivo", "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, sans-serif;
+  --ds-font-ui: "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --ds-font-arabic: "Plex Cockpit Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --ds-font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Danger — rouge orangé (#B42318), jamais confondu avec la marque. */
-  --ck-danger-50:  #FEF3F2;
-  --ck-danger-100: #FEE4E2;
-  --ck-danger-200: #FECDCA;
-  --ck-danger-500: #D92D20;
-  --ck-danger-600: #B42318;
-  --ck-danger-700: #912018;
-  --ck-danger-300-dark: #FDA29B;
-  --ck-danger-soft-dark: #2A1414;
+  --ds-fw-regular: 400;
+  --ds-fw-medium: 500;
+  --ds-fw-semibold: 600;
+  --ds-fw-bold: 700;
 
-  /* Attention. */
-  --ck-warning-50:  #FFFAEB;
-  --ck-warning-100: #FEF0C7;
-  --ck-warning-200: #FEDF89;
-  --ck-warning-500: #F5A524;
-  --ck-warning-600: #DC6803;
-  --ck-warning-800: #8A4B08;
-  --ck-warning-300-dark: #F7C77A;
-  --ck-warning-soft-dark: #251B0C;
+  /* ---------- ÉCHELLE TYPOGRAPHIQUE (direction) ----------
+     12/13/14/16/20/24/32/44. Les chiffres sont tabulaires
+     (font-variant-numeric, cf. § 5). Le H1 et les chiffres héros
+     utilisent --ds-font-display ; les chiffres en largeur régulière
+     (pas d'Expanded), le H1 en Expanded (font-stretch: 125 %). */
+  --ds-text-xs: 0.75rem;    /* 12 px · métadonnée · 500 · 1,33 */
+  --ds-text-xs-lh: 1.33;
+  --ds-text-sm: 0.8125rem;  /* 13 px · méta dense · 500 · 1,38 */
+  --ds-text-sm-lh: 1.38;
+  --ds-text-base: 0.875rem; /* 14 px · texte UI courant · 400 · 1,5 */
+  --ds-text-base-lh: 1.5;
+  --ds-text-md: 1rem;       /* 16 px · valeur de fiche · 600 · 1,5 */
+  --ds-text-md-lh: 1.5;
+  --ds-text-lg: 1.25rem;    /* 20 px · titre de carte · 600 · 1,4 */
+  --ds-text-lg-lh: 1.4;
+  --ds-text-xl: 1.5rem;     /* 24 px · titre de page · 600 · 1,33 · -0,02 em */
+  --ds-text-xl-lh: 1.33;
+  --ds-text-kpi: 2rem;      /* 32 px · KPI (hors héros) · 600 · 1,125 · -0,02 em */
+  --ds-text-kpi-lh: 1.125;
+  --ds-text-hero: 2.75rem;  /* 44 px · KPI héros · 600 · 1,09 · -0,02 em */
+  --ds-text-hero-lh: 1.09;
+  --ds-tracking-display: -0.02em;
+  --ds-tracking-tight: -0.01em;
 
-  /* Succès. */
-  --ck-success-50:  #ECFDF3;
-  --ck-success-100: #D1FADF;
-  --ck-success-200: #ABEFC6;
-  --ck-success-500: #12B76A;
-  --ck-success-600: #079455;
-  --ck-success-700: #067647;
-  --ck-success-300-dark: #7AD8A9;
-  --ck-success-soft-dark: #0B2118;
+  /* ---------- RAYONS — différenciés par rôle ----------
+     16 px cartes de section, 10 px éléments internes, 999 px
+     pastilles. Jamais un seul rayon partout. */
+  --ds-radius-card: 16px;
+  --ds-radius-control: 10px;
+  --ds-radius-pill: 999px;
 
-  /* Information (statut « en cours », « loué »). */
-  --ck-info-50:  #EFF8FF;
-  --ck-info-100: #D1E9FF;
-  --ck-info-200: #B2DDFF;
-  --ck-info-500: #2E90FA;
-  --ck-info-600: #1570EF;
-  --ck-info-700: #175CD3;
-  --ck-info-300-dark: #86BEFC;
-  --ck-info-soft-dark: #0D1B2E;
+  /* ---------- OMBRES — au survol seulement ----------
+     Au repos, les filets portent la structure (--ds-shadow-rest:
+     none). La recette survol est la seule ombre du système. */
+  --ds-shadow-rest: none;
+  --ds-shadow-hover: 0 4px 16px -8px rgb(16 24 40 / 0.12);
+  --ds-shadow-tab: 0 1px 2px rgb(16 24 40 / 0.06);
 
-  /* Réservé — violet, aplat plein, jamais en dégradé. Rôle sémantique
-     (statut véhicule), jamais décoratif. Texte #6D28D9 sur #F5F3FF 6,48:1 ;
-     blanc sur aplat #6D28D9 7,10:1 (clair) / #7C3AED 5,70:1 (sombre). */
-  --ck-reserved-50:  #F5F3FF;
-  --ck-reserved-100: #EDE9FE;
-  --ck-reserved-200: #DDD6FE;
-  --ck-reserved-500: #8B5CF6;
-  --ck-reserved-600: #7C3AED;
-  --ck-reserved-700: #6D28D9;
-  --ck-reserved-300-dark: #C4B5FD;
-  --ck-reserved-soft-dark: #211C38;
+  /* Élévations historiques (direction « Sidebar ardoise »), conservées
+     comme primitifs pour la transition : les phases composants
+     basculeront vers --ds-shadow-rest / --ds-shadow-hover. */
+  --ds-elev-1: 0 1px 2px rgb(18 21 27 / 0.06), 0 8px 24px -12px rgb(18 21 27 / 0.14);
+  --ds-elev-2: 0 1px 3px rgb(18 21 27 / 0.08), 0 16px 32px -16px rgb(18 21 27 / 0.20);
+  --ds-elev-3: 0 12px 32px -8px rgb(18 21 27 / 0.18), 0 2px 6px -2px rgb(18 21 27 / 0.08);
 
-  /* Hors service — ardoise. Texte #475569 sur #F1F5F9 6,92:1 ;
-     blanc sur aplat #64748B 4,76:1. */
-  --ck-slate-50:  #F8FAFC;
-  --ck-slate-100: #F1F5F9;
-  --ck-slate-200: #E2E8F0;
-  --ck-slate-500: #64748B;
-  --ck-slate-600: #475569;
-  --ck-slate-700: #334155;
-  --ck-slate-300-dark: #A3AEC2;
-  --ck-slate-soft-dark: #1B2028;
+  /* ---------- ESPACEMENT STRUCTUREL ----------
+     24 px entre sections, 20 px de padding de carte. */
+  --ds-gap-section: 24px;
+  --ds-pad-card: 20px;
 
-  /* Palier d'ancienneté 30-60 j (recouvrement) — orange. Texte #9A3412
-     sur #FFF7ED 6,88:1 ; blanc sur aplat #C2410C 5,18:1. */
-  --ck-orange-50:  #FFF7ED;
-  --ck-orange-100: #FFEDD5;
-  --ck-orange-200: #FED7AA;
-  --ck-orange-500: #F97316;
-  --ck-orange-600: #EA580C;
-  --ck-orange-700: #C2410C;
-  --ck-orange-800: #9A3412;
-  --ck-orange-300-dark: #FDBA74;
-  --ck-orange-soft-dark: #2F1C15;
+  /* ---------- MOUVEMENT — 120–250 ms (plafond direction) ----------
+     Les alias --dur-* (sans préfixe) sont la lecture partagée : la
+     media query prefers-reduced-motion les met à 0. */
+  --ds-dur-1: 120ms;
+  --ds-dur-2: 180ms;
+  --ds-dur-3: 250ms;
+  --dur-1: var(--ds-dur-1);
+  --dur-2: var(--ds-dur-2);
+  --dur-3: var(--ds-dur-3);
+  --ds-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-out: var(--ds-ease);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---------- CONTRÔLES & COQUE ---------- */
+  --ds-control-h: 44px;
+  --ds-control-h-sm: 40px;
+  --ds-control-h-lg: 48px;
+  --ds-touch-min: 44px;
+  --ds-app-sidebar-w: 232px;
+  --ds-app-sidebar-w-collapsed: 64px;
+  --ds-app-header-h: 64px;
+  --ds-app-gutter: 28px;
+
+  --ds-icon-stroke: 1.5;
+}
+
+/* ============================================================
+   1. CANONIQUE — SÉMANTIQUE, THÈME CLAIR
+   ------------------------------------------------------------
+   Seul niveau consommé par les composants. Chaque famille expose
+   texte / lavis / filet / aplat / texte-sur-aplat. Les textes
+   utilisent le pas 700 (≥ 4,5:1 sur blanc et sur leur lavis) ;
+   le pas 500 ne porte jamais de texte (règle 6 de l'en-tête).
+   ============================================================ */
+:root {
+  --ds-canvas: #FFFFFF; /* blanc pur (direction « Plein Jour ») */
+  --ds-surface: #FFFFFF;
+  --ds-raised: #FFFFFF;
+  --ds-sunken: var(--ds-neutral-100);
+  --ds-tint: var(--ds-neutral-50); /* pistes en creux uniquement */
+  --ds-hover: var(--ds-neutral-50);
+  --ds-selected: var(--ds-neutral-100);
+
+  --ds-line: #E8EAED; /* filets 1 px */
+  --ds-line-soft: #EAECF0;
+  --ds-line-strong: var(--ds-neutral-300);
+  --ds-line-focus: var(--ds-ink);
+
+  --ds-ink: #101828; /* 17,75:1 sur blanc */
+  --ds-text: var(--ds-neutral-700); /* 10,12:1 sur blanc */
+  --ds-muted: #475467; /* 7,69:1 sur blanc */
+  --ds-subtle: #667085; /* 4,97:1 sur blanc */
+  --ds-label: #475467;
+  --ds-disabled: #6E6E6E;
+  --ds-inverse: #FFFFFF;
+  --ds-on-ink: #FFFFFF;
+
+  /* Marque — grenat, CTA et actif. Blanc sur 600 : 8,97:1. */
+  --ds-brand: var(--ds-brand-600);
+  --ds-brand-hover: var(--ds-brand-700);
+  --ds-brand-press: var(--ds-brand-800);
+  --ds-brand-soft: var(--ds-brand-50);
+  --ds-brand-line: var(--ds-brand-200);
+  --ds-brand-solid: var(--ds-brand-600);
+  --ds-brand-ink: var(--ds-brand-700); /* texte marque sur blanc/lavis */
+  --ds-spark: var(--ds-brand-600); /* courbe sparkline */
+  --ds-on-brand: #FFFFFF;
+
+  /* Danger — rouge orangé, jamais confondu avec la marque. */
+  --ds-danger: var(--ds-danger-600);
+  --ds-danger-soft: var(--ds-danger-50);
+  --ds-danger-line: var(--ds-danger-200);
+  --ds-danger-solid: var(--ds-danger-600);
+  --ds-on-danger: #FFFFFF;
+
+  /* Attention / Maintenance — ambre. Texte #B54708 (5,43:1 sur blanc,
+     5,20:1 sur son lavis) ; aplat #F5A524, texte sur aplat = encre. */
+  --ds-warning: var(--ds-amber-700);
+  --ds-warning-soft: var(--ds-amber-50);
+  --ds-warning-line: var(--ds-amber-200);
+  --ds-warning-solid: var(--ds-amber-500);
+  --ds-on-warning: var(--ds-ink); /* 8,70:1 sur #F5A524 (mesuré) */
+
+  /* Succès — vert. Texte #067647 (5,40:1 sur son lavis). */
+  --ds-success: var(--ds-success-700);
+  --ds-success-soft: var(--ds-success-50);
+  --ds-success-line: var(--ds-success-200);
+  --ds-success-solid: var(--ds-success-700);
+  --ds-on-success: #FFFFFF;
+
+  /* Forêt — vert profond, statut Disponible. Blanc sur 700 : 12,47:1 ;
+     #0E3B2E sur lavis #ECFDF3 : 11,83:1. */
+  --ds-forest: var(--ds-forest-700);
+  --ds-forest-soft: var(--ds-forest-50);
+  --ds-forest-line: var(--ds-forest-200);
+  --ds-forest-solid: var(--ds-forest-700);
+  --ds-on-forest: #FFFFFF;
+
+  /* Information — statut Loué / en cours. */
+  --ds-info: var(--ds-info-700);
+  --ds-info-soft: var(--ds-info-50);
+  --ds-info-line: var(--ds-info-200);
+  --ds-info-solid: var(--ds-info-700);
+  --ds-info-strong: var(--ds-info-solid); /* barre d'occupation (Flotte) */
+  --ds-on-info: #FFFFFF;
+
+  /* Réservé — violet, STATUT UNIQUEMENT (carve-out sémantique, jamais
+     un accent de design). Blanc sur 700 : 7,10:1 ; #6D28D9 sur lavis
+     #F5F3FF : 6,48:1. */
+  --ds-reserved: var(--ds-reserved-700);
+  --ds-reserved-soft: var(--ds-reserved-50);
+  --ds-reserved-line: var(--ds-reserved-200);
+  --ds-reserved-solid: var(--ds-reserved-700);
+  --ds-on-reserved: #FFFFFF;
+
+  /* Hors service — ardoise. Blanc sur 500 : 4,76:1. */
+  --ds-slate: var(--ds-slate-600);
+  --ds-slate-soft: var(--ds-slate-100);
+  --ds-slate-line: var(--ds-slate-200);
+  --ds-slate-solid: var(--ds-slate-500);
+  --ds-on-slate: #FFFFFF;
+
+  /* Palier 30-60 j (recouvrement) — orange. */
+  --ds-orange: var(--ds-orange-800);
+  --ds-orange-soft: var(--ds-orange-50);
+  --ds-orange-line: var(--ds-orange-200);
+  --ds-orange-solid: var(--ds-orange-700);
+  --ds-on-orange: #FFFFFF;
+
+  /* Administratif — teal. `teal-line` est un color-mix (25 % du texte
+     sur le lavis) : filet uniquement, jamais de texte sur le filet. */
+  --ds-teal: var(--ds-teal-700);
+  --ds-teal-soft: var(--ds-teal-50);
+  --ds-teal-line: color-mix(in srgb, var(--ds-teal) 25%, transparent);
+  --ds-teal-solid: var(--ds-teal-600);
+  --ds-on-teal: #FFFFFF;
+
+  /* Navigation claire : sidebar blanche, actif = lavis de marque +
+     texte de marque + barre grenat (cf. § 5 / coque, phases suivantes).
+     Icônes monochromes (muted) : le seul volume coloré est l'actif. */
+  --ds-nav-bg: var(--ds-surface);
+  --ds-nav-line: var(--ds-line);
+  --ds-nav-ink: var(--ds-ink);
+  --ds-nav-text: var(--ds-text);
+  --ds-nav-muted: var(--ds-muted);
+  --ds-nav-subtle: var(--ds-subtle);
+  --ds-nav-hover: var(--ds-tint);
+  --ds-nav-active: var(--ds-brand);
+  --ds-nav-focus: var(--ds-ink);
+  --ds-nav-tile: var(--ds-neutral-100); /* fond de la tuile d'icône
+     inactive (28 px, navigation) — ex-badge, renommé 2026-12-02 */
+  --ds-nav-icon-blue: var(--ds-muted);
+  --ds-nav-icon-teal: var(--ds-muted);
+  --ds-nav-icon-green: var(--ds-muted);
+  --ds-nav-icon-amber: var(--ds-muted);
+  --ds-nav-icon-orange: var(--ds-muted);
+  --ds-nav-icon-red: var(--ds-muted);
+  --ds-nav-icon-violet: var(--ds-muted);
+  --ds-nav-icon-slate: var(--ds-muted);
+
+  --ds-focus: var(--ds-ink); /* anneau 2 px + offset 2 px */
+  --ds-focus-brand: rgb(142 27 43 / 0.4); /* anneau brand, bande KPI (inset −2 px) */
+  --ds-icon-info: #98A2B3; /* remplissage de l'icône info (bande KPI) */
+  --ds-selection-bg: var(--ds-brand-200);
+  --ds-selection-text: var(--ds-ink);
+  --ds-plate-bg: var(--ds-neutral-100);
+  --ds-plate-text: var(--ds-text);
+  --ds-scrollbar-thumb: var(--ds-line-strong);
+
+  /* Graphiques — chart-6 clair (2,09:1) est remplissage seul :
+     jamais texte, jamais filet fin (utiliser chart-5, 4,97:1). */
+  --ds-chart-1: #2867B2;
+  --ds-chart-2: #16805D;
+  --ds-chart-3: #C48327;
+  --ds-chart-4: #6D45C8;
+  --ds-chart-5: #667085;
+  --ds-chart-6: #AEB4BE;
+  --ds-chart-positive: #16805D;
+  --ds-chart-negative: #C62828;
+  --ds-chart: var(--ds-neutral-800);
+  --ds-scrim: rgb(11 13 18 / 0.44);
+
+  /* ---------- COMPOSANTS ---------- */
+  /* CTA primaire : grenat plein, texte blanc, rayon 10 px, haut. 40 px. */
+  --ds-cta-bg: var(--ds-brand);
+  --ds-cta-hover: var(--ds-brand-hover);
+  --ds-cta-press: var(--ds-brand-press);
+  --ds-cta-text: #FFFFFF;
+  --ds-cta-radius: var(--ds-radius-control);
+  --ds-cta-height: 40px;
+  /* Secondaire : blanc, filet 1 px encre-15 %. Tertiaire : texte seul. */
+  --ds-btn-secondary-bg: #FFFFFF;
+  --ds-btn-secondary-border: rgb(16 24 40 / 0.15);
+  --ds-btn-secondary-text: var(--ds-ink);
+  --ds-btn-tertiary-text: var(--ds-brand);
+
+  /* Pastilles : lavis + texte 600, sans point (cf. familles ci-dessus). */
+  --ds-pill-radius: var(--ds-radius-pill);
+
+  /* Tuiles d'icônes 32 px : aplats plats, jamais de dégradé —
+     couleur de statut à 12 % de fond + glyphe pleine couleur,
+     rayon 10 px. Recette : color-mix(in srgb, <statut> 12%, transparent). */
+  --ds-icon-tile-size: 32px;
+  --ds-icon-tile-radius: var(--ds-radius-control);
+
+  /* Onglets : contrôle segmenté en pastille sur piste #F7F8FA ;
+     actif = pastille blanche + ombre + texte encre. */
+  --ds-tab-track: var(--ds-tint);
+  --ds-tab-active-bg: #FFFFFF;
+  --ds-tab-active-shadow: var(--ds-shadow-tab);
+  --ds-tab-active-text: var(--ds-ink);
+  --ds-tab-radius: var(--ds-radius-pill);
+
+  /* Bande KPI : l'unique élément fort — bande encre pleine, chiffres
+     blancs, libellés blanc-60 %, pastille delta grenat, sparkline
+     blanc-40 %. Héros 44 px, autres cellules 32 px (chiffres en
+     largeur régulière, pas d'Expanded — révision maquette). */
+  --ds-kpi-band-bg: #101828;
+  --ds-kpi-band-line: rgb(255 255 255 / 0.10);
+  --ds-kpi-band-label: rgb(255 255 255 / 0.60);
+  --ds-kpi-band-sub: rgb(255 255 255 / 0.50);
+  --ds-kpi-band-spark: rgb(255 255 255 / 0.40);
+  --ds-kpi-band-value: #FFFFFF;
+  --ds-kpi-band-delta-bg: var(--ds-brand);
+  --ds-kpi-band-delta-text: #FFFFFF;
+  --ds-kpi-band-hero: var(--ds-text-hero);
+  --ds-kpi-band-value-size: var(--ds-text-kpi);
+
+  color-scheme: light;
+}
+
+/* ============================================================
+   2. CANONIQUE — SÉMANTIQUE, THÈME SOMBRE
+   ------------------------------------------------------------
+   Mêmes rôles, dérivation sombre de la direction : canevas #0C0E12,
+   surface #14181F, encre #F2F4F7, muted #98A2B3, marque vin #C22E42
+   (blanc 5,58:1), forêt #32D583, réservé #A48AFB, loué #53B1FD,
+   maintenance #FDB022. Écarts assumés vs la maquette (contraste) :
+   `--ds-subtle` garde #8A95A5 (6,23:1 sur surface) au lieu du
+   #667085 de la maquette (3,9:1, sous AA) ; les solides sombres
+   gardent leurs aplats clairs (#067647 / #175CD3 / #7C3AED), le
+   texte clair (#32D583…) ne pouvant pas porter de texte blanc.
+   ============================================================ */
+.dark {
+  --ds-canvas: #0C0E12;
+  --ds-surface: #14181F;
+  --ds-raised: #171C25;
+  --ds-sunken: #0A0D12;
+  --ds-tint: #171C25;
+  --ds-hover: #161B23;
+  --ds-selected: #1A212B;
+
+  --ds-line: rgb(255 255 255 / 0.08);
+  --ds-line-soft: rgb(255 255 255 / 0.06);
+  --ds-line-strong: #2D3644;
+  --ds-line-focus: #E7EAEF;
+
+  --ds-ink: #F2F4F7; /* 17,53:1 sur canevas */
+  --ds-text: #CBD3DE; /* 12,52:1 */
+  --ds-muted: #98A2B3; /* 7,50:1 sur canevas */
+  --ds-subtle: #8A95A5; /* 6,23:1 — cf. note ci-dessus */
+  --ds-label: #B4BDCA;
+  --ds-disabled: #7A8598;
+  --ds-inverse: #0A0D12;
+  --ds-on-ink: #0A0D12;
+
+  /* Marque sombre = vin #C22E42 (blanc 5,58:1). */
+  --ds-brand: #C22E42;
+  --ds-brand-hover: #C25F70;
+  --ds-brand-press: #8E1B2B;
+  --ds-brand-soft: rgb(194 46 66 / 0.16);
+  --ds-brand-line: #4A1B25;
+  --ds-brand-solid: #C22E42;
+  --ds-brand-ink: #F4A5AE; /* 9,01:1 sur lavis sombre */
+  --ds-spark: var(--ds-brand-ink);
+  --ds-on-brand: #FFFFFF;
+
+  --ds-danger: #FDA29B;
+  --ds-danger-soft: #2A1414;
+  --ds-danger-line: #4A1F1F;
+  --ds-danger-solid: #D92D20;
+  --ds-on-danger: #FFFFFF;
+
+  --ds-warning: #F7C77A;
+  --ds-warning-soft: #251B0C;
+  --ds-warning-line: #45321A;
+  --ds-warning-solid: #F5A524;
+  --ds-on-warning: #101828; /* encre sombre sur aplat ambre #F5A524 :
+     8,70:1, comme en clair (correctif nettoyage final 2026-12-02 —
+     avant : var(--ds-ink) = #F2F4F7 en sombre, 1,85:1, échec AA) */
+
+  --ds-success: #7AD8A9;
+  --ds-success-soft: #0B2118;
+  --ds-success-line: #1C3A2B;
+  --ds-success-solid: #067647;
+  --ds-on-success: #FFFFFF;
+
+  --ds-forest: #32D583; /* 10,10:1 sur canevas */
+  --ds-forest-soft: #0B2118;
+  --ds-forest-line: #1C3A2B;
+  --ds-forest-solid: #067647;
+  --ds-on-forest: #FFFFFF;
+
+  --ds-info: #53B1FD; /* 7,69:1 sur surface */
+  --ds-info-soft: #0D1B2E;
+  --ds-info-line: #1E3552;
+  --ds-info-solid: #175CD3;
+  --ds-info-strong: var(--ds-info-solid);
+  --ds-on-info: #FFFFFF;
+
+  --ds-reserved: #A48AFB; /* 6,45:1 sur surface */
+  --ds-reserved-soft: #211C38;
+  --ds-reserved-line: #3A2F5C;
+  --ds-reserved-solid: #7C3AED;
+  --ds-on-reserved: #FFFFFF;
+
+  --ds-slate: #98A2B3;
+  --ds-slate-soft: #1B2028;
+  --ds-slate-line: #2D3644;
+  --ds-slate-solid: #64748B;
+  --ds-on-slate: #FFFFFF;
+
+  --ds-orange: #FDBA74;
+  --ds-orange-soft: #2F1C15;
+  --ds-orange-line: #452A12;
+  --ds-orange-solid: #C2410C;
+  --ds-on-orange: #FFFFFF;
+
+  --ds-teal: #67E8F9;
+  --ds-teal-soft: #0D2A33;
+  --ds-teal-line: color-mix(in srgb, var(--ds-teal) 25%, transparent);
+  --ds-teal-solid: #0F766E;
+  --ds-on-teal: #FFFFFF;
+
+  /* Navigation sombre « Plein Jour » (nettoyage final 2026-12-02) :
+     la sidebar sombre utilise la surface canonique (#14181F via
+     --ds-surface, ck-shell) — les valeurs ardoise #262B35 et les
+     icônes colorées sont retirées (usage nul). Restent les rôles
+     réellement employés : textes de `.dark .ck-nav` (text / muted /
+     subtle), focus du lien d'évitement et tuile d'icône inactive
+     (blanc 12 % sur surface sombre). Les rôles retirés retombent
+     sur leur définition claire, qui dérive des tokens sombres. */
+  --ds-nav-text: #E7EAEF;
+  --ds-nav-muted: #AEB4BE;
+  --ds-nav-subtle: #9AA3B2;
+  --ds-nav-focus: #FFFFFF;
+  --ds-nav-tile: rgb(255 255 255 / 0.12);
+
+  --ds-focus: #ECB2BA;
+  --ds-focus-brand: color-mix(in srgb, var(--ds-brand-ink) 45%, transparent);
+  --ds-icon-info: #6B7686;
+  --ds-selection-bg: #4A1B25;
+  --ds-selection-text: #F2F4F7;
+  --ds-plate-bg: var(--ds-raised);
+  --ds-plate-text: var(--ds-ink);
+  --ds-scrollbar-thumb: var(--ds-line-strong);
+
+  --ds-chart-1: #7DA8FF;
+  --ds-chart-2: #6EE7B7;
+  --ds-chart-3: #FCD34D;
+  --ds-chart-4: #C4B5FD;
+  --ds-chart-5: #A3AEC2;
+  --ds-chart-6: #98A5BB;
+  --ds-chart-positive: #6EE7B7;
+  --ds-chart-negative: #FCA5A5;
+  --ds-chart: #E7EAEF;
+  --ds-scrim: rgb(3 5 8 / 0.62);
+
+  /* Élévations sombres : 1 et 2 = none, 3 garde sa recette. */
+  --ds-elev-1: none;
+  --ds-elev-2: none;
+  --ds-elev-3: 0 18px 40px -18px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
+
+  /* Composants (sombre) : mêmes géométries, valeurs adaptées. */
+  --ds-cta-bg: var(--ds-brand);
+  --ds-cta-hover: var(--ds-brand-hover);
+  --ds-cta-press: var(--ds-brand-press);
+  --ds-cta-text: #FFFFFF;
+  --ds-btn-secondary-bg: var(--ds-surface);
+  --ds-btn-secondary-border: rgb(255 255 255 / 0.15);
+  --ds-btn-secondary-text: var(--ds-ink);
+  --ds-btn-tertiary-text: var(--ds-brand-ink); /* #C22E42 seul = 2,9:1 sur surface */
+  --ds-tab-track: var(--ds-tint);
+  --ds-tab-active-bg: var(--ds-surface);
+  --ds-tab-active-shadow: none;
+  --ds-tab-active-text: var(--ds-ink);
+  --ds-kpi-band-bg: #171C25;
+  --ds-kpi-band-line: rgb(255 255 255 / 0.08);
+  --ds-kpi-band-label: rgb(255 255 255 / 0.60);
+  --ds-kpi-band-sub: rgb(255 255 255 / 0.50);
+  --ds-kpi-band-spark: rgb(255 255 255 / 0.40);
+  --ds-kpi-band-value: #FFFFFF;
+  --ds-kpi-band-delta-bg: var(--ds-brand);
+  --ds-kpi-band-delta-text: #FFFFFF;
+
+  color-scheme: dark;
+}
+
+/* ============================================================
+   3. ALIAS DÉPRÉCIÉS — `--ck-*` (compatibilité, phase 1)
+   ------------------------------------------------------------
+   Chaque ancien nom pointe sur la valeur canonique correspondante.
+   Les phases suivantes migrent les composants un par un vers les
+   noms `--ds-*`, puis ce § 3 est supprimé. NE RIEN AJOUTER ICI.
+   Nettoyage final « Plein Jour » (2026-12-02) : 155 alias à usage
+   nul prouvé ont été retirés (audit + fermeture transitive sur les
+   règles § 5 et les utilitaires @theme réellement employés —
+   voir `_tools/redesign-fresh/cleanup-verdicts.json`) ; il reste
+   102 alias vivants, consommés par les 13 autres onglets, les
+   règles § 5 ou les utilitaires `@theme` employés. Les 155 retirés
+   ne sont référencés nulle part (ni `var(--ck-*)`, ni utilitaire
+   `*-ck-*`, ni test) ; les retirer ne change aucun pixel.
+   Changements de valeur vs l'ancien système (direction) :
+   canevas #F7F8FA → #FFFFFF · filet #E5E8ED → #E8EAED · encre
+   #12151B → #101828 · muted #4E5765 → #475467 · subtle #656E7C →
+   #667085 · texte warning #8A4B08 → #B54708 (Maintenance, spec) ·
+   police UI Plex → Inter · display Archivo (nouveau).
+   Tout le reste reproduit l'ancienne valeur à l'identique.
+   ============================================================ */
+:root {
+  /* Rampes — alias directs des rampes canoniques OKLCH. */
+  --ck-n-500: var(--ds-neutral-500);
+
+  --ck-brand-300: var(--ds-brand-300);
+  --ck-brand-600: var(--ds-brand-600);
+
+  --ck-warning-500: var(--ds-amber-500);
+
+  --ck-reserved-500: var(--ds-reserved-500);
 
   /* iOS — tuiles d'icônes du bloc « À traiter maintenant » uniquement
-     (mission 2026-11-28). Blanc sur #FF3B30 = 3,55:1, blanc sur
-     #FF9500 = 2,20:1 : remplissage décoratif d'icône seulement, jamais
-     de texte blanc dessus. Noms nus --ios-* ordonnés par la mission
-     (hors convention ck-* du fichier). */
+     (mission 2026-11-28). Remplissage décoratif d'icône seulement,
+     jamais de texte blanc dessus. Valeurs littérales, inchangées. */
   --ios-red: #FF3B30;
   --ios-orange: #FF9500;
 
   /* Sidebar — couleurs des tuiles d'icônes (mission 2026-11-28).
-     Remplissage plat uniquement, glyphe blanc par-dessus. Flotte et
-     Clients sont les variantes assombries D3 (les couleurs ordonnées
-     #34C759 / #32ADE6 échouaient la barre graphique 3:1) ; les 5
-     couleurs nouvelles (sinistres, infractions, tasrih, settings,
-     audit) ont été choisies par le coordinateur, la mission n'en
-     précisait aucune. Jamais de rouge ni d'orange pour les tuiles.
-     Noms --nav-* littéraux de la mission (une famille --ck-nav-*
-     existe déjà — tension de nommage notée, pas résolue ici). */
+     Remplissage plat uniquement, glyphe blanc par-dessus. Valeurs
+     littérales, inchangées. */
   --nav-dashboard: #8E1B2B;
   --nav-calendar: #007AFF;
   --nav-fleet: #2CA84F;
@@ -260,87 +828,40 @@
   --nav-settings: #334155;
   --nav-audit: #6B21A8;
 
-  /* Administratif / teal — filet uniquement, jamais de texte sur le
-     filet : `teal-line` est un color-mix (25 % du texte sur le lavis). */
-  --ck-teal-50:  #E4F5F3;
-  --ck-teal-600: #0F766E;
-  --ck-teal-700: #0F6E68;
-  --ck-teal-300-dark: #67E8F9;
-  --ck-teal-soft-dark: #0D2A33;
-
   /* ---------- RAYONS, ÉLÉVATIONS, MOUVEMENT ---------- */
-  /* Espacement : grille 4 px, échelle Tailwind native uniquement
-     (p-1…p-12). Les anciens --ck-space-* sont supprimés (doublons). */
+  /* Espacement : grille 4 px, échelle Tailwind native uniquement. */
   --ck-radius-xs: 4px;
   --ck-radius-sm: 6px;
   --ck-radius-md: 8px;
   --ck-radius-lg: 12px;
-  --ck-radius-xl: 16px;
-  --ck-radius-full: 999px;
+  --ck-radius-full: var(--ds-radius-pill);
 
-  /* Élévations — 3 niveaux max (mission). Direction « Sidebar
-     ardoise » : 1 et 2 relevées en clair (cartes flottantes, effet
-     2D), toujours diffuses — la carte porte désormais une ombre
-     visible sans devenir lourde. En sombre, 1 et 2 = none
-     (l'élévation passe par les surfaces plus claires) ; 3 garde la
-     recette sombre (définie dans .dark). */
+  /* Élévations historiques (direction « Sidebar ardoise ») : la
+     direction « Plein Jour » n'a plus d'ombre au repos — les phases
+     composants basculeront vers --ds-shadow-rest / --ds-shadow-hover. */
   --ck-elev-1: 0 1px 2px rgb(18 21 27 / 0.06), 0 8px 24px -12px rgb(18 21 27 / 0.14);
-  --ck-elev-2: 0 1px 3px rgb(18 21 27 / 0.08), 0 16px 32px -16px rgb(18 21 27 / 0.20);
   --ck-elev-3: 0 12px 32px -8px rgb(18 21 27 / 0.18), 0 2px 6px -2px rgb(18 21 27 / 0.08);
-  --ck-shadow-1: var(--ck-elev-1);
-  --ck-shadow-2: var(--ck-elev-2);
-  --ck-shadow-pop: var(--ck-elev-3);
 
-  /* Mouvement — 120–250 ms (plafond mission). Les alias --dur-*
-     (sans préfixe) sont la lecture partagée : la media query
-     prefers-reduced-motion les met à 0, et les durées framer-motion
-     lisent les mêmes variables (constante JS partagée, phase 3). */
-  --ck-dur-1: 120ms;
-  --ck-dur-2: 180ms;
-  --ck-dur-3: 250ms;
-  --dur-1: var(--ck-dur-1);
-  --dur-2: var(--ck-dur-2);
-  --dur-3: var(--ck-dur-3);
-  --ck-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-out: var(--ck-ease);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --ck-dur-1: var(--ds-dur-1);
+  --ck-dur-2: var(--ds-dur-2);
+  --ck-dur-3: var(--ds-dur-3);
+  --ck-ease: var(--ds-ease);
 
-  --ck-icon-stroke: 1.5;
-  --ck-font-sans: "Plex Cockpit", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --ck-font-arabic: "Plex Cockpit Arabic", "Plex Cockpit", ui-sans-serif, system-ui, sans-serif;
-  --ck-font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ck-font-sans: var(--ds-font-ui);
+  --ck-font-arabic: var(--ds-font-arabic);
 
-  /* ---------- TYPOGRAPHIE — échelle direction (§ 7) ----------
-     Modulaire 1,25, base 14 px. Chiffres tabulaires obligatoires
-     (montants, dates, plaques, compteurs). Arabe : interligne +0,1,
-     minimum 12 px (le micro 11 px latin passe à 12 px en arabe). */
-  --ck-fw-regular: 400;
-  --ck-fw-medium: 500;
-  --ck-fw-semibold: 600;
-  --ck-fw-bold: 700;
+  /* ---------- TYPOGRAPHIE (§ 7, inchangée cette phase) ----------
+     L'échelle canonique 12/13/14/16/20/24/32/44 (--ds-text-*) est
+     définie au § 0 ; les rôles --ck-t-* / --ck-fs-* gardent leurs
+     valeurs, la phase KPI les re-pointera. */
 
-  --ck-fs-micro: 0.6875rem;   /* 11 px · libellé de section · 600 · 1,3 */
-  --ck-fs-micro-lh: 1.3;
-  --ck-fs-meta: 0.75rem;      /* 12 px · métadonnée · 500 · 1,4 */
-  --ck-fs-meta-lh: 1.4;
-  --ck-fs-body: 0.875rem;     /* 14 px · texte UI courant · 400 · 1,5 */
-  --ck-fs-body-lh: 1.5;
-  --ck-fs-data-1: 0.875rem;   /* 14 px · titre de ligne · 600 · 1,4 */
-  --ck-fs-data-1-lh: 1.4;
-  --ck-fs-data-2: 1rem;       /* 16 px · valeur de fiche · 600 · 1,4 */
-  --ck-fs-data-2-lh: 1.4;
-  --ck-fs-amount: 1rem;       /* 16–20 px · montant · 700 · 1,2 · -0,01 em */
-  --ck-fs-amount-lh: 1.2;
-  --ck-fs-section: 1.125rem;  /* 18 px · titre de section · 700 · 1,3 · -0,01 em */
-  --ck-fs-section-lh: 1.3;
-  --ck-fs-page: 1.5rem;       /* 24 px · titre de page (un seul par écran) · 700 · 1,25 · -0,02 em */
-  --ck-fs-page-lh: 1.25;
-  --ck-fs-display: 1.875rem;  /* 30 px · KPI · 700 · 1,1 · -0,02 em */
-  --ck-fs-display-lh: 1.1;
+  --ck-fs-micro: 0.6875rem;
+  --ck-fs-meta: 0.75rem;
+  --ck-fs-body: 0.875rem;
+  --ck-fs-section: 1.125rem;
+  --ck-fs-page: 1.5rem;
+  --ck-fs-display: 1.875rem;
 
-  /* Rôles typographiques cockpit, re-pointés sur l'échelle § 7.
-     --ck-t-sm (13 px) est conservé tel quel : méta dense du cockpit,
-     sans rôle § 7 équivalent. */
   --ck-t-kpi: var(--ck-fs-display);
   --ck-t-kpi-lh: 2.0625rem;
   --ck-t-h1: var(--ck-fs-page);
@@ -349,7 +870,7 @@
   --ck-t-h2-lh: 1.4625rem;
   --ck-t-body: var(--ck-fs-body);
   --ck-t-body-lh: 1.3125rem;
-  --ck-t-sm: 0.8125rem;       /* 13 px — méta dense cockpit */
+  --ck-t-sm: 0.8125rem;
   --ck-t-sm-lh: 1.25rem;
   --ck-t-meta: var(--ck-fs-meta);
   --ck-t-meta-lh: 1.05rem;
@@ -357,321 +878,187 @@
   --ck-t-micro-lh: 0.875rem;
 
   /* ---------- CONTRÔLES & COQUE ---------- */
-  --ck-control-h: 44px;
-  --ck-control-h-sm: 40px;
-  --ck-control-h-lg: 48px;
-  --ck-button-h: 44px;
-  --ck-button-h-sm: 40px;
-  --ck-button-h-lg: 48px;
-  --ck-touch-min: 44px;
-  --ck-app-sidebar-w: 232px;
-  --ck-app-sidebar-w-collapsed: 64px;
-  --ck-app-header-h: 64px;
-  --ck-app-gutter: 28px;
 
-  /* Barre de défilement : pouce seul (piste transparente). */
-  --ck-scrollbar-thumb: var(--ck-line-strong);
+  --ck-scrollbar-thumb: var(--ds-scrollbar-thumb);
+
+  /* ---------- SÉMANTIQUE (thème clair) ---------- */
+  --ck-bg: var(--ds-canvas);
+  --ck-canvas: var(--ds-canvas);
+  --ck-surface: var(--ds-surface);
+  --ck-raised: var(--ds-raised);
+  --ck-sunken: var(--ds-sunken);
+  --ck-hover: var(--ds-hover);
+  --ck-selected: var(--ds-selected);
+  --ck-surface-hover: var(--ds-hover); /* manquait au § 4 (Flotte) */
+
+  --ck-line: var(--ds-line);
+  --ck-line-strong: var(--ds-line-strong);
+
+  --ck-ink: var(--ds-ink);
+  --ck-text: var(--ds-text);
+  --ck-muted: var(--ds-muted);
+  --ck-subtle: var(--ds-subtle);
+  --ck-disabled: var(--ds-disabled);
+  --ck-text-disabled: var(--ds-disabled); /* manquait au § 4 (Flotte) */
+  --ck-on-ink: var(--ds-on-ink);
+
+  --ck-brand: var(--ds-brand);
+  --ck-brand-hover: var(--ds-brand-hover);
+  --ck-brand-press: var(--ds-brand-press);
+  --ck-brand-soft: var(--ds-brand-soft);
+  --ck-brand-ink: var(--ds-brand-ink);
+  --ck-spark: var(--ds-spark);
+  --ck-on-brand: var(--ds-on-brand);
+
+  --ck-danger: var(--ds-danger);
+  --ck-danger-soft: var(--ds-danger-soft);
+  --ck-danger-line: var(--ds-danger-line);
+  --ck-danger-solid: var(--ds-danger-solid);
+  --ck-on-danger: var(--ds-on-danger);
+
+  --ck-warning: var(--ds-warning);
+  --ck-warning-soft: var(--ds-warning-soft);
+  --ck-warning-line: var(--ds-warning-line);
+  --ck-warning-solid: var(--ds-warning-solid);
+  --ck-on-warning: var(--ds-on-warning);
+
+  --ck-success: var(--ds-success);
+  --ck-success-soft: var(--ds-success-soft);
+  --ck-success-solid: var(--ds-success-solid);
+  --ck-on-success: var(--ds-on-success);
+
+  --ck-info: var(--ds-info);
+  --ck-info-soft: var(--ds-info-soft);
+  --ck-info-line: var(--ds-info-line);
+  --ck-info-solid: var(--ds-info-solid);
+  --ck-info-strong: var(--ds-info-strong); /* manquait au § 4 (Flotte) */
+  --ck-on-info: var(--ds-on-info);
+
+  --ck-reserved: var(--ds-reserved);
+  --ck-reserved-soft: var(--ds-reserved-soft);
+  --ck-reserved-line: var(--ds-reserved-line);
+  --ck-reserved-solid: var(--ds-reserved-solid);
+  --ck-on-reserved: var(--ds-on-reserved);
+
+  --ck-slate-solid: var(--ds-slate-solid);
+  --ck-on-slate: var(--ds-on-slate);
+
+  --ck-orange: var(--ds-orange);
+  --ck-orange-solid: var(--ds-orange-solid);
+  --ck-on-orange: var(--ds-on-orange);
+
+  --ck-teal-solid: var(--ds-teal-solid);
+  --ck-on-teal: var(--ds-on-teal);
+
+  --ck-nav-text: var(--ds-nav-text);
+  --ck-nav-muted: var(--ds-nav-muted);
+  --ck-nav-subtle: var(--ds-nav-subtle);
+  --ck-nav-focus: var(--ds-nav-focus);
+
+  --ck-focus: var(--ds-focus);
+  --ck-focus-brand: var(--ds-focus-brand);
+
+  --ck-scrim: var(--ds-scrim);
 }
 
 /* Coque : en-tête 56 px / gouttière 16 px sur mobile. */
 @media (max-width: 767px) {
   :root {
-    --ck-app-header-h: 56px;
-    --ck-app-gutter: 16px;
   }
 }
 
 /* ============================================================
-   2. THÈME CLAIR
+   3b. ALIAS DÉPRÉCIÉS — `--ck-*`, THÈME SOMBRE
    ------------------------------------------------------------
-   Phase 4, étape 1 : `.ck` a été retiré de ce sélecteur. Avant,
-   `:root, .ck` re-déclarait les valeurs claires sur chaque ancêtre
-   `.ck` (racine du cockpit, `cockpit-app.tsx`) : sous `html.dark`
-   (next-themes), la règle `.ck` — posée directement sur l'élément —
-   l'emportait sur les valeurs sombres héritées de `html` et figeait
-   tout le sous-arbre en clair. Les tokens ne vivent plus que sur
-   `:root` (clair) et `.dark` (sombre, § 3) ; la classe `.ck` reste
-   utilisée comme portée des primitives de composants (§ 5) mais ne
-   porte plus aucune valeur de token.
-   ============================================================ */
-:root {
-  --ck-bg: #FFFFFF; /* blanc pur (direction « Sidebar ardoise ») */
-  --ck-canvas: #F7F8FA; /* fond de page (canevas de la coque, spec KPI) — --ck-bg reste blanc pur */
-  --ck-surface: #FFFFFF;
-  --ck-raised: #FFFFFF;
-  --ck-sunken: var(--ck-n-100);
-  --ck-hover: var(--ck-n-50);
-  --ck-selected: var(--ck-n-100);
-
-  --ck-line: var(--ck-n-200);
-  --ck-line-strong: var(--ck-n-300);
-  --ck-line-focus: var(--ck-n-900);
-  --ck-line-soft: #EAECF0; /* séparateurs verticaux de la bande KPI + piste de la barre d'occupation */
-
-  --ck-ink: var(--ck-n-900);        /* 18,28:1 sur le canevas */
-  --ck-text: var(--ck-n-700);       /* 10,12:1 sur blanc */
-  --ck-muted: var(--ck-n-600);      /* 7,30:1 sur blanc */
-  --ck-subtle: var(--ck-n-500);     /* 5,15:1 sur blanc */
-  --ck-label: #475467; /* libellé KPI — distinct du contexte (--ck-subtle) */
-  --ck-disabled: #6E6E6E;           /* ≈5,1:1 sur blanc #FFFFFF (phase 6, critique P2-9) */
-  --ck-inverse: #FFFFFF;
-  --ck-on-ink: #FFFFFF;             /* texte sur encre — jamais text-white */
-
-  --ck-brand: var(--ck-brand-600);
-  --ck-brand-solid: var(--ck-brand);
-  --ck-brand-hover: var(--ck-brand-700);
-  --ck-brand-press: var(--ck-brand-800);
-  --ck-brand-soft: var(--ck-brand-50);
-  --ck-brand-line: var(--ck-brand-200);
-  --ck-brand-ink: var(--ck-brand-700); /* texte marque sur blanc/lavis */
-  --ck-spark: var(--ck-brand-600); /* courbe sparkline brand — clair #8E1B2B */
-  --ck-on-brand: #FFFFFF;
-
-  --ck-danger: var(--ck-danger-600);
-  --ck-danger-soft: var(--ck-danger-50);
-  --ck-danger-line: var(--ck-danger-200);
-  --ck-danger-solid: var(--ck-danger-600);
-  --ck-on-danger: #FFFFFF;
-
-  --ck-warning: var(--ck-warning-800);
-  --ck-warning-soft: var(--ck-warning-50);
-  --ck-warning-line: var(--ck-warning-200);
-  --ck-warning-solid: var(--ck-warning-500);
-  --ck-on-warning: var(--ck-n-900);   /* 8,96:1 sur #F5A524 */
-
-  --ck-success: var(--ck-success-700);
-  --ck-success-soft: var(--ck-success-50);
-  --ck-success-line: var(--ck-success-200);
-  --ck-success-solid: var(--ck-success-700);
-  --ck-on-success: #FFFFFF;
-
-  --ck-info: var(--ck-info-700);
-  --ck-info-soft: var(--ck-info-50);
-  --ck-info-line: var(--ck-info-200);
-  --ck-info-solid: var(--ck-info-700);
-  --ck-on-info: #FFFFFF;
-
-  /* Réservé (violet) — statut véhicule, aplat plein. */
-  --ck-reserved: var(--ck-reserved-700);
-  --ck-reserved-soft: var(--ck-reserved-50);
-  --ck-reserved-line: var(--ck-reserved-200);
-  --ck-reserved-solid: var(--ck-reserved-700);
-  --ck-on-reserved: #FFFFFF;
-
-  /* Hors service (ardoise) — statut véhicule, jamais un danger. */
-  --ck-slate: var(--ck-slate-600);
-  --ck-slate-soft: var(--ck-slate-100);
-  --ck-slate-line: var(--ck-slate-200);
-  --ck-slate-solid: var(--ck-slate-500);
-  --ck-on-slate: #FFFFFF;
-
-  /* Palier 30-60 j (recouvrement) — orange. */
-  --ck-orange: var(--ck-orange-800);
-  --ck-orange-soft: var(--ck-orange-50);
-  --ck-orange-line: var(--ck-orange-200);
-  --ck-orange-solid: var(--ck-orange-700);
-  --ck-on-orange: #FFFFFF;
-
-  /* Administratif — teal. */
-  --ck-teal: var(--ck-teal-700);
-  --ck-teal-soft: var(--ck-teal-50);
-  --ck-teal-line: color-mix(in srgb, var(--ck-teal) 25%, transparent);
-  --ck-teal-solid: var(--ck-teal-600);
-  --ck-on-teal: #FFFFFF;
-
-  /* Navigation claire (réf. « Cars » — tableau de bord automobile, nov. 2026) :
-     la sidebar est BLANCHE en thème clair, insérée dans le canevas blanc de
-     l'app. L'actif est une pastille bordeaux pleine (texte blanc), le survol
-     un lavis neutre ; les libellés secondaires redescendent d'un cran sans
-     jamais passer sous 4,5:1 sur blanc. Le thème sombre conserve la
-     sidebar ardoise historique (§ 3). */
-  --ck-nav-bg: #FFFFFF;
-  --ck-nav-line: var(--ck-n-200);
-  --ck-nav-ink: var(--ck-n-900);
-  --ck-nav-text: var(--ck-n-700);
-  --ck-nav-muted: var(--ck-n-600);
-  --ck-nav-subtle: var(--ck-n-500);
-  --ck-nav-hover: var(--ck-n-50);
-  --ck-nav-active: var(--ck-brand);
-  --ck-nav-focus: var(--ck-n-900);
-  --ck-nav-badge: var(--ck-n-100);
-
-  /* Icônes de navigation — monochromes (encre douce), comme la
-     référence ; le seul volume coloré est la pastille active. */
-  --ck-nav-icon-blue: var(--ck-n-600);
-  --ck-nav-icon-teal: var(--ck-n-600);
-  --ck-nav-icon-green: var(--ck-n-600);
-  --ck-nav-icon-amber: var(--ck-n-600);
-  --ck-nav-icon-orange: var(--ck-n-600);
-  --ck-nav-icon-red: var(--ck-n-600);
-  --ck-nav-icon-violet: var(--ck-n-600);
-  --ck-nav-icon-slate: var(--ck-n-600);
-
-  --ck-focus: var(--ck-n-900);   /* anneau 2 px + offset 2 px */
-  --ck-focus-brand: rgba(142, 27, 43, 0.4); /* anneau brand, bande KPI uniquement (inset −2 px) */
-  --ck-icon-info: #98A2B3; /* remplissage de l'icône info (bande KPI) */
-  --ck-selection-bg: var(--ck-brand-200);
-  --ck-selection-text: var(--ck-n-900);
-  --ck-plate-bg: var(--ck-n-100);
-  --ck-plate-text: var(--ck-n-700);
-
-  /* Graphiques — chart-6 clair (2,09:1) est remplissage seul :
-     jamais texte, jamais filet fin (utiliser chart-5, 4,97:1). */
-  --ck-chart-1: #2867B2;
-  --ck-chart-2: #16805D;
-  --ck-chart-3: #C48327;
-  --ck-chart-4: #6D45C8;
-  --ck-chart-5: #667085;
-  --ck-chart-6: #AEB4BE;
-  --ck-chart-positive: #16805D;
-  --ck-chart-negative: #C62828;
-
-  --ck-chart: var(--ck-n-800);
-  --ck-scrim: rgb(11 13 18 / 0.44);
-  color-scheme: light;
-}
-
-/* ============================================================
-   3. THÈME SOMBRE — mêmes rôles, mêmes contrastes
+   Mêmes rôles que le § 3 clair, valeurs sombres du § 2. Les rampes
+   (--ck-n-*, --ck-brand-*, …) et les `*-300-dark` / `*-soft-dark`
+   sont indépendantes du thème : définies une fois au § 3 clair.
    ============================================================ */
 .dark {
-  --ck-bg: #06080B;
-  --ck-canvas: #06080B; /* fond de page sombre (spec) — identique à --ck-bg */
-  --ck-surface: #0E1117;
-  --ck-raised: #141922;
-  --ck-sunken: #0A0D12;
-  --ck-hover: #161B23;
-  --ck-selected: #1A212B;
+  --ck-bg: var(--ds-canvas);
+  --ck-canvas: var(--ds-canvas);
+  --ck-surface: var(--ds-surface);
+  --ck-raised: var(--ds-raised);
+  --ck-sunken: var(--ds-sunken);
+  --ck-hover: var(--ds-hover);
+  --ck-selected: var(--ds-selected);
+  --ck-surface-hover: var(--ds-hover);
 
-  --ck-line: #1F2632;
-  --ck-line-strong: #2D3644;
-  --ck-line-focus: #E7EAEF;
-  --ck-line-soft: var(--ck-line); /* #1F2632 — séparateurs + piste (sombre) */
+  --ck-line: var(--ds-line);
+  --ck-line-strong: var(--ds-line-strong);
 
-  --ck-ink: #EEF1F5;                /* 16,68:1 sur la surface sombre */
-  --ck-text: #CBD3DE;               /* 12,52:1 */
-  --ck-muted: #9CA7B6;              /* 7,75:1 */
-  --ck-subtle: #8A95A5;             /* 6,23:1 */
-  --ck-label: #B4BDCA; /* libellé KPI (sombre) */
-  --ck-disabled: #7A8598;           /* 5,07:1 */
-  --ck-inverse: #0A0D12;
-  --ck-on-ink: #0A0D12;             /* 17,18:1 sur ink */
+  --ck-ink: var(--ds-ink);
+  --ck-text: var(--ds-text);
+  --ck-muted: var(--ds-muted);
+  --ck-subtle: var(--ds-subtle);
+  --ck-disabled: var(--ds-disabled);
+  --ck-text-disabled: var(--ds-disabled);
+  --ck-on-ink: var(--ds-on-ink);
 
-  /* Marque sombre = rampe 500 (l'ancien #A82438 était hors rampe). */
-  --ck-brand: var(--ck-brand-500);  /* aplat CTA sombre — blanc 6,30:1 */
-  --ck-brand-solid: var(--ck-brand);
-  --ck-brand-hover: #B92B41;
-  --ck-brand-press: #8E1B2B;
-  --ck-brand-soft: #2B1218;
-  --ck-brand-line: #4A1B25;
-  --ck-brand-ink: #F4A5AE;          /* 9,01:1 sur le lavis sombre */
-  --ck-spark: var(--ck-brand-ink); /* courbe sparkline brand — sombre #F4A5AE */
-  --ck-on-brand: #FFFFFF;
+  --ck-brand: var(--ds-brand);
+  --ck-brand-hover: var(--ds-brand-hover);
+  --ck-brand-press: var(--ds-brand-press);
+  --ck-brand-soft: var(--ds-brand-soft);
+  --ck-brand-ink: var(--ds-brand-ink);
+  --ck-spark: var(--ds-spark);
+  --ck-on-brand: var(--ds-on-brand);
 
-  --ck-danger: var(--ck-danger-300-dark);
-  --ck-danger-soft: var(--ck-danger-soft-dark);
-  --ck-danger-line: #4A1F1F;
-  --ck-danger-solid: var(--ck-danger-500);
-  --ck-on-danger: #FFFFFF;
+  --ck-danger: var(--ds-danger);
+  --ck-danger-soft: var(--ds-danger-soft);
+  --ck-danger-line: var(--ds-danger-line);
+  --ck-danger-solid: var(--ds-danger-solid);
+  --ck-on-danger: var(--ds-on-danger);
 
-  --ck-warning: var(--ck-warning-300-dark);
-  --ck-warning-soft: var(--ck-warning-soft-dark);
-  --ck-warning-line: #45321A;
-  --ck-warning-solid: var(--ck-warning-500);
-  --ck-on-warning: var(--ck-n-900);
+  --ck-warning: var(--ds-warning);
+  --ck-warning-soft: var(--ds-warning-soft);
+  --ck-warning-line: var(--ds-warning-line);
+  --ck-warning-solid: var(--ds-warning-solid);
+  --ck-on-warning: var(--ds-on-warning);
 
-  --ck-success: var(--ck-success-300-dark);
-  --ck-success-soft: var(--ck-success-soft-dark);
-  --ck-success-line: #1C3A2B;
-  --ck-success-solid: var(--ck-success-700);
-  --ck-on-success: #FFFFFF;
+  --ck-success: var(--ds-success);
+  --ck-success-soft: var(--ds-success-soft);
+  --ck-success-solid: var(--ds-success-solid);
+  --ck-on-success: var(--ds-on-success);
 
-  --ck-info: var(--ck-info-300-dark);
-  --ck-info-soft: var(--ck-info-soft-dark);
-  --ck-info-line: #1E3552;
-  --ck-info-solid: var(--ck-info-700);
-  --ck-on-info: #FFFFFF;
+  --ck-info: var(--ds-info);
+  --ck-info-soft: var(--ds-info-soft);
+  --ck-info-line: var(--ds-info-line);
+  --ck-info-solid: var(--ds-info-solid);
+  --ck-info-strong: var(--ds-info-strong);
+  --ck-on-info: var(--ds-on-info);
 
-  /* Réservé (violet) — texte #C4B5FD sur lavis #211C38 8,83:1. */
-  --ck-reserved: var(--ck-reserved-300-dark);
-  --ck-reserved-soft: var(--ck-reserved-soft-dark);
-  --ck-reserved-line: #3A2F5C;
-  --ck-reserved-solid: var(--ck-reserved-600);
-  --ck-on-reserved: #FFFFFF;
+  --ck-reserved: var(--ds-reserved);
+  --ck-reserved-soft: var(--ds-reserved-soft);
+  --ck-reserved-line: var(--ds-reserved-line);
+  --ck-reserved-solid: var(--ds-reserved-solid);
+  --ck-on-reserved: var(--ds-on-reserved);
 
-  /* Hors service (ardoise) — texte #A3AEC2 sur lavis #1B2028 7,31:1. */
-  --ck-slate: var(--ck-slate-300-dark);
-  --ck-slate-soft: var(--ck-slate-soft-dark);
-  --ck-slate-line: #2D3644;
-  --ck-slate-solid: var(--ck-slate-500);
-  --ck-on-slate: #FFFFFF;
+  --ck-slate-solid: var(--ds-slate-solid);
+  --ck-on-slate: var(--ds-on-slate);
 
-  /* Palier 30-60 j (recouvrement) — texte #FDBA74 sur lavis #2F1C15 9,59:1. */
-  --ck-orange: var(--ck-orange-300-dark);
-  --ck-orange-soft: var(--ck-orange-soft-dark);
-  --ck-orange-line: #452A12;
-  --ck-orange-solid: var(--ck-orange-700);
-  --ck-on-orange: #FFFFFF;
+  --ck-orange: var(--ds-orange);
+  --ck-orange-solid: var(--ds-orange-solid);
+  --ck-on-orange: var(--ds-on-orange);
 
-  /* Administratif — teal. */
-  --ck-teal: var(--ck-teal-300-dark);
-  --ck-teal-soft: var(--ck-teal-soft-dark);
-  --ck-teal-line: color-mix(in srgb, var(--ck-teal) 25%, transparent);
-  --ck-teal-solid: var(--ck-teal-600);
-  --ck-on-teal: #FFFFFF;
+  --ck-teal-solid: var(--ds-teal-solid);
+  --ck-on-teal: var(--ds-on-teal);
 
-  /* Navigation ardoise — la sidebar sombre reste propre au thème sombre
-     (le thème clair est passé à la sidebar blanche, § 2). Seul l'actif
-     suit la marque du thème (#A9374B en sombre). */
-  --ck-nav-bg: var(--ck-n-800);
-  --ck-nav-line: rgb(255 255 255 / 0.10);
-  --ck-nav-ink: #FFFFFF;
-  --ck-nav-text: #E7EAEF;
-  --ck-nav-muted: #AEB4BE;
-  --ck-nav-subtle: #9AA3B2;
-  --ck-nav-hover: rgb(255 255 255 / 0.06);
-  --ck-nav-active: var(--ck-brand);
-  --ck-nav-focus: #FFFFFF;
-  --ck-nav-badge: rgb(255 255 255 / 0.12);
+  --ck-nav-text: var(--ds-nav-text);
+  --ck-nav-muted: var(--ds-nav-muted);
+  --ck-nav-subtle: var(--ds-nav-subtle);
+  --ck-nav-focus: var(--ds-nav-focus);
 
-  --ck-nav-icon-blue: var(--ck-info-300-dark);
-  --ck-nav-icon-teal: var(--ck-teal-300-dark);
-  --ck-nav-icon-green: var(--ck-success-300-dark);
-  --ck-nav-icon-amber: var(--ck-warning-300-dark);
-  --ck-nav-icon-orange: var(--ck-orange-300-dark);
-  --ck-nav-icon-red: var(--ck-danger-300-dark);
-  --ck-nav-icon-violet: var(--ck-reserved-300-dark);
-  --ck-nav-icon-slate: var(--ck-slate-300-dark);
+  --ck-focus: var(--ds-focus);
+  --ck-focus-brand: var(--ds-focus-brand);
 
-  --ck-focus: #ECB2BA;             /* 3,49:1 sur CTA brand sombre #A9374B (phase 6, critique P2-7) */
-  --ck-focus-brand: color-mix(in srgb, var(--ck-brand-ink) 45%, transparent); /* anneau brand sombre (≈ #F4A5AE à 45 %) */
-  --ck-icon-info: #6B7686; /* remplissage de l'icône info (sombre) */
-  --ck-selection-bg: #4A1B25;
-  --ck-selection-text: #EEF1F5;
-  --ck-plate-bg: var(--ck-raised);
-  --ck-plate-text: var(--ck-ink);
+  --ck-scrim: var(--ds-scrim);
 
-  --ck-chart-1: #7DA8FF;
-  --ck-chart-2: #6EE7B7;
-  --ck-chart-3: #FCD34D;
-  --ck-chart-4: #C4B5FD;
-  --ck-chart-5: #A3AEC2;
-  --ck-chart-6: #98A5BB;
-  --ck-chart-positive: #6EE7B7;
-  --ck-chart-negative: #FCA5A5;
-
-  /* Élévations sombres : 1 et 2 = none, 3 garde sa recette. */
-  --ck-elev-1: none;
-  --ck-elev-2: none;
-  --ck-elev-3: 0 18px 40px -18px rgb(0 0 0 / 0.7), 0 2px 8px -2px rgb(0 0 0 / 0.4);
-
-  --ck-chart: #E7EAEF;
-  --ck-scrim: rgb(3 5 8 / 0.62);
-  color-scheme: dark;
+  --ck-elev-1: var(--ds-elev-1);
+  --ck-elev-3: var(--ds-elev-3);
 }
 
 /* ============================================================
-   4. EXPOSITION TAILWIND — bg-ck-*, text-ck-*, border-ck-*
+   4. EXPOSITION TAILWIND — utilitaires bg-*, text-*, border-* (noms ds-* et ck-*)
    ============================================================ */
 @theme inline {
   --color-ck-bg: var(--ck-bg);
@@ -683,30 +1070,20 @@
   --color-ck-selected: var(--ck-selected);
   --color-ck-line: var(--ck-line);
   --color-ck-line-strong: var(--ck-line-strong);
-  --color-ck-line-soft: var(--ck-line-soft);
   --color-ck-ink: var(--ck-ink);
   --color-ck-text: var(--ck-text);
   --color-ck-muted: var(--ck-muted);
   --color-ck-subtle: var(--ck-subtle);
-  --color-ck-label: var(--ck-label);
   --color-ck-disabled: var(--ck-disabled);
-  --color-ck-inverse: var(--ck-inverse);
   --color-ck-on-ink: var(--ck-on-ink);
   --color-ck-focus: var(--ck-focus);
   --color-ck-focus-brand: var(--ck-focus-brand);
-  --color-ck-icon-info: var(--ck-icon-info);
-  --color-ck-selection-bg: var(--ck-selection-bg);
-  --color-ck-selection-text: var(--ck-selection-text);
   --color-ck-scrollbar-thumb: var(--ck-scrollbar-thumb);
-  --color-ck-plate-bg: var(--ck-plate-bg);
-  --color-ck-plate-text: var(--ck-plate-text);
 
   --color-ck-brand: var(--ck-brand);
-  --color-ck-brand-solid: var(--ck-brand-solid);
   --color-ck-brand-hover: var(--ck-brand-hover);
   --color-ck-brand-press: var(--ck-brand-press);
   --color-ck-brand-soft: var(--ck-brand-soft);
-  --color-ck-brand-line: var(--ck-brand-line);
   --color-ck-brand-ink: var(--ck-brand-ink);
   --color-ck-spark: var(--ck-spark);
   --color-ck-on-brand: var(--ck-on-brand);
@@ -725,7 +1102,6 @@
 
   --color-ck-success: var(--ck-success);
   --color-ck-success-soft: var(--ck-success-soft);
-  --color-ck-success-line: var(--ck-success-line);
   --color-ck-success-solid: var(--ck-success-solid);
   --color-ck-on-success: var(--ck-on-success);
 
@@ -741,15 +1117,10 @@
   --color-ck-reserved-solid: var(--ck-reserved-solid);
   --color-ck-on-reserved: var(--ck-on-reserved);
 
-  --color-ck-slate: var(--ck-slate);
-  --color-ck-slate-soft: var(--ck-slate-soft);
-  --color-ck-slate-line: var(--ck-slate-line);
   --color-ck-slate-solid: var(--ck-slate-solid);
   --color-ck-on-slate: var(--ck-on-slate);
 
   --color-ck-orange: var(--ck-orange);
-  --color-ck-orange-soft: var(--ck-orange-soft);
-  --color-ck-orange-line: var(--ck-orange-line);
   --color-ck-orange-solid: var(--ck-orange-solid);
   --color-ios-red: var(--ios-red);
   --color-ios-orange: var(--ios-orange);
@@ -768,31 +1139,14 @@
   --color-nav-audit: var(--nav-audit);
   --color-ck-on-orange: var(--ck-on-orange);
 
-  --color-ck-teal: var(--ck-teal);
-  --color-ck-teal-soft: var(--ck-teal-soft);
-  --color-ck-teal-line: var(--ck-teal-line);
   --color-ck-teal-solid: var(--ck-teal-solid);
   --color-ck-on-teal: var(--ck-on-teal);
 
   /* Navigation ardoise (direction « Sidebar ardoise »). */
-  --color-ck-nav-bg: var(--ck-nav-bg);
-  --color-ck-nav-line: var(--ck-nav-line);
-  --color-ck-nav-ink: var(--ck-nav-ink);
   --color-ck-nav-text: var(--ck-nav-text);
   --color-ck-nav-muted: var(--ck-nav-muted);
   --color-ck-nav-subtle: var(--ck-nav-subtle);
-  --color-ck-nav-hover: var(--ck-nav-hover);
-  --color-ck-nav-active: var(--ck-nav-active);
   --color-ck-nav-focus: var(--ck-nav-focus);
-  --color-ck-nav-badge: var(--ck-nav-badge);
-  --color-ck-nav-icon-blue: var(--ck-nav-icon-blue);
-  --color-ck-nav-icon-teal: var(--ck-nav-icon-teal);
-  --color-ck-nav-icon-green: var(--ck-nav-icon-green);
-  --color-ck-nav-icon-amber: var(--ck-nav-icon-amber);
-  --color-ck-nav-icon-orange: var(--ck-nav-icon-orange);
-  --color-ck-nav-icon-red: var(--ck-nav-icon-red);
-  --color-ck-nav-icon-violet: var(--ck-nav-icon-violet);
-  --color-ck-nav-icon-slate: var(--ck-nav-icon-slate);
 
   /* Alias canoniques (phase 4, étape 1 — voie (a)) : la table de
      migration phase 2 § 9.4 écrivait `bg-{famille}-solid` +
@@ -800,8 +1154,8 @@
      solides `ck-*` (mêmes valeurs, mêmes contrastes AA § 6).
      `bg-brand-solid` n'est PAS redéfini ici : il existe déjà dans
      `globals.css` (@theme) avec les mêmes valeurs clair/sombre
-     (#8E1B2B / #A9374B). Les écrans utilisent les noms canoniques ;
-     les noms `ck-*` restent valides (compatibilité). */
+     (#8E1B2B / #C22E42, « Plein Jour »). Les écrans utilisent les noms
+     canoniques ; les noms `ck-*` restent valides (compatibilité). */
   --color-danger-solid: var(--ck-danger-solid);
   --color-on-danger: var(--ck-on-danger);
   --color-warning-solid: var(--ck-warning-solid);
@@ -820,24 +1174,14 @@
   --color-on-teal: var(--ck-on-teal);
   --color-on-brand: var(--ck-on-brand);
 
-  --color-ck-chart-1: var(--ck-chart-1);
-  --color-ck-chart-2: var(--ck-chart-2);
-  --color-ck-chart-3: var(--ck-chart-3);
-  --color-ck-chart-4: var(--ck-chart-4);
-  --color-ck-chart-5: var(--ck-chart-5);
-  --color-ck-chart-6: var(--ck-chart-6);
-  --color-ck-chart-positive: var(--ck-chart-positive);
-  --color-ck-chart-negative: var(--ck-chart-negative);
 
   --radius-ck-xs: var(--ck-radius-xs);
   --radius-ck-sm: var(--ck-radius-sm);
   --radius-ck-md: var(--ck-radius-md);
   --radius-ck-lg: var(--ck-radius-lg);
-  --radius-ck-xl: var(--ck-radius-xl);
 
   --font-ck: var(--ck-font-sans);
   --font-ck-ar: var(--ck-font-arabic);
-  --font-ck-mono: var(--ck-font-mono);
 
   /* Rôles typographiques exposés comme utilitaires : `text-ck-meta` vaut
      12/16,8, `text-ck-sm` 13/20, `text-ck-body` 14/21, `text-ck-h2`
@@ -861,11 +1205,250 @@
   --text-ck-display--line-height: var(--ck-t-kpi-lh);
 
   --shadow-ck-1: var(--ck-elev-1);
-  --shadow-ck-2: var(--ck-elev-2);
   --shadow-ck-pop: var(--ck-elev-3);
 
   --ease-ck: var(--ck-ease);
   --ease-ck-in-out: var(--ease-in-out);
+  /* ---------- CANONIQUE `--ds-*` (phase 1) ---------- */
+  --color-ds-canvas: var(--ds-canvas);
+  --color-ds-surface: var(--ds-surface);
+  --color-ds-raised: var(--ds-raised);
+  --color-ds-sunken: var(--ds-sunken);
+  --color-ds-tint: var(--ds-tint);
+  --color-ds-hover: var(--ds-hover);
+  --color-ds-selected: var(--ds-selected);
+  --color-ds-line: var(--ds-line);
+  --color-ds-line-strong: var(--ds-line-strong);
+  --color-ds-line-soft: var(--ds-line-soft);
+  --color-ds-ink: var(--ds-ink);
+  --color-ds-text: var(--ds-text);
+  --color-ds-muted: var(--ds-muted);
+  --color-ds-subtle: var(--ds-subtle);
+  --color-ds-label: var(--ds-label);
+  --color-ds-disabled: var(--ds-disabled);
+  --color-ds-inverse: var(--ds-inverse);
+  --color-ds-on-ink: var(--ds-on-ink);
+  --color-ds-focus: var(--ds-focus);
+  --color-ds-focus-brand: var(--ds-focus-brand);
+  --color-ds-icon-info: var(--ds-icon-info);
+  --color-ds-selection-bg: var(--ds-selection-bg);
+  --color-ds-selection-text: var(--ds-selection-text);
+  --color-ds-scrollbar-thumb: var(--ds-scrollbar-thumb);
+  --color-ds-plate-bg: var(--ds-plate-bg);
+  --color-ds-plate-text: var(--ds-plate-text);
+  --color-ds-scrim: var(--ds-scrim);
+  --color-ds-spark: var(--ds-spark);
+
+  --color-ds-brand: var(--ds-brand);
+  --color-ds-brand-solid: var(--ds-brand-solid);
+  --color-ds-brand-hover: var(--ds-brand-hover);
+  --color-ds-brand-press: var(--ds-brand-press);
+  --color-ds-brand-soft: var(--ds-brand-soft);
+  --color-ds-brand-line: var(--ds-brand-line);
+  --color-ds-brand-ink: var(--ds-brand-ink);
+  --color-ds-on-brand: var(--ds-on-brand);
+
+  --color-ds-danger: var(--ds-danger);
+  --color-ds-danger-soft: var(--ds-danger-soft);
+  --color-ds-danger-line: var(--ds-danger-line);
+  --color-ds-danger-solid: var(--ds-danger-solid);
+  --color-ds-on-danger: var(--ds-on-danger);
+
+  --color-ds-warning: var(--ds-warning);
+  --color-ds-warning-soft: var(--ds-warning-soft);
+  --color-ds-warning-line: var(--ds-warning-line);
+  --color-ds-warning-solid: var(--ds-warning-solid);
+  --color-ds-on-warning: var(--ds-on-warning);
+
+  --color-ds-success: var(--ds-success);
+  --color-ds-success-soft: var(--ds-success-soft);
+  --color-ds-success-line: var(--ds-success-line);
+  --color-ds-success-solid: var(--ds-success-solid);
+  --color-ds-on-success: var(--ds-on-success);
+
+  --color-ds-forest: var(--ds-forest);
+  --color-ds-forest-soft: var(--ds-forest-soft);
+  --color-ds-forest-line: var(--ds-forest-line);
+  --color-ds-forest-solid: var(--ds-forest-solid);
+  --color-ds-on-forest: var(--ds-on-forest);
+
+  --color-ds-info: var(--ds-info);
+  --color-ds-info-soft: var(--ds-info-soft);
+  --color-ds-info-line: var(--ds-info-line);
+  --color-ds-info-solid: var(--ds-info-solid);
+  --color-ds-info-strong: var(--ds-info-strong);
+  --color-ds-on-info: var(--ds-on-info);
+
+  --color-ds-reserved: var(--ds-reserved);
+  --color-ds-reserved-soft: var(--ds-reserved-soft);
+  --color-ds-reserved-line: var(--ds-reserved-line);
+  --color-ds-reserved-solid: var(--ds-reserved-solid);
+  --color-ds-on-reserved: var(--ds-on-reserved);
+
+  --color-ds-slate: var(--ds-slate);
+  --color-ds-slate-soft: var(--ds-slate-soft);
+  --color-ds-slate-line: var(--ds-slate-line);
+  --color-ds-slate-solid: var(--ds-slate-solid);
+  --color-ds-on-slate: var(--ds-on-slate);
+
+  --color-ds-orange: var(--ds-orange);
+  --color-ds-orange-soft: var(--ds-orange-soft);
+  --color-ds-orange-line: var(--ds-orange-line);
+  --color-ds-orange-solid: var(--ds-orange-solid);
+  --color-ds-on-orange: var(--ds-on-orange);
+
+  --color-ds-teal: var(--ds-teal);
+  --color-ds-teal-soft: var(--ds-teal-soft);
+  --color-ds-teal-line: var(--ds-teal-line);
+  --color-ds-teal-solid: var(--ds-teal-solid);
+  --color-ds-on-teal: var(--ds-on-teal);
+
+  --color-ds-nav-bg: var(--ds-nav-bg);
+  --color-ds-nav-line: var(--ds-nav-line);
+  --color-ds-nav-ink: var(--ds-nav-ink);
+  --color-ds-nav-text: var(--ds-nav-text);
+  --color-ds-nav-muted: var(--ds-nav-muted);
+  --color-ds-nav-subtle: var(--ds-nav-subtle);
+  --color-ds-nav-hover: var(--ds-nav-hover);
+  --color-ds-nav-active: var(--ds-nav-active);
+  --color-ds-nav-focus: var(--ds-nav-focus);
+  --color-ds-nav-tile: var(--ds-nav-tile);
+
+  --color-ds-chart-1: var(--ds-chart-1);
+  --color-ds-chart-2: var(--ds-chart-2);
+  --color-ds-chart-3: var(--ds-chart-3);
+  --color-ds-chart-4: var(--ds-chart-4);
+  --color-ds-chart-5: var(--ds-chart-5);
+  --color-ds-chart-6: var(--ds-chart-6);
+  --color-ds-chart-positive: var(--ds-chart-positive);
+  --color-ds-chart-negative: var(--ds-chart-negative);
+
+  --color-ds-cta-bg: var(--ds-cta-bg);
+  --color-ds-cta-hover: var(--ds-cta-hover);
+  --color-ds-cta-press: var(--ds-cta-press);
+  --color-ds-cta-text: var(--ds-cta-text);
+  --color-ds-btn-secondary-bg: var(--ds-btn-secondary-bg);
+  --color-ds-btn-secondary-border: var(--ds-btn-secondary-border);
+  --color-ds-btn-secondary-text: var(--ds-btn-secondary-text);
+  --color-ds-btn-tertiary-text: var(--ds-btn-tertiary-text);
+  --color-ds-tab-track: var(--ds-tab-track);
+  --color-ds-tab-active-bg: var(--ds-tab-active-bg);
+  --color-ds-tab-active-text: var(--ds-tab-active-text);
+  --color-ds-kpi-band-bg: var(--ds-kpi-band-bg);
+  --color-ds-kpi-band-label: var(--ds-kpi-band-label);
+  --color-ds-kpi-band-sub: var(--ds-kpi-band-sub);
+  --color-ds-kpi-band-spark: var(--ds-kpi-band-spark);
+  --color-ds-kpi-band-value: var(--ds-kpi-band-value);
+  --color-ds-kpi-band-delta-bg: var(--ds-kpi-band-delta-bg);
+  --color-ds-kpi-band-delta-text: var(--ds-kpi-band-delta-text);
+
+  /* Rampes canoniques (utilitaires bg-ds-brand-600, text-ds-…-700…). */
+  --color-ds-neutral-50: var(--ds-neutral-50);
+  --color-ds-neutral-100: var(--ds-neutral-100);
+  --color-ds-neutral-200: var(--ds-neutral-200);
+  --color-ds-neutral-300: var(--ds-neutral-300);
+  --color-ds-neutral-400: var(--ds-neutral-400);
+  --color-ds-neutral-500: var(--ds-neutral-500);
+  --color-ds-neutral-600: var(--ds-neutral-600);
+  --color-ds-neutral-700: var(--ds-neutral-700);
+  --color-ds-neutral-800: var(--ds-neutral-800);
+  --color-ds-neutral-900: var(--ds-neutral-900);
+  --color-ds-neutral-950: var(--ds-neutral-950);
+  --color-ds-brand-50: var(--ds-brand-50);
+  --color-ds-brand-100: var(--ds-brand-100);
+  --color-ds-brand-200: var(--ds-brand-200);
+  --color-ds-brand-300: var(--ds-brand-300);
+  --color-ds-brand-400: var(--ds-brand-400);
+  --color-ds-brand-500: var(--ds-brand-500);
+  --color-ds-brand-600: var(--ds-brand-600);
+  --color-ds-brand-700: var(--ds-brand-700);
+  --color-ds-brand-800: var(--ds-brand-800);
+  --color-ds-brand-900: var(--ds-brand-900);
+  --color-ds-brand-950: var(--ds-brand-950);
+  --color-ds-amber-50: var(--ds-amber-50);
+  --color-ds-amber-100: var(--ds-amber-100);
+  --color-ds-amber-200: var(--ds-amber-200);
+  --color-ds-amber-300: var(--ds-amber-300);
+  --color-ds-amber-400: var(--ds-amber-400);
+  --color-ds-amber-500: var(--ds-amber-500);
+  --color-ds-amber-600: var(--ds-amber-600);
+  --color-ds-amber-700: var(--ds-amber-700);
+  --color-ds-amber-800: var(--ds-amber-800);
+  --color-ds-amber-900: var(--ds-amber-900);
+  --color-ds-amber-950: var(--ds-amber-950);
+  --color-ds-forest-50: var(--ds-forest-50);
+  --color-ds-forest-100: var(--ds-forest-100);
+  --color-ds-forest-200: var(--ds-forest-200);
+  --color-ds-forest-300: var(--ds-forest-300);
+  --color-ds-forest-400: var(--ds-forest-400);
+  --color-ds-forest-500: var(--ds-forest-500);
+  --color-ds-forest-600: var(--ds-forest-600);
+  --color-ds-forest-700: var(--ds-forest-700);
+  --color-ds-forest-800: var(--ds-forest-800);
+  --color-ds-forest-900: var(--ds-forest-900);
+  --color-ds-forest-950: var(--ds-forest-950);
+  --color-ds-reserved-50: var(--ds-reserved-50);
+  --color-ds-reserved-100: var(--ds-reserved-100);
+  --color-ds-reserved-200: var(--ds-reserved-200);
+  --color-ds-reserved-300: var(--ds-reserved-300);
+  --color-ds-reserved-400: var(--ds-reserved-400);
+  --color-ds-reserved-500: var(--ds-reserved-500);
+  --color-ds-reserved-600: var(--ds-reserved-600);
+  --color-ds-reserved-700: var(--ds-reserved-700);
+  --color-ds-reserved-800: var(--ds-reserved-800);
+  --color-ds-reserved-900: var(--ds-reserved-900);
+  --color-ds-reserved-950: var(--ds-reserved-950);
+  --color-ds-info-50: var(--ds-info-50);
+  --color-ds-info-100: var(--ds-info-100);
+  --color-ds-info-200: var(--ds-info-200);
+  --color-ds-info-300: var(--ds-info-300);
+  --color-ds-info-400: var(--ds-info-400);
+  --color-ds-info-500: var(--ds-info-500);
+  --color-ds-info-600: var(--ds-info-600);
+  --color-ds-info-700: var(--ds-info-700);
+  --color-ds-info-800: var(--ds-info-800);
+  --color-ds-info-900: var(--ds-info-900);
+  --color-ds-info-950: var(--ds-info-950);
+
+  /* Expositions `ck-*` manquantes (classes utilisées par la vue Flotte,
+     sans résolution jusqu'ici — cf. § 3). */
+  --color-ck-info-strong: var(--ck-info-strong);
+  --color-ck-surface-hover: var(--ck-surface-hover);
+  --color-ck-text-disabled: var(--ck-text-disabled);
+
+  --font-ds-display: var(--ds-font-display);
+  --font-ds-ui: var(--ds-font-ui);
+  --font-ds-ar: var(--ds-font-arabic);
+  --font-ds-mono: var(--ds-font-mono);
+
+  /* Échelle canonique 12/13/14/16/20/24/32/44 (text-ds-*). */
+  --text-ds-xs: var(--ds-text-xs);
+  --text-ds-xs--line-height: var(--ds-text-xs-lh);
+  --text-ds-sm: var(--ds-text-sm);
+  --text-ds-sm--line-height: var(--ds-text-sm-lh);
+  --text-ds-base: var(--ds-text-base);
+  --text-ds-base--line-height: var(--ds-text-base-lh);
+  --text-ds-md: var(--ds-text-md);
+  --text-ds-md--line-height: var(--ds-text-md-lh);
+  --text-ds-lg: var(--ds-text-lg);
+  --text-ds-lg--line-height: var(--ds-text-lg-lh);
+  --text-ds-xl: var(--ds-text-xl);
+  --text-ds-xl--line-height: var(--ds-text-xl-lh);
+  --text-ds-kpi: var(--ds-text-kpi);
+  --text-ds-kpi--line-height: var(--ds-text-kpi-lh);
+  --text-ds-hero: var(--ds-text-hero);
+  --text-ds-hero--line-height: var(--ds-text-hero-lh);
+
+  --radius-ds-card: var(--ds-radius-card);
+  --radius-ds-control: var(--ds-radius-control);
+  --radius-ds-pill: var(--ds-radius-pill);
+
+  --shadow-ds-hover: var(--ds-shadow-hover);
+  --shadow-ds-rest: var(--ds-shadow-rest);
+  --shadow-ds-tab: var(--ds-shadow-tab);
+
+  --ease-ds: var(--ds-ease);
+
 }
 
 /* ============================================================
@@ -883,12 +1466,12 @@
   text-rendering: optimizeLegibility;
   font-feature-settings: "cv05" 1, "cv11" 1;
 }
-/* Canevas de la coque (réf. « Cars ») : l'app-feuille est posée sur le
-   gris très clair `--ck-canvas` (#F7F8FA clair / #06080B sombre — fond
-   de page de la spec KPI). C'est CE gris que montre la capture : le
-   cadre autour de la feuille blanche (p-2 à p-4 dès sm). `--ck-bg`
-   reste blanc pur et `--ck-sunken` (#F1F3F6) garde ses autres
-   consommateurs (squelettes, pistes) — seul le canevas change.
+/* Canevas de la coque (« Plein Jour ») : l'app-feuille est posée sur le
+   canevas `--ck-canvas` (#FFFFFF clair / #0C0E12 sombre). C'est CE fond
+   que montre la capture : le cadre autour de la feuille blanche
+   (p-2 à p-4 dès sm). `--ck-bg` reste blanc pur et `--ck-sunken`
+   (#F1F3F6) garde ses autres consommateurs (squelettes, pistes) —
+   seul le canevas change.
    Déclaré APRÈS `.ck` — à spécificité égale (0,1,0), c'est l'ordre
    qui décide (vérifié sur le CSS compilé). */
 .ck-shell-canvas {
@@ -1013,9 +1596,10 @@
      le survol d'avant (`--ck-nav-text` #E7EAEF).
    - Titres de section : `text-ck-slate-solid` (#64748B, fixe) = 2,98:1
      en sombre. Restaure `--ck-nav-subtle` (#9AA3B2, 5,58:1).
-   - Entrée active : `--ck-brand` (#A9374B) sur `--ck-brand-soft`
-     (#2B1218) = 2,77:1 en sombre. La teinte bordeaux claire
-     `--ck-brand-300` (#DB98A3) donne 7,51:1 sur le même fond.
+   - Entrée active : `--ck-brand` (#C22E42) sur `--ck-brand-soft`
+     (rgba(194,46,66,.16) sur ardoise) = 2,33:1 en sombre. La teinte
+     bordeaux claire `--ck-brand-300` (#DB98A3) donne 5,6:1 sur le
+     même fond (phase 1 « Plein Jour », valeurs recalculées).
    En CLAIR ces règles ne s'appliquent pas (portée `.dark`) : les
    valeurs ordonnées (#262B35, #64748B, #8E1B2B) sont inchangées. */
 .dark .ck-nav nav button:not([aria-current="page"]) {

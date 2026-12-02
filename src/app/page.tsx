@@ -280,8 +280,8 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
         onClick={() => handleNavigate(tab)}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
-          isActive ? "text-brand" : "text-text-faint dark:text-ck-muted",
+          "flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand",
+          isActive ? "text-ds-brand" : "text-ds-muted",
         )}
       >
         <AppIcon name={icon} size="md" tone={isActive ? "brand" : "neutral"} hoverTone="brand" />
@@ -345,7 +345,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       <nav
         aria-label={t("nav.mobile")}
         className={cn(
-          "bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface-card lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-1",
+          "bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-ds-line bg-ds-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-1",
           quickAddOpen && "z-[60]",
         )}
       >
@@ -363,12 +363,12 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
             aria-haspopup="menu"
             aria-expanded={quickAddOpen}
             aria-controls={quickAddOpen ? "quick-add-menu" : undefined}
-            className="flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            className="flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand"
           >
-            <span className="relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-brand-solid text-on-brand transition-colors hover:bg-brand-solid-hover">
+            <span className="relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ds-brand text-white transition-colors hover:bg-ds-brand-hover">
               <AppIcon name={quickAddOpen ? "close" : "add"} size="lg" tone="current" />
             </span>
-            <span className="max-w-full break-words hyphens-auto text-[0.6875rem] leading-tight text-ck-muted">
+            <span className="max-w-full break-words hyphens-auto text-[0.6875rem] leading-tight text-ds-muted">
               {quickAddOpen ? t("common.close") : t("quickadd.trigger")}
             </span>
           </button>
@@ -393,7 +393,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 8, scale: 0.97 }}
               transition={{ duration: motionDuration("base"), ease: MOTION_EASE }}
-              className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 max-h-[calc(100dvh-8rem)] w-[calc(100vw-1.5rem)] max-w-[19rem] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-card border border-line bg-surface-card p-3 shadow-xl dark:bg-surface-raised dark:shadow-none lg:hidden"
+              className="absolute bottom-[calc(100%+0.75rem)] left-1/2 z-10 max-h-[calc(100dvh-8rem)] w-[calc(100vw-1.5rem)] max-w-[19rem] -translate-x-1/2 overflow-y-auto overscroll-contain rounded-ds-card border border-ds-line bg-ds-surface p-3 shadow-ds-hover lg:hidden"
             >
               <div className={cn("grid gap-2", canCreateReservation && canCreateVehicle ? "grid-cols-2" : "grid-cols-1")}>
                 {canCreateReservation && (
@@ -402,7 +402,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
                     type="button"
                     role="menuitem"
                     onClick={openReservationForm}
-                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-line px-2 py-2 text-center text-ink transition-colors hover:bg-brand-soft active:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-ink dark:hover:bg-brand-soft dark:active:bg-brand-soft"
+                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-ds-line px-2 py-2 text-center text-ds-ink transition-colors hover:bg-ds-brand-soft active:bg-ds-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand"
                   >
                     <AppIcon name="calendar-add" size="md" tone="brand" />
                     <span className="max-w-full break-words text-[0.75rem] font-semibold leading-tight [overflow-wrap:anywhere]">
@@ -416,11 +416,11 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
                     type="button"
                     role="menuitem"
                     onClick={openVehicleForm}
-                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-line px-2 py-2 text-center text-ink transition-colors hover:bg-brand-soft active:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:text-ink dark:hover:bg-brand-soft dark:active:bg-brand-soft"
+                    className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-ds-line px-2 py-2 text-center text-ds-ink transition-colors hover:bg-ds-brand-soft active:bg-ds-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand"
                   >
-                    <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-brand" aria-hidden="true">
+                    <span className="relative flex h-6 w-6 shrink-0 items-center justify-center text-ds-brand" aria-hidden="true">
                       <AppIcon name="fleet" size="md" tone="current" />
-                      <span className="absolute -bottom-1 -end-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-brand-solid text-on-brand ring-2 ring-surface-card dark:ring-surface-raised">
+                      <span className="absolute -bottom-1 -end-1 flex h-3.5 w-3.5 items-center justify-center rounded-full bg-ds-brand text-white ring-2 ring-ds-surface">
                         <AppIcon name="add" size="sm" tone="current" style={{ width: 10, height: 10 }} />
                       </span>
                     </span>

@@ -16,8 +16,12 @@
    qui restaient en `transition-colors` nu (bascule de langue, menu
    profil, lignes du panneau notifications) suivent désormais la
    même grammaire que le reste — courbe tokenisée
-   `duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]` + anneau de
-   focus visible `ring-ring/45` sur fond clair.
+   `duration-[var(--ds-dur-1)] ease-ds` + anneau de focus visible
+   grenat `ring-ds-brand` sur fond clair.
+   Phase 2 « Plein Jour » (refonte 2026-12-01) : coque migrée vers
+   les tokens canoniques `--ds-*` (sidebar blanche, actif grenat,
+   badges grenat uniques, topbar plate) ; les libellés, les
+   branchements et les états restent inchangés.
    ============================================================ */
 
 import * as React from "react";
@@ -215,7 +219,7 @@ export function CockpitApp({
   /* Synchronise <meta name="theme-color"> avec le thème actif. */
   React.useEffect(() => {
     if (!mounted) return;
-    const color = theme === "dark" ? "#06080B" : "#F7F8FA";
+    const color = theme === "dark" ? "#0C0E12" : "#FFFFFF";
     document
       .querySelectorAll('meta[name="theme-color"]')
       .forEach((meta) => meta.setAttribute("content", color));
@@ -256,8 +260,6 @@ export function CockpitApp({
 
   const groups: NavGroup[] = React.useMemo(() => {
     const count = (target: string) => snapshot.actions.filter((a) => a.target === target).length;
-    const critical = (target: string) =>
-      snapshot.actions.some((a) => a.target === target && a.severity === "critical");
     const all: NavGroup[] = [
       {
         key: "pilot",
@@ -372,10 +374,10 @@ export function CockpitApp({
       dir={dir}
       className={cn(
         "ck ck-shell-canvas flex h-dvh w-full overflow-hidden p-0 sm:p-2 lg:p-3 xl:p-4",
-        theme === "dark" ? "dark text-ck-text" : "text-ck-text",
+        theme === "dark" ? "dark text-ds-text" : "text-ds-text",
       )}
     >
-      <div className="flex h-full min-h-0 w-full overflow-hidden border-ck-line bg-ck-bg sm:rounded-ck-xl sm:border sm:shadow-ck-2">
+      <div className="flex h-full min-h-0 w-full overflow-hidden border-ds-line bg-ds-surface sm:rounded-ds-card sm:border sm:shadow-ds-rest">
       <Sidebar
         groups={groups}
         activeId={activeTab}
@@ -424,23 +426,23 @@ export function CockpitApp({
                 aria-label={t({ fr: "العربية", ar: "Français" })}
                 aria-pressed={lang === "ar"}
                 title={t({ fr: "العربية", ar: "Français" })}
-                /* Phase 4 — courbe tokenisée + anneau de focus clair. */
-                className="flex h-10 items-center gap-1.5 rounded-ck-md px-2 text-ck-meta font-medium text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 max-sm:h-11"
+                /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
+                className="flex h-10 items-center gap-1.5 rounded-ds-control px-2 text-ds-sm font-medium text-ds-muted transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint hover:text-ds-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-offset-2 max-sm:h-11"
               >
-                <span className="text-ck-sm">ع</span>
+                <span className="text-ds-sm">ع</span>
                 <span className="hidden sm:inline">{lang === "fr" ? "العربية" : "Français"}</span>
               </button>
-              <span className="mx-0.5 hidden h-5 w-px bg-ck-line sm:block" aria-hidden="true" />
+              <span className="mx-0.5 hidden h-5 w-px bg-ds-line sm:block" aria-hidden="true" />
               {userMenu ?? (
               <button
                 type="button"
-                /* Phase 4 — courbe tokenisée + anneau de focus clair. */
-                className="hidden min-h-10 items-center gap-2 rounded-ck-md py-1 pe-1 ps-1 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 sm:flex"
+                /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
+                className="hidden min-h-10 items-center gap-2 rounded-ds-control py-1 pe-1 ps-1 transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-offset-2 sm:flex"
                 onClick={() => toast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
               >
                 <span
                   aria-hidden="true"
-                  className="flex size-7 items-center justify-center rounded-full border border-ck-line bg-ck-sunken text-ck-meta font-semibold text-ck-text"
+                  className="flex size-7 items-center justify-center rounded-full bg-ds-line text-ds-xs font-semibold text-ds-ink"
                 >
                   {snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}
                 </span>
@@ -448,10 +450,10 @@ export function CockpitApp({
                     le titre de section jusqu'à « T… » (phase 6, QA A n° 7).
                     L'avatar reste visible, le menu profil est inchangé. */}
                 <span className="hidden text-start leading-tight lg:block">
-                  <span className="block max-w-[120px] truncate text-ck-meta font-medium text-ck-ink">
+                  <span className="block max-w-[120px] truncate text-ds-xs font-medium text-ds-ink">
                     {snapshot.user.fullName}
                   </span>
-                  <span className="block text-ck-meta text-ck-subtle">
+                  <span className="block text-ds-xs text-ds-subtle">
                     {t(snapshot.user.role)} · {snapshot.user.agency}
                   </span>
                 </span>
@@ -468,7 +470,7 @@ export function CockpitApp({
                 garde son rendu cockpit. Sans children (démo), le tableau de
                 bord s'affiche toujours. */}
             {staleAt && (
-              <p role="status" className="mb-3 rounded-ck-sm border border-ck-line px-3 py-2 text-ck-sm text-ck-text">
+              <p role="status" className="mb-3 rounded-ds-control border border-ds-line px-3 py-2 text-ds-sm text-ds-text">
                 {t({ fr: "Actualisation impossible. Dernières données du cockpit : ", ar: "تعذّر التحديث. آخر بيانات لوحة التحكم: " })}
                 <time dateTime={staleAt}>{new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", {
                   dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Casablanca",
@@ -499,7 +501,7 @@ export function CockpitApp({
         </main>
         {/* Restauration (audit pertes §4.1) — pied de page de l'app
             réelle, desktop seul, mêmes classes que l'ancien footer. */}
-        {footer ? <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-ck-subtle lg:block">{footer}</footer> : null}
+        {footer ? <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-ds-subtle lg:block">{footer}</footer> : null}
       </div>
       </div>
 
@@ -534,13 +536,13 @@ export function CockpitApp({
             id="ck-notifications-panel"
             role="dialog"
             aria-label={t({ fr: "Notifications", ar: "الإشعارات" })}
-            className="absolute end-3 top-14 w-[min(92vw,360px)] origin-top-end overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop ck-rise sm:end-5"
+            className="absolute end-3 top-14 w-[min(92vw,360px)] origin-top-end overflow-hidden rounded-ds-card border border-ds-line bg-ds-surface shadow-ds-hover ck-rise sm:end-5"
           >
-            <div className="flex items-center justify-between border-b border-ck-line px-3.5 py-2.5">
-              <p className="text-ck-sm font-medium text-ck-ink">
+            <div className="flex items-center justify-between border-b border-ds-line px-3.5 py-2.5">
+              <p className="text-ds-sm font-medium text-ds-ink">
                 {t({ fr: "Notifications", ar: "الإشعارات" })}
               </p>
-              <span className="ck-num rounded-ck-xs bg-ck-danger-soft px-1.5 py-0.5 text-ck-meta font-semibold text-ck-danger">
+              <span className="rounded bg-ds-danger-soft px-1.5 py-0.5 text-ds-xs font-semibold text-ds-danger tabular-nums">
                 {snapshot.actions.filter((a) => a.severity === "critical").length}
               </span>
             </div>
@@ -550,23 +552,23 @@ export function CockpitApp({
                   .filter((a) => a.severity === "critical")
                   .slice(0, 4)
                   .map((item) => (
-                    <li key={item.id} className="border-b border-ck-line/70 last:border-0">
+                    <li key={item.id} className="border-b border-ds-line/70 last:border-0">
                       <button
                         type="button"
                         onClick={() => {
                           setNotificationsOpen(false);
                           handleAction(item);
                         }}
-                        /* Phase 4 — courbe tokenisée + anneau de focus clair. */
-                        className="w-full px-3.5 py-2.5 text-start transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-inset"
+                        /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
+                        className="w-full px-3.5 py-2.5 text-start transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-inset"
                       >
                         <span className="flex items-center gap-1.5">
-                          <AppIcon name="danger" size="sm" className="shrink-0 text-ck-danger" />
-                          <span className="truncate text-ck-meta font-medium text-ck-ink">
+                          <AppIcon name="danger" size="sm" className="shrink-0 text-ds-danger" />
+                          <span className="truncate text-ds-sm font-medium text-ds-ink">
                             {localized(item.title, lang)}
                           </span>
                         </span>
-                        <span className="mt-0.5 block truncate text-ck-sm text-ck-subtle">
+                        <span className="mt-0.5 block truncate text-ds-sm text-ds-subtle">
                           {localized(item.detail, lang)}
                         </span>
                       </button>
@@ -574,11 +576,11 @@ export function CockpitApp({
                   ))}
               </ul>
             ) : (
-              <p className="px-3.5 py-6 text-center text-ck-sm text-ck-muted">
+              <p className="px-3.5 py-6 text-center text-ds-sm text-ds-muted">
                 {t({ fr: "Aucune alerte critique.", ar: "لا تنبيهات حرجة." })}
               </p>
             )}
-            <div className="flex justify-end border-t border-ck-line px-2 py-1.5">
+            <div className="flex justify-end border-t border-ds-line px-2 py-1.5">
               <Button
                 size="sm"
                 variant="ghost"

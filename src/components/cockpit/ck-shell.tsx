@@ -2,35 +2,39 @@
 
 /* ============================================================
    COQUE — BARRE LATÉRALE + BARRE SUPÉRIEURE
+   Direction 3 « Plein Jour » (refonte 2026-12-01, phase 2)
    ------------------------------------------------------------
-   Référence « Cars » (tableau de bord automobile, nov. 2026) :
-   · 4 groupes, 11 entrées, un seul niveau. Aucun sous-menu.
-   · UN SEUL type de badge : la pastille numérique rouge unique
-     (`--ck-danger-solid`, texte blanc). Elle n'apparaît que s'il y
-     a quelque chose à traiter ; le rouge ne signifie plus
-     « critique », la prop `critical` a été retirée de `NavBadge`.
-   · L'état actif est une TEINTE CLAIRE marque (`--ck-brand-soft`)
-     avec texte bordeaux (`--ck-brand`) ; le survol est un lavis
-     neutre (`--ck-slate-soft`). Chaque entrée porte une tuile
-     d'icône Phosphor 28 px de couleur fixe (`--nav-*`, glyphe
-     blanc 17 px, `weight="fill"`).
-   · Le rouge de marque ne vit QUE dans le verrou de marque, le
-     CTA primaire et la pastille active.
-   · Repli à 64 px, mémorisé ; en replié, seules les tuiles restent
-     et l'infobulle est un Tooltip Radix (pas de `title` natif).
-   · ⌘K / Ctrl K toujours visible dans la barre de recherche.
-   · Thème clair : sidebar BLANCHE (texte ink), insérée dans le
-     canevas blanc de l'app ; thème sombre : sidebar ardoise
-     historique. Les tokens `--ck-nav-*` portent les deux jeux.
-
-   Phase 4 (cohérence premium) : TOUS les contrôles interactifs de
-   la coque suivent la même grammaire de mouvement que le tableau
-   de bord — `transition-colors duration-[var(--ck-dur-1)]
-   ease-[var(--ck-ease)]` — et portent un anneau de focus visible :
-   outline bordeaux (`--ck-brand`, offset 2 px) pour les entrées du
-   sidebar, la déconnexion et « Replier » ; anneau `ring-ring/45`
-   sur fond clair (topbar), même motif que les lignes d'action du
-   dashboard.
+   · Sidebar blanche 232 px (64 px repliée, mémorisée), entrées
+     Inter 15 px, titres de section 12 px / 500 muted, casse
+     normale (ni capitales, ni interlettrage).
+   · Tuiles d'icônes 28 px, coins 7 px : lavis encre + glyphe
+     encre — SAUF l'entrée active, tuile grenat pleine + glyphe
+     blanc. La couleur se concentre sur l'emplacement courant.
+   · Entrée active : lavis grenat-50 + texte grenat 600 + barre
+     grenat 3 px en tête ; `aria-current="page"` conservé.
+   · UN SEUL style de badge : pastille grenat, texte blanc,
+     12 px / 500, 20 px de haut, alignée à droite, affichée
+     seulement si le compteur est supérieur à 0.
+   · Zone de marque : logo + « AHMED RED CARS » en Archivo
+     13 px / 600, casse de phrase, sans interlettrage ; sous-titre
+     « Gestion d'agence » 12 px muted.
+   · Pied : carte utilisateur (avatar 36 px, nom 14 px / 500,
+     rôle 12 px muted) + bouton déconnexion 36 px + « Replier »
+     séparé par un filet 1 px.
+   · En replié : tuiles seules, infobulle Radix avec le libellé,
+     badges en coin de tuile.
+   · Topbar 64 px (56 px mobile) : blanche, filet 1 px en bas,
+     boutons plats, survol en lavis, anneau de focus grenat 2 px
+     (offset 2 px).
+   · Tokens canoniques `--ds-*` uniquement ; aucune valeur brute
+     dans les composants. La classe `.ck-nav` est conservée sur
+     l'élément `aside` : les règles sombres de tokens.css qui en
+     dépendent portent le correctif d'accessibilité sombre
+     (libellés inactifs, titres de section, actif — cf. le
+     commentaire « CORRECTIF SOMBRE » de tokens.css).
+   · Mouvement : transitions d'état 120-180 ms uniquement, sans
+     chorégraphie d'entrée ; `prefers-reduced-motion` respecté
+     par les règles globales.
    ============================================================ */
 
 import * as React from "react";
@@ -64,7 +68,7 @@ export interface NavItem {
   count?: number;
   /**
    * Conservé pour compatibilité (la page design-system passe encore
-   * cette prop) ; n'influe plus sur le rendu — le badge est rouge
+   * cette prop) ; n'influe plus sur le rendu — le badge est grenat
    * unique, `NavBadge` n'accepte plus de prop `critical`.
    */
   critical?: boolean;
@@ -77,7 +81,7 @@ export interface NavGroup {
 }
 
 /* ------------------------------------------------------------------
-   VERROU DE MARQUE — le seul endroit où le rouge de marque « habite ».
+   VERROU DE MARQUE — logo + nom en Archivo, sous-titre muted.
    ------------------------------------------------------------------ */
 export function BrandLock({
   collapsed,
@@ -94,14 +98,14 @@ export function BrandLock({
         width={32}
         height={32}
         aria-hidden="true"
-        className="size-8 shrink-0 rounded-ck-md object-cover"
+        className="size-8 shrink-0 rounded-[8px] object-cover"
       />
       {!collapsed ? (
         <span className="min-w-0 leading-tight">
-          <span className="block truncate text-ck-sm font-semibold tracking-tight text-ck-nav-ink">
+          <span className="block truncate font-ds-display text-ds-sm font-semibold text-ds-ink">
             AHMED RED CARS
           </span>
-          <span className="block truncate text-ck-meta text-ck-slate">{subtitle}</span>
+          <span className="block truncate text-ds-xs text-ds-muted">{subtitle}</span>
         </span>
       ) : null}
     </div>
@@ -109,38 +113,40 @@ export function BrandLock({
 }
 
 /* ------------------------------------------------------------------
-   BADGE DE NAVIGATION — un seul style : pastille rouge, texte blanc.
-   Le rouge ne signifie plus « critique » (prop `critical` retirée).
+   BADGE DE NAVIGATION — un seul style : pastille grenat, texte blanc.
+   Il n'apparaît que s'il y a quelque chose à traiter ; la couleur ne
+   signifie plus « critique » (prop `critical` retirée).
    ------------------------------------------------------------------ */
 function NavBadge({ count }: { count: number }) {
   if (!count) return null;
   return (
-    <span className="ck-num ms-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-ck-danger-solid px-1.5 text-ck-meta font-medium leading-none text-ck-on-danger">
+    <span className="ms-auto inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-ds-brand px-1.5 text-ds-xs font-medium leading-none text-white tabular-nums">
       {count > 99 ? "99+" : count}
     </span>
   );
 }
 
 /* ------------------------------------------------------------------
-   TUILES D'ICÔNES — Phosphor `weight="fill"`, glyphe blanc 17 px
-   sur tuile 28 px de couleur fixe (`--nav-*`, coins 7 px, fond
-   plat). La clé est celle de `item.icon` (Lucide reste partout
-   ailleurs) ; une clé inconnue retombe sur `AppIcon`.
+   ICÔNES DE NAVIGATION — Phosphor `weight="fill"`, glyphe 17 px.
+   La tuile 28 px (coins 7 px) est un lavis neutre avec glyphe encre ;
+   l'entrée active porte une tuile grenat pleine avec glyphe blanc
+   (appliquée dans `SidebarItem`). Une clé inconnue retombe sur
+   `AppIcon`.
    ------------------------------------------------------------------ */
-const NAV_TILES: Record<string, { Icon: Icon; tile: string }> = {
-  dashboard: { Icon: SquaresFour, tile: "bg-nav-dashboard" },
-  calendar: { Icon: CalendarBlank, tile: "bg-nav-calendar" },
-  fleet: { Icon: Car, tile: "bg-nav-fleet" },
-  reservation: { Icon: ClipboardText, tile: "bg-nav-reservations" },
-  clients: { Icon: Users, tile: "bg-nav-clients" },
-  blacklist: { Icon: ProhibitInset, tile: "bg-nav-blacklist" },
-  invoice: { Icon: Receipt, tile: "bg-nav-invoices" },
-  maintenance: { Icon: Wrench, tile: "bg-nav-maintenance" },
-  claims: { Icon: ShieldCheck, tile: "bg-nav-sinistres" },
-  infraction: { Icon: Siren, tile: "bg-nav-infractions" },
-  tasrih: { Icon: IdentificationCard, tile: "bg-nav-tasrih" },
-  settings: { Icon: Gear, tile: "bg-nav-settings" },
-  audit: { Icon: Scroll, tile: "bg-nav-audit" },
+const NAV_ICONS: Record<string, Icon> = {
+  dashboard: SquaresFour,
+  calendar: CalendarBlank,
+  fleet: Car,
+  reservation: ClipboardText,
+  clients: Users,
+  blacklist: ProhibitInset,
+  invoice: Receipt,
+  maintenance: Wrench,
+  claims: ShieldCheck,
+  infraction: Siren,
+  tasrih: IdentificationCard,
+  settings: Gear,
+  audit: Scroll,
 };
 
 export function SidebarItem({
@@ -158,7 +164,7 @@ export function SidebarItem({
   tooltipSide?: "left" | "right";
 }) {
   const label = item.label;
-  const tile = NAV_TILES[item.icon];
+  const TileIcon = NAV_ICONS[item.icon];
   const tooltipLabel = `${label}${item.count ? ` · ${item.count}` : ""}`;
   const button = (
     <button
@@ -167,24 +173,30 @@ export function SidebarItem({
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? tooltipLabel : undefined}
       className={cn(
-        "group relative flex w-full items-center gap-3 rounded-[10px] text-[15px] transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-brand",
+        "group relative flex w-full items-center gap-3 rounded-ds-control text-[15px] transition-colors duration-[var(--ds-dur-1)] ease-ds active:scale-[0.98]",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand",
         collapsed ? "ck-tap h-10 justify-center px-0" : "ck-tap h-10 px-2.5",
         active
-          ? "bg-ck-brand-soft font-medium text-ck-brand"
-          : "font-normal text-[var(--ck-n-800)] hover:bg-ck-slate-soft",
+          ? "bg-ds-brand-soft font-semibold text-ds-brand"
+          : "font-normal text-ds-ink hover:bg-ds-tint",
       )}
     >
+      {active ? (
+        <span
+          aria-hidden="true"
+          className="absolute start-0 top-2 bottom-2 w-[3px] rounded-e-[3px] bg-ds-brand"
+        />
+      ) : null}
       <span className="relative shrink-0">
         <span
           aria-hidden="true"
           className={cn(
-            "flex size-7 items-center justify-center rounded-[7px] text-white",
-            tile?.tile,
+            "flex size-7 items-center justify-center rounded-[7px]",
+            active ? "bg-ds-brand text-white" : "bg-ds-nav-tile text-ds-ink",
           )}
         >
-          {tile ? (
-            <tile.Icon size={17} weight="fill" aria-hidden="true" />
+          {TileIcon ? (
+            <TileIcon size={17} weight="fill" aria-hidden="true" />
           ) : (
             <AppIcon name={item.icon} size="sm" />
           )}
@@ -249,7 +261,7 @@ export function Sidebar({
         onClick={onCloseMobile}
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-40 bg-[var(--ck-scrim)] transition-opacity duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:hidden",
+          "fixed inset-0 z-40 bg-[var(--ds-scrim)] transition-opacity duration-[var(--ds-dur-2)] ease-ds lg:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />
@@ -257,17 +269,21 @@ export function Sidebar({
         aria-label={navLabel}
         style={{ width: collapsed ? 64 : 232 }}
         className={cn(
-          "ck-nav z-50 flex shrink-0 flex-col border-e border-ck-nav-line bg-ck-nav-bg",
-          "fixed inset-y-0 start-0 max-w-[84vw] transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:static lg:max-w-none",
+          "ck-nav z-50 flex shrink-0 flex-col border-e border-ds-line bg-ds-surface",
+          "fixed inset-y-0 start-0 max-w-[84vw] transition-transform duration-[var(--ds-dur-2)] ease-ds lg:static lg:max-w-none",
           mobileOpen
-            ? "translate-x-0 shadow-ck-pop"
+            ? "translate-x-0 shadow-ds-hover"
             : "max-lg:ltr:-translate-x-full max-lg:rtl:translate-x-full",
         )}
       >
+        {/* Marge latérale 12 px sous lg : le bouton de fermeture du
+            tiroir mobile laisse sinon 4 px de trop peu au nom de marque
+            en Archivo 13 px (tronqué à « AHMED RED CA… ») ; à bureau
+            la marge reste 16 px. */}
         <div
           className={cn(
-            "flex h-16 shrink-0 items-center border-b border-ck-nav-line",
-            collapsed ? "justify-center px-2" : "px-4",
+            "flex h-16 shrink-0 items-center border-b border-ds-line",
+            collapsed ? "justify-center px-2" : "px-3 lg:px-4",
           )}
         >
           <BrandLock collapsed={collapsed} subtitle={brandSubtitle} />
@@ -275,9 +291,7 @@ export function Sidebar({
             type="button"
             onClick={onCloseMobile}
             aria-label={lang === "fr" ? "Fermer le menu" : "إغلاق القائمة"}
-            /* Phase 4 — même grammaire que les entrées de navigation :
-               courbe tokenisée + outline bordeaux au focus. */
-            className="ms-auto flex size-11 items-center justify-center rounded-ck-md text-ck-nav-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus lg:hidden"
+            className="ms-auto flex size-11 items-center justify-center rounded-ds-control text-ds-muted transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint hover:text-ds-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand lg:hidden"
           >
             <AppIcon name="close" size="md" />
           </button>
@@ -289,11 +303,11 @@ export function Sidebar({
             return (
               <div key={group.key} className={cn(index > 0 && "mt-4")}>
                 {!collapsed ? (
-                  <p className="px-2 pb-1.5 pt-1 text-ck-meta font-medium text-ck-slate-solid">
+                  <p className="px-2 pb-1.5 pt-1 text-ds-xs font-medium text-ds-muted">
                     {group.label}
                   </p>
                 ) : index > 0 ? (
-                  <div className="mx-2 mb-2 border-t border-ck-nav-line" aria-hidden="true" />
+                  <div className="mx-2 mb-2 border-t border-ds-line" aria-hidden="true" />
                 ) : null}
                 <ul className="flex flex-col gap-0.5">
                   {group.items.map((item) => (
@@ -315,12 +329,12 @@ export function Sidebar({
           })}
         </nav>
 
-        <div className="shrink-0 border-t border-ck-nav-line p-2.5">
+        <div className="shrink-0 border-t border-ds-line p-2.5">
           {footerExtra ? <div className="mb-2">{footerExtra}</div> : null}
           <div className={cn("flex items-center gap-2", collapsed && "flex-col justify-center gap-1")}>
             <span
               aria-hidden="true"
-              className="flex size-9 shrink-0 items-center justify-center rounded-full border border-ck-nav-line bg-ck-slate-line text-ck-meta font-semibold text-ck-nav-ink"
+              className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ds-line text-ds-xs font-semibold text-ds-ink"
             >
               {user.name
                 .split(/\s+/)
@@ -330,8 +344,8 @@ export function Sidebar({
             </span>
             {!collapsed ? (
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block truncate text-ck-body font-medium text-ck-nav-ink">{user.name}</span>
-                <span className="block truncate text-ck-meta text-ck-slate">{user.role}</span>
+                <span className="block truncate text-ds-base font-medium text-ds-ink">{user.name}</span>
+                <span className="block truncate text-ds-xs text-ds-muted">{user.role}</span>
               </span>
             ) : null}
             {onSignOut ? (
@@ -340,10 +354,8 @@ export function Sidebar({
                 onClick={onSignOut}
                 aria-label={lang === "fr" ? "Déconnexion" : "تسجيل الخروج"}
                 title={lang === "fr" ? "Déconnexion" : "تسجيل الخروج"}
-                /* Phase 4 — même grammaire que les entrées de navigation :
-                   courbe tokenisée + outline bordeaux au focus. */
                 className={cn(
-                  "flex size-9 shrink-0 items-center justify-center rounded-ck-sm border border-ck-line-strong bg-ck-nav-bg text-ck-slate transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-brand",
+                  "flex size-9 shrink-0 items-center justify-center rounded-ds-control border border-ds-line bg-ds-surface text-ds-ink transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand",
                   collapsed && "mt-1",
                 )}
               >
@@ -351,28 +363,28 @@ export function Sidebar({
               </button>
             ) : null}
           </div>
-          <button
-            type="button"
-            onClick={onToggleCollapsed}
-            aria-label={
-              collapsed
-                ? lang === "fr"
-                  ? "Déplier la navigation"
-                  : "توسيع القائمة"
-                : lang === "fr"
-                  ? "Replier la navigation"
-                  : "طي القائمة"
-            }
-            /* Phase 4 — même grammaire que les entrées de navigation :
-               courbe tokenisée + outline bordeaux au focus. */
-            className={cn(
-              "mt-2 hidden h-10 w-full items-center gap-2 rounded-ck-sm px-2 text-ck-body font-medium text-ck-slate transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-nav-hover hover:text-ck-nav-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-brand lg:flex",
-              collapsed && "justify-center px-0",
-            )}
-          >
-            <SidebarSimple size={17} weight="fill" aria-hidden="true" className="shrink-0 rtl:rotate-180" />
-            {!collapsed ? <span>{lang === "fr" ? "Replier" : "طي"}</span> : null}
-          </button>
+          <div className="mt-2 border-t border-ds-line pt-2">
+            <button
+              type="button"
+              onClick={onToggleCollapsed}
+              aria-label={
+                collapsed
+                  ? lang === "fr"
+                    ? "Déplier la navigation"
+                    : "توسيع القائمة"
+                  : lang === "fr"
+                    ? "Replier la navigation"
+                    : "طي القائمة"
+              }
+              className={cn(
+                "hidden h-10 w-full items-center gap-2 rounded-ds-control px-2 text-ds-base font-medium text-ds-muted transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint hover:text-ds-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand lg:flex",
+                collapsed && "justify-center px-0",
+              )}
+            >
+              <SidebarSimple size={17} weight="fill" aria-hidden="true" className="shrink-0 rtl:rotate-180" />
+              {!collapsed ? <span>{lang === "fr" ? "Replier" : "طي"}</span> : null}
+            </button>
+          </div>
         </div>
       </aside>
     </>
@@ -404,38 +416,34 @@ export function Topbar({
   right?: React.ReactNode;
 }) {
   return (
-    <header className={cn("sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-2 border-b border-ck-line bg-ck-surface px-3 sm:min-h-16 sm:gap-4 sm:px-5 lg:px-6", className)}>
+    <header className={cn("sticky top-0 z-30 flex min-h-14 shrink-0 items-center gap-2 border-b border-ds-line bg-ds-surface px-3 sm:min-h-16 sm:gap-4 sm:px-5 lg:px-6", className)}>
       <button
         type="button"
         onClick={onOpenMobileNav}
         aria-label={lang === "fr" ? "Ouvrir le menu" : "فتح القائمة"}
-        /* Phase 4 — courbe tokenisée + anneau `ring-ring/45` (fond
-           clair), même motif que les boutons du dashboard. */
-        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 lg:hidden"
+        className="flex size-11 items-center justify-center rounded-ds-control text-ds-muted transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint hover:text-ds-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-offset-2 lg:hidden"
       >
         <AppIcon name="menu" size="md" />
       </button>
 
-      <div className="hidden min-w-0 items-center gap-1.5 text-ck-meta lg:flex">
-        <span className="truncate text-ck-subtle">AHMED RED CARS</span>
-        <AppIcon name="chevron-right" size="sm" className="shrink-0 text-ck-disabled" />
-        <span className="truncate font-medium text-ck-ink">{section}</span>
+      <div className="hidden min-w-0 items-center gap-1.5 text-ds-base lg:flex">
+        <span className="truncate text-ds-muted">AHMED RED CARS</span>
+        <AppIcon name="chevron-right" size="sm" className="shrink-0 text-ds-subtle" />
+        <span className="truncate font-medium text-ds-ink">{section}</span>
       </div>
-      <p className="min-w-0 flex-1 truncate text-ck-body font-medium text-ck-ink lg:hidden">{section}</p>
+      <p className="min-w-0 flex-1 truncate text-ds-base font-medium text-ds-ink lg:hidden">{section}</p>
 
       <button
         type="button"
         onClick={onOpenSearch}
         aria-label={searchPlaceholder}
-        /* Phase 4 — courbe tokenisée (était `transition-colors` nu)
-           + anneau de focus clair. */
         className={cn(
-          "group hidden h-9 w-56 shrink-0 items-center gap-2 rounded-ck-md border border-ck-line bg-ck-sunken/60 px-2.5 text-ck-meta text-ck-subtle transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-ck-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 md:flex lg:w-75",
+          "group hidden h-9 w-56 shrink-0 items-center gap-2 rounded-ds-control border border-ds-line bg-ds-tint px-2.5 text-ds-sm text-ds-muted transition-colors duration-[var(--ds-dur-1)] ease-ds hover:border-ds-line-strong hover:bg-ds-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-offset-2 md:flex lg:w-75",
         )}
       >
         <AppIcon name="search" size="sm" className="shrink-0" />
         <span className="truncate">{searchPlaceholder}</span>
-        <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-ck-xs border border-ck-line bg-ck-surface px-1 py-0.5 text-ck-meta font-medium text-ck-subtle">
+        <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-[5px] border border-ds-line bg-ds-surface px-1 py-0.5 text-[11px] font-medium text-ds-muted">
           <AppIcon name="command" size="sm" style={{ width: 12, height: 12 }} />K
         </span>
       </button>
@@ -444,8 +452,7 @@ export function Topbar({
         type="button"
         onClick={onOpenSearch}
         aria-label={searchPlaceholder}
-        /* Phase 4 — courbe tokenisée + anneau de focus clair. */
-        className="flex size-11 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 md:hidden"
+        className="flex size-11 items-center justify-center rounded-ds-control text-ds-muted transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint hover:text-ds-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-offset-2 md:hidden"
       >
         <AppIcon name="search" size="md" />
       </button>
@@ -497,16 +504,14 @@ export const TopbarIconButton = React.forwardRef<
       aria-haspopup={ariaHasPopup}
       aria-controls={ariaControls}
       title={label}
-      /* Phase 4 — courbe tokenisée (était `transition-colors` nu)
-         + anneau de focus clair, même motif que le dashboard. */
       className={cn(
-        "relative flex size-10 items-center justify-center rounded-ck-md text-ck-muted transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-ck-hover hover:text-ck-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 max-sm:size-11",
+        "relative flex size-10 items-center justify-center rounded-ds-control text-ds-muted transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint hover:text-ds-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-offset-2 max-sm:size-11",
         className,
       )}
     >
       <AppIcon name={icon} size="md" />
       {badge ? (
-        <span className="ck-num absolute end-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border border-ck-surface bg-ck-brand-soft px-1 text-ck-brand-ink font-medium leading-none">
+        <span className="absolute end-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ds-brand px-1 text-[11px] font-semibold leading-none text-white tabular-nums">
           {badge > 9 ? "9+" : badge}
         </span>
       ) : null}
