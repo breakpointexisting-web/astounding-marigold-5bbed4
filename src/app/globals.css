@@ -10,43 +10,45 @@
 /* ============================================================
    AHMED RED CARS — SYSTÈME VISUEL
    ------------------------------------------------------------
-   Direction artistique : PREMIUM CLARITY
-   (Stripe × Linear × gestion de flotte d'entreprise)
+   Direction artistique : PLEIN JOUR (refonte, phase 1)
+   (blanc pur × encre × grenat — gestion de flotte d'entreprise)
 
    Une interface CLAIRE, précise et calme, construite sur quatre
    principes :
 
-   1. DES SURFACES EN PALIERS, PAS EN OMBRES
-      · canevas de l'application  #F6F7F9  (`--surface-canvas`)
+   1. DES SURFACES BLANCHES, PAS D'OMBRES
+      · canevas de l'application  #FFFFFF  (`--surface-canvas`)
       · surfaces et cartes        #FFFFFF  (`--surface-card`)
-      · surfaces secondaires      #F9FAFB  (`--surface-secondary`)
-      · surfaces subtiles         #F1F3F5  (`--surface-subtle`)
+      · surfaces secondaires      #F1F3F6  (`--surface-secondary`)
+      · pistes en creux           #F7F8FA  (`--ds-tint`)
       · barre latérale            #FFFFFF
-      Les cartes se détachent par le FILET 1 px (#E6E8EC) et une ombre
-      de contact quasi nulle — jamais par un fond assombri ni une ombre
-      appuyée.
+      Les cartes se détachent par le FILET 1 px (#E8EAED) — jamais
+      par un fond assombri ni une ombre appuyée. L'ombre n'existe
+      qu'au survol (`--ds-shadow-hover`).
 
-   2. UNE TYPOGRAPHIE DISCIPLINÉE
-      Une seule famille d'interface (Inter), une échelle unique
-      (26 / 18 / 15 / 14 / 13 / 12 px) et des graisses limitées à
-      400 / 500 / 600. Les chiffres financiers sont tabulaires.
-      Aucune vue ne définit sa propre taille de titre.
+   2. UNE TYPOGRAPHIE À DEUX FAMILLES
+      Display Archivo (H1 en Expanded, chiffres en largeur
+      régulière) + UI Inter, une échelle unique
+      (44 / 32 / 24 / 20 / 16 / 14 / 13 / 12 px) et des graisses
+      limitées à 400 / 500 / 600. Les chiffres financiers sont
+      tabulaires. Aucune vue ne définit sa propre taille de titre.
 
    3. UN ROUGE DE MARQUE CONTRÔLÉ
       #8E1B2B (survol #7A1624) marque UNIQUEMENT les actions
       principales, l'état sélectionné et l'identité de l'agence.
       Il n'est jamais un fond de section, jamais un statut, jamais
       une décoration. Les statuts ont leurs propres familles
-      sémantiques (succès, alerte, erreur, information).
+      sémantiques (succès, alerte, erreur, information, forêt,
+      réservé violet).
 
    4. UN MOUVEMENT DISCRET
-      Transitions de 120–160 ms sur les couleurs et les opacités.
+      Transitions de 120–250 ms sur les couleurs et les opacités.
       Aucun dégradé décoratif, aucun effet de verre, aucune parallaxe.
       `prefers-reduced-motion` est respecté partout.
 
-   Le thème SOMBRE reprend exactement les mêmes rôles sur un graphite
-   bleuté (bloc `.dark` en fin de fichier) : aucune vue ne code une
-   couleur en dur pour un thème donné.
+   Le thème SOMBRE reprend exactement les mêmes rôles sur
+   #0C0E12 / #14181F (bloc `.dark` en fin de fichier) : aucune vue
+   ne code une couleur en dur pour un thème donné.
    ============================================================ */
 
 /* `.maint-card` supprimée (phase 4, étape 13) : 0 usage depuis l'étape 8 —
@@ -85,12 +87,14 @@
   /* Plaques et pastilles neutres (fond #EFEFEF · texte #404040 en clair). */
   /* (Aliases --color-th-plate-* supprimés phase 6 : 0 consommation ;
      les variables de base --th-plate-* restent définies plus bas.) */
-  /* Polices IBM Plex (OFL), auto-hébergées : « Plex Cockpit » (latin, variable
-     100–700) et « Plex Cockpit Arabic » (400/500/600/700) via les @font-face
-     de tokens.css ; « Plex Mono » (400/500/600) pour plaques et références.
-     Les chiffres restent latins (0-9) — usage Maroc. */
-  --font-sans: "Plex Cockpit", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Plex Cockpit", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Polices « Plein Jour » (phase 1) : display Archivo (Expanded pour
+     le H1, largeur régulière pour les chiffres) + UI Inter, auto-
+     hébergées ; « Plex Cockpit Arabic » (400/500/600/700) pour l'arabe
+     via les @font-face de tokens.css ; « Plex Mono » (400/500/600)
+     pour plaques et références. Les chiffres restent latins (0-9) —
+     usage Maroc. */
+  --font-sans: "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Archivo", "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* === Surfaces === */
@@ -294,17 +298,19 @@
      Stripe reste conservateur sur les rayons (4–8 px, « nothing
      pill-shaped », docs/design/stripe.md §5 et §7) ; Airbnb place ses
      boutons rectangulaires à 8 px et ses cartes/photos à 14–20 px
-     (docs/design/airbnb.md §4-5). Synthèse appliquée au THÈME CLAIR :
+     (docs/design/airbnb.md §4-5). Synthèse historique au THÈME CLAIR :
      badges/chips 4 px, contrôles 8 px, cartes — dont les cartes
-     véhicule — 14 px, grands conteneurs 20 px. Les utilitaires
-     renvoient aux tokens par thème (`--radius-chip`/`--radius-control`)
-     pour que le thème sombre conserve ses formes historiques. */
+     véhicule — 14 px, grands conteneurs 20 px.
+     Direction « Plein Jour » (phase 2) : contrôles 10 px, cartes
+     16 px. Les utilitaires renvoient aux tokens par thème
+     (`--radius-chip`/`--radius-control`) pour que le thème sombre
+     conserve ses formes historiques. */
   --radius-sm: var(--radius-chip);     /* 6 px — badges, pastilles */
-  --radius-md: var(--radius-control);  /* 8 px — contrôles */
-  --radius-lg: var(--radius-control);  /* 8 px — boutons, champs, menus */
-  --radius-xl: var(--radius-card);     /* 12 px — cartes, panneaux, tableaux */
+  --radius-md: var(--radius-control);  /* 10 px — contrôles */
+  --radius-lg: var(--radius-control);  /* 10 px — boutons, champs, menus */
+  --radius-xl: var(--radius-card);     /* 16 px — cartes, panneaux, tableaux */
   --radius-2xl: var(--radius-modal);   /* 14 px — modales, feuilles */
-  --radius-card: 0.75rem;              /* 12 px */
+  --radius-card: 1rem;                 /* 16 px */
   --radius-sheet: 0.75rem;             /* 12 px */
   --radius-modal: 1rem;                 /* 16 px */
 
@@ -363,41 +369,39 @@
   --shadow-hairline: 0 1px 1px 0 rgba(23, 25, 28, 0.03);
 }
 /* ============================================================
-   THÈME CLAIR — PREMIUM CLARITY
+   THÈME CLAIR — PLEIN JOUR (refonte, phase 1)
    ------------------------------------------------------------
-   Direction artistique : « Stripe × Linear × gestion de flotte
-   d'entreprise ». Interface CLAIRE, précise et calme.
+   Direction artistique : blanc pur × encre × grenat. Interface
+   CLAIRE, précise et calme. Source unique de vérité : les tokens
+   canoniques `--ds-*` (tokens.css, §§ 0–2) ; ce bloc ne fait que
+   les re-pointer sous les noms historiques.
 
-   Palette approuvée (source unique de vérité) :
-     Surfaces    canevas #F7F8FA · principale #FFFFFF
-                 secondaire #F9FAFB · subtile #F1F3F5
+   Palette approuvée :
+     Surfaces    canevas #FFFFFF · principale #FFFFFF
+                 secondaire #F1F3F6 · pistes en creux #F7F8FA
                  barre latérale #FFFFFF
-     Typographie #12151B (primaire) · #4E5765 (secondaire)
-                 #656E7C (atténué, non textuel) · #737373 (désactivé)
+     Typographie #101828 (primaire) · #475467 (secondaire)
+                 #667085 (atténué) · #6E6E6E (désactivé)
      Marque      bordeaux #8E1B2B · survol #7A1624
                  lavis #FBF3F4 · sélection #F6E3E6
-     Filets      #E6E8EC (défaut) · #D5D9E0 (fort) · #EFF1F4 (séparateur)
-     Sémantique  succès #067647 / #ECFDF3 · alerte #8A4B08 / #FFFAEB
+     Filets      #E8EAED (défaut) · #D4D9E1 (fort) · #EAECF0 (doux)
+     Sémantique  succès #067647 / #ECFDF3 · maintenance #B54708 / #FFFAEB
                  erreur #B42318 / #FEF3F2 · information #175CD3 / #EFF8FF
+                 forêt #0E3B2E · réservé #6D28D9 (statut uniquement)
 
-   Deux écarts assumés au jeu de valeurs, tous deux imposés par le
-   contraste WCAG 2.2 AA (4,5:1 pour le texte) :
-     1. les encres des pastilles sémantiques sont posées une nuance
-        plus sombres que le gabarit, pour rester AA SUR leur propre
-        fond teinté (succès #12744F, alerte #8A5310) ;
-     2. le texte secondaire « sur subtile » (#F1F3F5, en-tête de
-        tableau) utilise #5D6779, la nuance AA de la même famille.
-   Aucune autre teinte n'est introduite : ce sont des déclinaisons
-   des couleurs approuvées, jamais de nouvelles couleurs.
+   Les textes sémantiques utilisent le pas 700 de leur rampe
+   (≥ 4,5:1 sur blanc et sur leur lavis, WCAG 2.2 AA) ; le pas 500
+   est un pas de remplissage/graphique, jamais du texte.
 
-   Le thème SOMBRE reprend les mêmes rôles avec les valeurs § 5
-   (bloc `.dark` plus bas) : surfaces plus claires, textes désaturés.
+   Le thème SOMBRE reprend les mêmes rôles avec les valeurs
+   (bloc `.dark` plus bas) : canevas #0C0E12, surface #14181F,
+   marque vin #C22E42.
    ============================================================ */
 :root {
-  /* Rayons — contrôles 8 px · cartes 12 px · modales 14 px. */
+  /* Rayons — contrôles 10 px · cartes 16 px · modales 16 px. */
   --radius-chip: 0.375rem;   /* 6 px — badges, pastilles */
-  --radius-control: 0.5rem;  /* 8 px — boutons, champs, menus */
-  --radius-card: 0.75rem;    /* 12 px — cartes, panneaux, tableaux */
+  --radius-control: 0.625rem;  /* 10 px — boutons, champs, menus */
+  --radius-card: 1rem;    /* 16 px — cartes, panneaux, tableaux */
   --radius-modal: 1rem;  /* 16 px — modales, feuilles */
   --radius: var(--radius-control);
 
@@ -408,192 +412,194 @@
   /* ── MARQUE — bordeaux AHMED, signature contrôlée ──
      Aplats (bouton principal, sélection) et texte de marque. Jamais
      de grand aplat décoratif, jamais pour un statut : les statuts
-     gardent leurs familles sémantiques. */
-  --brand:              #8E1B2B;  /* aplat — blanc 8,97:1 (AA) */
-  --brand-hover:        #7A1624;  /* survol / pression */
-  --brand-active:       #65121E;
-  --brand-light:        #FBF3F4;  /* lavis de marque (pastille douce) */
-  --brand-soft:         #FBF3F4;
-  --brand-soft-hover:   #F6E3E6;
-  --brand-selected:     #F6E3E6;  /* état sélectionné (nav, lignes) */
-  --brand-border:       #EBC3C9;
-  --brand-text:         #7A1624;  /* texte/liens : 9,77:1 sur lavis */
-  --brand-text-strong:  #65121E;
-  --brand-base:         #8E1B2B;
-  --brand-bg:           #FBF3F4;
-  --brand-deep:         #65121E;
-  --brand-solid:        #8E1B2B;
-  --brand-solid-hover:  #7A1624;
-  --brand-solid-active: #65121E;
-  --brand-foreground:   #FFFFFF;
+     gardent leurs familles sémantiques. Re-pointé sur le système
+     canonique `--ds-*` (tokens.css, « Plein Jour ») : une seule
+     source de vérité. */
+  --brand:              var(--ds-brand);  /* aplat — blanc 8,97:1 (AA) */
+  --brand-hover:        var(--ds-brand-hover);
+  --brand-active:       var(--ds-brand-press);
+  --brand-light:        var(--ds-brand-soft);
+  --brand-soft:         var(--ds-brand-soft);
+  --brand-soft-hover:   var(--ds-brand-100);
+  --brand-selected:     var(--ds-brand-100);
+  --brand-border:       var(--ds-brand-line);
+  --brand-text:         var(--ds-brand-ink);  /* texte/liens : 9,77:1 sur lavis */
+  --brand-text-strong:  var(--ds-brand-800);
+  --brand-base:         var(--ds-brand);
+  --brand-bg:           var(--ds-brand-soft);
+  --brand-deep:         var(--ds-brand-800);
+  --brand-solid:        var(--ds-brand-solid);
+  --brand-solid-hover:  var(--ds-brand-hover);
+  --brand-solid-active: var(--ds-brand-press);
+  --brand-foreground:   var(--ds-on-brand);
   /* Rouge de marque historique (« AHMED RED ») — conservé comme alias du
      rouge approuvé : CTA, monogramme, compteurs critiques. */
-  --brand-red:          #8E1B2B;
-  --brand-red-hover:    #7A1624;
+  --brand-red:          var(--ds-brand);
+  --brand-red-hover:    var(--ds-brand-hover);
 
   /* ── TYPOGRAPHIE — 4 niveaux de lecture, tous AA ──
      Aucun niveau n'est « décoratif » : chaque couleur ci-dessous porte
      du texte réel et doit rester lisible sur blanc ET sur le canevas.
-     Le gris le plus clair admis pour du texte est #667085 (4,97:1 sur
-     blanc, 4,64:1 sur #F6F7F9). Rien en dessous : un contenu secondaire
-     se distingue par sa TAILLE et sa GRAISSE, jamais par une opacité. */
-  --ink:           #12151B;  /* titres, chiffres clés */
-  --ink-soft:      #3A4250;  /* contenu courant, données */
-  --ink-mute:      #4E5765;  /* contenu secondaire */
-  --ink-subtle:    #656E7C;  /* métadonnées, libellés de colonnes */
-  --text-title:    #12151B;
-  --text-body:     #3A4250;
-  --text-subtitle: #4E5765;
-  --text-meta:     #656E7C;
-  --text-muted:    #4E5765;  /* rôle `muted` (§ 4) */
-  --text-faint:    #656E7C;
-  --text-disabled: #737373;  /* état désactivé uniquement — jamais porteur d'information */
+     Re-pointé sur `--ds-*` (« Plein Jour » : encre #101828,
+     secondaire #475467, atténué #667085). */
+  --ink:           var(--ds-ink);  /* titres, chiffres clés */
+  --ink-soft:      var(--ds-text);  /* contenu courant, données */
+  --ink-mute:      var(--ds-muted);  /* contenu secondaire */
+  --ink-subtle:    var(--ds-subtle);  /* métadonnées, libellés de colonnes */
+  --text-title:    var(--ds-ink);
+  --text-body:     var(--ds-text);
+  --text-subtitle: var(--ds-muted);
+  --text-meta:     var(--ds-subtle);
+  --text-muted:    var(--ds-muted);  /* rôle `muted` (§ 4) */
+  --text-faint:    var(--ds-subtle);
+  --text-disabled: var(--ds-disabled);  /* état désactivé uniquement — jamais porteur d'information */
 
   /* ── SURFACES — modèle « feuille » ──
      canvas (page) < sheet (feuille) < card (blanc) ; field et subtle
-     sont des paliers creusés. */
-  --background:       #F7F8FA;
-  --foreground:       #12151B;
-  --surface-canvas:   #F7F8FA;  /* fond de l'application */
-  --surface-sheet:    #FFFFFF;  /* feuille / contenu principal */
-  --surface-card:     #FFFFFF;  /* cartes, panneaux, tableaux */
-  --surface-card-hover: #F7F8FA;/* survol d'une rangée, d'un item */
-  --surface-secondary: #F1F3F6;
-  --surface-subtle:   #F1F3F6;  /* en-tête de tableau, zone creusée */
-  --surface-field:    #FFFFFF;  /* champs : filet fin, pas d'aplat gris */
-  --surface-field-hover: #F7F8FA;
-  --surface-hover:    #F7F8FA;  /* survol neutre (piste d'onglets) */
-  --surface-overlay:  #FFFFFF;  /* menus, infobulles, modales */
-  --surface-selected: #F1F3F6;  /* sélection neutre */
-  --surface:          #FFFFFF;
-  --surface-raised:   #FFFFFF;
-  --card:             #FFFFFF;
-  --card-foreground:  #12151B;
-  --popover:          #FFFFFF;
-  --popover-foreground: #12151B;
+     sont des paliers creusés. « Plein Jour » : canevas BLANC PUR
+     (#FFFFFF), la structure vient des filets, pas du ton. */
+  --background:       var(--ds-canvas);
+  --foreground:       var(--ds-ink);
+  --surface-canvas:   var(--ds-canvas);  /* fond de l'application */
+  --surface-sheet:    var(--ds-surface);  /* feuille / contenu principal */
+  --surface-card:     var(--ds-surface);  /* cartes, panneaux, tableaux */
+  --surface-card-hover: var(--ds-tint);/* survol d'une rangée, d'un item */
+  --surface-secondary: var(--ds-sunken);
+  --surface-subtle:   var(--ds-sunken);  /* en-tête de tableau, zone creusée */
+  --surface-field:    var(--ds-surface);  /* champs : filet fin, pas d'aplat gris */
+  --surface-field-hover: var(--ds-tint);
+  --surface-hover:    var(--ds-tint);  /* survol neutre (piste d'onglets) */
+  --surface-overlay:  var(--ds-surface);  /* menus, infobulles, modales */
+  --surface-selected: var(--ds-selected);  /* sélection neutre */
+  --surface:          var(--ds-surface);
+  --surface-raised:   var(--ds-raised);
+  --card:             var(--ds-surface);
+  --card-foreground:  var(--ds-ink);
+  --popover:          var(--ds-surface);
+  --popover-foreground: var(--ds-ink);
 
   /* ── FILETS ── */
-  --border:        #E5E8ED;
-  --separator:     #E5E8ED;
-  --line:          #E5E8ED;
-  --line-strong:   #D4D9E1;
-  --form-border:   #D4D9E1;
-  --input:         #D4D9E1;
-  --ring:          #12151B;
-  --form-background: #FFFFFF;
+  --border:        var(--ds-line);
+  --separator:     var(--ds-line);
+  --line:          var(--ds-line);
+  --line-strong:   var(--ds-line-strong);
+  --form-border:   var(--ds-line-strong);
+  --input:         var(--ds-line-strong);
+  --ring:          var(--ds-focus);
+  --form-background: var(--ds-surface);
 
   /* ── CONTRÔLES PRIMAIRES ── */
-  --primary:             #8E1B2B;
-  --primary-foreground:  #FFFFFF;
-  --primary-hover:       #7A1624;
-  --primary-soft:        #FBF3F4;
-  --secondary:           #F1F3F6;
-  --secondary-foreground:#3A4250;
-  --muted:               #F1F3F6;
-  --muted-foreground:    #4E5765;
-  --accent:              #F1F3F6;
-  --accent-foreground:   #12151B;
+  --primary:             var(--ds-brand);
+  --primary-foreground:  var(--ds-on-brand);
+  --primary-hover:       var(--ds-brand-hover);
+  --primary-soft:        var(--ds-brand-soft);
+  --secondary:           var(--ds-sunken);
+  --secondary-foreground: var(--ds-text);
+  --muted:               var(--ds-sunken);
+  --muted-foreground:    var(--ds-muted);
+  --accent:              var(--ds-sunken);
+  --accent-foreground:   var(--ds-ink);
 
   /* ── SÉMANTIQUE — quatre familles × (fond clair · texte · bordure) ──
      Chaque texte est AA sur blanc ET sur son propre fond teinté. */
-  --success-bg:     #ECFDF3;
-  --success-text:   #067647;  /* 5,40:1 sur son fond */
-  --success-border: #ABEFC6;
-  --warning-bg:     #FFFAEB;
-  --warning-text:   #8A4B08;  /* 6,51:1 sur son fond */
-  --warning-border: #FEDF89;
-  --danger-bg:      #FEF3F2;
-  --danger-text:    #B42318;  /* 6,05:1 sur son fond */
-  --danger-border:  #FECDCA;
-  --info-bg:        #EFF8FF;
-  --info-text:      #175CD3;  /* 5,57:1 sur son fond */
-  --info-border:    #B2DDFF;
+  --success-bg:     var(--ds-success-soft);
+  --success-text:   var(--ds-success);  /* 5,40:1 sur son fond */
+  --success-border: var(--ds-success-line);
+  --warning-bg:     var(--ds-warning-soft);
+  --warning-text:   var(--ds-warning);  /* 5,20:1 sur son fond */
+  --warning-border: var(--ds-warning-line);
+  --danger-bg:      var(--ds-danger-soft);
+  --danger-text:    var(--ds-danger);  /* 6,05:1 sur son fond */
+  --danger-border:  var(--ds-danger-line);
+  --info-bg:        var(--ds-info-soft);
+  --info-text:      var(--ds-info);  /* 5,57:1 sur son fond */
+  --info-border:    var(--ds-info-line);
 
   /* Alias historiques (mêmes valeurs) — `X-strong` = aplat graphique. */
-  --success:              var(--success-text);
-  --success-strong:       #067647;
-  --success-foreground:   #FFFFFF;
-  --success-tint:         var(--success-bg);
-  --success-soft:         var(--success-bg);
-  --warning:              var(--warning-text);
-  --warning-strong:       #F5A524;
-  --warning-foreground:   #12151B;
-  --warning-tint:         var(--warning-bg);
-  --warning-soft:         var(--warning-bg);
-  --info:                 var(--info-text);
-  --info-strong:          #175CD3;
-  --info-foreground:      #FFFFFF;
-  --info-tint:            var(--info-bg);
-  --info-soft:            var(--info-bg);
-  --destructive:          var(--danger-text);
-  --destructive-strong:   #B42318;
-  --destructive-foreground:#FFFFFF;
-  --destructive-tint:     var(--danger-bg);
-  --danger:               var(--danger-text);
-  --danger-strong:        #B42318;
-  --danger-foreground:    #FFFFFF;
-  --danger-soft:          var(--danger-bg);
-  --neutral:              #3A4250;
-  --neutral-status:       #3A4250;
-  --neutral-strong:       #656E7C;
-  --neutral-tint:         #F1F3F6;
-  --neutral-soft:         #F1F3F6;
+  --success:              var(--ds-success);
+  --success-strong:       var(--ds-success-solid);
+  --success-foreground:   var(--ds-on-success);
+  --success-tint:         var(--ds-success-soft);
+  --success-soft:         var(--ds-success-soft);
+  --warning:              var(--ds-warning);
+  --warning-strong:       var(--ds-warning-solid);
+  --warning-foreground:   var(--ds-on-warning);
+  --warning-tint:         var(--ds-warning-soft);
+  --warning-soft:         var(--ds-warning-soft);
+  --info:                 var(--ds-info);
+  --info-strong:          var(--ds-info-solid);
+  --info-foreground:      var(--ds-on-info);
+  --info-tint:            var(--ds-info-soft);
+  --info-soft:            var(--ds-info-soft);
+  --destructive:          var(--ds-danger);
+  --destructive-strong:   var(--ds-danger-solid);
+  --destructive-foreground: var(--ds-on-danger);
+  --destructive-tint:     var(--ds-danger-soft);
+  --danger:               var(--ds-danger);
+  --danger-strong:        var(--ds-danger-solid);
+  --danger-foreground:    var(--ds-on-danger);
+  --danger-soft:          var(--ds-danger-soft);
+  --neutral:              var(--ds-text);
+  --neutral-status:       var(--ds-text);
+  --neutral-strong:       var(--ds-subtle);
+  --neutral-tint:         var(--ds-sunken);
+  --neutral-soft:         var(--ds-sunken);
 
   /* Accent secondaire — ambre, hérité (mis en avant non sémantique). */
-  --accent-amber:            #8A4B08;
-  --accent-amber-bg:         #FFFAEB;
-  --accent-amber-border:     #FEDF89;
-  --accent-amber-text:       #8A4B08;
-  --accent-amber-foreground: #12151B;
+  --accent-amber:            var(--ds-amber-800);
+  --accent-amber-bg:         var(--ds-amber-50);
+  --accent-amber-border:     var(--ds-amber-200);
+  --accent-amber-text:       var(--ds-amber-800);
+  --accent-amber-foreground: var(--ds-ink);
 
   /* Accents fonctionnels (paiement / administratif) — déclinaisons. */
-  --teal:        #0F6E68;
-  --teal-strong: #0F766E;
-  --teal-tint:   #E4F5F3;
-  --violet:      #6D28D9;
-  --violet-strong:#6D28D9;
-  --violet-tint: #F5F3FF;
-  --slate:       #475569;  /* 6,92:1 sur son fond */
-  --slate-strong:#64748B;
-  --slate-tint:  #F1F5F9;
-  --admin:       var(--violet);
+  --teal:        var(--ds-teal);
+  --teal-strong: var(--ds-teal-solid);
+  --teal-tint:   var(--ds-teal-soft);
+  --violet:      var(--ds-reserved);
+  --violet-strong: var(--ds-reserved-solid);
+  --violet-tint: var(--ds-reserved-soft);
+  --slate:       var(--ds-slate);
+  --slate-strong: var(--ds-slate-solid);
+  --slate-tint:  var(--ds-slate-soft);
+  --admin:       var(--ds-reserved);
 
   /* ── NAVIGATION ── */
-  --sidebar:                   #FFFFFF;
-  --sidebar-foreground:        #4E5765;
-  --sidebar-primary:           #8E1B2B;
-  --sidebar-primary-foreground:#FFFFFF;
-  --sidebar-accent:            #F1F3F6;
-  --sidebar-accent-foreground: #12151B;
-  --sidebar-border:            #E5E8ED;
-  --sidebar-ring:              #12151B;
+  --sidebar:                   var(--ds-surface);
+  --sidebar-foreground:        var(--ds-muted);
+  --sidebar-primary:           var(--ds-brand);
+  --sidebar-primary-foreground: var(--ds-on-brand);
+  --sidebar-accent:            var(--ds-sunken);
+  --sidebar-accent-foreground: var(--ds-ink);
+  --sidebar-border:            var(--ds-line);
+  --sidebar-ring:              var(--ds-focus);
 
   /* ── GRAPHIQUES — série data, teintes franches et sobres ── */
-  --chart-1: #2867B2;
-  --chart-2: #16805D;
-  --chart-3: #C48327;
-  --chart-4: #6D45C8;
-  --chart-5: #667085;
-  --chart-6: #AEB4BE;
-  --chart-positive: #16805D;
-  --chart-negative: #C62828;
-  --chart-dashboard-primary: #8E1B2B;
-  --chart-dashboard-secondary: #667085;
-  --chart-grid: #E5E8ED;
+  --chart-1: var(--ds-chart-1);
+  --chart-2: var(--ds-chart-2);
+  --chart-3: var(--ds-chart-3);
+  --chart-4: var(--ds-chart-4);
+  --chart-5: var(--ds-chart-5);
+  --chart-6: var(--ds-chart-6);
+  --chart-positive: var(--ds-chart-positive);
+  --chart-negative: var(--ds-chart-negative);
+  --chart-dashboard-primary: var(--ds-brand);
+  --chart-dashboard-secondary: var(--ds-subtle);
+  --chart-grid: var(--ds-line);
 
   /* Types d'information (rôles de contenu) — même grammaire. */
-  --type-vehicle-fg: #175CD3;  --type-vehicle-bg: #EFF8FF;
-  --type-client-fg:  #6D28D9;  --type-client-bg:  #F5F3FF;
-  --type-date-fg:    #175CD3;  --type-date-bg:    #EFF8FF;
-  --type-money-fg:   #067647;  --type-money-bg:   #ECFDF3;
-  --type-tool-fg:    #8A4B08;  --type-tool-bg:    #FFFAEB;
-  --type-alert-fg:   #B42318;  --type-alert-bg:   #FEF3F2;
-  --type-legal-fg:   #0F6E68;  --type-legal-bg:   #E4F5F3;
-  --type-doc-fg:     #3A4250;  --type-doc-bg:     #F1F3F6;
+  --type-vehicle-fg: var(--ds-info);  --type-vehicle-bg: var(--ds-info-soft);
+  --type-client-fg:  var(--ds-reserved);  --type-client-bg:  var(--ds-reserved-soft);
+  --type-date-fg:    var(--ds-info);  --type-date-bg:    var(--ds-info-soft);
+  --type-money-fg:   var(--ds-success);  --type-money-bg:   var(--ds-success-soft);
+  --type-tool-fg:    var(--ds-warning);  --type-tool-bg:    var(--ds-warning-soft);
+  --type-alert-fg:   var(--ds-danger);  --type-alert-bg:   var(--ds-danger-soft);
+  --type-legal-fg:   var(--ds-teal);  --type-legal-bg:   var(--ds-teal-soft);
+  --type-doc-fg:     var(--ds-text);  --type-doc-bg:     var(--ds-sunken);
 
   /* Plaques et pastilles neutres — fond creusé, texte AA. */
-  --th-plate-bg:   #F1F3F6;
-  --th-plate-text: #3A4250;
+  --th-plate-bg:   var(--ds-plate-bg);
+  --th-plate-text: var(--ds-plate-text);
 
   /* ── ALIAS DE COMPATIBILITÉ ──
      Les vues historiques référencent encore quelques noms d'alias ;
@@ -614,9 +620,9 @@
   --touch-min:    44px;
 
   /* ── SÉLECTION & BARRES DE DÉFILEMENT (§ 8) ── */
-  --selection-bg:     #EBC3C9;
-  --selection-text:   #12151B;
-  --scrollbar-thumb:  #8A94A3;
+  --selection-bg:     var(--ds-selection-bg);
+  --selection-text:   var(--ds-selection-text);
+  --scrollbar-thumb:  #8A94A3; /* pouce de défilement app (hors cockpit) — sans équivalent canonique */
 
   /* ── ÉLÉVATIONS — discrètes, teintées graphite (jamais du noir pur) ── */
   --elev-1: 0 1px 2px rgb(18 21 27 / 0.04);
@@ -645,7 +651,7 @@
   /* ── TYPOGRAPHIE — échelle, interlignes, graisses, interlettrage ──
      Une seule famille d'interface. Les paliers sont exprimés en rem :
      le zoom et l'échelle utilisateur restent respectés. */
-  --font-arabic: "Plex Cockpit Arabic", "Plex Cockpit", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Plex Cockpit Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --fs-2xs: 0.6875rem;  /* 11 px — références, badges (étiquettes seules) */
   --fs-xs:  0.75rem;    /* 12 px — métadonnées, libellés de colonnes */
@@ -712,54 +718,54 @@
   --ls-h4: 0.06em;
 
   /* Jetons de mise en page — coque de l'application. */
-  --app-header-h: 64px;
-  --app-sidebar-w: 232px;
-  --app-sidebar-w-collapsed: 64px;
-  --app-gutter: 28px;
+  --app-header-h: var(--ds-app-header-h);
+  --app-sidebar-w: var(--ds-app-sidebar-w);
+  --app-sidebar-w-collapsed: var(--ds-app-sidebar-w-collapsed);
+  --app-gutter: var(--ds-app-gutter);
 }
 
 /* Tokens `th-*` — vocabulaire consommé par l'en-tête, la barre du bas,
-   la barre latérale et les vues (clair). */
+   la barre latérale et les vues (clair). Re-pointé sur `--ds-*`. */
 :root {
   color-scheme: light;
-  --th-app: #F7F8FA;
-  --th-surface: #FFFFFF;
-  --th-raised: #FFFFFF;
-  --th-hover: #F7F8FA;
-  --th-line: #E5E8ED;
-  --th-line-strong: #D4D9E1;
-  --th-ink: #12151B;
-  --th-muted: #4E5765;
-  --th-faint: #656E7C;
-  --th-brand: #8E1B2B;
-  --th-brand-text: #7A1624;
-  --th-brand-soft: #FBF3F4;
-  --th-success: #067647;
-  --th-success-soft: #ECFDF3;
-  --th-warning: #8A4B08;
-  --th-warning-soft: #FFFAEB;
-  --th-danger: #B42318;
-  --th-danger-soft: #FEF3F2;
-  --th-info: #175CD3;
-  --th-info-soft: #EFF8FF;
-  --th-plate-bg: #F1F3F6;
-  --th-plate-text: #3A4250;
+  --th-app: var(--ds-canvas);
+  --th-surface: var(--ds-surface);
+  --th-raised: var(--ds-raised);
+  --th-hover: var(--ds-tint);
+  --th-line: var(--ds-line);
+  --th-line-strong: var(--ds-line-strong);
+  --th-ink: var(--ds-ink);
+  --th-muted: var(--ds-muted);
+  --th-faint: var(--ds-subtle);
+  --th-brand: var(--ds-brand);
+  --th-brand-text: var(--ds-brand-ink);
+  --th-brand-soft: var(--ds-brand-soft);
+  --th-success: var(--ds-success);
+  --th-success-soft: var(--ds-success-soft);
+  --th-warning: var(--ds-warning);
+  --th-warning-soft: var(--ds-warning-soft);
+  --th-danger: var(--ds-danger);
+  --th-danger-soft: var(--ds-danger-soft);
+  --th-info: var(--ds-info);
+  --th-info-soft: var(--ds-info-soft);
+  --th-plate-bg: var(--ds-plate-bg);
+  --th-plate-text: var(--ds-plate-text);
 }
 
 /* ------------------------------------------------------------------
    CANEVAS — peint AVANT le montage de React, sur html ET body.
    Le fond de l'application claire ne dépend plus d'une classe de
-   page : toute la coque repose sur #F6F7F9.
+   page : toute la coque repose sur #FFFFFF (« Plein Jour »).
    ------------------------------------------------------------------ */
 html {
-  background-color: #F7F8FA;
-  color: #12151B;
+  background-color: #FFFFFF;
+  color: #101828;
   color-scheme: light;
 }
 
 html.dark {
-  background-color: #06080B;
-  color: #EEF1F5;
+  background-color: #0C0E12;
+  color: #F2F4F7;
   color-scheme: dark;
 }
 /* ============================================================
@@ -2324,8 +2330,8 @@ html[lang="ar"] body * {
    Calque de compatibilité : il ne fixe plus l'identité visuelle mais
    seulement les valeurs de repli des tokens historiques
    (`--brand-solid`…). Les valeurs ci-dessous reprennent
-   la palette définie plus haut — canevas #F7F8FA,
-   surfaces #FFFFFF, filets #E5E8ED, encre #12151B → #656E7C, marque
+   la palette définie plus haut — canevas #FFFFFF,
+   surfaces #FFFFFF, filets #E8EAED, encre #101828 → #667085, marque
    bordeaux #8E1B2B. Le thème sombre reste rebranché sur les tokens `th-*`. */
 
 /* Barre latérale (CLAIR) — surface blanche séparée du contenu par le
@@ -2374,39 +2380,41 @@ html[lang="ar"] body * {
 .dark {
   color-scheme: dark;
 
-  /* Surfaces : canevas le plus sombre, puis surface, puis élevé. */
-  --th-app: #06080B;
-  --th-surface: #0E1117;
-  --th-raised: #141922;
+  /* Surfaces : canevas le plus sombre, puis surface, puis élevé.
+     Dérivation sombre « Plein Jour » : canevas #0C0E12, surface
+     #14181F, marque vin #C22E42, info #53B1FD, réservé #A48AFB. */
+  --th-app: #0C0E12;
+  --th-surface: #14181F;
+  --th-raised: #171C25;
   --th-hover: #161B23;
-  --th-line: #1F2632;
+  --th-line: rgb(255 255 255 / 0.08);
   --th-line-strong: #2D3644;
-  --th-ink: #EEF1F5;
-  --th-muted: #9CA7B6;
+  --th-ink: #F2F4F7;
+  --th-muted: #98A2B3;
   --th-faint: #8A95A5;
-  --th-brand: #A9374B;
+  --th-brand: #C22E42;
   --th-brand-text: #F4A5AE;
-  --th-brand-soft: #2B1218;
+  --th-brand-soft: rgb(194 46 66 / 0.16);
   --th-success: #7AD8A9;
   --th-success-soft: #0B2118;
   --th-warning: #F7C77A;
   --th-warning-soft: #251B0C;
   --th-danger: #FDA29B;
   --th-danger-soft: #2A1414;
-  --th-info: #86BEFC;
+  --th-info: #53B1FD;
   --th-info-soft: #0D1B2E;
-  --th-plate-bg: #141922;
+  --th-plate-bg: #171C25;
   --th-plate-text: var(--th-ink);
 
   /* Types d'information — teintes alpha peintes sur la surface. */
-  --type-vehicle-fg: #86BEFC;  --type-vehicle-bg: #0D1B2E;
-  --type-client-fg:  #C4B5FD;  --type-client-bg:  #211C38;
-  --type-date-fg:    #86BEFC;  --type-date-bg:    #0D1B2E;
+  --type-vehicle-fg: #53B1FD;  --type-vehicle-bg: #0D1B2E;
+  --type-client-fg:  #A48AFB;  --type-client-bg:  #211C38;
+  --type-date-fg:    #53B1FD;  --type-date-bg:    #0D1B2E;
   --type-money-fg:   #7AD8A9;  --type-money-bg:   #0B2118;
   --type-tool-fg:    #F7C77A;  --type-tool-bg:    #251B0C;
   --type-alert-fg:   #FDA29B;  --type-alert-bg:   #2A1414;
   --type-legal-fg:   #67E8F9;  --type-legal-bg:   #0D2A33;
-  --type-doc-fg:     #9CA7B6;  --type-doc-bg:     #1B2028;
+  --type-doc-fg:     #98A2B3;  --type-doc-bg:     #1B2028;
 
   /* Surfaces et paliers. */
   --background: var(--th-app);
@@ -2470,7 +2478,7 @@ html[lang="ar"] body * {
   --brand-base: var(--th-brand);
   --brand-bg: var(--th-brand-soft);
   --brand-deep: var(--th-brand-text);
-  --brand-solid: #A9374B;
+  --brand-solid: #C22E42;
   --brand-solid-hover: #C25F70;
   --brand-solid-active: #8E1B2B;
   --brand-foreground: #FFFFFF;
@@ -2529,10 +2537,10 @@ html[lang="ar"] body * {
   --teal: #67E8F9;
   --teal-strong: #0F766E;
   --teal-tint: #0D2A33;
-  --violet: #C4B5FD;
+  --violet: #A48AFB;
   --violet-strong: #7C3AED;
   --violet-tint: #211C38;
-  --slate: #A3AEC2;
+  --slate: #98A2B3;
   --slate-strong: #64748B;
   --slate-tint: #1B2028;
   --admin: var(--violet);
