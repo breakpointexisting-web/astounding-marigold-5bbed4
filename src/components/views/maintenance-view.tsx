@@ -765,7 +765,7 @@ function groupRecords(
    MAIN COMPONENT — MaintenanceView
    ============================================================ */
 
-export function MaintenanceView() {
+export function MaintenanceView({ createForVehicle }: { createForVehicle?: string } = {}) {
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -783,7 +783,8 @@ export function MaintenanceView() {
 
   // Detail & form state
   const [selected, setSelected] = useState<MaintenanceRecord | null>(null);
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(Boolean(createForVehicle));
+  const [formVehicleId, setFormVehicleId] = useState(createForVehicle);
   // Restitution du focus (a11y) : le formulaire est démonté à la fermeture,
   // Radix ne peut donc pas restituer le focus tout seul — on mémorise le
   // déclencheur à l'ouverture et on y revient.
@@ -1024,6 +1025,7 @@ export function MaintenanceView() {
   };
   const openNewRecord = () => {
     captureFormTrigger();
+    setFormVehicleId(undefined);
     setEditing(null);
     setShowForm(true);
   };
@@ -1438,6 +1440,7 @@ export function MaintenanceView() {
       {showForm && (
         <MaintenanceFormDialog
           record={editing}
+          initialVehicleId={formVehicleId}
           vehicles={vehicles}
           onClose={closeForm}
           onSaved={() => {
@@ -1457,11 +1460,13 @@ export function MaintenanceView() {
 
 function MaintenanceFormDialog({
   record,
+  initialVehicleId,
   vehicles,
   onClose,
   onSaved,
 }: {
   record: MaintenanceRecord | null;
+  initialVehicleId?: string;
   vehicles: any[];
   onClose: () => void;
   onSaved: () => void;
@@ -1510,7 +1515,7 @@ function MaintenanceFormDialog({
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <Label htmlFor="vehicleId">Véhicule *</Label>
-            <Select name="vehicleId" defaultValue={record?.vehicleId || ""}>
+            <Select name="vehicleId" defaultValue={record?.vehicleId ?? initialVehicleId ?? ""}>
               <SelectTrigger id="vehicleId" className="w-full">
                 <SelectValue placeholder="Sélectionner..." />
               </SelectTrigger>

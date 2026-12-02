@@ -105,6 +105,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   const { canView, canEdit } = PERMISSIONS[user.role as Role];
   const canCreateReservation = canView.includes("reservations") && canEdit.includes("reservations");
   const canCreateVehicle = canView.includes("vehicles") && canEdit.includes("vehicles");
+  const canScheduleMaintenance = canView.includes("maintenance") && canEdit.includes("maintenance");
   const canUseQuickAdd = canCreateReservation || canCreateVehicle;
   const [activeTab, setActiveTab] = useState<Tab>("dashboard");
   const effectiveTab = canView.includes(activeTab) ? activeTab : "dashboard";
@@ -131,6 +132,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   // s'ouvre avec sa propre recherche pré-remplie (immatriculation, référence…).
   // `nonce` force la ré-application même si on choisit deux fois le même terme.
   const [searchFocus, setSearchFocus] = useState<{ tab: Tab; query: string; nonce: number } | null>(null);
+  const [fleetMaintenanceVehicle, setFleetMaintenanceVehicle] = useState<string>();
   const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
   const [reservationCreateIntent, setReservationCreateIntent] = useState<{ nonce: number } | null>(null);
   // « + » central de la barre de navigation inférieure (mobile) : il n'ouvre
@@ -215,6 +217,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
     if (!canView.includes(tab)) return;
     setSearchFocus(null);
     setCockpitDestination(destination);
+    setFleetMaintenanceVehicle(undefined);
     setActiveTab(tab);
     setQuickAddOpen(false);
   };
@@ -224,6 +227,12 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
     setReservationCreateIntent(null);
     setFleetReservationIntent({ vehicleId, nonce: Date.now() });
     handleNavigate("reservations");
+  };
+
+  const scheduleMaintenanceForVehicle = (vehicleId: string) => {
+    if (!canScheduleMaintenance || !vehicleId) return;
+    handleNavigate("maintenance");
+    setFleetMaintenanceVehicle(vehicleId);
   };
 
   const openReservationForm = () => {
@@ -300,11 +309,11 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
 
   const renderTab = (tab: Tab) => (
     <>
-      {tab === "vehicles" && <FleetManagementView initialStatus={cockpitDestination?.kind === "fleet-status" ? cockpitDestination.status : undefined} initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
+      {tab === "vehicles" && <FleetManagementView initialStatus={cockpitDestination?.kind === "fleet-status" ? cockpitDestination.status : undefined} initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} onScheduleMaintenance={canScheduleMaintenance ? scheduleMaintenanceForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
       {tab === "reservations" && <ReservationsView initialReservationId={cockpitDestination?.kind === "reservation" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
       {tab === "tasrih" && <TasrihView />}
       {tab === "calendar" && <CalendarView />}
-      {tab === "maintenance" && <MaintenanceView />}
+      {tab === "maintenance" && <MaintenanceView createForVehicle={fleetMaintenanceVehicle} />}
       {tab === "sinistres" && <SinistresView />}
       {tab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
       {tab === "invoices" && <InvoicesView initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}

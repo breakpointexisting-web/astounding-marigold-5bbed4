@@ -58,10 +58,12 @@ export interface Vehicle {
   mileage: number;
   status: string;
   imageUrl?: string | null;
+  galleryUrls?: string[] | null;
   // Tarifs spécifiques au véhicule (null = hériter de la catégorie)
   priceDay?: number | null;
   price3to6Days?: number | null;
   price7plusDays?: number | null;
+  carteGriseExpiry?: Date | string | null;
   insuranceExpiry?: Date | string | null;
   technicalInspection?: Date | string | null;
   vignetteExpiry?: Date | string | null;
@@ -805,7 +807,10 @@ export function VehicleFormDialog({
 }) {
   const [saving, setSaving] = useState(false);
   const isEdit = !!vehicle;
-  const selectedCategory = categories.find((c) => c.id === vehicle?.categoryId);
+  const [categoryChoice, setCategoryChoice] = useState(vehicle?.categoryId ?? "");
+  const categoryId = categoryChoice || categories[0]?.id || "";
+  const selectedCategory = categories.find(category => category.id === categoryId) ??
+    (vehicle?.categoryId === categoryId ? vehicle?.category : undefined);
 
   // Photo : on garde le FICHIER original (pas un data URL dans le JSON).
   // L'enregistrement envoie les champs texte en JSON, puis la photo est
@@ -930,242 +935,247 @@ export function VehicleFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
-        <DialogHeader>
+      <DialogContent className="fleet-editor gap-0 sm:max-w-2xl">
+        <DialogHeader className="fleet-editor-header">
           <DialogTitle>{isEdit ? "Modifier le véhicule" : "Ajouter un véhicule"}</DialogTitle>
           <DialogDescription>
             Renseignez les informations et les documents du véhicule
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={onSubmit} className="space-y-4">
-          {/* Identification */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="plate">Immatriculation *</Label>
-              <Input
-                id="plate"
-                name="plate"
-                dir="ltr"
-                required
-                defaultValue={vehicle?.plate}
-                placeholder="12345-A-6"
-                onChange={(e) => setCurrentPlate(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="vin">VIN / Châssis</Label>
-              <Input
-                id="vin"
-                name="vin"
-                dir="ltr"
-                defaultValue={vehicle?.vin || ""}
-                onChange={(e) => setCurrentVin(e.target.value)}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="brand">Marque *</Label>
-              <Input id="brand" name="brand" required defaultValue={vehicle?.brand} placeholder="Dacia" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="model">Modèle *</Label>
-              <Input id="model" name="model" required defaultValue={vehicle?.model} placeholder="Logan" />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="year">Année *</Label>
-              <Input id="year" name="year" type="number" inputMode="numeric" required defaultValue={vehicle?.year || new Date().getFullYear()} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="color">Couleur</Label>
-              <Input id="color" name="color" defaultValue={vehicle?.color || ""} placeholder="Blanc" />
-            </div>
+        <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
+          <div className="fleet-editor-body">
+            <VehicleFormSection title="Identification">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="plate">Immatriculation *</Label>
+                  <Input
+                    id="plate"
+                    name="plate"
+                    dir="ltr"
+                    required
+                    defaultValue={vehicle?.plate}
+                    placeholder="12345-A-6"
+                    onChange={(e) => setCurrentPlate(e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="vin">VIN / Châssis</Label>
+                  <Input
+                    id="vin"
+                    name="vin"
+                    dir="ltr"
+                    defaultValue={vehicle?.vin || ""}
+                    onChange={(e) => setCurrentVin(e.target.value)}
+                  />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="brand">Marque *</Label>
+                  <Input id="brand" name="brand" required defaultValue={vehicle?.brand} placeholder="Dacia" />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="model">Modèle *</Label>
+                  <Input id="model" name="model" required defaultValue={vehicle?.model} placeholder="Logan" />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="year">Année *</Label>
+                  <Input id="year" name="year" type="number" inputMode="numeric" required defaultValue={vehicle?.year || new Date().getFullYear()} />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="color">Couleur</Label>
+                  <Input id="color" name="color" defaultValue={vehicle?.color || ""} placeholder="Blanc" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="categoryId">Catégorie *</Label>
+                  <Select name="categoryId" value={categoryId} onValueChange={setCategoryChoice}>
+                    <SelectTrigger id="categoryId" className="w-full"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                    <SelectContent>
+                      {categories.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>{c.name} — {formatMAD(c.basePriceDay)}/j</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="status">Statut</Label>
+                  <Select name="status" defaultValue={vehicle?.status || "available"}>
+                    <SelectTrigger id="status" className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(VEHICLE_STATUS).map(([k, v]) => (
+                        <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </VehicleFormSection>
+
+            {/* Tarification spécifique (libre) — sinon héritée de la catégorie */}
+            <VehicleFormSection title="Tarifs du véhicule (MAD TTC)">
+              <p className="text-sm text-ck-muted">La TVA de 20 % est incluse. Laissez un champ vide pour appliquer le tarif de la catégorie.</p>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="priceDay" className="text-xs">Prix / jour</Label>
+                  <Input
+                    id="priceDay" name="priceDay" type="number" min="0" inputMode="numeric"
+                    defaultValue={vehicle?.priceDay ?? ""}
+                    placeholder={`Hérité : ${selectedCategory?.basePriceDay ?? "—"}`}
+                  />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="price3to6Days" className="text-xs">Prix / jour (3-6 j)</Label>
+                  <Input
+                    id="price3to6Days" name="price3to6Days" type="number" min="0" inputMode="numeric"
+                    defaultValue={vehicle?.price3to6Days ?? ""}
+                    placeholder={`Hérité : ${selectedCategory?.price3to6Days ?? "—"}`}
+                  />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="price7plusDays" className="text-xs">Prix / jour (7 j et +)</Label>
+                  <Input
+                    id="price7plusDays" name="price7plusDays" type="number" min="0" inputMode="numeric"
+                    defaultValue={vehicle?.price7plusDays ?? ""}
+                    placeholder={`Hérité : ${selectedCategory?.price7plusDays ?? "—"}`}
+                  />
+                </div>
+              </div>
+            </VehicleFormSection>
+
+            <VehicleFormSection title="Caractéristiques et photo">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="fuelType">Carburant</Label>
+                  <Select name="fuelType" defaultValue={vehicle?.fuelType || "essence"}>
+                    <SelectTrigger id="fuelType" className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(FUEL_TYPES).map(([k, v]) => (
+                        <SelectItem key={k} value={k}>{v}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="transmission">Boîte</Label>
+                  <Select name="transmission" defaultValue={vehicle?.transmission || "manuelle"}>
+                    <SelectTrigger id="transmission" className="w-full"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {Object.entries(TRANSMISSION_TYPES).map(([k, v]) => (
+                        <SelectItem key={k} value={k}>{v}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="seats">Places</Label>
+                  <Input id="seats" name="seats" type="number" inputMode="numeric" defaultValue={vehicle?.seats || 5} />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="doors">Portes</Label>
+                  <Input id="doors" name="doors" type="number" inputMode="numeric" defaultValue={vehicle?.doors || 5} />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="mileage">Kilométrage</Label>
+                  <Input id="mileage" name="mileage" type="number" inputMode="numeric" defaultValue={vehicle?.mileage || 0} />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="vehicle-photo-file">Photo du véhicule</Label>
+                  <VehiclePhotoInput
+                    id="vehicle-photo-file"
+                    initialPhoto={initialPhoto}
+                    onFile={(file) => { setPhotoFile(file); setPhotoRemoved(false); }}
+                    onRemove={() => { setPhotoFile(null); setPhotoRemoved(true); }}
+                  />
+                </div>
+              </div>
+            </VehicleFormSection>
+
+            <VehicleFormSection title="Documents et échéances">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="insuranceExpiry" className="text-xs">Assurance</Label>
+                    <Input id="insuranceExpiry" name="insuranceExpiry" type="date" defaultValue={vehicle?.insuranceExpiry ? new Date(vehicle.insuranceExpiry).toISOString().split("T")[0] : ""} />
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="technicalInspection" className="text-xs">Visite technique</Label>
+                    <Input id="technicalInspection" name="technicalInspection" type="date" defaultValue={vehicle?.technicalInspection ? new Date(vehicle.technicalInspection).toISOString().split("T")[0] : ""} />
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="vignetteExpiry" className="text-xs">Vignette</Label>
+                    <Input id="vignetteExpiry" name="vignetteExpiry" type="date" defaultValue={vehicle?.vignetteExpiry ? new Date(vehicle.vignetteExpiry).toISOString().split("T")[0] : ""} />
+                  </div>
+                </div>
+            </VehicleFormSection>
+
+            <VehicleFormSection title="AdBlue (véhicules diesel)">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="hasAdBlue" className="text-xs">AdBlue actif</Label>
+                    <select id="hasAdBlue" name="hasAdBlue" className="h-(--control-h) w-full rounded-lg border border-line bg-surface-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
+                      <option value="false">Non</option>
+                      <option value="true">Oui</option>
+                    </select>
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="adBlueIntervalKm" className="text-xs">Intervalle (km)</Label>
+                    <Input id="adBlueIntervalKm" name="adBlueIntervalKm" type="number" inputMode="numeric" defaultValue={vehicle?.adBlueIntervalKm || 10000} placeholder="10000" />
+                  </div>
+                  <div className="min-w-0 space-y-2">
+                    <Label htmlFor="lastAdBlueFillMileage" className="text-xs">Dernier remplissage (km)</Label>
+                    <Input id="lastAdBlueFillMileage" name="lastAdBlueFillMileage" type="number" inputMode="numeric" defaultValue={vehicle?.lastAdBlueFillMileage || ""} placeholder="0" />
+                  </div>
+                </div>
+                <p className="text-ck-micro text-muted-foreground">
+                  Le système générera automatiquement une maintenance quand le véhicule aura parcouru l'intervalle configuré depuis le dernier remplissage.
+                </p>
+            </VehicleFormSection>
+
+            <VehicleFormSection title="Achat">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="purchaseDate">Date d'achat</Label>
+                  <Input id="purchaseDate" name="purchaseDate" type="date" defaultValue={vehicle?.purchaseDate ? new Date(vehicle.purchaseDate).toISOString().split("T")[0] : ""} />
+                </div>
+                <div className="min-w-0 space-y-2">
+                  <Label htmlFor="purchasePrice">Prix d'achat (MAD)</Label>
+                  <Input id="purchasePrice" name="purchasePrice" type="number" inputMode="numeric" defaultValue={vehicle?.purchasePrice || ""} />
+                </div>
+              </div>
+            </VehicleFormSection>
+
+            {/* Bloc Tasrih-Saeq (phase 2) : plaque au format portail, contrat,
+                dates, statut portail saisi manuellement. État contrôlé envoyé
+                séparément via PATCH /api/tasrih/vehicles/[id]. */}
+            <TasrihVehicleFormBlock
+              value={tasrih}
+              onChange={updateTasrih}
+              currentPlate={currentPlate}
+              vin={currentVin}
+            />
           </div>
-
-          {/* Catégorie et statut */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="categoryId">Catégorie *</Label>
-              <Select name="categoryId" defaultValue={vehicle?.categoryId || categories[0]?.id}>
-                <SelectTrigger id="categoryId"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
-                <SelectContent>
-                  {categories.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>{c.name} — {formatMAD(c.basePriceDay)}/j</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="status">Statut</Label>
-              <Select name="status" defaultValue={vehicle?.status || "available"}>
-                <SelectTrigger id="status"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(VEHICLE_STATUS).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-
-          {/* Tarification spécifique (libre) — sinon héritée de la catégorie */}
-          <div className="rounded-lg bg-surface-card p-3">
-            <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Tarifs de ce véhicule (MAD HT)</p>
-            <p className="mb-3 text-ck-micro text-muted-foreground">
-              Laissez vide pour appliquer le tarif de la catégorie. Renseignez un prix pour le changer librement — le site public l'affiche immédiatement.
-            </p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="priceDay" className="text-xs">Prix / jour</Label>
-                <Input
-                  id="priceDay" name="priceDay" type="number" min="0" inputMode="numeric"
-                  defaultValue={vehicle?.priceDay ?? ""}
-                  placeholder={`Hérité : ${selectedCategory?.basePriceDay ?? vehicle?.category.basePriceDay ?? "—"}`}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="price3to6Days" className="text-xs">Prix / jour (3-6 j)</Label>
-                <Input
-                  id="price3to6Days" name="price3to6Days" type="number" min="0" inputMode="numeric"
-                  defaultValue={vehicle?.price3to6Days ?? ""}
-                  placeholder={`Hérité : ${selectedCategory?.price3to6Days ?? vehicle?.category.price3to6Days ?? "—"}`}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="price7plusDays" className="text-xs">Prix / jour (7 j et +)</Label>
-                <Input
-                  id="price7plusDays" name="price7plusDays" type="number" min="0" inputMode="numeric"
-                  defaultValue={vehicle?.price7plusDays ?? ""}
-                  placeholder={`Hérité : ${selectedCategory?.price7plusDays ?? vehicle?.category.price7plusDays ?? "—"}`}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Caractéristiques */}
-          <div className="grid grid-cols-1 gap-2 sm:gap-3 sm:grid-cols-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="fuelType">Carburant</Label>
-              <Select name="fuelType" defaultValue={vehicle?.fuelType || "essence"}>
-                <SelectTrigger id="fuelType"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(FUEL_TYPES).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="transmission">Boîte</Label>
-              <Select name="transmission" defaultValue={vehicle?.transmission || "manuelle"}>
-                <SelectTrigger id="transmission"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(TRANSMISSION_TYPES).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="seats">Places</Label>
-              <Input id="seats" name="seats" type="number" inputMode="numeric" defaultValue={vehicle?.seats || 5} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="doors">Portes</Label>
-              <Input id="doors" name="doors" type="number" inputMode="numeric" defaultValue={vehicle?.doors || 5} />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="mileage">Kilométrage</Label>
-              <Input id="mileage" name="mileage" type="number" inputMode="numeric" defaultValue={vehicle?.mileage || 0} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="vehicle-photo-file">Photo du véhicule</Label>
-              <VehiclePhotoInput
-                id="vehicle-photo-file"
-                initialPhoto={initialPhoto}
-                onFile={(file) => { setPhotoFile(file); setPhotoRemoved(false); }}
-                onRemove={() => { setPhotoFile(null); setPhotoRemoved(true); }}
-              />
-            </div>
-          </div>
-
-          {/* Documents */}
-          <div className="rounded-lg bg-surface-card p-3">
-            <p className="mb-3 text-xs font-semibold uppercase text-muted-foreground">Documents & échéances</p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="insuranceExpiry" className="text-xs">Assurance</Label>
-                <Input id="insuranceExpiry" name="insuranceExpiry" type="date" defaultValue={vehicle?.insuranceExpiry ? new Date(vehicle.insuranceExpiry).toISOString().split("T")[0] : ""} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="technicalInspection" className="text-xs">Visite technique</Label>
-                <Input id="technicalInspection" name="technicalInspection" type="date" defaultValue={vehicle?.technicalInspection ? new Date(vehicle.technicalInspection).toISOString().split("T")[0] : ""} />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="vignetteExpiry" className="text-xs">Vignette</Label>
-                <Input id="vignetteExpiry" name="vignetteExpiry" type="date" defaultValue={vehicle?.vignetteExpiry ? new Date(vehicle.vignetteExpiry).toISOString().split("T")[0] : ""} />
-              </div>
-            </div>
-          </div>
-
-          {/* AdBlue (si véhicule diesel) */}
-          <div className="rounded-lg bg-info/10 p-3 space-y-3">
-            <p className="text-xs font-semibold uppercase text-info">Configuration AdBlue (véhicules diesel)</p>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="hasAdBlue" className="text-xs">AdBlue actif</Label>
-                <select id="hasAdBlue" name="hasAdBlue" className="flex h-11 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
-                  <option value="false">Non</option>
-                  <option value="true">Oui</option>
-                </select>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="adBlueIntervalKm" className="text-xs">Intervalle (km)</Label>
-                <Input id="adBlueIntervalKm" name="adBlueIntervalKm" type="number" inputMode="numeric" defaultValue={vehicle?.adBlueIntervalKm || 10000} placeholder="10000" />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="lastAdBlueFillMileage" className="text-xs">Dernier remplissage (km)</Label>
-                <Input id="lastAdBlueFillMileage" name="lastAdBlueFillMileage" type="number" inputMode="numeric" defaultValue={vehicle?.lastAdBlueFillMileage || ""} placeholder="0" />
-              </div>
-            </div>
-            <p className="text-ck-micro text-muted-foreground">
-              Le système générera automatiquement une maintenance quand le véhicule aura parcouru l'intervalle configuré depuis le dernier remplissage.
-            </p>
-          </div>
-
-          {/* Achat */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="purchaseDate">Date d'achat</Label>
-              <Input id="purchaseDate" name="purchaseDate" type="date" defaultValue={vehicle?.purchaseDate ? new Date(vehicle.purchaseDate).toISOString().split("T")[0] : ""} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="purchasePrice">Prix d'achat (MAD)</Label>
-              <Input id="purchasePrice" name="purchasePrice" type="number" inputMode="numeric" defaultValue={vehicle?.purchasePrice || ""} />
-            </div>
-          </div>
-
-          {/* Bloc Tasrih-Saeq (phase 2) : plaque au format portail, contrat,
-              dates, statut portail saisi manuellement. État contrôlé envoyé
-              séparément via PATCH /api/tasrih/vehicles/[id]. */}
-          <TasrihVehicleFormBlock
-            value={tasrih}
-            onChange={updateTasrih}
-            currentPlate={currentPlate}
-            vin={currentVin}
-          />
-
-          <DialogFooter>
+          <DialogFooter className="fleet-editor-footer">
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving} variant="brand">
+            <Button type="submit" disabled={saving} aria-busy={saving} variant="brand">
               {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Ajouter"}
             </Button>
           </DialogFooter>
         </form>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function VehicleFormSection({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="fleet-form-section min-w-0 space-y-3 rounded-card border border-line">
+      <legend className="px-2 text-sm font-semibold text-ck-ink">{title}</legend>
+      {children}
+    </fieldset>
   );
 }
 
@@ -1488,17 +1498,17 @@ export function CategoriesDialog({
 }) {
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-2xl max-h-[90vh] w-[95vw] overflow-y-auto scrollbar-thin">
-        <DialogHeader>
+      <DialogContent className="fleet-editor gap-0 sm:max-w-2xl">
+        <DialogHeader className="fleet-editor-header">
           <DialogTitle className="flex items-center gap-2">
             <AppIcon name="tags" size="sm" /> Tarifs & catégories
           </DialogTitle>
           <DialogDescription>
-            Modifiez librement les tarifs de chaque catégorie (MAD HT/jour). Les véhicules sans
+            Modifiez librement les tarifs de chaque catégorie (MAD TTC/jour). Les véhicules sans
             tarif spécifique suivent automatiquement ces prix — sur l'application ET le site public.
           </DialogDescription>
         </DialogHeader>
-        <div className="space-y-3">
+        <div className="fleet-editor-body">
           {categories.map((c) => (
             <CategoryRow key={c.id} category={c} onChanged={onChanged} />
           ))}
@@ -1509,7 +1519,7 @@ export function CategoriesDialog({
           )}
           <NewCategoryForm onChanged={onChanged} />
         </div>
-        <DialogFooter>
+        <DialogFooter className="fleet-editor-footer">
           <Button variant="outline" onClick={onClose}>Fermer</Button>
         </DialogFooter>
       </DialogContent>
