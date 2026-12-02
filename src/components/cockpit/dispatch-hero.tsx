@@ -3,7 +3,7 @@
 
 import { ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
+import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 
 export function DispatchHero({ snapshot, lang, status, tone, loading, error, refreshing, onRefresh, onNew, children }: {
@@ -21,11 +21,20 @@ export function DispatchHero({ snapshot, lang, status, tone, loading, error, ref
 
   const now = new Date(snapshot.now);
   const date = todayLabel(now, lang);
+  const available = snapshot.kpis.find(kpi => kpi.id === "available")?.value;
+  const occupancy = snapshot.kpis.find(kpi => kpi.id === "occupancy")?.value;
   return (
     <section className="dispatch-hero" aria-labelledby="dispatch-title">
       <div className="studio-showroom" aria-hidden="true">
         <div className="studio-orbit" /><div className="studio-vehicle"><img src="/studio/tucson.webp" width={856} height={385} fetchPriority="high" alt="" /></div>
         <small>HYUNDAI　 /　 TUCSON</small>
+        <small className="vivid-only vivid-caption">ARC / FLEET STUDIO</small>
+        {available != null && <span className="vivid-only dispatch-hero-chip" data-kind="available">
+          <i />{formatCount(available)} {lang === "fr" ? "véhicules disponibles" : "مركبات متوفرة"}
+        </span>}
+        {occupancy != null && <span className="vivid-only dispatch-hero-chip" data-kind="occupancy">
+          <i />{lang === "fr" ? "Occupation" : "الإشغال"} <b dir="ltr">{formatCount(occupancy)} %</b>
+        </span>}
       </div>
       <div className="dispatch-hero-content">
         <div className="dispatch-hero-meta"><span />{snapshot.user.agency ? `${snapshot.user.agency} / ` : ""}{date}</div>

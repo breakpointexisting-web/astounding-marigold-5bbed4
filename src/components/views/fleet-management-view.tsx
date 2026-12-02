@@ -551,7 +551,7 @@ export function FleetManagementView({
       ) : (
         <>
           {mobileViewMode === "list" && (
-            <div className="grid gap-3 lg:hidden">
+            <div className="fleet-mobile-list grid gap-3 lg:hidden">
               {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} />)}
             </div>
           )}
