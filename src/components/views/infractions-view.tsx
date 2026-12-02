@@ -28,6 +28,7 @@ import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
+import { SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { KpiCard } from "@/components/shared/kpi-card";
 import { StatusBadge } from "@/components/shared/badges";
@@ -133,6 +134,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const [page, setPage] = useState(1);
   const [pageSize] = useState(10);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [selected, setSelected] = useState<InfractionItem | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [role, setRole] = useState<string>("");
@@ -175,8 +177,13 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
     })();
   }, []);
 
+  const hasFilters = Boolean(search || fromDate || toDate || statusFilter !== "all" || vehicleFilter !== "all" || driverFilter !== "all");
+
+  const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
+    setLoadError(false);
     try {
       const params = new URLSearchParams();
       params.set("page", String(page));
@@ -191,13 +198,17 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
       if (search.trim()) params.set("search", search.trim());
 
       const res = await fetch(`/api/infractions?${params.toString()}`);
-      if (res.ok) {
+      if (!res.ok) throw new Error("Infractions indisponibles");
+      {
         const data = await res.json();
+        if (request !== latestRequest.current) return;
         setItems(data.items || []);
         setTotal(data.total || 0);
       }
-    } finally {
-      setLoading(false);
+    } catch {
+      if (request !== latestRequest.current) return;
+      setLoadError(true); } finally {
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [page, pageSize, sort, statusFilter, vehicleFilter, driverFilter, fromDate, toDate, search]);
 
@@ -278,7 +289,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             />
           </div>
           <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-            <SelectTrigger aria-label="Filtrer par statut">
+            <SelectTrigger className="w-full min-w-0" aria-label="Filtrer par statut">
               <SelectValue placeholder="Statut" />
             </SelectTrigger>
             <SelectContent>
@@ -289,7 +300,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             </SelectContent>
           </Select>
           <Select value={vehicleFilter} onValueChange={(v) => { setVehicleFilter(v); setPage(1); }}>
-            <SelectTrigger aria-label="Filtrer par véhicule">
+            <SelectTrigger className="w-full min-w-0" aria-label="Filtrer par véhicule">
               <SelectValue placeholder="Véhicule" />
             </SelectTrigger>
             <SelectContent>
@@ -300,7 +311,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             </SelectContent>
           </Select>
           <Select value={driverFilter} onValueChange={(v) => { setDriverFilter(v); setPage(1); }}>
-            <SelectTrigger aria-label="Filtrer par conducteur">
+            <SelectTrigger className="w-full min-w-0" aria-label="Filtrer par conducteur">
               <SelectValue placeholder="Conducteur" />
             </SelectTrigger>
             <SelectContent>
@@ -311,7 +322,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             </SelectContent>
           </Select>
           <Select value={sort} onValueChange={setSort}>
-            <SelectTrigger aria-label="Trier la liste">
+            <SelectTrigger className="w-full min-w-0" aria-label="Trier la liste">
               <SelectValue placeholder="Tri" />
             </SelectTrigger>
             <SelectContent>
@@ -322,10 +333,10 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           </Select>
           <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-6">
             <Label className="text-xs text-muted-foreground">Période :</Label>
-            <Input type="date" id="infractions-from" aria-label="Début de la période" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className="w-40" />
+            <Input type="date" id="infractions-from" aria-label="Début de la période" value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className="w-36 max-w-full sm:w-40" />
             <AppIcon name="arrow-right" tone="neutral" size="sm" className="shrink-0" />
-            <Input type="date" id="infractions-to" aria-label="Fin de la période" value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1); }} className="w-40" />
-            {(statusFilter !== "all" || vehicleFilter !== "all" || driverFilter !== "all" || fromDate || toDate || search) && (
+            <Input type="date" id="infractions-to" aria-label="Fin de la période" value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1); }} className="w-36 max-w-full sm:w-40" />
+            {hasFilters && (
               <Button
                 variant="ghost"
                 size="sm"
@@ -342,9 +353,9 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
                 Réinitialiser
               </Button>
             )}
-            <span className="ms-auto h-meta text-muted-foreground">
-              {total} dossier{total > 1 ? "s" : ""}
-            </span>
+            {!loading && !loadError && <span role="status" className="ms-auto h-meta text-muted-foreground">
+              {total} dossier{total !== 1 ? "s" : ""}
+            </span>}
           </div>
       </FilterBar>
 
@@ -355,11 +366,13 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             <Skeleton key={i} className="h-24" />
           ))}
         </div>
+      ) : loadError ? (
+        <SectionLoadError title="Infractions indisponibles" onRetry={loadData} />
       ) : items.length === 0 ? (
         <EmptyState
           icon="mileage"
           title="Aucune infraction"
-          description={total === 0 ? "Enregistrez une contravention pour suivre son dossier" : "Aucun résultat pour ces filtres"}
+          description={hasFilters ? "Aucun résultat pour ces filtres. Modifiez les critères ou réinitialisez-les." : "Enregistrez une contravention pour suivre son dossier."}
         />
       ) : (
         <div className="space-y-3">
@@ -370,7 +383,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
       )}
 
       {/* Pagination */}
-      {totalPages > 1 && (
+      {!loadError && totalPages > 1 && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="h-meta text-muted-foreground">
             Page {page} / {totalPages} · {total} dossiers

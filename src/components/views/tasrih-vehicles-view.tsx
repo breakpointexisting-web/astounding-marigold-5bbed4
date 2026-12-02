@@ -41,6 +41,7 @@ import { useI18n } from "@/lib/i18n";
 import { toast } from "@/lib/sonner-util";
 import { AppIcon } from "@/components/shared/app-icon";
 import { FilterBar } from "@/components/shared/filter-bar";
+import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { StatusBadge } from "@/components/shared/badges";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
@@ -153,6 +154,7 @@ export function TasrihVehiclesView() {
   const [search, setSearch] = useState("");
   const [data, setData] = useState<ListResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   // Changement de statut (saisi manuellement)
   const [statusTarget, setStatusTarget] = useState<VehicleItem | null>(null);
@@ -169,8 +171,11 @@ export function TasrihVehiclesView() {
     ar ? TASRIH_VEHICLE_STATUS_LABELS_AR[s] : TASRIH_VEHICLE_STATUS_LABELS[s];
   const fieldLabels = ar ? TASRIH_FIELD_LABELS_AR : TASRIH_FIELD_LABELS;
 
+  const latestRequest = useRef(0);
   const load = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
+    setLoadError(false);
     try {
       const params = new URLSearchParams();
       if (statusFilter !== "all") params.set("status", statusFilter);
@@ -179,14 +184,15 @@ export function TasrihVehiclesView() {
       const res = await fetch(`/api/tasrih/vehicles?${params}`, { credentials: "include" });
       if (!res.ok) throw new Error();
       const json: ListResponse = await res.json();
-      setData(json);
+      if (request === latestRequest.current) setData(json);
     } catch {
+      if (request !== latestRequest.current) return;
       setData(null);
-      toast.error(ar ? "تعذر تحميل المركبات" : "Impossible de charger les véhicules");
+      setLoadError(true);
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
-  }, [statusFilter, completenessFilter, search, ar]);
+  }, [statusFilter, completenessFilter, search]);
 
   const firstLoad = useRef(true);
   useEffect(() => {
@@ -396,6 +402,11 @@ export function TasrihVehiclesView() {
         </div>
       </FilterBar>
 
+      {!loading && loadError && <SectionLoadError title={ar ? "المركبات غير متاحة" : "Véhicules indisponibles"}
+        retryLabel={ar ? "إعادة المحاولة" : "Réessayer"} onRetry={load} />}
+      {!loading && !loadError && <SectionResults label={ar ? `${items.length} نتيجة` : `${items.length} résultat${items.length === 1 ? "" : "s"}`}
+        onReset={search || statusFilter !== "all" || completenessFilter !== "all" ? () => { setSearch(""); setStatusFilter("all"); setCompletenessFilter("all"); } : undefined}
+        resetLabel={ar ? "إعادة ضبط الفلاتر" : "Réinitialiser les filtres"} />}
       {/* Liste */}
       {loading && (
         <div role="status" aria-busy="true" aria-label={ar ? "جارٍ تحميل المركبات" : "Chargement des véhicules"}>
@@ -403,11 +414,11 @@ export function TasrihVehiclesView() {
           <Skeleton className="mt-2 h-24" />
         </div>
       )}
-      {!loading && items.length === 0 && (
+      {!loading && !loadError && items.length === 0 && (
         <EmptyState icon="vehicle" title={ar ? "لا توجد مركبات مطابقة" : "Aucun véhicule correspondant"} description={ar ? "عدّل عوامل التصفية أو البحث." : "Modifiez vos filtres ou votre recherche."} />
       )}
 
-      {!loading && items.length > 0 && (
+      {!loading && !loadError && items.length > 0 && (
         <>
           {/* Ordinateur (≥ 1024 px) : tableau */}
           <Card className="hidden overflow-hidden p-0 lg:block">

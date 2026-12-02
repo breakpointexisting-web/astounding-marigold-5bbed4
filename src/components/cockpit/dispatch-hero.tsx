@@ -5,7 +5,7 @@ import { ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 
-export function DispatchHero({ snapshot, lang, status, tone, loading, error, refreshing, onRefresh, onNew }: {
+export function DispatchHero({ snapshot, lang, status, tone, loading, error, refreshing, onRefresh, onNew, children }: {
   snapshot: DashboardSnapshot;
   lang: Locale;
   status: string;
@@ -15,6 +15,7 @@ export function DispatchHero({ snapshot, lang, status, tone, loading, error, ref
   refreshing?: boolean;
   onRefresh?: () => void;
   onNew?: () => void;
+  children?: React.ReactNode;
 }) {
   const reduceMotion = useReducedMotion();
   const now = new Date(snapshot.now);
@@ -62,6 +63,7 @@ export function DispatchHero({ snapshot, lang, status, tone, loading, error, ref
             <RefreshCw size={17} aria-hidden="true" />
           </button>}
         </div>
+        {children}
       </div>
     </section>
   );

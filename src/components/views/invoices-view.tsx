@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -23,6 +23,7 @@ import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { FilterBar } from "@/components/shared/filter-bar";
+import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
@@ -76,6 +77,7 @@ const DEPOSIT_STATUS = {
 export function InvoicesView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   useNavigationReady(!loading);
   // Pré-rempli par la recherche globale de l'en-tête (numéro de facture choisi).
   const [search, setSearch] = useInitialSearch(initialSearch);
@@ -83,15 +85,21 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
   const [paymentFilter, setPaymentFilter] = useState("all");
   const [selected, setSelected] = useState<Invoice | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const hasFilters = Boolean(search) || statusFilter !== "all" || paymentFilter !== "all";
+  const clearFilters = () => { setSearch(""); setStatusFilter("all"); setPaymentFilter("all"); };
 
+  const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
+    setLoadError(false);
     const params = new URLSearchParams();
     if (statusFilter !== "all") params.set("status", statusFilter);
     if (paymentFilter !== "all") params.set("paymentStatus", paymentFilter);
 
     try {
       const res = await fetch(`/api/invoices?${params.toString()}`);
+      if (!res.ok) throw new Error("Chargement indisponible");
       if (res.ok) {
         let data: Invoice[] = await res.json();
         if (search) {
@@ -104,10 +112,12 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
             i.vehicleLabel?.toLowerCase().includes(s)
           );
         }
-        setInvoices(data);
+        if (request === latestRequest.current) setInvoices(data);
       }
-    } finally {
-      setLoading(false);
+    } catch {
+      if (request !== latestRequest.current) return;
+      setLoadError(true); } finally {
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [search, statusFilter, paymentFilter]);
 
@@ -234,6 +244,8 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
           </Select>
       </FilterBar>
 
+      {!loading && !loadError && <SectionResults label={`${invoices.length} facture${invoices.length === 1 ? "" : "s"} affichée${invoices.length === 1 ? "" : "s"}`}
+        onReset={hasFilters ? clearFilters : undefined} />}
       {/* Liste */}
       {loading ? (
         <div className="space-y-3" aria-hidden="true">
@@ -259,12 +271,14 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
             </div>
           ))}
         </div>
+      ) : loadError ? (
+        <SectionLoadError title="Factures indisponibles" onRetry={loadData} />
       ) : invoices.length === 0 ? (
         <EmptyState
           icon="document"
-          title="Aucune facture"
-          description="Créez une nouvelle facture pour commencer"
-          action={<Button onClick={() => setShowForm(true)}>Nouvelle facture</Button>}
+          title={hasFilters ? "Aucune facture ne correspond" : "Aucune facture"}
+          description={hasFilters ? "Modifiez la recherche ou les critères de paiement et de statut." : "Créez une nouvelle facture pour commencer."}
+          action={hasFilters ? undefined : <Button onClick={() => setShowForm(true)}>Nouvelle facture</Button>}
         />
       ) : (
         <div className="space-y-3">

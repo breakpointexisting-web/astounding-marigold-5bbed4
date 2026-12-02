@@ -14,6 +14,7 @@ import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 import { IconTile, PeekList } from "@/components/shared/icon-tile";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 import { TasrihLetterMapTab } from "@/components/views/tasrih-letter-map-tab";
 import { TasrihDocumentsSettings } from "@/components/views/tasrih-documents-settings";
@@ -68,7 +69,7 @@ export function SettingsView() {
     >
 
       <Tabs defaultValue="agency" orientation={desktop ? "vertical" : "horizontal"} className="dispatch-settings-tabs">
-        <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
+        <TabsList aria-label="Sections des paramètres" className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
           <TabsTrigger value="agency" className="min-h-11 gap-1.5"><AppIcon name="company" size="sm" /> Agence</TabsTrigger>
           <TabsTrigger value="users" className="min-h-11 gap-1.5"><AppIcon name="clients" size="sm" /> Utilisateurs</TabsTrigger>
           <TabsTrigger value="tasrih" className="min-h-11 gap-1.5"><AppIcon name="attention" size="sm" /> Tasrih-Saeq</TabsTrigger>
@@ -100,14 +101,24 @@ function AgencyTab() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  const [retryCount, setRetryCount] = useState(0);
   useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
     (async () => {
       try {
-        const res = await fetch("/api/settings");
-        if (res.ok) setSettings(await res.json());
-      } catch {} finally { setLoading(false); }
+        const res = await fetch("/api/settings", { signal });
+        if (!res.ok) return;
+        const data: AgencySettings = await res.json();
+        if (!signal.aborted) setSettings(data);
+      } catch {
+        // An unavailable response leaves the form hidden until retry succeeds.
+      } finally {
+        if (!signal.aborted) setLoading(false);
+      }
     })();
-  }, []);
+    return () => controller.abort();
+  }, [retryCount]);
 
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -127,7 +138,7 @@ function AgencyTab() {
     } finally { setSaving(false); }
   };
 
-  if (loading || !settings) {
+  if (loading) {
     return (
       <div className="space-y-4" role="status" aria-busy="true" aria-label="Chargement des paramètres de l'agence">
         <Skeleton className="h-52 rounded-xl" />
@@ -136,6 +147,11 @@ function AgencyTab() {
       </div>
     );
   }
+
+  if (!settings) return <SectionLoadError title="Paramètres de l’agence indisponibles" onRetry={() => {
+    setLoading(true);
+    setRetryCount(count => count + 1);
+  }} />;
 
   return (
     <form onSubmit={handleSave} className="space-y-4">

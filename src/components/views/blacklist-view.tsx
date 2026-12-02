@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -21,6 +21,7 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
+import { SectionResults, SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
 
 interface BlacklistedClient {
@@ -42,6 +43,7 @@ interface BlacklistedClient {
 export function BlacklistView() {
   const [clients, setClients] = useState<BlacklistedClient[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState("");
   const [allClients, setAllClients] = useState<BlacklistedClient[]>([]);
   const [showAddDialog, setShowAddDialog] = useState(false);
@@ -49,14 +51,18 @@ export function BlacklistView() {
   const [addReason, setAddReason] = useState("");
   const [addClientId, setAddClientId] = useState("");
 
+  const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
+    setLoadError(false);
     try {
       const [blRes, allRes] = await Promise.all([
         fetch("/api/clients/blacklisted"),
         fetch("/api/clients"),
       ]);
-      if (blRes.ok) {
+      if (!blRes.ok) throw new Error("Liste noire indisponible");
+      {
         let data: BlacklistedClient[] = await blRes.json();
         if (search) {
           const s = search.toLowerCase();
@@ -68,14 +74,16 @@ export function BlacklistView() {
             c.phone.includes(s)
           );
         }
-        setClients(data);
+        if (request === latestRequest.current) setClients(data);
       }
       if (allRes.ok) {
         const all: BlacklistedClient[] = await allRes.json();
-        setAllClients(all.filter(c => !c.blacklisted));
+        if (request === latestRequest.current) setAllClients(all.filter(c => !c.blacklisted));
       }
-    } finally {
-      setLoading(false);
+    } catch {
+      if (request !== latestRequest.current) return;
+      setLoadError(true); } finally {
+      if (request === latestRequest.current) setLoading(false);
     }
   }, [search]);
 
@@ -169,6 +177,8 @@ export function BlacklistView() {
         </div>
       </FilterBar>
 
+      {!loading && !loadError && <SectionResults label={`${clients.length} résultat${clients.length === 1 ? "" : "s"}`}
+        onReset={search ? () => setSearch("") : undefined} resetLabel="Effacer la recherche" />}
       {/* Liste */}
       {loading ? (
         <div className="dispatch-people-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -186,8 +196,10 @@ export function BlacklistView() {
             </div>
           ))}
         </div>
+      ) : loadError ? (
+        <SectionLoadError title="Liste noire indisponible" onRetry={loadData} />
       ) : clients.length === 0 ? (
-        <EmptyState icon="client-verified" title="Aucun client sur liste noire" description="Tous les clients sont en règle" />
+        <EmptyState icon="client-verified" title={search ? "Aucun client ne correspond" : "Aucun client sur liste noire"} description={search ? "Modifiez votre recherche pour consulter d’autres dossiers." : "Les clients bloqués apparaîtront ici."} />
       ) : (
         <div className="dispatch-people-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((c) => (
