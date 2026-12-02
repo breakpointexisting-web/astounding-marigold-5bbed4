@@ -234,7 +234,11 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     })),
     { key: "blacklisted", label: "Blacklistés", matches: (client: Client) => client.blacklisted },
   ];
+  const [directoryOrder, setDirectoryOrder] = useState("default");
   const displayed = clients.filter(segments.find(item => item.key === segment)!.matches);
+
+  if (directoryOrder === "rentals") displayed.sort((a, b) => (b._count?.reservations ?? 0) - (a._count?.reservations ?? 0));
+  if (directoryOrder === "name") displayed.sort((a, b) => (a.companyName || a.lastName).localeCompare(b.companyName || b.lastName, "fr"));
 
   return (
     <PageShell
@@ -267,6 +271,11 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         </div>
       </FilterBar>
 
+      {!loading && !loadError && clients.length > 1 && <label className="studio-order">Ordre du répertoire
+        <select value={directoryOrder} onChange={e => setDirectoryOrder(e.target.value)}>
+          <option value="default">Ordre initial</option><option value="rentals">Plus de locations</option><option value="name">Nom de A à Z</option>
+        </select>
+      </label>}
       {!loading && !loadError && <SectionResults label={`${displayed.length} client${displayed.length === 1 ? "" : "s"} affiché${displayed.length === 1 ? "" : "s"}`}
         onReset={search || segment !== "all" ? () => { setSearch(""); setSegment("all"); } : undefined} />}
 

@@ -2,6 +2,7 @@
 
 
 import { ArrowUpRight, Plus, RefreshCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 
@@ -23,8 +24,8 @@ export function DispatchHero({ snapshot, lang, status, tone, loading, error, ref
   return (
     <section className="dispatch-hero" aria-labelledby="dispatch-title">
       <div className="studio-showroom" aria-hidden="true">
-        <div className="studio-orbit" /><div className="studio-vehicle" />
-        <small>ARC　 /　 FLEET STUDIO</small>
+        <div className="studio-orbit" /><div className="studio-vehicle"><img src="/studio/tucson.webp" width={856} height={385} fetchPriority="high" alt="" /></div>
+        <small>HYUNDAI　 /　 TUCSON</small>
       </div>
       <div className="dispatch-hero-content">
         <div className="dispatch-hero-meta"><span />{snapshot.user.agency ? `${snapshot.user.agency} / ` : ""}{date}</div>
@@ -36,15 +37,15 @@ export function DispatchHero({ snapshot, lang, status, tone, loading, error, ref
         </p>
         {!loading && !error && <p className="dispatch-hero-status" data-tone={tone}><span />{status}</p>}
         <div className="dispatch-hero-actions">
-          {onNew && <button type="button" className="dispatch-create" onClick={onNew}>
+          {onNew && <Button type="button" className="dispatch-create" onClick={onNew}>
             <Plus size={18} aria-hidden="true" />
             {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
             <ArrowUpRight size={15} aria-hidden="true" />
-          </button>}
-          {onRefresh && <button type="button" className="dispatch-refresh" onClick={onRefresh} disabled={refreshing}
+          </Button>}
+          {onRefresh && <Button type="button" variant="outline" size="icon" onClick={onRefresh} disabled={refreshing}
             aria-label={lang === "fr" ? "Actualiser les données" : "تحديث البيانات"}>
             <RefreshCw size={17} aria-hidden="true" />
-          </button>}
+          </Button>}
         </div>
         {children}
       </div>

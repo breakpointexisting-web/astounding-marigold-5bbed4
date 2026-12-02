@@ -182,8 +182,8 @@ export async function GET(req: NextRequest) {
     const value = amount._sum.totalTTC ?? 0;
     // Série journalière du montant TTC sur la fenêtre courante (zéros
     // inclus) : elle somme exactement au KPI affiché.
-    const span = daysDiff(current.gte, current.lt) + 1;
-    const days = span >= 2 ? Array.from({ length: Math.min(span, 40) }, () => 0) : null;
+    const span = daysDiff(current.gte, new Date(current.lt.getTime() - 1)) + 1;
+    const days = revenueRows !== null && span >= 2 ? Array.from({ length: Math.min(span, 40) }, () => 0) : null;
     for (const row of revenueRows ?? []) {
       const index = daysDiff(current.gte, row.startDate);
       if (days && index >= 0 && index < days.length) days[index] += row.totalTTC;

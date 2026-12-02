@@ -119,7 +119,7 @@ export function DispatchRail({ groups, active, lang, onSelect, compact, onToggle
     <aside className="dispatch-rail" data-compact={compact}>
       <div className="dispatch-rail-heading">
         {!compact && <span className="dispatch-label">{lang === "fr" ? "Espace de travail" : "مساحة العمل"}</span>}
-        <button className="dispatch-plain-icon" type="button" title={toggleLabel} aria-label={toggleLabel} onClick={onToggle}><Panel size={17} aria-hidden="true" /></button>
+        <button className="dispatch-plain-icon" type="button" title={toggleLabel} aria-label={toggleLabel} aria-expanded={!compact} onClick={onToggle}><Panel size={17} aria-hidden="true" /></button>
       </div>
       <Directory groups={groups} active={active} lang={lang} onSelect={onSelect} compact={compact} />
       <div className="dispatch-agency">

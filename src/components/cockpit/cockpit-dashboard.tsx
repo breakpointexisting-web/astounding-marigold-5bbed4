@@ -12,6 +12,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ErrorState, PlateBadge } from "./ck-primitives";
 import { ActionItem, AgingBar, FleetSplit, KpiBand, PlanningGantt, formatMovementAge } from "./dashboard-components";
+import { DailyRevenue } from "./daily-revenue";
 import { DispatchHero } from "./dispatch-hero";
 import { StatusBadge } from "@/components/shared/badges";
 import type {
@@ -98,6 +99,7 @@ export function CockpitDashboard({
   refreshing?: boolean;
 }) {
   const [movementTab, setMovementTab] = React.useState<MovementTab>("timeline");
+  const [todayOnly, setTodayOnly] = React.useState(false);
   const [actionTab, setActionTab] = React.useState<ActionTab>("all");
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
@@ -140,7 +142,14 @@ export function CockpitDashboard({
     ? snapshot.warnings?.some(key => key.startsWith("movements."))
     : snapshot.warnings?.includes(`movements.${movementTab}`);
   const movements = (movementTab === "timeline" ? [...departures, ...returns] : movementTab === "returns" ? [...returns] : [...departures])
+    .filter(row => !todayOnly || row.offsetDays === 0)
     .sort((a, b) => a.at.localeCompare(b.at));
+  // The feed is capped; the count covers the full day.
+  const dayCounts = snapshot.todayCounts;
+  const expectedToday = movementTab === "departures" ? dayCounts?.departures
+    : movementTab === "returns" ? dayCounts?.returns
+    : dayCounts?.departures != null && dayCounts.returns != null ? dayCounts.departures + dayCounts.returns : null;
+  const partialToday = todayOnly && expectedToday != null && expectedToday > movements.length;
   const overdue = snapshot.kpis.find(kpi => kpi.id === "active")?.overdueCount;
   const available = snapshot.kpis.find(kpi => kpi.id === "available");
   const occupancy = snapshot.kpis.find(kpi => kpi.id === "occupancy");
@@ -226,6 +235,8 @@ export function CockpitDashboard({
       tone: "success", onSelect: () => onFleetStatus("available"), visible: canNavigate("vehicles") },
     { label: lang === "fr" ? "Départs aujourd’hui" : "مغادرات اليوم", value: snapshot.todayCounts?.departures,
       hint: lang === "fr" ? "Prévus" : "مجدولة", tone: "neutral", onSelect: () => {
+        setTodayOnly(true);
+        setMovementsExpanded(false);
         selectMovementTab("departures");
         focusSection("ck-activity-title");
       }, visible: canSeeMovements },
@@ -233,6 +244,8 @@ export function CockpitDashboard({
       hint: overdue ? (lang === "fr" ? `+${formatCount(overdue)} en retard` : `+${formatCount(overdue)} متأخرة`)
         : (lang === "fr" ? "Attendus" : "منتظرة"),
       tone: overdue ? "warning" : "neutral", onSelect: () => {
+        setTodayOnly(true);
+        setMovementsExpanded(false);
         selectMovementTab("returns");
         focusSection("ck-activity-title");
       }, visible: canSeeMovements },
@@ -329,6 +342,9 @@ export function CockpitDashboard({
             </div>
           ) : (
             <>
+              {unpaidRows.length > 0 && <button className="studio-exposure" type="button" onClick={() => selectActionTab("unpaid")}>
+                <span>{lang === "fr" ? "Impayés des dossiers signalés" : "مستحقات الملفات المعروضة"}</span><b dir="ltr">{formatMAD(unpaidShown)}</b><ArrowRight size={15} aria-hidden="true" />
+              </button>}
               <div
                 role="tablist"
                 aria-label={lang === "fr" ? "Filtrer les dossiers à traiter" : "تصفية الملفات للمعالجة"}
@@ -449,12 +465,18 @@ export function CockpitDashboard({
               label={tab === "timeline" ? (lang === "fr" ? "Chronologie" : "التسلسل الزمني")
                 : tab === "departures" ? (lang === "fr" ? "Départs" : "المغادرات") : (lang === "fr" ? "Retours" : "العودات")} />)}
           </div>
+          <label className="studio-today"><input type="checkbox" checked={todayOnly} onChange={event => { setTodayOnly(event.target.checked); setMovementsExpanded(false); }} />
+            {lang === "fr" ? "Aujourd’hui uniquement" : "اليوم فقط"}</label>
           <div id="ck-panel-movements" role="tabpanel" aria-labelledby={`ck-tab-${movementTab}`}>
             {hasMovementWarning && <p role="status" className="dispatch-data-notice">
               {lang === "fr" ? "Certains mouvements n’ont pas pu être chargés." : "تعذّر تحميل بعض الحركات."}
             </p>}
+            {partialToday && <p className="dispatch-data-notice">
+              {lang === "fr" ? `Aperçu : ${movements.length} sur ${expectedToday} mouvements du jour.` : `معاينة: ${movements.length} من ${expectedToday} حركة اليوم.`}{" "}
+              <button type="button" className="underline" onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Ouvrir les réservations" : "فتح الحجوزات"}</button>
+            </p>}
             {movements.length === 0 ? (
-              !hasMovementWarning && <div className="p-4"><EmptyState compact icon="calendar"
+              !hasMovementWarning && !partialToday && <div className="p-4"><EmptyState compact icon="calendar"
                 title={lang === "fr" ? "Aucun mouvement à afficher" : "لا حركات للعرض"} /></div>
             ) : <>
               {renderMovements(movements.slice(0, MOVEMENT_LIMIT))}
@@ -541,6 +563,7 @@ export function CockpitDashboard({
         {/* Bande KPI unique : grille, filets, squelettes et filet de
             reprise silencieuse vivent dans `KpiBand` (PR #628
             préservée : `refreshing` + `aria-busy` sur la zone). */}
+        {snapshot.source === "live" && revenue?.spark && revenue.spark.length > 1 && <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />}
         {revenue && revenue.prevTotal != null && <details className="studio-comparison">
           <summary>{lang === "fr" ? "Comparer les montants TTC" : "مقارنة المبالغ شاملة الضريبة"}</summary>
           {[

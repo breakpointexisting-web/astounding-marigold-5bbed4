@@ -1113,7 +1113,7 @@ function FleetVehicleTable({
 }) {
   return (
     <div className="hidden overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1  lg:block">
-      <div className="max-h-[68vh] overflow-auto">
+      <div className="max-h-[68vh] overflow-auto" role="region" aria-label="Tableau de la flotte" tabIndex={0}>
         <Table containerClassName="overflow-visible" className="min-w-280">
           <TableHeader className="sticky top-0 z-20 bg-ck-surface shadow-ck-1 ">
             <TableRow className="h-11 hover:bg-ck-hover">
@@ -1157,7 +1157,7 @@ function FleetVehicleTable({
                 <TableCell><span className={cn("text-xs font-medium", vehicle.status === "rented" ? "text-ck-info" : vehicle.status === "available" ? "text-ck-success" : "text-ck-muted")}>{availabilityLabel(vehicle)}</span></TableCell>
                 <TableCell className="pe-4" onClick={(event) => event.stopPropagation()}>
                   <DropdownMenu>
-                    <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" aria-label={`Actions pour ${vehicle.brand} ${vehicle.model}`} className="size-10 rounded-lg text-ck-muted hover:bg-ck-hover"><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
+                    <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="table-icon" aria-label={`Actions pour ${vehicle.brand} ${vehicle.model}`}><MoreHorizontal className="size-4" /></Button></DropdownMenuTrigger>
                     <DropdownMenuContent align="end" className="w-48 rounded-xl border border-ck-line/60 bg-ck-surface">
                       <DropdownMenuItem onSelect={() => onView(vehicle)}><Eye className="size-4" /> Voir la fiche</DropdownMenuItem>
                       <DropdownMenuItem onSelect={() => onEdit(vehicle)}><Pencil className="size-4" /> Modifier</DropdownMenuItem>

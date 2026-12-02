@@ -38,7 +38,7 @@ function SelectTrigger({
       data-size={size}
       className={cn(
         "[&_svg:not([class*='text-'])]:text-text-muted",
-        "flex w-fit items-center justify-between gap-2 rounded-control border border-line-strong bg-surface-card px-3 py-2 text-sm text-ink whitespace-nowrap",
+        "flex w-fit items-center justify-between gap-2 rounded-lg border border-line bg-surface-card px-3 py-2 text-sm text-ink whitespace-nowrap",
         "shadow-[inset_0_1px_1px_rgba(23,25,28,0.02)]",
         "transition-[border-color,background-color] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] outline-none",
         "hover:border-line-strong",

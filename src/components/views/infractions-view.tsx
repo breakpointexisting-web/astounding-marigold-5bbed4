@@ -239,6 +239,13 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   const canCreate = role === "admin" || role === "agent";
   const canPay = role === "admin" || role === "comptable";
 
+  const inspectStatus = (status: string, label: string) => (
+    <button type="button" className="studio-status-link" aria-label={`Filtrer : ${label}`}
+      aria-pressed={statusFilter === status}
+      onClick={() => { setStatusFilter(statusFilter === status ? "all" : status); setPage(1); }}>
+      {statusFilter === status ? "Effacer" : "Voir les dossiers"}
+    </button>
+  );
   const headerSubtitle = "Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements";
   const headerActions = canCreate ? <Button onClick={() => { captureFormTrigger(); setShowForm(true); }} className="h-11 w-full gap-2 rounded-xl px-5 font-semibold sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> Nouvelle infraction</Button> : undefined;
 
@@ -263,16 +270,17 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           inventé (voir « À valider par moi » du rapport d'étape). */}
       <div className="dispatch-metrics grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
         <KpiCard label="À traiter" value={kpis ? String(kpis.toProcess) : "—"} context="" icon="attention" tone="danger" className="col-span-2 md:col-span-1" />
-        <KpiCard label="Tasrih en attente" value={kpis ? String(kpis.tasrihPending) : "—"} context="" icon="document" tone="info" />
+        <KpiCard action={inspectStatus("TASRIH_PENDING", "Tasrih en attente")} label="Tasrih en attente" value={kpis ? String(kpis.tasrihPending) : "—"} context="" icon="document" tone="info" />
         <KpiCard label="En cours" value={kpis ? String(kpis.inProgress) : "—"} context="" icon="cone" tone="warning" />
         <KpiCard
+          action={inspectStatus("PAYMENT_PENDING", "Paiements en attente")}
           label="Paiements en attente"
           value={kpis ? String(kpis.paymentPending.count) : "—"}
           context={kpis?.paymentPending ? `${formatMAD(kpis.paymentPending.remainingTotal)} restants` : ""}
           icon="bank"
           tone="warning"
         />
-        <KpiCard label="Clôturées" value={kpis ? String(kpis.closed) : "—"} context="" icon="check" tone="success" />
+        <KpiCard action={inspectStatus("CLOSED", "Clôturées")} label="Clôturées" value={kpis ? String(kpis.closed) : "—"} context="" icon="check" tone="success" />
       </div>
 
       {/* Filtres */}

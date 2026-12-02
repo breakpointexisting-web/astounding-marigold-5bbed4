@@ -22,7 +22,6 @@ import {
   Search,
   SlidersHorizontal,
   UserRound,
-  Wallet,
   X,
 } from "lucide-react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
@@ -34,7 +33,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
-import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -53,6 +51,7 @@ import {
   SheetFooter,
   SheetHeader,
   SheetTitle,
+  SheetTrigger,
 } from "@/components/ui/sheet";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -86,7 +85,7 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
 import { StatusBadge } from "@/components/shared/badges";
-import { toneBarBg, toneDotBg, toneFg } from "@/lib/icon-tokens";
+import { toneDotBg, toneFg } from "@/lib/icon-tokens";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -179,7 +178,6 @@ const STATUS_VISUALS: Record<string, {
   label: string;
   dot: string;
   calendar: string;
-  bar: string;
   groupText: string;
   groupCount: string;
 }> = {
@@ -192,7 +190,6 @@ const STATUS_VISUALS: Record<string, {
     label: "En attente",
     dot: toneDotBg("warning"),
     calendar: "border-ck-warning-line bg-ck-warning-soft text-ck-warning hover:bg-ck-warning-soft",
-    bar: toneBarBg("warning"),
     groupText: "text-ck-warning",
     groupCount: "bg-ck-warning-soft text-ck-warning",
   },
@@ -200,7 +197,6 @@ const STATUS_VISUALS: Record<string, {
     label: "Confirmée",
     dot: toneDotBg("reserved"),
     calendar: "border-ck-reserved-line bg-ck-reserved-soft text-ck-reserved hover:bg-ck-reserved-soft",
-    bar: toneBarBg("reserved"),
     groupText: "text-ck-reserved",
     groupCount: "bg-ck-reserved-soft text-ck-reserved",
   },
@@ -208,7 +204,6 @@ const STATUS_VISUALS: Record<string, {
     label: "En cours",
     dot: toneDotBg("info"),
     calendar: "border-ck-info-line bg-ck-info-soft text-ck-info hover:bg-ck-info-soft",
-    bar: toneBarBg("info"),
     groupText: "text-ck-info",
     groupCount: "bg-ck-info-soft text-ck-info",
   },
@@ -216,7 +211,6 @@ const STATUS_VISUALS: Record<string, {
     label: "Terminée",
     dot: toneDotBg("success"),
     calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
-    bar: toneBarBg("success"),
     groupText: "text-ck-muted",
     groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
@@ -224,7 +218,6 @@ const STATUS_VISUALS: Record<string, {
     label: "Annulée",
     dot: toneDotBg("slate"),
     calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
-    bar: toneBarBg("slate"),
     groupText: "text-ck-muted",
     groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
@@ -232,7 +225,6 @@ const STATUS_VISUALS: Record<string, {
     label: "Absent",
     dot: toneDotBg("danger"),
     calendar: "border-ck-danger-line bg-ck-danger-soft text-ck-danger hover:bg-ck-danger-soft",
-    bar: toneBarBg("danger"),
     groupText: "text-ck-danger",
     groupCount: "bg-ck-danger-soft text-ck-danger",
   },
@@ -360,20 +352,6 @@ function SortableHead({
   );
 }
 
-function PeriodTimeline({ status, days }: { status: string; days: number }) {
-  const maxDays = 30;
-  const width = Math.min(100, Math.max(18, (days / maxDays) * 100));
-  const visual = STATUS_VISUALS[status] || STATUS_VISUALS.completed;
-  return (
-    <div className="mt-2 flex items-center gap-2" aria-label={`Durée ${days} jours`}>
-      <div className="h-1.5 w-24 overflow-hidden rounded-full bg-ck-hover">
-        <div className={cn("h-full rounded-full", visual.bar)} style={{ width: `${width}%` }} />
-      </div>
-      <span className="rounded-full bg-ck-info-soft px-2 py-0.5 text-ck-meta font-semibold text-ck-info">{days}j</span>
-    </div>
-  );
-}
-
 function ActionIconButton({
   title,
   onClick,
@@ -391,11 +369,11 @@ function ActionIconButton({
     <Button
       type="button"
       variant={variant}
-      size="icon"
+      size="table-icon"
       aria-label={title}
       title={title}
       onClick={onClick}
-      className={cn("rounded-lg", className)}
+      className={className}
     >
       {children}
     </Button>
@@ -431,7 +409,7 @@ function ReservationTable({
 
   if (loading) {
     return (
-      <Card className="hidden overflow-hidden rounded-xl lg:block">
+      <Card className="reservation-table hidden overflow-hidden shadow-none xl:block">
         <div className="space-y-0 divide-y divide-line">
           {Array.from({ length: 7 }).map((_, i) => <Skeleton key={i} className="h-19 rounded-none" />)}
         </div>
@@ -440,18 +418,11 @@ function ReservationTable({
   }
 
   return (
-    <Card className="hidden overflow-hidden rounded-xl lg:block">
-      {/* 360 px = en-tête + filtres + pied de tableau (hauteur magique historique, inchangée). */}
-        <Table className="min-w-[69rem] table-fixed" containerClassName="max-h-[calc(100dvh_-_360px)] min-h-80 overflow-auto" scrollRegionLabel="Tableau des réservations">
+    <Card className="reservation-table hidden overflow-hidden shadow-none xl:block">
+      <Table className="min-w-[60rem] table-fixed" containerClassName="max-h-[min(70dvh,48rem)] overflow-auto" scrollRegionLabel="Tableau des réservations">
         <colgroup>
-          <col className="w-[16%]" />
-          <col className="w-[13%]" />
-          <col className="w-[9%]" />
-          <col className="w-[13%]" />
-          <col className="w-[9%]" />
-          <col className="w-[17%]" />
-          <col className="w-[10%]" />
-          <col className="w-[13%]" />
+          {[16, 13, 10, 12, 10, 16, 11, 12].map((width, index) =>
+            <col key={index} style={{ width: `${width}%` }} />)}
         </colgroup>
         <TableHeader className="sticky top-0 z-20 bg-ck-surface [&_tr]:bg-ck-surface [&_tr:hover]:bg-ck-surface">
           <TableRow className="h-11 border-b border-ck-line hover:bg-ck-hover">
@@ -462,7 +433,7 @@ function ReservationTable({
             <SortableHead label="Créée le" active={sortBy === "recent" || sortBy === "oldest"} direction={sortBy === "oldest" ? "asc" : "desc"} onClick={() => requestSort("createdAt")} />
             <SortableHead label="Montant" active={sortBy === "amount_desc" || sortBy === "amount_asc"} direction={sortBy === "amount_asc" ? "asc" : "desc"} onClick={() => requestSort("amount")} className="text-end" />
             <SortableHead label="Statut" active={sortBy === "status_asc" || sortBy === "status_desc"} direction={sortBy === "status_desc" ? "desc" : "asc"} onClick={() => requestSort("status")} />
-            <TableHead className="border-s border-ck-line text-end">Actions</TableHead>
+            <TableHead className="text-end">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -481,7 +452,7 @@ function ReservationTable({
                     onOpen(r);
                   }
                 }}
-                className={cn("h-19 cursor-pointer border-b border-ck-line bg-ck-surface transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:bg-ck-hover active:bg-ck-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ck-focus", pending && "border-s-4 border-s-ck-warning bg-ck-warning-soft hover:bg-ck-warning-soft/70")}
+                className="cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ck-focus"
               >
                 <TableCell>
                   <div className="flex items-center gap-3">
@@ -489,21 +460,18 @@ function ReservationTable({
                       <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" />
                     </div>
                     <div className="min-w-0">
-                      <p className="max-w-40 truncate text-ck-sm font-semibold text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p>
+                      <p className="text-ck-sm font-semibold text-ck-ink [overflow-wrap:anywhere]">{r.vehicle.brand} {r.vehicle.model}</p>
                       <PlateBadge plate={r.vehicle.plate} compact className="mt-1" />
                     </div>
                   </div>
                 </TableCell>
                 <TableCell>
-                  <div className="flex max-w-44 items-center gap-2 text-ck-sm font-medium text-ck-ink">
-                    <TypeIcon type="client" />
-                    <span className="truncate">{client}</span>
-                  </div>
+                  <p className="text-ck-sm font-medium text-ck-ink [overflow-wrap:anywhere]">{client}</p>
                 </TableCell>
-                <TableCell><span className="font-mono text-ck-micro font-semibold tracking-wide text-ck-subtle">{r.reference}</span></TableCell>
+                <TableCell><span className="font-mono text-ck-micro font-semibold tracking-wide text-ck-subtle [overflow-wrap:anywhere]">{r.reference}</span></TableCell>
                 <TableCell>
                   <p className="text-xs font-medium text-ck-ink">{formatDate(r.startDate)} <span className="inline-block text-ck-muted rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</p>
-                  <PeriodTimeline status={r.status} days={reservationDays(r)} />
+                  <p className="mt-1 text-ck-meta text-ck-muted">{reservationDays(r)} j</p>
                 </TableCell>
                 <TableCell>
                   <p className="whitespace-nowrap text-xs font-medium text-ck-subtle">{formatDate(r.createdAt)}</p>
@@ -518,13 +486,13 @@ function ReservationTable({
                   )}
                 </TableCell>
                 <TableCell><StatusPill status={r.status} /></TableCell>
-                <TableCell className="border-s border-ck-line">
-                  <div className="flex items-center justify-end gap-0.5" onClick={(event) => event.stopPropagation()}>
+                <TableCell>
+                  <div className="flex items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
                     <ActionIconButton title="Voir le détail" onClick={() => onOpen(r)}><Eye className="size-4" /></ActionIconButton>
                     {pending && <ActionIconButton title="Confirmer" onClick={() => onStatusChange(r, "confirmed")} className="text-success hover:bg-success-soft"><Check className="size-4" /></ActionIconButton>}
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button type="button" variant="ghost" size="icon" aria-label={`Plus d’actions pour ${r.reference}`}>
+                        <Button type="button" variant="ghost" size="table-icon" aria-label={`Plus d’actions pour ${r.reference}`}>
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
@@ -545,8 +513,7 @@ function ReservationTable({
           })}
         </TableBody>
       </Table>
-      <div className="flex items-center justify-between border-t border-ck-line px-4 py-3 text-xs text-ck-muted">
-        <span>{reservations.length} réservation{reservations.length > 1 ? "s" : ""}</span>
+      <div className="border-t border-ck-line px-4 py-3 text-end text-xs text-ck-muted">
         <span>Montants exprimés en MAD · TTC</span>
       </div>
     </Card>
@@ -584,7 +551,7 @@ function MobileReservationCard({
   return (
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }} className="relative overflow-hidden rounded-xl">
       {pending && (
-        <div className="absolute inset-y-0 end-0 z-0 flex w-28 items-stretch gap-1 p-1">
+        <div inert={!swipeOpen} className="absolute inset-y-0 end-0 z-0 flex w-28 items-stretch gap-1 p-1">
           <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger-solid text-ck-meta font-semibold text-on-danger transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><X className="size-4" />Refuser</button>
           <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-ck-success-solid text-ck-meta font-semibold text-ck-on-success transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><Check className="size-4" />OK</button>
         </div>
@@ -671,8 +638,8 @@ function MobileReservationCard({
           </div>
           {pending && (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-ck-warning-line pt-3">
-              <Button type="button" variant="destructive-outline" className="h-11 gap-1.5 rounded-lg" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
-              <Button type="button" className="h-11 gap-1.5 rounded-lg bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
+              <Button type="button" variant="destructive-outline" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
+              <Button type="button" variant="brand" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
             </div>
           )}
         </CardContent>
@@ -1065,153 +1032,132 @@ export function ReservationsView({
   };
 
   const hasFilters = statusFilter !== "all" || search.trim().length > 0;
-  const headerSubtitle = `${allReservations.length} réservation${allReservations.length === 1 ? "" : "s"} · ${newCount} nouvelle${newCount === 1 ? "" : "s"} (48h)`;
-  const headerActions = <Button onClick={() => openForm()} className="hidden h-11 gap-2 rounded-xl px-5 font-semibold lg:inline-flex" variant="brand">
-    <Plus className="size-4" /> Nouvelle réservation
+  const showTotals = (!loading && !loadError) || allReservations.length > 0;
+  const filteredStatusLabel = statusFilter === "all" ? "" : RESERVATION_STATUS[statusFilter as keyof typeof RESERVATION_STATUS]?.label;
+  const headerActions = <Button type="button" variant="brand" onClick={() => openForm()}>
+    <Plus /> Nouvelle réservation
   </Button>;
 
   return (
     <PageShell
       className="min-h-full pb-8 text-ck-ink lg:pb-3"
-      header={<>
-        <div className="contents lg:hidden">
-          <AppHeader
-            variant="page"
-            title="Réservations"
-            typeIcon="date"
-            subtitle={headerSubtitle}
-            mobileActions={<Button type="button" variant="brand" onClick={() => openForm()}><Plus className="size-4" /> Nouvelle réservation</Button>}
-            // Compense uniquement le gap-3 de PageShell (AppHeader attend gap-4).
-            className="max-lg:mt-1"
-          />
-        </div>
-        <div className="hidden lg:contents">
-          <PageHeaderBanner title="Réservations" subtitle={headerSubtitle} actions={headerActions} />
-        </div>
-      </>}
+      title="Réservations"
+      typeIcon="date"
+      description="Suivez les demandes, les locations en cours et les prochains départs."
+      actions={headerActions}
     >
-
-      <div className="dispatch-reservation-register flex flex-wrap items-center justify-between gap-2">
-        <div className="dispatch-status-strip flex min-w-0 flex-wrap gap-1.5" role="group" aria-label="Filtrer les réservations">
-          {SEGMENTS.map(({ key, label }) => (
-            <button key={key} type="button" aria-pressed={statusFilter === key}
-              onClick={() => setStatusFilter(key)} className="dispatch-status-choice">
-              {label}<span>{key === "all" ? allReservations.length : statusCounts[key]}</span>
-            </button>
-          ))}
-        </div>
-        <div className="ms-auto hidden shrink-0 items-center gap-3 rounded-lg bg-ck-surface px-3 py-2 lg:flex">
-          <span className="flex size-9 items-center justify-center rounded-lg bg-success-soft text-success"><Wallet className="size-4.5" /></span>
-          <div><p className="text-ck-micro font-bold text-ck-muted">Total CA</p><p className="text-sm font-extrabold tabular-nums text-ck-ink">{formatMAD(totalRevenue)}</p></div>
-        </div>
-      </div>
-
-      {/* Outils de recherche / affichage. */}
-      <div className="dispatch-reservation-tools">
-        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
-          <TabsList aria-label="Affichage des réservations" className="h-auto min-h-10 rounded-lg bg-ck-hover p-1 [@media(max-width:1023px)]:[&>button]:min-h-10">
-            <TabsTrigger value="list" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><List className="size-3.5" />Liste</TabsTrigger>
-            <TabsTrigger value="calendar" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
-            <TabsTrigger value="planning" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <div className="dispatch-reservation-search relative min-w-0 flex-1">
-          <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-          <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation"
-            placeholder="Client, véhicule, référence…" className="h-11 bg-ck-sunken ps-9 shadow-none" />
-        </div>
-        <Button type="button" variant="outline" aria-label="Ouvrir les filtres" aria-haspopup="dialog"
-          onClick={() => setFiltersOpen(true)} className="h-11 shrink-0 gap-2 lg:hidden">
-          <SlidersHorizontal className="size-4" /> Filtres
-        </Button>
-        <div className="hidden items-center gap-2 lg:flex">
-        <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger aria-label="Filtrer par statut" className="h-10 w-40 shrink-0 border-ck-line/60 bg-ck-surface text-xs xl:w-44"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Tous les statuts</SelectItem>
-            {Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}
-          </SelectContent>
-        </Select>
-        <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-          <SelectTrigger aria-label="Trier par" className="h-10 w-48 shrink-0 border-ck-line/60 bg-ck-surface text-xs lg:ms-auto xl:ms-0 xl:w-52"><ArrowDownUp className="me-1 size-3.5 text-ck-muted" /><span className="text-ck-muted">Trier :</span><SelectValue /></SelectTrigger>
-          <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
-        </Select>
-        </div>
-      </div>
-
-      <div className="dispatch-results-summary">
-        <p role="status">{loading ? "Chargement des réservations…" : loadError ? (allReservations.length ? "Dernier résultat disponible" : "Réservations indisponibles") :
-          `${reservations.length} réservation${reservations.length !== 1 ? "s" : ""}${hasFilters ? ` sur ${allReservations.length}` : ""}`}</p>
-        {(hasFilters || sortBy !== "recent") &&
-          <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>Réinitialiser les filtres</Button>}
-      </div>
-
-      {loadError && allReservations.length > 0 && (
-        <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-ck-line bg-ck-surface px-4 py-3 text-ck-ink">
-          <TypeIcon type="alert" />
-          <span className="min-w-0 flex-1 text-sm">Impossible de charger les réservations. Vérifie ta connexion puis réessaie.</span>
-          <Button type="button" variant="outline" className="h-11" onClick={() => void loadData()}>Réessayer</Button>
-        </div>
-      )}
-
-      {loading && allReservations.length === 0 ? (
-        <>
-          {viewMode === "list" ? (
-            <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
-          ) : (
-            <Skeleton className="hidden h-96 rounded-xl lg:block" />
-          )}
-          <div className="space-y-3 lg:hidden">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-75 rounded-xl" />)}</div>
-        </>
-      ) : loadError && allReservations.length === 0 ? (
-        <div role="alert">
-          <EmptyState
-            icon="alert"
-            title="Impossible de charger les réservations"
-            description="Vérifie ta connexion puis réessaie."
-            action={<Button type="button" className="h-11" onClick={() => void loadData()}>Réessayer</Button>}
-          />
-        </div>
-      ) : reservations.length === 0 ? (
-        <ReservationEmptyState onReset={clearFilters} hasFilters={hasFilters} />
-      ) : (
-        <>
-          {viewMode === "list" && (
-            <>
-              <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
-              <div className="space-y-3 lg:hidden">
-                {[
-                  { key: "pending", label: "En attente", rows: reservations.filter((r) => r.status === "pending") },
-                  { key: "active", label: "En cours aujourd'hui", rows: reservations.filter((r) => r.status === "active") },
-                  { key: "confirmed", label: "À venir", rows: reservations.filter((r) => r.status === "confirmed") },
-                  { key: "history", label: "Historique", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
-                ].filter((group) => group.rows.length > 0).map((group) => {
-                  const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
-                  return (
-                    <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
-                      <div className="mb-2 flex items-center justify-between px-0.5">
-                        <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-micro font-extrabold", groupVisual.groupText)}>
-                          <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
-                          {group.label}
-                        </h2>
-                        <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
-                      </div>
-                      <div className="space-y-3">
-                        {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
-                      </div>
-                    </section>
-                  );
-                })}
-              </div>
-            </>
-          )}
-          {viewMode === "calendar" && <CalendarMonthView reservations={reservations} month={calendarMonth} onMonthChange={setCalendarMonth} onOpen={setSelected} />}
-          {viewMode === "planning" && <PlanningWeekView reservations={reservations} weekDate={planningWeek} onWeekChange={setPlanningWeek} onOpen={setSelected} />}
-        </>
-      )}
+      <dl className="reservation-summary" aria-label="Indicateurs des réservations" aria-busy={loading}>
+        <div><dt>Réservations</dt><dd>{showTotals ? formatNumber(allReservations.length) : "—"}</dd>
+          <small>{showTotals ? `${newCount} nouvelle${newCount === 1 ? "" : "s"} en 48 h` : "Toutes périodes"}</small></div>
+        <div><dt>Demandes à traiter</dt><dd data-attention={showTotals && statusCounts.pending > 0}>{showTotals ? formatNumber(statusCounts.pending) : "—"}</dd>
+          <small>En attente de confirmation</small></div>
+        <div><dt>Montant des réservations</dt><dd>{showTotals ? formatMAD(totalRevenue) : "—"}</dd>
+          <small>TTC · Hors annulations</small></div>
+      </dl>
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <SheetContent side="bottom" className="max-h-[88vh] rounded-t-2xl border-t border-ck-line/60 bg-ck-surface p-0">
+        <section className="reservation-toolbar" aria-label="Commandes du registre">
+          <div className="reservation-statuses" role="group" aria-label="Filtrer les réservations">
+            {SEGMENTS.map(({ key, label }) => (
+              <button key={key} type="button" aria-pressed={statusFilter === key}
+                onClick={() => setStatusFilter(key)} className="dispatch-status-choice">
+                {label}<span>{showTotals ? (key === "all" ? allReservations.length : statusCounts[key]) : "—"}</span>
+              </button>
+            ))}
+          </div>
+          <div className="reservation-controls">
+            <div className="dispatch-reservation-search relative min-w-0">
+              <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
+              <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation"
+                placeholder="Client, véhicule, réf.…" className="h-11 ps-9 shadow-none" />
+            </div>
+            <SheetTrigger asChild>
+              <Button type="button" variant="outline" className="reservation-filter" aria-label="Ouvrir les filtres">
+                <SlidersHorizontal /> Filtres
+                {(statusFilter !== "all" || sortBy !== "recent") && <span className="reservation-filter-dot" aria-hidden="true" />}
+              </Button>
+            </SheetTrigger>
+            <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
+              <TabsList aria-label="Affichage des réservations" className="h-auto min-h-10 rounded-lg bg-ck-hover p-1 [@media(max-width:1023px)]:[&>button]:min-h-10">
+                <TabsTrigger value="list" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><List className="size-3.5" />Liste</TabsTrigger>
+                <TabsTrigger value="calendar" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
+                <TabsTrigger value="planning" className="h-8 gap-1.5 rounded-md px-3 text-xs data-[state=active]:bg-ck-surface data-[state=active]:shadow-ck-1 dark:data-[state=active]:shadow-none"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
+              </TabsList>
+            </Tabs>
+          </div>
+          <div className="dispatch-results-summary reservation-results">
+            <p role="status">{loading ? "Chargement des réservations…" : loadError ? (allReservations.length ? "Dernier résultat disponible" : "Réservations indisponibles") :
+              `${reservations.length} réservation${reservations.length !== 1 ? "s" : ""}${hasFilters ? ` sur ${allReservations.length}` : ""}${filteredStatusLabel ? ` · ${filteredStatusLabel}` : ""}`}</p>
+            {(hasFilters || sortBy !== "recent") &&
+              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>Réinitialiser</Button>}
+          </div>
+        </section>
+
+        {loadError && allReservations.length > 0 && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-ck-line bg-ck-surface px-4 py-3 text-ck-ink">
+            <TypeIcon type="alert" />
+            <span className="min-w-0 flex-1 text-sm">Impossible de charger les réservations. Vérifie ta connexion puis réessaie.</span>
+            <Button type="button" variant="outline" className="h-11" onClick={() => void loadData()}>Réessayer</Button>
+          </div>
+        )}
+
+        {loading && allReservations.length === 0 ? (
+          <>
+            {viewMode === "list" ? (
+              <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+            ) : (
+              <Skeleton className="hidden h-96 rounded-xl xl:block" />
+            )}
+            <div className="space-y-5 xl:hidden">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-75 rounded-xl" />)}</div>
+          </>
+        ) : loadError && allReservations.length === 0 ? (
+          <div role="alert">
+            <EmptyState
+              icon="alert"
+              title="Impossible de charger les réservations"
+              description="Vérifie ta connexion puis réessaie."
+              action={<Button type="button" className="h-11" onClick={() => void loadData()}>Réessayer</Button>}
+            />
+          </div>
+        ) : reservations.length === 0 ? (
+          <ReservationEmptyState onReset={clearFilters} hasFilters={hasFilters} />
+        ) : (
+          <>
+            {viewMode === "list" && (
+              <>
+                <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+                <div className="space-y-5 xl:hidden">
+                  {[
+                    { key: "pending", label: "En attente", rows: reservations.filter((r) => r.status === "pending") },
+                    { key: "active", label: "En cours aujourd'hui", rows: reservations.filter((r) => r.status === "active") },
+                    { key: "confirmed", label: "À venir", rows: reservations.filter((r) => r.status === "confirmed") },
+                    { key: "history", label: "Historique", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
+                  ].filter((group) => group.rows.length > 0).map((group) => {
+                    const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
+                    return (
+                      <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
+                        <div className="mb-3 flex items-center justify-between px-0.5">
+                          <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-micro font-extrabold", groupVisual.groupText)}>
+                            <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
+                            {group.label}
+                          </h2>
+                          <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
+                        </div>
+                        <div className="grid gap-3 lg:grid-cols-2">
+                          {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
+                        </div>
+                      </section>
+                    );
+                  })}
+                </div>
+              </>
+            )}
+            {viewMode === "calendar" && <CalendarMonthView reservations={reservations} month={calendarMonth} onMonthChange={setCalendarMonth} onOpen={setSelected} />}
+            {viewMode === "planning" && <PlanningWeekView reservations={reservations} weekDate={planningWeek} onWeekChange={setPlanningWeek} onOpen={setSelected} />}
+          </>
+        )}
+
+        <SheetContent side="bottom" className="reservation-filter-sheet max-h-[88dvh] rounded-t-2xl border-t border-ck-line/60 bg-ck-surface p-0">
           <SheetHeader className="border-b border-ck-line px-5 py-4 text-start">
             <SheetTitle className="text-sm font-bold text-ck-ink">Filtres des réservations</SheetTitle>
             <SheetDescription className="text-xs text-ck-muted">Affinez la liste par statut et par ordre d'affichage.</SheetDescription>
@@ -2010,7 +1956,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="vehicleId">Véhicule *</Label>
               <Select name="vehicleId" value={vehicleId} onValueChange={setVehicleId}>
-                <SelectTrigger id="vehicleId"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="vehicleId" className="w-full"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
                 <SelectContent>
                   {vehicles.map((v) => (
                     <SelectItem key={v.id} value={v.id}>
@@ -2023,7 +1969,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="clientId">Client *</Label>
               <Select name="clientId" defaultValue={reservation?.clientId || ""}>
-                <SelectTrigger id="clientId"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="clientId" className="w-full"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
                 <SelectContent>
                   {clients.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
@@ -2086,7 +2032,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="status">Statut</Label>
               <Select name="status" defaultValue={reservation?.status || "confirmed"}>
-                <SelectTrigger id="status"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="status" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(RESERVATION_STATUS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v.label}</SelectItem>
@@ -2097,7 +2043,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="paymentStatus">Paiement</Label>
               <Select name="paymentStatus" defaultValue={reservation?.paymentStatus || "unpaid"}>
-                <SelectTrigger id="paymentStatus"><SelectValue /></SelectTrigger>
+                <SelectTrigger id="paymentStatus" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(PAYMENT_STATUS).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v.label}</SelectItem>
@@ -2108,7 +2054,7 @@ function ReservationFormDialog({
             <div className="space-y-1.5">
               <Label htmlFor="paymentMethod">Méthode</Label>
               <Select name="paymentMethod" defaultValue={reservation?.paymentMethod || ""}>
-                <SelectTrigger id="paymentMethod"><SelectValue placeholder="—" /></SelectTrigger>
+                <SelectTrigger id="paymentMethod" className="w-full"><SelectValue placeholder="—" /></SelectTrigger>
                 <SelectContent>
                   {Object.entries(PAYMENT_METHOD).map(([k, v]) => (
                     <SelectItem key={k} value={k}>{v}</SelectItem>
@@ -2157,7 +2103,7 @@ function ReservationFormDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
-            <Button type="submit" disabled={saving}>
+            <Button type="submit" disabled={saving} aria-busy={saving}>
               {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Créer la réservation"}
             </Button>
           </DialogFooter>

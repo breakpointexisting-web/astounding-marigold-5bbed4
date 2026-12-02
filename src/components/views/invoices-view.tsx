@@ -75,7 +75,7 @@ const DEPOSIT_STATUS = {
 } as const;
 
 export function InvoicesView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
+  const [records, setRecords] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   useNavigationReady(!loading);
@@ -87,6 +87,10 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
   const [showForm, setShowForm] = useState(false);
   const hasFilters = Boolean(search) || statusFilter !== "all" || paymentFilter !== "all";
   const clearFilters = () => { setSearch(""); setStatusFilter("all"); setPaymentFilter("all"); };
+
+  const query = search.trim().toLocaleLowerCase();
+  const invoices = records.filter(i => !query || [i.number, i.clientName, i.clientCompany, i.clientCin, i.vehicleLabel]
+    .some(value => value?.toLocaleLowerCase().includes(query)));
 
   const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
@@ -101,25 +105,15 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
       const res = await fetch(`/api/invoices?${params.toString()}`);
       if (!res.ok) throw new Error("Chargement indisponible");
       if (res.ok) {
-        let data: Invoice[] = await res.json();
-        if (search) {
-          const s = search.toLowerCase();
-          data = data.filter(i =>
-            i.number.toLowerCase().includes(s) ||
-            i.clientName.toLowerCase().includes(s) ||
-            i.clientCompany?.toLowerCase().includes(s) ||
-            i.clientCin?.toLowerCase().includes(s) ||
-            i.vehicleLabel?.toLowerCase().includes(s)
-          );
-        }
-        if (request === latestRequest.current) setInvoices(data);
+        const data: Invoice[] = await res.json();
+        if (request === latestRequest.current) setRecords(data);
       }
     } catch {
       if (request !== latestRequest.current) return;
       setLoadError(true); } finally {
       if (request === latestRequest.current) setLoading(false);
     }
-  }, [search, statusFilter, paymentFilter]);
+  }, [statusFilter, paymentFilter]);
 
   useEffect(() => {
     const t = setTimeout(loadData, 200);

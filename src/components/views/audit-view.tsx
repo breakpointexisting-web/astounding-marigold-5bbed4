@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { formatDateTime } from "@/lib/format";
+import { formatDate, formatDateTime } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
 
 import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
@@ -227,7 +227,7 @@ export function AuditView() {
         <EmptyState icon="history" title={search || actionFilter !== "all" || entityFilter !== "all" ? "Aucune entrée ne correspond" : "Aucune entrée dans le journal"} />
       ) : (
         <div className="space-y-2">
-          {logs.map((log) => {
+          {logs.map((log, index) => {
             const actionIcon = ACTION_ICONS[log.action] ?? "history";
             const actionTone = ACTION_TONES[log.action] ?? "neutral";
             const entityIcon = ENTITY_ICONS[log.entity] ?? "document";
@@ -242,6 +242,7 @@ export function AuditView() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
               >
+                {(!index || formatDate(log.createdAt) !== formatDate(logs[index - 1].createdAt)) && <h2 className="studio-day-heading">{formatDate(log.createdAt)}</h2>}
                 <Card className="transition-colors hover:bg-surface-hover dark:hover:bg-surface-card">
                   <CardContent className="dispatch-audit-record flex items-center gap-3 p-3">
                     <time className="dispatch-audit-date" dateTime={log.createdAt}>{formatDateTime(log.createdAt)}</time>
@@ -273,7 +274,7 @@ export function AuditView() {
                         {log.details && (
                           <>
                             <span className="text-text-faint">·</span>
-                            <span className="truncate italic">{log.details}</span>
+                            <details className="studio-audit-detail"><summary>Détail de l’événement</summary><p>{log.details}</p></details>
                           </>
                         )}
                       </div>

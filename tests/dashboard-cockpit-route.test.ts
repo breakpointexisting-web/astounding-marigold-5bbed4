@@ -89,6 +89,17 @@ describe("Snapshot live du cockpit", () => {
     expect(data.kpis.find(k => k.id === "revenue")).not.toHaveProperty("delta");
   });
 
+  it("borne la série au mois complet et distingue une lecture indisponible de zéro", async () => {
+    const previous = await body("?period=previous");
+    expect(previous.kpis.find(k => k.id === "revenue")?.spark).toHaveLength(31); // octobre
+    db.reservation.findMany.mockImplementation(async q => {
+      if (q.select?.startDate && q.select?.totalTTC && !q.select?.id) throw secret;
+      return [];
+    });
+    const unavailable = await body();
+    expect(unavailable.kpis.find(k => k.id === "revenue")).toMatchObject({ value: 0, spark: null });
+  });
+
   it("interroge les bonnes fenêtres TTC pour chaque période, sans déplacer le jour opérationnel", async () => {
     const starts = { month: "2025-10-31T23:00:00Z", previous: "2025-09-30T23:00:00Z", week: "2025-11-16T23:30:00Z" };
     const refs = { month: ["2025-09-30T23:00:00Z", "2025-10-23T23:30:00Z"], previous: ["2025-08-31T23:00:00Z", starts.previous], week: ["2025-11-09T23:30:00Z", starts.week] };
