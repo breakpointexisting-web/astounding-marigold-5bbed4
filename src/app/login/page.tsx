@@ -14,7 +14,7 @@ const loginCopy = {
     preferencesLabel: "Préférences d’affichage",
     secureAccess: "Accès sécurisé",
     identification: "Identification",
-    title: "Connexion interne",
+    title: "Bienvenue à bord",
     help: "Connectez-vous pour gérer les réservations, les véhicules et les opérations de l'agence.",
     email: "Adresse email professionnelle",
     emailPlaceholder: "prenom@ahmed-red-cars.ma",
@@ -26,10 +26,10 @@ const loginCopy = {
     loading: "Connexion…",
     restricted: "Accès strictement réservé au personnel autorisé.",
     accountHelp: "Contactez votre administrateur pour obtenir un compte.",
-    slogan: "Agence automobile premium",
+    slogan: "L’espace de pilotage.",
     heroEyebrow: "Espace professionnel",
     heroText: "L’exigence automobile, pilotée avec précision.",
-    vehicleAlt: "Voiture sportive noire dans un décor premium aux lumières rouges",
+    vehicleAlt: "Hyundai Tucson en studio",
     signaturePrefix: "Powered by",
     serverError: "Service de connexion temporairement indisponible. Réessayez dans quelques instants.",
     invalidCredentials: "Identifiants invalides",
@@ -55,7 +55,7 @@ const loginCopy = {
     slogan: "وكالة سيارات فاخرة",
     heroEyebrow: "فضاء مهني",
     heroText: "التميّز في عالم السيارات، بإدارة دقيقة.",
-    vehicleAlt: "سيارة رياضية سوداء في أجواء فاخرة بإضاءة حمراء",
+    vehicleAlt: "هيونداي توسان",
     signaturePrefix: "Powered by",
     serverError: "خدمة تسجيل الدخول غير متاحة مؤقتاً. يرجى المحاولة بعد قليل.",
     invalidCredentials: "بيانات الدخول غير صحيحة",
@@ -178,7 +178,7 @@ export default function LoginPage() {
       <main className="login-layout">
         <aside className="login-brand-panel" aria-label="Ahmed Red Cars">
           <Image
-            src="/login-bg.jpg"
+            src="/studio/tucson.webp"
             alt={copy.vehicleAlt}
             fill
             priority

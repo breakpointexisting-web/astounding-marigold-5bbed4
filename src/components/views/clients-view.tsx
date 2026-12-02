@@ -223,23 +223,18 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
     </Button>
   );
 
-  const kycOverview = [
-    {
-      label: "KYC en attente",
-      count: clients.filter((client) => client.kycStatus === "pending").length,
-      dotClass: "bg-warning-solid",
-    },
-    {
-      label: "KYC vérifié",
-      count: clients.filter((client) => client.kycStatus === "verified").length,
-      dotClass: "bg-success-solid",
-    },
-    {
-      label: "Blacklistés",
-      count: clients.filter((client) => client.blacklisted).length,
-      dotClass: "bg-danger-solid",
-    },
+  const [selection, setSelection] = useState({ key: "all", nonce: initialSearch?.nonce });
+  // A new command-palette result must be visible even after filtering the directory.
+  const segment = selection.nonce === initialSearch?.nonce ? selection.key : "all";
+  const setSegment = (key: string) => setSelection({key, nonce: initialSearch?.nonce});
+  const segments = [
+    { key: "all", label: "Tous les clients", matches: (_client: Client) => true },
+    ...Object.entries(CLIENT_KYC_STATUS).map(([key, status]) => ({
+      key, label: "KYC " + status.label, matches: (client: Client) => client.kycStatus === key,
+    })),
+    { key: "blacklisted", label: "Blacklistés", matches: (client: Client) => client.blacklisted },
   ];
+  const displayed = clients.filter(segments.find(item => item.key === segment)!.matches);
 
   return (
     <PageShell
@@ -254,42 +249,10 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       </>}
     >
 
-      {/* Résumé KYC mobile : les pastilles restent informatives, comme avant. */}
-      {!loading && clients.length > 0 && (
-        <>
-          <div className="-mx-3 flex gap-2 overflow-x-auto px-4 scrollbar-hide lg:hidden" aria-label="Résumé KYC">
-            {kycOverview.map((item) => (
-              <span
-                key={item.label}
-                className="inline-flex h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full border border-line bg-surface-card px-3 text-sm text-ck-muted"
-              >
-                <span className={cn("size-1.5 rounded-full", item.dotClass)} aria-hidden="true" />
-                <span>{item.label}</span>
-                <span className="font-semibold tabular-nums text-ink">{item.count}</span>
-              </span>
-            ))}
-          </div>
-          {/* Présentation historique conservée à l'identique sur desktop. */}
-          <div className="hidden flex-wrap gap-2 lg:flex">
-            {Object.entries(CLIENT_KYC_STATUS).map(([k, v]) => {
-              const count = clients.filter((c) => c.kycStatus === k).length;
-              if (count === 0) return null;
-              return (
-                <StatusBadge key={k} tone={v.color.replace("tone-", "") as StatusTone} className="gap-2 px-3 py-1.5">
-                  KYC {v.label}
-                  <span className="font-semibold tabular-nums">{count}</span>
-                </StatusBadge>
-              );
-            })}
-            {clients.some((c) => c.blacklisted) && (
-              <StatusBadge tone="danger" icon="blacklist" className="gap-2 px-3 py-1.5">
-                Blacklistés
-                <span className="font-semibold tabular-nums">{clients.filter((c) => c.blacklisted).length}</span>
-              </StatusBadge>
-            )}
-          </div>
-        </>
-      )}
+      <div className="studio-segments" role="group" aria-label="Dossiers clients">
+        {segments.map(item => <button key={item.key} type="button" aria-pressed={item.key === segment}
+          onClick={() => setSegment(item.key)}>{item.label}<b>{loading || loadError ? "—" : clients.filter(item.matches).length}</b></button>)}
+      </div>
 
       <FilterBar contentClassName="block">
         <div className="relative">
@@ -304,8 +267,8 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         </div>
       </FilterBar>
 
-      {!loading && !loadError && <SectionResults label={`${clients.length} client${clients.length === 1 ? "" : "s"} affiché${clients.length === 1 ? "" : "s"}`}
-        onReset={search ? () => setSearch("") : undefined} resetLabel="Effacer la recherche" />}
+      {!loading && !loadError && <SectionResults label={`${displayed.length} client${displayed.length === 1 ? "" : "s"} affiché${displayed.length === 1 ? "" : "s"}`}
+        onReset={search || segment !== "all" ? () => { setSearch(""); setSegment("all"); } : undefined} />}
 
       {/* Liste : lignes compactes dans une seule surface sur mobile. */}
       {loading ? (
@@ -332,21 +295,21 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         </>
       ) : loadError ? (
         <SectionLoadError title="Répertoire client indisponible" onRetry={loadData} />
-      ) : clients.length === 0 ? (
-        <EmptyState icon="clients" title={search ? "Aucun client ne correspond" : "Aucun client enregistré"} description={search ? "Essayez un autre nom ou identifiant." : "Ajoutez un client pour démarrer le répertoire."} />
+      ) : displayed.length === 0 ? (
+        <EmptyState icon="clients" title={search || segment !== "all" ? "Aucun client ne correspond" : "Aucun client enregistré"} description={search || segment !== "all" ? "Modifiez la recherche ou les filtres du répertoire." : "Ajoutez un client pour démarrer le répertoire."} />
       ) : (
         <>
           <div className="mx-1 lg:hidden">
             <div className="overflow-hidden rounded-card border border-line bg-surface-card">
               <div className="divide-y divide-line">
-                {clients.map((client) => (
+                {displayed.map((client) => (
                   <MobileClientRow key={client.id} client={client} onClick={() => handleView(client)} />
                 ))}
               </div>
             </div>
           </div>
           <div className="dispatch-people-grid hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
-            {clients.map((c) => (
+            {displayed.map((c) => (
               <ClientCard key={c.id} client={c} onClick={() => handleView(c)} />
             ))}
           </div>

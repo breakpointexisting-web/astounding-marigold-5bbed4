@@ -49,7 +49,8 @@ describe("cockpit v2 — tokens et garde-fous Design System", () => {
   it("synchronise la coque cockpit sur useTheme / useI18n sans transition-all ni outline-none nu", () => {
     const app = read("src/components/cockpit/cockpit-app.tsx");
     const shell = read("src/components/cockpit/ck-shell.tsx");
-    expect(app).toContain("useTheme");
+    expect(app).toContain("<ThemeToggle");
+    expect(read("src/components/shared/theme-toggle.tsx")).toContain("useTheme()");
     expect(app).toContain("useI18n");
     expect(app).toContain("ck-sidebar-collapsed");
     expect(shell).toContain("width={32}");

@@ -208,6 +208,19 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
         <StatCard label="Impayées" value={String(stats.unpaid)} icon="clock" tone="danger" />
       </div>
 
+      {!loading && !loadError && stats.total > 0 && <section className="studio-ledger">
+        <h2>Répartition des paiements</h2>
+        <p>Sur les {stats.total} factures affichées</p>
+        <div className="studio-ledger-bar" aria-hidden="true">
+          {Object.keys(PAYMENT_STATUS).map(key => <i key={key} data-payment={key}
+            style={{ flexGrow: invoices.filter(invoice => invoice.paymentStatus === key).length }} />)}
+        </div>
+        <div className="studio-ledger-legend">{Object.entries(PAYMENT_STATUS).map(([key, info]) =>
+          <button key={key} type="button" aria-pressed={paymentFilter === key}
+            onClick={() => setPaymentFilter(paymentFilter === key ? "all" : key)}>
+            <i data-payment={key} />{info.label} <b>{invoices.filter(invoice => invoice.paymentStatus === key).length}</b>
+          </button>)}</div>
+      </section>}
       {/* Filtres */}
       <FilterBar>
           <div className="relative flex-1">

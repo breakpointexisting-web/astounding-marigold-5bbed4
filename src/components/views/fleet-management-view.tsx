@@ -787,6 +787,7 @@ function DesktopFleetKpis({
             <div className="min-w-0">
               <p className="truncate text-ck-meta font-normal text-ck-muted">{stat.label}</p>
               <p className="mt-1 ck-kpi">{stat.count}</p>
+              <span aria-hidden="true" className="studio-fleet-meter"><i style={{ width: `${total ? stat.count * 100 / total : 0}%` }} /></span>
             </div>
             <span className={cn("ms-2 flex size-9 shrink-0 items-center justify-center rounded-xl", iconColor)}><Icon className="size-4" /></span>
           </button>

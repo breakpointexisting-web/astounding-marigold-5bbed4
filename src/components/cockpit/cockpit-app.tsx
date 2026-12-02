@@ -25,7 +25,7 @@
    ============================================================ */
 
 import * as React from "react";
-import { useTheme } from "next-themes";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { TopbarIconButton, type NavGroup } from "./ck-shell";
@@ -157,14 +157,7 @@ export function CockpitApp({
   footer?: React.ReactNode;
 }) {
   const { lang: contextLang, setLang: setContextLang } = useI18n();
-  const { resolvedTheme, setTheme: setNextTheme } = useTheme();
-  const mounted = React.useSyncExternalStore(
-    () => () => {},
-    () => true,
-    () => false,
-  );
   const lang: Locale = contextLang ?? initialLanguage;
-  const theme: "light" | "dark" = mounted && resolvedTheme === "dark" ? "dark" : "light";
   const collapsed = React.useSyncExternalStore(
     (onStoreChange) => {
       if (typeof window === "undefined") return () => {};
@@ -229,16 +222,6 @@ export function CockpitApp({
     document.documentElement.dir = dir;
   }, [lang, dir]);
 
-  /* Synchronise <meta name="theme-color"> avec le thème actif. */
-  React.useEffect(() => {
-    if (!mounted) return;
-    const color = theme === "dark" ? "#0C0E12" : "#FFFFFF";
-    document
-      .querySelectorAll('meta[name="theme-color"]')
-      .forEach((meta) => meta.setAttribute("content", color));
-  }, [mounted, theme]);
-
-  /* ⌘K / Ctrl K */
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -370,7 +353,7 @@ export function CockpitApp({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div dir={dir} className={cn("ck dispatch-shell", theme === "dark" && "dark")}>
+      <div dir={dir} className="ck dispatch-shell">
         <DispatchHeader
           {...navigate}
           className="pt-[env(safe-area-inset-top,0px)]"
@@ -389,11 +372,7 @@ export function CockpitApp({
                 ariaControls={notificationsOpen ? "ck-notifications-panel" : undefined}
                 onClick={() => setNotificationsOpen((open) => !open)}
               />
-              <TopbarIconButton
-                icon={theme === "dark" ? "theme-light" : "theme-dark"}
-                label={t({ fr: "Basculer le thème", ar: "تغيير المظهر" })}
-                onClick={() => setNextTheme(theme === "dark" ? "light" : "dark")}
-              />
+              <ThemeToggle />
               <button
                 type="button"
                 onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}

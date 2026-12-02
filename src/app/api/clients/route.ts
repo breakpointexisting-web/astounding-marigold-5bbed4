@@ -17,6 +17,17 @@ export async function GET(req: NextRequest) {
       { phone: { contains: search } },
       { email: { contains: search } },
     ];
+    // The command palette uses display names while Prisma stores two name fields.
+    // Keep the existing exact-phrase matches for company names and identifiers.
+    const words = search.trim().split(/\s+/);
+    if (words.length > 1 && words.length <= 12) {
+      where.OR.push({ AND: words.map(word => ({
+        OR: [
+          { firstName: { contains: word, mode: "insensitive" } },
+          { lastName: { contains: word, mode: "insensitive" } },
+        ],
+      })) });
+    }
   }
 
   const clients = await db.client.findMany({

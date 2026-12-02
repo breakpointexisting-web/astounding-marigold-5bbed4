@@ -115,7 +115,8 @@ export function CockpitDashboard({
     () => PERIOD_KEYS.map((key) => ({ key, label: dashboardPeriod(now, key).period.label[lang] })),
     [now, lang],
   );
-  const revenueCompare = snapshot.kpis.find((kpi) => kpi.id === "revenue")?.compareLabel;
+  const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue");
+  const revenueCompare = revenue?.compareLabel;
 
   const actions = React.useMemo(() => sortActions(snapshot.actions), [snapshot.actions]);
   const { returns, departures } = snapshot.movements;
@@ -405,6 +406,22 @@ export function CockpitDashboard({
           )}
         </section>
 
+        {canNavigate("vehicles") && (snapshot.fleet.length ? (
+          <FleetSplit slices={snapshot.fleet} total={totalVehicles} lang={lang}
+            blocked={snapshot.fleet.find(slice => slice.id === "maintenance")?.count ?? 0}
+            onOpen={() => onNavigate("vehicles")} onCategory={onFleetStatus} occupancy={occupancy} availableContext={available?.foot} />
+        ) : (
+          <section className="dispatch-panel dispatch-fleet" aria-labelledby="dispatch-fleet-title">
+            <div className="dispatch-fleet-heading">
+              <h2 id="dispatch-fleet-title" tabIndex={-1}>{lang === "fr" ? "État du parc" : "حالة الأسطول"}</h2>
+            </div>
+            <EmptyState icon="fleet" compact title={lang === "fr" ? "Données du parc indisponibles" : "بيانات الأسطول غير متاحة"} />
+          </section>
+        ))}
+
+      </div>
+      <div className="dispatch-band-label"><span>02</span>{lang === "fr" ? "Pilotage" : "المتابعة"}</div>
+      <div className="dispatch-command-insights">
         {canSeeMovements && <section aria-labelledby="ck-activity-title" className="dispatch-panel dispatch-movement-panel">
           <div className="dispatch-timeline-header">
             <h2 id="ck-activity-title" tabIndex={-1} className="dispatch-command-title">
@@ -449,21 +466,6 @@ export function CockpitDashboard({
             </>}
           </div>
         </section>}
-      </div>
-      <div className="dispatch-band-label"><span>02</span>{lang === "fr" ? "Pilotage" : "المتابعة"}</div>
-      <div className="dispatch-command-insights">
-        {canNavigate("vehicles") && (snapshot.fleet.length ? (
-          <FleetSplit slices={snapshot.fleet} total={totalVehicles} lang={lang}
-            blocked={snapshot.fleet.find(slice => slice.id === "maintenance")?.count ?? 0}
-            onOpen={() => onNavigate("vehicles")} onCategory={onFleetStatus} occupancy={occupancy} availableContext={available?.foot} />
-        ) : (
-          <section className="dispatch-panel dispatch-fleet" aria-labelledby="dispatch-fleet-title">
-            <div className="dispatch-fleet-heading">
-              <h2 id="dispatch-fleet-title" tabIndex={-1}>{lang === "fr" ? "État du parc" : "حالة الأسطول"}</h2>
-            </div>
-            <EmptyState icon="fleet" compact title={lang === "fr" ? "Données du parc indisponibles" : "بيانات الأسطول غير متاحة"} />
-          </section>
-        ))}
       {hasPerformance && <section className="dispatch-performance" aria-labelledby="ck-kpi-title">
         <div className="mb-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
           {/* Titre + période sur une seule ligne au bureau ; la période
@@ -539,6 +541,14 @@ export function CockpitDashboard({
         {/* Bande KPI unique : grille, filets, squelettes et filet de
             reprise silencieuse vivent dans `KpiBand` (PR #628
             préservée : `refreshing` + `aria-busy` sur la zone). */}
+        {revenue && revenue.prevTotal != null && <details className="studio-comparison">
+          <summary>{lang === "fr" ? "Comparer les montants TTC" : "مقارنة المبالغ شاملة الضريبة"}</summary>
+          {[
+            { label: tr(snapshot.period.label, lang), amount: revenue.value },
+            { label: revenueCompare ? tr(revenueCompare, lang) : (lang === "fr" ? "Période précédente" : "الفترة السابقة"), amount: revenue.prevTotal },
+          ].map((row, index) => <div key={index}><span>{row.label}</span><b dir="ltr">{formatMAD(row.amount)}</b>
+            <i aria-hidden="true"><em style={{width: `${100 * row.amount / Math.max(1, revenue.value, revenue.prevTotal!)}%`}} /></i></div>)}
+        </details>}
         <KpiBand kpis={snapshot.kpis.filter(kpi => kpi.id !== "available" && kpi.id !== "occupancy")} lang={lang} refreshing={refreshing} onNavigate={onNavigate} canNavigate={canNavigate} />
       </section>}
       </div>

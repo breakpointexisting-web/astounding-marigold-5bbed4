@@ -294,7 +294,7 @@ export default function DesignSystemPage() {
     setDir(next);
   };
 
-  const toggleTheme = () => setTheme(resolvedTheme === "dark" ? "light" : "dark");
+  const toggleTheme = () => setTheme(resolvedTheme === "vivid" ? "signature" : "vivid");
 
   return (
     /* Pas de classe `ck` sur ce conteneur : `tokens.css` déclare les
@@ -312,9 +312,9 @@ export default function DesignSystemPage() {
             <h1 className="ck-h2 truncate">Design system — composants fondation</h1>
           </div>
           <div className="flex items-center gap-2" role="group" aria-label="Bascules d'aperçu">
-            <Button variant="outline" size="sm" onClick={toggleTheme} aria-label="Basculer clair / sombre" disabled={!mounted}>
-              <AppIcon name={mounted && resolvedTheme === "dark" ? "theme-light" : "theme-dark"} size="sm" />
-              {mounted ? (resolvedTheme === "dark" ? "Sombre" : "Clair") : "Thème"}
+            <Button variant="outline" size="sm" onClick={toggleTheme} aria-label="Changer d’édition lumineuse" disabled={!mounted}>
+              <AppIcon name={mounted && resolvedTheme === "vivid" ? "theme-light" : "theme-dark"} size="sm" />
+              {mounted ? (resolvedTheme === "vivid" ? "Vivid Light" : "Signature Light") : "Thème"}
             </Button>
             <Button variant="outline" size="sm" onClick={toggleDir} aria-label="Basculer LTR / RTL" disabled={!mounted}>
               <AppIcon name="language" size="sm" />
@@ -349,7 +349,7 @@ export default function DesignSystemPage() {
             Cette page documente les composants fondation de la refonte premium. Elle ne lit aucune donnée
             réelle : tous les montants, plaques, noms et références affichés sont des exemples fictifs.
             Thème actuel : {mounted ? `${theme ?? "système"} (${resolvedTheme ?? "—"})` : "—"} · Direction : {mounted ? dir.toUpperCase() : "—"} ·
-            chaque section est lisible dans les 4 combinaisons clair/sombre × LTR/RTL.
+            chaque section est disponible en Signature Light et Vivid Light, en LTR et RTL.
           </AlertDescription>
         </Alert>
 
@@ -357,11 +357,11 @@ export default function DesignSystemPage() {
         <Section
           id="tokens"
           title="1 · Tokens"
-          intro="Rampes primitives, sémantique clair/sombre, échelle typographique, rayons, élévations et mouvement. Marque unique #8E1B2B ; neutres teintés, jamais gris pur."
+          intro="Couleurs sémantiques, typographie, surfaces et mouvement des deux éditions lumineuses."
         >
           <Ramp title="Rampe neutre (graphite bleuté, teinte ≈ 260)" ramp={NEUTRAL_RAMP} />
           <Ramp title="Rampe marque — bordeaux #8E1B2B en 600" ramp={BRAND_RAMP} />
-          <Demo label="Familles sémantiques — lavis / texte / aplat (clair et sombre)" note="Un aplat coloré ne porte jamais de texte blanc supposé : chaque famille expose solid + on-solid. L'ambre porte une encre sombre (#12151B).">
+          <Demo label="Familles sémantiques — lavis / texte / aplat (Signature et Vivid)" note="Un aplat coloré ne porte jamais de texte blanc supposé : chaque famille expose solid + on-solid. L'ambre porte une encre sombre (#12151B).">
             <div className="grid w-full grid-cols-1 gap-2 sm:grid-cols-3">
               {FAMILIES.map((f) => (
                 <div key={f.id} className={`flex flex-col gap-1 rounded-lg border p-2 ${f.line} ${f.soft}`}>
