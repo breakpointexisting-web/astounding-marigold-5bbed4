@@ -1095,7 +1095,7 @@ export function ReservationsView({
         </div>
       </div>
 
-      <div className="hidden items-center justify-between gap-3 lg:flex lg:flex-wrap xl:flex-nowrap">
+      <div className="dispatch-reservation-register hidden items-center justify-between gap-3 lg:flex lg:flex-wrap xl:flex-nowrap">
         <div className="flex min-w-0 flex-wrap items-center gap-2.5">
           {KPI_STATUS_KEYS.map((status) => (
             <StatusFilterChip key={status} status={status} count={statusCounts[status]} active={statusFilter === status} onClick={() => setStatusFilter(statusFilter === status ? "all" : status)} />

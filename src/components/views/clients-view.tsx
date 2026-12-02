@@ -325,7 +325,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
               ))}
             </div>
           </div>
-          <div className="hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
+          <div className="dispatch-people-grid hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
             {Array.from({ length: 6 }).map((_, i) => (
               <Skeleton key={i} className="h-40 rounded-card" />
             ))}
@@ -344,7 +344,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
               </div>
             </div>
           </div>
-          <div className="hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
+          <div className="dispatch-people-grid hidden grid-cols-1 gap-3 sm:grid-cols-2 lg:grid lg:grid-cols-3">
             {clients.map((c) => (
               <ClientCard key={c.id} client={c} onClick={() => handleView(c)} />
             ))}

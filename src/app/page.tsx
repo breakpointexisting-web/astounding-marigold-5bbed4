@@ -145,15 +145,6 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   const quickAddFirstActionRef = useRef<HTMLButtonElement>(null);
   const [vehicleCreateIntent, setVehicleCreateIntent] = useState<{ nonce: number } | null>(null);
 
-  // Remise en haut du scrollport à chaque changement d'onglet : sans cela la
-  // vue entrante hérite du défilement de la vue quittée. Le scrollport est
-  // désormais le `<main class="ck-scroll">` de la coque cockpit (le sélecteur
-  // `main` distingue ce scrollport de la navigation latérale, qui porte
-  // aussi la classe `ck-scroll`).
-  useEffect(() => {
-    document.querySelector("main.ck-scroll")?.scrollTo(0, 0);
-  }, [effectiveTab]);
-
   // Menu compact du « + » : fermeture au toucher extérieur et à Échap.
   // L'ouverture place le focus sur la première action ; les flèches du clavier
   // permettent de passer d'une action à l'autre sans enfermer le focus.
@@ -345,7 +336,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       <nav
         aria-label={t("nav.mobile")}
         className={cn(
-          "bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-ds-line bg-ds-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-1",
+          "dispatch-mobile-dock bottom-nav-safe fixed inset-x-0 bottom-0 z-40 border-t border-ds-line bg-ds-surface lg:hidden grid min-h-16 grid-cols-5 items-stretch gap-0 px-1 pt-1",
           quickAddOpen && "z-[60]",
         )}
       >
@@ -365,7 +356,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
             aria-controls={quickAddOpen ? "quick-add-menu" : undefined}
             className="flex min-h-11 min-w-0 w-full flex-col items-center justify-center gap-0.5 rounded-xl px-0.5 py-1 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand"
           >
-            <span className="relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ds-brand text-white transition-colors hover:bg-ds-brand-hover">
+            <span className="dispatch-quick-action relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ds-brand text-white transition-colors hover:bg-ds-brand-hover">
               <AppIcon name={quickAddOpen ? "close" : "add"} size="lg" tone="current" />
             </span>
             <span className="max-w-full break-words hyphens-auto text-[0.6875rem] leading-tight text-ds-muted">

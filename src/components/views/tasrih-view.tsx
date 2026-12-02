@@ -87,7 +87,7 @@ export function TasrihView() {
         {/* Mobile : segmented control pleine largeur (2 options égales, h-11).
             Ordinateur : onglets d'origine, inchangés. */}
         <TabsList
-          className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit max-lg:mx-1 max-lg:grid max-lg:min-h-11 max-lg:grid-cols-2 max-lg:gap-0 max-lg:rounded-full max-lg:bg-surface-hover max-lg:p-1"
+          className="dispatch-compliance-tabs h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit max-lg:mx-1 max-lg:grid max-lg:min-h-11 max-lg:grid-cols-2 max-lg:gap-0 max-lg:rounded-full max-lg:bg-surface-hover max-lg:p-1"
           aria-label={ar ? "أقسام Tasrih-Saeq" : "Sections Tasrih-Saeq"}
         >
           {tabs.map(({ id, label, icon }) => (

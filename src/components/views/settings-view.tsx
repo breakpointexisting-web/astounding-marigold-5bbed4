@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -44,7 +44,15 @@ interface UserItem {
   updatedAt?: string | null;
 }
 
+const DESKTOP = "(min-width: 1024px)";
+function observeDesktop(onChange: () => void) {
+  const media = window.matchMedia(DESKTOP);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
 export function SettingsView() {
+  const desktop = useSyncExternalStore(observeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
   const headerSubtitle = "Gérez les informations de l'agence et les comptes utilisateurs";
 
   return (
@@ -59,7 +67,7 @@ export function SettingsView() {
       </>}
     >
 
-      <Tabs defaultValue="agency">
+      <Tabs defaultValue="agency" orientation={desktop ? "vertical" : "horizontal"} className="dispatch-settings-tabs">
         <TabsList className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
           <TabsTrigger value="agency" className="min-h-11 gap-1.5"><AppIcon name="company" size="sm" /> Agence</TabsTrigger>
           <TabsTrigger value="users" className="min-h-11 gap-1.5"><AppIcon name="clients" size="sm" /> Utilisateurs</TabsTrigger>

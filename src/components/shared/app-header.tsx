@@ -262,7 +262,7 @@ export function AppHeader({
           lueur radiale (desktop) < contenu (relative) < halo flou (desktop). */}
       <div
         className={cn(
-          "relative overflow-hidden border-b border-border bg-surface-card lg:border-transparent lg:bg-transparent lg:dark:border-transparent lg:dark:bg-transparent",
+          "dispatch-module-header relative overflow-hidden border-b border-border bg-surface-card lg:border-transparent lg:bg-transparent lg:dark:border-transparent lg:dark:bg-transparent",
           HEADER_TOKENS.bleed,
           HEADER_TOKENS.radius,
           HEADER_TOKENS.gradientDown,
@@ -277,6 +277,7 @@ export function AppHeader({
 
         {/* — Colonne texte — (relative : au-dessus de la lueur desktop) */}
         <div className={cn("relative min-w-0", hero && "px-4 pt-1 lg:p-0")}>
+          {!hero && <ModuleOverline />}
           {hero && (eyebrow || loading) ? (
             <p
               className={cn(
@@ -506,7 +507,7 @@ export function PageHeaderBanner({
   return (
     <div
       className={cn(
-        "relative overflow-hidden rounded-card border border-border bg-surface-card",
+        "dispatch-module-banner relative overflow-hidden rounded-card border border-border bg-surface-card",
         large ? "p-6" : "p-5",
         className,
       )}
@@ -516,7 +517,7 @@ export function PageHeaderBanner({
         <div className="min-w-0 flex-1">
           {label ? (
             <div className="mb-2 inline-flex items-center gap-2 h-eyebrow">{label}</div>
-          ) : null}
+          ) : <ModuleOverline />}
           <h1 className={cn("h-page text-text-title dark:text-ck-ink", large && "lg:text-[26px]")}>
             {title}
           </h1>
@@ -543,5 +544,13 @@ export function PageHeaderBanner({
         ) : null}
       </div>
     </div>
+  );
+}
+
+function ModuleOverline() {
+  return (
+    <span className="dispatch-module-label dispatch-label" aria-hidden="true">
+      <span lang="fr">Espace de travail</span><span lang="ar">مساحة العمل</span>
+    </span>
   );
 }

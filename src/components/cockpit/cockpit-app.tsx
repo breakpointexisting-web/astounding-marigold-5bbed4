@@ -28,7 +28,9 @@ import * as React from "react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
-import { Sidebar, Topbar, TopbarIconButton, type NavGroup } from "./ck-shell";
+import { TopbarIconButton, type NavGroup } from "./ck-shell";
+import { DispatchHeader, DispatchRail } from "./dispatch-navigation";
+import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { CommandPalette } from "./ck-command";
 import { CockpitDashboard } from "./cockpit-dashboard";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -38,7 +40,6 @@ import type {
   ActionItemData,
   DashboardSnapshot,
   Locale,
-  MovementRow,
   SearchIndexEntry,
 } from "@/lib/cockpit/dashboard-types";
 import { localized } from "@/lib/cockpit/dashboard-cockpit";
@@ -177,12 +178,14 @@ export function CockpitApp({
     },
     () => false,
   );
-  const [mobileOpen, setMobileOpen] = React.useState(false);
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
   const [internalTab, setInternalTab] = React.useState<CockpitTab>("dashboard");
   const notificationsTriggerRef = React.useRef<HTMLButtonElement>(null);
-  const notificationsPanelRef = React.useRef<HTMLDivElement>(null);
+  const closeNotifications = () => {
+    setNotificationsOpen(false);
+    notificationsTriggerRef.current?.focus({ preventScroll: true });
+  };
   /* Onglet effectif : piloté par l'app quand `activeTab` est fourni,
      interne sinon (démo /cockpit, sans branchement réel). */
   const isDemo = rawSnapshot.source === "demo";
@@ -190,6 +193,10 @@ export function CockpitApp({
   const canVisit = React.useCallback((tab: string): tab is CockpitTab =>
     isCockpitTab(tab) && (!allowedTabs || allowedTabs.includes(tab)), [allowedTabs]);
   const activeTab = controlledTab ?? internalTab;
+  const scrollport = React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    scrollport.current?.scrollTo(0, 0);
+  }, [activeTab]);
   const snapshot = React.useMemo<DashboardSnapshot>(() => ({
     ...rawSnapshot,
     actions: rawSnapshot.actions.filter(item => canVisit(item.target)).map(item => ({
@@ -237,26 +244,19 @@ export function CockpitApp({
     return () => document.removeEventListener("keydown", onKey);
   }, []);
 
-  /* Échap sur le tiroir mobile et le panneau de notifications, avec restitution du focus. */
   React.useEffect(() => {
-    if (!notificationsOpen && !mobileOpen) return;
+    if (!notificationsOpen) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        if (notificationsOpen) {
-          setNotificationsOpen(false);
-          notificationsTriggerRef.current?.focus({ preventScroll: true });
-        } else if (mobileOpen) {
-          setMobileOpen(false);
-        }
-      }
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      event.preventDefault();
+      setNotificationsOpen(false);
+      notificationsTriggerRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [notificationsOpen, mobileOpen]);
+  }, [notificationsOpen]);
 
-
-  const t = (record: Record<Locale, string>) => record[lang] ?? record.fr;
+  const t = React.useCallback((record: Record<Locale, string>) => record[lang] ?? record.fr, [lang]);
 
   const groups: NavGroup[] = React.useMemo(() => {
     const count = (target: string) => snapshot.actions.filter((a) => a.target === target).length;
@@ -311,7 +311,7 @@ export function CockpitApp({
     return all
       .map(group => ({ ...group, items: group.items.filter(item => canVisit(item.id)) }))
       .filter(group => group.items.length > 0);
-  }, [lang, snapshot.actions, canVisit]);
+  }, [lang, snapshot.actions, canVisit, t]);
 
   const handleNavigate = (tab: string) => {
     if (!canVisit(tab)) return;
@@ -339,16 +339,6 @@ export function CockpitApp({
 
   const handleAction = (item: ActionItemData) => handleNavigate(item.target);
   const handleMovement = () => handleNavigate("reservations");
-  const handleCall = (row: MovementRow) => {
-    if (!canVisit("reservations")) return;
-    if (isDemo) {
-      toast(t({ fr: "Appel simulé dans la démonstration", ar: "اتصال تجريبي" }));
-      return;
-    }
-    const phone = row.phone.replace(/[\s().-]/g, "");
-    if (/^\+?\d{5,15}$/.test(phone)) window.location.assign(`tel:${phone}`);
-    else toast(t({ fr: "Numéro de téléphone indisponible", ar: "رقم الهاتف غير متاح" }));
-  };
   const newReservation = canVisit("reservations")
     ? onCreateReservation ?? (isDemo ? () => toast(t({ fr: "Réservation en démonstration", ar: "حجز تجريبي" })) : undefined)
     : undefined;
@@ -364,45 +354,18 @@ export function CockpitApp({
     toast(`${t({ fr: "Ouverture de", ar: "فتح" })} ${entry.label}`);
   };
 
-  /* Réf. « Cars » : l'app n'est pas plein écran — elle est posée sur
-     un canevas gris très clair, dans une « feuille » blanche aux
-     angles arrondis, filet 1 px et ombre douce (dès sm). Sur mobile
-     elle reste plein écran (jamais compressée), avec la rangée de
-     navigation inférieure de l'app. */
-  return (
-    <div
-      dir={dir}
-      className={cn(
-        "ck ck-shell-canvas flex h-dvh w-full overflow-hidden p-0 sm:p-2 lg:p-3 xl:p-4",
-        theme === "dark" ? "dark text-ds-text" : "text-ds-text",
-      )}
-    >
-      <div className="flex h-full min-h-0 w-full overflow-hidden border-ds-line bg-ds-surface sm:rounded-ds-card sm:border sm:shadow-ds-rest">
-      <Sidebar
-        groups={groups}
-        activeId={activeTab}
-        collapsed={collapsed}
-        brandSubtitle={t({ fr: "Gestion d’agence", ar: "إدارة الوكالة" })}
-        onSelect={(id) => handleNavigate(id)}
-        onToggleCollapsed={toggleCollapsed}
-        user={{ name: snapshot.user.fullName, role: t(snapshot.user.role) }}
-        onSignOut={onSignOut ?? (isDemo ? () => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" })) : undefined)}
-        footerExtra={footerExtra}
-        mobileOpen={mobileOpen}
-        onCloseMobile={() => setMobileOpen(false)}
-        navLabel={t({ fr: "Navigation principale", ar: "التنقل الرئيسي" })}
-        lang={lang}
-      />
+  const signOut = onSignOut ?? (isDemo ? () => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" })) : undefined);
+  const navigate = { groups, active: activeTab, lang, onSelect: handleNavigate };
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar
-          section={t(SECTIONS[activeTab])}
-          onOpenSearch={() => setSearchOpen(true)}
-          searchPlaceholder={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
-          searchHint={t({ fr: "Recherche globale", ar: "بحث شامل" })}
-          onOpenMobileNav={() => setMobileOpen(true)}
-          lang={lang}
+  return (
+    <MotionConfig reducedMotion="user">
+      <div dir={dir} className={cn("ck dispatch-shell", theme === "dark" && "dark")}>
+        <DispatchHeader
+          {...navigate}
           className="pt-[env(safe-area-inset-top,0px)]"
+          searchLabel={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
+          onSearch={() => setSearchOpen(true)}
+          onSignOut={signOut}
           right={
             <>
               <TopbarIconButton
@@ -427,7 +390,7 @@ export function CockpitApp({
                 aria-pressed={lang === "ar"}
                 title={t({ fr: "العربية", ar: "Français" })}
                 /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
-                className="flex h-10 items-center gap-1.5 rounded-ds-control px-2 text-ds-sm font-medium text-ds-muted transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint hover:text-ds-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-offset-2 max-sm:h-11"
+                className="dispatch-language"
               >
                 <span className="text-ds-sm">ع</span>
                 <span className="hidden sm:inline">{lang === "fr" ? "العربية" : "Français"}</span>
@@ -437,7 +400,7 @@ export function CockpitApp({
               <button
                 type="button"
                 /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
-                className="hidden min-h-10 items-center gap-2 rounded-ds-control py-1 pe-1 ps-1 transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand focus-visible:ring-offset-2 sm:flex"
+                className="dispatch-preview-user"
                 onClick={() => toast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
               >
                 <span
@@ -463,12 +426,18 @@ export function CockpitApp({
           }
         />
 
-        <main id="contenu-principal" tabIndex={-1} className="ck-scroll min-h-0 flex-1 overflow-y-auto px-3 py-4 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] sm:px-5 lg:px-6 lg:py-6 lg:pb-8">
-          <div className="mx-auto w-full max-w-[1320px]">
-            {/* Phase 4, étape 13 — migration de coque : hors tableau de bord,
-                la coque rend la vue de l'app (children) ; le tableau de bord
-                garde son rendu cockpit. Sans children (démo), le tableau de
-                bord s'affiche toujours. */}
+        <div className="dispatch-body">
+          <DispatchRail
+            {...navigate}
+            compact={collapsed}
+            onToggle={toggleCollapsed}
+            agency={snapshot.user.agency}
+            onSignOut={signOut}
+            extra={footerExtra}
+          />
+          <div className="dispatch-workspace">
+            <main ref={scrollport} id="contenu-principal" tabIndex={-1} className="dispatch-scroll ck-scroll pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:pb-8">
+              <div className="dispatch-content">
             {staleAt && (
               <p role="status" className="mb-3 rounded-ds-control border border-ds-line px-3 py-2 text-ds-sm text-ds-text">
                 {t({ fr: "Actualisation impossible. Dernières données du cockpit : ", ar: "تعذّر التحديث. آخر بيانات لوحة التحكم: " })}
@@ -480,7 +449,16 @@ export function CockpitApp({
             {!canVisit(activeTab) ? (
               <p role="status">{t({ fr: "Section inaccessible.", ar: "هذا القسم غير متاح." })}</p>
             ) : activeTab !== "dashboard" && children ? (
-              children
+              <motion.div
+                key={activeTab}
+                className="dispatch-module"
+                data-module={activeTab}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.19, ease: "easeOut" }}
+              >
+                {children}
+              </motion.div>
             ) : (
             <CockpitDashboard
               snapshot={snapshot}
@@ -489,7 +467,6 @@ export function CockpitApp({
               error={error}
               onRetry={onRetry}
               onNewReservation={newReservation}
-              onOpenSearch={() => setSearchOpen(true)}
               onNavigate={handleNavigate}
               onAction={handleAction}
               onMovementAction={handleMovement}
@@ -497,13 +474,11 @@ export function CockpitApp({
               refreshing={refreshing}
             />
             )}
+              </div>
+            </main>
+            {footer ? <footer className="dispatch-footer">{footer}</footer> : null}
           </div>
-        </main>
-        {/* Restauration (audit pertes §4.1) — pied de page de l'app
-            réelle, desktop seul, mêmes classes que l'ancien footer. */}
-        {footer ? <footer className="hidden shrink-0 py-1 text-center text-[10px] leading-4 text-ds-subtle lg:block">{footer}</footer> : null}
-      </div>
-      </div>
+        </div>
 
       <CommandPalette
         open={searchOpen}
@@ -523,20 +498,29 @@ export function CockpitApp({
         ]}
       />
 
+      <AnimatePresence>
       {notificationsOpen ? (
-        <div
+        <motion.div
+          key="notifications"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.15 }}
           className="fixed inset-0 z-[60]"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setNotificationsOpen(false);
+            if (event.target === event.currentTarget) closeNotifications();
           }}
           role="presentation"
         >
-          <div
-            ref={notificationsPanelRef}
+          <motion.div
+            initial={{ y: -6, scale: 0.98 }}
+            animate={{ y: 0, scale: 1 }}
+            exit={{ y: -6, scale: 0.98 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             id="ck-notifications-panel"
             role="dialog"
             aria-label={t({ fr: "Notifications", ar: "الإشعارات" })}
-            className="absolute end-3 top-14 w-[min(92vw,360px)] origin-top-end overflow-hidden rounded-ds-card border border-ds-line bg-ds-surface shadow-ds-hover ck-rise sm:end-5"
+            className="dispatch-notifications"
           >
             <div className="flex items-center justify-between border-b border-ds-line px-3.5 py-2.5">
               <p className="text-ds-sm font-medium text-ds-ink">
@@ -584,15 +568,16 @@ export function CockpitApp({
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={() => setNotificationsOpen(false)}
+                onClick={closeNotifications}
               >
                 {t({ fr: "Fermer", ar: "إغلاق" })}
               </Button>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
       ) : null}
-
-    </div>
+      </AnimatePresence>
+      </div>
+    </MotionConfig>
   );
 }

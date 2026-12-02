@@ -15,6 +15,7 @@
    ============================================================ */
 
 import * as React from "react";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PlateBadge } from "./ck-primitives";
@@ -151,12 +152,15 @@ export function CommandPalette({
       }}
       role="presentation"
     >
-      <div
+      <motion.div
+        initial={{ opacity: 0, y: 8, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.18, ease: "easeOut" }}
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={placeholder}
-        className="w-full max-w-140 overflow-hidden rounded-ck-lg border border-ck-line bg-ck-surface shadow-ck-pop"
+        className="dispatch-command w-full max-w-140"
       >
         <div className="flex items-center gap-2.5 border-b border-ck-line px-3.5">
           <AppIcon name="search" size="sm" className="shrink-0 text-ck-subtle" />
@@ -258,7 +262,7 @@ export function CommandPalette({
           </span>
           <span>{lang === "fr" ? "Recherche globale" : "بحث شامل"}</span>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }

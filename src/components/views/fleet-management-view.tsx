@@ -742,7 +742,7 @@ function DesktopFleetKpis({
   onSelect: (status: string) => void;
 }) {
   return (
-    <section aria-label="Indicateurs de la flotte" className="hidden gap-3 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(180px,0.95fr)]">
+    <section aria-label="Indicateurs de la flotte" className="dispatch-metrics dispatch-fleet-metrics hidden gap-3 lg:grid lg:grid-cols-[repeat(4,minmax(0,1fr))_minmax(180px,0.95fr)]">
       {stats.map((stat) => {
         const active = selectedStatus === stat.key;
         const borderColor = stat.key === "available" ? "border-s-success-solid" : stat.key === "rented" ? "border-s-info-solid" : stat.key === "maintenance" ? "border-s-warning-solid" : "border-s-slate-solid";

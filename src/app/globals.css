@@ -4,6 +4,7 @@
    typographie, primitives ; cf. tokens.css). Importé ici pour rester
    dans le même pipeline Tailwind v4. */
 @import "./tokens.css";
+@import "./dispatch.css";
 
 @custom-variant dark (&:is(.dark *));
 

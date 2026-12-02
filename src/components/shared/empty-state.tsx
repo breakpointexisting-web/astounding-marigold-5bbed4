@@ -36,12 +36,12 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-ck-md border border-dashed border-ds-line text-center",
+        "dispatch-empty flex flex-col items-center justify-center rounded-ck-md border border-dashed border-ds-line text-center",
         compact ? "gap-1 px-4 py-6" : "gap-1.5 px-6 py-10",
         className,
       )}
     >
-      <span className="mb-1 flex size-8 items-center justify-center rounded-full bg-ds-sunken text-ds-subtle">
+      <span className="dispatch-empty-icon mb-1 flex size-8 items-center justify-center rounded-full bg-ds-sunken text-ds-subtle">
         <AppIcon name={icon} size="sm" />
       </span>
       <p className="text-ds-sm font-medium text-ds-ink">{title}</p>
