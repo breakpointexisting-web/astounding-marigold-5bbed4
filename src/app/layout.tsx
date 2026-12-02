@@ -2,13 +2,18 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 
-/* Polices — phase 3 « Le registre » (IBM Plex, OFL, 100 % auto-hébergées) :
-   - Sans latin : « Plex Cockpit », variable 100–700,
-     /fonts/v2/ibm-plex-sans-latin.woff2 (@font-face dans tokens.css).
+/* Polices — direction « Plein Jour » (OFL, 100 % auto-hébergées) :
+   - Display latin : « Archivo », variable 100–900, largeur 62,5–125 %,
+     /fonts/archivo/archivo-latin.woff2 (@font-face dans tokens.css).
+   - Sans latin (UI) : « Inter », variable 100–900,
+     /fonts/inter/inter-latin.woff2 (@font-face dans tokens.css).
    - Sans arabe : « Plex Cockpit Arabic » 400/500/600/700,
      /fonts/plex-arabic/*.woff2 (@font-face dans tokens.css).
    - Mono (plaques, références) : « Plex Mono » 400/500/600,
      /fonts/v2/ibm-plex-mono-latin-*.woff2 (@font-face dans tokens.css).
+   « Plex Cockpit » latin reste déclaré (@font-face dans tokens.css)
+   mais ne sert plus qu'aux deux vues à police dédiée (Flotte,
+   Réservations — `.fleet-ui`, `.reservations-ui` dans globals.css).
    Zéro dépendance réseau au build et au runtime ; les 4 paquets
    @fontsource sortent. Piles : cf. --font-sans / --font-mono /
    --font-arabic dans globals.css. Chiffres latins partout.

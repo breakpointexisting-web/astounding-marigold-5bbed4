@@ -15,7 +15,83 @@ et `tests/mobile-design-system.test.ts`) : les tokens de `:root` (clair) et
 `.dark` (sombre) sont exposés à Tailwind via `@theme inline`. Aucune page du
 dashboard ne définit sa propre palette.
 
-> **Direction actuelle — « PREMIUM CLARITY / LE REGISTRE » (`tokens.css` + § 0 ci-dessous).**
+> **Direction actuelle — « PLEIN JOUR » (refonte du tableau de bord, déc. 2026,
+> phases 1–8 + nettoyage final des tokens).** Blanc pur, encre, grenat ; structure
+> inchangée ; polices auto-hébergées Archivo (display, Expanded pour le H1,
+> largeur régulière pour les chiffres) + Inter (UI) + « Plex Cockpit Arabic »
+> + « Plex Mono » (plaques, références). Le bloc ci-dessous (« PREMIUM CLARITY /
+> LE REGISTRE ») est conservé à titre d'archive : ses valeurs sont remplacées
+> partout où elles contredisent `tokens.css`.
+>
+> **Système canonique `--ds-*` (`tokens.css`).** Couches : **§ 0** primitifs
+> (11 familles × 11 paliers OKLCH 50–950 — neutral, brand, danger, amber,
+> success, forest, info, reserved, slate, orange, teal — jamais consommés
+> directement par un composant) ; **§ 1** rôles clairs ; **§ 2** rôles sombres ;
+> **§ 3** alias dépréciés `--ck-*` (voir ci-dessous) ; **§ 4** `@theme inline`
+> (utilitaires `bg-*` / `text-*` / `border-*`) ; **§ 5** primitifs de composants
+> (règles `.ck-*`). Le code neuf n'utilise que des noms `--ds-*`.
+>
+> - **Clair** : canevas / surface / élevé `#FFFFFF`, creux `--ds-neutral-100`
+>   `#F1F3F6`, filet `#E8EAED`, encre `#101828` (17,75:1 sur blanc), texte
+>   `--ds-neutral-700` (10,12:1), muted `#475467` (7,69:1), subtle `#667085`
+>   (4,97:1). Marque grenat `#8E1B2B` (600, blanc 8,97:1), texte marque
+>   `#7A1624` en clair / `#F4A5AE` en sombre.
+> - **Sombre** : canevas `#0C0E12`, surface `#14181F`, élevé `#171C25`, encre
+>   `#F2F4F7` (17,53:1 sur canevas), texte `#CBD3DE`, muted `#98A2B3`,
+>   subtle `#8A95A5` (6,23:1). Marque `#C22E42` (blanc 5,58:1).
+> - **Rôles sémantiques** : danger `#B42318`, attention texte `#B54708` /
+>   aplat `#F5A524`, succès `#067647`, forêt `#0E3B2E` (Disponible), info
+>   `#175CD3` (Loué), réservé violet `#6D28D9` / `#7C3AED` (**Réservée =
+>   violet partout**, mappage unique par id de statut), ardoise, orange,
+>   sarcelle.
+> - **Portes de contraste** : les rôles de texte sont au palier 700 (ou via
+>   les tokens `*-ink` dédiés), tous ≥ 4,5:1 ; le palier 500 est réservé aux
+>   aplats et aux graphiques, jamais au texte. Le blanc sur aplats vifs
+>   échoue (ambre 2,15, vert 2,54, bleu 3,68, violet 4,23, orange 3,56) —
+>   les tokens `*-solid` utilisent donc des teintes sombres (`#067647`,
+>   `#175CD3`, `#6D28D9`, `#C2410C`, `#B42318`, toutes ≥ 5:1 avec blanc).
+>   Exception ordonnée, non re-jugée ici : glyphes blancs sur tuiles iOS
+>   pleines (rouge 3,55, orange 2,20), décoratifs uniquement.
+>
+> **`--ck-*` : dépréciés mais vivants.** Nettoyage final 2026-12-02 :
+> **155 alias à usage nul prouvé ont été retirés** (audit + fermeture
+> transitive sur les règles § 5 et les utilitaires `@theme` réellement
+> employés — voir `_tools/redesign-fresh/cleanup-verdicts.json`) ; il reste
+> **102 alias vivants** (1 159 références hors `tokens.css` : 54 utilisés
+> directement dans `src/` / `tests/`, 48 via les règles § 5 ou les utilitaires
+> `@theme`), consommés par les 13 autres onglets, les règles § 5 et les
+> utilitaires employés. Ne rien ajouter en `--ck-*` ; le code neuf utilise
+> `--ds-*`. La suppression n'a changé aucun pixel (vérifié par captures
+> avant/après 1920/1440 clair + 1920 sombre, diff 0 % hors correctif
+> ci-dessous).
+>
+> **Décisions de contraste (nettoyage final 2026-12-02).**
+> - **Tuile d'avertissement** : `--ds-on-warning` sombre vaut désormais
+>   `#101828` (8,70:1 sur l'aplat ambre `#F5A524`, comme en clair) — avant,
+>   `var(--ds-ink)` valait `#F2F4F7` en sombre, soit **1,85:1, échec AA**
+>   (rapport phase 4). Contexte unique (glyphe/texte sur aplat ambre vif :
+>   tuiles Activité, boutons Maintenance/Réservations/Calendrier, page
+>   design-system) — aucun découpage du token n'a été nécessaire.
+> - **Anneau de focus : il reste encre, par décision du coordinateur.**
+>   `--ds-focus` = `var(--ds-ink)` en clair / `#ECB2BA` en sombre, anneau
+>   2 px + offset 2 px, vérifié visible dans les deux thèmes sur toutes
+>   les phases 1–8. Passer au grenat serait un changement de design pour
+>   Danvers : ne pas toucher à la règle globale de focus.
+>
+> **Navigation (nettoyage final 2026-12-02).** `--ds-nav-badge` est renommé
+> `--ds-nav-tile` : le token habille le fond de la tuile d'icône inactive
+> (28 px), jamais un badge. Les valeurs sombres ardoise (`#262B35`…) sont
+> retirées (usage nul) — la sidebar sombre est la surface canonique
+> `#14181F` ; restent en sombre les rôles employés : texte `#E7EAEF`,
+> muted `#AEB4BE`, subtle `#9AA3B2` (règles `.dark .ck-nav`), focus
+> `#FFFFFF`, tuile blanc 12 %. Côté composants : `PlateBadge` est migré en
+> `ds-*` (couleurs + typographie ; `rounded-ck-sm` conservé — aucun rayon
+> `ds-*` de 6 px, et le rayon n'est ni couleur ni typographie, précédent
+> `EmptyState` phase 8) ; la piste `bg-ck-sunken` de `StackedBar` est
+> conservée (`--ck-sunken` reste vivant) ; l'export inutilisé
+> `AGING_TIER_TEXT` est supprimé.
+>
+> **Direction précédente — « PREMIUM CLARITY / LE REGISTRE » (`tokens.css` + § 0 ci-dessous).**
 > Les anciennes directions **chaude** (`#F9F8F6`), **froide bleutée** (`#F2F5FA`)
 > et **bleu électrique / rouge vif** (`#2563EB` / `#D90429` — §§ 1–2 historiques
 > conservées plus bas à titre d’archive) ont été **remplacées** lors de la refonte
