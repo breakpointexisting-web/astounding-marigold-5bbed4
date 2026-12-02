@@ -995,6 +995,8 @@ export function ReservationsView({
       if (!matchesStatus) return false;
       if (!normalizedSearch) return true;
       return [
+        [r.client.firstName, r.client.lastName].filter(Boolean).join(" "),
+        [r.vehicle.brand, r.vehicle.model].join(" "),
         r.reference,
         r.vehicle.plate,
         r.vehicle.brand,

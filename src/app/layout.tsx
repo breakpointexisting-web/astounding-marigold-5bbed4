@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./studio.css";
 import { Providers } from "@/components/providers";
 
 /* Polices — direction « Plein Jour » (OFL, 100 % auto-hébergées) :
@@ -44,37 +45,10 @@ export const metadata: Metadata = {
   },
 };
 
-/* color-scheme : champs, sélecteurs et barres de défilement natifs suivent le
-   thème, et Chrome ne ré-inverse pas les couleurs (le CSS fixe light / dark).
-   themeColor : couleur de la barre d'état (clair #F7F8FA, sombre #06080B = --ck-bg).
-   Suit d'abord la préférence système ; ThemeToggle et CockpitApp la remettent
-   en phase avec le choix manuel de l'utilisateur. */
 export const viewport: Viewport = {
-  colorScheme: "light dark",
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#F7F8FA" },
-    { media: "(prefers-color-scheme: dark)", color: "#06080B" },
-  ],
+  colorScheme: "light",
+  themeColor: "#f8f9f5",
 };
-
-/*
- * Applique la préférence mémorisée AVANT que le navigateur ne peigne le
- * document. `next-themes` réconcilie ensuite le même état côté React, mais son
- * script rendu dans le body peut arriver après le premier paint sur mobile.
- */
-const themeInitializationScript = `(() => {
-  try {
-    const root = document.documentElement;
-    const savedTheme = localStorage.getItem("theme");
-    const isDark = savedTheme === "dark" || (
-      savedTheme !== "light" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches
-    );
-    root.classList.remove("light", "dark");
-    root.classList.add(isDark ? "dark" : "light");
-    root.style.colorScheme = isDark ? "dark" : "light";
-  } catch (_) {}
-})();`;
 
 export default function RootLayout({
   children,
@@ -83,9 +57,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" suppressHydrationWarning className="bg-ck-bg text-ck-ink">
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitializationScript }} />
-      </head>
       {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
           bg-ck-bg (clair #F7F8FA · sombre #06080B) et text-ck-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}

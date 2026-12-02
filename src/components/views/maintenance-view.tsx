@@ -881,6 +881,8 @@ export function MaintenanceView() {
         const d = daysUntil(r.scheduledDate);
         return d !== null && d < 0 && r.status !== "completed" && r.status !== "cancelled";
       });
+    } else if (activeTab === "en_cours") {
+      data = data.filter((r) => r.status === "in_progress");
     } else if (activeTab === "planifiees") {
       data = data.filter((r) => r.status === "scheduled");
     } else if (activeTab === "terminees") {
@@ -1154,11 +1156,12 @@ export function MaintenanceView() {
         <div className="min-w-0 flex-1">
           <Card className="overflow-hidden p-0">
             {/* Tabs header */}
-            <div className="flex items-center gap-1 border-b border-line px-5 pb-0 pt-4">
+            <div className="flex flex-wrap items-center gap-1 border-b border-line px-4 pb-0 pt-4">
               {[
                 { key: "tous", label: "Tous", count: records.length, tone: "neutral" as StatusTone },
                 { key: "en_retard", label: "En retard", count: stats.overdue, tone: "danger" as StatusTone },
                 { key: "planifiees", label: "Planifiées", count: stats.scheduled, tone: "warning" as StatusTone },
+                { key: "en_cours", label: "En cours", count: stats.inProgress, tone: "info" as StatusTone },
                 { key: "terminees", label: "Terminées", count: stats.completed, tone: "success" as StatusTone },
               ].map((tab) => (
                 <button

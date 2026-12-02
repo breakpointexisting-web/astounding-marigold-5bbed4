@@ -2,13 +2,10 @@
 
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { motion } from "framer-motion";
 import { ArrowUpRight, Command, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { AppIcon } from "@/components/shared/app-icon";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
-import type { NavGroup, NavItem } from "./ck-shell";
-
-const PRIMARY = ["dashboard", "reservations", "vehicles", "calendar"];
+import type { NavGroup } from "./ck-shell";
 
 type NavigationProps = {
   groups: NavGroup[];
@@ -17,14 +14,13 @@ type NavigationProps = {
   onSelect: (id: string) => void;
 };
 
-function Directory({ groups, active, lang, onSelect, compact, primary }: NavigationProps & {
+function Directory({ groups, active, lang, onSelect, compact }: NavigationProps & {
   compact?: boolean;
-  primary?: boolean;
 }) {
   return (
     <nav className="dispatch-directory ck-scroll" aria-label={lang === "fr" ? "Navigation principale" : "التنقل الرئيسي"}>
       {groups.map(group => {
-        const items = group.items.filter(item => primary || !PRIMARY.includes(item.id));
+        const items = group.items;
         if (!items.length) return null;
         return (
           <div key={group.key} className="dispatch-nav-group">
@@ -61,8 +57,6 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
   className?: string;
 }) {
   const [drawer, setDrawer] = React.useState(false);
-  const primary = PRIMARY.map(id => groups.flatMap(group => group.items).find(item => item.id === id))
-    .filter((item): item is NavItem => Boolean(item));
   const directoryLabel = lang === "fr" ? "Toutes les sections" : "جميع الأقسام";
 
   React.useEffect(() => {
@@ -87,7 +81,7 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
                 <Dialog.Close className="dispatch-plain-icon" aria-label={lang === "fr" ? "Fermer le menu" : "إغلاق القائمة"}><X size={20} /></Dialog.Close>
               </div>
               <Dialog.Description className="sr-only">{lang === "fr" ? "Choisissez une section de votre espace de travail." : "اختر قسمًا من مساحة عملك."}</Dialog.Description>
-              <Directory groups={groups} active={active} lang={lang} onSelect={id => { onSelect(id); setDrawer(false); }} primary />
+              <Directory groups={groups} active={active} lang={lang} onSelect={id => { onSelect(id); setDrawer(false); }} />
               {onSignOut && <button className="dispatch-drawer-signout" type="button" onClick={() => { setDrawer(false); onSignOut(); }}>
                 <AppIcon name="logout" size="sm" tone="current" />
                 {lang === "fr" ? "Déconnexion" : "تسجيل الخروج"}
@@ -106,15 +100,6 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
         </button>
         <div className="dispatch-tools">{right}</div>
       </div>
-      <nav className="dispatch-primary" aria-label={lang === "fr" ? "Opérations courantes" : "العمليات اليومية"}>
-        {primary.map(item => (
-          <button key={item.id} type="button" aria-current={active === item.id ? "page" : undefined} onClick={() => onSelect(item.id)}>
-            <AppIcon name={item.icon} size="sm" tone="current" />
-            <span>{item.label}</span>
-            {active === item.id && <motion.span className="dispatch-active-rule" layoutId="dispatch-active-rule" transition={{ duration: .22, ease: "easeOut" }} aria-hidden="true" />}
-          </button>
-        ))}
-      </nav>
     </header>
   );
 }

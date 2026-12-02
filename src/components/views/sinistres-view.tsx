@@ -63,6 +63,8 @@ export function SinistresView() {
   const [items, setItems] = useState<Item[]>([]);
   const [options, setOptions] = useState<{ vehicles: Option[]; assureurs: Option[] }>({ vehicles: [], assureurs: [] });
   const [filters, setFilters] = useState({ q: "", statut: "all", vehicleId: "all", assureurId: "all", du: "", au: "" });
+  const [order, setOrder] = useState("default");
+  const orderedItems = order === "default" ? items : [...items].sort((a, b) => order === "amount" ? b.montantEstime - a.montantEstime : Date.parse(a.dateHeure) - Date.parse(b.dateHeure));
   const [filterSheetOpen, setFilterSheetOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -232,6 +234,12 @@ export function SinistresView() {
       <div className="grid grid-cols-2 gap-2 xl:col-span-2"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
     </div></Card>
 
+    {!loading && !loadError && items.length > 1 && <label className="studio-order">{tx("Ordre des dossiers", "ترتيب الملفات")}
+      <select value={order} onChange={e => setOrder(e.target.value)}>
+        <option value="default">{tx("Ordre du registre", "ترتيب السجل")}</option>
+        <option value="oldest">{tx("Sinistres les plus anciens", "أقدم الحوادث")}</option>
+        <option value="amount">{tx("Estimation décroissante", "أعلى تقدير")}</option>
+      </select></label>}
     {!loading && !loadError && <SectionResults
       label={tx(`${items.length} dossier${items.length === 1 ? "" : "s"}`, `${items.length} ملف`)}
       onReset={filtresActifs ? resetFilters : undefined} resetLabel={tx("Réinitialiser les filtres", "إعادة ضبط الفلاتر")} />}
@@ -240,9 +248,9 @@ export function SinistresView() {
       <EmptyState icon="claims" title={tx("Aucun sinistre trouvé", "لم يتم العثور على أي حادث")} description={filtresActifs ? tx("Aucun dossier ne correspond aux filtres choisis.", "لا ملفات مطابقة للفلاتر.") : tx("Les dossiers déclarés apparaîtront ici.", "ستظهر الملفات المصرح بها هنا.")} action={canCreate && !filtresActifs ? <Button variant="outline" className="gap-2" onClick={openCreate}><AppIcon name="add" size="sm"/> {tx("Créer le premier dossier", "إنشاء أول ملف")}</Button> : undefined} /> :
       <>
         <div className="space-y-3 px-1 lg:hidden">
-          {items.map(s => <SinistreMobileCard key={s.id} claim={s} lang={lang} detailLoading={detailLoading} onOpen={() => openDetail(s.id)} />)}
+          {orderedItems.map(s => <SinistreMobileCard key={s.id} claim={s} lang={lang} detailLoading={detailLoading} onOpen={() => openDetail(s.id)} />)}
         </div>
-        <div className="hidden space-y-3 lg:block">{items.map(s => <Card key={s.id} role="button" tabIndex={0} aria-label={`${tx("Ouvrir le sinistre", "فتح ملف الحادث")} ${s.reference} — ${s.vehicle.brand} ${s.vehicle.model} — ${formatMAD(s.montantEstime)}`} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(s.id); } }} className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-3 p-3">
+        <div className="hidden space-y-3 lg:block">{orderedItems.map(s => <Card key={s.id} role="button" tabIndex={0} aria-label={`${tx("Ouvrir le sinistre", "فتح ملف الحادث")} ${s.reference} — ${s.vehicle.brand} ${s.vehicle.model} — ${formatMAD(s.montantEstime)}`} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(s.id); } }} className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-3 p-3">
         <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><StatusBadge tone={(STATUS[s.statut]?.cls ?? "tone-neutral").replace("tone-", "") as StatusTone} label={STATUS[s.statut]?.[lang]} />{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <StatusBadge tone="danger" label={tx("Blessé(s)", "إصابات")} />}</div><p className="mt-1 flex flex-wrap items-center gap-2 text-ink"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><PlateBadge plate={s.vehicle.plate} compact /><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{formatMAD(s.montantEstime)}</p></div>
         <Button variant="outline" size="sm" className="hidden shrink-0 lg:inline-flex" onClick={e => { e.stopPropagation(); openWizard(s.id); }}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Déclaration", "التصريح") : tx("Déclarer", "تصريح")}</Button>
         <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>

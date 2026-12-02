@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import { useTheme } from "next-themes";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -53,6 +54,7 @@ function observeDesktop(onChange: () => void) {
 }
 
 export function SettingsView() {
+  const { theme, setTheme } = useTheme();
   const desktop = useSyncExternalStore(observeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
   const headerSubtitle = "Gérez les informations de l'agence et les comptes utilisateurs";
 
@@ -71,6 +73,7 @@ export function SettingsView() {
       <Tabs defaultValue="agency" orientation={desktop ? "vertical" : "horizontal"} className="dispatch-settings-tabs">
         <TabsList aria-label="Sections des paramètres" className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
           <TabsTrigger value="agency" className="min-h-11 gap-1.5"><AppIcon name="company" size="sm" /> Agence</TabsTrigger>
+          <TabsTrigger value="appearance" className="min-h-11 gap-1.5"><AppIcon name="theme-light" size="sm" /> Apparence</TabsTrigger>
           <TabsTrigger value="users" className="min-h-11 gap-1.5"><AppIcon name="clients" size="sm" /> Utilisateurs</TabsTrigger>
           <TabsTrigger value="tasrih" className="min-h-11 gap-1.5"><AppIcon name="attention" size="sm" /> Tasrih-Saeq</TabsTrigger>
           <TabsTrigger value="backup" className="min-h-11 gap-1.5"><AppIcon name="database" size="sm" /> Sauvegardes</TabsTrigger>
@@ -78,6 +81,14 @@ export function SettingsView() {
 
         <TabsContent value="agency">
           <AgencyTab />
+        </TabsContent>
+        <TabsContent value="appearance" className="studio-ledger">
+          <h2>Apparence de l’espace de travail</h2><p>Ce choix est enregistré dans votre navigateur.</p>
+          <div className="studio-editions">{[
+            { id: "signature", name: "Signature Light", detail: "Vert forêt · Citron vert" },
+            { id: "vivid", name: "Vivid Light", detail: "Indigo · Cobalt · Sarcelle" },
+          ].map(edition => <button type="button" key={edition.id} data-edition={edition.id} aria-pressed={theme === edition.id}
+            onClick={() => setTheme(edition.id)}><i aria-hidden="true" /><strong>{edition.name}</strong><small>{edition.detail}</small></button>)}</div>
         </TabsContent>
         <TabsContent value="users">
           <UsersTab />
