@@ -191,7 +191,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
     >
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
+      <div className="dispatch-metrics grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
         <StatCard label="Total HT" value={formatMAD(stats.totalHT)} icon="wallet" tone="neutral" />
         <StatCard label="TVA collectée" value={formatMAD(stats.totalTVA)} icon="tax" tone="warning" />
         <StatCard label="Total TTC" value={formatMAD(stats.totalTTC)} icon="cash" tone="success" />

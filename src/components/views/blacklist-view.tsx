@@ -171,7 +171,7 @@ export function BlacklistView() {
 
       {/* Liste */}
       {loading ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="dispatch-people-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="rounded-card border border-line bg-surface-card p-3">
               <div className="flex items-start gap-3">
@@ -189,7 +189,7 @@ export function BlacklistView() {
       ) : clients.length === 0 ? (
         <EmptyState icon="client-verified" title="Aucun client sur liste noire" description="Tous les clients sont en règle" />
       ) : (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="dispatch-people-grid grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {clients.map((c) => (
             <BlacklistCard key={c.id} client={c} onUnblock={() => handleUnblock(c)} />
           ))}

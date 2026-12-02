@@ -11,7 +11,8 @@
    ============================================================ */
 
 import * as React from "react";
-import { Car, FileText, Receipt, ShieldCheck, Siren, Wrench, type Icon } from "@phosphor-icons/react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
@@ -142,7 +143,7 @@ export function KpiCard({
       <div
         aria-hidden="true"
         className={cn(
-          "flex min-w-0 flex-col gap-[6px]",
+          "dispatch-kpi flex min-w-0 flex-col gap-[6px]",
           "min-h-[112px] px-[20px] pb-4 pt-5 md:min-h-0 md:px-4 2xl:px-5",
           isHero && "col-span-2 md:col-span-1",
         )}
@@ -190,11 +191,12 @@ export function KpiCard({
       type="button"
       onClick={() => onNavigate?.(KPI_TARGET[kpi.id])}
       className={cn(
-        "group relative flex min-w-0 flex-col gap-[6px] text-start",
+        "dispatch-kpi group relative flex min-w-0 flex-col gap-[6px] text-start",
         "min-h-[112px] px-[20px] pb-4 pt-5 md:min-h-0 md:px-4 2xl:px-5",
         isHero && "col-span-2 md:col-span-1",
       )}
     >
+      <ArrowUpRight size={14} className="dispatch-kpi-arrow" aria-hidden="true" />
       {/* Libellé : 12 px / 600 blanc-60 %, complet à tous les paliers
           (les libellés courts mobiles disparaissent avec la maquette :
           le libellé s'enroule, jamais rogné). */}
@@ -239,7 +241,7 @@ export function KpiCard({
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {hasDelta ? <KpiDeltaPill value={kpi.delta ?? 0} unit={kpi.deltaUnit} /> : null}
           {compare ? (
-            <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[11.5px] leading-4 text-ds-kpi-band-sub md:text-[11px] 2xl:text-xs max-md:whitespace-normal">
+            <span className="dispatch-kpi-context min-w-0 text-[11.5px] leading-4 text-ds-kpi-band-sub md:text-[11px] 2xl:text-xs">
               {compare}
             </span>
           ) : null}
@@ -250,7 +252,7 @@ export function KpiCard({
           désormais visible sur les 5 cartes (avant : seul le pied
           d'occupation existait, en infobulle « i » + sr-only). */}
       {foot ? (
-        <span className="block min-w-0 overflow-hidden text-ellipsis whitespace-nowrap text-[11.5px] leading-4 text-ds-kpi-band-sub md:text-[11px] 2xl:text-xs max-md:whitespace-normal">
+        <span className="dispatch-kpi-context block min-w-0 text-[11.5px] leading-4 text-ds-kpi-band-sub md:text-[11px] 2xl:text-xs">
           {foot}
         </span>
       ) : null}
@@ -268,7 +270,7 @@ export function KpiCard({
             width={220}
             height={28}
             showEndDot={false}
-            className="h-7 w-full"
+            className="dispatch-kpi-trend h-7 w-full"
             ariaLabel={
               isHero ? (lang === "fr" ? "Tendance des revenus du mois" : "اتجاه إيرادات الشهر") : undefined
             }
@@ -317,7 +319,7 @@ export function KpiBand({
         (kpi): kpi is KpiData => Boolean(kpi),
       );
   return (
-    <div className="ck-kpi-band relative overflow-hidden rounded-2xl border border-[var(--ds-kpi-band-line)] bg-ds-kpi-band-bg">
+    <div className="dispatch-kpis ck-kpi-band relative overflow-hidden rounded-2xl border border-[var(--ds-kpi-band-line)] bg-ds-kpi-band-bg">
       {/* Reprise silencieuse (PR #628, préservée) : filet pulsé 2 px
           en tête de bande, posé en absolu → aucun décalage de mise
           en page, la donnée reste affichée. « Plein Jour » : le
@@ -332,17 +334,10 @@ export function KpiBand({
           aria-hidden="true"
         />
       ) : null}
-      <div className="grid grid-cols-2 gap-[2px] md:grid-cols-[1.5fr_1px_1fr_1px_1fr_1px_1fr_1px_1fr] md:gap-0">
-        {ordered.flatMap((kpi, index) => [
-          <KpiCard key={kpi.id} kpi={kpi} lang={lang} loading={loading} index={index} onNavigate={onNavigate} />,
-          index < ordered.length - 1 ? (
-            <div
-              key={`sep-${kpi.id}`}
-              aria-hidden="true"
-              className="my-[18px] hidden w-px bg-[var(--ds-kpi-band-line)] md:block"
-            />
-          ) : null,
-        ])}
+      <div className="grid">
+        {ordered.map((kpi, index) => (
+          <KpiCard key={kpi.id} kpi={kpi} lang={lang} loading={loading} index={index} onNavigate={onNavigate} />
+        ))}
       </div>
     </div>
   );
@@ -405,14 +400,7 @@ const ACTION_PILL_TONE: Record<Tone, string> = {
    décoratifs, pas du texte (blanc sur #FF9500 = 2,20:1 — ordonné
    par la mission, non « corrigé »).
    ------------------------------------------------------------------ */
-const ACTION_PHOSPHOR_ICON: Record<ActionKind, Icon> = {
-  late_return: Car,
-  unpaid: Receipt,
-  maintenance: Wrench,
-  infraction: Siren,
-  document: ShieldCheck,
-  claim: FileText,
-};
+
 
 /** Formateur UNIQUE de la pastille d'ancienneté (remplace le rendu
     verbatim d'`AgePill`) : prend la VALEUR ABSOLUE — aucun nombre
@@ -554,136 +542,29 @@ export function ActionItem({
   const primary = segments[0] ?? fullTitle;
   const plate = item.kind === "unpaid" || segments.length < 2 ? null : segments[segments.length - 1];
   const hasAmount = typeof item.amount === "number" && item.amount > 0;
-  const PhosphorGlyph = ACTION_PHOSPHOR_ICON[item.kind];
-  const tileRed = item.kind === "late_return" || item.kind === "unpaid";
-  const isBrandAction = item.kind === "late_return";
-
   return (
-    <li
-      className={cn(
-        "group relative flex items-center gap-3 py-2 ps-4 pe-3 transition-colors duration-[var(--ds-dur-1)] ease-ds hover:bg-ds-hover",
-        "md:grid md:min-h-16 md:grid-cols-[36px_minmax(0,1fr)_auto_auto_158px] md:gap-2",
-        !last && "border-b border-ds-line/70",
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-y-2 start-0 w-[3px] rounded-full",
-          tone === "danger" ? "bg-ds-danger" : tone === "warning" ? "bg-ds-warning" : "bg-transparent",
-        )}
-      />
-
-      {/* Tuile mobile d'origine (Lucide, ton de sévérité) — masquée
-          dès `md`, où la tuile Phosphor ci-dessous prend le relais. */}
-      <span
-        className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-ds-control md:hidden",
-          tone === "danger" && "bg-ds-danger-soft text-ds-danger",
-          tone === "warning" && "bg-ds-warning-soft text-ds-warning",
-          tone === "neutral" && "bg-ds-sunken text-ds-subtle",
-        )}
-        aria-hidden="true"
-      >
-        <AppIcon name={ACTION_ICON[item.kind]} size="sm" />
+    <li className={cn("dispatch-queue-row", !last && "border-b border-ds-line")} data-tone={tone}>
+      <span className="dispatch-queue-kind" aria-hidden="true">
+        <AppIcon name={ACTION_ICON[item.kind]} size="sm" tone="current" />
       </span>
-
-      {/* Tuile bureau : 36 × 36, coins 10 px, fond UNI (ni dégradé
-          ni ombre), glyphe blanc 20 px, couleur par famille. */}
-      <span
-        aria-hidden="true"
-        className={cn(
-          "hidden size-9 shrink-0 items-center justify-center rounded-ds-control text-white md:flex",
-          tileRed ? "bg-ios-red" : "bg-ios-orange",
-        )}
-      >
-        <PhosphorGlyph size={20} weight="fill" aria-hidden="true" />
-      </span>
-
-      <div className="min-w-0 flex-1">
-        <button
-          type="button"
-          onClick={() => onOpen?.(item)}
-          className="block w-full rounded-[7px] text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand disabled:cursor-not-allowed disabled:opacity-45"
-          disabled={!onOpen}
-        >
-          {/* Titre mobile d'origine (14 px, chaîne complète rognée)
-              — masqué dès `md`. */}
-          <span className="block truncate text-ds-base font-semibold text-ds-ink md:hidden" title={fullTitle}>
-            {fullTitle}
-          </span>
-          {/* Titre bureau : identifiant principal 15 px / 600 encre
-              + plaque monospace ; segments médians rognés, texte
-              complet en infobulle (`title`). */}
-          <span className="hidden min-w-0 md:flex md:items-center md:gap-2" title={fullTitle}>
-            <span className="min-w-0 truncate text-[15px] font-semibold leading-6 text-ds-ink">{primary}</span>
-            {plate ? (
-              <span
-                dir="ltr"
-                className="shrink-0 rounded-[6px] border border-ds-line bg-ds-plate-bg px-1.5 py-0.5 font-mono text-[12px] leading-4 text-ds-plate-text"
-              >
-                {plate}
-              </span>
-            ) : null}
-          </span>
-          <span
-            className={
-              "mt-0 block truncate text-ds-sm " +
-              (isDocSoon ? "text-ds-warning" : "text-ds-muted")
-            }
-            title={localized(item.detail, lang)}
-          >
-            {localized(item.detail, lang)}
-          </span>
-        </button>
+      <button type="button" onClick={() => onOpen?.(item)} disabled={!onOpen}
+        className="dispatch-queue-title" title={fullTitle} aria-label={fullTitle}>
+        <span>
+          <strong>{primary}</strong>
+          {plate && <PlateBadge plate={plate} compact />}
+        </span>
+        <small className={isDocSoon ? "text-ds-warning" : undefined} title={localized(item.detail, lang)}>
+          {localized(item.detail, lang)}
+        </small>
+      </button>
+      <div className="dispatch-queue-meta">
+        <AgePill item={item} lang={lang} tone={tone} />
+        {hasAmount && <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="font-bold" />}
       </div>
-
-      {/* Zone « quand / combien / action » : colonne mobile d'origine
-          sous `md` ; `md:contents` fait de la pastille, du montant
-          et du bouton des cellules directes de la grille bureau. */}
-      <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-2 md:contents">
-        <div className="flex flex-col items-end gap-0.5 md:contents">
-          <AgePill item={item} lang={lang} tone={tone} />
-          {hasAmount ? (
-            <div className="hidden text-end tabular-nums sm:block md:flex md:flex-col md:items-end">
-              <span className="leading-4" dir="ltr">
-                <Amount value={formatMAD(item.amount)} size="sm" className="font-bold" />
-              </span>
-              <span className="hidden text-[11px] leading-4 text-ds-muted md:block">
-                {lang === "fr" ? "Montant dû" : "المبلغ المستحق"}
-              </span>
-            </div>
-          ) : (
-            /* Sans montant (maintenance, document) : « — » dès `md`
-               uniquement — rien ne change sous `md`. */
-            <div className="hidden text-end tabular-nums md:flex md:flex-col md:items-end">
-              <span className="text-[13px] leading-5 text-ds-muted">—</span>
-            </div>
-          )}
-        </div>
-        {/* Bouton mobile d'origine — masqué dès `md`. */}
-        <Button variant="outline" size="sm" onClick={() => onAction(item)} className="md:hidden">
-          {tr(item.actionLabel, lang)}
-        </Button>
-        {/* Bouton bureau : 158 × 38 px, coins 10 px, 14 px / 500,
-            sans retour à la ligne. `late_return` = brand bordeaux ;
-            autres kinds = info doux. Survol = une teinte plus
-            sombre (brand-700 / info-100 #D1E9FF) ; actif = scale
-            0,98 (+ press brand-800) ; focus = anneau brand 2 px,
-            offset 2 px. Jamais de bouton blanc à filet gris. */}
-        <button
-          type="button"
-          onClick={() => onAction(item)}
-          className={cn(
-            "hidden w-[158px] shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border text-[14px] font-medium leading-5 transition-[background-color,border-color,color,transform] duration-[var(--ds-dur-1)] ease-ds focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand active:scale-[0.98] md:inline-flex md:h-[38px]",
-            isBrandAction
-              ? "border-ds-brand bg-ds-brand text-ds-on-brand hover:bg-ds-brand-hover active:bg-ds-brand-press"
-              : "border-ds-info-line bg-ds-info-soft text-ds-info hover:bg-ds-info-100",
-          )}
-        >
-          {tr(item.actionLabel, lang)}
-        </button>
-      </div>
+      <button type="button" onClick={() => onAction(item)} className="dispatch-queue-open">
+        {tr(item.actionLabel, lang)}
+        <ArrowUpRight size={14} aria-hidden="true" />
+      </button>
     </li>
   );
 }
@@ -707,82 +588,66 @@ export function FleetSplit({
   onOpen?: () => void;
   blocked?: number;
 }) {
-  /* Mapping unique statut → couleur (Règle 2.1) : loué = bleu,
-     réservé = violet (aplat plein), disponible = vert FORÊT,
-     maintenance = ambre, hors service = ardoise. « Plein Jour »
-     (phase 6, maquette) : pas 700 sémantiques `--ds-*` — aucun
-     texte ne repose sur ces aplats, donc pas de contrainte AA ici. */
-  const barStyle = (id: FleetSlice["id"]): React.CSSProperties => {
-    if (id === "rented") return { background: "var(--ds-info)" };
-    if (id === "reserved") return { background: "var(--ds-reserved)" };
-    if (id === "available") return { background: "var(--ds-forest)" };
-    if (id === "maintenance") return { background: "var(--ds-warning)" };
-    return { background: "var(--ds-slate)" };
+  const reduceMotion = useReducedMotion();
+  const segmentColors: Record<FleetSlice["id"], string> = {
+    rented: "var(--ds-info)", reserved: "var(--ds-reserved)", available: "var(--ds-forest)",
+    maintenance: "var(--ds-warning)", out: "var(--ds-slate)",
   };
-
-  const available = slices.find((slice) => slice.id === "available")?.count ?? 0;
-
+  const available = slices.find(slice => slice.id === "available")?.count ?? 0;
+  const radius = 43;
+  const perimeter = 2 * Math.PI * radius;
+  const segments = slices.reduce<{ start: number; length: number; slice: FleetSlice }[]>((arcs, slice) => {
+    if (slice.count <= 0 || total <= 0) return arcs;
+    const previous = arcs.at(-1);
+    arcs.push({ start: previous ? previous.start + previous.length : 0, length: slice.count / total * perimeter, slice });
+    return arcs;
+  }, []);
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-ds-card border border-ds-line bg-ds-surface p-4 transition-shadow duration-[var(--ds-dur-1)] ease-ds hover:shadow-ds-hover">
-      {/* En-tête « Plein Jour » (maquette, mini-h) : titre 15 px/600 +
-          indice 12 px sur une ligne de base commune, retour à la ligne
-          libre, lien « Flotte » repoussé à droite. */}
-      <div className="flex flex-wrap items-baseline gap-x-2">
-        <h2 className="text-[15px] font-semibold text-ds-ink">
-          {lang === "fr" ? "Répartition de la flotte" : "توزيع الأسطول"}
-        </h2>
-        <span className="min-w-0 text-ds-xs text-ds-muted">
-          {lang === "fr"
-            ? `${plural(total, "véhicule actif", "véhicules actifs")} · ${plural(available, "libre")} aujourd’hui`
-            : `${formatCount(total)} مركبة نشطة · ${formatCount(available)} متوفرة اليوم`}
-        </span>
-        {onOpen ? (
-          <LinkAction onClick={onOpen} className="ms-auto min-h-0 text-[13px]">
-            {lang === "fr" ? "Flotte" : "الأسطول"}
-          </LinkAction>
-        ) : undefined}
+    <section className="dispatch-panel dispatch-fleet" aria-labelledby="dispatch-fleet-title">
+      <div className="dispatch-fleet-heading">
+        <div>
+          <div className="dispatch-label">{lang === "fr" ? "Disponibilité" : "التوفر"}</div>
+          <h2 id="dispatch-fleet-title">{lang === "fr" ? "État du parc" : "حالة الأسطول"}</h2>
+        </div>
+        {onOpen && <LinkAction onClick={onOpen}>{lang === "fr" ? "Flotte" : "الأسطول"}</LinkAction>}
       </div>
-      <div className="mt-4">
-        <StackedBar
-          height={10}
-          segments={slices.map((slice) => ({
-            id: slice.id,
-            label: tr(slice.label, lang),
-            count: slice.count,
-            style: barStyle(slice.id),
-          }))}
-        />
-        <ul className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2.5">
-          {slices.map((slice) => (
-            <li key={slice.id} className="flex min-w-0 items-center gap-2 text-ds-sm text-ds-ink">
-              <span
-                className="size-2.5 shrink-0 rounded-[3px]"
-                style={barStyle(slice.id)}
-                aria-hidden="true"
-              />
-              <span className="min-w-0 truncate">{tr(slice.label, lang)}</span>
-              <span dir="ltr" className="ms-auto flex shrink-0 items-baseline gap-1 tabular-nums">
-                <span className="font-semibold text-ds-ink">{formatCount(slice.count)}</span>
-                <span className="text-ds-xs font-normal text-ds-muted">
-                  {Math.round((slice.count / Math.max(total, 1)) * 100)} %
-                </span>
+      <div className="dispatch-fleet-plot">
+        <div className="dispatch-dial">
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <circle cx="50" cy="50" r={radius} strokeWidth="8" className="dispatch-dial-track" />
+            <g transform="rotate(-90 50 50)">
+              {segments.map(({ start, length, slice }, index) => (
+                <motion.circle key={slice.id} cx="50" cy="50" r={radius}
+                  stroke={segmentColors[slice.id]} strokeWidth="8" strokeDashoffset={-start}
+                  initial={reduceMotion ? false : { strokeDasharray: `0 ${perimeter}` }}
+                  animate={{ strokeDasharray: `${segments.length > 1 ? Math.max(0, length - 3) : length} ${perimeter}` }}
+                  transition={{ duration: .46, delay: index * .045, ease: "easeOut" }} />
+              ))}
+            </g>
+          </svg>
+          <div className="dispatch-dial-value">
+            <strong dir="ltr">{formatCount(total)}</strong>
+            <small>{lang === "fr" ? "véhicules" : "مركبة"}</small>
+          </div>
+        </div>
+        <ul className="dispatch-fleet-legend">
+          {slices.map(slice => (
+            <li key={slice.id}>
+              <span className="size-2 shrink-0 rounded-full" style={{ background: segmentColors[slice.id] }} aria-hidden="true" />
+              <span>{tr(slice.label, lang)}</span>
+              <span dir="ltr" className="tabular-nums">
+                <b>{formatCount(slice.count)}</b><small>{Math.round(slice.count / Math.max(total, 1) * 100)} %</small>
               </span>
             </li>
           ))}
         </ul>
       </div>
-      <div className="mt-4 flex items-start gap-2 border-t border-ds-line pt-3 text-ds-sm text-ds-muted">
-        <AppIcon name="info" size="sm" className="mt-px shrink-0" />
-        {/* Couleur + interligne posés SUR le <p> : la règle de base
-            `p { color: var(--text-body); line-height: 1.55 }`
-            (globals.css, @layer base) écrase l'héritage du parent. */}
-        <p className="leading-[17px] text-ds-muted">
-          {lang === "fr"
-            ? `${blocked} immobilisations atelier (carrosserie, révision) comptent dans l’occupation.`
-            : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}
-        </p>
+      <div className="dispatch-fleet-note">
+        <p><strong>{lang === "fr" ? plural(available, "véhicule libre", "véhicules libres") : `${formatCount(available)} مركبة متوفرة`}</strong>
+          {" · "}{lang === "fr" ? "Aujourd’hui" : "اليوم"}</p>
+        <p>{lang === "fr" ? `${blocked} en atelier comptent dans l’occupation.` : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}</p>
       </div>
-    </div>
+    </section>
   );
 }
 

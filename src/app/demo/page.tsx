@@ -1,7 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { DashboardView } from "@/components/views/dashboard-view";
+import { useEffect, useMemo, useState } from "react";
+import { CockpitApp, SEARCH_DESTINATION, type CockpitTab } from "@/components/cockpit/cockpit-app";
+import { buildDemoSnapshot, demoNow } from "@/lib/cockpit/dashboard-demo";
+import { useDashboardUrl } from "@/lib/cockpit/dashboard-url";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
 import { ClientsView } from "@/components/views/clients-view";
@@ -9,12 +11,6 @@ import { InvoicesView } from "@/components/views/invoices-view";
 import { MaintenanceView } from "@/components/views/maintenance-view";
 import { SinistresView } from "@/components/views/sinistres-view";
 import { TasrihView } from "@/components/views/tasrih-view";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
-import { AppShellSidebar } from "@/components/shared/app-shell";
-import { AppHeaderChromeProvider } from "@/components/shared/app-header";
-import { Button } from "@/components/ui/button";
-import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
-import { NotificationsMenu } from "@/components/shared/notifications-menu";
 import { UserMenu, type MenuUser } from "@/components/shared/user-menu";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "@/lib/sonner-util";
@@ -494,134 +490,69 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
   return Promise.resolve(okJson({ error: `mock non implémenté: ${p}` }, 404));
 }
 
-if (typeof window !== "undefined") {
-  window.fetch = mockFetch as unknown as typeof fetch;
-}
-
-const TABS = [
-  { id: "dashboard", label: "Tableau de bord", icon: "dashboard", group: "nav.group.overview" },
-  { id: "vehicles", label: "Flotte", icon: "vehicle", group: "nav.group.overview" },
-  { id: "reservations", label: "Réservations", icon: "reservation", group: "nav.group.operations" },
-  { id: "clients", label: "Clients", icon: "client", group: "nav.group.operations" },
-  { id: "invoices", label: "Factures", icon: "invoice", group: "nav.group.finance" },
-  { id: "maintenance", label: "Maintenance", icon: "maintenance", group: "nav.group.operations" },
-  { id: "sinistres", label: "Sinistres", icon: "claims", group: "nav.group.finance" },
-  { id: "tasrih", label: "Déclarations préalables", icon: "tasrih", group: "nav.group.management" },
-] as const;
-
-type TabId = (typeof TABS)[number]["id"];
-
-const DEMO_GROUPS = [
-  { key: "nav.group.overview", label: "Vue d'ensemble" },
-  { key: "nav.group.operations", label: "Opérations" },
-  { key: "nav.group.finance", label: "Finance" },
-  { key: "nav.group.management", label: "Gestion" },
+const TABS: readonly CockpitTab[] = [
+  "dashboard", "vehicles", "reservations", "clients", "invoices", "maintenance", "sinistres", "tasrih",
 ];
 
 export default function DemoPage() {
-  const [tab, setTab] = useState<TabId>("vehicles");
-  const [collapsed, setCollapsed] = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [tab, setTab] = useState<CockpitTab>("vehicles");
   const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
+  const [createIntent, setCreateIntent] = useState<{ nonce: number } | null>(null);
+  const [search, setSearch] = useState<{ tab: CockpitTab; query: string; nonce: number } | null>(null);
+  const { period } = useDashboardUrl();
+  const [now] = useState(demoNow);
+  const snapshot = useMemo(() => buildDemoSnapshot({}, period, now), [period, now]);
 
-  const activeLabel = TABS.find((t) => t.id === tab)?.label ?? "";
+  useEffect(() => {
+    // Install the existing mock only while this preview is mounted. Next
+    // navigation, assets and real application pages keep the browser fetch.
+    const nativeFetch = window.fetch;
+    const previewFetch: typeof fetch = (input, init) => {
+      const url = new URL(input instanceof Request ? input.url : input, window.location.href);
+      if (url.origin === window.location.origin && url.pathname.startsWith("/api/")) {
+        const requestInit = input instanceof Request ? { method: input.method, ...init } : init;
+        return mockFetch(url.href, requestInit) as Promise<Response>;
+      }
+      return nativeFetch.call(window, input, init);
+    };
+    window.fetch = previewFetch;
+    const timer = window.setTimeout(() => setReady(true), 0);
+    return () => {
+      window.clearTimeout(timer);
+      if (window.fetch === previewFetch) window.fetch = nativeFetch;
+    };
+  }, []);
 
+  const currentSearch = search?.tab === tab ? search : undefined;
   return (
-    <AppHeaderChromeProvider
-      value={{
-        title: activeLabel,
-        onMenu: () => setMobileOpen(true),
-      }}
-    >
-    <div className="app-shell flex h-dvh overflow-hidden bg-surface-canvas">
-      <AppShellSidebar
-        items={TABS.map((t) => ({
-          id: t.id,
-          label: t.label,
-          icon: t.icon as AppIconName,
-          group: t.group,
-          badge: t.id === "maintenance" ? 1 : t.id === "tasrih" ? 0 : 0,
-          alert: t.id === "maintenance",
-        }))}
-        groups={DEMO_GROUPS}
-        activeId={tab}
-        collapsed={collapsed}
-        mobileOpen={mobileOpen}
-        onNavigate={(id) => { setTab(id as TabId); setMobileOpen(false); }}
-        onCloseMobile={() => setMobileOpen(false)}
-        onToggleCollapsed={() => setCollapsed((v) => !v)}
-        brand={
-          <>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-control border border-border bg-surface-card">
-              <img src="/logo-agence.png" alt="AHMED RED CARS" className="h-full w-full object-cover" />
-            </div>
-            {!collapsed && (
-              <div className="min-w-0 leading-tight">
-                <p className="truncate text-[13px] font-semibold tracking-tight text-text-title">
-                  AHMED <span className="text-brand">RED</span> CARS
-                </p>
-                <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-[0.07em] text-text-muted">
-                  Aperçu de conception
-                </p>
-              </div>
-            )}
-          </>
-        }
-        preferences={
-          <div className="flex h-10 items-center gap-2 rounded-control px-1 text-text-subtitle">
-            <ThemeToggle className="!text-text-muted" />
-            <span className="text-[13px] font-medium">Thème</span>
-          </div>
-        }
-      />
-
-      <div className="flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
-        {/* ---- BARRE DU HAUT ---- */}
-        <header className="sticky top-0 z-30 flex h-[52px] shrink-0 items-center gap-2 border-b border-border bg-surface-card px-3 lg:h-16 lg:gap-4 lg:px-6">
-          <Button variant="ghost" size="icon" className="h-9 w-9 lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Ouvrir le menu">
-            <AppIcon name="menu" size="md" />
-          </Button>
-          <div className="hidden min-w-0 items-center gap-1.5 text-[13px] lg:flex">
-            <span className="truncate font-medium text-text-muted">AHMED RED CARS</span>
-            <AppIcon name="chevron-right" size="sm" className="shrink-0 text-text-disabled" />
-            <span className="truncate font-semibold text-text-title">{activeLabel}</span>
-          </div>
-          <p className="min-w-0 flex-1 truncate text-[15px] font-semibold text-text-title lg:hidden">{activeLabel}</p>
-          <div className="hidden w-[260px] shrink-0 md:block">
-            <div className="flex h-9 items-center gap-2 rounded-control border border-border bg-surface-secondary px-2.5 text-[13px] text-text-muted">
-              <AppIcon name="search" size="sm" />
-              <span className="truncate">Rechercher…</span>
-              <span className="ms-auto rounded-sm border border-border bg-surface-card px-1.5 py-0.5 text-[10px] font-medium text-text-muted">⌘K</span>
-            </div>
-          </div>
-          <div className="flex flex-1 items-center justify-end gap-1.5 lg:flex-none">
-            <NotificationsMenu onNavigate={(t) => setTab(t as TabId)} />
-            <div className="hidden items-center gap-1.5 sm:flex">
-              <ThemeToggle />
-            </div>
-            <UserMenu
-              user={DEMO_USER}
-              onSignedOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })}
-              className="relative z-10 max-md:ms-1 max-md:h-10 max-md:w-10 max-md:justify-center"
-            />
-          </div>
-        </header>
-
-        {/* ---- ZONE DE CONTENU ---- */}
-        <main className="min-h-0 flex-1 overflow-auto p-3 pb-[calc(8rem+env(safe-area-inset-bottom,0px))] lg:p-6 lg:pb-6">
-          {tab === "dashboard" && <DashboardView onNavigate={(t) => setTab(t as TabId)} />}
-          {tab === "vehicles" && <FleetManagementView onCreateReservation={(vehicleId) => { setFleetReservationIntent({ vehicleId, nonce: Date.now() }); setTab("reservations"); }} />}
-          {tab === "reservations" && <ReservationsView createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} />}
-          {tab === "clients" && <ClientsView />}
-          {tab === "invoices" && <InvoicesView />}
+    <>
+      <CockpitApp snapshot={snapshot} activeTab={tab} visibleTabs={TABS} loading={!ready}
+        onNavigateModule={next => { setSearch(null); setTab(next); }}
+        onSearchSelect={entry => {
+          const destination = SEARCH_DESTINATION[entry.kind];
+          setSearch({ tab: destination, query: entry.plate ?? entry.label, nonce: Date.now() });
+          setTab(destination);
+        }}
+        onCreateReservation={() => { setSearch(null); setCreateIntent({ nonce: Date.now() }); setTab("reservations"); }}
+        userMenu={ready ? <UserMenu user={DEMO_USER}
+          onSignedOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })} /> : undefined}
+      >
+        {ready && <>
+          {tab === "vehicles" && <FleetManagementView initialSearch={currentSearch} onCreateReservation={vehicleId => {
+            setSearch(null); setFleetReservationIntent({ vehicleId, nonce: Date.now() }); setTab("reservations");
+          }} />}
+          {tab === "reservations" && <ReservationsView initialSearch={currentSearch} createForVehicle={fleetReservationIntent}
+            onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={createIntent}
+            onCreateFormIntentHandled={() => setCreateIntent(null)} />}
+          {tab === "clients" && <ClientsView initialSearch={currentSearch} />}
+          {tab === "invoices" && <InvoicesView initialSearch={currentSearch} />}
           {tab === "maintenance" && <MaintenanceView />}
           {tab === "sinistres" && <SinistresView />}
           {tab === "tasrih" && <TasrihView />}
-        </main>
-      </div>
-
+        </>}
+      </CockpitApp>
       <Toaster />
-    </div>
-    </AppHeaderChromeProvider>
+    </>
   );
 }

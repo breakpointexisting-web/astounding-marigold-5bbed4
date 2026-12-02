@@ -1085,7 +1085,7 @@ export function MaintenanceView() {
       {/* ───────────────── KPI ROW ───────────────── */}
 
       {/* Desktop: 4 KPI cards */}
-      <div className="hidden grid-cols-4 gap-3 md:grid">
+      <div className="dispatch-metrics hidden grid-cols-4 gap-3 md:grid">
         <StatCard
           label="Planifiées"
           value={stats.scheduled}
@@ -1117,7 +1117,7 @@ export function MaintenanceView() {
           horizontal) — les onglets ci-dessous portent les compteurs. */}
 
       {/* ───────────────── 3-COLUMN LAYOUT (DESKTOP) ───────────────── */}
-      <div className="hidden gap-3 lg:flex">
+      <div className="dispatch-workshop hidden gap-3 lg:flex">
         {/* ─── Left Filter Sidebar [240px] ─── */}
         <div className="w-[240px] shrink-0">
           <Card className="sticky top-3 p-4">

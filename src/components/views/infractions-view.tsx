@@ -250,7 +250,7 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           `context` : seul « Paiements en attente » en a un dans les données
           (montant restant) — les 4 autres rendent une ligne vide, sans texte
           inventé (voir « À valider par moi » du rapport d'étape). */}
-      <div className="grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="dispatch-metrics grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
         <KpiCard label="À traiter" value={kpis ? String(kpis.toProcess) : "—"} context="" icon="attention" tone="danger" className="col-span-2 md:col-span-1" />
         <KpiCard label="Tasrih en attente" value={kpis ? String(kpis.tasrihPending) : "—"} context="" icon="document" tone="info" />
         <KpiCard label="En cours" value={kpis ? String(kpis.inProgress) : "—"} context="" icon="cone" tone="warning" />

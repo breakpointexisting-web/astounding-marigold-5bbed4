@@ -428,7 +428,7 @@ export function CalendarView() {
       </>}
     >
       {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}
-      <div className="hidden gap-3 lg:grid lg:grid-cols-4">
+      <div className="dispatch-metrics hidden gap-3 lg:grid lg:grid-cols-4">
         <Card className="p-3">
           <p className="h-eyebrow">{tx("Réservations", "الحجوزات")}</p>
           <p className="h-amount-lg mt-1 tabular-nums">{events.length}</p>
@@ -478,7 +478,7 @@ export function CalendarView() {
           pleine largeur) pour rester lisible sur grand écran. Les détails du
           jour ne réservent plus 25 % de l'écran : ils s'ouvrent dans un
           panneau latéral coulissant. */}
-      <div className="hidden lg:block lg:mx-auto lg:w-full lg:max-w-5xl">
+      <div className="dispatch-calendar-frame hidden min-w-0 lg:block">
           <div className="overflow-hidden rounded-xl border border-line/60 bg-surface-card shadow-hairline dark:shadow-none">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
             <div className="flex flex-col gap-2 border-b border-line/60 p-3 sm:p-4">

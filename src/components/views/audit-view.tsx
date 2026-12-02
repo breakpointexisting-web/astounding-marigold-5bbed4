@@ -223,13 +223,15 @@ export function AuditView() {
 
             return (
               <motion.div
+                className="dispatch-audit-entry"
                 key={log.id}
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
               >
                 <Card className="transition-colors hover:bg-surface-hover dark:hover:bg-surface-card">
-                  <CardContent className="flex items-center gap-3 p-3">
+                  <CardContent className="dispatch-audit-record flex items-center gap-3 p-3">
+                    <time className="dispatch-audit-date" dateTime={log.createdAt}>{formatDateTime(log.createdAt)}</time>
                     {/* Icône action */}
                     <AppIconPill name={actionIcon} tone={actionTone} pill="sm" size="sm" />
 
@@ -254,8 +256,7 @@ export function AuditView() {
                           <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />
                           {log.userName || log.userEmail || "Système"}
                         </span>
-                        <span className="text-text-faint">·</span>
-                        <span className="tabular-nums">{formatDateTime(log.createdAt)}</span>
+
                         {log.details && (
                           <>
                             <span className="text-text-faint">·</span>

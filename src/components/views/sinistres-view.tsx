@@ -211,7 +211,7 @@ export function SinistresView() {
       )}
     </div>
 
-    <Card className="hidden p-3 lg:block"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
+    <Card className="dispatch-register-filters hidden p-3 lg:block"><div className="grid gap-3 md:grid-cols-2 xl:grid-cols-7">
       <div className="relative md:col-span-2 xl:col-span-2"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input aria-label={tx("Rechercher un sinistre", "البحث عن حادث")} className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
       <Filter ariaLabel={tx("Statut", "الحالة")} value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
       <Filter ariaLabel={tx("Véhicule", "المركبة")} value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
