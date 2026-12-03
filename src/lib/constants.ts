@@ -18,7 +18,7 @@
 // utilise la variante `-strong` de la famille, vive en thème clair et
 // strictement identique à la couleur de base en thème sombre.
 export const VEHICLE_STATUS = {
-  available: { label: "Disponible", color: "tone-success", dot: "bg-success-strong" },
+  available: { label: "Disponible", color: "tone-available", dot: "bg-ds-forest-solid" },
   rented: { label: "Loué", color: "tone-info", dot: "bg-info-strong" },
   maintenance: { label: "En maintenance", color: "tone-warning", dot: "bg-warning-strong" },
   reserved: { label: "Réservé", color: "tone-violet", dot: "bg-violet-strong" },
@@ -34,17 +34,14 @@ export const RESERVATION_STATUS = {
   no_show: { label: "No-show", color: "tone-danger" },
 } as const;
 
-/** Couleur de graphique par statut de réservation — variables CSS du thème.
-    Distinct du mapping « tone-* » des badges : un donut a besoin de teintes
-    toutes différentes (les badges « Confirmée » et « Terminée » partagent le
-    vert, ce qui serait illisible sur un camembert). */
+/** Les segments et les badges conservent la même famille sémantique. */
 export const RESERVATION_STATUS_CHART_COLORS: Record<keyof typeof RESERVATION_STATUS, string> = {
-  pending: "var(--chart-4)",    // ambre — en attente
-  confirmed: "var(--chart-2)",  // sarcelle — confirmée
-  active: "var(--chart-1)",     // bleu — en cours
-  completed: "var(--chart-3)",  // vert — terminée
-  cancelled: "var(--chart-6)",  // ardoise — annulée
-  no_show: "var(--destructive)", // rouge — no-show
+  pending: "var(--ds-warning)",
+  confirmed: "var(--ds-reserved)",
+  active: "var(--ds-info)",
+  completed: "var(--ds-success)",
+  cancelled: "var(--ds-slate)",
+  no_show: "var(--ds-danger)",
 };
 
 /** Répartition des réservations par statut, prête pour le donut du tableau

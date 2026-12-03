@@ -407,6 +407,9 @@ const ACTION_CTA: Record<ActionKind, Record<Locale, string>> = {
   claim: { fr: "Consulter les sinistres", ar: "عرض الحوادث" },
 };
 
+export function invoiceDueTone(days: number | undefined) {
+  return days === undefined || days > 0 ? "neutral" : days === 0 ? "warning" : "danger";
+}
 
 export function invoiceDueLabel(days: number | undefined, lang: Locale) {
   if (days === undefined) return lang === "fr" ? "Échéance non renseignée" : "تاريخ الاستحقاق غير محدد";
@@ -458,7 +461,8 @@ export function ActionItem({ item, lang, onAction, linkedReturn }: {
         )}</p>
         {detail && <p className="action-queue-detail"><bdi>{detail}</bdi></p>}
       </div>
-      {timing && <span className="action-queue-deadline">{timing}</span>}
+      {timing && <span className="action-queue-deadline"
+        data-due-tone={item.kind === "unpaid" ? invoiceDueTone(item.invoiceDueInDays) : undefined}>{timing}</span>}
       <button className="action-queue-open" type="button" onClick={() => onAction(item)}
         aria-label={`${action} : ${subject}`}>
         {action}<ArrowUpRight size={13} aria-hidden="true" />

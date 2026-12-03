@@ -752,11 +752,15 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
 }
 button.fleet-planning-segment:hover { box-shadow: inset 0 0 0 1px currentColor; }
 .fleet-planning-footer { padding-block: 6px; min-block-size: 42px; }
-.fleet-planning [data-planning-tone=free] { --plan-bg: var(--ck-success-soft); --plan-fg: var(--ck-success); }
-.fleet-planning [data-planning-tone=rented] { --plan-bg: var(--ck-info-soft); --plan-fg: var(--ck-info); }
-.fleet-planning [data-planning-tone=reserved], .fleet-planning [data-planning-tone=pending] { --plan-bg: var(--ck-warning-soft); --plan-fg: var(--ck-warning); }
-.fleet-planning [data-planning-tone=overdue] { --plan-bg: var(--ck-danger-soft); --plan-fg: var(--ck-danger); }
-.fleet-planning :is([data-planning-tone=unavailable], [data-planning-tone=completed]) { --plan-bg: var(--surface-secondary); --plan-fg: var(--text-subtitle); }
+/* Match the planner's segments and legend to the register badges. */
+.fleet-planning [data-planning-tone] { --plan-bg: var(--plan-soft); }
+.fleet-planning [data-planning-tone=free] { --plan-soft: var(--ds-forest-soft); --plan-fg: var(--ds-forest); }
+.fleet-planning [data-planning-tone=rented] { --plan-soft: var(--ds-info-soft); --plan-fg: var(--ds-info); }
+.fleet-planning [data-planning-tone=reserved] { --plan-soft: var(--ds-reserved-soft); --plan-fg: var(--ds-reserved); }
+.fleet-planning [data-planning-tone=pending] { --plan-soft: var(--ds-warning-soft); --plan-fg: var(--ds-warning); }
+.fleet-planning [data-planning-tone=overdue] { --plan-soft: var(--ds-danger-soft); --plan-fg: var(--ds-danger); }
+.fleet-planning [data-planning-tone=unavailable] { --plan-soft: var(--ds-slate-soft); --plan-fg: var(--ds-slate); }
+.fleet-planning [data-planning-tone=completed] { --plan-soft: var(--ds-success-soft); --plan-fg: var(--ds-success); }
 .fleet-planning [data-planning-tone=pending].fleet-planning-segment { outline: 1px dashed currentColor; outline-offset: -2px; }
 @media (max-width: 639px) {
   .fleet-planning { --plan-identity: 7.75rem; }

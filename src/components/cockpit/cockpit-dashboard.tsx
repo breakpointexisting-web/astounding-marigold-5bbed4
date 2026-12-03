@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ErrorState, PlateBadge } from "./ck-primitives";
 import { FleetPlanning } from "./fleet-planning";
-import { ActionItem, FleetSplit, KpiBand, formatMovementAge, invoiceDueLabel } from "./dashboard-components";
+import { ActionItem, FleetSplit, KpiBand, formatMovementAge, invoiceDueLabel, invoiceDueTone } from "./dashboard-components";
 import { DailyRevenue } from "./daily-revenue";
 import { DispatchHero } from "./dispatch-hero";
 import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
@@ -569,7 +569,9 @@ export function CockpitDashboard({
                     className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-1 py-2.5 text-start hover:bg-ds-tint">
                     <span className="block min-w-0">
                       <span className="block break-words text-ds-sm font-semibold text-ds-ink"><bdi>{localized(action.title, lang)}</bdi></span>
-                      <span className="block text-ds-sm text-ds-muted">{invoiceDueLabel(action.invoiceDueInDays, lang)}</span>
+                      <span className="block text-ds-sm text-ds-muted" data-due-tone={invoiceDueTone(action.invoiceDueInDays)}>
+                        {invoiceDueLabel(action.invoiceDueInDays, lang)}
+                      </span>
                     </span>
                     <Amount value={formatMAD(action.amount ?? 0)} size="sm" dir="ltr" className="shrink-0 text-[13px] font-semibold" />
                   </button>
