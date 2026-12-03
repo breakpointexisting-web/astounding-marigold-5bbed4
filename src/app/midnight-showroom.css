@@ -114,8 +114,7 @@ html.midnight .dispatch-masthead {
   gap: clamp(4px, 1.6vw, 24px);
 }
 
-html.midnight .dispatch-brand-mark,
-html.midnight .dispatch-rail-brand img {
+html.midnight .dispatch-brand-mark {
   flex: none;
   border-radius: 9px;
 }
@@ -164,30 +163,6 @@ html.midnight .dispatch-rail-heading {
 }
 
 html.midnight .midnight-sidebar[data-compact=true] .dispatch-rail-heading { padding-inline: 4px; }
-
-html.midnight .dispatch-rail-brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  min-inline-size: 0;
-}
-
-html.midnight .dispatch-rail-brand span { min-inline-size: 0; }
-
-html.midnight .dispatch-rail-brand :is(strong, small) {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-html.midnight .dispatch-rail-brand strong { font-size: 11px; font-weight: 750; }
-html.midnight .dispatch-rail-brand small { color: var(--ds-muted); font-size: 9px; letter-spacing: .045em; }
-
-html.midnight .dispatch-rail-divider {
-  margin: 0 15px 9px;
-  border-block-start: 1px solid var(--ds-line);
-}
 
 html.midnight .dispatch-nav-group button {
   min-block-size: 38px;
