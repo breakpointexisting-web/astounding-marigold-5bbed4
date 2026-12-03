@@ -1,5 +1,6 @@
 /* Signature Light: shared materials for dashboard panels and their destination views. */
 :root.signature:not(.dark) {
+  --signature-dashboard-canvas: #ffffff;
   --signature-ivory: #faf8f2;
   --signature-amber: #f8efe1;
   --signature-sage: #e9efe4;
@@ -14,15 +15,20 @@
   background: var(--signature-ivory);
 }
 
-.signature:not(.dark) .dispatch-action-panel { --panel-tone: var(--signature-amber); }
+.signature:not(.dark) .dispatch-workspace[data-active-tab=dashboard] {
+  background: var(--signature-dashboard-canvas);
+}
+
+.signature:not(.dark) .dispatch-action-panel { --panel-tone: var(--signature-amber); --panel-surface: var(--dispatch-paper); }
 .signature:not(.dark) :is(.fleet-planning, .dispatch-fleet, .dispatch-calendar-frame) { --panel-tone: var(--signature-sage); }
-.signature:not(.dark) .dispatch-movement-panel { --panel-tone: var(--signature-journal); }
+.signature:not(.dark) .fleet-planning { --panel-surface: var(--dispatch-paper); }
+.signature:not(.dark) .dispatch-movement-panel { --panel-tone: var(--signature-journal); --panel-surface: var(--dispatch-paper); }
 .signature:not(.dark) :is(.dispatch-performance, .dispatch-collections, [data-module=invoices]) { --panel-tone: var(--signature-ledger); }
 
 .signature:not(.dark) :is(.dispatch-action-panel, .dispatch-movement-panel, .fleet-planning, .dispatch-fleet, .dispatch-performance, .dispatch-collections, .dispatch-module .studio-ledger) {
   --panel-wash: color-mix(in srgb, var(--panel-tone) var(--signature-wash), var(--dispatch-paper));
   --panel-line: color-mix(in srgb, var(--panel-tone) 35%, var(--dispatch-line));
-  background: var(--panel-wash);
+  background: var(--panel-surface, var(--panel-wash));
   border-color: var(--panel-line);
   box-shadow: var(--signature-hairline);
 }

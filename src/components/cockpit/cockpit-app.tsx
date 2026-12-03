@@ -427,7 +427,7 @@ export function CockpitApp({
             onSignOut={signOut}
             extra={footerExtra}
           />
-          <div className="dispatch-workspace">
+          <div className="dispatch-workspace" data-active-tab={activeTab}>
             <main ref={scrollport} id="contenu-principal" tabIndex={-1} className="dispatch-scroll ck-scroll">
               <div className="dispatch-content">
             {staleAt && (
