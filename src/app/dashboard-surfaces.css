@@ -327,11 +327,33 @@
 ) {
   --dashboard-material-edge: color-mix(in srgb, var(--dashboard-material), var(--ds-line-strong));
   --dashboard-material-face: color-mix(in srgb, var(--dashboard-material) 16%, var(--ds-surface));
+  --dashboard-detail-line: color-mix(in srgb, var(--dashboard-material) 38%, var(--ds-line));
   background-image: linear-gradient(180deg,
     var(--dashboard-material) 0,
     var(--dashboard-material-face) 148px
   );
   border-color: var(--dashboard-material-edge);
+}
+
+/* A fine inner rim and a soft contact shadow make each finish feel like
+   a physical surface. The theme's existing elevation remains underneath. */
+:root.signature:not(.dark) .dispatch-workspace .dispatch-dashboard {
+  --dashboard-panel-depth: var(--dashboard-shadow-rest);
+  --dashboard-cell-hover: var(--dashboard-shadow-hover);
+}
+:root.midnight:not(.dark) .dispatch-workspace .dispatch-dashboard {
+  --dashboard-panel-depth: var(--ds-shadow-rest);
+  --dashboard-cell-hover: var(--ds-shadow-hover);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(
+  .dispatch-action-panel, .dispatch-fleet, .dispatch-movement-panel, .fleet-planning,
+  .dispatch-performance, .dispatch-collections
+) {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3), var(--dashboard-panel-depth);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard {
+  --dashboard-inset-rim: inset 0 1px 0 rgb(255 255 255 / .8), inset 0 0 0 1px rgb(255 255 255 / .34);
+  --dashboard-control-shadow: inset 0 1px 0 rgb(255 255 255 / .85), 0 1px 2px rgb(24 39 35 / .08);
 }
 
 /* Small labels need the same contrast at the tinted rim as on the body. */
@@ -382,8 +404,347 @@
 }
 
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric:not(:active) {
-  background-image: linear-gradient(
-    color-mix(in srgb, var(--dashboard-kpi-finish, var(--dashboard-kpi-neutral)) var(--dashboard-kpi-strength, 63%), transparent),
-    color-mix(in srgb, var(--dashboard-kpi-neutral) 30%, transparent)
-  );
+  background-image:
+    linear-gradient(to bottom, transparent calc(100% - 44px),
+      color-mix(in srgb, var(--dashboard-kpi-finish, var(--dashboard-kpi-neutral)) 35%, transparent) calc(100% - 44px)),
+    linear-gradient(
+      color-mix(in srgb, var(--dashboard-kpi-finish, var(--dashboard-kpi-neutral)) var(--dashboard-kpi-strength, 63%), transparent),
+      color-mix(in srgb, var(--dashboard-kpi-neutral) 30%, transparent)
+    );
+}
+
+
+/* Daily tiles are the controls for the command center: the colored face
+   stays quiet while the inset icon and larger value carry the hierarchy. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric {
+  border-color: color-mix(in srgb, var(--dashboard-kpi-finish, var(--dashboard-kpi-neutral)) 55%, var(--ds-line));
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > .dispatch-metric-symbol {
+  box-shadow: var(--dashboard-control-shadow), inset 0 0 0 1px color-mix(in srgb, currentColor 13%, transparent);
+}
+
+/* The dial is the focal instrument; labels and values form aligned rows
+   that are comfortably readable without relying on the segment colors. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet {
+  container-type: inline-size;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-plot {
+  grid-template-columns: clamp(106px, 9vw, 128px) minmax(0, 1fr);
+  gap: clamp(12px, 1.5vw, 24px);
+  margin-block: 18px 14px;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial {
+  border: 1px solid color-mix(in srgb, var(--dashboard-material) 40%, white);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dashboard-material) 24%, white);
+  box-shadow: var(--dashboard-inset-rim), 0 2px 8px rgb(24 39 35 / .07);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial svg {
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial-value strong {
+  font-family: var(--dispatch-display);
+  font-size: 29px;
+  letter-spacing: -.04em;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend {
+  gap: 0;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li {
+  font-size: .8125rem;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li + li {
+  border-block-start: 1px solid var(--dashboard-detail-line);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li > :is(button, div) {
+  padding-inline: 7px;
+  border-radius: 8px;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li > :is(button, div) > span:last-child {
+  min-inline-size: 76px;
+  font-variant-numeric: tabular-nums;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li > :is(button, div) > span:last-child small {
+  display: inline-block;
+  min-inline-size: 38px;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-note {
+  border-color: var(--dashboard-detail-line);
+}
+
+/* Controls sit above the reading surface. Status remains in the real data,
+   while deadlines get an inset edge that stays legible on either finish. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(.action-queue-urgency, .dispatch-queue-tabs, .dispatch-period) {
+  box-shadow: inset 0 1px 3px rgb(24 39 35 / .08);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(.action-queue-deadline, .action-queue-filters select) {
+  box-shadow: var(--dashboard-control-shadow);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-row {
+  border-color: var(--dashboard-detail-line);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-copy h3 {
+  line-height: 1.35;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-copy p {
+  line-height: 1.45;
+}
+
+/* A single recessed ledger keeps comparisons together rather than floating
+   each value as a separate card. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-kpis {
+  border-color: var(--dashboard-detail-line);
+  box-shadow: var(--dashboard-inset-rim), 0 2px 7px rgb(24 39 35 / .07);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis .dispatch-kpi {
+  border-color: var(--dashboard-detail-line);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-ops-movement .dispatch-ops-symbol {
+  box-shadow: var(--dashboard-control-shadow), inset 0 0 0 1px rgb(24 39 35 / .06);
+}
+
+@media (max-width: 739px) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-plot {
+    grid-template-columns: minmax(82px, 106px) minmax(0, 1fr);
+    gap: 12px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial-value strong {
+    font-size: 25px;
+  }
+}
+
+@container (max-width: 400px) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-plot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial {
+    inline-size: 98px;
+    justify-self: center;
+  }
+}
+
+/* Daily controls: a consistent label, figure and context hierarchy, with
+   the semantic icon in its own instrument-like recess. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric {
+  grid-template:
+    "symbol label label" auto
+    "symbol value value" 1fr
+    "hint hint arrow" auto / 42px minmax(0, 1fr) 23px;
+  align-items: start;
+  gap: 6px 12px;
+  min-block-size: 154px;
+  padding: clamp(16px, 1.55vw, 22px);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > span:not(.dispatch-metric-symbol) {
+  grid-area: label;
+  color: var(--dispatch-ink);
+  font-size: .8125rem;
+  font-weight: 650;
+  line-height: 1.3;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > strong {
+  grid-area: value;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: clamp(34px, 3.1vw, 44px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.045em;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > small {
+  grid-area: hint;
+  align-self: end;
+  line-height: 1.3;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > .dispatch-metric-symbol {
+  grid-area: symbol;
+  display: grid;
+  place-items: center;
+  inline-size: 42px;
+  block-size: 42px;
+  border-radius: 13px;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > svg {
+  grid-area: arrow;
+  justify-self: end;
+  align-self: end;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric[data-metric=critical][data-tone=danger] {
+  border-inline-start: 3px solid var(--ds-danger);
+}
+
+/* Section headers establish where the reading surface begins; severity
+   remains in the individual rows instead of tinting their backgrounds. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-heading {
+  padding-block: 18px 14px;
+  background: color-mix(in srgb, var(--dashboard-material) 55%, var(--ds-surface));
+  border-block-end: 1px solid var(--dashboard-detail-line);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-filters {
+  padding-block: 12px 10px;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-heading {
+  padding-block-end: 12px;
+  border-block-end: 1px solid var(--dashboard-detail-line);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-note {
+  padding-block-start: 12px;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis {
+  background-color: color-mix(in srgb, var(--dashboard-material) 22%, var(--ds-surface));
+  box-shadow: inset 0 2px 5px rgb(24 39 35 / .08), 0 1px 0 rgb(255 255 255 / .8);
+}
+
+@media (max-width: 739px) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric {
+    grid-template:
+      "label label" auto
+      "value symbol" auto
+      "hint hint" 1fr / minmax(0, 1fr) auto;
+    min-block-size: 132px;
+    gap: 5px 8px;
+    padding: 14px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > strong {
+    font-size: 32px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > .dispatch-metric-symbol {
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 10px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > svg {
+    display: none;
+  }
+}
+
+
+/* Operational surfaces: the action list and fleet visualization are
+   inset reading planes within their role-colored outer cards. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-total {
+  padding: 5px 10px;
+  border: 1px solid var(--dashboard-detail-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ds-surface) 75%, var(--dashboard-material));
+  box-shadow: var(--dashboard-control-shadow);
+  white-space: nowrap;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-list {
+  margin-inline: var(--workspace-inset, 16px);
+  padding-inline: 12px;
+  border: 1px solid var(--dashboard-detail-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ds-surface) 90%, var(--dashboard-material));
+  box-shadow: var(--dashboard-inset-rim), 0 2px 7px rgb(24 39 35 / .06);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-row:first-child {
+  border-block-start: 0;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-row {
+  padding-block: 10px;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-plot {
+  padding: 14px;
+  border: 1px solid var(--dashboard-detail-line);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ds-surface) 84%, var(--dashboard-material));
+  box-shadow: var(--dashboard-inset-rim), 0 2px 7px rgb(24 39 35 / .06);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li > :is(button, div) {
+  transition: background-color var(--dur-2) var(--ds-ease);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li > :is(button, div) {
+    transition-duration: .01ms;
+  }
+}
+
+/* The journal is a chronological reading plane. The performance figures
+   remain one comparison group, with individual inset cells for legibility. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-ops-movements {
+  margin-inline: 16px;
+  padding-inline: 12px;
+  border: 1px solid var(--dashboard-detail-line);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ds-surface) 91%, var(--dashboard-material));
+  box-shadow: var(--dashboard-inset-rim), 0 2px 7px rgb(24 39 35 / .05);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis > .grid {
+  gap: 8px;
+  padding: 8px;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis .dispatch-kpi {
+  padding-inline: 10px;
+  border: 1px solid var(--dashboard-detail-line);
+  border-radius: 10px;
+  box-shadow: var(--dashboard-inset-rim), 0 2px 6px rgb(24 39 35 / .06);
+  transition: background-color var(--dur-2) var(--ds-ease), border-color var(--dur-2) var(--ds-ease), box-shadow var(--dur-2) var(--ds-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis button.dispatch-kpi:hover:not(:disabled) {
+    box-shadow: var(--dashboard-cell-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis .dispatch-kpi {
+    transition-duration: .01ms;
+  }
+}
+
+/* The next step is a control, so it has a clear touch target within each
+   row. The label and its existing destination remain unchanged. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-open {
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 9px;
+  border: 1px solid var(--dashboard-detail-line);
+  border-radius: 8px;
+  background: var(--ds-surface);
+  box-shadow: var(--dashboard-control-shadow);
+  text-decoration: none;
+  transition: background-color var(--dur-2) var(--ds-ease), border-color var(--dur-2) var(--ds-ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-open:hover {
+    background: color-mix(in srgb, var(--dashboard-material) 27%, var(--ds-surface));
+    border-color: var(--ds-line-strong);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-open {
+    transition-duration: .01ms;
+  }
+}
+
+/* Keep financial amounts readable when the dashboard has two columns. */
+@media (1025px <= width < 1280px) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis > .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis > .grid > .dispatch-kpi:nth-child(odd):last-child {
+    grid-column: 1 / -1;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi[data-kpi=revenue] > span:nth-of-type(2) {
+    font-size: 38px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi[data-kpi=unpaid] > span:nth-of-type(2) {
+    font-size: 28px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi:is([data-kpi=revenue], [data-kpi=unpaid]) > span:nth-of-type(2) > span:last-child {
+    font-size: 14px;
+  }
+}
+@media (1280px <= width < 1440px) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi[data-kpi=revenue] > span:nth-of-type(2) {
+    font-size: 36px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi[data-kpi=unpaid] > span:nth-of-type(2) {
+    font-size: 26px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi:is([data-kpi=revenue], [data-kpi=unpaid]) > span:nth-of-type(2) > span:last-child {
+    font-size: 12px;
+  }
 }
