@@ -120,7 +120,7 @@ function Segmented<T extends string>({
   );
 }
 
-export function CalendarView({ availability }: { availability?: AvailabilityDates } = {}) {
+export function CalendarView({ availability, onReserve }: { availability?: AvailabilityDates; onReserve?: (vehicleId: string, dates: AvailabilityDates) => void } = {}) {
   const { lang, dir } = useI18n();
   const ar = lang === "ar";
   const tx = (fr: string, arabic: string) => ar ? arabic : fr;
@@ -429,7 +429,7 @@ export function CalendarView({ availability }: { availability?: AvailabilityDate
       </>}
     >
       {availability && <CalendarAvailability initial={availability} lang={lang}
-        onNavigateDate={from => setCurrentDate(new Date(`${from}T12:00:00`))} />}
+        onNavigateDate={from => setCurrentDate(new Date(`${from}T12:00:00`))} onReserve={onReserve} />}
       {loadError ? <SectionLoadError title={tx("Calendrier indisponible", "التقويم غير متاح")}
         retryLabel={tx("Réessayer", "إعادة المحاولة")} onRetry={() => setRetryCount(count => count + 1)} /> : <>
       {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}

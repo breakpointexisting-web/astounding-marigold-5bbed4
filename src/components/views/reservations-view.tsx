@@ -74,7 +74,8 @@ import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
 import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
 import { WhatsAppSignatureActions } from "@/components/views/whatsapp-signature-button";
 import { parseBookingOptions } from "@/lib/reservation-options";
-import { alerteDepartDejaPasse, champsDatesReservation } from "@/lib/reservation-dates";
+import { alerteDepartDejaPasse, champsDatesReservation, datesDepuisDisponibilite } from "@/lib/reservation-dates";
+import type { AvailabilityDates } from "@/lib/rental-availability";
 import {
   displaySecondDriverName,
   parseStoredSecondDriver,
@@ -858,7 +859,7 @@ export function ReservationsView({
 }: {
   initialReservationId?: string;
   initialSearch?: { query: string; nonce: number };
-  createForVehicle?: { vehicleId: string; nonce: number } | null;
+  createForVehicle?: { vehicleId: string; nonce: number; dates?: AvailabilityDates } | null;
   onCreateForVehicleHandled?: () => void;
   /**
    * Ouverture directe du formulaire de création, demandée depuis n'importe
@@ -881,6 +882,7 @@ export function ReservationsView({
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Reservation | null>(null);
   const [formVehicleId, setFormVehicleId] = useState("");
+  const [formDates, setFormDates] = useState<AvailabilityDates>();
   const intentHandledRef = useRef<number | null>(null);
   const createFormHandledRef = useRef<number | null>(null);
   const createButtonRef = useRef<HTMLButtonElement>(null);
@@ -929,6 +931,7 @@ export function ReservationsView({
     intentHandledRef.current = createForVehicle.nonce;
     setEditing(null);
     setFormVehicleId(createForVehicle.vehicleId);
+    setFormDates(createForVehicle.dates);
     setShowForm(true);
     onCreateForVehicleHandled?.();
   }, [createForVehicle, onCreateForVehicleHandled]);
@@ -940,6 +943,7 @@ export function ReservationsView({
     createFormHandledRef.current = createFormIntent.nonce;
     setEditing(null);
     setFormVehicleId("");
+    setFormDates(undefined);
     setShowForm(true);
     onCreateFormIntentHandled?.();
   }, [createFormIntent, onCreateFormIntentHandled]);
@@ -1029,6 +1033,7 @@ export function ReservationsView({
   const openForm = (reservation: Reservation | null = null, vehicleId = "") => {
     setEditing(reservation);
     setFormVehicleId(vehicleId || reservation?.vehicleId || "");
+    setFormDates(undefined);
     setShowForm(true);
   };
 
@@ -1195,6 +1200,7 @@ export function ReservationsView({
         <ReservationFormDialog
           reservation={editing}
           initialVehicleId={formVehicleId}
+          initialDates={formDates}
           vehicles={vehicles}
           clients={clients}
           restoreFocus={createButtonRef}
@@ -1874,6 +1880,7 @@ function ReservationDetailDialog({
 function ReservationFormDialog({
   reservation,
   initialVehicleId,
+  initialDates,
   vehicles,
   clients,
   restoreFocus,
@@ -1882,6 +1889,7 @@ function ReservationFormDialog({
 }: {
   reservation: Reservation | null;
   initialVehicleId?: string;
+  initialDates?: AvailabilityDates;
   vehicles: any[];
   clients: any[];
   restoreFocus: RefObject<HTMLButtonElement | null>;
@@ -1890,13 +1898,13 @@ function ReservationFormDialog({
 }) {
   const [saving, setSaving] = useState(false);
   const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || initialVehicleId || "");
-  // Les deux dates partent du MÊME relevé de l'horloge de Casablanca, effectué
+  // Sans dates sélectionnées, les deux champs partent du MÊME relevé de l'horloge de Casablanca, effectué
   // une seule fois à l'ouverture du dialog (`useState` paresseux). Ce
   // composant n'est pas rendu côté serveur (monté sur clic) : aucune valeur
   // figée au build ni divergence d'hydratation possible. Rien ne les réécrit
   // ensuite — une date corrigée par l'agent reste celle qu'il a saisie, et une
   // réservation existante revient telle quelle (voir `@/lib/reservation-dates`).
-  const [dates, setDates] = useState(() => champsDatesReservation(reservation));
+  const [dates, setDates] = useState(() => !reservation && initialDates ? datesDepuisDisponibilite(initialDates) : champsDatesReservation(reservation));
   const startDate = dates.depart;
   const endDate = dates.retour;
   const majDate = (champ: "depart" | "retour") => (e: React.ChangeEvent<HTMLInputElement>) =>
@@ -2011,6 +2019,7 @@ function ReservationFormDialog({
                   une proposition, et l'avertissement d'heure passée ne bloque
                   pas l'envoi. Même emplacement pour les deux messages → aucune
                   hauteur gagnée/perdue à 375 px quand l'agent change la date. */}
+              {!isEdit && initialDates && <p className="text-xs text-ck-muted">Dates sélectionnées ; vérifiez les heures proposées (heure du Maroc).</p>}
               {!isEdit && (departPasse ? (
                 <p
                   role="status"
@@ -2022,11 +2031,11 @@ function ReservationFormDialog({
                     Enregistrez quand même : rien n'est corrigé automatiquement.
                   </span>
                 </p>
-              ) : (
+              ) : !initialDates ? (
                 <p className="text-xs text-ck-muted">
                   Pré-rempli sur aujourd'hui, heure du Maroc — modifiable.
                 </p>
-              ))}
+              ) : null)}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="endDate">Date de retour *</Label>

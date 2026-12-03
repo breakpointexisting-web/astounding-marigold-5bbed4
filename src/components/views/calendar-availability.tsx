@@ -15,13 +15,15 @@ const REVIEW: Record<AvailabilityReview, Record<Locale, string>> = {
   vehicleStatus: { fr: "Statut du véhicule à confirmer", ar: "حالة المركبة تحتاج إلى تأكيد" },
 };
 
-export function CalendarAvailability({ initial, lang, onNavigateDate }: {
+export function CalendarAvailability({ initial, lang, onNavigateDate, onReserve }: {
   initial: AvailabilityDates;
   lang: Locale;
   onNavigateDate: (from: string) => void;
+  onReserve?: (vehicleId: string, dates: AvailabilityDates) => void;
 }) {
   const [dates, setDates] = useState(initial);
   const [attempt, setAttempt] = useState(0);
+  const [draftChanged, setDraftChanged] = useState(false);
   const [response, setResponse] = useState<{ query: string; data: AvailabilityResult | null }>();
   const title = useRef<HTMLHeadingElement>(null);
   const ar = lang === "ar";
@@ -50,7 +52,7 @@ export function CalendarAvailability({ initial, lang, onNavigateDate }: {
     return () => controller.abort();
   }, [query, resultKey]);
 
-  const renderList = (vehicles: (AvailabilityVehicle & { reason?: AvailabilityReview })[]) => (
+  const renderList = (vehicles: (AvailabilityVehicle & { reason?: AvailabilityReview })[], canReserve = false) => (
     <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,13rem),1fr))] gap-2">
       {vehicles.map(vehicle => (
         <li key={vehicle.id} className="rounded-md border border-ds-line bg-ds-surface p-2.5">
@@ -58,6 +60,9 @@ export function CalendarAvailability({ initial, lang, onNavigateDate }: {
             <bdi>{vehicle.brand} {vehicle.model}</bdi><PlateBadge compact plate={vehicle.plate} />
           </div>
           {vehicle.reason && <p className="mt-1 text-ds-xs text-ds-warning">{REVIEW[vehicle.reason][lang]}</p>}
+          {canReserve && onReserve && <Button type="button" variant="outline" size="sm" className="mt-2"
+            aria-label={ar ? `حجز ${vehicle.brand} ${vehicle.model}، ${vehicle.plate}` : `Réserver ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
+            disabled={draftChanged} onClick={() => onReserve(vehicle.id, dates)}>{ar ? "حجز المركبة" : "Réserver ce véhicule"}</Button>}
         </li>
       ))}
     </ul>
@@ -72,13 +77,15 @@ export function CalendarAvailability({ initial, lang, onNavigateDate }: {
         <span className="text-ds-sm text-ds-muted">{range}</span>
       </div>
       <div className="max-w-sm">
-        <AvailabilityRangeForm today={dateDuJourMaroc()} initial={dates} lang={lang}
+        <AvailabilityRangeForm today={dateDuJourMaroc()} initial={dates} lang={lang} onDirtyChange={setDraftChanged}
           submitLabel={ar ? "تحديث النتائج" : "Mettre à jour les résultats"} onApply={value => {
             setDates(value);
+            setDraftChanged(false);
             setAttempt(n => n + 1);
             onNavigateDate(value.from);
           }} />
       </div>
+      {draftChanged && <p className="text-ds-xs text-ds-muted" role="status">{ar ? "حدّث النتائج للحجز بالتواريخ الجديدة." : "Actualisez les résultats pour réserver aux nouvelles dates."}</p>}
       {result === undefined ? <p role="status" className="text-ds-sm text-ds-muted">
         {ar ? "جارٍ التحقق من توفر المركبات…" : "Vérification des disponibilités…"}
       </p> : result === null ? (
@@ -92,7 +99,7 @@ export function CalendarAvailability({ initial, lang, onNavigateDate }: {
           <span className="text-ds-warning">{result.review.length} {ar ? "تحتاج إلى تأكيد" : "à confirmer"}</span>
           <span className="text-ds-muted">{result.unavailable} {ar ? "غير متاحة" : "indisponibles"}</span>
         </div>
-        {result.available.length ? renderList(result.available) : <p className="text-ds-sm text-ds-muted">
+        {result.available.length ? renderList(result.available, true) : <p className="text-ds-sm text-ds-muted">
           {ar ? "لم نجد مركبة دون تعارض لهذه الفترة." : "Aucun véhicule sans conflit détecté sur ces dates."}
         </p>}
         {result.review.length > 0 && <details className="text-ds-sm text-ds-ink">

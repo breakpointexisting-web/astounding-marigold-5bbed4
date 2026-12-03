@@ -7,12 +7,13 @@ import { Label } from "@/components/ui/label";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
 import { MAX_AVAILABILITY_DAYS, formatAvailabilityDates, parseAvailabilityWindow, type AvailabilityDates } from "@/lib/rental-availability";
 
-export function AvailabilityRangeForm({ today, lang, initial, submitLabel, onApply }: {
+export function AvailabilityRangeForm({ today, lang, initial, submitLabel, onApply, onDirtyChange }: {
   today: string;
   lang: Locale;
   initial?: AvailabilityDates;
   submitLabel: string;
   onApply: (dates: AvailabilityDates) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const id = useId();
   const [dates, setDates] = useState<AvailabilityDates>(initial ?? { from: today, to: today });
@@ -34,7 +35,9 @@ export function AvailabilityRangeForm({ today, lang, initial, submitLabel, onApp
           <Label htmlFor={`${id}-from`}>{ar ? "من تاريخ" : "Du"}</Label>
           <Input type="date" id={`${id}-from`} min={today} required value={dates.from} dir="ltr" lang={ar ? "ar-MA" : "fr-MA"}
             aria-invalid={invalid || undefined} onChange={event => {
-              setDates({ ...dates, from: event.target.value });
+              const next = { ...dates, from: event.target.value };
+              setDates(next);
+              onDirtyChange?.(next.from !== initial?.from || next.to !== initial?.to);
               setInvalid(false);
             }} />
         </div>
@@ -42,7 +45,9 @@ export function AvailabilityRangeForm({ today, lang, initial, submitLabel, onApp
           <Label htmlFor={`${id}-to`}>{ar ? "إلى تاريخ" : "Au"}</Label>
           <Input type="date" id={`${id}-to`} min={dates.from || today} required value={dates.to} dir="ltr" lang={ar ? "ar-MA" : "fr-MA"}
             aria-invalid={invalid || undefined} onChange={event => {
-              setDates({ ...dates, to: event.target.value });
+              const next = { ...dates, to: event.target.value };
+              setDates(next);
+              onDirtyChange?.(next.from !== initial?.from || next.to !== initial?.to);
               setInvalid(false);
             }} />
         </div>
