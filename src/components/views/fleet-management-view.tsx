@@ -61,8 +61,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader } from "@/components/shared/app-header";
 import { TypeIcon } from "@/components/shared/semantic-colors";
-import { StatusBadge } from "@/components/shared/badges";
-import type { StatusTone } from "@/components/shared/icon-tile";
+import { StatusChip } from "@/components/shared/badges";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
@@ -98,23 +97,6 @@ const FLEET_CARD_GRID = "fleet-card-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-
 type FleetViewMode = "grid" | "table";
 type MileageSort = "asc" | "desc" | null;
 type FleetStatusFilter = string;
-
-/* Statuts vehicule -> `StatusBadge` unique (phase 3) : le ton vient de
-   `VEHICLE_STATUS` (`lib/constants.ts`), le libelle reste celui affiche
-   historiquement par cet ecran — « Hors service » (et non « Immobilise »,
-   libelle de `VEHICLE_STATUS`), textes affiches strictement identiques.
-   L'ancien `STATUS_PRESENTATION` portait un champ `active` mort
-   (`bg-success/info/warning` + `text-ck-on-ink`, 1,44-1,80:1 en sombre —
-   audit P2-8) : il disparait avec lui. `slate` n'est pas membre du
-   `StatusTone` partage (type hors perimetre) mais la classe
-   `.tone-slate` existe (`globals.css`) : correspondance par cast documente. */
-const FLEET_STATUS_BADGE: Record<string, { tone: StatusTone; label: string }> = {
-  available: { tone: "success", label: "Disponible" },
-  rented: { tone: "info", label: "Loué" },
-  maintenance: { tone: "warning", label: "En maintenance" },
-  reserved: { tone: "violet", label: "Réservé" },
-  out_of_service: { tone: "slate" as StatusTone, label: "Hors service" },
-};
 
 /* Plaques : `PlateBadge` canonique (`cockpit/ck-primitives.tsx`, 3 cellules
    numéro | lettre | préfecture, toujours LTR) — phase 4, étape 1.
@@ -770,8 +752,8 @@ function RangeFilter({
 }
 
 function FleetStatusBadge({ status, className }: { status: string; className?: string }) {
-  const badge = FLEET_STATUS_BADGE[status] ?? { tone: "neutral" as StatusTone, label: "Statut inconnu" };
-  return <StatusBadge tone={badge.tone} label={badge.label} className={className} />;
+  const badge = Object.hasOwn(VEHICLE_STATUS, status) ? VEHICLE_STATUS[status as keyof typeof VEHICLE_STATUS] : undefined;
+  return <StatusChip tone={badge?.color ?? "tone-neutral"} label={status === "out_of_service" ? "Hors service" : badge?.label ?? "Statut inconnu"} className={className} />;
 }
 
 function FleetPhotoPlaceholder() {

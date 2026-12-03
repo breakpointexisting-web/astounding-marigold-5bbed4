@@ -355,10 +355,10 @@ export function CalendarView() {
   ) : (
     <div className="space-y-2">
       {selectedDayBlocks.map((block) => (
-        <div key={`block-${block.id}`} className="rounded-lg bg-danger-soft p-3">
+        <div key={`block-${block.id}`} className="rounded-lg bg-ds-slate-soft p-3">
           <div className="flex items-center justify-between gap-2">
             <p className="h-data-1">{block.vehicle.brand} {block.vehicle.model}</p>
-            <span className="status-chip h-badge tone-danger">{tx("Immobilisé", "متوقفة")}</span>
+            <span className="status-chip h-badge tone-slate">{tx("Immobilisé", "متوقفة")}</span>
           </div>
           <p className="mt-1 flex items-center gap-1.5">
             <PlateBadge plate={block.vehicle.plate} compact />

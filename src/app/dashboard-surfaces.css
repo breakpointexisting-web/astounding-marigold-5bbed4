@@ -139,29 +139,8 @@
 :root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(.fleet-planning-table th[data-today=true], .fleet-planning-track > i[data-today=true]) {
   background: var(--ds-selected);
 }
-:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=free] {
-  --plan-bg: color-mix(in srgb, var(--ds-forest-soft) 56%, var(--ds-surface));
-  --plan-fg: var(--ds-forest);
-}
-:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=rented] {
-  --plan-bg: color-mix(in srgb, var(--ds-info-soft) 56%, var(--ds-surface));
-  --plan-fg: var(--ds-info);
-}
-:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=reserved] {
-  --plan-bg: color-mix(in srgb, var(--ds-reserved-soft) 56%, var(--ds-surface));
-  --plan-fg: var(--ds-reserved);
-}
-:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=pending] {
-  --plan-bg: color-mix(in srgb, var(--ds-warning-soft) 56%, var(--ds-surface));
-  --plan-fg: var(--ds-warning);
-}
-:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=overdue] {
-  --plan-bg: color-mix(in srgb, var(--ds-danger-soft) 56%, var(--ds-surface));
-  --plan-fg: var(--ds-danger);
-}
-:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning :is([data-planning-tone=unavailable], [data-planning-tone=completed]) {
-  --plan-bg: color-mix(in srgb, var(--ds-slate-soft) 56%, var(--ds-surface));
-  --plan-fg: var(--ds-slate);
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone] {
+  --plan-bg: color-mix(in srgb, var(--plan-soft) 56%, var(--ds-surface));
 }
 
 /* Movement Journal: dated separators and a fine chronological rail, not a blue panel wash. */
@@ -247,11 +226,18 @@
   --ds-kpi-band-value: var(--ds-forest);
   --ds-kpi-band-spark: var(--ds-forest);
 }
-:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=unpaid] {
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=unpaid] {
+  --ds-kpi-band-value: var(--ds-ink);
+  --ds-kpi-band-spark: var(--ds-slate);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=active] {
+  --ds-kpi-band-value: var(--ds-info);
+  --ds-kpi-band-spark: var(--ds-info);
+}
+:root.vivid:not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=unpaid] {
   --ds-kpi-band-value: var(--ds-danger);
   --ds-kpi-band-spark: var(--ds-danger);
 }
-:root.signature:not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=active] { --ds-kpi-band-value: var(--ds-forest); }
 :root.vivid:not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=active] { --ds-kpi-band-value: var(--dashboard-accent); }
 
 /* Compact command metrics and movement actions stay white and only lift when interactive. */
@@ -414,6 +400,41 @@
 }
 
 
+/* Share the brief's columns across themes. Auto-fit also fills the row
+   when a role only has access to some of the four indicators. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-brief {
+  gap: clamp(8px, 1.2vw, 18px);
+  grid-template-columns: repeat(auto-fit, minmax(22%, 1fr));
+}
+@media (740px <= width < 900px) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-brief {
+    grid-template-columns: repeat(auto-fit, minmax(42%, 1fr));
+  }
+}
+
+/* Use the same status colors on the same labels, regardless of finish. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric[data-metric=critical] > .dispatch-metric-symbol {
+  color: var(--ds-muted);
+  background: var(--ds-sunken);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric[data-metric=critical][data-tone=danger] > .dispatch-metric-symbol {
+  color: var(--ds-danger);
+  background: var(--ds-danger-soft);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric[data-metric=available] > :is(.dispatch-metric-symbol, strong) {
+  color: var(--ds-forest);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric[data-metric=available] > .dispatch-metric-symbol {
+  background: var(--ds-forest-soft);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric:is([data-metric=departure], [data-metric=return]) > .dispatch-metric-symbol {
+  color: var(--ds-slate);
+  background: var(--ds-slate-soft);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric[data-metric=return][data-tone=warning] > small {
+  color: var(--ds-danger);
+}
+
 /* Daily tiles are the controls for the command center: the colored face
    stays quiet while the inset icon and larger value carry the hierarchy. */
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric {
@@ -482,6 +503,43 @@
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(.action-queue-deadline, .action-queue-filters select) {
   box-shadow: var(--dashboard-control-shadow);
 }
+/* The hero dot follows the same severity roles as the action queue. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-hero-status[data-tone=danger] > span {
+  background: var(--ds-danger);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-hero-status[data-tone=warning] > span {
+  background: var(--ds-warning);
+}
+
+/* Invoice aging uses due dates. Keep the amount neutral and color the date cue. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard [data-due-tone=danger] {
+  color: var(--ds-danger);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard [data-due-tone=warning] {
+  color: var(--ds-warning);
+}
+
+/* Control edges and selection cues are stronger than decorative card rims. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-filters select {
+  border-color: var(--ds-slate-500);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(
+  .action-queue-urgency button[aria-pressed=true],
+  .dispatch-period button[aria-pressed=true],
+  .dispatch-ops-tab[aria-selected=true]
+) {
+  background-image: linear-gradient(var(--ds-focus), var(--ds-focus));
+  background-size: 14px 2px;
+  background-position: center calc(100% - 2px);
+  background-repeat: no-repeat;
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(
+  .action-queue-filters select, .action-queue-urgency button, .dispatch-period button, .dispatch-ops-tab, .action-queue-open
+):focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-row {
   border-color: var(--dashboard-detail-line);
 }
@@ -576,6 +634,30 @@
   border-inline-start: 3px solid var(--ds-danger);
 }
 
+/* Shorter tablet tiles keep all figures aligned without shrinking the labels. */
+@media (740px <= width < 1150px) {
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric {
+    grid-template:
+      "label symbol" auto
+      "value symbol" 1fr
+      "hint hint" auto / minmax(0, 1fr) 34px;
+    gap: 4px 8px;
+    min-block-size: 104px;
+    padding: 12px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > strong {
+    font-size: 32px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > .dispatch-metric-symbol {
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: 9px;
+  }
+  :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > svg {
+    display: none;
+  }
+}
+
 /* Section headers establish where the reading surface begins; severity
    remains in the individual rows instead of tinting their backgrounds. */
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-heading {
@@ -643,7 +725,7 @@
     min-block-size: 36px;
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-brief {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(42%, 1fr));
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric {
     grid-template:

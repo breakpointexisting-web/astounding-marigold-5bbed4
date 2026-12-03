@@ -234,16 +234,6 @@ html.midnight :is(.dispatch-ops-tab[aria-selected=true], .dispatch-period button
   box-shadow: var(--ds-shadow-tab);
 }
 
-html.midnight .fleet-planning [data-planning-tone=reserved] {
-  --plan-bg: var(--ds-reserved-soft);
-  --plan-fg: var(--ds-reserved);
-}
-
-html.midnight .fleet-planning [data-planning-tone=free] {
-  --plan-bg: var(--ds-forest-soft);
-  --plan-fg: var(--ds-forest);
-}
-
 html.midnight .studio-editions [data-edition=midnight] i {
   background: linear-gradient(120deg, var(--showroom-silver) 0 50%, var(--showroom-lime) 50% 68%, var(--showroom-pearl) 68%);
 }
@@ -334,11 +324,6 @@ html.midnight .dispatch-overview-jumps button:hover {
 html.midnight .dispatch-band-label > span {
   background: var(--ds-sunken);
   color: var(--ds-text);
-}
-
-html.midnight .dispatch-command-brief {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 176px), 1fr));
-  gap: var(--workspace-group);
 }
 
 html.midnight .dispatch-command-metric {
@@ -479,7 +464,6 @@ html.midnight .dispatch-kpis .dispatch-kpi {
   }
   html.midnight .studio-showroom::before { mask-image: none; }
   html.midnight .studio-vehicle { inset: 5% 6% 14%; }
-  html.midnight .dispatch-command-brief { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   html.midnight .dispatch-command-metric { min-block-size: 143px; }
 }
 

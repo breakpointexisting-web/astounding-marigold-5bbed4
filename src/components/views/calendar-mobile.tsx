@@ -19,7 +19,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatMAD } from "@/lib/format";
 import { RESERVATION_STATUS, VEHICLE_STATUS } from "@/lib/constants";
-import { StatusBadge } from "@/components/shared/badges";
+import { StatusBadge, StatusChip } from "@/components/shared/badges";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -371,7 +371,7 @@ export function CalendarMobile({
                         {tx("jusqu'au", "حتى")} {activeBlock.openEnded ? tx("durée indéterminée", "مدة غير محددة") : shortDateFmt.format(new Date(activeBlock.endDate))}
                       </p>
                     </div>
-                    <StatusBadge tone="danger" label={tx("Immobilisé", "متوقفة")} />
+                    <StatusChip tone={VEHICLE_STATUS.out_of_service.color} label={tx("Immobilisé", "متوقفة")} />
                   </Card>
                 );
               }
@@ -409,7 +409,7 @@ export function CalendarMobile({
                         : tx("Aucune réservation à venir", "لا حجز قادم")}
                     </p>
                   </div>
-                  <StatusBadge tone="success" label={tx("Libre", "متاح")} />
+                  <StatusChip tone={VEHICLE_STATUS.available.color} label={tx("Libre", "متاح")} />
                 </Card>
               );
             })

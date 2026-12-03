@@ -100,9 +100,9 @@
 .studio-ledger h2 {font:650 20px var(--dispatch-display)}
 .studio-ledger p {font-size:13px;color:var(--studio-muted)}
 .studio-ledger-bar {display:flex;overflow:hidden;border-radius:5px;margin:12px 0;height:10px}
-.studio-ledger [data-payment]{background:var(--studio-secondary)}
-.studio-ledger [data-payment=unpaid]{background:#be6353}
-.studio-ledger [data-payment=partial]{background:#cf922e}
+.studio-ledger [data-payment=paid]{background:var(--ds-success)}
+.studio-ledger [data-payment=unpaid]{background:var(--ds-danger)}
+.studio-ledger [data-payment=partial]{background:var(--ds-warning)}
 .studio-ledger-legend i {width:8px;height:8px;border-radius:50%}
 .studio-vehicle {inset:10% 6% 13%;mask-image:none;mix-blend-mode:normal}
 .studio-order {display:flex;align-items:center;justify-content:flex-end;gap:10px;font-size:13px}
