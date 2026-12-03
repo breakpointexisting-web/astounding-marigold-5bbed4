@@ -688,7 +688,7 @@
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-hero h1 {
     max-inline-size: 76%;
-    font-size: clamp(24px, 7vw, 36px);
+    font-size: var(--type-h3);
     margin-block: 5px 2px;
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-hero-content {

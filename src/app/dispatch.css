@@ -19,8 +19,8 @@
   --ui-table-inset: clamp(12px, 1.1vw, 16px);
   --ui-table-row: 52px;
   --workspace-inset: var(--ui-card-inset);
-  --dispatch-mono: "Plex Mono", "Plex Cockpit Arabic", monospace;
-  --dispatch-display: "Archivo", "Plex Cockpit Arabic", sans-serif;
+  --dispatch-mono: var(--type-font-id);
+  --dispatch-display: var(--type-font-heading);
 }
 
 :root.dark {
@@ -153,7 +153,7 @@
 .dispatch-hero-content { position: relative; max-inline-size: 100%; }
 .dispatch-hero-meta { display: flex; align-items: center; gap: 8px; color: #d2e2d4; font: 500 11px/1.4 var(--dispatch-mono); letter-spacing: .11em; text-transform: uppercase; }
 .dispatch-hero-meta > span { inline-size: 7px; block-size: 7px; flex: none; border-radius: 50%; background: var(--dispatch-signal); outline: 3px solid #d9fa842b; }
-.dispatch-hero h1 { margin-block: 10px 4px; color: #f8fcee; font: 670 clamp(39px, 4.25vw, 70px)/.99 var(--dispatch-display); letter-spacing: -.06em; text-wrap: balance; }
+.dispatch-hero h1 { margin-block: 10px 4px; color: #f8fcee; font: var(--type-title-weight) var(--type-h1)/1.12 var(--dispatch-display); letter-spacing: -.06em; text-wrap: balance; }
 .dispatch-hero p { color: #d2e2d4; }
 .dispatch-hero-greeting { margin-block-start: 11px; font-size: 15px; }
 .dispatch-hero-status { display: flex; align-items: baseline; gap: 7px; font-size: 13px; }
@@ -299,7 +299,7 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
   .dispatch-brand-mark { display: none; }
   .dispatch-primary button svg { display: none; }
 }
-[dir=rtl] :is(.dispatch-label, .dispatch-brand small, .dispatch-band-label, .dispatch-hero-meta) { letter-spacing: normal; font-family: "Plex Cockpit Arabic", sans-serif; }
+[dir=rtl] :is(.dispatch-label, .dispatch-brand small, .dispatch-band-label, .dispatch-hero-meta) { letter-spacing: normal; font-family: var(--type-font-arabic); }
 [dir=rtl] :is(.dispatch-hero h1, .dispatch-module h1) { letter-spacing: normal; }
 
 @media (prefers-reduced-motion: reduce) {

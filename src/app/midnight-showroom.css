@@ -55,7 +55,6 @@ html.midnight {
   --brand-solid-active: var(--ds-brand-press);
   --surface-field: var(--ds-sunken);
 
-  --ds-font-display: var(--font-sans);
   --dispatch-display: var(--ds-font-display);
   --ds-dur-1: 200ms;
   --ds-dur-2: 220ms;
@@ -265,8 +264,8 @@ html.midnight .dispatch-hero-content {
 
 html.midnight .dispatch-hero h1 {
   font-family: var(--ds-font-display);
-  font-size: clamp(32px, 3.3vw, 52px);
-  font-weight: 680;
+  font-size: var(--type-h1);
+  font-weight: var(--type-title-weight);
   letter-spacing: -.055em;
   text-wrap: initial;
 }
@@ -383,7 +382,7 @@ html.midnight .dispatch-command-metric > .dispatch-metric-symbol {
 html.midnight .dispatch-command-metric > strong {
   grid-area: value;
   color: var(--ds-ink);
-  font: 680 clamp(28px, 3.2vw, 42px)/1.04 var(--ds-font-display);
+  font: var(--type-title-weight) var(--type-h1)/1.12 var(--ds-font-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.055em;
 }

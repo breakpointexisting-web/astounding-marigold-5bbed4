@@ -1,13 +1,14 @@
 @import "tailwindcss";
+@import "../styles/typography.css";
 
 /* AHMED RED CARS — Carnet de route
    Paper is the canvas; ivory gives rhythm; ink gives structure.
    Lacquer red is a wayfinding mark, never an ambient light source. */
 @theme inline {
-  --font-sans: "Instrument Sans Variable", "Tajawal", Arial, sans-serif;
-  --font-display: "Instrument Serif", Georgia, "Tajawal", serif;
-  --font-mono: "IBM Plex Mono", monospace;
-  --font-arabic: "Tajawal", Arial, sans-serif;
+  --font-sans: var(--type-font-ui);
+  --font-display: var(--type-font-heading);
+  --font-mono: var(--type-font-id);
+  --font-arabic: var(--type-font-arabic);
   --color-background: var(--paper);
   --color-foreground: var(--ink);
   --color-card: var(--white);
@@ -79,8 +80,8 @@
     background: var(--paper);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
@@ -94,30 +95,34 @@
   h1,
   h2 {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: var(--type-heading-weight);
     letter-spacing: -0.028em;
     line-height: 1.04;
     text-wrap: balance;
   }
   h3,
-  h4 {
-    font-family: var(--font-sans);
-    font-weight: 550;
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-display);
+    font-weight: var(--type-heading-weight);
     line-height: 1.35;
     letter-spacing: -0.02em;
   }
   h1 {
-    font-size: clamp(48px, 6vw, 88px);
+    font-weight: var(--type-title-weight);
+    font-size: var(--type-h1);
   }
   h2 {
-    font-size: clamp(38px, 4.5vw, 62px);
+    font-size: var(--type-h2);
   }
   h3 {
-    font-size: 20px;
+    font-size: var(--type-h3);
   }
-  p {
-    line-height: 1.7;
-  }
+  h4 { font-size: var(--type-h4); }
+  h5, h6 { font-size: var(--type-h5); }
+  p { line-height: var(--type-body-leading); }
+  table, .price-display, .option-price, .vehicle-price { font-variant-numeric: tabular-nums; }
   img,
   svg {
     vertical-align: middle;
@@ -671,15 +676,14 @@
     padding-inline: 0 38px;
   }
   .hero-copy h1 {
-    font-size: clamp(66px, 7.35vw, 108px);
-    line-height: 0.95;
+    font-size: var(--type-h1);
+    line-height: 1.1;
     letter-spacing: -0.032em;
     margin: 30px 0 23px;
   }
   .hero-copy h1 em {
-    font-weight: 400;
+    font-weight: inherit;
     position: relative;
-    white-space: nowrap;
   }
   .hero-copy h1 em::after {
     content: "";
@@ -988,8 +992,8 @@
     margin-top: 23px;
   }
   .vehicle-heading h3 {
-    font-size: 21px;
-    font-weight: 550;
+    font-size: var(--type-h4);
+    font-weight: var(--type-heading-weight);
     letter-spacing: -0.045em;
   }
   /* Emblème de marque (piloté par la donnée `vehicle.brand`) */
@@ -1147,7 +1151,7 @@
     padding-top: 4px;
   }
   .service-ledger-item h3 {
-    font-size: 15px;
+    font-size: var(--type-h3);
   }
   .service-ledger-item p {
     font-size: 12px;
@@ -1202,8 +1206,8 @@
   }
   .process-step h3 {
     margin-top: 22px;
-    font-size: 18px;
-    font-weight: 500;
+    font-size: var(--type-h4);
+    font-weight: var(--type-heading-weight);
   }
   .process-step p {
     margin-top: 12px;
@@ -1217,7 +1221,7 @@
     gap: 80px;
   }
   .testimonial-intro h2 {
-    font-size: 46px;
+    font-size: var(--type-h2);
     margin-top: 20px;
   }
   .testimonial-disclaimer {
@@ -1376,7 +1380,7 @@
     gap: 40px;
   }
   .final-cta h2 {
-    font-size: clamp(36px, 4.5vw, 58px);
+    font-size: var(--type-h2);
     margin-top: 13px;
   }
   .final-cta-actions {
@@ -1413,8 +1417,8 @@
   .footer-column h3 {
     font-family: var(--font-mono);
     text-transform: uppercase;
-    font-size: 9px;
-    font-weight: 400;
+    font-size: var(--type-h5);
+    font-weight: var(--type-heading-weight);
     letter-spacing: 0.08em;
     color: #b9bcb1;
     margin-block: 0 18px;
@@ -1630,8 +1634,8 @@
   .empty-state h2,
   .empty-state h3 {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 32px;
+    font-weight: var(--type-heading-weight);
+    font-size: var(--type-h3);
   }
   .empty-state p {
     max-width: 420px;
@@ -1666,9 +1670,9 @@
   }
   .service-list article h2,
   .service-list article h3 {
-    font-family: var(--font-sans);
-    font-size: 20px;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: var(--type-h3);
+    font-weight: var(--type-heading-weight);
   }
   .service-list article p {
     color: var(--muted);
@@ -1710,9 +1714,9 @@
     scroll-margin-top: 115px;
   }
   .legal-article h2 {
-    font-family: var(--font-sans);
-    font-size: 20px;
-    font-weight: 550;
+    font-family: var(--font-display);
+    font-size: var(--type-h2);
+    font-weight: var(--type-heading-weight);
   }
   .legal-article p {
     font-size: 14px;
@@ -1730,7 +1734,7 @@
     margin-bottom: 30px;
   }
   .contact-form-heading h2 {
-    font-size: 39px;
+    font-size: var(--type-h2);
   }
   .contact-form-heading p {
     color: var(--muted);
@@ -1742,7 +1746,7 @@
     border-inline-start: 1px solid var(--line);
   }
   .contact-aside h2 {
-    font-size: 31px;
+    font-size: var(--type-h2);
   }
   .contact-facts {
     display: flex;
@@ -1780,7 +1784,7 @@
     padding-top: 24px;
   }
   .contact-zones h3 {
-    font-size: 14px;
+    font-size: var(--type-h3);
   }
   .contact-zones > div {
     display: flex;
@@ -1860,9 +1864,9 @@
     border-top: 1px solid var(--line);
   }
   .detail-content h2 {
-    font-family: var(--font-sans);
-    font-size: 18px;
-    font-weight: 550;
+    font-family: var(--font-display);
+    font-size: var(--type-h2);
+    font-weight: var(--type-heading-weight);
   }
   .detail-content p {
     margin-top: 16px;
@@ -1909,9 +1913,9 @@
     padding: 30px;
   }
   .detail-booking h2 {
-    font-family: var(--font-sans);
-    font-size: 23px;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: var(--type-h2);
+    font-weight: var(--type-heading-weight);
     margin-block: 18px 7px;
     letter-spacing: -0.04em;
   }
@@ -1962,7 +1966,7 @@
     display: flex;
     align-items: center;
     gap: 10px;
-    font-size: 13px;
+    font-size: var(--type-h3);
   }
   .detail-terms h3 svg {
     width: 17px;
@@ -2012,9 +2016,9 @@
     color: var(--red);
   }
   .booking-step-title h2 {
-    font-family: var(--font-sans);
-    font-size: 19px;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: var(--type-h2);
+    font-weight: var(--type-heading-weight);
   }
   .booking-step-title p {
     color: var(--muted);
@@ -2135,15 +2139,15 @@
     box-shadow: var(--lift);
   }
   .document-sheet h1 {
-    font-size: clamp(34px, 4vw, 48px);
+    font-size: var(--type-h1);
   }
   .document-sheet h2 {
-    font-family: var(--font-sans);
-    font-size: 19px;
-    font-weight: 500;
+    font-family: var(--font-display);
+    font-size: var(--type-h2);
+    font-weight: var(--type-heading-weight);
   }
   .document-sheet h3 {
-    font-size: 16px;
+    font-size: var(--type-h3);
   }
   .skeleton-block {
     background: var(--ivory);
@@ -2219,7 +2223,7 @@
     padding-inline-end: 26px;
   }
   .hero-copy h1 {
-    font-size: 86px;
+    font-size: var(--type-h1);
   }
   .hero-visual {
     min-height: 480px;
@@ -2304,7 +2308,7 @@
     margin-top: 24px;
   }
   .hero-copy h1 {
-    font-size: 74px;
+    font-size: var(--type-h1);
   }
   .hero-copy .eyebrow {
     font-size: 9px;
@@ -2335,7 +2339,7 @@
     gap: 20px;
   }
   .vehicle-heading h3 {
-    font-size: 18px;
+    font-size: var(--type-h4);
   }
   .vehicle-bottom {
     align-items: flex-start;
@@ -2364,7 +2368,7 @@
     gap: 25px;
   }
   .process-step h3 {
-    font-size: 16px;
+    font-size: var(--type-h4);
   }
   .testimonial-spread,
   .faq-spread {
@@ -2403,9 +2407,6 @@
   :root {
     --gutter: 24px;
   }
-  body {
-    font-size: 14px;
-  }
   html {
     scroll-padding-top: 84px;
   }
@@ -2438,8 +2439,8 @@
   .hero-copy h1 {
     margin-top: 22px;
     margin-bottom: 20px;
-    font-size: clamp(67px, 11.7vw, 87px);
-    line-height: 0.97;
+    font-size: var(--type-h1);
+    line-height: 1.1;
   }
   .hero-copy h1 em::after {
     width: 7px;
@@ -2564,7 +2565,7 @@
     margin-top: 18px;
   }
   .vehicle-heading h3 {
-    font-size: 20px;
+    font-size: var(--type-h4);
   }
   .vehicle-bottom {
     flex-wrap: wrap;
@@ -2618,7 +2619,7 @@
     padding-top: 18px;
   }
   .process-step h3 {
-    font-size: 16px;
+    font-size: var(--type-h4);
     margin-top: 15px;
   }
   .process-step p {
@@ -2631,7 +2632,7 @@
     gap: 35px;
   }
   .testimonial-intro h2 {
-    font-size: 40px;
+    font-size: var(--type-h2);
   }
   .testimonial-quote {
     min-height: 260px;
@@ -2751,7 +2752,7 @@
     padding-top: 34px;
   }
   .contact-form-heading h2 {
-    font-size: 35px;
+    font-size: var(--type-h2);
   }
   .detail-layout {
     grid-template-columns: 1fr;
@@ -2773,7 +2774,7 @@
     gap: 15px;
   }
   .booking-step-title h2 {
-    font-size: 18px;
+    font-size: var(--type-h2);
   }
   .booking-pricing {
     padding: 20px;
@@ -2803,7 +2804,7 @@
     aspect-ratio: 1.65;
   }
   .vehicle-heading h3 {
-    font-size: 23px;
+    font-size: var(--type-h4);
   }
   .vehicle-bottom {
     flex-wrap: nowrap;
@@ -2839,7 +2840,7 @@
     width: 28px;
   }
   .hero-copy h1 {
-    font-size: 63px;
+    font-size: var(--type-h1);
   }
   .hero-reassurance {
     gap: 12px;

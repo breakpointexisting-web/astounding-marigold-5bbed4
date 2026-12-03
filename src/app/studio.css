@@ -38,7 +38,7 @@
 .dispatch-command-center .dispatch-hero-content,.dispatch-hero-content {display:block;width:55%}
 .dispatch-hero .dispatch-hero-meta {color:var(--studio-secondary);font-size:10px}
 .dispatch-hero-meta > span {background:var(--studio-brand)}
-.dispatch-hero h1,.dispatch-command-center .dispatch-hero h1 {color:var(--studio-deep);font-size:clamp(36px,3.65vw,61px);line-height:1.08;margin:12px 0 6px;letter-spacing:-.06em}
+.dispatch-hero h1,.dispatch-command-center .dispatch-hero h1 {color:var(--studio-deep);font-size:var(--type-h1);line-height:1.08;margin:12px 0 6px;letter-spacing:-.06em}
 .dispatch-hero .dispatch-hero-greeting {font-weight:600;color:var(--studio-ink)}
 .dispatch-hero .dispatch-hero-status,.dispatch-overview-jumps button {color:var(--studio-muted)}
 .dispatch-hero-status > span {background:var(--studio-brand)}
@@ -64,7 +64,7 @@
 .dispatch-masthead {min-height:56px}
 .dispatch-command-center .dispatch-hero {padding:17px 15px 7px}
 .dispatch-command-center .dispatch-hero-content {width:100%}
-.dispatch-command-center .dispatch-hero h1 {font-size:33px;max-width:65%}
+.dispatch-command-center .dispatch-hero h1 {font-size:var(--type-h2);max-width:65%}
 .dispatch-hero-meta {max-width:70%}
 .studio-showroom {inset:20px 0 auto auto;width:36%;height:105px;background:none}
 [dir=rtl] .studio-showroom {inset:20px auto auto 0}
@@ -128,7 +128,7 @@
   .vivid .dispatch-command-center > * {grid-column:1/-1}
   .vivid .dispatch-command-center > .dispatch-hero {grid-column:1;padding:24px;background:var(--hero-bg)}
   .vivid .dispatch-command-center > .dispatch-command-brief {grid-column:2;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .vivid .dispatch-command-center .dispatch-hero h1 {max-width:8em;font-size:clamp(38px,3.2vw,58px)}
+  .vivid .dispatch-command-center .dispatch-hero h1 {max-width:8em;font-size:var(--type-h1)}
   .vivid .dispatch-command-center .dispatch-hero-content {width:63%}
   .vivid .dispatch-command-center .studio-showroom {width:39%}
   .vivid .dispatch-hero .studio-vehicle {inset:12% 0 16%}

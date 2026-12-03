@@ -42,9 +42,8 @@
       graphique, jamais du texte (il échoue 4,5:1 sur ambre, succès,
       info, réservé, orange, teal — vérifié par /tmp/ramps.py) ;
       le pas 600 passe partout la porte 3:1 (UI).
-   7. TYPOGRAPHIE : display Archivo (Expanded pour le H1, largeur
-      régulière pour les chiffres), UI Inter, arabe IBM Plex Sans
-      Arabic (auto-hébergé, inchangé). Chiffres tabulaires partout.
+   7. TYPOGRAPHIE : titres Plus Jakarta Sans, UI Inter, identifiants
+      JetBrains Mono, arabe IBM Plex Sans Arabic.
 
    Contraste (vérifié par /tmp/ramps.py, 31 paires, 31 PASS) :
    encre #101828 17,75 · muted #475467 7,69 · subtle #667085 4,97 ·
@@ -52,107 +51,6 @@
    réservé #6D28D9 7,10 · sur info #175CD3 5,99 · #B54708 5,43 ·
    blanc sur marque sombre #C22E42 5,58 · #32D583 sur #0C0E12 10,10.
    ============================================================ */
-
-/* ---------- POLICES (auto-hébergées, OFL) ---------- */
-/* Archivo variable (largeur 62,5–125 %, poids 100–900) : display de la
-   direction — Expanded (font-stretch: 125 %) pour le H1, largeur
-   régulière pour les chiffres (révision maquette : pas d'Expanded sur
-   les chiffres). Sous-ensemble latin (accents français U+0000–00FF). */
-@font-face {
-  font-family: "Archivo";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  font-stretch: 62.5% 125%;
-  src: url("/fonts/archivo/archivo-latin.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* Inter variable (poids 100–900) : UI de la direction. Sous-ensemble
-   latin, même plage unicode que Archivo. */
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("/fonts/inter/inter-latin.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Plex Cockpit";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 700;
-  src: url("/fonts/v2/ibm-plex-sans-latin.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Plex Cockpit Arabic";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Plex Cockpit Arabic";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Plex Cockpit Arabic";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Plex Cockpit Arabic";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Plex Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("/fonts/v2/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Plex Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url("/fonts/v2/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Plex Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("/fonts/v2/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 /* ============================================================
    0. CANONIQUE — PRIMITIFS (valeurs brutes, identiques dans les
@@ -315,10 +213,10 @@
   --ds-teal-950: oklch(0.4144 0.0655 192.98); /* #105755 */
 
   /* ---------- POLICES ---------- */
-  --ds-font-display: "Archivo", "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, sans-serif;
-  --ds-font-ui: "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --ds-font-arabic: "Plex Cockpit Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --ds-font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ds-font-display: var(--type-font-heading);
+  --ds-font-ui: var(--type-font-ui);
+  --ds-font-arabic: var(--type-font-arabic);
+  --ds-font-mono: var(--type-font-id);
 
   --ds-fw-regular: 400;
   --ds-fw-medium: 500;
@@ -328,8 +226,7 @@
   /* ---------- ÉCHELLE TYPOGRAPHIQUE (direction) ----------
      12/13/14/16/20/24/32/44. Les chiffres sont tabulaires
      (font-variant-numeric, cf. § 5). Le H1 et les chiffres héros
-     utilisent --ds-font-display ; les chiffres en largeur régulière
-     (pas d'Expanded), le H1 en Expanded (font-stretch: 125 %). */
+     utilisent --ds-font-display. */
   --ds-text-xs: 0.75rem;    /* 12 px · métadonnée · 500 · 1,33 */
   --ds-text-xs-lh: 1.33;
   --ds-text-sm: 0.8125rem;  /* 13 px · méta dense · 500 · 1,38 */
@@ -791,7 +688,7 @@
    canevas #F7F8FA → #FFFFFF · filet #E5E8ED → #E8EAED · encre
    #12151B → #101828 · muted #4E5765 → #475467 · subtle #656E7C →
    #667085 · texte warning #8A4B08 → #B54708 (Maintenance, spec) ·
-   police UI Plex → Inter · display Archivo (nouveau).
+   police UI Plex → Inter · titres Plus Jakarta Sans.
    Tout le reste reproduit l'ancienne valeur à l'identique.
    ============================================================ */
 :root {

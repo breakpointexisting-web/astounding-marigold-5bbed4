@@ -390,19 +390,22 @@ describe("système mobile Material / Apple — zones tactiles et WCAG 2.2 AA", (
 });
 
 describe("système mobile — police arabe de secours", () => {
-  it("charge Plex Cockpit Arabic auto-hébergée et la garde en repli partout", () => {
-    const tokens = readFileSync(resolve(process.cwd(), "src/app/tokens.css"), "utf8");
-    expect(tokens).toContain('font-family: "Plex Cockpit Arabic";');
-    expect(tokens).toContain("unicode-range: U+0600-06FF");
-    expect(globalStyles).toContain('--font-arabic: "Plex Cockpit Arabic"');
-    expect(globalStyles).toContain('"Plex Cockpit", "Plex Cockpit Arabic"');
-    expect(mobileBlock).toContain("font-family: var(--font-arabic)");
+  it("charge les quatre graisses IBM Plex Sans Arabic et garde le repli", () => {
+    const directory = resolve(process.cwd(), "site-public/src/styles");
+    const typography = readFileSync(resolve(directory, "typography.css"), "utf8");
+    for (const weight of [400, 500, 600, 700]) {
+      const asset = `fonts/ibm-plex-sans-arabic-arabic-${weight}-normal.woff2`;
+      expect(typography).toContain(`font-weight: ${weight};\n  font-display: swap;\n  src: url("./${asset}")`);
+      expect(readFileSync(resolve(directory, asset)).subarray(0, 4).toString()).toBe("wOF2");
+    }
+    expect(typography).toMatch(/--type-font-ui: "Inter", "IBM Plex Sans Arabic",/);
+    expect(typography).toContain("unicode-range: U+0600-06FF");
+    expect(globalStyles).toContain("--font-arabic: var(--type-font-arabic)");
   });
 
-  it("donne la priorité à Plex Cockpit Arabic en direction RTL et dans les vues dédiées", () => {
+  it("donne la priorité à IBM Plex Sans Arabic en direction RTL et dans les vues dédiées", () => {
     expect(mobileBlock).toMatch(/\[dir="rtl"\] \{[\s\S]*?font-family: var\(--font-arabic\)/);
-    expect(mobileBlock).toMatch(/\.fleet-ui,\s*\.reservations-ui \{[\s\S]*?var\(--font-arabic\)/);
-    // L'interlettrage latin ne s'applique jamais au texte arabe.
+    expect(mobileBlock).toMatch(/\[dir="rtl"\] :is\(\.fleet-ui, \.reservations-ui\) \{\s*font-family: var\(--font-arabic\)/);
     expect(mobileBlock).toMatch(/\[dir="rtl"\] :is\(\.h-eyebrow, \.h-ref, \.h-badge, \.drawer-label\) \{[\s\S]*?letter-spacing: normal;/);
   });
 });
