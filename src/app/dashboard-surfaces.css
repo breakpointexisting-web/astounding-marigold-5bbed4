@@ -28,7 +28,7 @@
 
   --dashboard-kpi-surface: #fcfcfa;
   --dashboard-inset: var(--ds-neutral-50);
-  --dashboard-shadow-rest: 0 1px 2px rgb(16 24 40 / 0.035), 0 8px 22px -18px rgb(16 24 40 / 0.16);
+  --dashboard-shadow-rest: var(--dashboard-card-depth, 0 1px 2px rgb(16 24 40 / 0.035), 0 8px 22px -18px rgb(16 24 40 / 0.16));
   --dashboard-shadow-hover: 0 5px 16px -9px rgb(16 24 40 / 0.17), 0 1px 2px rgb(16 24 40 / 0.04);
   --dashboard-transition: 200ms var(--ds-ease);
   --dashboard-accent: var(--ds-forest);
