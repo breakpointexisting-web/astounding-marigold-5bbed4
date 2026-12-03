@@ -67,7 +67,7 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
   }, []);
 
   return (
-    <header className="dispatch-header">
+    <header className="dispatch-header midnight-topbar">
       <div className={["dispatch-masthead", className].filter(Boolean).join(" ")}>
         <Dialog.Root open={drawer} onOpenChange={setDrawer}>
           <Dialog.Trigger asChild>
@@ -90,7 +90,7 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
           </Dialog.Portal>
         </Dialog.Root>
         <div className="dispatch-brand">
-          <span className="dispatch-brand-mark" aria-hidden="true"><svg width="25" height="25" viewBox="0 0 26 26" fill="none"><path d="M4 20 12 6h4l-8 14H4Zm8 0 8-14h3l-8 14h-3Z" fill="currentColor" /></svg></span>
+          <span className="dispatch-brand-mark" aria-hidden="true"><img src="/logo-agence.png" alt="" width="36" height="36" /></span>
           <span><strong>AHMED RED CARS</strong><small>{lang === "fr" ? "ESPACE DE GESTION" : "مساحة الإدارة"}</small></span>
         </div>
         <button className="dispatch-search" type="button" onClick={onSearch} aria-label={searchLabel}>
@@ -116,11 +116,15 @@ export function DispatchRail({ groups, active, lang, onSelect, compact, onToggle
     ? lang === "fr" ? "Déplier la navigation" : "توسيع القائمة"
     : lang === "fr" ? "Replier la navigation" : "طي القائمة";
   return (
-    <aside className="dispatch-rail" data-compact={compact}>
+    <aside className="dispatch-rail midnight-sidebar" data-compact={compact}>
       <div className="dispatch-rail-heading">
-        {!compact && <span className="dispatch-label">{lang === "fr" ? "Espace de travail" : "مساحة العمل"}</span>}
+        <div className="dispatch-rail-brand" aria-label="AHMED RED CARS">
+          <img src="/logo-agence.png" alt="" width="32" height="32" />
+          {!compact && <span><strong>AHMED RED CARS</strong><small>{lang === "fr" ? "ESPACE DE GESTION" : "مساحة الإدارة"}</small></span>}
+        </div>
         <button className="dispatch-plain-icon" type="button" title={toggleLabel} aria-label={toggleLabel} aria-expanded={!compact} onClick={onToggle}><Panel size={17} aria-hidden="true" /></button>
       </div>
+      {!compact && <div className="dispatch-rail-divider" aria-hidden="true" />}
       <Directory groups={groups} active={active} lang={lang} onSelect={onSelect} compact={compact} />
       <div className="dispatch-agency">
         {extra}

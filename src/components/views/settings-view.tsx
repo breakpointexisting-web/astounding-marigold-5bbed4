@@ -85,7 +85,8 @@ export function SettingsView() {
         <TabsContent value="appearance" className="studio-ledger">
           <h2>Apparence de l’espace de travail</h2><p>Ce choix est enregistré dans votre navigateur.</p>
           <div className="studio-editions">{[
-            { id: "signature", name: "Signature Light", detail: "Vert forêt · Citron vert" },
+            { id: "midnight", name: "Midnight Showroom", detail: "Graphite · Champagne gold" },
+            { id: "signature", name: "Signature Light", detail: "Papier chaud · Or discret" },
             { id: "vivid", name: "Vivid premium", detail: "Cramoisi · Bordeaux" },
           ].map(edition => <button type="button" key={edition.id} data-edition={edition.id} aria-pressed={theme === edition.id}
             onClick={() => setTheme(edition.id)}><i aria-hidden="true" /><strong>{edition.name}</strong><small>{edition.detail}</small>{theme === edition.id && <span className="studio-current-edition">Sélection actuelle</span>}</button>)}</div>

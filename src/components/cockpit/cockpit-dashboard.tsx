@@ -302,7 +302,8 @@ export function CockpitDashboard({
     <div className="dispatch-dashboard dispatch-command-center" aria-busy={refreshing || undefined}>
       {hero}
       <section className="dispatch-command-brief" aria-label={lang === "fr" ? "Situation du jour" : "وضع اليوم"}>
-        {brief.map(metric => <button key={metric.label} type="button" className="dispatch-command-metric"
+        {brief.map(metric => <button key={metric.label} type="button" className="dispatch-command-metric midnight-card midnight-card-tier-b"
+          data-card-tier="b"
           data-tone={metric.tone} data-metric={metric.id} onClick={metric.onSelect}>
           <span className="vivid-only dispatch-metric-symbol" aria-hidden="true"><metric.Icon size={21} /></span>
           <span>{metric.label}</span>
@@ -313,7 +314,7 @@ export function CockpitDashboard({
       </section>
       <div className="dispatch-band-label"><span>01</span>{lang === "fr" ? "Exploitation" : "العمليات"}</div>
       <div className="dispatch-work-grid">
-        <section aria-labelledby="ck-actions-title" className="dispatch-panel dispatch-action-panel">
+        <section aria-labelledby="ck-actions-title" className="dispatch-panel midnight-card midnight-card-tier-c dispatch-action-panel" data-card-tier="c">
           <header className="dispatch-ops-header">
             <div>
               <h2 id="ck-actions-title" tabIndex={-1} className="dispatch-command-title">
@@ -422,7 +423,7 @@ export function CockpitDashboard({
             blocked={snapshot.fleet.find(slice => slice.id === "maintenance")?.count ?? 0}
             onOpen={() => onNavigate("vehicles")} onCategory={onFleetStatus} occupancy={occupancy} availableContext={available?.foot} />
         ) : (
-          <section className="dispatch-panel dispatch-fleet" aria-labelledby="dispatch-fleet-title">
+          <section className="dispatch-panel midnight-card midnight-card-tier-c dispatch-fleet" data-card-tier="c" aria-labelledby="dispatch-fleet-title">
             <div className="dispatch-fleet-heading">
               <h2 id="dispatch-fleet-title" tabIndex={-1}>{lang === "fr" ? "État du parc" : "حالة الأسطول"}</h2>
             </div>
@@ -433,7 +434,7 @@ export function CockpitDashboard({
       </div>
       <div className="dispatch-band-label"><span>02</span>{lang === "fr" ? "Pilotage" : "المتابعة"}</div>
       <div className="dispatch-command-insights">
-        {canSeeMovements && <section aria-labelledby="ck-activity-title" className="dispatch-panel dispatch-movement-panel">
+        {canSeeMovements && <section aria-labelledby="ck-activity-title" className="dispatch-panel midnight-card midnight-card-tier-c dispatch-movement-panel" data-card-tier="c">
           <header className="dispatch-ops-header">
             <div>
               <h2 id="ck-activity-title" tabIndex={-1} className="dispatch-command-title">
@@ -488,7 +489,7 @@ export function CockpitDashboard({
             </>}
           </div>
         </section>}
-      {hasPerformance && <section className="dispatch-performance" aria-labelledby="ck-kpi-title">
+      {hasPerformance && <section className="dispatch-performance midnight-card midnight-card-tier-c" data-card-tier="c" aria-labelledby="ck-kpi-title">
         <div className="mb-2 flex flex-wrap items-end justify-between gap-x-3 gap-y-2">
           {/* Titre + période sur une seule ligne au bureau ; la période
               reste sous le titre sur mobile (deux lignes). Le
@@ -586,7 +587,7 @@ export function CockpitDashboard({
         onOpen={() => onNavigate("calendar")}
       />}
 
-          {canNavigate("invoices") && <div className="dispatch-panel dispatch-collections p-4">
+          {canNavigate("invoices") && <div className="dispatch-panel midnight-card midnight-card-tier-c dispatch-collections p-4" data-card-tier="c">
             {/* En-tête « Plein Jour » (maquette, mini-h) : titre-bouton
                 15 px/600 + indice 12 px sur une ligne de base commune. */}
             <div className="flex flex-wrap items-baseline gap-x-2">

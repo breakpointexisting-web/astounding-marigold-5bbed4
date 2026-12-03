@@ -322,7 +322,7 @@ export function KpiBand({
         (kpi): kpi is KpiData => Boolean(kpi),
       );
   return (
-    <div className="dispatch-kpis ck-kpi-band relative overflow-hidden rounded-2xl border border-[var(--ds-kpi-band-line)] bg-ds-kpi-band-bg">
+    <div className="dispatch-kpis midnight-card midnight-card-tier-b ck-kpi-band relative overflow-hidden rounded-2xl border border-[var(--ds-kpi-band-line)] bg-ds-kpi-band-bg" data-card-tier="b">
       {/* Reprise silencieuse (PR #628, préservée) : filet pulsé 2 px
           en tête de bande, posé en absolu → aucun décalage de mise
           en page, la donnée reste affichée. « Plein Jour » : le

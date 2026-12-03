@@ -5,6 +5,7 @@ import "./signature-surfaces.css";
 import "./vivid.css";
 import "./navigation-surfaces.css";
 import "./dashboard-surfaces.css";
+import "./midnight-showroom.css";
 import { Providers } from "@/components/providers";
 
 /* Polices — direction « Plein Jour » (OFL, 100 % auto-hébergées) :
@@ -50,8 +51,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light",
-  themeColor: "#f8f9f5",
+  colorScheme: "dark",
+  themeColor: "#0A0C0F",
 };
 
 export default function RootLayout({
@@ -60,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="fr" suppressHydrationWarning className="bg-ck-bg text-ck-ink">
+    <html lang="fr" suppressHydrationWarning className="midnight bg-ck-bg text-ck-ink">
       {/* Fond et couleur de texte du thème, définis UNE SEULE FOIS ici :
           bg-ck-bg (clair #F7F8FA · sombre #06080B) et text-ck-ink.
           Aucune page ne doit redéfinir son propre fond de page. */}

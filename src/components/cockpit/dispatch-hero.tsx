@@ -24,7 +24,7 @@ export function DispatchHero({ snapshot, lang, status, tone, loading, error, ref
   const available = snapshot.kpis.find(kpi => kpi.id === "available")?.value;
   const occupancy = snapshot.kpis.find(kpi => kpi.id === "occupancy")?.value;
   return (
-    <section className="dispatch-hero" aria-labelledby="dispatch-title">
+    <section className="dispatch-hero midnight-card midnight-card-tier-a" data-card-tier="a" aria-labelledby="dispatch-title">
       <div className="studio-showroom" aria-hidden="true">
         <div className="studio-orbit" /><div className="studio-vehicle"><img src="/studio/tucson.webp" width={856} height={385} fetchPriority="high" alt="" /></div>
         <small>HYUNDAI　 /　 TUCSON</small>
