@@ -10,6 +10,7 @@ import {
 } from "@/lib/booking-price";
 import { db } from "@/lib/db";
 import { periodesSeChevauchent } from "@/lib/sinistres/immobilisation";
+import { immobilisationOverlap, reservationOverlap } from "@/lib/rental-availability";
 import { parseSecondDriverInput } from "@/lib/second-driver";
 
 /**
@@ -132,12 +133,7 @@ export async function POST(req: NextRequest) {
   const conflicting = await db.reservation.findFirst({
     where: {
       vehicleId: body.vehicleId,
-      status: { in: ["pending", "confirmed", "active"] },
-      OR: [
-        { AND: [{ startDate: { lte: startDate } }, { endDate: { gte: startDate } }] },
-        { AND: [{ startDate: { lte: endDate } }, { endDate: { gte: endDate } }] },
-        { AND: [{ startDate: { gte: startDate } }, { endDate: { lte: endDate } }] },
-      ],
+      ...reservationOverlap(startDate, endDate),
     },
   });
   if (conflicting) {
@@ -150,12 +146,7 @@ export async function POST(req: NextRequest) {
   const immobilisation = await db.sinistre.findFirst({
     where: {
       vehicleId: body.vehicleId,
-      immobilisationDebut: { not: null, lte: endDate },
-      immobilisationFinReelle: null,
-      OR: [
-        { immobilisationFinPrevue: null },
-        { immobilisationFinPrevue: { gte: startDate } },
-      ],
+      ...immobilisationOverlap(startDate, endDate),
     },
     select: { id: true, reference: true, immobilisationDebut: true, immobilisationFinPrevue: true },
   });

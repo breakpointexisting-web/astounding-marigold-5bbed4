@@ -9,6 +9,8 @@
    · FleetSplit  → « de quoi est faite ma flotte ? »
    ============================================================ */
 
+import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
+import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
@@ -486,6 +488,7 @@ export function FleetSplit({
   onCategory,
   occupancy,
   availableContext,
+  dateSearch,
 }: {
   slices: FleetSlice[];
   total: number;
@@ -495,6 +498,7 @@ export function FleetSplit({
   onCategory?: (category: FleetSlice["id"]) => void;
   occupancy?: KpiData;
   availableContext?: Record<Locale, string>;
+  dateSearch?: { today: string; onApply: (dates: AvailabilityDates) => void };
 }) {
   const reduceMotion = useReducedMotion();
   const [highlight, setHighlight] = React.useState<FleetSlice["id"] | null>(null);
@@ -563,6 +567,15 @@ export function FleetSplit({
         {occupancy && blocked > 0 && <p>{lang === "fr" ? `${blocked} en atelier comptent dans l’occupation.` : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}</p>}
         {availableContext && <p>{tr(availableContext, lang)}</p>}
       </div>
+      {dateSearch && <details className="mt-3 border-t border-ds-line pt-2 text-ds-sm">
+        <summary className="min-h-8 cursor-pointer rounded-sm font-semibold text-ds-ink">
+          {lang === "fr" ? "Disponibilité par date" : "التوفر حسب التاريخ"}
+        </summary>
+        <div className="mt-1">
+          <AvailabilityRangeForm today={dateSearch.today} lang={lang} onApply={dateSearch.onApply}
+            submitLabel={lang === "fr" ? "Voir les disponibilités" : "عرض التوفر"} />
+        </div>
+      </details>}
     </section>
   );
 }
