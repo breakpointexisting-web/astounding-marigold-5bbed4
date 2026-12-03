@@ -395,10 +395,10 @@
 
 /* Vivid component identities: same hierarchy as Signature, palette-derived surfaces. */
 :root.vivid:not(.dark) {
-  --vivid-priority-tone: var(--ds-warning-soft);
-  --vivid-fleet-tone: var(--ds-forest-soft);
-  --vivid-journal-tone: var(--ds-info-soft);
-  --vivid-ledger-tone: var(--ds-success-soft);
+  --vivid-priority-tone: var(--ds-neutral-50);
+  --vivid-fleet-tone: var(--ds-neutral-50);
+  --vivid-journal-tone: var(--ds-neutral-50);
+  --vivid-ledger-tone: var(--ds-neutral-50);
 }
 
 .vivid:not(.dark) .dispatch-action-panel { --panel-tone: var(--vivid-priority-tone); }

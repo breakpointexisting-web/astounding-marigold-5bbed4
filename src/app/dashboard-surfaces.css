@@ -1,0 +1,304 @@
+/* Premium light dashboard surfaces — shared by Signature Light and Vivid Light.
+   Keep the operational hierarchy in structure and semantic cues, not broad pastel fills. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace {
+  --dispatch-canvas: #fff;
+  --dispatch-paper: #fff;
+  --dispatch-ink: var(--ds-ink);
+  --dispatch-muted: var(--ds-muted);
+  --ds-line: #E8EAED;
+  --ds-line-soft: #EAECF0;
+  --ds-line-strong: var(--ds-neutral-300);
+  --dispatch-line: var(--ds-line);
+  --dispatch-tint: var(--ds-neutral-50);
+  --dispatch-selected: var(--ds-selected);
+
+  /* Workspace-local aliases keep the shell and its sidebar/header untouched. */
+  --ds-canvas: #fff;
+  --ds-surface: #fff;
+  --ds-raised: #fff;
+  --ds-sunken: var(--ds-neutral-50);
+  --ds-tint: var(--ds-neutral-50);
+  --ds-hover: var(--ds-neutral-50);
+  --surface-card: #fff;
+  --surface-canvas: #fff;
+  --surface-subtle: var(--ds-neutral-50);
+  --surface-secondary: var(--ds-neutral-50);
+  --border: var(--ds-line);
+  --line: var(--ds-line);
+
+  --dashboard-kpi-surface: #fcfcfa;
+  --dashboard-inset: var(--ds-neutral-50);
+  --dashboard-shadow-rest: 0 1px 2px rgb(16 24 40 / 0.035), 0 8px 22px -18px rgb(16 24 40 / 0.16);
+  --dashboard-shadow-hover: 0 5px 16px -9px rgb(16 24 40 / 0.17), 0 1px 2px rgb(16 24 40 / 0.04);
+  --dashboard-transition: 200ms var(--ds-ease);
+  --dashboard-accent: var(--ds-forest);
+
+  background: #fff;
+}
+
+:root.vivid:not(.dark) .dispatch-workspace { --dashboard-accent: var(--ds-brand-600); }
+
+/* Main operational cards: white paper, a fine token border and quiet ambient lift. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(
+  .dispatch-panel,
+  .dispatch-performance,
+  .dispatch-planning-grid > section,
+  .dispatch-fleet,
+  .dispatch-collections,
+  .dispatch-module .studio-ledger,
+  [data-module=invoices] [data-slot=card]
+) {
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+  box-shadow: var(--dashboard-shadow-rest);
+}
+
+/* Invoice summary cells are a single segmented ledger, not floating tiles. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-metrics > [data-slot=card] {
+  background: var(--ds-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Panels use white content surfaces; controls and secondary information sit in a quiet inset. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(
+  .dispatch-action-panel,
+  .dispatch-movement-panel,
+  .fleet-planning,
+  .dispatch-fleet,
+  .dispatch-performance,
+  .dispatch-collections,
+  .dispatch-calendar-frame,
+  .dispatch-module .studio-ledger
+) {
+  --panel-tone: var(--dashboard-inset);
+  --panel-wash: var(--ds-surface);
+  --panel-line: var(--ds-line);
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+  box-shadow: var(--dashboard-shadow-rest);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(.dispatch-action-panel, .dispatch-movement-panel, .fleet-planning) .dispatch-ops-header {
+  background: var(--ds-surface);
+  border-block-end-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(.dispatch-queue-tabs, .dispatch-period, .fleet-planning-toolbar) {
+  background: var(--dashboard-inset);
+  border-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(.dispatch-ops-tab[aria-selected=true], [data-slot=tabs-trigger][data-state=active]) {
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+  box-shadow: inset 0 0 0 1px var(--ds-line);
+}
+
+/* Priority Center: only urgent rows receive a contained, severity-linked wash. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-action-panel .dispatch-ops-task {
+  border-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-action-panel .dispatch-ops-task[data-tone=warning] {
+  --row-fill: color-mix(in srgb, var(--ds-warning-soft) 24%, var(--ds-surface));
+  --row-accent: var(--ds-warning);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-action-panel .dispatch-ops-task[data-tone=danger] {
+  --row-fill: color-mix(in srgb, var(--ds-danger-soft) 22%, var(--ds-surface));
+  --row-accent: var(--ds-danger);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-action-panel .dispatch-ops-task:is([data-tone=warning], [data-tone=danger]) {
+  background: var(--row-fill);
+  border: 0;
+  border-inline-start: 2px solid var(--row-accent);
+  border-radius: var(--radius-control);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-task[data-tone=warning] .dispatch-ops-symbol {
+  background: color-mix(in srgb, var(--ds-warning-soft) 52%, var(--ds-surface));
+  color: var(--ds-warning);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-task[data-tone=danger] .dispatch-ops-symbol {
+  background: color-mix(in srgb, var(--ds-danger-soft) 52%, var(--ds-surface));
+  color: var(--ds-danger);
+}
+
+/* Fleet Planning: restrained neutral grid; availability remains encoded on each real segment. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning-table {
+  background: var(--ds-surface);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning-table thead,
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning-table thead tr > th:first-child,
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning-table tbody th {
+  background: var(--dashboard-inset);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning-table tbody tr:hover th {
+  background: color-mix(in srgb, var(--dashboard-inset) 78%, var(--ds-surface));
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning-table :is(th, td),
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning-scroll {
+  border-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(.fleet-planning-table th[data-today=true], .fleet-planning-track > i[data-today=true]) {
+  background: var(--ds-selected);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=free] {
+  --plan-bg: color-mix(in srgb, var(--ds-forest-soft) 56%, var(--ds-surface));
+  --plan-fg: var(--ds-forest);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=rented] {
+  --plan-bg: color-mix(in srgb, var(--ds-info-soft) 56%, var(--ds-surface));
+  --plan-fg: var(--ds-info);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=reserved] {
+  --plan-bg: color-mix(in srgb, var(--ds-reserved-soft) 56%, var(--ds-surface));
+  --plan-fg: var(--ds-reserved);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=pending] {
+  --plan-bg: color-mix(in srgb, var(--ds-warning-soft) 56%, var(--ds-surface));
+  --plan-fg: var(--ds-warning);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning [data-planning-tone=overdue] {
+  --plan-bg: color-mix(in srgb, var(--ds-danger-soft) 56%, var(--ds-surface));
+  --plan-fg: var(--ds-danger);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .fleet-planning :is([data-planning-tone=unavailable], [data-planning-tone=completed]) {
+  --plan-bg: color-mix(in srgb, var(--ds-slate-soft) 56%, var(--ds-surface));
+  --plan-fg: var(--ds-slate);
+}
+
+/* Movement Journal: dated separators and a fine chronological rail, not a blue panel wash. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-movements .dispatch-ops-group h3::after {
+  content: "";
+  flex: 1;
+  block-size: 1px;
+  background: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(.dispatch-ops-movement, .dispatch-ops-movement .dispatch-ops-time::before, .dispatch-ops-movement .dispatch-ops-time::after) {
+  border-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-movement .dispatch-ops-time::before,
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-movement .dispatch-ops-time::after {
+  content: "";
+  position: absolute;
+  inline-size: 1px;
+  inset-inline-start: 50%;
+  background: var(--ds-line);
+  pointer-events: none;
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-movement .dispatch-ops-time::before { inset-block-start: -10px; block-size: 9px; }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-movement:not(.dispatch-ops-movement + .dispatch-ops-movement) .dispatch-ops-time::before { display: none; }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-movement .dispatch-ops-time::after { inset-block: 52px -10px; }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-movement:not(:has(+ .dispatch-ops-movement)) .dispatch-ops-time::after { display: none; }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-movement-panel .dispatch-empty {
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-movement-panel .dispatch-empty-icon {
+  background: var(--dashboard-inset);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-ops-movement[data-tone=brand] .dispatch-ops-symbol {
+  background: color-mix(in srgb, var(--ds-info-soft) 36%, var(--ds-surface));
+  color: var(--ds-info);
+}
+
+/* Financial panels: white paper, neutral controls, status color only on meaningful figures. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance .studio-daily {
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance :is(.studio-comparison, .dispatch-period) {
+  background: var(--dashboard-inset);
+  border-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-module=invoices] .studio-ledger {
+  background: var(--ds-surface);
+  border-color: var(--ds-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-module=invoices] .dispatch-metrics > [data-slot=card] {
+  background: var(--dashboard-kpi-surface);
+  border-color: transparent;
+  box-shadow: none;
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-module=invoices] .dispatch-metrics [data-tone=neutral] .h-amount-lg { color: var(--ds-ink); }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-module=invoices] .dispatch-metrics [data-tone=success] .h-amount-lg { color: var(--ds-forest); }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-module=invoices] .dispatch-metrics [data-tone=warning] .h-amount-lg { color: var(--ds-warning); }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-module=invoices] .dispatch-metrics [data-tone=danger] .h-amount-lg { color: var(--ds-danger); }
+
+/* KPI cells share one restrained warm-white material; value and sparkline colors carry meaning. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis .dispatch-kpi {
+  --ds-kpi-band-value: var(--ds-ink);
+  --ds-kpi-band-label: var(--ds-muted);
+  --ds-kpi-band-sub: var(--ds-muted);
+  --ds-kpi-band-line: var(--ds-line);
+  --ds-kpi-band-spark: var(--ds-forest);
+  --kpi-surface: var(--dashboard-kpi-surface);
+  border-inline-start-color: var(--ds-line);
+  background: var(--dashboard-kpi-surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.92);
+  transition: background-color var(--dashboard-transition), border-color var(--dashboard-transition);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=revenue] {
+  --ds-kpi-band-value: var(--ds-forest);
+  --ds-kpi-band-spark: var(--ds-forest);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=occupancy] {
+  --ds-kpi-band-value: var(--ds-info);
+  --ds-kpi-band-spark: var(--ds-info);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=available] {
+  --ds-kpi-band-value: var(--ds-forest);
+  --ds-kpi-band-spark: var(--ds-forest);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=unpaid] {
+  --ds-kpi-band-value: var(--ds-danger);
+  --ds-kpi-band-spark: var(--ds-danger);
+}
+:root.signature:not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=active] { --ds-kpi-band-value: var(--ds-forest); }
+:root.vivid:not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=active] { --ds-kpi-band-value: var(--dashboard-accent); }
+
+/* Compact command metrics and movement actions stay white and only lift when interactive. */
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-command-metric {
+  border-color: var(--ds-line);
+  background: var(--ds-surface);
+  box-shadow: none;
+  transition: background-color var(--dashboard-transition), border-color var(--dashboard-transition), box-shadow var(--dashboard-transition);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-command-metric > .dispatch-metric-symbol {
+  border-radius: var(--radius-control);
+  background: var(--metric-tone, var(--dashboard-inset));
+  color: var(--metric-icon, var(--ds-forest));
+  box-shadow: none;
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-metric=critical] { --metric-tone: color-mix(in srgb, var(--ds-warning-soft) 56%, var(--ds-surface)); --metric-icon: var(--ds-warning); }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-metric=critical][data-tone=danger] { --metric-tone: color-mix(in srgb, var(--ds-danger-soft) 56%, var(--ds-surface)); --metric-icon: var(--ds-danger); }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-metric=available] { --metric-tone: color-mix(in srgb, var(--ds-forest-soft) 56%, var(--ds-surface)); --metric-icon: var(--ds-forest); }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-metric=departure] { --metric-tone: color-mix(in srgb, var(--ds-info-soft) 56%, var(--ds-surface)); --metric-icon: var(--ds-info); }
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace [data-metric=return] { --metric-tone: color-mix(in srgb, var(--ds-warning-soft) 56%, var(--ds-surface)); --metric-icon: var(--ds-warning); }
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(.dispatch-kpis .dispatch-kpi, .dispatch-command-metric, .dispatch-ops-movement-main, .fleet-planning-segment, [data-module=invoices] [data-slot=card][role=button]) {
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ds-ease);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(button.dispatch-kpi, .dispatch-command-metric, .dispatch-ops-movement-main, .fleet-planning-segment:is(button), [data-module=invoices] [data-slot=card][role=button]):focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ds-focus) 14%, transparent);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(button.dispatch-kpi, .dispatch-command-metric, .dispatch-ops-movement-main, .fleet-planning-segment:is(button), [data-module=invoices] [data-slot=card][role=button]):active:not(:disabled) {
+  background: var(--ds-selected);
+  box-shadow: inset 0 0 0 1px var(--ds-line);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(button.dispatch-kpi, .dispatch-command-metric, .dispatch-ops-movement-main, .fleet-planning-segment:is(button), [data-module=invoices] [data-slot=card][role=button]):hover:not(:disabled) {
+    border-color: var(--ds-line-strong);
+    box-shadow: var(--dashboard-shadow-hover);
+  }
+  :root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(button.dispatch-kpi, .dispatch-command-metric, .dispatch-ops-movement-main, .fleet-planning-segment:is(button), [data-module=invoices] [data-slot=card][role=button]):hover:not(:disabled) {
+    background-color: var(--dashboard-inset);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:is(.signature, .vivid):not(.dark) .dispatch-workspace :is(.dispatch-kpis .dispatch-kpi, .dispatch-command-metric, .dispatch-ops-movement-main, .fleet-planning-segment, [data-module=invoices] [data-slot=card][role=button]) {
+    transition-duration: 0.01ms;
+  }
+}

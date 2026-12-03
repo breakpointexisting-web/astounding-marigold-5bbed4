@@ -3,6 +3,7 @@ import "./globals.css";
 import "./studio.css";
 import "./signature-surfaces.css";
 import "./vivid.css";
+import "./dashboard-surfaces.css";
 import { Providers } from "@/components/providers";
 
 /* Polices — direction « Plein Jour » (OFL, 100 % auto-hébergées) :
