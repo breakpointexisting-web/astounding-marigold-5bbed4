@@ -19,6 +19,7 @@ import { InvoicesView } from "@/components/views/invoices-view";
 import { BlacklistView } from "@/components/views/blacklist-view";
 import { SettingsView } from "@/components/views/settings-view";
 import { CalendarView } from "@/components/views/calendar-view";
+import type { AvailabilityDates } from "@/lib/rental-availability";
 import { AuditView } from "@/components/views/audit-view";
 import { InfractionsView } from "@/components/views/infractions-view";
 import { TasrihView } from "@/components/views/tasrih-view";
@@ -133,7 +134,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   // `nonce` force la ré-application même si on choisit deux fois le même terme.
   const [searchFocus, setSearchFocus] = useState<{ tab: Tab; query: string; nonce: number } | null>(null);
   const [fleetMaintenanceVehicle, setFleetMaintenanceVehicle] = useState<string>();
-  const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number } | null>(null);
+  const [fleetReservationIntent, setFleetReservationIntent] = useState<{ vehicleId: string; nonce: number; dates?: AvailabilityDates } | null>(null);
   const [reservationCreateIntent, setReservationCreateIntent] = useState<{ nonce: number } | null>(null);
   // « + » central de la barre de navigation inférieure (mobile) : il n'ouvre
   // plus directement Réservations, il propose un choix (réservation / véhicule).
@@ -222,10 +223,10 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
     setQuickAddOpen(false);
   };
 
-  const createReservationForVehicle = (vehicleId: string) => {
+  const createReservationForVehicle = (vehicleId: string, dates?: AvailabilityDates) => {
     if (!canCreateReservation || !canView.includes("vehicles") || !vehicleId) return;
     setReservationCreateIntent(null);
-    setFleetReservationIntent({ vehicleId, nonce: Date.now() });
+    setFleetReservationIntent({ vehicleId, dates, nonce: Date.now() });
     handleNavigate("reservations");
   };
 
@@ -312,7 +313,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       {tab === "vehicles" && <FleetManagementView initialVehicleId={cockpitDestination?.kind === "vehicle" ? cockpitDestination.id : undefined} initialStatus={cockpitDestination?.kind === "fleet-status" ? cockpitDestination.status : undefined} initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} onScheduleMaintenance={canScheduleMaintenance ? scheduleMaintenanceForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
       {tab === "reservations" && <ReservationsView initialReservationId={cockpitDestination?.kind === "reservation" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
       {tab === "tasrih" && <TasrihView />}
-      {tab === "calendar" && <CalendarView availability={cockpitDestination?.kind === "calendar-availability" ? cockpitDestination.dates : undefined} />}
+      {tab === "calendar" && <CalendarView availability={cockpitDestination?.kind === "calendar-availability" ? cockpitDestination.dates : undefined} onReserve={canCreateReservation && canView.includes("vehicles") ? createReservationForVehicle : undefined} />}
       {tab === "maintenance" && <MaintenanceView createForVehicle={fleetMaintenanceVehicle} />}
       {tab === "sinistres" && <SinistresView />}
       {tab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}

@@ -106,6 +106,21 @@ beforeEach(() => {
 });
 
 describe("réservation sans secondDriver — ancien site", () => {
+  it("rejects a reservation if another booking appeared after the availability search", async () => {
+    mocks.reservationFindFirst.mockResolvedValueOnce({ id: "conflicting-booking" });
+    const res = await POST(request(body()));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ error: "Véhicule non disponible sur cette période" });
+    expect(mocks.reservationCreate).not.toHaveBeenCalled();
+  });
+
+  it("rejects a reservation if an immobilisation appeared after the availability search", async () => {
+    mocks.sinistreFindFirst.mockResolvedValueOnce({ id: "incident", reference: "SIN-1" });
+    const res = await POST(request(body()));
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ code: "VEHICLE_IMMOBILIZED" });
+    expect(mocks.reservationCreate).not.toHaveBeenCalled();
+  });
   it("crée la réservation comme avant (aucune clé secondDriver)", async () => {
     const res = await POST(request(body()));
     expect(res.status).toBe(201);

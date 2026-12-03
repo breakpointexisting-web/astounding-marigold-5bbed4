@@ -5,8 +5,8 @@
 // formulaire de création (`ReservationFormDialog`) : personne d'autre ne doit
 // recompter « aujourd'hui » à la main.
 //
-//   • départ = jour civil marocain d'aujourd'hui, à l'heure par défaut ;
-//   • retour = départ + 1 jour, même heure → une location d'exactement 24 h ;
+//   • par défaut : départ aujourd'hui, retour demain, à la même heure ;
+//   • depuis la disponibilité : dates choisies, heures proposées et modifiables ;
 //   • uniquement à la CRÉATION : une réservation existante est rendue telle
 //     quelle, ses dates ne sont jamais réécrites ;
 //   • le champ reste libre : rien n'est verrouillé, rien n'est bloqué, une
@@ -18,10 +18,8 @@
 //
 // Un seul chemin de création dans l'application de gestion : le bouton desktop
 // « Nouvelle réservation », la demande mobile et l'action « Réserver » de la
-// flotte montent tous le même `ReservationFormDialog` : ils reçoivent donc le
-// même pré-remplissage, sans variante à maintenir de l'autre côté du point de
-// rupture. Le site public, lui, a ses propres règles de dates et n'est pas
-// concerné par ce module.
+// flotte montent tous le même `ReservationFormDialog`. La disponibilité y
+// transmet aussi les dates sélectionnées. Le site public a ses propres règles.
 //
 // PÉRIMÈTRE — cette logique ne pose QUE les valeurs initiales des deux champs.
 // Le calcul de durée (`Math.max(1, Math.ceil((fin − début) / 24 h))`), le tarif
@@ -31,6 +29,7 @@
 // =============================================================================
 
 import { champDateHeureMaroc, heureDejaPasseAuMaroc, heureMaroc } from "@/lib/date-maroc";
+import type { AvailabilityDates } from "@/lib/rental-availability";
 
 /**
  * Heure de départ proposée quand le formulaire s'ouvre.
@@ -65,6 +64,16 @@ export function datesDefautNouvelleReservation(instant: Date = new Date()): Cham
     depart: champDateHeureMaroc(instant, heures, minutes),
     retour: champDateHeureMaroc(instant, heures, minutes, DUREE_PAR_DEFAUT_JOURS),
   };
+}
+
+/** Dates choisies dans la recherche ; les heures proposées restent modifiables. */
+export function datesDepuisDisponibilite(dates: AvailabilityDates): ChampsDatesReservation {
+  const { heures, minutes } = HEURE_DEPART_PAR_DEFAUT;
+  const time = `${String(heures).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+  const returnTime = dates.from === dates.to
+    ? `${String(heures + 1).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`
+    : time;
+  return { depart: `${dates.from}T${time}`, retour: `${dates.to}T${returnTime}` };
 }
 
 /**
