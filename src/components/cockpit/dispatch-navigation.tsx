@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { ArrowUpRight, Command, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { Building2, Command, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { AppIcon } from "@/components/shared/app-icon";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
 import type { NavGroup } from "./ck-shell";
@@ -118,17 +118,21 @@ export function DispatchRail({ groups, active, lang, onSelect, compact, onToggle
   return (
     <aside className="dispatch-rail midnight-sidebar" data-compact={compact}>
       <div className="dispatch-rail-heading">
-        <div className="dispatch-rail-brand" aria-label="AHMED RED CARS">
-          <img src="/logo-agence.png" alt="" width="32" height="32" />
-          {!compact && <span><strong>AHMED RED CARS</strong><small>{lang === "fr" ? "ESPACE DE GESTION" : "مساحة الإدارة"}</small></span>}
-        </div>
+        {!compact && <span className="dispatch-label dispatch-rail-identity">{lang === "fr" ? "Espace de travail" : "مساحة العمل"}</span>}
         <button className="dispatch-plain-icon" type="button" title={toggleLabel} aria-label={toggleLabel} aria-expanded={!compact} onClick={onToggle}><Panel size={17} aria-hidden="true" /></button>
       </div>
-      {!compact && <div className="dispatch-rail-divider" aria-hidden="true" />}
       <Directory groups={groups} active={active} lang={lang} onSelect={onSelect} compact={compact} />
       <div className="dispatch-agency">
         {extra}
-        {agency && <span className="dispatch-agency-caption" title={agency}><ArrowUpRight size={16} aria-hidden="true" />{!compact && <span><small className="dispatch-label">{lang === "fr" ? "Agence" : "الوكالة"}</small><strong>{agency}</strong></span>}</span>}
+        {agency && (
+          <span className="dispatch-agency-caption" title={agency}>
+            <span className="dispatch-agency-mark"><Building2 size={16} aria-hidden="true" /></span>
+            <span className={compact ? "sr-only" : undefined}>
+              <small className="dispatch-label">{lang === "fr" ? "Agence" : "الوكالة"}</small>
+              <strong>{agency}</strong>
+            </span>
+          </span>
+        )}
         {onSignOut && <button className="dispatch-plain-icon" type="button" onClick={onSignOut}
           aria-label={lang === "fr" ? "Déconnexion" : "تسجيل الخروج"} title={lang === "fr" ? "Déconnexion" : "تسجيل الخروج"}>
           <LogOut size={17} aria-hidden="true" />

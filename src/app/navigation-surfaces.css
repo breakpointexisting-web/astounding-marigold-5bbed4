@@ -1,20 +1,123 @@
-/* Graphite Luxury navigation — intentionally distinct from the white workspace.
-   Scoped to Signature/Vivid light modes; the application dark theme is untouched. */
-:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) {
-  --nav-graphite: #171B19;
+/* Graphite navigation frame for Signature and Vivid, separate from the workspace. */
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-header, .dispatch-rail, .dispatch-drawer) {
+  --nav-graphite: #171D1B;
   --nav-graphite-raised: #202622;
-  --nav-white: #FFFFFF;
-  --nav-muted: #B7C0BA;
+  --nav-ink: #F3F5F2;
+  --nav-muted: #9BA69F;
   --nav-accent: #B5D96A;
-  --nav-line: rgb(255 255 255 / 0.12);
-  --nav-hover: rgb(255 255 255 / 0.07);
-  --nav-active: rgb(181 217 106 / 0.13);
-  --nav-count: rgb(255 255 255 / 0.09);
+  --nav-line: rgb(255 255 255 / 0.08);
+  --nav-hover: #222925;
+  --nav-active: #28332C;
+  --nav-active-hover: #303D34;
+  --nav-count: rgb(255 255 255 / 0.08);
+  --nav-radius: 10px;
+  --nav-transition: var(--dur-2) var(--ds-ease);
+}
 
+:root:is(.signature, .vivid):not(.dark) .dispatch-header {
+  --dispatch-mast: var(--nav-graphite);
+  --dispatch-mast-text: var(--nav-ink);
+  background: var(--nav-graphite);
+  border-block-end: 0;
+  box-shadow: none;
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-masthead {
+  background: var(--dispatch-mast);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-brand-mark {
+  background: none;
+  box-shadow: none;
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-brand-mark img {
+  border-radius: inherit;
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header :is(.dispatch-brand small, .dispatch-search kbd) {
+  color: var(--nav-muted);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-search kbd {
+  background: var(--nav-graphite);
+  border: 1px solid var(--nav-line);
+  border-radius: 5px;
+  padding: 2px 5px;
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-masthead :where(.dispatch-search, .dispatch-mobile-menu, .dispatch-tools > button) {
+  color: var(--nav-ink);
+  background: var(--nav-graphite-raised);
+  border-color: var(--nav-line);
+  box-shadow: inset 0 0 0 1px var(--nav-line);
+  transition: background-color var(--nav-transition), color var(--nav-transition);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-masthead .dispatch-search {
+  /* The base search already has a border. */
+  box-shadow: none;
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-masthead :is(button:hover, button[aria-expanded=true], button[aria-pressed=true]) {
+  background: var(--nav-hover);
+  color: var(--nav-ink);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header button:focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: -2px;
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > span[aria-hidden] {
+  background: var(--nav-line);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > button:is([data-slot=dropdown-menu-trigger], .dispatch-preview-user) {
+  --ds-ink: var(--nav-ink);
+  --ds-subtle: var(--nav-muted);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > button[data-slot=dropdown-menu-trigger] p + p {
+  color: var(--nav-muted);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > button:is([data-slot=dropdown-menu-trigger], .dispatch-preview-user) > span:first-child:not(:has(img)) {
+  background: var(--nav-active);
+  color: var(--nav-ink);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > button[aria-haspopup=dialog] > svg {
+  color: inherit;
+}
+
+@media (max-width: 360px) {
+  :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-brand-mark {
+    display: grid;
+    inline-size: 28px;
+    block-size: 28px;
+  }
+
+  :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-brand > span:last-child {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > button[data-slot=dropdown-menu-trigger] {
+    justify-content: center;
+    padding-inline: 6px;
+  }
+}
+
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) {
   /* Component-local aliases for existing navigation descendants. */
   --dispatch-paper: var(--nav-graphite);
   --dispatch-canvas: var(--nav-graphite-raised);
-  --dispatch-ink: var(--nav-white);
+  --dispatch-ink: var(--nav-ink);
   --dispatch-muted: var(--nav-muted);
   --dispatch-line: var(--nav-line);
   --dispatch-tint: var(--nav-hover);
@@ -32,14 +135,14 @@
   --ds-line: var(--nav-line);
   --ds-line-soft: rgb(255 255 255 / 0.08);
   --ds-line-strong: rgb(255 255 255 / 0.20);
-  --ds-ink: var(--nav-white);
-  --ds-text: var(--nav-white);
+  --ds-ink: var(--nav-ink);
+  --ds-text: var(--nav-ink);
   --ds-muted: var(--nav-muted);
   --ds-subtle: var(--nav-muted);
   --ds-nav-bg: var(--nav-graphite);
   --ds-nav-line: var(--nav-line);
-  --ds-nav-ink: var(--nav-white);
-  --ds-nav-text: var(--nav-white);
+  --ds-nav-ink: var(--nav-ink);
+  --ds-nav-text: var(--nav-ink);
   --ds-nav-muted: var(--nav-muted);
   --ds-nav-subtle: var(--nav-muted);
   --ds-nav-hover: var(--nav-hover);
@@ -48,45 +151,74 @@
   --ds-focus: var(--nav-accent);
 
   background: var(--nav-graphite);
-  color: var(--nav-white);
+  color: var(--nav-ink);
 }
 
 :root:is(.signature, .vivid):not(.dark) .dispatch-rail {
   border-inline-end-color: var(--nav-line);
 }
 :root:is(.signature, .vivid):not(.dark) .dispatch-rail-heading {
-  border-block-end: 1px solid var(--nav-line);
+  gap: 6px;
+  padding-block: 12px 8px;
+  padding-inline: 22px 12px;
 }
 :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-label {
   color: var(--nav-muted);
+  font: 600 10px/1.4 var(--font-sans);
+  letter-spacing: .08em;
 }
-:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-plain-icon {
-  color: var(--nav-muted);
-  transition: background-color var(--dur-2) var(--ds-ease), color var(--dur-2) var(--ds-ease);
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-rail-identity {
+  color: var(--nav-ink);
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
 }
-:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-plain-icon:hover {
-  background: var(--nav-hover);
-  color: var(--nav-white);
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-directory {
+  padding-block: 4px 12px;
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-directory {
+  overscroll-behavior-block: contain;
+  scroll-padding-block: 8px;
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group + .dispatch-nav-group {
+  margin-block-start: 15px;
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail[data-compact=true] .dispatch-nav-group + .dispatch-nav-group {
+  margin-block-start: 9px;
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group > .dispatch-label {
+  padding: 4px 10px 6px;
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) :is(.dispatch-plain-icon, .dispatch-nav-group button, .dispatch-drawer-signout) {
+  transition: background-color var(--nav-transition), color var(--nav-transition);
 }
 
 :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button {
-  color: var(--nav-white);
-  transition: background-color var(--dur-2) var(--ds-ease), color var(--dur-2) var(--ds-ease);
+  gap: 11px;
+  border-radius: var(--nav-radius);
+  color: var(--nav-ink);
+  font-weight: 500;
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button > svg {
+  color: var(--nav-muted);
+  transition: color var(--nav-transition);
 }
 :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"] {
-  position: relative;
   background: var(--nav-active);
-  color: var(--nav-accent);
-  box-shadow: none;
+  color: var(--nav-ink);
+  font-weight: 650;
 }
 :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"]::before {
   position: absolute;
-  inset-block: 7px;
+  inset-block: 9px;
   inset-inline-start: 0;
   inline-size: 2px;
   border-radius: 999px;
   background: var(--nav-accent);
   content: "";
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"] > svg {
+  color: var(--nav-accent);
 }
 :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-count {
   background: var(--nav-count);
@@ -98,46 +230,66 @@
 }
 
 :root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-agency {
+  flex: none;
+  margin-block-end: 12px;
+  padding: 7px;
   border: 1px solid var(--nav-line);
+  border-radius: 12px;
   background: var(--nav-graphite-raised);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.14);
 }
-:root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-agency-caption {
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-agency-caption > .dispatch-agency-mark {
+  flex: none;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border: 1px solid var(--nav-line);
+  border-radius: 8px;
+  background: var(--nav-graphite);
   color: var(--nav-muted);
 }
 :root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-agency-caption strong {
-  color: var(--nav-white);
+  color: var(--nav-ink);
+  font-weight: 600;
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail[data-compact=true] .dispatch-agency {
+  flex-direction: column;
+  margin-inline: 8px;
+  padding: 5px;
 }
 
 :root:is(.signature, .vivid):not(.dark) .dispatch-drawer {
   border-inline-end: 1px solid var(--nav-line);
 }
-:root:is(.signature, .vivid):not(.dark) .dispatch-drawer-heading {
-  border-block-end: 1px solid var(--nav-line);
-  color: var(--nav-white);
+:root:is(.signature, .vivid):not(.dark) .dispatch-drawer-heading h2 {
+  color: var(--nav-ink);
 }
 :root:is(.signature, .vivid):not(.dark) .dispatch-drawer-signout {
   border: 1px solid var(--nav-line);
   background: var(--nav-graphite-raised);
-  color: var(--nav-white);
-  transition: background-color var(--dur-2) var(--ds-ease), color var(--dur-2) var(--ds-ease), border-color var(--dur-2) var(--ds-ease);
+  color: var(--nav-ink);
 }
 
 :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) :focus-visible {
   outline: 2px solid var(--nav-accent);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button:not([aria-current="page"]):hover {
+  :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) :is(.dispatch-plain-icon, .dispatch-drawer-signout, .dispatch-nav-group button:not([aria-current="page"])):hover {
     background: var(--nav-hover);
-    color: var(--nav-white);
+    color: var(--nav-ink);
+  }
+  :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button:not([aria-current="page"]):hover > svg {
+    color: var(--nav-ink);
   }
   :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"]:hover {
-    background: rgb(181 217 106 / 0.18);
+    background: var(--nav-active-hover);
   }
-  :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-drawer-signout:hover {
-    border-color: rgb(181 217 106 / 0.42);
-    background: var(--nav-hover);
-    color: var(--nav-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:is(.signature, .vivid):not(.dark) :is(.dispatch-header, .dispatch-rail, .dispatch-drawer) {
+    --nav-transition: 0s;
   }
 }
