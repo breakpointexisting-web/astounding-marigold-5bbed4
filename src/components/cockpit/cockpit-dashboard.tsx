@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ErrorState, PlateBadge } from "./ck-primitives";
 import { FleetPlanning } from "./fleet-planning";
-import { ActionItem, AgingBar, FleetSplit, KpiBand, formatMovementAge } from "./dashboard-components";
+import { ActionItem, FleetSplit, KpiBand, formatMovementAge, invoiceDueLabel } from "./dashboard-components";
 import { DailyRevenue } from "./daily-revenue";
 import { DispatchHero } from "./dispatch-hero";
 import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
@@ -61,7 +61,14 @@ function matchesAction(item: ActionItemData, filter: string) {
 
 /* Options du contrôle de période (D4, direction « Plein Jour ») :
    l'ordre suit la maquette (en cours / dernier / 7 jours). */
-type MovementTab = "timeline" | "departures" | "returns";
+const MOVEMENT_TABS = {
+  timeline: { fr: "Chronologie", ar: "التسلسل الزمني" },
+  departures: { fr: "Départs", ar: "المغادرات" },
+  returns: { fr: "Retours", ar: "العودات" },
+  overdueReturns: { fr: "Retards antérieurs", ar: "الإرجاعات المتأخرة" },
+};
+type MovementTab = keyof typeof MOVEMENT_TABS;
+const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
 const ACTION_LIMIT = 4;
 const MOVEMENT_LIMIT = 6;
@@ -131,21 +138,27 @@ export function CockpitDashboard({
   const category = ACTION_CATEGORIES.find(option => option.id === actionTab);
   const actionCount = (filter: string) => formatCount(actions.filter(item => matchesAction(item, filter)).length);
   const hasActionWarning = snapshot.warnings?.some(key => key.startsWith("actions."));
-  const movementTabs: MovementTab[] = ["timeline", "departures", "returns"];
   const canSeeMovements = canNavigate("reservations");
-  const hasMovementWarning = movementTab === "timeline"
-    ? snapshot.warnings?.some(key => key.startsWith("movements."))
-    : snapshot.warnings?.includes(`movements.${movementTab}`);
-  const movements = (movementTab === "timeline" ? [...departures, ...returns] : movementTab === "returns" ? [...returns] : [...departures])
-    .filter(row => !todayOnly || row.offsetDays === 0)
+  const includesOverdue = movementTab === "overdueReturns" || (!todayOnly && movementTab !== "departures");
+  const hasMovementWarning = snapshot.warnings?.some(key =>
+    (key === "movements.departures" && (movementTab === "departures" || movementTab === "timeline")) ||
+    (key === "movements.returns" && (movementTab === "returns" || movementTab === "timeline")) ||
+    (key === "movements.overdueReturns" && includesOverdue));
+  const overdueRows = returns.filter(row => row.offsetDays < 0).sort((a, b) => a.at.localeCompare(b.at));
+  const todayReturns = returns.filter(row => row.offsetDays === 0);
+  const todayRows = (movementTab === "timeline" ? [...departures, ...todayReturns]
+    : movementTab === "returns" ? [...todayReturns] : movementTab === "departures" ? [...departures] : [])
     .sort((a, b) => a.at.localeCompare(b.at));
-  // The feed is capped; the count covers the full day.
+  const movements = includesOverdue ? [...todayRows, ...overdueRows] : todayRows;
+  // Compteurs exhaustifs, aperçus distincts pour aujourd’hui et les jours précédents.
   const dayCounts = snapshot.todayCounts;
   const expectedToday = movementTab === "departures" ? dayCounts?.departures
     : movementTab === "returns" ? dayCounts?.returns
-    : dayCounts?.departures != null && dayCounts.returns != null ? dayCounts.departures + dayCounts.returns : null;
-  const partialToday = todayOnly && expectedToday != null && expectedToday > movements.length;
+    : movementTab === "timeline" && dayCounts?.departures != null && dayCounts.returns != null
+      ? dayCounts.departures + dayCounts.returns : null;
+  const partialToday = expectedToday != null && expectedToday > todayRows.length;
   const overdue = snapshot.kpis.find(kpi => kpi.id === "active")?.overdueCount;
+  const partialOverdue = includesOverdue && overdue != null && overdue > overdueRows.length;
   const available = snapshot.kpis.find(kpi => kpi.id === "available");
   const occupancy = snapshot.kpis.find(kpi => kpi.id === "occupancy");
   const hasPerformance = snapshot.kpis.some(kpi => kpi.id !== "available" && kpi.id !== "occupancy");
@@ -191,10 +204,9 @@ export function CockpitDashboard({
   );
 
   const totalVehicles = snapshot.fleet.reduce((sum, slice) => sum + slice.count, 0);
-  const unpaid = snapshot.kpis.find((k) => k.id === "unpaid")?.value;
-  const unpaidRows = actions.filter((a) => a.kind === "unpaid");
-  const unpaidShown = unpaidRows.reduce((sum, a) => sum + (a.amount ?? 0), 0);
-  const oldestUnpaidDays = unpaidRows.reduce((max, a) => Math.max(max, a.ageDays ?? 0), 0);
+  const invoiceRows = actions.filter(action => action.kind === "unpaid")
+    .sort((a, b) => (a.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER) - (b.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER));
+  const isLive = snapshot.source === "live";
 
   const hero = <DispatchHero snapshot={snapshot} lang={lang}
     status={hasActionWarning ? (lang === "fr" ? "Certains dossiers n’ont pas pu être chargés." : "تعذّر تحميل بعض الملفات.")
@@ -218,7 +230,7 @@ export function CockpitDashboard({
 
   const brief = [
     { id: "critical", Icon: TriangleAlert, label: lang === "fr" ? "Dossiers critiques" : "ملفات حرجة", value: hasActionWarning ? undefined : criticalCount,
-      hint: lang === "fr" ? "Priorités signalées" : "الأولويات المسجلة",
+      hint: isLive ? (lang === "fr" ? "Dans l’aperçu" : "في المعاينة") : (lang === "fr" ? "Priorités signalées" : "الأولويات المسجلة"),
       tone: criticalCount ? "danger" : "neutral", onSelect: () => {
         if (criticalCount) selectActionTab("critical");
         focusSection("ck-actions-title");
@@ -234,7 +246,7 @@ export function CockpitDashboard({
         focusSection("ck-activity-title");
       }, visible: canSeeMovements },
     { id: "return", Icon: ArrowDownToLine, label: lang === "fr" ? "Retours aujourd’hui" : "عودات اليوم", value: snapshot.todayCounts?.returns,
-      hint: overdue ? (lang === "fr" ? `+${formatCount(overdue)} en retard` : `+${formatCount(overdue)} متأخرة`)
+      hint: overdue ? (lang === "fr" ? `+${formatCount(overdue)} en retard avant aujourd’hui` : `+${formatCount(overdue)} متأخرة قبل اليوم`)
         : (lang === "fr" ? "Attendus" : "منتظرة"),
       tone: overdue ? "warning" : "neutral", onSelect: () => {
         setTodayOnly(true);
@@ -304,11 +316,12 @@ export function CockpitDashboard({
               <h2 id="ck-actions-title" tabIndex={-1} className="dispatch-command-title">
                 {lang === "fr" ? "Actions à traiter" : "إجراءات للمعالجة"}
               </h2>
-              <p>{lang === "fr" ? "Les éléments nécessitant votre attention" : "العناصر التي تتطلب انتباهك"}</p>
+              <p>{isLive ? (lang === "fr" ? "Aperçu des dossiers" : "معاينة الملفات")
+                : (lang === "fr" ? "Dossiers prioritaires" : "الملفات ذات الأولوية")}</p>
             </div>
             <span className="action-queue-total" role="status">
-              {lang === "fr" ? `${plural(actions.length, "action")}${hasActionWarning ? (actions.length <= 1 ? " affichée" : " affichées") : ""}`
-                : `${formatCount(actions.length)} إجراء${hasActionWarning ? " ظاهر" : ""}`}
+              {lang === "fr" ? `${plural(actions.length, "action")}${(isLive || hasActionWarning) ? (actions.length <= 1 ? " affichée" : " affichées") : ""}`
+                : `${formatCount(actions.length)} إجراء${isLive || hasActionWarning ? " ظاهر" : ""}`}
             </span>
           </header>
 
@@ -357,8 +370,8 @@ export function CockpitDashboard({
             <button className="action-queue-more" type="button" aria-expanded={actionsExpanded}
               aria-controls="ck-queue-items" onClick={() => setActionsExpanded(value => !value)}>
               {actionsExpanded ? (lang === "fr" ? "Réduire la liste" : "طي القائمة")
-                : lang === "fr" ? `Voir toutes les actions${actionTab === "all" ? "" : " filtrées"} (${formatCount(filteredActions.length)})`
-                : `عرض جميع الإجراءات${actionTab === "all" ? "" : " المفلترة"} (${formatCount(filteredActions.length)})`}
+                : lang === "fr" ? `Afficher les ${formatCount(filteredActions.length - ACTION_LIMIT)} actions restantes de l’aperçu`
+                : `عرض ${formatCount(filteredActions.length - ACTION_LIMIT)} إجراءات أخرى في المعاينة`}
             </button>
           )}
         </section>
@@ -401,28 +414,33 @@ export function CockpitDashboard({
               event.preventDefault();
               const delta = (event.key === "ArrowRight" ? 1 : -1) * (lang === "ar" ? -1 : 1);
               const index = movementTabs.indexOf(movementTab);
-              const next = event.key === "Home" ? movementTabs[0] : event.key === "End" ? movementTabs[2]
+              const next = event.key === "Home" ? movementTabs[0] : event.key === "End" ? movementTabs[movementTabs.length - 1]
                 : movementTabs[(index + delta + movementTabs.length) % movementTabs.length];
               selectMovementTab(next);
               document.getElementById(`ck-tab-${next}`)?.focus();
             }}>
             {movementTabs.map(tab => <TabButton key={tab} id={`ck-tab-${tab}`} controlsId="ck-panel-movements"
               active={movementTab === tab} onClick={() => selectMovementTab(tab)}
-              label={tab === "timeline" ? (lang === "fr" ? "Chronologie" : "التسلسل الزمني")
-                : tab === "departures" ? (lang === "fr" ? "Départs" : "المغادرات") : (lang === "fr" ? "Retours" : "العودات")} />)}
+              label={tr(MOVEMENT_TABS[tab], lang)} />)}
           </div>
-          <label className="studio-today"><input type="checkbox" checked={todayOnly} onChange={event => { setTodayOnly(event.target.checked); setMovementsExpanded(false); }} />
-            {lang === "fr" ? "Aujourd’hui uniquement" : "اليوم فقط"}</label>
+          {(movementTab === "timeline" || movementTab === "returns") &&
+            <label className="studio-today"><input type="checkbox" checked={todayOnly} onChange={event => { setTodayOnly(event.target.checked); setMovementsExpanded(false); }} />
+              {lang === "fr" ? "Aujourd’hui uniquement" : "اليوم فقط"}</label>}
           <div id="ck-panel-movements" role="tabpanel" aria-labelledby={`ck-tab-${movementTab}`}>
             {hasMovementWarning && <p role="status" className="dispatch-data-notice">
               {lang === "fr" ? "Certains mouvements n’ont pas pu être chargés." : "تعذّر تحميل بعض الحركات."}
             </p>}
             {partialToday && <p className="dispatch-data-notice">
-              {lang === "fr" ? `Aperçu : ${movements.length} sur ${expectedToday} mouvements du jour.` : `معاينة: ${movements.length} من ${expectedToday} حركة اليوم.`}{" "}
+              {lang === "fr" ? `Aperçu : ${todayRows.length} sur ${expectedToday} mouvements du jour.` : `معاينة: ${todayRows.length} من ${expectedToday} حركة اليوم.`}{" "}
+              <button type="button" className="underline" onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Ouvrir les réservations" : "فتح الحجوزات"}</button>
+            </p>}
+            {partialOverdue && <p className="dispatch-data-notice">
+              {lang === "fr" ? `Aperçu : ${overdueRows.length} sur ${overdue} retours en retard avant aujourd’hui.`
+                : `معاينة: ${overdueRows.length} من ${overdue} إرجاعات متأخرة قبل اليوم.`}{" "}
               <button type="button" className="underline" onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Ouvrir les réservations" : "فتح الحجوزات"}</button>
             </p>}
             {movements.length === 0 ? (
-              !hasMovementWarning && !partialToday && <div className="p-4"><EmptyState compact icon="calendar"
+              !hasMovementWarning && !partialToday && !partialOverdue && <div className="p-4"><EmptyState compact icon="calendar"
                 title={lang === "fr" ? "Aucun mouvement à afficher" : "لا حركات للعرض"} /></div>
             ) : <>
               {renderMovements(movements.slice(0, MOVEMENT_LIMIT))}
@@ -445,8 +463,8 @@ export function CockpitDashboard({
           <div className="min-w-0 lg:flex lg:items-baseline lg:gap-x-2">
             <h2 id="ck-kpi-title" tabIndex={-1} className="shrink-0">
               <button
-                type="button" disabled={!canNavigate("invoices")}
-                onClick={() => onNavigate("invoices")}
+                type="button" disabled={!canNavigate("reservations")}
+                onClick={() => onNavigate("reservations")}
                 className="ck-h2 font-bold text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:text-ck-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 focus-visible:ring-offset-2 rounded-ck-xs"
               >
                 {lang === "fr" ? "Performance" : "نظرة عامة"}
@@ -532,78 +550,36 @@ export function CockpitDashboard({
         onOpen={() => onNavigate("calendar")}
       />}
 
-          {canNavigate("invoices") && <div className="dispatch-panel midnight-card midnight-card-tier-c dispatch-collections p-4" data-card-tier="c">
-            {/* En-tête « Plein Jour » (maquette, mini-h) : titre-bouton
-                15 px/600 + indice 12 px sur une ligne de base commune. */}
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <h2>
-                <button
-                  type="button"
-                  onClick={() => onNavigate("invoices")}
-                  className="rounded-[7px] text-[15px] font-semibold text-ds-ink transition-colors duration-[var(--ds-dur-1)] ease-ds hover:text-ds-brand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand"
-                >
-                  {lang === "fr" ? "Recouvrement" : "التحصيل"}
-                </button>
-              </h2>
-              <span className="text-ds-xs text-ds-muted">
-                {oldestUnpaidDays > 0
-                  ? lang === "fr"
-                    ? `Plus ancien impayé : ${plural(oldestUnpaidDays, "jour")}`
-                    : `أقدم غير مؤدى: ${oldestUnpaidDays} يومًا`
-                  : lang === "fr"
-                    ? unpaid === undefined ? "Solde indisponible" : "Aucun dossier échu"
-                    : unpaid === undefined ? "الرصيد غير متاح" : "لا ملفات متأخرة"}
-              </span>
+        {canNavigate("invoices") && <section className="dispatch-panel midnight-card midnight-card-tier-c dispatch-collections p-4"
+          data-card-tier="c" aria-labelledby="ck-collections-title">
+          <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <div>
+              <h2 id="ck-collections-title" className="font-semibold text-ds-ink">{lang === "fr" ? "Recouvrement" : "التحصيل"}</h2>
+              <p className="text-ds-sm text-ds-muted">{lang === "fr" ? "Aperçu des factures avec un solde à payer" : "معاينة الفواتير ذات رصيد مستحق"}</p>
             </div>
+            <LinkAction onClick={() => onNavigate("invoices")}>{lang === "fr" ? "Ouvrir les factures" : "فتح الفواتير"}</LinkAction>
+          </header>
+          {snapshot.warnings?.includes("actions.unpaid") ? (
+            <p role="status" className="mt-3 text-ds-sm text-ds-muted">{lang === "fr" ? "Factures indisponibles." : "الفواتير غير متاحة."}</p>
+          ) : invoiceRows.length ? (
             <ul className="mt-2 divide-y divide-ds-line">
-              {unpaidRows.slice(0, 2).map((action) => (
-                <li key={action.id} className="flex items-center justify-between gap-2 py-2.5">
-                  <div className="min-w-0">
-                    {/* Étape 7 — `title` : le titre est rogné à 360 px
-                        (carte désormais à 312 px) ; texte complet au
-                        survol, comme les titres « À traiter ». */}
-                    <p className="truncate text-ds-sm font-semibold text-ds-ink" title={localized(action.title, lang)}>{localized(action.title, lang)}</p>
-                    {/* Maquette : le détail d'ancienneté est en
-                        atténué, pas teinté par palier (la barre
-                        d'ancienneté ci-dessous porte la gravité). */}
-                    <p className="text-ds-sm text-ds-muted">
-                      <span className="tabular-nums" dir="ltr">{lang === "fr" ? plural(action.ageDays ?? 0, "jour") : action.ageDays}</span>{" "}
-                      {lang === "fr" ? "de retard" : "يومًا متأخر"}
-                    </p>
-                  </div>
-                  <Amount
-                    value={formatMAD(action.amount ?? 0)}
-                    size="sm"
-                    dir="ltr"
-                    className="shrink-0 text-[13px] font-semibold"
-                  />
+              {invoiceRows.slice(0, 3).map(action => (
+                <li key={action.id}>
+                  <button type="button" onClick={() => onAction(action)}
+                    className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md px-1 py-2.5 text-start hover:bg-ds-tint">
+                    <span className="block min-w-0">
+                      <span className="block break-words text-ds-sm font-semibold text-ds-ink"><bdi>{localized(action.title, lang)}</bdi></span>
+                      <span className="block text-ds-sm text-ds-muted">{invoiceDueLabel(action.invoiceDueInDays, lang)}</span>
+                    </span>
+                    <Amount value={formatMAD(action.amount ?? 0)} size="sm" dir="ltr" className="shrink-0 text-[13px] font-semibold" />
+                  </button>
                 </li>
               ))}
-              {unpaid !== undefined && <li className="flex items-center justify-between gap-2 py-2.5">
-                <span className="text-ds-sm text-ds-muted">
-                  {lang === "fr" ? "Hors dossiers recensés" : "خارج الملفات المحصاة"}
-                </span>
-                <Amount
-                  value={formatMAD(Math.max(0, unpaid - unpaidShown))}
-                  size="sm"
-                  dir="ltr"
-                  className="text-[13px] font-semibold"
-                />
-              </li>}
             </ul>
-            <AgingBar ages={unpaidRows.map((action) => action.ageDays ?? 0)} lang={lang} />
-            {unpaid !== undefined && <div className="mt-3 flex items-center justify-between gap-2 border-t border-ds-line py-2.5">
-              <span className="text-ds-sm text-ds-muted">
-                {lang === "fr" ? "dont TVA collectée (20 %)" : "منها الضريبة (20٪)"}
-              </span>
-              <Amount
-                value={formatMAD(Math.round((unpaid * 20) / 120))}
-                size="sm"
-                dir="ltr"
-                className="text-[13px] font-semibold"
-              />
-            </div>}
-          </div>}
+          ) : (
+            <p className="mt-3 text-ds-sm text-ds-muted">{lang === "fr" ? "Aucune facture avec un solde à payer." : "لا فواتير ذات رصيد مستحق."}</p>
+          )}
+        </section>}
       </div>
       {snapshot.notices.length > 0 && <section
         aria-label={lang === "fr" ? "Pour information" : "للعلم"}

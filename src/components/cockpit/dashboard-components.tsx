@@ -51,10 +51,10 @@ const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? rec
 
 /** Cible de navigation par KPI (noms d'onglets `onNavigate`). */
 const KPI_TARGET: Record<KpiData["id"], string> = {
-  revenue: "invoices",
+  revenue: "reservations",
   occupancy: "vehicles",
   available: "vehicles",
-  unpaid: "invoices",
+  unpaid: "reservations",
   active: "reservations",
 };
 /** Ordre canonique de la bande (le héros Revenus en premier). */
@@ -407,7 +407,16 @@ const ACTION_CTA: Record<ActionKind, Record<Locale, string>> = {
   claim: { fr: "Consulter les sinistres", ar: "عرض الحوادث" },
 };
 
+
+export function invoiceDueLabel(days: number | undefined, lang: Locale) {
+  if (days === undefined) return lang === "fr" ? "Échéance non renseignée" : "تاريخ الاستحقاق غير محدد";
+  if (days === 0) return lang === "fr" ? "Échéance aujourd’hui" : "الاستحقاق اليوم";
+  if (days < 0) return lang === "fr" ? `En retard de ${formatCount(-days)} j` : `متأخرة ${formatCount(-days)} يومًا`;
+  return lang === "fr" ? `Échéance dans ${formatCount(days)} j` : `الاستحقاق بعد ${formatCount(days)} يومًا`;
+}
+
 function actionTiming(item: ActionItemData, lang: Locale) {
+  if (item.kind === "unpaid") return invoiceDueLabel(item.invoiceDueInDays, lang);
   if (item.kind === "document" && item.inDays !== undefined) {
     const days = formatCount(Math.abs(item.inDays));
     if (item.inDays < 0) return lang === "fr" ? `Expiré depuis ${days} j` : `منتهية منذ ${days} يومًا`;
@@ -419,7 +428,6 @@ function actionTiming(item: ActionItemData, lang: Locale) {
     if (item.kind === "late_return" || item.kind === "maintenance") {
       return lang === "fr" ? `Retard de ${days} j` : `تأخر ${days} يومًا`;
     }
-    if (item.kind === "unpaid") return lang === "fr" ? `Émise il y a ${days} j` : `صدرت منذ ${days} يومًا`;
     return lang === "fr" ? `Événement il y a ${days} j` : `وقع منذ ${days} يومًا`;
   }
   return null;
@@ -435,6 +443,8 @@ export function ActionItem({ item, lang, onAction, linkedReturn }: {
   const detail = localized(item.detail, lang);
   const timing = actionTiming(item, lang);
   const action = linkedReturn ? (lang === "fr" ? "Consulter la réservation" : "عرض الحجز")
+    : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Consulter la facture" : "عرض الفاتورة")
+    : item.recordId && item.kind === "document" ? (lang === "fr" ? "Voir le véhicule" : "عرض المركبة")
     : ACTION_CTA[item.kind][lang];
 
   return (

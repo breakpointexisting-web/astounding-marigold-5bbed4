@@ -30,7 +30,8 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { TopbarIconButton, type NavGroup } from "./ck-shell";
 import { DispatchHeader, DispatchRail } from "./dispatch-navigation";
-import { AnimatePresence, MotionConfig, motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CommandPalette } from "./ck-command";
 import { CockpitDashboard } from "./cockpit-dashboard";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -63,7 +64,7 @@ export type CockpitTab =
 
 export type CockpitDestination =
   | { kind: "fleet-status"; status: FleetSlice["id"] }
-  | { kind: "reservation"; id: string };
+  | { kind: "reservation" | "invoice" | "vehicle"; id: string };
 
 const SECTIONS: Record<CockpitTab, Record<Locale, string>> = {
   dashboard: { fr: "Tableau de bord", ar: "لوحة التحكم" },
@@ -183,10 +184,6 @@ export function CockpitApp({
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
   const [internalTab, setInternalTab] = React.useState<CockpitTab>("dashboard");
   const notificationsTriggerRef = React.useRef<HTMLButtonElement>(null);
-  const closeNotifications = () => {
-    setNotificationsOpen(false);
-    notificationsTriggerRef.current?.focus({ preventScroll: true });
-  };
   /* Onglet effectif : piloté par l'app quand `activeTab` est fourni,
      interne sinon (démo /cockpit, sans branchement réel). */
   const isDemo = rawSnapshot.source === "demo";
@@ -226,22 +223,10 @@ export function CockpitApp({
 
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      if (!notificationsOpen && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         setSearchOpen((open) => !open);
       }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
-
-  React.useEffect(() => {
-    if (!notificationsOpen) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key !== "Escape" || event.defaultPrevented) return;
-      event.preventDefault();
-      setNotificationsOpen(false);
-      notificationsTriggerRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -333,6 +318,8 @@ export function CockpitApp({
   const handleAction = (item: ActionItemData) => {
     const lateReturn = item.kind === "late_return" && snapshot.movements.returns.find(row => `ret-${row.id}` === item.id);
     if (lateReturn) handleMovement(lateReturn);
+    else if (!isDemo && item.recordId && item.kind === "unpaid") handleNavigate("invoices", { kind: "invoice", id: item.recordId });
+    else if (!isDemo && item.recordId && item.kind === "document") handleNavigate("vehicles", { kind: "vehicle", id: item.recordId });
     else handleNavigate(item.target);
   };
   const newReservation = canVisit("reservations")
@@ -494,34 +481,23 @@ export function CockpitApp({
         ]}
       />
 
-      <AnimatePresence>
-      {notificationsOpen ? (
-        <motion.div
-          key="notifications"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.15 }}
-          className="fixed inset-0 z-[60]"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) closeNotifications();
-          }}
-          role="presentation"
-        >
-          <motion.div
-            initial={{ y: -6, scale: 0.98 }}
-            animate={{ y: 0, scale: 1 }}
-            exit={{ y: -6, scale: 0.98 }}
-            transition={{ duration: 0.18, ease: "easeOut" }}
+      <DialogPrimitive.Root open={notificationsOpen} onOpenChange={setNotificationsOpen}>
+        <DialogPrimitive.Portal>
+          <DialogPrimitive.Overlay className="fixed inset-0 z-[60]" />
+          <DialogPrimitive.Content
             id="ck-notifications-panel"
-            role="dialog"
-            aria-label={t({ fr: "Notifications", ar: "الإشعارات" })}
-            className="dispatch-notifications"
+            dir={dir}
+            aria-describedby={undefined}
+            className="dispatch-notifications z-[61]"
+            onCloseAutoFocus={event => {
+              event.preventDefault();
+              notificationsTriggerRef.current?.focus({ preventScroll: true });
+            }}
           >
             <div className="flex items-center justify-between border-b border-ds-line px-3.5 py-2.5">
-              <p className="text-ds-sm font-medium text-ds-ink">
-                {t({ fr: "Notifications", ar: "الإشعارات" })}
-              </p>
+              <DialogPrimitive.Title className="text-ds-sm font-medium text-ds-ink">
+                {t({ fr: "Dossiers critiques de l’aperçu", ar: "الملفات الحرجة في المعاينة" })}
+              </DialogPrimitive.Title>
               <span className="rounded bg-ds-danger-soft px-1.5 py-0.5 text-ds-xs font-semibold text-ds-danger tabular-nums">
                 {snapshot.actions.filter((a) => a.severity === "critical").length}
               </span>
@@ -557,22 +533,21 @@ export function CockpitApp({
               </ul>
             ) : (
               <p className="px-3.5 py-6 text-center text-ds-sm text-ds-muted">
-                {t({ fr: "Aucune alerte critique.", ar: "لا تنبيهات حرجة." })}
+                {t({ fr: "Aucun dossier critique dans l’aperçu.", ar: "لا ملفات حرجة في المعاينة." })}
               </p>
             )}
             <div className="flex justify-end border-t border-ds-line px-2 py-1.5">
               <Button
                 size="sm"
                 variant="ghost"
-                onClick={closeNotifications}
+                onClick={() => setNotificationsOpen(false)}
               >
                 {t({ fr: "Fermer", ar: "إغلاق" })}
               </Button>
             </div>
-          </motion.div>
-        </motion.div>
-      ) : null}
-      </AnimatePresence>
+          </DialogPrimitive.Content>
+        </DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
       </div>
     </MotionConfig>
   );
