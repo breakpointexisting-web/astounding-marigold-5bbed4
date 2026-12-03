@@ -13,7 +13,7 @@ import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { AppIcon } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
@@ -366,93 +366,11 @@ export function KpiBand({
    `--ds-hover` ; tuiles iOS pleines + glyphes blancs conservés
    (exception décorative ordonnée, mission « À traiter » D5).
    ================================================================== */
-const ACTION_ICON: Record<ActionKind, AppIconName> = {
-  late_return: "fleet",
-  unpaid: "invoice",
-  maintenance: "maintenance",
-  infraction: "infraction",
-  document: "calendar",
-  claim: "claims",
-};
-
 const SEVERITY_TONE: Record<ActionItemData["severity"], Tone> = {
   critical: "danger",
   high: "warning",
   medium: "info",
 };
-/** Formateur UNIQUE de la pastille d'ancienneté (remplace le rendu
-    verbatim d'`AgePill`) : prend la VALEUR ABSOLUE — aucun nombre
-    négatif, aucun signe n'est jamais rendu (le bug de signe API
-    reste hors périmètre : il est masqué ici, pas corrigé). Le
-    libellé dépend du SENS porté par `kind` :
-    · `late_return` / `unpaid` : retard avéré (« Retard N j »),
-      ton danger ;
-    · `maintenance` : dépassement (« Dépassée N j »), ton danger ;
-    · `document` : compte à rebours sur `inDays` (« Dans N j » /
-      « Aujourd'hui »), ton warning ; sans `inDays` (données démo),
-      repli neutre « N j » sur l'âge absolu ;
-    · `infraction` / `claim` : âge neutre du dossier (« N j »),
-      ton de sévérité existant (`fallbackTone`).
-    Retourne `null` quand aucun âge n'est disponible (pastille
-    absente). */
-function formatActionAge(
-  item: ActionItemData,
-  lang: Locale,
-  fallbackTone: Tone,
-): { tone: Tone; label: string } | null {
-  /* `inDays` (Worker 1) : jours avant échéance documentaire. */
-  const inDays = item.inDays;
-  const age = item.ageDays ? Math.abs(item.ageDays) : undefined;
-  switch (item.kind) {
-    case "late_return":
-    case "unpaid":
-      if (age === undefined) return null;
-      return {
-        tone: "danger",
-        label: lang === "fr" ? `Retard ${age} j` : `متأخر ${age} يومًا`,
-      };
-    case "maintenance":
-      if (age === undefined) return null;
-      return {
-        tone: "danger",
-        label: lang === "fr" ? `Dépassée ${age} j` : `متجاوزة ${age} يومًا`,
-      };
-    case "document": {
-      if (inDays !== undefined && inDays >= 0) {
-        return {
-          tone: "warning",
-          label:
-            inDays === 0
-              ? lang === "fr"
-                ? "Aujourd'hui"
-                : "اليوم"
-              : lang === "fr"
-                ? `Dans ${inDays} j`
-                : `خلال ${inDays} يومًا`,
-        };
-      }
-      const n = inDays !== undefined ? Math.abs(inDays) : age;
-      if (n === undefined) return null;
-      return { tone: fallbackTone, label: `${n} j` };
-    }
-    case "infraction":
-    case "claim":
-    default:
-      if (age === undefined) return null;
-      return { tone: fallbackTone, label: `${age} j` };
-  }
-}
-
-/* ------------------------------------------------------------------
-   `formatMovementAge` — frère de `formatActionAge` pour les lignes
-   de mouvement (« Activité récente », D1). Pour un retour en retard,
-   la pastille fusionne le statut serveur (« En retard ») et l'âge
-   (« +23 j ») en « Retard N j » (même libellé que `formatActionAge`,
-   déjà validé par la mission « À traiter ») ; sinon `null` et le
-   composant rend la pastille de statut serveur. Jamais de nombre
-   négatif : valeur absolue, comme `formatActionAge` (corrige aussi
-   le repli latent « +-2 j »). Les départs n'ont pas d'âge
-   (`offsetDays` toujours 0) : `null`, rien n'est inventé. */
 export function formatMovementAge(
   row: MovementRow,
   lang: Locale,
@@ -465,51 +383,76 @@ export function formatMovementAge(
   };
 }
 
-export const PRIORITY_LABEL: Record<ActionItemData["severity"], Record<Locale, string>> = {
+const PRIORITY_LABEL: Record<ActionItemData["severity"], Record<Locale, string>> = {
   critical: { fr: "Critique", ar: "حرج" },
   high: { fr: "Urgent", ar: "عاجل" },
-  medium: { fr: "À suivre", ar: "للمتابعة" },
+  medium: { fr: "À surveiller", ar: "للمتابعة" },
 };
 
-const ACTION_CATEGORY: Record<ActionKind, Record<Locale, string>> = {
-  late_return: { fr: "Retour en retard", ar: "إرجاع متأخر" },
-  unpaid: { fr: "Facturation", ar: "الفوترة" },
-  maintenance: { fr: "Maintenance", ar: "الصيانة" },
-  infraction: { fr: "Infraction", ar: "مخالفة" },
-  document: { fr: "Document", ar: "وثيقة" },
-  claim: { fr: "Sinistre", ar: "حادث" },
+const ACTION_PROBLEM: Record<ActionKind, Record<Locale, string>> = {
+  late_return: { fr: "Retour de véhicule en retard", ar: "تأخر إرجاع المركبة" },
+  unpaid: { fr: "Paiement en attente", ar: "دفعة معلقة" },
+  maintenance: { fr: "Intervention de maintenance à traiter", ar: "تدخل صيانة مطلوب" },
+  infraction: { fr: "Infraction à traiter", ar: "مخالفة للمعالجة" },
+  document: { fr: "Échéance de document à traiter", ar: "موعد استحقاق وثيقة" },
+  claim: { fr: "Dossier de sinistre à suivre", ar: "ملف حادث للمتابعة" },
 };
 
-export function ActionItem({ item, lang, onAction }: {
+const ACTION_CTA: Record<ActionKind, Record<Locale, string>> = {
+  late_return: { fr: "Consulter les réservations", ar: "عرض الحجوزات" },
+  unpaid: { fr: "Consulter les factures", ar: "عرض الفواتير" },
+  maintenance: { fr: "Ouvrir le suivi atelier", ar: "فتح متابعة الورشة" },
+  infraction: { fr: "Consulter les infractions", ar: "عرض المخالفات" },
+  document: { fr: "Consulter le parc", ar: "عرض الأسطول" },
+  claim: { fr: "Consulter les sinistres", ar: "عرض الحوادث" },
+};
+
+function actionTiming(item: ActionItemData, lang: Locale) {
+  if (item.kind === "document" && item.inDays !== undefined) {
+    const days = formatCount(Math.abs(item.inDays));
+    if (item.inDays < 0) return lang === "fr" ? `Expiré depuis ${days} j` : `منتهية منذ ${days} يومًا`;
+    if (item.inDays === 0) return lang === "fr" ? "Aujourd’hui" : "اليوم";
+    return lang === "fr" ? `Dans ${days} j` : `خلال ${days} يومًا`;
+  }
+  if (item.ageDays !== undefined && item.ageDays !== 0 && item.kind !== "document") {
+    const days = formatCount(Math.abs(item.ageDays));
+    if (item.kind === "late_return" || item.kind === "maintenance") {
+      return lang === "fr" ? `Retard de ${days} j` : `تأخر ${days} يومًا`;
+    }
+    if (item.kind === "unpaid") return lang === "fr" ? `Émise il y a ${days} j` : `صدرت منذ ${days} يومًا`;
+    return lang === "fr" ? `Événement il y a ${days} j` : `وقع منذ ${days} يومًا`;
+  }
+  return null;
+}
+
+export function ActionItem({ item, lang, onAction, linkedReturn }: {
   item: ActionItemData;
   lang: Locale;
   onAction: (item: ActionItemData) => void;
+  linkedReturn: boolean;
 }) {
-  const tone = SEVERITY_TONE[item.severity];
   const subject = localized(item.title, lang);
-  const deadline = formatActionAge(item, lang, tone);
+  const detail = localized(item.detail, lang);
+  const timing = actionTiming(item, lang);
+  const action = linkedReturn ? (lang === "fr" ? "Consulter la réservation" : "عرض الحجز")
+    : ACTION_CTA[item.kind][lang];
 
   return (
-    <li className="dispatch-ops-task" data-tone={tone}>
-      <span className="dispatch-ops-symbol" aria-hidden="true">
-        <AppIcon name={ACTION_ICON[item.kind]} size="sm" tone="current" />
-      </span>
-      <div className="dispatch-ops-task-main">
-        <div className="dispatch-ops-task-meta">
-          <span>{ACTION_CATEGORY[item.kind][lang]}</span>
-          {deadline && <span data-tone={deadline.tone} className="dispatch-ops-state">{deadline.label}</span>}
-        </div>
-        <h4>{subject}</h4>
-        <p>{localized(item.detail, lang)}</p>
+    <li className="action-queue-row" data-severity={item.severity}>
+      <div className="action-queue-copy">
+        <h3><span className="action-queue-dot" aria-hidden="true" />
+          <span className="sr-only">{PRIORITY_LABEL[item.severity][lang]} : </span>{ACTION_PROBLEM[item.kind][lang]}
+        </h3>
+        <p><bdi>{subject}</bdi>{item.amount != null && item.amount > 0 && (
+          <> · <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" /></>
+        )}</p>
+        {detail && <p className="action-queue-detail"><bdi>{detail}</bdi></p>}
       </div>
-      <div className="dispatch-ops-task-actions">
-        {typeof item.amount === "number" && item.amount > 0 &&
-          <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="font-semibold" />}
-        <Button type="button" size="sm" variant="outline" onClick={() => onAction(item)}
-          aria-label={`${tr(item.actionLabel, lang)} : ${subject}`}>
-          {tr(item.actionLabel, lang)} <ArrowUpRight aria-hidden="true" />
-        </Button>
-      </div>
+      {timing && <span className="action-queue-deadline">{timing}</span>}
+      <button className="action-queue-open" type="button" onClick={() => onAction(item)}
+        aria-label={`${action} : ${subject}`}>
+        {action}<ArrowUpRight size={13} aria-hidden="true" />
+      </button>
     </li>
   );
 }

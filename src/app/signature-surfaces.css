@@ -11,6 +11,17 @@
   --signature-depth-tab: inset 0 0 0 1px var(--ds-line), var(--signature-depth-secondary);
 }
 
+/* Warm paint and brushed metal against Signature's white workspace. */
+:root.signature:not(.dark) .dispatch-dashboard {
+  --dashboard-material-muted: var(--ds-muted);
+  --dashboard-kpi-neutral: #edf0ed;
+  --dashboard-material-actions: #f0e2dc;
+  --dashboard-material-fleet: #dcebe4;
+  --dashboard-material-movement: #dce8ee;
+  --dashboard-material-performance: #e8e3ed;
+  --dashboard-material-finance: #eee3d1;
+}
+
 :root.signature:not(.dark) .dispatch-workspace .dispatch-dashboard :is(.dispatch-hero, .dispatch-command-metric) {
   box-shadow: var(--signature-depth-feature);
 }
