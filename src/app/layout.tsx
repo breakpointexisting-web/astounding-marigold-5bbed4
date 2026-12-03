@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./studio.css";
+import "./signature-surfaces.css";
 import "./vivid.css";
 import { Providers } from "@/components/providers";
 
