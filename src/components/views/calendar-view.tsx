@@ -1,5 +1,7 @@
 "use client";
 
+import { CalendarAvailability } from "@/components/views/calendar-availability";
+import type { AvailabilityDates } from "@/lib/rental-availability";
 import { useState, useEffect, useRef } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -118,11 +120,11 @@ function Segmented<T extends string>({
   );
 }
 
-export function CalendarView() {
+export function CalendarView({ availability }: { availability?: AvailabilityDates } = {}) {
   const { lang, dir } = useI18n();
   const ar = lang === "ar";
   const tx = (fr: string, arabic: string) => ar ? arabic : fr;
-  const [currentDate, setCurrentDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(() => availability ? new Date(`${availability.from}T12:00:00`) : new Date());
   const [events, setEvents] = useState<CalEvent[]>([]);
   const [blocks, setBlocks] = useState<ImmobilisationBlock[]>([]);
   const [loading, setLoading] = useState(true);
@@ -426,6 +428,8 @@ export function CalendarView() {
         </div>
       </>}
     >
+      {availability && <CalendarAvailability initial={availability} lang={lang}
+        onNavigateDate={from => setCurrentDate(new Date(`${from}T12:00:00`))} />}
       {loadError ? <SectionLoadError title={tx("Calendrier indisponible", "التقويم غير متاح")}
         retryLabel={tx("Réessayer", "إعادة المحاولة")} onRetry={() => setRetryCount(count => count + 1)} /> : <>
       {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}

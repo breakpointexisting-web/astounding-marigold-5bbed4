@@ -1,5 +1,6 @@
 "use client";
 
+import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
 import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpFromLine, CarFront, Phone, TriangleAlert } from "lucide-react";
@@ -14,7 +15,7 @@ import { FleetPlanning } from "./fleet-planning";
 import { ActionItem, FleetSplit, KpiBand, formatMovementAge, invoiceDueLabel, invoiceDueTone } from "./dashboard-components";
 import { DailyRevenue } from "./daily-revenue";
 import { DispatchHero } from "./dispatch-hero";
-import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
+import { ajouterJours, cleJour, dateDuJourMaroc, jourCivilMaroc } from "@/lib/date-maroc";
 import type {
   ActionItemData,
   ActionKind,
@@ -86,6 +87,7 @@ export function CockpitDashboard({
   onAction,
   canNavigate,
   onFleetStatus,
+  onAvailabilitySearch,
   onMovementAction,
   onRefresh,
   refreshing,
@@ -103,6 +105,7 @@ export function CockpitDashboard({
   onAction: (item: ActionItemData) => void;
   canNavigate: (tab: string) => boolean;
   onFleetStatus: (status: FleetSlice["id"]) => void;
+  onAvailabilitySearch?: (dates: AvailabilityDates) => void;
   onMovementAction: (row: MovementRow) => void;
   onRefresh?: () => void;
   refreshing?: boolean;
@@ -379,7 +382,8 @@ export function CockpitDashboard({
         {canNavigate("vehicles") && (snapshot.fleet.length ? (
           <FleetSplit slices={snapshot.fleet} total={totalVehicles} lang={lang}
             blocked={snapshot.fleet.find(slice => slice.id === "maintenance")?.count ?? 0}
-            onOpen={() => onNavigate("vehicles")} onCategory={onFleetStatus} occupancy={occupancy} availableContext={available?.foot} />
+            onOpen={() => onNavigate("vehicles")} onCategory={onFleetStatus} occupancy={occupancy} availableContext={available?.foot}
+            dateSearch={onAvailabilitySearch ? { today: dateDuJourMaroc(now), onApply: onAvailabilitySearch } : undefined} />
         ) : (
           <section className="dispatch-panel midnight-card midnight-card-tier-c dispatch-fleet" data-card-tier="c" aria-labelledby="dispatch-fleet-title">
             <div className="dispatch-fleet-heading">

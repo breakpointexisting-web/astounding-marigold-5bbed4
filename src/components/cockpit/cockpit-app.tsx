@@ -24,6 +24,7 @@
    branchements et les états restent inchangés.
    ============================================================ */
 
+import { AVAILABILITY_MODULES, type AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
@@ -63,6 +64,7 @@ export type CockpitTab =
   | "audit";
 
 export type CockpitDestination =
+  | { kind: "calendar-availability"; dates: AvailabilityDates }
   | { kind: "fleet-status"; status: FleetSlice["id"] }
   | { kind: "reservation" | "invoice" | "vehicle"; id: string };
 
@@ -449,6 +451,8 @@ export function CockpitApp({
               onNavigate={handleNavigate}
               canNavigate={canVisit}
               onFleetStatus={status => handleNavigate("vehicles", { kind: "fleet-status", status })}
+              onAvailabilitySearch={!isDemo && AVAILABILITY_MODULES.every(canVisit)
+                ? dates => handleNavigate("calendar", { kind: "calendar-availability", dates }) : undefined}
               onAction={handleAction}
               onMovementAction={handleMovement}
               onRefresh={onRefresh}
