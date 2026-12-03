@@ -6,7 +6,7 @@ import type { DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
 const { db, requireUser } = vi.hoisted(() => ({
   db: {
     reservation: { aggregate: vi.fn(), count: vi.fn(), findMany: vi.fn(), fields: { paidAmount: "paidAmount" } },
-    vehicle: { findMany: vi.fn() }, client: { findMany: vi.fn() }, invoice: { findMany: vi.fn() },
+    vehicle: { findMany: vi.fn() }, client: { findMany: vi.fn() }, invoice: { findMany: vi.fn(), fields: { paidAmount: "invoice-paidAmount" } },
     maintenanceRecord: { findMany: vi.fn() }, infraction: { findMany: vi.fn() }, sinistre: { findMany: vi.fn() },
   },
   requireUser: vi.fn(),
@@ -75,6 +75,7 @@ describe("Snapshot live du cockpit", () => {
     expect(claimQuery.where.agencyId).toBe("Rabat");
     expect(claimQuery.select).not.toHaveProperty("vehicle");
     expect(data.actions.find(a => a.kind === "unpaid")?.title).toBe("F-1");
+    expect(data.kpis.find(k => k.id === "unpaid")).toBeUndefined();
     expect(data.actions.find(a => a.kind === "infraction")).toMatchObject({ title: "PV-1", amount: 0, detail: { fr: "Dossier ouvert · infraction du 24/11/2025" } });
     expect(data.actions.find(a => a.kind === "claim")).toMatchObject({ title: "S-1", detail: { fr: "Dossier en brouillon" } });
     expect(data.warnings).toEqual([]);
@@ -122,6 +123,7 @@ describe("Snapshot live du cockpit", () => {
   it("calcule les totaux par count sans take ; seuls les aperçus sont plafonnés et incluent les retards", async () => {
     db.reservation.count.mockImplementation(async ({ where }) => where.startDate ? 24 : where.endDate ? 19 : 64);
     db.reservation.findMany.mockImplementation(async q => q.select.signedAt ? Array(q.take).fill(row)
+      : q.where?.endDate?.gte ? Array(q.take).fill(row)
       : q.where?.endDate ? Array(q.take).fill({ ...row, endDate: new Date(+gte - 1) }) : []);
     db.maintenanceRecord.findMany.mockResolvedValue([{ id: "m1", scheduledDate: new Date("2025-11-16T23:55:00Z"), title: "Révision", vehicle: row.vehicle }]);
     const data = await body("?period=previous");
@@ -132,12 +134,13 @@ describe("Snapshot live du cockpit", () => {
       // strictement avant aujourd'hui — voir le commentaire de la route.
       { where: { status: "active", endDate: { lt: gte } } },
     ]);
-    expect(db.reservation.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: "active", endDate: { lt } }, take: 8 }));
+    expect(db.reservation.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: "active", endDate: { gte, lt } }, take: 8 }));
+    expect(db.reservation.findMany).toHaveBeenCalledWith(expect.objectContaining({ where: { status: "active", endDate: { lt: gte } }, take: 8 }));
     expect(data.todayCounts).toEqual({ departures: 24, returns: 19 });
     expect(data.kpis.find(k => k.id === "active")?.value).toBe(64);
     expect(data.movements.departures).toHaveLength(10);
-    expect(data.movements.returns).toHaveLength(8);
-    expect(data.movements.returns.every(r => r.offsetDays === -1)).toBe(true);
+    expect(data.movements.returns.filter(r => r.offsetDays === 0)).toHaveLength(8);
+    expect(data.movements.returns.filter(r => r.offsetDays === -1)).toHaveLength(8);
     expect(data.actions.find(a => a.kind === "maintenance")).toMatchObject({ ageDays: 7, severity: "critical", detail: { fr: "Révision · prévue le 17/11/2025" } });
     expect(data.actions.find(a => a.kind === "late_return")).toMatchObject({ action: "open", target: "reservations" });
   });
@@ -151,12 +154,41 @@ describe("Snapshot live du cockpit", () => {
       where: { status: { not: "cancelled" }, paymentStatus: { not: "paid" }, totalTTC: { gt: db.reservation.fields.paidAmount } },
       _sum: { totalTTC: true, paidAmount: true }, _count: true,
     });
-    expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 150, label: { fr: "Reste à encaisser" } });
+    expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 150, label: { fr: "Solde des réservations à encaisser" }, compareLabel: { fr: "2 réservations non soldées" } });
     expect(data.kpis.find(k => k.id === "occupancy")).toMatchObject({ value: 50, label: { fr: "Parc loué ou en atelier" } });
     const ttc = data.kpis.find(k => k.id === "revenue");
-    expect(ttc).toMatchObject({ value: 800, label: { fr: "Montant des réservations TTC" } });
+    expect(ttc).toMatchObject({ value: 800, label: { fr: "Montant des réservations TTC" }, foot: { fr: "Par date de départ · hors encaissements" } });
     expect(ttc).not.toHaveProperty("delta");
     expect(data.warnings).toEqual([]);
+  });
+
+  it("distingue les échéances passées, présentes, futures et inconnues sans utiliser la date d’émission", async () => {
+    db.invoice.findMany.mockResolvedValue([
+      { id: "late", dueDate: new Date(+gte - 1) },
+      { id: "today", dueDate: new Date(+lt - 1) },
+      { id: "tomorrow", dueDate: lt },
+      { id: "unknown", dueDate: null },
+    ].map(({ id, dueDate }) => ({ id, dueDate, number: `F-${id}`, issueDate: new Date("2025-10-01T00:00Z"), totalTTC: 100, paidAmount: 25 })));
+    const data = await body();
+    expect(db.invoice.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: "invoice-paidAmount" } },
+    }));
+    const byId = (id: string) => data.actions.find(a => a.recordId === id);
+    expect(byId("late")).toMatchObject({ invoiceDueInDays: -1, amount: 75, target: "invoices" });
+    expect(byId("today")?.invoiceDueInDays).toBe(0);
+    expect(byId("tomorrow")?.invoiceDueInDays).toBe(1);
+    expect(byId("unknown")).not.toHaveProperty("invoiceDueInDays");
+  });
+
+  it("ne masque pas les retours du jour lorsque seuls les retards échouent", async () => {
+    db.reservation.findMany.mockImplementation(async q => {
+      if (q.where?.endDate?.gte) return [row];
+      if (q.where?.endDate) throw secret;
+      return [];
+    });
+    const data = await body();
+    expect(data.warnings).toEqual(["actions.late_return", "movements.overdueReturns"]);
+    expect(data.movements.returns).toMatchObject([{ offsetDays: 0 }]);
   });
 
   it("conserve le montant courant, les aperçus et le compteur frère si la comparaison et un count échouent", async () => {
@@ -180,11 +212,14 @@ describe("Snapshot live du cockpit", () => {
       { ...row.vehicle, id: "out", status: "out_of_service", reservations: [] },
     ]);
     db.client.findMany.mockResolvedValueOnce([{ ...row.client, id: "c" }]);
-    db.reservation.findMany.mockResolvedValueOnce([]).mockRejectedValueOnce(secret).mockRejectedValueOnce(secret);
+    db.reservation.findMany.mockImplementation(async q => {
+      if (q.where?.endDate || q.select?.reference) throw secret;
+      return [];
+    });
     db.invoice.findMany.mockResolvedValue([{ id: "i", number: "F", clientName: "Test", totalTTC: 100, paidAmount: 80, issueDate: now }]);
     db.maintenanceRecord.findMany.mockRejectedValueOnce(secret);
     const data = await body();
-    expect(data.warnings).toEqual(["actions.document", "actions.late_return", "actions.maintenance", "fleet", "kpis.available", "kpis.occupancy", "movements.returns", "searchIndex"]);
+    expect(data.warnings).toEqual(["actions.document", "actions.late_return", "actions.maintenance", "fleet", "kpis.available", "kpis.occupancy", "movements.overdueReturns", "movements.returns", "searchIndex"]);
     expect(data.kpis.map(k => k.id)).toEqual(["revenue", "unpaid", "active"]);
     expect(data.todayCounts).toEqual({ departures: 0, returns: 0 });
     expect(data.actions.map(a => a.kind)).toEqual(["unpaid"]);
@@ -199,7 +234,7 @@ describe("Snapshot live du cockpit", () => {
     expect(data.warnings).toEqual([
       "actions.claim", "actions.document", "actions.infraction", "actions.late_return", "actions.maintenance", "actions.unpaid",
       "fleet", "kpis.active", "kpis.available", "kpis.occupancy", "kpis.revenue", "kpis.revenue.delta", "kpis.unpaid",
-      "movements.departures", "movements.returns", "planning", "searchIndex", "todayCounts.departures", "todayCounts.returns",
+      "movements.departures", "movements.overdueReturns", "movements.returns", "planning", "searchIndex", "todayCounts.departures", "todayCounts.returns",
     ]);
     expect(data).toMatchObject({ source: "live", kpis: [], todayCounts: { departures: null, returns: null }, actions: [], fleet: [] });
     expect(JSON.stringify(data)).not.toContain(secret.message);

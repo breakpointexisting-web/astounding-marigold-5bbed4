@@ -309,14 +309,14 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
 
   const renderTab = (tab: Tab) => (
     <>
-      {tab === "vehicles" && <FleetManagementView initialStatus={cockpitDestination?.kind === "fleet-status" ? cockpitDestination.status : undefined} initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} onScheduleMaintenance={canScheduleMaintenance ? scheduleMaintenanceForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
+      {tab === "vehicles" && <FleetManagementView initialVehicleId={cockpitDestination?.kind === "vehicle" ? cockpitDestination.id : undefined} initialStatus={cockpitDestination?.kind === "fleet-status" ? cockpitDestination.status : undefined} initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} onScheduleMaintenance={canScheduleMaintenance ? scheduleMaintenanceForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
       {tab === "reservations" && <ReservationsView initialReservationId={cockpitDestination?.kind === "reservation" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
       {tab === "tasrih" && <TasrihView />}
       {tab === "calendar" && <CalendarView />}
       {tab === "maintenance" && <MaintenanceView createForVehicle={fleetMaintenanceVehicle} />}
       {tab === "sinistres" && <SinistresView />}
       {tab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
-      {tab === "invoices" && <InvoicesView initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
+      {tab === "invoices" && <InvoicesView initialInvoiceId={cockpitDestination?.kind === "invoice" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
       {tab === "blacklist" && <BlacklistView />}
       {tab === "settings" && <SettingsView />}
       {tab === "audit" && <AuditView />}

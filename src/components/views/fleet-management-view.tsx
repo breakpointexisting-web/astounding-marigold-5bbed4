@@ -145,6 +145,7 @@ function availabilityLabel(vehicle: Vehicle) {
 export function FleetManagementView({
   initialSearch,
   initialStatus,
+  initialVehicleId,
   onCreateReservation,
   onScheduleMaintenance,
   createFormIntent,
@@ -152,6 +153,7 @@ export function FleetManagementView({
 }: {
   initialStatus?: import("@/lib/cockpit/dashboard-types").FleetSlice["id"];
   initialSearch?: { query: string; nonce: number };
+  initialVehicleId?: string;
   onCreateReservation?: (vehicleId: string) => void;
   onScheduleMaintenance?: (vehicleId: string) => void;
   /**
@@ -276,12 +278,12 @@ export function FleetManagementView({
     { key: "maintenance", label: "En maintenance", count: statusCounts.maintenance },
   ] as const;
 
-  const handleView = async (vehicle: Vehicle) => {
+  const handleView = useCallback(async (vehicleId: string) => {
     const trigger = document.activeElement;
     const request = ++detailRequest.current;
-    setOpeningVehicleId(vehicle.id);
+    setOpeningVehicleId(vehicleId);
     try {
-      const response = await fetch(`/api/vehicles/${vehicle.id}`);
+      const response = await fetch(`/api/vehicles/${encodeURIComponent(vehicleId)}`);
       if (!response.ok) throw new Error("Fiche introuvable");
       const detail = await response.json();
       if (request !== detailRequest.current) return;
@@ -293,7 +295,16 @@ export function FleetManagementView({
     } finally {
       if (request === detailRequest.current) setOpeningVehicleId(null);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!initialVehicleId) return;
+    const frame = requestAnimationFrame(() => void handleView(initialVehicleId));
+    return () => {
+      cancelAnimationFrame(frame);
+      detailRequest.current++;
+    };
+  }, [initialVehicleId, handleView]);
 
   const requestDelete = async (vehicle: Vehicle) => {
     try {
@@ -552,12 +563,12 @@ export function FleetManagementView({
         <>
           {mobileViewMode === "list" && (
             <div className="fleet-mobile-list grid gap-3 lg:hidden">
-              {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)} />)}
+              {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)} />)}
             </div>
           )}
           {(mobileViewMode === "cards" || viewMode === "grid") && (
             <div className={cn(FLEET_CARD_GRID, mobileViewMode === "list" && "hidden lg:grid", viewMode === "table" && "lg:hidden")}>
-              {filteredVehicles.map(vehicle => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle)}
+              {filteredVehicles.map(vehicle => <FleetVehicleCard key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)}
                 onEdit={() => { setEditingVehicle(vehicle); setShowForm(true); }} />)}
             </div>
           )}
@@ -566,7 +577,7 @@ export function FleetManagementView({
               vehicles={filteredVehicles}
               sortMileage={sortMileage}
               onSortMileage={() => setSortMileage((current) => current === "asc" ? "desc" : "asc")}
-              onView={(vehicle) => void handleView(vehicle)}
+              onView={(vehicle) => void handleView(vehicle.id)}
               onEdit={(vehicle) => { setEditingVehicle(vehicle); setShowForm(true); }}
               onDelete={(vehicle) => void requestDelete(vehicle)}
               onMaintenance={(vehicle) => void updateVehicleStatus(vehicle, "maintenance")}

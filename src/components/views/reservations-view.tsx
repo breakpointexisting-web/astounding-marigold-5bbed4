@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowDownUp,
@@ -883,6 +883,7 @@ export function ReservationsView({
   const [formVehicleId, setFormVehicleId] = useState("");
   const intentHandledRef = useRef<number | null>(null);
   const createFormHandledRef = useRef<number | null>(null);
+  const createButtonRef = useRef<HTMLButtonElement>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [calendarMonth, setCalendarMonth] = useState(() => {
@@ -1034,7 +1035,7 @@ export function ReservationsView({
   const hasFilters = statusFilter !== "all" || search.trim().length > 0;
   const showTotals = (!loading && !loadError) || allReservations.length > 0;
   const filteredStatusLabel = statusFilter === "all" ? "" : RESERVATION_STATUS[statusFilter as keyof typeof RESERVATION_STATUS]?.label;
-  const headerActions = <Button type="button" variant="brand" onClick={() => openForm()}>
+  const headerActions = <Button ref={createButtonRef} type="button" variant="brand" onClick={() => openForm()}>
     <Plus /> Nouvelle réservation
   </Button>;
 
@@ -1196,6 +1197,7 @@ export function ReservationsView({
           initialVehicleId={formVehicleId}
           vehicles={vehicles}
           clients={clients}
+          restoreFocus={createButtonRef}
           onClose={() => setShowForm(false)}
           onSaved={() => { setShowForm(false); void loadData(); emitCountersRefresh(); }}
         />
@@ -1874,6 +1876,7 @@ function ReservationFormDialog({
   initialVehicleId,
   vehicles,
   clients,
+  restoreFocus,
   onClose,
   onSaved,
 }: {
@@ -1881,6 +1884,7 @@ function ReservationFormDialog({
   initialVehicleId?: string;
   vehicles: any[];
   clients: any[];
+  restoreFocus: RefObject<HTMLButtonElement | null>;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -1945,7 +1949,13 @@ function ReservationFormDialog({
 
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent layout="sections" className="max-w-2xl">
+      <DialogContent layout="sections" className="max-w-2xl"
+        onCloseAutoFocus={event => {
+          if (!isEdit && restoreFocus.current) {
+            event.preventDefault();
+            restoreFocus.current.focus({ preventScroll: true });
+          }
+        }}>
         <DialogHeader>
           <DialogTitle>{isEdit ? "Modifier la réservation" : "Nouvelle réservation"}</DialogTitle>
           <DialogDescription>

@@ -42,6 +42,10 @@ export interface ActionItemData {
   ageDays?: number;
   /** Échéance en jours, documents uniquement (0 = aujourd'hui). */
   inDays?: number;
+  /** Échéance civile de la facture : négatif = dépassée, absent = non renseignée. */
+  invoiceDueInDays?: number;
+  /** ID du dossier exact, lorsque le module de destination sait l’ouvrir. */
+  recordId?: string;
   /** Libellé de l'action proposée, traduit. */
   actionLabel: Record<Locale, string>;
   action: QuickActionKind;
@@ -155,7 +159,7 @@ export type DashboardWarning =
   | `kpis.${KpiData["id"]}` | "kpis.revenue.delta"
   | "fleet" | "planning" | "searchIndex"
   | `actions.${ActionKind}`
-  | `movements.${"departures" | "returns"}` | `todayCounts.${"departures" | "returns"}`;
+  | `movements.${"departures" | "returns" | "overdueReturns"}` | `todayCounts.${"departures" | "returns"}`;
 
 export interface DashboardSnapshot {
   /** Ne jamais substituer le jeu de démonstration à une section live en échec. */

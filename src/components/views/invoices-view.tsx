@@ -74,7 +74,10 @@ const DEPOSIT_STATUS = {
   withheld: { label: "Conservée", color: "tone-danger" },
 } as const;
 
-export function InvoicesView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
+export function InvoicesView({ initialSearch, initialInvoiceId }: {
+  initialSearch?: { query: string; nonce: number };
+  initialInvoiceId?: string;
+} = {}) {
   const [records, setRecords] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -119,6 +122,18 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
     const t = setTimeout(loadData, 200);
     return () => clearTimeout(t);
   }, [loadData]);
+
+  const openedInvoiceId = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!initialInvoiceId || loading || loadError || openedInvoiceId.current === initialInvoiceId) return;
+    const frame = requestAnimationFrame(() => {
+      openedInvoiceId.current = initialInvoiceId;
+      const invoice = records.find(record => record.id === initialInvoiceId);
+      if (invoice) setSelected(invoice);
+      else toast.error("Cette facture n’est plus disponible.");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [initialInvoiceId, loading, loadError, records]);
 
   const handleCancel = async (inv: Invoice) => {
     if (!confirm(`Annuler la facture ${inv.number} ?`)) return;

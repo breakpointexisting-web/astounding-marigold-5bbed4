@@ -98,7 +98,7 @@ export async function GET(req: NextRequest) {
      laisse simplement la ligne masquée, sans clé d'avertissement — elles
      ne portent aucune valeur principale. */
   const [vehicles, planningVehicles, amount, comparison, activeCount, departureCount, returnCount, overdueCount,
-    departureRows, returnRows, unpaid, invoices, maintenance, infractions, claims,
+    departureRows, returnRows, overdueRows, unpaid, invoices, maintenance, infractions, claims,
     searchVehicles, searchClients, searchReservations, revenueRows, unpaidAging] = await Promise.all([
     read(canVehicles, ["fleet", "kpis.occupancy", "kpis.available", "actions.document"], () => db.vehicle.findMany({
       select: { id: true, plate: true, brand: true, model: true, status: true, insuranceExpiry: true, technicalInspection: true, vignetteExpiry: true },
@@ -124,18 +124,21 @@ export async function GET(req: NextRequest) {
       where: departuresDue, select: { ...movementSelect, startDate: true, signedAt: true },
       orderBy: [{ startDate: "asc" }, { id: "asc" }], take: 10,
     })),
-    read(canMovements, ["movements.returns", "actions.late_return"], () => db.reservation.findMany({
-      // La LISTE montre aussi les retards ; le COUNT du jour ci-dessus les exclut.
-      where: { status: "active", endDate: { lt: today.lt } }, select: { ...movementSelect, endDate: true },
+    read(canMovements, ["movements.returns"], () => db.reservation.findMany({
+      where: returnsDue, select: { ...movementSelect, endDate: true },
+      orderBy: [{ endDate: "asc" }, { id: "asc" }], take: 8,
+    })),
+    read(canMovements, ["movements.overdueReturns", "actions.late_return"], () => db.reservation.findMany({
+      where: overdueDue, select: { ...movementSelect, endDate: true },
       orderBy: [{ endDate: "asc" }, { id: "asc" }], take: 8,
     })),
     read(canReservations, ["kpis.unpaid"], () => db.reservation.aggregate({
       where: unpaidDue, _sum: { totalTTC: true, paidAmount: true }, _count: true,
     })),
     read(can("invoices"), ["actions.unpaid"], () => db.invoice.findMany({
-      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" } },
-      select: { id: true, number: true, clientName: canClients, totalTTC: true, paidAmount: true, issueDate: true },
-      orderBy: { issueDate: "asc" }, take: 6,
+      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      select: { id: true, number: true, clientName: canClients, totalTTC: true, paidAmount: true, issueDate: true, dueDate: true },
+      orderBy: [{ issueDate: "asc" }, { id: "asc" }], take: 6,
     })),
     read(can("maintenance"), ["actions.maintenance"], () => db.maintenanceRecord.findMany({
       where: { status: "scheduled", scheduledDate: { lt: now } },
@@ -174,7 +177,7 @@ export async function GET(req: NextRequest) {
 
   const fleet: FleetSlice[] = [];
   const planningRows: PlanningRow[] = [];
-  const docsDue: Array<{ id: string; label: Record<Locale, string>; brand: string; model: string; plate: string; date: Date }> = [];
+  const docsDue: Array<{ id: string; vehicleId: string; label: Record<Locale, string>; brand: string; model: string; plate: string; date: Date }> = [];
   const kpis: KpiData[] = [];
 
   /* ---------------- Revenus — fenêtre pilotée par `?period=` ---------------- */
@@ -192,9 +195,9 @@ export async function GET(req: NextRequest) {
       id: "revenue", label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"), value, format: "mad",
       delta: comparison ? comparableDelta(value, comparison._sum.totalTTC ?? 0) ?? undefined : undefined,
       deltaUnit: "pct", compareLabel: comparison ? compareLabel : undefined,
-      spark: days, foot: FR_AR("TTC, TVA 20 % incluse", "شامل الضريبة 20٪"),
+      spark: days, foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة · لا يمثل التحصيل"),
       prevTotal: comparison?._sum.totalTTC ?? undefined,
-      shortLabel: FR_AR("Revenus", "المداخيل"),
+      shortLabel: FR_AR("Réservations TTC", "الحجوزات شاملة الضريبة"),
     });
   }
 
@@ -230,7 +233,7 @@ export async function GET(req: NextRequest) {
       ];
       for (const [label, date] of checks) {
         if (date && date >= today.gte && date < docsEnd) {
-          docsDue.push({ id: `${vehicle.id}-${label.fr}`, label, brand: vehicle.brand, model: vehicle.model, plate: vehicle.plate, date });
+          docsDue.push({ id: `${vehicle.id}-${label.fr}`, vehicleId: vehicle.id, label, brand: vehicle.brand, model: vehicle.model, plate: vehicle.plate, date });
         }
       }
     }
@@ -255,30 +258,25 @@ export async function GET(req: NextRequest) {
   /* ---------------- Impayés (KPI) ---------------- */
   if (unpaid !== null) {
     const balance = (unpaid._sum.totalTTC ?? 0) - (unpaid._sum.paidAmount ?? 0);
-    // Ancienneté max sur TOUS les impayés (même ensemble que le KPI),
-    // ancrée à la création du dossier — même convention que `issueDate`
-    // pour les factures du centre d'action. `null` s'il n'y a aucun
-    // impayé ou si la lecture d'appoint a échoué : la ligne est masquée.
+    // Ancienneté de création des réservations, sans rapport avec une échéance de facture.
     const oldestUnpaidDays = unpaidAging?.length
       ? Math.max(...unpaidAging.map((row) => daysDiff(row.createdAt, now)))
       : null;
     kpis.push({
-      id: "unpaid", label: FR_AR("Reste à encaisser", "المتبقي للتحصيل"), value: balance, format: "mad",
-      compareLabel: FR_AR(`${unpaid._count} factures en retard`, `${unpaid._count} فاتورة متأخرة`),
-      spark: null, tone: "danger", unpaidCount: unpaid._count, oldestUnpaidDays,
-      foot: oldestUnpaidDays !== null
-        ? FR_AR(`Plus ancienne : ${oldestUnpaidDays} j`, `أقدم فاتورة : ${oldestUnpaidDays} يومًا`)
-        : undefined,
-      shortLabel: FR_AR("Impayés", "غير المؤداة"),
+      id: "unpaid", label: FR_AR("Solde des réservations à encaisser", "الرصيد المتبقي للحجوزات"), value: balance, format: "mad",
+      compareLabel: FR_AR(unpaid._count > 1 ? `${unpaid._count} réservations non soldées` : `${unpaid._count} réservation non soldée`, `${unpaid._count} حجز غير مسدد بالكامل`),
+      spark: null, tone: "neutral", unpaidCount: unpaid._count, oldestUnpaidDays,
+      foot: FR_AR("À date · hors période sélectionnée", "حتى اليوم · خارج الفترة المحددة"),
+      shortLabel: FR_AR("Solde réservations", "رصيد الحجوزات"),
     });
   }
   if (activeCount !== null) {
     kpis.push({
       id: "active", label: FR_AR("Locations en cours", "كراءات جارية"), value: activeCount, format: "count",
-      compareLabel: FR_AR(`sur ${vehicles?.length ?? 0} véhicules`, `من ${vehicles?.length ?? 0}`),
+      compareLabel: vehicles ? FR_AR(`sur ${vehicles.length} véhicules`, `من ${vehicles.length} مركبة`) : undefined,
       spark: null, tone: "info",
       overdueCount: overdueCount ?? undefined,
-      foot: overdueCount ? FR_AR(`dont ${overdueCount} en retard`, `منها ${overdueCount} متأخرة`) : undefined,
+      foot: overdueCount ? FR_AR(`À date · dont ${overdueCount} en retard`, `حتى اليوم · منها ${overdueCount} متأخرة`) : FR_AR("À date", "حتى اليوم"),
       shortLabel: FR_AR("En cours", "جارية"),
     });
   }
@@ -293,7 +291,7 @@ export async function GET(req: NextRequest) {
         : balance > 0 ? { tone: "warning", label: FR_AR("À encaisser", "للتحصيل") } : { tone: "info", label: FR_AR("À signer", "للتوقيع") },
     };
   });
-  const returns: MovementRow[] = (returnRows ?? []).map((r) => {
+  const returns: MovementRow[] = [...(returnRows ?? []), ...(overdueRows ?? [])].map((r) => {
     const offsetDays = daysDiff(now, r.endDate);
     return {
       id: r.id, kind: "return", at: r.endDate.toISOString(), plate: r.vehicle.plate, vehicle: `${r.vehicle.brand} ${r.vehicle.model}`,
@@ -308,11 +306,14 @@ export async function GET(req: NextRequest) {
   const ageOf = (date: Date) => Math.max(0, daysDiff(date, now));
   for (const invoice of invoices ?? []) {
     const age = ageOf(invoice.issueDate), balance = Math.max(0, invoice.totalTTC - invoice.paidAmount);
+    const invoiceDueInDays = invoice.dueDate ? daysDiff(now, invoice.dueDate) : undefined;
     actions.push({
-      id: `inv-${invoice.id}`, kind: "unpaid", severity: age >= 15 ? "critical" : age >= 7 ? "high" : "medium",
+      id: `inv-${invoice.id}`, recordId: invoice.id, kind: "unpaid",
+      severity: age >= 15 ? "critical" : age >= 7 ? "high" : "medium",
       title: invoice.clientName?.trim() ? `${invoice.number} · ${invoice.clientName.trim()}` : invoice.number,
-      detail: FR_AR(`Reste ${balance} MAD · émise il y a ${age} jours`, `الباقي ${balance} درهم · منذ ${age} يومًا`),
-      amount: balance, ageDays: age, actionLabel: FR_AR("Voir les factures", "عرض الفواتير"), action: "open", target: "invoices",
+      detail: FR_AR(`Émise le ${frDate.format(invoice.issueDate)}`, `صدرت في ${arDate.format(invoice.issueDate)}`),
+      amount: balance, ageDays: age, invoiceDueInDays,
+      actionLabel: FR_AR("Consulter la facture", "عرض الفاتورة"), action: "open", target: "invoices",
     });
   }
   for (const record of maintenance ?? []) {
@@ -345,7 +346,7 @@ export async function GET(req: NextRequest) {
   for (const doc of docsDue.sort((a, b) => a.date.getTime() - b.date.getTime()).slice(0, 3)) {
     const inDays = daysDiff(now, doc.date);
     actions.push({
-      id: `doc-${doc.id}`, kind: "document", severity: inDays <= 7 ? "high" : "medium",
+      id: `doc-${doc.id}`, recordId: doc.vehicleId, kind: "document", severity: inDays <= 7 ? "high" : "medium",
       title: FR_AR(
         `${doc.brand} ${doc.model} · ${doc.label.fr} · ${doc.plate}`,
         `${doc.brand} ${doc.model} · ${doc.label.ar} · ${doc.plate}`,
