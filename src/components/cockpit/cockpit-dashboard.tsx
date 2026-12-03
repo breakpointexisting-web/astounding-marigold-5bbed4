@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ErrorState, PlateBadge } from "./ck-primitives";
 import { FleetPlanning } from "./fleet-planning";
-import { ActionItem, AgingBar, FleetSplit, KpiBand, PRIORITY_LABEL, formatMovementAge } from "./dashboard-components";
+import { ActionItem, AgingBar, FleetSplit, KpiBand, formatMovementAge } from "./dashboard-components";
 import { DailyRevenue } from "./daily-revenue";
 import { DispatchHero } from "./dispatch-hero";
 import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
@@ -37,18 +37,27 @@ import {
 
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
-/* Onglets du centre d'action (D1) : 6 kinds → 4 onglets. Les kinds
-   partitionnent l'ensemble, donc les compteurs des onglets somment
-   à Tout. « Retards » = la famille « N j de retard » d'AgePill ;
-   « Échéances » = les dossiers de suivi restants. */
-type ActionTab = "all" | "critical" | "late" | "unpaid" | "due" | "maintenance";
+const ACTION_CATEGORIES: readonly { id: string; label: Record<Locale, string>; kinds?: ActionKind[] }[] = [
+  { id: "critical", label: { fr: "Critiques", ar: "حرجة" } },
+  { id: "late", label: { fr: "Retours", ar: "الإرجاعات" }, kinds: ["late_return"] },
+  { id: "unpaid", label: { fr: "Impayés", ar: "غير مؤداة" }, kinds: ["unpaid"] },
+  { id: "due", label: { fr: "Conformité", ar: "الامتثال" }, kinds: ["document", "infraction", "claim"] },
+  { id: "maintenance", label: { fr: "Atelier", ar: "الورشة" }, kinds: ["maintenance"] },
+];
 
-const TAB_KINDS: Record<Exclude<ActionTab, "all" | "critical">, ActionKind[]> = {
-  late: ["late_return"],
-  unpaid: ["unpaid"],
-  due: ["document", "infraction", "claim"],
-  maintenance: ["maintenance"],
-};
+const ACTION_URGENCIES = [
+  { id: "all", label: { fr: "Tous", ar: "الكل" } },
+  { id: "urgent", label: { fr: "Urgents", ar: "عاجلة" } },
+  { id: "watch", label: { fr: "À surveiller", ar: "للمتابعة" } },
+];
+
+function matchesAction(item: ActionItemData, filter: string) {
+  if (filter === "all") return true;
+  if (filter === "urgent") return item.severity !== "medium";
+  if (filter === "watch") return item.severity === "medium";
+  if (filter === "critical") return item.severity === "critical";
+  return ACTION_CATEGORIES.some(category => category.id === filter && category.kinds?.includes(item.kind));
+}
 
 /* Options du contrôle de période (D4, direction « Plein Jour ») :
    l'ordre suit la maquette (en cours / dernier / 7 jours). */
@@ -93,7 +102,7 @@ export function CockpitDashboard({
 }) {
   const [movementTab, setMovementTab] = React.useState<MovementTab>("timeline");
   const [todayOnly, setTodayOnly] = React.useState(false);
-  const [actionTab, setActionTab] = React.useState<ActionTab>("all");
+  const [actionTab, setActionTab] = React.useState("all");
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
@@ -118,17 +127,9 @@ export function CockpitDashboard({
 
   const criticalCount = actions.filter(item => item.severity === "critical").length;
   const tone = criticalCount ? "danger" : actions.some(item => item.severity === "high") ? "warning" : "success";
-  const matchAction = (item: ActionItemData, tab: ActionTab) => tab === "all" ||
-    (tab === "critical" ? item.severity === "critical" : TAB_KINDS[tab].includes(item.kind));
-  const actionTabs = ([
-    { id: "all", label: lang === "fr" ? "Tout" : "الكل" },
-    { id: "critical", label: lang === "fr" ? "Critiques" : "حرجة" },
-    { id: "late", label: lang === "fr" ? "Retours" : "العودات" },
-    { id: "unpaid", label: lang === "fr" ? "Impayés" : "غير مؤداة" },
-    { id: "due", label: lang === "fr" ? "Conformité" : "الامتثال" },
-    { id: "maintenance", label: lang === "fr" ? "Atelier" : "الورشة" },
-  ] satisfies { id: ActionTab; label: string }[]).map(tab => ({ ...tab, count: actions.filter(item => matchAction(item, tab.id)).length }));
-  const filteredActions = actions.filter(item => matchAction(item, actionTab));
+  const filteredActions = actions.filter(item => matchesAction(item, actionTab));
+  const category = ACTION_CATEGORIES.find(option => option.id === actionTab);
+  const actionCount = (filter: string) => formatCount(actions.filter(item => matchesAction(item, filter)).length);
   const hasActionWarning = snapshot.warnings?.some(key => key.startsWith("actions."));
   const movementTabs: MovementTab[] = ["timeline", "departures", "returns"];
   const canSeeMovements = canNavigate("reservations");
@@ -154,7 +155,7 @@ export function CockpitDashboard({
     heading?.scrollIntoView({ block: "start" });
     heading?.focus({ preventScroll: true });
   };
-  const selectActionTab = (tab: ActionTab) => {
+  const selectActionTab = (tab: string) => {
     if (tab === actionTab) return;
     setActionTab(tab);
     setActionsExpanded(false);
@@ -164,23 +165,6 @@ export function CockpitDashboard({
     setMovementTab(tab);
     setMovementsExpanded(false);
   };
-  const renderActions = (items: ActionItemData[], previous?: ActionItemData) => (
-    <ul className="dispatch-ops-list">
-      {items.map((item, index) => {
-        const before = items[index - 1] ?? previous;
-        const heading = PRIORITY_LABEL[item.severity][lang];
-        return <React.Fragment key={item.id}>
-          {before?.severity !== item.severity && <li className="dispatch-ops-group">
-            <h3 data-tone={item.severity === "critical" ? "danger" : item.severity === "high" ? "warning" : "info"}>
-              {heading}
-            </h3>
-          </li>}
-          <ActionItem item={item} lang={lang} onAction={onAction} />
-        </React.Fragment>;
-      })}
-    </ul>
-  );
-
   const today = jourCivilMaroc(now);
   const todayKey = cleJour(today);
   const yesterdayKey = cleJour(ajouterJours(today, -1));
@@ -222,7 +206,7 @@ export function CockpitDashboard({
       {!loading && !error && (
         <nav className="dispatch-overview-jumps" aria-label={lang === "fr" ? "Accès rapide au tableau de bord" : "وصول سريع إلى لوحة التحكم"}>
           {[
-            { target: "ck-actions-title", label: lang === "fr" ? "Priorités" : "الأولويات", show: true },
+            { target: "ck-actions-title", label: lang === "fr" ? "Actions" : "الإجراءات", show: true },
             { target: "ck-activity-title", label: lang === "fr" ? "Mouvements" : "الحركات", show: canSeeMovements },
             { target: "dispatch-fleet-title", label: lang === "fr" ? "Flotte" : "الأسطول", show: canNavigate("vehicles") },
             { target: "ck-kpi-title", label: lang === "fr" ? "Bilan" : "الأداء", show: hasPerformance },
@@ -315,106 +299,67 @@ export function CockpitDashboard({
       <div className="dispatch-band-label"><span>01</span>{lang === "fr" ? "Exploitation" : "العمليات"}</div>
       <div className="dispatch-work-grid">
         <section aria-labelledby="ck-actions-title" className="dispatch-panel midnight-card midnight-card-tier-c dispatch-action-panel" data-card-tier="c">
-          <header className="dispatch-ops-header">
+          <header className="action-queue-heading">
             <div>
               <h2 id="ck-actions-title" tabIndex={-1} className="dispatch-command-title">
-                {lang === "fr" ? "Centre de priorités" : "مركز الأولويات"}
+                {lang === "fr" ? "Actions à traiter" : "إجراءات للمعالجة"}
               </h2>
-              <p>{lang === "fr" ? "Dossiers à traiter, classés par gravité" : "الملفات المطلوب معالجتها حسب الخطورة"}</p>
+              <p>{lang === "fr" ? "Les éléments nécessitant votre attention" : "العناصر التي تتطلب انتباهك"}</p>
             </div>
-            {actions.length > 0 && <span className="dispatch-ops-state" data-tone={criticalCount ? "danger" : "neutral"}>
-              {criticalCount
-                ? lang === "fr" ? `${criticalCount} critique${criticalCount === 1 ? "" : "s"}` : `${criticalCount} حرجة`
-                : lang === "fr" ? `${actions.length} à suivre` : `${actions.length} للمتابعة`}
-            </span>}
+            <span className="action-queue-total" role="status">
+              {lang === "fr" ? `${plural(actions.length, "action")}${hasActionWarning ? (actions.length <= 1 ? " affichée" : " affichées") : ""}`
+                : `${formatCount(actions.length)} إجراء${hasActionWarning ? " ظاهر" : ""}`}
+            </span>
           </header>
 
-          {hasActionWarning && (
-            <p role="status" className="dispatch-data-notice">
-              {lang === "fr" ? "Liste partielle : certains dossiers sont indisponibles." : "القائمة غير مكتملة: بعض الملفات غير متاحة."}
-            </p>
+          {hasActionWarning && <p role="status" className="dispatch-data-notice">
+            {lang === "fr" ? "Liste partielle : certains dossiers sont indisponibles." : "القائمة غير مكتملة: بعض الملفات غير متاحة."}
+          </p>}
+          {actions.length > 0 && (
+            <div className="action-queue-filters">
+              <div className="action-queue-urgency" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
+                {ACTION_URGENCIES.map(option => (
+                  <button key={option.id} type="button" aria-pressed={actionTab === option.id}
+                    onClick={() => selectActionTab(option.id)}>
+                    {option.label[lang]} <span>{actionCount(option.id)}</span>
+                  </button>
+                ))}
+              </div>
+              <select aria-label={lang === "fr" ? "Catégorie" : "الفئة"} value={category?.id ?? ""}
+                onChange={event => selectActionTab(event.target.value || "all")}>
+                <option value="">{lang === "fr" ? "Catégorie" : "الفئة"}</option>
+                {ACTION_CATEGORIES.map(option => (
+                  <option key={option.id} value={option.id}>{option.label[lang]} ({actionCount(option.id)})</option>
+                ))}
+              </select>
+            </div>
           )}
-          {actions.length === 0 ? (
-            <div className="p-4">
-              <EmptyState
-                icon="success"
-                title={hasActionWarning
-                  ? lang === "fr" ? "Dossiers indisponibles" : "الملفات غير متاحة"
-                  : lang === "fr" ? "Aucune priorité signalée" : "لا توجد أولويات مسجلة"}
-                hint={hasActionWarning ? undefined :
-                  lang === "fr"
-                    ? "Les dossiers à traiter s’afficheront ici."
-                    : "لا تأخير، لا غير مؤدى حرج، لا استحقاق في الأيام السبعة القادمة."
-                }
+          {filteredActions.length === 0 ? (
+            <div className="action-queue-empty">
+              <EmptyState compact icon={actions.length || hasActionWarning ? "attention" : "success"}
+                title={actions.length ? (lang === "fr" ? "Aucune action pour ce filtre" : "لا توجد إجراءات لهذا الفلتر")
+                  : hasActionWarning ? (lang === "fr" ? "Dossiers indisponibles" : "الملفات غير متاحة")
+                  : (lang === "fr" ? "Aucune action requise" : "لا يلزم أي إجراء")}
+                hint={!actions.length && !hasActionWarning
+                  ? (lang === "fr" ? "Les dossiers qui nécessitent votre attention s’afficheront ici." : "ستظهر هنا الملفات التي تتطلب انتباهك.")
+                  : undefined}
               />
             </div>
           ) : (
-            <>
-              {unpaidRows.length > 0 && <button className="studio-exposure" type="button" onClick={() => selectActionTab("unpaid")}>
-                <span>{lang === "fr" ? "Impayés des dossiers signalés" : "مستحقات الملفات المعروضة"}</span><b dir="ltr">{formatMAD(unpaidShown)}</b><ArrowRight size={15} aria-hidden="true" />
-              </button>}
-              <div
-                role="tablist"
-                aria-label={lang === "fr" ? "Filtrer les dossiers à traiter" : "تصفية الملفات للمعالجة"}
-                onKeyDown={(event) => {
-                  if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-                  event.preventDefault();
-                  const order = actionTabs.map(tab => tab.id);
-                  const at = order.indexOf(actionTab);
-                  const delta = (event.key === "ArrowRight" ? 1 : -1) * (lang === "ar" ? -1 : 1);
-                  const next = event.key === "Home" ? order[0] : event.key === "End" ? order[order.length - 1]
-                    : order[(at + delta + order.length) % order.length];
-                  selectActionTab(next);
-                  document.getElementById(`ck-action-tab-${next}`)?.focus();
-                }}
-                className="dispatch-queue-tabs"
-              >
-                {actionTabs.map((tab) => {
-                  const active = tab.id === actionTab;
-                  return (
-                    <button
-                      key={tab.id}
-                      id={`ck-action-tab-${tab.id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      tabIndex={active ? 0 : -1}
-                      aria-controls="ck-panel-actions"
-                      onClick={() => selectActionTab(tab.id)}
-                      className="dispatch-ops-tab"
-                    >
-                      {tab.label}
-                      <span className="dispatch-ops-tab-count">
-                        {tab.count}
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div id="ck-panel-actions" role="tabpanel" aria-labelledby={`ck-action-tab-${actionTab}`}>
-                {filteredActions.length === 0 ? (
-                  <div className="p-4">
-                    <EmptyState compact icon="attention"
-                      title={lang === "fr" ? "Aucun dossier affiché" : "لا توجد ملفات معروضة"}
-                      action={<Button variant="outline" size="sm" onClick={() => {
-                        selectActionTab("all");
-                        document.getElementById("ck-action-tab-all")?.focus();
-                      }}>{lang === "fr" ? "Voir tous les dossiers" : "عرض جميع الملفات"}</Button>}
-                    />
-                  </div>
-                ) : (
-                  <>
-                    {renderActions(filteredActions.slice(0, ACTION_LIMIT))}
-                    <OverviewDisclosure id="ck-more-actions" label={lang === "fr" ? "dossiers" : "ملفات"} lang={lang}
-                      expanded={actionsExpanded} onToggle={() => setActionsExpanded(value => !value)}
-                      remaining={filteredActions.length - ACTION_LIMIT}>
-                      {renderActions(filteredActions.slice(ACTION_LIMIT), filteredActions[ACTION_LIMIT - 1])}
-                    </OverviewDisclosure>
-                  </>
-                )}
-              </div>
-            </>
+            <ul className="action-queue-list" id="ck-queue-items">
+              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map(item => (
+                <ActionItem key={item.id} item={item} lang={lang} onAction={onAction}
+                  linkedReturn={item.kind === "late_return" && returns.some(row => `ret-${row.id}` === item.id)} />
+              ))}
+            </ul>
+          )}
+          {filteredActions.length > ACTION_LIMIT && (
+            <button className="action-queue-more" type="button" aria-expanded={actionsExpanded}
+              aria-controls="ck-queue-items" onClick={() => setActionsExpanded(value => !value)}>
+              {actionsExpanded ? (lang === "fr" ? "Réduire la liste" : "طي القائمة")
+                : lang === "fr" ? `Voir toutes les actions${actionTab === "all" ? "" : " filtrées"} (${formatCount(filteredActions.length)})`
+                : `عرض جميع الإجراءات${actionTab === "all" ? "" : " المفلترة"} (${formatCount(filteredActions.length)})`}
+            </button>
           )}
         </section>
 

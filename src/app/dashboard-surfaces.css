@@ -302,3 +302,88 @@
     transition-duration: 0.01ms;
   }
 }
+
+/* Dashboard finishes use role colors supplied by each theme. Keep the
+   existing shadows and semantic foregrounds independent of the finish. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-action-panel {
+  --dashboard-material: var(--dashboard-material-actions);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet {
+  --dashboard-material: var(--dashboard-material-fleet);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(.dispatch-movement-panel, .fleet-planning) {
+  --dashboard-material: var(--dashboard-material-movement);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance {
+  --dashboard-material: var(--dashboard-material-performance);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-collections {
+  --dashboard-material: var(--dashboard-material-finance);
+}
+
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(
+  .dispatch-action-panel, .dispatch-fleet, .dispatch-movement-panel, .fleet-planning,
+  .dispatch-performance, .dispatch-collections
+) {
+  --dashboard-material-edge: color-mix(in srgb, var(--dashboard-material), var(--ds-line-strong));
+  --dashboard-material-face: color-mix(in srgb, var(--dashboard-material) 16%, var(--ds-surface));
+  background-image: linear-gradient(180deg,
+    var(--dashboard-material) 0,
+    var(--dashboard-material-face) 148px
+  );
+  border-color: var(--dashboard-material-edge);
+}
+
+/* Small labels need the same contrast at the tinted rim as on the body. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(
+  .dispatch-action-panel, .dispatch-fleet, .dispatch-movement-panel, .fleet-planning,
+  .dispatch-performance, .dispatch-collections, .dispatch-command-metric
+) {
+  --ds-muted: var(--dashboard-material-muted);
+  --ds-subtle: var(--dashboard-material-muted);
+  --dispatch-muted: var(--dashboard-material-muted);
+  --ck-muted: var(--dashboard-material-muted);
+  --color-ck-muted: var(--dashboard-material-muted);
+}
+
+/* Let the parent finish show through; the journal tabs and planner toolbar
+   retain their inset surfaces. The planning table still uses neutral paper. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(.dispatch-movement-panel, .fleet-planning) .dispatch-ops-header {
+  background: transparent;
+}
+
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance :is(.studio-daily, .studio-comparison) {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--dashboard-material-finance) 34%, transparent),
+    transparent 80px
+  );
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis .dispatch-kpi {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--dashboard-kpi-finish, var(--dashboard-material-performance)) 37%, transparent),
+    transparent 80px
+  );
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance :is([data-kpi=revenue], [data-kpi=unpaid]) {
+  --dashboard-kpi-finish: var(--dashboard-material-finance);
+}
+
+/* The daily overview tiles share a finish by subject: both movements use
+   steel. The critical tile gets a danger wash only with critical records. */
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric[data-metric=available] {
+  --dashboard-kpi-finish: var(--dashboard-material-fleet);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric:is([data-metric=departure], [data-metric=return]) {
+  --dashboard-kpi-finish: var(--dashboard-material-movement);
+}
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric[data-metric=critical][data-tone=danger] {
+  --dashboard-kpi-finish: var(--ds-danger-soft);
+  --dashboard-kpi-strength: 92%;
+}
+
+:root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric:not(:active) {
+  background-image: linear-gradient(
+    color-mix(in srgb, var(--dashboard-kpi-finish, var(--dashboard-kpi-neutral)) var(--dashboard-kpi-strength, 63%), transparent),
+    color-mix(in srgb, var(--dashboard-kpi-neutral) 30%, transparent)
+  );
+}

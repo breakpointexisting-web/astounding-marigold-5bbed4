@@ -104,6 +104,17 @@ html.midnight {
   --ds-chart-1: var(--ds-brand-ink);
 }
 
+/* Cooler, denser finishes against the Showroom's pearl and silver base. */
+:root.midnight:not(.dark) .dispatch-dashboard {
+  --dashboard-material-muted: #546173;
+  --dashboard-kpi-neutral: var(--showroom-silver);
+  --dashboard-material-actions: #eee0e1;
+  --dashboard-material-fleet: #dce9e6;
+  --dashboard-material-movement: #dce5f0;
+  --dashboard-material-performance: #e4e1ed;
+  --dashboard-material-finance: #ece5d9;
+}
+
 /* Shell: white navigation and a visibly separate pearl workspace. */
 html.midnight .dispatch-header {
   border-block-end: 1px solid var(--ds-line);
@@ -345,7 +356,7 @@ html.midnight .dispatch-command-metric {
   padding: clamp(12px, 1.45vw, 22px);
   border-color: var(--ds-line);
   border-radius: var(--dispatch-radius);
-  background: linear-gradient(var(--ds-surface) 45%, var(--ds-canvas));
+  background: var(--ds-surface) linear-gradient(var(--ds-surface) 45%, var(--ds-canvas));
   box-shadow: var(--showroom-shadow-feature);
   transition: transform var(--ds-dur-1) var(--ds-ease), box-shadow var(--ds-dur-2) var(--ds-ease),
     border-color var(--ds-dur-1) var(--ds-ease);
