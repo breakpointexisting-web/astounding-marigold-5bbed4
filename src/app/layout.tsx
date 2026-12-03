@@ -3,6 +3,7 @@ import "./globals.css";
 import "./studio.css";
 import "./signature-surfaces.css";
 import "./vivid.css";
+import "./navigation-surfaces.css";
 import "./dashboard-surfaces.css";
 import { Providers } from "@/components/providers";
 

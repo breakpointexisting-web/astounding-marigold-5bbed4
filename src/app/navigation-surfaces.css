@@ -1,0 +1,143 @@
+/* Graphite Luxury navigation — intentionally distinct from the white workspace.
+   Scoped to Signature/Vivid light modes; the application dark theme is untouched. */
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) {
+  --nav-graphite: #171B19;
+  --nav-graphite-raised: #202622;
+  --nav-white: #FFFFFF;
+  --nav-muted: #B7C0BA;
+  --nav-accent: #B5D96A;
+  --nav-line: rgb(255 255 255 / 0.12);
+  --nav-hover: rgb(255 255 255 / 0.07);
+  --nav-active: rgb(181 217 106 / 0.13);
+  --nav-count: rgb(255 255 255 / 0.09);
+
+  /* Component-local aliases for existing navigation descendants. */
+  --dispatch-paper: var(--nav-graphite);
+  --dispatch-canvas: var(--nav-graphite-raised);
+  --dispatch-ink: var(--nav-white);
+  --dispatch-muted: var(--nav-muted);
+  --dispatch-line: var(--nav-line);
+  --dispatch-tint: var(--nav-hover);
+  --dispatch-selected: var(--nav-active);
+  --dispatch-signal: var(--nav-accent);
+  --dispatch-signal-ink: var(--nav-graphite);
+
+  --ds-canvas: var(--nav-graphite);
+  --ds-surface: var(--nav-graphite);
+  --ds-raised: var(--nav-graphite-raised);
+  --ds-sunken: #121613;
+  --ds-tint: var(--nav-hover);
+  --ds-hover: var(--nav-hover);
+  --ds-selected: var(--nav-active);
+  --ds-line: var(--nav-line);
+  --ds-line-soft: rgb(255 255 255 / 0.08);
+  --ds-line-strong: rgb(255 255 255 / 0.20);
+  --ds-ink: var(--nav-white);
+  --ds-text: var(--nav-white);
+  --ds-muted: var(--nav-muted);
+  --ds-subtle: var(--nav-muted);
+  --ds-nav-bg: var(--nav-graphite);
+  --ds-nav-line: var(--nav-line);
+  --ds-nav-ink: var(--nav-white);
+  --ds-nav-text: var(--nav-white);
+  --ds-nav-muted: var(--nav-muted);
+  --ds-nav-subtle: var(--nav-muted);
+  --ds-nav-hover: var(--nav-hover);
+  --ds-nav-active: var(--nav-accent);
+  --ds-nav-focus: var(--nav-accent);
+  --ds-focus: var(--nav-accent);
+
+  background: var(--nav-graphite);
+  color: var(--nav-white);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail {
+  border-inline-end-color: var(--nav-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail-heading {
+  border-block-end: 1px solid var(--nav-line);
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-label {
+  color: var(--nav-muted);
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-plain-icon {
+  color: var(--nav-muted);
+  transition: background-color var(--dur-2) var(--ds-ease), color var(--dur-2) var(--ds-ease);
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-plain-icon:hover {
+  background: var(--nav-hover);
+  color: var(--nav-white);
+}
+
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button {
+  color: var(--nav-white);
+  transition: background-color var(--dur-2) var(--ds-ease), color var(--dur-2) var(--ds-ease);
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"] {
+  position: relative;
+  background: var(--nav-active);
+  color: var(--nav-accent);
+  box-shadow: none;
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"]::before {
+  position: absolute;
+  inset-block: 7px;
+  inset-inline-start: 0;
+  inline-size: 2px;
+  border-radius: 999px;
+  background: var(--nav-accent);
+  content: "";
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-count {
+  background: var(--nav-count);
+  color: var(--nav-muted);
+}
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"] .dispatch-nav-count {
+  background: rgb(181 217 106 / 0.18);
+  color: var(--nav-accent);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-agency {
+  border: 1px solid var(--nav-line);
+  background: var(--nav-graphite-raised);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-agency-caption {
+  color: var(--nav-muted);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-agency-caption strong {
+  color: var(--nav-white);
+}
+
+:root:is(.signature, .vivid):not(.dark) .dispatch-drawer {
+  border-inline-end: 1px solid var(--nav-line);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-drawer-heading {
+  border-block-end: 1px solid var(--nav-line);
+  color: var(--nav-white);
+}
+:root:is(.signature, .vivid):not(.dark) .dispatch-drawer-signout {
+  border: 1px solid var(--nav-line);
+  background: var(--nav-graphite-raised);
+  color: var(--nav-white);
+  transition: background-color var(--dur-2) var(--ds-ease), color var(--dur-2) var(--ds-ease), border-color var(--dur-2) var(--ds-ease);
+}
+
+:root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) :focus-visible {
+  outline: 2px solid var(--nav-accent);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button:not([aria-current="page"]):hover {
+    background: var(--nav-hover);
+    color: var(--nav-white);
+  }
+  :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"]:hover {
+    background: rgb(181 217 106 / 0.18);
+  }
+  :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-drawer-signout:hover {
+    border-color: rgb(181 217 106 / 0.42);
+    background: var(--nav-hover);
+    color: var(--nav-accent);
+  }
+}
