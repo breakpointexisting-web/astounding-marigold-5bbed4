@@ -196,12 +196,12 @@ export async function GET(
   ];
 
   conditions.forEach((c) => {
-    const lines = doc.heightOfString(c, { width: contentWidth, fontSize: 8 });
+    const lines = doc.heightOfString(c, { width: contentWidth });
     if (y + lines > 720) {
       doc.addPage();
       y = 40;
     }
-    doc.text(c, 50, y, { width: contentWidth, fontSize: 8, lineGap: 1 });
+    doc.text(c, 50, y, { width: contentWidth, lineGap: 1 });
     y += lines + 3;
   });
 
@@ -316,7 +316,7 @@ export async function GET(
     doc.on("end", () => resolve(Buffer.concat(buffers)));
   });
 
-  return new NextResponse(pdfBuffer, {
+  return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",

@@ -176,9 +176,9 @@ export async function GET(
   ];
 
   conditions.forEach((cond) => {
-    const lines = doc.heightOfString(cond, { width: contentWidth - 10, fontSize: 8.5 });
+    const lines = doc.heightOfString(cond, { width: contentWidth - 10 });
     if (y + lines > 770) { doc.addPage(); y = 50; }
-    doc.text(cond, 55, y, { width: contentWidth - 10, fontSize: 8.5, lineGap: 1 });
+    doc.text(cond, 55, y, { width: contentWidth - 10, lineGap: 1 });
     y += lines + 3;
   });
   y += 8;
@@ -229,7 +229,7 @@ export async function GET(
   });
 
   const fileName = isReturn ? `${receiptNumber}-restitution.pdf` : `${receiptNumber}-prise.pdf`;
-  return new NextResponse(pdfBuffer, {
+  return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",

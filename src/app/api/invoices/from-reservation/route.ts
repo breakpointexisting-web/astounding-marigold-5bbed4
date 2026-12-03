@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Invoice } from "@prisma/client";
 import { db } from "@/lib/db";
 
 // POST /api/invoices/from-reservation — Génère une facture depuis une réservation
@@ -142,7 +143,7 @@ export async function POST(req: NextRequest) {
   };
 
   // Jusqu'à 10 tentatives en cas de numéro déjà pris (course concurrente)
-  let invoice = null;
+  let invoice: Invoice | null = null;
   for (let attempt = 0; attempt < 10; attempt++) {
     number = `FACT-${year}-${String(count + 1 + attempt).padStart(4, "0")}`;
     try {

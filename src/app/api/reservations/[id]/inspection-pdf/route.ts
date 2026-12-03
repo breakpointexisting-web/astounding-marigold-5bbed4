@@ -228,7 +228,7 @@ export async function GET(
     damages.forEach((d) => {
       const severityLabels: Record<string, string> = { minor: "Mineur", major: "Majeur", critical: "Critique" };
       const severityColors: Record<string, string> = { minor: "#8A5A00", major: "#8A5A00", critical: "#b91c1c" };
-      const lines = doc.heightOfString(d.description, { width: contentWidth - 250, fontSize: 9 });
+      const lines = doc.heightOfString(d.description, { width: contentWidth - 250 });
       const rowH = Math.max(22, lines + 12);
 
       doc.rect(55, y, contentWidth - 10, rowH).fill("#ffffff");
@@ -256,7 +256,7 @@ export async function GET(
     drawSectionTitle(doc, "7. OBSERVATIONS COMPLÉMENTAIRES", y);
     y += 22;
     doc.font("Helvetica").fontSize(9.5).fillColor("#44403c");
-    const notesLines = doc.heightOfString(inspection.notes, { width: contentWidth - 10, fontSize: 9.5 });
+    const notesLines = doc.heightOfString(inspection.notes, { width: contentWidth - 10 });
     if (y + notesLines > 750) { doc.addPage(); y = 50; }
     doc.text(inspection.notes, 55, y, { width: contentWidth - 10 });
     y += notesLines + 16;
@@ -322,7 +322,7 @@ export async function GET(
   });
 
   const fileName = `etat-lieux-${inspection.type === "checkout" ? "depart" : "retour"}-${r.reference}.pdf`;
-  return new NextResponse(pdfBuffer, {
+  return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",

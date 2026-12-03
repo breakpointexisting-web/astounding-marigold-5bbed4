@@ -79,8 +79,6 @@ export const authOptions: NextAuthOptions = {
       return session;
     },
   },
-  // CRITICAL — évite les erreurs d'host qui causent des boucles
-  // Laisse NextAuth gérer automatiquement les cookies selon HTTP/HTTPS
-  trustHost: true,
+  // NextAuth v4 gère les cookies selon HTTP/HTTPS.
   debug: false,
 };
