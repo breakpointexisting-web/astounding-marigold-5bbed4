@@ -140,6 +140,7 @@ export function KpiCard({
     return (
       <div
         aria-hidden="true"
+        data-kpi={kpi.id}
         className={cn(
           "dispatch-kpi flex min-w-0 flex-col gap-[6px]",
           "min-h-[112px] px-[20px] pb-4 pt-5 md:min-h-0 md:px-4 2xl:px-5",
@@ -189,6 +190,7 @@ export function KpiCard({
     <CardElement
       type={navigationAllowed ? "button" : undefined}
       onClick={navigationAllowed ? () => onNavigate?.(KPI_TARGET[kpi.id]) : undefined}
+      data-kpi={kpi.id}
       className={cn(
         "dispatch-kpi group relative flex min-w-0 flex-col gap-[6px] text-start",
         "min-h-[112px] px-[20px] pb-4 pt-5 md:min-h-0 md:px-4 2xl:px-5",

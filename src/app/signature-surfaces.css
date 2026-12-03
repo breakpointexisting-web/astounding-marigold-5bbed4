@@ -109,11 +109,44 @@
 .signature:not(.dark) .dispatch-collections { padding: var(--signature-panel-gap); }
 .signature:not(.dark) .dispatch-performance .studio-daily { background: var(--dispatch-paper); border-color: var(--panel-line); }
 .signature:not(.dark) .dispatch-performance :is(.studio-comparison, .dispatch-period) { background: var(--panel-tone); }
-.signature:not(.dark) .dispatch-performance .dispatch-kpis .dispatch-kpi { background: var(--panel-wash); }
-.signature:not(.dark) .dispatch-performance .dispatch-kpis .dispatch-kpi:first-child { background: var(--panel-tone); }
 .signature:not(.dark) .dispatch-collections .h-amount-sm,
-.signature:not(.dark) [data-module=invoices] .dispatch-metrics .h-amount-lg { color: var(--studio-deep); }
-.signature:not(.dark) [data-module=invoices] .dispatch-metrics > * { background: var(--signature-ledger); }
+.signature:not(.dark) [data-module=invoices] .dispatch-metrics [data-tone=neutral] .h-amount-lg { color: var(--dispatch-ink); }
+.signature:not(.dark) [data-module=invoices] .dispatch-metrics > [data-slot=card] {
+  background: var(--signature-ledger);
+  border-color: color-mix(in srgb, var(--signature-ledger) 35%, var(--dispatch-line));
+  box-shadow: var(--signature-hairline);
+}
+.signature:not(.dark) [data-module=invoices] .dispatch-metrics [data-tone=success] .h-amount-lg { color: var(--ds-forest); }
+.signature:not(.dark) [data-module=invoices] .dispatch-metrics [data-tone=warning] .h-amount-lg { color: var(--ds-warning); }
+.signature:not(.dark) [data-module=invoices] .dispatch-metrics [data-tone=danger] .h-amount-lg { color: var(--ds-danger); }
+
+/* The KPI band keeps its shared number scale, but its light cells use dark ink. */
+.signature:not(.dark) .dispatch-performance .dispatch-kpis .dispatch-kpi {
+  --ds-kpi-band-value: var(--studio-deep);
+  --ds-kpi-band-label: var(--dispatch-muted);
+  --ds-kpi-band-sub: var(--dispatch-muted);
+  --ds-kpi-band-line: var(--panel-line);
+  --ds-kpi-band-spark: var(--studio-brand);
+  --ds-kpi-band-delta-bg: var(--ds-danger);
+  --ds-kpi-band-delta-text: #fff;
+  border-inline-start-color: var(--panel-line);
+  background: var(--kpi-surface, var(--panel-wash));
+  transition: background-color var(--dur-2) var(--ds-ease);
+}
+.signature:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=revenue] { --kpi-surface: var(--signature-ledger); --ds-kpi-band-value: var(--ds-forest); }
+.signature:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=occupancy] { --kpi-surface: var(--signature-journal); --ds-kpi-band-value: var(--ds-info); --ds-kpi-band-spark: var(--ds-info); }
+.signature:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=available] { --kpi-surface: var(--signature-sage); --ds-kpi-band-value: var(--ds-forest); --ds-kpi-band-spark: var(--ds-forest); }
+.signature:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=unpaid] {
+  --kpi-surface: color-mix(in srgb, var(--ds-danger-soft) 58%, var(--dispatch-paper));
+  --ds-kpi-band-value: var(--ds-danger);
+  --ds-kpi-band-spark: var(--ds-danger);
+}
+.signature:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=active] { --kpi-surface: var(--signature-journal); --ds-kpi-band-spark: var(--ds-info); }
+@media (hover: hover) and (pointer: fine) {
+  .signature:not(.dark) .dispatch-performance .dispatch-kpis .dispatch-kpi:hover {
+    background: color-mix(in srgb, var(--kpi-surface, var(--panel-wash)) 78%, var(--dispatch-paper));
+  }
+}
 
 /* Daily figures reuse the existing glyphs, with a restrained tint per metric. */
 .signature:not(.dark) [data-metric=critical] { --metric-tone: var(--signature-amber); --metric-icon: var(--ds-danger); }

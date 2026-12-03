@@ -391,3 +391,213 @@
 .vivid:not(.dark) .fleet-mobile-list { grid-template-columns: minmax(0, 1fr); }
 .vivid:not(.dark) .fleet-mobile-list > button { min-inline-size: 0; }
 .vivid:not(.dark) .fleet-mobile-list > button p:has(.plate-chip) { flex-wrap: wrap; }
+
+
+/* Vivid component identities: same hierarchy as Signature, palette-derived surfaces. */
+:root.vivid:not(.dark) {
+  --vivid-priority-tone: var(--ds-warning-soft);
+  --vivid-fleet-tone: var(--ds-forest-soft);
+  --vivid-journal-tone: var(--ds-info-soft);
+  --vivid-ledger-tone: var(--ds-success-soft);
+}
+
+.vivid:not(.dark) .dispatch-action-panel { --panel-tone: var(--vivid-priority-tone); }
+.vivid:not(.dark) :is(.fleet-planning, .dispatch-fleet, .dispatch-calendar-frame) { --panel-tone: var(--vivid-fleet-tone); }
+.vivid:not(.dark) .dispatch-movement-panel { --panel-tone: var(--vivid-journal-tone); }
+.vivid:not(.dark) :is(.dispatch-performance, .dispatch-collections, [data-module=invoices]) { --panel-tone: var(--vivid-ledger-tone); }
+
+.vivid:not(.dark) :is(.dispatch-action-panel, .dispatch-movement-panel, .fleet-planning, .dispatch-fleet, .dispatch-performance, .dispatch-collections, .dispatch-module .studio-ledger) {
+  --panel-wash: color-mix(in srgb, var(--panel-tone) 42%, var(--surface));
+  --panel-line: color-mix(in srgb, var(--panel-tone) 35%, var(--border));
+  background: var(--panel-wash);
+  border-color: var(--panel-line);
+  box-shadow: var(--shadow-hairline);
+}
+.vivid:not(.dark) :is(.dispatch-action-panel, .dispatch-movement-panel, .fleet-planning) .dispatch-ops-header {
+  background: var(--panel-tone);
+  border-block-end: 1px solid var(--panel-line);
+}
+.vivid:not(.dark) :is(.dispatch-action-panel, .dispatch-movement-panel) .dispatch-queue-tabs {
+  background: color-mix(in srgb, var(--panel-tone) 70%, var(--surface));
+}
+.vivid:not(.dark) :is(.dispatch-action-panel, .dispatch-movement-panel) .dispatch-ops-tab[aria-selected=true] {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--panel-line), var(--shadow-hairline);
+}
+
+/* Severity remains semantic; only urgent action rows receive a contained wash. */
+.vivid:not(.dark) .dispatch-action-panel .dispatch-ops-task { border-color: var(--panel-line); }
+.vivid:not(.dark) .dispatch-action-panel .dispatch-ops-task[data-tone=warning] {
+  --row-fill: color-mix(in srgb, var(--ds-warning-soft) 72%, var(--surface));
+}
+.vivid:not(.dark) .dispatch-action-panel .dispatch-ops-task[data-tone=danger] {
+  --row-fill: color-mix(in srgb, var(--ds-danger-soft) 76%, var(--surface));
+}
+.vivid:not(.dark) .dispatch-action-panel .dispatch-ops-task:is([data-tone=warning], [data-tone=danger]) {
+  padding-inline: 10px;
+  margin-block: 3px;
+  background: var(--row-fill);
+  border: 0;
+  border-inline-start: 2px solid color-mix(in srgb, var(--ops-ink) 52%, var(--row-fill));
+  border-radius: var(--radius-control);
+}
+.vivid:not(.dark) .dispatch-action-panel .dispatch-ops-task:focus-within {
+  box-shadow: inset 0 0 0 1px var(--panel-line);
+}
+.vivid:not(.dark) :is(.dispatch-ops-task, .dispatch-ops-movement) .dispatch-ops-symbol {
+  border-radius: var(--radius-control);
+}
+
+/* Fleet Planning: sage table frame, ruled date grid and explicit availability tones. */
+.vivid:not(.dark) .fleet-planning-scroll { border-block: 1px solid var(--panel-line); }
+.vivid:not(.dark) .fleet-planning-table { background: var(--surface); }
+.vivid:not(.dark) .fleet-planning-table thead,
+.vivid:not(.dark) .fleet-planning-table thead tr > th:first-child { background: var(--panel-tone); }
+.vivid:not(.dark) .fleet-planning-table tbody th { background: var(--panel-wash); }
+.vivid:not(.dark) .fleet-planning-table tbody tr:hover th { background: var(--panel-tone); }
+.vivid:not(.dark) .fleet-planning-track > i,
+.vivid:not(.dark) .fleet-planning-table tbody :is(th, td) { border-color: var(--panel-line); }
+.vivid:not(.dark) .fleet-planning-table th[data-today=true],
+.vivid:not(.dark) .fleet-planning-track > i[data-today=true] {
+  background: color-mix(in srgb, var(--panel-tone) 64%, var(--surface));
+}
+.vivid:not(.dark) .fleet-planning [data-planning-tone=free] { --plan-bg: var(--ds-forest-soft); --plan-fg: var(--ds-forest); }
+.vivid:not(.dark) .fleet-planning [data-planning-tone=rented] { --plan-bg: var(--ds-info-soft); --plan-fg: var(--ds-info); }
+.vivid:not(.dark) .fleet-planning [data-planning-tone=reserved] { --plan-bg: var(--ds-reserved-soft); --plan-fg: var(--ds-reserved); }
+.vivid:not(.dark) .fleet-planning [data-planning-tone=pending] { --plan-bg: var(--ds-warning-soft); --plan-fg: var(--ds-warning); }
+.vivid:not(.dark) .fleet-planning [data-planning-tone=overdue] { --plan-bg: var(--ds-danger-soft); --plan-fg: var(--ds-danger); }
+.vivid:not(.dark) .fleet-planning :is([data-planning-tone=unavailable], [data-planning-tone=completed]) {
+  --plan-bg: var(--ds-slate-soft);
+  --plan-fg: var(--ds-slate);
+}
+.vivid:not(.dark) .fleet-planning-segment { transition: background-color var(--dur-1) var(--ds-ease), box-shadow var(--dur-1) var(--ds-ease); }
+
+/* Journal: chronological rail and activity icons stay on restrained blue-grey surfaces. */
+.vivid:not(.dark) .dispatch-ops-movements .dispatch-ops-group h3::after {
+  content: "";
+  flex: 1;
+  block-size: 1px;
+  background: var(--panel-line);
+}
+.vivid:not(.dark) .dispatch-ops-movement { border-color: var(--panel-line); }
+.vivid:not(.dark) .dispatch-movement-panel .dispatch-empty {
+  background: var(--surface);
+  border-color: var(--panel-line);
+}
+.vivid:not(.dark) .dispatch-movement-panel .dispatch-empty-icon { background: var(--panel-tone); }
+.vivid:not(.dark) .dispatch-ops-movement[data-tone=brand] .dispatch-ops-symbol {
+  background: var(--vivid-journal-tone);
+  color: var(--text);
+}
+.vivid:not(.dark) .dispatch-ops-movement .dispatch-ops-time::before,
+.vivid:not(.dark) .dispatch-ops-movement .dispatch-ops-time::after {
+  content: "";
+  position: absolute;
+  inline-size: 1px;
+  inset-inline-start: 50%;
+  background: var(--panel-line);
+  pointer-events: none;
+}
+.vivid:not(.dark) .dispatch-ops-movement .dispatch-ops-time::before { inset-block-start: -10px; block-size: 9px; }
+.vivid:not(.dark) .dispatch-ops-movement:not(.dispatch-ops-movement + .dispatch-ops-movement) .dispatch-ops-time::before { display: none; }
+.vivid:not(.dark) .dispatch-ops-movement .dispatch-ops-time::after { inset-block: 52px -10px; }
+.vivid:not(.dark) .dispatch-ops-movement:not(:has(+ .dispatch-ops-movement)) .dispatch-ops-time::after { display: none; }
+
+/* Ledger surfaces keep the current financial hierarchy and status colors. */
+.vivid:not(.dark) :is(.dispatch-performance, .dispatch-collections) { padding: var(--workspace-inset); }
+.vivid:not(.dark) .dispatch-performance .studio-daily { background: var(--surface); border-color: var(--panel-line); }
+.vivid:not(.dark) .dispatch-performance :is(.studio-comparison, .dispatch-period) { background: var(--panel-tone); }
+.vivid:not(.dark) [data-module=invoices] .studio-ledger {
+  background: var(--vivid-ledger-tone);
+  border-color: color-mix(in srgb, var(--vivid-ledger-tone) 35%, var(--border));
+  box-shadow: var(--shadow-hairline);
+}
+.vivid:not(.dark) [data-module=invoices] .dispatch-metrics > [data-slot=card] {
+  background: color-mix(in srgb, var(--vivid-ledger-tone) 78%, var(--surface));
+  border-color: color-mix(in srgb, var(--vivid-ledger-tone) 35%, var(--border));
+  box-shadow: var(--shadow-hairline);
+}
+.vivid:not(.dark) [data-module=invoices] .dispatch-metrics [data-tone=neutral] .h-amount-lg { color: var(--ds-ink); }
+.vivid:not(.dark) [data-module=invoices] .dispatch-metrics [data-tone=success] .h-amount-lg { color: var(--ds-forest); }
+.vivid:not(.dark) [data-module=invoices] .dispatch-metrics [data-tone=warning] .h-amount-lg { color: var(--ds-warning); }
+.vivid:not(.dark) [data-module=invoices] .dispatch-metrics [data-tone=danger] .h-amount-lg { color: var(--ds-danger); }
+
+/* Individual KPI tints use semantic roles while retaining the established number scale. */
+.vivid:not(.dark) .dispatch-performance .dispatch-kpis .dispatch-kpi {
+  --ds-kpi-band-value: var(--text);
+  --ds-kpi-band-label: var(--text-secondary);
+  --ds-kpi-band-sub: var(--text-secondary);
+  --ds-kpi-band-line: var(--panel-line);
+  --ds-kpi-band-spark: var(--ds-forest);
+  --ds-kpi-band-delta-bg: var(--ds-danger);
+  --ds-kpi-band-delta-text: #fff;
+  border-inline-start-color: var(--panel-line);
+  background: var(--kpi-surface, var(--panel-wash));
+  transition: background-color var(--dur-2) var(--ds-ease);
+}
+.vivid:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=revenue] { --kpi-surface: var(--vivid-ledger-tone); --ds-kpi-band-value: var(--ds-forest); }
+.vivid:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=occupancy] { --kpi-surface: var(--vivid-journal-tone); --ds-kpi-band-value: var(--ds-info); --ds-kpi-band-spark: var(--ds-info); }
+.vivid:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=available] { --kpi-surface: var(--vivid-fleet-tone); --ds-kpi-band-value: var(--ds-forest); --ds-kpi-band-spark: var(--ds-forest); }
+.vivid:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=unpaid] {
+  --kpi-surface: color-mix(in srgb, var(--ds-danger-soft) 58%, var(--surface));
+  --ds-kpi-band-value: var(--ds-danger);
+  --ds-kpi-band-spark: var(--ds-danger);
+}
+.vivid:not(.dark) .dispatch-performance .dispatch-kpis [data-kpi=active] { --kpi-surface: var(--vivid-journal-tone); --ds-kpi-band-value: var(--ds-info); --ds-kpi-band-spark: var(--ds-info); }
+
+/* Brief metrics reuse semantic tints; no gradient glyphs or broad card shadows. */
+.vivid:not(.dark) [data-metric=critical] { --metric-tone: var(--ds-warning-soft); --metric-icon: var(--ds-warning); }
+.vivid:not(.dark) [data-metric=critical][data-tone=danger] { --metric-tone: var(--ds-danger-soft); --metric-icon: var(--ds-danger); }
+.vivid:not(.dark) [data-metric=available] { --metric-tone: var(--vivid-fleet-tone); --metric-icon: var(--ds-forest); }
+.vivid:not(.dark) [data-metric=departure] { --metric-tone: var(--vivid-journal-tone); --metric-icon: var(--ds-info); }
+.vivid:not(.dark) [data-metric=return] { --metric-tone: var(--ds-warning-soft); --metric-icon: var(--ds-warning); }
+.vivid:not(.dark) .dispatch-command-metric {
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  grid-template-areas: "symbol label arrow" "symbol figure arrow" ". description description";
+  align-items: start;
+  column-gap: 10px;
+  border-color: var(--border-card);
+  border-radius: var(--dispatch-radius);
+  background: color-mix(in srgb, var(--metric-tone) 58%, var(--surface));
+  box-shadow: none;
+  transition: background-color var(--dur-2) var(--ds-ease), border-color var(--dur-2) var(--ds-ease);
+}
+.vivid:not(.dark) .dispatch-command-metric > .dispatch-metric-symbol {
+  display: grid;
+  place-items: center;
+  grid-area: symbol;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: var(--radius-control);
+  background: var(--metric-tone);
+  color: var(--metric-icon);
+  box-shadow: none;
+}
+.vivid:not(.dark) .dispatch-metric-symbol svg { inline-size: 16px; block-size: 16px; }
+.vivid:not(.dark) .dispatch-command-metric > span:not(.dispatch-metric-symbol) { grid-area: label; }
+.vivid:not(.dark) .dispatch-command-metric > strong { grid-area: figure; }
+.vivid:not(.dark) .dispatch-command-metric > small { grid-area: description; }
+.vivid:not(.dark) .dispatch-command-metric > svg {
+  grid-area: arrow;
+  inline-size: 14px;
+  block-size: 14px;
+  padding: 0;
+  margin: 0;
+  border-radius: 0;
+  background: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vivid:not(.dark) .dispatch-command-metric:hover { background: var(--metric-tone); }
+  .vivid:not(.dark) .dispatch-ops-movement-main:hover { background: color-mix(in srgb, var(--panel-tone) 60%, var(--surface)); }
+}
+@media (max-width: 739px) {
+  .vivid:not(.dark) .dispatch-command-metric {
+    grid-template-columns: 28px minmax(0, 1fr);
+    grid-template-areas: "symbol label" "figure figure" "description description";
+    gap: 5px 7px;
+  }
+  .vivid:not(.dark) .dispatch-command-metric > svg { display: none; }
+  .vivid:not(.dark) .dispatch-command-metric > .dispatch-metric-symbol { inline-size: 28px; block-size: 28px; }
+  .vivid:not(.dark) .dispatch-metric-symbol svg { inline-size: 15px; block-size: 15px; }
+}

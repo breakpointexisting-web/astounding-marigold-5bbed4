@@ -317,7 +317,7 @@ export function InvoicesView({ initialSearch }: { initialSearch?: { query: strin
 
 function StatCard({ label, value, icon, tone }: { label: string; value: string; icon: AppIconName; tone: "neutral" | "success" | "warning" | "danger" }) {
   return (
-    <Card className="p-3">
+    <Card data-tone={tone} className="p-3">
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
