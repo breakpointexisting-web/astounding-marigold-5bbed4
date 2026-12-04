@@ -8,7 +8,7 @@ import "./dashboard-surfaces.css";
 import "./midnight-showroom.css";
 import { Providers } from "@/components/providers";
 
-/* Polices auto-hébergées : voir le fichier partagé typography.css. */
+/* Polices auto-hébergées : voir typography.css. */
 
 export const metadata: Metadata = {
   title: "AHMED RED CARS — Gestion d'agence de location automobile",

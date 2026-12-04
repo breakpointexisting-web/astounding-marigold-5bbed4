@@ -3,7 +3,7 @@
 /* Système de TOKENS unifié — tokens ck-* (thème clair/sombre,
    typographie, primitives ; cf. tokens.css). Importé ici pour rester
    dans le même pipeline Tailwind v4. */
-@import "../../site-public/src/styles/typography.css";
+@import "./typography.css";
 @import "./tokens.css";
 @import "./dispatch.css";
 

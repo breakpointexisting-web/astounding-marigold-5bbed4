@@ -23,7 +23,7 @@ import { describe, expect, it } from "vitest";
 
 const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
 const sharedTokens = readFileSync(resolve(process.cwd(), "src/app/tokens.css"), "utf8");
-const typeTokens = readFileSync(resolve(process.cwd(), "site-public/src/styles/typography.css"), "utf8");
+const typeTokens = readFileSync(resolve(process.cwd(), "src/app/typography.css"), "utf8");
 
 /** Bloc « SYSTÈME MOBILE MATERIAL / APPLE » (du commentaire à la fin du fichier). */
 const mobileStart = globalStyles.indexOf("SYSTÈME MOBILE MATERIAL / APPLE");
@@ -396,7 +396,7 @@ describe("système mobile Material / Apple — zones tactiles et WCAG 2.2 AA", (
 
 describe("système mobile — police arabe de secours", () => {
   it("charge les quatre graisses IBM Plex Sans Arabic et garde le repli", () => {
-    const directory = resolve(process.cwd(), "site-public/src/styles");
+    const directory = resolve(process.cwd(), "src/app");
     const typography = readFileSync(resolve(directory, "typography.css"), "utf8");
     for (const weight of [400, 500, 600, 700]) {
       const asset = `fonts/ibm-plex-sans-arabic-arabic-${weight}-normal.woff2`;

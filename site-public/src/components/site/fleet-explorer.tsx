@@ -242,14 +242,11 @@ export function FleetExplorer({
         {filtered.length === 1 ? c.resultSingular : c.resultPlural}
       </p>
       {filtered.length ? (
-        <>
-          <h2 className="sr-only">{t.fleet.title}</h2>
-          <div className="vehicle-grid">
-            {filtered.map((vehicle) => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} journey={journey} />
-            ))}
-          </div>
-        </>
+        <div className="vehicle-grid">
+          {filtered.map((vehicle) => (
+            <VehicleCard key={vehicle.id} vehicle={vehicle} journey={journey} />
+          ))}
+        </div>
       ) : (
         <div className="empty-state">
           <CarFront aria-hidden="true" />

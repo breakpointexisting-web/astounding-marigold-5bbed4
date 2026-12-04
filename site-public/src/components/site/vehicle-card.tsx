@@ -11,7 +11,7 @@ import { brandCopy, categoryLabel } from "@/lib/brand-copy";
 import { journeyQuery, type Journey } from "@/lib/journey";
 import type { PublicVehicle } from "@/lib/types";
 import type { Dictionary } from "@/lib/messages";
-import { Badge, vehicleStatusTone } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 
 export function vehicleIllustration(vehicle: PublicVehicle) {
   const model = `${vehicle.brand} ${vehicle.model}`.toLowerCase();
@@ -119,7 +119,14 @@ export function VehicleCard({
   const { t, locale } = useI18n();
   const c = brandCopy[locale];
   const href = `/vehicules/${vehicleSlug(vehicle)}${journeyQuery(journey)}`;
-  const tone = vehicleStatusTone(vehicle.status);
+  const tone =
+    vehicle.status === "available"
+      ? "green"
+      : vehicle.status === "maintenance"
+        ? "amber"
+        : ["rented", "reserved"].includes(vehicle.status)
+          ? "blue"
+          : "red";
   const fuel =
     locale === "ar"
       ? {
