@@ -30,7 +30,7 @@ export function Footer({
       <div className="site-container">
         <div className="footer-top">
           <div className="footer-intro">
-            <Link href="/" aria-label={`AHMED RED CARS — ${t.nav.home}`}>
+            <Link href="/" aria-label={`AHMED RED CARS LOCATION AUTOMOBILE · MAROC — ${t.nav.home}`}>
               <Brand />
             </Link>
             <p className="whitespace-pre-line">{c.footerDesc}</p>

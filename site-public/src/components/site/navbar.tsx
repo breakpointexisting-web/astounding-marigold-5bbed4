@@ -100,7 +100,7 @@ export function Navbar({ agency }: { agency?: Agency | null }) {
         <div className="site-container header-main">
           <Link
             href="/"
-            aria-label={`AHMED RED CARS — ${t.nav.home}`}
+            aria-label={`AHMED RED CARS LOCATION AUTOMOBILE · MAROC — ${t.nav.home}`}
             onClick={() => setOpen(false)}
           >
             <Brand />

@@ -23,10 +23,10 @@ export function Brand({ className }: { className?: string }) {
       </svg>
       <span>
         <span className="brand-name">
-          <span>AHMED</span>
-          <span className="red-word">RED</span>
+          <span>AHMED</span>{" "}
+          <span className="red-word">RED</span>{" "}
           <span>CARS</span>
-        </span>
+        </span>{" "}
         <span className="brand-subtitle">LOCATION AUTOMOBILE · MAROC</span>
       </span>
     </span>
