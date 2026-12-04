@@ -57,6 +57,8 @@
   --error-soft: #faeaec;
   --info: #4d6170;
   --info-soft: #eaf0f3;
+  --reserved: #6d28d9;
+  --reserved-soft: #f3edff;
   --gutter: clamp(20px, 4.6vw, 72px);
   --container: 1320px;
   --section-space: clamp(64px, 7.5vw, 112px);
@@ -464,17 +466,15 @@
     gap: 6px;
     padding: 4px 8px;
     border-radius: 2px;
-    font-size: 10px;
+    font-size: var(--type-label-size);
     line-height: 1.5;
     font-weight: 550;
     white-space: nowrap;
   }
-  .arc-badge::before {
-    content: "";
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
+  .arc-badge svg {
+    width: var(--type-label-size);
+    height: var(--type-label-size);
+    flex: none;
   }
   .arc-badge--green {
     color: var(--success);
@@ -488,10 +488,13 @@
     color: var(--error);
     background: var(--error-soft);
   }
-  .arc-badge--blue,
-  .arc-badge--violet {
+  .arc-badge--blue {
     color: var(--info);
     background: var(--info-soft);
+  }
+  .arc-badge--violet {
+    color: var(--reserved);
+    background: var(--reserved-soft);
   }
   .arc-badge--gray {
     color: var(--muted);

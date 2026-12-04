@@ -69,6 +69,7 @@
   --type-font-id: "JetBrains Mono", "IBM Plex Sans Arabic", ui-monospace, SFMono-Regular, Menlo, monospace;
   --type-font-arabic: "IBM Plex Sans Arabic", var(--type-font-ui);
   --type-body-size: 1rem;
+  --type-label-size: 0.75rem;
   --type-table-size: 0.875rem;
   --type-body-leading: 1.5;
   --type-h1: 2.5rem;

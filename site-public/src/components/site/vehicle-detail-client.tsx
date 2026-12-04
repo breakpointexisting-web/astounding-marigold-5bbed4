@@ -24,7 +24,7 @@ import {
   statusLabelFrom,
 } from "./vehicle-card";
 import { ButtonLink, Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Badge, vehicleStatusTone } from "@/components/ui/badge";
 import { brandCopy, categoryLabel } from "@/lib/brand-copy";
 import { journeyQuery, type Journey } from "@/lib/journey";
 import type { PublicVehicle } from "@/lib/types";
@@ -155,15 +155,7 @@ export function VehicleDetailClient({
             <span className="micro-label text-muted-foreground">
               {categoryLabel(vehicle.category.name, locale)}
             </span>
-            <Badge
-              tone={
-                vehicle.status === "available"
-                  ? "green"
-                  : vehicle.status === "maintenance"
-                    ? "amber"
-                    : "blue"
-              }
-            >
+            <Badge tone={vehicleStatusTone(vehicle.status)}>
               {statusLabelFrom(vehicle.status, t)}
             </Badge>
           </div>
