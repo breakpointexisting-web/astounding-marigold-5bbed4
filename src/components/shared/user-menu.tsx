@@ -173,7 +173,7 @@ export function UserMenu({
           <button
             type="button"
             title={`${user.name} · ${label}`}
-            aria-label="Compte utilisateur"
+            aria-label={`${initialsOf(user.name, user.email)} ${user.name || ""} ${label} · ${user.agency || "Casablanca"} — Compte utilisateur`}
             className={cn(
               // Bloc utilisateur : aplat tonal, AUCUN filet. Sur la barre
               // claire de l'en-tête (onBrand) : avatar seul 44 px, sans
@@ -187,12 +187,12 @@ export function UserMenu({
               className,
             )}
           >
-            <UserAvatar user={user} size={28} />
+            <UserAvatar user={user} size={28} />{" "}
             {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient le
                 titre de section jusqu'à « T… » (phase 6, QA A n° 7).
                 L'avatar reste visible, le `title` porte le nom. */}
             <div className="hidden text-start lg:block">
-              <p className="max-w-[130px] truncate text-xs font-semibold leading-tight">{user.name}</p>
+              <p className="max-w-[130px] truncate text-xs font-semibold leading-tight">{user.name}</p>{" "}
               <p className="max-w-[130px] truncate text-xs text-muted-foreground">
                 {label} · {user.agency || "Casablanca"}
               </p>
