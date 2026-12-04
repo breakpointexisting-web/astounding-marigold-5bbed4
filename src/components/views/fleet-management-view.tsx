@@ -445,7 +445,7 @@ export function FleetManagementView({
       )}
 
       <section aria-label="Registre de flotte" className="fleet-register-tools">
-        <div className="flex flex-wrap gap-2 lg:hidden" aria-label="Filtrer les véhicules par statut">
+        <div role="group" className="flex flex-wrap gap-2 lg:hidden" aria-label="Filtrer les véhicules par statut">
           {statCards.map(stat => {
             const active = statusFilter === stat.key;
             return (
@@ -795,7 +795,7 @@ function FleetVehicleCard({
         </div>
         <div className="fleet-card-body flex w-full flex-1 flex-col">
           <div>
-            <h3 className="break-words text-base font-semibold leading-tight text-ck-ink">{name}</h3>
+            <h2 className="break-words text-base font-semibold leading-tight text-ck-ink">{name}</h2>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
               <PlateBadge compact plate={vehicle.plate} />
               <span className="text-xs text-ck-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</span>
@@ -859,7 +859,7 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
         <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
-        <h3 className="min-w-0 truncate text-sm font-semibold text-ck-ink">{vehicle.brand} {vehicle.model}</h3>
+        <h2 className="min-w-0 truncate text-sm font-semibold text-ck-ink">{vehicle.brand} {vehicle.model}</h2>
         {/* Kilométrage discret sous le nom + plaque (jamais rognée). */}
         <p className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} km</span>
