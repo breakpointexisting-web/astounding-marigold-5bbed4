@@ -13,6 +13,26 @@ import {
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
+const statusIcons: Record<string, AppIconName> = {
+  success: "success",
+  available: "available",
+  info: "info",
+  warning: "warning",
+  amber: "warning",
+  danger: "danger",
+  neutral: "info",
+  slate: "info",
+  teal: "info",
+  violet: "deadline",
+  admin: "security",
+  brand: "info",
+};
+
+function StatusIcon({ tone, icon }: { tone: string; icon?: AppIconName }) {
+  const name = icon ?? statusIcons[tone.replace(/^tone-/, "")] ?? "info";
+  return <AppIcon name={name} size="sm" style={{ width: "var(--type-label-size)", height: "var(--type-label-size)" }} />;
+}
+
 /* ============================================================
    STATUS BADGE — composant unique de statut (phase 3).
    ------------------------------------------------------------
@@ -57,7 +77,8 @@ export function StatusBadge({
   void size;
   return (
     <span className={cn("status-chip h-badge", `tone-${tone}`, className)}>
-      {icon ? <AppIcon name={icon} size="sm" /> : dot ? <span className="status-dot" /> : null}
+      {dot && !icon && <span className="status-dot" aria-hidden="true" />}
+      <StatusIcon tone={tone} icon={icon} />
       {label ?? children}
     </span>
   );
@@ -80,7 +101,8 @@ export function StatusChip({
 }) {
   return (
     <span className={cn("status-chip h-badge", tone, className)}>
-      {icon ? <AppIcon name={icon} size="sm" /> : dot ? <span className="status-dot" /> : null}
+      {dot && !icon && <span className="status-dot" aria-hidden="true" />}
+      <StatusIcon tone={tone} icon={icon} />
       {label}
     </span>
   );

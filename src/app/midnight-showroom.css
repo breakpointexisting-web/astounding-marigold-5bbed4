@@ -1,124 +1,15 @@
 /* Midnight Showroom · Lime Edition
    This edition keeps the existing theme key. Map the materials to the
    shared design roles so modules and portaled controls use the same palette. */
-html.midnight {
-  color-scheme: light;
-  --showroom-white: #fff;
-  --showroom-pearl: #f8f9fc;
-  --showroom-silver: #e9ecf2;
-  --showroom-inset: #f1f3f7;
-  --showroom-secondary: #697386;
-  --showroom-lime: #a8d900;
-  --showroom-lime-press: #78a900;
-  --showroom-lime-ink: #446100;
-  --showroom-lime-wash: #f2f8de;
-
-  --ds-canvas: var(--showroom-pearl);
-  --ds-surface: var(--showroom-white);
-  --ds-raised: var(--showroom-white);
-  --ds-sunken: var(--showroom-inset);
-  --ds-tint: var(--showroom-inset);
-  --ds-hover: var(--showroom-inset);
-  --ds-selected: var(--showroom-lime-wash);
-  --ds-line: var(--showroom-silver);
-  --ds-line-soft: var(--showroom-silver);
-  --ds-line-strong: #cdd3df;
-  --ds-ink: #172033;
-  --ds-text: #343a46;
-  --ds-muted: #626d80;
-  --ds-subtle: var(--ds-muted);
-  --ds-label: var(--ds-text);
-  --ds-focus: var(--showroom-lime-ink);
-  --ds-focus-brand: var(--ds-focus);
-  --ds-nav-focus: var(--ds-focus);
-
-  /* Lime fills use ink. On white, use the darker green for text and icons. */
-  --ds-brand-50: var(--showroom-lime-wash);
-  --ds-brand-100: #eaf3cd;
-  --ds-brand-200: #d9e7ac;
-  --ds-brand-300: var(--showroom-lime);
-  --ds-brand-600: var(--showroom-lime-ink);
-  --ds-brand-700: var(--showroom-lime-ink);
-  --ds-brand-800: #354d00;
-  --ds-brand: var(--showroom-lime-ink);
-  --ds-brand-ink: var(--showroom-lime-ink);
-  --ds-brand-solid: var(--showroom-lime);
-  --ds-brand-hover: #98c700;
-  --ds-brand-press: var(--showroom-lime-press);
-  --ds-on-brand: var(--ds-ink);
-  --primary-foreground: var(--ds-surface);
-  --brand-solid: var(--ds-brand-solid);
-  --brand-hover: var(--ds-brand-800);
-  --brand-red-hover: var(--ds-brand-800);
-  --brand-active: var(--ds-brand-800);
-  --brand-solid-hover: var(--ds-brand-hover);
-  --brand-solid-active: var(--ds-brand-press);
-  --surface-field: var(--ds-sunken);
-
-  --ds-font-display: var(--font-sans);
-  --dispatch-display: var(--ds-font-display);
-  --ds-dur-1: 200ms;
-  --ds-dur-2: 220ms;
-  --ds-shadow-rest: inset 0 1px 0 var(--ds-surface), 0 1px 2px rgb(23 32 51 / .045), 0 9px 24px -15px rgb(23 32 51 / .22);
-  --ds-shadow-hover: inset 0 1px 0 var(--ds-surface), 0 2px 5px rgb(23 32 51 / .06), 0 15px 30px -15px rgb(23 32 51 / .25);
-  --ds-shadow-tab: 0 1px 3px rgb(23 32 51 / .10);
-  --showroom-shadow-feature: inset 0 1px 0 var(--ds-surface), 0 3px 6px -2px rgb(23 32 51 / .07), 0 18px 40px -20px rgb(23 32 51 / .23);
-  --showroom-shadow-control: inset 0 1px 0 rgb(255 255 255 / .38), 0 1px 2px rgb(23 32 51 / .10);
-  --shadow-popover: 0 2px 6px rgb(23 32 51 / .07), 0 20px 52px -14px rgb(23 32 51 / .24);
-  --elevation-sm: var(--ds-shadow-rest);
-  --elevation-md: var(--showroom-shadow-feature);
-
-  --dispatch-canvas: var(--ds-canvas);
-  --dispatch-paper: var(--ds-surface);
-  --dispatch-ink: var(--ds-ink);
-  --dispatch-muted: var(--ds-muted);
-  --dispatch-line: var(--ds-line);
-  --dispatch-tint: var(--ds-sunken);
-  --dispatch-selected: var(--ds-selected);
-  --dispatch-mast: var(--ds-surface);
-  --dispatch-mast-text: var(--ds-text);
-  --dispatch-signal: var(--ds-brand-solid);
-  --dispatch-signal-ink: var(--ds-on-brand);
-  --dispatch-radius: 18px;
-
-  --studio-brand: var(--ds-brand-ink);
-  --studio-deep: var(--ds-ink);
-  --studio-ink: var(--ds-text);
-  --studio-muted: var(--ds-muted);
-  --studio-secondary: var(--showroom-secondary);
-  --studio-sand: var(--ds-canvas);
-  --studio-wash: var(--ds-sunken);
-  --studio-field: var(--ds-line);
-  --studio-pop: var(--ds-brand-solid);
-  --studio-edge: var(--ds-line);
-  --studio-stripe: var(--ds-line-strong);
-  --studio-accent: var(--ds-brand-solid);
-
-  --ds-kpi-band-bg: var(--ds-surface);
-  --ds-kpi-band-line: var(--ds-line);
-  --ds-kpi-band-label: var(--ds-text);
-  --ds-kpi-band-value: var(--ds-ink);
-  --ds-kpi-band-sub: var(--ds-muted);
-  --ds-kpi-band-delta-bg: var(--ds-brand-soft);
-  --ds-kpi-band-delta-text: var(--ds-brand-ink);
-  --ds-chart-1: var(--ds-brand-ink);
-}
+html.midnight { color-scheme: light; }
 
 /* Cooler, denser finishes against the Showroom's pearl and silver base. */
-:root.midnight:not(.dark) .dispatch-dashboard {
-  --dashboard-material-muted: #546173;
-  --dashboard-kpi-neutral: var(--showroom-silver);
-  --dashboard-material-actions: #eee0e1;
-  --dashboard-material-fleet: #dce9e6;
-  --dashboard-material-movement: #dce5f0;
-  --dashboard-material-performance: #e4e1ed;
-  --dashboard-material-finance: #ece5d9;
-}
+
 
 /* Shell: white navigation and a visibly separate pearl workspace. */
 html.midnight .dispatch-header {
   border-block-end: 1px solid var(--ds-line);
-  box-shadow: 0 2px 8px rgb(23 32 51 / .035);
+  box-shadow: var(--showroom-header-shadow);
 }
 
 html.midnight .dispatch-masthead {
@@ -137,7 +28,7 @@ html.midnight .dispatch-search {
   min-block-size: 40px;
   background: var(--ds-sunken);
   border-color: var(--ds-line);
-  box-shadow: inset 0 1px 2px rgb(23 32 51 / .04);
+  box-shadow: var(--showroom-selected-shadow);
 }
 
 html.midnight .dispatch-search kbd {
@@ -265,15 +156,15 @@ html.midnight .dispatch-hero-content {
 
 html.midnight .dispatch-hero h1 {
   font-family: var(--ds-font-display);
-  font-size: clamp(32px, 3.3vw, 52px);
-  font-weight: 680;
+  font-size: var(--type-h1);
+  font-weight: var(--type-title-weight);
   letter-spacing: -.055em;
   text-wrap: initial;
 }
 
 html.midnight .dispatch-hero .dispatch-hero-meta {
   font-family: var(--font-sans);
-  font-size: 11px;
+  font-size: var(--type-label-size);
   font-weight: 650;
   letter-spacing: .08em;
 }
@@ -306,13 +197,13 @@ html.midnight .studio-showroom::before {
 html.midnight .studio-orbit { display: none; }
 html.midnight .studio-vehicle {
   inset: 8% 5% 9%;
-  filter: drop-shadow(0 12px 8px rgb(23 32 51 / .17));
+  filter: var(--showroom-vehicle-shadow);
 }
 
 html.midnight .studio-showroom > small:not(.vivid-only) {
   display: block;
   inset: auto 17px 13px auto;
-  font-size: 10px;
+  font-size: var(--type-label-size);
   font-weight: 600;
 }
 
@@ -383,7 +274,7 @@ html.midnight .dispatch-command-metric > .dispatch-metric-symbol {
 html.midnight .dispatch-command-metric > strong {
   grid-area: value;
   color: var(--ds-ink);
-  font: 680 clamp(28px, 3.2vw, 42px)/1.04 var(--ds-font-display);
+  font: var(--type-title-weight) var(--type-h1)/1.12 var(--ds-font-display);
   font-variant-numeric: tabular-nums;
   letter-spacing: -.055em;
 }
@@ -440,7 +331,7 @@ html.midnight .dispatch-kpis .dispatch-kpi {
   html.midnight .dispatch-mobile-dock {
     background: var(--ds-surface);
     border-block-start: 1px solid var(--ds-line);
-    box-shadow: 0 -4px 16px rgb(23 32 51 / .05);
+    box-shadow: var(--showroom-footer-shadow);
   }
 }
 
@@ -486,22 +377,4 @@ html.midnight .dispatch-kpis .dispatch-kpi {
 
   html.midnight .dispatch-command-metric:hover,
   html.midnight .dispatch-module [data-slot=card][role=button]:hover { transform: none; }
-}
-
-/* Light variant: warm paper canvas, dark identity rail, restrained gold. */
-html.signature {
-  --bg-canvas: #F5F4F1;
-  --bg-sidebar: #0A0C0F;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #FFFFFF;
-  --bg-inset: #F0EEE9;
-  --border-subtle: #E6E3DD;
-  --border-strong: #CFC9BF;
-  --text-primary: #15181D;
-  --text-secondary: #5F6874;
-  --text-muted: #747C87;
-  --accent: #B8923F;
-  --accent-hover: #C9A552;
-  --accent-tint: rgb(184 146 63 / 0.12);
-  --accent-glow: rgb(184 146 63 / 0.24);
 }

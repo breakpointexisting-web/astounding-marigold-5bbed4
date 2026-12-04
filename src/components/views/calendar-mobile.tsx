@@ -23,6 +23,7 @@ import { StatusBadge, StatusChip } from "@/components/shared/badges";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { AppIcon } from "@/components/shared/app-icon";
+import { useI18n } from "@/lib/i18n";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 export interface MobileVehicle {
@@ -339,8 +340,12 @@ export function CalendarMobile({
                         <p className="mt-1 text-sm tabular-nums text-ck-muted" dir="ltr">
                           {shortDateFmt.format(new Date(b.startDate))} → {b.openEnded ? tx("indéterminée", "غير محددة") : shortDateFmt.format(new Date(b.endDate))}
                         </p>
+                        <span className="mt-1 inline-flex items-center gap-1 text-xs text-ck-muted">
+                          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-slate-solid" aria-hidden="true" />
+                          <AppIcon name="warning" size="sm" />
+                          {tx("Immobilisé", "متوقفة")}
+                        </span>
                       </div>
-                      <span className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full bg-slate-solid" title={tx("Immobilisé", "متوقفة")} />
                     </button>
                   ))}
                 </div>
@@ -469,6 +474,7 @@ function AgendaSection({
   timeFmt: Intl.DateTimeFormat;
   onSelect: () => void;
 }) {
+  const { t, lang } = useI18n();
   return (
     <div className="flex flex-col gap-2">
       <p className="h-eyebrow">
@@ -476,7 +482,13 @@ function AgendaSection({
       </p>
       {items.map((e) => {
         const toneClass = barTone(e).split(" ")[0];
-        const statusLabel = RESERVATION_STATUS[e.status as keyof typeof RESERVATION_STATUS]?.label ?? e.status;
+        const key = `rstatus.${e.status}`;
+        const translation = t(key);
+        const statusLabel = translation === key
+          ? RESERVATION_STATUS[e.status as keyof typeof RESERVATION_STATUS]?.label ?? e.status
+          : translation;
+        // The parent already resolves overdue styling via its existing rule.
+        const overdue = toneClass === "bg-danger-solid" && e.status !== "no_show";
         const timeLabel = kind === "start" ? timeFmt.format(new Date(e.startDate)) : kind === "end" ? timeFmt.format(new Date(e.endDate)) : null;
         return (
           <button
@@ -498,8 +510,12 @@ function AgendaSection({
                   {timeLabel}
                 </p>
               )}
+              <span className="mt-1 inline-flex items-center gap-1 text-xs text-ck-muted">
+                <span className={cn("h-2.5 w-2.5 shrink-0 rounded-full", toneClass)} aria-hidden="true" />
+                <AppIcon name={overdue || e.status === "no_show" ? "danger" : "info"} size="sm" />
+                {overdue ? (lang === "ar" ? "متأخرة" : "En retard") + " · " : ""}{statusLabel}
+              </span>
             </div>
-            <span className={cn("mt-1 h-2.5 w-2.5 shrink-0 rounded-full", toneClass)} title={statusLabel} aria-label={statusLabel} />
           </button>
         );
       })}

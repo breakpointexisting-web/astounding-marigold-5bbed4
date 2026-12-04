@@ -3,6 +3,7 @@
 /* Système de TOKENS unifié — tokens ck-* (thème clair/sombre,
    typographie, primitives ; cf. tokens.css). Importé ici pour rester
    dans le même pipeline Tailwind v4. */
+@import "./typography.css";
 @import "./tokens.css";
 @import "./dispatch.css";
 
@@ -28,8 +29,7 @@
       qu'au survol (`--ds-shadow-hover`).
 
    2. UNE TYPOGRAPHIE À DEUX FAMILLES
-      Display Archivo (H1 en Expanded, chiffres en largeur
-      régulière) + UI Inter, une échelle unique
+      Titres Plus Jakarta Sans + UI Inter, une échelle unique
       (44 / 32 / 24 / 20 / 16 / 14 / 13 / 12 px) et des graisses
       limitées à 400 / 500 / 600. Les chiffres financiers sont
       tabulaires. Aucune vue ne définit sa propre taille de titre.
@@ -88,15 +88,10 @@
   /* Plaques et pastilles neutres (fond #EFEFEF · texte #404040 en clair). */
   /* (Aliases --color-th-plate-* supprimés phase 6 : 0 consommation ;
      les variables de base --th-plate-* restent définies plus bas.) */
-  /* Polices « Plein Jour » (phase 1) : display Archivo (Expanded pour
-     le H1, largeur régulière pour les chiffres) + UI Inter, auto-
-     hébergées ; « Plex Cockpit Arabic » (400/500/600/700) pour l'arabe
-     via les @font-face de tokens.css ; « Plex Mono » (400/500/600)
-     pour plaques et références. Les chiffres restent latins (0-9) —
-     usage Maroc. */
-  --font-sans: "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-display: "Archivo", "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  /* Alias Tailwind des polices partagées. */
+  --font-sans: var(--type-font-ui);
+  --font-display: var(--type-font-heading);
+  --font-mono: var(--type-font-id);
 
   /* === Surfaces === */
   --color-background: var(--background);
@@ -346,28 +341,28 @@
   --color-brand-deep: var(--brand-deep);
 
   /* Échelle typographique de l'interface (desktop). */
-  --text-page: 1.625rem;      /* 26 px · titre de page */
+  --text-page: var(--type-h3);
   --text-page--line-height: 1.2;
   --text-page--letter-spacing: -0.021em;
   --text-page--font-weight: 600;
-  --text-section: 1.125rem;   /* 18 px · titre de section */
+  --text-section: var(--type-h4);
   --text-section--line-height: 1.35;
   --text-section--letter-spacing: -0.014em;
   --text-section--font-weight: 600;
-  --text-card: 0.9375rem;     /* 15 px · titre de carte */
+  --text-card: var(--type-h5);
   --text-card--line-height: 1.4;
   --text-card--letter-spacing: -0.006em;
   --text-card--font-weight: 600;
-  --text-kpi: 1.75rem;        /* 28 px · valeur KPI */
+  --text-kpi: var(--type-h2);
   --text-kpi--line-height: 1.1;
   --text-kpi--letter-spacing: -0.022em;
   --text-kpi--font-weight: 600;
-  --text-kpi-sm: 1.375rem;    /* 22 px · KPI compact */
+  --text-kpi-sm: var(--type-h3);
   --text-kpi-sm--line-height: 1.15;
   --text-kpi-sm--letter-spacing: -0.018em;
 
   /* Élévations « Premium Clarity » — très basses, teintées graphite. */
-  --shadow-hairline: 0 1px 1px 0 rgba(23, 25, 28, 0.03);
+  --shadow-hairline: var(--ds-global-elevation-2xs);
 }
 /* ============================================================
    THÈME CLAIR — PLEIN JOUR (refonte, phase 1)
@@ -615,76 +610,72 @@
   --amber-500:             var(--warning-text);
 
   /* ── ALIAS HISTORIQUES (compatibilité des vues) ── */
-  --overlay:      rgba(17, 19, 22, 0.44);
-  --whatsapp:     #25D366;
-  --whatsapp-deep:#128C7E;
+  --overlay:      var(--ds-global-overlay);
+  --whatsapp:     var(--ds-global-whatsapp);
+  --whatsapp-deep:var(--ds-global-whatsapp-deep);
   --touch-min:    44px;
 
   /* ── SÉLECTION & BARRES DE DÉFILEMENT (§ 8) ── */
   --selection-bg:     var(--ds-selection-bg);
   --selection-text:   var(--ds-selection-text);
-  --scrollbar-thumb:  #8A94A3; /* pouce de défilement app (hors cockpit) — sans équivalent canonique */
+  --scrollbar-thumb:  var(--ds-global-scrollbar); /* pouce de défilement app (hors cockpit) — sans équivalent canonique */
 
   /* ── ÉLÉVATIONS — discrètes, teintées graphite (jamais du noir pur) ── */
-  --elev-1: 0 1px 2px rgb(18 21 27 / 0.04);
-  --elev-2: 0 1px 2px rgb(18 21 27 / 0.04), 0 8px 24px -16px rgb(18 21 27 / 0.18);
-  --elev-3: 0 12px 32px -8px rgb(18 21 27 / 0.18), 0 2px 6px -2px rgb(18 21 27 / 0.08);
-  --elevation-2xs: 0 1px 1px 0 rgba(23, 25, 28, 0.03);
-  --elevation-xs:  0 1px 2px 0 rgba(23, 25, 28, 0.04);
+  --elev-1: var(--ds-global-elev-1);
+  --elev-2: var(--ds-global-elev-2);
+  --elev-3: var(--ds-global-elev-3);
+  --elevation-2xs: var(--ds-global-elevation-2xs);
+  --elevation-xs:  var(--ds-global-elevation-xs);
   --elevation-sm:  var(--elev-1);
   --elevation-md:  var(--elev-2);
   --elevation-lg:  var(--elev-3);
-  --elevation-sheet: 0 24px 56px -32px rgba(23, 25, 28, 0.18);
+  --elevation-sheet: var(--ds-global-elevation-sheet);
   --shadow-2xs: var(--elevation-2xs);
   --shadow-xs:  var(--elevation-xs);
   --shadow-sm:  var(--elevation-sm);
   --shadow-md:  var(--elevation-md);
   --shadow-lg:  var(--elevation-lg);
   --shadow-input: var(--elevation-xs);
-  --shadow-tab:   0 1px 2px 0 rgba(23, 25, 28, 0.06);
-  --shadow-card-hover:
-    0 6px 16px -6px rgba(23, 25, 28, 0.10),
-    0 2px 4px -2px rgba(23, 25, 28, 0.04);
-  --shadow-popover:
-    0 16px 40px -16px rgba(23, 25, 28, 0.18),
-    0 2px 6px -2px rgba(23, 25, 28, 0.05);
+  --shadow-tab:   var(--ds-global-shadow-tab);
+  --shadow-card-hover: var(--ds-global-shadow-card-hover);
+  --shadow-popover: var(--ds-global-shadow-popover);
 
   /* ── TYPOGRAPHIE — échelle, interlignes, graisses, interlettrage ──
      Une seule famille d'interface. Les paliers sont exprimés en rem :
      le zoom et l'échelle utilisateur restent respectés. */
-  --font-arabic: "Plex Cockpit Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: var(--type-font-arabic);
 
-  --fs-2xs: 0.6875rem;  /* 11 px — références, badges (étiquettes seules) */
-  --fs-xs:  0.75rem;    /* 12 px — métadonnées, libellés de colonnes */
-  --fs-sm:  0.875rem;   /* 14 px — texte de support (le 13 px est supprimé, § 7) */
-  --fs-md:  0.875rem;   /* 14 px — texte d'interface par défaut */
-  --fs-base:0.875rem;   /* 14 px — corps / données */
-  --fs-lg:  1rem;       /* 16 px — valeur de fiche (§ 7 data-2) */
-  --fs-xl:  1.125rem;   /* 18 px — titre de section */
-  --fs-2xl: 1.25rem;    /* 20 px */
-  --fs-3xl: 1.5rem;     /* 24 px — titre de page (§ 7 page) */
-  --fs-4xl: 1.875rem;   /* 30 px — KPI (§ 7 display) */
-  --fs-subtitle: 0.875rem;  /* 14 px — sous-titre d'en-tête */
-  --fs-meta:     0.75rem;   /* 12 px — métadonnée */
+  --fs-2xs: var(--type-label-size);
+  --fs-xs:  var(--type-label-size);
+  --fs-sm:  var(--type-table-size);
+  --fs-md:  var(--type-table-size);
+  --fs-base:var(--type-table-size);
+  --fs-lg:  var(--type-body-size);
+  --fs-xl:  var(--type-h4);
+  --fs-2xl: var(--type-h4);
+  --fs-3xl: var(--type-h3);
+  --fs-4xl: var(--type-h2);
+  --fs-subtitle: var(--type-table-size);
+  --fs-meta:     var(--type-label-size);
 
   /* Échelle § 7 (rôles direction) — les noms historiques ci-dessus
      sont re-pointés sur ces rôles. */
-  --fs-micro:   0.6875rem;  /* 11 px · libellé de section · 600 · 1,3 */
+  --fs-micro:   var(--type-label-size);
   --fs-micro-lh: 1.3;
   --fs-meta-lh:  1.4;
-  --fs-body:    0.875rem;   /* 14 px · texte UI courant · 400 · 1,5 */
+  --fs-body:    var(--type-table-size);
   --fs-body-lh: 1.5;
-  --fs-data-1:  0.875rem;   /* 14 px · titre de ligne · 600 · 1,4 */
+  --fs-data-1:  var(--type-table-size);
   --fs-data-1-lh: 1.4;
-  --fs-data-2:  1rem;       /* 16 px · valeur de fiche · 600 · 1,4 */
+  --fs-data-2:  var(--type-body-size);
   --fs-data-2-lh: 1.4;
-  --fs-amount:  1rem;       /* 16–20 px · montant · 700 · 1,2 */
+  --fs-amount:  var(--type-body-size);
   --fs-amount-lh: 1.2;
-  --fs-section: 1.125rem;  /* 18 px · titre de section · 700 · 1,3 */
+  --fs-section: var(--type-h4);
   --fs-section-lh: 1.3;
-  --fs-page:    1.5rem;     /* 24 px · titre de page · 700 · 1,25 */
+  --fs-page:    var(--type-h3);
   --fs-page-lh: 1.25;
-  --fs-display: 1.875rem;  /* 30 px · KPI · 700 · 1,1 */
+  --fs-display: var(--type-h2);
   --fs-display-lh: 1.1;
 
   --lh-title: 1.2;
@@ -759,14 +750,14 @@
    page : toute la coque repose sur #FFFFFF (« Plein Jour »).
    ------------------------------------------------------------------ */
 html {
-  background-color: #FFFFFF;
-  color: #101828;
+  background-color: var(--ds-global-startup-light-bg);
+  color: var(--ds-global-startup-light-text);
   color-scheme: light;
 }
 
 html.dark {
-  background-color: #0C0E12;
-  color: #F2F4F7;
+  background-color: var(--ds-global-startup-dark-bg);
+  color: var(--ds-global-startup-dark-text);
   color-scheme: dark;
 }
 /* ============================================================
@@ -787,42 +778,46 @@ html.dark {
     @apply bg-background text-foreground font-sans;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    font-size: 0.875rem;      /* 14 px — corps d'interface */
-    line-height: 1.5;
+    font-size: var(--type-table-size);
+    line-height: var(--type-body-leading);
     letter-spacing: var(--ls-body);
   }
 
   /* ---- Hiérarchie de titres ------------------------------------
      Une seule famille. Les niveaux descendent en taille et en
      contraste ; le 700 ne sert qu'aux très grands titres. */
+  :is(h1, h2, h3, h4, h5, h6) { font-family: var(--font-display); }
+  table { font-size: var(--type-table-size); font-variant-numeric: tabular-nums; }
   h1 {
-    font-weight: 600;
-    font-size: 1.625rem;      /* 26 px */
+    font-weight: var(--type-heading-weight);
+    font-size: var(--type-h1);
     line-height: 1.2;
     letter-spacing: var(--ls-h1);
     color: var(--text-title);
   }
   h2 {
-    font-weight: 600;
-    font-size: 1.125rem;      /* 18 px */
+    font-weight: var(--type-heading-weight);
+    font-size: var(--type-h2);
     line-height: 1.35;
     letter-spacing: var(--ls-h2);
     color: var(--text-title);
   }
   h3 {
-    font-weight: 600;
-    font-size: 0.9375rem;     /* 15 px */
+    font-weight: var(--type-heading-weight);
+    font-size: var(--type-h3);
     line-height: 1.4;
     letter-spacing: var(--ls-h3);
     color: var(--text-title);
   }
   h4 {
-    font-size: 0.75rem;       /* 12 px — étiquette de section */
-    font-weight: 500;
+    font-size: var(--type-h4);
+    font-weight: var(--type-heading-weight);
     line-height: 1.3;
     letter-spacing: var(--ls-h4);
     color: var(--text-subtitle);
   }
+
+  h5, h6 { font-size: var(--type-h5); font-weight: var(--type-heading-weight); }
 
   p {
     color: var(--text-body);
@@ -833,11 +828,11 @@ html.dark {
     display: inline-block;
     color: var(--text-body);
     font-weight: 500;
-    font-size: 0.8125rem;     /* 13 px */
+    font-size: var(--type-table-size);
   }
 
   small {
-    font-size: 0.75rem;
+    font-size: var(--type-label-size);
   }
 
   /* ---- Icônes : une seule bibliothèque (lucide) --------------- */
@@ -942,28 +937,28 @@ html.dark {
    ============================================================ */
 @layer components {
   .h-page {
-    font-size: 1.625rem;
+    font-size: var(--type-h3);
     line-height: 1.2;
     font-weight: 600;
     letter-spacing: var(--ls-h1);
     color: var(--text-title);
   }
   .h-title {
-    font-size: 1.625rem;
+    font-size: var(--type-h3);
     line-height: 1.2;
     font-weight: 600;
     letter-spacing: var(--ls-h1);
     color: var(--text-title);
   }
   .h-section {
-    font-size: 1.125rem;
+    font-size: var(--type-h4);
     line-height: 1.35;
     font-weight: 600;
     letter-spacing: var(--ls-h2);
     color: var(--text-title);
   }
   .h-card {
-    font-size: 0.9375rem;
+    font-size: var(--type-body-size);
     line-height: 1.4;
     font-weight: 600;
     letter-spacing: var(--ls-h3);
@@ -972,7 +967,7 @@ html.dark {
 
   .h-subtitle {
     margin-top: 0.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--type-table-size);
     line-height: 1.5;
     font-weight: 400;
     color: var(--text-subtitle);
@@ -984,14 +979,14 @@ html.dark {
     font-variant-numeric: tabular-nums;
   }
   .h-hint {
-    font-size: 0.8125rem;
+    font-size: var(--type-table-size);
     line-height: 1.5;
     font-weight: 400;
     color: var(--text-subtitle);
   }
 
   .h-eyebrow {
-    font-size: 0.6875rem;
+    font-size: var(--type-label-size);
     line-height: 1.3;
     font-weight: 600;
     letter-spacing: 0;
@@ -999,27 +994,27 @@ html.dark {
   }
 
   .h-data-1 {
-    font-size: 0.875rem;
+    font-size: var(--type-table-size);
     line-height: 1.4;
     font-weight: 600;
     letter-spacing: var(--ls-data);
     color: var(--text-title);
   }
   .h-data-2 {
-    font-size: 0.875rem;
+    font-size: var(--type-table-size);
     line-height: 1.45;
     font-weight: 400;
     color: var(--text-body);
   }
   .h-meta {
-    font-size: 0.75rem;
+    font-size: var(--type-label-size);
     line-height: 1.5;
     font-weight: 400;
     color: var(--text-subtitle);
   }
   .h-ref {
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--type-label-size);
     line-height: 1.4;
     font-weight: 500;
     letter-spacing: var(--ls-ref);
@@ -1027,7 +1022,7 @@ html.dark {
     font-feature-settings: "tnum" 1, "zero" 1;
   }
   .h-badge {
-    font-size: 0.6875rem;
+    font-size: var(--type-label-size);
     line-height: 1;
     font-weight: 600;
     letter-spacing: var(--ls-badge);
@@ -1042,14 +1037,14 @@ html.dark {
     font-feature-settings: "tnum" 1, "zero" 1;
     color: var(--text-title);
   }
-  .h-amount-xl { font-size: 1.75rem; line-height: 1.1; font-weight: 600; letter-spacing: var(--ls-amount-xl); }
-  .h-amount-lg { font-size: 1.375rem; line-height: 1.2; font-weight: 600; letter-spacing: var(--ls-amount-lg); }
-  .h-amount-md { font-size: 0.9375rem; line-height: 1.35; font-weight: 600; }
-  .h-amount-sm { font-size: 0.8125rem; line-height: 1.4; font-weight: 500; }
+  .h-amount-xl { font-size: var(--type-h2); line-height: 1.1; font-weight: 600; letter-spacing: var(--ls-amount-xl); }
+  .h-amount-lg { font-size: var(--type-h3); line-height: 1.2; font-weight: 600; letter-spacing: var(--ls-amount-lg); }
+  .h-amount-md { font-size: var(--type-body-size); line-height: 1.35; font-weight: 600; }
+  .h-amount-sm { font-size: var(--type-table-size); line-height: 1.4; font-weight: 500; }
 
   /* Valeur KPI — chiffre principal d'un bloc métrique. */
   .h-kpi {
-    font-size: 1.75rem;
+    font-size: var(--type-h2);
     line-height: 1.1;
     font-weight: 600;
     letter-spacing: var(--ls-amount-xl);
@@ -1057,7 +1052,7 @@ html.dark {
     color: var(--text-title);
   }
   .h-kpi-sm {
-    font-size: 1.375rem;
+    font-size: var(--type-h3);
     line-height: 1.15;
     font-weight: 600;
     letter-spacing: var(--ls-amount-lg);
@@ -1093,6 +1088,7 @@ html.dark {
   .tone-info    { color: var(--info-text);    background: var(--info-bg);    border-color: var(--info-border);    --tone-dot: var(--info-strong); }
   .tone-warning { color: var(--warning-text); background: var(--warning-bg); border-color: var(--warning-border); --tone-dot: var(--warning-strong); }
   .tone-warning > svg { color: var(--warning-strong); }
+  .status-chip.tone-warning > svg { color: inherit; }
   .tone-danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-border);  --tone-dot: var(--danger-strong); }
   .tone-brand   { color: var(--brand-text);   background: var(--brand-soft); border-color: var(--brand-border);   --tone-dot: var(--brand); }
   .tone-admin   { color: var(--admin);        background: var(--violet-tint); border-color: color-mix(in srgb, var(--admin) 22%, transparent); --tone-dot: var(--violet-strong); }
@@ -1110,7 +1106,7 @@ html.dark {
     background: var(--surface-secondary);
     padding: 0.0625rem 0.375rem;
     font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: var(--type-label-size);
     font-weight: 500;
     letter-spacing: 0.01em;
     color: var(--text-body);
@@ -1128,7 +1124,7 @@ html.dark {
   .drawer-label {
     display: block;
     padding: 0;
-    font-size: 0.6875rem;
+    font-size: var(--type-label-size);
     line-height: 1.3;
     font-weight: 600;
     text-transform: uppercase;
@@ -1203,7 +1199,7 @@ html.dark {
   .brand-emblem svg { display: block; height: 100%; width: auto; }
   .brand-emblem--fallback {
     font-weight: 600;
-    font-size: 0.7em;
+    font-size: var(--ds-relative-secondary);
     letter-spacing: -0.02em;
     line-height: 1;
     color: var(--text-body);
@@ -1302,7 +1298,7 @@ html.dark {
 }
 
 .app-sidebar {
-  background: #FFFFFF !important;
+  background: var(--ds-global-startup-light-bg) !important;
   border-color: var(--border) !important;
 }
 
@@ -1445,8 +1441,8 @@ html {
   --login-card-subtle: var(--text-subtitle);
   --login-card-line: var(--border);
   --login-input: var(--surface-card);
-  --login-input-border: var(--line-strong);
-  --login-shadow: 0 24px 56px -32px rgba(23, 25, 28, 0.22);
+  --login-input-border: var(--ds-field-border);
+  --login-shadow: var(--ds-login-shadow);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -1499,7 +1495,7 @@ html {
   border-radius: var(--radius-control) !important;
   background: var(--surface-card) !important;
   color: var(--text-subtitle) !important;
-  font-size: 0.75rem;
+  font-size: var(--type-label-size);
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--ck-dur-1) var(--ck-ease), color var(--ck-dur-1) var(--ck-ease);
@@ -1531,7 +1527,7 @@ html {
 .login-brand-name {
   display: inline-flex;
   gap: 0.25rem;
-  font-size: 0.875rem;
+  font-size: var(--type-table-size);
   font-weight: 600;
   letter-spacing: 0.02em;
   line-height: 1.1;
@@ -1541,11 +1537,11 @@ html {
 .login-brand-accent { color: var(--brand); }
 .login-brand-subtitle {
   margin-top: 0.15rem;
-  font-size: 0.5625rem;
+  font-size: var(--type-label-size);
   font-weight: 500;
   letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: var(--text-muted);
+  color: var(--ds-readable-muted);
   white-space: nowrap;
 }
 .login-brand-lockup--compact .login-brand-symbol { width: 1.5rem; height: 1.75rem; }
@@ -1588,7 +1584,7 @@ html {
   border-bottom: 1px solid var(--separator);
   border-radius: var(--radius-modal) var(--radius-modal) 0 0;
   background: var(--surface-secondary);
-  font-size: 0.75rem;
+  font-size: var(--type-label-size);
   font-weight: 500;
   color: var(--text-subtitle);
 }
@@ -1611,15 +1607,15 @@ html {
 .login-card-heading { padding: 1.5rem 1.5rem 0; }
 .login-section-index {
   margin: 0;
-  font-size: 0.6875rem;
+  font-size: var(--type-label-size);
   font-weight: 600;
   /* Casse de phrase, sans tracking (direction phase 2, comme les
      autres eyebrows ; phase 6, QA B n° 18). */
-  color: var(--text-muted);
+  color: var(--ds-field-placeholder);
 }
 .login-card-heading h1 {
   margin: 0.5rem 0 0;
-  font-size: 1.375rem;
+  font-size: var(--type-h3);
   font-weight: 600;
   line-height: 1.25;
   letter-spacing: -0.015em;
@@ -1627,7 +1623,7 @@ html {
 }
 .login-card-heading > p:last-child {
   margin: 0.375rem 0 0;
-  font-size: 0.8125rem;
+  font-size: var(--type-table-size);
   line-height: 1.5;
   color: var(--text-subtitle);
 }
@@ -1640,7 +1636,7 @@ html {
 }
 .login-field { display: flex; flex-direction: column; gap: 0.375rem; }
 .login-field > label {
-  font-size: 0.8125rem;
+  font-size: var(--type-table-size);
   font-weight: 500;
   color: var(--text-body);
 }
@@ -1654,10 +1650,14 @@ html {
   background: var(--login-input);
   transition: border-color var(--ck-dur-1) var(--ck-ease), box-shadow var(--ck-dur-1) var(--ck-ease);
 }
-.login-input-shell:hover { border-color: var(--line-strong); }
+.login-input-shell:hover { border-color: var(--ds-field-border); }
 .login-input-shell:focus-within {
   border-color: var(--brand);
   box-shadow: 0 0 0 3px var(--brand-soft);
+}
+.login-input-shell:has(input:focus-visible) {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
 }
 .login-input-shell:has(input[aria-invalid="true"]) {
   border-color: var(--danger-text);
@@ -1673,24 +1673,24 @@ html {
 }
 .login-input-shell input {
   width: 100%;
-  height: 2.625rem;             /* 42 px — géométrie des champs */
+  min-height: var(--ds-touch-min);
   border: 0;
   border-radius: var(--radius-control);
   background: transparent;
   padding-inline: 2.25rem 0.875rem;
-  font-size: 0.875rem;
+  font-size: var(--type-body-size);
   color: var(--text-title);
   outline: none;
 }
-.login-input-shell input::placeholder { color: var(--text-muted); }
-.login-input-shell:has(.login-password-toggle) input { padding-inline-end: 2.5rem; }
+.login-input-shell input::placeholder { color: var(--ds-field-placeholder); opacity: 1; }
+.login-input-shell:has(.login-password-toggle) input { padding-inline-end: 3rem; }
 
 .login-password-toggle {
   position: absolute;
-  inset-inline-end: 0.25rem;
+  inset-inline-end: 0;
   display: inline-flex;
-  width: 2rem;
-  height: 2rem;
+  inline-size: var(--ds-touch-min);
+  block-size: var(--ds-touch-min);
   align-items: center;
   justify-content: center;
   border: 0;
@@ -1702,12 +1702,12 @@ html {
 }
 .login-password-toggle:hover { background: var(--surface-hover); color: var(--text-title); }
 .login-password-toggle svg { width: 1rem; height: 1rem; }
-.login-password-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.login-password-toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 .login-field-error {
   min-height: 0.75rem;
   color: var(--danger-text);
-  font-size: 0.75rem;
+  font-size: var(--type-label-size);
   font-weight: 500;
   line-height: 1.45;
 }
@@ -1723,7 +1723,7 @@ html {
   gap: 0.5rem;
   color: var(--text-subtitle);
   cursor: pointer;
-  font-size: 0.8125rem;
+  font-size: var(--type-table-size);
   font-weight: 400;
   user-select: none;
 }
@@ -1753,8 +1753,8 @@ html {
   content: "";
   width: 0.5rem;
   height: 0.25rem;
-  border-bottom: 1.5px solid #FFFFFF;
-  border-left: 1.5px solid #FFFFFF;
+  border-bottom: 1.5px solid var(--ds-login-foreground-on-brand);
+  border-left: 1.5px solid var(--ds-login-foreground-on-brand);
   transform: translateY(-1px) rotate(-45deg);
 }
 .login-remember input:focus-visible + .login-checkbox {
@@ -1772,8 +1772,8 @@ html {
   border: 0;
   border-radius: var(--radius-control);
   background: var(--brand);
-  color: #FFFFFF;
-  font-size: 0.875rem;
+  color: var(--ds-login-foreground-on-brand);
+  font-size: var(--type-table-size);
   font-weight: 600;
   cursor: pointer;
   transition: background-color var(--ck-dur-1) var(--ck-ease);
@@ -1812,7 +1812,7 @@ html {
 }
 .login-card-footer > p {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--type-label-size);
   line-height: 1.5;
   color: var(--text-subtitle);
 }
@@ -1820,9 +1820,9 @@ html {
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  font-size: 0.6875rem;
+  font-size: var(--type-label-size);
   font-weight: 500;
-  color: var(--text-muted);
+  color: var(--ds-readable-muted);
 }
 .login-powered strong { font-weight: 600; color: var(--text-subtitle); }
 
@@ -1837,14 +1837,14 @@ html {
     position: relative;
     display: block;
     overflow: hidden;
-    background: #12141A;
+    background: var(--ds-login-photo-base);
   }
   .login-hero-image { object-fit: cover; opacity: 0.9; }
   .login-hero-overlay {
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(to top, rgba(9, 11, 15, 0.92) 0%, rgba(9, 11, 15, 0.35) 48%, rgba(9, 11, 15, 0.55) 100%);
+      linear-gradient(to top, var(--ds-login-photo-overlay-start) 0%, var(--ds-login-photo-overlay-middle) 48%, var(--ds-login-photo-overlay-end) 100%);
   }
   .login-brand-content {
     position: relative;
@@ -1856,10 +1856,10 @@ html {
     padding: 2.5rem 3rem 3rem;
   }
   .login-brand-panel .login-brand-lockup,
-  .login-brand-panel .login-brand-name { color: #FFFFFF; }
-  .login-brand-panel .login-brand-accent { color: #FF8A93; }
-  .login-brand-panel .login-brand-symbol { color: #FF8A93; }
-  .login-brand-panel .login-brand-subtitle { color: rgba(255, 255, 255, 0.62); }
+  .login-brand-panel .login-brand-name { color: var(--ds-login-foreground-on-brand); }
+  .login-brand-panel .login-brand-accent { color: var(--ds-login-photo-accent-legacy); }
+  .login-brand-panel .login-brand-symbol { color: var(--ds-login-photo-accent-legacy); }
+  .login-brand-panel .login-brand-subtitle { color: var(--ds-login-photo-subtitle); }
 
   .login-hero-copy { max-width: 30rem; }
   .login-hero-eyebrow {
@@ -1867,33 +1867,33 @@ html {
     align-items: center;
     gap: 0.625rem;
     margin: 0 0 1rem;
-    font-size: 0.6875rem;
+    font-size: var(--type-label-size);
     font-weight: 600;
     /* Casse de phrase, sans tracking (direction phase 2 ; phase 6,
        QA B n° 18). */
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--ds-login-photo-eyebrow);
   }
   .login-hero-eyebrow span {
     width: 1.5rem;
     height: 2px;
-    background: #D52832;
+    background: var(--ds-login-photo-rule-legacy);
   }
   .login-hero-title {
     margin: 0;
     max-width: 26rem;
-    font-size: 2.5rem;
+    font-size: var(--type-h1);
     font-weight: 600;
     line-height: 1.08;
     letter-spacing: -0.03em;
-    color: #FFFFFF;
+    color: var(--ds-login-foreground-on-brand);
     text-wrap: balance;
   }
   .login-hero-copy > p:last-child {
     max-width: 22rem;
     margin: 1rem 0 0;
-    font-size: 0.9375rem;
+    font-size: var(--type-body-size);
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.66);
+    color: var(--ds-login-photo-copy);
   }
 
   .login-form-panel {
@@ -2053,7 +2053,7 @@ html {
   [data-slot="textarea"] {
     min-height: 3rem;
     /* 16 px : évite le zoom automatique iOS à la prise de focus */
-    font-size: 1rem;
+    font-size: var(--type-body-size);
   }
 
   /* --- Cibles tactiles ≥ 48 px (plancher repris sur toute la plage
@@ -2338,220 +2338,219 @@ html[lang="ar"] body * {
   /* Surfaces : canevas le plus sombre, puis surface, puis élevé.
      Dérivation sombre « Plein Jour » : canevas #0C0E12, surface
      #14181F, marque vin #C22E42, info #53B1FD, réservé #A48AFB. */
-  --th-app: #0C0E12;
-  --th-surface: #14181F;
-  --th-raised: #171C25;
-  --th-hover: #161B23;
-  --th-line: rgb(255 255 255 / 0.08);
-  --th-line-strong: #2D3644;
-  --th-ink: #F2F4F7;
-  --th-muted: #98A2B3;
-  --th-faint: #8A95A5;
-  --th-brand: #C22E42;
-  --th-brand-text: #F4A5AE;
-  --th-brand-soft: rgb(194 46 66 / 0.16);
-  --th-success: #7AD8A9;
-  --th-success-soft: #0B2118;
-  --th-warning: #F7C77A;
-  --th-warning-soft: #251B0C;
-  --th-danger: #FDA29B;
-  --th-danger-soft: #2A1414;
-  --th-info: #53B1FD;
-  --th-info-soft: #0D1B2E;
-  --th-plate-bg: #171C25;
-  --th-plate-text: var(--th-ink);
+  --th-app: var(--dark-role-th-app);
+  --th-surface: var(--dark-role-th-surface);
+  --th-raised: var(--dark-role-th-raised);
+  --th-hover: var(--dark-role-th-hover);
+  --th-line: var(--dark-role-th-line);
+  --th-line-strong: var(--dark-role-th-line-strong);
+  --th-ink: var(--dark-role-th-ink);
+  --th-muted: var(--dark-role-th-muted);
+  --th-faint: var(--dark-role-th-faint);
+  --th-brand: var(--dark-role-th-brand);
+  --th-brand-text: var(--dark-role-th-brand-text);
+  --th-brand-soft: var(--dark-role-th-brand-soft);
+  --th-success: var(--dark-role-th-success);
+  --th-success-soft: var(--dark-role-th-success-soft);
+  --th-warning: var(--dark-role-th-warning);
+  --th-warning-soft: var(--dark-role-th-warning-soft);
+  --th-danger: var(--dark-role-th-danger);
+  --th-danger-soft: var(--dark-role-th-danger-soft);
+  --th-info: var(--dark-role-th-info);
+  --th-info-soft: var(--dark-role-th-info-soft);
+  --th-plate-bg: var(--dark-role-th-plate-bg);
+  --th-plate-text: var(--dark-role-th-plate-text);
 
   /* Types d'information — teintes alpha peintes sur la surface. */
-  --type-vehicle-fg: #53B1FD;  --type-vehicle-bg: #0D1B2E;
-  --type-client-fg:  #A48AFB;  --type-client-bg:  #211C38;
-  --type-date-fg:    #53B1FD;  --type-date-bg:    #0D1B2E;
-  --type-money-fg:   #7AD8A9;  --type-money-bg:   #0B2118;
-  --type-tool-fg:    #F7C77A;  --type-tool-bg:    #251B0C;
-  --type-alert-fg:   #FDA29B;  --type-alert-bg:   #2A1414;
-  --type-legal-fg:   #67E8F9;  --type-legal-bg:   #0D2A33;
-  --type-doc-fg:     #98A2B3;  --type-doc-bg:     #1B2028;
+  --type-vehicle-fg: var(--dark-role-type-vehicle-fg);  --type-vehicle-bg: var(--dark-role-type-vehicle-bg);
+  --type-client-fg:  var(--dark-role-type-client-fg);  --type-client-bg:  var(--dark-role-type-client-bg);
+  --type-date-fg:    var(--dark-role-type-date-fg);  --type-date-bg:    var(--dark-role-type-date-bg);
+  --type-money-fg:   var(--dark-role-type-money-fg);  --type-money-bg:   var(--dark-role-type-money-bg);
+  --type-tool-fg:    var(--dark-role-type-tool-fg);  --type-tool-bg:    var(--dark-role-type-tool-bg);
+  --type-alert-fg:   var(--dark-role-type-alert-fg);  --type-alert-bg:   var(--dark-role-type-alert-bg);
+  --type-legal-fg:   var(--dark-role-type-legal-fg);  --type-legal-bg:   var(--dark-role-type-legal-bg);
+  --type-doc-fg:     var(--dark-role-type-doc-fg);  --type-doc-bg:     var(--dark-role-type-doc-bg);
 
   /* Surfaces et paliers. */
-  --background: var(--th-app);
-  --foreground: var(--th-ink);
-  --surface-canvas: var(--th-app);
-  --surface-sheet: var(--th-surface);
-  --surface-card: var(--th-surface);
-  --surface-card-hover: var(--th-hover);
-  --surface-secondary: var(--th-raised);
-  --surface-subtle: var(--th-raised);
-  --surface-field: var(--th-raised);
-  --surface-field-hover: var(--th-hover);
-  --surface-hover: var(--th-hover);
-  --surface-overlay: var(--th-raised);
-  --surface-selected: #1A212B;
-  --surface: var(--th-surface);
-  --surface-raised: var(--th-raised);
-  --card: var(--th-surface);
-  --card-foreground: var(--th-ink);
-  --popover: var(--th-raised);
-  --popover-foreground: var(--th-ink);
+  --background: var(--dark-role-background);
+  --foreground: var(--dark-role-foreground);
+  --surface-canvas: var(--dark-role-surface-canvas);
+  --surface-sheet: var(--dark-role-surface-sheet);
+  --surface-card: var(--dark-role-surface-card);
+  --surface-card-hover: var(--dark-role-surface-card-hover);
+  --surface-secondary: var(--dark-role-surface-secondary);
+  --surface-subtle: var(--dark-role-surface-subtle);
+  --surface-field: var(--dark-role-surface-field);
+  --surface-field-hover: var(--dark-role-surface-field-hover);
+  --surface-hover: var(--dark-role-surface-hover);
+  --surface-overlay: var(--dark-role-surface-overlay);
+  --surface-selected: var(--dark-role-surface-selected);
+  --surface: var(--dark-role-surface);
+  --surface-raised: var(--dark-role-surface-raised);
+  --card: var(--dark-role-card);
+  --card-foreground: var(--dark-role-card-foreground);
+  --popover: var(--dark-role-popover);
+  --popover-foreground: var(--dark-role-popover-foreground);
 
   /* Typographie. */
-  --ink: var(--th-ink);
-  --ink-soft: #CBD3DE;
-  --ink-mute: var(--th-muted);
-  --ink-subtle: var(--th-faint);
-  --text-title: var(--th-ink);
-  --text-body: var(--th-ink);
-  --text-subtitle: var(--th-muted);
+  --ink: var(--dark-role-ink);
+  --ink-soft: var(--dark-role-ink-soft);
+  --ink-mute: var(--dark-role-ink-mute);
+  --ink-subtle: var(--dark-role-ink-subtle);
+  --text-title: var(--dark-role-text-title);
+  --text-body: var(--dark-role-text-body);
+  --text-subtitle: var(--dark-role-text-subtitle);
   /* --text-meta manquait ici : sans ce rebranchement, les métadonnées du
      thème sombre héritaient du gris clair du thème clair (#667085 sur
      #121826 = 3,56:1). */
-  --text-meta: var(--th-muted);
-  --text-faint: var(--th-faint);
-  --text-muted: var(--th-muted);
-  --text-disabled: #7A8598;
-  --muted-foreground: var(--th-muted);
+  --text-meta: var(--dark-role-text-meta);
+  --text-faint: var(--dark-role-text-faint);
+  --text-muted: var(--dark-role-text-muted);
+  --text-disabled: var(--dark-role-text-disabled);
+  --muted-foreground: var(--dark-role-muted-foreground);
 
   /* Filets. */
-  --border: var(--th-line);
-  --separator: var(--th-line);
-  --line: var(--th-line);
-  --line-strong: var(--th-line-strong);
-  --form-border: var(--th-line-strong);
-  --input: var(--th-line-strong);
-  --ring: #ECB2BA;
-  --form-background: var(--ck-raised);
+  --border: var(--dark-role-border);
+  --separator: var(--dark-role-separator);
+  --line: var(--dark-role-line);
+  --line-strong: var(--dark-role-line-strong);
+  --form-border: var(--dark-role-form-border);
+  --input: var(--dark-role-input);
+  --ring: var(--dark-role-ring);
+  --form-background: var(--dark-role-form-background);
 
   /* Marque. */
-  --brand: var(--th-brand-text);
-  --brand-hover: #F4A5AE;
-  --brand-active: #F4A5AE;
-  --brand-light: var(--th-brand-soft);
-  --brand-soft: var(--th-brand-soft);
-  --brand-soft-hover: #4A1B25;
-  --brand-selected: #2B1218;
-  --brand-border: #4A1B25;
-  --brand-text: var(--th-brand-text);
-  --brand-text-strong: #F4A5AE;
-  --brand-base: var(--th-brand);
-  --brand-bg: var(--th-brand-soft);
-  --brand-deep: var(--th-brand-text);
-  --brand-solid: #C22E42;
-  --brand-solid-hover: #C25F70;
-  --brand-solid-active: #8E1B2B;
-  --brand-foreground: #FFFFFF;
-  --brand-red: #8E1B2B;
-  --brand-red-hover: #7A1624;
+  --brand: var(--dark-role-brand);
+  --brand-hover: var(--dark-role-brand-hover);
+  --brand-active: var(--dark-role-brand-active);
+  --brand-light: var(--dark-role-brand-light);
+  --brand-soft: var(--dark-role-brand-soft);
+  --brand-soft-hover: var(--dark-role-brand-soft-hover);
+  --brand-selected: var(--dark-role-brand-selected);
+  --brand-border: var(--dark-role-brand-border);
+  --brand-text: var(--dark-role-brand-text);
+  --brand-text-strong: var(--dark-role-brand-text-strong);
+  --brand-base: var(--dark-role-brand-base);
+  --brand-bg: var(--dark-role-brand-bg);
+  --brand-deep: var(--dark-role-brand-deep);
+  --brand-solid: var(--dark-role-brand-solid);
+  --brand-solid-hover: var(--dark-role-brand-solid-hover);
+  --brand-solid-active: var(--dark-role-brand-solid-active);
+  --brand-foreground: var(--dark-role-brand-foreground);
+  --brand-red: var(--dark-role-brand-red);
+  --brand-red-hover: var(--dark-role-brand-red-hover);
 
   /* Contrôles. */
-  --primary: var(--th-brand);
-  --primary-foreground: #FFFFFF;
-  --primary-hover: #C25F70;
-  --primary-soft: var(--th-brand-soft);
-  --secondary: var(--th-raised);
-  --secondary-foreground: var(--th-ink);
-  --muted: var(--th-hover);
-  --accent: var(--th-hover);
-  --accent-foreground: var(--th-ink);
+  --primary: var(--dark-role-primary);
+  --primary-foreground: var(--dark-role-primary-foreground);
+  --primary-hover: var(--dark-role-primary-hover);
+  --primary-soft: var(--dark-role-primary-soft);
+  --secondary: var(--dark-role-secondary);
+  --secondary-foreground: var(--dark-role-secondary-foreground);
+  --muted: var(--dark-role-muted);
+  --accent: var(--dark-role-accent);
+  --accent-foreground: var(--dark-role-accent-foreground);
 
   /* Sémantique — fonds alpha, encres claires. */
-  --success-bg: var(--th-success-soft);
-  --success-text: var(--th-success);
-  --success-border: #1C3A2B;
-  --warning-bg: var(--th-warning-soft);
-  --warning-text: var(--th-warning);
-  --warning-border: #45321A;
-  --danger-bg: var(--th-danger-soft);
-  --danger-text: var(--th-danger);
-  --danger-border: #4A1F1F;
-  --info-bg: var(--th-info-soft);
-  --info-text: var(--th-info);
-  --info-border: #1E3552;
-  --success: var(--th-success);
-  --success-strong: #067647;
-  --success-soft: var(--th-success-soft);
-  --warning: var(--th-warning);
-  --warning-strong: #F5A524;
-  --warning-soft: var(--th-warning-soft);
-  --info: var(--th-info);
-  --info-strong: #175CD3;
-  --info-soft: var(--th-info-soft);
-  --destructive: var(--th-danger);
-  --destructive-strong: #D92D20;
-  --destructive-tint: var(--th-danger-soft);
-  --danger: var(--th-danger);
-  --danger-strong: #D92D20;
-  --danger-soft: var(--th-danger-soft);
-  --neutral: var(--th-muted);
-  --neutral-status: var(--th-muted);
-  --neutral-strong: var(--th-faint);
-  --neutral-tint: var(--th-raised);
-  --neutral-soft: var(--th-raised);
-  --accent-amber: #F7C77A;
-  --accent-amber-bg: var(--th-warning-soft);
-  --accent-amber-border: #45321A;
-  --accent-amber-text: var(--th-warning);
-  --accent-amber-foreground: var(--th-ink);
-  --teal: #67E8F9;
-  --teal-strong: #0F766E;
-  --teal-tint: #0D2A33;
-  --violet: #A48AFB;
-  --violet-strong: #7C3AED;
-  --violet-tint: #211C38;
-  --slate: #98A2B3;
-  --slate-strong: #64748B;
-  --slate-tint: #1B2028;
-  --admin: var(--violet);
+  --success-bg: var(--dark-role-success-bg);
+  --success-text: var(--dark-role-success-text);
+  --success-border: var(--dark-role-success-border);
+  --warning-bg: var(--dark-role-warning-bg);
+  --warning-text: var(--dark-role-warning-text);
+  --warning-border: var(--dark-role-warning-border);
+  --danger-bg: var(--dark-role-danger-bg);
+  --danger-text: var(--dark-role-danger-text);
+  --danger-border: var(--dark-role-danger-border);
+  --info-bg: var(--dark-role-info-bg);
+  --info-text: var(--dark-role-info-text);
+  --info-border: var(--dark-role-info-border);
+  --success: var(--dark-role-success);
+  --success-strong: var(--dark-role-success-strong);
+  --success-soft: var(--dark-role-success-soft);
+  --warning: var(--dark-role-warning);
+  --warning-strong: var(--dark-role-warning-strong);
+  --warning-soft: var(--dark-role-warning-soft);
+  --info: var(--dark-role-info);
+  --info-strong: var(--dark-role-info-strong);
+  --info-soft: var(--dark-role-info-soft);
+  --destructive: var(--dark-role-destructive);
+  --destructive-strong: var(--dark-role-destructive-strong);
+  --destructive-tint: var(--dark-role-destructive-tint);
+  --danger: var(--dark-role-danger);
+  --danger-strong: var(--dark-role-danger-strong);
+  --danger-soft: var(--dark-role-danger-soft);
+  --neutral: var(--dark-role-neutral);
+  --neutral-status: var(--dark-role-neutral-status);
+  --neutral-strong: var(--dark-role-neutral-strong);
+  --neutral-tint: var(--dark-role-neutral-tint);
+  --neutral-soft: var(--dark-role-neutral-soft);
+  --accent-amber: var(--dark-role-accent-amber);
+  --accent-amber-bg: var(--dark-role-accent-amber-bg);
+  --accent-amber-border: var(--dark-role-accent-amber-border);
+  --accent-amber-text: var(--dark-role-accent-amber-text);
+  --accent-amber-foreground: var(--dark-role-accent-amber-foreground);
+  --teal: var(--dark-role-teal);
+  --teal-strong: var(--dark-role-teal-strong);
+  --teal-tint: var(--dark-role-teal-tint);
+  --violet: var(--dark-role-violet);
+  --violet-strong: var(--dark-role-violet-strong);
+  --violet-tint: var(--dark-role-violet-tint);
+  --slate: var(--dark-role-slate);
+  --slate-strong: var(--dark-role-slate-strong);
+  --slate-tint: var(--dark-role-slate-tint);
+  --admin: var(--dark-role-admin);
 
   /* Navigation. */
-  --sidebar: #080D18;
-  --sidebar-foreground: var(--th-muted);
-  --sidebar-primary: var(--th-brand);
-  --sidebar-primary-foreground: #FFFFFF;
-  --sidebar-accent: var(--th-hover);
-  --sidebar-accent-foreground: var(--th-ink);
-  --sidebar-border: var(--th-line);
-  --sidebar-ring: #E3A0A9;
+  --sidebar: var(--dark-role-sidebar);
+  --sidebar-foreground: var(--dark-role-sidebar-foreground);
+  --sidebar-primary: var(--dark-role-sidebar-primary);
+  --sidebar-primary-foreground: var(--dark-role-sidebar-primary-foreground);
+  --sidebar-accent: var(--dark-role-sidebar-accent);
+  --sidebar-accent-foreground: var(--dark-role-sidebar-accent-foreground);
+  --sidebar-border: var(--dark-role-sidebar-border);
+  --sidebar-ring: var(--dark-role-sidebar-ring);
 
   /* Graphiques. */
-  --chart-1: #7DA8FF;
-  --chart-2: #6EE7B7;
-  --chart-3: #FCD34D;
-  --chart-4: #C4B5FD;
-  --chart-5: #A3AEC2;
-  --chart-6: #98A5BB;
-  --chart-positive: #6EE7B7;
-  --chart-negative: #FCA5A5;
-  --chart-dashboard-primary: #F4A5AE;
-  --chart-dashboard-secondary: #A3AEC2;
-  --chart-grid: rgba(231, 235, 243, 0.08);
+  --chart-1: var(--dark-role-chart-1);
+  --chart-2: var(--dark-role-chart-2);
+  --chart-3: var(--dark-role-chart-3);
+  --chart-4: var(--dark-role-chart-4);
+  --chart-5: var(--dark-role-chart-5);
+  --chart-6: var(--dark-role-chart-6);
+  --chart-positive: var(--dark-role-chart-positive);
+  --chart-negative: var(--dark-role-chart-negative);
+  --chart-dashboard-primary: var(--dark-role-chart-dashboard-primary);
+  --chart-dashboard-secondary: var(--dark-role-chart-dashboard-secondary);
+  --chart-grid: var(--dark-role-chart-grid);
 
   /* Divers. */
-  --overlay: rgba(3, 6, 12, 0.66);
-  --selection-bg: #4A1B25;
-  --selection-text: #EEF1F5;
-  --scrollbar-thumb: #5B6B84;
-  --elevation-2xs: none;
-  --elevation-xs: none;
-  --elevation-sm: none;
-  --elevation-md: none;
-  --elevation-lg: none;
-  --elevation-sheet: none;
-  --shadow-input: none;
-  --shadow-tab: none;
-  --shadow-card-hover: none;
+  --overlay: var(--dark-role-overlay);
+  --selection-bg: var(--dark-role-selection-bg);
+  --selection-text: var(--dark-role-selection-text);
+  --scrollbar-thumb: var(--dark-role-scrollbar-thumb);
+  --elevation-2xs: var(--dark-role-elevation-2xs);
+  --elevation-xs: var(--dark-role-elevation-xs);
+  --elevation-sm: var(--dark-role-elevation-sm);
+  --elevation-md: var(--dark-role-elevation-md);
+  --elevation-lg: var(--dark-role-elevation-lg);
+  --elevation-sheet: var(--dark-role-elevation-sheet);
+  --shadow-input: var(--dark-role-shadow-input);
+  --shadow-tab: var(--dark-role-shadow-tab);
+  --shadow-card-hover: var(--dark-role-shadow-card-hover);
   --shadow-popover:
-    0 18px 40px -18px rgba(0, 0, 0, 0.7),
-    0 2px 8px -2px rgba(0, 0, 0, 0.4);
-  --elev-1: none;
-  --elev-2: none;
-  --elev-3: 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+    var(--dark-role-shadow-popover);
+  --elev-1: var(--dark-role-elev-1);
+  --elev-2: var(--dark-role-elev-2);
+  --elev-3: var(--dark-role-elev-3);
 
   /* Interlignes : le mobile suit les mêmes pas qu'en clair. */
-  --ls-h1: 0;
-  --ls-title: 0;
+  --ls-h1: var(--dark-role-ls-h1);
+  --ls-title: var(--dark-role-ls-title);
 }
 
 /* La barre latérale sombre garde son graphite profond. */
 .dark .app-sidebar {
-  background: #080D18 !important;
+  background: var(--ds-global-dark-sidebar-bg) !important;
   border-color: var(--ck-line) !important;
 }
 .dark .app-sidebar nav button:not([aria-current="page"]):hover {
@@ -2559,15 +2558,15 @@ html[lang="ar"] body * {
   color: var(--ck-ink) !important;
 }
 .dark .app-sidebar [aria-current="page"] {
-  background: rgba(213, 40, 50, 0.18) !important;
-  color: #FF9AA2 !important;
+  background: var(--ds-global-dark-sidebar-selected-bg) !important;
+  color: var(--ds-global-dark-sidebar-selected-text) !important;
 }
 .dark .app-sidebar [aria-current="page"] .app-icon {
-  --ai-fg: #FF8A93 !important;
-  --ai-fg-dark: #FF8A93 !important;
-  color: #FF8A93 !important;
+  --ai-fg: var(--ds-global-dark-sidebar-accent) !important;
+  --ai-fg-dark: var(--ds-global-dark-sidebar-accent) !important;
+  color: var(--ds-global-dark-sidebar-accent) !important;
 }
-.dark .app-sidebar [aria-current="page"]::before { background: #FF8A93; }
+.dark .app-sidebar [aria-current="page"]::before { background: var(--ds-global-dark-sidebar-accent); }
 
 /* Cartes et tableaux : pas d'ombre en sombre. */
 .dark [data-slot="card"],
@@ -2636,7 +2635,7 @@ html[lang="ar"] body * {
       #A3A3A3 (2,5:1) à #737373 (4,7:1), les titres de section du menu
       latéral restent en #404040 sur la barre blanche.
 
-   5. POLICE ARABE — « Plex Cockpit Arabic » (auto-hébergée, subset
+   5. POLICE ARABE — « IBM Plex Sans Arabic » (auto-hébergée, subset
       arabe en unicode-range) est posée en repli de toutes les familles ;
       elle est en tête dès que la direction est RTL (`dir="rtl"`),
       sans jamais perdre les chiffres latins.
@@ -2647,11 +2646,6 @@ html[lang="ar"] body * {
      1. ÉCHELLE TYPOGRAPHIQUE UNIQUE — cinq pas, aucun autre
      ------------------------------------------------------------ */
   :root {
-    --m-title: 1.5rem;          --m-title-lh: 2rem;        /* 24 / 32 */
-    --m-card: 1.125rem;         --m-card-lh: 1.5rem;       /* 18 / 24 */
-    --m-body: 1rem;             --m-body-lh: 1.5rem;       /* 16 / 24 */
-    --m-secondary: 0.875rem;    --m-secondary-lh: 1.25rem; /* 14 / 20 */
-    --m-small: 0.75rem;         --m-small-lh: 1rem;        /* 12 / 16 */
     --fs-meta: var(--m-secondary);
   }
   .dark {
@@ -2670,7 +2664,7 @@ html[lang="ar"] body * {
   }
   .h-section { font-size: var(--m-card); line-height: var(--m-card-lh); font-weight: 600; }
   .h-card { font-size: var(--m-body); line-height: var(--m-body-lh); font-weight: 600; }
-  .h-kpi, .h-kpi-sm { font-size: 1.5rem; line-height: 2rem; }
+  .h-kpi, .h-kpi-sm { font-size: var(--type-h3); line-height: 2rem; }
   [data-slot="card-title"],
   .h-data-1 {
     font-size: var(--m-card);
@@ -3053,7 +3047,7 @@ html[lang="ar"] body * {
   /* Titres de section du menu latéral : la barre est BLANCHE en clair,
      leur gris reste celui du texte AA (le sombre garde son propre ton,
      --th-faint étant déjà remonté ci-dessus). */
-  .app-sidebar .drawer-label { color: #404040 !important; }
+  .app-sidebar .drawer-label { color: var(--ds-global-sidebar-label) !important; }
   /* Libellés de section hors menu latéral (sur surfaces claires). */
   .drawer-label { color: var(--text-faint); }
   /* Séparateurs « · » et étiquettes inline posés en --neutral-400
@@ -3070,9 +3064,9 @@ html[lang="ar"] body * {
   }
 
   /* ------------------------------------------------------------
-     5. POLICE ARABE — « Plex Cockpit Arabic »
+     5. POLICE ARABE — « IBM Plex Sans Arabic »
      ------------------------------------------------------------
-     Plex Cockpit Arabic (auto-hébergée, subset arabe en unicode-range,
+     IBM Plex Sans Arabic (auto-hébergée, subset arabe en unicode-range,
      @font-face dans tokens.css) est posée en repli des piles de base.
      Sur mobile elle est garantie dans TOUS les contextes :
        · en direction RTL elle passe en tête — les écrans arabes ne
@@ -3085,7 +3079,10 @@ html[lang="ar"] body * {
   }
   .fleet-ui,
   .reservations-ui {
-    font-family: "Plex Cockpit", var(--font-arabic), ui-sans-serif, system-ui, sans-serif;
+    font-family: var(--font-sans);
+  }
+  [dir="rtl"] :is(.fleet-ui, .reservations-ui) {
+    font-family: var(--font-arabic);
   }
   /* Le texte arabe n'est jamais étiré par l'interlettrage latin. */
   :lang(ar) .h-eyebrow,
@@ -3133,7 +3130,7 @@ html[lang="ar"] body * {
 /* Rangee "Se souvenir de moi" 24 -> 44 px (C-P2-5). */
 .login-remember { min-height: 2.75rem; }
 /* Sous-titre de marque 9 -> 12 px, plancher micro AA (C-P1-2). */
-.login-brand-subtitle { font-size: 0.75rem; letter-spacing: 0.06em; }
+.login-brand-subtitle { font-size: var(--type-label-size); letter-spacing: 0.06em; }
 /* Ancrage mobile (C-P2-3) : le sous-titre reste visible dans la
    topbar, la page n'est plus nue sous 1024 px. */
 .login-brand-lockup--compact .login-brand-subtitle { display: block; }
@@ -3141,8 +3138,8 @@ html[lang="ar"] body * {
    sombre des tokens (phase 2 section 3) - #FF8A93 et #D52832
    (supprime phase 2) disparaissent. Contraste 9,50:1 sur #12141A. */
 .login-brand-panel .login-brand-accent,
-.login-brand-panel .login-brand-symbol { color: #F4A5AE; }
-.login-hero-eyebrow span { background: #F4A5AE; }
+.login-brand-panel .login-brand-symbol { color: var(--ds-login-photo-accent); }
+.login-hero-eyebrow span { background: var(--ds-login-photo-accent); }
 /* RTL (C-P2-2) : l'ordre des bascules suit la direction du
    document au lieu d'etre force en LTR. */
 .login-page-actions { direction: inherit; }
@@ -3170,8 +3167,8 @@ html[lang="ar"] body * {
 
   :root { color-scheme: light; }
   html, body {
-    background: #FFFFFF !important;
-    color: #111318 !important;
+    background: var(--ds-global-startup-light-bg) !important;
+    color: var(--ds-global-print-text) !important;
   }
 
   /* Chrome de la coque : sidebar, barre haute, navigations (dont la
@@ -3206,7 +3203,7 @@ html[lang="ar"] body * {
      inutiles sur papier). */
   * {
     background: transparent !important;
-    color: #111318 !important;
+    color: var(--ds-global-print-text) !important;
     box-shadow: none !important;
     text-shadow: none !important;
   }

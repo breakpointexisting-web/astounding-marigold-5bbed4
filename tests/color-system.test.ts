@@ -11,13 +11,17 @@ const values = css.replace(/\/\*[\s\S]*?\*\//g, "");
 const darkAt = values.search(/^\.dark \{/m);
 const lightCss = values.slice(0, darkAt);
 const darkCss = values.slice(darkAt);
+const tokenCss = read("src/app/tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
 function token(scope: string, name: string) {
   const match = scope.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})\\b`, "i"));
   if (!match) throw new Error(`Token --${name} introuvable`);
   return match[1].toUpperCase();
 }
 const L = (name: string) => token(lightCss, name);
-const D = (name: string) => token(darkCss, name);
+const D = (name: string) => {
+  expect(darkCss).toMatch(new RegExp(`--${name}:\\s*var\\(--dark-role-${name}\\)`));
+  return token(tokenCss, `dark-role-${name}`);
+};
 
 type RGB = [number, number, number];
 function rgb(hex: string): RGB {
@@ -60,9 +64,9 @@ describe("système de couleurs sémantique", () => {
     expect(L("warning-bg")).toBe(L("th-warning-soft"));
     expect(L("danger-bg")).toBe(L("th-danger-soft"));
     expect(L("info-bg")).toBe(L("th-info-soft"));
-    expect(css).toContain("--text-page: 1.625rem");
-    expect(css).toContain("--text-section: 1.125rem");
-    expect(css).toContain("--text-card: 0.9375rem");
+    expect(css).toContain("--text-page: var(--type-h3);");
+    expect(css).toContain("--text-section: var(--type-h4);");
+    expect(css).toContain("--text-card: var(--type-h5);");
     expect(css).toMatch(/--control-h:\s*44px/);
     expect(css).toMatch(/--button-h:\s*44px/);
     expect(css).toContain("--radius-card: 0.75rem");

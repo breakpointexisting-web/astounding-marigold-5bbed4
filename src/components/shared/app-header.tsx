@@ -162,7 +162,7 @@ export function AppHeaderMobileBar() {
         <p
           aria-hidden={!chrome.titleScrolledAway}
           className={cn(
-            "min-w-0 flex-1 truncate text-[15px] font-semibold tracking-tight",
+            "min-w-0 flex-1 truncate text-[length:var(--type-body-size)] font-semibold tracking-tight",
             HEADER_TOKENS.barTitle,
             "transition-opacity duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] motion-reduce:transition-none",
             chrome.titleScrolledAway ? "opacity-100" : "opacity-0",
@@ -295,7 +295,7 @@ export function AppHeader({
               <h1
                 className={cn(
                   "min-w-0 h-page text-text-title dark:text-ck-ink",
-                  "text-[26px] leading-8 lg:h-page",
+                  "text-[length:var(--type-h3)] leading-8 lg:h-page",
                 )}
               >
                 {title}
@@ -324,7 +324,7 @@ export function AppHeader({
                 subtitle && (
                   <div
                     className={cn(
-                      "line-clamp-2 text-[15px] leading-5 dark:text-sm lg:text-sm",
+                      "line-clamp-2 text-[length:var(--type-body-size)] leading-5 dark:text-sm lg:text-sm",
                       HEADER_TOKENS.fgMuted,
                     )}
                   >
@@ -338,7 +338,7 @@ export function AppHeader({
               <div
                 className={cn(
                   // Lisibilité (clair) : sous-titre 15 px. Le sombre garde 14 px.
-                  "mt-1 line-clamp-2 text-[15px] dark:text-sm lg:max-w-xl lg:text-sm lg:line-clamp-none",
+                  "mt-1 line-clamp-2 text-[length:var(--type-body-size)] dark:text-sm lg:max-w-xl lg:text-sm lg:line-clamp-none",
                   HEADER_TOKENS.fgMuted,
                   subtitleClassName,
                 )}
@@ -434,7 +434,7 @@ export function AppHeaderStat({
   return (
     <div>
       <p className="h-eyebrow">{label}</p>
-      <p className="mt-1 text-[26px] font-semibold leading-8 tracking-[-0.02em] tabular-nums text-text-title dark:text-ck-ink">{amount}</p>
+      <p className="mt-1 text-[length:var(--type-h3)] font-semibold leading-8 tracking-[-0.02em] tabular-nums text-text-title dark:text-ck-ink">{amount}</p>
       {delta !== undefined || caption ? (
         <p className="mt-1.5 flex items-center gap-2 text-ck-meta leading-4 text-text-meta">
           {delta !== undefined ? (
@@ -509,7 +509,7 @@ export function PageHeaderBanner({
           ) : <ModuleOverline />}
           <div className="flex min-w-0 items-center gap-3">
             {typeIcon && <TypeIcon type={typeIcon} size={36} className="lg:hidden" />}
-            <h1 className={cn("min-w-0 h-page text-text-title dark:text-ck-ink", large && "lg:text-[26px]")}>
+            <h1 className={cn("min-w-0 h-page text-text-title dark:text-ck-ink", large && "lg:text-[length:var(--type-h3)]")}>
               {title}
             </h1>
           </div>

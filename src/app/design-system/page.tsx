@@ -186,15 +186,15 @@ const FAMILIES = [
 ] as const;
 
 const TYPE_SCALE = [
-  { role: "micro — libellé de section", px: 11, weight: 600, lh: 1.3, token: "--fs-micro" },
+  { role: "micro — libellé de section", px: 12, weight: 600, lh: 1.3, token: "--fs-micro" },
   { role: "meta — métadonnées", px: 12, weight: 500, lh: 1.4, token: "--fs-meta" },
   { role: "body — texte UI courant", px: 14, weight: 400, lh: 1.5, token: "--fs-body" },
   { role: "data-1 — titres de ligne", px: 14, weight: 600, lh: 1.4, token: "--fs-data-1" },
   { role: "data-2 — valeurs de fiche", px: 16, weight: 600, lh: 1.4, token: "--fs-data-2" },
-  { role: "amount — montants (tabulaire)", px: 20, weight: 700, lh: 1.2, token: "--fs-amount" },
-  { role: "section — titres de section", px: 18, weight: 700, lh: 1.3, token: "--fs-section" },
+  { role: "amount — montants (tabulaire)", px: 16, weight: 700, lh: 1.2, token: "--fs-amount" },
+  { role: "section — titres de section", px: 20, weight: 700, lh: 1.3, token: "--fs-section" },
   { role: "page — titre de page", px: 24, weight: 700, lh: 1.25, token: "--fs-page" },
-  { role: "display — KPI dominant", px: 30, weight: 700, lh: 1.1, token: "--fs-display" },
+  { role: "display — KPI dominant", px: 32, weight: 700, lh: 1.1, token: "--fs-display" },
 ] as const;
 
 function Section({
@@ -247,7 +247,7 @@ function Ramp({ title, ramp }: { title: string; ramp: Array<[string, string]> })
         {ramp.map(([step, hex]) => (
           <div key={step} className="flex w-16 flex-col overflow-hidden rounded-md border border-line">
             <span className="h-8 w-full" style={{ backgroundColor: hex }} aria-hidden="true" />
-            <span dir="ltr" className="bg-surface-card px-1 py-0.5 text-start text-[10px] font-medium text-muted-foreground">
+            <span dir="ltr" className="bg-surface-card px-1 py-0.5 text-start text-[length:var(--type-label-size)] font-medium text-muted-foreground">
               {step} · {hex}
             </span>
           </div>
@@ -374,11 +374,11 @@ export default function DesignSystemPage() {
               ))}
             </div>
           </Demo>
-          <Demo label="Échelle typographique — ratio 1,25, base 14 px (IBM Plex Sans + Plex Sans Arabic + Plex Mono pour les identifiants)">
+          <Demo label="Échelle typographique — Inter, Plus Jakarta Sans et JetBrains Mono">
             <div className="flex w-full flex-col gap-1">
               {TYPE_SCALE.map((t) => (
                 <div key={t.role} className="flex flex-wrap items-baseline gap-x-3 border-b border-line/60 pb-1 last:border-b-0">
-                  <span style={{ fontSize: t.px, fontWeight: t.weight, lineHeight: t.lh }} className="text-ink">
+                  <span style={{ fontSize: `var(${t.token})`, fontWeight: t.weight, lineHeight: t.lh }} className="text-ink">
                     {t.role.includes("amount") ? "32\u202F544 MAD" : t.role.includes("display") ? "32\u202F544 MAD" : "Le registre ne ment pas"}
                   </span>
                   <span dir="ltr" className="text-xs text-muted-foreground">{t.px} px · {t.weight} · lh {t.lh} · {t.token}</span>
@@ -831,7 +831,7 @@ export default function DesignSystemPage() {
           <Demo label="Déclencheur" note="Tapez « 34567 », « client » ou « fac » pour filtrer l'index de démonstration. Échap ferme, Entrée choisit.">
             <Button variant="outline" onClick={() => setPaletteOpen(true)}>
               <AppIcon name="search" size="sm" /> Rechercher…
-              <kbd className="rounded border border-line bg-surface-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">⌘K</kbd>
+              <kbd className="rounded border border-line bg-surface-card px-1.5 py-0.5 text-[length:var(--type-label-size)] font-medium text-muted-foreground">⌘K</kbd>
             </Button>
             <span className="text-xs text-muted-foreground">Index de démonstration : {DEMO_INDEX.length} entrées fictives (2 véhicules, 1 client, 1 réservation, 1 facture).</span>
           </Demo>
@@ -922,7 +922,7 @@ export default function DesignSystemPage() {
               {ICON_SAMPLE.map((name) => (
                 <span key={name} className="flex flex-col items-center gap-1 rounded-md border border-line bg-surface-card px-1 py-2 text-center">
                   <AppIcon name={name} size="md" />
-                  <span className="w-full truncate text-[10px] text-muted-foreground">{name}</span>
+                  <span className="w-full truncate text-[length:var(--type-label-size)] text-muted-foreground">{name}</span>
                 </span>
               ))}
             </div>

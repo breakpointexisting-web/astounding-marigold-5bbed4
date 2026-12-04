@@ -22,6 +22,8 @@ import { describe, expect, it } from "vitest";
  */
 
 const globalStyles = readFileSync(resolve(process.cwd(), "src/app/globals.css"), "utf8");
+const sharedTokens = readFileSync(resolve(process.cwd(), "src/app/tokens.css"), "utf8");
+const typeTokens = readFileSync(resolve(process.cwd(), "src/app/typography.css"), "utf8");
 
 /** Bloc « SYSTÈME MOBILE MATERIAL / APPLE » (du commentaire à la fin du fichier). */
 const mobileStart = globalStyles.indexOf("SYSTÈME MOBILE MATERIAL / APPLE");
@@ -188,18 +190,19 @@ function contrast(foreground: string, background: string | RGB): number {
 }
 
 describe("système mobile Material / Apple — échelle typographique unique", () => {
-  it("déclare les cinq pas exacts dans le bloc mobile", () => {
-    // 24/32 · 18/24 · 16/24 · 14/20 · 12/16 — aucune autre taille.
+  it("déclare les cinq pas mobiles depuis l'échelle typographique partagée", () => {
+    // 24/32 · 20/24 · 16/24 · 14/20 · 12/16.
     const steps = [
-      ["--m-title", "1.5rem", "2rem"],
-      ["--m-card", "1.125rem", "1.5rem"],
-      ["--m-body", "1rem", "1.5rem"],
-      ["--m-secondary", "0.875rem", "1.25rem"],
-      ["--m-small", "0.75rem", "1rem"],
+      ["--m-title", "--type-h3", "1.5rem", "2rem"],
+      ["--m-card", "--type-h4", "1.25rem", "1.5rem"],
+      ["--m-body", "--type-body-size", "1rem", "1.5rem"],
+      ["--m-secondary", "--type-table-size", "0.875rem", "1.25rem"],
+      ["--m-small", "--type-label-size", "0.75rem", "1rem"],
     ];
-    for (const [token, size, lineHeight] of steps) {
-      expect(mobileBlock, token).toContain(`${token}: ${size};`);
-      expect(mobileBlock, `${token}-lh`).toContain(`${token}-lh: ${lineHeight};`);
+    for (const [token, source, size, lineHeight] of steps) {
+      expect(sharedTokens, token).toContain(`${token}: var(${source});`);
+      expect(typeTokens, source).toContain(`${source}: ${size};`);
+      expect(sharedTokens, `${token}-lh`).toContain(`${token}-lh: ${lineHeight};`);
     }
     expect(mobileBlock).toContain("@media (max-width: 1023.98px)");
   });
@@ -217,7 +220,7 @@ describe("système mobile Material / Apple — échelle typographique unique", (
       /\.h-subtitle,\s*\.h-meta,\s*\.h-amount-sm \{ font-size: var\(--m-secondary\); line-height: var\(--m-secondary-lh\); \}/,
     );
     // Le pas « titre de page » ne dépasse jamais 24 px sur mobile.
-    expect(mobileBlock).toMatch(/\/\* 24 \/ 32 \*\//);
+    expect(typeTokens).toContain("--type-h3: 1.5rem;");
   });
 
   it("ramène TOUT utilitaire de taille employé dans l'application sur un pas", () => {
@@ -338,8 +341,10 @@ describe("système mobile Material / Apple — zones tactiles et WCAG 2.2 AA", (
     const smallest = 0.75 * 16; // --m-small
     expect(smallest).toBeGreaterThanOrEqual(12);
     // Le secondaire et le corps restent au-dessus du plancher de 13 px.
-    expect(mobileBlock).toContain("--m-secondary: 0.875rem;");
-    expect(mobileBlock).toContain("--m-body: 1rem;");
+    expect(sharedTokens).toContain("--m-secondary: var(--type-table-size);");
+    expect(sharedTokens).toContain("--m-body: var(--type-body-size);");
+    expect(typeTokens).toContain("--type-table-size: 0.875rem;");
+    expect(typeTokens).toContain("--type-body-size: 1rem;");
     // La métadonnée sombre (12 px historiquement) suit le pas secondaire.
     expect(mobileBlock).toMatch(/\.dark \{[\s\S]*?--fs-meta: var\(--m-secondary\);/);
     expect(mobileBlock).toContain("--fs-meta: var(--m-secondary);");
@@ -390,19 +395,22 @@ describe("système mobile Material / Apple — zones tactiles et WCAG 2.2 AA", (
 });
 
 describe("système mobile — police arabe de secours", () => {
-  it("charge Plex Cockpit Arabic auto-hébergée et la garde en repli partout", () => {
-    const tokens = readFileSync(resolve(process.cwd(), "src/app/tokens.css"), "utf8");
-    expect(tokens).toContain('font-family: "Plex Cockpit Arabic";');
-    expect(tokens).toContain("unicode-range: U+0600-06FF");
-    expect(globalStyles).toContain('--font-arabic: "Plex Cockpit Arabic"');
-    expect(globalStyles).toContain('"Plex Cockpit", "Plex Cockpit Arabic"');
-    expect(mobileBlock).toContain("font-family: var(--font-arabic)");
+  it("charge les quatre graisses IBM Plex Sans Arabic et garde le repli", () => {
+    const directory = resolve(process.cwd(), "src/app");
+    const typography = readFileSync(resolve(directory, "typography.css"), "utf8");
+    for (const weight of [400, 500, 600, 700]) {
+      const asset = `fonts/ibm-plex-sans-arabic-arabic-${weight}-normal.woff2`;
+      expect(typography).toContain(`font-weight: ${weight};\n  font-display: swap;\n  src: url("./${asset}")`);
+      expect(readFileSync(resolve(directory, asset)).subarray(0, 4).toString()).toBe("wOF2");
+    }
+    expect(typography).toMatch(/--type-font-ui: "Inter", "IBM Plex Sans Arabic",/);
+    expect(typography).toContain("unicode-range: U+0600-06FF");
+    expect(globalStyles).toContain("--font-arabic: var(--type-font-arabic)");
   });
 
-  it("donne la priorité à Plex Cockpit Arabic en direction RTL et dans les vues dédiées", () => {
+  it("donne la priorité à IBM Plex Sans Arabic en direction RTL et dans les vues dédiées", () => {
     expect(mobileBlock).toMatch(/\[dir="rtl"\] \{[\s\S]*?font-family: var\(--font-arabic\)/);
-    expect(mobileBlock).toMatch(/\.fleet-ui,\s*\.reservations-ui \{[\s\S]*?var\(--font-arabic\)/);
-    // L'interlettrage latin ne s'applique jamais au texte arabe.
+    expect(mobileBlock).toMatch(/\[dir="rtl"\] :is\(\.fleet-ui, \.reservations-ui\) \{\s*font-family: var\(--font-arabic\)/);
     expect(mobileBlock).toMatch(/\[dir="rtl"\] :is\(\.h-eyebrow, \.h-ref, \.h-badge, \.drawer-label\) \{[\s\S]*?letter-spacing: normal;/);
   });
 });

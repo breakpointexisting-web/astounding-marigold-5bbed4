@@ -31,7 +31,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { useNavigationReady } from "@/components/shared/navigation-readiness";
 import { Calendar } from "@/components/ui/calendar";
@@ -173,7 +173,8 @@ const SORT_OPTIONS = {
 } as const;
 
 type SortKey = keyof typeof SORT_OPTIONS;
-type ViewMode = "list" | "calendar" | "planning";
+const VIEW_MODES = ["list", "calendar", "planning"] as const;
+type ViewMode = (typeof VIEW_MODES)[number];
 
 const STATUS_VISUALS: Record<string, {
   label: string;
@@ -1062,15 +1063,15 @@ export function ReservationsView({
     >
       <dl className="reservation-summary" aria-label="Indicateurs des réservations" aria-busy={loading}>
         <div><dt>Réservations</dt><dd>{showTotals ? formatNumber(allReservations.length) : "—"}</dd>
-          <small>{showTotals ? `${newCount} nouvelle${newCount === 1 ? "" : "s"} en 48 h` : "Toutes périodes"}</small></div>
+          <dd className="reservation-summary-note"><small>{showTotals ? `${newCount} nouvelle${newCount === 1 ? "" : "s"} en 48 h` : "Toutes périodes"}</small></dd></div>
         <div><dt>Demandes à traiter</dt><dd data-attention={showTotals && statusCounts.pending > 0}>{showTotals ? formatNumber(statusCounts.pending) : "—"}</dd>
-          <small>En attente de confirmation</small></div>
+          <dd className="reservation-summary-note"><small>En attente de confirmation</small></dd></div>
         <div><dt>Montant des réservations</dt><dd>{showTotals ? formatMAD(totalRevenue) : "—"}</dd>
-          <small>TTC · Hors annulations</small></div>
+          <dd className="reservation-summary-note"><small>TTC · Hors annulations</small></dd></div>
       </dl>
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <div className="grid gap-(--workspace-group)">
+        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="grid gap-(--workspace-group)">
           <section className="reservation-toolbar" aria-label="Commandes du registre">
             <div className="reservation-statuses" role="group" aria-label="Filtrer les réservations">
               {SEGMENTS.map(({ key, label }) => (
@@ -1092,13 +1093,13 @@ export function ReservationsView({
                   {(statusFilter !== "all" || sortBy !== "recent") && <span className="reservation-filter-dot" aria-hidden="true" />}
                 </Button>
               </SheetTrigger>
-              <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="shrink-0">
+              <div className="reservation-view-switch shrink-0">
                 <TabsList aria-label="Affichage des réservations" className="h-auto min-h-10">
                   <TabsTrigger value="list" className="h-8 px-3 text-xs"><List className="size-3.5" />Liste</TabsTrigger>
                   <TabsTrigger value="calendar" className="h-8 px-3 text-xs"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
                   <TabsTrigger value="planning" className="h-8 px-3 text-xs"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
                 </TabsList>
-              </Tabs>
+              </div>
             </div>
             <div className="dispatch-results-summary reservation-results">
               <p role="status">{loading ? "Chargement des réservations…" : loadError ? (allReservations.length ? "Dernier résultat disponible" : "Réservations indisponibles") :
@@ -1116,63 +1117,66 @@ export function ReservationsView({
             </div>
           )}
 
-          {loading && allReservations.length === 0 ? (
-            <>
-              {viewMode === "list" ? (
-                <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
-              ) : (
-                <Skeleton className="hidden h-96 rounded-xl xl:block" />
-              )}
-              <div className="space-y-5 xl:hidden">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-75 rounded-xl" />)}</div>
-            </>
-          ) : loadError && allReservations.length === 0 ? (
-            <div role="alert">
-              <EmptyState
-                icon="alert"
-                title="Impossible de charger les réservations"
-                description="Vérifie ta connexion puis réessaie."
-                action={<Button type="button" className="h-11" onClick={() => void loadData()}>Réessayer</Button>}
-              />
-            </div>
-          ) : reservations.length === 0 ? (
-            <ReservationEmptyState onReset={clearFilters} hasFilters={hasFilters} />
-          ) : (
-            <>
-              {viewMode === "list" && (
+          {VIEW_MODES.map((mode) => (
+            <TabsContent key={mode} value={mode} className="min-w-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand">
+              {loading && allReservations.length === 0 ? (
                 <>
-                  <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
-                  <div className="space-y-5 xl:hidden">
-                    {[
-                      { key: "pending", label: "En attente", rows: reservations.filter((r) => r.status === "pending") },
-                      { key: "active", label: "En cours aujourd'hui", rows: reservations.filter((r) => r.status === "active") },
-                      { key: "confirmed", label: "À venir", rows: reservations.filter((r) => r.status === "confirmed") },
-                      { key: "history", label: "Historique", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
-                    ].filter((group) => group.rows.length > 0).map((group) => {
-                      const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
-                      return (
-                        <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
-                          <div className="mb-3 flex items-center justify-between px-0.5">
-                            <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-micro font-extrabold", groupVisual.groupText)}>
-                              <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
-                              {group.label}
-                            </h2>
-                            <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
-                          </div>
-                          <div className="grid gap-3 md:grid-cols-2">
-                            {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
-                          </div>
-                        </section>
-                      );
-                    })}
-                  </div>
+                  {mode === "list" ? (
+                    <ReservationTable reservations={[]} loading sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+                  ) : (
+                    <Skeleton className="hidden h-96 rounded-xl xl:block" />
+                  )}
+                  <div className="space-y-5 xl:hidden">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-75 rounded-xl" />)}</div>
+                </>
+              ) : loadError && allReservations.length === 0 ? (
+                <div role="alert">
+                  <EmptyState
+                    icon="alert"
+                    title="Impossible de charger les réservations"
+                    description="Vérifie ta connexion puis réessaie."
+                    action={<Button type="button" className="h-11" onClick={() => void loadData()}>Réessayer</Button>}
+                  />
+                </div>
+              ) : reservations.length === 0 ? (
+                <ReservationEmptyState onReset={clearFilters} hasFilters={hasFilters} />
+              ) : (
+                <>
+                  {mode === "list" && (
+                    <>
+                      <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
+                      <div className="space-y-5 xl:hidden">
+                        {[
+                          { key: "pending", label: "En attente", rows: reservations.filter((r) => r.status === "pending") },
+                          { key: "active", label: "En cours aujourd'hui", rows: reservations.filter((r) => r.status === "active") },
+                          { key: "confirmed", label: "À venir", rows: reservations.filter((r) => r.status === "confirmed") },
+                          { key: "history", label: "Historique", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
+                        ].filter((group) => group.rows.length > 0).map((group) => {
+                          const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
+                          return (
+                            <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
+                              <div className="mb-3 flex items-center justify-between px-0.5">
+                                <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-micro font-extrabold", groupVisual.groupText)}>
+                                  <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
+                                  {group.label}
+                                </h2>
+                                <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
+                              </div>
+                              <div className="grid gap-3 md:grid-cols-2">
+                                {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
+                              </div>
+                            </section>
+                          );
+                        })}
+                      </div>
+                    </>
+                  )}
+                  {mode === "calendar" && <CalendarMonthView reservations={reservations} month={calendarMonth} onMonthChange={setCalendarMonth} onOpen={setSelected} />}
+                  {mode === "planning" && <PlanningWeekView reservations={reservations} weekDate={planningWeek} onWeekChange={setPlanningWeek} onOpen={setSelected} />}
                 </>
               )}
-              {viewMode === "calendar" && <CalendarMonthView reservations={reservations} month={calendarMonth} onMonthChange={setCalendarMonth} onOpen={setSelected} />}
-              {viewMode === "planning" && <PlanningWeekView reservations={reservations} weekDate={planningWeek} onWeekChange={setPlanningWeek} onOpen={setSelected} />}
-            </>
-          )}
-
-        </div>
+            </TabsContent>
+          ))}
+        </Tabs>
 
         <SheetContent side="bottom" className="reservation-filter-sheet max-h-[88dvh] rounded-t-2xl border-t border-ck-line/60 bg-ck-surface p-0">
           <SheetHeader className="border-b border-ck-line px-5 py-4 text-start">
@@ -1487,7 +1491,7 @@ function ReservationDetailDialog({
             )}
             <div className="pt-2.5 flex items-baseline justify-between gap-3">
               <span className="h-eyebrow">Total TTC</span>
-              <Amount variant="neutral" className="text-[26px] leading-8">{formatMAD(r.totalTTC)}</Amount>
+              <Amount variant="neutral" className="text-[length:var(--type-h3)] leading-8">{formatMAD(r.totalTTC)}</Amount>
             </div>
             {r.tvaAmount <= 0 && r.totalTTC > 0 && (
               <p className="text-ck-meta text-ck-muted">TVA 20 % incluse</p>

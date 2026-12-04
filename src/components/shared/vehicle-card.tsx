@@ -64,7 +64,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
       className={cn(
         // Carte véhicule — surface blanche, filet pierre à 60 %, rayon xl et
         // survol par contraste de bordure (recette unique du design system).
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-[0_1px_2px_rgba(16,24,40,0.04)] dark:shadow-none transition-[background-color,border-color,color] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 dark:border-surface-card-hover dark:bg-surface-card",
+        "group relative cursor-pointer overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-[var(--ds-global-vehicle-card-shadow)] dark:shadow-none transition-[background-color,border-color,color] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 dark:border-surface-card-hover dark:bg-surface-card",
         "flex flex-col"
       )}
     >
@@ -85,7 +85,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         </div>
         {/* Catégorie — contexte discret sur l'image */}
         <div className="absolute end-3 top-3">
-          <span className="rounded-sm bg-[rgba(17,19,22,0.72)] px-1.5 py-0.5 text-ck-micro font-semibold text-white">
+          <span className="rounded-sm bg-[var(--ds-global-image-label-bg)] px-1.5 py-0.5 text-ck-micro font-semibold text-white">
             {vehicle.category.name}
           </span>
         </div>

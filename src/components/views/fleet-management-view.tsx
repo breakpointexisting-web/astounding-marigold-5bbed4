@@ -445,7 +445,7 @@ export function FleetManagementView({
       )}
 
       <section aria-label="Registre de flotte" className="fleet-register-tools">
-        <div className="flex flex-wrap gap-2 lg:hidden" aria-label="Filtrer les véhicules par statut">
+        <div role="group" className="flex flex-wrap gap-2 lg:hidden" aria-label="Filtrer les véhicules par statut">
           {statCards.map(stat => {
             const active = statusFilter === stat.key;
             return (
@@ -544,7 +544,7 @@ export function FleetManagementView({
       ) : (
         <>
           {mobileViewMode === "list" && (
-            <div className="fleet-mobile-list grid gap-3 lg:hidden">
+            <div className="fleet-mobile-list grid grid-cols-[minmax(0,1fr)] gap-3 lg:hidden">
               {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)} />)}
             </div>
           )}
@@ -795,7 +795,7 @@ function FleetVehicleCard({
         </div>
         <div className="fleet-card-body flex w-full flex-1 flex-col">
           <div>
-            <h3 className="break-words text-base font-semibold leading-tight text-ck-ink">{name}</h3>
+            <h2 className="break-words text-base font-semibold leading-tight text-ck-ink">{name}</h2>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
               <PlateBadge compact plate={vehicle.plate} />
               <span className="text-xs text-ck-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</span>
@@ -853,15 +853,15 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
       type="button"
       onClick={onClick}
       aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
-      className="group flex w-full items-stretch gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+      className="group flex w-full min-w-0 items-stretch gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
     >
       <div className="relative aspect-[16/9] w-[38%] max-w-36 shrink-0 overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
         <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
-        <h3 className="min-w-0 truncate text-sm font-semibold text-ck-ink">{vehicle.brand} {vehicle.model}</h3>
+        <h2 className="min-w-0 truncate text-sm font-semibold text-ck-ink">{vehicle.brand} {vehicle.model}</h2>
         {/* Kilométrage discret sous le nom + plaque (jamais rognée). */}
-        <p className="flex min-w-0 items-center gap-2">
+        <p className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} km</span>
           <PlateBadge plate={vehicle.plate} className="shrink-0" />
         </p>
@@ -1052,11 +1052,11 @@ function VehicleDetailSheet({
 
         <Tabs defaultValue="overview" onValueChange={() => bodyRef.current?.scrollTo({ top: 0 })} className="min-h-0 flex-1 gap-0">
           <div className="shrink-0 border-b border-line px-4 py-2 sm:px-5">
-            <TabsList aria-label="Sections de la fiche véhicule" className="grid w-full grid-cols-4">
-              <TabsTrigger value="overview" className="min-w-0 px-1 text-[12px]">Aperçu</TabsTrigger>
-              <TabsTrigger value="availability" aria-label="Disponibilité" className="min-w-0 px-1 text-[12px]">Planning</TabsTrigger>
-              <TabsTrigger value="documents" className="min-w-0 px-1 text-[12px]">Documents</TabsTrigger>
-              <TabsTrigger value="pricing" className="min-w-0 px-1 text-[12px]">Tarifs</TabsTrigger>
+            <TabsList aria-label="Sections de la fiche véhicule" className="flex w-full">
+              <TabsTrigger value="overview" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">Aperçu</TabsTrigger>
+              <TabsTrigger value="availability" aria-label="Disponibilité" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">Planning</TabsTrigger>
+              <TabsTrigger value="documents" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">Documents</TabsTrigger>
+              <TabsTrigger value="pricing" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">Tarifs</TabsTrigger>
             </TabsList>
           </div>
           <DialogBody ref={bodyRef} className="flex-1 px-4 py-4 sm:px-5" data-fleet-detail-body="" tabIndex={0} role="region" aria-label="Contenu de la fiche véhicule">

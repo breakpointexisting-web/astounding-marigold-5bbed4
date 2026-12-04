@@ -42,9 +42,8 @@
       graphique, jamais du texte (il échoue 4,5:1 sur ambre, succès,
       info, réservé, orange, teal — vérifié par /tmp/ramps.py) ;
       le pas 600 passe partout la porte 3:1 (UI).
-   7. TYPOGRAPHIE : display Archivo (Expanded pour le H1, largeur
-      régulière pour les chiffres), UI Inter, arabe IBM Plex Sans
-      Arabic (auto-hébergé, inchangé). Chiffres tabulaires partout.
+   7. TYPOGRAPHIE : titres Plus Jakarta Sans, UI Inter, identifiants
+      JetBrains Mono, arabe IBM Plex Sans Arabic.
 
    Contraste (vérifié par /tmp/ramps.py, 31 paires, 31 PASS) :
    encre #101828 17,75 · muted #475467 7,69 · subtle #667085 4,97 ·
@@ -52,107 +51,6 @@
    réservé #6D28D9 7,10 · sur info #175CD3 5,99 · #B54708 5,43 ·
    blanc sur marque sombre #C22E42 5,58 · #32D583 sur #0C0E12 10,10.
    ============================================================ */
-
-/* ---------- POLICES (auto-hébergées, OFL) ---------- */
-/* Archivo variable (largeur 62,5–125 %, poids 100–900) : display de la
-   direction — Expanded (font-stretch: 125 %) pour le H1, largeur
-   régulière pour les chiffres (révision maquette : pas d'Expanded sur
-   les chiffres). Sous-ensemble latin (accents français U+0000–00FF). */
-@font-face {
-  font-family: "Archivo";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  font-stretch: 62.5% 125%;
-  src: url("/fonts/archivo/archivo-latin.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-/* Inter variable (poids 100–900) : UI de la direction. Sous-ensemble
-   latin, même plage unicode que Archivo. */
-@font-face {
-  font-family: "Inter";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url("/fonts/inter/inter-latin.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Plex Cockpit";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 700;
-  src: url("/fonts/v2/ibm-plex-sans-latin.woff2") format("woff2-variations");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Plex Cockpit Arabic";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-400-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Plex Cockpit Arabic";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-500-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Plex Cockpit Arabic";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-600-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Plex Cockpit Arabic";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 700;
-  src: url("/fonts/plex-arabic/ibm-plex-sans-arabic-arabic-700-normal.woff2") format("woff2");
-  unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+08A0-08FF, U+FB50-FDFF, U+FE70-FEFF;
-}
-@font-face {
-  font-family: "Plex Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url("/fonts/v2/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Plex Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 500;
-  src: url("/fonts/v2/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: "Plex Mono";
-  font-style: normal;
-  font-display: swap;
-  font-weight: 600;
-  src: url("/fonts/v2/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
-    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
-    U+2212, U+2215, U+FEFF, U+FFFD;
-}
 
 /* ============================================================
    0. CANONIQUE — PRIMITIFS (valeurs brutes, identiques dans les
@@ -173,6 +71,44 @@
   --ds-neutral-800: oklch(0.2885 0.0197 264.20); /* #262B35 */  /* ancre */
   --ds-neutral-900: oklch(0.1953 0.0130 264.21); /* #12151B */  /* ancre */
   --ds-neutral-950: oklch(0.1200 0.0064 264.22); /* #050608 */
+  /* Field boundaries and hints need more contrast than decorative lines. */
+  --ds-field-border: #6b756d;
+  --ds-field-placeholder: #566478;
+  --ds-readable-muted: var(--ds-field-placeholder);
+  /* Dashboard paper and translucent elevation colors. */
+  --ds-dashboard-paper: #fff;
+  --ds-dashboard-line: #e8eaed;
+  --ds-dashboard-line-soft: #eaecf0;
+  --ds-dashboard-kpi-paper: #fcfcfa;
+  --ds-dashboard-rest-fine: rgb(16 24 40 / 0.035);
+  --ds-dashboard-rest-soft: rgb(16 24 40 / 0.16);
+  --ds-dashboard-hover-soft: rgb(16 24 40 / 0.17);
+  --ds-dashboard-hover-fine: rgb(16 24 40 / 0.04);
+  --ds-dashboard-shade-5: rgb(24 39 35 / 0.05);
+  --ds-dashboard-shade-6: rgb(24 39 35 / 0.06);
+  --ds-dashboard-shade-7: rgb(24 39 35 / 0.07);
+  --ds-dashboard-shade-8: rgb(24 39 35 / 0.08);
+  --ds-dashboard-highlight-30: rgb(255 255 255 / 0.3);
+  --ds-dashboard-highlight-34: rgb(255 255 255 / 0.34);
+  --ds-dashboard-highlight-80: rgb(255 255 255 / 0.8);
+  --ds-dashboard-highlight-85: rgb(255 255 255 / 0.85);
+  --ds-dashboard-highlight-92: rgb(255 255 255 / 0.92);
+  /* Graphite navigation shell. */
+  --nav-graphite: #171d1b;
+  --nav-graphite-raised: #202622;
+  --nav-ink: #f3f5f2;
+  --nav-muted: #9ba69f;
+  --nav-profile-muted: #a7b2aa;
+  --nav-accent: #b5d96a;
+  --nav-line: rgb(255 255 255 / 0.08);
+  --nav-hover: #222925;
+  --nav-active: #28332c;
+  --nav-active-hover: #303d34;
+  --nav-count: rgb(255 255 255 / 0.08);
+  --nav-sunken: #121613;
+  --nav-line-strong: rgb(255 255 255 / 0.20);
+  --nav-radius: 10px;
+  --nav-transition: var(--dur-2) var(--ds-ease);
   /* brand — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
      exactement leur hex d'origine ; les pas intermédiaires sont
      interpolés en OKLCH, le 950 extrapolé. */
@@ -315,10 +251,10 @@
   --ds-teal-950: oklch(0.4144 0.0655 192.98); /* #105755 */
 
   /* ---------- POLICES ---------- */
-  --ds-font-display: "Archivo", "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, sans-serif;
-  --ds-font-ui: "Inter", "Plex Cockpit Arabic", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --ds-font-arabic: "Plex Cockpit Arabic", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --ds-font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --ds-font-display: var(--type-font-heading);
+  --ds-font-ui: var(--type-font-ui);
+  --ds-font-arabic: var(--type-font-arabic);
+  --ds-font-mono: var(--type-font-id);
 
   --ds-fw-regular: 400;
   --ds-fw-medium: 500;
@@ -328,8 +264,7 @@
   /* ---------- ÉCHELLE TYPOGRAPHIQUE (direction) ----------
      12/13/14/16/20/24/32/44. Les chiffres sont tabulaires
      (font-variant-numeric, cf. § 5). Le H1 et les chiffres héros
-     utilisent --ds-font-display ; les chiffres en largeur régulière
-     (pas d'Expanded), le H1 en Expanded (font-stretch: 125 %). */
+     utilisent --ds-font-display. */
   --ds-text-xs: 0.75rem;    /* 12 px · métadonnée · 500 · 1,33 */
   --ds-text-xs-lh: 1.33;
   --ds-text-sm: 0.8125rem;  /* 13 px · méta dense · 500 · 1,38 */
@@ -619,6 +554,8 @@
    texte clair (#32D583…) ne pouvant pas porter de texte blanc.
    ============================================================ */
 .dark {
+  --ds-field-border: #9aa3b2;
+  --ds-field-placeholder: #b4bdca;
   --ds-canvas: #0C0E12;
   --ds-surface: #14181F;
   --ds-raised: #171C25;
@@ -791,7 +728,7 @@
    canevas #F7F8FA → #FFFFFF · filet #E5E8ED → #E8EAED · encre
    #12151B → #101828 · muted #4E5765 → #475467 · subtle #656E7C →
    #667085 · texte warning #8A4B08 → #B54708 (Maintenance, spec) ·
-   police UI Plex → Inter · display Archivo (nouveau).
+   police UI Plex → Inter · titres Plus Jakarta Sans.
    Tout le reste reproduit l'ancienne valeur à l'identique.
    ============================================================ */
 :root {
@@ -1759,4 +1696,687 @@
 /* Gantt : le temps va de gauche à droite dans les deux langues. */
 .ck-timeline {
   direction: ltr;
+}
+
+/* Dispatch shell colors and dimensions. */
+:root {
+  --ds-shell-brand-detail: #b4c7ba;
+  --ds-shell-search-surface: #253e35;
+  --ds-shell-search-line: #435a4f;
+  --ds-shell-search-hint: #d2ded2;
+  --ds-shell-control-hover: #395449;
+  --ds-shell-focus: #688745;
+  --ds-shell-popover-shadow: #05160f38;
+  --ds-shell-drawer-backdrop: #08150f88;
+  --ds-shell-hero-fade: #183b2fe6;
+  --ds-shell-hero: #183b2f;
+  --ds-shell-route-ink: #adbfa6;
+  --ds-shell-route-line: #def891;
+  --ds-shell-route-halo: #d9fa842b;
+  --ds-shell-route-point: #d9fa84;
+  --ds-shell-hero-meta: #d2e2d4;
+  --ds-shell-hero-title: #f8fcee;
+  --ds-shell-urgent: #ffb895;
+  --ds-shell-warning: #ffdb89;
+  --ds-shell-trend-dark: #b5d47f;
+  --ds-shell-dock-muted: #d1ded2;
+  --ds-shell-dock-hover: #edffba;
+  --ds-shell-profile-muted: #c1d2c3;
+  --ds-shell-overview-ink: #e8f3e9;
+}
+
+:root {
+  --dispatch-canvas: #f3f4ed;
+  --dispatch-paper: #fcfdf7;
+  --dispatch-ink: #1c302a;
+  --dispatch-muted: #53645a;
+  --dispatch-line: #d9dfd2;
+  --dispatch-tint: #e9eee2;
+  --dispatch-selected: #e2ecd1;
+  --dispatch-mast: #172e28;
+  --dispatch-mast-text: #eef4e7;
+  --dispatch-signal: #d9fa84;
+  --dispatch-signal-ink: #253a1a;
+  --dispatch-radius: 14px;
+  --dispatch-gap: clamp(16px, 2.45vw, 36px);
+  --workspace-section: clamp(18px, 2vw, 28px);
+  --workspace-group: clamp(12px, 1.2vw, 18px);
+  --ui-card-inset: clamp(16px, 1.4vw, 20px);
+  --ui-table-inset: clamp(12px, 1.1vw, 16px);
+  --ui-table-row: 52px;
+  --workspace-inset: var(--ui-card-inset);
+  --dispatch-mono: var(--type-font-id);
+  --dispatch-display: var(--type-font-heading);
+}
+
+:root.dark {
+  --dispatch-canvas: #111a16;
+  --dispatch-paper: #1b2721;
+  --dispatch-ink: #edf4e9;
+  --dispatch-muted: #adbfae;
+  --dispatch-line: #34473c;
+  --dispatch-tint: #25362c;
+  --dispatch-selected: #324831;
+  --dispatch-mast: #0c1612;
+}
+
+/* Studio palette shared by the light editions and sign-in. */
+:root {
+  --ds-studio-mask: #000;
+  --ds-studio-login-shadow: #122c220a;
+  --ds-studio-swatch-forest: #184b38;
+  --ds-studio-swatch-lime: #cfef8d;
+  --ds-studio-swatch-pearl: #edf0e5;
+}
+:root, :root.signature {
+  --studio-brand:#164a39; --studio-deep:#10382e; --studio-wash:#e7eedf; --studio-field:#d9e9cb;
+  --studio-pop:#c2ed74; --studio-secondary:#638267; --studio-sand:#f7f8f3;
+  --studio-ink:#18392e; --studio-muted:#53685d; --studio-edge:#d8dfd4;
+  --studio-stripe:#a8c595; --studio-accent:#a5c97d;
+}
+:root.signature { --studio-secondary: #45684f; }
+
+/* Signature Light's dashboard materials and dimensional surfaces. */
+:root.signature:not(.dark) .dispatch-workspace {
+  --dashboard-accent: var(--ds-forest);
+  --signature-inner-light: inset 0 1px 0 rgb(255 255 255 / .82);
+  --signature-depth-secondary: var(--signature-inner-light), 0 1px 2px rgb(22 41 35 / .055);
+  --dashboard-card-depth: var(--signature-inner-light), 0 2px 5px -1px rgb(22 41 35 / .065), 0 10px 24px -14px rgb(22 41 35 / .23);
+  --signature-depth-feature: var(--signature-inner-light), 0 3px 7px -2px rgb(22 41 35 / .10), 0 17px 34px -18px rgb(22 41 35 / .27);
+  --signature-depth-hover: var(--signature-inner-light), 0 5px 9px -3px rgb(22 41 35 / .11), 0 20px 34px -17px rgb(22 41 35 / .32);
+  --signature-depth-inset: inset 0 1px 3px rgb(22 41 35 / .065), inset 0 0 0 1px var(--ds-line-soft);
+  --signature-depth-tab: inset 0 0 0 1px var(--ds-line), var(--signature-depth-secondary);
+  --signature-symbol-highlight: linear-gradient(145deg, rgb(255 255 255 / .65), transparent 70%);
+}
+
+:root.signature:not(.dark) .dispatch-dashboard {
+  --dashboard-material-muted: var(--ds-muted);
+  --dashboard-kpi-neutral: #edf0ed;
+  --dashboard-material-actions: #f0e2dc;
+  --dashboard-material-fleet: #dcebe4;
+  --dashboard-material-movement: #dce8ee;
+  --dashboard-material-performance: #e8e3ed;
+  --dashboard-material-finance: #eee3d1;
+}
+
+
+/* Compatibility values for global canvas, elevation, sidebar and print. */
+:root {
+  --ds-global-overlay: rgba(17, 19, 22, 0.44);
+  --ds-global-pure-black: #000;
+  --ds-global-pure-white: #fff;
+  --ds-global-vehicle-card-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+  --ds-global-image-label-bg: rgba(17, 19, 22, 0.72);
+  --ds-global-whatsapp: #25D366;
+  --ds-global-whatsapp-deep: #128C7E;
+  --ds-global-scrollbar: #8A94A3;
+  --ds-global-elev-1: 0 1px 2px rgb(18 21 27 / 0.04);
+  --ds-global-elev-2: 0 1px 2px rgb(18 21 27 / 0.04), 0 8px 24px -16px rgb(18 21 27 / 0.18);
+  --ds-global-elev-3: 0 12px 32px -8px rgb(18 21 27 / 0.18), 0 2px 6px -2px rgb(18 21 27 / 0.08);
+  --ds-global-elevation-2xs: 0 1px 1px 0 rgba(23, 25, 28, 0.03);
+  --ds-global-elevation-xs: 0 1px 2px 0 rgba(23, 25, 28, 0.04);
+  --ds-global-elevation-sheet: 0 24px 56px -32px rgba(23, 25, 28, 0.18);
+  --ds-global-shadow-tab: 0 1px 2px 0 rgba(23, 25, 28, 0.06);
+  --ds-global-shadow-card-hover: 0 6px 16px -6px rgba(23, 25, 28, 0.10), 0 2px 4px -2px rgba(23, 25, 28, 0.04);
+  --ds-global-shadow-popover: 0 16px 40px -16px rgba(23, 25, 28, 0.18), 0 2px 6px -2px rgba(23, 25, 28, 0.05);
+  --ds-global-startup-light-bg: #FFFFFF;
+  --ds-global-startup-light-text: #101828;
+  --ds-global-startup-dark-bg: #0C0E12;
+  --ds-global-startup-dark-text: #F2F4F7;
+  --ds-global-dark-sidebar-bg: #080D18;
+  --ds-global-dark-sidebar-selected-bg: rgba(213, 40, 50, 0.18);
+  --ds-global-dark-sidebar-selected-text: #FF9AA2;
+  --ds-global-dark-sidebar-accent: #FF8A93;
+  --ds-global-sidebar-label: #404040;
+  --ds-global-print-text: #111318;
+}
+
+:root {
+  --ds-relative-secondary: 0.7em;
+  --ds-currency-unit-size: 0.92em;
+  --ds-adaptive-label-size: var(--type-label-size);
+  --ds-login-foreground-on-brand: #ffffff;
+  --ds-login-photo-base: #12141a;
+  --ds-login-photo-overlay-start: rgba(9, 11, 15, 0.92);
+  --ds-login-photo-overlay-middle: rgba(9, 11, 15, 0.35);
+  --ds-login-photo-overlay-end: rgba(9, 11, 15, 0.55);
+  --ds-login-photo-subtitle: rgba(255, 255, 255, 0.62);
+  --ds-login-photo-eyebrow: rgba(255, 255, 255, 0.7);
+  --ds-login-photo-copy: rgba(255, 255, 255, 0.66);
+  --ds-login-photo-accent-legacy: #ff8a93;
+  --ds-login-photo-accent: #f4a5ae;
+  --ds-login-photo-rule-legacy: #d52832;
+  --ds-login-shadow: 0 24px 56px -32px rgba(23, 25, 28, 0.22);
+  --ds-nav-active-count-bg: rgb(181 217 106 / 0.18);
+  --ds-nav-agency-shadow: 0 2px 6px rgb(0 0 0 / 0.14);
+  --showroom-header-shadow: 0 2px 8px rgb(23 32 51 / .035);
+  --showroom-selected-shadow: inset 0 1px 2px rgb(23 32 51 / .04);
+  --showroom-vehicle-shadow: drop-shadow(0 12px 8px rgb(23 32 51 / .17));
+  --showroom-footer-shadow: 0 -4px 16px rgb(23 32 51 / .05);
+  --vivid-orbit-border: rgb(255 255 255 / .14);
+  --vivid-vehicle-shadow: drop-shadow(0 16px 22px rgb(0 0 0 / .45));
+}
+@media (max-width: 1023.98px) {
+  :root {
+    --ds-adaptive-label-size: var(--type-table-size);
+    --m-title: var(--type-h3);       --m-title-lh: 2rem;
+    --m-card: var(--type-h4);        --m-card-lh: 1.5rem;
+    --m-body: var(--type-body-size); --m-body-lh: 1.5rem;
+    --m-secondary: var(--type-table-size); --m-secondary-lh: 1.25rem;
+    --m-small: var(--type-label-size); --m-small-lh: 1rem;
+  }
+}
+
+
+/* Midnight Showroom color, material and elevation roles. */
+html.midnight {
+  --showroom-white: #fff;
+  --showroom-pearl: #f8f9fc;
+  --showroom-silver: #e9ecf2;
+  --showroom-inset: #f1f3f7;
+  --showroom-secondary: #697386;
+  --showroom-lime: #a8d900;
+  --showroom-lime-press: #78a900;
+  --showroom-lime-ink: #446100;
+  --showroom-lime-wash: #f2f8de;
+
+  --ds-canvas: var(--showroom-pearl);
+  --ds-surface: var(--showroom-white);
+  --ds-raised: var(--showroom-white);
+  --ds-sunken: var(--showroom-inset);
+  --ds-tint: var(--showroom-inset);
+  --ds-hover: var(--showroom-inset);
+  --ds-selected: var(--showroom-lime-wash);
+  --ds-line: var(--showroom-silver);
+  --ds-line-soft: var(--showroom-silver);
+  --ds-line-strong: #cdd3df;
+  --ds-ink: #172033;
+  --ds-text: #343a46;
+  --ds-muted: #626d80;
+  --ds-subtle: var(--ds-muted);
+  --ds-label: var(--ds-text);
+  --ds-focus: var(--showroom-lime-ink);
+  --ds-focus-brand: var(--ds-focus);
+  --ds-nav-focus: var(--ds-focus);
+
+  /* Lime fills use ink. On white, use the darker green for text and icons. */
+  --ds-brand-50: var(--showroom-lime-wash);
+  --ds-brand-100: #eaf3cd;
+  --ds-brand-200: #d9e7ac;
+  --ds-brand-300: var(--showroom-lime);
+  --ds-brand-600: var(--showroom-lime-ink);
+  --ds-brand-700: var(--showroom-lime-ink);
+  --ds-brand-800: #354d00;
+  --ds-brand: var(--showroom-lime-ink);
+  --ds-brand-ink: var(--showroom-lime-ink);
+  --ds-brand-solid: var(--showroom-lime);
+  --ds-brand-hover: #98c700;
+  --ds-brand-press: var(--showroom-lime-press);
+  --ds-on-brand: var(--ds-ink);
+  --primary-foreground: var(--ds-surface);
+  --brand-solid: var(--ds-brand-solid);
+  --brand-hover: var(--ds-brand-800);
+  --brand-red-hover: var(--ds-brand-800);
+  --brand-active: var(--ds-brand-800);
+  --brand-solid-hover: var(--ds-brand-hover);
+  --brand-solid-active: var(--ds-brand-press);
+  --surface-field: var(--ds-sunken);
+
+  --dispatch-display: var(--ds-font-display);
+  --ds-dur-1: 200ms;
+  --ds-dur-2: 220ms;
+  --ds-shadow-rest: inset 0 1px 0 var(--ds-surface), 0 1px 2px rgb(23 32 51 / .045), 0 9px 24px -15px rgb(23 32 51 / .22);
+  --ds-shadow-hover: inset 0 1px 0 var(--ds-surface), 0 2px 5px rgb(23 32 51 / .06), 0 15px 30px -15px rgb(23 32 51 / .25);
+  --ds-shadow-tab: 0 1px 3px rgb(23 32 51 / .10);
+  --showroom-shadow-feature: inset 0 1px 0 var(--ds-surface), 0 3px 6px -2px rgb(23 32 51 / .07), 0 18px 40px -20px rgb(23 32 51 / .23);
+  --showroom-shadow-control: inset 0 1px 0 rgb(255 255 255 / .38), 0 1px 2px rgb(23 32 51 / .10);
+  --shadow-popover: 0 2px 6px rgb(23 32 51 / .07), 0 20px 52px -14px rgb(23 32 51 / .24);
+  --elevation-sm: var(--ds-shadow-rest);
+  --elevation-md: var(--showroom-shadow-feature);
+
+  --dispatch-canvas: var(--ds-canvas);
+  --dispatch-paper: var(--ds-surface);
+  --dispatch-ink: var(--ds-ink);
+  --dispatch-muted: var(--ds-muted);
+  --dispatch-line: var(--ds-line);
+  --dispatch-tint: var(--ds-sunken);
+  --dispatch-selected: var(--ds-selected);
+  --dispatch-mast: var(--ds-surface);
+  --dispatch-mast-text: var(--ds-text);
+  --dispatch-signal: var(--ds-brand-solid);
+  --dispatch-signal-ink: var(--ds-on-brand);
+  --dispatch-radius: 18px;
+
+  --studio-brand: var(--ds-brand-ink);
+  --studio-deep: var(--ds-ink);
+  --studio-ink: var(--ds-text);
+  --studio-muted: var(--ds-muted);
+  --studio-secondary: var(--showroom-secondary);
+  --studio-sand: var(--ds-canvas);
+  --studio-wash: var(--ds-sunken);
+  --studio-field: var(--ds-line);
+  --studio-pop: var(--ds-brand-solid);
+  --studio-edge: var(--ds-line);
+  --studio-stripe: var(--ds-line-strong);
+  --studio-accent: var(--ds-brand-solid);
+
+  --ds-kpi-band-bg: var(--ds-surface);
+  --ds-kpi-band-line: var(--ds-line);
+  --ds-kpi-band-label: var(--ds-text);
+  --ds-kpi-band-value: var(--ds-ink);
+  --ds-kpi-band-sub: var(--ds-muted);
+  --ds-kpi-band-delta-bg: var(--ds-brand-soft);
+  --ds-kpi-band-delta-text: var(--ds-brand-ink);
+  --ds-chart-1: var(--ds-brand-ink);
+}
+
+:root.midnight:not(.dark) .dispatch-dashboard {
+  --dashboard-material-muted: #546173;
+  --dashboard-kpi-neutral: var(--showroom-silver);
+  --dashboard-material-actions: #eee0e1;
+  --dashboard-material-fleet: #dce9e6;
+  --dashboard-material-movement: #dce5f0;
+  --dashboard-material-performance: #e4e1ed;
+  --dashboard-material-finance: #ece5d9;
+}
+
+
+/* Vivid theme and its edition preview. */
+/* Swatch and application share the same crimson, burgundy and canvas. */
+:is(:root.vivid:not(.dark), .studio-editions [data-edition=vivid]) {
+  --brand: #e11d2e;
+  --bg-page: #f3f4f8;
+  --hero-mid: #2e0a13;
+}
+
+/* A light edition only. DS, shadcn and Tailwind already consume these aliases. */
+:root.vivid:not(.dark) {
+  --surface: #ffffff;
+  --surface-subtle: #f0f1f6;
+  --surface-input: #f7f8fb;
+  --track: #eef0f6;
+  --border: #e3e6ee;
+  --border-card: #e8eaf1;
+  --border-section: #dde0ea;
+  --text: #0f1220;
+  --text-secondary: #5b6275;
+  --text-nav: #2a3042;
+
+  --brand-dark: color-mix(in srgb, var(--brand) 72%, black);
+  --brand-soft: color-mix(in srgb, var(--brand) 10%, white);
+  --brand-glow: color-mix(in srgb, var(--brand) 38%, transparent);
+  --brand-gradient: linear-gradient(135deg, var(--brand), var(--brand-dark));
+  --on-brand: #ffffff;
+  --ring: var(--brand);
+
+  --hero-bg: linear-gradient(115deg, #12060a 0%, var(--hero-mid) 48%, #6e0b17 100%);
+  --hero-shadow: 0 22px 44px rgb(110 11 23 / .30);
+  --hero-glow: radial-gradient(closest-side, rgb(240 54 74 / .62), rgb(240 54 74 / 0));
+  --gold: #f5c86b;
+  --on-hero: #ffffff;
+  --on-hero-secondary: rgb(255 255 255 / .78);
+  --on-hero-link: rgb(255 255 255 / .86);
+  --glass: rgb(255 255 255 / .12);
+  --glass-border: rgb(255 255 255 / .22);
+
+  /* Bright fills for charts and decoration; separate foregrounds for text. */
+  --status-available: #10b981;
+  --status-rented: #2563eb;
+  --status-maintenance: #f59e0b;
+  --status-reserved: #8b5cf6;
+  --status-out: #94a3b8;
+  --status-danger: #d92d20;
+  --status-danger-ink: #b42318;
+  --status-danger-soft: #fdecea;
+  --status-success-gradient: linear-gradient(145deg, #34d399, #059669);
+  --status-info-gradient: linear-gradient(145deg, #60a5fa, var(--status-rented));
+  --status-warning-gradient: linear-gradient(145deg, #fbbf24, #d97706);
+  --status-danger-gradient: linear-gradient(145deg, #f0364a, #b5131f);
+
+  --shadow-card: 0 1px 2px rgb(15 18 32 / .05), 0 12px 28px rgb(15 18 32 / .07);
+  --shadow-header: 0 4px 20px rgb(15 18 32 / .04);
+  --shadow-brand: 0 8px 18px var(--brand-glow);
+  --shadow-popover: 0 2px 4px rgb(15 18 32 / .07), 0 18px 46px rgb(15 18 32 / .16);
+  --radius-card: 19px;
+  --radius-modal: 20px;
+  --radius-control: 13px;
+  --radius-chip: 14px;
+  --vivid-radius-hero: 22px;
+  --vivid-radius-tab: 10px;
+  --vivid-title: var(--type-font-heading);
+  --vivid-title-tracking: -.025em;
+  --vivid-hero-tracking: -.03em;
+  --vivid-motion: var(--ds-dur-2) ease-out;
+
+  --ds-surface: var(--surface);
+  --ds-raised: var(--surface);
+  --ds-canvas: var(--bg-page);
+  --ds-sunken: var(--surface-subtle);
+  --ds-tint: var(--surface-subtle);
+  --ds-selected: var(--brand-soft);
+  --ds-line: var(--border);
+  --ds-line-strong: var(--border-section);
+  --ds-line-soft: var(--border-card);
+  --ds-ink: var(--text);
+  --ds-text: var(--text-nav);
+  --ds-muted: var(--text-secondary);
+  --ds-subtle: var(--text-secondary);
+  --ds-label: var(--text-secondary);
+  --surface-field: var(--surface-input);
+  --form-background: var(--surface-input);
+
+  --ds-brand-50: var(--brand-soft);
+  --ds-brand-100: color-mix(in srgb, var(--brand) 14%, white);
+  --ds-brand-200: color-mix(in srgb, var(--brand) 24%, white);
+  --ds-brand-600: var(--brand);
+  --ds-brand-700: var(--brand-dark);
+  --ds-brand-800: var(--brand-dark);
+  --ds-on-brand: var(--on-brand);
+  --ds-focus: var(--ring);
+  --ds-focus-brand: var(--brand-glow);
+  --ds-shadow-rest: var(--shadow-card);
+  --ds-radius-card: var(--radius-card);
+  --ds-radius-control: var(--radius-control);
+
+  --ds-success: #047857;
+  --ds-success-soft: #ecfdf5;
+  --ds-success-line: #a7f3d0;
+  --ds-success-solid: var(--ds-success);
+  --ds-forest: var(--ds-success);
+  --ds-forest-soft: var(--ds-success-soft);
+  --ds-forest-line: var(--ds-success-line);
+  --ds-forest-solid: var(--ds-success-solid);
+  --ds-info: #1d4ed8;
+  --ds-info-soft: #eff6ff;
+  --ds-info-line: #bfdbfe;
+  --ds-info-solid: var(--status-rented);
+  --ds-warning: #92400e;
+  --ds-warning-soft: #fef3c7;
+  --ds-warning-line: #fde68a;
+  --ds-warning-solid: var(--status-maintenance);
+  --ds-reserved: #6d28d9;
+  --ds-reserved-soft: #f5f0ff;
+  --ds-reserved-line: #e5d7ff;
+  --ds-reserved-solid: var(--ds-reserved);
+  --ds-slate: #475569;
+  --ds-slate-soft: var(--surface-subtle);
+  --ds-slate-line: var(--border-section);
+  --ds-slate-solid: var(--ds-slate);
+  --ds-danger: var(--status-danger-ink);
+  --ds-danger-soft: var(--status-danger-soft);
+  --ds-danger-line: color-mix(in srgb, var(--status-danger) 25%, white);
+  --ds-danger-solid: var(--status-danger);
+  --ds-chart-1: var(--brand);
+  --ds-chart-2: var(--status-rented);
+  --ds-chart-3: var(--status-available);
+  --ds-chart-4: var(--status-maintenance);
+  --ds-chart-5: var(--status-reserved);
+  --ds-chart-6: var(--status-out);
+
+  --fleet-color-rented: var(--status-rented);
+  --fleet-color-reserved: var(--status-reserved);
+  --fleet-color-available: var(--status-available);
+  --fleet-color-maintenance: var(--status-maintenance);
+  --fleet-color-out: var(--status-out);
+
+  /* Studio and cockpit are consumers of the same palette. */
+  --studio-brand: var(--brand);
+  --studio-deep: var(--brand-dark);
+  --studio-wash: var(--surface-subtle);
+  --studio-field: var(--brand-soft);
+  --studio-pop: var(--brand);
+  --studio-secondary: var(--ds-info);
+  --studio-sand: var(--bg-page);
+  --studio-ink: var(--text);
+  --studio-muted: var(--text-secondary);
+  --studio-edge: var(--border);
+  --studio-stripe: color-mix(in srgb, var(--brand) 30%, white);
+  --studio-accent: var(--brand);
+  --dispatch-signal-ink: var(--on-brand);
+  --dispatch-radius: var(--radius-card);
+  --dispatch-tint: var(--surface-subtle);
+  --dispatch-line: var(--border);
+}
+
+:root.vivid:not(.dark):lang(ar) {
+  --vivid-title: var(--font-arabic);
+  --vivid-title-tracking: normal;
+  --vivid-hero-tracking: normal;
+}
+
+
+/* Existing graphite dark-mode role values. */
+.dark {
+
+  /* Surfaces : canevas le plus sombre, puis surface, puis élevé.
+     Dérivation sombre « Plein Jour » : canevas #0C0E12, surface
+     #14181F, marque vin #C22E42, info #53B1FD, réservé #A48AFB. */
+  --dark-role-th-app: #0C0E12;
+  --dark-role-th-surface: #14181F;
+  --dark-role-th-raised: #171C25;
+  --dark-role-th-hover: #161B23;
+  --dark-role-th-line: rgb(255 255 255 / 0.08);
+  --dark-role-th-line-strong: #2D3644;
+  --dark-role-th-ink: #F2F4F7;
+  --dark-role-th-muted: #98A2B3;
+  --dark-role-th-faint: #8A95A5;
+  --dark-role-th-brand: #C22E42;
+  --dark-role-th-brand-text: #F4A5AE;
+  --dark-role-th-brand-soft: rgb(194 46 66 / 0.16);
+  --dark-role-th-success: #7AD8A9;
+  --dark-role-th-success-soft: #0B2118;
+  --dark-role-th-warning: #F7C77A;
+  --dark-role-th-warning-soft: #251B0C;
+  --dark-role-th-danger: #FDA29B;
+  --dark-role-th-danger-soft: #2A1414;
+  --dark-role-th-info: #53B1FD;
+  --dark-role-th-info-soft: #0D1B2E;
+  --dark-role-th-plate-bg: #171C25;
+  --dark-role-th-plate-text: var(--th-ink);
+
+  /* Types d'information — teintes alpha peintes sur la surface. */
+  --dark-role-type-vehicle-fg: #53B1FD;  --dark-role-type-vehicle-bg: #0D1B2E;
+  --dark-role-type-client-fg:  #A48AFB;  --dark-role-type-client-bg:  #211C38;
+  --dark-role-type-date-fg:    #53B1FD;  --dark-role-type-date-bg:    #0D1B2E;
+  --dark-role-type-money-fg:   #7AD8A9;  --dark-role-type-money-bg:   #0B2118;
+  --dark-role-type-tool-fg:    #F7C77A;  --dark-role-type-tool-bg:    #251B0C;
+  --dark-role-type-alert-fg:   #FDA29B;  --dark-role-type-alert-bg:   #2A1414;
+  --dark-role-type-legal-fg:   #67E8F9;  --dark-role-type-legal-bg:   #0D2A33;
+  --dark-role-type-doc-fg:     #98A2B3;  --dark-role-type-doc-bg:     #1B2028;
+
+  /* Surfaces et paliers. */
+  --dark-role-background: var(--th-app);
+  --dark-role-foreground: var(--th-ink);
+  --dark-role-surface-canvas: var(--th-app);
+  --dark-role-surface-sheet: var(--th-surface);
+  --dark-role-surface-card: var(--th-surface);
+  --dark-role-surface-card-hover: var(--th-hover);
+  --dark-role-surface-secondary: var(--th-raised);
+  --dark-role-surface-subtle: var(--th-raised);
+  --dark-role-surface-field: var(--th-raised);
+  --dark-role-surface-field-hover: var(--th-hover);
+  --dark-role-surface-hover: var(--th-hover);
+  --dark-role-surface-overlay: var(--th-raised);
+  --dark-role-surface-selected: #1A212B;
+  --dark-role-surface: var(--th-surface);
+  --dark-role-surface-raised: var(--th-raised);
+  --dark-role-card: var(--th-surface);
+  --dark-role-card-foreground: var(--th-ink);
+  --dark-role-popover: var(--th-raised);
+  --dark-role-popover-foreground: var(--th-ink);
+
+  /* Typographie. */
+  --dark-role-ink: var(--th-ink);
+  --dark-role-ink-soft: #CBD3DE;
+  --dark-role-ink-mute: var(--th-muted);
+  --dark-role-ink-subtle: var(--th-faint);
+  --dark-role-text-title: var(--th-ink);
+  --dark-role-text-body: var(--th-ink);
+  --dark-role-text-subtitle: var(--th-muted);
+  /* --text-meta manquait ici : sans ce rebranchement, les métadonnées du
+     thème sombre héritaient du gris clair du thème clair (#667085 sur
+     #121826 = 3,56:1). */
+  --dark-role-text-meta: var(--th-muted);
+  --dark-role-text-faint: var(--th-faint);
+  --dark-role-text-muted: var(--th-muted);
+  --dark-role-text-disabled: #7A8598;
+  --dark-role-muted-foreground: var(--th-muted);
+
+  /* Filets. */
+  --dark-role-border: var(--th-line);
+  --dark-role-separator: var(--th-line);
+  --dark-role-line: var(--th-line);
+  --dark-role-line-strong: var(--th-line-strong);
+  --dark-role-form-border: var(--th-line-strong);
+  --dark-role-input: var(--th-line-strong);
+  --dark-role-ring: #ECB2BA;
+  --dark-role-form-background: var(--ck-raised);
+
+  /* Marque. */
+  --dark-role-brand: var(--th-brand-text);
+  --dark-role-brand-hover: #F4A5AE;
+  --dark-role-brand-active: #F4A5AE;
+  --dark-role-brand-light: var(--th-brand-soft);
+  --dark-role-brand-soft: var(--th-brand-soft);
+  --dark-role-brand-soft-hover: #4A1B25;
+  --dark-role-brand-selected: #2B1218;
+  --dark-role-brand-border: #4A1B25;
+  --dark-role-brand-text: var(--th-brand-text);
+  --dark-role-brand-text-strong: #F4A5AE;
+  --dark-role-brand-base: var(--th-brand);
+  --dark-role-brand-bg: var(--th-brand-soft);
+  --dark-role-brand-deep: var(--th-brand-text);
+  --dark-role-brand-solid: #C22E42;
+  --dark-role-brand-solid-hover: #C25F70;
+  --dark-role-brand-solid-active: #8E1B2B;
+  --dark-role-brand-foreground: #FFFFFF;
+  --dark-role-brand-red: #8E1B2B;
+  --dark-role-brand-red-hover: #7A1624;
+
+  /* Contrôles. */
+  --dark-role-primary: var(--th-brand);
+  --dark-role-primary-foreground: #FFFFFF;
+  --dark-role-primary-hover: #C25F70;
+  --dark-role-primary-soft: var(--th-brand-soft);
+  --dark-role-secondary: var(--th-raised);
+  --dark-role-secondary-foreground: var(--th-ink);
+  --dark-role-muted: var(--th-hover);
+  --dark-role-accent: var(--th-hover);
+  --dark-role-accent-foreground: var(--th-ink);
+
+  /* Sémantique — fonds alpha, encres claires. */
+  --dark-role-success-bg: var(--th-success-soft);
+  --dark-role-success-text: var(--th-success);
+  --dark-role-success-border: #1C3A2B;
+  --dark-role-warning-bg: var(--th-warning-soft);
+  --dark-role-warning-text: var(--th-warning);
+  --dark-role-warning-border: #45321A;
+  --dark-role-danger-bg: var(--th-danger-soft);
+  --dark-role-danger-text: var(--th-danger);
+  --dark-role-danger-border: #4A1F1F;
+  --dark-role-info-bg: var(--th-info-soft);
+  --dark-role-info-text: var(--th-info);
+  --dark-role-info-border: #1E3552;
+  --dark-role-success: var(--th-success);
+  --dark-role-success-strong: #067647;
+  --dark-role-success-soft: var(--th-success-soft);
+  --dark-role-warning: var(--th-warning);
+  --dark-role-warning-strong: #F5A524;
+  --dark-role-warning-soft: var(--th-warning-soft);
+  --dark-role-info: var(--th-info);
+  --dark-role-info-strong: #175CD3;
+  --dark-role-info-soft: var(--th-info-soft);
+  --dark-role-destructive: var(--th-danger);
+  --dark-role-destructive-strong: #D92D20;
+  --dark-role-destructive-tint: var(--th-danger-soft);
+  --dark-role-danger: var(--th-danger);
+  --dark-role-danger-strong: #D92D20;
+  --dark-role-danger-soft: var(--th-danger-soft);
+  --dark-role-neutral: var(--th-muted);
+  --dark-role-neutral-status: var(--th-muted);
+  --dark-role-neutral-strong: var(--th-faint);
+  --dark-role-neutral-tint: var(--th-raised);
+  --dark-role-neutral-soft: var(--th-raised);
+  --dark-role-accent-amber: #F7C77A;
+  --dark-role-accent-amber-bg: var(--th-warning-soft);
+  --dark-role-accent-amber-border: #45321A;
+  --dark-role-accent-amber-text: var(--th-warning);
+  --dark-role-accent-amber-foreground: var(--th-ink);
+  --dark-role-teal: #67E8F9;
+  --dark-role-teal-strong: #0F766E;
+  --dark-role-teal-tint: #0D2A33;
+  --dark-role-violet: #A48AFB;
+  --dark-role-violet-strong: #7C3AED;
+  --dark-role-violet-tint: #211C38;
+  --dark-role-slate: #98A2B3;
+  --dark-role-slate-strong: #64748B;
+  --dark-role-slate-tint: #1B2028;
+  --dark-role-admin: var(--violet);
+
+  /* Navigation. */
+  --dark-role-sidebar: #080D18;
+  --dark-role-sidebar-foreground: var(--th-muted);
+  --dark-role-sidebar-primary: var(--th-brand);
+  --dark-role-sidebar-primary-foreground: #FFFFFF;
+  --dark-role-sidebar-accent: var(--th-hover);
+  --dark-role-sidebar-accent-foreground: var(--th-ink);
+  --dark-role-sidebar-border: var(--th-line);
+  --dark-role-sidebar-ring: #E3A0A9;
+
+  /* Graphiques. */
+  --dark-role-chart-1: #7DA8FF;
+  --dark-role-chart-2: #6EE7B7;
+  --dark-role-chart-3: #FCD34D;
+  --dark-role-chart-4: #C4B5FD;
+  --dark-role-chart-5: #A3AEC2;
+  --dark-role-chart-6: #98A5BB;
+  --dark-role-chart-positive: #6EE7B7;
+  --dark-role-chart-negative: #FCA5A5;
+  --dark-role-chart-dashboard-primary: #F4A5AE;
+  --dark-role-chart-dashboard-secondary: #A3AEC2;
+  --dark-role-chart-grid: rgba(231, 235, 243, 0.08);
+
+  /* Divers. */
+  --dark-role-overlay: rgba(3, 6, 12, 0.66);
+  --dark-role-selection-bg: #4A1B25;
+  --dark-role-selection-text: #EEF1F5;
+  --dark-role-scrollbar-thumb: #5B6B84;
+  --dark-role-elevation-2xs: none;
+  --dark-role-elevation-xs: none;
+  --dark-role-elevation-sm: none;
+  --dark-role-elevation-md: none;
+  --dark-role-elevation-lg: none;
+  --dark-role-elevation-sheet: none;
+  --dark-role-shadow-input: none;
+  --dark-role-shadow-tab: none;
+  --dark-role-shadow-card-hover: none;
+  --dark-role-shadow-popover:
+    0 18px 40px -18px rgba(0, 0, 0, 0.7),
+    0 2px 8px -2px rgba(0, 0, 0, 0.4);
+  --dark-role-elev-1: none;
+  --dark-role-elev-2: none;
+  --dark-role-elev-3: 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+
+  /* Interlignes : le mobile suit les mêmes pas qu'en clair. */
+  --dark-role-ls-h1: 0;
+  --dark-role-ls-title: 0;
+}
+
+
+/* Light variant: warm paper canvas, dark identity rail, restrained gold. */
+html.signature {
+  --bg-canvas: #F5F4F1;
+  --bg-sidebar: #0A0C0F;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #FFFFFF;
+  --bg-inset: #F0EEE9;
+  --border-subtle: #E6E3DD;
+  --border-strong: #CFC9BF;
+  --text-primary: #15181D;
+  --text-secondary: #5F6874;
+  --text-muted: #747C87;
+  --accent: #B8923F;
+  --accent-hover: #C9A552;
+  --accent-tint: rgb(184 146 63 / 0.12);
+  --accent-glow: rgb(184 146 63 / 0.24);
 }

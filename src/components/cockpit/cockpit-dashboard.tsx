@@ -517,7 +517,7 @@ export function CockpitDashboard({
                 onClick={() => updateDashboardUrl({ period: key })}
                 aria-pressed={key === periodKey}
                 className={cn(
-                  "flex h-7 items-center whitespace-nowrap rounded-full px-3 text-[12.5px] transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 max-md:px-2 md:text-[13px]",
+                  "flex min-h-11 items-center whitespace-nowrap rounded-full px-3 text-[length:var(--type-table-size)] transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring max-md:px-2",
                   key === periodKey
                     ? "bg-ds-tab-active-bg font-semibold text-ds-tab-active-text shadow-ds-tab"
                     : "font-medium text-ck-muted hover:text-ck-ink",
@@ -577,7 +577,7 @@ export function CockpitDashboard({
                         {invoiceDueLabel(action.invoiceDueInDays, lang)}
                       </span>
                     </span>
-                    <Amount value={formatMAD(action.amount ?? 0)} size="sm" dir="ltr" className="shrink-0 text-[13px] font-semibold" />
+                    <Amount value={formatMAD(action.amount ?? 0)} size="sm" dir="ltr" className="shrink-0 text-[length:var(--type-table-size)] font-semibold" />
                   </button>
                 </li>
               ))}
