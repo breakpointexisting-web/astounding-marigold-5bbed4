@@ -1,39 +1,39 @@
 /* Premium light dashboard surfaces — shared by Signature Light and Vivid Light.
    Keep the operational hierarchy in structure and semantic cues, not broad pastel fills. */
 :root:is(.signature, .vivid):not(.dark) .dispatch-workspace {
-  --dispatch-canvas: #fff;
-  --dispatch-paper: #fff;
+  --dispatch-canvas: var(--ds-dashboard-paper);
+  --dispatch-paper: var(--ds-dashboard-paper);
   --dispatch-ink: var(--ds-ink);
   --dispatch-muted: var(--ds-muted);
-  --ds-line: #E8EAED;
-  --ds-line-soft: #EAECF0;
+  --ds-line: var(--ds-dashboard-line);
+  --ds-line-soft: var(--ds-dashboard-line-soft);
   --ds-line-strong: var(--ds-neutral-300);
   --dispatch-line: var(--ds-line);
   --dispatch-tint: var(--ds-neutral-50);
   --dispatch-selected: var(--ds-selected);
 
   /* Workspace-local aliases keep the shell and its sidebar/header untouched. */
-  --ds-canvas: #fff;
-  --ds-surface: #fff;
-  --ds-raised: #fff;
+  --ds-canvas: var(--ds-dashboard-paper);
+  --ds-surface: var(--ds-dashboard-paper);
+  --ds-raised: var(--ds-dashboard-paper);
   --ds-sunken: var(--ds-neutral-50);
   --ds-tint: var(--ds-neutral-50);
   --ds-hover: var(--ds-neutral-50);
-  --surface-card: #fff;
-  --surface-canvas: #fff;
+  --surface-card: var(--ds-dashboard-paper);
+  --surface-canvas: var(--ds-dashboard-paper);
   --surface-subtle: var(--ds-neutral-50);
   --surface-secondary: var(--ds-neutral-50);
   --border: var(--ds-line);
   --line: var(--ds-line);
 
-  --dashboard-kpi-surface: #fcfcfa;
+  --dashboard-kpi-surface: var(--ds-dashboard-kpi-paper);
   --dashboard-inset: var(--ds-neutral-50);
-  --dashboard-shadow-rest: var(--dashboard-card-depth, 0 1px 2px rgb(16 24 40 / 0.035), 0 8px 22px -18px rgb(16 24 40 / 0.16));
-  --dashboard-shadow-hover: 0 5px 16px -9px rgb(16 24 40 / 0.17), 0 1px 2px rgb(16 24 40 / 0.04);
+  --dashboard-shadow-rest: var(--dashboard-card-depth, 0 1px 2px var(--ds-dashboard-rest-fine), 0 8px 22px -18px var(--ds-dashboard-rest-soft));
+  --dashboard-shadow-hover: 0 5px 16px -9px var(--ds-dashboard-hover-soft), 0 1px 2px var(--ds-dashboard-hover-fine);
   --dashboard-transition: 200ms var(--ds-ease);
   --dashboard-accent: var(--ds-forest);
 
-  background: #fff;
+  background: var(--ds-dashboard-paper);
 }
 
 :root.vivid:not(.dark) .dispatch-workspace { --dashboard-accent: var(--ds-brand-600); }
@@ -211,7 +211,7 @@
   --kpi-surface: var(--dashboard-kpi-surface);
   border-inline-start-color: var(--ds-line);
   background: var(--dashboard-kpi-surface);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.92);
+  box-shadow: inset 0 1px 0 var(--ds-dashboard-highlight-92);
   transition: background-color var(--dashboard-transition), border-color var(--dashboard-transition);
 }
 :root:is(.signature, .vivid):not(.dark) .dispatch-workspace .dispatch-performance .dispatch-kpis [data-kpi=revenue] {
@@ -335,11 +335,11 @@
   .dispatch-action-panel, .dispatch-fleet, .dispatch-movement-panel, .fleet-planning,
   .dispatch-performance, .dispatch-collections
 ) {
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / .3), var(--dashboard-panel-depth);
+  box-shadow: inset 0 0 0 1px var(--ds-dashboard-highlight-30), var(--dashboard-panel-depth);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard {
-  --dashboard-inset-rim: inset 0 1px 0 rgb(255 255 255 / .8), inset 0 0 0 1px rgb(255 255 255 / .34);
-  --dashboard-control-shadow: inset 0 1px 0 rgb(255 255 255 / .85), 0 1px 2px rgb(24 39 35 / .08);
+  --dashboard-inset-rim: inset 0 1px 0 var(--ds-dashboard-highlight-80), inset 0 0 0 1px var(--ds-dashboard-highlight-34);
+  --dashboard-control-shadow: inset 0 1px 0 var(--ds-dashboard-highlight-85), 0 1px 2px var(--ds-dashboard-shade-8);
 }
 
 /* Small labels need the same contrast at the tinted rim as on the body. */
@@ -455,10 +455,10 @@
   margin-block: 18px 14px;
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial {
-  border: 1px solid color-mix(in srgb, var(--dashboard-material) 40%, white);
+  border: 1px solid color-mix(in srgb, var(--dashboard-material) 40%, var(--ds-dashboard-paper));
   border-radius: 50%;
-  background: color-mix(in srgb, var(--dashboard-material) 24%, white);
-  box-shadow: var(--dashboard-inset-rim), 0 2px 8px rgb(24 39 35 / .07);
+  background: color-mix(in srgb, var(--dashboard-material) 24%, var(--ds-dashboard-paper));
+  box-shadow: var(--dashboard-inset-rim), 0 2px 8px var(--ds-dashboard-shade-7);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial svg {
   inset: 5%;
@@ -467,14 +467,14 @@
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial-value strong {
   font-family: var(--dispatch-display);
-  font-size: 29px;
+  font-size: var(--type-h2);
   letter-spacing: -.04em;
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend {
   gap: 0;
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li {
-  font-size: .8125rem;
+  font-size: var(--type-table-size);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li + li {
   border-block-start: 1px solid var(--dashboard-detail-line);
@@ -498,7 +498,7 @@
 /* Controls sit above the reading surface. Status remains in the real data,
    while deadlines get an inset edge that stays legible on either finish. */
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(.action-queue-urgency, .dispatch-queue-tabs, .dispatch-period) {
-  box-shadow: inset 0 1px 3px rgb(24 39 35 / .08);
+  box-shadow: inset 0 1px 3px var(--ds-dashboard-shade-8);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard :is(.action-queue-deadline, .action-queue-filters select) {
   box-shadow: var(--dashboard-control-shadow);
@@ -554,13 +554,13 @@
    each value as a separate card. */
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-kpis {
   border-color: var(--dashboard-detail-line);
-  box-shadow: var(--dashboard-inset-rim), 0 2px 7px rgb(24 39 35 / .07);
+  box-shadow: var(--dashboard-inset-rim), 0 2px 7px var(--ds-dashboard-shade-7);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis .dispatch-kpi {
   border-color: var(--dashboard-detail-line);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-ops-movement .dispatch-ops-symbol {
-  box-shadow: var(--dashboard-control-shadow), inset 0 0 0 1px rgb(24 39 35 / .06);
+  box-shadow: var(--dashboard-control-shadow), inset 0 0 0 1px var(--ds-dashboard-shade-6);
 }
 
 @media (max-width: 739px) {
@@ -569,7 +569,7 @@
     gap: 12px;
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-dial-value strong {
-    font-size: 25px;
+    font-size: var(--type-h3);
   }
 }
 
@@ -599,7 +599,7 @@
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > span:not(.dispatch-metric-symbol) {
   grid-area: label;
   color: var(--dispatch-ink);
-  font-size: .8125rem;
+  font-size: var(--type-table-size);
   font-weight: 650;
   line-height: 1.3;
 }
@@ -607,7 +607,7 @@
   grid-area: value;
   min-inline-size: 0;
   overflow-wrap: anywhere;
-  font-size: clamp(34px, 3.1vw, 44px);
+  font-size: var(--type-h1);
   line-height: 1;
   font-variant-numeric: tabular-nums;
   letter-spacing: -.045em;
@@ -646,7 +646,7 @@
     padding: 12px;
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > strong {
-    font-size: 32px;
+    font-size: var(--type-h2);
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > .dispatch-metric-symbol {
     inline-size: 34px;
@@ -677,7 +677,7 @@
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis {
   background-color: color-mix(in srgb, var(--dashboard-material) 22%, var(--ds-surface));
-  box-shadow: inset 0 2px 5px rgb(24 39 35 / .08), 0 1px 0 rgb(255 255 255 / .8);
+  box-shadow: inset 0 2px 5px var(--ds-dashboard-shade-8), 0 1px 0 var(--ds-dashboard-highlight-80);
 }
 
 /* Keep the morning brief and first action near the top of small screens. */
@@ -737,7 +737,7 @@
     padding: 9px 10px;
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > strong {
-    font-size: 27px;
+    font-size: var(--type-h3);
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > .dispatch-metric-symbol {
     inline-size: 29px;
@@ -754,7 +754,7 @@
     padding-block: 10px;
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-heading h2 {
-    font-size: 18px;
+    font-size: var(--type-h4);
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-filters {
     padding-block: 7px;
@@ -788,7 +788,7 @@
   border: 1px solid var(--dashboard-detail-line);
   border-radius: 12px;
   background: color-mix(in srgb, var(--ds-surface) 90%, var(--dashboard-material));
-  box-shadow: var(--dashboard-inset-rim), 0 2px 7px rgb(24 39 35 / .06);
+  box-shadow: var(--dashboard-inset-rim), 0 2px 7px var(--ds-dashboard-shade-6);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .action-queue-row:first-child {
   border-block-start: 0;
@@ -801,7 +801,7 @@
   border: 1px solid var(--dashboard-detail-line);
   border-radius: 14px;
   background: color-mix(in srgb, var(--ds-surface) 84%, var(--dashboard-material));
-  box-shadow: var(--dashboard-inset-rim), 0 2px 7px rgb(24 39 35 / .06);
+  box-shadow: var(--dashboard-inset-rim), 0 2px 7px var(--ds-dashboard-shade-6);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-legend li > :is(button, div) {
   transition: background-color var(--dur-2) var(--ds-ease);
@@ -820,7 +820,7 @@
   border: 1px solid var(--dashboard-detail-line);
   border-radius: 12px;
   background: color-mix(in srgb, var(--ds-surface) 91%, var(--dashboard-material));
-  box-shadow: var(--dashboard-inset-rim), 0 2px 7px rgb(24 39 35 / .05);
+  box-shadow: var(--dashboard-inset-rim), 0 2px 7px var(--ds-dashboard-shade-5);
 }
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpis > .grid {
   gap: 8px;
@@ -830,7 +830,7 @@
   padding-inline: 10px;
   border: 1px solid var(--dashboard-detail-line);
   border-radius: 10px;
-  box-shadow: var(--dashboard-inset-rim), 0 2px 6px rgb(24 39 35 / .06);
+  box-shadow: var(--dashboard-inset-rim), 0 2px 6px var(--ds-dashboard-shade-6);
   transition: background-color var(--dur-2) var(--ds-ease), border-color var(--dur-2) var(--ds-ease), box-shadow var(--dur-2) var(--ds-ease);
 }
 @media (hover: hover) and (pointer: fine) {
@@ -878,23 +878,23 @@
     grid-column: 1 / -1;
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi[data-kpi=revenue] > span:nth-of-type(2) {
-    font-size: 38px;
+    font-size: var(--type-h1);
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi[data-kpi=unpaid] > span:nth-of-type(2) {
-    font-size: 28px;
+    font-size: var(--type-h2);
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi:is([data-kpi=revenue], [data-kpi=unpaid]) > span:nth-of-type(2) > span:last-child {
-    font-size: 14px;
+    font-size: var(--type-table-size);
   }
 }
 @media (1280px <= width < 1440px) {
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi[data-kpi=revenue] > span:nth-of-type(2) {
-    font-size: 36px;
+    font-size: var(--type-h1);
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi[data-kpi=unpaid] > span:nth-of-type(2) {
-    font-size: 26px;
+    font-size: var(--type-h3);
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-performance .dispatch-kpi:is([data-kpi=revenue], [data-kpi=unpaid]) > span:nth-of-type(2) > span:last-child {
-    font-size: 12px;
+    font-size: var(--type-label-size);
   }
 }

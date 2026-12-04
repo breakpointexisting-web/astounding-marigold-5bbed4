@@ -244,7 +244,7 @@ export function KpiCard({
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
           {hasDelta ? <KpiDeltaPill value={kpi.delta ?? 0} unit={kpi.deltaUnit} /> : null}
           {compare ? (
-            <span className="dispatch-kpi-context min-w-0 text-[11.5px] leading-4 text-ds-kpi-band-sub md:text-[11px] 2xl:text-xs">
+            <span className="dispatch-kpi-context min-w-0 text-ds-xs leading-4 text-ds-kpi-band-sub">
               {compare}
             </span>
           ) : null}
@@ -255,7 +255,7 @@ export function KpiCard({
           désormais visible sur les 5 cartes (avant : seul le pied
           d'occupation existait, en infobulle « i » + sr-only). */}
       {foot ? (
-        <span className="dispatch-kpi-context block min-w-0 text-[11.5px] leading-4 text-ds-kpi-band-sub md:text-[11px] 2xl:text-xs">
+        <span className="dispatch-kpi-context block min-w-0 text-ds-xs leading-4 text-ds-kpi-band-sub">
           {foot}
         </span>
       ) : null}

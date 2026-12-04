@@ -74,6 +74,24 @@
   /* Field boundaries and hints need more contrast than decorative lines. */
   --ds-field-border: #6b756d;
   --ds-field-placeholder: #566478;
+  /* Dashboard paper and translucent elevation colors. */
+  --ds-dashboard-paper: #fff;
+  --ds-dashboard-line: #e8eaed;
+  --ds-dashboard-line-soft: #eaecf0;
+  --ds-dashboard-kpi-paper: #fcfcfa;
+  --ds-dashboard-rest-fine: rgb(16 24 40 / 0.035);
+  --ds-dashboard-rest-soft: rgb(16 24 40 / 0.16);
+  --ds-dashboard-hover-soft: rgb(16 24 40 / 0.17);
+  --ds-dashboard-hover-fine: rgb(16 24 40 / 0.04);
+  --ds-dashboard-shade-5: rgb(24 39 35 / 0.05);
+  --ds-dashboard-shade-6: rgb(24 39 35 / 0.06);
+  --ds-dashboard-shade-7: rgb(24 39 35 / 0.07);
+  --ds-dashboard-shade-8: rgb(24 39 35 / 0.08);
+  --ds-dashboard-highlight-30: rgb(255 255 255 / 0.3);
+  --ds-dashboard-highlight-34: rgb(255 255 255 / 0.34);
+  --ds-dashboard-highlight-80: rgb(255 255 255 / 0.8);
+  --ds-dashboard-highlight-85: rgb(255 255 255 / 0.85);
+  --ds-dashboard-highlight-92: rgb(255 255 255 / 0.92);
   /* Graphite navigation shell. */
   --nav-graphite: #171d1b;
   --nav-graphite-raised: #202622;
