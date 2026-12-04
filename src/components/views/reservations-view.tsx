@@ -883,8 +883,10 @@ export function ReservationsView({
   const [editing, setEditing] = useState<Reservation | null>(null);
   const [formVehicleId, setFormVehicleId] = useState("");
   const [formDates, setFormDates] = useState<AvailabilityDates>();
-  const intentHandledRef = useRef<number | null>(null);
-  const createFormHandledRef = useRef<number | null>(null);
+  const [handledVehicleNonce, setHandledVehicleNonce] = useState<number | null>(null);
+  const [handledFormNonce, setHandledFormNonce] = useState<number | null>(null);
+  const acknowledgedVehicleNonce = useRef<number | null>(null);
+  const acknowledgedFormNonce = useRef<number | null>(null);
   const createButtonRef = useRef<HTMLButtonElement>(null);
   const [viewMode, setViewMode] = useState<ViewMode>("list");
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -919,34 +921,40 @@ export function ReservationsView({
     setLoading(false);
   }, []);
 
-  const firstLoad = useRef(true);
   useEffect(() => {
-    if (firstLoad.current) { firstLoad.current = false; void loadData(); return; }
-    const timer = window.setTimeout(() => { void loadData(); }, 120);
+    const timer = window.setTimeout(() => { void loadData(); }, 0);
     return () => window.clearTimeout(timer);
   }, [loadData]);
 
-  useEffect(() => {
-    if (!createForVehicle || intentHandledRef.current === createForVehicle.nonce) return;
-    intentHandledRef.current = createForVehicle.nonce;
+  if (createForVehicle && handledVehicleNonce !== createForVehicle.nonce) {
+    setHandledVehicleNonce(createForVehicle.nonce);
     setEditing(null);
     setFormVehicleId(createForVehicle.vehicleId);
     setFormDates(createForVehicle.dates);
     setShowForm(true);
+  }
+
+  useEffect(() => {
+    if (!createForVehicle || handledVehicleNonce !== createForVehicle.nonce || acknowledgedVehicleNonce.current === createForVehicle.nonce) return;
+    acknowledgedVehicleNonce.current = createForVehicle.nonce;
     onCreateForVehicleHandled?.();
-  }, [createForVehicle, onCreateForVehicleHandled]);
+  }, [createForVehicle, handledVehicleNonce, onCreateForVehicleHandled]);
 
   // Demande d'ouverture du formulaire vide (bouton « + » mobile) : même
   // chemin que le bouton desktop « Nouvelle réservation » → `openForm()`.
-  useEffect(() => {
-    if (!createFormIntent || createFormHandledRef.current === createFormIntent.nonce) return;
-    createFormHandledRef.current = createFormIntent.nonce;
+  if (createFormIntent && handledFormNonce !== createFormIntent.nonce) {
+    setHandledFormNonce(createFormIntent.nonce);
     setEditing(null);
     setFormVehicleId("");
     setFormDates(undefined);
     setShowForm(true);
+  }
+
+  useEffect(() => {
+    if (!createFormIntent || handledFormNonce !== createFormIntent.nonce || acknowledgedFormNonce.current === createFormIntent.nonce) return;
+    acknowledgedFormNonce.current = createFormIntent.nonce;
     onCreateFormIntentHandled?.();
-  }, [createFormIntent, onCreateFormIntentHandled]);
+  }, [createFormIntent, handledFormNonce, onCreateFormIntentHandled]);
 
   const openedReservationId = useRef<string | undefined>(undefined);
   useEffect(() => {

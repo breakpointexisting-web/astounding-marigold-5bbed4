@@ -7,7 +7,7 @@
  * - 8 enregistrements de maintenance (passés et à venir)
  */
 
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, type Client, type Vehicle } from "@prisma/client";
 
 const db = new PrismaClient();
 
@@ -109,9 +109,6 @@ async function main() {
       lastAdBlueFillMileage: 40000,
       nextAdBlueMileage: 50000,
       purchasePrice: 110000,
-      hasAdBlue: true,
-      lastAdBlueFillMileage: 40000,
-      nextAdBlueMileage: 50000,
     },
     {
       plate: "23456-B-7",
@@ -387,7 +384,7 @@ async function main() {
     },
   ];
 
-  const createdVehicles = [];
+  const createdVehicles: Vehicle[] = [];
   for (const v of vehicles) {
     const vehicle = await db.vehicle.create({ data: v });
     createdVehicles.push(vehicle);
@@ -583,7 +580,7 @@ async function main() {
     },
   ];
 
-  const createdClients = [];
+  const createdClients: Client[] = [];
   for (const c of clients) {
     const client = await db.client.create({ data: c });
     createdClients.push(client);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 /**
  * Pré-remplissage de la recherche interne d'une section.
@@ -17,19 +17,17 @@ import { useEffect, useRef, useState } from "react";
  *     aucun effet (la valeur de `query` n'aurait pas changé).
  *
  * La vue remonte son état de recherche et le garde ensuite : l'utilisateur
- * peut le modifier librement, l'effet ne le pille qu'à chaque NOUVELLE
- * sélection (nonce différent).
+ * peut le modifier librement ; seule une nouvelle sélection (nonce différent)
+ * remplace sa saisie.
  */
 export function useInitialSearch(initialSearch?: { query: string; nonce: number }) {
   const [search, setSearch] = useState(initialSearch?.query ?? "");
-  const lastNonce = useRef(initialSearch?.nonce);
+  const [lastNonce, setLastNonce] = useState(initialSearch?.nonce);
 
-  useEffect(() => {
-    if (initialSearch && initialSearch.nonce !== lastNonce.current) {
-      lastNonce.current = initialSearch.nonce;
-      setSearch(initialSearch.query);
-    }
-  }, [initialSearch]);
+  if (initialSearch && initialSearch.nonce !== lastNonce) {
+    setLastNonce(initialSearch.nonce);
+    setSearch(initialSearch.query);
+  }
 
   return [search, setSearch] as const;
 }

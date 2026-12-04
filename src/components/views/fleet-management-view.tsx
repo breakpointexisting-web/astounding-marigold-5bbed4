@@ -970,7 +970,6 @@ function FleetVehicleTable({
 function FleetGalleryPhoto({ src, alt }: { src: string; alt: string }) {
   const [failed, setFailed] = useState(false);
   return failed ? <FleetPhotoPlaceholder /> : (
-    // eslint-disable-next-line @next/next/no-img-element
     <img src={src} alt={alt} decoding="async" onError={() => setFailed(true)} className="h-full w-full object-contain" />
   );
 }

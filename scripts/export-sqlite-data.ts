@@ -16,23 +16,22 @@ async function main() {
   console.log("📤 Exporting data from SQLite...\n");
 
   const tables = [
-    { name: "agencySettings", file: "agencySettings.json" },
-    { name: "user", file: "users.json" },
-    { name: "vehicleCategory", file: "categories.json" },
-    { name: "vehicle", file: "vehicles.json" },
-    { name: "client", file: "clients.json" },
-    { name: "reservation", file: "reservations.json" },
-    { name: "inspection", file: "inspections.json" },
-    { name: "maintenanceRecord", file: "maintenance.json" },
-    { name: "invoice", file: "invoices.json" },
-    { name: "vehicleExpense", file: "expenses.json" },
-    { name: "auditLog", file: "auditLogs.json" },
-  ];
+    { name: "agencySettings", file: "agencySettings.json", read: () => db.agencySettings.findMany() },
+    { name: "user", file: "users.json", read: () => db.user.findMany() },
+    { name: "vehicleCategory", file: "categories.json", read: () => db.vehicleCategory.findMany() },
+    { name: "vehicle", file: "vehicles.json", read: () => db.vehicle.findMany() },
+    { name: "client", file: "clients.json", read: () => db.client.findMany() },
+    { name: "reservation", file: "reservations.json", read: () => db.reservation.findMany() },
+    { name: "inspection", file: "inspections.json", read: () => db.inspection.findMany() },
+    { name: "maintenanceRecord", file: "maintenance.json", read: () => db.maintenanceRecord.findMany() },
+    { name: "invoice", file: "invoices.json", read: () => db.invoice.findMany() },
+    { name: "vehicleExpense", file: "expenses.json", read: () => db.vehicleExpense.findMany() },
+    { name: "auditLog", file: "auditLogs.json", read: () => db.auditLog.findMany() },
+  ] as const;
 
-  for (const { name, file } of tables) {
+  for (const { name, file, read } of tables) {
     try {
-      // @ts-expect-error - dynamic table name
-      const data = await db[name].findMany();
+      const data = await read();
       writeFileSync(`db/export/${file}`, JSON.stringify(data, null, 2));
       console.log(`  ✅ ${name}: ${data.length} records → db/export/${file}`);
     } catch (e) {
