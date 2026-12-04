@@ -76,13 +76,7 @@
   color: inherit;
 }
 
-@media (max-width: 360px) {
-  :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-brand-mark {
-    display: grid;
-    inline-size: 28px;
-    block-size: 28px;
-  }
-
+@media (max-width: 420px) {
   :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-brand > span:last-child {
     position: absolute;
     inline-size: 1px;
@@ -90,6 +84,14 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 360px) {
+  :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-brand-mark {
+    display: grid;
+    inline-size: 28px;
+    block-size: 28px;
   }
 
   :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > button[data-slot=dropdown-menu-trigger] {

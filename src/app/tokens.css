@@ -1696,3 +1696,65 @@
 .ck-timeline {
   direction: ltr;
 }
+
+/* Dispatch shell colors and dimensions. */
+:root {
+  --ds-shell-brand-detail: #b4c7ba;
+  --ds-shell-search-surface: #253e35;
+  --ds-shell-search-line: #435a4f;
+  --ds-shell-search-hint: #d2ded2;
+  --ds-shell-control-hover: #395449;
+  --ds-shell-focus: #688745;
+  --ds-shell-popover-shadow: #05160f38;
+  --ds-shell-drawer-backdrop: #08150f88;
+  --ds-shell-hero-fade: #183b2fe6;
+  --ds-shell-hero: #183b2f;
+  --ds-shell-route-ink: #adbfa6;
+  --ds-shell-route-line: #def891;
+  --ds-shell-route-halo: #d9fa842b;
+  --ds-shell-route-point: #d9fa84;
+  --ds-shell-hero-meta: #d2e2d4;
+  --ds-shell-hero-title: #f8fcee;
+  --ds-shell-urgent: #ffb895;
+  --ds-shell-warning: #ffdb89;
+  --ds-shell-trend-dark: #b5d47f;
+  --ds-shell-dock-muted: #d1ded2;
+  --ds-shell-dock-hover: #edffba;
+  --ds-shell-profile-muted: #c1d2c3;
+  --ds-shell-overview-ink: #e8f3e9;
+}
+
+:root {
+  --dispatch-canvas: #f3f4ed;
+  --dispatch-paper: #fcfdf7;
+  --dispatch-ink: #1c302a;
+  --dispatch-muted: #53645a;
+  --dispatch-line: #d9dfd2;
+  --dispatch-tint: #e9eee2;
+  --dispatch-selected: #e2ecd1;
+  --dispatch-mast: #172e28;
+  --dispatch-mast-text: #eef4e7;
+  --dispatch-signal: #d9fa84;
+  --dispatch-signal-ink: #253a1a;
+  --dispatch-radius: 14px;
+  --dispatch-gap: clamp(16px, 2.45vw, 36px);
+  --workspace-section: clamp(18px, 2vw, 28px);
+  --workspace-group: clamp(12px, 1.2vw, 18px);
+  --ui-card-inset: clamp(16px, 1.4vw, 20px);
+  --ui-table-inset: clamp(12px, 1.1vw, 16px);
+  --ui-table-row: 52px;
+  --workspace-inset: var(--ui-card-inset);
+  --dispatch-mono: var(--type-font-id);
+  --dispatch-display: var(--type-font-heading);
+}
+
+:root.dark {
+  --dispatch-canvas: #111a16;
+  --dispatch-paper: #1b2721;
+  --dispatch-ink: #edf4e9;
+  --dispatch-muted: #adbfae;
+  --dispatch-line: #34473c;
+  --dispatch-tint: #25362c;
+  --dispatch-selected: #324831;
+  --dispatch-mast: #0c1612;
+}
