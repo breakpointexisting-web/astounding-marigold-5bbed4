@@ -438,72 +438,36 @@ function actionTiming(item: ActionItemData, lang: Locale) {
   return null;
 }
 
-const ACTION_SHORT_CTA: Record<ActionItemData["action"], Record<Locale, string>> = {
-  relaunch: { fr: "Relancer", ar: "متابعة" },
-  close_return: { fr: "Clôturer", ar: "إغلاق" },
-  plan: { fr: "Planifier", ar: "جدولة" },
-  call: { fr: "Appeler", ar: "اتصال" },
-  open: { fr: "Ouvrir", ar: "فتح" },
-};
-
-const ACTION_KIND_TAG: Record<ActionKind, Record<Locale, string>> = {
-  late_return: { fr: "Retour", ar: "إرجاع" },
-  unpaid: { fr: "Impayé", ar: "غير مؤدى" },
-  maintenance: { fr: "Atelier", ar: "ورشة" },
-  infraction: { fr: "Infraction", ar: "مخالفة" },
-  document: { fr: "Document", ar: "وثيقة" },
-  claim: { fr: "Sinistre", ar: "حادث" },
-};
-
-export function ActionItem({ item, lang, onAction }: {
+export function ActionItem({ item, lang, onAction, linkedReturn }: {
   item: ActionItemData;
   lang: Locale;
   onAction: (item: ActionItemData) => void;
-  linkedReturn?: boolean;
+  linkedReturn: boolean;
 }) {
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
   const timing = actionTiming(item, lang);
-  const ctaLabel = item.kind === "document"
-    ? (lang === "fr" ? "Renouveler" : "تجديد")
-    : ACTION_SHORT_CTA[item.action]?.[lang] ?? (lang === "fr" ? "Ouvrir" : "فتح");
-  const statusKey = item.severity === "critical" ? "critical" : item.severity === "high" ? "warning" : "info";
+  const action = linkedReturn ? (lang === "fr" ? "Consulter la réservation" : "عرض الحجز")
+    : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Consulter la facture" : "عرض الفاتورة")
+    : item.recordId && item.kind === "document" ? (lang === "fr" ? "Voir le véhicule" : "عرض المركبة")
+    : ACTION_CTA[item.kind][lang];
 
   return (
-    <li className="r4-action-row" data-severity={item.severity}>
-      <div className="r4-action-main">
-        <div className="r4-action-head">
-          <span className="r4-status-badge" data-status={statusKey}>
-            <span aria-hidden="true">{item.severity === "critical" ? "▲" : item.severity === "high" ? "●" : "○"}</span>
-            <span>{ACTION_KIND_TAG[item.kind][lang]}</span>
-          </span>
-          <span className="r4-action-title">
-            <bdi>{subject}</bdi>
-          </span>
-          {item.amount != null && item.amount > 0 && (
-            <span className="text-xs font-semibold tabular-nums text-[var(--r4-ink)]" dir="ltr">
-              {formatMAD(item.amount)}
-            </span>
-          )}
-        </div>
-        {detail && (
-          <p className="r4-action-detail">
-            <bdi>{detail}</bdi>
-          </p>
-        )}
+    <li className="action-queue-row" data-severity={item.severity}>
+      <div className="action-queue-copy">
+        <h3><span className="action-queue-dot" aria-hidden="true" />
+          <span className="sr-only">{PRIORITY_LABEL[item.severity][lang]} : </span>{ACTION_PROBLEM[item.kind][lang]}
+        </h3>
+        <p><bdi>{subject}</bdi>{item.amount != null && item.amount > 0 && (
+          <> · <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" /></>
+        )}</p>
+        {detail && <p className="action-queue-detail"><bdi>{detail}</bdi></p>}
       </div>
-
-      <span className="r4-action-deadline" dir="ltr">
-        {timing ?? "—"}
-      </span>
-
-      <button
-        className="r4-action-cta"
-        type="button"
-        onClick={() => onAction(item)}
-        aria-label={`${ctaLabel} : ${subject}`}
-      >
-        <span>{ctaLabel}</span>
+      {timing && <span className="action-queue-deadline"
+        data-due-tone={item.kind === "unpaid" ? invoiceDueTone(item.invoiceDueInDays) : undefined}>{timing}</span>}
+      <button className="action-queue-open" type="button" onClick={() => onAction(item)}
+        aria-label={`${action} : ${subject}`}>
+        {action}<ArrowUpRight size={13} aria-hidden="true" />
       </button>
     </li>
   );
@@ -540,11 +504,9 @@ export function FleetSplit({
   const [highlight, setHighlight] = React.useState<FleetSlice["id"] | null>(null);
   const highlighted = slices.find(slice => slice.id === highlight);
   const segmentColors: Record<FleetSlice["id"], string> = {
-    rented: "var(--r4-fleet-rented, #1D4ED8)",
-    reserved: "var(--r4-fleet-reserved, #7C3AED)",
-    available: "var(--r4-fleet-available, #0F766E)",
-    maintenance: "var(--r4-fleet-maintenance, #B45309)",
-    out: "var(--r4-fleet-out, #64748B)",
+    rented: "var(--fleet-color-rented, var(--ds-info))", reserved: "var(--fleet-color-reserved, var(--ds-reserved))",
+    available: "var(--fleet-color-available, var(--ds-forest))", maintenance: "var(--fleet-color-maintenance, var(--ds-warning))",
+    out: "var(--fleet-color-out, var(--ds-slate))",
   };
   const radius = 43;
   const perimeter = 2 * Math.PI * radius;
@@ -555,97 +517,65 @@ export function FleetSplit({
     return arcs;
   }, []);
   return (
-    <section className="flex flex-col gap-4" aria-labelledby="dispatch-fleet-title">
-      <div className="flex items-baseline justify-between gap-2">
+    <section className="dispatch-panel dispatch-fleet" aria-labelledby="dispatch-fleet-title">
+      <div className="dispatch-fleet-heading">
         <div>
-          <h2 id="dispatch-fleet-title" tabIndex={-1} className="r4-heading r4-section-title">
-            {lang === "fr" ? "État du parc" : "حالة الأسطول"}
-          </h2>
-          {occupancy && (
-            <p className="r4-section-sub">
-              <strong className="text-[var(--r4-ink)] tabular-nums" dir="ltr">{formatCount(occupancy.value)} %</strong>{" "}
-              · {tr(occupancy.label, lang)}
-              {blocked > 0 ? ` · ${formatCount(blocked)} ${lang === "fr" ? "en atelier" : "في الورشة"}` : ""}
-            </p>
-          )}
+          <div className="dispatch-label">{lang === "fr" ? "Disponibilité" : "التوفر"}</div>
+          <h2 id="dispatch-fleet-title" tabIndex={-1}>{lang === "fr" ? "État du parc" : "حالة الأسطول"}</h2>
         </div>
-        {onOpen && (
-          <button
-            type="button"
-            onClick={onOpen}
-            className="text-xs font-semibold text-[var(--r4-ink)] underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--r4-ink)] rounded"
-          >
-            {lang === "fr" ? "Voir la flotte" : "عرض الأسطول"}
-          </button>
-        )}
+        {onOpen && <LinkAction onClick={onOpen}>{lang === "fr" ? "Flotte" : "الأسطول"}</LinkAction>}
       </div>
-
-      {/* Proportional multi-segment bar */}
-      <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--r4-surface-subtle)]" aria-hidden="true">
-        {slices.filter((s) => s.count > 0).map((slice) => (
-          <div
-            key={slice.id}
-            style={{
-              width: `${(slice.count / Math.max(total, 1)) * 100}%`,
-              background: segmentColors[slice.id],
-              opacity: highlight && highlight !== slice.id ? 0.28 : 1,
-            }}
-            className="h-full transition-opacity"
-          />
-        ))}
-      </div>
-
-      {/* Aligned 4-column legend: Swatch | Label | Count | Percent */}
-      <ul className="r4-fleet-legend">
-        {slices.map((slice) => {
-          const pct = Math.round((slice.count / Math.max(total, 1)) * 100);
-          const rowInner = (
-            <>
-              <span className="r4-fleet-swatch" style={{ background: segmentColors[slice.id] }} aria-hidden="true" />
-              <span className="truncate font-medium">{tr(slice.label, lang)}</span>
-              <span className="r4-fleet-count" dir="ltr">{formatCount(slice.count)}</span>
-              <span className="r4-fleet-pct" dir="ltr">{pct} %</span>
-            </>
-          );
-          return (
-            <li
-              key={slice.id}
-              onMouseEnter={() => setHighlight(slice.id)}
-              onMouseLeave={() => setHighlight(null)}
-              onFocus={() => setHighlight(slice.id)}
-              onBlur={() => setHighlight(null)}
-            >
-              {onCategory ? (
-                <button type="button" className="r4-fleet-legend-row" onClick={() => onCategory(slice.id)}>
-                  {rowInner}
-                </button>
-              ) : (
-                <div className="r4-fleet-legend-row">{rowInner}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-
-      {availableContext && (
-        <p className="text-xs text-[var(--r4-muted)]">{tr(availableContext, lang)}</p>
-      )}
-
-      {dateSearch && (
-        <details className="border-t border-[var(--r4-hairline)] pt-2.5 text-sm">
-          <summary className="min-h-8 cursor-pointer font-semibold text-[var(--r4-ink)]">
-            {lang === "fr" ? "Vérifier la disponibilité par dates" : "التحقق من التوفر حسب التواريخ"}
-          </summary>
-          <div className="mt-2">
-            <AvailabilityRangeForm
-              today={dateSearch.today}
-              lang={lang}
-              onApply={dateSearch.onApply}
-              submitLabel={lang === "fr" ? "Voir les disponibilités" : "عرض التوفر"}
-            />
+      <div className="dispatch-fleet-plot">
+        <div className="dispatch-dial">
+          <svg viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            <circle cx="50" cy="50" r={radius} strokeWidth="8" className="dispatch-dial-track" />
+            <g transform="rotate(-90 50 50)">
+              {segments.map(({ start, length, slice }, index) => (
+                <motion.circle key={slice.id} cx="50" cy="50" r={radius}
+                  opacity={highlight && highlight !== slice.id ? 0.22 : 1} stroke={segmentColors[slice.id]} strokeWidth="8" strokeDashoffset={-start}
+                  initial={reduceMotion ? false : { strokeDasharray: `0 ${perimeter}` }}
+                  animate={{ strokeDasharray: `${segments.length > 1 ? Math.max(0, length - 3) : length} ${perimeter}` }}
+                  transition={{ duration: .46, delay: index * .045, ease: "easeOut" }} />
+              ))}
+            </g>
+          </svg>
+          <div className="dispatch-dial-value">
+            <strong dir="ltr">{formatCount(highlighted?.count ?? total)}</strong>
+            <small>{highlighted ? tr(highlighted.label, lang) : lang === "fr" ? "véhicules" : "مركبة"}</small>
           </div>
-        </details>
-      )}
+        </div>
+        <ul className="dispatch-fleet-legend">
+          {slices.map(slice => {
+            const content = <>
+              <span className="size-2 shrink-0 rounded-full" style={{ background: segmentColors[slice.id] }} aria-hidden="true" />
+              <span>{tr(slice.label, lang)}</span>
+              <span dir="ltr" className="tabular-nums">
+                <b>{formatCount(slice.count)}</b><small>{Math.round(slice.count / Math.max(total, 1) * 100)} %</small>
+              </span>
+            </>;
+            return <li key={slice.id} onMouseEnter={() => setHighlight(slice.id)} onMouseLeave={() => setHighlight(null)} onFocus={() => setHighlight(slice.id)} onBlur={() => setHighlight(null)}>
+              {onCategory ? <button type="button" onClick={() => onCategory(slice.id)}>{content}</button> : <div>{content}</div>}
+            </li>;
+          })}
+        </ul>
+      </div>
+      <div className="dispatch-fleet-note">
+        {occupancy && <p><strong>{formatCount(occupancy.value)} %</strong> · {tr(occupancy.label, lang)}</p>}
+        {occupancy && <div className="vivid-only dispatch-fleet-occupancy" aria-hidden="true">
+          <i style={{ inlineSize: `${Math.max(0, Math.min(100, occupancy.value))}%` }} />
+        </div>}
+        {occupancy && blocked > 0 && <p>{lang === "fr" ? `${blocked} en atelier comptent dans l’occupation.` : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}</p>}
+        {availableContext && <p>{tr(availableContext, lang)}</p>}
+      </div>
+      {dateSearch && <details className="mt-3 border-t border-ds-line pt-2 text-ds-sm">
+        <summary className="min-h-8 cursor-pointer rounded-sm font-semibold text-ds-ink">
+          {lang === "fr" ? "Disponibilité par date" : "التوفر حسب التاريخ"}
+        </summary>
+        <div className="mt-1">
+          <AvailabilityRangeForm today={dateSearch.today} lang={lang} onApply={dateSearch.onApply}
+            submitLabel={lang === "fr" ? "Voir les disponibilités" : "عرض التوفر"} />
+        </div>
+      </details>}
     </section>
   );
 }
