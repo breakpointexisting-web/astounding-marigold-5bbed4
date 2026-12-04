@@ -247,7 +247,7 @@ function Ramp({ title, ramp }: { title: string; ramp: Array<[string, string]> })
         {ramp.map(([step, hex]) => (
           <div key={step} className="flex w-16 flex-col overflow-hidden rounded-md border border-line">
             <span className="h-8 w-full" style={{ backgroundColor: hex }} aria-hidden="true" />
-            <span dir="ltr" className="bg-surface-card px-1 py-0.5 text-start text-[10px] font-medium text-muted-foreground">
+            <span dir="ltr" className="bg-surface-card px-1 py-0.5 text-start text-[length:var(--type-label-size)] font-medium text-muted-foreground">
               {step} · {hex}
             </span>
           </div>
@@ -831,7 +831,7 @@ export default function DesignSystemPage() {
           <Demo label="Déclencheur" note="Tapez « 34567 », « client » ou « fac » pour filtrer l'index de démonstration. Échap ferme, Entrée choisit.">
             <Button variant="outline" onClick={() => setPaletteOpen(true)}>
               <AppIcon name="search" size="sm" /> Rechercher…
-              <kbd className="rounded border border-line bg-surface-card px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground">⌘K</kbd>
+              <kbd className="rounded border border-line bg-surface-card px-1.5 py-0.5 text-[length:var(--type-label-size)] font-medium text-muted-foreground">⌘K</kbd>
             </Button>
             <span className="text-xs text-muted-foreground">Index de démonstration : {DEMO_INDEX.length} entrées fictives (2 véhicules, 1 client, 1 réservation, 1 facture).</span>
           </Demo>
@@ -922,7 +922,7 @@ export default function DesignSystemPage() {
               {ICON_SAMPLE.map((name) => (
                 <span key={name} className="flex flex-col items-center gap-1 rounded-md border border-line bg-surface-card px-1 py-2 text-center">
                   <AppIcon name={name} size="md" />
-                  <span className="w-full truncate text-[10px] text-muted-foreground">{name}</span>
+                  <span className="w-full truncate text-[length:var(--type-label-size)] text-muted-foreground">{name}</span>
                 </span>
               ))}
             </div>

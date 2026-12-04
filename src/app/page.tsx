@@ -298,7 +298,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
             // Césure par traits d'union (pas de coupure arbitraire :
             // « Réservation / s », phase 6 QA A n° 8) ; `break-words` ne
             // coupe qu'en dernier recours si le mot déborde encore.
-            "bottom-nav-label max-w-full break-words hyphens-auto text-[0.6875rem] leading-tight",
+            "bottom-nav-label max-w-full break-words hyphens-auto text-[length:var(--type-label-size)] leading-tight",
             isActive ? "font-semibold" : "font-medium",
           )}
         >
@@ -352,7 +352,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
             <span className="dispatch-quick-action relative -top-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ds-brand text-white transition-colors hover:bg-ds-brand-hover">
               <AppIcon name={quickAddOpen ? "close" : "add"} size="lg" tone="current" />
             </span>
-            <span className="max-w-full break-words hyphens-auto text-[0.6875rem] leading-tight text-ds-muted">
+            <span className="max-w-full break-words hyphens-auto text-[length:var(--type-label-size)] leading-tight text-ds-muted">
               {quickAddOpen ? t("common.close") : t("quickadd.trigger")}
             </span>
           </button>
@@ -389,7 +389,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
                     className="flex min-h-[4.5rem] min-w-11 w-full flex-col items-center justify-center gap-1 rounded-xl border border-ds-line px-2 py-2 text-center text-ds-ink transition-colors hover:bg-ds-brand-soft active:bg-ds-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ds-brand"
                   >
                     <AppIcon name="calendar-add" size="md" tone="brand" />
-                    <span className="max-w-full break-words text-[0.75rem] font-semibold leading-tight [overflow-wrap:anywhere]">
+                    <span className="max-w-full break-words text-[length:var(--type-label-size)] font-semibold leading-tight [overflow-wrap:anywhere]">
                       {t("quickadd.reservation.title")}
                     </span>
                   </button>
@@ -408,7 +408,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
                         <AppIcon name="add" size="sm" tone="current" style={{ width: 10, height: 10 }} />
                       </span>
                     </span>
-                    <span className="max-w-full break-words text-[0.75rem] font-semibold leading-tight [overflow-wrap:anywhere]">
+                    <span className="max-w-full break-words text-[length:var(--type-label-size)] font-semibold leading-tight [overflow-wrap:anywhere]">
                       {t("quickadd.vehicle.title")}
                     </span>
                   </button>
