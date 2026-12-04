@@ -59,6 +59,8 @@
   --info-soft: #eaf0f3;
   --reserved: #6d28d9;
   --reserved-soft: #f3edff;
+  --photo-label-ink: #ffffff;
+  --photo-label-surface: linear-gradient(90deg, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.82));
   --gutter: clamp(20px, 4.6vw, 72px);
   --container: 1320px;
   --section-space: clamp(64px, 7.5vw, 112px);
@@ -741,9 +743,9 @@
     align-items: center;
     gap: 10px;
     padding: 8px 13px;
-    background: var(--paper);
-    color: var(--ink-soft);
-    font-size: 9px;
+    background: var(--photo-label-surface);
+    color: var(--photo-label-ink);
+    font-size: var(--type-label-size);
     letter-spacing: 0.08em;
     text-transform: uppercase;
     font-family: var(--font-mono);
@@ -947,28 +949,32 @@
   }
   .vehicle-top-meta {
     position: absolute;
-    top: 13px;
-    inset-inline: 14px;
+    top: 0;
+    inset-inline: 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    padding-block: 13px 18px;
+    padding-inline: 14px;
+    background: var(--photo-label-surface);
   }
   .vehicle-category {
-    font-size: 9px;
+    font-size: var(--type-label-size);
     font-family: var(--font-mono);
     text-transform: uppercase;
     letter-spacing: 0.04em;
-    color: var(--muted);
+    color: var(--photo-label-ink);
   }
   .vehicle-illustration {
     position: absolute;
     bottom: 8px;
     inset-inline-end: 10px;
-    font-size: 9px;
-    color: var(--muted);
-    background: #faf9f6dd;
-    padding: 1px 4px;
+    font-size: var(--type-label-size);
+    color: var(--photo-label-ink);
+    background: var(--photo-label-surface);
+    padding-block: 2px;
+    padding-inline: 6px;
   }
   .vehicle-fallback {
     display: flex;
@@ -1118,7 +1124,7 @@
     bottom: 18px;
     right: 18px;
     color: var(--paper);
-    background: var(--ink);
+    background: var(--photo-label-surface);
     padding: 16px 19px;
     display: flex;
     justify-content: space-between;
@@ -2817,12 +2823,6 @@
   .vehicle-specs {
     font-size: 11px;
     gap: 16px;
-  }
-  .vehicle-top-meta {
-    top: 13px;
-  }
-  .vehicle-category {
-    font-size: 9px;
   }
   .vehicle-bottom .text-link {
     font-size: 12px;
