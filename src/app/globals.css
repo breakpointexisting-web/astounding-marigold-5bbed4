@@ -362,7 +362,7 @@
   --text-kpi-sm--letter-spacing: -0.018em;
 
   /* Élévations « Premium Clarity » — très basses, teintées graphite. */
-  --shadow-hairline: 0 1px 1px 0 rgba(23, 25, 28, 0.03);
+  --shadow-hairline: var(--ds-global-elevation-2xs);
 }
 /* ============================================================
    THÈME CLAIR — PLEIN JOUR (refonte, phase 1)
@@ -610,39 +610,35 @@
   --amber-500:             var(--warning-text);
 
   /* ── ALIAS HISTORIQUES (compatibilité des vues) ── */
-  --overlay:      rgba(17, 19, 22, 0.44);
-  --whatsapp:     #25D366;
-  --whatsapp-deep:#128C7E;
+  --overlay:      var(--ds-global-overlay);
+  --whatsapp:     var(--ds-global-whatsapp);
+  --whatsapp-deep:var(--ds-global-whatsapp-deep);
   --touch-min:    44px;
 
   /* ── SÉLECTION & BARRES DE DÉFILEMENT (§ 8) ── */
   --selection-bg:     var(--ds-selection-bg);
   --selection-text:   var(--ds-selection-text);
-  --scrollbar-thumb:  #8A94A3; /* pouce de défilement app (hors cockpit) — sans équivalent canonique */
+  --scrollbar-thumb:  var(--ds-global-scrollbar); /* pouce de défilement app (hors cockpit) — sans équivalent canonique */
 
   /* ── ÉLÉVATIONS — discrètes, teintées graphite (jamais du noir pur) ── */
-  --elev-1: 0 1px 2px rgb(18 21 27 / 0.04);
-  --elev-2: 0 1px 2px rgb(18 21 27 / 0.04), 0 8px 24px -16px rgb(18 21 27 / 0.18);
-  --elev-3: 0 12px 32px -8px rgb(18 21 27 / 0.18), 0 2px 6px -2px rgb(18 21 27 / 0.08);
-  --elevation-2xs: 0 1px 1px 0 rgba(23, 25, 28, 0.03);
-  --elevation-xs:  0 1px 2px 0 rgba(23, 25, 28, 0.04);
+  --elev-1: var(--ds-global-elev-1);
+  --elev-2: var(--ds-global-elev-2);
+  --elev-3: var(--ds-global-elev-3);
+  --elevation-2xs: var(--ds-global-elevation-2xs);
+  --elevation-xs:  var(--ds-global-elevation-xs);
   --elevation-sm:  var(--elev-1);
   --elevation-md:  var(--elev-2);
   --elevation-lg:  var(--elev-3);
-  --elevation-sheet: 0 24px 56px -32px rgba(23, 25, 28, 0.18);
+  --elevation-sheet: var(--ds-global-elevation-sheet);
   --shadow-2xs: var(--elevation-2xs);
   --shadow-xs:  var(--elevation-xs);
   --shadow-sm:  var(--elevation-sm);
   --shadow-md:  var(--elevation-md);
   --shadow-lg:  var(--elevation-lg);
   --shadow-input: var(--elevation-xs);
-  --shadow-tab:   0 1px 2px 0 rgba(23, 25, 28, 0.06);
-  --shadow-card-hover:
-    0 6px 16px -6px rgba(23, 25, 28, 0.10),
-    0 2px 4px -2px rgba(23, 25, 28, 0.04);
-  --shadow-popover:
-    0 16px 40px -16px rgba(23, 25, 28, 0.18),
-    0 2px 6px -2px rgba(23, 25, 28, 0.05);
+  --shadow-tab:   var(--ds-global-shadow-tab);
+  --shadow-card-hover: var(--ds-global-shadow-card-hover);
+  --shadow-popover: var(--ds-global-shadow-popover);
 
   /* ── TYPOGRAPHIE — échelle, interlignes, graisses, interlettrage ──
      Une seule famille d'interface. Les paliers sont exprimés en rem :
@@ -754,14 +750,14 @@
    page : toute la coque repose sur #FFFFFF (« Plein Jour »).
    ------------------------------------------------------------------ */
 html {
-  background-color: #FFFFFF;
-  color: #101828;
+  background-color: var(--ds-global-startup-light-bg);
+  color: var(--ds-global-startup-light-text);
   color-scheme: light;
 }
 
 html.dark {
-  background-color: #0C0E12;
-  color: #F2F4F7;
+  background-color: var(--ds-global-startup-dark-bg);
+  color: var(--ds-global-startup-dark-text);
   color-scheme: dark;
 }
 /* ============================================================
@@ -1302,7 +1298,7 @@ html.dark {
 }
 
 .app-sidebar {
-  background: #FFFFFF !important;
+  background: var(--ds-global-startup-light-bg) !important;
   border-color: var(--border) !important;
 }
 
@@ -2554,7 +2550,7 @@ html[lang="ar"] body * {
 
 /* La barre latérale sombre garde son graphite profond. */
 .dark .app-sidebar {
-  background: #080D18 !important;
+  background: var(--ds-global-dark-sidebar-bg) !important;
   border-color: var(--ck-line) !important;
 }
 .dark .app-sidebar nav button:not([aria-current="page"]):hover {
@@ -2562,15 +2558,15 @@ html[lang="ar"] body * {
   color: var(--ck-ink) !important;
 }
 .dark .app-sidebar [aria-current="page"] {
-  background: rgba(213, 40, 50, 0.18) !important;
-  color: #FF9AA2 !important;
+  background: var(--ds-global-dark-sidebar-selected-bg) !important;
+  color: var(--ds-global-dark-sidebar-selected-text) !important;
 }
 .dark .app-sidebar [aria-current="page"] .app-icon {
-  --ai-fg: #FF8A93 !important;
-  --ai-fg-dark: #FF8A93 !important;
-  color: #FF8A93 !important;
+  --ai-fg: var(--ds-global-dark-sidebar-accent) !important;
+  --ai-fg-dark: var(--ds-global-dark-sidebar-accent) !important;
+  color: var(--ds-global-dark-sidebar-accent) !important;
 }
-.dark .app-sidebar [aria-current="page"]::before { background: #FF8A93; }
+.dark .app-sidebar [aria-current="page"]::before { background: var(--ds-global-dark-sidebar-accent); }
 
 /* Cartes et tableaux : pas d'ombre en sombre. */
 .dark [data-slot="card"],
@@ -3051,7 +3047,7 @@ html[lang="ar"] body * {
   /* Titres de section du menu latéral : la barre est BLANCHE en clair,
      leur gris reste celui du texte AA (le sombre garde son propre ton,
      --th-faint étant déjà remonté ci-dessus). */
-  .app-sidebar .drawer-label { color: #404040 !important; }
+  .app-sidebar .drawer-label { color: var(--ds-global-sidebar-label) !important; }
   /* Libellés de section hors menu latéral (sur surfaces claires). */
   .drawer-label { color: var(--text-faint); }
   /* Séparateurs « · » et étiquettes inline posés en --neutral-400
@@ -3171,8 +3167,8 @@ html[lang="ar"] body * {
 
   :root { color-scheme: light; }
   html, body {
-    background: #FFFFFF !important;
-    color: #111318 !important;
+    background: var(--ds-global-startup-light-bg) !important;
+    color: var(--ds-global-print-text) !important;
   }
 
   /* Chrome de la coque : sidebar, barre haute, navigations (dont la
@@ -3207,7 +3203,7 @@ html[lang="ar"] body * {
      inutiles sur papier). */
   * {
     background: transparent !important;
-    color: #111318 !important;
+    color: var(--ds-global-print-text) !important;
     box-shadow: none !important;
     text-shadow: none !important;
   }
