@@ -1804,6 +1804,18 @@
   --ds-relative-secondary: 0.7em;
   --ds-currency-unit-size: 0.92em;
   --ds-adaptive-label-size: var(--type-label-size);
+  --ds-login-foreground-on-brand: #ffffff;
+  --ds-login-photo-base: #12141a;
+  --ds-login-photo-overlay-start: rgba(9, 11, 15, 0.92);
+  --ds-login-photo-overlay-middle: rgba(9, 11, 15, 0.35);
+  --ds-login-photo-overlay-end: rgba(9, 11, 15, 0.55);
+  --ds-login-photo-subtitle: rgba(255, 255, 255, 0.62);
+  --ds-login-photo-eyebrow: rgba(255, 255, 255, 0.7);
+  --ds-login-photo-copy: rgba(255, 255, 255, 0.66);
+  --ds-login-photo-accent-legacy: #ff8a93;
+  --ds-login-photo-accent: #f4a5ae;
+  --ds-login-photo-rule-legacy: #d52832;
+  --ds-login-shadow: 0 24px 56px -32px rgba(23, 25, 28, 0.22);
 }
 @media (max-width: 1023.98px) {
   :root {

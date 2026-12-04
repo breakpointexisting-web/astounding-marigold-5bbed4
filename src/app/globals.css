@@ -1446,7 +1446,7 @@ html {
   --login-card-line: var(--border);
   --login-input: var(--surface-card);
   --login-input-border: var(--ds-field-border);
-  --login-shadow: 0 24px 56px -32px rgba(23, 25, 28, 0.22);
+  --login-shadow: var(--ds-login-shadow);
   position: relative;
   isolation: isolate;
   display: flex;
@@ -1615,7 +1615,7 @@ html {
   font-weight: 600;
   /* Casse de phrase, sans tracking (direction phase 2, comme les
      autres eyebrows ; phase 6, QA B n° 18). */
-  color: var(--text-muted);
+  color: var(--ds-field-placeholder);
 }
 .login-card-heading h1 {
   margin: 0.5rem 0 0;
@@ -1757,8 +1757,8 @@ html {
   content: "";
   width: 0.5rem;
   height: 0.25rem;
-  border-bottom: 1.5px solid #FFFFFF;
-  border-left: 1.5px solid #FFFFFF;
+  border-bottom: 1.5px solid var(--ds-login-foreground-on-brand);
+  border-left: 1.5px solid var(--ds-login-foreground-on-brand);
   transform: translateY(-1px) rotate(-45deg);
 }
 .login-remember input:focus-visible + .login-checkbox {
@@ -1776,7 +1776,7 @@ html {
   border: 0;
   border-radius: var(--radius-control);
   background: var(--brand);
-  color: #FFFFFF;
+  color: var(--ds-login-foreground-on-brand);
   font-size: var(--type-table-size);
   font-weight: 600;
   cursor: pointer;
@@ -1841,14 +1841,14 @@ html {
     position: relative;
     display: block;
     overflow: hidden;
-    background: #12141A;
+    background: var(--ds-login-photo-base);
   }
   .login-hero-image { object-fit: cover; opacity: 0.9; }
   .login-hero-overlay {
     position: absolute;
     inset: 0;
     background:
-      linear-gradient(to top, rgba(9, 11, 15, 0.92) 0%, rgba(9, 11, 15, 0.35) 48%, rgba(9, 11, 15, 0.55) 100%);
+      linear-gradient(to top, var(--ds-login-photo-overlay-start) 0%, var(--ds-login-photo-overlay-middle) 48%, var(--ds-login-photo-overlay-end) 100%);
   }
   .login-brand-content {
     position: relative;
@@ -1860,10 +1860,10 @@ html {
     padding: 2.5rem 3rem 3rem;
   }
   .login-brand-panel .login-brand-lockup,
-  .login-brand-panel .login-brand-name { color: #FFFFFF; }
-  .login-brand-panel .login-brand-accent { color: #FF8A93; }
-  .login-brand-panel .login-brand-symbol { color: #FF8A93; }
-  .login-brand-panel .login-brand-subtitle { color: rgba(255, 255, 255, 0.62); }
+  .login-brand-panel .login-brand-name { color: var(--ds-login-foreground-on-brand); }
+  .login-brand-panel .login-brand-accent { color: var(--ds-login-photo-accent-legacy); }
+  .login-brand-panel .login-brand-symbol { color: var(--ds-login-photo-accent-legacy); }
+  .login-brand-panel .login-brand-subtitle { color: var(--ds-login-photo-subtitle); }
 
   .login-hero-copy { max-width: 30rem; }
   .login-hero-eyebrow {
@@ -1875,12 +1875,12 @@ html {
     font-weight: 600;
     /* Casse de phrase, sans tracking (direction phase 2 ; phase 6,
        QA B n° 18). */
-    color: rgba(255, 255, 255, 0.7);
+    color: var(--ds-login-photo-eyebrow);
   }
   .login-hero-eyebrow span {
     width: 1.5rem;
     height: 2px;
-    background: #D52832;
+    background: var(--ds-login-photo-rule-legacy);
   }
   .login-hero-title {
     margin: 0;
@@ -1889,7 +1889,7 @@ html {
     font-weight: 600;
     line-height: 1.08;
     letter-spacing: -0.03em;
-    color: #FFFFFF;
+    color: var(--ds-login-foreground-on-brand);
     text-wrap: balance;
   }
   .login-hero-copy > p:last-child {
@@ -1897,7 +1897,7 @@ html {
     margin: 1rem 0 0;
     font-size: var(--type-body-size);
     line-height: 1.6;
-    color: rgba(255, 255, 255, 0.66);
+    color: var(--ds-login-photo-copy);
   }
 
   .login-form-panel {
@@ -3142,8 +3142,8 @@ html[lang="ar"] body * {
    sombre des tokens (phase 2 section 3) - #FF8A93 et #D52832
    (supprime phase 2) disparaissent. Contraste 9,50:1 sur #12141A. */
 .login-brand-panel .login-brand-accent,
-.login-brand-panel .login-brand-symbol { color: #F4A5AE; }
-.login-hero-eyebrow span { background: #F4A5AE; }
+.login-brand-panel .login-brand-symbol { color: var(--ds-login-photo-accent); }
+.login-hero-eyebrow span { background: var(--ds-login-photo-accent); }
 /* RTL (C-P2-2) : l'ordre des bascules suit la direction du
    document au lieu d'etre force en LTR. */
 .login-page-actions { direction: inherit; }
