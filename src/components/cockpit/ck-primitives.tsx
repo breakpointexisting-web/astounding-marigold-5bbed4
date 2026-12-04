@@ -143,7 +143,7 @@ export function Initials({
   return (
     <span
       aria-hidden="true"
-      style={{ width: size, height: size, fontSize: size <= 24 ? 10 : 11 }}
+      style={{ width: size, height: size, fontSize: "var(--type-label-size)" }}
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full border border-ck-line bg-ck-sunken font-semibold tracking-tight text-ck-text",
         className,

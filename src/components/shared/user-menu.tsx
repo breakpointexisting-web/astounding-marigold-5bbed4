@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { toast } from "@/lib/sonner-util";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,12 @@ export function UserAvatar({
         "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-ck-ink font-bold uppercase text-ck-surface",
         className,
       )}
-      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.36)) }}
+      style={{
+        width: size,
+        height: size,
+        "--avatar-diameter": `${size}px`,
+        fontSize: "max(var(--type-label-size), calc(var(--avatar-diameter) * var(--type-avatar-scale)))",
+      } as CSSProperties}
       aria-hidden={false}
     >
       {showImage ? (
