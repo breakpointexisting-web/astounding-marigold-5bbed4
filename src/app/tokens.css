@@ -74,6 +74,7 @@
   /* Field boundaries and hints need more contrast than decorative lines. */
   --ds-field-border: #6b756d;
   --ds-field-placeholder: #566478;
+  --ds-readable-muted: var(--ds-field-placeholder);
   /* Dashboard paper and translucent elevation colors. */
   --ds-dashboard-paper: #fff;
   --ds-dashboard-line: #e8eaed;
@@ -1758,3 +1759,19 @@
   --dispatch-selected: #324831;
   --dispatch-mast: #0c1612;
 }
+
+/* Studio palette shared by the light editions and sign-in. */
+:root {
+  --ds-studio-mask: #000;
+  --ds-studio-login-shadow: #122c220a;
+  --ds-studio-swatch-forest: #184b38;
+  --ds-studio-swatch-lime: #cfef8d;
+  --ds-studio-swatch-pearl: #edf0e5;
+}
+:root, :root.signature {
+  --studio-brand:#164a39; --studio-deep:#10382e; --studio-wash:#e7eedf; --studio-field:#d9e9cb;
+  --studio-pop:#c2ed74; --studio-secondary:#638267; --studio-sand:#f7f8f3;
+  --studio-ink:#18392e; --studio-muted:#53685d; --studio-edge:#d8dfd4;
+  --studio-stripe:#a8c595; --studio-accent:#a5c97d;
+}
+:root.signature { --studio-secondary: #45684f; }
