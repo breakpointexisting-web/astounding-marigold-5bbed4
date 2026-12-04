@@ -1,25 +1,88 @@
 "use client";
 
-import { ArrowUpRight, Plus, RefreshCw } from "lucide-react";
-import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
+import { Plus, RefreshCw } from "lucide-react";
+import { formatCount, greetingFirst } from "@/lib/cockpit/dashboard-cockpit";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
+
+/** Format de date unique partout dans le tableau de bord (ex. « 12 nov. 2026 »). */
+export function formatDashboardDate(date: Date, lang: Locale): string {
+  return new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Africa/Casablanca",
+  }).format(date);
+}
+
+/** Construit UNE phrase de situation factuelle depuis les données réelles du snapshot. */
+export function buildSituationSentence(snapshot: DashboardSnapshot, lang: Locale): string {
+  const parts: string[] = [];
+  const lateReturns = snapshot.actions.filter((a) => a.kind === "late_return").length;
+  const unpaid = snapshot.actions.filter((a) => a.kind === "unpaid").length;
+  const soonDoc = snapshot.actions
+    .filter((a) => a.kind === "document" && typeof a.inDays === "number")
+    .sort((a, b) => (a.inDays ?? 999) - (b.inDays ?? 999))[0];
+  const claims = snapshot.actions.filter((a) => a.kind === "claim").length;
+
+  if (lateReturns > 0) {
+    parts.push(
+      lang === "fr"
+        ? `${formatCount(lateReturns)} retour${lateReturns > 1 ? "s" : ""} en retard`
+        : `${formatCount(lateReturns)} إرجاع متأخر`,
+    );
+  }
+  if (unpaid > 0) {
+    parts.push(
+      lang === "fr"
+        ? `${formatCount(unpaid)} impayé${unpaid > 1 ? "s" : ""} à encaisser`
+        : `${formatCount(unpaid)} دفعة مستحقة`,
+    );
+  }
+  if (soonDoc && typeof soonDoc.inDays === "number") {
+    if (soonDoc.inDays < 0) {
+      parts.push(
+        lang === "fr"
+          ? `1 document expiré depuis ${formatCount(-soonDoc.inDays)} j`
+          : `وثيقة منتهية منذ ${formatCount(-soonDoc.inDays)} يومًا`,
+      );
+    } else if (soonDoc.inDays === 0) {
+      parts.push(lang === "fr" ? "1 document expire aujourd’hui" : "وثيقة تنتهي اليوم");
+    } else {
+      parts.push(
+        lang === "fr"
+          ? `1 document expire dans ${formatCount(soonDoc.inDays)} j`
+          : `وثيقة تنتهي خلال ${formatCount(soonDoc.inDays)} يومًا`,
+      );
+    }
+  } else if (claims > 0) {
+    parts.push(
+      lang === "fr"
+        ? `${formatCount(claims)} sinistre${claims > 1 ? "s" : ""} ouvert${claims > 1 ? "s" : ""}`
+        : `${formatCount(claims)} حادث مفتوح`,
+    );
+  }
+
+  if (parts.length === 0) {
+    return lang === "fr"
+      ? "Aucune urgence en cours · activité nominale."
+      : "لا توجد حالات طارئة · النشاط مستقر.";
+  }
+  return parts.slice(0, 3).join(" · ");
+}
 
 export function DispatchHero({
   snapshot,
   lang,
-  status,
-  tone,
   loading,
   error,
   refreshing,
   onRefresh,
   onNew,
-  children,
 }: {
   snapshot: DashboardSnapshot;
   lang: Locale;
-  status: string;
-  tone: string;
+  status?: string;
+  tone?: string;
   loading?: boolean;
   error?: boolean;
   refreshing?: boolean;
@@ -28,89 +91,46 @@ export function DispatchHero({
   children?: React.ReactNode;
 }) {
   const now = new Date(snapshot.now);
-  const date = todayLabel(now, lang);
-  const available = snapshot.kpis.find((kpi) => kpi.id === "available")?.value;
-  const occupancy = snapshot.kpis.find((kpi) => kpi.id === "occupancy")?.value;
+  const dateStr = formatDashboardDate(now, lang);
+  const situation = buildSituationSentence(snapshot, lang);
 
   return (
-    <section className="rb-hero" aria-labelledby="dispatch-title">
-      <div className="rb-hero-main">
-        <div className="rb-hero-eyebrow">
-          <span className="rb-hero-dot" aria-hidden="true" />
+    <header className="r4-command-band" aria-labelledby="dispatch-title">
+      <div className="r4-command-copy">
+        <div className="r4-command-meta">
           <span>{snapshot.user.agency || "AHMED RED CARS"}</span>
           <span aria-hidden="true">·</span>
-          <span>{date}</span>
+          <time dateTime={snapshot.now}>{dateStr}</time>
         </div>
+        <h1 id="dispatch-title" className="r4-heading r4-command-title">
+          {snapshot.user.firstName
+            ? greetingFirst(snapshot.user.firstName, now, lang)
+            : lang === "fr"
+              ? "Tableau de bord"
+              : "لوحة التحكم"}
+        </h1>
+        {!loading && !error && <p className="r4-situation-line">{situation}</p>}
+      </div>
 
-        <div className="rb-hero-title-row">
-          <h1 id="dispatch-title" className="rb-hero-title">
-            {lang === "fr" ? "Centre de pilotage" : "مركز القيادة"}
-          </h1>
-          <p className="rb-hero-greeting">
-            {snapshot.user.firstName
-              ? greetingFirst(snapshot.user.firstName, now, lang)
-              : lang === "fr"
-                ? "Pilotage de l’agence"
-                : "إدارة الوكالة"}
-          </p>
-        </div>
-
-        {!loading && !error && (
-          <div className="rb-hero-status-bar">
-            <span className="rb-hero-status-pill" data-tone={tone}>
-              <span className="rb-hero-dot" aria-hidden="true" />
-              {status}
-            </span>
-            {children}
-          </div>
+      <div className="r4-command-actions">
+        {onNew && (
+          <button type="button" className="r4-btn-primary" onClick={onNew}>
+            <Plus size={16} aria-hidden="true" />
+            <span>{lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}</span>
+          </button>
         )}
-
-        <div className="rb-hero-actions">
-          {onNew && (
-            <button type="button" className="rb-btn-primary" onClick={onNew}>
-              <Plus size={17} aria-hidden="true" />
-              <span>{lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}</span>
-              <ArrowUpRight size={15} aria-hidden="true" />
-            </button>
-          )}
-          {onRefresh && (
-            <button
-              type="button"
-              className="rb-btn-ghost-hero"
-              onClick={onRefresh}
-              disabled={refreshing}
-              aria-label={lang === "fr" ? "Actualiser les données" : "تحديث البيانات"}
-            >
-              <RefreshCw size={16} className={refreshing ? "animate-spin" : undefined} aria-hidden="true" />
-            </button>
-          )}
-        </div>
+        {onRefresh && (
+          <button
+            type="button"
+            className="r4-btn-neutral"
+            onClick={onRefresh}
+            disabled={refreshing}
+            aria-label={lang === "fr" ? "Actualiser les données" : "تحديث البيانات"}
+          >
+            <RefreshCw size={15} className={refreshing ? "animate-spin" : undefined} aria-hidden="true" />
+          </button>
+        )}
       </div>
-
-      <div className="rb-hero-visual" aria-hidden="true">
-        <img
-          src="/studio/tucson.webp"
-          width={856}
-          height={385}
-          fetchPriority="high"
-          alt=""
-          className="rb-hero-car"
-        />
-        <div className="rb-hero-telemetry-chips">
-          {available != null && (
-            <span className="rb-hero-chip">
-              <strong dir="ltr">{formatCount(available)}</strong>
-              <span>{lang === "fr" ? "disponibles" : "متوفرة"}</span>
-            </span>
-          )}
-          {occupancy != null && (
-            <span className="rb-hero-chip">
-              <span>{lang === "fr" ? "Occupation" : "الإشغال"}</span>
-              <strong dir="ltr">{formatCount(occupancy)} %</strong>
-            </span>
-          )}
-        </div>
-      </div>
-    </section>
+    </header>
   );
 }
