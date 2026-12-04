@@ -180,7 +180,7 @@ export function CommandPalette({
             aria-autocomplete="list"
             aria-controls="ck-search-results"
             aria-activedescendant={rows > 0 ? `ck-search-row-${active}` : undefined}
-            className="h-12 w-full bg-transparent text-ck-body text-ck-ink focus:outline-none placeholder:text-ck-subtle [&::-webkit-search-cancel-button]:hidden"
+            className="h-12 w-full bg-transparent text-ck-body text-ck-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus placeholder:text-ck-subtle [&::-webkit-search-cancel-button]:hidden"
           />
           <kbd className="shrink-0 rounded-ck-xs border border-ck-line px-1.5 py-0.5 text-ck-meta font-medium text-ck-subtle">
             ESC
@@ -190,16 +190,19 @@ export function CommandPalette({
         <ul id="ck-search-results" role="listbox" className="ck-scroll max-h-[min(52vh,380px)] overflow-y-auto p-1.5">
           {showQuick
             ? quickActions!.map((action, index) => (
-                <li key={action.id} role="option" aria-selected={index === active} id={`ck-search-row-${index}`}>
+                <li key={action.id} role="presentation">
                   <button
                     type="button"
+                    role="option"
+                    aria-selected={index === active}
+                    id={`ck-search-row-${index}`}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => {
                       action.onSelect();
                       onClose();
                     }}
                     className={cn(
-                      "flex max-sm:min-h-11 w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start text-ck-sm",
+                      "flex min-h-11 w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start text-ck-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
                       index === active ? "bg-ck-selected text-ck-ink" : "text-ck-text hover:bg-ck-hover",
                     )}
                   >
@@ -210,26 +213,29 @@ export function CommandPalette({
                 </li>
               ))
             : results.map((entry, index) => (
-                <li key={entry.id} role="option" aria-selected={index === active} id={`ck-search-row-${index}`}>
+                <li key={entry.id} role="presentation">
                   <button
                     type="button"
+                    role="option"
+                    aria-selected={index === active}
+                    id={`ck-search-row-${index}`}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => {
                       onSelect(entry);
                       onClose();
                     }}
                     className={cn(
-                      "flex max-sm:min-h-11 w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start",
+                      "flex min-h-11 w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
                       index === active ? "bg-ck-selected" : "hover:bg-ck-hover",
                     )}
                   >
                     <AppIcon name={KIND_ICON[entry.kind]} size="sm" className="shrink-0 text-ck-subtle" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-ck-sm font-medium text-ck-ink">{entry.label}</span>
-                      <span className="block truncate text-ck-sm text-ck-subtle">{entry.meta}</span>
+                      <span className={cn("block truncate text-ck-sm", index === active ? "text-ck-muted" : "text-ck-subtle")}>{entry.meta}</span>
                     </span>
                     {entry.plate ? <PlateBadge plate={entry.plate} compact /> : null}
-                    <span className="shrink-0 text-ck-meta text-ck-subtle">
+                    <span className={cn("shrink-0 text-ck-meta", index === active ? "text-ck-muted" : "text-ck-subtle")}>
                       {KIND_LABEL[entry.kind][lang]}
                     </span>
                   </button>
