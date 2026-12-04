@@ -2089,3 +2089,221 @@ html.midnight {
   --vivid-title-tracking: normal;
   --vivid-hero-tracking: normal;
 }
+
+
+/* Existing graphite dark-mode role values. */
+.dark {
+
+  /* Surfaces : canevas le plus sombre, puis surface, puis élevé.
+     Dérivation sombre « Plein Jour » : canevas #0C0E12, surface
+     #14181F, marque vin #C22E42, info #53B1FD, réservé #A48AFB. */
+  --dark-role-th-app: #0C0E12;
+  --dark-role-th-surface: #14181F;
+  --dark-role-th-raised: #171C25;
+  --dark-role-th-hover: #161B23;
+  --dark-role-th-line: rgb(255 255 255 / 0.08);
+  --dark-role-th-line-strong: #2D3644;
+  --dark-role-th-ink: #F2F4F7;
+  --dark-role-th-muted: #98A2B3;
+  --dark-role-th-faint: #8A95A5;
+  --dark-role-th-brand: #C22E42;
+  --dark-role-th-brand-text: #F4A5AE;
+  --dark-role-th-brand-soft: rgb(194 46 66 / 0.16);
+  --dark-role-th-success: #7AD8A9;
+  --dark-role-th-success-soft: #0B2118;
+  --dark-role-th-warning: #F7C77A;
+  --dark-role-th-warning-soft: #251B0C;
+  --dark-role-th-danger: #FDA29B;
+  --dark-role-th-danger-soft: #2A1414;
+  --dark-role-th-info: #53B1FD;
+  --dark-role-th-info-soft: #0D1B2E;
+  --dark-role-th-plate-bg: #171C25;
+  --dark-role-th-plate-text: var(--th-ink);
+
+  /* Types d'information — teintes alpha peintes sur la surface. */
+  --dark-role-type-vehicle-fg: #53B1FD;  --dark-role-type-vehicle-bg: #0D1B2E;
+  --dark-role-type-client-fg:  #A48AFB;  --dark-role-type-client-bg:  #211C38;
+  --dark-role-type-date-fg:    #53B1FD;  --dark-role-type-date-bg:    #0D1B2E;
+  --dark-role-type-money-fg:   #7AD8A9;  --dark-role-type-money-bg:   #0B2118;
+  --dark-role-type-tool-fg:    #F7C77A;  --dark-role-type-tool-bg:    #251B0C;
+  --dark-role-type-alert-fg:   #FDA29B;  --dark-role-type-alert-bg:   #2A1414;
+  --dark-role-type-legal-fg:   #67E8F9;  --dark-role-type-legal-bg:   #0D2A33;
+  --dark-role-type-doc-fg:     #98A2B3;  --dark-role-type-doc-bg:     #1B2028;
+
+  /* Surfaces et paliers. */
+  --dark-role-background: var(--th-app);
+  --dark-role-foreground: var(--th-ink);
+  --dark-role-surface-canvas: var(--th-app);
+  --dark-role-surface-sheet: var(--th-surface);
+  --dark-role-surface-card: var(--th-surface);
+  --dark-role-surface-card-hover: var(--th-hover);
+  --dark-role-surface-secondary: var(--th-raised);
+  --dark-role-surface-subtle: var(--th-raised);
+  --dark-role-surface-field: var(--th-raised);
+  --dark-role-surface-field-hover: var(--th-hover);
+  --dark-role-surface-hover: var(--th-hover);
+  --dark-role-surface-overlay: var(--th-raised);
+  --dark-role-surface-selected: #1A212B;
+  --dark-role-surface: var(--th-surface);
+  --dark-role-surface-raised: var(--th-raised);
+  --dark-role-card: var(--th-surface);
+  --dark-role-card-foreground: var(--th-ink);
+  --dark-role-popover: var(--th-raised);
+  --dark-role-popover-foreground: var(--th-ink);
+
+  /* Typographie. */
+  --dark-role-ink: var(--th-ink);
+  --dark-role-ink-soft: #CBD3DE;
+  --dark-role-ink-mute: var(--th-muted);
+  --dark-role-ink-subtle: var(--th-faint);
+  --dark-role-text-title: var(--th-ink);
+  --dark-role-text-body: var(--th-ink);
+  --dark-role-text-subtitle: var(--th-muted);
+  /* --text-meta manquait ici : sans ce rebranchement, les métadonnées du
+     thème sombre héritaient du gris clair du thème clair (#667085 sur
+     #121826 = 3,56:1). */
+  --dark-role-text-meta: var(--th-muted);
+  --dark-role-text-faint: var(--th-faint);
+  --dark-role-text-muted: var(--th-muted);
+  --dark-role-text-disabled: #7A8598;
+  --dark-role-muted-foreground: var(--th-muted);
+
+  /* Filets. */
+  --dark-role-border: var(--th-line);
+  --dark-role-separator: var(--th-line);
+  --dark-role-line: var(--th-line);
+  --dark-role-line-strong: var(--th-line-strong);
+  --dark-role-form-border: var(--th-line-strong);
+  --dark-role-input: var(--th-line-strong);
+  --dark-role-ring: #ECB2BA;
+  --dark-role-form-background: var(--ck-raised);
+
+  /* Marque. */
+  --dark-role-brand: var(--th-brand-text);
+  --dark-role-brand-hover: #F4A5AE;
+  --dark-role-brand-active: #F4A5AE;
+  --dark-role-brand-light: var(--th-brand-soft);
+  --dark-role-brand-soft: var(--th-brand-soft);
+  --dark-role-brand-soft-hover: #4A1B25;
+  --dark-role-brand-selected: #2B1218;
+  --dark-role-brand-border: #4A1B25;
+  --dark-role-brand-text: var(--th-brand-text);
+  --dark-role-brand-text-strong: #F4A5AE;
+  --dark-role-brand-base: var(--th-brand);
+  --dark-role-brand-bg: var(--th-brand-soft);
+  --dark-role-brand-deep: var(--th-brand-text);
+  --dark-role-brand-solid: #C22E42;
+  --dark-role-brand-solid-hover: #C25F70;
+  --dark-role-brand-solid-active: #8E1B2B;
+  --dark-role-brand-foreground: #FFFFFF;
+  --dark-role-brand-red: #8E1B2B;
+  --dark-role-brand-red-hover: #7A1624;
+
+  /* Contrôles. */
+  --dark-role-primary: var(--th-brand);
+  --dark-role-primary-foreground: #FFFFFF;
+  --dark-role-primary-hover: #C25F70;
+  --dark-role-primary-soft: var(--th-brand-soft);
+  --dark-role-secondary: var(--th-raised);
+  --dark-role-secondary-foreground: var(--th-ink);
+  --dark-role-muted: var(--th-hover);
+  --dark-role-accent: var(--th-hover);
+  --dark-role-accent-foreground: var(--th-ink);
+
+  /* Sémantique — fonds alpha, encres claires. */
+  --dark-role-success-bg: var(--th-success-soft);
+  --dark-role-success-text: var(--th-success);
+  --dark-role-success-border: #1C3A2B;
+  --dark-role-warning-bg: var(--th-warning-soft);
+  --dark-role-warning-text: var(--th-warning);
+  --dark-role-warning-border: #45321A;
+  --dark-role-danger-bg: var(--th-danger-soft);
+  --dark-role-danger-text: var(--th-danger);
+  --dark-role-danger-border: #4A1F1F;
+  --dark-role-info-bg: var(--th-info-soft);
+  --dark-role-info-text: var(--th-info);
+  --dark-role-info-border: #1E3552;
+  --dark-role-success: var(--th-success);
+  --dark-role-success-strong: #067647;
+  --dark-role-success-soft: var(--th-success-soft);
+  --dark-role-warning: var(--th-warning);
+  --dark-role-warning-strong: #F5A524;
+  --dark-role-warning-soft: var(--th-warning-soft);
+  --dark-role-info: var(--th-info);
+  --dark-role-info-strong: #175CD3;
+  --dark-role-info-soft: var(--th-info-soft);
+  --dark-role-destructive: var(--th-danger);
+  --dark-role-destructive-strong: #D92D20;
+  --dark-role-destructive-tint: var(--th-danger-soft);
+  --dark-role-danger: var(--th-danger);
+  --dark-role-danger-strong: #D92D20;
+  --dark-role-danger-soft: var(--th-danger-soft);
+  --dark-role-neutral: var(--th-muted);
+  --dark-role-neutral-status: var(--th-muted);
+  --dark-role-neutral-strong: var(--th-faint);
+  --dark-role-neutral-tint: var(--th-raised);
+  --dark-role-neutral-soft: var(--th-raised);
+  --dark-role-accent-amber: #F7C77A;
+  --dark-role-accent-amber-bg: var(--th-warning-soft);
+  --dark-role-accent-amber-border: #45321A;
+  --dark-role-accent-amber-text: var(--th-warning);
+  --dark-role-accent-amber-foreground: var(--th-ink);
+  --dark-role-teal: #67E8F9;
+  --dark-role-teal-strong: #0F766E;
+  --dark-role-teal-tint: #0D2A33;
+  --dark-role-violet: #A48AFB;
+  --dark-role-violet-strong: #7C3AED;
+  --dark-role-violet-tint: #211C38;
+  --dark-role-slate: #98A2B3;
+  --dark-role-slate-strong: #64748B;
+  --dark-role-slate-tint: #1B2028;
+  --dark-role-admin: var(--violet);
+
+  /* Navigation. */
+  --dark-role-sidebar: #080D18;
+  --dark-role-sidebar-foreground: var(--th-muted);
+  --dark-role-sidebar-primary: var(--th-brand);
+  --dark-role-sidebar-primary-foreground: #FFFFFF;
+  --dark-role-sidebar-accent: var(--th-hover);
+  --dark-role-sidebar-accent-foreground: var(--th-ink);
+  --dark-role-sidebar-border: var(--th-line);
+  --dark-role-sidebar-ring: #E3A0A9;
+
+  /* Graphiques. */
+  --dark-role-chart-1: #7DA8FF;
+  --dark-role-chart-2: #6EE7B7;
+  --dark-role-chart-3: #FCD34D;
+  --dark-role-chart-4: #C4B5FD;
+  --dark-role-chart-5: #A3AEC2;
+  --dark-role-chart-6: #98A5BB;
+  --dark-role-chart-positive: #6EE7B7;
+  --dark-role-chart-negative: #FCA5A5;
+  --dark-role-chart-dashboard-primary: #F4A5AE;
+  --dark-role-chart-dashboard-secondary: #A3AEC2;
+  --dark-role-chart-grid: rgba(231, 235, 243, 0.08);
+
+  /* Divers. */
+  --dark-role-overlay: rgba(3, 6, 12, 0.66);
+  --dark-role-selection-bg: #4A1B25;
+  --dark-role-selection-text: #EEF1F5;
+  --dark-role-scrollbar-thumb: #5B6B84;
+  --dark-role-elevation-2xs: none;
+  --dark-role-elevation-xs: none;
+  --dark-role-elevation-sm: none;
+  --dark-role-elevation-md: none;
+  --dark-role-elevation-lg: none;
+  --dark-role-elevation-sheet: none;
+  --dark-role-shadow-input: none;
+  --dark-role-shadow-tab: none;
+  --dark-role-shadow-card-hover: none;
+  --dark-role-shadow-popover:
+    0 18px 40px -18px rgba(0, 0, 0, 0.7),
+    0 2px 8px -2px rgba(0, 0, 0, 0.4);
+  --dark-role-elev-1: none;
+  --dark-role-elev-2: none;
+  --dark-role-elev-3: 0 18px 40px -18px rgba(0, 0, 0, 0.7), 0 2px 8px -2px rgba(0, 0, 0, 0.4);
+
+  /* Interlignes : le mobile suit les mêmes pas qu'en clair. */
+  --dark-role-ls-h1: 0;
+  --dark-role-ls-title: 0;
+}
