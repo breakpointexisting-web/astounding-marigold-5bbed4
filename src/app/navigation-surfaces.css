@@ -1,19 +1,4 @@
 /* Graphite navigation frame for Signature and Vivid, separate from the workspace. */
-:root:is(.signature, .vivid):not(.dark) :is(.dispatch-header, .dispatch-rail, .dispatch-drawer) {
-  --nav-graphite: #171D1B;
-  --nav-graphite-raised: #202622;
-  --nav-ink: #F3F5F2;
-  --nav-muted: #9BA69F;
-  --nav-accent: #B5D96A;
-  --nav-line: rgb(255 255 255 / 0.08);
-  --nav-hover: #222925;
-  --nav-active: #28332C;
-  --nav-active-hover: #303D34;
-  --nav-count: rgb(255 255 255 / 0.08);
-  --nav-radius: 10px;
-  --nav-transition: var(--dur-2) var(--ds-ease);
-}
-
 :root:is(.signature, .vivid):not(.dark) .dispatch-header {
   --dispatch-mast: var(--nav-graphite);
   --dispatch-mast-text: var(--nav-ink);
@@ -66,7 +51,7 @@
 
 :root:is(.signature, .vivid):not(.dark) .dispatch-header button:focus-visible {
   outline: 2px solid var(--nav-accent);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 
 :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > span[aria-hidden] {
@@ -79,7 +64,7 @@
 }
 
 :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > button[data-slot=dropdown-menu-trigger] p + p {
-  color: var(--nav-muted);
+  color: var(--nav-profile-muted);
 }
 
 :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-tools > button:is([data-slot=dropdown-menu-trigger], .dispatch-preview-user) > span:first-child:not(:has(img)) {
@@ -128,13 +113,13 @@
   --ds-canvas: var(--nav-graphite);
   --ds-surface: var(--nav-graphite);
   --ds-raised: var(--nav-graphite-raised);
-  --ds-sunken: #121613;
+  --ds-sunken: var(--nav-sunken);
   --ds-tint: var(--nav-hover);
   --ds-hover: var(--nav-hover);
   --ds-selected: var(--nav-active);
   --ds-line: var(--nav-line);
-  --ds-line-soft: rgb(255 255 255 / 0.08);
-  --ds-line-strong: rgb(255 255 255 / 0.20);
+  --ds-line-soft: var(--nav-line);
+  --ds-line-strong: var(--nav-line-strong);
   --ds-ink: var(--nav-ink);
   --ds-text: var(--nav-ink);
   --ds-muted: var(--nav-muted);

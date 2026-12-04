@@ -193,7 +193,7 @@ export function UserMenu({
                 L'avatar reste visible, le `title` porte le nom. */}
             <div className="hidden text-start lg:block">
               <p className="max-w-[130px] truncate text-xs font-semibold leading-tight">{user.name}</p>
-              <p className="max-w-[130px] truncate text-ck-micro text-muted-foreground">
+              <p className="max-w-[130px] truncate text-xs text-muted-foreground">
                 {label} · {user.agency || "Casablanca"}
               </p>
             </div>

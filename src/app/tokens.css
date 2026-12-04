@@ -74,6 +74,22 @@
   /* Field boundaries and hints need more contrast than decorative lines. */
   --ds-field-border: #6b756d;
   --ds-field-placeholder: #566478;
+  /* Graphite navigation shell. */
+  --nav-graphite: #171d1b;
+  --nav-graphite-raised: #202622;
+  --nav-ink: #f3f5f2;
+  --nav-muted: #9ba69f;
+  --nav-profile-muted: #a7b2aa;
+  --nav-accent: #b5d96a;
+  --nav-line: rgb(255 255 255 / 0.08);
+  --nav-hover: #222925;
+  --nav-active: #28332c;
+  --nav-active-hover: #303d34;
+  --nav-count: rgb(255 255 255 / 0.08);
+  --nav-sunken: #121613;
+  --nav-line-strong: rgb(255 255 255 / 0.20);
+  --nav-radius: 10px;
+  --nav-transition: var(--dur-2) var(--ds-ease);
   /* brand — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
      exactement leur hex d'origine ; les pas intermédiaires sont
      interpolés en OKLCH, le 950 extrapolé. */
