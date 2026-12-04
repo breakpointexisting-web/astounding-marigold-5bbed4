@@ -341,23 +341,23 @@
   --color-brand-deep: var(--brand-deep);
 
   /* Échelle typographique de l'interface (desktop). */
-  --text-page: 1.625rem;      /* 26 px · titre de page */
+  --text-page: var(--type-h3);
   --text-page--line-height: 1.2;
   --text-page--letter-spacing: -0.021em;
   --text-page--font-weight: 600;
-  --text-section: 1.125rem;   /* 18 px · titre de section */
+  --text-section: var(--type-h4);
   --text-section--line-height: 1.35;
   --text-section--letter-spacing: -0.014em;
   --text-section--font-weight: 600;
-  --text-card: 0.9375rem;     /* 15 px · titre de carte */
+  --text-card: var(--type-h5);
   --text-card--line-height: 1.4;
   --text-card--letter-spacing: -0.006em;
   --text-card--font-weight: 600;
-  --text-kpi: 1.75rem;        /* 28 px · valeur KPI */
+  --text-kpi: var(--type-h2);
   --text-kpi--line-height: 1.1;
   --text-kpi--letter-spacing: -0.022em;
   --text-kpi--font-weight: 600;
-  --text-kpi-sm: 1.375rem;    /* 22 px · KPI compact */
+  --text-kpi-sm: var(--type-h3);
   --text-kpi-sm--line-height: 1.15;
   --text-kpi-sm--letter-spacing: -0.018em;
 
@@ -649,37 +649,37 @@
      le zoom et l'échelle utilisateur restent respectés. */
   --font-arabic: var(--type-font-arabic);
 
-  --fs-2xs: 0.6875rem;  /* 11 px — références, badges (étiquettes seules) */
-  --fs-xs:  0.75rem;    /* 12 px — métadonnées, libellés de colonnes */
-  --fs-sm:  0.875rem;   /* 14 px — texte de support (le 13 px est supprimé, § 7) */
-  --fs-md:  0.875rem;   /* 14 px — texte d'interface par défaut */
-  --fs-base:0.875rem;   /* 14 px — corps / données */
-  --fs-lg:  1rem;       /* 16 px — valeur de fiche (§ 7 data-2) */
-  --fs-xl:  1.125rem;   /* 18 px — titre de section */
-  --fs-2xl: 1.25rem;    /* 20 px */
-  --fs-3xl: 1.5rem;     /* 24 px — titre de page (§ 7 page) */
-  --fs-4xl: 1.875rem;   /* 30 px — KPI (§ 7 display) */
-  --fs-subtitle: 0.875rem;  /* 14 px — sous-titre d'en-tête */
-  --fs-meta:     0.75rem;   /* 12 px — métadonnée */
+  --fs-2xs: var(--type-label-size);
+  --fs-xs:  var(--type-label-size);
+  --fs-sm:  var(--type-table-size);
+  --fs-md:  var(--type-table-size);
+  --fs-base:var(--type-table-size);
+  --fs-lg:  var(--type-body-size);
+  --fs-xl:  var(--type-h4);
+  --fs-2xl: var(--type-h4);
+  --fs-3xl: var(--type-h3);
+  --fs-4xl: var(--type-h2);
+  --fs-subtitle: var(--type-table-size);
+  --fs-meta:     var(--type-label-size);
 
   /* Échelle § 7 (rôles direction) — les noms historiques ci-dessus
      sont re-pointés sur ces rôles. */
-  --fs-micro:   0.6875rem;  /* 11 px · libellé de section · 600 · 1,3 */
+  --fs-micro:   var(--type-label-size);
   --fs-micro-lh: 1.3;
   --fs-meta-lh:  1.4;
-  --fs-body:    0.875rem;   /* 14 px · texte UI courant · 400 · 1,5 */
+  --fs-body:    var(--type-table-size);
   --fs-body-lh: 1.5;
-  --fs-data-1:  0.875rem;   /* 14 px · titre de ligne · 600 · 1,4 */
+  --fs-data-1:  var(--type-table-size);
   --fs-data-1-lh: 1.4;
-  --fs-data-2:  1rem;       /* 16 px · valeur de fiche · 600 · 1,4 */
+  --fs-data-2:  var(--type-body-size);
   --fs-data-2-lh: 1.4;
-  --fs-amount:  1rem;       /* 16–20 px · montant · 700 · 1,2 */
+  --fs-amount:  var(--type-body-size);
   --fs-amount-lh: 1.2;
-  --fs-section: 1.125rem;  /* 18 px · titre de section · 700 · 1,3 */
+  --fs-section: var(--type-h4);
   --fs-section-lh: 1.3;
-  --fs-page:    1.5rem;     /* 24 px · titre de page · 700 · 1,25 */
+  --fs-page:    var(--type-h3);
   --fs-page-lh: 1.25;
-  --fs-display: 1.875rem;  /* 30 px · KPI · 700 · 1,1 */
+  --fs-display: var(--type-h2);
   --fs-display-lh: 1.1;
 
   --lh-title: 1.2;
