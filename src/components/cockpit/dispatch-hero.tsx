@@ -1,12 +1,21 @@
 "use client";
 
-
 import { ArrowUpRight, Plus, RefreshCw } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 
-export function DispatchHero({ snapshot, lang, status, tone, loading, error, refreshing, onRefresh, onNew, children }: {
+export function DispatchHero({
+  snapshot,
+  lang,
+  status,
+  tone,
+  loading,
+  error,
+  refreshing,
+  onRefresh,
+  onNew,
+  children,
+}: {
   snapshot: DashboardSnapshot;
   lang: Locale;
   status: string;
@@ -18,45 +27,89 @@ export function DispatchHero({ snapshot, lang, status, tone, loading, error, ref
   onNew?: () => void;
   children?: React.ReactNode;
 }) {
-
   const now = new Date(snapshot.now);
   const date = todayLabel(now, lang);
-  const available = snapshot.kpis.find(kpi => kpi.id === "available")?.value;
-  const occupancy = snapshot.kpis.find(kpi => kpi.id === "occupancy")?.value;
+  const available = snapshot.kpis.find((kpi) => kpi.id === "available")?.value;
+  const occupancy = snapshot.kpis.find((kpi) => kpi.id === "occupancy")?.value;
+
   return (
-    <section className="dispatch-hero midnight-card midnight-card-tier-a" data-card-tier="a" aria-labelledby="dispatch-title">
-      <div className="studio-showroom" aria-hidden="true">
-        <div className="studio-orbit" /><div className="studio-vehicle"><img src="/studio/tucson.webp" width={856} height={385} fetchPriority="high" alt="" /></div>
-        <small>HYUNDAI　 /　 TUCSON</small>
-        <small className="vivid-only vivid-caption">ARC / FLEET STUDIO</small>
-        {available != null && <span className="vivid-only dispatch-hero-chip" data-kind="available">
-          <i />{formatCount(available)} {lang === "fr" ? "véhicules disponibles" : "مركبات متوفرة"}
-        </span>}
-        {occupancy != null && <span className="vivid-only dispatch-hero-chip" data-kind="occupancy">
-          <i />{lang === "fr" ? "Occupation" : "الإشغال"} <b dir="ltr">{formatCount(occupancy)} %</b>
-        </span>}
-      </div>
-      <div className="dispatch-hero-content">
-        <div className="dispatch-hero-meta"><span />{snapshot.user.agency ? `${snapshot.user.agency} / ` : ""}{date}</div>
-        <h1 id="dispatch-title">{lang === "fr" ? "Centre de pilotage" : "مركز القيادة"}</h1>
-        <p className="dispatch-hero-greeting">
-          {snapshot.user.firstName
-            ? greetingFirst(snapshot.user.firstName, now, lang)
-            : lang === "fr" ? "Pilotage de l’agence" : "إدارة الوكالة"}
-        </p>
-        {!loading && !error && <p className="dispatch-hero-status" data-tone={tone}><span />{status}</p>}
-        <div className="dispatch-hero-actions">
-          {onNew && <Button type="button" className="dispatch-create" onClick={onNew}>
-            <Plus size={18} aria-hidden="true" />
-            {lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}
-            <ArrowUpRight size={15} aria-hidden="true" />
-          </Button>}
-          {onRefresh && <Button type="button" variant="outline" size="icon" onClick={onRefresh} disabled={refreshing}
-            aria-label={lang === "fr" ? "Actualiser les données" : "تحديث البيانات"}>
-            <RefreshCw size={17} aria-hidden="true" />
-          </Button>}
+    <section className="rb-hero" aria-labelledby="dispatch-title">
+      <div className="rb-hero-main">
+        <div className="rb-hero-eyebrow">
+          <span className="rb-hero-dot" aria-hidden="true" />
+          <span>{snapshot.user.agency || "AHMED RED CARS"}</span>
+          <span aria-hidden="true">·</span>
+          <span>{date}</span>
         </div>
-        {children}
+
+        <div className="rb-hero-title-row">
+          <h1 id="dispatch-title" className="rb-hero-title">
+            {lang === "fr" ? "Centre de pilotage" : "مركز القيادة"}
+          </h1>
+          <p className="rb-hero-greeting">
+            {snapshot.user.firstName
+              ? greetingFirst(snapshot.user.firstName, now, lang)
+              : lang === "fr"
+                ? "Pilotage de l’agence"
+                : "إدارة الوكالة"}
+          </p>
+        </div>
+
+        {!loading && !error && (
+          <div className="rb-hero-status-bar">
+            <span className="rb-hero-status-pill" data-tone={tone}>
+              <span className="rb-hero-dot" aria-hidden="true" />
+              {status}
+            </span>
+            {children}
+          </div>
+        )}
+
+        <div className="rb-hero-actions">
+          {onNew && (
+            <button type="button" className="rb-btn-primary" onClick={onNew}>
+              <Plus size={17} aria-hidden="true" />
+              <span>{lang === "fr" ? "Nouvelle réservation" : "حجز جديد"}</span>
+              <ArrowUpRight size={15} aria-hidden="true" />
+            </button>
+          )}
+          {onRefresh && (
+            <button
+              type="button"
+              className="rb-btn-ghost-hero"
+              onClick={onRefresh}
+              disabled={refreshing}
+              aria-label={lang === "fr" ? "Actualiser les données" : "تحديث البيانات"}
+            >
+              <RefreshCw size={16} className={refreshing ? "animate-spin" : undefined} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="rb-hero-visual" aria-hidden="true">
+        <img
+          src="/studio/tucson.webp"
+          width={856}
+          height={385}
+          fetchPriority="high"
+          alt=""
+          className="rb-hero-car"
+        />
+        <div className="rb-hero-telemetry-chips">
+          {available != null && (
+            <span className="rb-hero-chip">
+              <strong dir="ltr">{formatCount(available)}</strong>
+              <span>{lang === "fr" ? "disponibles" : "متوفرة"}</span>
+            </span>
+          )}
+          {occupancy != null && (
+            <span className="rb-hero-chip">
+              <span>{lang === "fr" ? "Occupation" : "الإشغال"}</span>
+              <strong dir="ltr">{formatCount(occupancy)} %</strong>
+            </span>
+          )}
+        </div>
       </div>
     </section>
   );
