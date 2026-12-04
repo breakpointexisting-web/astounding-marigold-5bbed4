@@ -1092,6 +1092,7 @@ html.dark {
   .tone-info    { color: var(--info-text);    background: var(--info-bg);    border-color: var(--info-border);    --tone-dot: var(--info-strong); }
   .tone-warning { color: var(--warning-text); background: var(--warning-bg); border-color: var(--warning-border); --tone-dot: var(--warning-strong); }
   .tone-warning > svg { color: var(--warning-strong); }
+  .status-chip.tone-warning > svg { color: inherit; }
   .tone-danger  { color: var(--danger-text);  background: var(--danger-bg);  border-color: var(--danger-border);  --tone-dot: var(--danger-strong); }
   .tone-brand   { color: var(--brand-text);   background: var(--brand-soft); border-color: var(--brand-border);   --tone-dot: var(--brand); }
   .tone-admin   { color: var(--admin);        background: var(--violet-tint); border-color: color-mix(in srgb, var(--admin) 22%, transparent); --tone-dot: var(--violet-strong); }
