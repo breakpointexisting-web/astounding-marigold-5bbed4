@@ -114,7 +114,7 @@ export function ConfirmationClient({
           <dl className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2">
             {facts.map((fact) => (
               <div key={fact.label} className="border-b border-border pb-4">
-                <dt className="text-[11px] text-muted-foreground">
+                <dt className="text-[length:var(--type-label-size)] text-muted-foreground">
                   {fact.label}
                 </dt>
                 <dd className="mt-2 text-sm">{fact.value}</dd>

@@ -80,7 +80,7 @@ export function ContactPageClient({ agency }: { agency?: Agency | null }) {
             href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-link mt-3 !text-[11px]"
+            className="text-link mt-3 !text-[length:var(--type-label-size)]"
           >
             {t.contact.openInMaps}
             <ArrowUpRight className="directional" aria-hidden="true" />

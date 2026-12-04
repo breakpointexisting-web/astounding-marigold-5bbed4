@@ -43,7 +43,7 @@ export function GoogleMapEmbed({
       <Button variant="outline" size="sm" onClick={() => setShow(true)}>
         {c.mapLoad}
       </Button>
-      <p className="text-[10px] text-muted-foreground">{c.mapNotice}</p>
+      <p className="text-[length:var(--type-label-size)] text-muted-foreground">{c.mapNotice}</p>
     </div>
   );
 }

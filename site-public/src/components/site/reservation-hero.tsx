@@ -38,7 +38,7 @@ export function ReservationHero({
         <div className="flex items-center justify-between gap-8">
           <div>
             <p className="eyebrow">{c.bookingEyebrow}</p>
-            <h1 className="!max-w-[800px] !text-[clamp(38px,5vw,68px)]">
+            <h1 className="!max-w-[800px] !text-[length:var(--type-h1)]">
               {c.bookingTitle}
             </h1>
             <p className="page-description">{c.bookingDescription}</p>
