@@ -100,9 +100,9 @@ function SectionEyebrow({
       <div className="flex min-w-0 items-center gap-2.5">
         {informationType ? <TypeIcon type={informationType} /> : <IconTile name={icon} tone={iconTone} />}
         <div className="min-w-0">
-          <h2 className="truncate text-[15px] font-semibold leading-5 text-text-title">{label}</h2>
+          <h2 className="truncate text-[length:var(--type-h5)] font-semibold leading-5 text-text-title">{label}</h2>
           {description && (
-            <p className="mt-0.5 text-[12px] leading-4 text-text-meta lg:truncate">{description}</p>
+            <p className="mt-0.5 text-[length:var(--type-label-size)] leading-4 text-text-meta lg:truncate">{description}</p>
           )}
         </div>
       </div>
@@ -249,7 +249,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
             {/* Nom + plaque forment un bloc insécable : la plaque ne se
                 détache jamais du véhicule qu'elle identifie. */}
             <div className="flex min-w-0 flex-1 items-center gap-2">
-              <span className="min-w-0 truncate text-[15px] font-semibold leading-5 tracking-[-0.006em] text-text-title">
+              <span className="min-w-0 truncate text-[length:var(--type-h5)] font-semibold leading-5 tracking-[-0.006em] text-text-title">
                 {rental.vehicle.brand} {rental.vehicle.model}
               </span>
               <PlateBadge plate={rental.vehicle.plate} compact className="max-lg:hidden" />
@@ -260,12 +260,12 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
           </div>
           {/* Ligne 2 — plaque (mobile) puis client ; le téléphone reste
               une information de bureau. */}
-          <p className="mt-1 flex items-center gap-2 truncate text-[13px] font-medium leading-5 text-text-body">
+          <p className="mt-1 flex items-center gap-2 truncate text-[length:var(--type-table-size)] font-medium leading-5 text-text-body">
             <PlateBadge plate={rental.vehicle.plate} compact className="lg:hidden" />
             <span className="truncate">{clientName}</span>
             <span className="font-normal tabular-nums text-text-meta max-lg:hidden"> · {rental.client.phone}</span>
           </p>
-          <p className="mt-1 text-[12px] leading-4 tabular-nums text-text-meta">
+          <p className="mt-1 text-[length:var(--type-label-size)] leading-4 tabular-nums text-text-meta">
             {/* Mobile : « Retour 19/10 à 15:33 » · desktop : « Retour prévu :
                 19/10/2026 à 15:33 » (inchangé). */}
             <span className="lg:hidden">Retour {returnDay} à {returnTime}</span>
@@ -494,10 +494,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           <CardContent className="p-4">
             <div className="flex items-center gap-2.5 border-b border-border pb-3">
               <TypeIcon type="alert" />
-              <h2 className="min-w-0 text-[15px] font-semibold leading-5 text-text-title">
+              <h2 className="min-w-0 text-[length:var(--type-h5)] font-semibold leading-5 text-text-title">
                 Nécessite votre attention
               </h2>
-              <span className="ms-auto shrink-0 rounded-sm border border-danger-border bg-danger-soft px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-danger">
+              <span className="ms-auto shrink-0 rounded-sm border border-danger-border bg-danger-soft px-1.5 py-0.5 text-[length:var(--type-label-size)] font-semibold tabular-nums text-danger">
                 {alertCount}
               </span>
             </div>
@@ -514,10 +514,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="invoice" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                      <span className="block truncate text-[length:var(--type-table-size)] font-semibold leading-5 text-text-title">
                         {kpis.unpaidCount} facture{kpis.unpaidCount > 1 ? "s" : ""} impayée{kpis.unpaidCount > 1 ? "s" : ""}
                       </span>
-                      <span className="block truncate text-[12px] leading-4 tabular-nums text-text-meta">
+                      <span className="block truncate text-[length:var(--type-label-size)] leading-4 tabular-nums text-text-meta">
                         {formatMAD(kpis.unpaidTotal)} à recouvrer
                       </span>
                     </span>
@@ -538,10 +538,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                   >
                     <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "var(--ck-warning)" }} />} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                      <span className="block truncate text-[length:var(--type-table-size)] font-semibold leading-5 text-text-title">
                         {overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard
                       </span>
-                      <span className="block truncate text-[12px] leading-4 text-text-meta">
+                      <span className="block truncate text-[length:var(--type-label-size)] leading-4 text-text-meta">
                         Intervention à replanifier
                       </span>
                     </span>
@@ -563,10 +563,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     {/* Mobile : carré 36 px rouge clair · desktop : point rouge. */}
                     <AttentionIcon name="warning" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                      <span className="block truncate text-[length:var(--type-table-size)] font-semibold leading-5 text-text-title">
                         {overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard
                       </span>
-                      <span className="block truncate text-[12px] leading-4 text-text-meta">
+                      <span className="block truncate text-[length:var(--type-label-size)] leading-4 text-text-meta">
                         Véhicule non restitué
                       </span>
                     </span>
@@ -583,10 +583,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="clock" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                      <span className="block truncate text-[length:var(--type-table-size)] font-semibold leading-5 text-text-title">
                         {urgentReturns.length} retour{urgentReturns.length > 1 ? "s" : ""} imminent{urgentReturns.length > 1 ? "s" : ""}
                       </span>
-                      <span className="block truncate text-[12px] leading-4 text-text-meta">
+                      <span className="block truncate text-[length:var(--type-label-size)] leading-4 text-text-meta">
                         Échéance sous 48 h
                       </span>
                     </span>
@@ -603,10 +603,10 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     {/* Mobile : carré 36 px orange clair · desktop : point orange. */}
                     <AttentionIcon name="reservation" legacy={<span className="h-2 w-2 rounded-full bg-warning-strong" />} />
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[13px] font-semibold leading-5 text-text-title">
+                      <span className="block truncate text-[length:var(--type-table-size)] font-semibold leading-5 text-text-title">
                         {pendingToConfirm} réservation{pendingToConfirm > 1 ? "s" : ""} à confirmer
                       </span>
-                      <span className="block truncate text-[12px] leading-4 text-text-meta">
+                      <span className="block truncate text-[length:var(--type-label-size)] leading-4 text-text-meta">
                         En attente de validation
                       </span>
                     </span>
@@ -824,11 +824,11 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
+              <XAxis dataKey="month" tick={{ fontSize: "var(--type-label-size)", fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: "var(--type-label-size)", fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
               <Tooltip
                 formatter={(v: number, name: string) => [formatMAD(v), name]}
-                contentStyle={{ backgroundColor: "var(--surface-overlay)", border: "none", borderRadius: "14px", fontSize: "12px", boxShadow: "var(--shadow-popover)" }}
+                contentStyle={{ backgroundColor: "var(--surface-overlay)", border: "none", borderRadius: "14px", fontSize: "var(--type-label-size)", boxShadow: "var(--shadow-popover)" }}
                 labelStyle={{ fontWeight: 700, marginBottom: 4 }}
               />
               <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-dashboard-primary)" strokeWidth={2} fill="url(#gradRev)" activeDot={{ r: 4 }} />
@@ -1061,7 +1061,7 @@ function MaintenanceHierarchyCard({
                           className="flex w-full items-center gap-2.5 rounded-xl border border-ck-line bg-ck-surface px-2.5 py-2.5 text-start text-ck-ink transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-brand-red hover:text-brand-red"
                         >
                           <AppIcon name="maintenance" tone="neutral" size="sm" className="shrink-0" />
-                          <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+                          <span className="min-w-0 flex-1 truncate text-[length:var(--type-table-size)] font-medium">
                             {m.vehicle.brand} {m.vehicle.model}
                             {type?.label ? <span className="text-xs font-normal"> · {type.label}</span> : null}
                           </span>
@@ -1070,7 +1070,7 @@ function MaintenanceHierarchyCard({
                       );
                     })}
                     {items.length > 3 && (
-                      <p className="px-1 text-[11px] text-muted-foreground">+{items.length - 3} de plus</p>
+                      <p className="px-1 text-[length:var(--type-label-size)] text-muted-foreground">+{items.length - 3} de plus</p>
                     )}
                   </div>
                 </div>
@@ -1159,9 +1159,9 @@ function FinanceSection() {
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
-              <XAxis dataKey="month" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
-              <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
-              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--surface-overlay)", border: "none", borderRadius: "14px", fontSize: "12px", boxShadow: "var(--shadow-popover)" }} />
+              <XAxis dataKey="month" tick={{ fontSize: "var(--type-label-size)", fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} />
+              <YAxis tick={{ fontSize: "var(--type-label-size)", fill: "var(--muted-foreground)" }} axisLine={false} tickLine={false} tickFormatter={(v) => `${(v / 1000).toFixed(0)}k`} width={36} />
+              <Tooltip formatter={(v: number) => formatMAD(v)} contentStyle={{ backgroundColor: "var(--surface-overlay)", border: "none", borderRadius: "14px", fontSize: "var(--type-label-size)", boxShadow: "var(--shadow-popover)" }} />
               <Area type="monotone" dataKey="revenue" name="Revenu HT" stroke="var(--chart-dashboard-primary)" strokeWidth={2} fill="url(#gradRev2)" />
               <Area type="monotone" dataKey="tva" name="TVA collectée" stroke="var(--chart-dashboard-secondary)" strokeWidth={2} fill="url(#gradTVA2)" />
             </AreaChart>
@@ -1243,7 +1243,7 @@ function FinanceSection() {
                 <div className="space-y-1.5">
                   {accounting.topClients.slice(0, 4).map((c: any, idx: number) => (
                     <div key={c.name} className="flex items-center gap-2 text-xs">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-field text-[10px] font-bold text-muted-foreground">{idx + 1}</span>
+                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-surface-field text-[length:var(--type-label-size)] font-bold text-muted-foreground">{idx + 1}</span>
                       <span className="h-data-2 flex-1 truncate">{c.name}</span>
                       <Amount variant="neutral" className="h-amount-sm">{formatMAD(c.totalTTC)}</Amount>
                     </div>
@@ -1330,7 +1330,7 @@ function ReservationsByStatusCard({
                       const pct = total > 0 ? Math.round((v / total) * 100) : 0;
                       return [`${v} réservation(s) · ${pct}%`, meta?.label ?? n];
                     }}
-                    contentStyle={{ backgroundColor: "var(--surface-overlay)", border: "none", borderRadius: "14px", fontSize: "12px", boxShadow: "var(--shadow-popover)" }}
+                    contentStyle={{ backgroundColor: "var(--surface-overlay)", border: "none", borderRadius: "14px", fontSize: "var(--type-label-size)", boxShadow: "var(--shadow-popover)" }}
                   />
                 </PieChart>
               </ResponsiveContainer>
