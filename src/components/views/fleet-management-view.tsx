@@ -544,7 +544,7 @@ export function FleetManagementView({
       ) : (
         <>
           {mobileViewMode === "list" && (
-            <div className="fleet-mobile-list grid gap-3 lg:hidden">
+            <div className="fleet-mobile-list grid grid-cols-[minmax(0,1fr)] gap-3 lg:hidden">
               {filteredVehicles.map(vehicle => <FleetVehicleRow key={vehicle.id} vehicle={vehicle} onClick={() => void handleView(vehicle.id)} />)}
             </div>
           )}
@@ -853,7 +853,7 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
       type="button"
       onClick={onClick}
       aria-label={`Ouvrir la fiche ${vehicle.brand} ${vehicle.model}, ${vehicle.plate}`}
-      className="group flex w-full items-stretch gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+      className="group flex w-full min-w-0 items-stretch gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
     >
       <div className="relative aspect-[16/9] w-[38%] max-w-36 shrink-0 overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
         <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" />
@@ -861,7 +861,7 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
         <h3 className="min-w-0 truncate text-sm font-semibold text-ck-ink">{vehicle.brand} {vehicle.model}</h3>
         {/* Kilométrage discret sous le nom + plaque (jamais rognée). */}
-        <p className="flex min-w-0 items-center gap-2">
+        <p className="flex min-w-0 flex-wrap items-center gap-2">
           <span className="h-meta tabular-nums">{formatNumber(vehicle.mileage)} km</span>
           <PlateBadge plate={vehicle.plate} className="shrink-0" />
         </p>

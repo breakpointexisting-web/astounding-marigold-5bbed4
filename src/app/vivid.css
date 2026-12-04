@@ -371,9 +371,6 @@
 @media (pointer: coarse) {
   .vivid:not(.dark) :is([data-slot=button], [data-slot=tabs-trigger], .dispatch-ops-links button) { min-block-size: 44px; }
 }
-.vivid:not(.dark) .fleet-mobile-list { grid-template-columns: minmax(0, 1fr); }
-.vivid:not(.dark) .fleet-mobile-list > button { min-inline-size: 0; }
-.vivid:not(.dark) .fleet-mobile-list > button p:has(.plate-chip) { flex-wrap: wrap; }
 
 
 /* Vivid component identities: same hierarchy as Signature, palette-derived surfaces. */

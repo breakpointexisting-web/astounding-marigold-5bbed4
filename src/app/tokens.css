@@ -1775,3 +1775,17 @@
   --studio-stripe:#a8c595; --studio-accent:#a5c97d;
 }
 :root.signature { --studio-secondary: #45684f; }
+
+
+:root {
+  --ds-relative-secondary: 0.7em;
+}
+@media (max-width: 1023.98px) {
+  :root {
+    --m-title: var(--type-h3);       --m-title-lh: 2rem;
+    --m-card: var(--type-h4);        --m-card-lh: 1.5rem;
+    --m-body: var(--type-body-size); --m-body-lh: 1.5rem;
+    --m-secondary: var(--type-table-size); --m-secondary-lh: 1.25rem;
+    --m-small: var(--type-label-size); --m-small-lh: 1rem;
+  }
+}
