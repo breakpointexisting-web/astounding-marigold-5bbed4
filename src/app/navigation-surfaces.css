@@ -151,12 +151,12 @@
 }
 :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-label {
   color: var(--nav-muted);
-  font: 600 10px/1.4 var(--font-sans);
+  font: 600 var(--type-label-size)/1.4 var(--font-sans);
   letter-spacing: .08em;
 }
 :root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-rail-identity {
   color: var(--nav-ink);
-  font-size: 12px;
+  font-size: var(--type-label-size);
   letter-spacing: 0;
   text-transform: none;
 }
