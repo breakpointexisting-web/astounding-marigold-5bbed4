@@ -107,7 +107,7 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
     <td
       data-slot="table-cell"
       className={cn(
-        "h-(--ui-table-row) px-(--ui-table-inset) align-middle text-[13px] text-text-body",
+        "h-(--ui-table-row) px-(--ui-table-inset) align-middle text-[length:var(--type-table-size)] text-text-body",
         "data-[align=end]:text-end data-[align=end]:tabular-nums data-[align=center]:text-center",
         "[&:has([role=checkbox])]:pr-0 [&>[role=checkbox]]:translate-y-[2px]",
         className

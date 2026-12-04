@@ -167,7 +167,7 @@ export function Amount({
         {...props}
       >
         {number}
-        {hasUnit ? <span className="text-[0.92em] font-normal text-text-faint">MAD</span> : null}
+        {hasUnit ? <span className="text-[length:var(--ds-currency-unit-size)] font-normal text-text-faint">MAD</span> : null}
       </span>
     );
   }

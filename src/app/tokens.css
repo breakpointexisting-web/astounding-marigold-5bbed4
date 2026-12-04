@@ -1802,6 +1802,7 @@
 
 :root {
   --ds-relative-secondary: 0.7em;
+  --ds-currency-unit-size: 0.92em;
 }
 @media (max-width: 1023.98px) {
   :root {
