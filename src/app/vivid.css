@@ -1,159 +1,3 @@
-/* Swatch and application share the same crimson, burgundy and canvas. */
-:is(:root.vivid:not(.dark), .studio-editions [data-edition=vivid]) {
-  --brand: #e11d2e;
-  --bg-page: #f3f4f8;
-  --hero-mid: #2e0a13;
-}
-
-/* A light edition only. DS, shadcn and Tailwind already consume these aliases. */
-:root.vivid:not(.dark) {
-  --surface: #ffffff;
-  --surface-subtle: #f0f1f6;
-  --surface-input: #f7f8fb;
-  --track: #eef0f6;
-  --border: #e3e6ee;
-  --border-card: #e8eaf1;
-  --border-section: #dde0ea;
-  --text: #0f1220;
-  --text-secondary: #5b6275;
-  --text-nav: #2a3042;
-
-  --brand-dark: color-mix(in srgb, var(--brand) 72%, black);
-  --brand-soft: color-mix(in srgb, var(--brand) 10%, white);
-  --brand-glow: color-mix(in srgb, var(--brand) 38%, transparent);
-  --brand-gradient: linear-gradient(135deg, var(--brand), var(--brand-dark));
-  --on-brand: #ffffff;
-  --ring: var(--brand);
-
-  --hero-bg: linear-gradient(115deg, #12060a 0%, var(--hero-mid) 48%, #6e0b17 100%);
-  --hero-shadow: 0 22px 44px rgb(110 11 23 / .30);
-  --hero-glow: radial-gradient(closest-side, rgb(240 54 74 / .62), rgb(240 54 74 / 0));
-  --gold: #f5c86b;
-  --on-hero: #ffffff;
-  --on-hero-secondary: rgb(255 255 255 / .78);
-  --on-hero-link: rgb(255 255 255 / .86);
-  --glass: rgb(255 255 255 / .12);
-  --glass-border: rgb(255 255 255 / .22);
-
-  /* Bright fills for charts and decoration; separate foregrounds for text. */
-  --status-available: #10b981;
-  --status-rented: #2563eb;
-  --status-maintenance: #f59e0b;
-  --status-reserved: #8b5cf6;
-  --status-out: #94a3b8;
-  --status-danger: #d92d20;
-  --status-danger-ink: #b42318;
-  --status-danger-soft: #fdecea;
-  --status-success-gradient: linear-gradient(145deg, #34d399, #059669);
-  --status-info-gradient: linear-gradient(145deg, #60a5fa, var(--status-rented));
-  --status-warning-gradient: linear-gradient(145deg, #fbbf24, #d97706);
-  --status-danger-gradient: linear-gradient(145deg, #f0364a, #b5131f);
-
-  --shadow-card: 0 1px 2px rgb(15 18 32 / .05), 0 12px 28px rgb(15 18 32 / .07);
-  --shadow-header: 0 4px 20px rgb(15 18 32 / .04);
-  --shadow-brand: 0 8px 18px var(--brand-glow);
-  --shadow-popover: 0 2px 4px rgb(15 18 32 / .07), 0 18px 46px rgb(15 18 32 / .16);
-  --radius-card: 19px;
-  --radius-modal: 20px;
-  --radius-control: 13px;
-  --radius-chip: 14px;
-  --vivid-radius-hero: 22px;
-  --vivid-radius-tab: 10px;
-  --vivid-title: var(--type-font-heading);
-  --vivid-title-tracking: -.025em;
-  --vivid-hero-tracking: -.03em;
-  --vivid-motion: var(--ds-dur-2) ease-out;
-
-  --ds-surface: var(--surface);
-  --ds-raised: var(--surface);
-  --ds-canvas: var(--bg-page);
-  --ds-sunken: var(--surface-subtle);
-  --ds-tint: var(--surface-subtle);
-  --ds-selected: var(--brand-soft);
-  --ds-line: var(--border);
-  --ds-line-strong: var(--border-section);
-  --ds-line-soft: var(--border-card);
-  --ds-ink: var(--text);
-  --ds-text: var(--text-nav);
-  --ds-muted: var(--text-secondary);
-  --ds-subtle: var(--text-secondary);
-  --ds-label: var(--text-secondary);
-  --surface-field: var(--surface-input);
-  --form-background: var(--surface-input);
-
-  --ds-brand-50: var(--brand-soft);
-  --ds-brand-100: color-mix(in srgb, var(--brand) 14%, white);
-  --ds-brand-200: color-mix(in srgb, var(--brand) 24%, white);
-  --ds-brand-600: var(--brand);
-  --ds-brand-700: var(--brand-dark);
-  --ds-brand-800: var(--brand-dark);
-  --ds-on-brand: var(--on-brand);
-  --ds-focus: var(--ring);
-  --ds-focus-brand: var(--brand-glow);
-  --ds-shadow-rest: var(--shadow-card);
-  --ds-radius-card: var(--radius-card);
-  --ds-radius-control: var(--radius-control);
-
-  --ds-success: #047857;
-  --ds-success-soft: #ecfdf5;
-  --ds-success-line: #a7f3d0;
-  --ds-success-solid: var(--ds-success);
-  --ds-forest: var(--ds-success);
-  --ds-forest-soft: var(--ds-success-soft);
-  --ds-forest-line: var(--ds-success-line);
-  --ds-forest-solid: var(--ds-success-solid);
-  --ds-info: #1d4ed8;
-  --ds-info-soft: #eff6ff;
-  --ds-info-line: #bfdbfe;
-  --ds-info-solid: var(--status-rented);
-  --ds-warning: #92400e;
-  --ds-warning-soft: #fef3c7;
-  --ds-warning-line: #fde68a;
-  --ds-warning-solid: var(--status-maintenance);
-  --ds-reserved: #6d28d9;
-  --ds-reserved-soft: #f5f0ff;
-  --ds-reserved-line: #e5d7ff;
-  --ds-reserved-solid: var(--ds-reserved);
-  --ds-slate: #475569;
-  --ds-slate-soft: var(--surface-subtle);
-  --ds-slate-line: var(--border-section);
-  --ds-slate-solid: var(--ds-slate);
-  --ds-danger: var(--status-danger-ink);
-  --ds-danger-soft: var(--status-danger-soft);
-  --ds-danger-line: color-mix(in srgb, var(--status-danger) 25%, white);
-  --ds-danger-solid: var(--status-danger);
-  --ds-chart-1: var(--brand);
-  --ds-chart-2: var(--status-rented);
-  --ds-chart-3: var(--status-available);
-  --ds-chart-4: var(--status-maintenance);
-  --ds-chart-5: var(--status-reserved);
-  --ds-chart-6: var(--status-out);
-
-  --fleet-color-rented: var(--status-rented);
-  --fleet-color-reserved: var(--status-reserved);
-  --fleet-color-available: var(--status-available);
-  --fleet-color-maintenance: var(--status-maintenance);
-  --fleet-color-out: var(--status-out);
-
-  /* Studio and cockpit are consumers of the same palette. */
-  --studio-brand: var(--brand);
-  --studio-deep: var(--brand-dark);
-  --studio-wash: var(--surface-subtle);
-  --studio-field: var(--brand-soft);
-  --studio-pop: var(--brand);
-  --studio-secondary: var(--ds-info);
-  --studio-sand: var(--bg-page);
-  --studio-ink: var(--text);
-  --studio-muted: var(--text-secondary);
-  --studio-edge: var(--border);
-  --studio-stripe: color-mix(in srgb, var(--brand) 30%, white);
-  --studio-accent: var(--brand);
-  --dispatch-signal-ink: var(--on-brand);
-  --dispatch-radius: var(--radius-card);
-  --dispatch-tint: var(--surface-subtle);
-  --dispatch-line: var(--border);
-}
-
 /* The edition preview follows the same palette while Signature is selected. */
 .studio-editions [data-edition=vivid] i {
   background: linear-gradient(120deg, var(--brand) 0 40%, var(--hero-mid) 40% 65%, var(--bg-page) 65%);
@@ -165,11 +9,7 @@
   font-weight: 600;
   letter-spacing: var(--vivid-title-tracking);
 }
-:root.vivid:not(.dark):lang(ar) {
-  --vivid-title: var(--font-arabic);
-  --vivid-title-tracking: normal;
-  --vivid-hero-tracking: normal;
-}
+
 .vivid:not(.dark) :is(.dispatch-command-metric > strong, .dispatch-dial-value strong, .reservation-summary dd, .dispatch-kpi strong, .h-amount-lg) {
   font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
@@ -216,7 +56,7 @@
 .vivid:not(.dark) :is([data-slot=input], [data-slot=select-trigger], [data-slot=textarea], [data-slot=button]) {
   border-radius: var(--radius-control);
 }
-.vivid:not(.dark) :is([data-slot=input], [data-slot=select-trigger], [data-slot=textarea]) { border-color: var(--border); }
+.vivid:not(.dark) :is([data-slot=input], [data-slot=select-trigger], [data-slot=textarea]) { border-color: var(--ds-field-border); }
 .vivid:not(.dark) :is(.dispatch-ops-tab, [data-slot=tabs-trigger], .studio-segments button) { border-radius: var(--vivid-radius-tab); }
 .vivid:not(.dark) :is([data-slot=tabs-list], .dispatch-queue-tabs, .dispatch-period) { background: var(--surface-subtle); border-radius: var(--radius-chip); }
 .vivid:not(.dark) :is([data-slot=button].bg-brand-solid, .dispatch-ops-tab[aria-selected=true], [data-slot=tabs-trigger][data-state=active],
