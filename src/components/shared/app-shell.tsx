@@ -79,7 +79,7 @@ export function AppShellSidebar({
         onClick={onCloseMobile}
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-40 bg-[rgba(17,19,22,0.44)] transition-opacity duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:hidden",
+          "fixed inset-0 z-40 bg-[var(--ds-global-overlay)] transition-opacity duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] lg:hidden",
           mobileOpen ? "opacity-100" : "pointer-events-none opacity-0",
         )}
       />

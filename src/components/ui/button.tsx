@@ -19,13 +19,13 @@ const buttonVariants = cva(
           "bg-brand-solid text-on-brand hover:bg-brand-solid-hover active:bg-brand-solid-active",
         // Action neutre forte — graphite (états des lieux, signatures).
         ink:
-          "bg-ink text-white hover:bg-ink-muted active:bg-ink dark:bg-ink dark:text-surface-canvas dark:hover:bg-[color-mix(in_srgb,var(--ink)_88%,#000)]",
+          "bg-ink text-white hover:bg-ink-muted active:bg-ink dark:bg-ink dark:text-surface-canvas dark:hover:bg-[color-mix(in_srgb,var(--ink)_88%,var(--ds-global-pure-black))]",
         // Destruction assumée — réservée aux confirmations définitives.
         // En sombre, `--danger` est une teinte claire (lisible SUR le
         // graphite) : le texte blanc y tombe à 1,9:1. On inverse donc la
         // paire — aplat sombre, texte danger clair.
         destructive:
-          "bg-danger text-danger-foreground hover:bg-[color-mix(in_srgb,var(--danger)_88%,#000)] dark:bg-danger-soft dark:text-danger dark:hover:bg-[color-mix(in_srgb,var(--danger-soft)_80%,#fff)]",
+          "bg-danger text-danger-foreground hover:bg-[color-mix(in_srgb,var(--danger)_88%,var(--ds-global-pure-black))] dark:bg-danger-soft dark:text-danger dark:hover:bg-[color-mix(in_srgb,var(--danger-soft)_80%,var(--ds-global-pure-white))]",
         "destructive-outline":
           "border border-danger-border bg-danger-soft text-danger hover:bg-danger-soft/70",
         // ACTION SECONDAIRE — surface blanche, filet fort, encre pleine.
