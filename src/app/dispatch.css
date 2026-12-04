@@ -422,8 +422,9 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
 }
 .reservation-summary > div { min-inline-size: 0; padding: var(--workspace-inset); background: var(--dispatch-paper); }
 .reservation-summary dt { font-size: var(--type-table-size); font-weight: 600; color: var(--dispatch-muted); }
-.reservation-summary dd { margin-block: 4px; font: 680 var(--type-h3)/1.16 var(--dispatch-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.reservation-summary dd:not(.reservation-summary-note) { margin-block: 4px; font: 680 var(--type-h3)/1.16 var(--dispatch-display); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .reservation-summary dd[data-attention=true] { color: var(--ds-warning); }
+.reservation-summary-note { margin: 0; }
 .reservation-summary small { color: var(--dispatch-muted); font-size: var(--type-label-size); }
 .reservation-toolbar {
   display: grid;
@@ -439,7 +440,7 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
   align-items: center;
   gap: 10px;
 }
-.reservation-controls [data-slot=tabs] { justify-self: end; }
+.reservation-controls .reservation-view-switch { justify-self: end; }
 .reservation-filter-dot { inline-size: 6px; block-size: 6px; background: var(--studio-brand); border-radius: 50%; }
 .reservation-results { padding-inline: 0; }
 .reservation-table { container: reservation-register / inline-size; }
@@ -464,10 +465,10 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
     column-gap: 10px;
     align-items: baseline;
   }
-  .reservation-summary > :last-child dd { grid-column: 2; grid-row: 1 / span 2; text-align: end; }
-  .reservation-summary > :nth-child(2) small { display: none; }
+  .reservation-summary > :last-child dd:not(.reservation-summary-note) { grid-column: 2; grid-row: 1 / span 2; text-align: end; }
+  .reservation-summary > :nth-child(2) .reservation-summary-note { display: none; }
   .reservation-controls { grid-template-columns: minmax(0,1fr) auto; }
-  .reservation-controls [data-slot=tabs] { grid-column: 1 / -1; justify-self: stretch; }
+  .reservation-controls .reservation-view-switch { grid-column: 1 / -1; justify-self: stretch; }
   .reservation-controls [data-slot=tabs-list] { display: flex; inline-size: 100%; }
   .reservation-controls [role=tab] { flex: 1; padding-inline: 6px; }
 }
