@@ -1487,7 +1487,7 @@ function ReservationDetailDialog({
             )}
             <div className="pt-2.5 flex items-baseline justify-between gap-3">
               <span className="h-eyebrow">Total TTC</span>
-              <Amount variant="neutral" className="text-[26px] leading-8">{formatMAD(r.totalTTC)}</Amount>
+              <Amount variant="neutral" className="text-[length:var(--type-h3)] leading-8">{formatMAD(r.totalTTC)}</Amount>
             </div>
             {r.tvaAmount <= 0 && r.totalTTC > 0 && (
               <p className="text-ck-meta text-ck-muted">TVA 20 % incluse</p>

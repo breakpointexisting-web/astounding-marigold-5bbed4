@@ -1052,11 +1052,11 @@ function VehicleDetailSheet({
 
         <Tabs defaultValue="overview" onValueChange={() => bodyRef.current?.scrollTo({ top: 0 })} className="min-h-0 flex-1 gap-0">
           <div className="shrink-0 border-b border-line px-4 py-2 sm:px-5">
-            <TabsList aria-label="Sections de la fiche véhicule" className="grid w-full grid-cols-4">
-              <TabsTrigger value="overview" className="min-w-0 px-1 text-[12px]">Aperçu</TabsTrigger>
-              <TabsTrigger value="availability" aria-label="Disponibilité" className="min-w-0 px-1 text-[12px]">Planning</TabsTrigger>
-              <TabsTrigger value="documents" className="min-w-0 px-1 text-[12px]">Documents</TabsTrigger>
-              <TabsTrigger value="pricing" className="min-w-0 px-1 text-[12px]">Tarifs</TabsTrigger>
+            <TabsList aria-label="Sections de la fiche véhicule" className="flex w-full">
+              <TabsTrigger value="overview" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">Aperçu</TabsTrigger>
+              <TabsTrigger value="availability" aria-label="Disponibilité" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">Planning</TabsTrigger>
+              <TabsTrigger value="documents" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">Documents</TabsTrigger>
+              <TabsTrigger value="pricing" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">Tarifs</TabsTrigger>
             </TabsList>
           </div>
           <DialogBody ref={bodyRef} className="flex-1 px-4 py-4 sm:px-5" data-fleet-detail-body="" tabIndex={0} role="region" aria-label="Contenu de la fiche véhicule">
