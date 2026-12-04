@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
   // Keep dimensions and interaction states shared across page, form and table actions.
-  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] disabled:pointer-events-none disabled:opacity-45 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-surface-card aria-invalid:ring-2 aria-invalid:ring-danger/40 [&_svg]:stroke-[1.75]",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] disabled:pointer-events-none disabled:opacity-45 aria-busy:cursor-progress [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4 [&_svg]:shrink-0 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand aria-invalid:ring-2 aria-invalid:ring-danger/40 [&_svg]:stroke-[1.75]",
   {
     variants: {
       variant: {
@@ -49,11 +49,11 @@ const buttonVariants = cva(
         // Taille neutre : la variante décide de la géométrie.
         none: "",
         default: "h-(--button-h) px-4 has-[>svg]:px-3.5",
-        sm: "h-(--button-h-sm) max-sm:h-(--button-h) gap-1.5 rounded-lg px-3 has-[>svg]:px-2.5 text-[13px]",
+        sm: "h-(--button-h) gap-1.5 rounded-lg px-3 has-[>svg]:px-2.5 text-ds-sm",
         lg: "h-(--button-h-lg) rounded-lg px-5 has-[>svg]:px-4",
         // Zone tactile ≥ 44 px, sur tous les écrans.
         icon: "size-(--button-h)",
-        "table-icon": "size-8 max-lg:size-12",
+        "table-icon": "size-(--button-h) max-lg:size-12",
       },
     },
     defaultVariants: { variant: "brand", size: "default" },

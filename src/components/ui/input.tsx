@@ -18,7 +18,7 @@ function Input({ className, type, ...props }: React.ComponentProps<"input">) {
       data-slot="input"
       className={cn(
         fieldSurface,
-        "flex h-(--control-h) w-full px-3 py-1.5 placeholder:text-text-muted disabled:pointer-events-none dark:placeholder:text-text-faint",
+        "flex h-(--control-h) w-full px-3 py-1.5 placeholder:text-[var(--ds-field-placeholder)] placeholder:opacity-100 disabled:pointer-events-none",
         className
       )}
       {...props}

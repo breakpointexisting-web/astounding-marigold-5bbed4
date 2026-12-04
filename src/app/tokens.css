@@ -71,6 +71,9 @@
   --ds-neutral-800: oklch(0.2885 0.0197 264.20); /* #262B35 */  /* ancre */
   --ds-neutral-900: oklch(0.1953 0.0130 264.21); /* #12151B */  /* ancre */
   --ds-neutral-950: oklch(0.1200 0.0064 264.22); /* #050608 */
+  /* Field boundaries and hints need more contrast than decorative lines. */
+  --ds-field-border: #6b756d;
+  --ds-field-placeholder: #566478;
   /* brand — 11 paliers OKLCH (50…950). Les pas ancrés reproduisent
      exactement leur hex d'origine ; les pas intermédiaires sont
      interpolés en OKLCH, le 950 extrapolé. */
@@ -516,6 +519,8 @@
    texte clair (#32D583…) ne pouvant pas porter de texte blanc.
    ============================================================ */
 .dark {
+  --ds-field-border: #9aa3b2;
+  --ds-field-placeholder: #b4bdca;
   --ds-canvas: #0C0E12;
   --ds-surface: #14181F;
   --ds-raised: #171C25;

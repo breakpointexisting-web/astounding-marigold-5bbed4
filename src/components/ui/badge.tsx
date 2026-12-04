@@ -12,7 +12,7 @@ import { cn } from "@/lib/utils"
  * jamais sur la seule couleur.
  */
 const badgeVariants = cva(
-  "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-sm border px-1.5 py-0.5 text-[11px] font-semibold leading-none whitespace-nowrap [&_svg]:size-3 transition-colors",
+  "inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-sm border px-1.5 py-0.5 text-ds-xs font-semibold leading-none whitespace-nowrap [&_svg]:size-3 transition-colors",
   {
     variants: {
       variant: {

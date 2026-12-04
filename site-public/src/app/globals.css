@@ -43,6 +43,7 @@
   --faint: #72766b;
   --line: #dddcd4;
   --line-strong: #8b8e83;
+  --field-placeholder: var(--muted);
   --red: #ad302c;
   --red-hover: #8b2523;
   --red-active: #72201f;
@@ -161,7 +162,7 @@
   }
   :focus-visible {
     outline: 2px solid var(--red);
-    outline-offset: 5px;
+    outline-offset: 2px;
   }
   input:focus-visible,
   select:focus-visible,
@@ -410,16 +411,17 @@
     border: 1px solid var(--line-strong);
     border-radius: 3px;
     background: var(--white);
-    padding: 11px 14px;
-    font-size: 15px;
-    line-height: 1.5;
+    padding-block: 11px;
+    padding-inline: 14px;
+    font-size: var(--type-body-size);
+    line-height: var(--type-body-leading);
     color: var(--ink);
     transition:
       border-color 160ms,
       background 160ms;
   }
   .arc-input::placeholder {
-    color: var(--faint);
+    color: var(--field-placeholder);
     opacity: 1;
   }
   .arc-input:hover:not(:disabled) {
