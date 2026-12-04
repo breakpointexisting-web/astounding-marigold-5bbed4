@@ -173,7 +173,7 @@ export function SidebarItem({
       aria-current={active ? "page" : undefined}
       aria-label={collapsed ? tooltipLabel : undefined}
       className={cn(
-        "group relative flex w-full items-center gap-3 rounded-ds-control text-[15px] transition-colors duration-[var(--ds-dur-1)] ease-ds active:scale-[0.98]",
+        "group relative flex w-full items-center gap-3 rounded-ds-control text-[length:var(--type-body-size)] transition-colors duration-[var(--ds-dur-1)] ease-ds active:scale-[0.98]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ds-brand",
         collapsed ? "ck-tap h-10 justify-center px-0" : "ck-tap h-10 px-2.5",
         active
@@ -443,7 +443,7 @@ export function Topbar({
       >
         <AppIcon name="search" size="sm" className="shrink-0" />
         <span className="truncate">{searchPlaceholder}</span>
-        <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-[5px] border border-ds-line bg-ds-surface px-1 py-0.5 text-[11px] font-medium text-ds-muted">
+        <span className="ms-auto flex shrink-0 items-center gap-0.5 rounded-[5px] border border-ds-line bg-ds-surface px-1 py-0.5 text-[length:var(--ds-adaptive-label-size)] font-medium text-ds-muted">
           <AppIcon name="command" size="sm" style={{ width: 12, height: 12 }} />K
         </span>
       </button>
@@ -511,7 +511,7 @@ export const TopbarIconButton = React.forwardRef<
     >
       <AppIcon name={icon} size="md" />
       {badge ? (
-        <span className="absolute end-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ds-brand px-1 text-[11px] font-semibold leading-none text-white tabular-nums">
+        <span className="absolute end-1 top-1 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-ds-brand px-1 text-[length:var(--ds-adaptive-label-size)] font-semibold leading-none text-white tabular-nums">
           {badge > 9 ? "9+" : badge}
         </span>
       ) : null}

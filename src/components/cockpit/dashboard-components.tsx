@@ -74,7 +74,7 @@ function KpiDeltaPill({ value, unit }: { value: number; unit?: "pct" | "pp" }) {
     <span
       dir="ltr"
       className={cn(
-        "inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full px-2 text-[12.5px] font-semibold tabular-nums md:text-xs",
+        "inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full px-2 text-[length:var(--ds-adaptive-label-size)] font-semibold tabular-nums",
         /* Pastille positive : blanc-10 % — aucun token `--ds-*` ne
            porte ce rôle (cf. rapport phase 3 : token manquant
            `--ds-kpi-band-delta-pos-bg`). */
@@ -203,7 +203,7 @@ export function KpiCard({
       {/* Libellé : 12 px / 600 blanc-60 %, complet à tous les paliers
           (les libellés courts mobiles disparaissent avec la maquette :
           le libellé s'enroule, jamais rogné). */}
-      <span className="min-w-0 text-[12.5px] font-semibold leading-[1.35] text-ds-kpi-band-label md:text-xs">{label}</span>
+      <span className="min-w-0 text-[length:var(--ds-adaptive-label-size)] font-semibold leading-[1.35] text-ds-kpi-band-label">{label}</span>
 
       {/* Valeur : Archivo largeur régulière (pas d'Expanded — révision
           maquette), tabulaire, blanche — héros 44 px, autres 32 px
@@ -213,7 +213,7 @@ export function KpiCard({
       <span
         className={cn(
           "flex items-baseline gap-1.5 font-ds-display font-semibold tabular-nums tracking-[-0.02em] text-ds-kpi-band-value",
-          isHero ? "text-[2rem] leading-[1.09] md:text-ds-hero" : "text-2xl leading-[1.125] md:text-ds-kpi",
+          isHero ? "text-[length:var(--type-h2)] leading-[1.09] md:text-ds-hero" : "text-2xl leading-[1.125] md:text-ds-kpi",
         )}
         title={valueTitle}
       >
@@ -693,15 +693,8 @@ export function ScreenHeader({
           <AppIcon name="search" size="sm" />
           {searchLabel}
         </Button>
-        {/* `text-[13px]` (et non `text-ck-sm`) : `cn()` = tailwind-merge
-            classe `text-ck-sm` — inconnu de son échelle — comme une
-            COULEUR de texte et il écrasait `text-on-brand` de la
-            variante (le CTA héritait alors `text-ck-text`, illisible
-            sur bordeaux ; défaut pré-existant, idem avec `text-white`).
-            La valeur arbitraire est classée taille de police : la
-            couleur de la variante survit. Ne jamais passer `text-ck-*`
-            en className d'un `Button`. */}
-        <Button variant="brand" onClick={onNewReservation} className="px-4 text-[13px]">
+        {/* Le type explicite préserve la couleur de la variante dans tailwind-merge. */}
+        <Button variant="brand" onClick={onNewReservation} className="px-4 text-[length:var(--type-table-size)]">
           <AppIcon name="add" size="sm" />
           {ctaLabel}
         </Button>
