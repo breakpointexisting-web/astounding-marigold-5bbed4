@@ -6,6 +6,7 @@
 @import "./typography.css";
 @import "./tokens.css";
 @import "./dispatch.css";
+@import "./rebirth-dashboard.css";
 
 @custom-variant dark (&:is(.dark *));
 
