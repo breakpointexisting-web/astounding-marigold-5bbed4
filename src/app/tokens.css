@@ -1776,6 +1776,29 @@
 }
 :root.signature { --studio-secondary: #45684f; }
 
+/* Signature Light's dashboard materials and dimensional surfaces. */
+:root.signature:not(.dark) .dispatch-workspace {
+  --dashboard-accent: var(--ds-forest);
+  --signature-inner-light: inset 0 1px 0 rgb(255 255 255 / .82);
+  --signature-depth-secondary: var(--signature-inner-light), 0 1px 2px rgb(22 41 35 / .055);
+  --dashboard-card-depth: var(--signature-inner-light), 0 2px 5px -1px rgb(22 41 35 / .065), 0 10px 24px -14px rgb(22 41 35 / .23);
+  --signature-depth-feature: var(--signature-inner-light), 0 3px 7px -2px rgb(22 41 35 / .10), 0 17px 34px -18px rgb(22 41 35 / .27);
+  --signature-depth-hover: var(--signature-inner-light), 0 5px 9px -3px rgb(22 41 35 / .11), 0 20px 34px -17px rgb(22 41 35 / .32);
+  --signature-depth-inset: inset 0 1px 3px rgb(22 41 35 / .065), inset 0 0 0 1px var(--ds-line-soft);
+  --signature-depth-tab: inset 0 0 0 1px var(--ds-line), var(--signature-depth-secondary);
+  --signature-symbol-highlight: linear-gradient(145deg, rgb(255 255 255 / .65), transparent 70%);
+}
+
+:root.signature:not(.dark) .dispatch-dashboard {
+  --dashboard-material-muted: var(--ds-muted);
+  --dashboard-kpi-neutral: #edf0ed;
+  --dashboard-material-actions: #f0e2dc;
+  --dashboard-material-fleet: #dcebe4;
+  --dashboard-material-movement: #dce8ee;
+  --dashboard-material-performance: #e8e3ed;
+  --dashboard-material-finance: #eee3d1;
+}
+
 
 :root {
   --ds-relative-secondary: 0.7em;
