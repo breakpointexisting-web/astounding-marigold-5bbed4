@@ -128,11 +128,11 @@
 .vivid:not(.dark) .studio-showroom { background: var(--hero-glow); }
 .vivid:not(.dark) .studio-showroom::before { display: none; }
 .vivid:not(.dark) .studio-orbit {
-  background: none; border-color: rgb(255 255 255 / .14);
+  background: none; border-color: var(--vivid-orbit-border);
   box-shadow: 0 0 0 10px transparent, 0 0 0 11px color-mix(in srgb, var(--gold) 50%, transparent);
 }
 .vivid:not(.dark) :is(.studio-vehicle, .login-page .login-brand-panel .login-hero-image) {
-  mix-blend-mode: normal; filter: drop-shadow(0 16px 22px rgb(0 0 0 / .45));
+  mix-blend-mode: normal; filter: var(--vivid-vehicle-shadow);
 }
 .vivid:not(.dark) .studio-showroom small { color: var(--on-hero-secondary); right: auto; inset-inline-end: 14px; }
 .vivid:not(.dark) .studio-showroom .vivid-caption { display: block; }
@@ -351,7 +351,7 @@
   --ds-kpi-band-line: var(--panel-line);
   --ds-kpi-band-spark: var(--ds-forest);
   --ds-kpi-band-delta-bg: var(--ds-danger);
-  --ds-kpi-band-delta-text: #fff;
+  --ds-kpi-band-delta-text: var(--on-brand);
   border-inline-start-color: var(--panel-line);
   background: var(--kpi-surface, var(--panel-wash));
   transition: background-color var(--dur-2) var(--ds-ease);

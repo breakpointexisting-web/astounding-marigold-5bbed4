@@ -212,7 +212,7 @@
   color: var(--nav-muted);
 }
 :root:is(.signature, .vivid):not(.dark) :is(.dispatch-rail, .dispatch-drawer) .dispatch-nav-group button[aria-current="page"] .dispatch-nav-count {
-  background: rgb(181 217 106 / 0.18);
+  background: var(--ds-nav-active-count-bg);
   color: var(--nav-accent);
 }
 
@@ -223,7 +223,7 @@
   border: 1px solid var(--nav-line);
   border-radius: 12px;
   background: var(--nav-graphite-raised);
-  box-shadow: 0 2px 6px rgb(0 0 0 / 0.14);
+  box-shadow: var(--ds-nav-agency-shadow);
 }
 :root:is(.signature, .vivid):not(.dark) .dispatch-rail .dispatch-agency-caption > .dispatch-agency-mark {
   flex: none;

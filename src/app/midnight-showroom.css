@@ -9,7 +9,7 @@ html.midnight { color-scheme: light; }
 /* Shell: white navigation and a visibly separate pearl workspace. */
 html.midnight .dispatch-header {
   border-block-end: 1px solid var(--ds-line);
-  box-shadow: 0 2px 8px rgb(23 32 51 / .035);
+  box-shadow: var(--showroom-header-shadow);
 }
 
 html.midnight .dispatch-masthead {
@@ -28,7 +28,7 @@ html.midnight .dispatch-search {
   min-block-size: 40px;
   background: var(--ds-sunken);
   border-color: var(--ds-line);
-  box-shadow: inset 0 1px 2px rgb(23 32 51 / .04);
+  box-shadow: var(--showroom-selected-shadow);
 }
 
 html.midnight .dispatch-search kbd {
@@ -197,7 +197,7 @@ html.midnight .studio-showroom::before {
 html.midnight .studio-orbit { display: none; }
 html.midnight .studio-vehicle {
   inset: 8% 5% 9%;
-  filter: drop-shadow(0 12px 8px rgb(23 32 51 / .17));
+  filter: var(--showroom-vehicle-shadow);
 }
 
 html.midnight .studio-showroom > small:not(.vivid-only) {
@@ -331,7 +331,7 @@ html.midnight .dispatch-kpis .dispatch-kpi {
   html.midnight .dispatch-mobile-dock {
     background: var(--ds-surface);
     border-block-start: 1px solid var(--ds-line);
-    box-shadow: 0 -4px 16px rgb(23 32 51 / .05);
+    box-shadow: var(--showroom-footer-shadow);
   }
 }
 
@@ -377,22 +377,4 @@ html.midnight .dispatch-kpis .dispatch-kpi {
 
   html.midnight .dispatch-command-metric:hover,
   html.midnight .dispatch-module [data-slot=card][role=button]:hover { transform: none; }
-}
-
-/* Light variant: warm paper canvas, dark identity rail, restrained gold. */
-html.signature {
-  --bg-canvas: #F5F4F1;
-  --bg-sidebar: #0A0C0F;
-  --bg-surface: #FFFFFF;
-  --bg-elevated: #FFFFFF;
-  --bg-inset: #F0EEE9;
-  --border-subtle: #E6E3DD;
-  --border-strong: #CFC9BF;
-  --text-primary: #15181D;
-  --text-secondary: #5F6874;
-  --text-muted: #747C87;
-  --accent: #B8923F;
-  --accent-hover: #C9A552;
-  --accent-tint: rgb(184 146 63 / 0.12);
-  --accent-glow: rgb(184 146 63 / 0.24);
 }
