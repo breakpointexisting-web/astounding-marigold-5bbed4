@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 
-import { AppIcon } from "@/components/shared/app-icon";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { useI18n } from "@/lib/i18n";
@@ -107,7 +107,7 @@ function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           aria-pressed={value === o.value}
           className={cn(
-            "flex min-h-10 items-center rounded-md px-3 text-ck-meta font-medium transition-colors",
+            "flex min-h-11 min-w-11 items-center rounded-md px-3 text-ck-meta font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
             value === o.value
               ? "bg-surface-card text-ink shadow-sm dark:shadow-none"
               : "text-ck-muted hover:text-ink"
@@ -121,7 +121,7 @@ function Segmented<T extends string>({
 }
 
 export function CalendarView({ availability, onReserve }: { availability?: AvailabilityDates; onReserve?: (vehicleId: string, dates: AvailabilityDates) => void } = {}) {
-  const { lang, dir } = useI18n();
+  const { lang, dir, t } = useI18n();
   const ar = lang === "ar";
   const tx = (fr: string, arabic: string) => ar ? arabic : fr;
   const [currentDate, setCurrentDate] = useState(() => availability ? new Date(`${availability.from}T12:00:00`) : new Date());
@@ -216,6 +216,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
   // Libellés d'en-tête de la fenêtre affichée
   const rangeFmt = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { day: "numeric", month: "short" });
   const weekdayFmt = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { weekday: "short" });
+  const dayLabelFmt = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const rangeLabel =
     mode === "month"
       ? monthLabel
@@ -274,6 +275,23 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   const isOverdue = (e: CalEvent) => e.status !== "completed" && new Date(e.endDate) < startOfToday;
   const barTone = (e: CalEvent) => BAR_TONES[isOverdue(e) ? "overdue" : e.status] || BAR_TONES.pending;
+  const eventStatus = (e: CalEvent) => {
+    const key = `rstatus.${e.status}`;
+    const translated = t(key);
+    const fallback = e.status === "no_show"
+      ? tx("No-show", "لم يحضر")
+      : RESERVATION_STATUS[e.status as keyof typeof RESERVATION_STATUS]?.label ?? e.status;
+    const status = translated === key ? fallback : translated;
+    return isOverdue(e) && e.status !== "no_show" ? `${tx("En retard", "متأخرة")} · ${status}` : status;
+  };
+  const eventIcon = (e: CalEvent): AppIconName => {
+    if (e.status === "no_show") return "error";
+    if (isOverdue(e)) return "danger";
+    if (e.status === "confirmed") return "check";
+    if (e.status === "active") return "calendar";
+    if (e.status === "completed") return "success";
+    return "pending";
+  };
 
   interface RowSeg {
     kind: "event" | "block";
@@ -404,13 +422,14 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
   );
 
   const legendItems = [
-    { label: tx("Confirmée", "مؤكدة"), dot: "bg-reserved-solid" },
-    { label: tx("En cours", "جارية"), dot: "bg-info-solid" },
-    { label: tx("En retard", "متأخرة"), dot: "bg-danger-solid" },
-    { label: tx("Terminée", "منتهية"), dot: "bg-success-solid" },
-    { label: tx("En attente", "قيد الانتظار"), dot: "bg-warning-solid" },
-    { label: tx("Immobilisé", "متوقفة"), dot: "bg-slate-solid" },
-  ];
+    { label: tx("Confirmée", "مؤكدة"), dot: "bg-reserved-solid", icon: "check" },
+    { label: tx("En cours", "جارية"), dot: "bg-info-solid", icon: "calendar" },
+    { label: tx("En retard", "متأخرة"), dot: "bg-danger-solid", icon: "danger" },
+    { label: tx("No-show", "لم يحضر"), dot: "bg-danger-solid", icon: "error" },
+    { label: tx("Terminée", "منتهية"), dot: "bg-success-solid", icon: "success" },
+    { label: tx("En attente", "قيد الانتظار"), dot: "bg-warning-solid", icon: "pending" },
+    { label: tx("Immobilisé", "متوقفة"), dot: "bg-slate-solid", icon: "maintenance" },
+  ] satisfies { label: string; dot: string; icon: AppIconName }[];
 
   const headerTitle = tx("Calendrier", "التقويم");
   const headerSubtitle = tx("Réservations et immobilisations", "الحجوزات وتوقف المركبات");
@@ -631,9 +650,10 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                                 key={d}
                                 onClick={() => setSelectedDay(selectedDay === d ? null : d)}
                                 aria-pressed={selectedDay === d}
+                                aria-label={`${row.brand} ${row.model} · ${row.plate} · ${dayLabelFmt.format(new Date(year, month, d))} · ${free ? tx("Libre", "متاح") : tx("Événement affiché", "حدث معروض")}`}
                                 title={free ? tx("Libre", "متاح") : undefined}
                                 className={cn(
-                                  "group relative min-w-12 flex-1 border-s border-line bg-surface-card transition-colors hover:bg-surface-hover md:min-w-14",
+                                  "group relative min-w-12 flex-1 border-s border-line bg-surface-card transition-colors hover:bg-surface-hover focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:min-w-14",
                                   t && "border-s-2 border-s-ink bg-surface-hover",
                                   selectedDay === d && "bg-surface-hover"
                                 )}
@@ -667,34 +687,40 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                                     type="button"
                                     onClick={() => setSelectedDay(windowDays[s.first])}
                                     title={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.plate} · ${b.reference}`}
+                                    aria-label={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.brand} ${b.vehicle.model} · ${b.vehicle.plate} · ${b.reference}`}
                                     className={cn(
                                       "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full bg-slate-solid px-2 text-xs font-medium text-on-slate shadow-sm dark:shadow-none hover:bg-slate-solid",
                                       barGeom(s.lane, multi)
                                     )}
                                     style={{ insetInlineStart: left, width }}
                                   >
-                                    <span className="hidden min-w-0 truncate md:inline" dir="ltr">{b.vehicle.plate}</span>
+                                    <AppIcon name="maintenance" size="sm" />
+                                    <span className="hidden min-w-0 truncate md:inline">{tx("Immobilisé", "متوقفة")} · <span dir="ltr">{b.vehicle.plate}</span></span>
                                   </button>
                                 );
                               }
                               const e = s.event!;
                               const span = s.last - s.first + 1;
+                                const status = eventStatus(e);
+                                const eventLabel = `${status} · ${e.vehicle.brand} ${e.vehicle.model} · ${e.vehicle.plate} · ${e.client.name} · ${e.reference} · ${formatDate(e.startDate)} → ${formatDate(e.endDate)}`;
                               return (
                                 <button
                                   key={`e-${e.id}`}
                                   type="button"
                                   onClick={() => setSelectedDay(windowDays[s.first])}
-                                  title={`${e.client.name} · ${e.reference} · ${formatDate(e.startDate)} → ${formatDate(e.endDate)}`}
+                                  title={eventLabel}
+                                  aria-label={eventLabel}
                                   className={cn(
-                                    "pointer-events-auto absolute flex items-center overflow-hidden rounded-full px-2 text-xs font-medium shadow-sm dark:shadow-none",
+                                    "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full px-2 text-xs font-medium shadow-sm dark:shadow-none",
                                     barTone(e),
                                     barGeom(s.lane, multi)
                                   )}
                                   style={{ insetInlineStart: left, width }}
                                 >
-                                  {/* Desktop : nom du client, initiales si barre courte */}
+                                  <AppIcon name={eventIcon(e)} size="sm" />
+                                  {/* Les barres courtes affichent l'icône et le début du statut. */}
                                   <span className="hidden min-w-0 truncate md:block">
-                                    {span >= 3 ? e.client.name : initialsOf(e.client.name)}
+                                    {span >= 3 ? `${status} · ${e.client.name}` : status}
                                   </span>
                                   {/* Mobile : pastille + 2 lettres */}
                                   <span className="flex items-center gap-1 md:hidden">
@@ -726,7 +752,8 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
               <span className="h-eyebrow">{tx("Légende", "مفتاح")} :</span>
               {legendItems.map((item) => (
                 <span key={item.label} className="flex items-center gap-1.5 text-ck-meta font-medium text-ink">
-                  <span className={cn("h-2.5 w-2.5 rounded-full", item.dot)} />
+                  <span className={cn("h-2.5 w-2.5 rounded-full", item.dot)} aria-hidden="true" />
+                  <AppIcon name={item.icon} size="sm" />
                   {item.label}
                 </span>
               ))}
