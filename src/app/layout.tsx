@@ -6,6 +6,7 @@ import "./vivid.css";
 import "./navigation-surfaces.css";
 import "./dashboard-surfaces.css";
 import "./midnight-showroom.css";
+import "./rebirth-v2.css";
 import { Providers } from "@/components/providers";
 
 /* Polices auto-hébergées : voir typography.css. */
