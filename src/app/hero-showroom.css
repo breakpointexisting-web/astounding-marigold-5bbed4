@@ -406,30 +406,30 @@ html.midnight.dark[dir="rtl"] .rb-dashboard .rb-hero-spotlight {
   color: var(--rb-muted);
 }
 
-.rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-icon {
+.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-icon {
   background: var(--cx-danger-soft);
   border-color: rgba(180, 35, 24, 0.22);
   color: #B42318;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
 }
 
-.rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-value,
-.rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-foot {
+.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-value,
+.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-foot {
   color: #B42318;
 }
 
-.dark .rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-icon,
-html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-icon {
+.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-icon,
+html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-icon {
   background: var(--ds-danger-soft, #2A1414);
   border-color: rgba(253, 162, 155, 0.24);
   color: #FDA29B;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
-.dark .rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-value,
-.dark .rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-foot,
-html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-value,
-html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-foot {
+.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-value,
+.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-foot,
+html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-value,
+html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-foot {
   color: #FDA29B;
 }
 
