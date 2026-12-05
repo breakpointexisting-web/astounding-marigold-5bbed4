@@ -1,139 +1,371 @@
 /* ==========================================================================
-   AHMED RED CARS — CARD SYSTEM « Atelier » — application au tableau de bord
+   CARDS-DASHBOARD — « Atelier Monolith » Executive Cockpit Surfaces
    --------------------------------------------------------------------------
-   Importé juste après cards.css (mêmes tokens --cx-*, même poids
-   `:root:not(#cx)`). Il traite les composants que cards.css ne peut pas
-   deviner : lignes d'action, panneau flotte, bande KPI, panneaux imbriqués.
+   Upgrades the primary dashboard cockpit cards (Hero Monolith, Telemetry
+   Instruments, Command & Analytical Studio Panels, Action Queue Tickets,
+   Timeline Movement Rows, and Dispatch Summary Decks) across Light, Dark,
+   Mobile, and RTL Arabic.
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
-   1. PLUS DE CARTE DANS LA CARTE
-      FleetSplit et FleetPlanning rendent leur propre <section.dispatch-panel>
-      dans un .rb-panel : la surface intérieure est neutralisée pour qu'il n'y
-      ait qu'un seul niveau de matière (et un seul padding).
+   1. HERO MONOLITH (.rb-hero & .dispatch-kpis) — TIER 3 ANODIZED OBSIDIAN
    -------------------------------------------------------------------------- */
-:root:not(#cx) .rb-panel > .dispatch-panel.dispatch-panel {
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
+.rb-hero,
+.dispatch-kpis {
+  position: relative;
+  border-radius: var(--cx-r-xl);
+  border: 1px solid var(--cx-mono-border);
+  background: var(--cx-mono-bg);
+  color: var(--cx-mono-ink);
+  box-shadow: var(--cx-mono-bevel), var(--cx-mono-shadow);
+  overflow: hidden;
+  isolation: isolate;
 }
 
-/* La bande KPI est un objet à part dans le panneau analytique : filet seul. */
-:root:not(#cx) .rb-panel .dispatch-kpis {
-  border-radius: var(--cx-r-md);
-  background-image: none;
-  box-shadow: var(--cx-ring);
+.rb-hero::before,
+.dispatch-kpis::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(58% 120% at 100% 0%, rgba(142, 27, 43, 0.38) 0%, transparent 62%),
+    radial-gradient(42% 90% at 12% 100%, rgba(255, 255, 255, 0.05) 0%, transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+[dir="rtl"] .rb-hero::before,
+[dir="rtl"] .dispatch-kpis::before {
+  background:
+    radial-gradient(58% 120% at 0% 0%, rgba(142, 27, 43, 0.38) 0%, transparent 62%),
+    radial-gradient(42% 90% at 88% 100%, rgba(255, 255, 255, 0.05) 0%, transparent 68%);
+}
+
+/* Precision architectural grid line watermark inside hero */
+.rb-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 32px 32px;
+  -webkit-mask-image: radial-gradient(75% 100% at 88% 20%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(75% 100% at 88% 20%, #000 0%, transparent 72%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.rb-hero > *,
+.dispatch-kpis > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rb-hero-title {
+  color: var(--cx-mono-ink);
+  letter-spacing: -0.028em;
+}
+
+.rb-hero-eyebrow,
+.rb-hero-status {
+  color: var(--cx-mono-muted);
 }
 
 /* --------------------------------------------------------------------------
-   2. ACTIONS À TRAITER : chaque ligne est une fiche d'alerte.
-      --queue-severity est déjà posé par dispatch.css (info / warning / danger).
-      Structure : dos de sévérité à l'épaule, teinte légère, filet, relief léger.
+   2. TELEMETRY INSTRUMENTS (.rb-telemetry-strip > .rb-instrument) — TIER 2
    -------------------------------------------------------------------------- */
-:root:not(#cx) .rb-action-list > .action-queue-row {
-  position: relative;
-  overflow: hidden;
-  border: 0;
-  border-radius: var(--cx-r-md);
-  background-color: color-mix(in srgb, var(--queue-severity) 5%, var(--cx-card-bg));
-  background-image: var(--cx-sheen);
-  box-shadow: var(--cx-ring), var(--cx-hl), var(--cx-sh-1);
-  transition: box-shadow 240ms var(--cx-ease), transform 200ms var(--cx-ease);
+.rb-telemetry-strip {
+  gap: 0.875rem;
 }
 
-/* Dos de sévérité : 4 px, collé au bord logique (RTL natif). */
-:root:not(#cx) .rb-action-list > .action-queue-row::before {
+.rb-instrument {
+  position: relative;
+  border-radius: var(--cx-r-lg);
+  border: 1px solid var(--cx-metric-border);
+  background: var(--cx-metric-bg);
+  box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow);
+  overflow: hidden;
+  transition:
+    transform var(--cx-dur) var(--cx-ease),
+    box-shadow var(--cx-dur) var(--cx-ease),
+    border-color var(--cx-dur-fast) var(--cx-ease);
+}
+
+/* Top precision telemetry indicator bar */
+.rb-instrument::before {
   content: "";
   position: absolute;
-  inset-block: 0;
-  inset-inline-start: 0;
-  width: 4px;
-  background: var(--queue-severity);
+  inset-inline: 16px;
+  top: 0;
+  height: 2.5px;
+  border-bottom-left-radius: 3px;
+  border-bottom-right-radius: 3px;
+  background: var(--cx-inst-bar, rgba(15, 23, 42, 0.16));
+  transition:
+    inset-inline var(--cx-dur) var(--cx-ease),
+    opacity var(--cx-dur-fast) var(--cx-ease);
   pointer-events: none;
 }
 
-/* Critique : la fiche se détache franchement du reste de la liste. */
-:root:not(#cx) .rb-action-list > .action-queue-row[data-severity="critical"] {
-  background-color: color-mix(in srgb, var(--queue-severity) 9%, var(--cx-card-bg));
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--queue-severity) 30%, transparent),
-    var(--cx-hl),
-    0 6px 14px -6px color-mix(in srgb, var(--queue-severity) 32%, transparent),
-    var(--cx-sh-1);
+.dark .rb-instrument::before {
+  background: var(--cx-inst-bar, rgba(255, 255, 255, 0.18));
 }
 
-:root:not(#cx) .rb-action-list > .action-queue-row:focus-within {
-  box-shadow: 0 0 0 2px var(--cx-accent), var(--cx-hl), var(--cx-sh-2);
+.rb-instrument[data-metric="revenue"]     { --cx-inst-bar: var(--cx-success); }
+.rb-instrument[data-metric="occupancy"]   { --cx-inst-bar: var(--cx-info); }
+.rb-instrument[data-metric="collections"] { --cx-inst-bar: var(--cx-warning); }
+.rb-instrument[data-metric="critical"]    { --cx-inst-bar: var(--cx-brand); }
+
+/* Featured Critical / Focal Instrument — Monolith Accent Treatment */
+.rb-instrument[data-metric="critical"],
+.rb-instrument[data-emphasis="monolith"] {
+  background: var(--cx-mono-bg);
+  border-color: var(--cx-mono-border);
+  color: var(--cx-mono-ink);
+  box-shadow: var(--cx-mono-bevel), var(--cx-mono-shadow);
 }
 
-@media (hover: hover) {
-  :root:not(#cx) .rb-action-list > .action-queue-row:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--cx-ring), var(--cx-hl), var(--cx-sh-2);
-  }
+.rb-instrument[data-metric="critical"]::before,
+.rb-instrument[data-emphasis="monolith"]::before {
+  inset-inline: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #8E1B2B 0%, #D9485B 55%, rgba(217, 72, 91, 0.2) 100%);
 }
 
-/* Échéance : chiffres tabulaires, graisse nette. */
-:root:not(#cx) .rb-action-list .action-queue-deadline {
-  font-variant-numeric: tabular-nums;
-  font-weight: 650;
-  letter-spacing: -0.005em;
+[dir="rtl"] .rb-instrument[data-metric="critical"]::before,
+[dir="rtl"] .rb-instrument[data-emphasis="monolith"]::before {
+  background: linear-gradient(270deg, #8E1B2B 0%, #D9485B 55%, rgba(217, 72, 91, 0.2) 100%);
 }
 
-/* Bouton d'action : pastille à filet, s'illumine au survol. */
-:root:not(#cx) .rb-action-list .action-queue-open {
+.rb-instrument[data-metric="critical"] .rb-instrument-label,
+.rb-instrument[data-metric="critical"] .rb-instrument-sub,
+.rb-instrument[data-emphasis="monolith"] .rb-instrument-label,
+.rb-instrument[data-emphasis="monolith"] .rb-instrument-sub {
+  color: var(--cx-mono-muted);
+}
+
+.rb-instrument[data-metric="critical"] .rb-instrument-value,
+.rb-instrument[data-emphasis="monolith"] .rb-instrument-value {
+  color: var(--cx-mono-ink);
+}
+
+/* Recessed icon capsule inside instruments */
+.rb-instrument-icon {
   border-radius: 10px;
-  background-color: var(--cx-card-bg);
-  box-shadow: var(--cx-ring), var(--cx-hl);
-  transition: box-shadow 200ms var(--cx-ease), color 200ms var(--cx-ease);
+  background: var(--cx-metric-capsule-bg);
+  border: 1px solid var(--cx-metric-capsule-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
 }
 
-@media (hover: hover) {
-  :root:not(#cx) .rb-action-list .action-queue-open:hover {
-    box-shadow: 0 0 0 1px var(--cx-accent), var(--cx-hl);
+.dark .rb-instrument-icon,
+.rb-instrument[data-metric="critical"] .rb-instrument-icon {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-instrument:hover {
+    transform: translateY(-2px);
+    border-color: var(--cx-sheet-border-hover);
+    box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow-hover);
+  }
+
+  .rb-instrument:hover::before {
+    inset-inline: 0;
+  }
+
+  .rb-instrument[data-metric="critical"]:hover,
+  .rb-instrument[data-emphasis="monolith"]:hover {
+    border-color: rgba(217, 72, 91, 0.45);
+    box-shadow:
+      var(--cx-mono-bevel),
+      0 18px 36px -14px rgba(2, 6, 23, 0.62),
+      0 0 0 1px rgba(217, 72, 91, 0.28);
   }
 }
 
 /* --------------------------------------------------------------------------
-   3. PANNEAU FLOTTE : étiquette en capitales fines, notes en registre.
+   3. ARCHITECTURAL TWO-ZONE STUDIO PANELS (.rb-panel)
    -------------------------------------------------------------------------- */
-:root:not(#cx) .dispatch-fleet .dispatch-label {
-  font-size: 11px;
-  font-weight: 650;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--cx-muted);
+.rb-panel {
+  position: relative;
+  border-radius: var(--cx-r-lg);
+  border: 1px solid var(--cx-sheet-border);
+  background: var(--cx-sheet-bg);
+  box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow);
+  overflow: hidden;
 }
 
-:root:not(#cx) .dispatch-fleet-note {
-  margin-block-start: 14px;
-  padding: 12px 14px;
-  border-radius: var(--cx-r-md);
-  background: var(--cx-flat-bg);
-  box-shadow: var(--cx-ring);
+.rb-panel-header {
+  background: var(--cx-sheet-band);
+  border-bottom: 1px solid var(--cx-sheet-border);
+  padding: 0.95rem 1.25rem;
+}
+
+.rb-panel-command .rb-panel-header {
+  background:
+    linear-gradient(90deg, var(--cx-brand-soft) 0%, transparent 42%),
+    var(--cx-sheet-band);
+}
+
+[dir="rtl"] .rb-panel-command .rb-panel-header {
+  background:
+    linear-gradient(270deg, var(--cx-brand-soft) 0%, transparent 42%),
+    var(--cx-sheet-band);
+}
+
+.rb-panel-analytical {
+  border-color: var(--cx-sheet-border);
+}
+
+.rb-panel-body {
+  padding: 1.1rem 1.25rem;
 }
 
 /* --------------------------------------------------------------------------
-   4. EN-TÊTE GRAVÉ : fil symétrique, identique en LTR et en RTL.
+   4. ACTION QUEUE TICKETS (.action-queue-row) & TIMELINE ROWS (.rb-timeline-row)
    -------------------------------------------------------------------------- */
-:root:not(#cx) :is(.rb-panel-header, [dir="rtl"] .rb-panel-header) {
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    var(--cx-hair-strong) 10%,
-    var(--cx-hair-strong) 90%,
-    transparent
-  );
+.action-queue-row {
+  position: relative;
+  border-radius: var(--cx-r-sm);
+  border: 1px solid var(--cx-sheet-border);
+  background: var(--cx-sheet-solid);
+  box-shadow: var(--cx-sheet-bevel), 0 1px 2px rgba(15, 23, 42, 0.03);
+  overflow: hidden;
+  transition:
+    transform var(--cx-dur-fast) var(--cx-ease),
+    border-color var(--cx-dur-fast) var(--cx-ease),
+    box-shadow var(--cx-dur-fast) var(--cx-ease),
+    background-color var(--cx-dur-fast) var(--cx-ease);
+}
+
+.action-queue-row::before {
+  content: "";
+  position: absolute;
+  inset-block: 8px;
+  inset-inline-start: 0;
+  width: 3px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--cx-queue-rail, rgba(15, 23, 42, 0.2));
+  transition: inset-block var(--cx-dur-fast) var(--cx-ease);
+}
+
+.dark .action-queue-row::before {
+  background: var(--cx-queue-rail, rgba(255, 255, 255, 0.2));
+}
+
+.action-queue-row[data-severity="critical"],
+.action-queue-row[data-tone="danger"] {
+  --cx-queue-rail: var(--cx-danger);
+  border-color: rgba(180, 35, 24, 0.24);
+  background:
+    linear-gradient(90deg, var(--cx-danger-soft) 0%, transparent 44%),
+    var(--cx-sheet-solid);
+}
+
+[dir="rtl"] .action-queue-row[data-severity="critical"],
+[dir="rtl"] .action-queue-row[data-tone="danger"] {
+  background:
+    linear-gradient(270deg, var(--cx-danger-soft) 0%, transparent 44%),
+    var(--cx-sheet-solid);
+}
+
+.action-queue-row[data-severity="warning"],
+.action-queue-row[data-tone="warning"] {
+  --cx-queue-rail: var(--cx-warning);
+  border-color: rgba(180, 108, 12, 0.22);
+}
+
+.action-queue-row[data-severity="info"],
+.action-queue-row[data-tone="info"] {
+  --cx-queue-rail: var(--cx-info);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .action-queue-row:hover {
+    transform: translateY(-1px);
+    border-color: var(--cx-sheet-border-hover);
+    box-shadow: var(--cx-sheet-bevel), 0 6px 14px -8px rgba(15, 23, 42, 0.14);
+  }
+
+  .action-queue-row:hover::before {
+    inset-block: 4px;
+  }
+}
+
+.action-queue-row:focus-visible {
+  outline: 2px solid var(--cx-brand);
+  outline-offset: 2px;
+}
+
+/* Precision Horizontal Movement Cards */
+.rb-timeline-row {
+  position: relative;
+  border-radius: var(--cx-r-sm);
+  border: 1px solid var(--cx-sheet-border);
+  background: var(--cx-sheet-solid);
+  box-shadow: var(--cx-sheet-bevel), 0 1px 2px rgba(15, 23, 42, 0.03);
+  transition:
+    transform var(--cx-dur-fast) var(--cx-ease),
+    border-color var(--cx-dur-fast) var(--cx-ease),
+    box-shadow var(--cx-dur-fast) var(--cx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-timeline-row:hover {
+    transform: translateY(-1px);
+    border-color: var(--cx-sheet-border-hover);
+    box-shadow: var(--cx-sheet-bevel), 0 6px 14px -8px rgba(15, 23, 42, 0.13);
+  }
 }
 
 /* --------------------------------------------------------------------------
-   5. ARABE : pas de capitales ni d'espacement sur les étiquettes de carte.
+   5. DISPATCH FLEET NOTE & COLLECTION LIST SURFACES — TIER 0 / TIER 1
    -------------------------------------------------------------------------- */
-:root[dir="rtl"] .rb-dashboard *,
-:root:lang(ar) .rb-dashboard *,
-:root:not(#cx) :is(:lang(ar), [dir="rtl"]) :is(.rb-instrument-label, .dispatch-fleet .dispatch-label) {
-  letter-spacing: 0 !important;
-  text-transform: none !important;
+.dispatch-fleet-note {
+  border-radius: var(--cx-r);
+  border: 1px solid var(--cx-dock-border);
+  background: var(--cx-dock-bg);
+  box-shadow: var(--cx-dock-shadow);
+}
+
+.rb-collection-row {
+  border-radius: var(--cx-r-sm);
+  border: 1px solid var(--cx-sheet-border);
+  background: var(--cx-sheet-solid);
+  transition:
+    border-color var(--cx-dur-fast) var(--cx-ease),
+    background-color var(--cx-dur-fast) var(--cx-ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .rb-collection-row:hover {
+    border-color: var(--cx-sheet-border-hover);
+    background: var(--cx-sheet-band);
+  }
+}
+
+/* Mobile dashboard tightening */
+@media (max-width: 767.98px) {
+  .rb-panel-header {
+    padding: 0.8rem 0.95rem;
+  }
+
+  .rb-panel-body {
+    padding: 0.9rem 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rb-instrument,
+  .rb-instrument::before,
+  .action-queue-row,
+  .action-queue-row::before,
+  .rb-timeline-row,
+  .rb-collection-row {
+    transition: none !important;
+  }
 }
