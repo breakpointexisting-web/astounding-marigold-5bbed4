@@ -6,9 +6,10 @@ import "./vivid.css";
 import "./navigation-surfaces.css";
 import "./dashboard-surfaces.css";
 import "./midnight-showroom.css";
-/* Système de cartes « Atelier » : ces deux imports DOIVENT rester les derniers. */
+/* Système de cartes « Atelier » et finitions du bandeau : ces imports restent en dernier. */
 import "./cards.css";
 import "./cards-dashboard.css";
+import "./hero-showroom.css";
 import { Providers } from "@/components/providers";
 
 /* Polices auto-hébergées : voir typography.css. */
