@@ -16,19 +16,27 @@ import { cn } from "@/lib/utils"
  * Sans variante : carte générique légèrement élevée (comportement historique,
  * les teintes posées par les écrans sont conservées).
  */
-export type CardVariant = "surface" | "ledger" | "spotlight" | "alert"
+export type CardVariant = "surface" | "ledger" | "dock" | "metric" | "spotlight" | "alert" | "record"
 
 function Card({
   className,
   variant,
+  interactive,
+  tone,
   ...props
-}: React.ComponentProps<"div"> & { variant?: CardVariant }) {
+}: React.ComponentProps<"div"> & {
+  variant?: CardVariant;
+  interactive?: boolean;
+  tone?: "neutral" | "brand" | "success" | "warning" | "danger" | "info";
+}) {
   return (
     <div
       data-slot="card"
       data-variant={variant}
+      data-interactive={interactive ? "true" : undefined}
+      data-tone={tone}
       className={cn(
-        "bg-surface-card text-card-foreground flex flex-col gap-3 rounded-card border border-border dark:border-line dark:bg-surface-card",
+        "bg-surface-card text-card-foreground flex flex-col gap-3 rounded-card border border-border shadow-hairline dark:border-line dark:bg-surface-card",
         "transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)]",
         className
       )}

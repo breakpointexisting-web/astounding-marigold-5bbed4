@@ -61,16 +61,15 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
             }
           : undefined
       }
+      data-card-family="vehicle"
       className={cn(
-        // Carte véhicule — surface blanche, filet pierre à 60 %, rayon xl et
-        // survol par contraste de bordure (recette unique du design system).
-        "group relative cursor-pointer overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-[var(--ds-global-vehicle-card-shadow)] dark:shadow-none transition-[background-color,border-color,color] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong hover:bg-surface-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 dark:border-surface-card-hover dark:bg-surface-card",
+        "vehicle-showroom-card group relative cursor-pointer overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
         "flex flex-col"
       )}
     >
       {/* Image / Placeholder (photo servie par /api/vehicles/[id]/image ;
           fallback dégradé + initiales si le véhicule n'a pas de photo) */}
-      <div className="relative h-32 overflow-hidden">
+      <div className="vehicle-stage relative h-32 overflow-hidden">
         <VehicleImage
           vehicle={vehicle}
           alt={`${vehicle.brand} ${vehicle.model}`}
@@ -110,7 +109,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         </div>
 
         {/* Caractéristiques — N4 : métadonnées techniques */}
-        <div className="h-meta mt-3 grid grid-cols-2 gap-x-2 gap-y-1.5">
+        <div className="vehicle-spec-grid h-meta mt-3">
           <div className="flex items-center gap-1.5">
             <AppIcon name="fuel" tone="neutral" size="sm" className="shrink-0" />
             <span>{FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType}</span>
@@ -137,7 +136,7 @@ export function VehicleCard({ vehicle, onClick }: { vehicle: Vehicle; onClick?: 
         </div>
 
         {/* Prix — la donnée financière domine son étiquette */}
-        <div className="mt-3 flex items-end justify-between">
+        <div className="vehicle-price-dock mt-3 flex items-end justify-between">
           <div>
             <span className="h-eyebrow">Tarif / jour TTC</span>
             <p className="h-amount-lg mt-1">
