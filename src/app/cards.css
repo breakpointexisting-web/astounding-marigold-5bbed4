@@ -1,4 +1,4 @@
-## /\* ==========================================================================
+## /* ==========================================================================
    CARDS — « Atelier Monolith » Architectural Card Design System
 
    Loaded LAST in src/app/layout.tsx so it establishes one unified, coherent
@@ -9,22 +9,22 @@
      Tier 1 · surface        — top-lit precision porcelain/obsidian sheet
      Tier 2 · metric         — elevated telemetry instrument with optical edge
      Tier 3 · spotlight      — anodized obsidian monolith with crimson wash
-     Tier 4 · alert / record — operational dossier tickets &amp; severity slates
+     Tier 4 · alert / record — operational dossier tickets & severity slates
 
    COLOUR GUARDRAILS:
      - Cool porcelain/obsidian neutrals + studio bordeaux (#8E1B2B)
      - Zero forbidden warm stone hexes, zero legacy red hexes
-   ========================================================================== \*/
+   ========================================================================== */
 
 :root {
-  /\* Geometry \*/
+  /* Geometry */
   --cx-r-xs: 10px;
   --cx-r-sm: 12px;
   --cx-r: 15px;
   --cx-r-lg: 18px;
   --cx-r-xl: 22px;
 
-  /\* Tier 0 — Milled Recessed Dock / Ledger \*/
+  /* Tier 0 — Milled Recessed Dock / Ledger */
   --cx-dock-bg: #F3F5F8;
   --cx-dock-bg-2: #EEF1F6;
   --cx-dock-border: rgba(15, 23, 42, 0.085);
@@ -32,7 +32,7 @@
     inset 0 1px 2px rgba(15, 23, 42, 0.055),
     inset 0 -1px 0 rgba(255, 255, 255, 0.85);
 
-  /\* Tier 1 — Precision Sheet (Porcelain Top-Lit) \*/
+  /* Tier 1 — Precision Sheet (Porcelain Top-Lit) */
   --cx-sheet-bg: linear-gradient(180deg, #FFFFFF 0%, #FCFDFE 100%);
   --cx-sheet-solid: #FFFFFF;
   --cx-sheet-band: #F7F9FC;
@@ -48,13 +48,13 @@
     0 8px 18px -6px rgba(15, 23, 42, 0.11),
     0 20px 36px -18px rgba(15, 23, 42, 0.14);
 
-  /\* Tier 2 — Telemetry Instrument \*/
+  /* Tier 2 — Telemetry Instrument */
   --cx-metric-bg: linear-gradient(180deg, #FFFFFF 0%, #F9FBFE 100%);
   --cx-metric-border: rgba(15, 23, 42, 0.095);
   --cx-metric-capsule-bg: #F2F5FA;
   --cx-metric-capsule-border: rgba(15, 23, 42, 0.08);
 
-  /\* Tier 3 — Anodized Obsidian Monolith \*/
+  /* Tier 3 — Anodized Obsidian Monolith */
   --cx-mono-bg: linear-gradient(142deg, #10141D 0%, #171D2B 56%, #1E141A 100%);
   --cx-mono-border: rgba(255, 255, 255, 0.11);
   --cx-mono-bevel: inset 0 1px 0 rgba(255, 255, 255, 0.16);
@@ -65,7 +65,7 @@
     0 14px 32px -12px rgba(2, 6, 23, 0.42),
     0 28px 54px -26px rgba(142, 27, 43, 0.24);
 
-  /\* Tier 4 — Signal / Alert &amp; Semantic Accents \*/
+  /* Tier 4 — Signal / Alert & Semantic Accents */
   --cx-brand: #8E1B2B;
   --cx-brand-soft: rgba(142, 27, 43, 0.085);
   --cx-brand-ring: rgba(142, 27, 43, 0.28);
@@ -79,7 +79,7 @@
   --cx-info-soft: rgba(23, 92, 211, 0.075);
   --cx-neutral-accent: rgba(15, 23, 42, 0.26);
 
-  /\* Illuminated Perimeter Glow (hover / active) \*/
+  /* Illuminated Perimeter Glow (hover / active) */
   --cx-glow-border: linear-gradient(
     135deg,
     rgba(142, 27, 43, 0.42) 0%,
@@ -87,20 +87,20 @@
     rgba(15, 23, 42, 0.06) 100%
   );
 
-  /\* Skeleton Shimmer \*/
+  /* Skeleton Shimmer */
   --cx-skel-base: #E8ECF2;
   --cx-skel-shine: rgba(255, 255, 255, 0.72);
 
-  /\* Motion \*/
+  /* Motion */
   --cx-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --cx-dur-fast: 150ms;
   --cx-dur: 210ms;
   --cx-dur-slow: 360ms;
 }
 
-/\* ==========================================================================
-   DARK MODE MATERIAL TOKENS — Machined Obsidian &amp; Specular Bevels
-   ========================================================================== \*/
+/* ==========================================================================
+   DARK MODE MATERIAL TOKENS — Machined Obsidian & Specular Bevels
+   ========================================================================== */
 .dark {
   --cx-dock-bg: #0B0E14;
   --cx-dock-bg-2: #080B10;
@@ -154,11 +154,11 @@
   --cx-skel-shine: rgba(255, 255, 255, 0.09);
 }
 
-/\* ==========================================================================
+/* ==========================================================================
 
-1. UNIVERSAL CARD FOUNDATION (\[data-slot="card"\]) — TIER 1 PRECISION SHEET
-========================================================================== \*/
-\[data-slot="card"\] {
+1. UNIVERSAL CARD FOUNDATION ([data-slot="card"]) — TIER 1 PRECISION SHEET
+========================================================================== */
+[data-slot="card"] {
 position: relative;
 border-radius: var(--cx-r);
 border: 1px solid var(--cx-sheet-border);
@@ -171,21 +171,21 @@ border-color var(--cx-dur-fast) var(--cx-ease),
 background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-/\* Header / Content / Footer architectural cadence \*/
-\[data-slot="card"\] &gt; \[data-slot="card-header"\] {
+/* Header / Content / Footer architectural cadence */
+[data-slot="card"] > [data-slot="card-header"] {
   padding-top: 1.125rem;
   padding-bottom: 0.75rem;
 }
 
-\[data-slot="card"\] &gt; \[data-slot="card-content"\]:first-child {
+[data-slot="card"] > [data-slot="card-content"]:first-child {
   padding-top: 1rem;
 }
 
-\[data-slot="card"\] &gt; \[data-slot="card-content"\]:last-child {
+[data-slot="card"] > [data-slot="card-content"]:last-child {
   padding-bottom: 1rem;
 }
 
-\[data-slot="card"\] &gt; \[data-slot="card-footer"\] {
+[data-slot="card"] > [data-slot="card-footer"] {
   border-top: 1px solid var(--cx-sheet-border);
   background: var(--cx-sheet-band);
   padding-top: 0.75rem;
@@ -194,16 +194,16 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   border-bottom-right-radius: calc(var(--cx-r) - 1px);
 }
 
-/\* Interactive Card Optics — border illumination + calibrated lift + press \*/
-\[data-slot="card"\]\[role="button"\],
-\[data-slot="card"\]\[data-interactive="true"\],
-\[data-slot="card"\].cursor-pointer {
+/* Interactive Card Optics — border illumination + calibrated lift + press */
+[data-slot="card"][role="button"],
+[data-slot="card"][data-interactive="true"],
+[data-slot="card"].cursor-pointer {
   cursor: pointer;
 }
 
-\[data-slot="card"\]\[role="button"\]::after,
-\[data-slot="card"\]\[data-interactive="true"\]::after,
-\[data-slot="card"\].cursor-pointer::after {
+[data-slot="card"][role="button"]::after,
+[data-slot="card"][data-interactive="true"]::after,
+[data-slot="card"].cursor-pointer::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -224,45 +224,45 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  \[data-slot="card"\]\[role="button"\]:hover,
-  \[data-slot="card"\]\[data-interactive="true"\]:hover,
-  \[data-slot="card"\].cursor-pointer:hover {
+  [data-slot="card"][role="button"]:hover,
+  [data-slot="card"][data-interactive="true"]:hover,
+  [data-slot="card"].cursor-pointer:hover {
     transform: translateY(-2px);
     border-color: var(--cx-sheet-border-hover);
     box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow-hover);
   }
 
-  \[data-slot="card"\]\[role="button"\]:hover::after,
-  \[data-slot="card"\]\[data-interactive="true"\]:hover::after,
-  \[data-slot="card"\].cursor-pointer:hover::after {
+  [data-slot="card"][role="button"]:hover::after,
+  [data-slot="card"][data-interactive="true"]:hover::after,
+  [data-slot="card"].cursor-pointer:hover::after {
     opacity: 1;
   }
 
-  /\* Subtle kinetic chevron glide on interactive cards \*/
-  \[data-slot="card"\]\[role="button"\]:hover svg\[data-icon="chevron-right"\],
-  \[data-slot="card"\]\[data-interactive="true"\]:hover svg\[data-icon="chevron-right"\],
-  \[data-slot="card"\].cursor-pointer:hover .cx-chevron {
+  /* Subtle kinetic chevron glide on interactive cards */
+  [data-slot="card"][role="button"]:hover svg[data-icon="chevron-right"],
+  [data-slot="card"][data-interactive="true"]:hover svg[data-icon="chevron-right"],
+  [data-slot="card"].cursor-pointer:hover .cx-chevron {
     transform: translateX(3px);
   }
 
-  \[dir="rtl"\] \[data-slot="card"\]\[role="button"\]:hover svg\[data-icon="chevron-right"\],
-  \[dir="rtl"\] \[data-slot="card"\]\[data-interactive="true"\]:hover svg\[data-icon="chevron-right"\],
-  \[dir="rtl"\] \[data-slot="card"\].cursor-pointer:hover .cx-chevron {
+  [dir="rtl"] [data-slot="card"][role="button"]:hover svg[data-icon="chevron-right"],
+  [dir="rtl"] [data-slot="card"][data-interactive="true"]:hover svg[data-icon="chevron-right"],
+  [dir="rtl"] [data-slot="card"].cursor-pointer:hover .cx-chevron {
     transform: translateX(-3px);
   }
 }
 
-\[data-slot="card"\]\[role="button"\]:active,
-\[data-slot="card"\]\[data-interactive="true"\]:active,
-\[data-slot="card"\].cursor-pointer:active {
+[data-slot="card"][role="button"]:active,
+[data-slot="card"][data-interactive="true"]:active,
+[data-slot="card"].cursor-pointer:active {
   transform: translateY(0) scale(0.994);
   box-shadow: var(--cx-sheet-bevel), 0 1px 3px rgba(15, 23, 42, 0.08);
 }
 
-/\* Focus-visible architectural halo (WCAG 2.2 AA+) \*/
-\[data-slot="card"\]\[role="button"\]:focus-visible,
-\[data-slot="card"\]\[data-interactive="true"\]:focus-visible,
-\[data-slot="card"\].cursor-pointer:focus-visible {
+/* Focus-visible architectural halo (WCAG 2.2 AA+) */
+[data-slot="card"][role="button"]:focus-visible,
+[data-slot="card"][data-interactive="true"]:focus-visible,
+[data-slot="card"].cursor-pointer:focus-visible {
   outline: 2px solid var(--cx-brand);
   outline-offset: 2px;
   box-shadow:
@@ -271,10 +271,10 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     var(--cx-sheet-shadow-hover);
 }
 
-/\* Selected / Active optical lock \*/
-\[data-slot="card"\]\[aria-selected="true"\],
-\[data-slot="card"\]\[aria-pressed="true"\],
-\[data-slot="card"\]\[data-selected="true"\] {
+/* Selected / Active optical lock */
+[data-slot="card"][aria-selected="true"],
+[data-slot="card"][aria-pressed="true"],
+[data-slot="card"][data-selected="true"] {
   border-color: var(--cx-brand);
   box-shadow:
     var(--cx-sheet-bevel),
@@ -282,26 +282,26 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     var(--cx-sheet-shadow);
 }
 
-/\* ==========================================================================
+/* ==========================================================================
    2. EXPLICIT MATERIAL VARIANTS (data-variant)
-   ========================================================================== \*/
+   ========================================================================== */
 
-/\* TIER 0 — Milled Recessed Dock (Filter bars, sidebars, control trays) \*/
-\[data-slot="card"\]\[data-variant="dock"\],
-\[data-slot="card"\].dispatch-filter,
-\[data-slot="card"\].dispatch-register-filters {
+/* TIER 0 — Milled Recessed Dock (Filter bars, sidebars, control trays) */
+[data-slot="card"][data-variant="dock"],
+[data-slot="card"].dispatch-filter,
+[data-slot="card"].dispatch-register-filters {
   border-radius: var(--cx-r);
   background: var(--cx-dock-bg);
   border-color: var(--cx-dock-border);
   box-shadow: var(--cx-dock-shadow);
 }
 
-/\* TIER 0B — Precision Ledger Frame (Data tables, registers, schedules) \*/
-\[data-slot="card"\]\[data-variant="ledger"\],
-\[data-slot="card"\].fleet-table,
-\[data-slot="card"\].reservation-table,
-\[data-slot="card"\].maintenance-table,
-\[data-slot="card"\].dispatch-reservation-calendar {
+/* TIER 0B — Precision Ledger Frame (Data tables, registers, schedules) */
+[data-slot="card"][data-variant="ledger"],
+[data-slot="card"].fleet-table,
+[data-slot="card"].reservation-table,
+[data-slot="card"].maintenance-table,
+[data-slot="card"].dispatch-reservation-calendar {
   border-radius: var(--cx-r-lg);
   background: var(--cx-sheet-solid);
   border: 1px solid var(--cx-sheet-border);
@@ -312,23 +312,23 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   overflow: hidden;
 }
 
-/\* TIER 1B — Elevated Feature Surface \*/
-\[data-slot="card"\]\[data-variant="surface"\] {
+/* TIER 1B — Elevated Feature Surface */
+[data-slot="card"][data-variant="surface"] {
   border-radius: var(--cx-r-lg);
   background: var(--cx-sheet-bg);
   box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow);
 }
 
-/\* TIER 2 — Telemetry Instrument Variant \*/
-\[data-slot="card"\]\[data-variant="metric"\] {
+/* TIER 2 — Telemetry Instrument Variant */
+[data-slot="card"][data-variant="metric"] {
   border-radius: var(--cx-r);
   background: var(--cx-metric-bg);
   border-color: var(--cx-metric-border);
   overflow: hidden;
 }
 
-/\* TIER 3 — Anodized Obsidian Monolith (Hero / Executive Focal Card) \*/
-\[data-slot="card"\]\[data-variant="spotlight"\] {
+/* TIER 3 — Anodized Obsidian Monolith (Hero / Executive Focal Card) */
+[data-slot="card"][data-variant="spotlight"] {
   border-radius: var(--cx-r-xl);
   background: var(--cx-mono-bg);
   border-color: var(--cx-mono-border);
@@ -338,7 +338,7 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   isolation: isolate;
 }
 
-\[data-slot="card"\]\[data-variant="spotlight"\]::before {
+[data-slot="card"][data-variant="spotlight"]::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -349,36 +349,36 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   z-index: 0;
 }
 
-\[dir="rtl"\] \[data-slot="card"\]\[data-variant="spotlight"\]::before {
+[dir="rtl"] [data-slot="card"][data-variant="spotlight"]::before {
   background:
     radial-gradient(62% 110% at 0% 0%, rgba(142, 27, 43, 0.34) 0%, transparent 64%),
     radial-gradient(45% 80% at 100% 100%, rgba(255, 255, 255, 0.045) 0%, transparent 70%);
 }
 
-\[data-slot="card"\]\[data-variant="spotlight"\] &gt; \* {
+[data-slot="card"][data-variant="spotlight"] > * {
   position: relative;
   z-index: 1;
 }
 
-\[data-slot="card"\]\[data-variant="spotlight"\] \[data-slot="card-title"\] {
+[data-slot="card"][data-variant="spotlight"] [data-slot="card-title"] {
   color: var(--cx-mono-ink);
 }
 
-\[data-slot="card"\]\[data-variant="spotlight"\] \[data-slot="card-description"\],
-\[data-slot="card"\]\[data-variant="spotlight"\] .h-eyebrow,
-\[data-slot="card"\]\[data-variant="spotlight"\] .h-meta {
+[data-slot="card"][data-variant="spotlight"] [data-slot="card-description"],
+[data-slot="card"][data-variant="spotlight"] .h-eyebrow,
+[data-slot="card"][data-variant="spotlight"] .h-meta {
   color: var(--cx-mono-muted);
 }
 
-/\* TIER 4A — Operational Dossier Ticket (Invoices, Infractions, Sinistres, Clients, Reservations) \*/
-\[data-slot="card"\]\[data-variant="record"\] {
+/* TIER 4A — Operational Dossier Ticket (Invoices, Infractions, Sinistres, Clients, Reservations) */
+[data-slot="card"][data-variant="record"] {
   border-radius: var(--cx-r);
   background: var(--cx-sheet-bg);
   border-color: var(--cx-sheet-border);
   overflow: hidden;
 }
 
-\[data-slot="card"\]\[data-variant="record"\]::before {
+[data-slot="card"][data-variant="record"]::before {
   content: "";
   position: absolute;
   inset-block: 10px;
@@ -392,22 +392,22 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     inset-block var(--cx-dur) var(--cx-ease);
 }
 
-\[data-slot="card"\]\[data-variant="record"\]\[data-tone="brand"\]   { --cx-record-rail: var(--cx-brand); }
-\[data-slot="card"\]\[data-variant="record"\]\[data-tone="success"\] { --cx-record-rail: var(--cx-success); }
-\[data-slot="card"\]\[data-variant="record"\]\[data-tone="warning"\] { --cx-record-rail: var(--cx-warning); }
-\[data-slot="card"\]\[data-variant="record"\]\[data-tone="danger"\]  { --cx-record-rail: var(--cx-danger); }
-\[data-slot="card"\]\[data-variant="record"\]\[data-tone="info"\]    { --cx-record-rail: var(--cx-info); }
-\[data-slot="card"\]\[data-variant="record"\]\[data-tone="neutral"\] { --cx-record-rail: var(--cx-neutral-accent); }
+[data-slot="card"][data-variant="record"][data-tone="brand"]   { --cx-record-rail: var(--cx-brand); }
+[data-slot="card"][data-variant="record"][data-tone="success"] { --cx-record-rail: var(--cx-success); }
+[data-slot="card"][data-variant="record"][data-tone="warning"] { --cx-record-rail: var(--cx-warning); }
+[data-slot="card"][data-variant="record"][data-tone="danger"]  { --cx-record-rail: var(--cx-danger); }
+[data-slot="card"][data-variant="record"][data-tone="info"]    { --cx-record-rail: var(--cx-info); }
+[data-slot="card"][data-variant="record"][data-tone="neutral"] { --cx-record-rail: var(--cx-neutral-accent); }
 
 @media (hover: hover) and (pointer: fine) {
-  \[data-slot="card"\]\[data-variant="record"\]:hover::before {
+  [data-slot="card"][data-variant="record"]:hover::before {
     inset-block: 6px;
     background: var(--cx-record-rail, var(--cx-brand));
   }
 }
 
-/\* TIER 4B — Alert / Critical / Blacklisted Slate \*/
-\[data-slot="card"\]\[data-variant="alert"\] {
+/* TIER 4B — Alert / Critical / Blacklisted Slate */
+[data-slot="card"][data-variant="alert"] {
   border-radius: var(--cx-r);
   border-color: rgba(180, 35, 24, 0.28);
   border-inline-start: 4px solid var(--cx-danger);
@@ -419,19 +419,19 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     0 2px 8px -4px rgba(180, 35, 24, 0.14);
 }
 
-\[dir="rtl"\] \[data-slot="card"\]\[data-variant="alert"\] {
+[dir="rtl"] [data-slot="card"][data-variant="alert"] {
   background:
     linear-gradient(270deg, var(--cx-danger-soft) 0%, transparent 46%),
     var(--cx-sheet-bg);
 }
 
-/\* ==========================================================================
-   3. METRIC / KPI TELEMETRY CARDS (KpiCard .ck-card, .dispatch-metrics &gt; \*,
+/* ==========================================================================
+   3. METRIC / KPI TELEMETRY CARDS (KpiCard .ck-card, .dispatch-metrics > *,
       DesktopFleetKpis .fleet-metric)
-   ========================================================================== \*/
+   ========================================================================== */
 .ck-card,
-.dispatch-metrics &gt; \[data-slot="card"\],
-.dispatch-metrics &gt; div {
+.dispatch-metrics > [data-slot="card"],
+.dispatch-metrics > div {
   position: relative;
   border-radius: var(--cx-r);
   border: 1px solid var(--cx-metric-border);
@@ -444,11 +444,11 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     border-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-/\* Precision top optical tone bar across ALL KPI &amp; metric cards \*/
+/* Precision top optical tone bar across ALL KPI & metric cards */
 .ck-card::before,
-.dispatch-metrics &gt; \[data-slot="card"\]::before,
-.dispatch-metrics &gt; div::before,
-\[data-slot="card"\]\[data-variant="metric"\]::before {
+.dispatch-metrics > [data-slot="card"]::before,
+.dispatch-metrics > div::before,
+[data-slot="card"][data-variant="metric"]::before {
   content: "";
   position: absolute;
   inset-inline: 14px;
@@ -465,31 +465,31 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
 .dark .ck-card::before,
-.dark .dispatch-metrics &gt; \[data-slot="card"\]::before,
-.dark .dispatch-metrics &gt; div::before,
-.dark \[data-slot="card"\]\[data-variant="metric"\]::before {
+.dark .dispatch-metrics > [data-slot="card"]::before,
+.dark .dispatch-metrics > div::before,
+.dark [data-slot="card"][data-variant="metric"]::before {
   background: var(--cx-tone-bar, rgba(255, 255, 255, 0.16));
 }
 
-\[data-tone="brand"\]   { --cx-tone-bar: var(--cx-brand); }
-\[data-tone="success"\] { --cx-tone-bar: var(--cx-success); }
-\[data-tone="warning"\] { --cx-tone-bar: var(--cx-warning); }
-\[data-tone="danger"\]  { --cx-tone-bar: var(--cx-danger); }
-\[data-tone="info"\]    { --cx-tone-bar: var(--cx-info); }
-\[data-tone="neutral"\] { --cx-tone-bar: rgba(15, 23, 42, 0.18); }
-.dark \[data-tone="neutral"\] { --cx-tone-bar: rgba(255, 255, 255, 0.2); }
+[data-tone="brand"]   { --cx-tone-bar: var(--cx-brand); }
+[data-tone="success"] { --cx-tone-bar: var(--cx-success); }
+[data-tone="warning"] { --cx-tone-bar: var(--cx-warning); }
+[data-tone="danger"]  { --cx-tone-bar: var(--cx-danger); }
+[data-tone="info"]    { --cx-tone-bar: var(--cx-info); }
+[data-tone="neutral"] { --cx-tone-bar: rgba(15, 23, 42, 0.18); }
+.dark [data-tone="neutral"] { --cx-tone-bar: rgba(255, 255, 255, 0.2); }
 
-/\* Danger metric subtle radial corner glow \*/
-.ck-card\[data-tone="danger"\],
-.dispatch-metrics &gt; \[data-tone="danger"\] {
+/* Danger metric subtle radial corner glow */
+.ck-card[data-tone="danger"],
+.dispatch-metrics > [data-tone="danger"] {
   border-color: rgba(180, 35, 24, 0.24);
   background:
     radial-gradient(90% 90% at 100% 0%, var(--cx-danger-soft) 0%, transparent 65%),
     var(--cx-metric-bg);
 }
 
-\[dir="rtl"\] .ck-card\[data-tone="danger"\],
-\[dir="rtl"\] .dispatch-metrics &gt; \[data-tone="danger"\] {
+[dir="rtl"] .ck-card[data-tone="danger"],
+[dir="rtl"] .dispatch-metrics > [data-tone="danger"] {
   background:
     radial-gradient(90% 90% at 0% 0%, var(--cx-danger-soft) 0%, transparent 65%),
     var(--cx-metric-bg);
@@ -497,26 +497,26 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 
 @media (hover: hover) and (pointer: fine) {
   .ck-card:hover,
-  .dispatch-metrics &gt; \[data-slot="card"\]:hover,
-  .dispatch-metrics &gt; div:hover {
+  .dispatch-metrics > [data-slot="card"]:hover,
+  .dispatch-metrics > div:hover {
     border-color: var(--cx-sheet-border-hover);
     box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow-hover);
   }
 
   .ck-card:hover::before,
-  .dispatch-metrics &gt; \[data-slot="card"\]:hover::before,
-  .dispatch-metrics &gt; div:hover::before {
+  .dispatch-metrics > [data-slot="card"]:hover::before,
+  .dispatch-metrics > div:hover::before {
     inset-inline: 0;
     opacity: 1;
   }
 }
 
-/\* Interactive Fleet KPI Strip (.fleet-metrics &gt; .fleet-metric) \*/
+/* Interactive Fleet KPI Strip (.fleet-metrics > .fleet-metric) */
 .fleet-metrics {
   gap: 0.75rem;
 }
 
-.fleet-metrics &gt; .fleet-metric {
+.fleet-metrics > .fleet-metric {
   position: relative;
   border-radius: var(--cx-r);
   border: 1px solid var(--cx-metric-border);
@@ -532,7 +532,7 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-.fleet-metrics &gt; .fleet-metric::before {
+.fleet-metrics > .fleet-metric::before {
   content: "";
   position: absolute;
   inset-inline: 14px;
@@ -544,29 +544,29 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-.dark .fleet-metrics &gt; .fleet-metric::before {
+.dark .fleet-metrics > .fleet-metric::before {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.fleet-metrics &gt; .fleet-metric:has(.bg-ck-success-solid)::before { background: var(--cx-success); }
-.fleet-metrics &gt; .fleet-metric:has(.bg-ck-info-solid)::before    { background: var(--cx-info); }
-.fleet-metrics &gt; .fleet-metric:has(.bg-ck-warning-solid)::before { background: var(--cx-warning); }
-.fleet-metrics &gt; .fleet-metric:has(.bg-ck-danger-solid)::before  { background: var(--cx-danger); }
-.fleet-metrics &gt; .fleet-metric:last-child::before { background: var(--cx-info); }
+.fleet-metrics > .fleet-metric:has(.bg-ck-success-solid)::before { background: var(--cx-success); }
+.fleet-metrics > .fleet-metric:has(.bg-ck-info-solid)::before    { background: var(--cx-info); }
+.fleet-metrics > .fleet-metric:has(.bg-ck-warning-solid)::before { background: var(--cx-warning); }
+.fleet-metrics > .fleet-metric:has(.bg-ck-danger-solid)::before  { background: var(--cx-danger); }
+.fleet-metrics > .fleet-metric:last-child::before { background: var(--cx-info); }
 
 @media (hover: hover) and (pointer: fine) {
-  .fleet-metrics &gt; .fleet-metric:hover {
+  .fleet-metrics > .fleet-metric:hover {
     transform: translateY(-2px);
     border-color: var(--cx-sheet-border-hover);
     box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow-hover);
   }
 
-  .fleet-metrics &gt; .fleet-metric:hover::before {
+  .fleet-metrics > .fleet-metric:hover::before {
     inset-inline: 0;
   }
 }
 
-.fleet-metrics &gt; .fleet-metric\[aria-pressed="true"\] {
+.fleet-metrics > .fleet-metric[aria-pressed="true"] {
   border-color: var(--cx-brand);
   background:
     radial-gradient(120% 90% at 100% 0%, var(--cx-brand-soft) 0%, transparent 65%),
@@ -577,16 +577,16 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     var(--cx-sheet-shadow);
 }
 
-.fleet-metrics &gt; .fleet-metric\[aria-pressed="true"\]::before {
+.fleet-metrics > .fleet-metric[aria-pressed="true"]::before {
   inset-inline: 0;
   height: 3px;
   background: var(--cx-brand);
 }
 
-/\* ==========================================================================
-   4. VEHICLE SHOWROOM CARDS (FleetVehicleCard &amp; VehicleCard)
-   ========================================================================== \*/
-\[data-slot="card"\].fleet-vehicle-card,
+/* ==========================================================================
+   4. VEHICLE SHOWROOM CARDS (FleetVehicleCard & VehicleCard)
+   ========================================================================== */
+[data-slot="card"].fleet-vehicle-card,
 .vehicle-showroom-card {
   position: relative;
   border-radius: var(--cx-r-lg);
@@ -600,7 +600,7 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     border-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-\[data-slot="card"\].fleet-vehicle-card::after,
+[data-slot="card"].fleet-vehicle-card::after,
 .vehicle-showroom-card::after {
   content: "";
   position: absolute;
@@ -622,25 +622,25 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  \[data-slot="card"\].fleet-vehicle-card:hover,
+  [data-slot="card"].fleet-vehicle-card:hover,
   .vehicle-showroom-card:hover {
     transform: translateY(-3px);
     border-color: var(--cx-sheet-border-hover);
     box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow-hover);
   }
 
-  \[data-slot="card"\].fleet-vehicle-card:hover::after,
+  [data-slot="card"].fleet-vehicle-card:hover::after,
   .vehicle-showroom-card:hover::after {
     opacity: 1;
   }
 
-  \[data-slot="card"\].fleet-vehicle-card:hover .fleet-card-image img,
+  [data-slot="card"].fleet-vehicle-card:hover .fleet-card-image img,
   .vehicle-showroom-card:hover .vehicle-stage img {
     transform: scale(1.045);
   }
 }
 
-/\* Showroom photo stage with contrast vignette \*/
+/* Showroom photo stage with contrast vignette */
 .fleet-card-image,
 .vehicle-stage {
   position: relative;
@@ -667,12 +667,12 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   pointer-events: none;
 }
 
-.fleet-card-image &gt; div,
-.vehicle-stage &gt; div {
+.fleet-card-image > div,
+.vehicle-stage > div {
   z-index: 2;
 }
 
-/\* Machined 2x2 spec micro-cells \*/
+/* Machined 2x2 spec micro-cells */
 .fleet-spec-grid,
 .vehicle-spec-grid {
   display: grid;
@@ -680,15 +680,15 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   gap: 0.45rem;
 }
 
-.fleet-spec-grid &gt; li,
-.vehicle-spec-grid &gt; div {
+.fleet-spec-grid > li,
+.vehicle-spec-grid > div {
   background: var(--cx-dock-bg);
   border: 1px solid var(--cx-dock-border);
   border-radius: 9px;
   padding: 0.35rem 0.55rem;
 }
 
-/\* Docked Showroom Pricing Footer \*/
+/* Docked Showroom Pricing Footer */
 .fleet-card-price,
 .vehicle-price-dock {
   background: var(--cx-sheet-band);
@@ -698,12 +698,12 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   padding: 0.75rem 3.25rem 0.8rem 1rem;
 }
 
-\[dir="rtl"\] .fleet-card-price,
-\[dir="rtl"\] .vehicle-price-dock {
+[dir="rtl"] .fleet-card-price,
+[dir="rtl"] .vehicle-price-dock {
   padding: 0.75rem 1rem 0.8rem 3.25rem;
 }
 
-/\* Mobile Fleet Row Card \*/
+/* Mobile Fleet Row Card */
 .fleet-vehicle-row-card {
   position: relative;
   border-radius: var(--cx-r);
@@ -720,9 +720,9 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   transform: scale(0.992);
 }
 
-/\* ==========================================================================
-   5. CLIENT DOSSIER CARDS &amp; MIDNIGHT SHOWROOM BRIDGE
-   ========================================================================== \*/
+/* ==========================================================================
+   5. CLIENT DOSSIER CARDS & MIDNIGHT SHOWROOM BRIDGE
+   ========================================================================== */
 .client-dossier-footer {
   margin-top: 0.75rem;
   margin-inline: -0.75rem;
@@ -768,16 +768,16 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   }
 }
 
-/\* ==========================================================================
-   7. SATIN SHIMMER SKELETON &amp; ACCESSIBILITY (RTL + REDUCED MOTION + MOBILE)
-   ========================================================================== \*/
+/* ==========================================================================
+   7. SATIN SHIMMER SKELETON & ACCESSIBILITY (RTL + REDUCED MOTION + MOBILE)
+   ========================================================================== */
 @keyframes cx-shimmer-sweep {
   0%   { transform: translateX(-100%); }
   100% { transform: translateX(100%); }
 }
 
 .ck-skel,
-\[data-slot="card"\]\[aria-busy="true"\] .ck-skel {
+[data-slot="card"][aria-busy="true"] .ck-skel {
   position: relative;
   overflow: hidden;
   background: var(--cx-skel-base);
@@ -797,15 +797,15 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   animation: cx-shimmer-sweep 1.5s var(--cx-ease) infinite;
 }
 
-/\* RTL Arabic typographic hygiene — never force letter-spacing on Arabic \*/
-\[dir="rtl"\] \[data-slot="card"\] .h-eyebrow,
-\[dir="rtl"\] .ck-card .ck-micro,
-\[dir="rtl"\] .fleet-metric .h-eyebrow {
+/* RTL Arabic typographic hygiene — never force letter-spacing on Arabic */
+[dir="rtl"] [data-slot="card"] .h-eyebrow,
+[dir="rtl"] .ck-card .ck-micro,
+[dir="rtl"] .fleet-metric .h-eyebrow {
   letter-spacing: 0;
   text-transform: none;
 }
 
-/\* Responsive precision on compact mobile viewports \*/
+/* Responsive precision on compact mobile viewports */
 @media (max-width: 767.98px) {
   :root {
     --cx-r: 14px;
@@ -819,24 +819,24 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   }
 }
 
-/\* Touch devices — zero sticky hover lift \*/
+/* Touch devices — zero sticky hover lift */
 @media (hover: none) {
-  \[data-slot="card"\]:hover,
+  [data-slot="card"]:hover,
   .ck-card:hover,
-  .fleet-metrics &gt; .fleet-metric:hover,
+  .fleet-metrics > .fleet-metric:hover,
   .vehicle-showroom-card:hover {
     transform: none;
   }
 }
 
-/\* Motion accessibility — respect prefers-reduced-motion strictly \*/
+/* Motion accessibility — respect prefers-reduced-motion strictly */
 @media (prefers-reduced-motion: reduce) {
-  \[data-slot="card"\],
-  \[data-slot="card"\]::before,
-  \[data-slot="card"\]::after,
+  [data-slot="card"],
+  [data-slot="card"]::before,
+  [data-slot="card"]::after,
   .ck-card,
   .ck-card::before,
-  .fleet-metrics &gt; .fleet-metric,
+  .fleet-metrics > .fleet-metric,
   .fleet-card-image img,
   .vehicle-stage img,
   .vehicle-showroom-card,
@@ -852,18 +852,18 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   }
 }
 
-/\* Operational client dossiers: cohesive header, facts, and register footer \*/
-\[data-slot="card"\]\[role="button"\] \[data-slot="card-content"\] {
+/* Operational client dossiers: cohesive header, facts, and register footer */
+[data-slot="card"][role="button"] [data-slot="card-content"] {
   position: relative;
 }
 
-\[data-slot="card"\]\[role="button"\] .plate-chip {
+[data-slot="card"][role="button"] .plate-chip {
   border-color: var(--cx-sheet-border);
   background: var(--cx-dock-bg);
 }
 
-/\* Existing blacklisted dossiers carry a danger avatar; no extra state prop. \*/
-\[data-slot="card"\]\[role="button"\]:has(.bg-danger) {
+/* Existing blacklisted dossiers carry a danger avatar; no extra state prop. */
+[data-slot="card"][role="button"]:has(.bg-danger) {
   border-color: rgba(180, 35, 24, 0.28);
   border-inline-start: 4px solid var(--cx-danger);
   background:
@@ -871,28 +871,28 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     var(--cx-sheet-bg);
 }
 
-\[dir="rtl"\] \[data-slot="card"\]\[role="button"\]:has(.bg-danger) {
+[dir="rtl"] [data-slot="card"][role="button"]:has(.bg-danger) {
   background:
     linear-gradient(270deg, var(--cx-danger-soft) 0%, transparent 46%),
     var(--cx-sheet-bg);
 }
 
-/\* Edition hooks: signature and vivid keep their identity while sharing card craft \*/
-:root.signature:not(.dark) \[data-slot="card"\],
-:root.vivid:not(.dark) \[data-slot="card"\] {
+/* Edition hooks: signature and vivid keep their identity while sharing card craft */
+:root.signature:not(.dark) [data-slot="card"],
+:root.vivid:not(.dark) [data-slot="card"] {
   border-radius: var(--cx-r);
   box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow);
 }
 
-:root.signature:not(.dark) \[data-slot="card"\]\[data-variant="dock"\],
-:root.vivid:not(.dark) \[data-slot="card"\]\[data-variant="dock"\] {
+:root.signature:not(.dark) [data-slot="card"][data-variant="dock"],
+:root.vivid:not(.dark) [data-slot="card"][data-variant="dock"] {
   background: var(--cx-dock-bg);
   box-shadow: var(--cx-dock-shadow);
 }
 
-/\* Mobile operational cards share the same record-ticket language as desktop \*/
-[data-sinistre-card](:before,),
-\[role="button"\]\[aria-label^="Ouvrir la maintenance"\] {
+/* Mobile operational cards share the same record-ticket language as desktop */
+[data-sinistre-card],
+[role="button"][aria-label^="Ouvrir la maintenance"] {
   position: relative;
   border-color: var(--cx-sheet-border);
   border-radius: var(--cx-r);
@@ -905,7 +905,7 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     border-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-\[role="button"\]\[aria-label^="Ouvrir la maintenance"\]::before {
+[role="button"][aria-label^="Ouvrir la maintenance"]::before {
   content: "";
   position: absolute;
   inset-block: 9px;
@@ -916,34 +916,34 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   background: var(--cx-record-rail, var(--cx-neutral-accent));
 }
 
-\[data-sinistre-card\]\[class\*="border-s-danger"\],
-\[role="button"\]\[aria-label^="Ouvrir la maintenance"\]\[class\*="border-s-danger"\] { --cx-record-rail: var(--cx-danger); }
-\[data-sinistre-card\]\[class\*="border-s-warning"\],
-\[role="button"\]\[aria-label^="Ouvrir la maintenance"\]\[class\*="border-s-warning"\] { --cx-record-rail: var(--cx-warning); }
+[data-sinistre-card][class*="border-s-danger"],
+[role="button"][aria-label^="Ouvrir la maintenance"][class*="border-s-danger"] { --cx-record-rail: var(--cx-danger); }
+[data-sinistre-card][class*="border-s-warning"],
+[role="button"][aria-label^="Ouvrir la maintenance"][class*="border-s-warning"] { --cx-record-rail: var(--cx-warning); }
 
-\[role="button"\]\[aria-label^="Ouvrir la maintenance"\]:focus-visible {
+[role="button"][aria-label^="Ouvrir la maintenance"]:focus-visible {
   outline: 2px solid var(--cx-brand);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--cx-brand-soft), var(--cx-sheet-shadow-hover);
 }
 
-\[role="button"\]\[aria-label^="Ouvrir la maintenance"\] &gt; div {
+[role="button"][aria-label^="Ouvrir la maintenance"] > div {
   position: relative;
   z-index: 1;
 }
 
-\[role="button"\]\[aria-label^="Ouvrir la maintenance"\]:active,
-[data-sinistre-card](:before,):active {
+[role="button"][aria-label^="Ouvrir la maintenance"]:active,
+[data-sinistre-card]:active {
   transform: scale(0.994);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-sinistre-card](:before,),
-  \[role="button"\]\[aria-label^="Ouvrir la maintenance"\] { transition: none !important; }
+  [data-sinistre-card],
+  [role="button"][aria-label^="Ouvrir la maintenance"] { transition: none !important; }
 }
 
-/\* Compact fleet list rows are identified by their existing accessible action. \*/
-.fleet-register-tools button\[aria-label^="Ouvrir la fiche"\] {
+/* Compact fleet list rows are identified by their existing accessible action. */
+.fleet-register-tools button[aria-label^="Ouvrir la fiche"] {
   position: relative;
   border-color: var(--cx-sheet-border);
   border-radius: var(--cx-r);
@@ -952,14 +952,14 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .fleet-register-tools button\[aria-label^="Ouvrir la fiche"\]:hover {
+  .fleet-register-tools button[aria-label^="Ouvrir la fiche"]:hover {
     transform: translateY(-1px);
     border-color: var(--cx-sheet-border-hover);
     box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow-hover);
   }
 }
 
-.fleet-register-tools button\[aria-label^="Ouvrir la fiche"\]:focus-visible {
+.fleet-register-tools button[aria-label^="Ouvrir la fiche"]:focus-visible {
   outline: 2px solid var(--cx-brand);
   outline-offset: 2px;
 }
