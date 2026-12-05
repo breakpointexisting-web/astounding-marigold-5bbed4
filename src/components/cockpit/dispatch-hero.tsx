@@ -36,7 +36,10 @@ export function DispatchHero({
       ? "Pilotage de l’agence"
       : "إدارة الوكالة";
   const hasActionWarning = snapshot.warnings?.some((key) => key.startsWith("actions."));
-  const situation = hasActionWarning ? status : statusLine(snapshot, lang);
+  const rawSituation = statusLine(snapshot, lang);
+  const situation = hasActionWarning
+    ? status
+    : `${rawSituation.replace(/\.\s+/g, " — ").replace(/[.。]+$/, "")}.`;
   const criticalCount = snapshot.actions.filter((action) => action.severity === "critical").length;
 
   return (
@@ -58,7 +61,7 @@ export function DispatchHero({
         </div>
 
         {!loading && !error && situation && (
-          <p className="rb-hero-situation" data-tone={tone}>
+          <p className="rb-hero-situation" data-tone={tone} role="status">
             {situation}
           </p>
         )}
