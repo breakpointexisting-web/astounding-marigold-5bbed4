@@ -26,11 +26,12 @@ const cssValues = css.replace(/\/\*[\s\S]*?\*\//g, "");
 
 describe("cockpit v2 — tokens et garde-fous Design System", () => {
   it("déclare la marque bordeaux #8E1B2B, les durées 120/180/250 ms et le coupe-circuit prefers-reduced-motion", () => {
-    expect(cssValues).toMatch(/--ck-brand-600:\s*#8E1B2B/i);
-    expect(cssValues).toContain("--ck-brand: var(--ck-brand-600);");
-    expect(cssValues).toContain("--ck-dur-1: 120ms;");
-    expect(cssValues).toContain("--ck-dur-2: 180ms;");
-    expect(cssValues).toContain("--ck-dur-3: 250ms;");
+    expect(cssValues).toMatch(/--ds-brand-600:\s*oklch\(0\.4249 0\.1491 19\.48\)/i);
+    expect(cssValues).toContain("--ck-brand-600: var(--ds-brand-600);");
+    expect(cssValues).toContain("--ck-brand: var(--ds-brand);");
+    expect(cssValues).toContain("--ck-dur-1: var(--ds-dur-1);");
+    expect(cssValues).toContain("--ck-dur-2: var(--ds-dur-2);");
+    expect(cssValues).toContain("--ck-dur-3: var(--ds-dur-3);");
     expect(cssValues).toContain("prefers-reduced-motion: reduce");
   });
 
