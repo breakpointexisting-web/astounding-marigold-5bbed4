@@ -83,7 +83,7 @@ export function KpiCard({
 }: KpiCardProps) {
   if (loading) {
     return (
-      <div className={cn("ck-card flex flex-col justify-between gap-4 p-4", className)} aria-busy="true">
+      <div data-card-family="kpi" data-tone={tone} className={cn("ck-card flex flex-col justify-between gap-4 p-4", className)} aria-busy="true">
         <div className="ck-skel h-2.5 w-24" aria-hidden="true" />
         <div className="space-y-2">
           <div className="ck-skel h-7 w-32" aria-hidden="true" />
@@ -95,6 +95,8 @@ export function KpiCard({
 
   return (
     <div
+      data-card-family="kpi"
+      data-tone={tone}
       className={cn(
         "ck-card group relative flex flex-col justify-between gap-2 p-3 sm:min-h-[104px] sm:gap-3 sm:p-4",
         "transition-colors duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:border-ck-line-strong",
