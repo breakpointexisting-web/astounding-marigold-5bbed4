@@ -1,13 +1,19 @@
 # Skills Register — Refonte Dashboard AHMED RED CARS
 
-| Skill | Source | Purpose | Applicable | Reason | Phase(s) |
-| --- | --- | --- | --- | --- | --- |
-| *(Aucune skill installée)* | `.claude/skills/`, `~/.claude/skills/` | Découverte effectuée en Phase 0 | Non | Aucun répertoire `.claude/skills/` ou `~/.claude/skills/` n'est présent dans cet environnement sandbox. | Phase 0 |
 
-## Outils natifs utilisés directement (Step 6)
+| Skill                                                        | Source                                                                                | Purpose                                                                                 | Applicable | Reason                                                                                                                                                                                                      | Phase(s)                     |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| *(Aucune skill design/frontend, a11y ou navigateur trouvée)* | Environnement sandbox (`/home/user/skills/`) et recherche de `SKILL.md` dans le dépôt | Découverte effectuée en Phase 0 puis revérifiée avant la passe Hero &amp; 1re carte KPI | Non        | Aucun skill design/frontend, accessibilité ou test navigateur n'est installé ou n'a été trouvé par la recherche disponible. Les outils natifs ont donc été utilisés directement, conformément au protocole. | Phase 0, Passe Hero Showroom |
 
-Conformément à l'étape 6 du protocole (*No skill available?*), les outils natifs disponibles sont mobilisés directement tout au long des phases :
 
-- **Exploration & analyse du code** (`read_file`, `bash`) : inspection complète des composants `src/components/cockpit/*`, `src/components/views/dashboard-view.tsx`, des tokens CSS (`src/app/tokens.css`, `src/app/globals.css`, `src/app/dispatch.css`, `src/app/midnight-showroom.css`, `src/app/signature-surfaces.css`).
-- **Serveur live** (`start_process`, `get_process_output`) : serveur Next.js 16 en temps réel sur `0.0.0.0:3000` (`/demo` et `/cockpit`) avec aperçu live.
-- **Validation automatisée** (`bash`) : `vitest run`, `eslint`, `tsc --noEmit`, vérifications de contraste et de responsive.
+## Outils natifs utilisés directement
+
+- **Exploration du code** : inspection de `dispatch-hero.tsx`, `cockpit-dashboard.tsx`, des feuilles `rebirth-dashboard.css`, `cards-dashboard.css`, `cards.css`, `tokens.css`, `typography.css`, `midnight-showroom.css`, `signature-surfaces.css`, des tests `color-system.test.ts` et de la configuration d'import CSS dans `layout.tsx`.
+- **Contrôles effectués sur les fichiers finaux** : analyse CSS (`tinycss2`, 0 erreur de syntaxe), analyse/transpilation TypeScript de `dispatch-hero.tsx` (0 diagnostic), vérification des contrats visuels et d'accessibilité (surfaces, suppression visuelle du filet rouge et du lavis carmin sur le héro, bruit à 2,8 %, spotlight ≤ 10 %, navigation mobile défilante, cibles tactiles ≥ 44 px, focus visible, RTL sans miroir de la photo, `prefers-reduced-motion`), et vérification des hex/classes interdits par les garde-fous du système de couleurs.
+- **Contraste** : calcul WCAG 2.x sur les paires du bandeau et de la carte KPI, y compris les fonds de spotlight estimés pour clair/sombre ; toutes les paires contrôlées sont au moins à 4,5:1 (minimum mesuré : 5,26:1).
+
+## Limites de vérification de cette passe
+
+- **Pas de capture navigateur réelle** : aucun Chromium/Chrome ni serveur Next.js n'est disponible dans le sandbox, comme indiqué dans `docs/redesign/baseline.md`. L'asset `/studio/tucson.webp` récupéré pour l'inspection est également illisible dans le sandbox : son conteneur WebP est corrompu lors du transfert local (signature RIFF/chunk/dimensions invalides). Le chemin de l'asset existant reste toutefois utilisé par le composant ; il n'a pas été remplacé.
+- **Pas de build, lint complet, `tsc --noEmit` ni suite Vitest** : le dépôt complet et ses dépendances ne sont pas présents localement. Les résultats historiques et contraintes sont consignés dans `docs/redesign/baseline.md`; les contrôles ci-dessus sont uniquement les contrôles statiques réellement exécutés sur cette passe.
+- **Pas de captures `docs/redesign/hero/`** : faute de navigateur et d'image source décodable, aucune capture avant/après des tailles ou thèmes n'est présentée comme une capture de l'application. L'état « avant » est documenté dans `before-audit.md`; les vérifications disponibles et limites sont consignées dans `after-verification.md`.
