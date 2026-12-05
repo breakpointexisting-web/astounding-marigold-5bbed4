@@ -242,6 +242,9 @@ html.midnight:not(.dark) .rb-dashboard .rb-hero {
 
 .rb-dashboard .rb-hero-jump-btn:first-child { padding-inline-start: 2px; }
 
+/* The original quick links include decorative down arrows; keep this a text nav. */
+.rb-dashboard .rb-hero-jumps .rb-hero-jump-btn svg { display: none; }
+
 .rb-dashboard .rb-hero-jump-btn + .rb-hero-jump-btn::before {
   content: "";
   position: absolute;
