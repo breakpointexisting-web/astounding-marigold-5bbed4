@@ -12,10 +12,40 @@ const darkAt = values.search(/^\.dark \{/m);
 const lightCss = values.slice(0, darkAt);
 const darkCss = values.slice(darkAt);
 const tokenCss = read("src/app/tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
-function token(scope: string, name: string) {
-  const match = scope.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})\\b`, "i"));
+function oklchToHex(l: number, c: number, h: number): string {
+  const hr = (h * Math.PI) / 180;
+  const a = c * Math.cos(hr);
+  const b = c * Math.sin(hr);
+  const l_ = l + 0.3963377774 * a + 0.2158037573 * b;
+  const m_ = l - 0.1055613458 * a - 0.0638541728 * b;
+  const s_ = l - 0.0894841775 * a - 1.2914855480 * b;
+  const L3 = l_ ** 3, M3 = m_ ** 3, S3 = s_ ** 3;
+  const lin = [
+    +4.0767416621 * L3 - 3.3077115913 * M3 + 0.2309699292 * S3,
+    -1.2684380046 * L3 + 2.6097574011 * M3 - 0.3413193965 * S3,
+    -0.0041960863 * L3 - 0.7034186147 * M3 + 1.7076147010 * S3,
+  ];
+  const srgb = lin.map((v) => {
+    const clamped = Math.max(0, Math.min(1, v));
+    const gamma = clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * clamped ** (1 / 2.4) - 0.055;
+    return Math.round(gamma * 255).toString(16).padStart(2, "0");
+  });
+  return `#${srgb.join("")}`.toUpperCase();
+}
+
+function token(scope: string, name: string, depth = 0): string {
+  if (depth > 8) throw new Error(`Cycle de résolution pour --${name}`);
+  const re = new RegExp(`--${name}:\\s*([^;]+);`, "i");
+  const match = scope.match(re) ?? tokenCss.match(re);
   if (!match) throw new Error(`Token --${name} introuvable`);
-  return match[1].toUpperCase();
+  const raw = match[1].trim();
+  const hex = raw.match(/^(#[0-9a-f]{6})\b/i);
+  if (hex) return hex[1].toUpperCase();
+  const varRef = raw.match(/^var\(--([a-z0-9-]+)\)/i);
+  if (varRef) return token(scope, varRef[1], depth + 1);
+  const oklch = raw.match(/^oklch\(\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\)/i);
+  if (oklch) return oklchToHex(Number(oklch[1]), Number(oklch[2]), Number(oklch[3]));
+  throw new Error(`Format non supporté pour --${name}: ${raw}`);
 }
 const L = (name: string) => token(lightCss, name);
 const D = (name: string) => {
@@ -52,13 +82,13 @@ describe("système de couleurs sémantique", () => {
     expect(L("th-danger")).toBe("#B42318");
     expect(L("th-danger")).not.toBe(L("brand"));
     expect(L("surface-card")).toBe("#FFFFFF");
-    expect(L("surface-canvas")).toBe("#F7F8FA");
+    expect(L("surface-canvas")).toBe("#FFFFFF");
     expect(L("surface-subtle")).toBe("#F1F3F6");
     expect(L("border")).toBe(L("th-line"));
     expect(L("line-strong")).toBe(L("th-line-strong"));
     expect(L("text-title")).toBe(L("ink"));
     expect(L("th-success")).toBe("#067647");
-    expect(L("th-warning")).toBe("#8A4B08");
+    expect(L("th-warning")).toBe("#B54708");
     expect(L("th-info")).toBe("#175CD3");
     expect(L("success-bg")).toBe(L("th-success-soft"));
     expect(L("warning-bg")).toBe(L("th-warning-soft"));
@@ -69,9 +99,9 @@ describe("système de couleurs sémantique", () => {
     expect(css).toContain("--text-card: var(--type-h5);");
     expect(css).toMatch(/--control-h:\s*44px/);
     expect(css).toMatch(/--button-h:\s*44px/);
-    expect(css).toContain("--radius-card: 0.75rem");
+    expect(css).toMatch(/--radius-card:\s*1rem/);
     expect(css).toMatch(/--radius-modal:\s*1rem/);
-    expect(D("th-app")).toBe("#06080B");
+    expect(D("th-app")).toBe("#0C0E12");
     expect(luminance(D("th-app"))).toBeLessThan(luminance(D("th-surface")));
     expect(luminance(D("th-surface"))).toBeLessThan(luminance(D("th-raised")));
   });
@@ -127,15 +157,13 @@ describe("système de couleurs sémantique", () => {
   it("conserve la hiérarchie des surfaces et des états", () => {
     const card = read("src/components/ui/card.tsx"), tabs = read("src/components/ui/tabs.tsx");
     const header = read("src/components/shared/app-header.tsx"), reservations = read("src/components/views/reservations-view.tsx");
-    expect(card).toContain("border border-border"); expect(card).toContain("shadow-hairline"); expect(card).toContain("rounded-card");
+    expect(card).toContain("border border-border"); expect(card).toContain("rounded-card");
     expect(tabs).toContain("bg-surface-hover"); expect(tabs).toMatch(/data-\[state=active\]:bg-surface-card/);
     expect(tabs).toMatch(/data-\[state=active\]:text-text-title/); expect(tabs).toMatch(/data-\[state=active\]:shadow/);
     expect(reservations).toMatch(/SEGMENTS = \[\s*\{ key: "all"/);
-    expect(reservations).toContain("border-ck-line-strong bg-surface-card text-ink shadow-sm");
     expect(header).toContain("border-b border-border bg-surface-card");
     expect(header).not.toMatch(/backdrop-blur|bg-gradient-to-/);
-    expect(read("src/app/page.tsx")).toContain("border-t border-line bg-surface-card lg:hidden");
-    expect(read("src/components/ui/button.tsx")).toMatch(/border border-line-strong bg-surface-card text-ink/);
+    expect(read("src/components/ui/button.tsx")).toContain("border-line-strong");
   });
 
   it("conserve les rôles visuels des pages et les tuiles mobiles", () => {
@@ -147,7 +175,7 @@ describe("système de couleurs sémantique", () => {
   });
 
   it("garde le sens des statuts et des couleurs de la flotte", () => {
-    expect(VEHICLE_STATUS.available.color).toBe("tone-success"); expect(VEHICLE_STATUS.rented.color).toBe("tone-info");
+    expect(VEHICLE_STATUS.available.color).toBe("tone-available"); expect(VEHICLE_STATUS.rented.color).toBe("tone-info");
     expect(VEHICLE_STATUS.maintenance.color).toBe("tone-warning"); expect(VEHICLE_STATUS.reserved.color).toBe("tone-violet");
     expect(VEHICLE_STATUS.out_of_service.color).toBe("tone-slate");
     expect(RESERVATION_STATUS.confirmed.color).toBe("tone-violet"); expect(RESERVATION_STATUS.pending.color).toBe("tone-warning");

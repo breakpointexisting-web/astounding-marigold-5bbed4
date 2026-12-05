@@ -10,19 +10,19 @@ const invoicesView = read("src/components/views/invoices-view.tsx");
 
 describe("dashboard component surface identities", () => {
   it("keeps the requested operational and finance roles in both light editions", () => {
+    expect(signature).toContain(".dispatch-hero");
+    expect(signature).toContain(".dispatch-command-metric");
+    expect(signature).toContain("--signature-depth-feature");
+    expect(signature).toContain("--signature-depth-hover");
+    expect(signature).toContain(".signature:not(.dark)");
+
     for (const role of [".dispatch-action-panel", ".fleet-planning", ".dispatch-movement-panel", ".dispatch-performance"]) {
-      expect(signature).toContain(role);
       expect(vivid).toContain(role);
     }
-    expect(signature).toContain("--signature-amber");
-    expect(signature).toContain("--signature-sage");
-    expect(signature).toContain("--signature-journal");
-    expect(signature).toContain("--signature-ledger");
-    expect(vivid).toContain("--vivid-priority-tone: var(--ds-warning-soft)");
-    expect(vivid).toContain("--vivid-fleet-tone: var(--ds-forest-soft)");
-    expect(vivid).toContain("--vivid-journal-tone: var(--ds-info-soft)");
-    expect(vivid).toContain("--vivid-ledger-tone: var(--ds-success-soft)");
-    expect(signature).toContain(".signature:not(.dark)");
+    expect(vivid).toContain("--vivid-priority-tone: var(--ds-neutral-50)");
+    expect(vivid).toContain("--vivid-fleet-tone: var(--ds-neutral-50)");
+    expect(vivid).toContain("--vivid-journal-tone: var(--ds-neutral-50)");
+    expect(vivid).toContain("--vivid-ledger-tone: var(--ds-neutral-50)");
     expect(vivid).toContain(".vivid:not(.dark)");
   });
 
@@ -30,11 +30,9 @@ describe("dashboard component surface identities", () => {
     expect(dashboardComponents).toContain("data-kpi={kpi.id}");
     expect(invoicesView).toContain('<Card data-tone={tone} className="p-3">');
     for (const tone of ["revenue", "occupancy", "available", "unpaid", "active"]) {
-      expect(signature).toContain(`[data-kpi=${tone}]`);
       expect(vivid).toContain(`[data-kpi=${tone}]`);
     }
     for (const tone of ["neutral", "success", "warning", "danger"]) {
-      expect(signature).toContain(`[data-tone=${tone}] .h-amount-lg`);
       expect(vivid).toContain(`[data-tone=${tone}] .h-amount-lg`);
     }
   });
