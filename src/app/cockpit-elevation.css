@@ -1,0 +1,2747 @@
+@layer atelier-elevation {
+/* ==========================================================================
+   ATELIER « PLEIN JOUR » — ÉLÉVATION VISUELLE DU COCKPIT
+   --------------------------------------------------------------------------
+   Couche de base Atelier, sous les styles du cockpit. Elle ne
+   touche ni au DOM logique, ni aux routes, ni aux données : uniquement la
+   matière, la hiérarchie typographique et les états visuels du tableau de
+   bord déjà livré en phase 4.
+
+   PRINCIPE DIRECTEUR
+   Le cockpit était une pile de feuilles blanches au sein d'un canevas
+   blanc. On installe ici une échelle de surfaces explicite et une
+   identité par section :
+
+     L0  canevas        porcelaine chaude, légèrement creusée
+     L1  panneau        papier opérationnel (chaud, non blanc)
+     L2  sous-surface   bande de commande, barre d'outils, puits
+     L3  interactif     feuille élevée (blanc pur) — lignes, contrôles
+     L4  instrument     graphite / obsidienne — hero, bande KPI
+     accent             bordeaux #8E1B2B, sémantiques vert/bleu/ambre/rouge
+
+   SPÉCIFICITÉ
+   Les couches historiques (dashboard-surfaces.css, cards*.css,
+   hero-showroom.css) contiennent des sélecteurs très spécifiques.
+   Toutes les règles ci-dessous sont donc portées par
+   `#contenu-principal` (l'identifiant du <main> de la coque), ce qui les
+   place au-dessus de la cascade existante sans recourir à `!important`
+   ni réécrire les anciens fichiers.
+
+   THÈMES / RTL
+   Jetons `--vj-*` redéclarés sous `html.dark` pour la variante nocturne.
+   Toutes les propriétés directionnelles utilisent les propriétés
+   logiques (`inset-inline-*`, `border-inline-*`, `padding-inline-*`) :
+   l'arabe RTL reste intégralement fonctionnel.
+   ========================================================================== */
+
+/* ==========================================================================
+   0. JETONS — ÉCHELLE DE SURFACES, ENCRE, SÉMANTIQUE, PROFONDEUR
+   ========================================================================== */
+
+html .ck.dispatch-shell {
+  /* Canevas & surfaces opérationnelles */
+  --vj-canvas: #e8ecf2;
+  --vj-canvas-edge: #dde3ec;
+  --vj-panel: #ffffff;
+  --vj-panel-2: #f4f6fa;
+  --vj-panel-3: #ffffff;
+  --vj-well: #e5eaf1;
+  --vj-well-2: #d6dde7;
+
+  /* Encre */
+  --vj-ink: #15171b;
+  --vj-ink-2: #3b4048;
+  --vj-muted: #5b626d;
+  --vj-faint: #7f8592;
+
+  /* Filets */
+  --vj-line: rgb(17 24 39 / 0.1);
+  --vj-line-soft: rgb(17 24 39 / 0.055);
+  --vj-line-strong: rgb(17 24 39 / 0.16);
+
+  /* Marque */
+  --vj-brand: #8e1b2b;
+  --vj-brand-2: #c81e2b;
+  --vj-brand-ink: #ffffff;
+  --vj-brand-soft: rgb(142 27 43 / 0.07);
+  --vj-brand-soft-2: rgb(142 27 43 / 0.13);
+  --vj-brand-line: rgb(142 27 43 / 0.24);
+
+  /* Sémantique (>= 4.5:1 sur les surfaces L1/L3) */
+  --vj-success: #0c6b46;
+  --vj-success-soft: rgb(12 107 70 / 0.085);
+  --vj-success-line: rgb(12 107 70 / 0.22);
+  --vj-info: #1b4c93;
+  --vj-info-soft: rgb(27 76 147 / 0.08);
+  --vj-info-line: rgb(27 76 147 / 0.2);
+  --vj-warning: #8a5308;
+  --vj-warning-soft: rgb(138 83 8 / 0.1);
+  --vj-warning-line: rgb(138 83 8 / 0.24);
+  --vj-danger: #a21526;
+  --vj-danger-soft: rgb(162 21 38 / 0.08);
+  --vj-danger-line: rgb(162 21 38 / 0.22);
+
+  /* Bannière « plein jour » : une scène claire, un sol argenté. */
+  --vj-hero-surface-1: #ffffff;
+  --vj-hero-surface-2: #f0f4f9;
+  --vj-hero-stage: rgb(20 32 50 / 0.085);
+  --vj-hero-halo: rgb(22 32 48 / 0.09);
+  --vj-hero-spot: rgb(255 255 255 / 0.85);
+  --vj-hero-car-shadow: rgb(17 24 39 / 0.26);
+  --vj-hero-reflection: rgb(255 255 255 / 0.85);
+
+  /* Profondeur : deux ombres seulement, jamais de glow décoratif */
+  --vj-shadow-1: 0 1px 2px rgb(17 24 39 / 0.06);
+  --vj-shadow-2:
+    0 1px 2px rgb(17 24 39 / 0.06), 0 2px 6px -2px rgb(17 24 39 / 0.08),
+    0 16px 30px -20px rgb(17 24 39 / 0.35);
+  --vj-shadow-3:
+    0 2px 4px -1px rgb(17 24 39 / 0.1), 0 8px 18px -12px rgb(17 24 39 / 0.22),
+    0 32px 60px -36px rgb(17 24 39 / 0.5);
+  --vj-shadow-hero:
+    0 1px 2px rgb(17 24 39 / 0.07), 0 8px 18px -14px rgb(17 24 39 / 0.22),
+    0 30px 56px -38px rgb(17 24 39 / 0.5);
+  --vj-bevel: inset 0 1px 0 rgb(255 255 255 / 0.92);
+
+  /* Géométrie & mouvement */
+  /* Échelle d'espacement (4 / 8) */
+  --vj-space-1: 4px;
+  --vj-space-2: 8px;
+  --vj-space-3: 12px;
+  --vj-space-4: 16px;
+  --vj-space-5: 24px;
+
+  /* Échelle typographique — cinq niveaux, pas plus */
+  --vj-text-display: clamp(1.6rem, 2.05vw, 2.05rem);
+  --vj-text-value: 1.9rem;
+  --vj-text-title: 15px;
+  --vj-text-subtitle: 11.5px;
+  --vj-text-meta: 12px;
+  --vj-text-label: 10px;
+  --vj-track-display: -0.038em;
+  --vj-track-label: 0.12em;
+
+  --vj-radius-xl: 22px;
+  --vj-radius-lg: 18px;
+  --vj-radius-md: 14px;
+  --vj-radius-sm: 10px;
+  --vj-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vj-dur: 170ms;
+
+  /* Alias « Rebirth » : harmonise d'un coup les composants historiques
+     qui consomment encore --rb-* (Markdown, listes, collections). */
+  --rb-canvas: var(--vj-canvas);
+  --rb-surface-0: var(--vj-panel);
+  --rb-surface-1: var(--vj-panel-2);
+  --rb-surface-2: var(--vj-well);
+  --rb-ink: var(--vj-ink);
+  --rb-ink-2: var(--vj-ink-2);
+  --rb-muted: var(--vj-muted);
+  --rb-border: var(--vj-line);
+  --rb-border-strong: var(--vj-line-strong);
+  --rb-inner-highlight: inset 0 1px 0 rgb(255 255 255 / 0.86);
+  --rb-brand: var(--vj-brand);
+  --rb-brand-hover: #7a1624;
+  --rb-brand-soft: var(--vj-brand-soft);
+  --rb-brand-border: var(--vj-brand-line);
+  --rb-danger: var(--vj-danger);
+  --rb-danger-soft: #fdf1f3;
+  --rb-danger-border: rgb(162 21 38 / 0.2);
+  --rb-warning: var(--vj-warning);
+  --rb-warning-soft: #fbf6ea;
+  --rb-warning-border: rgb(138 83 8 / 0.22);
+  --rb-success: var(--vj-success);
+  --rb-success-soft: #edf7f3;
+  --rb-success-border: rgb(12 107 70 / 0.2);
+  --rb-info: var(--vj-info);
+  --rb-info-soft: #eff3fa;
+  --rb-info-border: rgb(27 76 147 / 0.18);
+  --rb-shadow-sm: var(--vj-shadow-1);
+  --rb-shadow-md: var(--vj-shadow-2);
+  --rb-shadow-hover: var(--vj-shadow-2);
+  --rb-radius-lg: var(--vj-radius-lg);
+  --rb-radius-md: var(--vj-radius-md);
+  --rb-radius-sm: var(--vj-radius-sm);
+  --rb-gap: 20px;
+  --rb-ease: var(--vj-ease);
+}
+
+html.dark .ck.dispatch-shell {
+  --vj-canvas: #08090c;
+  --vj-canvas-edge: #0b0d11;
+  --vj-panel: #12151b;
+  --vj-panel-2: #171b23;
+  --vj-panel-3: #1b202a;
+  --vj-well: #0d1016;
+  --vj-well-2: #090b0f;
+
+  --vj-ink: #f3f5f8;
+  --vj-ink-2: #c7ceda;
+  --vj-muted: #a3acba;
+  --vj-faint: #7e8797;
+
+  --vj-line: rgb(255 255 255 / 0.09);
+  --vj-line-soft: rgb(255 255 255 / 0.05);
+  --vj-line-strong: rgb(255 255 255 / 0.18);
+
+  --vj-brand: #e05a6a;
+  --vj-brand-2: #ef6b7b;
+  --vj-brand-ink: #ffffff;
+  --vj-brand-soft: rgb(224 90 106 / 0.14);
+  --vj-brand-soft-2: rgb(224 90 106 / 0.2);
+  --vj-brand-line: rgb(224 90 106 / 0.34);
+
+  --vj-success: #4cc393;
+  --vj-success-soft: rgb(76 195 147 / 0.13);
+  --vj-success-line: rgb(76 195 147 / 0.28);
+  --vj-info: #7db2f7;
+  --vj-info-soft: rgb(125 178 247 / 0.13);
+  --vj-info-line: rgb(125 178 247 / 0.28);
+  --vj-warning: #e7b05e;
+  --vj-warning-soft: rgb(231 176 94 / 0.14);
+  --vj-warning-line: rgb(231 176 94 / 0.3);
+  --vj-danger: #f2838f;
+  --vj-danger-soft: rgb(242 131 143 / 0.14);
+  --vj-danger-line: rgb(242 131 143 / 0.3);
+
+  --vj-hero-surface-1: #15181f;
+  --vj-hero-surface-2: #101318;
+  --vj-hero-stage: rgb(255 255 255 / 0.035);
+  --vj-hero-halo: rgb(255 255 255 / 0.07);
+  --vj-hero-spot: rgb(255 255 255 / 0.05);
+  --vj-hero-car-shadow: rgb(0 0 0 / 0.72);
+  --vj-hero-reflection: rgb(255 255 255 / 0.07);
+
+  --vj-shadow-1: 0 1px 2px rgb(0 0 0 / 0.4);
+  --vj-shadow-2:
+    0 1px 2px rgb(0 0 0 / 0.45), 0 14px 28px -22px rgb(0 0 0 / 0.9);
+  --vj-shadow-3:
+    0 2px 6px -2px rgb(0 0 0 / 0.55), 0 30px 56px -30px rgb(0 0 0 / 0.95);
+  --vj-shadow-hero:
+    inset 0 1px 0 rgb(255 255 255 / 0.05), 0 26px 52px -32px rgb(0 0 0 / 0.9);
+  --vj-bevel: inset 0 1px 0 rgb(255 255 255 / 0.07);
+
+  --rb-danger-soft: rgb(242 131 143 / 0.13);
+  --rb-warning-soft: rgb(231 176 94 / 0.13);
+  --rb-success-soft: rgb(76 195 147 / 0.12);
+  --rb-info-soft: rgb(125 178 247 / 0.12);
+  --rb-inner-highlight: inset 0 1px 0 rgb(255 255 255 / 0.06);
+  --rb-brand-hover: #f07b89;
+}
+
+/* ==========================================================================
+   1. CANEVAS & RYTHME — le tableau de bord repose sur une table, pas sur
+      du blanc.
+   ========================================================================== */
+
+#contenu-principal.dispatch-scroll {
+  background:
+    radial-gradient(120% 62% at 50% -14%, rgb(255 255 255 / 0.6) 0%, transparent 62%),
+    radial-gradient(150% 74% at 50% 118%, rgb(17 24 39 / 0.05) 0%, transparent 62%),
+    linear-gradient(180deg, var(--vj-canvas) 0%, var(--vj-canvas-edge) 100%);
+  /* Le dégradé reste ancré au cadre de défilement : la « table » ne bouge
+     pas sous le contenu quand on fait défiler le tableau de bord. */
+}
+
+.dark #contenu-principal.dispatch-scroll {
+  background:
+    radial-gradient(120% 62% at 50% -14%, rgb(255 255 255 / 0.035) 0%, transparent 62%),
+    linear-gradient(180deg, var(--vj-canvas) 0%, #06070a 100%);
+}
+
+#contenu-principal .rb-dashboard {
+  gap: var(--vj-space-4);
+  color: var(--vj-ink);
+}
+
+/* Index de section : numéro cadré + filet qui s'éteint vers la fin. */
+#contenu-principal .rb-section-divider {
+  gap: var(--vj-space-3);
+  margin-block-start: var(--vj-space-2);
+  color: var(--vj-muted);
+  font-size: var(--vj-text-label);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+#contenu-principal .rb-section-num {
+  padding: 3px 8px;
+  border: 1px solid var(--vj-brand-line);
+  border-radius: 8px;
+  background: var(--vj-brand-soft);
+  color: var(--vj-brand);
+  font-family: var(--type-font-id, monospace);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+#contenu-principal .rb-section-divider::after {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    var(--vj-line-strong) 0%,
+    var(--vj-line) 38%,
+    transparent 100%
+  );
+}
+
+[dir="rtl"] #contenu-principal .rb-section-divider::after {
+  background: linear-gradient(
+    270deg,
+    var(--vj-line-strong) 0%,
+    var(--vj-line) 38%,
+    transparent 100%
+  );
+}
+
+[dir="rtl"] #contenu-principal .rb-section-divider {
+  letter-spacing: 0;
+}
+
+/* ==========================================================================
+   2. HERO — « showroom en plein jour » : une bannière claire, un sol
+      argenté, la voiture posée dessus. Le bordeaux ne sert plus que de
+      signature (marque, CTA), jamais de fond.
+   ========================================================================== */
+
+#contenu-principal .rb-hero {
+  display: flex;
+  align-items: center;
+  min-height: 168px;
+  padding: clamp(16px, 1.7vw, 22px) clamp(18px, 2.2vw, 28px);
+  border: 1px solid var(--vj-line);
+  border-radius: var(--vj-radius-xl);
+  background:
+    radial-gradient(78% 116% at 94% -18%, var(--vj-hero-surface-1) 0%, transparent 58%),
+    radial-gradient(66% 92% at 84% 118%, var(--vj-hero-stage) 0%, transparent 68%),
+    linear-gradient(180deg, var(--vj-hero-surface-1) 0%, var(--vj-hero-surface-2) 100%);
+  box-shadow: var(--vj-shadow-hero);
+  color: var(--vj-ink);
+  isolation: isolate;
+}
+
+html.dark #contenu-principal .rb-hero {
+  box-shadow: var(--vj-shadow-hero);
+}
+
+/* Filet de sol : sépare la scène de la carrosserie du reste de la page. */
+#contenu-principal .rb-hero::before {
+  content: "";
+  position: absolute;
+  inset-block-start: auto;
+  inset-block-end: 0;
+  inset-inline: 0;
+  z-index: 1;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--vj-line-strong) 22%,
+    var(--vj-line) 60%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+/* Grain : conserve la texture du verre, à peine perceptible. */
+#contenu-principal .rb-hero::after {
+  opacity: 0.014;
+}
+
+#contenu-principal .rb-hero-main {
+  gap: 9px;
+  max-width: 62%;
+}
+
+#contenu-principal .rb-hero-head {
+  gap: 6px;
+}
+
+#contenu-principal .rb-hero-eyebrow {
+  gap: 9px;
+  color: var(--vj-muted);
+  font-size: var(--vj-text-label);
+  font-weight: 650;
+  letter-spacing: var(--vj-track-label);
+}
+
+[dir="rtl"] #contenu-principal .rb-hero-eyebrow {
+  font-size: 11.5px;
+  letter-spacing: 0;
+}
+
+/* Marque : un carré de bordeaux franc, sans halo. */
+#contenu-principal .rb-hero-brand-mark {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 2px;
+  background: var(--vj-brand);
+  box-shadow: 0 0 0 3px var(--vj-brand-soft-2);
+}
+
+#contenu-principal .rb-hero-sep {
+  opacity: 0.3;
+}
+
+#contenu-principal .rb-hero-title {
+  margin-top: 2px;
+  font-size: var(--vj-text-display);
+  font-weight: 600;
+  letter-spacing: var(--vj-track-display);
+  line-height: 1.06;
+  color: var(--vj-ink);
+}
+
+[dir="rtl"] #contenu-principal .rb-hero-title {
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+@media (forced-colors: active) {
+  #contenu-principal .rb-hero-title {
+    color: CanvasText;
+  }
+}
+
+#contenu-principal .rb-hero-greeting {
+  color: var(--vj-muted);
+  font-size: var(--vj-text-meta);
+  font-weight: 450;
+  letter-spacing: 0.002em;
+}
+
+/* Situation du jour : plaque de statut, ton porté par un liseré. */
+#contenu-principal .rb-hero-situation {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: 9px;
+  max-width: 54ch;
+  margin-top: 3px;
+  padding: 7px 12px 7px 11px;
+  border: 1px solid var(--vj-line);
+  border-inline-start: 2px solid var(--vj-line-strong);
+  border-radius: 10px;
+  background: var(--vj-panel-2);
+  color: var(--vj-ink-2);
+  font-size: 12.5px;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+#contenu-principal .rb-hero-situation::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: var(--vj-muted);
+}
+
+#contenu-principal .rb-hero-situation[data-tone="danger"] {
+  border-inline-start-color: var(--vj-danger);
+  background: var(--vj-danger-soft);
+}
+
+#contenu-principal .rb-hero-situation[data-tone="danger"]::before {
+  background: var(--vj-danger);
+  box-shadow: 0 0 0 3px var(--vj-danger-line);
+}
+
+#contenu-principal .rb-hero-situation[data-tone="warning"] {
+  border-inline-start-color: var(--vj-warning);
+  background: var(--vj-warning-soft);
+}
+
+#contenu-principal .rb-hero-situation[data-tone="warning"]::before {
+  background: var(--vj-warning);
+  box-shadow: 0 0 0 3px var(--vj-warning-line);
+}
+
+#contenu-principal .rb-hero-situation[data-tone="success"] {
+  border-inline-start-color: var(--vj-success);
+  background: var(--vj-success-soft);
+}
+
+#contenu-principal .rb-hero-situation[data-tone="success"]::before {
+  background: var(--vj-success);
+  box-shadow: 0 0 0 3px var(--vj-success-line);
+}
+
+#contenu-principal .rb-hero-footer {
+  gap: 12px;
+  margin-top: 8px;
+}
+
+#contenu-principal .rb-hero-actions {
+  gap: 9px;
+}
+
+/* CTA principal : bordeaux plein, liseré interne, aucune lueur. */
+#contenu-principal .rb-btn-primary {
+  min-height: 38px;
+  padding-inline: 15px;
+  border: 1px solid rgb(255 255 255 / 0.14);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #9c2233 0%, var(--vj-brand) 58%, #7d1725 100%);
+  color: var(--vj-brand-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.004em;
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    0 1px 2px rgb(20 12 14 / 0.16),
+    0 10px 20px -14px rgb(142 27 43 / 0.75);
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    box-shadow var(--vj-dur) var(--vj-ease),
+    border-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-btn-primary:hover {
+  background: linear-gradient(180deg, #ad2739 0%, #96202f 58%, #8a1a29 100%);
+  border-color: rgb(255 255 255 / 0.22);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    0 2px 4px rgb(20 12 14 / 0.18),
+    0 14px 26px -14px rgb(142 27 43 / 0.85);
+}
+
+#contenu-principal .rb-btn-primary:focus-visible {
+  outline: 2px solid var(--vj-ink);
+  outline-offset: 2px;
+}
+
+#contenu-principal .rb-btn-ghost-hero {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  min-height: 38px;
+  border: 1px solid var(--vj-line-strong);
+  border-radius: 10px;
+  background: var(--vj-panel);
+  color: var(--vj-ink-2);
+  box-shadow: var(--vj-shadow-1);
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    border-color var(--vj-dur) var(--vj-ease),
+    color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-btn-ghost-hero:hover:not(:disabled) {
+  background: var(--vj-panel-2);
+  border-color: var(--vj-line-strong);
+  color: var(--vj-ink);
+}
+
+#contenu-principal .rb-hero-footer-divider {
+  height: 18px;
+  background: var(--vj-line);
+}
+
+/* Raccourcis : navigation typographique à filets. */
+#contenu-principal .rb-hero-jump-btn {
+  min-height: 34px;
+  padding-inline: 11px;
+  border-radius: 7px;
+  color: var(--vj-muted);
+  font-size: 12.5px;
+  font-weight: 500;
+  transition:
+    color var(--vj-dur) var(--vj-ease),
+    background-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-hero-jump-btn + .rb-hero-jump-btn::before {
+  height: 12px;
+  background: var(--vj-line);
+}
+
+#contenu-principal .rb-hero-jump-btn:hover {
+  background: var(--vj-panel-2);
+  color: var(--vj-ink);
+  text-decoration-color: var(--vj-brand);
+}
+
+#contenu-principal .rb-hero-critical-nav {
+  padding-inline-start: 0;
+  border-inline-start: 0;
+  align-self: center;
+}
+
+#contenu-principal .rb-hero-critical-link {
+  gap: 6px;
+  min-height: 30px;
+  padding-inline: 10px;
+  border: 1px solid var(--vj-danger-line);
+  border-radius: 8px;
+  background: var(--vj-danger-soft);
+  color: var(--vj-danger);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    border-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-hero-critical-link:hover {
+  background: rgb(162 21 38 / 0.13);
+  border-color: rgb(162 21 38 / 0.32);
+  color: var(--vj-danger);
+  text-decoration: none;
+}
+
+/* Scène véhicule : halo, sol, reflet, image plus généreuse. */
+#contenu-principal .rb-hero-visual {
+  width: clamp(258px, 33%, 396px);
+}
+
+#contenu-principal .rb-hero-visual::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 2%;
+  inset-inline-end: -10%;
+  z-index: 0;
+  width: 86%;
+  height: 84%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--vj-hero-halo), transparent 74%);
+  filter: blur(26px);
+  pointer-events: none;
+}
+
+#contenu-principal .rb-hero-spotlight {
+  z-index: 0;
+  background: radial-gradient(
+    58% 74% at 62% 60%,
+    var(--vj-hero-spot) 0%,
+    transparent 74%
+  );
+}
+
+[dir="rtl"] #contenu-principal .rb-hero-spotlight {
+  background: radial-gradient(
+    58% 74% at 38% 60%,
+    var(--vj-hero-spot) 0%,
+    transparent 74%
+  );
+}
+
+#contenu-principal .rb-hero-car-stage {
+  z-index: 1;
+  margin-inline-end: -34px;
+  padding-bottom: 14px;
+}
+
+#contenu-principal .rb-hero-car {
+  z-index: 2;
+  width: 100%;
+  max-width: 372px;
+  filter: brightness(1.02) contrast(1.04) saturate(1.02)
+    drop-shadow(0 16px 22px var(--vj-hero-car-shadow));
+}
+
+html.dark #contenu-principal .rb-hero-car {
+  filter: brightness(1.08) contrast(1.06) saturate(1.03)
+    drop-shadow(0 22px 26px rgb(0 0 0 / 0.55));
+}
+
+#contenu-principal .rb-hero-car-shadow {
+  inset-inline: 6% 2%;
+  bottom: 6px;
+  height: 18px;
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    var(--vj-hero-car-shadow) 0%,
+    transparent 76%
+  );
+  filter: blur(5px);
+}
+
+#contenu-principal .rb-hero-car-reflection {
+  inset-inline: 12% 4%;
+  bottom: 0;
+  height: 16px;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    var(--vj-hero-reflection) 0%,
+    transparent 82%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #contenu-principal .rb-hero-visual::after {
+    filter: none;
+  }
+}
+
+/* ==========================================================================
+   3. BANDE TÉLÉMÉTRIQUE — quatre instruments distincts, plus une carte
+      blanche répétée quatre fois.
+   ========================================================================== */
+
+#contenu-principal .rb-telemetry-strip {
+  gap: var(--vj-space-3);
+}
+
+#contenu-principal .rb-instrument {
+  gap: var(--vj-space-2);
+  padding: 14px var(--vj-space-4) 13px;
+  border: 1px solid var(--vj-line);
+  border-inline-start: 3px solid var(--vj-info);
+  border-radius: var(--vj-radius-md);
+  background: linear-gradient(180deg, var(--vj-panel) 0%, var(--vj-panel-2) 100%);
+  box-shadow: var(--vj-bevel), var(--vj-shadow-2);
+  transition:
+    transform var(--vj-dur) var(--vj-ease),
+    box-shadow var(--vj-dur) var(--vj-ease),
+    border-color var(--vj-dur) var(--vj-ease),
+    background-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-instrument:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--vj-bevel), var(--vj-shadow-3);
+}
+
+#contenu-principal .rb-instrument::before {
+  content: none;
+}
+
+/* Teinte + liseré par instrument */
+#contenu-principal .rb-instrument[data-metric="critical"] {
+  border-inline-start-color: var(--vj-danger);
+  background: linear-gradient(180deg, var(--vj-danger-soft) 0%, var(--vj-panel) 62%, var(--vj-panel-2) 100%);
+}
+
+#contenu-principal .rb-instrument[data-metric="available"] {
+  border-inline-start-color: var(--vj-success);
+  background: linear-gradient(180deg, var(--vj-success-soft) 0%, var(--vj-panel) 62%, var(--vj-panel-2) 100%);
+}
+
+#contenu-principal .rb-instrument[data-metric="departure"] {
+  border-inline-start-color: var(--vj-info);
+  background: linear-gradient(180deg, var(--vj-info-soft) 0%, var(--vj-panel) 62%, var(--vj-panel-2) 100%);
+}
+
+#contenu-principal .rb-instrument[data-metric="return"] {
+  border-inline-start-color: var(--vj-warning);
+  background: linear-gradient(180deg, var(--vj-warning-soft) 0%, var(--vj-panel) 62%, var(--vj-panel-2) 100%);
+}
+
+html.dark #contenu-principal .rb-instrument {
+  background: linear-gradient(180deg, #14181f 0%, #12151b 100%);
+  box-shadow: var(--vj-bevel), var(--vj-shadow-2);
+}
+
+html.dark #contenu-principal .rb-instrument[data-metric="critical"] {
+  background: linear-gradient(180deg, #1a161a 0%, #14161c 62%, #12151b 100%);
+}
+
+html.dark #contenu-principal .rb-instrument[data-metric="available"] {
+  background: linear-gradient(180deg, #111b18 0%, #131820 62%, #12151b 100%);
+}
+
+html.dark #contenu-principal .rb-instrument[data-metric="departure"] {
+  background: linear-gradient(180deg, #111722 0%, #131820 62%, #12151b 100%);
+}
+
+html.dark #contenu-principal .rb-instrument[data-metric="return"] {
+  background: linear-gradient(180deg, #1a1913 0%, #15181d 62%, #12151b 100%);
+}
+
+#contenu-principal .rb-instrument-label {
+  color: var(--vj-muted);
+  font-size: var(--vj-text-label);
+  font-weight: 700;
+  letter-spacing: var(--vj-track-label);
+  text-transform: uppercase;
+  line-height: 1.3;
+}
+
+[dir="rtl"] #contenu-principal .rb-instrument-label {
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#contenu-principal .rb-instrument-icon {
+  width: 28px;
+  height: 28px;
+  border: 1px solid var(--vj-line);
+  border-radius: 8px;
+  background: var(--vj-panel-3);
+  color: var(--vj-ink-2);
+  box-shadow: var(--vj-bevel);
+}
+
+#contenu-principal .rb-instrument[data-metric="critical"] .rb-instrument-icon {
+  border-color: var(--vj-danger-line);
+  background: var(--vj-danger-soft);
+  color: var(--vj-danger);
+}
+
+#contenu-principal .rb-instrument[data-metric="available"] .rb-instrument-icon {
+  border-color: var(--vj-success-line);
+  background: var(--vj-success-soft);
+  color: var(--vj-success);
+}
+
+#contenu-principal .rb-instrument[data-metric="departure"] .rb-instrument-icon {
+  border-color: var(--vj-info-line);
+  background: var(--vj-info-soft);
+  color: var(--vj-info);
+}
+
+#contenu-principal .rb-instrument[data-metric="return"] .rb-instrument-icon {
+  border-color: var(--vj-warning-line);
+  background: var(--vj-warning-soft);
+  color: var(--vj-warning);
+}
+
+#contenu-principal .rb-instrument-value-row {
+  align-items: flex-end;
+}
+
+#contenu-principal .rb-instrument-value {
+  color: var(--vj-ink);
+  font-family: var(--type-font-heading, inherit);
+  font-size: var(--vj-text-value);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--vj-track-display);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+#contenu-principal .rb-instrument-value-row > svg {
+  color: var(--vj-faint);
+  opacity: 0.7;
+  transition: transform var(--vj-dur) var(--vj-ease), color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-instrument:hover .rb-instrument-value-row > svg {
+  transform: translateX(2px);
+  color: var(--vj-brand);
+  opacity: 1;
+}
+
+[dir="rtl"] #contenu-principal .rb-instrument:hover .rb-instrument-value-row > svg {
+  transform: translateX(-2px);
+}
+
+#contenu-principal .rb-instrument-meter {
+  height: 4px;
+  background: var(--vj-well);
+}
+
+#contenu-principal .rb-instrument-meter > span {
+  background: linear-gradient(90deg, var(--vj-success-line), var(--vj-success));
+}
+
+#contenu-principal .rb-instrument-foot {
+  color: var(--vj-muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+#contenu-principal .rb-instrument[data-metric="critical"] .rb-instrument-foot,
+#contenu-principal .rb-instrument[data-metric="critical"] .rb-instrument-value {
+  color: var(--vj-ink);
+}
+
+@media (max-width: 600px) {
+  #contenu-principal .rb-telemetry-strip {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  #contenu-principal .rb-instrument {
+    padding: 14px 15px 13px;
+  }
+
+  #contenu-principal .rb-instrument-value {
+    font-size: 1.75rem;
+  }
+}
+
+/* ==========================================================================
+   4. PANNEAUX — une famille, cinq identités. Chaque panneau porte un
+      liseré de tête de sa couleur et une bande d'en-tête réglée.
+   ========================================================================== */
+
+#contenu-principal .rb-panel {
+  --vj-panel-tone: var(--vj-ink-2);
+  position: relative;
+  padding: var(--vj-space-4) var(--vj-space-5) 18px;
+  border: 1px solid var(--vj-line);
+  border-block-end-color: var(--vj-line-strong);
+  border-radius: var(--vj-radius-lg);
+  background: var(--vj-panel);
+  box-shadow: var(--vj-shadow-1);
+  overflow: hidden;
+}
+
+#contenu-principal .rb-panel::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 18px;
+  height: 2px;
+  border-end-start-radius: 2px;
+  border-end-end-radius: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--vj-panel-tone) 0%,
+    color-mix(in srgb, var(--vj-panel-tone) 26%, transparent) 46%,
+    transparent 88%
+  );
+  pointer-events: none;
+}
+
+[dir="rtl"] #contenu-principal .rb-panel::before {
+  background: linear-gradient(
+    270deg,
+    var(--vj-panel-tone) 0%,
+    color-mix(in srgb, var(--vj-panel-tone) 26%, transparent) 46%,
+    transparent 88%
+  );
+}
+
+/* 4.1 Actions — centre de commandement : bordeaux */
+#contenu-principal .rb-panel-command {
+  --vj-panel-tone: var(--vj-brand);
+  border-top: 0;
+  box-shadow: var(--vj-bevel), var(--vj-shadow-3);
+  background: linear-gradient(180deg, var(--vj-panel-2) 0%, var(--vj-panel) 34%, var(--vj-panel) 100%);
+}
+
+html.dark #contenu-principal .rb-panel-command {
+  background: linear-gradient(180deg, #16141a 0%, var(--vj-panel) 40%);
+}
+
+/* 4.2 Parc — information : bleu */
+#contenu-principal .rb-panel:has(> .dispatch-fleet) {
+  --vj-panel-tone: var(--vj-info);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#contenu-principal .rb-panel:has(> .dispatch-fleet)::before {
+  content: none;
+}
+
+/* 4.3 Mouvements — journal : ambre */
+#contenu-principal .rb-panel:has(.rb-timeline),
+#contenu-principal .rb-panel:has(#ck-activity-title) {
+  --vj-panel-tone: var(--vj-warning);
+  box-shadow: var(--vj-bevel), var(--vj-shadow-2);
+}
+
+/* 4.4 Finances — analyse : encre + bordeaux */
+#contenu-principal .rb-panel-analytical {
+  --vj-panel-tone: var(--vj-brand-2);
+  box-shadow: var(--vj-bevel), var(--vj-shadow-2);
+  background: linear-gradient(180deg, var(--vj-panel-2) 0%, var(--vj-panel) 52%);
+}
+
+/* 4.5 Planification & recouvrement */
+#contenu-principal .rb-panel:has(> .fleet-planning),
+#contenu-principal .rb-panel:has(.fleet-planning) {
+  --vj-panel-tone: var(--vj-success);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+#contenu-principal .rb-panel:has(> .fleet-planning)::before,
+#contenu-principal .rb-panel:has(.fleet-planning)::before {
+  content: none;
+}
+
+#contenu-principal .rb-panel:has(#ck-collections-title) {
+  --vj-panel-tone: var(--vj-warning);
+}
+
+/* En-têtes */
+#contenu-principal .rb-panel-header {
+  margin-bottom: var(--vj-space-3);
+  padding: 0 0 var(--vj-space-3);
+  border-bottom: 1px solid var(--vj-line-soft);
+  background: transparent;
+  gap: var(--vj-space-3);
+}
+
+#contenu-principal .rb-panel-command .rb-panel-header {
+  background: transparent;
+}
+
+#contenu-principal .rb-panel-title {
+  color: var(--vj-ink);
+  font-family: var(--type-font-heading, inherit);
+  font-size: var(--vj-text-title);
+  font-weight: 650;
+  letter-spacing: -0.014em;
+  line-height: 1.25;
+}
+
+#contenu-principal .rb-panel-subtitle {
+  margin-block-start: var(--vj-space-1);
+  color: var(--vj-muted);
+  font-size: var(--vj-text-subtitle);
+  line-height: 1.4;
+}
+
+#contenu-principal .rb-badge-count {
+  min-height: 22px;
+  padding: 3px 10px;
+  border: 1px solid var(--vj-line);
+  border-radius: 999px;
+  background: var(--vj-panel-2);
+  color: var(--vj-ink-2);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .rb-panel-command .rb-badge-count {
+  border-color: var(--vj-brand-line);
+  background: var(--vj-brand-soft);
+  color: var(--vj-brand);
+}
+
+/* ==========================================================================
+   5. BANDE KPI — « registre » obsidienne : chiffres blancs, filets 1 px,
+      un rail d'accent par indicateur. (Corrige au passage l'ancienne
+      combinaison bande sombre / encre sombre.)
+   ========================================================================== */
+
+/* ==========================================================================
+   5. BANDE KPI — « registre » clair : chiffres encre, filets 1 px, un rail
+      d'accent par indicateur. (Corrige au passage l'ancienne combinaison
+      bande sombre / encre sombre.)
+   ========================================================================== */
+
+#contenu-principal .dispatch-kpis {
+  position: relative;
+  border: 1px solid var(--vj-line);
+  border-radius: var(--vj-radius-lg);
+  background: linear-gradient(180deg, var(--vj-panel-2) 0%, var(--vj-well) 100%);
+  box-shadow:
+    inset 0 1px 3px rgb(17 24 39 / 0.07),
+    inset 0 -1px 0 rgb(255 255 255 / 0.7),
+    var(--vj-shadow-1);
+  color: var(--vj-ink);
+  --ds-kpi-band-value: var(--vj-ink);
+  --ds-kpi-band-label: var(--vj-muted);
+  --ds-kpi-band-sub: var(--vj-muted);
+  --ds-kpi-band-spark: var(--vj-faint);
+  --ds-kpi-band-line: var(--vj-line);
+  --ds-kpi-band-bg: transparent;
+  --ds-kpi-band-delta-bg: var(--vj-brand-soft-2);
+  --ds-kpi-band-delta-text: var(--vj-brand);
+  overflow: hidden;
+}
+
+html.dark #contenu-principal .dispatch-kpis {
+  border-color: var(--vj-line);
+  background: linear-gradient(180deg, var(--vj-panel-2) 0%, var(--vj-well) 100%);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.35),
+    var(--vj-shadow-1);
+}
+
+/* Le voile bordeaux historique de cards-dashboard est remplacé par le
+   dégradé du panneau : une seule source de lumière. */
+#contenu-principal .dispatch-kpis::before {
+  content: none;
+}
+
+#contenu-principal .dispatch-kpis::after {
+  content: none;
+}
+
+#contenu-principal .dispatch-kpis > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Colonnes fluides : la bande porte 5 indicateurs en tête de page et 3
+   dans le panneau financier. Un gabarit fixe à 5 colonnes laissait deux
+   colonnes vides dès qu'un indicateur était filtré. */
+#contenu-principal .dispatch-kpis > div:last-child {
+  grid-template-columns: repeat(auto-fit, minmax(148px, 1fr));
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi {
+  position: relative;
+  border-inline-start: 1px solid var(--vj-line);
+  border-block-start: 0;
+  background: transparent;
+  padding-block: 15px 13px;
+  transition: background-color var(--vj-dur) var(--vj-ease);
+}
+
+/* Rail d'accent par indicateur */
+#contenu-principal .dispatch-kpis .dispatch-kpi::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 16px;
+  width: 22px;
+  height: 2px;
+  border-end-start-radius: 2px;
+  border-end-end-radius: 2px;
+  background: var(--vj-line-strong);
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="revenue"]::before {
+  background: linear-gradient(90deg, var(--vj-brand), rgb(142 27 43 / 0.12));
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="occupancy"]::before {
+  background: linear-gradient(90deg, var(--vj-info), rgb(27 76 147 / 0.12));
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="available"]::before {
+  background: linear-gradient(90deg, var(--vj-success), rgb(12 107 70 / 0.12));
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="unpaid"]::before {
+  background: linear-gradient(90deg, var(--vj-warning), rgb(138 83 8 / 0.12));
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="active"]::before {
+  background: linear-gradient(90deg, var(--vj-faint), rgb(127 133 146 / 0.1));
+}
+
+/* Le héros (revenus) : cellule légèrement teintée, sans rompre la bande. */
+#contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="revenue"] {
+  border-inline-start: 0;
+  background: linear-gradient(180deg, var(--vj-panel) 0%, var(--vj-panel-2) 100%);
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi:hover {
+  background-color: var(--vj-panel-2);
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="revenue"]:hover {
+  background-color: var(--vj-panel-3);
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi > span:first-of-type {
+  color: var(--ds-kpi-band-label);
+  font-size: var(--vj-text-label);
+  font-weight: 700;
+  letter-spacing: var(--vj-track-label);
+  text-transform: uppercase;
+  line-height: 1.35;
+}
+
+[dir="rtl"] #contenu-principal .dispatch-kpis .dispatch-kpi > span:first-of-type {
+  font-size: 12px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi > span:nth-of-type(2) {
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+[dir="rtl"] #contenu-principal .dispatch-kpis .dispatch-kpi > span:nth-of-type(2) {
+  letter-spacing: 0;
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi-context {
+  color: var(--ds-kpi-band-sub);
+  line-height: 1.35;
+}
+
+#contenu-principal .dispatch-kpi-arrow {
+  color: var(--vj-faint);
+  transition: transform var(--vj-dur) var(--vj-ease), color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi:hover .dispatch-kpi-arrow {
+  color: var(--vj-ink);
+  transform: translate(2px, -2px);
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi-trend {
+  color: var(--vj-muted);
+}
+
+#contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="revenue"] .dispatch-kpi-trend {
+  color: var(--vj-brand);
+}
+
+/* Bande KPI en cours de chargement : mêmes teintes, pas de flash blanc. */
+#contenu-principal .dispatch-kpis .ck-skel {
+  background: var(--vj-well);
+}
+
+@media (max-width: 767px) {
+  #contenu-principal .dispatch-kpis .dispatch-kpi {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--vj-line);
+    padding-block: 13px 12px;
+  }
+
+  #contenu-principal .dispatch-kpis .dispatch-kpi:first-child {
+    border-block-start: 0;
+  }
+
+  #contenu-principal .dispatch-kpis .dispatch-kpi[data-kpi="revenue"] {
+    background: linear-gradient(180deg, var(--vj-panel) 0%, var(--vj-panel-2) 100%);
+  }
+}
+
+/* ==========================================================================
+   6. ACTIONS — tableau de commandement : contrôles segmentés, tickets
+      hiérarchisés par sévérité.
+   ========================================================================== */
+
+#contenu-principal .rb-action-toolbar {
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--vj-line-soft);
+}
+
+#contenu-principal .rb-pill-group {
+  gap: 0;
+  padding: 3px;
+  border: 1px solid var(--vj-line);
+  border-radius: 11px;
+  background: var(--vj-well);
+  box-shadow: inset 0 1px 3px rgb(17 24 39 / 0.09);
+}
+
+#contenu-principal .rb-pill-btn {
+  gap: 7px;
+  min-height: 30px;
+  padding-inline: 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--vj-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.002em;
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    color var(--vj-dur) var(--vj-ease),
+    box-shadow var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-pill-btn > span:last-child {
+  color: var(--vj-ink-2);
+  font-size: 10.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .rb-pill-btn:hover {
+  background: rgb(255 255 255 / 0.6);
+  color: var(--vj-ink);
+}
+
+#contenu-principal .rb-pill-btn[aria-pressed="true"] {
+  border-color: var(--vj-line);
+  background: var(--vj-panel-3);
+  color: var(--vj-ink);
+  box-shadow: var(--vj-shadow-1);
+}
+
+#contenu-principal .rb-pill-btn[aria-pressed="true"] > span:last-child {
+  color: var(--vj-brand);
+}
+
+#contenu-principal .rb-select {
+  min-height: 36px;
+  padding-inline: 12px 32px;
+  border: 1px solid var(--vj-line);
+  border-radius: 10px;
+  background-color: var(--vj-panel-3);
+  color: var(--vj-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  box-shadow: var(--vj-shadow-1);
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%236C727E' stroke-width='1.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  cursor: pointer;
+  transition: border-color var(--vj-dur) var(--vj-ease), box-shadow var(--vj-dur) var(--vj-ease);
+}
+
+[dir="rtl"] #contenu-principal .rb-select {
+  background-position: left 11px center;
+}
+
+#contenu-principal .rb-select:hover {
+  border-color: var(--vj-line-strong);
+}
+
+#contenu-principal .rb-select:focus-visible {
+  outline: 2px solid var(--vj-brand);
+  outline-offset: 2px;
+}
+
+#contenu-principal .rb-action-list {
+  gap: 10px;
+}
+
+/* Ticket d'action */
+#contenu-principal .action-queue-row {
+  --queue-severity: var(--vj-info);
+  position: relative;
+  gap: var(--vj-space-1) var(--vj-space-3);
+  padding: 11px var(--vj-space-3);
+  border: 1px solid var(--vj-line);
+  border-radius: 12px;
+  background: var(--vj-panel-3);
+  box-shadow: var(--vj-shadow-1);
+  overflow: hidden;
+}
+
+#contenu-principal .action-queue-row::before {
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  border-radius: 0;
+  background: var(--queue-severity);
+  opacity: 0.9;
+}
+
+#contenu-principal .action-queue-row[data-severity="critical"] {
+  --queue-severity: var(--vj-danger);
+  border-color: rgb(162 21 38 / 0.18);
+  background:
+    linear-gradient(90deg, rgb(162 21 38 / 0.055) 0%, transparent 46%),
+    var(--vj-panel-3);
+}
+
+[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critical"] {
+  background:
+    linear-gradient(270deg, rgb(162 21 38 / 0.055) 0%, transparent 46%),
+    var(--vj-panel-3);
+}
+
+#contenu-principal .action-queue-row[data-severity="high"] {
+  --queue-severity: var(--vj-warning);
+}
+
+#contenu-principal .action-queue-row[data-severity="medium"] {
+  --queue-severity: var(--vj-info);
+}
+
+html.dark #contenu-principal .action-queue-row {
+  background: var(--vj-panel-3);
+}
+
+html.dark #contenu-principal .action-queue-row[data-severity="critical"] {
+  border-color: rgb(242 131 143 / 0.22);
+  background:
+    linear-gradient(90deg, rgb(242 131 143 / 0.08) 0%, transparent 46%),
+    var(--vj-panel-3);
+}
+
+html.dark[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critical"] {
+  background:
+    linear-gradient(270deg, rgb(242 131 143 / 0.08) 0%, transparent 46%),
+    var(--vj-panel-3);
+}
+
+#contenu-principal .action-queue-copy h3 {
+  color: var(--vj-ink);
+  font-size: 12.5px;
+  font-weight: 650;
+  letter-spacing: 0.002em;
+  line-height: 1.3;
+}
+
+#contenu-principal .action-queue-copy p {
+  margin-top: 2px;
+  color: var(--vj-ink-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+#contenu-principal .action-queue-copy .action-queue-detail {
+  margin-top: 1px;
+  color: var(--vj-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+}
+
+/* Pastille de sévérité : anneau + cœur, lisible en niveaux de gris. */
+#contenu-principal .action-queue-dot {
+  inset-block-start: 0.34em;
+  inline-size: 7px;
+  block-size: 7px;
+  border: 1.5px solid var(--queue-severity);
+  background: color-mix(in srgb, var(--queue-severity) 34%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--queue-severity) 12%, transparent);
+}
+
+/* Échéance : pastille creusée, ton porté par la couleur du texte. */
+#contenu-principal .action-queue-deadline {
+  padding: 3px 9px;
+  border: 1px solid var(--vj-line);
+  border-radius: 999px;
+  background: var(--vj-panel-2);
+  color: var(--vj-ink-2);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.004em;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .action-queue-deadline[data-due-tone="warning"] {
+  border-color: var(--vj-warning-line);
+  background: var(--vj-warning-soft);
+  color: var(--vj-warning);
+}
+
+#contenu-principal .action-queue-deadline[data-due-tone="danger"] {
+  border-color: var(--vj-danger-line);
+  background: var(--vj-danger-soft);
+  color: var(--vj-danger);
+}
+
+/* CTA de ligne : bouton fantôme qui se remplit de bordeaux au survol. */
+#contenu-principal .action-queue-open {
+  justify-content: space-between;
+  gap: 6px;
+  align-self: center;
+  min-height: 36px;
+  max-inline-size: 100%;
+  padding: 7px 10px;
+  line-height: 1.2;
+  text-align: center;
+  border: 1px solid var(--vj-line);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--vj-ink);
+  font-size: 11.5px;
+  font-weight: 650;
+  text-decoration: none;
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    border-color var(--vj-dur) var(--vj-ease),
+    color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .action-queue-open svg {
+  color: var(--vj-faint);
+  transition: transform var(--vj-dur) var(--vj-ease), color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .action-queue-open:hover {
+  border-color: var(--vj-brand);
+  background: var(--vj-brand);
+  color: #ffffff;
+}
+
+#contenu-principal .action-queue-open:hover svg {
+  color: #ffffff;
+  transform: translate(1px, -1px);
+}
+
+[dir="rtl"] #contenu-principal .action-queue-open:hover svg {
+  transform: translate(-1px, -1px);
+}
+
+#contenu-principal .action-queue-open:focus-visible {
+  outline: 2px solid var(--vj-brand);
+  outline-offset: 2px;
+}
+
+/* « Afficher les actions restantes » */
+#contenu-principal .rb-show-more-btn {
+  min-height: 38px;
+  margin-top: 14px;
+  border: 1px dashed var(--vj-line-strong);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--vj-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    border-color var(--vj-dur) var(--vj-ease),
+    color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-show-more-btn:hover {
+  border-style: solid;
+  border-color: var(--vj-brand-line);
+  background: var(--vj-brand-soft);
+  color: var(--vj-brand);
+}
+
+/* ==========================================================================
+   7. JOURNAL DES MOUVEMENTS — chronologie lisible : plaque horaire,
+      micro-libellés, pastilles d'état.
+   ========================================================================== */
+
+/* Onglets du journal : même langage segmenté que les filtres d'actions. */
+#contenu-principal .rb-tabs-bar {
+  gap: 0;
+  padding: 3px;
+  margin-bottom: var(--vj-space-3);
+  border: 1px solid var(--vj-line);
+  border-radius: 11px;
+  background: var(--vj-well);
+  box-shadow: inset 0 1px 3px rgb(17 24 39 / 0.09);
+}
+
+#contenu-principal .rb-tab-btn {
+  min-height: 30px;
+  padding-inline: 11px;
+  border-radius: 8px;
+  color: var(--vj-muted);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    color var(--vj-dur) var(--vj-ease),
+    box-shadow var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-tab-btn:hover {
+  color: var(--vj-ink);
+}
+
+#contenu-principal .rb-tab-btn[aria-selected="true"] {
+  background: var(--vj-panel-3);
+  color: var(--vj-ink);
+  box-shadow: var(--vj-shadow-1);
+}
+
+#contenu-principal .rb-today-toggle {
+  margin-bottom: 12px;
+  padding: 5px 10px 5px 8px;
+  border: 1px solid var(--vj-line);
+  border-radius: 9px;
+  background: var(--vj-panel-2);
+  color: var(--vj-ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+#contenu-principal .rb-today-toggle input {
+  accent-color: var(--vj-brand);
+}
+
+#contenu-principal .rb-timeline {
+  gap: 7px;
+}
+
+#contenu-principal .rb-timeline-day h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 8px;
+  color: var(--vj-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+#contenu-principal .rb-timeline-day h3::before {
+  content: "";
+  inline-size: 5px;
+  block-size: 5px;
+  border-radius: 1px;
+  background: var(--vj-brand);
+  flex: 0 0 5px;
+}
+
+#contenu-principal .rb-timeline-day h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--vj-line-soft);
+}
+
+[dir="rtl"] #contenu-principal .rb-timeline-day h3 {
+  letter-spacing: 0;
+  font-size: 11px;
+}
+
+#contenu-principal .rb-timeline-row {
+  gap: var(--vj-space-3);
+  padding: var(--vj-space-2) var(--vj-space-3) var(--vj-space-2) 10px;
+  border: 1px solid var(--vj-line);
+  border-inline-start: 3px solid var(--vj-info);
+  border-radius: 12px;
+  background: var(--vj-panel-3);
+  box-shadow: var(--vj-shadow-1);
+  transition:
+    border-color var(--vj-dur) var(--vj-ease),
+    box-shadow var(--vj-dur) var(--vj-ease),
+    background-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-timeline-row[data-tone="brand"] {
+  border-inline-start-color: var(--vj-brand);
+}
+
+#contenu-principal .rb-timeline-row[data-tone="danger"] {
+  border-inline-start-color: var(--vj-danger);
+  background:
+    linear-gradient(90deg, rgb(162 21 38 / 0.05) 0%, transparent 44%),
+    var(--vj-panel-3);
+}
+
+[dir="rtl"] #contenu-principal .rb-timeline-row[data-tone="danger"] {
+  background:
+    linear-gradient(270deg, rgb(162 21 38 / 0.05) 0%, transparent 44%),
+    var(--vj-panel-3);
+}
+
+#contenu-principal .rb-timeline-row:hover {
+  border-color: var(--vj-line-strong);
+  box-shadow: var(--vj-shadow-2);
+}
+
+/* Plaque horaire */
+#contenu-principal .rb-timeline-time {
+  gap: 5px;
+  padding: 7px 4px 6px;
+  border: 1px solid var(--vj-line-soft);
+  border-radius: 9px;
+  background: var(--vj-panel-2);
+  color: var(--vj-muted);
+  font-family: var(--type-font-id, monospace);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .rb-timeline-time > svg {
+  color: var(--vj-muted);
+  opacity: 0.85;
+}
+
+#contenu-principal .rb-timeline-row[data-tone="info"] .rb-timeline-time > svg {
+  color: var(--vj-info);
+}
+
+#contenu-principal .rb-timeline-row[data-tone="brand"] .rb-timeline-time > svg {
+  color: var(--vj-brand);
+}
+
+#contenu-principal .rb-timeline-row[data-tone="danger"] .rb-timeline-time > svg {
+  color: var(--vj-danger);
+}
+
+#contenu-principal .rb-timeline-time time {
+  color: var(--vj-ink);
+}
+
+#contenu-principal .rb-timeline-kind {
+  gap: 7px;
+  color: var(--vj-muted);
+  font-size: var(--vj-text-label);
+  font-weight: 700;
+  letter-spacing: var(--vj-track-label);
+  text-transform: uppercase;
+}
+
+[dir="rtl"] #contenu-principal .rb-timeline-kind {
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#contenu-principal .rb-timeline-kind > span:first-child {
+  color: var(--vj-muted);
+}
+
+#contenu-principal .rb-timeline-vehicle {
+  gap: 7px;
+  margin-top: 1px;
+  color: var(--vj-ink);
+  font-size: 13px;
+}
+
+#contenu-principal .rb-timeline-vehicle strong {
+  color: var(--vj-ink);
+  font-weight: 650;
+  letter-spacing: -0.008em;
+}
+
+#contenu-principal .rb-timeline-person {
+  gap: 8px;
+  color: var(--vj-muted);
+  font-size: 12px;
+}
+
+#contenu-principal .rb-state-pill {
+  padding: 2px 8px;
+  border: 1px solid var(--vj-line);
+  border-radius: 999px;
+  background: var(--vj-panel-2);
+  color: var(--vj-ink-2);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+#contenu-principal .rb-state-pill[data-tone="danger"] {
+  border-color: var(--vj-danger-line);
+  background: var(--vj-danger-soft);
+  color: var(--vj-danger);
+}
+
+#contenu-principal .rb-state-pill[data-tone="warning"] {
+  border-color: var(--vj-warning-line);
+  background: var(--vj-warning-soft);
+  color: var(--vj-warning);
+}
+
+#contenu-principal .rb-state-pill[data-tone="success"] {
+  border-color: var(--vj-success-line);
+  background: var(--vj-success-soft);
+  color: var(--vj-success);
+}
+
+#contenu-principal .rb-state-pill[data-tone="info"] {
+  border-color: var(--vj-info-line);
+  background: var(--vj-info-soft);
+  color: var(--vj-info);
+}
+
+/* ==========================================================================
+   8. PARC — anneau plus franc, légende interactive, notes de pied.
+   ========================================================================== */
+
+#contenu-principal .dispatch-fleet {
+  padding: 18px 20px 18px;
+  border: 1px solid var(--vj-line);
+  border-radius: var(--vj-radius-lg);
+  background: linear-gradient(180deg, #f7fafc 0%, var(--vj-panel) 42%);
+  box-shadow: var(--vj-shadow-2);
+}
+
+html.dark #contenu-principal .dispatch-fleet {
+  background: linear-gradient(180deg, #101822 0%, var(--vj-panel) 46%);
+}
+
+#contenu-principal .dispatch-fleet-heading {
+  align-items: flex-start;
+}
+
+#contenu-principal .dispatch-fleet-heading h2 {
+  margin-block-start: 3px;
+  color: var(--vj-ink);
+  font-family: var(--type-font-heading, inherit);
+  font-size: var(--vj-text-title);
+  font-weight: 650;
+  letter-spacing: -0.014em;
+}
+
+#contenu-principal .dispatch-fleet-heading .dispatch-label,
+#contenu-principal .dispatch-fleet .dispatch-label {
+  color: var(--vj-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+[dir="rtl"] #contenu-principal .dispatch-fleet .dispatch-label {
+  font-size: 11px;
+  letter-spacing: 0;
+}
+
+#contenu-principal .dispatch-fleet-plot {
+  gap: 18px;
+  margin-block: 14px 12px;
+}
+
+#contenu-principal .dispatch-dial svg circle {
+  stroke-linecap: round;
+}
+
+#contenu-principal .dispatch-dial-track {
+  stroke: var(--vj-well);
+}
+
+#contenu-principal .dispatch-dial-value strong {
+  color: var(--vj-ink);
+  font-family: var(--type-font-heading, inherit);
+  font-size: 1.85rem;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .dispatch-dial-value small {
+  color: var(--vj-muted);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+#contenu-principal .dispatch-fleet-legend {
+  gap: 2px;
+}
+
+#contenu-principal .dispatch-fleet-legend li {
+  border-radius: 8px;
+  transition: background-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .dispatch-fleet-legend li > button,
+#contenu-principal .dispatch-fleet-legend li > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 30px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  text-align: start;
+  font-size: 12px;
+  color: var(--vj-ink-2);
+  transition: background-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .dispatch-fleet-legend li > button:hover,
+#contenu-principal .dispatch-fleet-legend li:focus-within > button {
+  background: var(--vj-panel-2);
+}
+
+#contenu-principal .dispatch-fleet-legend li > span:nth-child(2),
+#contenu-principal .dispatch-fleet-legend li > button > span:nth-child(2),
+#contenu-principal .dispatch-fleet-legend li > div > span:nth-child(2) {
+  color: var(--vj-ink-2);
+  font-weight: 500;
+}
+
+#contenu-principal .dispatch-fleet-legend li > span:last-child b,
+#contenu-principal .dispatch-fleet-legend li > button > span:last-child b,
+#contenu-principal .dispatch-fleet-legend li > div > span:last-child b {
+  color: var(--vj-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .dispatch-fleet-legend li > span:last-child small,
+#contenu-principal .dispatch-fleet-legend li > button > span:last-child small,
+#contenu-principal .dispatch-fleet-legend li > div > span:last-child small {
+  color: var(--vj-muted);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .dispatch-fleet-note {
+  margin-top: 12px;
+  padding-block-start: 11px;
+  border: 0;
+  border-block-start: 1px solid var(--vj-line-soft);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+#contenu-principal .dispatch-fleet-note p {
+  color: var(--vj-muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+#contenu-principal .dispatch-fleet-note strong {
+  color: var(--vj-ink);
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .dispatch-fleet-occupancy {
+  height: 5px;
+  margin-block: 8px 6px;
+  border-radius: 999px;
+  background: var(--vj-well);
+  overflow: hidden;
+}
+
+#contenu-principal .dispatch-fleet-occupancy > i {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--vj-info-line), var(--vj-info));
+}
+
+#contenu-principal .dispatch-fleet details {
+  margin-top: 12px;
+  border-block-start: 1px solid var(--vj-line-soft);
+  padding-block-start: 10px;
+}
+
+#contenu-principal .dispatch-fleet details > summary {
+  color: var(--vj-ink-2);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   9. PERFORMANCE FINANCIÈRE — registre analytique : sélecteur de période,
+      histogramme, comparaison, bande KPI.
+   ========================================================================== */
+
+#contenu-principal .rb-period-switch {
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--vj-line);
+  border-radius: 11px;
+  background: var(--vj-well);
+  box-shadow: inset 0 1px 3px rgb(17 24 39 / 0.09);
+}
+
+#contenu-principal .rb-period-btn {
+  min-height: 30px;
+  padding-inline: 11px;
+  border-radius: 8px;
+  color: var(--vj-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-period-btn:hover {
+  color: var(--vj-ink);
+}
+
+#contenu-principal .rb-period-btn[aria-pressed="true"] {
+  background: var(--vj-panel-3);
+  color: var(--vj-ink);
+  box-shadow: var(--vj-shadow-1);
+}
+
+#contenu-principal .studio-daily {
+  margin-bottom: 10px;
+  padding: var(--vj-space-3) 14px 10px;
+  border: 1px solid var(--vj-line);
+  border-radius: var(--vj-radius-md);
+  background: linear-gradient(180deg, var(--vj-panel) 0%, var(--vj-panel-2) 100%);
+  color: var(--vj-ink);
+  box-shadow: var(--vj-shadow-1);
+}
+
+html.dark #contenu-principal .studio-daily {
+  background: linear-gradient(180deg, #161a21 0%, var(--vj-panel-2) 100%);
+}
+
+#contenu-principal .studio-daily figcaption {
+  align-items: baseline;
+  color: var(--vj-muted);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+[dir="rtl"] #contenu-principal .studio-daily figcaption {
+  font-size: 11.5px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+#contenu-principal .studio-daily figcaption strong {
+  color: var(--vj-ink);
+  font-family: var(--type-font-heading, inherit);
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .studio-bars {
+  height: 58px;
+  gap: 3px;
+  margin-block: 12px 8px;
+  border-block-end: 1px solid var(--vj-line-strong);
+  background:
+    repeating-linear-gradient(
+      to top,
+      var(--vj-line-soft) 0 1px,
+      transparent 1px 25%
+    ),
+    linear-gradient(to top, var(--vj-panel-2) 0%, transparent 62%);
+}
+
+#contenu-principal .studio-bars i {
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, rgb(142 27 43 / 0.4) 0%, rgb(142 27 43 / 0.14) 100%);
+  transition: background-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .studio-bars i[data-active="true"] {
+  background: linear-gradient(180deg, var(--vj-brand-2) 0%, var(--vj-brand) 100%);
+  box-shadow: 0 0 0 1px rgb(142 27 43 / 0.16);
+}
+
+#contenu-principal .studio-daily label {
+  color: var(--vj-muted);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .studio-daily input[type="range"] {
+  accent-color: var(--vj-brand);
+}
+
+#contenu-principal .studio-comparison {
+  padding: 0 14px;
+  border: 1px solid var(--vj-line);
+  border-radius: 12px;
+  background: var(--vj-panel-2);
+  color: var(--vj-ink-2);
+  font-size: 12px;
+}
+
+#contenu-principal .studio-comparison > summary {
+  color: var(--vj-ink);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+}
+
+#contenu-principal .studio-comparison > div {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  margin-block: 4px 14px;
+}
+
+#contenu-principal .studio-comparison > div > span {
+  color: var(--vj-muted);
+  font-size: 11.5px;
+}
+
+#contenu-principal .studio-comparison > div > b {
+  color: var(--vj-ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .studio-comparison i {
+  height: 5px;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      var(--vj-line-soft) 0 1px,
+      transparent 1px 25%
+    ),
+    var(--vj-well);
+  box-shadow: inset 0 0 0 1px var(--vj-line);
+}
+
+#contenu-principal .studio-comparison em {
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--vj-brand), var(--vj-brand-2));
+}
+
+#contenu-principal .studio-comparison div:last-child em {
+  background: linear-gradient(90deg, var(--vj-well-2), #b6bfcc);
+}
+
+/* ==========================================================================
+   10. PLANIFICATION 7 JOURS — table dense, colonne du jour marquée.
+   ========================================================================== */
+
+#contenu-principal .fleet-planning {
+  padding: var(--vj-space-4) 20px 14px;
+  border: 1px solid var(--vj-line);
+  border-radius: var(--vj-radius-lg);
+  background: linear-gradient(180deg, var(--vj-panel-2) 0%, var(--vj-panel) 40%);
+  box-shadow: var(--vj-shadow-1);
+}
+
+html.dark #contenu-principal .fleet-planning {
+  background: linear-gradient(180deg, #101318 0%, var(--vj-panel) 44%);
+}
+
+#contenu-principal .fleet-planning .dispatch-ops-header {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--vj-line-soft);
+}
+
+#contenu-principal .fleet-planning-toolbar {
+  gap: 8px;
+  padding-block: 6px 10px;
+}
+
+#contenu-principal .fleet-planning-range strong {
+  color: var(--vj-ink);
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .fleet-planning-table {
+  font-size: 12px;
+  color: var(--vj-ink-2);
+}
+
+#contenu-principal .fleet-planning-table thead tr > th {
+  color: var(--vj-muted);
+  font-size: var(--vj-text-label);
+  font-weight: 700;
+  letter-spacing: var(--vj-track-label);
+  text-transform: uppercase;
+}
+
+[dir="rtl"] #contenu-principal .fleet-planning-table thead tr > th {
+  letter-spacing: 0;
+  font-size: 11px;
+  text-transform: none;
+}
+
+#contenu-principal .fleet-planning-table tbody th {
+  color: var(--vj-ink);
+  font-weight: 600;
+}
+
+#contenu-principal .fleet-planning-segment {
+  border-radius: 6px;
+}
+
+#contenu-principal .fleet-planning-footer {
+  padding-top: 10px;
+  color: var(--vj-muted);
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   11. RECOUVREMENT, NOTICES, ÉTATS VIDES
+   ========================================================================== */
+
+#contenu-principal .rb-panel:has(#ck-collections-title) ul > li > button {
+  border-radius: 10px;
+  transition: background-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-panel:has(#ck-collections-title) ul > li > button:hover {
+  background: var(--vj-panel-2);
+}
+
+#contenu-principal .rb-panel:has(#ck-collections-title) li span span:first-child {
+  color: var(--vj-ink);
+  font-weight: 600;
+}
+
+#contenu-principal .rb-panel:has(#ck-collections-title) [data-due-tone="danger"] {
+  color: var(--vj-danger);
+}
+
+#contenu-principal .rb-panel:has(#ck-collections-title) [data-due-tone="warning"] {
+  color: var(--vj-warning);
+}
+
+#contenu-principal .rb-notices {
+  gap: var(--vj-space-3);
+  padding: 10px 14px;
+  border: 1px solid var(--vj-line);
+  border-radius: var(--vj-radius-md);
+  background: var(--vj-panel-2);
+  color: var(--vj-muted);
+}
+
+#contenu-principal .dispatch-data-notice {
+  padding: 9px 12px;
+  border: 1px solid var(--vj-warning-line);
+  border-radius: 10px;
+  background: var(--vj-warning-soft);
+  color: var(--vj-warning);
+  font-size: 11.5px;
+  font-weight: 550;
+  line-height: 1.45;
+}
+
+/* ==========================================================================
+   12. COQUE — en-tête et rail : surfaces chaudes, filets nets, actif
+       bordeaux (la structure et l'ordre de navigation sont inchangés).
+   ========================================================================== */
+
+html .ck.dispatch-shell .dispatch-masthead {
+  border-block-end: 1px solid var(--vj-line);
+  background: var(--vj-panel);
+  box-shadow: 0 6px 16px -14px rgb(17 24 39 / 0.3);
+  z-index: 2;
+}
+
+html .ck.dispatch-shell .dispatch-rail {
+  border-inline-end: 1px solid var(--vj-line);
+  background: var(--vj-panel);
+}
+
+html .ck.dispatch-shell .dispatch-nav-group > .dispatch-label {
+  color: var(--vj-muted);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+[dir="rtl"] html .ck.dispatch-shell .dispatch-nav-group > .dispatch-label {
+  font-size: 10.5px;
+  letter-spacing: 0;
+}
+
+html .ck.dispatch-shell .dispatch-nav-group button {
+  border-radius: 9px;
+  color: var(--vj-ink-2);
+  font-size: 13px;
+  transition:
+    background-color var(--vj-dur) var(--vj-ease),
+    color var(--vj-dur) var(--vj-ease),
+    box-shadow var(--vj-dur) var(--vj-ease);
+}
+
+html .ck.dispatch-shell .dispatch-nav-group button:hover {
+  background: var(--vj-panel-2);
+  color: var(--vj-ink);
+}
+
+html .ck.dispatch-shell .dispatch-nav-group button[aria-current="page"] {
+  background: var(--vj-brand-soft-2);
+  color: var(--vj-brand);
+  font-weight: 650;
+  box-shadow: inset 2px 0 0 var(--vj-brand);
+}
+
+[dir="rtl"] html .ck.dispatch-shell .dispatch-nav-group button[aria-current="page"] {
+  box-shadow: inset -2px 0 0 var(--vj-brand);
+}
+
+html .ck.dispatch-shell .dispatch-brand-mark {
+  border-radius: 9px;
+  background: linear-gradient(180deg, #9c2233, var(--vj-brand));
+  color: #ffffff;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
+}
+
+html .ck.dispatch-shell .dispatch-search {
+  border-radius: 10px;
+  background: var(--vj-panel-2);
+  border: 1px solid var(--vj-line);
+  color: var(--vj-muted);
+}
+
+html .ck.dispatch-shell .dispatch-search:hover {
+  background: var(--vj-panel-3);
+  border-color: var(--vj-line-strong);
+  color: var(--vj-ink);
+}
+
+html .ck.dispatch-shell .dispatch-agency {
+  border: 1px solid var(--vj-line-soft);
+  border-radius: 10px;
+  background: var(--vj-panel-2);
+}
+
+/* ==========================================================================
+   13. ACCESSIBILITÉ — anneau de focus unifié, mouvement réduit.
+   ========================================================================== */
+
+#contenu-principal .rb-dashboard :focus-visible,
+html .ck.dispatch-shell .dispatch-masthead :focus-visible,
+html .ck.dispatch-shell .dispatch-rail :focus-visible {
+  outline: 2px solid var(--vj-brand);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+#contenu-principal .rb-hero :focus-visible {
+  outline-color: var(--vj-brand);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #contenu-principal .rb-instrument,
+  #contenu-principal .rb-instrument *,
+  #contenu-principal .action-queue-row,
+  #contenu-principal .rb-timeline-row,
+  #contenu-principal .dispatch-fleet-legend li,
+  #contenu-principal .rb-pill-btn,
+  #contenu-principal .rb-period-btn {
+    transition-duration: 0.01ms !important;
+    transform: none !important;
+  }
+}
+
+/* ==========================================================================
+   14. RESPONSIVE — mêmes paliers que la phase 4 (1180 / 960 / 600 / 350).
+   ========================================================================== */
+
+@media (max-width: 1180px) {
+  #contenu-principal .rb-dashboard {
+    gap: 18px;
+  }
+
+  #contenu-principal .rb-hero-main {
+    max-width: 66%;
+  }
+}
+
+@media (max-width: 1120px) {
+  #contenu-principal .rb-hero {
+    padding: 20px 22px;
+  }
+
+  #contenu-principal .rb-hero-title {
+    font-size: 1.55rem;
+  }
+
+  #contenu-principal .rb-hero-visual {
+    width: clamp(230px, 34%, 340px);
+  }
+
+  #contenu-principal .rb-hero-car {
+    max-width: 350px;
+  }
+}
+
+@media (max-width: 960px) {
+  #contenu-principal .rb-hero {
+    min-height: 0;
+    padding: 16px 18px 13px;
+    border-radius: var(--vj-radius-lg);
+  }
+
+  #contenu-principal .rb-hero-main {
+    max-width: 100%;
+    gap: 7px;
+  }
+
+  #contenu-principal .rb-hero-head {
+    padding-inline-end: 158px;
+  }
+
+  #contenu-principal .rb-hero-title {
+    font-size: 1.4rem;
+  }
+
+  #contenu-principal .rb-hero-visual {
+    inset-block: 8px auto;
+    width: 188px;
+    height: 96px;
+  }
+
+  #contenu-principal .rb-hero-car-stage {
+    margin-inline-end: -26px;
+    padding-bottom: 6px;
+  }
+
+  #contenu-principal .rb-hero-car {
+    max-width: 190px;
+  }
+
+  #contenu-principal .rb-hero-car-shadow {
+    bottom: 3px;
+    height: 9px;
+  }
+
+  #contenu-principal .rb-hero-car-reflection {
+    height: 9px;
+  }
+
+  #contenu-principal .rb-hero-visual::after {
+    inset-inline-end: -16%;
+    filter: blur(16px);
+  }
+
+  #contenu-principal .rb-hero-situation {
+    max-width: 100%;
+  }
+
+  #contenu-principal .rb-hero-jump-btn {
+    min-height: 44px;
+    padding-inline: 10px;
+  }
+
+  #contenu-principal .rb-hero-critical-link {
+    min-height: 40px;
+  }
+
+  #contenu-principal .dispatch-fleet {
+    padding: 16px 17px;
+  }
+
+  #contenu-principal .fleet-planning {
+    padding: 16px 16px 14px;
+  }
+
+  #contenu-principal .action-queue-urgency button,
+  #contenu-principal .action-queue-filters select,
+  #contenu-principal .action-queue-open {
+    min-block-size: 40px;
+  }
+}
+
+@media (max-width: 767px) {
+  #contenu-principal .rb-action-toolbar {
+    gap: 8px;
+  }
+
+  #contenu-principal .rb-pill-group {
+    width: 100%;
+  }
+
+  #contenu-principal .rb-pill-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  #contenu-principal .action-queue-row {
+    padding: 12px 12px 12px 14px;
+  }
+
+  #contenu-principal .action-queue-open {
+    justify-self: end;
+    width: auto;
+  }
+
+  #contenu-principal .rb-panel {
+    padding: 16px;
+    border-radius: var(--vj-radius-md);
+  }
+
+  #contenu-principal .rb-panel::before {
+    inset-inline: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  #contenu-principal .rb-dashboard {
+    gap: 16px;
+  }
+
+  #contenu-principal .rb-hero {
+    padding: 14px 14px 11px;
+  }
+
+  #contenu-principal .rb-hero-head {
+    padding-inline-end: 118px;
+    gap: 3px;
+  }
+
+  #contenu-principal .rb-hero-eyebrow {
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+  }
+
+  #contenu-principal .rb-hero-title {
+    font-size: 1.28rem;
+    line-height: 1.14;
+  }
+
+  #contenu-principal .rb-hero-greeting {
+    font-size: 12px;
+  }
+
+  #contenu-principal .rb-hero-situation {
+    padding: 6px 10px;
+    font-size: 12px;
+    line-height: 1.38;
+  }
+
+  #contenu-principal .rb-hero-visual {
+    inset-block: 10px auto;
+    width: 152px;
+    height: 80px;
+  }
+
+  #contenu-principal .rb-hero-car {
+    max-width: 156px;
+  }
+
+  #contenu-principal .rb-hero-car-stage {
+    margin-inline-end: -22px;
+  }
+
+  #contenu-principal .rb-hero-actions {
+    width: 100%;
+  }
+
+  #contenu-principal .rb-hero-footer {
+    gap: 4px;
+    margin-top: 4px;
+  }
+
+  #contenu-principal .rb-btn-primary {
+    width: 100%;
+    min-height: 44px;
+    flex: 1 1 auto;
+  }
+
+  #contenu-principal .rb-btn-ghost-hero {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  #contenu-principal .rb-hero-critical-link {
+    min-height: 44px;
+  }
+
+  #contenu-principal .rb-instrument-value {
+    font-size: 1.7rem;
+  }
+
+  #contenu-principal .dispatch-dial-value strong {
+    font-size: 1.6rem;
+  }
+
+  #contenu-principal .dispatch-fleet-plot {
+    gap: 14px;
+  }
+
+  #contenu-principal .studio-bars {
+    height: 48px;
+  }
+
+  #contenu-principal .rb-section-divider {
+    font-size: 9.5px;
+    letter-spacing: 0.12em;
+  }
+
+  #contenu-principal .rb-timeline-row {
+    padding: 8px 10px;
+    gap: 10px;
+  }
+
+  #contenu-principal .rb-timeline-time {
+    padding: 6px 2px 5px;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 350px) {
+  #contenu-principal .rb-hero {
+    padding: 12px;
+  }
+
+  #contenu-principal .rb-hero-head {
+    padding-inline-end: 92px;
+  }
+
+  #contenu-principal .rb-hero-title {
+    font-size: 1.18rem;
+  }
+
+  #contenu-principal .rb-hero-visual {
+    width: 118px;
+    height: 66px;
+  }
+
+  #contenu-principal .rb-hero-car {
+    max-width: 122px;
+  }
+}
+
+/* ==========================================================================
+   15. ÉTATS & SURCOUCHES — vides, squelettes, panneaux flottants.
+   ========================================================================== */
+
+#contenu-principal .dispatch-empty {
+  border: 1px dashed var(--vj-line-strong);
+  border-radius: var(--vj-radius-md);
+  background: transparent;
+  color: var(--vj-muted);
+}
+
+#contenu-principal .dispatch-empty-icon {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--vj-line);
+  background: var(--vj-panel-3);
+  color: var(--vj-faint);
+  box-shadow: var(--vj-shadow-1);
+}
+
+#contenu-principal .dispatch-empty p:first-of-type {
+  color: var(--vj-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+#contenu-principal .dispatch-empty p + p {
+  color: var(--vj-muted);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+#contenu-principal .ck-skel {
+  background-color: rgb(21 23 27 / 0.06);
+}
+
+html.dark #contenu-principal .ck-skel {
+  background-color: rgb(255 255 255 / 0.08);
+}
+
+/* Panneau de notifications et palette de commandes : papier chaud, ombre
+   unique, filet net. */
+html .ck.dispatch-shell .dispatch-notifications,
+html .ck.dispatch-shell .dispatch-command {
+  border: 1px solid var(--vj-line);
+  border-radius: var(--vj-radius-md);
+  background: var(--vj-panel);
+  box-shadow: var(--vj-shadow-3);
+}
+
+/* Chevron des blocs repliables (comparaison, disponibilité par date). */
+#contenu-principal details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+#contenu-principal details > summary::-webkit-details-marker {
+  display: none;
+}
+
+#contenu-principal details > summary::after {
+  content: "";
+  display: inline-block;
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-start: 8px;
+  border-inline-end: 1.5px solid currentColor;
+  border-block-end: 1.5px solid currentColor;
+  transform: rotate(45deg) translateY(-2px);
+  opacity: 0.6;
+  transition: transform var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal details[open] > summary::after {
+  transform: rotate(-135deg) translateY(-2px);
+}
+
+#contenu-principal .studio-comparison > summary,
+#contenu-principal .dispatch-fleet details > summary {
+  display: flex;
+  align-items: center;
+  padding-block: 11px;
+}
+
+/* Grille légèrement resserrée sur petit écran. */
+@media (max-width: 600px) {
+  #contenu-principal .rb-grid-primary,
+  #contenu-principal .rb-grid-secondary,
+  #contenu-principal .rb-grid-planning {
+    gap: 14px;
+  }
+}
+
+/* ==========================================================================
+   16. LIENS D'ACTION, PLAQUES, MONTANTS — micro-composants partagés.
+   ========================================================================== */
+
+/* « Flotte », « Factures », « Réservations » : pastille de renvoi.
+   `:has(svg)` cible les liens d'action (tous portent un chevron) et
+   laisse intact le titre cliquable du panneau financier, qui n'en a pas. */
+#contenu-principal .rb-panel-header button:has(svg),
+#contenu-principal .dispatch-fleet-heading button:has(svg) {
+  min-height: 28px;
+  padding-inline: 10px;
+  border: 1px solid var(--vj-line);
+  border-radius: 999px;
+  background: var(--vj-panel-3);
+  color: var(--vj-ink-2);
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  box-shadow: var(--vj-shadow-1);
+  transition:
+    border-color var(--vj-dur) var(--vj-ease),
+    color var(--vj-dur) var(--vj-ease),
+    background-color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-panel-header button:has(svg):hover,
+#contenu-principal .dispatch-fleet-heading button:has(svg):hover {
+  border-color: var(--vj-brand-line);
+  background: var(--vj-brand-soft);
+  color: var(--vj-brand);
+}
+
+#contenu-principal .rb-panel-header button:has(svg) svg,
+#contenu-principal .dispatch-fleet-heading button:has(svg) svg {
+  width: 12px;
+  height: 12px;
+  color: var(--vj-faint);
+  transition: transform var(--vj-dur) var(--vj-ease), color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-panel-header button:has(svg):hover svg,
+#contenu-principal .dispatch-fleet-heading button:has(svg):hover svg {
+  color: var(--vj-brand);
+  transform: translateX(2px);
+}
+
+[dir="rtl"] #contenu-principal .rb-panel-header button:has(svg):hover svg,
+[dir="rtl"] #contenu-principal .dispatch-fleet-heading button:has(svg):hover svg {
+  transform: translateX(-2px);
+}
+
+/* Plaque d'immatriculation : typographie d'identification. */
+#contenu-principal .ck-plate {
+  border-color: var(--vj-line-strong);
+  border-radius: 6px;
+  background: var(--vj-panel-3);
+  color: var(--vj-ink);
+  box-shadow: var(--vj-bevel);
+}
+
+#contenu-principal .ck-plate-cell {
+  font-family: var(--type-font-id, monospace);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+#contenu-principal .ck-plate-cell:nth-child(2) {
+  background: var(--vj-well);
+  color: var(--vj-ink-2);
+}
+
+/* Montants : chiffres tabulaires, jamais d'italique. */
+#contenu-principal .rb-timeline-person .tabular-nums,
+#contenu-principal .rb-panel:has(#ck-collections-title) .tabular-nums {
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+
+/* Bouton téléphone du journal : cible tactile discrète. */
+#contenu-principal .rb-timeline-row > a:last-child {
+  color: var(--vj-muted);
+  border-radius: 9px;
+  transition: background-color var(--vj-dur) var(--vj-ease), color var(--vj-dur) var(--vj-ease);
+}
+
+#contenu-principal .rb-timeline-row > a:last-child:hover {
+  background: var(--vj-panel-2);
+  color: var(--vj-brand);
+}
+}

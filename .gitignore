@@ -30,3 +30,6 @@ shot0.mjs
 box.mjs
 box2.mjs
 captures/
+
+# Aperçus HTML autonomes du cockpit (≈1,4 Mo chacun, régénérables via preview/build_preview.py)
+/preview/*.html

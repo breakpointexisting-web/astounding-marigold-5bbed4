@@ -10,6 +10,8 @@ import "./midnight-showroom.css";
 import "./cards.css";
 import "./cards-dashboard.css";
 import "./hero-showroom.css";
+/* Atelier fournit la base ; les styles du cockpit prennent la priorité. */
+import "./cockpit-elevation.css";
 import "./command-shell.css";
 import "./command-operations.css";
 import { Providers } from "@/components/providers";
