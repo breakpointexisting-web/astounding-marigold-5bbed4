@@ -85,7 +85,15 @@ export function DispatchHero({ snapshot, lang, actions, loading, error, refreshi
     <div className="forest-beam" aria-hidden="true"/>
     <div className="forest-scene" aria-hidden="true">
       <div className="forest-aurora"><i/><i/><i/></div><div className="forest-grid"/><div className="forest-light"/>
-      <div className="forest-car"><div className="forest-reflection"/><img src="/studio/tucson-atlas.webp" alt="" width="856" height="385" fetchPriority="high"/><i/></div>
+      <div className="forest-bay">
+        <svg viewBox="0 0 420 180" preserveAspectRatio="none" fill="none">
+          {/* Recessed wall panels. The light ends at the floor joint behind the wheels. */}
+          <path className="bay-wall" d="M38 0h54l69 103v39h-26v-29z M122 0h44l58 86v39h-20V94z M200 0h32l47 69v36h-15V77z"/>
+          <path className="bay-seams" d="m38 0 97 113v29m-43-142 69 103v39M122 0l82 94v31m-38-125 58 86v39M200 0l64 77v28m-32-105 47 69v36"/>
+          <path className="bay-lamps" d="m71 17 63 78m22-78 46 56m29-59 33 41"/>
+        </svg>
+      </div>
+      <div className="forest-car"><span className="forest-plinth"/><div className="forest-reflection"/><img src="/studio/tucson-atlas.webp" alt="" width="856" height="385" fetchPriority="high"/><i/></div>
       <div className="forest-shade"/><div className="forest-grain"/>
     </div>
     <div className="forest-top">

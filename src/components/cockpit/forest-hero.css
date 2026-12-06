@@ -8,6 +8,10 @@
   --hero-ok:#9adfb9; --hero-cta-start:#DD2740; --hero-cta-end:#B3122A; --hero-white:255 255 255;
   --hero-dark:5 14 10; --hero-spot:.20; --hero-beam:.46; --hero-hair:.40;
   --hero-edge:rgb(var(--hero-white)/.14); --hero-fill:rgb(var(--hero-white)/.05);
+  --hero-wall:color-mix(in srgb,var(--hero-soft) 7%,transparent);
+  --hero-seam:color-mix(in srgb,var(--hero-muted) 24%,transparent);
+  --hero-lamp:color-mix(in srgb,var(--hero-accent) 46%,var(--hero-soft));
+  --hero-metal:color-mix(in srgb,var(--hero-base-2) 81%,var(--hero-muted));
   --hero-photo:url('/studio/tucson-atlas.webp');
 }
 .midnight .forest-hero {--hero-base-1:#112d22;--hero-base-2:#163728;--hero-spot:.29;--hero-beam:.64;--hero-hair:.56}
@@ -25,11 +29,27 @@
 .forest-aurora i:nth-child(3){inset-inline-end:-16%;top:8%;background:radial-gradient(ellipse,var(--hero-lime),transparent 70%);animation-duration:22s}
 .forest-grid {background-image:linear-gradient(var(--hero-soft) 1px,transparent 1px),linear-gradient(90deg,var(--hero-soft) 1px,transparent 1px);background-size:44px 44px;opacity:.055;mask-image:linear-gradient(to left,currentColor,transparent 65%)}
 .forest-light {inset-inline-start:66%;background:radial-gradient(ellipse,rgb(var(--hero-white)/var(--hero-spot)),transparent 68%);animation:forest-breathe 8s ease-in-out infinite alternate}
+.forest-bay {position:absolute;inset-block:0;inset-inline-end:0;width:38%;pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,currentColor 25%)}
+.forest-bay svg {width:100%;height:88%}
+.bay-wall {fill:var(--hero-wall)}
+.bay-seams {stroke:var(--hero-seam);stroke-width:.75}
+.bay-lamps {stroke:var(--hero-lamp);stroke-width:2;opacity:.42}
+[dir=rtl] .forest-bay {transform:scaleX(-1)}
+/* The rear floor joint follows the tyre line when the car moves at breakpoints. */
+.forest-car::after {content:"";position:absolute;z-index:-1;inset:85% -16% -165% -52%;
+  border-top:1px solid var(--hero-seam);
+  background:linear-gradient(180deg,var(--hero-metal),var(--hero-base-1) 40%,transparent);
+  mask-image:linear-gradient(90deg,transparent,currentColor 36%);opacity:.8}
+[dir=rtl] .forest-car::after {inset-inline:-52% -16%;mask-image:linear-gradient(270deg,transparent,currentColor 36%)}
+.forest-plinth {position:absolute;inset:79% -5% -1% -7%;border-radius:50%;
+  background:radial-gradient(ellipse at 55% 35%,var(--hero-metal),var(--hero-base-1) 72%,var(--hero-base-0));
+  box-shadow:inset 0 -1px 0 var(--hero-seam),0 4px 0 var(--hero-base-0),0 7px 7px rgb(var(--hero-dark)/.6)}
 .forest-car {position:absolute;width:27%;max-width:420px;inset-inline-end:-2.2%;top:50%;transform:translateY(-47%);aspect-ratio:856/385;isolation:isolate}
-.forest-car::before {content:"";position:absolute;inset:78% 4% 0;background:radial-gradient(ellipse,rgb(var(--hero-dark)/.93),transparent 69%)}
-.forest-car img {position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 -1px 1px color-mix(in srgb,var(--hero-accent) 55%,transparent))}
-.forest-reflection {position:absolute;inset:87% 0 -87%;background:var(--hero-photo) center/contain no-repeat;transform:scaleY(-1);opacity:.35;mask-image:linear-gradient(to top,currentColor,transparent 30%)}
-.forest-car i {position:absolute;inset:0;mask:var(--hero-photo) center/contain no-repeat;overflow:hidden}
+.forest-car::before {content:"";position:absolute;z-index:1;inset:79% 3% 2%;background:radial-gradient(ellipse,rgb(var(--hero-dark)/.95) 20%,transparent 69%)}
+.forest-car img {position:relative;z-index:2;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 -1px 1px color-mix(in srgb,var(--hero-accent) 55%,transparent))}
+.forest-reflection {position:absolute;inset:93% 0 -93%;background:var(--hero-photo) center/contain no-repeat;transform:scaleY(-1);opacity:.24;mask-image:linear-gradient(to top,currentColor,transparent 15%)}
+.forest-car i {position:absolute;z-index:3;inset:0;mask:var(--hero-photo) center/contain no-repeat;overflow:hidden}
 .forest-car i::after,.forest-cta::before {content:"";position:absolute;inset:-15% 0;background:linear-gradient(115deg,transparent 43%,rgb(var(--hero-white)/.36),transparent 55%);transform:translateX(-100%);pointer-events:none}
 .forest-car i::after {animation:forest-glint 2s ease-out both}
 .forest-shade {background:linear-gradient(90deg,rgb(var(--hero-dark)/.55),transparent 58%)}
@@ -66,6 +86,10 @@
 .forest-group :is(button,a):focus-visible {outline-offset:-3px}
 .forest-hero :disabled,.forest-hero [aria-disabled=true]{cursor:default}
 .forest-cta,.forest-refresh,.forest-group {border:1px solid var(--hero-edge);border-radius:12px;background:var(--hero-fill);height:44px}
+.forest-refresh,.forest-group {
+  background:linear-gradient(180deg,rgb(var(--hero-white)/.075),rgb(var(--hero-dark)/.21)),var(--hero-base-1);
+  box-shadow:inset 0 1px 0 rgb(var(--hero-white)/.07),inset 0 -1px 0 rgb(var(--hero-dark)/.65),0 2px 3px rgb(var(--hero-dark)/.32)
+}
 .forest-cta {position:relative;overflow:hidden;justify-content:center;padding-inline:15px;gap:10px;background:linear-gradient(120deg,var(--hero-cta-start),var(--hero-cta-end));border-color:rgb(var(--hero-white)/.22);color:white;font-size:13px;font-weight:700;box-shadow:inset 0 1px rgb(var(--hero-white)/.2),0 2px 2px rgb(var(--hero-dark)/.4),0 5px 12px rgb(var(--hero-dark)/.25)}
 .forest-refresh,.forest-more {width:44px;flex:none;display:grid;place-items:center;color:var(--hero-soft)}
 .forest-refresh svg,.forest-cta svg {transition:transform .2s}
@@ -103,9 +127,47 @@
 .rb-dashboard:has(.forest-hero) [id$="-title"] {scroll-margin-top:18px}
 .rb-dashboard .forest-kpis .rb-instrument[data-metric] {background:var(--rb-surface-0);min-height:106px}
 .rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] {background:var(--rb-surface-0);color:var(--rb-danger)}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] :is(.rb-instrument-label,.rb-instrument-value,.rb-instrument-icon){color:var(--rb-danger);background:none}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] :is(.rb-instrument-label,.rb-instrument-icon){color:var(--rb-danger);background:none}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] .rb-instrument-value {color:var(--rb-danger)}
 .rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] :is(.rb-instrument-foot,.rb-instrument-value-row svg){color:var(--rb-muted)}
 .forest-kpis .instrument-engraving {display:none}
+/* A common instrument housing; the inset number and dial carry the actual values. */
+.rb-dashboard .forest-kpis {
+  --instrument-seat:color-mix(in srgb,var(--rb-border) 45%,var(--rb-surface-0));
+  --instrument-rim:color-mix(in srgb,var(--rb-ink) 14%,var(--rb-surface-0));
+  gap:4px;padding:4px;border-color:var(--instrument-rim);background:var(--instrument-seat);
+  box-shadow:inset 0 1px 2px color-mix(in srgb,var(--rb-ink) 9%,transparent),0 3px 9px -7px var(--rb-ink)
+}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric] {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;
+  align-content:center;column-gap:16px;row-gap:3px;padding:14px 18px;min-height:98px;border-radius:9px;
+  box-shadow:inset 0 1px 0 var(--rb-surface-0),0 1px 2px var(--instrument-rim)
+}
+.forest-kpis .rb-instrument-value-row {display:contents}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric] .rb-instrument-value {
+  grid-area:1 / 1 / 3 / 2;display:grid;place-items:center;align-self:center;min-width:64px;height:64px;padding-inline:8px;
+  border:1px solid var(--instrument-rim);border-radius:11px;
+  background:linear-gradient(155deg,var(--instrument-seat),var(--rb-surface-0) 78%);
+  box-shadow:inset 0 2px 4px color-mix(in srgb,var(--rb-ink) 7%,transparent),0 1px 0 var(--rb-surface-0)
+}
+.forest-kpis .rb-instrument-top {grid-area:1 / 2;align-self:end}
+.forest-kpis .rb-instrument-foot {grid-area:2 / 2;align-self:start}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric] .rb-instrument-icon {width:20px;height:20px}
+.forest-kpis .rb-instrument-value-row>svg {grid-area:1 / 3 / 3 / 4;align-self:center}
+.forest-kpis .rb-instrument:has(.availability-gauge) {grid-template-columns:auto minmax(0,1fr) auto auto}
+.forest-kpis .rb-instrument:has(.availability-gauge) .rb-instrument-value-row>svg {grid-column:4}
+.forest-kpis .availability-gauge {position:relative;inset:auto;grid-area:1 / 3 / 3 / 4;width:46px;align-self:center;border-radius:50%;
+  background:var(--rb-surface-0);box-shadow:0 0 0 1px var(--instrument-seat),inset 0 1px 3px var(--instrument-rim)}
+@media(max-width:680px) {
+  .rb-dashboard .forest-kpis .rb-instrument[data-metric] {grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(32px,auto) 40px auto;column-gap:4px;padding:10px;row-gap:5px;align-content:start}
+  .forest-kpis .rb-instrument-top {grid-area:1 / 1 / 2 / 3;align-self:center}
+  .rb-dashboard .forest-kpis .rb-instrument[data-metric] .rb-instrument-label {line-height:16px}
+  .rb-dashboard .forest-kpis .rb-instrument[data-metric] .rb-instrument-value {grid-area:2 / 1;justify-self:start;min-width:44px;height:40px;font-size:28px;border-radius:8px}
+  .forest-kpis .rb-instrument-foot {grid-area:3 / 1 / 4 / 3}
+  .forest-kpis .rb-instrument-value-row>svg,.forest-kpis .availability-gauge {grid-area:2 / 2;justify-self:end}
+  .forest-kpis .availability-gauge{width:35px}
+  .forest-kpis .rb-instrument:has(.availability-gauge) .rb-instrument-value-row>svg {display:none}
+}
 @media(hover:hover) {
  .forest-nav a:hover {color:var(--hero-soft)}.forest-nav a:hover::after {transform:scaleX(1)}
  .forest-cta:hover::before {opacity:.12;animation:forest-glint .5s ease-out}
@@ -129,6 +191,7 @@
  .forest-nav a {min-width:44px;font-size:11px}
  .forest-hero :is(.forest-nav a,.forest-cta,.forest-refresh,.forest-cell,.forest-more){min-height:44px!important}
  .forest-title {display:block;max-width:100%}.forest-title h1 {font-size:clamp(22px,6.1vw,28px)}.forest-title p {font-size:12px;line-height:18px}
+ .forest-bay {width:43%;inset-block:22% 45%;opacity:.65}
  .forest-car {width:32%;inset-inline-end:-5%;top:40%}
  .forest-controls {display:grid;gap:4px;width:100%;max-width:100%}.forest-primary{width:100%}.forest-cta{flex:1}
  .forest-rail {overflow-x:auto;max-width:100%;scrollbar-width:none;overscroll-behavior-inline:contain;padding-block:1px}
