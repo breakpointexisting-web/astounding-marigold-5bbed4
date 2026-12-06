@@ -11,7 +11,8 @@ import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState, PlateBadge } from "./ck-primitives";
 import { FleetPlanning } from "./fleet-planning";
-import { ActionItem, FleetSplit, KpiBand, formatMovementAge, invoiceDueLabel, invoiceDueTone } from "./dashboard-components";
+import { ActionItem, FleetSplit, KpiBand, formatMovementAge } from "./dashboard-components";
+import { MovementScale, CollectionStatement } from "./operations-instruments";
 import { DailyRevenue } from "./daily-revenue";
 import { DispatchHero } from "./dispatch-hero";
 import { ajouterJours, cleJour, dateDuJourMaroc, jourCivilMaroc } from "@/lib/date-maroc";
@@ -104,6 +105,8 @@ export function CockpitDashboard({
   refreshing?: boolean;
 }) {
   const [movementTab, setMovementTab] = React.useState<MovementTab>("timeline");
+  const [hoveredMovement, setHoveredMovement] = React.useState<MovementRow>();
+  const [focusedMovement, setFocusedMovement] = React.useState<MovementRow>();
   const [todayOnly, setTodayOnly] = React.useState(false);
   const [actionTab, setActionTab] = React.useState("all");
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
@@ -176,6 +179,8 @@ export function CockpitDashboard({
   };
   const selectMovementTab = (tab: MovementTab) => {
     if (tab === movementTab) return;
+    setHoveredMovement(undefined);
+    setFocusedMovement(undefined);
     setMovementTab(tab);
     setMovementsExpanded(false);
   };
@@ -211,7 +216,7 @@ export function CockpitDashboard({
                 </h3>
               </li>
             )}
-            <ActivityRow row={row} lang={lang} onAction={onMovementAction} />
+            <ActivityRow onHover={setHoveredMovement} onFocusRow={setFocusedMovement} row={row} lang={lang} onAction={onMovementAction} />
           </React.Fragment>
         );
       })}
@@ -367,7 +372,7 @@ export function CockpitDashboard({
     return (
       <div className="rb-dashboard">
         {hero}
-        <ErrorState
+        <div className="ops-error" role="alert"><ErrorState
           title={lang === "fr" ? "Le tableau de bord n’a pas pu se charger" : "تعذّر تحميل لوحة التحكم"}
           hint={
             lang === "fr"
@@ -376,7 +381,7 @@ export function CockpitDashboard({
           }
           onRetry={onRetry}
           retryLabel={lang === "fr" ? "Réessayer" : "إعادة المحاولة"}
-        />
+        /></div>
       </div>
     );
   }
@@ -385,7 +390,7 @@ export function CockpitDashboard({
     <div className="rb-dashboard" aria-busy={refreshing || undefined}>
       {hero}
 
-      {/* Hybrid Telemetry KPI Strip */}
+      <div className="arc-brief-heading"><h2>{lang === "fr" ? "Vue d’ensemble" : "نظرة عامة"}</h2><span>{lang === "fr" ? "Situation du jour" : "وضع اليوم"}</span></div>
       <section className="rb-telemetry-strip" aria-label={lang === "fr" ? "Situation du jour" : "وضع اليوم"}>
         {brief.map((metric) => (
           <button
@@ -396,11 +401,12 @@ export function CockpitDashboard({
             data-metric={metric.id}
             onClick={metric.onSelect}
           >
+            {metric.meterPct == null && <metric.Icon className="instrument-engraving" aria-hidden="true" strokeWidth={0.8}/>}
             <div className="rb-instrument-top">
-              <span className="rb-instrument-label">{metric.label}</span>
               <span className="rb-instrument-icon" aria-hidden="true">
                 <metric.Icon size={16} />
               </span>
+              <span className="rb-instrument-label">{metric.label}</span>
             </div>
             <div className="rb-instrument-value-row">
               <strong className="rb-instrument-value" dir="ltr">
@@ -409,9 +415,13 @@ export function CockpitDashboard({
               <ArrowRight size={14} className="text-[var(--rb-muted)] rtl:rotate-180" aria-hidden="true" />
             </div>
             {metric.meterPct != null && (
-              <div className="rb-instrument-meter" aria-hidden="true">
-                <span style={{ width: `${Math.min(100, Math.max(4, metric.meterPct))}%` }} />
-              </div>
+              <span className="availability-gauge">
+                <svg viewBox="0 0 48 48" aria-hidden="true" fill="none">
+                  <circle cx="24" cy="24" r="19"/>
+                  <circle cx="24" cy="24" r="19" pathLength="100" strokeDasharray={`${metric.meterPct} 100`} transform="rotate(-90 24 24)"/>
+                </svg>
+                <b dir="ltr">{formatCount(metric.meterPct)}%</b>
+              </span>
             )}
             <div className="rb-instrument-foot">
               <span>{metric.value == null ? (lang === "fr" ? "Non disponible" : "غير متاح") : metric.hint}</span>
@@ -428,26 +438,33 @@ export function CockpitDashboard({
 
       <div className="rb-grid-primary">
         <section aria-labelledby="ck-actions-title" className="rb-panel rb-panel-command">
-          <header className="rb-panel-header">
-            <div>
-              <h2 id="ck-actions-title" tabIndex={-1} className="rb-panel-title">
-                {lang === "fr" ? "Actions à traiter" : "إجراءات للمعالجة"}
-              </h2>
-              <p className="rb-panel-subtitle">
-                {isLive
-                  ? lang === "fr"
-                    ? "Aperçu des dossiers prioritaires"
-                    : "معاينة الملفات ذات الأولوية"
-                  : lang === "fr"
-                    ? "Centre de commandement opérationnel"
-                    : "مركز القيادة التشغيلية"}
-              </p>
+          <header className="priority-head">
+            <div className="priority-mast">
+              <div>
+                <span className="instrument-caption"><span className="priority-mark" aria-hidden="true"/>{lang === "fr" ? "Registre des priorités" : "سجل الأولويات"}</span>
+                <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions à traiter" : "إجراءات للمعالجة"}</h2>
+              </div>
+              <div className="priority-total" role="status">
+                <strong dir="ltr">{formatCount(actions.length)}</strong>
+                <span>{isLive || hasActionWarning ? lang === "fr" ? "à l’aperçu" : "في المعاينة" : lang === "fr" ? "au total" : "الإجمالي"}</span>
+              </div>
             </div>
-            <span className="rb-badge-count" role="status">
-              {lang === "fr"
-                ? `${plural(actions.length, "action")}${isLive || hasActionWarning ? (actions.length <= 1 ? " affichée" : " affichées") : ""}`
-                : `${formatCount(actions.length)} إجراء${isLive || hasActionWarning ? " ظاهر" : ""}`}
-            </span>
+            {actions.length > 0 && <div className="priority-summary">
+              <div className="priority-scale" aria-hidden="true">
+                {(["critical","high","medium"] as const).map(level => {
+                  const count = actions.filter(item=>item.severity === level).length;
+                  return count > 0 && <i key={level} data-level={level} style={{flexGrow:count}}/>;
+                })}
+              </div>
+              <div className="priority-key">
+                <button type="button" className="priority-critical" aria-pressed={actionTab === "critical"}
+                  onClick={() => selectActionTab(actionTab === "critical" ? "all" : "critical")}>
+                  <TriangleAlert size={13} aria-hidden="true"/>{lang === "fr" ? plural(criticalCount, "critique") : `${formatCount(criticalCount)} حرجة`}
+                </button>
+                <span data-level="high">{lang === "fr" ? plural(actions.filter(a => a.severity === "high").length,"urgent") : `${formatCount(actions.filter(a => a.severity === "high").length)} عاجلة`}</span>
+                <span data-level="medium">{formatCount(actions.filter(a=>a.severity === "medium").length)} {lang === "fr" ? "à surveiller" : "للمتابعة"}</span>
+              </div>
+            </div>}
           </header>
 
           {hasActionWarning && (
@@ -457,13 +474,13 @@ export function CockpitDashboard({
           )}
 
           {actions.length > 0 && (
-            <div className="rb-action-toolbar">
+            <div className="rb-action-toolbar priority-controls">
               <div className="rb-pill-group" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
                 {ACTION_URGENCIES.map((option) => (
                   <button
                     key={option.id}
                     type="button"
-                    className="rb-pill-btn"
+                    className="rb-pill-btn" data-urgency={option.id}
                     aria-pressed={actionTab === option.id}
                     onClick={() => selectActionTab(option.id)}
                   >
@@ -516,10 +533,11 @@ export function CockpitDashboard({
               />
             </div>
           ) : (
-            <ul className="rb-action-list" id="ck-queue-items">
-              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item) => (
+            <ul key={actionTab} className="rb-action-list" id="ck-queue-items">
+              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => (
                 <ActionItem
                   key={item.id}
+                  index={index + 1}
                   item={item}
                   lang={lang}
                   onAction={onAction}
@@ -550,7 +568,7 @@ export function CockpitDashboard({
 
         {canNavigate("vehicles") &&
           (snapshot.fleet.length ? (
-            <div className="rb-panel">
+            <div className="rb-panel ops-fleet-panel">
               <FleetSplit
                 slices={snapshot.fleet}
                 total={totalVehicles}
@@ -564,26 +582,27 @@ export function CockpitDashboard({
               />
             </div>
           ) : (
-            <section className="rb-panel" aria-labelledby="dispatch-fleet-title">
-              <h2 id="dispatch-fleet-title" tabIndex={-1} className="rb-panel-title mb-3">
+            <section className="rb-panel ops-fleet-panel park-unavailable" aria-labelledby="dispatch-fleet-title">
+              <div className="park-map"><span className="instrument-caption">{lang === "fr" ? "Inventaire véhicules" : "جرد المركبات"}</span><h2 id="dispatch-fleet-title" tabIndex={-1}>
                 {lang === "fr" ? "État du parc" : "حالة الأسطول"}
-              </h2>
+              </h2></div>
               <EmptyState icon="fleet" compact title={lang === "fr" ? "Données du parc indisponibles" : "بيانات الأسطول غير متاحة"} />
             </section>
           ))}
       </div>
 
       {/* Section 02: Pilotage & Finances (5fr Movements / 7fr Financial Overview) */}
-      <div className="rb-section-divider">
+      {(canSeeMovements || hasPerformance || canNavigate("invoices")) && <div className="rb-section-divider">
         <span className="rb-section-num">02</span>
         <span>{lang === "fr" ? "Mouvements & Performance Financière" : "الحركات والأداء المالي"}</span>
-      </div>
+      </div>}
 
       <div className="rb-grid-secondary">
         {canSeeMovements && (
-          <section aria-labelledby="ck-activity-title" className="rb-panel">
-            <header className="rb-panel-header">
+          <section aria-labelledby="ck-activity-title" className="rb-panel ops-journal">
+            <header className="journal-bridge">
               <div>
+                <span className="instrument-caption"><span className="bridge-signal" aria-hidden="true"/>{lang === "fr" ? "Régie du parc" : "تنسيق الأسطول"}</span>
                 <h2 id="ck-activity-title" tabIndex={-1} className="rb-panel-title">
                   {lang === "fr" ? "Journal des mouvements" : "سجل الحركات"}
                 </h2>
@@ -591,7 +610,8 @@ export function CockpitDashboard({
                   {lang === "fr" ? "Départs du jour et retours à suivre" : "مغادرات اليوم والعودات التي تتطلب المتابعة"}
                 </p>
               </div>
-              <div className="flex flex-wrap items-center gap-3">
+              {(departures.length > 0 || todayReturns.length > 0) && <MovementScale departures={departures} returns={todayReturns} lang={lang} active={hoveredMovement ?? focusedMovement}/>}
+              <div className="bridge-links">
                 <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
                 {canNavigate("calendar") && (
                   <LinkAction onClick={() => onNavigate("calendar")}>{lang === "fr" ? "Calendrier" : "التقويم"}</LinkAction>
@@ -699,148 +719,108 @@ export function CockpitDashboard({
           </section>
         )}
 
-        {hasPerformance && (
-          <section className="rb-panel rb-panel-analytical" aria-labelledby="ck-kpi-title">
-            <header className="rb-panel-header">
-              <div className="min-w-0">
-                <h2 id="ck-kpi-title" tabIndex={-1} className="rb-panel-title">
-                  <button
-                    type="button"
-                    disabled={!canNavigate("reservations")}
-                    onClick={() => onNavigate("reservations")}
-                    className="hover:text-[var(--rb-brand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rb-brand)] rounded"
-                  >
-                    {lang === "fr" ? "Performance & Finances" : "الأداء والمالية"}
-                  </button>
-                </h2>
-                <p className="rb-panel-subtitle">
-                  {periodKey === "month"
-                    ? lang === "fr"
-                      ? `1er – ${now.getDate()} ${now.toLocaleDateString("fr-FR", { month: "long" })} · comparé au mois précédent`
-                      : `من 1 إلى ${now.getDate()} · مقارنة بالشهر الماضي`
-                    : `${tr(snapshot.period.label, lang)}${revenueCompare ? ` · ${tr(revenueCompare, lang)}` : ""}`}
-                </p>
-              </div>
-
-              <div className="rb-period-switch" role="group" aria-label={lang === "fr" ? "Période" : "الفترة"}>
-                {periodLabels.map(({ key, label }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    className="rb-period-btn"
-                    onClick={() => updateDashboardUrl({ period: key })}
-                    aria-pressed={key === periodKey}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </header>
-
-            {snapshot.source === "live" && revenue?.spark && revenue.spark.length > 1 && (
-              <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />
-            )}
-
-            {revenue && revenue.prevTotal != null && (
-              <details className="studio-comparison mb-3">
-                <summary>{lang === "fr" ? "Comparer les montants TTC" : "مقارنة المبالغ شاملة الضريبة"}</summary>
-                {[
-                  { label: tr(snapshot.period.label, lang), amount: revenue.value },
-                  {
-                    label: revenueCompare ? tr(revenueCompare, lang) : lang === "fr" ? "Période précédente" : "الفترة السابقة",
-                    amount: revenue.prevTotal,
-                  },
-                ].map((row, index) => (
-                  <div key={index}>
-                    <span>{row.label}</span>
-                    <b dir="ltr">{formatMAD(row.amount)}</b>
-                    <i aria-hidden="true">
-                      <em style={{ width: `${(100 * row.amount) / Math.max(1, revenue.value, revenue.prevTotal!)}%` }} />
-                    </i>
+        {(hasPerformance || canNavigate("invoices")) && (
+          <div className="ops-ledger-column">
+            {canNavigate("invoices") && <CollectionStatement rows={invoiceRows} unavailable={!!snapshot.warnings?.includes("actions.unpaid")}
+              lang={lang} onOpen={() => onNavigate("invoices")} onAction={onAction} />}
+            {hasPerformance && (
+              <section className="rb-panel rb-panel-analytical finance-report" aria-labelledby="ck-kpi-title">
+                <header className="rb-panel-header">
+                  <div className="min-w-0">
+                    <span className="instrument-caption finance-caption">{lang === "fr" ? "Relevé de période" : "بيان الفترة"}</span>
+                    <h2 id="ck-kpi-title" tabIndex={-1} className="rb-panel-title">
+                      <button
+                        type="button"
+                        disabled={!canNavigate("reservations")}
+                        onClick={() => onNavigate("reservations")}
+                        className="hover:text-[var(--rb-brand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rb-brand)] rounded"
+                      >
+                        {lang === "fr" ? "Performance & Finances" : "الأداء والمالية"}
+                      </button>
+                    </h2>
+                    <p className="rb-panel-subtitle">
+                      {periodKey === "month"
+                        ? lang === "fr"
+                          ? `1er – ${now.getDate()} ${now.toLocaleDateString("fr-FR", { month: "long" })} · comparé au mois précédent`
+                          : `من 1 إلى ${now.getDate()} · مقارنة بالشهر الماضي`
+                        : `${tr(snapshot.period.label, lang)}${revenueCompare ? ` · ${tr(revenueCompare, lang)}` : ""}`}
+                    </p>
                   </div>
-                ))}
-              </details>
+
+                  <div className="rb-period-switch" role="group" aria-label={lang === "fr" ? "Période" : "الفترة"}>
+                    {periodLabels.map(({ key, label }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className="rb-period-btn"
+                        onClick={() => updateDashboardUrl({ period: key })}
+                        aria-pressed={key === periodKey}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </header>
+
+                {snapshot.source === "live" && revenue?.spark && revenue.spark.length > 1 && (
+                  <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />
+                )}
+
+                {revenue && revenue.prevTotal != null && (
+                  <details className="studio-comparison mb-3">
+                    <summary>{lang === "fr" ? "Comparer les montants TTC" : "مقارنة المبالغ شاملة الضريبة"}</summary>
+                    {[
+                      { label: tr(snapshot.period.label, lang), amount: revenue.value },
+                      {
+                        label: revenueCompare ? tr(revenueCompare, lang) : lang === "fr" ? "Période précédente" : "الفترة السابقة",
+                        amount: revenue.prevTotal,
+                      },
+                    ].map((row, index) => (
+                      <div key={index}>
+                        <span>{row.label}</span>
+                        <b dir="ltr">{formatMAD(row.amount)}</b>
+                        <i aria-hidden="true">
+                          <em style={{ width: `${(100 * row.amount) / Math.max(1, revenue.value, revenue.prevTotal!)}%` }} />
+                        </i>
+                      </div>
+                    ))}
+                  </details>
+                )}
+
+                <KpiBand
+                  kpis={snapshot.kpis.filter((kpi) => kpi.id !== "available" && kpi.id !== "occupancy")}
+                  lang={lang}
+                  refreshing={refreshing}
+                  onNavigate={onNavigate}
+                  canNavigate={canNavigate}
+                />
+              </section>
             )}
 
-            <KpiBand
-              kpis={snapshot.kpis.filter((kpi) => kpi.id !== "available" && kpi.id !== "occupancy")}
-              lang={lang}
-              refreshing={refreshing}
-              onNavigate={onNavigate}
-              canNavigate={canNavigate}
-            />
-          </section>
-        )}
-      </div>
-
-      {/* Section 03: Fleet Planning & Collections */}
-      <div className="rb-section-divider">
-        <span className="rb-section-num">03</span>
-        <span>{lang === "fr" ? "Planification 7 jours & Recouvrement" : "التخطيط الأسبوعي والتحصيل"}</span>
-      </div>
-
-      <div className="rb-grid-planning">
-        {canNavigate("calendar") && (
-          <div className="rb-panel">
-            <FleetPlanning
-              now={snapshot.now}
-              live={snapshot.source === "live"}
-              allowed={["vehicles", "reservations", "clients"].every(canNavigate)}
-              preview={snapshot.planning.rows}
-              lang={lang}
-              onOpen={() => onNavigate("calendar")}
-            />
           </div>
         )}
-
-        {canNavigate("invoices") && (
-          <section className="rb-panel" aria-labelledby="ck-collections-title">
-            <header className="rb-panel-header">
-              <div>
-                <h2 id="ck-collections-title" className="rb-panel-title">
-                  {lang === "fr" ? "Recouvrement" : "التحصيل"}
-                </h2>
-                <p className="rb-panel-subtitle">
-                  {lang === "fr" ? "Factures avec solde à encaisser" : "الفواتير ذات رصيد مستحق"}
-                </p>
-              </div>
-              <LinkAction onClick={() => onNavigate("invoices")}>{lang === "fr" ? "Factures" : "الفواتير"}</LinkAction>
-            </header>
-
-            {snapshot.warnings?.includes("actions.unpaid") ? (
-              <p role="status" className="text-sm text-[var(--rb-muted)]">
-                {lang === "fr" ? "Factures indisponibles." : "الفواتير غير متاحة."}
-              </p>
-            ) : invoiceRows.length ? (
-              <ul className="divide-y divide-[var(--rb-border)]">
-                {invoiceRows.slice(0, 4).map((action) => (
-                  <li key={action.id}>
-                    <button
-                      type="button"
-                      onClick={() => onAction(action)}
-                      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-2 py-2.5 text-start transition-colors hover:bg-[var(--rb-surface-1)]"
-                    >
-                      <span className="block min-w-0">
-                        <span className="block break-words text-sm font-semibold text-[var(--rb-ink)]">
-                          <bdi>{localized(action.title, lang)}</bdi>
-                        </span>
-                        <span className="block text-xs text-[var(--rb-muted)]" data-due-tone={invoiceDueTone(action.invoiceDueInDays)}>
-                          {invoiceDueLabel(action.invoiceDueInDays, lang)}
-                        </span>
-                      </span>
-                      <Amount value={formatMAD(action.amount ?? 0)} size="sm" dir="ltr" className="shrink-0 font-semibold tabular-nums" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-sm text-[var(--rb-muted)]">
-                {lang === "fr" ? "Aucune facture avec un solde à payer." : "لا فواتير ذات رصيد مستحق."}
-              </p>
-            )}
-          </section>
-        )}
       </div>
+
+      {canNavigate("calendar") && (
+        <>
+          <div className="rb-section-divider">
+            <span className="rb-section-num">03</span>
+            <span>{lang === "fr" ? "Planification sur 7 jours" : "التخطيط الأسبوعي"}</span>
+          </div>
+          <div className="rb-grid-planning">
+            <div className="rb-panel ops-planning">
+              <FleetPlanning
+                now={snapshot.now}
+                live={snapshot.source === "live"}
+                allowed={["vehicles", "reservations", "clients"].every(canNavigate)}
+                preview={snapshot.planning.rows}
+                lang={lang}
+                onOpen={() => onNavigate("calendar")}
+              />
+            </div>
+          </div>
+        </>
+      )}
 
       {snapshot.notices.length > 0 && (
         <section aria-label={lang === "fr" ? "Pour information" : "للعلم"} className="rb-notices">
@@ -953,11 +933,15 @@ function OverviewDisclosure({
 }
 
 function ActivityRow({
+  onHover,
+  onFocusRow,
   row,
   lang,
   onAction,
 }: {
   row: MovementRow;
+  onHover: (row?: MovementRow) => void;
+  onFocusRow: (row?: MovementRow) => void;
   lang: Locale;
   onAction?: (row: MovementRow) => void;
 }) {
@@ -975,9 +959,13 @@ function ActivityRow({
   const EventIcon = departure ? ArrowUpFromLine : ArrowDownToLine;
 
   return (
-    <li className="rb-timeline-row" data-tone={row.offsetDays < 0 ? "danger" : departure ? "info" : "brand"}>
+    <li className="rb-timeline-row"
+      onPointerEnter={e => { if (e.pointerType === "mouse") onHover(row); }}
+      onPointerLeave={() => onHover(undefined)}
+      onFocus={() => onFocusRow(row)} onBlur={() => onFocusRow(undefined)}
+      data-tone={row.offsetDays < 0 ? "danger" : departure ? "info" : "brand"}>
       <div className="rb-timeline-time">
-        <EventIcon size={14} aria-hidden="true" />
+        <span className="event-marker"><EventIcon size={13} aria-hidden="true" /></span>
         <time dateTime={row.at} dir="ltr">
           {time}
         </time>

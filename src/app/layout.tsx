@@ -10,6 +10,8 @@ import "./midnight-showroom.css";
 import "./cards.css";
 import "./cards-dashboard.css";
 import "./hero-showroom.css";
+import "./command-shell.css";
+import "./command-operations.css";
 import { Providers } from "@/components/providers";
 
 /* Polices auto-hébergées : voir typography.css. */

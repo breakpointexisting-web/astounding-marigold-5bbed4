@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Building2, Command, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { Building2, ChevronDown, ChevronRight, Command, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { AppIcon } from "@/components/shared/app-icon";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
 import type { NavGroup } from "./ck-shell";
@@ -14,42 +14,58 @@ type NavigationProps = {
   onSelect: (id: string) => void;
 };
 
-function Directory({ groups, active, lang, onSelect, compact }: NavigationProps & {
-  compact?: boolean;
-}) {
-  return (
-    <nav className="dispatch-directory scrollbar-hide" aria-label={lang === "fr" ? "Navigation principale" : "التنقل الرئيسي"}>
-      {groups.map(group => {
-        const items = group.items;
-        if (!items.length) return null;
-        return (
-          <div key={group.key} className="dispatch-nav-group">
-            {!compact && <div className="dispatch-label">{group.label}</div>}
-            <ul>
-              {items.map(item => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    aria-current={active === item.id ? "page" : undefined}
-                    aria-label={compact ? item.label : undefined}
-                    title={compact ? item.label : undefined}
-                    onClick={() => onSelect(item.id)}
-                  >
-                    <AppIcon name={item.icon} size="sm" tone="current" />
-                    {!compact && <span className="min-w-0 flex-1 text-start">{item.label}</span>}
-                    {!!item.count && <span className="dispatch-nav-count" aria-hidden="true">{item.count > 99 ? "99+" : item.count}</span>}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        );
-      })}
-    </nav>
-  );
+function ArcMark() {
+  return <svg className="arc-monogram" width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+            <rect width="40" height="40" rx="9" fill="currentColor" />
+            <path d="M5 27 17 11h5l-4 16h-4l1.3-4.7h-3.8L8 27Zm9-8h2.2l1.4-5ZM22 12h7.5c6 0 5.6 8-1 10l3.2 5h-5l-3.8-7.5h3c3.5 0 4.2-3.9 1.3-3.9h-2.1L21.9 27h-4Z" fill="var(--arc-wordmark)" />
+          </svg>;
 }
 
-export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, onSearch, onSignOut, right, className }: NavigationProps & {
+function NavigationGroup({ group, active, lang, compact, onSelect }: Omit<NavigationProps, "groups"> & {
+  group: NavGroup; compact?: boolean;
+}) {
+  const section = React.useRef<HTMLDetailsElement>(null);
+  const selected = group.items.some(item => item.id === active);
+  React.useEffect(() => {
+    if (selected && section.current) section.current.open = true;
+  }, [active, selected]);
+
+  const items = <ul>{group.items.map(item => (
+    <li key={item.id}><button type="button" aria-current={active === item.id ? "page" : undefined}
+      aria-label={compact ? item.label : undefined} title={compact ? item.label : undefined}
+      onClick={() => onSelect(item.id)}>
+      <AppIcon name={item.icon} size="sm" tone="current" />
+      {!compact && <span className="min-w-0 flex-1 text-start">{item.label}</span>}
+      {!!item.count && <span className="dispatch-nav-count" aria-hidden="true">{item.count > 99 ? "99+" : item.count}</span>}
+      {!compact && active === item.id && <span className="nav-position" aria-hidden="true"/>}
+    </button></li>
+  ))}</ul>;
+  if (compact) return <div className="dispatch-nav-group" role="group" aria-label={group.label}>{items}</div>;
+  return <details className="dispatch-nav-group" ref={section} open>
+    <summary aria-label={lang === "fr" ? `Section : ${group.label}` : `القسم: ${group.label}`}>
+      <span>{group.label}</span><ChevronDown size={12} aria-hidden="true"/>
+    </summary>{items}
+  </details>;
+}
+
+function Directory({ groups, ...props }: NavigationProps & { compact?: boolean }) {
+  return <nav className="dispatch-directory" aria-label={props.lang === "fr" ? "Navigation principale" : "التنقل الرئيسي"}>
+    {groups.filter(group=>group.items.length).map(group=><NavigationGroup key={group.key} group={group} {...props}/>)}
+  </nav>;
+}
+
+function AgencyIdentity({agency,lang,compact}:{agency:string;lang:Locale;compact?:boolean}) {
+  return <div className="rail-passport" title={compact ? agency : undefined}>
+    <span className="passport-mark"><Building2 size={18} aria-hidden="true"/></span>
+    <div className={compact ? "sr-only" : "passport-copy"}>
+      <small>{lang === "fr" ? "Espace agence" : "مساحة الوكالة"}</small>
+      <strong><bdi>{agency}</bdi></strong>
+    </div>
+  </div>;
+}
+
+export function DispatchHeader({ groups, active, lang, agency, onSelect, searchLabel, onSearch, onSignOut, right, className }: NavigationProps & {
+  agency: string;
   searchLabel: string;
   onSearch: () => void;
   onSignOut?: () => void;
@@ -57,6 +73,7 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
   className?: string;
 }) {
   const [drawer, setDrawer] = React.useState(false);
+  const currentItem = groups.flatMap(group => group.items).find(item => item.id === active);
   const directoryLabel = lang === "fr" ? "Toutes les sections" : "جميع الأقسام";
 
   React.useEffect(() => {
@@ -67,7 +84,7 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
   }, []);
 
   return (
-    <header className="dispatch-header midnight-topbar">
+    <header className="dispatch-header midnight-topbar arc-mast">
       <div className={["dispatch-masthead", className].filter(Boolean).join(" ")}>
         <Dialog.Root open={drawer} onOpenChange={setDrawer}>
           <Dialog.Trigger asChild>
@@ -75,12 +92,15 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="dispatch-drawer-overlay" />
-            <Dialog.Content className="dispatch-drawer">
+            <Dialog.Content dir={lang === "ar" ? "rtl" : "ltr"} className="dispatch-drawer arc-directory">
               <div className="dispatch-drawer-heading">
-                <Dialog.Title>{directoryLabel}</Dialog.Title>
+                <div className="drawer-signature"><ArcMark/><div>
+                  <small>AHMED RED CARS</small><Dialog.Title>{directoryLabel}</Dialog.Title>
+                </div></div>
                 <Dialog.Close className="dispatch-plain-icon" aria-label={lang === "fr" ? "Fermer le menu" : "إغلاق القائمة"}><X size={20} /></Dialog.Close>
               </div>
               <Dialog.Description className="sr-only">{lang === "fr" ? "Choisissez une section de votre espace de travail." : "اختر قسمًا من مساحة عملك."}</Dialog.Description>
+              {agency && <AgencyIdentity agency={agency} lang={lang}/>}
               <Directory groups={groups} active={active} lang={lang} onSelect={id => { onSelect(id); setDrawer(false); }} />
               {onSignOut && <button className="dispatch-drawer-signout" type="button" onClick={() => { setDrawer(false); onSignOut(); }}>
                 <AppIcon name="logout" size="sm" tone="current" />
@@ -90,9 +110,14 @@ export function DispatchHeader({ groups, active, lang, onSelect, searchLabel, on
           </Dialog.Portal>
         </Dialog.Root>
         <div className="dispatch-brand">
-          <span className="dispatch-brand-mark" aria-hidden="true"><img src="/logo-agence.png" alt="" width="36" height="36" /></span>
+          <ArcMark/>
           <span><strong>AHMED RED CARS</strong><small>{lang === "fr" ? "ESPACE DE GESTION" : "مساحة الإدارة"}</small></span>
         </div>
+        {currentItem && <div className="arc-location">
+          <span>{lang === "fr" ? "Agence" : "الوكالة"}</span>
+          <ChevronRight size={13} aria-hidden="true" />
+          <strong>{currentItem.label}</strong>
+        </div>}
         <button className="dispatch-search" type="button" onClick={onSearch} aria-label={searchLabel}>
           <Search size={17} aria-hidden="true" />
           <span>{lang === "fr" ? "Rechercher dans l’agence" : "البحث في الوكالة"}</span>
@@ -116,23 +141,14 @@ export function DispatchRail({ groups, active, lang, onSelect, compact, onToggle
     ? lang === "fr" ? "Déplier la navigation" : "توسيع القائمة"
     : lang === "fr" ? "Replier la navigation" : "طي القائمة";
   return (
-    <aside className="dispatch-rail midnight-sidebar" data-compact={compact}>
-      <div className="dispatch-rail-heading">
-        {!compact && <span className="dispatch-label dispatch-rail-identity">{lang === "fr" ? "Espace de travail" : "مساحة العمل"}</span>}
-        <button className="dispatch-plain-icon" type="button" title={toggleLabel} aria-label={toggleLabel} aria-expanded={!compact} onClick={onToggle}><Panel size={17} aria-hidden="true" /></button>
-      </div>
+    <aside className="dispatch-rail midnight-sidebar arc-directory" data-compact={compact}>
+      {agency && <AgencyIdentity agency={agency} lang={lang} compact={compact}/>}
       <Directory groups={groups} active={active} lang={lang} onSelect={onSelect} compact={compact} />
-      <div className="dispatch-agency">
+      <div className="rail-utilities">
         {extra}
-        {agency && (
-          <span className="dispatch-agency-caption" title={agency}>
-            <span className="dispatch-agency-mark"><Building2 size={16} aria-hidden="true" /></span>
-            <span className={compact ? "sr-only" : undefined}>
-              <small className="dispatch-label">{lang === "fr" ? "Agence" : "الوكالة"}</small>
-              <strong>{agency}</strong>
-            </span>
-          </span>
-        )}
+        <button className="rail-collapse" type="button" title={toggleLabel} aria-label={toggleLabel} aria-expanded={!compact} onClick={onToggle}>
+          <Panel size={17} aria-hidden="true"/>{!compact && <span>{lang === "fr" ? "Réduire le menu" : "طي القائمة"}</span>}
+        </button>
         {onSignOut && <button className="dispatch-plain-icon" type="button" onClick={onSignOut}
           aria-label={lang === "fr" ? "Déconnexion" : "تسجيل الخروج"} title={lang === "fr" ? "Déconnexion" : "تسجيل الخروج"}>
           <LogOut size={17} aria-hidden="true" />

@@ -43,7 +43,8 @@ export function DispatchHero({
   const criticalCount = snapshot.actions.filter((action) => action.severity === "critical").length;
 
   return (
-    <section className="rb-hero" aria-labelledby="dispatch-title">
+    <section className="rb-hero atlas-hero" aria-labelledby="dispatch-title">
+      <div className="atlas-panorama" aria-hidden="true"/>
       <div className="rb-hero-main">
         <div className="rb-hero-head">
           <div className="rb-hero-eyebrow">
@@ -89,13 +90,6 @@ export function DispatchHero({
             </div>
           )}
 
-          {!loading && !error && children && (
-            <>
-              {(onNew || onRefresh) && <span className="rb-hero-footer-divider" aria-hidden="true" />}
-              {children}
-            </>
-          )}
-
           {!loading && !error && criticalCount > 0 && (
             <nav className="rb-hero-critical-nav" aria-label={lang === "fr" ? "Priorités critiques" : "الأولويات الحرجة"}>
               <a className="rb-hero-critical-link" href="#ck-actions-title">
@@ -112,20 +106,21 @@ export function DispatchHero({
       </div>
 
       <div className="rb-hero-visual" aria-hidden="true">
-        <div className="rb-hero-spotlight" />
+        <span className="arc-car-caption" dir="ltr">HYUNDAI <b>/</b> TUCSON</span>
         <div className="rb-hero-car-stage">
           <img
-            src="/studio/tucson.webp"
+            src="/studio/tucson-atlas.webp"
             width={856}
             height={385}
             fetchPriority="high"
             alt=""
             className="rb-hero-car"
           />
-          <span className="rb-hero-car-shadow" />
-          <span className="rb-hero-car-reflection" />
         </div>
       </div>
+      {!loading && !error && children && <div className="arc-quickbar">
+        <span className="arc-quick-label">{lang === "fr" ? "Accès directs" : "وصول سريع"}</span>{children}
+      </div>}
     </section>
   );
 }

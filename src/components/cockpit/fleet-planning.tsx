@@ -87,10 +87,16 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
 
   return (
     <section className="fleet-planning" aria-labelledby="fleet-planning-title" aria-busy={loading || undefined}>
-      <header className="dispatch-ops-header">
-        <div>
+      <header className="dispatch-ops-header schedule-heading">
+        <div className="schedule-heading-copy">
+          <div className="calendar-leaf" aria-hidden="true">
+            <small>{new Intl.DateTimeFormat(locale, {month:"short",timeZone:"UTC"}).format(date(keys[0]))}</small>
+            <b>{new Intl.DateTimeFormat(locale, {day:"2-digit",timeZone:"UTC"}).format(date(keys[0]))}</b>
+          </div>
+          <div>
           <h2 id="fleet-planning-title">{tx("Planning de la flotte · 7 jours", "تخطيط الأسطول · 7 أيام")}</h2>
           <p>{tx("Disponibilités et mouvements par véhicule", "التوافر والحركات حسب المركبة")}</p>
+          </div>
         </div>
         <LinkAction onClick={onOpen}>{tx("Ouvrir le calendrier", "فتح التقويم")}</LinkAction>
       </header>
