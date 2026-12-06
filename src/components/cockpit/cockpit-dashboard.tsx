@@ -3,7 +3,7 @@
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { ChevronDown, ArrowDownToLine, ArrowRight, ArrowUpFromLine, CarFront, Phone, TriangleAlert } from "lucide-react";
+import { ChevronDown, ArrowDownToLine, ArrowRight, ArrowUpFromLine, CarFront, Phone, RotateCcw, Search, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -29,7 +29,12 @@ import type {
   MovementRow,
 } from "@/lib/cockpit/dashboard-types";
 import { dashboardPeriod, parseDashboardPeriod } from "@/lib/cockpit/dashboard-period";
-import { updateDashboardUrl } from "@/lib/cockpit/dashboard-url";
+import {
+  updateDashboardUrl,
+  useDashboardUrl,
+  type DashboardActionFilter,
+  type DashboardMovementTab,
+} from "@/lib/cockpit/dashboard-url";
 import {
   formatCount,
   formatMAD,
@@ -40,7 +45,11 @@ import {
 
 const tr = (record: Record<Locale, string>, lang: Locale) => record[lang] ?? record.fr;
 
-const ACTION_CATEGORIES: readonly { id: string; label: Record<Locale, string>; kinds?: ActionKind[] }[] = [
+function normalizeSearch(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+const ACTION_CATEGORIES: readonly { id: DashboardActionFilter; label: Record<Locale, string>; kinds?: ActionKind[] }[] = [
   { id: "critical", label: { fr: "Critiques", ar: "حرجة" } },
   { id: "late", label: { fr: "Retours", ar: "الإرجاعات" }, kinds: ["late_return"] },
   { id: "unpaid", label: { fr: "Impayés", ar: "غير مؤداة" }, kinds: ["unpaid"] },
@@ -48,7 +57,7 @@ const ACTION_CATEGORIES: readonly { id: string; label: Record<Locale, string>; k
   { id: "maintenance", label: { fr: "Atelier", ar: "الورشة" }, kinds: ["maintenance"] },
 ];
 
-const ACTION_URGENCIES = [
+const ACTION_URGENCIES: readonly { id: DashboardActionFilter; label: Record<Locale, string> }[] = [
   { id: "all", label: { fr: "Tous", ar: "الكل" } },
   { id: "urgent", label: { fr: "Urgents", ar: "عاجلة" } },
   { id: "watch", label: { fr: "À surveiller", ar: "للمتابعة" } },
@@ -68,7 +77,7 @@ const MOVEMENT_TABS = {
   returns: { fr: "Retours", ar: "العودات" },
   overdueReturns: { fr: "Retards antérieurs", ar: "الإرجاعات المتأخرة" },
 };
-type MovementTab = keyof typeof MOVEMENT_TABS;
+type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
 const ACTION_LIMIT = 4;
@@ -108,11 +117,14 @@ export function CockpitDashboard({
   refreshing?: boolean;
   stale?: boolean;
 }) {
-  const [movementTab, setMovementTab] = React.useState<MovementTab>("timeline");
+  const urlState = useDashboardUrl();
+  const movementTab = urlState.movements;
+  const todayOnly = urlState.today;
+  const actionTab = urlState.actions;
   const [hoveredMovement, setHoveredMovement] = React.useState<MovementRow>();
   const [focusedMovement, setFocusedMovement] = React.useState<MovementRow>();
-  const [todayOnly, setTodayOnly] = React.useState(false);
-  const [actionTab, setActionTab] = React.useState("all");
+  const [actionQuery, setActionQuery] = React.useState("");
+  const [movementQuery, setMovementQuery] = React.useState("");
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
@@ -129,7 +141,21 @@ export function CockpitDashboard({
   const { returns, departures } = snapshot.movements;
 
   const criticalCount = actions.filter((item) => item.severity === "critical").length;
-  const filteredActions = actions.filter((item) => matchesAction(item, actionTab));
+  const normalizedActionQuery = normalizeSearch(actionQuery);
+  const filteredActions = actions.filter((item) => {
+    if (!matchesAction(item, actionTab)) return false;
+    if (!normalizedActionQuery) return true;
+    const haystack = normalizeSearch(
+      [
+        localized(item.title, lang),
+        localized(item.detail, lang),
+        item.amount != null ? String(item.amount) : "",
+        item.kind,
+      ].join(" "),
+    );
+    return haystack.includes(normalizedActionQuery);
+  });
+  const hasActiveActionFilters = actionTab !== "all" || normalizedActionQuery.length > 0;
   const category = ACTION_CATEGORIES.find((option) => option.id === actionTab);
   const actionCount = (filter: string) => formatCount(actions.filter((item) => matchesAction(item, filter)).length);
   const hasActionWarning = snapshot.warnings?.some((key) => key.startsWith("actions."));
@@ -152,7 +178,24 @@ export function CockpitDashboard({
           ? [...departures]
           : []
   ).sort((a, b) => a.at.localeCompare(b.at));
-  const movements = includesOverdue ? [...todayRows, ...overdueRows] : todayRows;
+  const baseMovements = includesOverdue ? [...todayRows, ...overdueRows] : todayRows;
+  const normalizedMovementQuery = normalizeSearch(movementQuery);
+  const movements = normalizedMovementQuery
+    ? baseMovements.filter((row) =>
+        normalizeSearch(
+          [row.vehicle, row.plate, row.client, tr(row.status.label, lang), row.lateLabel ?? ""].join(" "),
+        ).includes(normalizedMovementQuery),
+      )
+    : baseMovements;
+  const movementTabCounts: Record<MovementTab, number> = {
+    timeline: departures.length + todayReturns.length + (todayOnly ? 0 : overdueRows.length),
+    departures: departures.length,
+    returns: todayReturns.length + (todayOnly ? 0 : overdueRows.length),
+    overdueReturns: overdueRows.length,
+  };
+  const hasActiveMovementFilters =
+    movementTab !== "timeline" || todayOnly || normalizedMovementQuery.length > 0;
+  const totalAvailableMovements = departures.length + returns.length;
 
   const dayCounts = snapshot.todayCounts;
   const expectedToday =
@@ -177,17 +220,33 @@ export function CockpitDashboard({
     heading.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     heading?.focus({ preventScroll: true });
   };
-  const selectActionTab = (tab: string) => {
+  const selectActionTab = (tab: DashboardActionFilter) => {
     if (tab === actionTab) return;
-    setActionTab(tab);
+    updateDashboardUrl({ actions: tab }, { replace: true });
     setActionsExpanded(false);
+  };
+  const resetActionFilters = () => {
+    setActionQuery("");
+    setActionsExpanded(false);
+    updateDashboardUrl({ actions: "all" }, { replace: true });
   };
   const selectMovementTab = (tab: MovementTab) => {
     if (tab === movementTab) return;
     setHoveredMovement(undefined);
     setFocusedMovement(undefined);
-    setMovementTab(tab);
+    updateDashboardUrl({ movements: tab }, { replace: true });
     setMovementsExpanded(false);
+  };
+  const setTodayOnly = (checked: boolean) => {
+    updateDashboardUrl({ today: checked }, { replace: true });
+    setMovementsExpanded(false);
+  };
+  const resetMovementFilters = () => {
+    setMovementQuery("");
+    setHoveredMovement(undefined);
+    setFocusedMovement(undefined);
+    setMovementsExpanded(false);
+    updateDashboardUrl({ movements: "timeline", today: false }, { replace: true });
   };
 
   const today = jourCivilMaroc(now);
@@ -242,8 +301,8 @@ export function CockpitDashboard({
       canSeeMovements={canSeeMovements}
       stale={stale}
       onAction={onAction}
-      onAll={() => { selectActionTab("all"); setActionsExpanded(true); focusSection("ck-actions-title", true); }}
-      onMovement={(tab) => { setTodayOnly(true); setMovementsExpanded(false); selectMovementTab(tab); focusSection("ck-activity-title", true); }}
+      onAll={() => { setActionQuery(""); updateDashboardUrl({ actions: "all" }, { replace: true }); setActionsExpanded(true); focusSection("ck-actions-title", true); }}
+      onMovement={(tab) => { setHoveredMovement(undefined); setFocusedMovement(undefined); setMovementsExpanded(false); updateDashboardUrl({ movements: tab, today: true }, { replace: true }); focusSection("ck-activity-title", true); }}
       loading={loading}
       error={error}
       refreshing={refreshing}
@@ -407,7 +466,7 @@ export function CockpitDashboard({
                 className="rb-select"
                 aria-label={lang === "fr" ? "Catégorie" : "الفئة"}
                 value={category?.id ?? ""}
-                onChange={(event) => selectActionTab(event.target.value || "all")}
+                onChange={(event) => selectActionTab((event.target.value || "all") as DashboardActionFilter)}
               >
                 <option value="">{lang === "fr" ? "Toutes catégories" : "كل الفئات"}</option>
                 {ACTION_CATEGORIES.map((option) => (
@@ -416,7 +475,48 @@ export function CockpitDashboard({
                   </option>
                 ))}
               </select>
+              <div className="ops-search-field">
+                <Search size={14} aria-hidden="true" />
+                <input
+                  type="search"
+                  value={actionQuery}
+                  onChange={(event) => {
+                    setActionQuery(event.target.value);
+                    setActionsExpanded(false);
+                  }}
+                  placeholder={lang === "fr" ? "Filtrer par véhicule, plaque ou dossier…" : "تصفية حسب المركبة أو اللوحة أو الملف…"}
+                  aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
+                />
+                {actionQuery && (
+                  <button
+                    type="button"
+                    className="ops-search-clear"
+                    onClick={() => setActionQuery("")}
+                    aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
+                  >
+                    <X size={13} aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+              {hasActiveActionFilters && (
+                <button
+                  type="button"
+                  className="ops-reset-btn"
+                  onClick={resetActionFilters}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  <span>{lang === "fr" ? "Réinitialiser" : "إعادة الضبط"}</span>
+                </button>
+              )}
             </div>
+          )}
+
+          {actions.length > 0 && hasActiveActionFilters && (
+            <p className="ops-filter-status" role="status">
+              {lang === "fr"
+                ? `${formatCount(filteredActions.length)} sur ${formatCount(actions.length)} actions affichées`
+                : `عرض ${formatCount(filteredActions.length)} من أصل ${formatCount(actions.length)} إجراءات`}
+            </p>
           )}
 
           {filteredActions.length === 0 ? (
@@ -438,13 +538,25 @@ export function CockpitDashboard({
                         : "لا يلزم أي إجراء"
                 }
                 hint={
-                  !actions.length && !hasActionWarning
+                  actions.length
                     ? lang === "fr"
-                      ? "Les dossiers qui nécessitent votre attention s’afficheront ici."
-                      : "ستظهر هنا الملفات التي تتطلب انتباهك."
-                    : undefined
+                      ? "Essayez un autre terme ou réinitialisez les filtres actifs."
+                      : "جرّب عبارة أخرى أو أعد ضبط الفلاتر النشطة."
+                    : !hasActionWarning
+                      ? lang === "fr"
+                        ? "Les dossiers qui nécessitent votre attention s’afficheront ici."
+                        : "ستظهر هنا الملفات التي تتطلب انتباهك."
+                      : undefined
                 }
               />
+              {actions.length > 0 && hasActiveActionFilters && (
+                <div className="ops-empty-reset">
+                  <button type="button" className="ops-reset-btn" onClick={resetActionFilters}>
+                    <RotateCcw size={13} aria-hidden="true" />
+                    <span>{lang === "fr" ? "Réinitialiser les filtres" : "إعادة ضبط الفلاتر"}</span>
+                  </button>
+                </div>
+              )}
             </div>
           ) : (
             <ul key={actionTab} className="rb-action-list" id="ck-queue-items">
@@ -553,25 +665,58 @@ export function CockpitDashboard({
                   active={movementTab === tab}
                   onClick={() => selectMovementTab(tab)}
                   label={tr(MOVEMENT_TABS[tab], lang)}
+                  count={movementTabCounts[tab]}
                 />
               ))}
             </div>
 
-            {(movementTab === "timeline" || movementTab === "returns") && (
-              <div>
+            <div className="ops-journal-tools">
+              {(movementTab === "timeline" || movementTab === "returns") && (
                 <label className="rb-today-toggle">
                   <input
                     type="checkbox"
                     checked={todayOnly}
-                    onChange={(event) => {
-                      setTodayOnly(event.target.checked);
-                      setMovementsExpanded(false);
-                    }}
+                    onChange={(event) => setTodayOnly(event.target.checked)}
                   />
                   <span>{lang === "fr" ? "Aujourd’hui uniquement" : "اليوم فقط"}</span>
                 </label>
-              </div>
-            )}
+              )}
+              {totalAvailableMovements > 0 && (
+                <div className="ops-search-field">
+                  <Search size={14} aria-hidden="true" />
+                  <input
+                    type="search"
+                    value={movementQuery}
+                    onChange={(event) => {
+                      setMovementQuery(event.target.value);
+                      setMovementsExpanded(false);
+                    }}
+                    placeholder={lang === "fr" ? "Rechercher véhicule, plaque ou client…" : "ابحث عن مركبة أو لوحة أو عميل…"}
+                    aria-label={lang === "fr" ? "Rechercher dans le journal des mouvements" : "البحث في سجل الحركات"}
+                  />
+                  {movementQuery && (
+                    <button
+                      type="button"
+                      className="ops-search-clear"
+                      onClick={() => setMovementQuery("")}
+                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
+                    >
+                      <X size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              )}
+              {hasActiveMovementFilters && (
+                <button
+                  type="button"
+                  className="ops-reset-btn"
+                  onClick={resetMovementFilters}
+                >
+                  <RotateCcw size={13} aria-hidden="true" />
+                  <span>{lang === "fr" ? "Réinitialiser" : "إعادة الضبط"}</span>
+                </button>
+              )}
+            </div>
 
             {movements.length > 0 && <div className="manifest-columns" aria-hidden="true">
               <span>{lang === "fr" ? "Heure" : "الوقت"}</span>
@@ -606,13 +751,31 @@ export function CockpitDashboard({
                 </p>
               )}
               {movements.length === 0 ? (
-                !hasMovementWarning &&
-                !partialToday &&
-                !partialOverdue && (
+                (!hasMovementWarning && !partialToday && !partialOverdue) || normalizedMovementQuery.length > 0 ? (
                   <div className="py-4">
-                    <EmptyState compact icon="calendar" title={lang === "fr" ? "Aucun mouvement à afficher" : "لا حركات للعرض"} />
+                    <EmptyState
+                      compact
+                      icon="calendar"
+                      title={
+                        normalizedMovementQuery
+                          ? lang === "fr"
+                            ? "Aucun mouvement ne correspond à cette recherche"
+                            : "لا توجد حركة مطابقة لهذا البحث"
+                          : lang === "fr"
+                            ? "Aucun mouvement à afficher"
+                            : "لا حركات للعرض"
+                      }
+                    />
+                    {hasActiveMovementFilters && totalAvailableMovements > 0 && (
+                      <div className="ops-empty-reset">
+                        <button type="button" className="ops-reset-btn" onClick={resetMovementFilters}>
+                          <RotateCcw size={13} aria-hidden="true" />
+                          <span>{lang === "fr" ? "Réinitialiser les filtres" : "إعادة ضبط الفلاتر"}</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
-                )
+                ) : null
               ) : (
                 <>
                   {renderMovements(movements.slice(0, MOVEMENT_LIMIT))}
@@ -753,12 +916,14 @@ function TabButton({
   active,
   onClick,
   label,
+  count,
 }: {
   id: string;
   controlsId: string;
   active: boolean;
   onClick: () => void;
   label: string;
+  count?: number;
 }) {
   return (
     <button
@@ -771,7 +936,12 @@ function TabButton({
       onClick={onClick}
       className="rb-tab-btn"
     >
-      {label}
+      <span>{label}</span>
+      {count != null && count > 0 && (
+        <span className="rb-tab-count" dir="ltr">
+          {formatCount(count)}
+        </span>
+      )}
     </button>
   );
 }
