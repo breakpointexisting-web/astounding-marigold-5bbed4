@@ -10,6 +10,9 @@ import "./midnight-showroom.css";
 import "./cards.css";
 import "./cards-dashboard.css";
 import "./hero-showroom.css";
+/* Élévation visuelle du cockpit (« Atelier Plein Jour ») : couche finale,
+   strictement visuelle, portée par #contenu-principal. */
+import "./cockpit-elevation.css";
 import { Providers } from "@/components/providers";
 
 /* Polices auto-hébergées : voir typography.css. */
