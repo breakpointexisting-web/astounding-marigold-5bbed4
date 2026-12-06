@@ -47,6 +47,7 @@ import type {
   SearchIndexEntry,
 } from "@/lib/cockpit/dashboard-types";
 import { localized } from "@/lib/cockpit/dashboard-cockpit";
+import { updateDashboardUrl } from "@/lib/cockpit/dashboard-url";
 
 export type CockpitTab =
   | "dashboard"
@@ -110,8 +111,8 @@ export function CockpitApp({
   onCreateReservation,
   /* Phase 4, étape 13 — migration de coque : la coque cockpit rend
      TOUS les onglets, pas seulement le tableau de bord. Toutes ces props
-     sont optionnelles : sans elles (démo /cockpit), le comportement est
-     inchangé (onglet interne, toast « sera branché »). */
+     sont optionnelles : sans elles (démo /cockpit), le comportement
+     est inchangé (onglet interne, toast « sera branché »). */
   activeTab: controlledTab,
   children,
   onSearchSelect,
@@ -340,6 +341,29 @@ export function CockpitApp({
   };
 
   const signOut = onSignOut ?? (isDemo ? () => toast(t({ fr: "Déconnexion simulée", ar: "خروج تجريبي" })) : undefined);
+  const criticalActions = React.useMemo(
+    () => snapshot.actions.filter((a) => a.severity === "critical"),
+    [snapshot.actions],
+  );
+  const fallbackTab = canVisit("dashboard")
+    ? "dashboard"
+    : (allowedTabs?.find((tab): tab is CockpitTab => canVisit(tab)) ?? null);
+  const openAllCritical = () => {
+    setNotificationsOpen(false);
+    updateDashboardUrl({ actions: "critical" }, { replace: true });
+    if (activeTab !== "dashboard" && canVisit("dashboard")) {
+      handleNavigate("dashboard");
+    }
+    window.requestAnimationFrame(() => {
+      const heading = document.getElementById("ck-actions-title");
+      if (!heading) return;
+      heading.scrollIntoView({
+        block: "start",
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+      heading.focus({ preventScroll: true });
+    });
+  };
   const navigate = { groups, active: activeTab, lang, onSelect: handleNavigate };
 
   return (
@@ -358,7 +382,7 @@ export function CockpitApp({
                 ref={notificationsTriggerRef}
                 icon="notification"
                 label={t({ fr: "Notifications", ar: "الإشعارات" })}
-                badge={snapshot.actions.filter((a) => a.severity === "critical").length}
+                badge={criticalActions.length}
                 ariaExpanded={notificationsOpen}
                 ariaHasPopup="dialog"
                 ariaControls={notificationsOpen ? "ck-notifications-panel" : undefined}
@@ -421,15 +445,56 @@ export function CockpitApp({
             <main ref={scrollport} id="contenu-principal" tabIndex={-1} className="dispatch-scroll ck-scroll">
               <div className="dispatch-content">
             {staleAt && (
-              <p role="status" className="mb-3 rounded-ds-control border border-ds-line px-3 py-2 text-ds-sm text-ds-text">
-                {t({ fr: "Actualisation impossible. Dernières données du cockpit : ", ar: "تعذّر التحديث. آخر بيانات لوحة التحكم: " })}
-                <time dateTime={staleAt}>{new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", {
-                  dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Casablanca",
-                }).format(new Date(staleAt))}</time>
-              </p>
+              <div role="status" className="dispatch-stale-banner">
+                <span>
+                  <AppIcon name="warning" size="sm" className="shrink-0 text-ds-warning" />
+                  <span>
+                    {t({ fr: "Actualisation impossible. Dernières données du cockpit : ", ar: "تعذّر التحديث. آخر بيانات لوحة التحكم: " })}
+                    <time dateTime={staleAt}>{new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", {
+                      dateStyle: "medium", timeStyle: "short", timeZone: "Africa/Casablanca",
+                    }).format(new Date(staleAt))}</time>
+                  </span>
+                </span>
+                {onRefresh && (
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={refreshing}
+                    onClick={onRefresh}
+                  >
+                    {t({ fr: "Réessayer", ar: "إعادة المحاولة" })}
+                  </Button>
+                )}
+              </div>
             )}
             {!canVisit(activeTab) ? (
-              <p role="status">{t({ fr: "Section inaccessible.", ar: "هذا القسم غير متاح." })}</p>
+              <section className="dispatch-access-denied" role="alert" aria-labelledby="ck-access-denied-title">
+                <span className="dispatch-access-denied-icon" aria-hidden="true">
+                  <AppIcon name="danger" size="sm" />
+                </span>
+                <div>
+                  <h2 id="ck-access-denied-title">
+                    {t({ fr: "Accès restreint à cette section", ar: "الوصول إلى هذا القسم مقيّد" })}
+                  </h2>
+                  <p>
+                    {t({
+                      fr: "Votre profil ne dispose pas des autorisations requises pour consulter ce module. Les contrôles d’accès sont vérifiés côté serveur.",
+                      ar: "لا يملك حسابك الصلاحيات المطلوبة لعرض هذا القسم. يتم التحقق من الصلاحيات على مستوى الخادم.",
+                    })}
+                  </p>
+                  {fallbackTab && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleNavigate(fallbackTab)}
+                    >
+                      {t({ fr: "Retourner à ", ar: "العودة إلى " })}{t(SECTIONS[fallbackTab])}
+                    </Button>
+                  )}
+                </div>
+              </section>
             ) : activeTab !== "dashboard" && children ? (
               <motion.div
                 key={activeTab}
@@ -505,13 +570,12 @@ export function CockpitApp({
                 {t({ fr: "Dossiers critiques de l’aperçu", ar: "الملفات الحرجة في المعاينة" })}
               </DialogPrimitive.Title>
               <span className="rounded bg-ds-danger-soft px-1.5 py-0.5 text-ds-xs font-semibold text-ds-danger tabular-nums">
-                {snapshot.actions.filter((a) => a.severity === "critical").length}
+                {criticalActions.length}
               </span>
             </div>
-            {snapshot.actions.some((a) => a.severity === "critical") ? (
+            {criticalActions.length > 0 ? (
               <ul className="max-h-[50vh] overflow-y-auto">
-                {snapshot.actions
-                  .filter((a) => a.severity === "critical")
+                {criticalActions
                   .slice(0, 4)
                   .map((item) => (
                     <li key={item.id} className="border-b border-ds-line/70 last:border-0">
@@ -542,7 +606,23 @@ export function CockpitApp({
                 {t({ fr: "Aucun dossier critique dans l’aperçu.", ar: "لا ملفات حرجة في المعاينة." })}
               </p>
             )}
-            <div className="flex justify-end border-t border-ds-line px-2 py-1.5">
+            {criticalActions.length > 4 && (
+              <p className="dispatch-notif-more">
+                {lang === "fr"
+                  ? `${criticalActions.length - 4} autre${criticalActions.length - 4 > 1 ? "s" : ""} dossier${criticalActions.length - 4 > 1 ? "s" : ""} critique${criticalActions.length - 4 > 1 ? "s" : ""} dans la file.`
+                  : `${criticalActions.length - 4} ملفات حرجة إضافية في القائمة.`}
+              </p>
+            )}
+            <div className="dispatch-notif-footer">
+              {criticalActions.length > 0 && canVisit("dashboard") && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={openAllCritical}
+                >
+                  {t({ fr: "Voir tous les critiques", ar: "عرض كل الحالات الحرجة" })}
+                </Button>
+              )}
               <Button
                 size="sm"
                 variant="ghost"

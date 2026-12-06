@@ -14,7 +14,8 @@ import { FleetMap } from "./fleet-map";
 import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
-import { ArrowUpRight, Clock3, ReceiptText, Wrench, FileClock, TriangleAlert, ShieldAlert } from "lucide-react";
+import { ArrowUpRight, Clock3, ReceiptText, Wrench, FileClock, TriangleAlert, ShieldAlert, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
@@ -66,9 +67,72 @@ const KPI_ORDER: KpiData["id"][] = ["revenue", "occupancy", "available", "unpaid
    négatif), blanc-10 % sinon (positif ou nul, maquette) — la flèche
    double le sens, jamais la couleur seule. Hauteur 22 px, 12 px/600.
    ------------------------------------------------------------------ */
-function KpiDeltaPill({ value, unit }: { value: number; unit?: "pct" | "pp" }) {
-  const text = new Intl.NumberFormat("fr-FR", { maximumFractionDigits:1, signDisplay:"exceptZero" }).format(value);
-  return <span dir="ltr" className="reading-delta">{text}{unit === "pp" ? " pp" : " %"}</span>;
+const KPI_DEFINITION: Record<KpiData["id"], Record<Locale, string>> = {
+  revenue: {
+    fr: "Somme TTC des réservations dont la date de départ appartient à la période sélectionnée (hors réservations annulées).",
+    ar: "مجموع الحجوزات شامل الضريبة التي يقع تاريخ انطلاقها ضمن الفترة المحددة (باستثناء الملغاة).",
+  },
+  occupancy: {
+    fr: "Part des véhicules actuellement loués ou immobilisés en atelier rapportée à l’ensemble du parc.",
+    ar: "نسبة المركبات المكتراة حاليًا أو الموجودة في الورشة من إجمالي الأسطول.",
+  },
+  available: {
+    fr: "Nombre de véhicules immédiatement prêts à la location à cet instant, hors loués, réservés ou en atelier.",
+    ar: "عدد المركبات الجاهزة للكراء فورًا في هذه اللحظة، باستثناء المكتراة والمحجوزة والتي بالورشة.",
+  },
+  unpaid: {
+    fr: "Solde restant dû sur les dossiers de location non soldés. Une variation négative indique une amélioration du recouvrement.",
+    ar: "الرصيد المتبقي المستحق على ملفات الكراء غير المسددة. يشير الانخفاض إلى تحسن في التحصيل.",
+  },
+  active: {
+    fr: "Contrats de location actuellement en cours, incluant les retours dépassés non encore clôturés.",
+    ar: "عقود الكراء الجارية حاليًا، بما في ذلك الإرجاعات المتأخرة التي لم تُغلق بعد.",
+  },
+};
+
+function KpiDeltaPill({
+  value,
+  unit,
+  invert = false,
+  lang,
+}: {
+  value: number;
+  unit?: "pct" | "pp";
+  invert?: boolean;
+  lang: Locale;
+}) {
+  const text = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1, signDisplay: "exceptZero" }).format(value);
+  const flat = value === 0;
+  const good = invert ? value <= 0 : value >= 0;
+  const trend = flat ? "flat" : good ? "good" : "bad";
+  const Icon = flat ? Minus : value > 0 ? TrendingUp : TrendingDown;
+  const spoken = flat
+    ? lang === "fr"
+      ? "stable"
+      : "مستقر"
+    : value > 0
+      ? lang === "fr"
+        ? good
+          ? "en hausse, évolution favorable"
+          : "en hausse, évolution défavorable"
+        : good
+          ? "ارتفاع، تطور إيجابي"
+          : "ارتفاع، تطور سلبي"
+      : lang === "fr"
+        ? good
+          ? "en baisse, évolution favorable"
+          : "en baisse, évolution défavorable"
+        : good
+          ? "انخفاض، تطور إيجابي"
+          : "انخفاض، تطور سلبي";
+
+  return (
+    <span dir="ltr" className="reading-delta" data-trend={trend}>
+      <Icon size={12} aria-hidden="true" />
+      <span>{text}{unit === "pp" ? " pp" : " %"}</span>
+      <span className="sr-only"> ({spoken})</span>
+    </span>
+  );
 }
 
 export function KpiCard({
@@ -171,19 +235,50 @@ export function KpiCard({
   const hasDelta = hasPrev && typeof kpi.delta === "number";
   const compare = kpi.compareLabel ? tr(kpi.compareLabel, lang) : null;
 
-  const CardElement = navigationAllowed ? "button" : "div";
+  const definition = KPI_DEFINITION[kpi.id][lang];
+  const openLabel = `${label} · ${valueNumber}${valueUnit ? ` ${valueUnit}` : ""}`;
   return (
-    <CardElement
-      type={navigationAllowed ? "button" : undefined}
-      onClick={navigationAllowed ? () => onNavigate?.(KPI_TARGET[kpi.id]) : undefined}
+    <div
       data-kpi={kpi.id}
       className={cn(
         "dispatch-kpi group relative flex min-w-0 flex-col gap-[6px] text-start",
         "min-h-[112px] px-[20px] pb-4 pt-5 md:min-h-0 md:px-4 2xl:px-5",
         isHero && "col-span-2 md:col-span-1",
+        navigationAllowed && "dispatch-kpi-interactive",
       )}
     >
-      {navigationAllowed && <ArrowUpRight size={14} className="dispatch-kpi-arrow" aria-hidden="true" />}
+      {navigationAllowed && (
+        <button
+          type="button"
+          className="dispatch-kpi-trigger"
+          onClick={() => onNavigate?.(KPI_TARGET[kpi.id])}
+          aria-label={openLabel}
+        />
+      )}
+      <div className="kpi-card-tools">
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              className="kpi-info-btn"
+              aria-label={lang === "fr" ? `Définition : ${label}` : `تعريف: ${label}`}
+              title={lang === "fr" ? "Définition de l’indicateur" : "تعريف المؤشر"}
+            >
+              <Info size={13} aria-hidden="true" />
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            className="kpi-info-popover"
+            dir={lang === "ar" ? "rtl" : "ltr"}
+            align="end"
+          >
+            <p className="kpi-info-title">{label}</p>
+            <p className="kpi-info-body">{definition}</p>
+            {compare && <p className="kpi-info-meta">{compare}</p>}
+          </PopoverContent>
+        </Popover>
+        {navigationAllowed && <ArrowUpRight size={14} className="dispatch-kpi-arrow" aria-hidden="true" />}
+      </div>
       {/* Libellé : 12 px / 600 blanc-60 %, complet à tous les paliers
           (les libellés courts mobiles disparaissent avec la maquette :
           le libellé s'enroule, jamais rogné). */}
@@ -226,7 +321,7 @@ export function KpiCard({
           11 px sous `2xl`, 12 px dès `2xl`. */}
       {hasDelta || compare ? (
         <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-          {hasDelta ? <KpiDeltaPill value={kpi.delta ?? 0} unit={kpi.deltaUnit} /> : null}
+          {hasDelta ? <KpiDeltaPill value={kpi.delta ?? 0} unit={kpi.deltaUnit} invert={kpi.id === "unpaid"} lang={lang} /> : null}
           {compare ? (
             <span className="dispatch-kpi-context min-w-0 text-ds-xs leading-4 text-ds-kpi-band-sub">
               {compare}
@@ -246,7 +341,7 @@ export function KpiCard({
 
       {kpi.id === "active" && kpi.spark && kpi.spark.length > 1 &&
         <CountHistory values={kpi.spark} lang={lang}/>}
-    </CardElement>
+    </div>
   );
 }
 
