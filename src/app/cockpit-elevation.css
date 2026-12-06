@@ -1,7 +1,8 @@
+@layer atelier-elevation {
 /* ==========================================================================
    ATELIER « PLEIN JOUR » — ÉLÉVATION VISUELLE DU COCKPIT
    --------------------------------------------------------------------------
-   Couche finale (importée en dernier dans src/app/layout.tsx). Elle ne
+   Couche de base Atelier, sous les styles du cockpit. Elle ne
    touche ni au DOM logique, ni aux routes, ni aux données : uniquement la
    matière, la hiérarchie typographique et les états visuels du tableau de
    bord déjà livré en phase 4.
@@ -2742,4 +2743,5 @@ html .ck.dispatch-shell .dispatch-command {
 #contenu-principal .rb-timeline-row > a:last-child:hover {
   background: var(--vj-panel-2);
   color: var(--vj-brand);
+}
 }

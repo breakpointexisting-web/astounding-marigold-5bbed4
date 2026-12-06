@@ -56,13 +56,15 @@ function kpis(base: Date, windows: ReturnType<typeof dashboardPeriod>, extreme: 
   ].map(([days, ttc]) => ({ start: at(base, days), ttc: extreme ? ttc * 20 : ttc }));
   const sum = ({ gte, lt }: typeof windows.current) => batches.reduce((total, b) => total + (b.start >= gte && b.start < lt ? b.ttc : 0), 0);
   const value = sum(windows.current);
+  const prevTotal = sum(windows.reference);
   return [
     {
       id: "revenue",
       label: FR_AR("Montant des réservations TTC", "مبلغ الحجوزات شامل الضريبة"),
       value,
       format: "mad",
-      delta: comparableDelta(value, sum(windows.reference)) ?? undefined,
+      prevTotal,
+      delta: comparableDelta(value, prevTotal) ?? undefined,
       deltaUnit: "pct",
       compareLabel: windows.compareLabel,
       spark: null,

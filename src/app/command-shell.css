@@ -1,0 +1,257 @@
+/* Materials shared by the masthead, index rail and portaled controls.
+   Keep the cockpit's functional tokens in scope in every edition. */
+:root {
+  --arc-rail: #202126;
+  --arc-rail-raised: #2c2d34;
+  --arc-wordmark: #fff8f6;
+  --arc-burgundy: #922638;
+  --arc-rail-muted: #b3b0ba;
+  --arc-rail-line: #404047;
+  --arc-toolbar: var(--ds-surface);
+  --arc-toolbar-text: var(--ds-ink);
+  --arc-toolbar-muted: var(--ds-muted);
+  --arc-toolbar-wash: var(--ds-sunken);
+  --arc-rail-width: clamp(204px,16vw,244px);
+  --arc-rail-ink:var(--arc-wordmark);
+  --arc-nav-selected:var(--arc-burgundy);
+  --arc-selected-ink:var(--arc-wordmark);
+  --arc-identity-accent:var(--arc-wordmark);
+  --arc-passport-ground:#202724;
+}
+/* Restore the pearl / lime materials of Midnight Showroom. Edition keys,
+   focus roles and preferences remain shared with the rest of the application. */
+html.midnight {
+  --arc-rail:var(--showroom-pearl);--arc-rail-raised:var(--showroom-silver);
+  --arc-rail-ink:var(--ds-ink);--arc-rail-muted:var(--ds-muted);--arc-rail-line:var(--ds-line-strong);
+  --arc-nav-selected:var(--showroom-lime);--arc-selected-ink:var(--ds-ink);
+  --arc-identity-accent:var(--showroom-lime);
+}
+:root:has(.dispatch-rail[data-compact=true]) { --arc-rail-width: 68px; }
+
+:root .dispatch-shell .dispatch-header.arc-mast {
+  --nav-graphite: var(--arc-toolbar);
+  --nav-graphite-raised: var(--arc-toolbar-wash);
+  --nav-ink: var(--arc-toolbar-text);
+  --nav-line: var(--dispatch-line);
+  --nav-muted: var(--arc-toolbar-muted);
+  --nav-profile-muted: var(--arc-toolbar-muted);
+  --nav-active: var(--arc-toolbar-wash);
+  --nav-hover: var(--arc-toolbar-wash);
+  --dispatch-mast: var(--arc-toolbar);
+  --dispatch-mast-text: var(--arc-toolbar-text);
+  background: var(--arc-toolbar);
+  color: var(--arc-toolbar-text);
+  border: 0;
+  box-shadow: none;
+}
+:root .dispatch-shell .arc-mast .dispatch-masthead {
+  background: var(--arc-toolbar);
+  color: var(--arc-toolbar-text);
+  box-shadow: inset 0 -1px var(--dispatch-line);
+}
+.arc-monogram { color:var(--arc-burgundy); flex:none; }
+.arc-location { display:none; }
+.arc-location span {color:var(--arc-toolbar-muted);}
+.arc-location strong {font-weight:600;}
+[dir=rtl] .arc-location svg { transform:rotate(180deg); }
+:root .dispatch-shell .arc-mast .dispatch-masthead :is(.dispatch-tools > button,.dispatch-mobile-menu) {
+  background:transparent;
+  color:var(--arc-toolbar-text);
+  border:0;
+  box-shadow:none;
+  border-radius:8px;
+}
+:root .dispatch-shell .arc-mast .dispatch-masthead button:hover {
+  background:var(--arc-toolbar-wash);
+  color:var(--arc-toolbar-text);
+}
+:root .dispatch-shell .arc-mast .dispatch-masthead .dispatch-search {
+  background:var(--arc-toolbar-wash);
+  color:var(--arc-toolbar-muted);
+  border-color:var(--dispatch-line);
+  box-shadow:none;
+}
+:root .dispatch-shell .arc-mast .dispatch-tools :is(.dispatch-preview-user,[data-slot=dropdown-menu-trigger]) > span:first-child:not(:has(img)) {
+  color:var(--arc-wordmark);
+  background:var(--arc-burgundy);
+  border-radius:9px;
+}
+:root .dispatch-shell .arc-mast .dispatch-preview-user > span:nth-child(2) > span:first-child {color:var(--arc-toolbar-text);}
+:root .dispatch-shell .arc-mast .dispatch-preview-user > span:nth-child(2) > span:last-child {color:var(--arc-toolbar-muted);}
+@media(min-width:1024px) {
+  :root .dispatch-shell .arc-mast .dispatch-masthead {padding-inline:0 20px;gap:clamp(12px,1.5vw,24px);}
+  :root .arc-mast .dispatch-brand {
+    align-self:stretch; flex:none; inline-size:var(--arc-rail-width);
+    padding-inline:16px; background:var(--arc-rail); color:var(--arc-rail-ink);
+    border-block-end:1px solid var(--arc-rail-line);
+  }
+  :root .arc-mast .dispatch-brand strong {font-size:13px;letter-spacing:.035em;}
+  :root .dispatch-shell .arc-mast .dispatch-brand small {font-size:9px;color:var(--arc-rail-muted);}
+  :root:has(.dispatch-rail[data-compact=true]) .dispatch-brand > span {display:none;}
+  :root .dispatch-shell .dispatch-rail.arc-directory {width:var(--arc-rail-width);}
+  :root .arc-mast .dispatch-search {inline-size:clamp(180px,19vw,320px); min-block-size:38px;}
+}
+@media(min-width:1280px) {
+  .arc-location {display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap;}
+  :root .arc-mast .dispatch-tools {margin-inline-start:0;}
+  :root .arc-mast .dispatch-search {margin-inline-start:auto;}
+}
+:root :is(.dispatch-rail,.dispatch-drawer).arc-directory {
+  --nav-graphite:var(--arc-rail);
+  --nav-sunken:var(--arc-rail);
+  --nav-graphite-raised:var(--arc-rail-raised);
+  --nav-line:var(--arc-rail-line);
+  --nav-accent:var(--arc-wordmark);
+  --nav-muted:var(--arc-rail-muted);
+  --nav-active:var(--arc-nav-selected);
+  --nav-ink:var(--arc-rail-ink);
+  --nav-active-hover:var(--arc-nav-selected);
+  --nav-hover:var(--arc-rail-raised);
+  --dispatch-tint:var(--arc-rail-raised);
+  --dispatch-muted:var(--arc-rail-muted);
+  --dispatch-ink:var(--arc-rail-ink);
+  background:var(--arc-rail);color:var(--arc-rail-ink);
+  border-inline-end:1px solid var(--arc-rail-line);
+}
+:root .dispatch-shell .dispatch-rail.arc-directory .dispatch-rail-heading {padding-block:7px 3px;}
+:root .arc-directory .dispatch-nav-group > .dispatch-label {font-size:10px;letter-spacing:.12em;}
+:root .arc-directory[dir=rtl] .dispatch-label,
+:root [dir=rtl] .arc-directory .dispatch-label {letter-spacing:normal;}
+:root .arc-directory :is(.dispatch-plain-icon,.dispatch-label) {color:var(--arc-rail-muted);}
+:root .arc-directory .dispatch-nav-group button {color:var(--arc-rail-ink);border-radius:7px;font-size:13px;}
+:root .arc-directory .dispatch-nav-group button svg {color:var(--arc-rail-muted);}
+:root .arc-directory .dispatch-nav-group button[aria-current=page] {
+  color:var(--arc-selected-ink);background:var(--arc-nav-selected);box-shadow:none;
+}
+:root .arc-directory .dispatch-nav-group button[aria-current=page] svg {color:var(--arc-selected-ink);}
+:root .arc-directory .dispatch-agency {border-color:var(--arc-rail-line);background:var(--arc-rail-raised);}
+:root .arc-directory .dispatch-agency-caption strong {color:var(--arc-wordmark);}
+:root .arc-directory .dispatch-nav-count {background:var(--arc-rail-raised);color:var(--arc-rail-ink);}
+:root .arc-directory .dispatch-drawer-signout {background:var(--arc-rail-raised);}
+:root .arc-directory :focus-visible {outline:2px solid var(--arc-rail-ink);outline-offset:-2px;}
+
+body:has(.dispatch-shell) :is(.dispatch-command,.dispatch-notifications,[data-slot=dialog-content],[data-slot=dropdown-menu-content]) {
+  border-radius:14px;border-color:var(--dispatch-line);box-shadow:var(--shadow-popover);
+}
+body:has(.dispatch-shell) :is(.dispatch-command,.dispatch-notifications) > div:first-child {
+  background:var(--arc-toolbar-wash);border-block-start:3px solid var(--arc-burgundy);
+}
+body:has(.dispatch-shell) .dispatch-command [role=option][aria-selected=true] {
+  box-shadow:inset 0 0 0 1px var(--dispatch-line);
+  background:var(--arc-toolbar-wash);
+}
+@media(max-width:420px) {
+  .arc-monogram {inline-size:28px;block-size:28px;}
+  .dispatch-masthead .dispatch-brand > span {display:none;}
+}
+
+/* Cockpit dialogs use the same quiet field and header surfaces as the masthead. */
+body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=dialog-header] {
+  border-block-end:1px solid var(--dispatch-line);
+  padding-block-end:14px;
+}
+body:has(.dispatch-shell) [data-slot=dialog-content] :is([data-slot=input],[data-slot=select-trigger],textarea) {
+  background-color:var(--arc-toolbar-wash);
+  border-color:var(--dispatch-line);
+  border-radius:8px;
+}
+body:has(.dispatch-shell) [data-slot=dialog-content] :is([data-slot=input],[data-slot=select-trigger],textarea):focus-visible {
+  outline:2px solid var(--arc-burgundy);
+  outline-offset:2px;
+}
+body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=table-header] {
+  background-color:var(--arc-toolbar-wash);
+}
+:root .dispatch-shell .arc-directory .dispatch-nav-group button:focus-visible,
+:root .dispatch-drawer.arc-directory .dispatch-nav-group button:focus-visible {
+  outline:2px solid var(--arc-rail-ink);outline-offset:-3px;
+}
+
+/* Workspace identity and the directory share one vertical edge, from the
+   masthead to the pinned utilities; only the actual module list scrolls. */
+.rail-passport {
+  display:flex;align-items:center;gap:11px;position:relative;isolation:isolate;overflow:hidden;
+  flex:none;margin:14px 12px 12px;padding:12px;border-radius:10px;
+  color:var(--arc-wordmark);background:var(--arc-passport-ground);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14),0 2px 4px rgb(15 24 18 / .09);
+}
+.rail-passport::after {
+  content:"";position:absolute;z-index:-1;width:45%;inset-block:-50%;inset-inline-end:-10%;
+  transform:skewX(-25deg);background:repeating-linear-gradient(90deg,transparent 0 7px,color-mix(in srgb,var(--arc-identity-accent) 16%,transparent) 7px 8px);
+}
+.passport-mark {width:33px;height:36px;flex:none;display:grid;place-items:center;color:var(--arc-identity-accent);border:1px solid rgb(255 255 255 / .21);border-radius:7px}
+.passport-copy {display:grid;min-width:0;gap:2px}
+.passport-copy small {color:var(--arc-identity-accent);font:600 9px/1.4 var(--type-font-id);text-transform:uppercase;letter-spacing:.12em}
+.passport-copy strong {font:650 16px/1.3 var(--type-font-heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root .arc-directory .dispatch-directory {padding:0 11px 12px;scrollbar-width:thin;scrollbar-color:var(--arc-rail-line) transparent}
+.arc-directory .dispatch-nav-group > summary {
+  display:flex;align-items:center;justify-content:space-between;padding:7px 9px;cursor:pointer;list-style:none;
+  font:650 10px/1.5 var(--type-font-ui);letter-spacing:.09em;text-transform:uppercase;color:var(--arc-rail-muted);
+}
+.arc-directory summary::-webkit-details-marker {display:none}
+.arc-directory .dispatch-nav-group > summary:hover {color:var(--arc-rail-ink)}
+.arc-directory details:not([open]) > summary svg {transform:rotate(-90deg)}
+[dir=rtl] .arc-directory details:not([open]) > summary svg {transform:rotate(90deg)}
+:root .arc-directory .dispatch-nav-group + .dispatch-nav-group {margin-block-start:10px}
+:root .arc-directory .dispatch-nav-group button {gap:9px;min-block-size:36px;padding:5px 10px;font-weight:530}
+:root .arc-directory .dispatch-nav-group button[aria-current=page] {font-weight:700}
+.nav-position {display:block;width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+:root .arc-directory .dispatch-nav-count {min-width:18px;padding:1px 4px;border-radius:5px}
+.rail-utilities {flex:none;display:flex;align-items:center;gap:4px;border-top:1px solid var(--arc-rail-line);padding:8px 10px;color:var(--arc-rail-muted)}
+.rail-collapse {display:flex;align-items:center;gap:9px;min-width:0;min-height:36px;flex:1;padding-inline:8px;border-radius:6px;font-size:12px}
+.rail-collapse:hover,.rail-utilities .dispatch-plain-icon:hover {background:var(--arc-rail-raised);color:var(--arc-rail-ink)}
+[data-compact=true] .rail-passport {padding:6px;justify-content:center;margin:12px 9px}
+[data-compact=true] .passport-mark {border:0}
+[data-compact=true] .rail-utilities {flex-direction:column;padding:6px 4px}
+[data-compact=true] .rail-collapse {min-height:36px}
+[data-compact=true] .dispatch-nav-group + .dispatch-nav-group {border-block-start:1px solid var(--arc-rail-line);padding-block-start:5px}
+.dispatch-drawer.arc-directory {border-radius:0 16px 16px 0;box-shadow:0 14px 60px #10151940}
+.dispatch-drawer.arc-directory[dir=rtl] {border-radius:16px 0 0 16px}
+.dispatch-drawer .rail-passport {margin:6px 14px 10px}
+:root .dispatch-drawer.arc-directory .dispatch-nav-group button {min-height:44px}
+:root .dispatch-drawer.arc-directory summary {min-height:44px}
+.arc-directory summary:focus-visible {outline:2px solid var(--arc-rail-ink);outline-offset:-2px;border-radius:5px}
+[dir=rtl] :is(.passport-copy small,.arc-directory summary) {letter-spacing:normal;font-family:var(--type-font-arabic)}
+@media(min-width:1024px) {
+  html.midnight .arc-mast .dispatch-brand {border-inline-end:1px solid var(--arc-rail-line)}
+  :root .arc-mast .dispatch-brand strong {color:var(--arc-rail-ink);font:750 13px/1.2 var(--type-font-heading)}
+  :root .arc-mast .dispatch-brand {gap:9px}
+}
+@media(max-width:420px) {
+  .dispatch-masthead .dispatch-brand > span {display:block}
+  .dispatch-masthead .dispatch-brand strong {max-inline-size:60px;font:750 10px/1.12 var(--type-font-heading)}
+  .dispatch-masthead .dispatch-brand small {display:none}
+}
+@media(prefers-reduced-motion:no-preference) {
+  .dispatch-nav-group summary svg,.arc-directory .dispatch-nav-group button > svg {transition:transform .17s ease}
+  .arc-directory .dispatch-nav-group button:hover > svg {transform:translateY(-1px)}
+}
+@media(max-width:420px) {
+  :root .dispatch-shell .arc-mast .dispatch-brand {margin-inline-end:0}
+  :root .dispatch-shell .arc-mast .arc-location {display:block;margin-inline:5px auto;min-width:0;max-width:82px;white-space:normal;font:650 12px/1.2 var(--type-font-heading);color:var(--arc-toolbar-text)}
+  .arc-location > :is(span,svg) {display:none}
+  :root .dispatch-shell .arc-mast .dispatch-brand > span {display:none}
+}
+.dispatch-drawer .drawer-signature {display:flex;align-items:center;gap:10px}
+.drawer-signature small {display:block;font:650 9px/1.5 var(--type-font-id);letter-spacing:.1em;color:var(--arc-rail-muted)}
+.drawer-signature h2 {font:650 20px/1.25 var(--type-font-heading);letter-spacing:-.035em;color:var(--arc-rail-ink)}
+:lang(ar) .drawer-signature h2 {font-family:var(--type-font-arabic);letter-spacing:normal}
+
+/* The agency plaque and the active locator are the rail's two identity marks. */
+html.signature {
+  --arc-rail:#17221f;--arc-rail-raised:#26342e;--arc-rail-muted:#b2c2b9;--arc-rail-line:#35443c;
+  --arc-identity-accent:#c8f03c;--arc-nav-selected:var(--arc-identity-accent);--arc-selected-ink:#192511;
+  --arc-passport-ground:#22372d;
+}
+.rail-passport {padding-block:15px;border-radius:9px}
+.rail-passport::after {display:none}
+.passport-road {position:absolute;z-index:-1;inset-block:0;inset-inline-end:-8px;height:100%;width:45%;color:var(--arc-identity-accent);stroke:currentColor;stroke-width:1;opacity:.27}
+[dir=rtl] .passport-road {transform:scaleX(-1)}
+[data-compact=true] .passport-road {display:none}
+:root .arc-directory .dispatch-nav-group button[aria-current=page] {box-shadow:inset 0 1px color-mix(in srgb,var(--arc-wordmark) 45%,transparent),0 2px 5px color-mix(in srgb,var(--arc-rail-line) 35%,transparent)}
+.arc-directory .nav-position {width:5px;height:13px;border-radius:2px}
+:root .arc-directory .dispatch-nav-group button:not([aria-current=page]):hover {background:var(--arc-rail-raised);color:var(--arc-rail-ink)}
+:root .arc-directory .dispatch-nav-group button[aria-current=page] .dispatch-nav-count {background:var(--arc-selected-ink);color:var(--arc-nav-selected)}
+html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .dispatch-nav-group button[aria-current=page] {
+  --nav-ink:var(--arc-selected-ink);--nav-accent:var(--arc-selected-ink)
+}

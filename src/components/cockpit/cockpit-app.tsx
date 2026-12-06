@@ -346,6 +346,7 @@ export function CockpitApp({
     <MotionConfig reducedMotion="user">
       <div dir={dir} className="ck dispatch-shell">
         <DispatchHeader
+          agency={snapshot.user.agency}
           {...navigate}
           className="pt-[env(safe-area-inset-top,0px)]"
           searchLabel={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
@@ -457,6 +458,7 @@ export function CockpitApp({
               onMovementAction={handleMovement}
               onRefresh={onRefresh}
               refreshing={refreshing}
+              stale={Boolean(staleAt)}
             />
             )}
               </div>

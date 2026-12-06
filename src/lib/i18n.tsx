@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useSyncExternalStore, useEffect, ReactNode } from "react";
 
 type Lang = "fr" | "ar";
 
@@ -189,14 +189,16 @@ const translations: Record<string, { fr: string; ar: string; en?: string }> = {
   "tva.compliance": { fr: "Conformité fiscale appliquée automatiquement sur toutes les facturations.", ar: "الامتثال الضريبي مطبق تلقائياً على جميع الفوترات." },
 };
 
+// The server and the hydrating client must agree on the initial language.
+const serverLanguage = (): Lang => "fr";
+const savedLanguage = (): Lang => localStorage.getItem("app-lang") === "ar" ? "ar" : "fr";
+function subscribeLanguage(listener: () => void) {
+  window.addEventListener("app-language-change", listener);
+  return () => window.removeEventListener("app-language-change", listener);
+}
+
 export function I18nProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("app-lang") as Lang | null;
-      if (saved === "fr" || saved === "ar") return saved;
-    }
-    return "fr";
-  });
+  const lang = useSyncExternalStore(subscribeLanguage, savedLanguage, serverLanguage);
 
   useEffect(() => {
     document.documentElement.lang = lang;
@@ -204,8 +206,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const setLang = (l: Lang) => {
-    setLangState(l);
     localStorage.setItem("app-lang", l);
+    window.dispatchEvent(new Event("app-language-change"));
   };
 
   const t = (key: string): string => {

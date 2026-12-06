@@ -1,527 +1,120 @@
-/* Graphite Showroom — hero banner + first critical KPI only.
-   Loaded after cards-dashboard.css to replace its previous monolith treatment. */
+/* Rally atlas: the vehicle stage and instrument rail share the edition's
+   semantic palette; structural colors belong to the automotive identity. */
+.dispatch-shell {
+  --arc-asphalt: #191d25; --arc-claret:#601728; --arc-ruby:#b53c50;
+  --arc-pearl:#faf8f4; --arc-silver:#d7d5d8; --arc-flash:#ffa8ad;
+  --arc-etch:rgb(255 255 255 / .16); --arc-tarmac:#edf0f3;
+}
+.dark .dispatch-shell {--arc-tarmac:var(--rb-canvas)}
+.dispatch-shell .dispatch-scroll:has(.rb-dashboard){background:var(--arc-tarmac)}
+.dispatch-shell .dispatch-content:has(.rb-dashboard){max-width:1560px;padding:clamp(14px,1.7vw,28px) 0 32px}
+.dispatch-shell .rb-dashboard{--rb-gap:16px;font-variant-numeric:tabular-nums}
+.rb-dashboard .rb-hero{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:1fr;gap:0;padding:0;overflow:hidden;
+  color:var(--arc-pearl);background:linear-gradient(110deg,var(--arc-asphalt) 16%,#29222a 50%,var(--arc-claret) 80%,var(--arc-ruby));border:0;border-radius:16px;box-shadow:0 4px 12px #14182019
+}
+.rb-dashboard .rb-hero::before,.rb-dashboard .rb-hero::after{content:none}
+.rb-dashboard .rb-hero-main{position:relative;z-index:2;max-width:60%;padding:clamp(22px,2.4vw,38px);display:grid;gap:7px}
+.rb-hero-head{display:grid;gap:6px}
+.rb-dashboard .rb-hero-eyebrow,.arc-quick-label,.arc-car-caption{font:600 10px/1.45 var(--type-font-id);letter-spacing:.115em;text-transform:uppercase}
+.rb-dashboard .rb-hero-eyebrow{color:var(--arc-silver);gap:8px}
+.rb-hero-brand-mark{width:20px;height:7px;background:repeating-linear-gradient(115deg,var(--arc-flash) 0 3px,transparent 3px 6px)}
+.rb-dashboard .rb-hero-title{font:650 clamp(32px,3.2vw,52px)/1.12 var(--type-font-heading);letter-spacing:-.055em;color:var(--arc-pearl);margin:5px 0}
+.rb-dashboard .rb-hero-greeting{font-size:15px;color:var(--arc-pearl)}
+.rb-dashboard .rb-hero-situation{margin:0;color:var(--arc-silver);font-size:13px}
+.rb-dashboard .rb-hero-footer{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:9px}
+.rb-dashboard .rb-hero-actions{margin:0}
+.rb-dashboard .rb-btn-primary{background:var(--arc-pearl);color:var(--arc-claret);border:0;border-radius:7px;min-height:40px;font-weight:700;padding-inline:16px}
+.rb-dashboard .rb-btn-primary:hover{background:var(--arc-silver)}
+.rb-hero-critical-link{display:inline-flex;align-items:center;gap:6px;color:var(--arc-flash);font-size:12px;font-weight:600}
+.rb-dashboard .rb-hero-visual{position:absolute;inset:0;inset-inline-start:auto;width:44%;height:auto;overflow:hidden;display:grid;place-items:center;pointer-events:none;z-index:0;opacity:1}
+.arc-track{position:absolute;inset:0;width:100%;height:100%;stroke:var(--arc-etch);stroke-width:1.25}
+.rb-dashboard .rb-hero-car-stage{position:relative;width:92%;max-width:440px;margin:0;transform:translateY(-6%);z-index:1}
+.rb-dashboard .rb-hero-car{display:block;width:100%;max-width:none;mask-image:none;opacity:1;filter:brightness(1.19) contrast(1.06) drop-shadow(0 10px 6px #11091175)}
+.arc-car-caption{position:absolute;inset-inline-end:22px;bottom:62px;color:var(--arc-pearl);font-size:9px}.arc-car-caption b{color:var(--arc-flash);margin-inline:4px}
+.arc-quickbar{position:relative;z-index:2;display:flex;align-items:center;gap:18px;padding-inline:clamp(16px,2.4vw,38px);background:#12161de6;border-top:1px solid var(--arc-etch)}
+.arc-quick-label{color:var(--arc-silver);font-size:9px}
+.rb-dashboard .rb-hero-jumps{display:flex;gap:2px;flex-wrap:wrap}
+.rb-dashboard .rb-hero-jump-btn{display:inline-flex;align-items:center;gap:5px;min-height:43px;background:none;border:0;color:var(--arc-pearl);font-size:12px;padding-inline:9px}
+.rb-dashboard .rb-hero-jump-btn svg{display:block;width:11px;transform:rotate(-40deg);color:var(--arc-flash)}
+.rb-dashboard .rb-hero-jump-btn:hover{background:var(--arc-etch)}
+.arc-brief-heading{display:flex;align-items:baseline;justify-content:space-between;margin-top:3px;margin-bottom:-6px}
+.arc-brief-heading h2{font:700 19px/1.4 var(--type-font-heading);letter-spacing:-.035em}.arc-brief-heading span{font:500 10px var(--type-font-id);text-transform:uppercase;letter-spacing:.09em;color:var(--rb-muted)}
+.rb-dashboard .rb-telemetry-strip{gap:1px;background:var(--rb-border);border:1px solid var(--rb-border);border-radius:13px;overflow:hidden;grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.rb-dashboard .rb-instrument[data-metric]{background:var(--rb-surface-0);color:var(--rb-ink);box-shadow:none;border:0;border-radius:0;padding:16px 20px;min-height:130px;gap:8px}
+.rb-dashboard .rb-instrument[data-metric]::before{display:none}
+.rb-dashboard .rb-instrument[data-metric] .rb-instrument-top{justify-content:flex-start;gap:8px}
+.rb-dashboard .rb-instrument[data-metric] .rb-instrument-label{font-size:12px;color:var(--rb-ink-2)}
+.rb-dashboard .rb-instrument[data-metric] .rb-instrument-icon{height:25px;width:25px;border:0;box-shadow:none;border-radius:7px}
+.rb-dashboard .rb-instrument[data-metric] .rb-instrument-value{font:650 36px/1 var(--type-font-heading);letter-spacing:-.055em;color:inherit}
+.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"]{background:var(--arc-claret);color:var(--arc-pearl)}
+.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] :is(.rb-instrument-value,.rb-instrument-label,.rb-instrument-foot,.rb-instrument-value-row svg){color:var(--arc-pearl)}
+.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-icon{background:var(--arc-etch);color:var(--arc-pearl)}
+.rb-dashboard .rb-instrument[data-metric="available"]{background:color-mix(in srgb,var(--rb-success) 7%,var(--rb-surface-0))}
+.rb-dashboard .rb-instrument-meter{position:absolute;inset-inline-end:20px;bottom:20px;width:25%;height:4px;background:color-mix(in srgb,var(--rb-success) 18%,transparent)}
+.rb-dashboard .rb-instrument-foot{font-size:11px}
+.rb-dashboard .rb-instrument:hover{transform:none;box-shadow:inset 0 -3px var(--rb-brand)}
+.rb-dashboard .rb-instrument:focus-visible{outline-offset:-4px}
+.rb-dashboard .rb-section-divider{margin:7px 0 -3px;font:650 12px var(--type-font-heading);letter-spacing:.04em;color:var(--rb-ink-2)}
+.rb-dashboard .rb-section-num{font:600 11px var(--type-font-id);border-radius:3px;background:var(--arc-asphalt);color:var(--arc-pearl);padding:4px 7px}
+[dir=rtl] :is(.rb-hero-eyebrow,.rb-hero-title,.arc-quick-label,.arc-brief-heading h2,.arc-brief-heading span,.rb-section-divider){letter-spacing:0;font-family:var(--type-font-arabic)}
+[dir=rtl] .rb-dashboard .rb-hero{background:linear-gradient(250deg,var(--arc-asphalt),#29222a 50%,var(--arc-claret) 80%,var(--arc-ruby))}
+@media(max-width:800px){.rb-dashboard .rb-hero-main{max-width:68%}.rb-dashboard .rb-instrument[data-metric]{padding:14px;min-height:128px}.rb-dashboard .rb-instrument-meter{position:static;width:100%}}
+@media(max-width:600px){.dispatch-shell .rb-dashboard{--rb-gap:12px}.rb-dashboard .rb-hero-main{max-width:100%;padding:18px;gap:4px}.rb-dashboard .rb-hero-head{gap:3px}.rb-dashboard .rb-hero-title{font-size:30px}.rb-dashboard .rb-hero-eyebrow{font-size:9px}.rb-dashboard .rb-hero-visual{inset-block:64px auto;width:31%;height:72px;opacity:.92}.arc-car-caption,.arc-track,.arc-quick-label{display:none}.rb-dashboard .rb-hero-greeting,.rb-dashboard .rb-hero-situation{max-width:68%;font-size:12px}.rb-dashboard .rb-hero-footer{gap:4px 10px}.rb-dashboard .rb-btn-primary,.rb-hero-critical-link{min-height:44px}.rb-hero-critical-link{font-size:11px}.arc-quickbar{padding-inline:8px}.rb-dashboard .rb-hero-jumps{width:100%;justify-content:space-around;gap:0}.rb-dashboard .rb-hero-jump-btn{min-height:44px;padding-inline:4px}.rb-dashboard .rb-telemetry-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.rb-dashboard .rb-instrument[data-metric]{min-height:116px;padding:12px}.rb-dashboard .rb-instrument[data-metric] .rb-instrument-label{font-size:11px}.rb-dashboard .rb-instrument[data-metric] .rb-instrument-value{font-size:30px}.arc-brief-heading h2{font-size:17px}}
 
-.rb-dashboard .rb-hero {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-height: 164px;
-  padding: 17px 24px 15px;
-  overflow: hidden;
-  isolation: isolate;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
-  background: linear-gradient(135deg, #14161B 0%, #191C22 54%, #1D2026 100%);
-  color: #F5F7FA;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.06),
-    0 1px 2px rgba(10, 12, 16, 0.28),
-    0 14px 30px -12px rgba(10, 12, 16, 0.34),
-    0 24px 44px -22px rgba(10, 12, 16, 0.22);
+/* The mobile stage occupies the unused end of the action row. */
+@media(max-width:600px){
+  .rb-dashboard .rb-hero-visual{inset-block:100px 46px;width:40%;height:auto;align-items:center}
+  .rb-dashboard .rb-hero-car-stage{width:112%;transform:translate(7%,0)}
+  [dir=rtl] .rb-dashboard .rb-hero-car-stage{transform:translate(-7%,0)}
+  .rb-dashboard .rb-hero-footer{align-items:flex-start;flex-direction:column;gap:0}
+  .rb-dashboard .rb-hero-critical-nav{min-height:0}
+  .rb-dashboard .rb-hero-critical-link{min-height:44px}
+  .rb-dashboard .rb-instrument[data-metric] .rb-instrument-value-row{flex:1;align-items:center}
 }
 
-.dark .rb-dashboard .rb-hero,
-html.midnight.dark .rb-dashboard .rb-hero {
-  border-color: rgba(255, 255, 255, 0.12);
-  background: linear-gradient(135deg, #181B22 0%, #1D2129 54%, #232730 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.09),
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 16px 34px -14px rgba(0, 0, 0, 0.65);
+/* Atlas: local mountain photography, one vehicle, an unobstructed reading field. */
+.atlas-hero {--atlas-night:#17231e;--atlas-fade:90deg;--atlas-accent:var(--showroom-lime,var(--arc-silver))}
+[dir=rtl] .atlas-hero {--atlas-fade:270deg}
+.rb-dashboard .atlas-hero {background:var(--atlas-night);border-radius:15px;box-shadow:0 8px 22px -13px rgb(14 28 19 / .55)}
+.atlas-panorama {position:absolute;inset:0;background-image:linear-gradient(var(--atlas-fade),var(--atlas-night) 8%,rgb(23 35 30 / .93) 29%,rgb(23 35 30 / .47) 59%,transparent 83%),linear-gradient(0deg,rgb(21 28 22 / .55),transparent 60%),url("/studio/atlas-panorama.webp");background-size:cover;background-position:center 55%;pointer-events:none}
+.rb-dashboard .atlas-hero .rb-hero-main {padding:clamp(24px,2.3vw,36px);gap:5px;max-width:59%}
+.rb-dashboard .atlas-hero .rb-hero-title {font-size:clamp(35px,3.2vw,54px);line-height:1.06;letter-spacing:-.055em;color:var(--arc-pearl);margin:6px 0}
+.atlas-hero .rb-hero-brand-mark {background:repeating-linear-gradient(115deg,var(--atlas-accent) 0 3px,transparent 3px 6px)}
+.rb-dashboard .atlas-hero .rb-btn-primary {background:var(--arc-burgundy);color:var(--arc-wordmark);border:1px solid rgb(255 255 255 / .23);box-shadow:0 2px 5px #10181440}
+.rb-dashboard .atlas-hero .rb-btn-primary:hover {background:var(--arc-claret)}
+.rb-dashboard .atlas-hero .rb-hero-visual {width:43%;inset-block:0 44px;align-items:end;overflow:visible}
+.rb-dashboard .atlas-hero .rb-hero-car-stage {width:90%;max-width:405px;margin-bottom:16px;transform:none}
+.atlas-hero .arc-car-caption {inset-block-end:8px;inset-inline-end:18px;background:#14221bdd;padding:3px 6px;border-radius:3px;font-size:9px;letter-spacing:.13em}
+.atlas-hero .arc-car-caption b {color:var(--atlas-accent)}
+.atlas-hero .arc-quickbar {background:var(--rb-surface-0);color:var(--rb-ink);border:1px solid var(--rb-border);border-radius:0 0 15px 15px}
+.atlas-hero .arc-quick-label {color:var(--rb-muted)}
+.rb-dashboard .atlas-hero .rb-hero-jump-btn {color:var(--rb-ink);min-height:43px;font-weight:600}
+.rb-dashboard .atlas-hero .rb-hero-jump-btn svg {color:var(--ds-brand-ink)}
+.rb-dashboard .atlas-hero .rb-hero-jump-btn:hover {background:var(--ds-selected)}
+.arc-brief-heading h2 {font-size:clamp(20px,1.6vw,24px)}
+.rb-dashboard .rb-section-divider {font:650 clamp(17px,1.4vw,21px)/1.35 var(--type-font-heading);letter-spacing:-.03em;text-transform:none;margin:8px 0 -3px;color:var(--rb-ink)}
+.rb-dashboard .rb-section-num {border:1px solid var(--rb-border-strong);color:var(--rb-ink-2);background:var(--rb-surface-0);padding:3px 6px}
+html.midnight .rb-dashboard .rb-section-num {background:var(--showroom-lime-wash);color:var(--showroom-lime-ink);border-color:var(--ds-brand-line)}
+:lang(ar) .atlas-hero .rb-hero-title,:lang(ar) .rb-section-divider {letter-spacing:0;font-family:var(--type-font-arabic)}
+@media(max-width:600px) {
+  .rb-dashboard .atlas-hero .rb-hero-main {max-width:100%;padding:18px;gap:4px}
+  .rb-dashboard .atlas-hero .rb-hero-title {font-size:31px}
+  .atlas-panorama {background-position:63% center}
+  .rb-dashboard .atlas-hero .rb-hero-visual {inset-block:98px 50px;width:40%;height:auto;align-items:center;overflow:hidden}
+  .rb-dashboard .atlas-hero .rb-hero-car-stage {width:112%;margin:0;transform:translateX(7%)}
+  [dir=rtl] .rb-dashboard .atlas-hero .rb-hero-car-stage {transform:translateX(-7%)}
+  .rb-dashboard .rb-section-divider {font-size:16px}
 }
-
-/* Midnight Showroom's pearl page remains separate from the graphite anchor. */
-html.midnight:not(.dark) .rb-dashboard .rb-hero {
-  border-color: rgba(255, 255, 255, 0.12);
-}
-
-.rb-dashboard .rb-hero::before {
-  content: none;
-}
-
-/* Fine film grain, below 3% opacity. */
-.rb-dashboard .rb-hero::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.028;
-  pointer-events: none;
-}
-
-.rb-dashboard .rb-hero-main {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  width: 100%;
-  max-width: 68%;
-  min-width: 0;
-}
-
-.rb-dashboard .rb-hero-head {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.rb-dashboard .rb-hero-eyebrow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  color: #A6AEBC;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.11em;
-  line-height: 1.3;
-  text-transform: uppercase;
-}
-
-[dir="rtl"] .rb-dashboard .rb-hero-eyebrow {
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-/* One small brand marker: the logo red, with no halo. */
-.rb-dashboard .rb-hero-brand-mark {
-  width: 6px;
-  height: 6px;
-  flex: 0 0 6px;
-  border-radius: 1.5px;
-  background: #8E1B2B;
-  box-shadow: none;
-}
-
-.rb-dashboard .rb-hero-sep { opacity: 0.48; }
-
-.rb-dashboard .rb-hero-title {
-  margin: 0;
-  color: #F5F7FA;
-  font-family: var(--font-display, var(--type-font-heading, inherit));
-  font-size: clamp(1.375rem, 1.85vw, 1.625rem);
-  font-weight: 600;
-  letter-spacing: -0.012em;
-  line-height: 1.18;
-}
-
-[dir="rtl"] .rb-dashboard .rb-hero-title { letter-spacing: 0; }
-
-.rb-dashboard .rb-hero-greeting {
-  margin: 0;
-  color: #CBD2DF;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.35;
-}
-
-.rb-dashboard .rb-hero-situation {
-  max-width: 58ch;
-  margin: 0;
-  color: #E2E7F0;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.4;
-}
-
-.rb-dashboard .rb-hero-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  margin-top: 3px;
-}
-
-.rb-dashboard .rb-hero-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-shrink: 0;
-  margin: 0;
-}
-
-/* Primary CTA: solid brand red and a 1px inner highlight, never a glow. */
-.rb-dashboard .rb-btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  min-height: 36px;
-  padding: 0 14px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 9px;
-  background: #8E1B2B;
-  color: #FFFFFF;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.32);
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: -0.005em;
-  white-space: nowrap;
-  transition: background-color 150ms ease, border-color 150ms ease;
-  cursor: pointer;
-}
-
-.rb-dashboard .rb-btn-primary:hover {
-  transform: none;
-  border-color: rgba(255, 255, 255, 0.2);
-  background: #7A1624;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 2px rgba(0, 0, 0, 0.32);
-}
-
-.rb-dashboard .rb-btn-primary:focus-visible {
-  outline: 2px solid #F5F7FA;
-  outline-offset: 2px;
-}
-
-/* Quiet refresh control. */
-.rb-dashboard .rb-btn-ghost-hero {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  min-height: 36px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 9px;
-  background: transparent;
-  color: #CBD2DF;
-  box-shadow: none;
-  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
-  cursor: pointer;
-}
-
-.rb-dashboard .rb-btn-ghost-hero:hover:not(:disabled) {
-  border-color: rgba(255, 255, 255, 0.24);
-  background: rgba(255, 255, 255, 0.08);
-  color: #FFFFFF;
-}
-
-.rb-dashboard .rb-btn-ghost-hero:disabled { opacity: 0.55; cursor: not-allowed; }
-.rb-dashboard .rb-btn-ghost-hero:focus-visible { outline: 2px solid #F5F7FA; outline-offset: 2px; }
-
-.rb-dashboard .rb-hero-footer-divider {
-  width: 1px;
-  height: 16px;
-  flex: 0 0 1px;
-  background: rgba(255, 255, 255, 0.14);
-}
-
-/* Hairline-separated, inline text navigation. */
-.rb-dashboard .rb-hero-jumps {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0;
-  min-width: 0;
-}
-
-.rb-dashboard .rb-hero-jump-btn {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: #CBD2DF;
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.2;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 150ms ease, background-color 150ms ease;
-  cursor: pointer;
-}
-
-.rb-dashboard .rb-hero-jump-btn:first-child { padding-inline-start: 2px; }
-
-/* The original quick links include decorative down arrows; keep this a text nav. */
-.rb-dashboard .rb-hero-jumps .rb-hero-jump-btn svg { display: none; }
-
-.rb-dashboard .rb-hero-jump-btn + .rb-hero-jump-btn::before {
-  content: "";
-  position: absolute;
-  inset-inline-start: 0;
-  top: 50%;
-  width: 1px;
-  height: 11px;
-  transform: translateY(-50%);
-  background: rgba(255, 255, 255, 0.16);
-  pointer-events: none;
-}
-
-.rb-dashboard .rb-hero-jump-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-  color: #FFFFFF;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-}
-
-.rb-dashboard .rb-hero-jump-btn:focus-visible {
-  outline: 2px solid #F5F7FA;
-  outline-offset: 2px;
-  color: #FFFFFF;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.rb-dashboard .rb-hero-critical-nav {
-  display: inline-flex;
-  align-items: center;
-  align-self: stretch;
-  padding-inline-start: 10px;
-  border-inline-start: 1px solid rgba(255, 255, 255, 0.16);
-}
-
-.rb-dashboard .rb-hero-critical-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  min-height: 32px;
-  color: #FDA29B;
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.rb-dashboard .rb-hero-critical-link:hover {
-  color: #FECDD3;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.rb-dashboard .rb-hero-critical-link:focus-visible {
-  outline: 2px solid #F5F7FA;
-  outline-offset: 2px;
-  color: #FECDD3;
-}
-
-/* Vehicle stage: crop at inline-end, but never flip the photo in RTL. */
-.rb-dashboard .rb-hero-visual {
-  position: absolute;
-  inset-block: 0;
-  inset-inline-end: 0;
-  z-index: 1;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  width: clamp(260px, 36%, 430px);
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.rb-dashboard .rb-hero-spotlight {
-  position: absolute;
-  inset: -12% -8% -8% 6%;
-  background: radial-gradient(62% 78% at 62% 58%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 46%, transparent 74%);
-  pointer-events: none;
-}
-
-.dark .rb-dashboard .rb-hero-spotlight,
-html.midnight.dark .rb-dashboard .rb-hero-spotlight {
-  background: radial-gradient(64% 80% at 62% 58%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 48%, transparent 74%);
-}
-
-[dir="rtl"] .rb-dashboard .rb-hero-spotlight {
-  inset: -12% 6% -8% -8%;
-  background: radial-gradient(62% 78% at 38% 58%, rgba(255,255,255,0.085) 0%, rgba(255,255,255,0.025) 46%, transparent 74%);
-}
-
-.dark[dir="rtl"] .rb-dashboard .rb-hero-spotlight,
-html.midnight.dark[dir="rtl"] .rb-dashboard .rb-hero-spotlight {
-  background: radial-gradient(64% 80% at 38% 58%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0.03) 48%, transparent 74%);
-}
-
-.rb-dashboard .rb-hero-car-stage {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
-  width: 100%;
-  margin-inline-end: -28px;
-  padding-bottom: 12px;
-}
-
-.rb-dashboard .rb-hero-car {
-  position: relative;
-  z-index: 2;
-  display: block;
-  width: 96%;
-  max-width: 368px;
-  height: auto;
-  object-fit: contain;
-  filter: brightness(1.08) contrast(1.06) saturate(1.02);
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 94%, transparent 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 94%, transparent 100%);
-}
-
-[dir="rtl"] .rb-dashboard .rb-hero-car {
-  -webkit-mask-image: linear-gradient(to left, transparent 0%, #000 18%, #000 94%, transparent 100%);
-  mask-image: linear-gradient(to left, transparent 0%, #000 18%, #000 94%, transparent 100%);
-}
-
-.rb-dashboard .rb-hero-car-shadow {
-  position: absolute;
-  inset-inline: 10% 4%;
-  bottom: 9px;
-  z-index: 1;
-  height: 14px;
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.34) 48%, transparent 76%);
-  filter: blur(3px);
-}
-
-.rb-dashboard .rb-hero-car-reflection {
-  position: absolute;
-  inset-inline: 14% 6%;
-  bottom: 0;
-  z-index: 1;
-  height: 14px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(255,255,255,0.06) 0%, rgba(255,255,255,0.015) 50%, transparent 80%);
-}
-
-/* The first KPI stays on the sibling instrument surface. */
-.rb-dashboard .rb-instrument[data-metric="critical"] {
-  --cx-inst-bar: transparent;
-  border: 1px solid var(--cx-metric-border);
-  border-inline-start: 1px solid var(--cx-metric-border);
-  background: var(--cx-metric-bg);
-  color: var(--rb-ink);
-  box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow);
-}
-
-.rb-dashboard .rb-instrument[data-metric="critical"]::before {
-  inset-inline: 16px;
-  height: 2.5px;
-  background: transparent;
-}
-
-.rb-dashboard .rb-instrument[data-metric="critical"] .rb-instrument-label {
-  color: var(--rb-muted);
-}
-
-.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-icon {
-  background: var(--cx-danger-soft);
-  border-color: rgba(180, 35, 24, 0.22);
-  color: #B42318;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
-}
-
-.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-value,
-.rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-foot {
-  color: #B42318;
-}
-
-.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-icon,
-html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-icon {
-  background: var(--ds-danger-soft, #2A1414);
-  border-color: rgba(253, 162, 155, 0.24);
-  color: #FDA29B;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
-}
-
-.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-value,
-.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-foot,
-html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-value,
-html.midnight.dark .rb-dashboard .rb-instrument[data-metric="critical"][data-tone="danger"] .rb-instrument-foot {
-  color: #FDA29B;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .rb-dashboard .rb-instrument[data-metric="critical"]:hover {
-    border-color: var(--cx-sheet-border-hover);
-    box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow-hover);
-  }
-}
-
-@media (max-width: 1120px) {
-  .rb-dashboard .rb-hero-main { max-width: 72%; }
-  .rb-dashboard .rb-hero-visual { width: clamp(220px, 32%, 340px); }
-}
-
-@media (max-width: 960px) {
-  .rb-dashboard .rb-hero {
-    min-height: 0;
-    padding: 15px 18px 12px;
-  }
-
-  .rb-dashboard .rb-hero-main { max-width: 100%; }
-
-  .rb-dashboard .rb-hero-head { padding-inline-end: 152px; }
-
-  .rb-dashboard .rb-hero-visual {
-    inset-block: 6px auto;
-    width: 182px;
-    height: 92px;
-    opacity: 0.94;
-  }
-
-  .rb-dashboard .rb-hero-car-stage { margin-inline-end: -24px; padding-bottom: 6px; }
-  .rb-dashboard .rb-hero-car { width: 100%; max-width: 182px; }
-  .rb-dashboard .rb-hero-car-shadow { bottom: 4px; height: 8px; }
-  .rb-dashboard .rb-hero-car-reflection { height: 8px; }
-
-  .rb-dashboard .rb-hero-footer {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 4px;
-  }
-
-  .rb-dashboard .rb-hero-footer-divider { display: none; }
-
-  .rb-dashboard .rb-hero-jumps {
-    flex-wrap: nowrap;
-    max-width: 100%;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  .rb-dashboard .rb-hero-jumps::-webkit-scrollbar { display: none; }
-
-  .rb-dashboard .rb-hero-jump-btn { min-height: 44px; flex-shrink: 0; }
-  .rb-dashboard .rb-hero-critical-nav { min-height: 44px; padding-inline-start: 0; border-inline-start: 0; }
-  .rb-dashboard .rb-hero-critical-link { min-height: 44px; }
-}
-
-@media (max-width: 600px) {
-  .rb-dashboard .rb-hero { padding: 13px 14px 8px; border-radius: 16px; }
-  .rb-dashboard .rb-hero-main { gap: 5px; }
-  .rb-dashboard .rb-hero-head { padding-inline-end: 118px; gap: 2px; }
-  .rb-dashboard .rb-hero-eyebrow { gap: 6px; font-size: 10.5px; }
-  .rb-dashboard .rb-hero-title { font-size: 1.25rem; }
-  .rb-dashboard .rb-hero-greeting { font-size: 12.5px; }
-  .rb-dashboard .rb-hero-situation { font-size: 12.5px; line-height: 1.35; }
-  .rb-dashboard .rb-hero-visual { inset-block: 6px auto; width: 146px; height: 76px; }
-  .rb-dashboard .rb-hero-car-stage { margin-inline-end: -22px; }
-  .rb-dashboard .rb-hero-actions { width: 100%; }
-  .rb-dashboard .rb-btn-primary { width: 100%; min-height: 44px; flex: 1 1 auto; }
-  .rb-dashboard .rb-btn-ghost-hero { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
-  .rb-dashboard .rb-hero-footer { margin-top: 2px; gap: 2px; }
-}
-
-@media (max-width: 350px) {
-  .rb-dashboard .rb-hero { padding: 11px 12px 6px; }
-  .rb-dashboard .rb-hero-head { padding-inline-end: 86px; }
-  .rb-dashboard .rb-hero-visual { width: 112px; height: 64px; }
-  .rb-dashboard .rb-hero-title { font-size: 1.15rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .rb-dashboard .rb-hero *,
-  .rb-dashboard .rb-hero *::before,
-  .rb-dashboard .rb-hero *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+.rb-dashboard .atlas-hero .atlas-panorama {z-index:0}
+.rb-dashboard .atlas-hero .rb-hero-visual {z-index:1}
+.rb-dashboard .atlas-hero .rb-hero-main,.rb-dashboard .atlas-hero .arc-quickbar {z-index:2}
+.atlas-panorama::after {content:"";position:absolute;inset:0;background:linear-gradient(to top,var(--atlas-night) 9%,rgb(23 30 26 / .86) 18%,transparent 38%);pointer-events:none}
+/* The floor crosses the hero behind the tires; the local cutout retains
+   the studio contact shadow without its pale backdrop. */
+.atlas-panorama::after {background:linear-gradient(to top,var(--atlas-night) 13%,rgb(35 43 36 / .96) 18%,rgb(44 48 40 / .76) 24%,transparent 36%)}
+.rb-dashboard .atlas-hero .rb-hero-car {filter:brightness(1.09) contrast(1.035) drop-shadow(0 5px 3px rgb(8 13 10 / .52))}
+.atlas-hero .rb-hero-jump-btn:focus-visible {outline-color:var(--ds-focus);outline-offset:-3px}
+@media(max-width:600px) {
+  .atlas-panorama::before {content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgb(18 29 24 / .82),rgb(18 29 24 / .62) 37%,transparent 69%)}
 }

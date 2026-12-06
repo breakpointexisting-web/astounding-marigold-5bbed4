@@ -1,0 +1,277 @@
+/* Cockpit work surfaces. Severity and financial colours remain edition tokens. */
+.rb-dashboard {
+  --desk-metal:color-mix(in srgb,var(--ops-paper) 64%,var(--ops-line));
+  --desk-rule:color-mix(in srgb,var(--rb-ink) 14%,var(--ops-paper));
+  --desk-shadow:0 1px 2px color-mix(in srgb,var(--rb-ink) 8%,transparent),0 8px 20px -15px color-mix(in srgb,var(--rb-ink) 38%,transparent);
+  --desk-pad:clamp(14px,1.55vw,23px);
+}
+.desk-filter {
+  position:sticky;inset-block-start:0;z-index:6;display:flex;align-items:center;gap:clamp(8px,2vw,28px);
+  padding:4px 6px 4px 16px;padding-inline:16px 6px;min-inline-size:0;
+  background:var(--ops-paper);border:1px solid var(--desk-rule);border-radius:12px;
+  box-shadow:var(--desk-shadow);
+}
+.desk-filter-heading {display:flex;align-items:center;gap:9px;font-size:12px;font-weight:700;white-space:nowrap;color:var(--rb-ink-2)}
+.desk-filter-heading svg {color:var(--rb-muted)}
+.desk-index-links {display:flex;flex-wrap:nowrap;min-width:0;gap:4px;overflow-x:auto;scrollbar-width:none}
+.desk-index-links a {display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;padding:0 13px;
+  min-height:38px;position:relative;border-radius:7px;color:var(--rb-ink-2);font-size:13px;font-weight:600;white-space:nowrap}
+.desk-index-links a:hover {background:var(--ops-inset)}
+.desk-index-links a[aria-current=location] {background:var(--board-well);color:var(--board-ink);box-shadow:inset 0 1px var(--board-rule)}
+.desk-index-links a[aria-current=location] svg {color:var(--board-mint)}
+.desk-index-links a:focus-visible {outline:2px solid var(--rb-info);outline-offset:-3px}
+.rb-dashboard:has(.desk-filter) [id$="-title"] {scroll-margin-block-start:70px}
+.rb-dashboard .arc-brief-heading {margin-block-end:-4px}
+.rb-dashboard :is(.rb-panel-command,.ops-fleet-panel,.ops-journal,.finance-report,.statement,.ops-planning) {box-shadow:var(--desk-shadow)}
+
+/* The severity breakdown reads as one instrument. Only the critical reading is a filter. */
+.rb-dashboard .priority-head {background:linear-gradient(105deg,var(--priority-paper),var(--ops-paper));padding-block-end:15px}
+.rb-dashboard .priority-head::before {inset-block-end:55%;width:33%;opacity:.34}
+.priority-mast .priority-total {padding-inline-start:16px;border-inline-start:1px solid var(--priority-edge)}
+.queue-breakdown {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding-block-start:12px}
+.queue-breakdown>* {--level-ink:var(--rb-muted);display:grid;align-content:center;gap:7px;min-width:0;text-align:start;padding:5px 12px;
+  border-inline-start:1px solid var(--priority-edge);font-size:12px;font-weight:600;color:var(--rb-ink-2)}
+.queue-breakdown>:first-child {padding-inline-start:0;border-inline-start:0}
+.queue-breakdown>[data-level=critical] {--level-ink:var(--rb-danger)}
+.queue-breakdown>[data-level=high] {--level-ink:var(--rb-warning)}
+.queue-level {display:flex;align-items:baseline;gap:7px;line-height:1.2}
+.queue-level b {font:700 19px/1 var(--type-font-heading);font-variant-numeric:tabular-nums;color:var(--level-ink)}
+.queue-breakdown i {height:3px;display:block;background:var(--desk-metal);border-radius:2px;overflow:hidden}
+.queue-breakdown em {display:block;height:100%;background:var(--level-ink)}
+.queue-breakdown button:is(:hover,[aria-pressed=true]) .queue-level {color:var(--rb-danger);text-decoration:underline;text-underline-offset:3px}
+.queue-breakdown button:focus-visible {outline:2px solid var(--rb-info);outline-offset:1px;border-radius:3px}
+.rb-dashboard .ops-ticket[data-severity=critical]:first-child {background:linear-gradient(100deg,color-mix(in srgb,var(--rb-danger-soft) 54%,var(--ops-paper)),var(--ops-paper) 82%);border-radius:7px}
+.rb-dashboard .ops-ticket-copy h3 {font-size:16px;letter-spacing:-.015em}
+.park-category {display:grid;grid-template-columns:minmax(70px,1fr) minmax(30px,.65fr);gap:10px;align-items:center}
+.park-category i {display:block;height:4px;border-radius:5px;background:var(--desk-metal);overflow:hidden}
+.park-category em {display:block;height:100%;border-radius:inherit}
+.rb-dashboard .ops-fleet-legend li>* {gap:9px}
+.rb-dashboard .park-map {box-shadow:inset 0 1px var(--board-rule)}
+
+/* One dispatch manifest: time, vehicle, customer, movement and contact. */
+.rb-dashboard .ops-journal {--manifest-cols:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.85fr);container-type:inline-size;padding-bottom:var(--desk-pad)}
+.rb-dashboard .ops-journal .journal-bridge {position:relative;isolation:isolate;
+  background:linear-gradient(105deg,var(--board-well) 5%,var(--board-night) 68%,var(--board-well))}
+.rb-dashboard .movement-scale {min-width:0;box-shadow:inset 0 2px 8px color-mix(in srgb,var(--board-well) 85%,transparent)}
+.manifest-columns {display:none}
+@container (min-width:720px) {
+ .rb-dashboard .journal-bridge {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:0 26px;padding-block:18px 0}
+ .rb-dashboard .journal-bridge .movement-scale {margin:0;grid-column:2;grid-row:1/3}
+ .rb-dashboard .journal-bridge .bridge-links {grid-column:1;margin-top:8px;margin-bottom:8px;border:0}
+ .rb-dashboard .ops-journal .rb-tabs-bar {display:inline-flex;vertical-align:middle}
+ .rb-dashboard .ops-journal .rb-tabs-bar + div:has(.rb-today-toggle) {display:inline-block;margin-inline-start:14px}
+ .rb-dashboard .manifest-columns {display:grid;grid-template-columns:78px var(--manifest-cols) 44px;gap:12px;align-items:center;padding:8px 5px;margin-top:12px;
+   border-block:1px solid var(--desk-rule);color:var(--rb-muted);font:650 10px/1.4 var(--type-font-id);letter-spacing:.075em;text-transform:uppercase}
+ .rb-dashboard .ops-journal .rb-timeline-row {grid-template-columns:78px minmax(0,1fr) 44px;gap:12px;padding:5px;border-bottom:1px solid var(--ops-line);border-radius:0;align-items:center;min-height:54px}
+ .rb-dashboard .ops-journal .rb-timeline-main {display:grid;grid-template-columns:var(--manifest-cols);gap:12px;align-items:center;width:100%;min-height:44px}
+ .rb-dashboard .ops-journal .rb-timeline-vehicle {grid-column:1;grid-row:1;align-items:flex-start;flex-direction:column;gap:2px}
+ .rb-dashboard .ops-journal .rb-timeline-person {grid-column:2;grid-row:1;align-items:baseline;flex-wrap:wrap}
+ .rb-dashboard .ops-journal .rb-timeline-kind {grid-column:3;grid-row:1;justify-content:flex-start;flex-wrap:wrap;gap:5px}
+ .rb-dashboard .ops-journal .rb-timeline-time {align-self:stretch;font-size:13px}
+ .rb-dashboard .ops-journal .rb-timeline-row>a {justify-self:center;min-width:40px;min-height:40px}
+ .rb-dashboard .ops-journal .rb-timeline-day h3 {padding-block:4px}
+}
+
+/* The period report and receivables are two distinct books on the same desk. */
+.desk-finance {display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start;gap:var(--rb-gap)}
+.desk-finance>:only-child {grid-column:1/-1}
+.rb-dashboard .desk-finance .finance-report {padding:var(--desk-pad)}
+.rb-dashboard .desk-finance .finance-report .rb-panel-header {border:0;padding-bottom:0}
+.rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi[data-kpi=revenue] {
+  background:radial-gradient(ellipse at 100% 0,var(--board-night),transparent 56%),var(--board-well);
+  box-shadow:inset 0 1px var(--board-rule);border-color:var(--board-rule);padding:clamp(18px,4cqi,26px)
+}
+.rb-dashboard .desk-finance .statement-cover {padding:var(--desk-pad);border-block-start:3px solid var(--ledger-foil);
+  background:linear-gradient(115deg,var(--ledger-wine),color-mix(in srgb,var(--ledger-wine) 63%,var(--ops-graphite)))}
+.desk-finance .ledger-seal {opacity:.3;width:clamp(100px,12vw,165px);inset-inline-end:-18px}
+.desk-finance .statement-reading {border-block-start:1px solid color-mix(in srgb,var(--ledger-foil) 25%,transparent);padding-block-start:12px}
+.desk-finance .statement-lines button {align-items:center;min-height:62px}
+.desk-finance .statement-lines button>span:nth-child(2) {white-space:nowrap}
+.rb-dashboard .ops-planning {border-block-start:3px solid var(--board-night)}
+.rb-dashboard .ops-planning .fleet-planning-scroll {box-shadow:inset 0 1px 3px var(--desk-metal)}
+.rb-dashboard .ops-planning .fleet-planning-table th[scope=row] {border-inline-end:1px solid var(--desk-rule)}
+@media(max-width:980px) {.desk-finance {grid-template-columns:1fr}}
+@media(max-width:680px) {
+ .desk-filter {padding:2px;border-radius:9px;gap:0}
+ .desk-filter-heading {display:none}
+ .desk-index-links {width:100%;gap:0}
+ .desk-index-links a {flex:1 0 auto;min-height:44px;font-size:11px;padding:0 5px;gap:4px}
+ .desk-index-links svg {width:12px}
+ .queue-level {gap:5px}.queue-breakdown>* {padding-inline:6px;font-size:11px}
+ .desk-finance .statement-lines button {grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
+ .desk-finance .statement-lines .line-open {display:none}
+}
+@media(max-width:360px) {.desk-index-links svg {display:none}}
+[dir=rtl] :is(.manifest-columns,.desk-filter-heading,.queue-level b) {letter-spacing:normal;font-family:var(--type-font-arabic)}
+.queue-breakdown button.priority-critical {display:grid;text-align:start;background:none;border:0;box-shadow:none}
+.queue-breakdown button.priority-critical .queue-level::after {content:"↗";font-size:12px;color:var(--rb-muted)}
+[dir=rtl] .queue-breakdown button.priority-critical .queue-level::after {content:"↖"}
+.statement-mix {margin:0;padding:17px var(--desk-pad) 14px;background:var(--ledger-stock);border-block-end:1px solid var(--ops-line)}
+.statement-mix figcaption {color:var(--rb-ink-2);font-size:12px;font-weight:650}
+.statement-mix-scale {display:flex;gap:3px;height:6px;margin-block:10px;border-radius:3px;overflow:hidden}
+.statement-mix [data-bucket=overdue] {--bucket:var(--rb-danger)}
+.statement-mix [data-bucket=current] {--bucket:var(--rb-info)}
+.statement-mix [data-bucket=unknown] {--bucket:var(--rb-muted)}
+.statement-mix-scale i,.statement-mix dt::before {background:var(--bucket)}
+.statement-mix dl {display:grid;gap:5px;font-size:12px;line-height:1.5;color:var(--rb-ink-2)}
+.statement-mix dl>div,.statement-mix dt {display:flex;align-items:baseline;gap:7px}
+.statement-mix dl>div {justify-content:space-between}
+.statement-mix dt::before {content:"";width:6px;height:6px;border-radius:2px;align-self:center;flex:none}
+.statement-mix dd {margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums;color:var(--rb-ink)}
+.rb-dashboard .ops-planning .schedule-heading {
+  margin:calc(-1 * var(--ops-pad)) calc(-1 * var(--ops-pad)) 0;
+  padding:var(--desk-pad);background:linear-gradient(110deg,var(--ops-inset),var(--ops-paper));border-radius:12px 12px 0 0;
+}
+.rb-dashboard .ops-planning .schedule-heading h2 {font-size:clamp(19px,1.7vw,26px)}
+.rb-dashboard .ops-planning .calendar-leaf small {background:var(--board-well);color:var(--board-mint)}
+@media(min-width:980px) {
+ .schedule-controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:2px 18px;padding-block:5px}
+ .rb-dashboard .schedule-controls .fleet-planning-toolbar {flex:none;min-height:40px}
+ .rb-dashboard .schedule-controls .fleet-planning-legend {margin:0}
+}
+.rb-dashboard :is(.priority-head h2,.park-map h2,.journal-bridge h2,.statement-cover h2,.finance-report h2,.schedule-heading h2,.arc-brief-heading h2) {
+  letter-spacing:-.025em;word-spacing:.035em
+}
+[dir=rtl] .rb-dashboard :is(.priority-head h2,.park-map h2,.journal-bridge h2,.statement-cover h2,.finance-report h2,.schedule-heading h2,.arc-brief-heading h2) {
+  letter-spacing:normal;word-spacing:normal
+}
+@media(max-width:680px) {
+ .rb-dashboard .ops-journal .rb-tabs-bar {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px}
+ .rb-dashboard .ops-journal .rb-tab-btn {white-space:normal;padding-inline:3px;font-size:11px;line-height:1.25}
+ .rb-dashboard .ops-journal .journal-bridge {padding-block-start:14px}
+ .rb-dashboard .ops-journal .movement-scale {margin-top:10px}
+}
+
+/* Reading order: shift context, decision, workspace. The mast has no image layer. */
+.dispatch-shell .rb-dashboard {--rb-gap:16px;--desk-pad:24px;gap:var(--rb-gap)}
+.rb-dashboard .forest-hero.product-mast {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"context primary" "title rail";
+  align-items:center;align-content:center;gap:4px 16px;min-height:0;padding:12px 24px;border-radius:12px;
+  box-shadow:inset 3px 0 var(--hero-accent);background:linear-gradient(110deg,var(--hero-base-1),var(--hero-base-2))
+}
+[dir=rtl] .product-mast {box-shadow:inset -3px 0 var(--hero-accent)}
+.product-mast .forest-top {grid-area:context;flex-wrap:wrap;gap:4px 12px}
+.product-mast .forest-title {grid-area:title;max-width:none;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.product-mast .forest-title h1 {font-size:clamp(24px,2.2vw,32px);font-weight:720;line-height:1.12;letter-spacing:-.025em}
+.product-mast .forest-title p {font-size:13px}
+.product-mast .forest-date {font-size:10px;letter-spacing:.09em}
+.product-mast .forest-nav {gap:8px;padding-inline-start:12px}
+.product-mast .forest-nav a {font-size:12px}
+.product-mast .forest-controls {display:contents}
+.product-mast .forest-primary {grid-area:primary;justify-self:end}
+.product-mast .forest-rail {grid-area:rail;justify-self:end}
+.rb-dashboard .reading-brief {
+  display:flex;align-items:stretch;gap:0;padding:0;border:0;border-block-end:1px solid var(--desk-rule);
+  background:none;box-shadow:none;border-radius:0
+}
+.reading-brief .brief-entry {display:flex;align-items:center;gap:16px;flex:1;text-align:start;padding:8px 24px 16px;
+  min-height:84px;color:var(--rb-ink);border:0;background:none;min-width:0;cursor:pointer}
+.brief-entry:first-child {padding-inline-start:0}
+.brief-entry+.brief-entry {flex:.8;border-inline-start:1px solid var(--desk-rule)}
+.brief-entry>strong {font:750 clamp(54px,5.3vw,78px)/.98 var(--type-font-heading);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.brief-entry[data-metric=available]>strong {font-size:clamp(32px,3vw,46px);font-weight:650}
+.brief-entry>span {display:grid;gap:4px}
+.brief-entry b {display:flex;align-items:center;gap:6px;font:700 16px/1.25 var(--type-font-heading)}
+.brief-entry[data-tone=danger] :is(strong,b svg) {color:var(--rb-danger)}
+.brief-entry[data-tone=success] b svg {color:var(--rb-success)}
+.brief-entry small {font-size:12px;line-height:1.4;color:var(--rb-muted)}
+.brief-entry>svg {margin-inline-start:auto;flex:none;color:var(--rb-muted)}
+.brief-entry:hover {background:var(--ops-inset)}.brief-entry:focus-visible {outline:2px solid var(--rb-info);outline-offset:-3px}
+.rb-dashboard .desk-filter {border-radius:4px;border-width:0 0 1px;box-shadow:none;padding-block:0}
+.rb-dashboard :is(.ops-journal,.finance-report,.statement,.ops-planning,.ops-fleet-panel) {box-shadow:none}
+.rb-dashboard :is(.priority-head,.park-map) {padding:16px var(--desk-pad)}
+.rb-dashboard .priority-head h2 {font-size:clamp(24px,2.2vw,32px)}
+.rb-dashboard :is(.park-map h2,.journal-bridge h2,.finance-report h2,.statement-cover h2) {font-size:clamp(20px,1.65vw,26px)}
+.rb-dashboard .park-reading strong,.rb-dashboard .priority-total strong {font-size:30px}
+.fleet-distribution {display:flex;height:24px;margin-block-start:16px;overflow:hidden;border-radius:3px}
+.fleet-distribution i {display:block;box-shadow:inset -1px 0 var(--park-night)}
+.fleet-distribution i[data-muted=true] {opacity:.35}
+.fleet-axis,.read-axis,.count-ends,.daily-dates {display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
+.fleet-axis {color:var(--park-caption);font-size:11px;padding-top:4px}
+.occupancy-ratio {font:660 30px/1 var(--type-font-heading);white-space:nowrap;font-variant-numeric:tabular-nums}
+.occupancy-ratio small {font:600 14px var(--type-font-ui)}
+.period-comparison,.daily-reading {margin:16px 0;padding:16px 0;border-block:1px solid var(--desk-rule);font-size:12px;color:var(--rb-ink-2)}
+.period-comparison figcaption,.daily-reading figcaption {font-size:13px;font-weight:700;color:var(--rb-ink);margin-bottom:12px}
+.comparison-record {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;margin-top:8px}
+.comparison-record b {font-variant-numeric:tabular-nums;color:var(--rb-ink)}
+.comparison-track {grid-column:1/-1;display:block;height:8px;border-radius:2px;background:var(--ops-inset);overflow:hidden}
+.comparison-track i {display:block;height:100%;background:var(--rb-info)}
+.comparison-record:nth-of-type(2) i {background:var(--rb-muted)}
+.read-axis {font-size:10px;color:var(--rb-muted);margin-top:6px;border-top:1px solid var(--desk-rule)}
+.read-axis span {position:relative;padding-top:6px}
+.read-axis span:before {content:"";position:absolute;top:0;left:50%;height:4px;border-left:1px solid var(--desk-rule)}
+.read-axis span:first-child:before {left:0}.read-axis span:last-child:before {left:auto;right:0}
+.count-history {display:grid;gap:4px;margin-top:8px;padding-top:8px;border-top:1px solid var(--desk-rule);font-size:11px;color:var(--rb-ink-2)}
+.count-plot {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px}
+.count-plot>span {font-size:10px;line-height:22px}
+.count-plot svg {width:100%;height:44px;overflow:visible}
+.count-plot polyline,.count-guides {fill:none;stroke:var(--rb-info);stroke-width:2;vector-effect:non-scaling-stroke}
+.count-guides {stroke:var(--desk-rule);stroke-width:1}
+.daily-frame {display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 8px;align-items:stretch}
+.daily-ticks {height:90px;display:flex;flex-direction:column;justify-content:space-between;text-align:right;color:var(--rb-muted);font-size:10px;font-variant-numeric:tabular-nums}
+.daily-ticks:has(>:only-child){justify-content:flex-end}
+.daily-bars {display:flex;align-items:flex-end;gap:1px;height:80px;align-self:center;background:repeating-linear-gradient(to top,var(--desk-rule) 0 1px,transparent 1px 50%);border-top:1px solid var(--desk-rule)}
+.daily-bars i {flex:1;background:var(--rb-info)}
+.daily-bars i[data-selected=true] {background:var(--rb-brand)}
+.daily-dates {grid-column:2;font-size:11px}
+.daily-reading label {display:flex;align-items:center;flex-wrap:wrap;gap:4px 16px;margin-top:8px}
+.daily-reading input {flex:1;min-width:80px;height:32px;accent-color:var(--rb-info)}
+[dir=rtl] .reading-brief b {font-family:var(--type-font-arabic)}
+@container(max-width:900px) {
+ .product-mast .forest-nav {border:0;padding:0}
+ .product-mast .forest-title {display:grid}
+}
+@media(max-width:920px) {
+ .dispatch-shell .rb-dashboard {--desk-pad:16px}
+ .rb-dashboard .forest-hero.product-mast {grid-template-areas:"context primary" "title title" "rail rail";gap:4px 8px;padding:8px 16px}
+ .product-mast .forest-rail {justify-self:start;max-width:100%}
+ .product-mast .forest-title {display:flex}
+}
+@media(max-width:600px) {
+ .dispatch-shell .rb-dashboard {--rb-gap:12px}
+ .rb-dashboard .forest-hero.product-mast {grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"context context" "title title" "primary primary" "rail rail";padding:8px 12px;gap:4px;justify-content:initial}
+ .product-mast .forest-top {display:flex;gap:0}
+ .product-mast .forest-date {width:auto;margin:0}
+ .product-mast .forest-nav {overflow:auto}
+ .product-mast .forest-title {display:flex;align-items:baseline;gap:2px 8px}
+ .product-mast .forest-title h1 {font-size:23px}.product-mast .forest-title p {font-size:12px}
+ .product-mast .forest-rail,.product-mast .forest-primary {width:100%}
+ .reading-brief .brief-entry {display:grid;grid-template-columns:auto minmax(0,1fr);align-content:center;gap:8px;padding:4px 8px 8px;min-height:76px}
+ .brief-entry:first-child {padding-inline-start:0}.brief-entry+.brief-entry {flex:1}
+ .brief-entry>strong {font-size:44px}.brief-entry[data-metric=available]>strong {font-size:30px}
+ .brief-entry b {display:block;font-size:13px}.brief-entry b svg,.brief-entry>svg {display:none}.brief-entry small {font-size:11px}
+}
+.mast-jumps>button {display:none}
+.product-mast .forest-nav {border:0}
+.rb-dashboard .finance-report .dispatch-kpis :is(.daily-reading,.period-comparison) {grid-column:1/-1;margin:0;padding:16px 0;border-top:0}
+.rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi:not([data-kpi=revenue]) {border:0;border-radius:0;box-shadow:none;background:none;padding:16px 8px}
+.rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi:not([data-kpi=revenue]):hover {background:var(--ops-inset)}
+.reading-delta {font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--ds-kpi-band-value)}
+@media(min-width:921px) {
+ .product-mast .forest-top {grid-area:1/1/2/-1;padding-inline-end:240px}
+ .product-mast .forest-primary {z-index:1}
+}
+@media(max-width:600px) {
+ .product-mast .forest-top {justify-content:space-between;align-items:center;flex-wrap:nowrap}
+ .product-mast .forest-date {white-space:normal;flex-wrap:wrap;min-width:0;gap:3px;line-height:1.25}
+ .mast-jumps {flex:none}
+ .mast-jumps>button {display:inline-flex;align-items:center;gap:4px;min-height:44px;color:var(--hero-muted);font-size:11px}
+ .mast-jumps>div {display:none}
+ .product-mast .forest-top:has(.mast-jumps[data-open=true]) {flex-wrap:wrap}
+ .mast-jumps[data-open=true] {display:contents}
+ .mast-jumps[data-open=true]>div {display:block;width:100%}
+ .mast-jumps .forest-nav {padding-inline:0}
+ .rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi:not([data-kpi=revenue]) {padding:12px 4px}
+}
+/* On a handset the menu shares the height of the dateline and title. */
+@media(max-width:600px) {
+ .rb-dashboard .forest-hero.product-mast {grid-template-areas:"date menu" "title menu" "primary primary" "rail rail";gap:4px 8px}
+ .product-mast .forest-top,.product-mast .mast-jumps {display:contents}
+ .product-mast .forest-date {grid-area:date;align-self:end}
+ .product-mast .mast-jumps>button {grid-area:menu;align-self:center}
+ .product-mast .forest-title {display:block}
+ .product-mast .forest-title h1 {font-size:clamp(20px,5.6vw,25px)}
+ .product-mast:has(.mast-jumps[data-open=true]) {grid-template-areas:"date menu" "title menu" "links links" "primary primary" "rail rail"}
+ .product-mast .mast-jumps[data-open=true]>div {grid-area:links}
+}
+.rb-dashboard .reading-loading {gap:16px;padding-block:12px}

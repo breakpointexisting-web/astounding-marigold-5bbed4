@@ -1,4 +1,25 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:4dbae9d9ec5798bbfbb85b1d5f1bfc0914eb8fb151251cfdd5abecd1241e80c2 -->
+
 # Skills Register — Refonte Dashboard AHMED RED CARS
+
+## Passe « Nuit forêt et lime » — 6 décembre 2026
+
+Cette passe dispose de Chromium, de dépendances locales et du cockpit de démonstration. Les limitations des passes historiques ci-dessous ne décrivent pas cette exécution.
+
+| Guides relus dans les plugins disponibles localement | Contribution à cette passe |
+| --- | --- |
+| Product Design : index, audit, design-qa | Comparaison des mêmes thèmes, langues et largeurs ; inspection des images réelles, puis nouvelle capture après correction du contraste mobile et du dégagement de la voiture. |
+| Build Web Apps : frontend-app-builder, react-best-practices | Composition de trois rangées sur ordinateur ; surfaces et couleurs concentrées dans les variables du composant ; conservation des frontières et callbacks existants. |
+| Build Web Apps : frontend-testing-debugging ; Vercel : agent-browser, agent-browser-verify | Tests de navigation, de focus et de rafraîchissement dans Chromium de Preview via le wrapper autorisé, sans lancer un deuxième navigateur. |
+| Accessibility and Inclusive Visualization | Libellés textuels et icônes en plus des couleurs ; nombres indépendants du sens d’écriture ; infobulle clavier, lecture de l’alerte sur écran tactile et mesures de contraste sur le rendu. |
+| Cloudflare : web-perf | Comparaison du poids d’entrée en production et trace Chromium avec ralentissement CPU ×4. Le faisceau utilise une texture conique fixe qui tourne sous un masque. |
+
+Aucun fichier Figma ni maquette distante n’a servi d’entrée. Les intégrations de génération de composants, les guides de conception iOS/Android et les procédures de création de sites ne sont pas intervenus : ce travail porte sur un seul composant web existant et sa rangée de KPI. Aucun paquet installé et aucune invocation headless de premium-dashboard.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 
 | Skill                                                        | Source                                                                                | Purpose                                                                                 | Applicable | Reason                                                                                                                                                                                                      | Phase(s)                     |
