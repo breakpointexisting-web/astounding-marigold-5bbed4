@@ -4,16 +4,70 @@ import { useMemo, useSyncExternalStore } from "react";
 import { parseDashboardPeriod } from "./dashboard-period";
 import type { DashboardPeriodKey } from "./dashboard-types";
 
+export type DashboardActionFilter =
+  | "all"
+  | "urgent"
+  | "watch"
+  | "critical"
+  | "late"
+  | "unpaid"
+  | "due"
+  | "maintenance";
+
+export type DashboardMovementTab = "timeline" | "departures" | "returns" | "overdueReturns";
+
 export interface DashboardUrlState {
   period: DashboardPeriodKey;
   brand: string;
   category: string;
   sort: "brand" | "price-asc" | "price-desc";
+  actions: DashboardActionFilter;
+  movements: DashboardMovementTab;
+  today: boolean;
 }
 
-const defaults: DashboardUrlState = { period: "month", brand: "all", category: "all", sort: "brand" };
-const keys = ["period", "brand", "category", "sort"] as const;
+const ACTION_FILTERS = new Set<DashboardActionFilter>([
+  "all",
+  "urgent",
+  "watch",
+  "critical",
+  "late",
+  "unpaid",
+  "due",
+  "maintenance",
+]);
+
+const MOVEMENT_TABS = new Set<DashboardMovementTab>([
+  "timeline",
+  "departures",
+  "returns",
+  "overdueReturns",
+]);
+
+const defaults: DashboardUrlState = {
+  period: "month",
+  brand: "all",
+  category: "all",
+  sort: "brand",
+  actions: "all",
+  movements: "timeline",
+  today: false,
+};
+
+const keys = ["period", "brand", "category", "sort", "actions", "movements", "today"] as const;
 const changeEvent = "dashboard-url-change";
+
+export function parseActionFilter(raw: string | null): DashboardActionFilter {
+  return raw && ACTION_FILTERS.has(raw as DashboardActionFilter)
+    ? (raw as DashboardActionFilter)
+    : defaults.actions;
+}
+
+export function parseMovementTab(raw: string | null): DashboardMovementTab {
+  return raw && MOVEMENT_TABS.has(raw as DashboardMovementTab)
+    ? (raw as DashboardMovementTab)
+    : defaults.movements;
+}
 
 function parse(params: URLSearchParams): DashboardUrlState {
   const sort = params.get("sort");
@@ -22,6 +76,9 @@ function parse(params: URLSearchParams): DashboardUrlState {
     brand: params.get("brand") || defaults.brand,
     category: params.get("category") || defaults.category,
     sort: sort === "price-asc" || sort === "price-desc" ? sort : defaults.sort,
+    actions: parseActionFilter(params.get("actions")),
+    movements: parseMovementTab(params.get("movements")),
+    today: params.get("today") === "1",
   };
 }
 
@@ -42,7 +99,10 @@ export function useDashboardUrl(): DashboardUrlState {
   return useMemo(() => parse(new URLSearchParams(search)), [search]);
 }
 
-export function updateDashboardUrl(patch: Partial<DashboardUrlState>): void {
+export function updateDashboardUrl(
+  patch: Partial<DashboardUrlState>,
+  options?: { replace?: boolean },
+): void {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
   const current = parse(url.searchParams);
@@ -50,13 +110,21 @@ export function updateDashboardUrl(patch: Partial<DashboardUrlState>): void {
   for (const key of keys) {
     const value = patch[key];
     if (value === undefined) continue;
+    if (key === "today") {
+      const nextBool = Boolean(value);
+      if (current.today !== nextBool) changed = true;
+      if (!nextBool) url.searchParams.delete(key);
+      else url.searchParams.set(key, "1");
+      continue;
+    }
     const next = value || defaults[key];
     if (current[key] !== next) changed = true;
     if (next === defaults[key]) url.searchParams.delete(key);
-    else url.searchParams.set(key, next);
+    else url.searchParams.set(key, String(next));
   }
   if (!changed) return;
-  window.history.pushState(null, "", url);
+  if (options?.replace) window.history.replaceState(window.history.state, "", url);
+  else window.history.pushState(null, "", url);
   window.dispatchEvent(new Event(changeEvent));
 }
 
