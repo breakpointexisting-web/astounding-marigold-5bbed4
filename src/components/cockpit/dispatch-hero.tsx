@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from "react";
-import { ArrowDown, ArrowUp, ArrowUpRight, Check, Clock3, RefreshCw, TriangleAlert, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Check, Clock3, RefreshCw, TriangleAlert, ChevronDown, X } from "lucide-react";
 import { formatCount, greetingFirst, localized, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import type { ActionItemData, DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 import { Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
@@ -29,6 +29,8 @@ export function DispatchHero({ snapshot, lang, actions, loading, error, refreshi
   const [announcement, setAnnouncement] = useState("");
   const lastActions = useRef(actions);
   const id = useId();
+  const [jumpsOpen, setJumpsOpen] = useState(false);
+  const jumpsButton = useRef<HTMLButtonElement>(null);
   const alertGroup = useRef<HTMLDivElement>(null);
   const previousGroup = useRef<{ width: number; viewport: number } | null>(null);
   useLayoutEffect(() => {
@@ -81,24 +83,15 @@ export function DispatchHero({ snapshot, lang, actions, loading, error, refreshi
   const unavailable = fr ? "Données indisponibles" : "البيانات غير متاحة";
   const pending = Boolean(refreshing || loading);
   const refreshName = failed ? (fr ? "Réessayer" : "إعادة المحاولة") : (fr ? "Actualiser les données" : "تحديث البيانات");
-  return <section ref={root} className="forest-hero" data-paused="true" aria-labelledby="dispatch-title" aria-busy={pending}>
-    <div className="forest-beam" aria-hidden="true"/>
-    <div className="forest-scene" aria-hidden="true">
-      <div className="forest-aurora"><i/><i/><i/></div><div className="forest-grid"/><div className="forest-light"/>
-      <div className="forest-bay">
-        <svg viewBox="0 0 420 180" preserveAspectRatio="none" fill="none">
-          {/* Recessed wall panels. The light ends at the floor joint behind the wheels. */}
-          <path className="bay-wall" d="M38 0h54l69 103v39h-26v-29z M122 0h44l58 86v39h-20V94z M200 0h32l47 69v36h-15V77z"/>
-          <path className="bay-seams" d="m38 0 97 113v29m-43-142 69 103v39M122 0l82 94v31m-38-125 58 86v39M200 0l64 77v28m-32-105 47 69v36"/>
-          <path className="bay-lamps" d="m71 17 63 78m22-78 46 56m29-59 33 41"/>
-        </svg>
-      </div>
-      <div className="forest-car"><span className="forest-plinth"/><div className="forest-reflection"/><img src="/studio/tucson-atlas.webp" alt="" width="856" height="385" fetchPriority="high"/><i/></div>
-      <div className="forest-shade"/><div className="forest-grain"/>
-    </div>
+  return <section ref={root} className="forest-hero product-mast" data-paused="true" aria-labelledby="dispatch-title" aria-busy={pending}>
     <div className="forest-top">
       <span className="forest-date"><i/>{snapshot.user.agency && <><bdi>{snapshot.user.agency.trim()}</bdi> · </>}{todayLabel(now,lang)}</span>
-      {children}
+      {children && <div className="mast-jumps" data-open={jumpsOpen}
+        onKeyDown={e => { if (e.key === "Escape" && jumpsOpen) { setJumpsOpen(false); jumpsButton.current?.focus(); } }}>
+        <button type="button" ref={jumpsButton} aria-controls={id+"-jumps"} aria-expanded={jumpsOpen}
+          onClick={()=>setJumpsOpen(!jumpsOpen)}>{fr ? "Rubriques" : "الأقسام"} <ChevronDown size={12}/></button>
+        <div id={id+"-jumps"} onClick={e=>{if(e.target instanceof Element && e.target.closest("a"))setJumpsOpen(false)}}>{children}</div>
+      </div>}
     </div>
     <div className="forest-title"><h1 id="dispatch-title">{fr ? "Centre de pilotage" : "مركز القيادة"}</h1>
       <p>{greetingFirst(snapshot.user.firstName,now,lang)}</p></div>

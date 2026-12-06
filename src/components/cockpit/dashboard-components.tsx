@@ -9,6 +9,7 @@
    · FleetSplit  → « de quoi est faite ma flotte ? »
    ============================================================ */
 
+import { CountHistory } from "./reading-charts";
 import { FleetMap } from "./fleet-map";
 import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
 import type { AvailabilityDates } from "@/lib/rental-availability";
@@ -23,7 +24,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/shared/badges";
 import {
   AGING_TIER_BAR,
-  Sparkline,
   StackedBar,
   agingTier,
   toneBar,
@@ -67,24 +67,8 @@ const KPI_ORDER: KpiData["id"][] = ["revenue", "occupancy", "available", "unpaid
    double le sens, jamais la couleur seule. Hauteur 22 px, 12 px/600.
    ------------------------------------------------------------------ */
 function KpiDeltaPill({ value, unit }: { value: number; unit?: "pct" | "pp" }) {
-  const negative = value < 0;
-  const arrow = value > 0 ? "↗" : value < 0 ? "↘" : "±";
-  const text = `${new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 1 }).format(Math.abs(value))}${unit === "pp" ? " pp" : " %"}`;
-  return (
-    <span
-      dir="ltr"
-      className={cn(
-        "inline-flex h-[22px] shrink-0 items-center gap-1 rounded-full px-2 text-[length:var(--ds-adaptive-label-size)] font-semibold tabular-nums",
-        /* Pastille positive : blanc-10 % — aucun token `--ds-*` ne
-           porte ce rôle (cf. rapport phase 3 : token manquant
-           `--ds-kpi-band-delta-pos-bg`). */
-        negative ? "bg-ds-kpi-band-delta-bg text-ds-kpi-band-delta-text" : "bg-white/10 text-ds-kpi-band-value",
-      )}
-    >
-      <span aria-hidden="true">{arrow}</span>
-      {text}
-    </span>
-  );
+  const text = new Intl.NumberFormat("fr-FR", { maximumFractionDigits:1, signDisplay:"exceptZero" }).format(value);
+  return <span dir="ltr" className="reading-delta">{text}{unit === "pp" ? " pp" : " %"}</span>;
 }
 
 export function KpiCard({
@@ -158,7 +142,7 @@ export function KpiCard({
             (kpi.id === "available" || kpi.id === "unpaid") && "max-md:h-8",
           )}
         />
-        {kpi.id === "revenue" ? null : (
+        {kpi.id === "active" && (
           <span className="mt-auto block pt-1">
             <Skeleton className="h-7 w-full" />
           </span>
@@ -260,26 +244,8 @@ export function KpiCard({
         </span>
       ) : null}
 
-      {/* Sparkline (maquette) : dessinée quand la donnée existe
-          (`spark`, > 1 point) — jamais inventée. Démo : 4 sur 5
-          (revenus `spark: null`) ; API live : 1 sur 5 (revenus
-          seuls) — cf. rapport phase 3, § écarts. Sans point final,
-          trait 2 px blanc-40 % + fondu (ton `band`). */}
-      {kpi.spark && kpi.spark.length > 1 ? (
-        <span className="mt-auto block pt-1">
-          <Sparkline
-            points={kpi.spark}
-            tone="band"
-            width={220}
-            height={28}
-            showEndDot={false}
-            className="dispatch-kpi-trend h-7 w-full"
-            ariaLabel={
-              isHero ? (lang === "fr" ? "Tendance des revenus du mois" : "اتجاه إيرادات الشهر") : undefined
-            }
-          />
-        </span>
-      ) : null}
+      {kpi.id === "active" && kpi.spark && kpi.spark.length > 1 &&
+        <CountHistory values={kpi.spark} lang={lang}/>}
     </CardElement>
   );
 }
@@ -294,6 +260,7 @@ export function KpiCard({
    inset −2 px vient de la règle `.ck-kpi-band` (tokens.css).
    ------------------------------------------------------------------ */
 export function KpiBand({
+  afterRevenue,
   kpis,
   lang,
   loading,
@@ -301,6 +268,7 @@ export function KpiBand({
   onNavigate,
   canNavigate,
 }: {
+  afterRevenue?: React.ReactNode;
   kpis: KpiData[];
   lang: Locale;
   loading?: boolean;
@@ -341,7 +309,8 @@ export function KpiBand({
       ) : null}
       <div className="grid">
         {ordered.map((kpi, index) => (
-          <KpiCard key={kpi.id} kpi={kpi} lang={lang} loading={loading} index={index} onNavigate={onNavigate} navigationAllowed={canNavigate?.(KPI_TARGET[kpi.id])} />
+          <React.Fragment key={kpi.id}><KpiCard kpi={kpi} lang={lang} loading={loading} index={index} onNavigate={onNavigate} navigationAllowed={canNavigate?.(KPI_TARGET[kpi.id])} />
+          {kpi.id === "revenue" && afterRevenue}</React.Fragment>
         ))}
       </div>
     </div>
@@ -519,7 +488,7 @@ export function FleetSplit({
           {slices.map(slice => {
             const content = <>
               <span className="park-swatch" style={{ background: segmentColors[slice.id] }} aria-hidden="true" />
-              <span>{tr(slice.label, lang)}</span>
+              <span className="park-category">{tr(slice.label, lang)}<i aria-hidden="true"><em style={{ width: `${total > 0 ? slice.count / total * 100 : 0}%`, backgroundColor: segmentColors[slice.id] }}/></i></span>
               <span dir="ltr" className="tabular-nums">
                 <b>{formatCount(slice.count)}</b><small>{Math.round(slice.count / Math.max(total, 1) * 100)} %</small>
               </span>
@@ -531,15 +500,12 @@ export function FleetSplit({
         </ul>
       </div>
       {(occupancy || availableContext) && <div className="ops-fleet-note park-occupancy">
-        {occupancy && <div className="occupancy-dial">
-          <svg viewBox="0 0 64 64" aria-hidden="true" fill="none">
-            <circle cx="32" cy="32" r="27"/>
-            <circle cx="32" cy="32" r="27" pathLength="100" strokeDasharray={`${Math.max(0,Math.min(100,occupancy.value))} 100`} transform="rotate(-90 32 32)"/>
-          </svg>
-          <strong dir="ltr">{formatCount(occupancy.value)}<small>%</small></strong>
-        </div>}
+        {occupancy && <b className="occupancy-ratio" dir="ltr">{formatCount(occupancy.value)}<small> %</small></b>}
         <div>
           {occupancy && <h3>{tr(occupancy.label,lang)}</h3>}
+          {occupancy?.occupiedCount != null && occupancy.totalVehicles != null
+            ? <p>{lang === "fr" ? `${occupancy.occupiedCount} véhicules sur ${occupancy.totalVehicles}` : `${occupancy.occupiedCount} مركبة من ${occupancy.totalVehicles}`}</p>
+            : occupancy?.foot && <p>{tr(occupancy.foot,lang)}</p>}
           {occupancy && blocked > 0 && <p>{lang === "fr" ? `${blocked} en atelier comptent dans l’occupation.` : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}</p>}
           {availableContext && <p>{tr(availableContext, lang)}</p>}
         </div>

@@ -94,14 +94,14 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
             <b>{new Intl.DateTimeFormat(locale, {day:"2-digit",timeZone:"UTC"}).format(date(keys[0]))}</b>
           </div>
           <div>
-          <h2 id="fleet-planning-title">{tx("Planning de la flotte · 7 jours", "تخطيط الأسطول · 7 أيام")}</h2>
+          <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte · 7 jours", "تخطيط الأسطول · 7 أيام")}</h2>
           <p>{tx("Disponibilités et mouvements par véhicule", "التوافر والحركات حسب المركبة")}</p>
           </div>
         </div>
         <LinkAction onClick={onOpen}>{tx("Ouvrir le calendrier", "فتح التقويم")}</LinkAction>
       </header>
 
-      {(!live || allowed) && <>
+      {(!live || allowed) && <div className="schedule-controls">
         <div className="fleet-planning-toolbar">
           <div className="fleet-planning-range">
             {live && <Button variant="ghost" size="icon" onClick={() => changeWeek(week - 1)}
@@ -119,7 +119,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
           <span><ArrowUpFromLine aria-hidden="true" />{tx("Départ", "انطلاق")}</span>
           <span><ArrowDownToLine aria-hidden="true" />{tx("Retour", "إرجاع")}</span>
         </div>
-      </>}
+      </div>}
 
       {loading ? <div className="fleet-planning-message" role="status">
         <p>{tx("Chargement du planning…", "جارٍ تحميل التخطيط…")}</p><Skeleton className="h-24" />

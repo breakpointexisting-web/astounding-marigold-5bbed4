@@ -2,17 +2,11 @@
 .forest-hero {
   --hero-base-0:#071510; --hero-base-1:#0B2018; --hero-base-2:#0E2A1C;
   --hero-accent:#C8F03C; --hero-text:#F3F8EE; --hero-muted:#A7BFAE; --hero-soft:#E3EFE5;
-  --hero-emerald:rgba(34,160,98,.42); --hero-teal:rgba(16,150,140,.30); --hero-lime:rgba(200,240,60,.26);
   --hero-critical:#FFB4A8; --hero-critical-icon:#FF9E92; --hero-critical-tint:rgba(255,138,128,.08);
   --hero-warning:#F6D28F; --hero-warning-icon:#F5C26B; --hero-warning-tint:rgba(245,194,107,.07);
   --hero-ok:#9adfb9; --hero-cta-start:#DD2740; --hero-cta-end:#B3122A; --hero-white:255 255 255;
   --hero-dark:5 14 10; --hero-spot:.20; --hero-beam:.46; --hero-hair:.40;
   --hero-edge:rgb(var(--hero-white)/.14); --hero-fill:rgb(var(--hero-white)/.05);
-  --hero-wall:color-mix(in srgb,var(--hero-soft) 7%,transparent);
-  --hero-seam:color-mix(in srgb,var(--hero-muted) 24%,transparent);
-  --hero-lamp:color-mix(in srgb,var(--hero-accent) 46%,var(--hero-soft));
-  --hero-metal:color-mix(in srgb,var(--hero-base-2) 81%,var(--hero-muted));
-  --hero-photo:url('/studio/tucson-atlas.webp');
 }
 .midnight .forest-hero {--hero-base-1:#112d22;--hero-base-2:#163728;--hero-spot:.29;--hero-beam:.64;--hero-hair:.56}
 .forest-hero {position:relative;isolation:isolate;min-width:0;box-sizing:border-box;container-type:inline-size;
@@ -22,51 +16,12 @@
   box-shadow:inset 0 1px rgb(var(--hero-white)/.13),inset 0 -6px 14px rgb(var(--hero-dark)/.26),0 2px 3px rgb(var(--hero-dark)/.13),0 10px 23px -12px rgb(var(--hero-dark)/.4);
   font-family:var(--type-font-ui);font-variant-numeric:tabular-nums}
 [dir=rtl] .forest-hero {font-family:var(--type-font-arabic)}
-.forest-scene,.forest-aurora,.forest-grid,.forest-grain,.forest-shade,.forest-light {position:absolute;inset:0;pointer-events:none}
-.forest-scene {overflow:hidden;border-radius:inherit;z-index:-1}
-.forest-aurora i {position:absolute;width:43%;height:160%;top:-52%;inset-inline-end:-4%;background:radial-gradient(ellipse,var(--hero-emerald),transparent 69%);animation:forest-drift 26s ease-in-out infinite alternate}
-.forest-aurora i:nth-child(2){inset-inline-end:12%;top:-80%;background:radial-gradient(ellipse,var(--hero-teal),transparent 70%);animation-duration:30s}
-.forest-aurora i:nth-child(3){inset-inline-end:-16%;top:8%;background:radial-gradient(ellipse,var(--hero-lime),transparent 70%);animation-duration:22s}
-.forest-grid {background-image:linear-gradient(var(--hero-soft) 1px,transparent 1px),linear-gradient(90deg,var(--hero-soft) 1px,transparent 1px);background-size:44px 44px;opacity:.055;mask-image:linear-gradient(to left,currentColor,transparent 65%)}
-.forest-light {inset-inline-start:66%;background:radial-gradient(ellipse,rgb(var(--hero-white)/var(--hero-spot)),transparent 68%);animation:forest-breathe 8s ease-in-out infinite alternate}
-.forest-bay {position:absolute;inset-block:0;inset-inline-end:0;width:38%;pointer-events:none;
-  mask-image:linear-gradient(90deg,transparent,currentColor 25%)}
-.forest-bay svg {width:100%;height:88%}
-.bay-wall {fill:var(--hero-wall)}
-.bay-seams {stroke:var(--hero-seam);stroke-width:.75}
-.bay-lamps {stroke:var(--hero-lamp);stroke-width:2;opacity:.42}
-[dir=rtl] .forest-bay {transform:scaleX(-1)}
-/* The rear floor joint follows the tyre line when the car moves at breakpoints. */
-.forest-car::after {content:"";position:absolute;z-index:-1;inset:85% -16% -165% -52%;
-  border-top:1px solid var(--hero-seam);
-  background:linear-gradient(180deg,var(--hero-metal),var(--hero-base-1) 40%,transparent);
-  mask-image:linear-gradient(90deg,transparent,currentColor 36%);opacity:.8}
-[dir=rtl] .forest-car::after {inset-inline:-52% -16%;mask-image:linear-gradient(270deg,transparent,currentColor 36%)}
-.forest-plinth {position:absolute;inset:79% -5% -1% -7%;border-radius:50%;
-  background:radial-gradient(ellipse at 55% 35%,var(--hero-metal),var(--hero-base-1) 72%,var(--hero-base-0));
-  box-shadow:inset 0 -1px 0 var(--hero-seam),0 4px 0 var(--hero-base-0),0 7px 7px rgb(var(--hero-dark)/.6)}
-.forest-car {position:absolute;width:27%;max-width:420px;inset-inline-end:-2.2%;top:50%;transform:translateY(-47%);aspect-ratio:856/385;isolation:isolate}
-.forest-car::before {content:"";position:absolute;z-index:1;inset:79% 3% 2%;background:radial-gradient(ellipse,rgb(var(--hero-dark)/.95) 20%,transparent 69%)}
-.forest-car img {position:relative;z-index:2;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 -1px 1px color-mix(in srgb,var(--hero-accent) 55%,transparent))}
-.forest-reflection {position:absolute;inset:93% 0 -93%;background:var(--hero-photo) center/contain no-repeat;transform:scaleY(-1);opacity:.24;mask-image:linear-gradient(to top,currentColor,transparent 15%)}
-.forest-car i {position:absolute;z-index:3;inset:0;mask:var(--hero-photo) center/contain no-repeat;overflow:hidden}
-.forest-car i::after,.forest-cta::before {content:"";position:absolute;inset:-15% 0;background:linear-gradient(115deg,transparent 43%,rgb(var(--hero-white)/.36),transparent 55%);transform:translateX(-100%);pointer-events:none}
-.forest-car i::after {animation:forest-glint 2s ease-out both}
-.forest-shade {background:linear-gradient(90deg,rgb(var(--hero-dark)/.55),transparent 58%)}
-[dir=rtl] .forest-shade,[dir=rtl] .forest-grid {transform:scaleX(-1)}
-.forest-grain {opacity:.038;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23n)' d='M0 0h120v120H0z'/%3E%3C/svg%3E")}
-.forest-beam,.forest-hero::after {content:"";position:absolute;pointer-events:none}
-.forest-beam {inset:-1px;border-radius:inherit;overflow:hidden;padding:1px;mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude;opacity:var(--hero-beam)}
-.forest-beam::before {content:"";position:absolute;left:50%;top:50%;width:145%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(from var(--forest-angle),transparent 65%,var(--hero-accent) 78%,transparent 84%);animation:forest-orbit 9s linear infinite}
+.forest-cta::before {content:"";position:absolute;inset:-15% 0;background:linear-gradient(115deg,transparent 43%,rgb(var(--hero-white)/.36),transparent 55%);transform:translateX(-100%);pointer-events:none}
+.forest-hero::after {content:"";position:absolute;pointer-events:none}
 .forest-hero::after {inset:0 3% auto;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--hero-white)/var(--hero-hair)) 40%,color-mix(in srgb,var(--hero-accent) 55%,transparent),transparent)}
-@property --forest-angle {syntax:"<angle>";inherits:false;initial-value:0deg}
-@keyframes forest-orbit {to{transform:rotate(360deg)}}
-@keyframes forest-drift {to{transform:translate3d(-7%,12%,0) scale(1.06)}}
-@keyframes forest-breathe {from{opacity:.75}to{opacity:1}}
 @keyframes forest-glint {to{transform:translateX(100%)}}
 @keyframes forest-enter {from{opacity:0;transform:translateY(8px)}}
 @keyframes forest-spin {to{transform:rotate(360deg)}}
-[dir=rtl] .forest-beam::before,[dir=rtl] .forest-car i::after {animation-direction:reverse}
 .forest-top,.forest-title,.forest-controls,.forest-primary,.forest-rail,.forest-group,.forest-nav,.forest-date,.forest-cell,.forest-cta,.forest-nav a {display:flex;align-items:center}
 .forest-top,.forest-title,.forest-controls {position:relative;min-width:0;animation:forest-enter .38s ease-out backwards}
 .forest-title {animation-delay:.06s;gap:18px;align-items:baseline;max-width:73%}
@@ -125,49 +80,6 @@
 .forest-dialog button {position:absolute;inset-inline-end:6px;inset-block-start:6px;width:44px;height:44px;display:grid;place-items:center}
 .forest-dialog::backdrop {background:rgb(var(--hero-dark)/.7)}
 .rb-dashboard:has(.forest-hero) [id$="-title"] {scroll-margin-top:18px}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric] {background:var(--rb-surface-0);min-height:106px}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] {background:var(--rb-surface-0);color:var(--rb-danger)}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] :is(.rb-instrument-label,.rb-instrument-icon){color:var(--rb-danger);background:none}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] .rb-instrument-value {color:var(--rb-danger)}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] :is(.rb-instrument-foot,.rb-instrument-value-row svg){color:var(--rb-muted)}
-.forest-kpis .instrument-engraving {display:none}
-/* A common instrument housing; the inset number and dial carry the actual values. */
-.rb-dashboard .forest-kpis {
-  --instrument-seat:color-mix(in srgb,var(--rb-border) 45%,var(--rb-surface-0));
-  --instrument-rim:color-mix(in srgb,var(--rb-ink) 14%,var(--rb-surface-0));
-  gap:4px;padding:4px;border-color:var(--instrument-rim);background:var(--instrument-seat);
-  box-shadow:inset 0 1px 2px color-mix(in srgb,var(--rb-ink) 9%,transparent),0 3px 9px -7px var(--rb-ink)
-}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric] {
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:auto auto;
-  align-content:center;column-gap:16px;row-gap:3px;padding:14px 18px;min-height:98px;border-radius:9px;
-  box-shadow:inset 0 1px 0 var(--rb-surface-0),0 1px 2px var(--instrument-rim)
-}
-.forest-kpis .rb-instrument-value-row {display:contents}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric] .rb-instrument-value {
-  grid-area:1 / 1 / 3 / 2;display:grid;place-items:center;align-self:center;min-width:64px;height:64px;padding-inline:8px;
-  border:1px solid var(--instrument-rim);border-radius:11px;
-  background:linear-gradient(155deg,var(--instrument-seat),var(--rb-surface-0) 78%);
-  box-shadow:inset 0 2px 4px color-mix(in srgb,var(--rb-ink) 7%,transparent),0 1px 0 var(--rb-surface-0)
-}
-.forest-kpis .rb-instrument-top {grid-area:1 / 2;align-self:end}
-.forest-kpis .rb-instrument-foot {grid-area:2 / 2;align-self:start}
-.rb-dashboard .forest-kpis .rb-instrument[data-metric] .rb-instrument-icon {width:20px;height:20px}
-.forest-kpis .rb-instrument-value-row>svg {grid-area:1 / 3 / 3 / 4;align-self:center}
-.forest-kpis .rb-instrument:has(.availability-gauge) {grid-template-columns:auto minmax(0,1fr) auto auto}
-.forest-kpis .rb-instrument:has(.availability-gauge) .rb-instrument-value-row>svg {grid-column:4}
-.forest-kpis .availability-gauge {position:relative;inset:auto;grid-area:1 / 3 / 3 / 4;width:46px;align-self:center;border-radius:50%;
-  background:var(--rb-surface-0);box-shadow:0 0 0 1px var(--instrument-seat),inset 0 1px 3px var(--instrument-rim)}
-@media(max-width:680px) {
-  .rb-dashboard .forest-kpis .rb-instrument[data-metric] {grid-template-columns:minmax(0,1fr) auto;grid-template-rows:minmax(32px,auto) 40px auto;column-gap:4px;padding:10px;row-gap:5px;align-content:start}
-  .forest-kpis .rb-instrument-top {grid-area:1 / 1 / 2 / 3;align-self:center}
-  .rb-dashboard .forest-kpis .rb-instrument[data-metric] .rb-instrument-label {line-height:16px}
-  .rb-dashboard .forest-kpis .rb-instrument[data-metric] .rb-instrument-value {grid-area:2 / 1;justify-self:start;min-width:44px;height:40px;font-size:28px;border-radius:8px}
-  .forest-kpis .rb-instrument-foot {grid-area:3 / 1 / 4 / 3}
-  .forest-kpis .rb-instrument-value-row>svg,.forest-kpis .availability-gauge {grid-area:2 / 2;justify-self:end}
-  .forest-kpis .availability-gauge{width:35px}
-  .forest-kpis .rb-instrument:has(.availability-gauge) .rb-instrument-value-row>svg {display:none}
-}
 @media(hover:hover) {
  .forest-nav a:hover {color:var(--hero-soft)}.forest-nav a:hover::after {transform:scaleX(1)}
  .forest-cta:hover::before {opacity:.12;animation:forest-glint .5s ease-out}
@@ -178,11 +90,11 @@
 .forest-hero :is(button,a):not(:disabled,[aria-disabled=true]):active {transform:translateY(1px) scale(.985)}
 .forest-hero[data-paused=true],.forest-hero[data-paused=true] *,.forest-hero[data-paused=true] *::before,.forest-hero[data-paused=true] *::after {animation-play-state:paused}
 @container(max-width:940px) {
- .forest-controls {max-width:100%}.forest-car{width:30%;top:39%}.forest-title{max-width:82%}
+ .forest-controls {max-width:100%}.forest-title{max-width:82%}
 }
 @container(max-width:710px) {
  .forest-top {gap:8px}.forest-nav {gap:8px;padding-inline-start:8px}.forest-date {font-size:10px;letter-spacing:.08em}
- .forest-controls {flex-wrap:wrap}.forest-car {width:31%;top:32%}.forest-title {gap:8px;flex-wrap:wrap}
+ .forest-controls {flex-wrap:wrap}.forest-title {gap:8px;flex-wrap:wrap}
 }
 @media(max-width:600px){
  .forest-hero {padding:6px 11px 9px;gap:2px;min-height:218px;border-radius:16px;justify-content:space-between}
@@ -191,13 +103,9 @@
  .forest-nav a {min-width:44px;font-size:11px}
  .forest-hero :is(.forest-nav a,.forest-cta,.forest-refresh,.forest-cell,.forest-more){min-height:44px!important}
  .forest-title {display:block;max-width:100%}.forest-title h1 {font-size:clamp(22px,6.1vw,28px)}.forest-title p {font-size:12px;line-height:18px}
- .forest-bay {width:43%;inset-block:22% 45%;opacity:.65}
- .forest-car {width:32%;inset-inline-end:-5%;top:40%}
  .forest-controls {display:grid;gap:4px;width:100%;max-width:100%}.forest-primary{width:100%}.forest-cta{flex:1}
- .forest-rail {overflow-x:auto;max-width:100%;scrollbar-width:none;overscroll-behavior-inline:contain;padding-block:1px}
  .forest-group {flex:none}.forest-cell{padding-inline:7px}.forest-alert{max-width:128px}
- .forest-shade {background:linear-gradient(0deg,rgb(var(--hero-dark)/.92),rgb(var(--hero-dark)/.68) 27%,transparent 54%,rgb(var(--hero-dark)/.68) 69%,rgb(var(--hero-dark)/.68))}
- .forest-aurora i{animation:none}.forest-kpis .rb-instrument[data-metric]{padding:10px}
+ .forest-rail {overflow-x:auto;max-width:100%;scrollbar-width:none;overscroll-behavior-inline:contain;padding-block:1px}
 }
 @media(pointer:coarse){.forest-nav a {min-height:44px;min-width:44px}}
 @media(prefers-reduced-motion:reduce){

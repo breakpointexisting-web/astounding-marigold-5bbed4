@@ -49,18 +49,39 @@ export function CollectionStatement({ rows, unavailable, lang, onOpen, onAction 
   const shown = rows.slice(0,4);
   const sum = shown.length && shown.every(row => row.amount != null && Number.isFinite(row.amount))
     ? shown.reduce((s,row)=>s+(row.amount ?? 0),0) : null;
+  // This mix describes only the listed invoices, never the agency-wide balance.
+  const buckets = [
+    { id: "overdue", label: fr ? "Échues" : "متأخرة", amount: 0 },
+    { id: "current", label: fr ? "Non échues" : "غير متأخرة", amount: 0 },
+    { id: "unknown", label: fr ? "Sans échéance connue" : "دون أجل معلوم", amount: 0 },
+  ];
+  if (sum != null && sum > 0) {
+    for (const row of shown) {
+      const index = row.invoiceDueInDays == null ? 2 : row.invoiceDueInDays < 0 ? 0 : 1;
+      buckets[index].amount += row.amount ?? 0;
+    }
+  }
+  const present = buckets.filter(bucket => bucket.amount > 0);
   return <section className="rb-panel ops-collections statement" aria-labelledby="ck-collections-title">
     <header className="statement-cover">
       <LedgerSeal/>
       <div className="statement-copy">
         <span className="instrument-caption"><ReceiptText size={14} aria-hidden="true"/>{fr ? "Comptabilité clients" : "حسابات العملاء"}</span>
-        <h2 id="ck-collections-title">{fr ? "Recouvrement" : "التحصيل"}</h2>
+        <h2 id="ck-collections-title" tabIndex={-1}>{fr ? "Recouvrement" : "التحصيل"}</h2>
         {!unavailable && sum != null && <div className="statement-reading">
           <Amount value={formatMAD(sum)} dir="ltr"/>
           <span>{fr ? "Montant des factures affichées" : "مبلغ الفواتير المعروضة"}</span>
         </div>}
       </div>
     </header>
+    {!unavailable && sum != null && sum > 0 && present.length > 1 && <figure className="statement-mix">
+      <figcaption>{fr ? "Montant affiché par échéance" : "توزيع المبلغ المعروض حسب الأجل"}</figcaption>
+      <div className="statement-mix-scale" aria-hidden="true">{present.map(bucket =>
+        <i key={bucket.id} data-bucket={bucket.id} style={{ flex: bucket.amount }}/>)}</div>
+      <dl>{present.map(bucket => <div key={bucket.id} data-bucket={bucket.id}>
+        <dt>{bucket.label}</dt><dd><bdi>{formatMAD(bucket.amount)}</bdi></dd>
+      </div>)}</dl>
+    </figure>}
     <div className="statement-index"><span>{fr ? "Factures à suivre" : "فواتير للمتابعة"} {!unavailable && <b>{formatCount(shown.length)}</b>}</span>
       <LinkAction onClick={onOpen}>{fr ? "Factures" : "الفواتير"}</LinkAction>
     </div>

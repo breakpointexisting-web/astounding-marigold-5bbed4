@@ -236,3 +236,22 @@ body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=table-header] {
 .drawer-signature small {display:block;font:650 9px/1.5 var(--type-font-id);letter-spacing:.1em;color:var(--arc-rail-muted)}
 .drawer-signature h2 {font:650 20px/1.25 var(--type-font-heading);letter-spacing:-.035em;color:var(--arc-rail-ink)}
 :lang(ar) .drawer-signature h2 {font-family:var(--type-font-arabic);letter-spacing:normal}
+
+/* The agency plaque and the active locator are the rail's two identity marks. */
+html.signature {
+  --arc-rail:#17221f;--arc-rail-raised:#26342e;--arc-rail-muted:#b2c2b9;--arc-rail-line:#35443c;
+  --arc-identity-accent:#c8f03c;--arc-nav-selected:var(--arc-identity-accent);--arc-selected-ink:#192511;
+  --arc-passport-ground:#22372d;
+}
+.rail-passport {padding-block:15px;border-radius:9px}
+.rail-passport::after {display:none}
+.passport-road {position:absolute;z-index:-1;inset-block:0;inset-inline-end:-8px;height:100%;width:45%;color:var(--arc-identity-accent);stroke:currentColor;stroke-width:1;opacity:.27}
+[dir=rtl] .passport-road {transform:scaleX(-1)}
+[data-compact=true] .passport-road {display:none}
+:root .arc-directory .dispatch-nav-group button[aria-current=page] {box-shadow:inset 0 1px color-mix(in srgb,var(--arc-wordmark) 45%,transparent),0 2px 5px color-mix(in srgb,var(--arc-rail-line) 35%,transparent)}
+.arc-directory .nav-position {width:5px;height:13px;border-radius:2px}
+:root .arc-directory .dispatch-nav-group button:not([aria-current=page]):hover {background:var(--arc-rail-raised);color:var(--arc-rail-ink)}
+:root .arc-directory .dispatch-nav-group button[aria-current=page] .dispatch-nav-count {background:var(--arc-selected-ink);color:var(--arc-nav-selected)}
+html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .dispatch-nav-group button[aria-current=page] {
+  --nav-ink:var(--arc-selected-ink);--nav-accent:var(--arc-selected-ink)
+}
