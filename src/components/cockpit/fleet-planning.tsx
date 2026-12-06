@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft, ChevronRight, Download, RotateCcw, Search, X } from "lucide-react";
 import { PlateBadge } from "./ck-primitives";
 import { Button } from "@/components/ui/button";
 import { LinkAction } from "@/components/shared/semantic-colors";
@@ -22,12 +22,24 @@ const labels: Record<PlanningTone, Record<Locale, string>> = {
 
 const date = (key: string) => new Date(`${key}T12:00:00Z`);
 
+function normalizeText(value: string): string {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+}
+
+function escapeCsvCell(value: string): string {
+  const safe = /^[=+\-@\t\r]/.test(value) ? `'${value}` : value;
+  return /[;"\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
+}
+
 export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
   now: string; lang: Locale; live: boolean; allowed: boolean; preview: PlanningRow[]; onOpen: () => void;
 }) {
   const [week, setWeek] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const [retry, setRetry] = React.useState(0);
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [toneFilter, setToneFilter] = React.useState<PlanningTone | "all">("all");
+  const [sortBy, setSortBy] = React.useState<"default" | "alerts" | "name">("default");
   const viewport = React.useRef<HTMLDivElement>(null);
   const today = planningWindow(new Date(now), 0).keys[0];
   const { keys, months } = planningWindow(new Date(now), week);
@@ -70,9 +82,69 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
       tone: (row.late ? "overdue" : row.state === "maintenance" ? "unavailable" : row.state) as PlanningTone,
       lane: 0, client: row.client }] }))
     : [];
-  const visible = expanded ? rows : rows.slice(0, 8);
-  const rowCount = lang === "fr" ? `${visible.length} véhicule${visible.length === 1 ? "" : "s"} sur ${rows.length}` : `${visible.length} مركبة من ${rows.length}`;
+
+  const availableTones: { tone: PlanningTone; count: number }[] = (
+    ["overdue", "rented", "reserved", "pending", "unavailable", "free", "completed"] as PlanningTone[]
+  )
+    .map(tone => ({
+      tone,
+      count: rows.filter(row => row.segments.some(s => s.tone === tone)).length,
+    }))
+    .filter(entry => entry.count > 0);
+
+  const effectiveTone = toneFilter !== "all" && availableTones.some(entry => entry.tone === toneFilter)
+    ? toneFilter
+    : "all";
+  const normalizedQuery = normalizeText(searchQuery);
+  const filteredRows = rows.filter(row => {
+    if (effectiveTone !== "all" && !row.segments.some(s => s.tone === effectiveTone)) return false;
+    if (!normalizedQuery) return true;
+    const haystack = normalizeText(
+      [
+        row.vehicle,
+        row.plate,
+        ...row.segments.map(s => [s.client ?? "", s.reference ?? "", labels[s.tone][lang]].join(" ")),
+      ].join(" "),
+    );
+    return haystack.includes(normalizedQuery);
+  });
+
+  const sortedRows = React.useMemo(() => {
+    if (sortBy === "default") return filteredRows;
+    const copy = [...filteredRows];
+    if (sortBy === "name") {
+      copy.sort((a, b) => a.vehicle.localeCompare(b.vehicle, locale));
+    } else if (sortBy === "alerts") {
+      const rank = (row: (typeof filteredRows)[number]) => {
+        const hasOverdue = row.segments.some(s => s.tone === "overdue") ? 0 : 1;
+        const hasOverlap = row.overlap ? 0 : 1;
+        return hasOverdue * 2 + hasOverlap;
+      };
+      copy.sort((a, b) => rank(a) - rank(b) || a.vehicle.localeCompare(b.vehicle, locale));
+    }
+    return copy;
+  }, [filteredRows, sortBy, locale]);
+
+  const hasFilters = normalizedQuery.length > 0 || effectiveTone !== "all" || sortBy !== "default";
+  const visible = expanded ? sortedRows : sortedRows.slice(0, 8);
+  const rowCount = hasFilters
+    ? lang === "fr"
+      ? `${visible.length} affiché${visible.length === 1 ? "" : "s"} sur ${sortedRows.length} correspondant${sortedRows.length === 1 ? "" : "s"} (${rows.length} au total)`
+      : `عرض ${visible.length} من ${sortedRows.length} مطابقة (${rows.length} إجمالاً)`
+    : visible.length === rows.length
+      ? lang === "fr"
+        ? `${rows.length} véhicule${rows.length === 1 ? "" : "s"}`
+        : `${rows.length} مركبة`
+      : lang === "fr"
+        ? `${visible.length} véhicule${visible.length === 1 ? "" : "s"} sur ${rows.length}`
+        : `${visible.length} مركبة من ${rows.length}`;
   const changeWeek = (offset: number) => { setWeek(offset); viewport.current?.scrollTo({ left: 0 }); };
+  const resetPlanningFilters = () => {
+    setSearchQuery("");
+    setToneFilter("all");
+    setSortBy("default");
+    setExpanded(false);
+  };
   const loading = live && allowed && payload === undefined;
   const activeLegends: PlanningTone[] = ["free", "rented", "reserved", "pending", "overdue", "unavailable"];
   if (rows.some(row => row.segments.some(s => s.tone === "completed"))) activeLegends.push("completed");
@@ -83,6 +155,43 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
     const end = s.to ?? keys[s.end];
     if (s.from && !s.to && s.tone === "unavailable") return `${summary.format(date(start))} · ${tx("Fin non renseignée", "النهاية غير محددة")}`;
     return start === end ? summary.format(date(start)) : summary.formatRange(date(start), date(end));
+  };
+
+  const exportCsv = () => {
+    if (sortedRows.length === 0) return;
+    const headers = [
+      tx("Véhicule", "المركبة"),
+      tx("Plaque", "اللوحة"),
+      tx("Chevauchement", "تداخل"),
+      ...keys.map(key => `${weekday.format(date(key))} ${dayNumber.format(date(key))}`),
+    ];
+    const lines = [
+      headers.map(escapeCsvCell).join(";"),
+      ...sortedRows.map(row => {
+        const dayCells = keys.map((_, dayIdx) => {
+          const covering = row.segments.filter(s => s.start <= dayIdx && s.end >= dayIdx);
+          if (covering.length === 0) return tx("Aucune période", "لا توجد فترة");
+          return covering
+            .map(s => [labels[s.tone][lang], s.client ?? s.reference ?? ""].filter(Boolean).join(" - "))
+            .join(" | ");
+        });
+        return [
+          row.vehicle,
+          row.plate,
+          row.overlap ? tx("Oui", "نعم") : tx("Non", "لا"),
+          ...dayCells,
+        ].map(escapeCsvCell).join(";");
+      }),
+    ];
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `planning-flotte-${keys[0]}-${keys[6]}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   };
 
   return (
@@ -121,13 +230,86 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
         </div>
       </div>}
 
+      {!loading && (!live || allowed) && payload !== null && rows.length > 0 && (
+        <div className="planning-filters">
+          <div className="ops-search-field">
+            <Search size={14} aria-hidden="true" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) => {
+                setSearchQuery(event.target.value);
+                setExpanded(false);
+              }}
+              placeholder={tx("Filtrer véhicule, plaque ou client…", "تصفية المركبة أو اللوحة أو العميل…")}
+              aria-label={tx("Filtrer le planning de la flotte", "تصفية تخطيط الأسطول")}
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                className="ops-search-clear"
+                onClick={() => setSearchQuery("")}
+                aria-label={tx("Effacer la recherche", "مسح البحث")}
+              >
+                <X size={13} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          <select
+            className="rb-select planning-select"
+            aria-label={tx("Filtrer par statut", "تصفية حسب الحالة")}
+            value={effectiveTone}
+            onChange={(event) => {
+              setToneFilter(event.target.value as PlanningTone | "all");
+              setExpanded(false);
+            }}
+          >
+            <option value="all">{tx("Tous les statuts", "كل الحالات")}</option>
+            {availableTones.map(({ tone, count }) => (
+              <option key={tone} value={tone}>
+                {labels[tone][lang]} ({count})
+              </option>
+            ))}
+          </select>
+          <select
+            className="rb-select planning-select"
+            aria-label={tx("Trier les véhicules", "ترتيب المركبات")}
+            value={sortBy}
+            onChange={(event) => setSortBy(event.target.value as "default" | "alerts" | "name")}
+          >
+            <option value="default">{tx("Ordre par défaut", "الترتيب الافتراضي")}</option>
+            <option value="alerts">{tx("Retards et alertes d’abord", "التأخيرات والتنبيهات أولاً")}</option>
+            <option value="name">{tx("Véhicule (A → Z)", "المركبة (أ ← ي)")}</option>
+          </select>
+          {hasFilters && (
+            <button type="button" className="ops-reset-btn" onClick={resetPlanningFilters}>
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>{tx("Réinitialiser", "إعادة الضبط")}</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="planning-export-btn"
+            disabled={sortedRows.length === 0}
+            onClick={exportCsv}
+          >
+            <Download size={13} aria-hidden="true" />
+            <span>{tx("Exporter CSV", "تصدير CSV")}</span>
+          </button>
+        </div>
+      )}
+
       {loading ? <div className="fleet-planning-message" role="status">
         <p>{tx("Chargement du planning…", "جارٍ تحميل التخطيط…")}</p><Skeleton className="h-24" />
       </div> : live && !allowed ? <p className="fleet-planning-message">{tx("Le détail du planning est réservé aux personnes autorisées.", "تفاصيل التخطيط متاحة للمستخدمين المصرح لهم.")}</p>
       : payload === null ? <div className="fleet-planning-message" role="status">
         <p>{tx("Le planning est indisponible.", "التخطيط غير متاح.")}</p>
         <Button variant="outline" size="sm" onClick={() => setRetry(value => value + 1)}>{tx("Réessayer", "إعادة المحاولة")}</Button>
-      </div> : rows.length === 0 ? <p className="fleet-planning-message">{tx("Aucun véhicule à afficher.", "لا توجد مركبات لعرضها.")}</p> :
+      </div> : rows.length === 0 ? <p className="fleet-planning-message">{tx("Aucun véhicule à afficher.", "لا توجد مركبات لعرضها.")}</p>
+      : sortedRows.length === 0 ? <div className="fleet-planning-message" role="status">
+        <p>{tx("Aucun véhicule ne correspond aux filtres actifs.", "لا توجد مركبة مطابقة للفلاتر النشطة.")}</p>
+        <Button variant="outline" size="sm" onClick={resetPlanningFilters}>{tx("Réinitialiser les filtres", "إعادة ضبط الفلاتر")}</Button>
+      </div> :
         <>
           <p className="fleet-planning-scroll-hint">{tx("Faites défiler pour voir les 7 jours.", "مرّر لعرض الأيام السبعة.")}</p>
           <div className="fleet-planning-scroll ck-scroll" dir="ltr" ref={viewport} tabIndex={0} role="region"
@@ -191,8 +373,8 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
             </table>
           </div>
           <footer className="fleet-planning-footer">
-            <span>{rowCount}</span>
-            {rows.length > 8 && <Button size="sm" variant="ghost" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+            <span role="status">{rowCount}</span>
+            {sortedRows.length > 8 && <Button size="sm" variant="ghost" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
               {expanded ? tx("Réduire", "عرض أقل") : tx("Afficher toute la flotte", "عرض الأسطول كاملاً")}
             </Button>}
           </footer>
