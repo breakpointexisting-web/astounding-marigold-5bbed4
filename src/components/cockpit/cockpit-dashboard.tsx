@@ -3,7 +3,7 @@
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { ArrowDown, ArrowDownToLine, ArrowRight, ArrowUpFromLine, CarFront, Phone, TriangleAlert } from "lucide-react";
+import { ChevronDown, ArrowDownToLine, ArrowRight, ArrowUpFromLine, CarFront, Phone, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -87,6 +87,7 @@ export function CockpitDashboard({
   onAvailabilitySearch,
   onMovementAction,
   onRefresh,
+  stale,
   refreshing,
 }: {
   snapshot: DashboardSnapshot;
@@ -103,6 +104,7 @@ export function CockpitDashboard({
   onMovementAction: (row: MovementRow) => void;
   onRefresh?: () => void;
   refreshing?: boolean;
+  stale?: boolean;
 }) {
   const [movementTab, setMovementTab] = React.useState<MovementTab>("timeline");
   const [hoveredMovement, setHoveredMovement] = React.useState<MovementRow>();
@@ -125,7 +127,6 @@ export function CockpitDashboard({
   const { returns, departures } = snapshot.movements;
 
   const criticalCount = actions.filter((item) => item.severity === "critical").length;
-  const tone = criticalCount ? "danger" : actions.some((item) => item.severity === "high") ? "warning" : "success";
   const filteredActions = actions.filter((item) => matchesAction(item, actionTab));
   const category = ACTION_CATEGORIES.find((option) => option.id === actionTab);
   const actionCount = (filter: string) => formatCount(actions.filter((item) => matchesAction(item, filter)).length);
@@ -167,9 +168,11 @@ export function CockpitDashboard({
   const occupancy = snapshot.kpis.find((kpi) => kpi.id === "occupancy");
   const hasPerformance = snapshot.kpis.some((kpi) => kpi.id !== "available" && kpi.id !== "occupancy");
 
-  const focusSection = (id: string) => {
+  const focusSection = (id: string, updateHash = false) => {
     const heading = document.getElementById(id);
-    heading?.scrollIntoView({ block: "start", behavior: "smooth" });
+    if (!heading) return;
+    if (updateHash) history.replaceState(history.state, "", `#${id}`);
+    heading.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     heading?.focus({ preventScroll: true });
   };
   const selectActionTab = (tab: string) => {
@@ -234,32 +237,20 @@ export function CockpitDashboard({
     <DispatchHero
       snapshot={snapshot}
       lang={lang}
-      status={
-        hasActionWarning
-          ? lang === "fr"
-            ? "Certains dossiers n’ont pas pu être chargés."
-            : "تعذّر تحميل بعض الملفات."
-          : criticalCount > 0
-            ? lang === "fr"
-              ? "Priorités critiques à traiter"
-              : "أولويات حرجة للمعالجة"
-            : actions.length
-              ? lang === "fr"
-                ? "Dossiers à suivre"
-                : "ملفات للمتابعة"
-              : lang === "fr"
-                ? "Aucun dossier signalé"
-                : "لا ملفات مسجلة"
-      }
-      tone={hasActionWarning ? "warning" : tone}
+      actions={actions}
+      canSeeMovements={canSeeMovements}
+      stale={stale}
+      onAction={onAction}
+      onAll={() => { selectActionTab("all"); setActionsExpanded(true); focusSection("ck-actions-title", true); }}
+      onMovement={(tab) => { setTodayOnly(true); setMovementsExpanded(false); selectMovementTab(tab); focusSection("ck-activity-title", true); }}
       loading={loading}
       error={error}
       refreshing={refreshing}
-      onRefresh={onRefresh}
+      onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
       onNew={onNewReservation}
     >
       {!loading && !error && (
-        <nav className="rb-hero-jumps" aria-label={lang === "fr" ? "Accès rapide au tableau de bord" : "وصول سريع إلى لوحة التحكم"}>
+        <nav className="forest-nav" aria-label={lang === "fr" ? "Accès rapide au tableau de bord" : "وصول سريع إلى لوحة التحكم"}>
           {[
             { target: "ck-actions-title", label: lang === "fr" ? "Actions" : "الإجراءات", show: true },
             { target: "ck-activity-title", label: lang === "fr" ? "Mouvements" : "الحركات", show: canSeeMovements },
@@ -268,10 +259,10 @@ export function CockpitDashboard({
           ]
             .filter((item) => item.show)
             .map(({ target, label }) => (
-              <button key={label} type="button" className="rb-hero-jump-btn" onClick={() => focusSection(target)}>
+              <a key={target} href={`#${target}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); focusSection(target, true); }}>
                 <span>{label}</span>
-                <ArrowDown size={12} aria-hidden="true" />
-              </button>
+                <ChevronDown size={11} aria-hidden="true" />
+              </a>
             ))}
         </nav>
       )}
@@ -304,52 +295,14 @@ export function CockpitDashboard({
       onSelect: () => onFleetStatus("available"),
       visible: canNavigate("vehicles"),
     },
-    {
-      id: "departure",
-      Icon: ArrowUpFromLine,
-      label: lang === "fr" ? "Départs aujourd’hui" : "مغادرات اليوم",
-      value: snapshot.todayCounts?.departures,
-      hint: lang === "fr" ? "Prévus aujourd’hui" : "مجدولة اليوم",
-      tone: "info",
-      meterPct: null as number | null,
-      onSelect: () => {
-        setTodayOnly(true);
-        setMovementsExpanded(false);
-        selectMovementTab("departures");
-        focusSection("ck-activity-title");
-      },
-      visible: canSeeMovements,
-    },
-    {
-      id: "return",
-      Icon: ArrowDownToLine,
-      label: lang === "fr" ? "Retours aujourd’hui" : "عودات اليوم",
-      value: snapshot.todayCounts?.returns,
-      hint: overdue
-        ? lang === "fr"
-          ? `+${formatCount(overdue)} en retard avant aujourd’hui`
-          : `+${formatCount(overdue)} متأخرة قبل اليوم`
-        : lang === "fr"
-          ? "Attendus aujourd’hui"
-          : "منتظرة اليوم",
-      tone: overdue ? "warning" : "neutral",
-      meterPct: null as number | null,
-      onSelect: () => {
-        setTodayOnly(true);
-        setMovementsExpanded(false);
-        selectMovementTab("returns");
-        focusSection("ck-activity-title");
-      },
-      visible: canSeeMovements,
-    },
   ].filter((metric) => metric.visible);
 
   if (loading) {
     return (
       <div className="rb-dashboard" aria-busy="true">
         {hero}
-        <div className="rb-telemetry-strip" aria-hidden="true">
-          {[0, 1, 2, 3].map((index) => (
+        <div className="rb-telemetry-strip forest-kpis" aria-hidden="true">
+          {[0, 1].map((index) => (
             <Skeleton key={index} className="h-28 rounded-xl" />
           ))}
         </div>
@@ -391,7 +344,7 @@ export function CockpitDashboard({
       {hero}
 
       <div className="arc-brief-heading"><h2>{lang === "fr" ? "Vue d’ensemble" : "نظرة عامة"}</h2><span>{lang === "fr" ? "Situation du jour" : "وضع اليوم"}</span></div>
-      <section className="rb-telemetry-strip" aria-label={lang === "fr" ? "Situation du jour" : "وضع اليوم"}>
+      <section className="rb-telemetry-strip forest-kpis" aria-label={lang === "fr" ? "Situation du jour" : "وضع اليوم"}>
         {brief.map((metric) => (
           <button
             key={metric.id}

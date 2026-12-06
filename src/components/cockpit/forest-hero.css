@@ -1,0 +1,143 @@
+/* Scene palette: all lighting, edition adjustments and semantic inks live here. */
+.forest-hero {
+  --hero-base-0:#071510; --hero-base-1:#0B2018; --hero-base-2:#0E2A1C;
+  --hero-accent:#C8F03C; --hero-text:#F3F8EE; --hero-muted:#A7BFAE; --hero-soft:#E3EFE5;
+  --hero-emerald:rgba(34,160,98,.42); --hero-teal:rgba(16,150,140,.30); --hero-lime:rgba(200,240,60,.26);
+  --hero-critical:#FFB4A8; --hero-critical-icon:#FF9E92; --hero-critical-tint:rgba(255,138,128,.08);
+  --hero-warning:#F6D28F; --hero-warning-icon:#F5C26B; --hero-warning-tint:rgba(245,194,107,.07);
+  --hero-ok:#9adfb9; --hero-cta-start:#DD2740; --hero-cta-end:#B3122A; --hero-white:255 255 255;
+  --hero-dark:5 14 10; --hero-spot:.20; --hero-beam:.46; --hero-hair:.40;
+  --hero-edge:rgb(var(--hero-white)/.14); --hero-fill:rgb(var(--hero-white)/.05);
+  --hero-photo:url('/studio/tucson-atlas.webp');
+}
+.midnight .forest-hero {--hero-base-1:#112d22;--hero-base-2:#163728;--hero-spot:.29;--hero-beam:.64;--hero-hair:.56}
+.forest-hero {position:relative;isolation:isolate;min-width:0;box-sizing:border-box;container-type:inline-size;
+  border:1px solid rgb(var(--hero-white)/.09);border-radius:20px;color:var(--hero-text);
+  padding:20px clamp(20px,2.5vw,36px) 22px;display:flex;flex-direction:column;justify-content:space-between;gap:9px;min-height:188px;
+  background:linear-gradient(120deg,var(--hero-base-0),var(--hero-base-1) 54%,var(--hero-base-2));
+  box-shadow:inset 0 1px rgb(var(--hero-white)/.13),inset 0 -6px 14px rgb(var(--hero-dark)/.26),0 2px 3px rgb(var(--hero-dark)/.13),0 10px 23px -12px rgb(var(--hero-dark)/.4);
+  font-family:var(--type-font-ui);font-variant-numeric:tabular-nums}
+[dir=rtl] .forest-hero {font-family:var(--type-font-arabic)}
+.forest-scene,.forest-aurora,.forest-grid,.forest-grain,.forest-shade,.forest-light {position:absolute;inset:0;pointer-events:none}
+.forest-scene {overflow:hidden;border-radius:inherit;z-index:-1}
+.forest-aurora i {position:absolute;width:43%;height:160%;top:-52%;inset-inline-end:-4%;background:radial-gradient(ellipse,var(--hero-emerald),transparent 69%);animation:forest-drift 26s ease-in-out infinite alternate}
+.forest-aurora i:nth-child(2){inset-inline-end:12%;top:-80%;background:radial-gradient(ellipse,var(--hero-teal),transparent 70%);animation-duration:30s}
+.forest-aurora i:nth-child(3){inset-inline-end:-16%;top:8%;background:radial-gradient(ellipse,var(--hero-lime),transparent 70%);animation-duration:22s}
+.forest-grid {background-image:linear-gradient(var(--hero-soft) 1px,transparent 1px),linear-gradient(90deg,var(--hero-soft) 1px,transparent 1px);background-size:44px 44px;opacity:.055;mask-image:linear-gradient(to left,currentColor,transparent 65%)}
+.forest-light {inset-inline-start:66%;background:radial-gradient(ellipse,rgb(var(--hero-white)/var(--hero-spot)),transparent 68%);animation:forest-breathe 8s ease-in-out infinite alternate}
+.forest-car {position:absolute;width:27%;max-width:420px;inset-inline-end:-2.2%;top:50%;transform:translateY(-47%);aspect-ratio:856/385;isolation:isolate}
+.forest-car::before {content:"";position:absolute;inset:78% 4% 0;background:radial-gradient(ellipse,rgb(var(--hero-dark)/.93),transparent 69%)}
+.forest-car img {position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 -1px 1px color-mix(in srgb,var(--hero-accent) 55%,transparent))}
+.forest-reflection {position:absolute;inset:87% 0 -87%;background:var(--hero-photo) center/contain no-repeat;transform:scaleY(-1);opacity:.35;mask-image:linear-gradient(to top,currentColor,transparent 30%)}
+.forest-car i {position:absolute;inset:0;mask:var(--hero-photo) center/contain no-repeat;overflow:hidden}
+.forest-car i::after,.forest-cta::before {content:"";position:absolute;inset:-15% 0;background:linear-gradient(115deg,transparent 43%,rgb(var(--hero-white)/.36),transparent 55%);transform:translateX(-100%);pointer-events:none}
+.forest-car i::after {animation:forest-glint 2s ease-out both}
+.forest-shade {background:linear-gradient(90deg,rgb(var(--hero-dark)/.55),transparent 58%)}
+[dir=rtl] .forest-shade,[dir=rtl] .forest-grid {transform:scaleX(-1)}
+.forest-grain {opacity:.038;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='white' filter='url(%23n)' d='M0 0h120v120H0z'/%3E%3C/svg%3E")}
+.forest-beam,.forest-hero::after {content:"";position:absolute;pointer-events:none}
+.forest-beam {inset:-1px;border-radius:inherit;overflow:hidden;padding:1px;mask:linear-gradient(white 0 0) content-box,linear-gradient(white 0 0);mask-composite:exclude;opacity:var(--hero-beam)}
+.forest-beam::before {content:"";position:absolute;left:50%;top:50%;width:145%;aspect-ratio:1;translate:-50% -50%;background:conic-gradient(from var(--forest-angle),transparent 65%,var(--hero-accent) 78%,transparent 84%);animation:forest-orbit 9s linear infinite}
+.forest-hero::after {inset:0 3% auto;height:1px;background:linear-gradient(90deg,transparent,rgb(var(--hero-white)/var(--hero-hair)) 40%,color-mix(in srgb,var(--hero-accent) 55%,transparent),transparent)}
+@property --forest-angle {syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes forest-orbit {to{transform:rotate(360deg)}}
+@keyframes forest-drift {to{transform:translate3d(-7%,12%,0) scale(1.06)}}
+@keyframes forest-breathe {from{opacity:.75}to{opacity:1}}
+@keyframes forest-glint {to{transform:translateX(100%)}}
+@keyframes forest-enter {from{opacity:0;transform:translateY(8px)}}
+@keyframes forest-spin {to{transform:rotate(360deg)}}
+[dir=rtl] .forest-beam::before,[dir=rtl] .forest-car i::after {animation-direction:reverse}
+.forest-top,.forest-title,.forest-controls,.forest-primary,.forest-rail,.forest-group,.forest-nav,.forest-date,.forest-cell,.forest-cta,.forest-nav a {display:flex;align-items:center}
+.forest-top,.forest-title,.forest-controls {position:relative;min-width:0;animation:forest-enter .38s ease-out backwards}
+.forest-title {animation-delay:.06s;gap:18px;align-items:baseline;max-width:73%}
+.forest-controls {animation-delay:.12s;gap:10px;width:fit-content;max-width:min(79%,810px)}
+.forest-date {gap:7px;color:var(--hero-accent);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+.forest-date i {display:block;width:6px;height:6px;border-radius:50%;background:var(--hero-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--hero-accent) 13%,transparent)}
+.forest-top {gap:16px;min-height:26px}
+.forest-nav {border-inline-start:1px solid var(--hero-edge);padding-inline-start:14px;gap:14px;min-width:0;scrollbar-width:none}
+.forest-nav a {position:relative;gap:3px;color:var(--hero-muted);font-size:13px;font-weight:600;white-space:nowrap;min-height:26px;text-decoration:none}
+.forest-nav a::after {content:"";position:absolute;inset:auto 0 1px;height:1px;background:var(--hero-accent);transform:scaleX(0);transform-origin:left;transition:transform .18s}
+.forest-title h1 {font:800 clamp(29px,3.2vw,38px)/1.1 var(--type-font-heading);letter-spacing:-.01em;word-spacing:.035em;color:var(--hero-text);text-shadow:0 1px rgb(var(--hero-dark)/.9);margin:0}
+.forest-title p {color:var(--hero-muted);font-size:16px;font-weight:500;margin:0}
+.forest-primary,.forest-rail {gap:7px;min-width:0}
+.forest-primary {flex:none}
+.forest-hero :is(button,a) {cursor:pointer}
+.forest-hero :is(button,a):focus-visible {outline:2px solid var(--hero-accent);outline-offset:2px}
+.forest-group :is(button,a):focus-visible {outline-offset:-3px}
+.forest-hero :disabled,.forest-hero [aria-disabled=true]{cursor:default}
+.forest-cta,.forest-refresh,.forest-group {border:1px solid var(--hero-edge);border-radius:12px;background:var(--hero-fill);height:44px}
+.forest-cta {position:relative;overflow:hidden;justify-content:center;padding-inline:15px;gap:10px;background:linear-gradient(120deg,var(--hero-cta-start),var(--hero-cta-end));border-color:rgb(var(--hero-white)/.22);color:white;font-size:13px;font-weight:700;box-shadow:inset 0 1px rgb(var(--hero-white)/.2),0 2px 2px rgb(var(--hero-dark)/.4),0 5px 12px rgb(var(--hero-dark)/.25)}
+.forest-refresh,.forest-more {width:44px;flex:none;display:grid;place-items:center;color:var(--hero-soft)}
+.forest-refresh svg,.forest-cta svg {transition:transform .2s}
+.forest-refresh[data-refreshing=true] svg {animation:forest-spin .8s linear infinite}
+.forest-cell,.forest-more {height:44px;margin-block:-1px;min-width:44px;text-align:start;white-space:nowrap}
+.forest-cell {gap:7px;padding-inline:9px;color:var(--hero-text);font-size:12px;font-weight:600;min-width:0}
+.forest-group>:first-child {border-start-start-radius:11px;border-end-start-radius:11px}
+.forest-group>:last-child {border-start-end-radius:11px;border-end-end-radius:11px}
+.forest-group>*+* {border-inline-start:1px solid var(--hero-edge)}
+.forest-group {min-width:0}
+.forest-alerts {position:relative}
+.forest-alerts::after {content:"";position:absolute;pointer-events:none;inset-inline-start:100%;inset-block:-1px;width:var(--retired-width,0);border:1px solid var(--hero-edge);border-radius:0 12px 12px 0;background:var(--hero-fill);transform:scaleX(0);transform-origin:left}
+[dir=rtl] .forest-alerts::after {transform-origin:right;border-radius:12px 0 0 12px}
+.forest-cell>i {display:grid;place-items:center;width:24px;height:24px;flex:none;border-radius:8px;background:var(--hero-fill);color:var(--hero-muted)}
+.forest-cell>span {display:grid;min-width:0}
+.forest-cell strong {font:800 17px/18px var(--type-font-heading);text-align:start}
+.forest-cell small {color:var(--hero-muted);font-size:11px;font-weight:500;line-height:14px}
+.forest-cell[data-zero=true] strong {color:var(--hero-muted)}
+.forest-alert {max-width:124px;--ink:var(--hero-warning);--glyph:var(--hero-warning-icon);--wash:var(--hero-warning-tint)}
+.forest-alert[data-severity=critical] {--ink:var(--hero-critical);--glyph:var(--hero-critical-icon);--wash:var(--hero-critical-tint)}
+.forest-alert strong,.forest-alert small {color:var(--ink)}
+.forest-alert i {color:var(--glyph);background:var(--wash)}
+.forest-alert {animation:forest-change .16s ease-out}
+@keyframes forest-change {from{transform:translateY(3px);opacity:.75}}
+.forest-alert small {overflow:hidden;text-overflow:ellipsis}
+.forest-ok i {color:var(--hero-ok)}
+.forest-more {font:700 12px var(--type-font-ui)}
+.forest-rail[data-stale=true] :is(.forest-alert,a){opacity:.75}
+.forest-skeleton {width:135px;height:14px;border-radius:4px;margin:14px;background:var(--hero-edge)}
+.forest-dialog {margin:auto;max-width:min(400px,92vw);border:1px solid var(--hero-edge);background:var(--hero-base-1);color:var(--hero-text);border-radius:16px;padding:22px}
+.forest-dialog h2 {font-size:17px;font-weight:700;padding-inline-end:32px}
+.forest-dialog p {font-size:14px;color:var(--hero-muted);margin-top:10px}
+.forest-dialog button {position:absolute;inset-inline-end:6px;inset-block-start:6px;width:44px;height:44px;display:grid;place-items:center}
+.forest-dialog::backdrop {background:rgb(var(--hero-dark)/.7)}
+.rb-dashboard:has(.forest-hero) [id$="-title"] {scroll-margin-top:18px}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric] {background:var(--rb-surface-0);min-height:106px}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] {background:var(--rb-surface-0);color:var(--rb-danger)}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] :is(.rb-instrument-label,.rb-instrument-value,.rb-instrument-icon){color:var(--rb-danger);background:none}
+.rb-dashboard .forest-kpis .rb-instrument[data-metric=critical][data-tone=danger] :is(.rb-instrument-foot,.rb-instrument-value-row svg){color:var(--rb-muted)}
+.forest-kpis .instrument-engraving {display:none}
+@media(hover:hover) {
+ .forest-nav a:hover {color:var(--hero-soft)}.forest-nav a:hover::after {transform:scaleX(1)}
+ .forest-cta:hover::before {opacity:.12;animation:forest-glint .5s ease-out}
+ .forest-cta:hover svg {transform:translate(2px,-2px)}
+ .forest-refresh:not(:disabled):hover svg {transform:rotate(180deg)}
+ .forest-hero :is(.forest-refresh,.forest-more,button.forest-cell,a.forest-cell):not(:disabled,[aria-disabled=true]):hover {background:rgb(var(--hero-white)/.1)}
+}
+.forest-hero :is(button,a):not(:disabled,[aria-disabled=true]):active {transform:translateY(1px) scale(.985)}
+.forest-hero[data-paused=true],.forest-hero[data-paused=true] *,.forest-hero[data-paused=true] *::before,.forest-hero[data-paused=true] *::after {animation-play-state:paused}
+@container(max-width:940px) {
+ .forest-controls {max-width:100%}.forest-car{width:30%;top:39%}.forest-title{max-width:82%}
+}
+@container(max-width:710px) {
+ .forest-top {gap:8px}.forest-nav {gap:8px;padding-inline-start:8px}.forest-date {font-size:10px;letter-spacing:.08em}
+ .forest-controls {flex-wrap:wrap}.forest-car {width:31%;top:32%}.forest-title {gap:8px;flex-wrap:wrap}
+}
+@media(max-width:600px){
+ .forest-hero {padding:6px 11px 9px;gap:2px;min-height:218px;border-radius:16px;justify-content:space-between}
+ .forest-top {flex-wrap:wrap;gap:0}.forest-date{width:100%;font-size:9px;line-height:13px;margin-block-start:1px;gap:5px}
+ .forest-nav {padding-inline:0;border:0;overflow-x:auto;gap:10px;max-width:100%}
+ .forest-nav a {min-width:44px;font-size:11px}
+ .forest-hero :is(.forest-nav a,.forest-cta,.forest-refresh,.forest-cell,.forest-more){min-height:44px!important}
+ .forest-title {display:block;max-width:100%}.forest-title h1 {font-size:clamp(22px,6.1vw,28px)}.forest-title p {font-size:12px;line-height:18px}
+ .forest-car {width:32%;inset-inline-end:-5%;top:40%}
+ .forest-controls {display:grid;gap:4px;width:100%;max-width:100%}.forest-primary{width:100%}.forest-cta{flex:1}
+ .forest-rail {overflow-x:auto;max-width:100%;scrollbar-width:none;overscroll-behavior-inline:contain;padding-block:1px}
+ .forest-group {flex:none}.forest-cell{padding-inline:7px}.forest-alert{max-width:128px}
+ .forest-shade {background:linear-gradient(0deg,rgb(var(--hero-dark)/.92),rgb(var(--hero-dark)/.68) 27%,transparent 54%,rgb(var(--hero-dark)/.68) 69%,rgb(var(--hero-dark)/.68))}
+ .forest-aurora i{animation:none}.forest-kpis .rb-instrument[data-metric]{padding:10px}
+}
+@media(pointer:coarse){.forest-nav a {min-height:44px;min-width:44px}}
+@media(prefers-reduced-motion:reduce){
+ .forest-hero,.forest-hero *,.forest-hero::before,.forest-hero *::after,.forest-hero *::before {animation:none!important;transition:none!important}
+ .forest-hero :is(button,a):is(:active,:hover),.forest-hero :is(button,a):hover svg {transform:none}
+}

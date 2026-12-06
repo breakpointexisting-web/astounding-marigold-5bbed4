@@ -458,6 +458,7 @@ export function CockpitApp({
               onMovementAction={handleMovement}
               onRefresh={onRefresh}
               refreshing={refreshing}
+              stale={Boolean(staleAt)}
             />
             )}
               </div>
