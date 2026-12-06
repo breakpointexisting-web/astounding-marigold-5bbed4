@@ -21,6 +21,66 @@ function ArcMark() {
           </svg>;
 }
 
+function SignOutConfirmDialog({
+  open,
+  lang,
+  onOpenChange,
+  onConfirm,
+}: {
+  open: boolean;
+  lang: Locale;
+  onOpenChange: (open: boolean) => void;
+  onConfirm: () => void;
+}) {
+  const fr = lang === "fr";
+  return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="dispatch-drawer-overlay" />
+        <Dialog.Content
+          dir={fr ? "ltr" : "rtl"}
+          role="alertdialog"
+          className="dispatch-confirm-dialog"
+        >
+          <div className="dispatch-confirm-head">
+            <span className="dispatch-confirm-icon" aria-hidden="true">
+              <LogOut size={18} />
+            </span>
+            <div>
+              <Dialog.Title>
+                {fr ? "Se déconnecter de l’espace agence ?" : "تسجيل الخروج من مساحة الوكالة؟"}
+              </Dialog.Title>
+              <Dialog.Description>
+                {fr
+                  ? "Votre session en cours sera fermée sur cet appareil."
+                  : "سيتم إنهاء جلستك الحالية على هذا الجهاز."}
+              </Dialog.Description>
+            </div>
+          </div>
+          <div className="dispatch-confirm-actions">
+            <Dialog.Close asChild>
+              <button type="button" className="dispatch-confirm-cancel">
+                {fr ? "Annuler" : "إلغاء"}
+              </button>
+            </Dialog.Close>
+            <button
+              type="button"
+              className="dispatch-confirm-submit"
+              onClick={() => {
+                onOpenChange(false);
+                onConfirm();
+              }}
+            >
+              <LogOut size={15} aria-hidden="true" />
+              {fr ? "Se déconnecter" : "تسجيل الخروج"}
+            </button>
+          </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
+}
+
 function NavigationGroup({ group, active, lang, compact, onSelect }: Omit<NavigationProps, "groups"> & {
   group: NavGroup; compact?: boolean;
 }) {
@@ -76,8 +136,11 @@ export function DispatchHeader({ groups, active, lang, agency, onSelect, searchL
   className?: string;
 }) {
   const [drawer, setDrawer] = React.useState(false);
+  const [confirmSignOut, setConfirmSignOut] = React.useState(false);
   const currentItem = groups.flatMap(group => group.items).find(item => item.id === active);
+  const hasDashboard = groups.some(group => group.items.some(item => item.id === "dashboard"));
   const directoryLabel = lang === "fr" ? "Toutes les sections" : "جميع الأقسام";
+  const rootLabel = agency.trim() || (lang === "fr" ? "Agence" : "الوكالة");
 
   React.useEffect(() => {
     const breakpoint = window.matchMedia("(min-width: 1024px)");
@@ -105,7 +168,7 @@ export function DispatchHeader({ groups, active, lang, agency, onSelect, searchL
               <Dialog.Description className="sr-only">{lang === "fr" ? "Choisissez une section de votre espace de travail." : "اختر قسمًا من مساحة عملك."}</Dialog.Description>
               {agency && <AgencyIdentity agency={agency} lang={lang}/>}
               <Directory groups={groups} active={active} lang={lang} onSelect={id => { onSelect(id); setDrawer(false); }} />
-              {onSignOut && <button className="dispatch-drawer-signout" type="button" onClick={() => { setDrawer(false); onSignOut(); }}>
+              {onSignOut && <button className="dispatch-drawer-signout" type="button" onClick={() => { setDrawer(false); setConfirmSignOut(true); }}>
                 <AppIcon name="logout" size="sm" tone="current" />
                 {lang === "fr" ? "Déconnexion" : "تسجيل الخروج"}
               </button>}
@@ -116,11 +179,22 @@ export function DispatchHeader({ groups, active, lang, agency, onSelect, searchL
           <ArcMark/>
           <span><strong>AHMED RED CARS</strong><small>{lang === "fr" ? "ESPACE DE GESTION" : "مساحة الإدارة"}</small></span>
         </div>
-        {currentItem && <div className="arc-location">
-          <span>{lang === "fr" ? "Agence" : "الوكالة"}</span>
+        {currentItem && <nav className="arc-location" aria-label={lang === "fr" ? "Fil d’Ariane" : "مسار التنقل"}>
+          {active !== "dashboard" && hasDashboard ? (
+            <button
+              type="button"
+              className="arc-crumb-link"
+              onClick={() => onSelect("dashboard")}
+              title={lang === "fr" ? "Retour au tableau de bord" : "العودة إلى لوحة التحكم"}
+            >
+              <bdi>{rootLabel}</bdi>
+            </button>
+          ) : (
+            <span><bdi>{rootLabel}</bdi></span>
+          )}
           <ChevronRight size={13} aria-hidden="true" />
-          <strong>{currentItem.label}</strong>
-        </div>}
+          <strong aria-current="page">{currentItem.label}</strong>
+        </nav>}
         <button className="dispatch-search" type="button" onClick={onSearch} aria-label={searchLabel}>
           <Search size={17} aria-hidden="true" />
           <span>{lang === "fr" ? "Rechercher dans l’agence" : "البحث في الوكالة"}</span>
@@ -128,6 +202,14 @@ export function DispatchHeader({ groups, active, lang, agency, onSelect, searchL
         </button>
         <div className="dispatch-tools">{right}</div>
       </div>
+      {onSignOut && (
+        <SignOutConfirmDialog
+          open={confirmSignOut}
+          lang={lang}
+          onOpenChange={setConfirmSignOut}
+          onConfirm={onSignOut}
+        />
+      )}
     </header>
   );
 }
@@ -139,6 +221,7 @@ export function DispatchRail({ groups, active, lang, onSelect, compact, onToggle
   onSignOut?: () => void;
   extra?: React.ReactNode;
 }) {
+  const [confirmSignOut, setConfirmSignOut] = React.useState(false);
   const Panel = compact ? PanelLeftOpen : PanelLeftClose;
   const toggleLabel = compact
     ? lang === "fr" ? "Déplier la navigation" : "توسيع القائمة"
@@ -152,11 +235,19 @@ export function DispatchRail({ groups, active, lang, onSelect, compact, onToggle
         <button className="rail-collapse" type="button" title={toggleLabel} aria-label={toggleLabel} aria-expanded={!compact} onClick={onToggle}>
           <Panel size={17} aria-hidden="true"/>{!compact && <span>{lang === "fr" ? "Réduire le menu" : "طي القائمة"}</span>}
         </button>
-        {onSignOut && <button className="dispatch-plain-icon" type="button" onClick={onSignOut}
+        {onSignOut && <button className="dispatch-plain-icon" type="button" onClick={() => setConfirmSignOut(true)}
           aria-label={lang === "fr" ? "Déconnexion" : "تسجيل الخروج"} title={lang === "fr" ? "Déconnexion" : "تسجيل الخروج"}>
           <LogOut size={17} aria-hidden="true" />
         </button>}
       </div>
+      {onSignOut && (
+        <SignOutConfirmDialog
+          open={confirmSignOut}
+          lang={lang}
+          onOpenChange={setConfirmSignOut}
+          onConfirm={onSignOut}
+        />
+      )}
     </aside>
   );
 }
