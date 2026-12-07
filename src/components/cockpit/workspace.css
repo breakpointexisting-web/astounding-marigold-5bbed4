@@ -436,7 +436,7 @@
   font-variant-numeric:tabular-nums;padding:2px 7px;border-radius:6px;
 }
 .comparison-delta[data-trend=good] {color:var(--rb-success,#15803d);background:color-mix(in srgb,var(--rb-success,#15803d) 12%,transparent)}
-.comparison-delta[data-trend=bad] {color:var(--rb-danger,#b91c1c);background:color-mix(in srgb,var(--rb-danger,#b91c1b) 12%,transparent)}
+.comparison-delta[data-trend=bad] {color:var(--rb-danger,#b91c1c);background:color-mix(in srgb,var(--rb-danger,#b91c1c) 12%,transparent)}
 .comparison-delta[data-trend=flat] {color:var(--rb-muted);background:var(--ops-inset)}
 
 .count-history-head {display:flex;align-items:center;justify-content:space-between;gap:6px}
