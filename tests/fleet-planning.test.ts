@@ -23,7 +23,8 @@ describe("dashboard fleet planning", () => {
     const [row] = layoutFleetPlanning([vehicle], { events: [across, across, pending], blocks: [] }, keys, keys[0]);
     expect(row.overlap).toBe(true);
     expect(row.segments).toMatchObject([
-      { id: "A", start: 0, end: 4, lane: 0, tone: "lateDeparture", departure: false, returnDue: true },
+      // Départ (28/12) passé sans remise des clés : « Départ en retard », jamais « Départ prévu ».
+      { id: "A", start: 0, end: 4, lane: 0, tone: "departure_late", departure: false, returnDue: true, clippedStart: true },
       { id: "B", start: 3, end: 3, lane: 1, tone: "pending", departure: true, returnDue: true },
       { tone: "free", start: 5, end: 6 },
     ]);
@@ -40,6 +41,14 @@ describe("dashboard fleet planning", () => {
     ]);
     const [past] = layoutFleetPlanning([vehicle], { events: [], blocks: [] }, keys, "2027-01-05");
     expect(past.segments).toHaveLength(0);
+  });
+
+  it("marks a departure late after its time on the same day", () => {
+    const calendar = { events: [event("today", "confirmed", keys[0], keys[1])], blocks: [] };
+    const [due] = layoutFleetPlanning([vehicle], calendar, keys, keys[0], "2026-12-29T12:00:00Z");
+    const [late] = layoutFleetPlanning([vehicle], calendar, keys, keys[0], "2026-12-29T12:01:00Z");
+    expect(due.segments.find(segment => segment.id === "today")?.tone).toBe("departure_due");
+    expect(late.segments.find(segment => segment.id === "today")?.tone).toBe("departure_late");
   });
 
   it("shows an open immobilisation and does not mark a maintenance vehicle available", () => {

@@ -30,7 +30,7 @@ describe("indicateurs de mouvements du hero", () => {
   });
 
   it("traduit les indicateurs en arabe", () => {
-    const html = render({ lang: "ar" });
+    const html = render({ lang: "ar", snapshot: { ...snapshot, todayCounts: { departures: 0, returns: 2 } } });
     expect(html).toContain("المغادرات · اليوم : 0");
     expect(html).toContain("الإرجاعات · اليوم : 2");
   });

@@ -1,4 +1,5 @@
 "use client";
+import { FLEET_STATUS_COLOR } from "@/lib/cockpit/fleet-rules";
 
 /* ============================================================
    COMPOSANTS DU TABLEAU DE BORD
@@ -572,10 +573,8 @@ export function FleetSplit({
   const [hovered, setHovered] = React.useState<FleetSlice["id"] | null>(null);
   const [focused, setFocused] = React.useState<FleetSlice["id"] | null>(null);
   const highlight = hovered ?? focused;
-  const segmentColors: Record<FleetSlice["id"], string> = {
-    rented: "var(--park-rented)", reserved: "var(--park-reserved)", available: "var(--park-free)",
-    maintenance: "var(--park-service)", out: "var(--park-out)",
-  };
+  // Source unique (fleet-rules.ts) : la légende et la barre lisent les mêmes couleurs.
+  const segmentColors = FLEET_STATUS_COLOR;
   return (
     <section className="ops-fleet" aria-labelledby="dispatch-fleet-title">
       <FleetMap slices={slices} total={total} highlight={highlight} colors={segmentColors} lang={lang}/>

@@ -47,7 +47,7 @@ import type {
   SearchIndexEntry,
 } from "@/lib/cockpit/dashboard-types";
 import { localized } from "@/lib/cockpit/dashboard-cockpit";
-import { useDashboardUrl,updateDashboardUrl } from "@/lib/cockpit/dashboard-url";
+import { useDashboardUrl, updateDashboardUrl } from "@/lib/cockpit/dashboard-url";
 
 export type CockpitTab =
   | "dashboard"
@@ -108,7 +108,8 @@ export function CockpitApp({
   onRefresh,
   initialLanguage = "fr",
   onNavigateModule,
-  onReserve, onCreateReservation,
+  onCreateReservation,
+  onReserveVehicle,
   /* Phase 4, étape 13 — migration de coque : la coque cockpit rend
      TOUS les onglets, pas seulement le tableau de bord. Toutes ces props
      sont optionnelles : sans elles (démo /cockpit), le comportement
@@ -138,8 +139,10 @@ export function CockpitApp({
   /** Branchement réel : ouvre un module de l'application existante. */
   onNavigateModule?: (tab: CockpitTab, destination?: CockpitDestination) => void;
   /** Branchement réel : ouvre le formulaire de réservation. */
-  onReserve?: (vehicleId:string,dates:AvailabilityDates)=>void;
   onCreateReservation?: () => void;
+  /** Branchement réel : formulaire de réservation pré-rempli (véhicule + dates),
+      depuis un glisser sur des cases libres du planning. */
+  onReserveVehicle?: (vehicleId: string, dates: AvailabilityDates) => void;
   /** Onglet piloté par l'app (page.tsx) : quand il est fourni, la coque
       ne gère plus l'onglet en interne — elle l'affiche. */
   activeTab?: CockpitTab;
@@ -203,7 +206,10 @@ export function CockpitApp({
   const snapshot = React.useMemo<DashboardSnapshot>(() => ({
     ...rawSnapshot,
     actions: rawSnapshot.actions.filter(item => canVisit(item.target)).map(item => ({
-      ...item, action: "open", actionLabel: SECTIONS[item.target as CockpitTab],
+      // Le bouton garde le VERBE métier (« Traiter le retour ») : le clic ouvre
+      // le module où ce geste se fait. Repli sur le nom du module si la donnée
+      // ne porte pas de verbe.
+      ...item, action: "open", actionLabel: item.actionLabel ?? SECTIONS[item.target as CockpitTab],
     })),
     searchIndex: rawSnapshot.searchIndex.filter(entry => canVisit(SEARCH_DESTINATION[entry.kind])),
   }), [rawSnapshot, canVisit]);
@@ -296,7 +302,7 @@ export function CockpitApp({
 
   const handleNavigate = (tab: string, destination?: CockpitDestination) => {
     if (!canVisit(tab)) return;
-    if(financeDetail) updateDashboardUrl({view:"summary",period:"month"});
+    if (financeDetail) updateDashboardUrl({ view: "summary", period: "month" });
     /* Phase 4, étape 13 — quand l'app pilote la navigation, TOUTES les
        destinations (tableau de bord compris) lui sont déléguées : sinon
        l'état interne et l'onglet effectif de l'app se désynchroniseraient
@@ -326,7 +332,7 @@ export function CockpitApp({
     if (lateReturn) handleMovement(lateReturn);
     else if (!isDemo && item.recordId && item.kind === "unpaid") handleNavigate("invoices", { kind: "invoice", id: item.recordId });
     else if (!isDemo && item.recordId && item.kind === "document") handleNavigate("vehicles", { kind: "vehicle", id: item.recordId });
-    else if (!isDemo && item.kind==="claim" && item.id.startsWith("claim-")) handleNavigate("sinistres",{kind:"claim",id:item.id.slice(6)});
+    else if (!isDemo && item.kind === "claim" && item.id.startsWith("claim-")) handleNavigate("sinistres", { kind: "claim", id: item.id.slice(6) });
     else handleNavigate(item.target);
   };
   const newReservation = canVisit("reservations")
@@ -514,21 +520,23 @@ export function CockpitApp({
             <CockpitDashboard
               snapshot={snapshot}
               financeDetail={financeDetail}
-              onFinances={()=>{ updateDashboardUrl({view:"finance"}); scrollport.current?.scrollTo(0,0); }}
-              onSummary={()=>{updateDashboardUrl({view:"summary",period:"month"});}}
+              onFinances={() => { updateDashboardUrl({ view: "finance" }); scrollport.current?.scrollTo(0, 0); }}
+              onSummary={() => updateDashboardUrl({ view: "summary", period: "month" })}
               lang={lang}
               loading={loading}
               error={error}
               onRetry={onRetry}
-              onReserve={onReserve}
               onNewReservation={newReservation}
+              onReserveVehicle={canVisit("reservations")
+                ? onReserveVehicle ?? (isDemo ? (_id, dates) => toast(`${t({ fr: "Réservation en démonstration", ar: "حجز تجريبي" })} · ${dates.from} → ${dates.to}`) : undefined)
+                : undefined}
               onNavigate={handleNavigate}
               canNavigate={canVisit}
               onFleetStatus={status => handleNavigate("vehicles", { kind: "fleet-status", status })}
               onAvailabilitySearch={!isDemo && AVAILABILITY_MODULES.every(canVisit)
                 ? dates => handleNavigate("calendar", { kind: "calendar-availability", dates }) : undefined}
               onAction={handleAction}
-              onOpenReservation={id=>handleNavigate("reservations",{kind:"reservation",id})}
+              onOpenReservation={id => handleNavigate("reservations", { kind: "reservation", id })}
               onMovementAction={handleMovement}
               onRefresh={onRefresh}
               refreshing={refreshing}

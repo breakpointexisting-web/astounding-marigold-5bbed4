@@ -4,7 +4,11 @@ import { nextMovement, selectHeroAlerts } from "@/components/cockpit/hero-select
 
 const now = new Date("2026-12-06T10:00:00Z");
 const snapshot = buildDemoSnapshot({}, now);
-const [overdue, invoice, document] = snapshot.actions;
+// Jeu de démo 14 véhicules : le retard démo est relié à son retour ; on
+// reconstruit ici une alerte NON reliée, une facture et un document.
+const overdue = { ...snapshot.actions.find(a => a.kind === "late_return")!, id: "act-late-1" };
+const document = snapshot.actions.find(a => a.kind === "document")!;
+const invoice = { ...document, id: "act-unpaid-1", kind: "unpaid" as const, inDays: undefined, invoiceDueInDays: -19 };
 const [row] = snapshot.movements.returns;
 
 describe("forest hero: projection of the visible dashboard snapshot", () => {

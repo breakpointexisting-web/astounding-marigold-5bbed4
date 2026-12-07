@@ -86,7 +86,7 @@ export function CollectionStatement({ rows, listUnavailable, lang, onOpen, onAct
         {total != null
           ? <div className="statement-reading">
               <Amount value={formatMAD(total)} dir="ltr"/>
-              <span>{fr ? "Solde total des factures impayées" : "إجمالي رصيد الفواتير غير المسددة"}</span>
+              <span>{fr ? "Impayé · solde des factures émises" : "غير مسدد · رصيد الفواتير الصادرة"}</span>
             </div>
           : <p className="statement-total-unavailable" role="status">{fr ? "Total des factures indisponible." : "إجمالي الفواتير غير متاح."}</p>}
       </div>
@@ -104,13 +104,16 @@ export function CollectionStatement({ rows, listUnavailable, lang, onOpen, onAct
     </div>
     {unbilledReservations?.count ? <p className="statement-unbilled">
       {fr
-        ? <>Réservations non facturées avec solde : <strong>{formatMAD(unbilledReservations.amount)}</strong> ({formatCount(unbilledReservations.count)} dossiers).</>
-        : <>حجوزات غير مفوترة برصيد مستحق: <strong>{formatMAD(unbilledReservations.amount)}</strong> ({formatCount(unbilledReservations.count)} ملفات).</>}{" "}
+        ? <>Non facturé · réservations sans facture : <strong>{formatMAD(unbilledReservations.amount)}</strong> ({formatCount(unbilledReservations.count)} dossiers).</>
+        : <>غير مفوتر · حجوزات بدون فاتورة: <strong>{formatMAD(unbilledReservations.amount)}</strong> ({formatCount(unbilledReservations.count)} ملفات).</>}{" "}
       {onOpenUnbilled && <button type="button" onClick={onOpenUnbilled}>{fr ? "Ouvrir les réservations" : "فتح الحجوزات"}</button>}
     </p> : null}
     {listUnavailable ? <p className="statement-empty" role="status">{fr ? "Liste des factures indisponible." : "قائمة الفواتير غير متاحة."}</p>
       : total === 0 && invoiceCount === 0 && !shown.length
-        ? <p className="statement-positive" role="status"><strong>{fr ? "Aucune facture impayée" : "لا توجد فواتير غير مدفوعة"}</strong></p>
+        ? <p className="statement-positive" role="status"><strong>{fr ? "Aucune facture impayée" : "لا توجد فواتير غير مسددة"}</strong>{" "}{unbilledReservations?.count
+          // « Tout est encaissé » serait faux tant que des dossiers restent à facturer.
+          ? (fr ? "Des dossiers restent à facturer (ci-dessus)." : "ما زالت ملفات تنتظر الفوترة (أعلاه).")
+          : (fr ? "Aucune facture avec un solde à payer." : "لا توجد فواتير ذات رصيد مستحق.")}</p>
         : total === 0
           ? <>{(invoiceCount !== 0 || shown.length > 0) && <p className="statement-empty" role="status">{fr ? "Le total calculé est nul, mais le compteur ou l’aperçu des factures n’est pas cohérent. Vérifiez la synchronisation." : "الإجمالي المحتسب صفر، لكن عداد الفواتير أو معاينتها غير متطابق. تحقق من المزامنة."}</p>}{shown.length > 0 && invoiceList}</>
           : !shown.length && total == null

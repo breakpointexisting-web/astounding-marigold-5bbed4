@@ -1,19 +1,26 @@
 /**
  * Seed du dataset complet — Agence de location Maroc
- * - 6 catégories de véhicules (Économique → Premium)
- * - 14 véhicules réels (Dacia, Renault, Hyundai, Peugeot, Volkswagen, Mercedes)
+ * - 3 catégories de véhicules (Citadine / SUV / Premium)
+ * - 14 véhicules réels, marque/modèle normalisés (une seule casse :
+ *   « Hyundai Tucson », jamais « HYUNDAI Tucson »), plaques marocaines
+ *   UNIQUES (vérifiées avant insertion)
  * - 12 clients marocains (avec CIN, permis)
- * - 10 réservations (certaines actives, terminées, à venir)
+ * - Réservations cohérentes avec les totaux du tableau de bord :
+ *   3 locations en cours (dont 1 retour en retard de 25 jours),
+ *   1 véhicule immobilisé (atelier), 25 dossiers non facturés pour
+ *   148 367 MAD TTC, 0 facture impayée, et 1 réservation confirmée dont
+ *   le départ est passé sans remise des clés (affichée « Départ en
+ *   retard », jamais « Départ prévu »).
  * - 8 enregistrements de maintenance (passés et à venir)
  */
 
 import { PrismaClient, type Client, type Vehicle } from "@prisma/client";
+import { duplicatePlates, normalizeVehicleName } from "../src/lib/cockpit/fleet-rules";
 
 const db = new PrismaClient();
 
 async function main() {
   console.log("🧹 Nettoyage de la base...");
-  await db.sinistre.deleteMany({where:{reference:{in:["SIN-DEMO-0001","SIN-DEMO-0002"]}}});
   await db.maintenanceRecord.deleteMany();
   await db.reservation.deleteMany();
   await db.vehicle.deleteMany();
@@ -58,9 +65,9 @@ async function main() {
   // =================== Véhicules ===================
   console.log("🚗 Création des véhicules...");
   const vehicles = [
-    // Économique
+    // Catégories : 0 = Citadine, 1 = SUV, 2 = Premium.
     {
-      plate: "12345-أ-6",
+      plate: "12345-A-6",
       brand: "Dacia",
       model: "Logan",
       year: 2023,
@@ -82,7 +89,7 @@ async function main() {
       purchasePrice: 110000,
     },
     {
-      plate: "23456-ب-7",
+      plate: "23456-B-7",
       brand: "Dacia",
       model: "Sandero",
       year: 2022,
@@ -101,7 +108,7 @@ async function main() {
       purchasePrice: 105000,
     },
     {
-      plate: "34567-د-8",
+      plate: "34567-C-8",
       brand: "Renault",
       model: "Clio 5",
       year: 2024,
@@ -120,7 +127,7 @@ async function main() {
       purchasePrice: 145000,
     },
     {
-      plate: "45678-ه-9",
+      plate: "45678-D-9",
       brand: "Hyundai",
       model: "i10",
       year: 2023,
@@ -139,7 +146,7 @@ async function main() {
       purchasePrice: 130000,
     },
     {
-      plate: "56789-و-1",
+      plate: "56789-E-1",
       brand: "Volkswagen",
       model: "Polo",
       year: 2023,
@@ -158,7 +165,7 @@ async function main() {
       purchasePrice: 175000,
     },
     {
-      plate: "67890-أ-2",
+      plate: "67890-F-2",
       brand: "Peugeot",
       model: "208",
       year: 2024,
@@ -176,14 +183,13 @@ async function main() {
       purchaseDate: new Date("2024-01-10"),
       purchasePrice: 165000,
     },
-    // Berline
     {
-      plate: "78901-ب-3",
-      brand: "Renault",
-      model: "Mégane",
+      plate: "78901-G-3",
+      brand: "Peugeot",
+      model: "3008",
       year: 2023,
       color: "Gris métallisé",
-      categoryId: categories[0].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -200,12 +206,12 @@ async function main() {
       purchasePrice: 220000,
     },
     {
-      plate: "89012-د-4",
-      brand: "Peugeot",
-      model: "308",
+      plate: "89012-H-4",
+      brand: "Volkswagen",
+      model: "Tiguan",
       year: 2024,
       color: "Bleu nuit",
-      categoryId: categories[0].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -221,9 +227,8 @@ async function main() {
       nextAdBlueMileage: 20000,
       purchasePrice: 240000,
     },
-    // SUV
     {
-      plate: "90123-ه-5",
+      plate: "90123-I-5",
       brand: "Hyundai",
       model: "Tucson",
       year: 2024,
@@ -245,7 +250,7 @@ async function main() {
       purchasePrice: 380000,
     },
     {
-      plate: "01234-و-6",
+      plate: "01234-J-6",
       brand: "Kia",
       model: "Sportage",
       year: 2023,
@@ -267,7 +272,7 @@ async function main() {
       purchasePrice: 360000,
     },
     {
-      plate: "13579-و-7",
+      plate: "13579-K-7",
       brand: "Dacia",
       model: "Duster",
       year: 2023,
@@ -288,9 +293,8 @@ async function main() {
       nextAdBlueMileage: 60000,
       purchasePrice: 195000,
     },
-    // Premium
     {
-      plate: "24680-أ-8",
+      plate: "24680-L-8",
       brand: "Mercedes-Benz",
       model: "Classe C",
       year: 2024,
@@ -312,7 +316,7 @@ async function main() {
       purchasePrice: 520000,
     },
     {
-      plate: "97531-ب-9",
+      plate: "97531-M-9",
       brand: "BMW",
       model: "Série 3",
       year: 2023,
@@ -330,14 +334,13 @@ async function main() {
       purchaseDate: new Date("2023-06-15"),
       purchasePrice: 490000,
     },
-    // Utilitaire
     {
-      plate: "08642-د-1",
-      brand: "Renault",
-      model: "Kangoo",
+      plate: "86420-N-1",
+      brand: "Audi",
+      model: "A4",
       year: 2022,
       color: "Blanc",
-      categoryId: categories[0].id,
+      categoryId: categories[2].id,
       fuelType: "diesel",
       transmission: "manuelle",
       seats: 2,
@@ -355,9 +358,16 @@ async function main() {
     },
   ];
 
+  // Unicité des plaques (même règle que l'index SQL) : on échoue AVANT
+  // d'écrire plutôt que de laisser deux véhicules porter la même plaque.
+  const duplicates = duplicatePlates(vehicles.map((v) => v.plate));
+  if (duplicates.length) throw new Error(`Plaques en doublon dans le seed : ${duplicates.join(", ")}`);
+
   const createdVehicles: Vehicle[] = [];
   for (const v of vehicles) {
-    const vehicle = await db.vehicle.create({ data: v });
+    // Une seule casse pour la marque et le modèle.
+    const { brand, model } = normalizeVehicleName(v.brand, v.model);
+    const vehicle = await db.vehicle.create({ data: { ...v, brand, model } });
     createdVehicles.push(vehicle);
   }
 
@@ -571,8 +581,7 @@ async function main() {
     status: string,
     paymentStatus = "paid",
     options?: string,
-    tarifNegocie?: number,
-    acompte?: number
+    overrideTotalTTC?: number
   ) {
     const vehicle = createdVehicles[vehicleIdx];
     const client = createdClients[clientIdx];
@@ -584,8 +593,7 @@ async function main() {
     if (durationDays >= 7 && category.price7plusDays) dailyPriceHT = category.price7plusDays;
     else if (durationDays >= 3 && category.price3to6Days) dailyPriceHT = category.price3to6Days;
 
-    dailyPriceHT = tarifNegocie ?? dailyPriceHT;
-    const subtotalHT = dailyPriceHT * durationDays;
+    const subtotalHT = overrideTotalTTC ?? dailyPriceHT * durationDays;
     const tvaAmount = 0;
     const totalTTC = subtotalHT;
     const depositAmount = Math.round(dailyPriceHT * 2); // caution = 2 jours
@@ -613,7 +621,7 @@ async function main() {
         depositAmount,
         status,
         paymentStatus,
-        paidAmount: acompte ?? (paymentStatus === "paid" ? totalTTC : (paymentStatus === "partial" ? Math.round(totalTTC / 2) : 0)),
+        paidAmount: paymentStatus === "paid" ? totalTTC : (paymentStatus === "partial" ? Math.round(totalTTC / 2) : 0),
         paymentMethod: paymentStatus === "paid" ? "card" : paymentStatus === "partial" ? "cash" : null,
         options: options || null,
         startMileage: status === "active" || status === "completed" ? vehicle.mileage : null,
@@ -628,29 +636,46 @@ async function main() {
 
   const createdReservations: any[] = [];
 
-  // Réservations terminées (passées)
+  // Réservations terminées et payées (historique)
   await createReservation(0, 0, -30, 5, "completed");
   await createReservation(2, 1, -25, 3, "completed");
   await createReservation(6, 2, -20, 7, "completed", "paid", "GPS");
   await createReservation(8, 3, -15, 4, "completed", "paid");
 
-  // Réservations actives
-  await createReservation(1, 4, -30, 5, "active", "paid", "Siège bébé");
-  await createReservation(7, 5, -8, 8, "active", "paid", "GPS, Chauffeur supplémentaire");
-  await createReservation(10, 9, -3, 3, "active", "paid");
+  // Locations en cours (3 véhicules « rented ») — clés remises.
+  await createReservation(1, 4, -4, 4, "active", "paid", "Siège bébé"); // retour aujourd'hui
+  await createReservation(7, 5, -1, 5, "active", "partial", "GPS");
+  await createReservation(10, 9, -32, 7, "active", "unpaid"); // retour dépassé de 25 jours
 
-  // Réservations confirmées (à venir)
-  await createReservation(3, 6, 3, 4, "confirmed", "paid", "GPS");
-  await createReservation(11, 7, 5, 7, "confirmed", "paid");
+  // Confirmée, départ passé SANS remise des clés : le tableau de bord
+  // l'affiche « Départ en retard » (jamais « Départ prévu »).
+  await createReservation(5, 6, -38, 61, "confirmed", "partial");
 
-  // En attente
+  // À venir
+  await createReservation(3, 7, 3, 4, "confirmed", "partial", "GPS");
+  await createReservation(11, 8, 5, 7, "confirmed", "paid");
   await createReservation(0, 10, 7, 2, "pending", "paid");
-  await createReservation(5, 11, 10, 5, "pending", "paid");
 
-  // Locations historiques : 25 contrats de 6 000 MAD TTC, dont un acompte de 1 633 MAD.
-  for (let i = 0; i < 25; i++) {
-    await createReservation(8 + i % 5, i % createdClients.length, -80 - i * 3, 8,
-      "completed", i === 0 ? "partial" : "unpaid", undefined, 750, i === 0 ? 1633 : 0);
+  // Dossiers non facturés : la lecture « réservations non facturées » du
+  // tableau de bord (non annulées, non soldées, sans facture) doit donner
+  // exactement 25 dossiers pour 148 367 MAD TTC. On complète l'histoire
+  // ci-dessus par des locations terminées non encore facturées.
+  const UNBILLED_TARGET = { count: 25, amount: 148_367 };
+  const unbilledSoFar = createdReservations.filter((r) => r.paymentStatus !== "paid");
+  const balanceSoFar = unbilledSoFar.reduce((sum, r) => sum + (r.totalTTC - r.paidAmount), 0);
+  const missing = UNBILLED_TARGET.count - unbilledSoFar.length;
+  const remaining = UNBILLED_TARGET.amount - balanceSoFar;
+  if (missing <= 0 || remaining <= 0) throw new Error("Seed incohérent : cible des dossiers non facturés dépassée");
+  const unit = Math.floor(remaining / missing);
+  for (let i = 0; i < missing; i++) {
+    const amount = i === missing - 1 ? remaining - unit * (missing - 1) : unit;
+    const vehicleIdx = [0, 2, 3, 6, 8, 9, 11, 12, 13][i % 9];
+    await createReservation(vehicleIdx, i % createdClients.length, -95 + i * 3, 2 + (i % 5), "completed", "unpaid", undefined, amount);
+  }
+  const unbilled = createdReservations.filter((r) => r.paymentStatus !== "paid");
+  const unbilledAmount = unbilled.reduce((sum, r) => sum + (r.totalTTC - r.paidAmount), 0);
+  if (unbilled.length !== UNBILLED_TARGET.count || unbilledAmount !== UNBILLED_TARGET.amount) {
+    throw new Error(`Seed incohérent : ${unbilled.length} dossiers / ${unbilledAmount} MAD non facturés`);
   }
 
   // =================== Maintenance ===================
@@ -712,7 +737,7 @@ async function main() {
       type: "technical_inspection",
       title: "Visite technique (CTM)",
       description: "Visite technique obligatoire tous les 6 mois",
-      scheduledDate: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
+      scheduledDate: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
       completedDate: null,
       status: "scheduled",
       costHT: 350,
@@ -724,7 +749,7 @@ async function main() {
       type: "technical_inspection",
       title: "Visite technique (CTM)",
       description: "Visite technique obligatoire — échéance imminente",
-      scheduledDate: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
+      scheduledDate: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000),
       completedDate: null,
       status: "scheduled",
       costHT: 350,
@@ -773,13 +798,6 @@ async function main() {
       },
     });
   }
-
-  // Deux dossiers de carrosserie sans immobilisation supplémentaire.
-  await db.sinistre.createMany({data:["brouillon","declare_assureur"].map((statut,i)=>({
-    agencyId:"Casablanca",reference:"SIN-DEMO-000"+(i+1),ville:"Casablanca",type:"bris_glace",
-    vehicleId:createdVehicles[i].id,statut,montantEstime:1800+i*450,
-    dateHeure:new Date(+now-(i+2)*86400000),dateDeclaration:i?new Date(+now-86400000):null,
-  }))});
 
   console.log("✅ Seed terminé !");
   console.log(`   - ${categories.length} catégories`);

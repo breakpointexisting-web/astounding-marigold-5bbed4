@@ -1,16 +1,23 @@
 /* ============================================================
-   DÉMO — JEU DE DONNÉES « LUNDI 24 NOVEMBRE 2025 » (Casablanca)
+   DÉMO — JEU DE DONNÉES DE L'AGENCE DE CASABLANCA (14 véhicules)
    ------------------------------------------------------------
-   Données entièrement fictives mais réalistes : noms marocains,
-   plaques aux préfectures réelles, montants en MAD cohérents avec
-   une agence de 14 véhicules (TVA 20 %).
+   Données entièrement fictives mais réalistes et COHÉRENTES entre
+   elles : chaque total affiché se recalcule à partir des lignes.
 
-   Le jeu est GÉNÉRÉ à la volée à partir d'un instant de référence
-   (par défaut : maintenant), pour que « aujourd'hui », les retards
-   et les échéances restent vivants sur une démo statique.
+   · Flotte : 14 véhicules — 3 louées, 10 disponibles, 1 immobilisé
+     (atelier), 0 réservée, 0 hors service. Somme des statuts = 14.
+   · Occupation : 3 loués ÷ (14 − 1 immobilisé) = 23 %.
+   · Disponibilité : 10 ÷ 14 = 71 %.
+   · 1 retour en retard de 25 jours (Renault Clio 5).
+   · 25 dossiers non facturés = 148 367 MAD TTC ; 0 facture impayée.
+   · Marques/modèles normalisés (une seule casse), catégories
+     Citadine / SUV / Premium, plaques marocaines uniques.
+
+   Le jeu est GÉNÉRÉ à partir d'un instant de référence (par défaut :
+   maintenant), pour que « aujourd'hui », les retards et les échéances
+   restent vivants sur une démo statique.
    ============================================================ */
 
-import {demoBillingQueue} from "./demo-billing";
 import type {
   ActionItemData,
   DashboardSnapshot,
@@ -22,9 +29,10 @@ import type {
   PlanningRow,
   SearchIndexEntry,
 } from "./dashboard-types";
-import { ajouterJours, instantEnMaroc, jourCivilMaroc } from "../date-maroc";
+import { ajouterJours, cleJour, instantEnMaroc, jourCivilMaroc } from "../date-maroc";
 import { availabilityRate, comparableDelta, occupancyRate } from "./dashboard-cockpit";
 import { dashboardPeriod, daysDiff, planningDays } from "./dashboard-period";
+import type { PlanningCalendar, PlanningVehicle } from "./fleet-planning";
 
 function at(base: Date, dayOffset: number, hour = 9, minute = 0): Date {
   return instantEnMaroc(ajouterJours(jourCivilMaroc(base), dayOffset), hour, minute);
@@ -36,28 +44,165 @@ function iso(d: Date): string {
 
 const FR_AR = (fr: string, ar: string) => ({ fr, ar });
 
-/* ------------------------------------------------------------------
-   ANCRAGE : le « lundi 24 novembre » de la maquette.
-   On conserve l'HEURE réelle pour que la salutation et la fenêtre KPI
-   restent cohérentes ; seule la date est neutralisée si l'appelant
-   passe un ancrage.
-   ------------------------------------------------------------------ */
 export function demoNow(): Date {
   return new Date();
 }
 
 /* ------------------------------------------------------------------ */
+/*  FLOTTE — 14 véhicules, source unique de la démo                   */
+/* ------------------------------------------------------------------ */
+type DemoCategory = "Citadine" | "SUV" | "Premium";
+export interface DemoVehicle {
+  id: string;
+  brand: string;
+  model: string;
+  /** Plaque marocaine : numéro | lettre arabe | préfecture. Unique. */
+  plate: string;
+  category: DemoCategory;
+  status: "available" | "rented" | "maintenance";
+  mileage: number;
+}
+
+export const DEMO_VEHICLES: DemoVehicle[] = [
+  { id: "v01", brand: "Dacia", model: "Logan", plate: "12345-أ-6", category: "Citadine", status: "available", mileage: 45_230 },
+  { id: "v02", brand: "Dacia", model: "Sandero", plate: "23456-ب-7", category: "Citadine", status: "rented", mileage: 67_890 },
+  { id: "v03", brand: "Renault", model: "Clio 5", plate: "34567-د-8", category: "Citadine", status: "rented", mileage: 61_240 },
+  { id: "v04", brand: "Hyundai", model: "i10", plate: "45678-ه-9", category: "Citadine", status: "available", mileage: 32_100 },
+  { id: "v05", brand: "Volkswagen", model: "Polo", plate: "56789-و-1", category: "Citadine", status: "maintenance", mileage: 28_900 },
+  { id: "v06", brand: "Peugeot", model: "208", plate: "67890-أ-2", category: "Citadine", status: "available", mileage: 21_450 },
+  { id: "v07", brand: "Hyundai", model: "Tucson", plate: "78901-ب-3", category: "SUV", status: "available", mileage: 18_760 },
+  { id: "v08", brand: "Kia", model: "Sportage", plate: "89012-د-4", category: "SUV", status: "rented", mileage: 25_300 },
+  { id: "v09", brand: "Dacia", model: "Duster", plate: "90123-ه-5", category: "SUV", status: "available", mileage: 38_900 },
+  { id: "v10", brand: "Peugeot", model: "3008", plate: "10234-و-6", category: "SUV", status: "available", mileage: 15_820 },
+  { id: "v11", brand: "Volkswagen", model: "Tiguan", plate: "13579-أ-7", category: "SUV", status: "available", mileage: 29_410 },
+  { id: "v12", brand: "Mercedes-Benz", model: "Classe C", plate: "24680-ب-8", category: "Premium", status: "available", mileage: 12_300 },
+  { id: "v13", brand: "BMW", model: "Série 3", plate: "97531-د-9", category: "Premium", status: "available", mileage: 9_870 },
+  { id: "v14", brand: "Audi", model: "A4", plate: "86420-ه-1", category: "Premium", status: "available", mileage: 7_640 },
+];
+
+const vehicleById = (id: string) => DEMO_VEHICLES.find((v) => v.id === id)!;
+const name = (v: DemoVehicle) => `${v.brand} ${v.model}`;
+const countStatus = (status: DemoVehicle["status"]) => DEMO_VEHICLES.filter((v) => v.status === status).length;
+
+const FLEET_TOTAL = DEMO_VEHICLES.length; // 14
+const RENTED = countStatus("rented"); // 3
+const AVAILABLE = countStatus("available"); // 10
+const MAINTENANCE = countStatus("maintenance"); // 1
+const USABLE = FLEET_TOTAL - MAINTENANCE; // 13
+
+const FLEET: FleetSlice[] = [
+  { id: "rented", label: FR_AR("Louée", "مكتراة"), count: RENTED, tone: "info" },
+  { id: "reserved", label: FR_AR("Réservée", "محجوزة"), count: 0, tone: "brand" },
+  { id: "available", label: FR_AR("Disponible", "متوفرة"), count: AVAILABLE, tone: "success" },
+  { id: "maintenance", label: FR_AR("Maintenance", "صيانة"), count: MAINTENANCE, tone: "warning" },
+  { id: "out", label: FR_AR("Hors service", "خارج الخدمة"), count: 0, tone: "neutral" },
+];
+
+/* ------------------------------------------------------------------ */
+/*  RÉSERVATIONS DU PLANNING (mêmes véhicules, mêmes clients)         */
+/* ------------------------------------------------------------------ */
+interface DemoBooking {
+  id: string;
+  reference: string;
+  vehicleId: string;
+  client: string;
+  /** Prénom utilisé dans les messages pré-remplis. */
+  firstName: string;
+  /** Langue de contact du client (message WhatsApp FR ou AR). */
+  lang: "fr" | "ar";
+  phone: string;
+  status: "active" | "confirmed" | "pending";
+  start: number;
+  end: number;
+  startHour?: number;
+  endHour?: number;
+  totalTTC: number;
+  paymentStatus: "paid" | "partial" | "unpaid";
+  balance: number;
+}
+
+const BOOKINGS: DemoBooking[] = [
+  // Louées (3) — clés remises.
+  { id: "r-0412", reference: "RES-2026-0412", vehicleId: "v02", client: "Omar Fassi", firstName: "Omar", lang: "fr", phone: "+212 664 56 78 90",
+    status: "active", start: -4, end: 0, endHour: 18, totalTTC: 1_920, paymentStatus: "paid", balance: 0 },
+  { id: "r-0388", reference: "RES-2026-0388", vehicleId: "v03", client: "Youssef Amrani", firstName: "يوسف", lang: "ar", phone: "+212 664 55 21 08",
+    status: "active", start: -32, end: -25, endHour: 15, totalTTC: 4_860, paymentStatus: "unpaid", balance: 4_860 },
+  { id: "r-0419", reference: "RES-2026-0419", vehicleId: "v08", client: "TechMaroc Solutions SA", firstName: "Imane", lang: "fr", phone: "+212 522 12 34 56",
+    status: "active", start: -1, end: 4, totalTTC: 3_360, paymentStatus: "partial", balance: 1_680 },
+  // Réservation confirmée dont le départ est passé sans remise des clés :
+  // affichée « Départ en retard », jamais « Départ prévu ».
+  { id: "r-0371", reference: "RES-2026-0371", vehicleId: "v06", client: "Salma Benjelloun", firstName: "Salma", lang: "fr", phone: "+212 662 90 33 47",
+    status: "confirmed", start: -38, end: 23, totalTTC: 18_300, paymentStatus: "partial", balance: 9_150 },
+  // À venir.
+  { id: "r-0425", reference: "RES-2026-0425", vehicleId: "v07", client: "Karim Tazi", firstName: "Karim", lang: "fr", phone: "+212 663 18 75 02",
+    status: "confirmed", start: 2, end: 6, totalTTC: 3_000, paymentStatus: "partial", balance: 1_500 },
+  { id: "r-0427", reference: "RES-2026-0427", vehicleId: "v01", client: "Nadia Cherkaoui", firstName: "Nadia", lang: "fr", phone: "+212 665 67 89 01",
+    status: "pending", start: 1, end: 3, totalTTC: 750, paymentStatus: "unpaid", balance: 750 },
+  { id: "r-0430", reference: "RES-2026-0430", vehicleId: "v12", client: "Atlas Logistics SARL", firstName: "Hicham", lang: "fr", phone: "+212 522 88 41 20",
+    status: "confirmed", start: 4, end: 9, totalTTC: 5_400, paymentStatus: "unpaid", balance: 5_400 },
+  { id: "r-0431", reference: "RES-2026-0431", vehicleId: "v09", client: "Rachid Alaoui", firstName: "رشيد", lang: "ar", phone: "+212 661 44 90 12",
+    status: "confirmed", start: 3, end: 5, totalTTC: 1_680, paymentStatus: "unpaid", balance: 1_680 },
+];
+
+/** Immobilisation atelier (Volkswagen Polo) — durée indéterminée. */
+const BLOCKS = [{ id: "blk-polo", reference: "Atelier · embrayage", vehicleId: "v05", start: -4 }];
+
+/** Véhicules et calendrier de démonstration, au format des routes /api/vehicles et /api/calendar. */
+export function buildDemoPlanning(now: Date = demoNow()): { vehicles: PlanningVehicle[]; calendar: PlanningCalendar } {
+  const vehicles: PlanningVehicle[] = DEMO_VEHICLES.map((v) => {
+    const active = BOOKINGS.find((b) => b.vehicleId === v.id && b.status === "active");
+    return {
+      id: v.id, brand: v.brand, model: v.model, plate: v.plate, status: v.status,
+      category: { name: v.category }, imageUrl: null,
+      reservations: active ? [{ status: "active", endDate: iso(at(now, active.end, active.endHour ?? 10)) }] : [],
+    };
+  });
+  const events: PlanningCalendar["events"] = BOOKINGS.map((b) => ({
+    id: b.id, reference: b.reference, status: b.status,
+    startDate: iso(at(now, b.start, b.startHour ?? 10)), endDate: iso(at(now, b.end, b.endHour ?? 10)),
+    vehicle: { plate: vehicleById(b.vehicleId).plate }, client: { name: b.client },
+    totalTTC: b.totalTTC, paymentStatus: b.paymentStatus,
+  }));
+  const blocks: PlanningCalendar["blocks"] = BLOCKS.map((block) => ({
+    id: block.id, reference: block.reference, openEnded: true,
+    startDate: iso(at(now, block.start)), endDate: iso(at(now, 60)),
+    vehicle: { plate: vehicleById(block.vehicleId).plate },
+  }));
+  return { vehicles, calendar: { events, blocks } };
+}
+
+/* ------------------------------------------------------------------ */
+/*  FINANCE                                                            */
+/* ------------------------------------------------------------------ */
+/** Dossiers non facturés (réservations sans facture émise). */
+export const DEMO_UNBILLED = { count: 25, amount: 148_367 };
+
+/**
+ * Montant TTC des départs d'un jour civil (déterministe). Des jours sans
+ * départ existent : la courbe cumulée reste alors plate, sans invention.
+ */
+function dailyTTC(dayKey: string, extreme: boolean): number {
+  const [y, m, d] = dayKey.split("-").map(Number);
+  const seed = (y * 372 + m * 31 + d) * 2654435761 % 4294967296;
+  const bucket = seed % 7;
+  const amount = bucket === 0 ? 0 : 1_800 + (seed % 23) * 420;
+  return extreme ? amount * 20 : amount;
+}
+
+function daySeries(window: { gte: Date; lt: Date }, extreme: boolean): number[] {
+  const first = jourCivilMaroc(window.gte);
+  const span = Math.max(1, daysDiff(window.gte, new Date(window.lt.getTime() - 1)) + 1);
+  return Array.from({ length: Math.min(span, 40) }, (_, i) => dailyTTC(cleJour(ajouterJours(first, i)), extreme));
+}
+
+/* ------------------------------------------------------------------ */
 /*  KPI                                                               */
 /* ------------------------------------------------------------------ */
-function kpis(base: Date, windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, empty = false): KpiData[] {
-  // Lots de départs fictifs. Les trois filtres interrogent le même jeu de données.
-  const batches = [
-    [0, 6_840], [-3, 25_200], [-8, 82_944], [-14, 64_800], [-22, 106_616],
-    [-30, 72_600], [-36, 83_500], [-45, 97_800], [-54, 54_100], [-64, 81_600], [-78, 65_500], [-88, 49_700],
-  ].map(([days, ttc]) => ({ start: at(base, days), ttc: extreme ? ttc * 20 : ttc }));
-  const sum = ({ gte, lt }: typeof windows.current) => batches.reduce((total, b) => total + (b.start >= gte && b.start < lt ? b.ttc : 0), 0);
-  const value = sum(windows.current);
-  const prevTotal = sum(windows.reference);
+function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, empty = false): KpiData[] {
+  const spark = daySeries(windows.current, extreme);
+  const prevSpark = daySeries(windows.reference, extreme);
+  const value = spark.reduce((s, v) => s + v, 0);
+  const prevTotal = prevSpark.reduce((s, v) => s + v, 0);
   return [
     {
       id: "revenue",
@@ -68,115 +213,157 @@ function kpis(base: Date, windows: ReturnType<typeof dashboardPeriod>, extreme: 
       delta: comparableDelta(value, prevTotal) ?? undefined,
       deltaUnit: "pct",
       compareLabel: windows.compareLabel,
-      spark: Array.from({length:daysDiff(windows.current.gte,new Date(+windows.current.lt-1))+1},(_,i)=>
-        batches.filter(b=>b.start>=windows.current.gte && b.start<windows.current.lt && daysDiff(windows.current.gte,b.start)===i).reduce((n,b)=>n+b.ttc,0)),
+      spark,
+      prevSpark,
       foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة، وليس المبالغ المحصّلة"),
     },
     {
       id: "occupancy",
       label: FR_AR("Taux d’occupation", "نسبة الإشغال"),
-      value: occupancyRate({rented: 3, maintenance: 1, total: 14}), format: "pct",
-      compareLabel: FR_AR("3 loués sur 13 utilisables", "3 مكتراة من أصل 13 صالحة"),
-      occupiedCount: 3, usableVehicles: 13, totalVehicles: 14,
-    }, {
-      id: "available", label: FR_AR("Disponibles", "متوفرة"), value: 10, format: "count",
-      totalActive: 14, availabilityRate: availabilityRate({available: 10, total: 14}),
-    }, {
-      id: "unpaid", label: FR_AR("Factures impayées", "فواتير غير مسددة"), value: 0, format: "mad", unpaidCount: 0,
-    }, {
-      id: "active", label: FR_AR("Locations en cours", "كراءات جارية"), value: 3, format: "count", overdueCount: 1,
+      value: occupancyRate({ rented: RENTED, maintenance: MAINTENANCE, total: FLEET_TOTAL }),
+      format: "pct",
+      compareLabel: FR_AR(`${RENTED} loués sur ${USABLE} véhicules utilisables`, `${RENTED} مكتراة من ${USABLE} مركبة قابلة للاستعمال`),
+      spark: [15, 23, 31, 23, 23, 15, 23],
+      foot: FR_AR(`${MAINTENANCE} véhicule immobilisé exclu du dénominateur.`, `تُستثنى ${MAINTENANCE} مركبة متوقفة من المقام.`),
+      occupiedCount: RENTED, usableVehicles: USABLE, totalVehicles: FLEET_TOTAL,
+    },
+    {
+      id: "available",
+      label: FR_AR("Disponibles aujourd’hui", "متوفرة اليوم"),
+      value: AVAILABLE,
+      format: "count",
+      compareLabel: FR_AR(`sur ${FLEET_TOTAL} véhicules`, `من ${FLEET_TOTAL} مركبة`),
+      spark: [11, 10, 9, 10, 10, 11, 10],
+      foot: FR_AR(`${AVAILABLE} disponibles sur ${FLEET_TOTAL} véhicules.`, `${AVAILABLE} مركبات متوفرة من أصل ${FLEET_TOTAL}.`),
+      tone: "success",
+      totalActive: FLEET_TOTAL,
+      availabilityRate: availabilityRate({ available: AVAILABLE, total: FLEET_TOTAL }),
+    },
+    {
+      id: "unpaid",
+      label: FR_AR("Factures à encaisser", "فواتير واجبة التحصيل"),
+      value: 0,
+      format: "mad",
+      compareLabel: FR_AR("0 facture impayée", "0 فاتورة غير مسددة"),
+      spark: null,
+      unpaidCount: 0,
+      foot: empty
+        ? FR_AR("À date · factures émises uniquement.", "حتى اليوم · الفواتير الصادرة فقط.")
+        : FR_AR(`À date · ${DEMO_UNBILLED.count} réservations non facturées.`, `حتى اليوم · ${DEMO_UNBILLED.count} حجزًا غير مفوتر.`),
+      tone: "neutral",
+    },
+    {
+      id: "active",
+      label: FR_AR("Locations en cours", "كراءات جارية"),
+      value: RENTED,
+      format: "count",
+      compareLabel: FR_AR(`sur ${FLEET_TOTAL} véhicules`, `من ${FLEET_TOTAL} مركبة`),
+      spark: null,
+      overdueCount: 1,
+      foot: FR_AR("À date · dont 1 en retard", "حتى اليوم · منها 1 متأخرة"),
+      tone: "info",
     },
   ];
 }
 
 /* ------------------------------------------------------------------ */
-/*  CENTRE D'ACTION                                                   */
+/*  ACTIONS PRIORITAIRES (8)                                          */
 /* ------------------------------------------------------------------ */
 function actions(): ActionItemData[] {
   return [
     {
-      id: "act-late-1",
+      id: "ret-r-0388",
       kind: "late_return",
       severity: "critical",
       title: "Renault Clio 5 · 34567-د-8",
-      detail: FR_AR("Youssef Amrani n’a pas rendu le véhicule · contact du 21 nov. sans réponse", "يوسف العمراني لم يُرجع المركبة · اتصال 21 نونبر بلا جواب"),
+      detail: FR_AR("Youssef Amrani n’a pas restitué le véhicule · retour prévu il y a 25 jours", "يوسف العمراني لم يُرجع المركبة · موعد الإرجاع قبل 25 يومًا"),
       amount: 4_860,
       ageDays: 25,
-      actionLabel: FR_AR("Clôturer le retour", "إغلاق الإرجاع"),
+      actionLabel: FR_AR("Traiter le retour", "معالجة الإرجاع"),
       action: "close_return",
       target: "reservations",
     },
     {
-      id: "act-document-1", kind: "document", severity: "medium",
-      title: "Dacia Logan · 12345-أ-6",
-      detail: FR_AR("Assurance à renouveler", "تأمين يتطلب التجديد"), inDays: 3, ageDays: 0,
-      amount: 0, actionLabel: FR_AR("Renouveler le document", "تجديد الوثيقة"), action: "open", target: "vehicles",
-    },
-    {
-      id: "act-insurance-1",
+      id: "doc-v09-assurance",
       kind: "document",
       severity: "high",
-      title: "Dacia Duster · Assurance · 13579-و-7",
-      detail: FR_AR("Échéance dans 3 jours · le véhicule est réservé du 26 au 29", "الاستحقاق بعد 3 أيام · المركبة محجوزة من 26 إلى 29"),
-      amount: 0,
+      title: FR_AR("Dacia Duster · Assurance · 90123-ه-5", "داسيا داستر · التأمين · 90123-ه-5"),
+      detail: FR_AR("Échéance dans 3 jours · véhicule réservé à partir de J+3", "الاستحقاق بعد 3 أيام · المركبة محجوزة ابتداءً من اليوم الثالث"),
       ageDays: 0,
       inDays: 3,
-      actionLabel: FR_AR("Planifier", "برمجة"),
+      actionLabel: FR_AR("Renouveler le document", "تجديد الوثيقة"),
       action: "plan",
       target: "vehicles",
     },
     {
-      id: "act-maintenance-1",
-      kind: "maintenance",
-      severity: "high",
-      title: "Peugeot 208 · 24680-أ-6",
-      detail: FR_AR("Vidange en retard de 6 jours · garage partenaire disponible demain", "تغيير الزيت متأخر 6 أيام · الورشة الشريكة متاحة غدًا"),
-      amount: 1_450,
-      ageDays: 6,
-      actionLabel: FR_AR("Planifier", "برمجة"),
-      action: "plan",
-      target: "maintenance",
-    },
-    {
-      id: "act-infrac-1",
-      kind: "infraction",
-      severity: "high",
-      title: "INF-2025-0092 · 56789-و-1",
-      detail: FR_AR("Radar 17520 · conducteur non identifié, délai Tasrih le 26 nov.", "رادار 17520 · السائق غير محدد، أجل التصريح 26 نونبر"),
-      amount: 700,
-      ageDays: 4,
-      actionLabel: FR_AR("Identifier", "تحديد"),
-      action: "open",
-      target: "infractions",
-    },
-    {
-      id: "act-document-2", kind: "document", severity: "medium",
-      title: "Renault Clio 5 · 34567-د-8",
-      detail: FR_AR("Assurance à renouveler", "تأمين يتطلب التجديد"), inDays: 4, ageDays: 0,
-      amount: 0, actionLabel: FR_AR("Renouveler le document", "تجديد الوثيقة"), action: "open", target: "vehicles",
-    },
-    {
-      id: "act-claim-1",
+      id: "claim-sin-0003",
       kind: "claim",
-      severity: "medium",
-      title: "Hyundai i10 · SIN-2025-0041 · 45678-ه-9",
-      detail: FR_AR("Expertise fixée au 27 nov. · pièce manquante : constat amiable", "الخبرة في 27 نونبر · وثيقة ناقصة: محضر ودي"),
-      amount: 0,
-      ageDays: 9,
-      actionLabel: FR_AR("Compléter", "إكمال"),
+      severity: "high",
+      title: "SIN-2026-0003 · Hyundai i10",
+      detail: FR_AR("Dossier en brouillon", "مسودة ملف"),
+      amount: 6_500,
+      ageDays: 6,
+      actionLabel: FR_AR("Compléter le dossier", "إكمال الملف"),
       action: "open",
       target: "sinistres",
     },
     {
-      id: "act-vignette-1",
+      id: "infraction-0092",
+      kind: "infraction",
+      severity: "high",
+      title: "INF-2026-0092 · Kia Sportage · 89012-د-4",
+      detail: FR_AR("Radar · conducteur à désigner sous 45 jours", "رادار · تعيين السائق داخل 45 يومًا"),
+      amount: 700,
+      ageDays: 4,
+      actionLabel: FR_AR("Identifier le conducteur", "تحديد السائق"),
+      action: "open",
+      target: "reservations", // l’identification du conducteur part du contrat de location
+    },
+    {
+      id: "doc-v13-visite",
       kind: "document",
-      severity: "medium",
-      title: "Kia Picanto · Visite technique · 97531-ب-9",
-      detail: FR_AR("Valable jusqu’au 5 déc. · créneau CTM à réserver", "صالح حتى 5 دجنبر · موعد الفحص التقني مطلوب"),
-      amount: 0,
+      severity: "high",
+      title: FR_AR("BMW Série 3 · Visite technique · 97531-د-9", "BMW Série 3 · الفحص التقني · 97531-د-9"),
+      detail: FR_AR("Échéance dans 7 jours", "الاستحقاق بعد 7 أيام"),
       ageDays: 0,
       inDays: 7,
-      actionLabel: FR_AR("Planifier", "برمجة"),
+      actionLabel: FR_AR("Renouveler le document", "تجديد الوثيقة"),
+      action: "plan",
+      target: "vehicles",
+    },
+    {
+      id: "claim-sin-0001",
+      kind: "claim",
+      severity: "medium",
+      title: "SIN-2026-0001 · Kia Sportage",
+      detail: FR_AR("Déclaré à l’assureur", "تم التصريح لشركة التأمين"),
+      amount: 12_400,
+      ageDays: 12,
+      actionLabel: FR_AR("Relancer l’assureur", "تذكير شركة التأمين"),
+      action: "open",
+      target: "sinistres",
+    },
+    {
+      id: "maint-v05",
+      kind: "maintenance",
+      severity: "medium",
+      title: "Volkswagen Polo · 56789-و-1",
+      detail: FR_AR("Immobilisé à l’atelier · remplacement de l’embrayage", "متوقفة في الورشة · تغيير القابض"),
+      amount: 4_200,
+      ageDays: 4,
+      actionLabel: FR_AR("Suivre l’intervention", "متابعة التدخل"),
+      action: "plan",
+      target: "maintenance",
+    },
+    {
+      id: "doc-v10-vignette",
+      kind: "document",
+      severity: "medium",
+      title: FR_AR("Peugeot 3008 · Vignette · 10234-و-6", "بيجو 3008 · الضريبة السنوية · 10234-و-6"),
+      detail: FR_AR("Échéance dans 20 jours", "الاستحقاق بعد 20 يومًا"),
+      ageDays: 0,
+      inDays: 20,
+      actionLabel: FR_AR("Renouveler le document", "تجديد الوثيقة"),
       action: "plan",
       target: "vehicles",
     },
@@ -184,99 +371,64 @@ function actions(): ActionItemData[] {
 }
 
 /* ------------------------------------------------------------------ */
-/*  FLOTTE                                                            */
+/*  PLANNING 7 JOURS (aperçu compact, même source que le Gantt)       */
 /* ------------------------------------------------------------------ */
-const FLEET: FleetSlice[] = [
-  { id: "rented", label: FR_AR("Louée", "مكتراة"), count: 3, tone: "info" },
-  { id: "reserved", label: FR_AR("Réservée", "محجوزة"), count: 0, tone: "brand" },
-  { id: "available", label: FR_AR("Disponible", "متوفرة"), count: 10, tone: "success" },
-  { id: "maintenance", label: FR_AR("Maintenance", "صيانة"), count: 1, tone: "warning" },
-  { id: "out", label: FR_AR("Hors service", "خارج الخدمة"), count: 0, tone: "neutral" },
-];
-
-/* ------------------------------------------------------------------ */
-/*  PLANNING 7 JOURS                                                  */
-/* ------------------------------------------------------------------ */
-const PLANNING_SOURCE: Omit<PlanningRow, "id">[] = [
-  { plate: "12345-أ-6", vehicle: "Dacia Logan", start: 0, end: 0, state: "rented", client: "Imane Sefrioui" },
-  { plate: "34567-د-8", vehicle: "Renault Clio 5", start: 0, end: 0, state: "rented", client: "Youssef Amrani", late: true },
-  { plate: "13579-و-7", vehicle: "Dacia Duster", start: 2, end: 5, state: "reserved", client: "TechMaroc Solutions" },
-  { plate: "89012-د-4", vehicle: "Peugeot 308", start: 0, end: 6, state: "free", client: "" },
-  { plate: "56789-و-1", vehicle: "Volkswagen Polo", start: 1, end: 4, state: "reserved", client: "Omar Fassi" },
-  { plate: "24680-أ-6", vehicle: "Peugeot 208", start: 0, end: 2, state: "maintenance", client: "Garage Atlas Auto" },
-  { plate: "97531-ب-9", vehicle: "Kia Picanto", start: 4, end: 6, state: "reserved", client: "Salma Benjelloun" },
-  { plate: "08642-د-1", vehicle: "Renault Kangoo", start: 0, end: 0, state: "rented", client: "Atlas Logistics" },
-  { plate: "23456-ب-7", vehicle: "Dacia Sandero", start: 0, end: 6, state: "free", client: "" },
-  { plate: "45678-ه-9", vehicle: "Hyundai i10", start: 0, end: 6, state: "free", client: "" },
-  { plate: "78901-ب-3", vehicle: "Renault Mégane", start: 0, end: 6, state: "free", client: "" },
-  { plate: "90123-ه-5", vehicle: "Hyundai Tucson", start: 0, end: 6, state: "free", client: "" },
-  { plate: "01234-و-6", vehicle: "Kia Sportage", start: 0, end: 6, state: "free", client: "" },
-  { plate: "24681-ب-8", vehicle: "Mercedes-Benz Classe C", start: 0, end: 6, state: "free", client: "" },
-];
-
 function planningRows(): PlanningRow[] {
-  return PLANNING_SOURCE.map((row, i) => ({ ...row, id: `plan-${i}` }));
+  return BOOKINGS.filter((b) => b.end >= 0 && b.start <= 6).map((b) => {
+    const v = vehicleById(b.vehicleId);
+    return {
+      id: `plan-${b.id}`, plate: v.plate, vehicle: name(v),
+      start: Math.max(0, b.start), end: Math.min(6, Math.max(0, b.end)),
+      state: b.status === "active" ? "rented" : "reserved", client: b.client, late: b.status === "active" && b.end < 0,
+    };
+  });
 }
 
 /* ------------------------------------------------------------------ */
-/*  DÉPARTS / RETOURS DU JOUR                                         */
+/*  MOUVEMENTS DU JOUR                                                 */
 /* ------------------------------------------------------------------ */
+function movementOf(b: DemoBooking, kind: MovementRow["kind"], base: Date): MovementRow {
+  const v = vehicleById(b.vehicleId);
+  const offset = kind === "return" ? b.end : b.start;
+  const late = kind === "return" && offset < 0;
+  return {
+    id: b.id,
+    kind,
+    at: iso(at(base, offset, kind === "return" ? b.endHour ?? 10 : b.startHour ?? 10)),
+    plate: v.plate,
+    vehicle: name(v),
+    client: b.client,
+    clientFirstName: b.firstName,
+    clientLang: b.lang,
+    phone: b.phone,
+    status: late
+      ? { tone: "danger", label: FR_AR("En retard", "متأخر") }
+      : kind === "return"
+        ? { tone: "warning", label: FR_AR("Retour attendu", "عودة منتظرة") }
+        : { tone: "info", label: FR_AR("Départ prévu", "مغادرة مبرمجة") },
+    offsetDays: offset,
+    lateLabel: late ? `+${Math.abs(offset)}\u00A0j` : undefined,
+    balance: b.balance,
+  };
+}
+
 function movements(base: Date): DashboardSnapshot["movements"] {
-  const departures: MovementRow[] = [];
-
-  const returns: MovementRow[] = [
-    {
-      id: "ret-1",
-      kind: "return",
-      at: iso(at(base, -25, 15, 0)),
-      plate: "34567-د-8",
-      vehicle: "Renault Clio 5",
-      client: "Youssef Amrani",
-      clientLocale:"ar", phone: "+212 664 55 21 08",
-      status: { tone: "danger", label: FR_AR("En retard", "متأخر") },
-      offsetDays: -25,
-      lateLabel: "+25 j",
-      balance: 4_860,
-    },
-    {
-      id: "ret-3",
-      kind: "return",
-      at: iso(at(base, 0, 12, 0)),
-      plate: "12345-أ-6",
-      vehicle: "Dacia Logan",
-      client: "Imane Sefrioui",
-      clientLocale:"fr", phone: "+212 522 12 34 56",
-      status: { tone: "warning", label: FR_AR("Retour attendu", "عودة منتظرة") },
-      offsetDays: 0,
-      balance: 0,
-    },
-    {
-      id: "ret-4",
-      kind: "return",
-      at: iso(at(base, 0, 18, 0)),
-      plate: "08642-د-1",
-      vehicle: "Renault Kangoo",
-      client: "Atlas Logistics SARL",
-      clientLocale:"fr", phone: "+212 522 88 41 20",
-      status: { tone: "warning", label: FR_AR("Retour attendu", "عودة منتظرة") },
-      offsetDays: 0,
-      balance: 2_280,
-    },
-  ];
-
+  // Aucun départ aujourd'hui (aucune réservation ne démarre à J0).
+  const departures = BOOKINGS.filter((b) => b.start === 0 && b.status !== "active").map((b) => movementOf(b, "departure", base));
+  const returns = BOOKINGS.filter((b) => b.status === "active" && b.end <= 0).map((b) => movementOf(b, "return", base));
   return { departures, returns };
 }
 
 /* ------------------------------------------------------------------ */
-/*  RECHERCHE GLOBALE (⌘K) — échantillon réaliste                     */
+/*  RECHERCHE GLOBALE (⌘K)                                            */
 /* ------------------------------------------------------------------ */
 const SEARCH_INDEX: SearchIndexEntry[] = [
   { id: "s1", kind: "vehicle", label: "Renault Clio 5", meta: "Citadine · 61 240 km", plate: "34567-د-8" },
-  { id: "s2", kind: "vehicle", label: "Dacia Duster", meta: "SUV · 38 900 km", plate: "13579-و-7" },
-  { id: "s3", kind: "client", label: "Imane Sefrioui", meta: "Client vérifié · 6 locations" },
+  { id: "s2", kind: "vehicle", label: "Hyundai Tucson", meta: "SUV · 18 760 km", plate: "78901-ب-3" },
+  { id: "s3", kind: "client", label: "Salma Benjelloun", meta: "Client vérifié · 6 locations" },
   { id: "s4", kind: "client", label: "Atlas Logistics SARL", meta: "Entreprise · ICE 002458796000031" },
-  { id: "s5", kind: "reservation", label: "RES-2025-0418", meta: "27 nov. → 2 déc. · Peugeot 308" },
-
+  { id: "s5", kind: "reservation", label: "RES-2026-0371", meta: "Peugeot 208 · départ en retard" },
+  { id: "s6", kind: "invoice", label: "FACT-2026-0187", meta: "Payée" },
 ];
 
 export const DEMO_SEARCH_INDEX = SEARCH_INDEX;
@@ -295,9 +447,7 @@ export function buildDemoSnapshot(
   const extreme = flags.extreme;
 
   const baseActions = empty ? [] : actions();
-  const baseMovements = empty
-    ? { departures: [], returns: [] }
-    : movements(now);
+  const baseMovements = empty ? { departures: [], returns: [] } : movements(now);
 
   const allActions: ActionItemData[] = extreme
     ? [
@@ -305,14 +455,14 @@ export function buildDemoSnapshot(
           id: "ext-1",
           kind: "late_return",
           severity: "critical",
-          title: "Mercedes-Benz Classe C · 24680-أ-8",
+          title: "Mercedes-Benz Classe C · 24680-ب-8",
           detail: FR_AR(
-            "Abdellah Benjelloun El Idrissi El Ouazzani n’a pas rendu le véhicule — dossier transmis au contentieux",
+            "Abdellah Benjelloun El Idrissi El Ouazzani n’a pas restitué le véhicule — dossier transmis au contentieux",
             "عبد الله بنجلون الإدريسي الوزاني لم يُرجع المركبة — الملف أحيل على القضاء",
           ),
           amount: 1_248_600,
           ageDays: 60,
-          actionLabel: FR_AR("Clôturer le retour", "إغلاق الإرجاع"),
+          actionLabel: FR_AR("Traiter le retour", "معالجة الإرجاع"),
           action: "close_return",
           target: "reservations",
         },
@@ -322,18 +472,10 @@ export function buildDemoSnapshot(
 
   const allMovements = extreme
     ? {
-        departures: baseMovements.departures.map((row, i) =>
-          i === 0
-            ? {
-                ...row,
-                client: "Abdellah Benjelloun El Idrissi El Ouazzani",
-                balance: 1_248_600,
-              }
-            : row,
-        ),
-        returns: baseMovements.returns.map((row, i) =>
-          i === 0
-            ? { ...row, at: iso(at(now, -60, 15)), lateLabel: "+60\u00A0j", offsetDays: -60, balance: 1_248_600 }
+        departures: baseMovements.departures,
+        returns: baseMovements.returns.map((row) =>
+          row.offsetDays < 0
+            ? { ...row, client: "Abdellah Benjelloun El Idrissi El Ouazzani", at: iso(at(now, -60, 15)), lateLabel: "+60\u00A0j", offsetDays: -60, balance: 1_248_600 }
             : row,
         ),
       }
@@ -353,30 +495,13 @@ export function buildDemoSnapshot(
       agency: "Casablanca",
     },
     now: iso(now),
-    kpis: kpis(now, windows, Boolean(extreme), Boolean(empty)),
-    unbilledReservations: empty ? { amount: 0, count: 0 } : { amount:demoBillingQueue.reduce((n,r)=>n+r.balance,0),count:demoBillingQueue.length },
+    kpis: kpis(windows, Boolean(extreme), Boolean(empty)),
+    unbilledReservations: empty ? { amount: 0, count: 0 } : DEMO_UNBILLED,
     actions: allActions,
     fleet: FLEET,
     planning: { days: planningDays(now), rows: planningRows() },
     movements: allMovements,
-    notices: [
-      {
-        id: "n1",
-        tone: "info",
-        message: FR_AR(
-          "Vignette 2026 : la campagne démarre le 1er décembre, 6 véhicules concernés.",
-          "الملصق 2026: الحملة تنطلق في فاتح دجنبر، 6 مركبات معنية.",
-        ),
-      },
-      {
-        id: "n2",
-        tone: "neutral",
-        message: FR_AR(
-          "Tarif transfert aéroport révisé ce mois-ci (+5 %).",
-          "تعرفة النقل من المطار تمت مراجعتها هذا الشهر (+5٪).",
-        ),
-      },
-    ],
+    notices: [],
     searchIndex: SEARCH_INDEX,
     period: windows.period,
   };

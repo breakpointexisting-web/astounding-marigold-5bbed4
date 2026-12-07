@@ -4,7 +4,7 @@
   --hero-accent:#C8F03C; --hero-text:#F3F8EE; --hero-muted:#A7BFAE; --hero-soft:#E3EFE5;
   --hero-critical:#FFB4A8; --hero-critical-icon:#FF9E92; --hero-critical-tint:rgba(255,138,128,.08);
   --hero-warning:#F6D28F; --hero-warning-icon:#F5C26B; --hero-warning-tint:rgba(245,194,107,.07);
-  --hero-ok:#9adfb9; --hero-cta-start:#DD2740; --hero-cta-end:#B3122A; --hero-white:255 255 255;
+  --hero-ok:#9adfb9; --hero-cta-start:var(--ds-cta-dark-bg); --hero-cta-end:var(--ds-cta-dark-bg); /* CTA lime (rôle, phase 1) : le rouge est réservé au danger */ --hero-white:255 255 255;
   --hero-dark:5 14 10; --hero-spot:.20; --hero-beam:.46; --hero-hair:.40;
   --hero-edge:rgb(var(--hero-white)/.14); --hero-fill:rgb(var(--hero-white)/.05);
 }
@@ -45,7 +45,7 @@
   background:linear-gradient(180deg,rgb(var(--hero-white)/.075),rgb(var(--hero-dark)/.21)),var(--hero-base-1);
   box-shadow:inset 0 1px 0 rgb(var(--hero-white)/.07),inset 0 -1px 0 rgb(var(--hero-dark)/.65),0 2px 3px rgb(var(--hero-dark)/.32)
 }
-.forest-cta {position:relative;overflow:hidden;justify-content:center;padding-inline:15px;gap:10px;background:linear-gradient(120deg,var(--hero-cta-start),var(--hero-cta-end));border-color:rgb(var(--hero-white)/.22);color:white;font-size:13px;font-weight:700;box-shadow:inset 0 1px rgb(var(--hero-white)/.2),0 2px 2px rgb(var(--hero-dark)/.4),0 5px 12px rgb(var(--hero-dark)/.25)}
+.forest-cta {position:relative;overflow:hidden;justify-content:center;padding-inline:15px;gap:10px;background:linear-gradient(120deg,var(--hero-cta-start),var(--hero-cta-end));border-color:rgb(var(--hero-white)/.22);color:var(--ds-cta-dark-ink);font-size:13px;font-weight:700;box-shadow:inset 0 1px rgb(var(--hero-white)/.2),0 2px 2px rgb(var(--hero-dark)/.4),0 5px 12px rgb(var(--hero-dark)/.25)}
 .forest-refresh,.forest-more {width:44px;flex:none;display:grid;place-items:center;color:var(--hero-soft)}
 .forest-refresh svg,.forest-cta svg {transition:transform .2s}
 .forest-refresh[data-refreshing=true] svg {animation:forest-spin .8s linear infinite}

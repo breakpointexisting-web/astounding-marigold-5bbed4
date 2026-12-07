@@ -86,6 +86,9 @@ function NavigationGroup({ group, active, lang, compact, onSelect }: Omit<Naviga
 }) {
   const section = React.useRef<HTMLDetailsElement>(null);
   const selected = group.items.some(item => item.id === active);
+  // Seul le groupe actif est ouvert par défaut ; les autres restent repliés
+  // (tous les liens restent atteignables à 768 px de hauteur) et l'utilisateur
+  // peut les déplier. Le groupe qui devient actif s'ouvre.
   React.useEffect(() => {
     if (selected && section.current) section.current.open = true;
   }, [active, selected]);
@@ -101,7 +104,7 @@ function NavigationGroup({ group, active, lang, compact, onSelect }: Omit<Naviga
     </button></li>
   ))}</ul>;
   if (compact) return <div className="dispatch-nav-group" role="group" aria-label={group.label}>{items}</div>;
-  return <details className="dispatch-nav-group" ref={section} open={selected}>
+  return <details className="dispatch-nav-group" ref={section} open={selected || undefined}>
     <summary aria-label={lang === "fr" ? `Section : ${group.label}` : `القسم: ${group.label}`}>
       <span>{group.label}</span><ChevronDown size={12} aria-hidden="true"/>
     </summary>{items}

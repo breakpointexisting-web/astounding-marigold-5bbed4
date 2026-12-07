@@ -3,27 +3,27 @@
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { MessageCircle, Gauge, ChartNoAxesCombined, Wallet, ArrowDownToLine, ArrowUpFromLine, CarFront, Phone, RotateCcw, Search, X } from "lucide-react";
+import { ChevronDown, MessageCircle, ArrowDownToLine, ArrowRight, ArrowUpFromLine, CarFront, Phone, RotateCcw, Search, TriangleAlert, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ErrorState, PlateBadge, Sparkline } from "./ck-primitives";
+import { ErrorState, PlateBadge } from "./ck-primitives";
 import { FleetPlanning } from "./fleet-planning";
-import { ActionItem, KpiBand, formatMovementAge } from "./dashboard-components";
-import { CollectionStatement } from "./operations-instruments";
+import { ActionItem, FleetSplit, KpiBand, formatMovementAge } from "./dashboard-components";
+import { MovementScale, CollectionStatement } from "./operations-instruments";
 import { PeriodComparison } from "./reading-charts";
-import { FinanceSummary } from "./finance-summary";
 import { DailyRevenue } from "./daily-revenue";
-import { toWhatsAppPhone } from "@/lib/phone";
-import {DateAvailability} from "./date-availability";
-import { BillingQueue } from "./billing-queue";
-import { Popover,PopoverContent,PopoverTrigger } from "@/components/ui/popover";
-import { CountUp } from "./count-up";
+import { WorkspaceIndex } from "./workspace-index";
 import "./workspace.css";
+import "./pilot/pilot.css";
+import { PilotKpis } from "./pilot/pilot-top";
+import { FinanceSummary } from "./finance-summary";
 import { DispatchHero } from "./dispatch-hero";
-import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
+import { BillingQueue } from "./billing-queue";
+import { whatsappLink } from "@/lib/cockpit/contact-links";
+import { ajouterJours, cleJour, dateDuJourMaroc, jourCivilMaroc } from "@/lib/date-maroc";
 import type {
   ActionItemData,
   ActionKind,
@@ -85,9 +85,6 @@ const MOVEMENT_TABS = {
 type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
-const statusColors: Record<FleetSlice["id"], string> = {
-  rented:"var(--park-rented)", reserved:"var(--park-reserved)", available:"var(--park-free)", maintenance:"var(--park-service)", out:"var(--park-out)"
-};
 const ACTION_LIMIT = 4;
 const MOVEMENT_LIMIT = 6;
 const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
@@ -99,13 +96,14 @@ export function CockpitDashboard({
   error,
   financeDetail, onFinances, onSummary,
   onRetry,
-  onReserve, onNewReservation,
+  onNewReservation,
+  onReserveVehicle,
   onNavigate,
   onAction,
   canNavigate,
   onFleetStatus,
   onAvailabilitySearch,
-  onOpenReservation, onMovementAction,
+  onMovementAction, onOpenReservation,
   onRefresh,
   stale,
   refreshing,
@@ -116,15 +114,16 @@ export function CockpitDashboard({
   error?: boolean;
   financeDetail?: boolean; onFinances: () => void; onSummary: () => void;
   onRetry?: () => void;
-  onReserve?: (vehicleId:string,dates:AvailabilityDates)=>void;
   onNewReservation?: () => void;
+  /** Création pré-remplie depuis le planning (véhicule + dates). */
+  onReserveVehicle?: (vehicleId: string, dates: AvailabilityDates) => void;
   onNavigate: (tab: string) => void;
   onAction: (item: ActionItemData) => void;
   canNavigate: (tab: string) => boolean;
   onFleetStatus: (status: FleetSlice["id"]) => void;
   onAvailabilitySearch?: (dates: AvailabilityDates) => void;
-  onOpenReservation: (id:string)=>void;
   onMovementAction: (row: MovementRow) => void;
+  onOpenReservation: (id: string) => void;
   onRefresh?: () => void;
   refreshing?: boolean;
   stale?: boolean;
@@ -133,11 +132,13 @@ export function CockpitDashboard({
   const movementTab = urlState.movements;
   const todayOnly = urlState.today;
   const actionTab = urlState.actions;
-  const [billing,setBilling]=React.useState(false);
+  const [hoveredMovement, setHoveredMovement] = React.useState<MovementRow>();
+  const [focusedMovement, setFocusedMovement] = React.useState<MovementRow>();
   const [actionQuery, setActionQuery] = React.useState("");
   const [movementQuery, setMovementQuery] = React.useState("");
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
+  const [billing, setBilling] = React.useState(false);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
   const periodKey = parseDashboardPeriod(snapshot.period.key ?? null);
@@ -151,6 +152,7 @@ export function CockpitDashboard({
   const actions = React.useMemo(() => sortActions(snapshot.actions), [snapshot.actions]);
   const { returns, departures } = snapshot.movements;
 
+  const criticalCount = actions.filter((item) => item.severity === "critical").length;
   const normalizedActionQuery = normalizeSearch(actionQuery);
   const filteredActions = actions.filter((item) => {
     if (!matchesAction(item, actionTab)) return false;
@@ -223,6 +225,13 @@ export function CockpitDashboard({
   const occupancy = snapshot.kpis.find((kpi) => kpi.id === "occupancy");
   const hasPerformance = snapshot.kpis.some((kpi) => kpi.id !== "available" && kpi.id !== "occupancy");
 
+  const focusSection = (id: string, updateHash = false) => {
+    const heading = document.getElementById(id);
+    if (!heading) return;
+    if (updateHash) history.replaceState(history.state, "", `#${id}`);
+    heading.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    heading?.focus({ preventScroll: true });
+  };
   const selectActionTab = (tab: DashboardActionFilter) => {
     if (tab === actionTab) return;
     updateDashboardUrl({ actions: tab }, { replace: true });
@@ -235,6 +244,8 @@ export function CockpitDashboard({
   };
   const selectMovementTab = (tab: MovementTab) => {
     if (tab === movementTab) return;
+    setHoveredMovement(undefined);
+    setFocusedMovement(undefined);
     updateDashboardUrl({ movements: tab }, { replace: true });
     setMovementsExpanded(false);
   };
@@ -244,6 +255,8 @@ export function CockpitDashboard({
   };
   const resetMovementFilters = () => {
     setMovementQuery("");
+    setHoveredMovement(undefined);
+    setFocusedMovement(undefined);
     setMovementsExpanded(false);
     updateDashboardUrl({ movements: "timeline", today: true }, { replace: true });
   };
@@ -290,10 +303,11 @@ export function CockpitDashboard({
   const invoiceRows = actions
     .filter((action) => action.kind === "unpaid")
     .sort((a, b) => (a.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER) - (b.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER));
+  const isLive = snapshot.source === "live";
 
   const hero = <DispatchHero snapshot={snapshot} lang={lang} onNew={onNewReservation}
-    onRefresh={onRefresh ?? onRetry} pending={loading || refreshing} stale={stale}
-    loading={loading} error={error} showMovements={canSeeMovements}
+    onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
+    pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovements}
     onMovement={(movement) => {
       setMovementQuery("");
       setMovementsExpanded(false);
@@ -301,48 +315,70 @@ export function CockpitDashboard({
       const heading = document.getElementById("ck-activity-title");
       heading?.focus({ preventScroll: true });
       heading?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-    }}/>;
-  const fr = lang === "fr";
-  const invoice = snapshot.kpis.find(k => k.id === "unpaid");
-  const unbilled = snapshot.unbilledReservations;
-  const shortDate = new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA-u-nu-latn", {day:"numeric",month:"short",timeZone:"Africa/Casablanca"}).format(now);
-  const metrics = [
-    {id:"available", icon:CarFront, label:fr?"Disponibles":"متوفرة", value:available && available.value+"/"+totalVehicles,
-      note:!onAvailabilitySearch && snapshot.source==="demo" && available && (fr ? `Libres le ${shortDate} : ${available.value} véhicules` : `متاحة في ${shortDate}: ${available.value} مركبة`)},
-    {id:"occupancy", icon:Gauge, label:fr?"Taux d’occupation":"نسبة الإشغال", value:occupancy && occupancy.value+" %",
-      note:occupancy && (fr ? `${occupancy.occupiedCount} loués sur ${occupancy.usableVehicles} utilisables` : `${occupancy.occupiedCount} مكتراة من أصل ${occupancy.usableVehicles} صالحة`)},
-    {id:"revenue", icon:ChartNoAxesCombined, label:periodKey==="month" ? (fr?"CA du mois (TTC)":"معاملات الشهر شامل الضريبة") : tr(snapshot.period.label,lang)+" · TTC", value:revenue && formatCount(revenue.value), unit:"MAD",
-      note:revenue?.compareLabel && tr(revenue.compareLabel,lang),delta:revenue?.delta},
-    {id:"collection", icon:Wallet, label:fr?"À encaisser":"للتحصيل", value:invoice && unbilled && formatCount(invoice.value+unbilled.amount),unit:"MAD",
-      note:invoice && unbilled && (fr ? `${unbilled.count} dossiers non facturés · ${invoice.unpaidCount} facture impayée` : `${unbilled.count} ملفات غير مفوترة · ${invoice.unpaidCount} فواتير غير مدفوعة`)}
-  ];
+    }} />;
+
+  const brief = [
+    {
+      id: "critical",
+      Icon: TriangleAlert,
+      label: lang === "fr" ? "Dossiers critiques" : "ملفات حرجة",
+      value: hasActionWarning ? undefined : criticalCount,
+      hint: isLive ? (lang === "fr" ? "Dans l’aperçu" : "في المعاينة") : lang === "fr" ? "Priorités signalées" : "الأولويات المسجلة",
+      tone: criticalCount ? "danger" : "neutral",
+      onSelect: () => {
+        if (criticalCount) selectActionTab("critical");
+        focusSection("ck-actions-title");
+      },
+      visible: true,
+    },
+    {
+      id: "available",
+      Icon: CarFront,
+      label: lang === "fr" ? "Véhicules disponibles" : "مركبات متوفرة",
+      value: available?.value,
+      hint: totalVehicles ? (lang === "fr" ? `Sur ${formatCount(totalVehicles)} véhicules` : `من ${formatCount(totalVehicles)} مركبة`) : undefined,
+      tone: "success",
+      onSelect: () => onFleetStatus("available"),
+      visible: canNavigate("vehicles"),
+    },
+  ].filter((metric) => metric.visible);
+
   if (loading) {
     return (
-      <div className="rb-dashboard" aria-busy="true">
+      <div className="rb-dashboard pilot-root" aria-busy="true">
         {hero}
-        <div className="command-metrics" aria-hidden="true">
+        {/* Skeletons au gabarit exact de la page chargée (4 KPI, colonnes 7/5,
+            résumé finances) : aucun saut de mise en page à l'arrivée des données. */}
+        <div className="pilot-kpis" aria-hidden="true">
           {[0, 1, 2, 3].map((index) => (
-            <Skeleton key={index} className="flex-1 h-40 rounded-lg" />
-          ))}
-        </div>
-        <div className="rb-grid-primary" aria-hidden="true">
-          {[0, 1].map((column) => (
-            <div className="rb-panel space-y-3" key={column}>
-              <Skeleton className="h-6 w-44" />
-              {[0, 1, 2].map((row) => (
-                <Skeleton className="h-14 w-full" key={row} />
-              ))}
+            <div className="pilot-kpi pilot-skeleton-card" key={index}>
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-10 w-32" />
+              <Skeleton className="h-3 w-40" />
+              <Skeleton className="h-8 w-full" />
             </div>
           ))}
         </div>
-        <KpiBand kpis={[]} lang={lang} loading onNavigate={onNavigate} />
+        <div className="pilot-columns" aria-hidden="true">
+          {[3, 2].map((rows, column) => (
+            <div className="pilot-panel space-y-3" key={column}>
+              <Skeleton className="h-6 w-44" />
+              {Array.from({ length: rows }, (_, row) => <Skeleton className="h-14 w-full" key={row} />)}
+            </div>
+          ))}
+        </div>
+        <div className="pilot-panel space-y-3" aria-hidden="true">
+          <Skeleton className="h-6 w-52" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+        <p className="sr-only" role="status">{lang === "fr" ? "Chargement du tableau de bord…" : "جارٍ تحميل لوحة التحكم…"}</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rb-dashboard">
+      <div className="rb-dashboard pilot-root">
         {hero}
         <div className="ops-error" role="alert"><ErrorState
           title={lang === "fr" ? "Le tableau de bord n’a pas pu se charger" : "تعذّر تحميل لوحة التحكم"}
@@ -358,7 +394,7 @@ export function CockpitDashboard({
     );
   }
 
-  if (financeDetail) return <div className="rb-dashboard"><button className="metric-link" onClick={onSummary}>{fr?"Retour au centre de pilotage":"العودة إلى مركز القيادة"}</button>{<div className="desk-finance" data-desk-target={hasPerformance ? "ck-kpi-title" : "ck-collections-title"}>
+  if (financeDetail) return <div className="rb-dashboard"><button className="metric-link" onClick={onSummary}>{lang === "fr" ? "Retour au centre de pilotage" : "العودة إلى مركز القيادة"}</button>{<div className="desk-finance" data-desk-target={hasPerformance ? "ck-kpi-title" : "ck-collections-title"}>
             {hasPerformance && (
               <section className="rb-panel rb-panel-analytical finance-report" aria-labelledby="ck-kpi-title">
                 <header className="rb-panel-header">
@@ -428,25 +464,14 @@ export function CockpitDashboard({
             />}
           </div>}</div>;
   return (
-    <div className="rb-dashboard" aria-busy={refreshing || undefined}>
+    <div className="rb-dashboard pilot-root" aria-busy={refreshing || undefined}>
       {hero}
-
-      {billing && <BillingQueue lang={lang} demo={snapshot.source==="demo"} onClose={()=>setBilling(false)} onOpen={onOpenReservation}/>}
-      <section className="command-metrics" aria-label={fr?"Indicateurs du jour":"مؤشرات اليوم"}>
-        {metrics.map(({id,icon:Icon,label,value,unit,note,delta},index)=><article key={id} className="command-metric">
-          <header><span className="metric-symbol"><Icon size={18}/></span><small>0{index+1}</small></header>
-          <h2>{label}</h2><strong dir="ltr"><CountUp value={value}/> {value != null && unit && <small>{unit}</small>}</strong>
-          {id==="available" && available && <Popover><PopoverTrigger asChild><button className="distribution-trigger" aria-label={fr?"Répartition de la flotte":"توزيع الأسطول"}>
-            <span className="command-split">{snapshot.fleet.map(s=><i key={s.id} style={{flex:s.count,background:statusColors[s.id]}}/>)}</span>
-            <small>{snapshot.fleet.filter(s=>s.count>0).map(s=>s.count+" "+tr(s.label,lang)).join(" · ")}</small></button></PopoverTrigger>
-            <PopoverContent dir={fr?"ltr":"rtl"}>{snapshot.fleet.map(s=><button className="distribution-option" key={s.id} onClick={()=>onFleetStatus(s.id)}><i style={{background:statusColors[s.id]}}/>{tr(s.label,lang)} · {s.count}</button>)}</PopoverContent></Popover>}
-          <p>{delta != null && <b data-trend={today.jour < 10 ? "neutral" : delta<0?"down":"up"}>{delta>0?"+":""}{Math.round(delta)} % · </b>}{note}</p>
-          {id==="revenue" && revenue?.spark && revenue.spark.length>=7 && <Sparkline points={revenue.spark.slice(-7)} className="metric-spark" ariaLabel={fr?"Sept derniers jours":"الأيام السبعة الأخيرة"}/>}
-          {id==="collection" && !!unbilled?.count && canNavigate("reservations") && canNavigate("invoices") && <button className="metric-link" onClick={()=>setBilling(true)}>{fr ? `Facturer les ${unbilled.count} dossiers` : `فوترة ${unbilled.count} ملفات`}</button>}
-          {id==="available" && onAvailabilitySearch && <DateAvailability lang={lang} today={todayKey} onApply={onAvailabilitySearch}/>}
-        </article>)}
-      </section>
-      <div className="rb-grid-primary" data-desk-target="ck-actions-title">
+      {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={() => setBilling(false)} onOpen={onOpenReservation} />}
+      <PilotKpis snapshot={snapshot} lang={lang}
+        onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
+        onAvailabilitySearch={onAvailabilitySearch}
+        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => setBilling(true) : undefined} />
+      <div className="rb-grid-primary">
         <section aria-labelledby="ck-actions-title" className="rb-panel rb-panel-command">
           <header className="priority-head">
             <div className="priority-mast">
@@ -456,7 +481,7 @@ export function CockpitDashboard({
               </div>
               <div className="priority-total" role="status">
                 <strong dir="ltr">{formatCount(actions.length)}</strong>
-                <span>{fr ? "actions" : "إجراءات"}</span>
+                <span>{lang === "fr" ? "actions" : "إجراءات"}</span>
               </div>
             </div>
           </header>
@@ -791,20 +816,21 @@ export function CockpitDashboard({
         )}
 
       </div>
-      {!revenue && invoice && <button className="metric-link" onClick={onFinances}>{fr?"Voir les finances":"عرض المالية"}</button>}
-      {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances}/>}
+      {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />}
+      {!revenue && canNavigate("invoices") && <button className="metric-link" onClick={onFinances}>{lang === "fr" ? "Voir les finances" : "عرض المالية"}</button>}
+
       {canNavigate("calendar") && (
         <>
           <div className="rb-grid-planning" data-desk-target="fleet-planning-title">
-            <div className="rb-panel ops-planning">
+            <div className="pilot-panel gantt-panel">
               <FleetPlanning
                 now={snapshot.now}
                 live={snapshot.source === "live"}
                 allowed={["vehicles", "reservations", "clients"].every(canNavigate)}
-                onReserve={onReserve}
                 preview={snapshot.planning.rows}
                 lang={lang}
                 onOpen={() => onNavigate("calendar")}
+                onReserve={onReserveVehicle}
               />
             </div>
           </div>
@@ -945,13 +971,8 @@ function ActivityRow({
   }).format(new Date(row.at));
   const pill = formatMovementAge(row, lang) ?? { tone: row.status.tone, label: tr(row.status.label, lang) };
   const hasAmount = typeof row.balance === "number";
-  const phone = row.phone.trim(), wa = toWhatsAppPhone(phone);
-  // La langue du tableau sert de repli tant que le dossier ne précise pas celle du client.
-  const messageLang = row.clientLocale ?? lang, prenom = row.client.trim().split(/\s+/)[0];
-  const date = new Intl.DateTimeFormat(messageLang==="fr"?"fr-MA":"ar-MA-u-nu-latn",{dateStyle:"long",timeZone:"Africa/Casablanca"}).format(new Date(row.at));
-  const message = messageLang==="fr"
-    ? `Bonjour ${prenom}, ${row.offsetDays<0?"votre "+row.vehicle+" ("+row.plate+") devait être restitué le "+date+". Pouvez-vous confirmer l’heure de retour ?":"pouvez-vous confirmer l’heure de "+(row.kind==="departure"?"départ":"retour")+" de votre "+row.vehicle+" ("+row.plate+") le "+date+" ?"} AHMED RED CARS`
-    : `مرحبا ${prenom}، المرجو تأكيد موعد ${row.kind==="departure"?"استلام":"إرجاع"} سيارتكم ${row.vehicle} (${row.plate}) بتاريخ ${date}. AHMED RED CARS`;
+  const phone = row.phone.trim();
+  const wa = whatsappLink({ ...row, clientLang: row.clientLang ?? row.clientLocale }, lang);
   const departure = row.kind === "departure";
   const kind = departure ? (lang === "fr" ? "Départ" : "مغادرة") : lang === "fr" ? "Retour" : "عودة";
   const EventIcon = departure ? ArrowUpFromLine : ArrowDownToLine;
@@ -992,7 +1013,7 @@ function ActivityRow({
           {hasAmount && <Amount value={formatMAD(row.balance)} size="sm" dir="ltr" className="font-semibold tabular-nums" />}
         </span>
       </button>
-      <div className="movement-contact">{wa && <a href={`https://wa.me/${wa}?text=${encodeURIComponent(message)}`} target="_blank" rel="noopener noreferrer" aria-label={"WhatsApp · "+display} title="WhatsApp"><MessageCircle size={17}/></a>}{phone && (
+      <div className="movement-contact">{wa && <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={"WhatsApp · "+display} title="WhatsApp"><MessageCircle size={17}/></a>}{phone && (
         <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0">
           <a href={"tel:" + phone.replace(/[\s()-]/g, "")} aria-label={(lang === "fr" ? "Appeler " : "اتصال ") + display}>
             <Phone size={16} aria-hidden="true" />

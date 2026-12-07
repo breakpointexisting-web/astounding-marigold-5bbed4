@@ -6,7 +6,7 @@ import { useDashboardUrl } from "@/lib/cockpit/dashboard-url";
 import type { DashboardPeriodKey, DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
 
 type LiveProps = Pick<React.ComponentProps<typeof CockpitApp>,
-  | "onNavigateModule" | "onReserve" | "onCreateReservation" | "activeTab" | "children"
+  | "onNavigateModule" | "onCreateReservation" | "onReserveVehicle" | "activeTab" | "children"
   | "onSearchSelect" | "onSignOut" | "userMenu" | "footerExtra" | "footer" | "mobileNavigation"
 > & {
   visibleTabs: readonly string[];

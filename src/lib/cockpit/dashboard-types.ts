@@ -68,6 +68,9 @@ export interface KpiData {
   /** Série journalière du mois en cours (max ~31 points) pour la
       sparkline (null = pas de tendance). */
   spark?: number[] | null;
+  /** Série journalière de la période de référence (M-1 à date), même
+      découpage que `spark`. Absente = la courbe M-1 n'est pas tracée. */
+  prevSpark?: number[] | null;
   /** Sous-ligne : contexte chiffré (« sur 38 véhicules »). */
   foot?: Record<Locale, string>;
   tone?: Tone;
@@ -135,6 +138,11 @@ export interface MovementRow {
   plate: string;
   vehicle: string;
   client: string;
+  /** Prénom du contact (messages pré-remplis). Absent = formule sans prénom. */
+  clientFirstName?: string;
+  /** Langue de contact du client. Absente = langue de l'interface. */
+  clientLang?: Locale;
+  /** Numéro utilisé pour les liens tel: / wa.me — JAMAIS affiché dans l'UI. */
   phone: string;
   clientLocale?: Locale;
   /** Statut affiché (badge). */
