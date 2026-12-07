@@ -2380,3 +2380,20 @@ html.signature {
   --accent-tint: rgb(184 146 63 / 0.12);
   --accent-glow: rgb(184 146 63 / 0.24);
 }
+
+/* Centre de pilotage : les mêmes rôles alimentent les légendes et le planning. */
+.dispatch-shell {
+  --park-rented: var(--ds-info-700);
+  --park-reserved: var(--ds-reserved-700);
+  --park-free: var(--ds-success-700);
+  --park-service: var(--ds-warning-700);
+  --park-out: var(--ds-neutral-600);
+  --ds-cta: var(--ds-forest-800);
+  --ds-cta-hover: var(--ds-forest-900);
+  --ds-cta-text: white;
+  font-variant-numeric: tabular-nums;
+}
+.dispatch-shell :focus-visible { outline: 2px solid var(--ds-info-700); outline-offset: 2px; }
+.dispatch-shell .rb-dashboard .instrument-caption {
+  font-family: inherit; font-size: 12px; letter-spacing: .06em;
+}
