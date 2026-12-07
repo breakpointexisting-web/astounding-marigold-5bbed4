@@ -45,7 +45,7 @@
 .ops-ticket-copy h3 {margin:3px 0 1px;font-size:14px;line-height:1.4;font-weight:700;color:var(--rb-ink)}
 .ops-ticket-copy p {font-size:12px;color:var(--rb-ink-2);line-height:1.5}
 .ops-ticket-copy small {display:block;font-size:11px;line-height:1.5;color:var(--rb-muted)}
-.ops-ticket-open {width:44px;height:44px;align-self:center;border-radius:8px;color:var(--rb-ink-2);background:var(--ops-inset);border:1px solid var(--ops-line);cursor:pointer}
+.ops-ticket-open {width:auto;min-width:44px;min-height:38px;height:auto;align-self:center;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 12px;border-radius:8px;color:var(--rb-ink-2);background:var(--ops-inset);border:1px solid var(--ops-line);white-space:nowrap;cursor:pointer}
 .ops-ticket-open:hover,.ops-ticket-open:focus-visible {color:var(--rb-brand);border-color:var(--rb-brand-border);background:var(--rb-brand-soft)}
 .rb-dashboard .rb-show-more-btn {background:var(--ops-inset);border:1px solid var(--ops-line);border-radius:7px}
 .rb-dashboard .ops-fleet-panel {background:var(--ops-inset)}
@@ -179,7 +179,7 @@
 }
 .instrument-caption {display:inline-flex;align-items:center;gap:9px;font:600 10px/1.5 var(--type-font-id);letter-spacing:.13em;text-transform:uppercase}
 .journal-bridge .instrument-caption {color:var(--board-mint)}
-.bridge-signal {inline-size:21px;block-size:10px;background:repeating-linear-gradient(110deg,currentColor 0 3px,transparent 3px 6px)}
+.bridge-signal {inline-size:21px;block-size:10px;background:repeating-linear-gradient(112deg,currentColor 0 3px,transparent 3px 6px)}
 .rb-dashboard .journal-bridge h2,.statement-cover h2 {font:650 clamp(24px,2vw,32px)/1.18 var(--type-font-heading);letter-spacing:-.045em;margin:6px 0;color:inherit}
 .rb-dashboard .journal-bridge .rb-panel-subtitle {color:var(--board-ink);opacity:.78}
 .movement-scale {padding:12px 14px 8px;margin:15px 0 0;border:1px solid var(--board-rule);border-radius:8px;background:var(--board-well)}
@@ -188,8 +188,11 @@
 .lane-label {display:flex;align-items:center;gap:4px;font-size:11px;font-weight:600}
 .lane-track {height:100%;position:relative;background-image:linear-gradient(to right,var(--board-rule) 1px,transparent 1px);background-size:25% 100%;border-right:1px solid var(--board-rule)}
 .lane-track::before {content:"";position:absolute;top:50%;inset-inline:0;height:1px;background:currentColor;opacity:.42}
-.lane-track i {position:absolute;top:50%;translate:-50% -50%;width:8px;height:8px;border-radius:50%;background:var(--board-well);border:2px solid currentColor;box-shadow:0 0 0 2px var(--board-well)}
-.movement-lane:nth-child(2) .lane-track i {border-radius:1px;rotate:45deg}
+.lane-track i {position:absolute;top:50%;translate:-50% -50%;width:12px;height:12px;border-radius:50%;background:var(--board-well);border:2px solid currentColor;box-shadow:0 0 0 3px var(--board-well)}
+.movement-lane:nth-child(2) .lane-track i {border-radius:2px;rotate:45deg}
+.lane-label {min-height:26px}
+.lane-count {display:inline-grid;place-items:center;min-width:20px;min-height:20px;padding:0 5px;border:1px solid currentColor;border-radius:999px;font:700 11px/1 var(--type-font-id);font-variant-numeric:tabular-nums}
+.movement-scale figcaption {font-size:11px}
 .lane-axis {min-height:16px}
 .lane-axis div {display:flex;justify-content:space-between;color:var(--ops-silver);font:500 9px var(--type-font-id)}
 .bridge-links {display:flex;align-items:center;gap:20px;border-top:1px solid var(--board-rule);margin-top:12px}
@@ -222,12 +225,18 @@
 .statement-copy {position:relative;z-index:1}
 .statement-cover .instrument-caption {color:var(--ledger-foil)}
 .statement-reading {display:grid;gap:1px;margin-top:15px}
+.statement-total-unavailable {margin:12px 0 0;color:var(--arc-silver);font-size:12px}
 .statement-reading > span:first-child {font:550 clamp(26px,3vw,42px)/1.15 var(--type-font-heading);letter-spacing:-.045em;color:var(--arc-pearl);justify-self:start}
 .statement-reading > span:first-child > span {font:550 12px var(--type-font-id);letter-spacing:.07em;color:var(--ledger-foil);margin-inline-start:4px}
 .statement-reading > span:last-child {font-size:12px;color:var(--arc-silver)}
 .ledger-seal {position:absolute;width:clamp(115px,15vw,205px);height:auto;inset-inline-end:-12px;top:50%;translate:0 -50%;stroke:var(--ledger-foil);stroke-width:.65;opacity:.45}
 .ledger-seal text {fill:var(--ledger-foil);stroke:none;font:italic 600 28px Georgia,serif}
 .statement-index {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 20px;border-bottom:1px dashed var(--rb-border-strong)}
+.statement-positive,.statement-unbilled {margin:12px 16px;padding:11px 12px;border-radius:8px;font-size:12px;line-height:1.45}
+.statement-positive {border:1px solid var(--rb-success-border);background:var(--rb-success-soft);color:var(--rb-ink)}
+.statement-positive strong {color:var(--rb-success)}
+.statement-unbilled {border:1px solid var(--rb-warning-border);background:var(--rb-warning-soft);color:var(--rb-ink)}
+.statement-unbilled a,.statement-unbilled button {display:inline-flex;align-items:center;min-height:36px;margin-inline-start:6px;color:var(--rb-brand);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .statement-index > span {display:flex;align-items:center;gap:6px;font:650 11px var(--type-font-id);letter-spacing:.045em;text-transform:uppercase}
 .statement-index b {color:var(--rb-muted)}
 .statement-index button {min-height:40px}
@@ -241,6 +250,10 @@
 .statement-lines button > span:nth-child(2) {font-size:17px;color:var(--rb-ink);font-weight:650;letter-spacing:-.035em}
 .line-open {box-sizing:content-box;padding:4px;border:1px solid var(--ops-line);border-radius:50%;color:var(--rb-brand)}
 .statement-empty {padding:16px 20px;color:var(--rb-muted);font-size:13px}
+.rb-dashboard .statement .statement-lines li {min-height:56px}
+.rb-dashboard .ops-fleet-panel {overflow:visible}
+.rb-dashboard .ops-fleet-legend {min-height:0;overflow:visible}
+.rb-dashboard .ops-fleet-legend li {min-height:42px}
 .rb-dashboard .statement-lines button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ledger-foil) 16%,var(--ops-paper))}
 .rb-dashboard :is(.statement-lines button,.ops-journal button,.ops-journal a):focus-visible {outline:2px solid var(--rb-info);outline-offset:-2px}
 :lang(ar) :is(.instrument-caption,.journal-bridge h2,.statement-cover h2,.statement-index > span,.rb-timeline-day h3) {letter-spacing:normal;font-family:var(--type-font-arabic)}
@@ -323,6 +336,7 @@
 }
 .rb-dashboard :is(.rb-panel-command,.ops-fleet-panel) {box-shadow:var(--ops-depth);border:1px solid var(--ops-line);overflow:clip}
 .rb-dashboard .rb-panel-command {--register-pad:clamp(14px,1.6vw,24px);padding:0 var(--register-pad) var(--register-pad)}
+.rb-dashboard .ops-fleet-panel {overflow:visible;min-height:0}
 .priority-head {
   position:relative;isolation:isolate;margin-inline:calc(-1 * var(--register-pad));padding:19px var(--register-pad) 13px;
   background:linear-gradient(112deg,var(--priority-paper),color-mix(in srgb,var(--priority-paper) 70%,var(--ops-paper)));
@@ -332,7 +346,6 @@
   background:repeating-linear-gradient(-55deg,transparent 0 5px,var(--priority-edge) 5px 6px);opacity:.48;mask-image:linear-gradient(to left,black,transparent)}
 [dir=rtl] .priority-head::before {mask-image:linear-gradient(to right,black,transparent)}
 .priority-mast,.priority-summary,.park-map-heading,.park-index {display:flex;justify-content:space-between;align-items:center;gap:12px}
-.priority-head .instrument-caption {color:var(--rb-ink-2)}
 .priority-mark {height:12px;width:20px;background:repeating-linear-gradient(112deg,var(--arc-burgundy) 0 3px,transparent 3px 6px)}
 .priority-head h2,.park-map h2 {font:650 clamp(23px,2vw,31px)/1.18 var(--type-font-heading);letter-spacing:-.045em;margin:5px 0;color:var(--rb-ink)}
 .priority-total {display:grid;text-align:end;line-height:1.1;min-width:max-content}
@@ -428,7 +441,11 @@
 .rb-dashboard .ops-ticket {grid-template-columns:38px minmax(0,1fr) auto;padding-inline:5px 1px}
 .ticket-side {display:flex;flex-direction:column;align-items:flex-end;align-self:center;gap:5px}
 .ticket-side .ticket-amount {font:650 15px var(--type-font-heading);color:var(--rb-ink);letter-spacing:-.02em}
-.rb-dashboard .ticket-side .ops-ticket-open {align-self:flex-end}
+.rb-dashboard .ticket-side .ops-ticket-open {align-self:flex-end;width:auto;min-width:44px;min-height:38px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rb-dashboard .ticket-side .ops-ticket-open span {display:inline;font-size:11px;font-weight:600}
+.ticket-side {min-width:max-content;justify-content:center}
+.ticket-side .ticket-amount {min-height:1.3em;font-variant-numeric:tabular-nums;text-align:end}
+.ticket-side .ticket-amount-empty {display:block;min-height:1.3em;visibility:hidden}
 .park-occupancy {display:flex;align-items:center;gap:12px}
 .occupancy-dial {position:relative;display:grid;place-items:center;flex:0 0 60px;aspect-ratio:1}
 .occupancy-dial svg {position:absolute;inset:0;stroke:var(--rb-success);stroke-width:3px}
@@ -465,7 +482,7 @@ html.midnight .rb-dashboard .finance-report .rb-period-btn[aria-pressed=true] {b
 .calendar-leaf b {padding:3px 0;font:650 22px/1.1 var(--type-font-heading)}
 .rb-dashboard .ops-planning .fleet-planning-toolbar {margin:0;background:none;padding-block:11px}
 .rb-dashboard .ops-planning .fleet-planning-range strong {font:650 14px/1.5 var(--type-font-heading)}
-.rb-dashboard .ops-planning .fleet-planning-table thead th {background:var(--ops-inset)}
+.rb-dashboard .ops-planning .fleet-planning-table thead {background:var(--ops-inset)}
 .rb-dashboard .ops-planning .fleet-planning-table thead th[data-today=true] {background:var(--ds-selected);box-shadow:inset 0 3px var(--ds-brand-solid)}
 .rb-dashboard .ops-planning .fleet-planning-track > i[data-today=true] {background:color-mix(in srgb,var(--ds-selected) 68%,var(--ops-paper))}
 .rb-dashboard .ops-planning .fleet-planning-segment {border-inline-start:3px solid var(--plan-fg);text-align:start;justify-content:start;padding-inline:8px}
@@ -473,4 +490,17 @@ html.midnight .rb-dashboard .finance-report .rb-period-btn[aria-pressed=true] {b
 @media(max-width:700px) {
   .rb-dashboard .finance-report .rb-period-btn {min-height:44px}
   .schedule-heading-copy {gap:9px}
+}
+
+.rb-dashboard .ops-ticket-open {width:auto;min-width:44px;min-height:38px;padding:6px 12px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.rb-dashboard .ops-ticket-open span {display:inline;font-size:11px;font-weight:600}
+.rb-dashboard .ticket-side {min-width:0}
+.rb-dashboard .ops-fleet-panel {overflow:visible}
+.rb-dashboard .ops-fleet-legend {min-height:0;overflow:visible}
+.rb-dashboard .ops-fleet-legend li {min-height:42px}
+.rb-dashboard .finance-report,.rb-dashboard .statement,.rb-dashboard .ops-planning {position:relative;z-index:auto;transform:none}
+.rb-dashboard .statement-index {position:relative;z-index:0}
+@media(max-width:510px) {
+  .rb-dashboard .ticket-side .ops-ticket-open {max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  .rb-dashboard .ticket-side {align-items:stretch}
 }
