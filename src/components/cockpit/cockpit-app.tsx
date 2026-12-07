@@ -201,7 +201,10 @@ export function CockpitApp({
   const snapshot = React.useMemo<DashboardSnapshot>(() => ({
     ...rawSnapshot,
     actions: rawSnapshot.actions.filter(item => canVisit(item.target)).map(item => ({
-      ...item, action: "open", actionLabel: SECTIONS[item.target as CockpitTab],
+      // Le bouton garde le VERBE métier (« Traiter le retour ») : le clic ouvre
+      // le module où ce geste se fait. Repli sur le nom du module si la donnée
+      // ne porte pas de verbe.
+      ...item, action: "open", actionLabel: item.actionLabel ?? SECTIONS[item.target as CockpitTab],
     })),
     searchIndex: rawSnapshot.searchIndex.filter(entry => canVisit(SEARCH_DESTINATION[entry.kind])),
   }), [rawSnapshot, canVisit]);

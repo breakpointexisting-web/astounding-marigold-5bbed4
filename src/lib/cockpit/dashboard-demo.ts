@@ -317,7 +317,7 @@ function actions(): ActionItemData[] {
       ageDays: 4,
       actionLabel: FR_AR("Identifier le conducteur", "تحديد السائق"),
       action: "open",
-      target: "infractions",
+      target: "reservations", // l’identification du conducteur part du contrat de location
     },
     {
       id: "doc-v13-visite",
