@@ -1,3 +1,4 @@
+import { renderArabicInvoice, type InvoiceLine } from "@/lib/arabic-billing-pdf";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import PDFDocument from "pdfkit";
@@ -16,9 +17,13 @@ export async function GET(
     return NextResponse.json({ error: "Facture introuvable" }, { status: 404 });
   }
 
-  const lines: Array<{ designation: string; quantity: number; unitPriceHT: number; totalHT: number }> = JSON.parse(invoice.lines);
+  const lines: InvoiceLine[] = JSON.parse(invoice.lines);
 
   const agency = await getAgencySettings();
+
+  if (req.nextUrl.searchParams.get("lang") === "ar") {
+    return pdfResponse(await renderArabicInvoice(invoice, agency, lines), invoice.number);
+  }
 
   const doc = new PDFDocument({
     size: "A4",
@@ -185,11 +190,15 @@ export async function GET(
     doc.on("end", () => resolve(Buffer.concat(buffers)));
   });
 
+  return pdfResponse(pdfBuffer, invoice.number);
+}
+
+function pdfResponse(pdfBuffer: Buffer, reference: string) {
   return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${invoice.number}.pdf"`,
+      "Content-Disposition": `inline; filename="${reference}.pdf"`,
       "Cache-Control": "no-cache, no-store, must-revalidate",
     },
   });

@@ -413,7 +413,7 @@ function InvoiceDetailDialog({
   onCancel: () => void;
   onMarkPaid: () => void;
 }) {
-  const { t: trUi } = useI18n();
+  const { t: trUi, lang } = useI18n();
   const lines = JSON.parse(i.lines) as Array<{ designation: string; quantity: number; unitPriceHT: number; totalHT: number }>;
   const status = INVOICE_STATUS[i.status as keyof typeof INVOICE_STATUS];
   const payStatus = PAYMENT_STATUS[i.paymentStatus as keyof typeof PAYMENT_STATUS];
@@ -546,7 +546,7 @@ function InvoiceDetailDialog({
           <Button
             size="sm"
             className="gap-1.5"
-            onClick={() => window.open(`/api/invoices/${i.id}/pdf`, "_blank")}
+            onClick={() => window.open(`/api/invoices/${i.id}/pdf?lang=${lang}`, "_blank", "noopener,noreferrer")}
           >
             <AppIcon name="download" size="sm" /> {trUi("ui.facture_pdf")}
           </Button>
@@ -555,7 +555,7 @@ function InvoiceDetailDialog({
               size="sm"
               variant="outline"
               className="gap-1.5 text-success hover:bg-success/10 dark:text-success"
-              onClick={() => window.open(`/api/invoices/${i.id}/receipt`, "_blank")}
+              onClick={() => window.open(`/api/invoices/${i.id}/receipt?lang=${lang}`, "_blank", "noopener,noreferrer")}
             >
               <AppIcon name="receipt" size="sm" /> {trUi("ui.quittance")}
             </Button>

@@ -1,3 +1,4 @@
+import { renderArabicPaymentReceipt } from "@/lib/arabic-billing-pdf";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import PDFDocument from "pdfkit";
@@ -21,7 +22,12 @@ export async function GET(
     return NextResponse.json({ error: "Aucun paiement enregistré sur cette facture" }, { status: 400 });
   }
 
+  const receiptNumber = `QUI-${invoice.number.replace("FACT-", "")}`;
   const agency = await getAgencySettings();
+
+  if (req.nextUrl.searchParams.get("lang") === "ar") {
+    return pdfResponse(await renderArabicPaymentReceipt(invoice, agency, receiptNumber, numberToFrenchWords(invoice.paidAmount)), receiptNumber);
+  }
 
   const doc = new PDFDocument({
     size: "A4",
@@ -41,7 +47,6 @@ export async function GET(
   const pageWidth = doc.page.width;
   const contentWidth = pageWidth - 100;
   const now = invoice.paidAt || new Date();
-  const receiptNumber = `QUI-${invoice.number.replace("FACT-", "")}`;
 
   // ============ HEADER ============
   doc.rect(0, 0, pageWidth, 90).fill("#047857"); // vert pour quittance
@@ -214,11 +219,15 @@ export async function GET(
     doc.on("end", () => resolve(Buffer.concat(buffers)));
   });
 
+  return pdfResponse(pdfBuffer, receiptNumber);
+}
+
+function pdfResponse(pdfBuffer: Buffer, reference: string) {
   return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="${receiptNumber}.pdf"`,
+      "Content-Disposition": `inline; filename="${reference}.pdf"`,
       "Cache-Control": "no-cache, no-store, must-revalidate",
     },
   });

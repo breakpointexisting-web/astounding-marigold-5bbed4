@@ -20,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/lib/sonner-util";
-import { useI18n } from "@/lib/i18n";
+import { localizeApiError, useI18n } from "@/lib/i18n";
 
 import { AppIcon } from "@/components/shared/app-icon";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -98,7 +98,7 @@ export function TasrihDocumentsSettings() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        toast.error(json?.error || (ar ? "الحفظ غير ممكن" : "Enregistrement impossible."));
+        toast.error(localizeApiError(json?.error, lang) || (ar ? "الحفظ غير ممكن" : "Enregistrement impossible."));
         return;
       }
       toast.success(ar ? "تم حفظ إعدادات الوثائق" : "Paramètres documents enregistrés");
@@ -173,8 +173,8 @@ export function TasrihDocumentsSettings() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="tasrih-pre-declaration-note">Note justificatif déclaration préalable (facultative)</Label>
-              <Input id="tasrih-pre-declaration-note" value={preDeclarationDocNote} onChange={(e) => setPreDeclarationDocNote(e.target.value)} placeholder="Type de pièce justificative non précisé dans le guide : à vérifier avec NARSA" maxLength={500} />
+              <Label htmlFor="tasrih-pre-declaration-note">{ar ? "ملاحظة حول وثيقة إثبات التصريح المسبق (اختيارية)" : "Note justificatif déclaration préalable (facultative)"}</Label>
+              <Input id="tasrih-pre-declaration-note" value={preDeclarationDocNote} onChange={(e) => setPreDeclarationDocNote(e.target.value)} placeholder={ar ? "لم يحدّد الدليل نوع الوثيقة المطلوبة. يُرجى التحقق مع الوكالة الوطنية للسلامة الطرقية." : "Type de pièce justificative non précisé dans le guide : à vérifier avec NARSA"} maxLength={500} />
             </div>
             <p className="flex items-start gap-2 rounded-lg bg-surface-card-hover p-3 text-xs leading-relaxed text-muted-foreground">
               <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />

@@ -1,3 +1,4 @@
+import { renderArabicDepositReceipt } from "@/lib/arabic-rental-pdf";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import PDFDocument from "pdfkit";
@@ -36,6 +37,12 @@ export async function GET(
   const accentLight = isReturn ? "#e3f1f9" : "#FFF8E1";
 
   const agency = await getAgencySettings();
+  const receiptNumber = `CAU-${reservation.reference.replace("RES-", "")}`;
+  const fileName = isReturn ? `${receiptNumber}-restitution.pdf` : `${receiptNumber}-prise.pdf`;
+
+  if (searchParams.get("lang") === "ar") {
+    return pdfResponse(await renderArabicDepositReceipt(reservation, agency, receiptNumber, isReturn, numberToFrenchWords(reservation.depositAmount)), fileName);
+  }
 
   const doc = new PDFDocument({
     size: "A4",
@@ -55,7 +62,6 @@ export async function GET(
   const pageWidth = doc.page.width;
   const contentWidth = pageWidth - 100;
   const now = new Date();
-  const receiptNumber = `CAU-${reservation.reference.replace("RES-", "")}`;
 
   // ============ HEADER ============
   doc.rect(0, 0, pageWidth, 90).fill(accentColor);
@@ -228,7 +234,10 @@ export async function GET(
     doc.on("end", () => resolve(Buffer.concat(buffers)));
   });
 
-  const fileName = isReturn ? `${receiptNumber}-restitution.pdf` : `${receiptNumber}-prise.pdf`;
+  return pdfResponse(pdfBuffer, fileName);
+}
+
+function pdfResponse(pdfBuffer: Buffer, fileName: string) {
   return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
