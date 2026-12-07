@@ -171,3 +171,35 @@
 @media (prefers-reduced-motion: reduce) {
   .pilot-root *, .pilot-root *::before { transition: none !important; animation: none !important; }
 }
+
+/* ---------- Finances (phase 3) ---------- */
+.pilot-finance-body { display: grid; grid-template-columns: minmax(180px, 240px) minmax(0, 1fr); gap: var(--ds-pilot-s3); align-items: center; }
+.pilot-finance-legend { display: grid; gap: var(--ds-pilot-s2); margin: 0; }
+.pilot-finance-legend div { display: grid; gap: 2px; }
+.pilot-finance-legend dt { display: flex; align-items: center; gap: var(--ds-pilot-s1); font-size: var(--ds-pilot-t12); color: var(--ds-muted); font-weight: 600; }
+.pilot-finance-legend dd { margin: 0; font-size: var(--ds-pilot-t20); font-weight: 600; color: var(--ds-ink); text-align: start; }
+.pilot-finance-legend i { width: 16px; height: 0; border-top: 2px solid var(--ds-role-info-ui); }
+.pilot-finance-legend i[data-series="prev"] { border-top: 2px dashed var(--ds-role-neutral-ui); }
+.pilot-finance-delta { color: var(--ds-role-neutral) !important; font-size: var(--ds-pilot-t16) !important; }
+.pilot-chart { position: relative; margin: 0; }
+.pilot-chart svg { display: block; width: 100%; height: 200px; overflow: visible; }
+.pilot-grid { stroke: var(--ds-line); stroke-width: 1; }
+.pilot-axis { font-size: 11px; fill: var(--ds-muted); font-variant-numeric: tabular-nums; }
+.pilot-today { stroke: var(--ds-role-info-ui); stroke-width: 1; stroke-dasharray: 2 3; }
+.pilot-line-m { fill: none; stroke: var(--ds-role-info-ui); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.pilot-line-prev { fill: none; stroke: var(--ds-role-neutral-ui); stroke-width: 1.75; stroke-dasharray: 5 5; vector-effect: non-scaling-stroke; }
+.pilot-dot-m { fill: var(--ds-surface); stroke: var(--ds-role-info-ui); stroke-width: 2.5; }
+.pilot-dot-prev { fill: var(--ds-surface); stroke: var(--ds-role-neutral-ui); stroke-width: 2; }
+.pilot-tooltip { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--ds-pilot-s1); font-size: var(--ds-pilot-t14); color: var(--ds-ink); }
+.pilot-muted { color: var(--ds-muted); }
+.pilot-finance-sheet { width: min(720px, 100vw) !important; max-width: none !important; overflow-y: auto; }
+.pilot-sheet-body { display: grid; gap: var(--ds-pilot-s2); padding: 0 var(--ds-pilot-s2) var(--ds-pilot-s3); }
+/* Le détail finances (ancienne bande KPI) s'empile dans le panneau latéral. */
+.pilot-sheet-body .ck-kpi-band > .grid { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: var(--ds-pilot-s2); }
+.pilot-sheet-body .ck-kpi-band > .grid > * { grid-column: auto !important; max-width: none !important; width: auto !important; border-inline-start: 0 !important; }
+/* Rouge = danger uniquement : le jour sélectionné passe en encre neutre
+   (au lieu du rouge de marque `--rb-brand`), y compris dans la légende. */
+.pilot-sheet-body .daily-reading { --rb-brand: var(--ds-ink); }
+.pilot-sheet-body .daily-bars i[data-selected=true],
+.pilot-sheet-body .daily-legend i[data-kind="selected"] { background: var(--ds-ink) !important; }
+@media (max-width: 900px) { .pilot-finance-body { grid-template-columns: minmax(0, 1fr); } }

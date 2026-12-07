@@ -175,8 +175,8 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
       <KpiCard id="collect" label={fr ? "À encaisser" : "للتحصيل"}
         value={unbilled || unpaid ? <span dir="ltr"><CountUp value={toCollect} format={formatMAD} /></span> : "—"}
         context={fr
-          ? `${formatCount(unbilled?.count ?? 0)} dossiers non facturés · ${formatCount(unpaidCount)} ${unpaidCount > 1 ? "factures impayées" : "facture impayée"}`
-          : `${formatCount(unbilled?.count ?? 0)} ملفات غير مفوترة · ${formatCount(unpaidCount)} فواتير غير مسددة`}
+          ? `${formatCount(unbilled?.count ?? 0)} dossiers non facturés · ${unpaidCount === 0 ? "aucune facture impayée" : `${formatCount(unpaidCount)} ${unpaidCount > 1 ? "factures impayées" : "facture impayée"}`}`
+          : `${formatCount(unbilled?.count ?? 0)} ملفات غير مفوترة · ${unpaidCount === 0 ? "لا توجد فواتير غير مسددة" : `${formatCount(unpaidCount)} فواتير غير مسددة`}`}
         foot={unbilled?.count && onBill ? (
           <button type="button" className="pilot-cta pilot-cta-light pilot-cta-sm" onClick={onBill}>
             {fr ? `Facturer les ${formatCount(unbilled.count)} dossiers` : `فوترة ${formatCount(unbilled.count)} ملفات`}

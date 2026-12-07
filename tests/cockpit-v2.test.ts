@@ -38,7 +38,7 @@ describe("cockpit v2 — tokens et garde-fous Design System", () => {
 
   it("lie chaque section landmark aria-labelledby du tableau de bord à un id de titre réel", () => {
     // Le haut de page vit dans pilot/pilot-top.tsx depuis la refonte.
-    const dash = read("src/components/cockpit/cockpit-dashboard.tsx") + read("src/components/cockpit/pilot/pilot-top.tsx");
+    const dash = read("src/components/cockpit/cockpit-dashboard.tsx") + read("src/components/cockpit/pilot/pilot-top.tsx") + read("src/components/cockpit/pilot/pilot-finance.tsx");
     for (const id of ["ck-kpi-title", "ck-activity-title", "ck-actions-title"]) {
       expect(dash).toContain(`aria-labelledby=\"${id}\"`);
       expect(dash).toContain(`id=\"${id}\"`);
