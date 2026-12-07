@@ -113,7 +113,7 @@ export interface PlanningRow {
   start: number;
   end: number;
   /** État du véhicule sur la fenêtre. */
-  state: "rented" | "reserved" | "maintenance";
+  state: "free" | "rented" | "reserved" | "maintenance";
   client: string;
   /** Vrai si le retour est dépassé (barre hachurée côté sortie). */
   late?: boolean;
@@ -144,6 +144,7 @@ export interface MovementRow {
   clientLang?: Locale;
   /** Numéro utilisé pour les liens tel: / wa.me — JAMAIS affiché dans l'UI. */
   phone: string;
+  clientLocale?: Locale;
   /** Statut affiché (badge). */
   status: { tone: Tone; label: Record<Locale, string> };
   /** Écart en jours : négatif = en retard, 0 = aujourd'hui. */

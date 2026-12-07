@@ -315,7 +315,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       {tab === "tasrih" && <TasrihView />}
       {tab === "calendar" && <CalendarView availability={cockpitDestination?.kind === "calendar-availability" ? cockpitDestination.dates : undefined} onReserve={canCreateReservation && canView.includes("vehicles") ? createReservationForVehicle : undefined} />}
       {tab === "maintenance" && <MaintenanceView createForVehicle={fleetMaintenanceVehicle} />}
-      {tab === "sinistres" && <SinistresView />}
+      {tab === "sinistres" && <SinistresView initialId={cockpitDestination?.kind==="claim"?cockpitDestination.id:undefined} />}
       {tab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
       {tab === "invoices" && <InvoicesView initialInvoiceId={cockpitDestination?.kind === "invoice" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
       {tab === "blacklist" && <BlacklistView />}

@@ -143,8 +143,8 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
   const payload = response?.query === query ? response.payload : undefined;
   // Démo : même calcul que le live (layoutFleetPlanning) sur le jeu de démonstration.
   const demo = React.useMemo(() => (live ? null : buildDemoPlanning(new Date(now))), [live, now]);
-  const rows = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today)
-    : demo ? layoutFleetPlanning(demo.vehicles, demo.calendar, keys, today) : [];
+  const rows = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today, now)
+    : demo ? layoutFleetPlanning(demo.vehicles, demo.calendar, keys, today, now) : [];
   void preview;
   const todayIndex = keys.indexOf(today);
   const counts = ganttLegendCounts(rows);

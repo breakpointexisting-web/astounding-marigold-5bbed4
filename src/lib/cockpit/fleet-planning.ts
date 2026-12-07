@@ -64,7 +64,7 @@ export function planningWindow(now: Date, offset: number) {
 
 const localKey = (iso: string) => cleJour(jourCivilMaroc(new Date(iso)));
 
-export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: PlanningCalendar, keys: string[], today: string) {
+export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: PlanningCalendar, keys: string[], today: string, instant?: string) {
   const first = keys[0];
   const last = keys[keys.length - 1];
   const reservations = new Map(calendar.events.map(event => [event.id, event]));
@@ -102,7 +102,10 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
       const late = event.status === "active" && to < today;
       // Règle métier : un départ passé sans remise des clés n'est jamais
       // « Départ prévu » (cf. reservationDisplayStatus).
-      const display = reservationDisplayStatus({ status: event.status, startKey: from, endKey: to }, today);
+      let display = reservationDisplayStatus({ status: event.status, startKey: from, endKey: to }, today);
+      // Sans remise des clés, un départ écoulé le jour même est aussi en retard.
+      if ((event.status === "confirmed" || event.status === "pending") && from === today &&
+          instant != null && Date.parse(event.startDate) < Date.parse(instant)) display = "departure_late";
       const tone: PlanningTone | null = display === "rented" || display === "overdue" ? "rented"
         : display === "reserved" || display === "departure_due" || display === "pending" || display === "departure_late"
           || display === "no_show" || display === "completed" ? display : null;

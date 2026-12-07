@@ -47,7 +47,7 @@ import type {
   SearchIndexEntry,
 } from "@/lib/cockpit/dashboard-types";
 import { localized } from "@/lib/cockpit/dashboard-cockpit";
-import { updateDashboardUrl } from "@/lib/cockpit/dashboard-url";
+import { useDashboardUrl, updateDashboardUrl } from "@/lib/cockpit/dashboard-url";
 
 export type CockpitTab =
   | "dashboard"
@@ -67,7 +67,7 @@ export type CockpitTab =
 export type CockpitDestination =
   | { kind: "calendar-availability"; dates: AvailabilityDates }
   | { kind: "fleet-status"; status: FleetSlice["id"] }
-  | { kind: "reservation" | "invoice" | "vehicle"; id: string };
+  | { kind: "claim" | "reservation" | "invoice" | "vehicle"; id: string };
 
 const SECTIONS: Record<CockpitTab, Record<Locale, string>> = {
   dashboard: { fr: "Tableau de bord", ar: "لوحة التحكم" },
@@ -189,6 +189,7 @@ export function CockpitApp({
   );
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
+  const financeDetail = useDashboardUrl().view === "finance";
   const [internalTab, setInternalTab] = React.useState<CockpitTab>("dashboard");
   const notificationsTriggerRef = React.useRef<HTMLButtonElement>(null);
   /* Onglet effectif : piloté par l'app quand `activeTab` est fourni,
@@ -301,6 +302,7 @@ export function CockpitApp({
 
   const handleNavigate = (tab: string, destination?: CockpitDestination) => {
     if (!canVisit(tab)) return;
+    if (financeDetail) updateDashboardUrl({ view: "summary", period: "month" });
     /* Phase 4, étape 13 — quand l'app pilote la navigation, TOUTES les
        destinations (tableau de bord compris) lui sont déléguées : sinon
        l'état interne et l'onglet effectif de l'app se désynchroniseraient
@@ -330,6 +332,7 @@ export function CockpitApp({
     if (lateReturn) handleMovement(lateReturn);
     else if (!isDemo && item.recordId && item.kind === "unpaid") handleNavigate("invoices", { kind: "invoice", id: item.recordId });
     else if (!isDemo && item.recordId && item.kind === "document") handleNavigate("vehicles", { kind: "vehicle", id: item.recordId });
+    else if (!isDemo && item.kind === "claim" && item.id.startsWith("claim-")) handleNavigate("sinistres", { kind: "claim", id: item.id.slice(6) });
     else handleNavigate(item.target);
   };
   const newReservation = canVisit("reservations")
@@ -516,6 +519,9 @@ export function CockpitApp({
             ) : (
             <CockpitDashboard
               snapshot={snapshot}
+              financeDetail={financeDetail}
+              onFinances={() => { updateDashboardUrl({ view: "finance" }); scrollport.current?.scrollTo(0, 0); }}
+              onSummary={() => updateDashboardUrl({ view: "summary", period: "month" })}
               lang={lang}
               loading={loading}
               error={error}
@@ -530,6 +536,7 @@ export function CockpitApp({
               onAvailabilitySearch={!isDemo && AVAILABILITY_MODULES.every(canVisit)
                 ? dates => handleNavigate("calendar", { kind: "calendar-availability", dates }) : undefined}
               onAction={handleAction}
+              onOpenReservation={id => handleNavigate("reservations", { kind: "reservation", id })}
               onMovementAction={handleMovement}
               onRefresh={onRefresh}
               refreshing={refreshing}

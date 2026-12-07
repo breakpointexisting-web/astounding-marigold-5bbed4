@@ -5,7 +5,7 @@ import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
 import { axisMAD, scaleCeiling } from "./reading-charts";
 
-/** Left-to-right chronology, like the slider's keyboard progression, in both locales. */
+
 export function DailyRevenue({ values, start, lang }: { values: number[]; start: string; lang: Locale }) {
   const [cursor, setCursor] = useState(() => {
     const lastPositive = values.reduce((last, value, index) => value > 0 ? index : last, -1);
@@ -87,7 +87,7 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
 
       {view === "chart" ? (
         <>
-          <div className="daily-frame" dir="ltr">
+          <div className="daily-frame" dir={fr?"ltr":"rtl"}>
             <div className="daily-ticks">
               <span>{axisMAD(cap)}</span>
               <span>{axisMAD(cap / 2)}</span>
@@ -99,8 +99,8 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
               aria-label={fr ? "Barres journalières" : "الأعمدة اليومية"}
               onKeyDown={(event) => {
                 let next: number | undefined;
-                if (event.key === "ArrowLeft") next = index - 1;
-                else if (event.key === "ArrowRight") next = index + 1;
+                if (event.key === "ArrowLeft") next = index - (fr?1:-1);
+                else if (event.key === "ArrowRight") next = index + (fr?1:-1);
                 else if (event.key === "Home") next = 0;
                 else if (event.key === "End") next = values.length - 1;
                 if (next !== undefined) {
@@ -144,14 +144,14 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
             <span><i data-kind="selected" aria-hidden="true" />{fr ? "Jour sélectionné" : "اليوم المحدد"}</span>
             <span><i data-kind="average" aria-hidden="true" />{fr ? "Moyenne" : "المعدل"}</span>
           </div>
-          <div className="daily-scrubber" role="group" aria-label={name} dir="ltr">
+          <div className="daily-scrubber" role="group" aria-label={name} dir={fr?"ltr":"rtl"}>
             <button
               type="button"
               onClick={() => setCursor(Math.max(0, index - 1))}
               disabled={index <= 0}
               aria-label={fr ? "Jour précédent" : "اليوم السابق"}
               title={fr ? "Jour précédent" : "اليوم السابق"}
-            ><ChevronLeft size={16} aria-hidden="true" /></button>
+            ><ChevronLeft className="rtl:rotate-180" size={16} aria-hidden="true" /></button>
             <span aria-live="polite" aria-atomic="true">
               {formatDay(index)} · <bdi>{formatMAD(values[index])}</bdi>
             </span>
@@ -161,7 +161,7 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
               disabled={index >= values.length - 1}
               aria-label={fr ? "Jour suivant" : "اليوم التالي"}
               title={fr ? "Jour suivant" : "اليوم التالي"}
-            ><ChevronRight size={16} aria-hidden="true" /></button>
+            ><ChevronRight className="rtl:rotate-180" size={16} aria-hidden="true" /></button>
           </div>
         </>
       ) : (

@@ -22,7 +22,10 @@ import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
 import { LedgerSeal } from "../operations-instruments";
 import { MoroccanPlate, isolatePlates } from "./moroccan-plate";
 import { CountUp } from "./count-up";
-import "./pilot.css";
+import { DateAvailability } from "../date-availability";
+import type { AvailabilityDates } from "@/lib/rental-availability";
+import { buildDemoPlanning } from "@/lib/cockpit/dashboard-demo";
+import { freeVehiclesOn, layoutFleetPlanning } from "@/lib/cockpit/fleet-planning";
 
 type L = Record<Locale, string>;
 const t = (record: L, lang: Locale) => record[lang] ?? record.fr;
@@ -97,11 +100,12 @@ export function freeOnDay(snapshot: Pick<DashboardSnapshot, "fleet" | "planning"
   return Math.max(0, total - blocked - busy.size);
 }
 
-export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailability }: {
+export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailability, onAvailabilitySearch }: {
   snapshot: DashboardSnapshot; lang: Locale;
   onFleetStatus?: (status: "rented" | "reserved" | "available" | "maintenance" | "out") => void;
   onBill?: () => void;
   onAvailability?: (dayKey: string) => void;
+  onAvailabilitySearch?: (dates: AvailabilityDates) => void;
 }) {
   const fr = lang === "fr";
   const now = new Date(snapshot.now);
@@ -113,30 +117,34 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
   const [day, setDay] = React.useState(1);
   const days = Array.from({ length: 7 }, (_, i) => ajouterJours(today, i));
   const dayFmt = new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  const free = freeOnDay(snapshot, day);
+  const keys = days.map(cleJour);
+  const demo = snapshot.source === "demo" ? buildDemoPlanning(now) : null;
+  // Le planning de démonstration complet inclut les retards et immobilisations.
+  const free = demo ? freeVehiclesOn(layoutFleetPlanning(demo.vehicles, demo.calendar, keys, keys[0], snapshot.now), day) : null;
   const dayOfMonth = Number(cleJour(today).slice(8, 10));
   // Delta neutre tant que le mois a moins de 10 jours : trop peu de jours
   // pour qu'une variation soit un signal (règle produit).
   const deltaTone = revenue?.delta == null || dayOfMonth < 10 ? "neutral" : revenue.delta >= 0 ? "success" : "danger";
   const unbilled = snapshot.unbilledReservations;
-  const toCollect = (unbilled?.amount ?? 0) + (unpaid?.value ?? 0);
-  const unpaidCount = unpaid?.unpaidCount ?? 0;
+  const toCollect = unbilled && unpaid ? unbilled.amount + unpaid.value : null;
+  const unpaidCount = unpaid?.unpaidCount;
+  const fleetKnown = !snapshot.warnings?.includes("fleet");
   const last7 = (points?: number[] | null) => (points ?? []).slice(-7);
 
   return (
     <section className="pilot-kpis" aria-label={fr ? "Indicateurs clés" : "المؤشرات الرئيسية"}>
       <KpiCard id="available" label={fr ? "Disponibles" : "المتاحة"}
-        value={available ? <span dir="ltr"><CountUp value={available.value} /><span className="pilot-kpi-of">/{formatCount(total)}</span></span> : "—"}
+        value={available && fleetKnown ? <span dir="ltr"><CountUp value={available.value} /><span className="pilot-kpi-of">/{formatCount(total)}</span></span> : "—"}
         context={fr ? `${formatCount(available?.value)} véhicules libres maintenant` : `${formatCount(available?.value)} مركبات متاحة الآن`}
-        foot={<label className="pilot-free-on">
+        foot={onAvailabilitySearch ? <DateAvailability today={cleJour(today)} lang={lang} onApply={onAvailabilitySearch} /> : free != null ? <label className="pilot-free-on">
           <span>{fr ? "Libres le" : "متاحة يوم"}</span>
           <select value={day} onChange={e => { const d = Number(e.target.value); setDay(d); onAvailability?.(cleJour(days[d])); }}
             aria-label={fr ? "Choisir la date" : "اختيار التاريخ"}>
             {days.map((d, i) => <option key={i} value={i}>{i === 0 ? (fr ? "aujourd’hui" : "اليوم") : dayFmt.format(new Date(`${cleJour(d)}T12:00:00Z`))}</option>)}
           </select>
           <span className="pilot-free-on-n"><b dir="ltr">{formatCount(free)}</b> {fr ? (free > 1 ? "véhicules" : "véhicule") : "مركبة"}</span>
-        </label>}>
-        <div className="pilot-fleet-bar" role="img" aria-label={fleet.map(f => `${t(FLEET_STATUS_LABEL[f.id], lang)} : ${f.count}`).join(", ")}>
+        </label> : undefined}>
+        {fleetKnown && <><div className="pilot-fleet-bar" role="img" aria-label={fleet.map(f => `${t(FLEET_STATUS_LABEL[f.id], lang)} : ${f.count}`).join(", ")}>
           {fleet.filter(f => f.count > 0).map(f => <i key={f.id} style={{ flexGrow: f.count, background: FLEET_STATUS_COLOR[f.id] }} />)}
         </div>
         <ul className="pilot-fleet-legend">
@@ -149,7 +157,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
               </button>
             </li>
           ))}
-        </ul>
+        </ul></>}
       </KpiCard>
 
       <KpiCard id="occupancy" label={fr ? "Taux d’occupation" : "نسبة الإشغال"}
@@ -173,10 +181,10 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
         </>} />
 
       <KpiCard id="collect" label={fr ? "À encaisser" : "للتحصيل"}
-        value={unbilled || unpaid ? <span dir="ltr"><CountUp value={toCollect} format={formatMAD} /></span> : "—"}
-        context={fr
-          ? `${formatCount(unbilled?.count ?? 0)} dossiers non facturés · ${unpaidCount === 0 ? "aucune facture impayée" : `${formatCount(unpaidCount)} ${unpaidCount > 1 ? "factures impayées" : "facture impayée"}`}`
-          : `${formatCount(unbilled?.count ?? 0)} ملفات غير مفوترة · ${unpaidCount === 0 ? "لا توجد فواتير غير مسددة" : `${formatCount(unpaidCount)} فواتير غير مسددة`}`}
+        value={toCollect != null ? <span dir="ltr"><CountUp value={toCollect} format={formatMAD} /></span> : "—"}
+        context={unbilled && unpaidCount != null ? fr
+          ? `${formatCount(unbilled.count)} dossiers non facturés · ${unpaidCount === 0 ? "aucune facture impayée" : `${formatCount(unpaidCount)} ${unpaidCount > 1 ? "factures impayées" : "facture impayée"}`}`
+          : `${formatCount(unbilled.count)} ملفات غير مفوترة · ${unpaidCount === 0 ? "لا توجد فواتير غير مسددة" : `${formatCount(unpaidCount)} فواتير غير مسددة`}` : undefined}
         foot={unbilled?.count && onBill ? (
           <button type="button" className="pilot-cta pilot-cta-light pilot-cta-sm" onClick={onBill}>
             {fr ? `Facturer les ${formatCount(unbilled.count)} dossiers` : `فوترة ${formatCount(unbilled.count)} ملفات`}

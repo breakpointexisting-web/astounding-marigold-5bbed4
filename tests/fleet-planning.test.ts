@@ -43,6 +43,14 @@ describe("dashboard fleet planning", () => {
     expect(past.segments).toHaveLength(0);
   });
 
+  it("marks a departure late after its time on the same day", () => {
+    const calendar = { events: [event("today", "confirmed", keys[0], keys[1])], blocks: [] };
+    const [due] = layoutFleetPlanning([vehicle], calendar, keys, keys[0], "2026-12-29T12:00:00Z");
+    const [late] = layoutFleetPlanning([vehicle], calendar, keys, keys[0], "2026-12-29T12:01:00Z");
+    expect(due.segments.find(segment => segment.id === "today")?.tone).toBe("departure_due");
+    expect(late.segments.find(segment => segment.id === "today")?.tone).toBe("departure_late");
+  });
+
   it("shows an open immobilisation and does not mark a maintenance vehicle available", () => {
     const [row] = layoutFleetPlanning([{ ...vehicle, status: "maintenance" }], { events: [],
       blocks: [{ id: "X", reference: "Dossier", vehicle, ...range("2026-12-31", "2027-01-04"), openEnded: true }],

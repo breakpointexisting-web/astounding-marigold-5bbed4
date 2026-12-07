@@ -95,7 +95,7 @@ export function PlateBadge({
         compact ? "h-5" : "h-6",
         className,
       )}
-      title={`Plaque ${plate}`}
+      dir="ltr" title={plate}
     >
       {parts.map((part, index) => (
         <span

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useSyncExternalStore } from "react";
+import {useI18n} from "@/lib/i18n";
 import { useTheme } from "next-themes";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -54,6 +55,7 @@ function observeDesktop(onChange: () => void) {
 }
 
 export function SettingsView() {
+  const {t}=useI18n();
   const { theme, setTheme } = useTheme();
   const desktop = useSyncExternalStore(observeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
   const headerSubtitle = "Gérez les informations de l'agence et les comptes utilisateurs";
@@ -86,7 +88,7 @@ export function SettingsView() {
           <h2>Apparence de l’espace de travail</h2><p>Ce choix est enregistré dans votre navigateur.</p>
           <div className="studio-editions">{[
             { id: "midnight", name: "Midnight Showroom", detail: "Argent nacré · Citron vert" },
-            { id: "signature", name: "Signature Light", detail: "Papier chaud · Or discret" },
+            { id: "signature", name: t("appearance.theme"), detail: "Papier chaud · Or discret" },
             { id: "vivid", name: "Vivid premium", detail: "Cramoisi · Bordeaux" },
           ].map(edition => <button type="button" key={edition.id} data-edition={edition.id} aria-pressed={theme === edition.id}
             onClick={() => setTheme(edition.id)}><i aria-hidden="true" /><strong>{edition.name}</strong><small>{edition.detail}</small>{theme === edition.id && <span className="studio-current-edition">Sélection actuelle</span>}</button>)}</div>

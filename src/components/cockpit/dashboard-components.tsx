@@ -514,9 +514,9 @@ export function ActionItem({ item, index, lang, onAction, linkedReturn }: {
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
   const timing = actionTiming(item, lang);
-  const action = linkedReturn ? (lang === "fr" ? "Traiter le retour" : "معالجة الإرجاع")
+  const action = item.kind === "claim" ? (localized(item.detail, "fr").includes("Déclaré") ? (lang==="fr"?"Relancer l’assureur":"تذكير شركة التأمين") : (lang==="fr"?"Compléter le dossier":"إكمال الملف")) : linkedReturn || item.kind === "late_return" ? (lang === "fr" ? "Traiter le retour" : "معالجة الإرجاع")
     : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Relancer le client" : "تذكير العميل")
-    : item.recordId && item.kind === "document" ? (lang === "fr" ? "Renouveler le document" : "تجديد الوثيقة")
+    : item.kind === "document" ? (lang === "fr" ? "Renouveler le document" : "تجديد الوثيقة")
     : ACTION_CTA[item.kind][lang];
 
   return (
@@ -540,7 +540,7 @@ export function ActionItem({ item, index, lang, onAction, linkedReturn }: {
           : <span className="ticket-amount ticket-amount-empty" aria-hidden="true">&nbsp;</span>}
         <button className="ops-ticket-open" type="button" onClick={() => onAction(item)}
         title={action} aria-label={`${action} : ${subject}`}>
-          <span>{action}</span><ArrowUpRight size={15} aria-hidden="true" />
+          <span>{action}</span>
         </button>
       </div>
     </li>
