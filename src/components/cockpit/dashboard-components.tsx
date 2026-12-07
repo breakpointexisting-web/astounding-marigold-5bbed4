@@ -503,24 +503,27 @@ export function actionTiming(item: ActionItemData, lang: Locale) {
   return null;
 }
 
-export function ActionItem({ item, index, lang, onAction, linkedReturn }: {
+function actionVerb(item: ActionItemData, lang: Locale) {
+  return item.kind === "claim" ? (localized(item.detail, "fr").includes("Déclaré") ? (lang==="fr"?"Relancer l’assureur":"تذكير شركة التأمين") : (lang==="fr"?"Compléter le dossier":"إكمال الملف")) : item.kind === "late_return" ? (lang === "fr" ? "Traiter le retour" : "معالجة الإرجاع")
+    : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Relancer le client" : "تذكير العميل")
+    : item.kind === "document" ? (lang === "fr" ? "Renouveler le document" : "تجديد الوثيقة")
+    : ACTION_CTA[item.kind][lang];
+}
+
+export function ActionItem({ item, index, lang, onAction }: {
   index: number;
   item: ActionItemData;
   lang: Locale;
   onAction: (item: ActionItemData) => void;
-  linkedReturn: boolean;
 }) {
   const KindIcon = { late_return: Clock3, unpaid: ReceiptText, maintenance: Wrench, document: FileClock, claim: ShieldAlert, infraction: TriangleAlert }[item.kind];
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
   const timing = actionTiming(item, lang);
-  const action = item.kind === "claim" ? (localized(item.detail, "fr").includes("Déclaré") ? (lang==="fr"?"Relancer l’assureur":"تذكير شركة التأمين") : (lang==="fr"?"Compléter le dossier":"إكمال الملف")) : linkedReturn || item.kind === "late_return" ? (lang === "fr" ? "Traiter le retour" : "معالجة الإرجاع")
-    : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Relancer le client" : "تذكير العميل")
-    : item.kind === "document" ? (lang === "fr" ? "Renouveler le document" : "تجديد الوثيقة")
-    : ACTION_CTA[item.kind][lang];
+  const action = actionVerb(item, lang);
 
   return (
-    <li className="ops-ticket" data-severity={item.severity}>
+    <li className="ops-ticket" data-severity={item.severity} data-action-id={item.id}>
       <span className="ticket-stub" aria-hidden="true">
         <span className="ops-ticket-icon"><KindIcon size={17}/></span>
         <span>{String(index).padStart(2,"0")}</span>

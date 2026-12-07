@@ -3,7 +3,7 @@
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { ChevronDown, MessageCircle, ArrowDownToLine, ArrowRight, ArrowUpFromLine, CarFront, Phone, RotateCcw, Search, TriangleAlert, X } from "lucide-react";
+import { ChevronDown, MessageCircle, ArrowDownToLine, ArrowUpFromLine, CarFront, Phone, RotateCcw, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -20,6 +20,8 @@ import "./workspace.css";
 import "./pilot/pilot.css";
 import { PilotKpis } from "./pilot/pilot-top";
 import { FinanceSummary } from "./finance-summary";
+import { dashboardAttention } from "@/lib/cockpit/dashboard-attention";
+import { AttentionBrief } from "./attention-brief";
 import { DispatchHero } from "./dispatch-hero";
 import { BillingQueue } from "./billing-queue";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
@@ -89,6 +91,15 @@ const ACTION_LIMIT = 4;
 const MOVEMENT_LIMIT = 6;
 const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
 
+function focusRegisterAction(list: HTMLUListElement | null, actionId: string) {
+  const row = Array.from(list?.children ?? []).find((element) => element.getAttribute("data-action-id") === actionId);
+  const button = row?.querySelector<HTMLButtonElement>(".ops-ticket-open");
+  if (!button) return false;
+  button.focus({ preventScroll: true });
+  button.scrollIntoView({ block: "center", behavior: "instant" });
+  return true;
+}
+
 export function CockpitDashboard({
   snapshot,
   lang,
@@ -140,6 +151,8 @@ export function CockpitDashboard({
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const [billing, setBilling] = React.useState(false);
   const billingReturnFocus = React.useRef<HTMLElement | null>(null);
+  const actionListRef = React.useRef<HTMLUListElement>(null);
+  const pendingActionFocus = React.useRef<string>(null);
   const actionSearchRef = React.useRef<HTMLInputElement>(null);
   const movementSearchRef = React.useRef<HTMLInputElement>(null);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
@@ -155,7 +168,6 @@ export function CockpitDashboard({
   const actions = React.useMemo(() => sortActions(snapshot.actions), [snapshot.actions]);
   const { returns, departures } = snapshot.movements;
 
-  const criticalCount = actions.filter((item) => item.severity === "critical").length;
   const normalizedActionQuery = normalizeSearch(actionQuery);
   const filteredActions = actions.filter((item) => {
     if (!matchesAction(item, actionTab)) return false;
@@ -227,17 +239,8 @@ export function CockpitDashboard({
   const partialToday = expectedToday != null && expectedToday > todayRows.length;
   const overdue = snapshot.kpis.find((kpi) => kpi.id === "active")?.overdueCount;
   const partialOverdue = includesOverdue && overdue != null && overdue > overdueRows.length;
-  const available = snapshot.kpis.find((kpi) => kpi.id === "available");
-  const occupancy = snapshot.kpis.find((kpi) => kpi.id === "occupancy");
   const hasPerformance = snapshot.kpis.some((kpi) => kpi.id !== "available" && kpi.id !== "occupancy");
 
-  const focusSection = (id: string, updateHash = false) => {
-    const heading = document.getElementById(id);
-    if (!heading) return;
-    if (updateHash) history.replaceState(history.state, "", `#${id}`);
-    heading.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-    heading?.focus({ preventScroll: true });
-  };
   const selectActionTab = (tab: DashboardActionFilter) => {
     if (tab === actionTab) return;
     updateDashboardUrl({ actions: tab }, { replace: true });
@@ -249,6 +252,20 @@ export function CockpitDashboard({
     updateDashboardUrl({ actions: "all" }, { replace: true });
     actionSearchRef.current?.focus();
   };
+  React.useEffect(() => {
+    if (pendingActionFocus.current && focusRegisterAction(actionListRef.current, pendingActionFocus.current)) {
+      pendingActionFocus.current = null;
+    }
+  }, [actionTab, actionQuery]);
+
+  const locateAction = (item: ActionItemData) => {
+    if (focusRegisterAction(actionListRef.current, item.id)) return;
+    // La recherche ou un filtre peut masquer le premier dossier de la file.
+    pendingActionFocus.current = item.id;
+    setActionQuery("");
+    if (!matchesAction(item, actionTab)) selectActionTab("all");
+  };
+
   const selectMovementTab = (tab: MovementTab) => {
     if (tab === movementTab) return;
     setHoveredMovement(undefined);
@@ -307,7 +324,6 @@ export function CockpitDashboard({
     </ol>
   );
 
-  const totalVehicles = snapshot.fleet.reduce((sum, slice) => sum + slice.count, 0);
   const invoiceRows = actions
     .filter((action) => action.kind === "unpaid")
     .sort((a, b) => (a.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER) - (b.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER));
@@ -325,31 +341,10 @@ export function CockpitDashboard({
       heading?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }} />;
 
-  const brief = [
-    {
-      id: "critical",
-      Icon: TriangleAlert,
-      label: lang === "fr" ? "Dossiers critiques" : "ملفات حرجة",
-      value: hasActionWarning ? undefined : criticalCount,
-      hint: isLive ? (lang === "fr" ? "Dans l’aperçu" : "في المعاينة") : lang === "fr" ? "Priorités signalées" : "الأولويات المسجلة",
-      tone: criticalCount ? "danger" : "neutral",
-      onSelect: () => {
-        if (criticalCount) selectActionTab("critical");
-        focusSection("ck-actions-title");
-      },
-      visible: true,
-    },
-    {
-      id: "available",
-      Icon: CarFront,
-      label: lang === "fr" ? "Véhicules disponibles" : "مركبات متوفرة",
-      value: available?.value,
-      hint: totalVehicles ? (lang === "fr" ? `Sur ${formatCount(totalVehicles)} véhicules` : `من ${formatCount(totalVehicles)} مركبة`) : undefined,
-      tone: "success",
-      onSelect: () => onFleetStatus("available"),
-      visible: canNavigate("vehicles"),
-    },
-  ].filter((metric) => metric.visible);
+  const attention = dashboardAttention(snapshot, canSeeMovements);
+  const linkedReturn = attention && "action" in attention && attention.action.kind === "late_return"
+    ? returns.find(row => `ret-${row.id}` === attention.action.id)
+    : undefined;
 
   if (loading) {
     return (
@@ -472,8 +467,9 @@ export function CockpitDashboard({
             />}
           </div>}</div>;
   return (
-    <div className="rb-dashboard pilot-root" aria-busy={refreshing || undefined}>
+    <div className="rb-dashboard pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
       {hero}
+      {attention && <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} />}
       {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
         setBilling(false);
         if (restoreFocus) requestAnimationFrame(() => {
@@ -622,7 +618,7 @@ export function CockpitDashboard({
               )}
             </div>
           ) : (
-            <ul key={actionTab} className="rb-action-list" id="ck-queue-items">
+            <ul ref={actionListRef} key={actionTab} className="rb-action-list" id="ck-queue-items">
               {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => (
                 <ActionItem
                   key={item.id}
@@ -630,7 +626,6 @@ export function CockpitDashboard({
                   item={item}
                   lang={lang}
                   onAction={onAction}
-                  linkedReturn={item.kind === "late_return" && returns.some((row) => `ret-${row.id}` === item.id)}
                 />
               ))}
             </ul>

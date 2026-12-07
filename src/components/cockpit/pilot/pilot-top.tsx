@@ -77,6 +77,9 @@ function MiniSpark({ points, label }: { points: number[]; label: string }) {
   return <svg className="pilot-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={label}><path d={d} /></svg>;
 }
 
+// Autorise le passage de l’unité à la ligne sur mobile, sans séparer les milliers.
+const formatKpiMAD = (amount: number) => formatMAD(amount).replace(/\u00a0MAD$/, " MAD");
+
 const KPI_ICONS = { available: CarFront, occupancy: Gauge, revenue: ChartNoAxesCombined, collect: Wallet };
 
 function KpiCard({ id, label, value, context, foot, children }: {
@@ -185,7 +188,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
         </>} />
 
       <KpiCard id="revenue" label={fr ? "CA du mois (TTC)" : "رقم معاملات الشهر (شامل الضريبة)"}
-        value={revenue ? <span dir="ltr"><CountUp value={revenue.value} format={formatMAD} /></span> : "—"}
+        value={revenue ? <span dir="ltr"><CountUp value={revenue.value} format={formatKpiMAD} /></span> : "—"}
         context={revenue?.compareLabel ? t(revenue.compareLabel, lang) : undefined}
         foot={<>
           {revenue?.delta != null && <span className="pilot-delta" data-tone={deltaTone} dir="ltr">{formatSigned(revenue.delta, revenue.deltaUnit ?? "pct")}</span>}
@@ -194,7 +197,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
         </>} />
 
       <KpiCard id="collect" label={fr ? "À encaisser" : "للتحصيل"}
-        value={toCollect != null ? <span dir="ltr"><CountUp value={toCollect} format={formatMAD} /></span> : "—"}
+        value={toCollect != null ? <span dir="ltr"><CountUp value={toCollect} format={formatKpiMAD} /></span> : "—"}
         context={unbilled && unpaidCount != null ? fr
           ? `${formatCount(unbilled.count)} dossiers non facturés · ${unpaidCount === 0 ? "aucune facture impayée" : `${formatCount(unpaidCount)} ${unpaidCount > 1 ? "factures impayées" : "facture impayée"}`}`
           : `${formatCount(unbilled.count)} ملفات غير مفوترة · ${unpaidCount === 0 ? "لا توجد فواتير غير مسددة" : `${formatCount(unpaidCount)} فواتير غير مسددة`}` : undefined}

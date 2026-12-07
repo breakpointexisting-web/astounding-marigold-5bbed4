@@ -254,8 +254,8 @@
 [data-legend="unavailable"], [data-legend="completed"] { --gantt-c: var(--ds-role-neutral-ui); --gantt-soft: var(--ds-role-neutral-soft); --gantt-ink: var(--ds-role-neutral); }
 .gantt-chip[data-legend="unavailable"] i { background: repeating-linear-gradient(135deg, var(--ds-role-neutral-ui) 0 2px, var(--ds-role-neutral-soft) 2px 4px); }
 
-.gantt-scroll { overflow-x: auto; border: var(--ds-pilot-border); border-radius: var(--ds-pilot-r-inner); }
-.gantt-grid { --gantt-id: 232px; min-width: calc(var(--gantt-id) + 7 * 92px); }
+.gantt-scroll { overflow-x: auto; overscroll-behavior-inline: contain; border: var(--ds-pilot-border); border-radius: var(--ds-pilot-r-inner); }
+.gantt-grid { --gantt-id: 232px; --gantt-lane: var(--gantt-row); --gantt-bar-height: calc(var(--gantt-lane) - 12px); min-width: calc(var(--gantt-id) + 7 * 92px); }
 .gantt-row { display: grid; grid-template-columns: var(--gantt-id) minmax(0, 1fr); border-block-end: 1px solid var(--ds-line); }
 .gantt-row[data-refused] .gantt-track { box-shadow: inset 0 0 0 2px var(--ds-role-danger-ui); animation: gantt-shake 180ms ease-in-out 2; }
 @keyframes gantt-shake { 50% { transform: translateX(3px); } }
@@ -276,16 +276,23 @@
 .gantt-group > div { position: sticky; inset-inline-start: 0; display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
   font-size: var(--ds-pilot-eyebrow); font-weight: 700; letter-spacing: var(--ds-pilot-eyebrow-track); text-transform: uppercase; color: var(--ds-muted); }
 .gantt-group b { font-weight: 600; letter-spacing: 0; }
-.gantt-track { min-height: calc(var(--gantt-lanes, 1) * var(--gantt-row)); }
-.gantt-cell { min-height: calc(var(--gantt-lanes, 1) * var(--gantt-row)); border-inline-start: 1px dashed var(--ds-line); outline-offset: -2px; touch-action: none; }
+.gantt-track { min-height: calc(var(--gantt-lanes, 1) * var(--gantt-lane)); }
+.gantt-cell { min-height: calc(var(--gantt-lanes, 1) * var(--gantt-lane)); border-inline-start: 1px dashed var(--ds-line); outline-offset: -2px; }
 .gantt-cell[data-free] { cursor: copy; }
 .gantt-cell[data-free]:hover { background: var(--ds-role-neutral-soft); }
 .gantt-cell[data-selected] { background: var(--ds-role-info-soft) !important; box-shadow: inset 0 0 0 1px var(--ds-role-info-ui); }
 .gantt-cell:focus-visible { outline: 2px solid var(--ds-pilot-focus); }
 .gantt-today-line { position: absolute; inset-block: 0; width: 2px; margin-inline-start: -1px; background: var(--ds-role-info-ui); pointer-events: none; z-index: 1; }
-.gantt-bar { position: absolute; z-index: 2; min-height: 0 !important; display: flex; align-items: center; gap: 4px; height: calc(var(--gantt-row) - 12px); padding-inline: 10px;
+.gantt-bar { position: absolute; z-index: 2; min-height: 0 !important; display: flex; align-items: center; gap: 4px; height: var(--gantt-bar-height); padding-inline: 10px;
   margin-inline-start: 3px; border: 0; border-radius: 8px; background: var(--gantt-c); color: #fff; font-size: var(--ds-pilot-t12);
   font-weight: 600; text-align: start; cursor: pointer; transition: filter var(--ds-pilot-motion), box-shadow var(--ds-pilot-motion); }
+/* Le plancher tactile mobile tient dans chaque ligne, même en mode compact. */
+@media (max-width: 767px) {
+  .gantt-grid {
+    --gantt-lane: max(var(--gantt-row), var(--ds-control-h-lg));
+    --gantt-bar-height: max(var(--ds-control-h-lg), calc(var(--gantt-lane) - 12px));
+  }
+}
 .gantt-bar span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gantt-bar:hover { filter: brightness(1.08); box-shadow: var(--ds-pilot-shadow); }
 .gantt-bar:focus-visible { outline: 2px solid var(--ds-pilot-focus); outline-offset: 2px; }
