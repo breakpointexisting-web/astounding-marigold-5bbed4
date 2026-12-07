@@ -228,7 +228,7 @@ export function statusLine(snapshot: Pick<DashboardSnapshot, "actions" | "moveme
     // Le compte des retours n'est ajouté que s'il apporte un NOMBRE NOUVEAU :
     // répéter « 2 » pour deux faits différents se lit comme une erreur.
     overdue && overdue !== critical && overdue !== high
-      ? `${overdue} retour${overdue > 1 ? "s" : ""} dépassé${overdue > 1 ? "s" : "s"}`
+      ? `${overdue} retour${overdue > 1 ? "s" : ""} dépassé${overdue > 1 ? "s" : ""}`
       : null,
   ]
     .filter(Boolean)
