@@ -28,6 +28,7 @@ export const translations: Record<string, { fr: string; ar: string; en?: string 
   "reservations.segment.all": { fr: "Toutes", ar: "الكل" },
   "reservations.segment.pending": { fr: "À traiter", ar: "بانتظار المعالجة" },
   "reservations.segment.active": { fr: "En cours", ar: "الجارية" },
+  "reservations.group.active_today": { fr: "En cours aujourd’hui", ar: "الجارية اليوم" },
   "reservations.segment.confirmed": { fr: "À venir", ar: "القادمة" },
   "reservations.segment.completed": { fr: "Terminées", ar: "المكتملة" },
   "reservations.table": { fr: "Tableau des réservations", ar: "جدول الحجوزات" },

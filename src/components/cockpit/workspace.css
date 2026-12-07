@@ -756,3 +756,115 @@
   .hero-refreshing {animation:cockpit-refresh 900ms linear infinite}
   @keyframes cockpit-refresh {to {transform:rotate(360deg)}}
 }
+
+/* Un seul signal dominant, déterminé par les données du cockpit. */
+.rb-dashboard .attention-brief {
+  --attention-accent: var(--ds-info);
+  --attention-surface: var(--ds-info-soft);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+  padding: 12px 16px;
+  border: var(--ds-pilot-border);
+  border-inline-start: 4px solid var(--attention-accent);
+  border-radius: var(--ds-pilot-r-container);
+  background: var(--attention-surface);
+  color: var(--ds-ink);
+}
+.rb-dashboard .attention-brief[data-attention=critical] { --attention-accent: var(--ds-danger); --attention-surface: var(--ds-danger-soft); }
+.rb-dashboard .attention-brief[data-attention=high] { --attention-accent: var(--ds-warning); --attention-surface: var(--ds-warning-soft); }
+.attention-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border: 1px solid currentColor;
+  border-radius: var(--ds-pilot-r-inner);
+  color: var(--attention-accent);
+}
+.attention-copy { min-inline-size: 0; overflow-wrap: anywhere; }
+.attention-copy h2 { margin-block: 2px; font-size: var(--ds-pilot-t20); font-weight: 680; line-height: 1.25; }
+.attention-copy .attention-vehicle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.attention-copy p { color: var(--ds-text); font-size: var(--ds-pilot-t14); line-height: 1.45; }
+.attention-copy .attention-meta { display: flex; flex-wrap: wrap; gap: 0 10px; color: var(--attention-accent); font-weight: 680; }
+.attention-meta > span, .attention-meta > time { color: var(--ds-text); font-weight: 550; }
+.attention-brief button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: var(--ds-pilot-target);
+  padding: 6px 12px;
+  border: 1px solid currentColor;
+  border-radius: var(--ds-pilot-r-inner);
+  background: var(--ds-surface);
+  color: var(--attention-accent);
+  font-size: var(--ds-pilot-t14);
+  font-weight: 680;
+}
+.attention-brief button:hover { background: var(--ds-hover); }
+.attention-brief button svg { flex: none; }
+[dir=rtl] .attention-brief button svg { transform: scaleX(-1); }
+
+.rb-dashboard .command-hero { min-block-size: 92px; padding-block: 12px; }
+.rb-dashboard .command-hero h1 { font-family: var(--ds-pilot-serif); }
+.rb-dashboard .command-hero .ledger-seal { opacity: .055; }
+.rb-dashboard .hero-refresh,
+.rb-dashboard:is([data-hierarchy=critical],[data-hierarchy=high],[data-hierarchy=movement]) .hero-create {
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--ds-forest-100) 55%, transparent);
+  color: var(--ds-forest-50);
+}
+.rb-dashboard .hero-refresh { inline-size: 44px; padding-inline: 0; }
+.rb-dashboard .hero-refresh:hover:not(:disabled),
+.rb-dashboard:is([data-hierarchy=critical],[data-hierarchy=high],[data-hierarchy=movement]) .hero-create:hover {
+  background: color-mix(in srgb, var(--ds-forest-100) 15%, transparent);
+}
+.rb-dashboard .hero-movement[data-has-movements=true] { border-color: var(--ds-forest-100); }
+
+.rb-dashboard .pilot-kpi { gap: 6px; background: var(--ds-surface); box-shadow: none; }
+.rb-dashboard .pilot-kpi[data-kpi=available] { background: color-mix(in srgb, var(--ds-forest-soft) 56%, var(--ds-surface)); border-color: var(--ds-forest-line); }
+.rb-dashboard .pilot-kpi[data-kpi=available] .pilot-kpi-value { font-size: clamp(2rem, 3.3vw, 2.75rem); }
+.rb-dashboard .pilot-kpi:not([data-kpi=available]) .pilot-kpi-head { min-block-size: 28px; }
+.rb-dashboard .pilot-kpi:not([data-kpi=available]) .pilot-kpi-icon { background: var(--ds-tint); color: var(--ds-muted); }
+.rb-dashboard .pilot-kpi[data-kpi=occupancy] .pilot-kpi-value { font-size: 1.55rem; }
+.rb-dashboard .pilot-kpi .pilot-cta-light { background: var(--ds-surface); border: 1px solid var(--ds-line-strong); color: var(--ds-ink); }
+.rb-dashboard .pilot-kpi .pilot-cta-light:hover { background: var(--ds-hover); }
+.rb-dashboard[data-hierarchy=critical] .rb-panel-command { border-block-start: 3px solid var(--ds-danger); }
+.rb-dashboard[data-hierarchy=high] .rb-panel-command { border-block-start: 3px solid var(--ds-warning); }
+.rb-dashboard[data-hierarchy=movement] .ops-journal { border-block-start: 3px solid var(--ds-info); }
+.rb-dashboard .ops-journal .rb-timeline-time { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rb-dashboard .ops-journal .rb-timeline-person { color: var(--ds-muted); }
+.rb-dashboard .ops-journal .rb-timeline-row[data-tone=brand] .event-marker { color: var(--ds-success); background: var(--ds-success-soft); }
+.rb-dashboard .finance-mini { background: var(--ds-surface); box-shadow: none; }
+.rb-dashboard .finance-mini .finance-reading { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; background: var(--ds-tint); color: var(--ds-text); font-variant-numeric: tabular-nums; }
+.finance-reading dl { display: flex; flex: 1; flex-wrap: wrap; gap: 8px 18px; margin: 0; }
+.finance-reading dl > div { flex: 1 1 9rem; padding-inline-start: 12px; border-inline-start: 1px solid var(--ds-line-strong); }
+.finance-reading dt { color: var(--ds-muted); font-size: .8125rem; }
+.finance-reading dd { margin: 0; font-size: var(--ds-pilot-t16); font-weight: 680; }
+.finance-reading dl > div + div dd { font-weight: 550; }
+.rb-dashboard :is(.finance-legend, .finance-y-axis, .finance-x-axis) { color: var(--ds-muted); }
+.rb-dashboard:lang(ar) :is(.command-hero p, .hero-movement-copy small, .pilot-kpi-head h3, .pilot-kpi-note, .ops-ticket-meta, .ops-ticket-copy small, .finance-mini header small) {
+  font-size: .8125rem;
+  letter-spacing: normal;
+  line-height: 1.5;
+}
+.rb-dashboard:lang(ar) :is(.command-hero h1, .attention-copy h2, .priority-mast h2, .journal-bridge h2) { letter-spacing: normal; line-height: 1.4; }
+
+@media (min-width: 1101px) {
+  .rb-dashboard .pilot-kpis { grid-template-columns: minmax(0, 1.2fr) minmax(0, .88fr) repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .rb-dashboard .command-hero { padding-inline: 12px; }
+  .rb-dashboard .command-controls .hero-movement { gap: 6px; padding-inline: 8px; }
+  .hero-movement-copy { white-space: normal; }
+  .rb-dashboard .attention-brief { grid-template-columns: auto minmax(0, 1fr); gap: 8px 10px; padding: 10px 12px; }
+  .attention-brief button { grid-column: 2; justify-self: start; max-inline-size: 100%; }
+  .rb-dashboard .pilot-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rb-dashboard .pilot-kpi:is([data-kpi=available], [data-kpi=collect]) { grid-column: 1 / -1; }
+  .rb-dashboard .pilot-kpi { padding: 12px; }
+  .rb-dashboard .pilot-kpi-value { font-size: 1.35rem; }
+  .rb-dashboard .pilot-kpi[data-kpi=revenue] .pilot-kpi-value { text-align: start; }
+}

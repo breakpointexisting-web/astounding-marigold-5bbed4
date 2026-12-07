@@ -376,15 +376,23 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
                         aria-selected={selected || undefined}
                         onFocus={() => setFocus({ rowId: row.id, day })}
                         onKeyDown={event => onCellKey(event, row, day)}
-                        onPointerDown={event => { if (!free || event.button !== 0) return; event.preventDefault(); setRefused(null); setDrag({ rowId: row.id, anchor: day, current: day }); }}
+                        onPointerDown={event => { if (!free || event.button !== 0 || event.pointerType === "touch") return; event.preventDefault(); setRefused(null); setDrag({ rowId: row.id, anchor: day, current: day }); }}
                         onPointerEnter={() => { if (drag?.rowId === row.id) setDrag({ ...drag, current: day }); }}
-                        onPointerUp={() => { if (drag?.rowId === row.id) { commitRange(row, drag.anchor, day); setDrag(null); } }} />;
+                        onPointerUp={event => {
+                          // Un balayage tactile est annulé par le navigateur ; un toucher ouvre le jour libre.
+                          if (event.pointerType === "touch") {
+                            if (free && event.isPrimary) commitRange(row, day, day);
+                          } else if (drag?.rowId === row.id) {
+                            commitRange(row, drag.anchor, day);
+                            setDrag(null);
+                          }
+                        }} />;
                     })}
                     {todayIndex >= 0 && <span className="gantt-today-line" aria-hidden="true" style={{ insetInlineStart: pct(todayIndex + 0.5) }} />}
                     {row.segments.filter(s => s.tone !== "free").map(s => (
                       <button key={s.id} type="button" suppressHydrationWarning className="gantt-bar" data-legend={ganttLegendKey(s.tone)} data-tone={s.tone}
                         data-clip-start={s.clippedStart || undefined} data-clip-end={s.clippedEnd || undefined} tabIndex={-1}
-                        style={{ insetInlineStart: pct(s.start), width: `calc(${pct(s.end - s.start + 1)} - ${(s.clippedStart ? 0 : 3) + (s.clippedEnd ? 0 : 3)}px)`, top: `calc(${s.lane} * var(--gantt-row) + 6px)` }}
+                        style={{ insetInlineStart: pct(s.start), width: `calc(${pct(s.end - s.start + 1)} - ${(s.clippedStart ? 0 : 3) + (s.clippedEnd ? 0 : 3)}px)`, top: `calc(${s.lane} * var(--gantt-lane) + (var(--gantt-lane) - var(--gantt-bar-height)) / 2)` }}
                         aria-label={segmentLabel(row, s)}
                         onPointerEnter={event => showTip(event, row, s)} onPointerLeave={() => setTip(null)}
                         onClick={event => openSegment(s, row, event.currentTarget)}>

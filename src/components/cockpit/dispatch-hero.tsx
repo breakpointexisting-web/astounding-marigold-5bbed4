@@ -19,7 +19,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
         const count = loading || error ? null : snapshot.todayCounts?.[movement];
         const label = movement === "departures" ? (fr ? "Départs" : "المغادرات") : (fr ? "Retours" : "الإرجاعات");
         const Icon = movement === "departures" ? ArrowUpRight : ArrowDownLeft;
-        return <button key={movement} type="button" className="hero-movement" disabled={loading || error || !onMovement}
+        return <button key={movement} type="button" className="hero-movement" data-has-movements={count != null && count > 0 || undefined} disabled={loading || error || !onMovement}
           aria-label={`${label} · ${fr ? "aujourd’hui" : "اليوم"} : ${count == null ? (fr ? "indisponible" : "غير متاح") : formatCount(count)}`}
           aria-controls={onMovement && !loading && !error ? "ck-activity" : undefined}
           onClick={() => onMovement?.(movement)}>
@@ -30,8 +30,8 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
       })}
     </div>}
     {stale && <small>{fr ? "Données à actualiser" : "يجب تحديث البيانات"}</small>}
-    {onNew && <button onClick={onNew}><Plus size={18}/>{fr ? "Nouvelle réservation" : "حجز جديد"}</button>}
-    {onRefresh && <button disabled={pending} onClick={onRefresh} aria-label={pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : (fr ? "Actualiser" : "تحديث")}><RefreshCw size={16} className={pending ? "hero-refreshing" : undefined} aria-hidden="true" /></button>}
+    {onNew && <button type="button" className="hero-create" onClick={onNew}><Plus size={18} aria-hidden="true"/>{fr ? "Nouvelle réservation" : "حجز جديد"}</button>}
+    {onRefresh && <button type="button" className="hero-refresh" disabled={pending} onClick={onRefresh} aria-label={pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : (fr ? "Actualiser" : "تحديث")}><RefreshCw size={16} className={pending ? "hero-refreshing" : undefined} aria-hidden="true" /></button>}
     <span className="sr-only" role="status">{pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : ""}</span></div>
   </header>;
 }
