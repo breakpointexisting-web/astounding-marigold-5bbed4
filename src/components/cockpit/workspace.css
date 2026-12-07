@@ -523,10 +523,11 @@
 .rb-dashboard .command-hero {position:relative;isolation:isolate;overflow:hidden;background:var(--ds-forest-900);color:white;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;min-height:104px}
 .command-hero p,.command-metric h2 {font-size:14px;line-height:1.4;font-weight:600;margin:0}
 .command-hero p {font-size:12px;letter-spacing:.06em;color:var(--ds-forest-100)}
-.command-hero h1 {font:normal clamp(28px,3vw,48px)/1.1 Georgia,serif;color:white;margin:4px 0 0}
+.command-hero h1 {font:normal clamp(28px,2.1vw,36px)/1.1 Georgia,serif;color:white;margin:4px 0 0;overflow-wrap:anywhere}
 .command-controls {display:flex;align-items:center;gap:8px}
 .command-controls button,.metric-link {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;font-weight:650}
 .command-controls button {background:var(--showroom-lime,#c2ed50);color:var(--ds-forest-950);padding-inline:16px}
+.command-controls > button {white-space:nowrap}
 .command-greeting {min-width:0}
 .hero-movements {display:flex;align-items:center;gap:8px;margin-inline-end:8px}
 .command-controls .hero-movement {min-height:56px;min-width:132px;gap:10px;padding:8px 12px;text-align:start;
@@ -627,3 +628,131 @@
 #contenu-principal .rb-dashboard .ops-search-field {min-block-size:44px}
 #contenu-principal .rb-dashboard label:has(input[type=checkbox]) {display:inline-flex;align-items:center}
 .dispatch-shell :is(.dispatch-nav-group summary,.dispatch-nav-group li button,.command-controls button) {min-block-size:44px}
+
+/* Une même grammaire de surfaces pour les lectures et les listes du jour. */
+.rb-dashboard :is(.rb-panel-command,.ops-journal,.finance-mini,.ops-planning) {
+  border:var(--ds-pilot-border);border-radius:var(--ds-pilot-r-container);box-shadow:var(--ds-pilot-shadow);
+}
+.rb-dashboard .priority-head {background:var(--ds-dashboard-paper);border-block-end:1px solid var(--ds-dashboard-line)}
+.rb-dashboard .priority-head::before,.rb-dashboard .priority-mark {display:none}
+.rb-dashboard .priority-head h2 {font-size:20px;line-height:28px;letter-spacing:normal}
+.rb-dashboard :is(.priority-head,.journal-bridge) .instrument-caption {font:650 11px/1.4 var(--type-font-ui);letter-spacing:.06em}
+.rb-dashboard .ops-ticket[data-severity=critical]:first-child {background:transparent}
+
+/* Résumé financier : légende et axes lisibles dans les deux sens de lecture. */
+.finance-mini header {align-items:flex-start;flex-wrap:wrap}
+.finance-mini header small {display:block;margin-block-start:4px}
+.finance-legend {display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;margin-block:16px 0;color:var(--ds-neutral-700);font-size:12px}
+.finance-legend span {display:inline-flex;align-items:center;gap:8px}
+.finance-legend i {display:block;width:24px;border-block-start:3px solid var(--ds-forest-700)}
+.finance-legend i[data-series=previous] {border-block-start:3px dashed var(--ds-neutral-500)}
+.finance-plot {display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;margin-block-start:8px}
+.finance-y-axis {display:flex;flex-direction:column;justify-content:space-between;align-items:end;height:160px;padding-block:0 4px;color:var(--ds-neutral-600);font:11px/16px var(--type-font-ui);font-variant-numeric:tabular-nums}
+.finance-plot-area {min-width:0}
+.finance-mini .finance-chart {display:block;width:100%;height:160px;touch-action:pan-y;overflow:visible}
+.finance-x-axis {display:flex;justify-content:space-between;gap:8px;color:var(--ds-neutral-600);font:11px/16px var(--type-font-ui);font-variant-numeric:tabular-nums}
+.finance-chart:focus-visible {outline:2px solid var(--ds-info-700);outline-offset:2px;border-radius:10px}
+.finance-grid {stroke:var(--ds-dashboard-line);stroke-width:1}
+.finance-line-current,.finance-line-previous {fill:none;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.finance-line-current {stroke:var(--ds-forest-700)}
+.finance-line-previous {stroke:var(--ds-neutral-500);stroke-dasharray:5 5}
+.finance-today {stroke:var(--ds-neutral-400);stroke-dasharray:2 3}
+.finance-dot {fill:var(--ds-forest-700)}
+.finance-dot-previous {fill:var(--ds-neutral-500)}
+.finance-mini .finance-reading {margin:4px 0 0;color:var(--ds-neutral-700);line-height:1.5}
+.finance-reading bdi {font-weight:650;white-space:nowrap}
+.finance-mini .finance-empty {margin-block:24px 0}
+
+.billing-queue {display:flex;flex-direction:column;gap:16px;padding:24px;overflow-y:auto}
+.billing-queue[data-state="open"],.billing-queue[data-state="closed"] {animation-duration:180ms;transition-duration:180ms}
+.billing-queue [data-slot=sheet-header] {padding:0;text-align:start}
+.billing-total {display:flex;justify-content:space-between;gap:16px;margin:0;padding:16px;border:1px solid var(--ds-dashboard-line);border-radius:10px;font-size:14px}
+.billing-total bdi,.billing-amount {font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
+.billing-list {margin:0;padding:0;list-style:none}
+.billing-list li {display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-block-end:1px solid var(--ds-dashboard-line);font-size:14px}
+.billing-list li > button {display:flex;align-items:center;gap:12px;min-height:44px;text-align:start}
+.billing-list li > button span {font-size:12px;color:var(--ds-forest-800);text-decoration:underline;text-underline-offset:3px}
+.billing-list li > button:focus-visible {outline:2px solid var(--ds-info-700);outline-offset:2px;border-radius:4px}
+.billing-loading {display:grid;gap:8px}
+.billing-empty {padding:16px;border:1px solid var(--ds-dashboard-line);border-radius:10px}
+#contenu-principal .rb-dashboard .priority-controls .rb-pill-btn[aria-pressed=true] > span:last-child {color:inherit}
+
+/* Lecture et interaction : mêmes repères pour les indicateurs et les listes. */
+.rb-dashboard .pilot-kpi-head {display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
+.rb-dashboard .pilot-kpi-head h3 {min-width:0;font-size:12px;line-height:1.35;letter-spacing:.04em}
+.rb-dashboard .pilot-kpi-icon {display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:10px;background:var(--ds-forest-50);color:var(--ds-forest-800)}
+.rb-dashboard .pilot-kpi-value {white-space:normal;overflow-wrap:anywhere;line-height:1.2}
+.rb-dashboard .pilot-kpi[data-kpi=revenue] .pilot-kpi-value,
+.rb-dashboard .pilot-kpi[data-kpi=collect] .pilot-kpi-value {text-align:right}
+.rb-dashboard .pilot-kpi-context {line-height:1.45}
+.rb-dashboard .pilot-kpi-foot .pilot-cta {white-space:normal;line-height:1.3;padding-block:8px;text-align:center}
+.rb-dashboard .pilot-fleet-trigger {padding-inline:4px}
+.rb-dashboard .pilot-fleet-trigger:focus-visible {outline:2px solid var(--ds-info-700);outline-offset:2px}
+.rb-dashboard .ops-journal .bridge-signal {display:none}
+.rb-dashboard .ops-journal .rb-tabs-bar {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.rb-dashboard .ops-journal .rb-tab-btn {min-width:0;white-space:normal;padding-inline:4px;font-size:12px;line-height:1.2}
+.rb-dashboard .ops-journal-tools .ops-search-field {flex:1 1 160px}
+.rb-dashboard .ops-ticket-meta,.rb-dashboard .ops-ticket-copy small {font-size:12px}
+.rb-dashboard .ops-ticket-open span {font-size:12px}
+.rb-dashboard .ticket-amount {font-variant-numeric:tabular-nums}
+.finance-cursor {stroke:var(--ds-neutral-500);stroke-dasharray:3 3;pointer-events:none}
+.finance-mini .finance-reading {padding:8px 12px;background:var(--ds-neutral-50);border-radius:10px}
+@container (max-width:320px) {
+  .rb-dashboard .ops-journal .rb-tabs-bar {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .rb-dashboard :is(.hero-movement,.pilot-fleet-trigger,.ops-ticket-open,.rb-tab-btn,.gantt-chip,.finance-mini .metric-link) {
+    transition:background-color 180ms ease,border-color 180ms ease,color 180ms ease,box-shadow 180ms ease;
+  }
+  .rb-dashboard .command-controls > button {transition:background-color 180ms ease,transform 180ms ease}
+  .rb-dashboard .command-controls > button:not(:disabled):hover {transform:translateY(-1px)}
+  .rb-dashboard .pilot-kpi {animation:dashboard-card-enter 180ms ease-out both}
+  .rb-dashboard .pilot-kpi:nth-child(2) {animation-delay:20ms}
+  .rb-dashboard .pilot-kpi:nth-child(3) {animation-delay:40ms}
+  .rb-dashboard .pilot-kpi:nth-child(4) {animation-delay:60ms}
+  @keyframes dashboard-card-enter {from {opacity:.9;transform:translateY(4px)} to {opacity:1;transform:translateY(0)}}
+}
+@media (prefers-reduced-motion:reduce) {
+  .rb-dashboard :is(.command-controls > button,.hero-movement,.pilot-fleet-trigger,.ops-ticket-open,.rb-tab-btn,.gantt-chip,.finance-mini .metric-link) {transition:none !important;animation:none !important}
+}
+
+/* Donner la priorité aux dossiers urgents et garder les outils groupés. */
+.rb-dashboard .priority-controls .ops-search-field {flex:1 1 136px;min-width:136px}
+.rb-dashboard .ops-ticket[data-severity=critical],
+.rb-dashboard .ops-ticket[data-severity=critical]:first-child {background:var(--ds-role-danger-soft);border-radius:var(--ds-pilot-r-inner)}
+.rb-dashboard .ops-ticket[data-severity=critical]::before {opacity:1}
+.rb-dashboard .ops-ticket-copy h3 {line-height:1.35}
+.rb-dashboard .ops-journal .journal-bridge {border-block-end:1px solid var(--ds-dashboard-line)}
+.rb-dashboard .finance-mini > header,.rb-dashboard .gantt-head {padding-block-end:16px;border-block-end:1px solid var(--ds-dashboard-line)}
+.rb-dashboard .finance-mini > header small,.rb-dashboard .gantt-group > div {font-size:12px;letter-spacing:.04em}
+.rb-dashboard .gantt-bar:hover {filter:none;outline:2px solid var(--gantt-c);outline-offset:2px}
+.rb-dashboard .gantt-bar:focus-visible {outline-color:var(--ds-pilot-focus)}
+@media (prefers-reduced-motion:no-preference) {
+  .rb-dashboard .gantt-bar {transition:box-shadow 180ms ease,outline-color 180ms ease}
+  .rb-dashboard .ops-ticket {transition:background-color 180ms ease}
+}
+@media (prefers-reduced-motion:reduce) {
+  .rb-dashboard :is(.gantt-bar,.ops-ticket) {transition:none !important}
+  .billing-queue[data-state="open"],.billing-queue[data-state="closed"] {animation-duration:.01ms;transition-duration:.01ms}
+}
+
+/* Signature guillochée commune aux vues et aux panneaux. */
+.rb-dashboard .finance-mini > header,.rb-dashboard .gantt-head,
+.gantt-sheet [data-slot="sheet-header"],.billing-queue [data-slot="sheet-header"] {position:relative;isolation:isolate;overflow:hidden}
+.cockpit-signature {position:absolute;inset-inline-end:16px;inset-block-start:50%;transform:translateY(-50%);inline-size:120px;block-size:120px;color:var(--ds-forest-700);opacity:.1;pointer-events:none;z-index:-1}
+.cockpit-signature > .ledger-seal {position:static;display:block;inline-size:100%;block-size:100%;translate:none;stroke:currentColor;stroke-width:.8;opacity:1}
+.cockpit-signature > .ledger-seal text {display:none}
+.gantt-sheet [data-slot="sheet-header"] .cockpit-signature,.billing-queue [data-slot="sheet-header"] .cockpit-signature {inset-inline-start:42%;inset-inline-end:auto;opacity:.07}
+.rb-dashboard .ops-journal {display:flex;flex-direction:column}
+.rb-dashboard .ops-journal .journal-links {margin-block-start:auto;padding-block-start:8px;border-block-start:1px solid var(--ds-dashboard-line);gap:8px 20px;flex-wrap:wrap}
+.rb-dashboard .ops-journal .journal-links button {color:var(--ds-forest-700)}
+.gantt-export-feedback {margin:0;color:var(--ds-neutral-700);font-size:12px;line-height:1.5}
+.gantt-export-feedback:not(:empty) {padding:8px 12px;border-radius:var(--ds-pilot-r-inner);background:var(--ds-neutral-50)}
+.gantt-export-feedback:empty {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (min-width:768px) {
+  .rb-dashboard :is(.finance-mini > header,.gantt-head) .cockpit-signature {inset-inline-start:min(35%,300px);inset-inline-end:auto}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hero-refreshing {animation:cockpit-refresh 900ms linear infinite}
+  @keyframes cockpit-refresh {to {transform:rotate(360deg)}}
+}

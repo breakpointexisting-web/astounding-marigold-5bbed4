@@ -14,10 +14,9 @@
 // fuseau n'est PAS « aujourd'hui à Casablanca » :
 //   à 00 h 30 à Casablanca (UTC+1), il est 23 h 30 UTC la VEILLE —
 //   une date calculée en UTC propose donc le jour précédent.
-// Le Maroc est à UTC+1 toute l'année et repasse à UTC+0 pendant le ramadan
-// (2026 : du 15 février au 22 mars). **Aucun décalage n'est donc codé en
-// dur** : tout passe par `Intl` et la base IANA, qui connaissent les règles
-// et leurs changements.
+// Les règles du Maroc ont varié (notamment pendant le ramadan) et peuvent
+// encore changer. **Aucun décalage n'est codé en dur** : tout passe par
+// `Intl` et la base IANA du runtime.
 //
 // CE MODULE NE TOUCHE JAMAIS AUX MONTANTS
 // ---------------------------------------
@@ -29,8 +28,8 @@
 
 /**
  * Fuseau IANA de l'agence. À utiliser tel quel dans `timeZone` : c'est la
- * désignation qui porte les règles (UTC+1, et UTC+0 pendant le ramadan),
- * jamais un décalage figé du type `UTC+1` ou `+01:00`.
+ * désignation qui porte les règles actualisées, jamais un décalage figé
+ * du type `UTC+1` ou `+01:00`.
  */
 export const FUSEAU_MAROC = "Africa/Casablanca";
 

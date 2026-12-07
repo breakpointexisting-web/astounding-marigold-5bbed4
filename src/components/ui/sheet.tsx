@@ -49,9 +49,11 @@ function SheetContent({
   className,
   children,
   side = "right",
+  closeLabel = "Fermer",
   ...props
 }: React.ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left"
+  closeLabel?: string
 }) {
   return (
     <SheetPortal>
@@ -75,7 +77,7 @@ function SheetContent({
         {children}
         <SheetPrimitive.Close className={overlayClose}>
           <XIcon className="size-4" />
-          <span className="sr-only">Fermer</span>
+          <span className="sr-only">{closeLabel}</span>
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPortal>

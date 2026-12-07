@@ -42,6 +42,10 @@ export function LedgerSeal() {
   </svg>;
 }
 
+export function CockpitSignature() {
+  return <span className="cockpit-signature" aria-hidden="true"><LedgerSeal /></span>;
+}
+
 export function CollectionStatement({ rows, listUnavailable, lang, onOpen, onAction, totalAmount, invoiceCount, unbilledReservations, onOpenUnbilled }: {
   rows: ActionItemData[]; listUnavailable: boolean; lang: Locale; onOpen: () => void;
   onAction: (item: ActionItemData) => void;

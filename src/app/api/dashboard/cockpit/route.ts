@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/api-auth";
 import { canAccess, PERMISSIONS } from "@/lib/permissions";
@@ -74,7 +75,7 @@ export async function GET(req: NextRequest) {
     paymentStatus: { in: ["unpaid", "partial"] },
     status: { not: "cancelled" },
     totalTTC: { gt: db.invoice.fields.paidAmount },
-  } as const;
+  } satisfies Prisma.InvoiceWhereInput;
   // Les réservations sans facture restent un indicateur séparé, jamais inclus
   // dans le KPI des factures. Cette lecture n'a lieu que si le rôle y a accès.
   const unbilledDue = {

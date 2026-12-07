@@ -11,7 +11,7 @@ import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState, PlateBadge } from "./ck-primitives";
 import { FleetPlanning } from "./fleet-planning";
-import { ActionItem, FleetSplit, KpiBand, formatMovementAge } from "./dashboard-components";
+import { ACTION_PROBLEM, PRIORITY_LABEL, ActionItem, FleetSplit, KpiBand, actionTiming, formatMovementAge } from "./dashboard-components";
 import { MovementScale, CollectionStatement } from "./operations-instruments";
 import { PeriodComparison } from "./reading-charts";
 import { DailyRevenue } from "./daily-revenue";
@@ -139,6 +139,9 @@ export function CockpitDashboard({
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const [billing, setBilling] = React.useState(false);
+  const billingReturnFocus = React.useRef<HTMLElement | null>(null);
+  const actionSearchRef = React.useRef<HTMLInputElement>(null);
+  const movementSearchRef = React.useRef<HTMLInputElement>(null);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
   const periodKey = parseDashboardPeriod(snapshot.period.key ?? null);
@@ -161,6 +164,9 @@ export function CockpitDashboard({
       [
         localized(item.title, lang),
         localized(item.detail, lang),
+        ACTION_PROBLEM[item.kind][lang],
+        PRIORITY_LABEL[item.severity][lang],
+        actionTiming(item, lang) ?? "",
         item.amount != null ? String(item.amount) : "",
         item.kind,
       ].join(" "),
@@ -241,6 +247,7 @@ export function CockpitDashboard({
     setActionQuery("");
     setActionsExpanded(false);
     updateDashboardUrl({ actions: "all" }, { replace: true });
+    actionSearchRef.current?.focus();
   };
   const selectMovementTab = (tab: MovementTab) => {
     if (tab === movementTab) return;
@@ -259,6 +266,7 @@ export function CockpitDashboard({
     setFocusedMovement(undefined);
     setMovementsExpanded(false);
     updateDashboardUrl({ movements: "timeline", today: true }, { replace: true });
+    (movementSearchRef.current ?? document.getElementById("ck-tab-timeline"))?.focus();
   };
 
   const today = jourCivilMaroc(now);
@@ -352,7 +360,7 @@ export function CockpitDashboard({
         <div className="pilot-kpis" aria-hidden="true">
           {[0, 1, 2, 3].map((index) => (
             <div className="pilot-kpi pilot-skeleton-card" key={index}>
-              <Skeleton className="h-3 w-24" />
+              <div className="pilot-kpi-head"><Skeleton className="h-3 w-24" /><Skeleton className="size-8 rounded-lg" /></div>
               <Skeleton className="h-10 w-32" />
               <Skeleton className="h-3 w-40" />
               <Skeleton className="h-8 w-full" />
@@ -466,11 +474,19 @@ export function CockpitDashboard({
   return (
     <div className="rb-dashboard pilot-root" aria-busy={refreshing || undefined}>
       {hero}
-      {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={() => setBilling(false)} onOpen={onOpenReservation} />}
+      {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
+        setBilling(false);
+        if (restoreFocus) requestAnimationFrame(() => {
+          if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();
+        });
+      }} onOpen={onOpenReservation} />}
       <PilotKpis snapshot={snapshot} lang={lang}
         onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
         onAvailabilitySearch={onAvailabilitySearch}
-        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => setBilling(true) : undefined} />
+        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
+          billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setBilling(true);
+        } : undefined} />
       <div className="rb-grid-primary">
         <section aria-labelledby="ck-actions-title" className="rb-panel rb-panel-command">
           <header className="priority-head">
@@ -524,20 +540,21 @@ export function CockpitDashboard({
               <div className="ops-search-field">
                 <Search size={14} aria-hidden="true" />
                 <input
+                  ref={actionSearchRef}
                   type="search"
                   value={actionQuery}
                   onChange={(event) => {
                     setActionQuery(event.target.value);
                     setActionsExpanded(false);
                   }}
-                  placeholder={lang === "fr" ? "Filtrer par véhicule, plaque ou dossier…" : "تصفية حسب المركبة أو اللوحة أو الملف…"}
+                  placeholder={lang === "fr" ? "Rechercher…" : "بحث…"}
                   aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
                 />
                 {actionQuery && (
                   <button
                     type="button"
                     className="ops-search-clear"
-                    onClick={() => setActionQuery("")}
+                    onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
                     aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                   >
                     <X size={13} aria-hidden="true" />
@@ -650,12 +667,6 @@ export function CockpitDashboard({
                   {lang === "fr" ? "Départs du jour et retours à suivre" : "مغادرات اليوم والعودات التي تتطلب المتابعة"}
                 </p>
               </div>
-              <div className="bridge-links">
-                <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
-                {canNavigate("calendar") && (
-                  <LinkAction onClick={() => onNavigate("calendar")}>{lang === "fr" ? "Calendrier" : "التقويم"}</LinkAction>
-                )}
-              </div>
             </header>
 
             <div
@@ -684,7 +695,8 @@ export function CockpitDashboard({
                   controlsId="ck-panel-movements"
                   active={movementTab === tab}
                   onClick={() => selectMovementTab(tab)}
-                  label={tr(MOVEMENT_TABS[tab], lang)}
+                  label={tab === "timeline" ? (lang === "fr" ? "Tous" : "الكل") : tab === "overdueReturns" ? (lang === "fr" ? "Retards" : "المتأخرة") : tr(MOVEMENT_TABS[tab], lang)}
+                  fullLabel={tab === "timeline" || tab === "overdueReturns" ? `${tr(MOVEMENT_TABS[tab], lang)} ${formatCount(movementTabCounts[tab])}` : undefined}
                   count={movementTabCounts[tab]}
                 />
               ))}
@@ -705,20 +717,21 @@ export function CockpitDashboard({
                 <div className="ops-search-field">
                   <Search size={14} aria-hidden="true" />
                   <input
+                    ref={movementSearchRef}
                     type="search"
                     value={movementQuery}
                     onChange={(event) => {
                       setMovementQuery(event.target.value);
                       setMovementsExpanded(false);
                     }}
-                    placeholder={lang === "fr" ? "Rechercher véhicule, plaque ou client…" : "ابحث عن مركبة أو لوحة أو عميل…"}
+                    placeholder={lang === "fr" ? "Rechercher…" : "بحث…"}
                     aria-label={lang === "fr" ? "Rechercher dans le journal des mouvements" : "البحث في سجل الحركات"}
                   />
                   {movementQuery && (
                     <button
                       type="button"
                       className="ops-search-clear"
-                      onClick={() => setMovementQuery("")}
+                      onClick={() => { setMovementQuery(""); movementSearchRef.current?.focus(); }}
                       aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                     >
                       <X size={13} aria-hidden="true" />
@@ -737,6 +750,10 @@ export function CockpitDashboard({
                 </button>
               )}
             </div>
+
+            <p className="sr-only" role="status">{lang === "fr"
+              ? `${formatCount(movements.length)} mouvement${movements.length > 1 ? "s" : ""} correspondant${movements.length > 1 ? "s" : ""}`
+              : `${formatCount(movements.length)} حركة مطابقة`}</p>
 
             {movements.length > 0 && <div className="manifest-columns" aria-hidden="true">
               <span>{lang === "fr" ? "Heure" : "الوقت"}</span>
@@ -812,6 +829,12 @@ export function CockpitDashboard({
                 </>
               )}
             </div>
+            <div className="bridge-links journal-links">
+              <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
+              {canNavigate("calendar") && (
+                <LinkAction onClick={() => onNavigate("calendar")}>{lang === "fr" ? "Calendrier" : "التقويم"}</LinkAction>
+              )}
+            </div>
           </section>
         )}
 
@@ -878,6 +901,7 @@ function TabButton({
   active,
   onClick,
   label,
+  fullLabel,
   count,
 }: {
   id: string;
@@ -885,6 +909,7 @@ function TabButton({
   active: boolean;
   onClick: () => void;
   label: string;
+  fullLabel?: string;
   count?: number;
 }) {
   return (
@@ -893,6 +918,8 @@ function TabButton({
       type="button"
       role="tab"
       aria-selected={active}
+      aria-label={fullLabel}
+      title={fullLabel}
       aria-controls={controlsId}
       tabIndex={active ? 0 : -1}
       onClick={onClick}

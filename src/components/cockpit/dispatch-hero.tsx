@@ -31,6 +31,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
     </div>}
     {stale && <small>{fr ? "Données à actualiser" : "يجب تحديث البيانات"}</small>}
     {onNew && <button onClick={onNew}><Plus size={18}/>{fr ? "Nouvelle réservation" : "حجز جديد"}</button>}
-    {onRefresh && <button disabled={pending} onClick={onRefresh} aria-label={fr ? "Actualiser" : "تحديث"}><RefreshCw size={16}/></button>}</div>
+    {onRefresh && <button disabled={pending} onClick={onRefresh} aria-label={pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : (fr ? "Actualiser" : "تحديث")}><RefreshCw size={16} className={pending ? "hero-refreshing" : undefined} aria-hidden="true" /></button>}
+    <span className="sr-only" role="status">{pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : ""}</span></div>
   </header>;
 }

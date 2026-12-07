@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Building2, ChevronDown, ChevronRight, Command, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
+import { Building2, ChevronDown, Command, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Search, X } from "lucide-react";
 import { AppIcon } from "@/components/shared/app-icon";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
 import type { NavGroup } from "./ck-shell";
@@ -13,13 +13,6 @@ type NavigationProps = {
   lang: Locale;
   onSelect: (id: string) => void;
 };
-
-function ArcMark() {
-  return <svg className="arc-monogram" width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
-            <rect width="40" height="40" rx="9" fill="currentColor" />
-            <path d="M5 27 17 11h5l-4 16h-4l1.3-4.7h-3.8L8 27Zm9-8h2.2l1.4-5ZM22 12h7.5c6 0 5.6 8-1 10l3.2 5h-5l-3.8-7.5h3c3.5 0 4.2-3.9 1.3-3.9h-2.1L21.9 27h-4Z" fill="var(--arc-wordmark)" />
-          </svg>;
-}
 
 function SignOutConfirmDialog({
   open,
@@ -140,10 +133,7 @@ export function DispatchHeader({ groups, active, lang, agency, onSelect, searchL
 }) {
   const [drawer, setDrawer] = React.useState(false);
   const [confirmSignOut, setConfirmSignOut] = React.useState(false);
-  const currentItem = groups.flatMap(group => group.items).find(item => item.id === active);
-  const hasDashboard = groups.some(group => group.items.some(item => item.id === "dashboard"));
   const directoryLabel = lang === "fr" ? "Toutes les sections" : "جميع الأقسام";
-  const rootLabel = agency.trim() || (lang === "fr" ? "Agence" : "الوكالة");
 
   React.useEffect(() => {
     const breakpoint = window.matchMedia("(min-width: 1024px)");
@@ -163,9 +153,7 @@ export function DispatchHeader({ groups, active, lang, agency, onSelect, searchL
             <Dialog.Overlay className="dispatch-drawer-overlay" />
             <Dialog.Content dir={lang === "ar" ? "rtl" : "ltr"} className="dispatch-drawer arc-directory">
               <div className="dispatch-drawer-heading">
-                <div className="drawer-signature"><ArcMark/><div>
-                  <small>AHMED RED CARS</small><Dialog.Title>{directoryLabel}</Dialog.Title>
-                </div></div>
+                <Dialog.Title>{directoryLabel}</Dialog.Title>
                 <Dialog.Close className="dispatch-plain-icon" aria-label={lang === "fr" ? "Fermer le menu" : "إغلاق القائمة"}><X size={20} /></Dialog.Close>
               </div>
               <Dialog.Description className="sr-only">{lang === "fr" ? "Choisissez une section de votre espace de travail." : "اختر قسمًا من مساحة عملك."}</Dialog.Description>
@@ -178,26 +166,6 @@ export function DispatchHeader({ groups, active, lang, agency, onSelect, searchL
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
-        <div className="dispatch-brand">
-          <ArcMark/>
-          <span><strong>AHMED RED CARS</strong><small>{lang === "fr" ? "ESPACE DE GESTION" : "مساحة الإدارة"}</small></span>
-        </div>
-        {currentItem && <nav className="arc-location" aria-label={lang === "fr" ? "Fil d’Ariane" : "مسار التنقل"}>
-          {active !== "dashboard" && hasDashboard ? (
-            <button
-              type="button"
-              className="arc-crumb-link"
-              onClick={() => onSelect("dashboard")}
-              title={lang === "fr" ? "Retour au tableau de bord" : "العودة إلى لوحة التحكم"}
-            >
-              <bdi>{rootLabel}</bdi>
-            </button>
-          ) : (
-            <span><bdi>{rootLabel}</bdi></span>
-          )}
-          <ChevronRight size={13} aria-hidden="true" />
-          <strong aria-current="page">{currentItem.label}</strong>
-        </nav>}
         <button className="dispatch-search" type="button" onClick={onSearch} aria-label={searchLabel}>
           <Search size={17} aria-hidden="true" />
           <span>{lang === "fr" ? "Rechercher dans l’agence" : "البحث في الوكالة"}</span>

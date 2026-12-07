@@ -15,8 +15,8 @@
  *
  * Il vérifie aussi que le calcul ne dépend PAS du fuseau de la machine
  * (Vercel tourne en UTC, le téléphone de l'agent n'importe où) et qu'aucun
- * décalage n'a été codé en dur : l'écart UTC constaté doit valoir +1 h, et
- * 0 h pendant le ramadan marocain (2026 : du 15 février au 22 mars).
+ * décalage n'a été codé en dur : les cas historiques couvrent UTC+1 et
+ * UTC+0, selon les règles de la base IANA du runtime.
  *
  * Comparaison humaine : l'heure affichée ici doit coller à l'heure légale du
  * Maroc (time.is/Casablanca, ou l'horloge d'une agence). Aucun site n'est
@@ -29,14 +29,17 @@ import { datesDefautNouvelleReservation } from "@/lib/reservation-dates";
 
 /** [libellé, instant vérifié (UTC), jour civil marocain attendu, lendemain attendu] */
 const CONTROLES: ReadonlyArray<readonly [string, string, string, string]> = [
-  ["10 h 00 au Maroc", "2026-10-10T09:00:00Z", "2026-10-10", "2026-10-11"],
-  ["23 h 30 au Maroc", "2026-10-10T22:30:00Z", "2026-10-10", "2026-10-11"],
-  ["00 h 30 au Maroc (le lendemain en UTC !)", "2026-10-10T23:30:00Z", "2026-10-11", "2026-10-12"],
-  ["passage d'année", "2026-12-31T23:30:00Z", "2027-01-01", "2027-01-02"],
+  ["10 h 00 au Maroc", "2026-08-10T09:00:00Z", "2026-08-10", "2026-08-11"],
+  ["23 h 30 au Maroc", "2026-08-10T22:30:00Z", "2026-08-10", "2026-08-11"],
+  ["00 h 30 au Maroc (le lendemain en UTC !)", "2026-08-10T23:30:00Z", "2026-08-11", "2026-08-12"],
+  ["passage d'année", "2025-12-31T23:30:00Z", "2026-01-01", "2026-01-02"],
   ["veille du 29 février 2028 (bissextile)", "2028-02-28T22:30:00Z", "2028-02-28", "2028-02-29"],
   ["avant le 20/09/2026", "2026-09-19T22:30:00Z", "2026-09-19", "2026-09-20"],
   ["20/09/2026 à midi", "2026-09-20T11:00:00Z", "2026-09-20", "2026-09-21"],
   ["après le 20/09/2026", "2026-09-21T22:30:00Z", "2026-09-21", "2026-09-22"],
+  // Depuis tzdb 2026c, Casablanca est à UTC+0 après le 20 septembre 2026.
+  // Ce contrôle signale un runtime dont les règles de fuseau sont périmées.
+  ["règles IANA 2026c", "2026-09-21T23:30:00Z", "2026-09-21", "2026-09-22"],
 ];
 
 export function rapportFuseau(now: Date = new Date()): { lignes: string[]; echecs: string[] } {
@@ -63,7 +66,7 @@ export function rapportFuseau(now: Date = new Date()): { lignes: string[]; echec
   }
 
   lignes.push("Contrôles de la règle (date de départ = jour civil marocain, retour = +1 jour) :");
-  lignes.push("  Écart UTC affiché = celui constaté par Intl : +1 en temps normal, 0 pendant le ramadan.");
+  lignes.push("  Écart UTC affiché = celui constaté par Intl pour chaque date.");
   for (const [libelle, iso, jourAttendu, lendemainAttendu] of CONTROLES) {
     const instant = new Date(iso);
     const dates = datesDefautNouvelleReservation(instant);

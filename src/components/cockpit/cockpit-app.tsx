@@ -379,69 +379,6 @@ export function CockpitApp({
   return (
     <MotionConfig reducedMotion="user">
       <div dir={dir} className="ck dispatch-shell">
-        <DispatchHeader
-          agency={snapshot.user.agency}
-          {...navigate}
-          className="pt-[env(safe-area-inset-top,0px)]"
-          searchLabel={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
-          onSearch={() => setSearchOpen(true)}
-          onSignOut={signOut}
-          right={
-            <>
-              <TopbarIconButton
-                ref={notificationsTriggerRef}
-                icon="notification"
-                label={t({ fr: "Notifications", ar: "الإشعارات" })}
-                badge={criticalActions.length}
-                ariaExpanded={notificationsOpen}
-                ariaHasPopup="dialog"
-                ariaControls={notificationsOpen ? "ck-notifications-panel" : undefined}
-                onClick={() => setNotificationsOpen((open) => !open)}
-              />
-              <ThemeToggle />
-              <button
-                type="button"
-                onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}
-                aria-label={t({ fr: "العربية", ar: "Français" })}
-                aria-pressed={lang === "ar"}
-                title={t({ fr: "العربية", ar: "Français" })}
-                /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
-                className="dispatch-language"
-              >
-                <span className="text-ds-sm">ع</span>
-                <span className="hidden sm:inline">{lang === "fr" ? "العربية" : "Français"}</span>
-              </button>
-              <span className="mx-0.5 hidden h-5 w-px bg-ds-line sm:block" aria-hidden="true" />
-              {userMenu ?? (
-              <button
-                type="button"
-                /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
-                className="dispatch-preview-user"
-                onClick={() => toast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
-              >
-                <span
-                  aria-hidden="true"
-                  className="flex size-7 items-center justify-center rounded-full bg-ds-line text-ds-xs font-semibold text-ds-ink"
-                >
-                  {snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}
-                </span>
-                {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient
-                    le titre de section jusqu'à « T… » (phase 6, QA A n° 7).
-                    L'avatar reste visible, le menu profil est inchangé. */}
-                <span className="hidden text-start leading-tight lg:block">
-                  <span className="block max-w-[120px] truncate text-ds-xs font-medium text-ds-ink">
-                    {snapshot.user.fullName}
-                  </span>
-                  <span className="block text-ds-xs text-ds-subtle">
-                    {t(snapshot.user.role)} · {snapshot.user.agency}
-                  </span>
-                </span>
-              </button>
-              )}
-            </>
-          }
-        />
-
         <div className="dispatch-body">
           <DispatchRail
             {...navigate}
@@ -452,6 +389,67 @@ export function CockpitApp({
             extra={footerExtra}
           />
           <div className="dispatch-workspace" data-active-tab={activeTab}>
+            <DispatchHeader
+              agency={snapshot.user.agency}
+              {...navigate}
+              className="pt-[env(safe-area-inset-top,0px)]"
+              searchLabel={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
+              onSearch={() => setSearchOpen(true)}
+              onSignOut={signOut}
+              right={
+                <>
+                  <TopbarIconButton
+                    ref={notificationsTriggerRef}
+                    icon="notification"
+                    label={t({ fr: "Notifications", ar: "الإشعارات" })}
+                    badge={criticalActions.length}
+                    ariaExpanded={notificationsOpen}
+                    ariaHasPopup="dialog"
+                    ariaControls={notificationsOpen ? "ck-notifications-panel" : undefined}
+                    onClick={() => setNotificationsOpen((open) => !open)}
+                  />
+                  <ThemeToggle />
+                  <button
+                    type="button"
+                    onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}
+                    aria-label={t({ fr: "Passer en arabe", ar: "التبديل إلى الفرنسية" })}
+                    aria-pressed={lang === "ar"}
+                    title={t({ fr: "Passer en arabe", ar: "التبديل إلى الفرنسية" })}
+                    className="dispatch-language"
+                  >
+                    <AppIcon name="language" size="md" />
+                  </button>
+                  <span className="mx-0.5 hidden h-5 w-px bg-ds-line sm:block" aria-hidden="true" />
+                  {userMenu ?? (
+                  <button
+                    type="button"
+                    /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
+                    className="dispatch-preview-user"
+                    aria-label={t({ fr: `Compte : ${snapshot.user.fullName}`, ar: `الحساب: ${snapshot.user.fullName}` })}
+                    onClick={() => toast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="flex size-7 items-center justify-center rounded-full bg-ds-line text-ds-xs font-semibold text-ds-ink"
+                    >
+                      {snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}
+                    </span>
+                    {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient
+                        le titre de section jusqu'à « T… » (phase 6, QA A n° 7).
+                        L'avatar reste visible, le menu profil est inchangé. */}
+                    <span className="hidden text-start leading-tight lg:block">
+                      <span className="block max-w-[120px] truncate text-ds-xs font-medium text-ds-ink">
+                        {snapshot.user.fullName}
+                      </span>
+                      <span className="block text-ds-xs text-ds-subtle">
+                        {t(snapshot.user.role)} · {snapshot.user.agency}
+                      </span>
+                    </span>
+                  </button>
+                  )}
+                </>
+              }
+            />
             <main ref={scrollport} id="contenu-principal" tabIndex={-1} className="dispatch-scroll ck-scroll">
               <div className="dispatch-content">
             {staleAt && (
