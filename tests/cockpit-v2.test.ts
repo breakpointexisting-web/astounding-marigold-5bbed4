@@ -63,12 +63,12 @@ describe("cockpit v2 — tokens et garde-fous Design System", () => {
 
 describe("cockpit v2 — logique pure et formatage métier", () => {
   it("formate les montants MAD, pourcentages et deltas avec espaces insécables", () => {
-    expect(formatMAD(286_400)).toBe("286\\u00A0400\\u00A0MAD");
+    expect(formatMAD(286_400)).toBe("286\u00A0400\u00A0MAD");
     expect(formatMAD(null)).toBe("—");
-    expect(compactMAD(1_248_600).value).toBe("1,2\\u00A0M\\u00A0MAD");
-    expect(formatPct(76)).toBe("76\\u00A0%");
-    expect(formatSigned(8, "pct")).toBe("+8\\u00A0%");
-    expect(formatSigned(-3, "pp")).toBe("−3\\u00A0pt");
+    expect(compactMAD(1_248_600).value).toBe("1,2\u00A0M\u00A0MAD");
+    expect(formatPct(76)).toBe("76\u00A0%");
+    expect(formatSigned(8, "pct")).toBe("+8\u00A0%");
+    expect(formatSigned(-3, "pp")).toBe("−3\u00A0pt");
   });
 
   it("découpe les plaques marocaines latines et arabes sans inverser l'ordre", () => {
@@ -100,7 +100,7 @@ describe("cockpit v2 — logique pure et formatage métier", () => {
     expect(returnSeverity(23)).toBe("critical");
     expect(returnSeverity(2)).toBe("high");
     expect(returnSeverity(0)).toBe("medium");
-    expect(lateLabel(23)).toBe("+23\\u00A0j");
+    expect(lateLabel(23)).toBe("+23\u00A0j");
     expect(lateLabel(0)).toBeUndefined();
   });
 
