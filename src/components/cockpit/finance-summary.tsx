@@ -86,6 +86,8 @@ export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: Dashboard
         <polyline className="finance-line-current" points={points(current)} />
         {previous.length === 1 && <circle cx={x(0)} cy={y(previous[0])} r="3" className="finance-dot-previous" />}
         <line x1={x(current.length - 1)} x2={x(current.length - 1)} y1={TOP} y2={BOTTOM} className="finance-today" />
+        {cursor != null && <line x1={x(index)} x2={x(index)} y1={TOP} y2={BOTTOM} className="finance-cursor" />}
+        {previous[index] != null && <circle cx={x(index)} cy={y(previous[index])} r="3" className="finance-dot-previous" />}
         <circle cx={x(index)} cy={y(current[index])} r="4" className="finance-dot" />
       </svg>
           <div className="finance-x-axis" aria-hidden="true"><span>{dateLabel(0)}</span>{current.length > 1 && <span>{dateLabel(current.length - 1)}</span>}</div>

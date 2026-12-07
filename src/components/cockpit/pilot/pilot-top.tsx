@@ -13,7 +13,7 @@
    ============================================================ */
 
 import * as React from "react";
-import { ArrowRight, CarFront, ChevronDown, Phone, RefreshCw, Plus } from "lucide-react";
+import { ArrowRight, CarFront, ChartNoAxesCombined, ChevronDown, Gauge, Phone, RefreshCw, Plus, Wallet } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ActionItemData, DashboardSnapshot, KpiData, Locale, MovementRow, PlanningRow } from "@/lib/cockpit/dashboard-types";
 import { formatCount, formatMAD, formatPct, formatSigned, greetingFirst, localized, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
@@ -77,12 +77,15 @@ function MiniSpark({ points, label }: { points: number[]; label: string }) {
   return <svg className="pilot-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={label}><path d={d} /></svg>;
 }
 
+const KPI_ICONS = { available: CarFront, occupancy: Gauge, revenue: ChartNoAxesCombined, collect: Wallet };
+
 function KpiCard({ id, label, value, context, foot, children }: {
-  id: string; label: string; value: React.ReactNode; context?: React.ReactNode; foot?: React.ReactNode; children?: React.ReactNode;
+  id: keyof typeof KPI_ICONS; label: string; value: React.ReactNode; context?: React.ReactNode; foot?: React.ReactNode; children?: React.ReactNode;
 }) {
+  const Icon = KPI_ICONS[id];
   return (
     <article className="pilot-kpi" data-kpi={id} aria-labelledby={`pilot-kpi-${id}`}>
-      <h3 id={`pilot-kpi-${id}`} className="pilot-eyebrow">{label}</h3>
+      <header className="pilot-kpi-head"><h3 id={`pilot-kpi-${id}`} className="pilot-eyebrow">{label}</h3><span className="pilot-kpi-icon"><Icon size={17} aria-hidden="true" /></span></header>
       <p className="pilot-kpi-value">{value}</p>
       {context && <p className="pilot-kpi-context">{context}</p>}
       {children}

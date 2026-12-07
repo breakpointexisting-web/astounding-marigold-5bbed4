@@ -352,7 +352,7 @@ export function CockpitDashboard({
         <div className="pilot-kpis" aria-hidden="true">
           {[0, 1, 2, 3].map((index) => (
             <div className="pilot-kpi pilot-skeleton-card" key={index}>
-              <Skeleton className="h-3 w-24" />
+              <div className="pilot-kpi-head"><Skeleton className="h-3 w-24" /><Skeleton className="size-8 rounded-lg" /></div>
               <Skeleton className="h-10 w-32" />
               <Skeleton className="h-3 w-40" />
               <Skeleton className="h-8 w-full" />
@@ -530,7 +530,7 @@ export function CockpitDashboard({
                     setActionQuery(event.target.value);
                     setActionsExpanded(false);
                   }}
-                  placeholder={lang === "fr" ? "Filtrer par véhicule, plaque ou dossier…" : "تصفية حسب المركبة أو اللوحة أو الملف…"}
+                  placeholder={lang === "fr" ? "Rechercher une action…" : "البحث عن إجراء…"}
                   aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
                 />
                 {actionQuery && (
@@ -684,7 +684,8 @@ export function CockpitDashboard({
                   controlsId="ck-panel-movements"
                   active={movementTab === tab}
                   onClick={() => selectMovementTab(tab)}
-                  label={tr(MOVEMENT_TABS[tab], lang)}
+                  label={tab === "overdueReturns" ? (lang === "fr" ? "Retards" : "المتأخرة") : tr(MOVEMENT_TABS[tab], lang)}
+                  fullLabel={tab === "overdueReturns" ? `${tr(MOVEMENT_TABS[tab], lang)} ${formatCount(movementTabCounts[tab])}` : undefined}
                   count={movementTabCounts[tab]}
                 />
               ))}
@@ -711,7 +712,7 @@ export function CockpitDashboard({
                       setMovementQuery(event.target.value);
                       setMovementsExpanded(false);
                     }}
-                    placeholder={lang === "fr" ? "Rechercher véhicule, plaque ou client…" : "ابحث عن مركبة أو لوحة أو عميل…"}
+                    placeholder={lang === "fr" ? "Rechercher…" : "بحث…"}
                     aria-label={lang === "fr" ? "Rechercher dans le journal des mouvements" : "البحث في سجل الحركات"}
                   />
                   {movementQuery && (
@@ -878,6 +879,7 @@ function TabButton({
   active,
   onClick,
   label,
+  fullLabel,
   count,
 }: {
   id: string;
@@ -885,6 +887,7 @@ function TabButton({
   active: boolean;
   onClick: () => void;
   label: string;
+  fullLabel?: string;
   count?: number;
 }) {
   return (
@@ -893,6 +896,8 @@ function TabButton({
       type="button"
       role="tab"
       aria-selected={active}
+      aria-label={fullLabel}
+      title={fullLabel}
       aria-controls={controlsId}
       tabIndex={active ? 0 : -1}
       onClick={onClick}
