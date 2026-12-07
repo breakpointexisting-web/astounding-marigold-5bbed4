@@ -71,13 +71,13 @@
 .pilot-fleet-bar { display: flex; gap: 2px; height: 8px; border-radius: var(--ds-pilot-r-pill); overflow: hidden; background: var(--ds-sunken); }
 .pilot-fleet-bar i { display: block; min-width: 4px; }
 .pilot-fleet-legend { display: flex; flex-wrap: wrap; gap: 0 var(--ds-pilot-s1); margin: 0; padding: 0; list-style: none; }
-.pilot-fleet-legend button { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 0 4px; border: 0; background: none; border-radius: 6px;
+.pilot-fleet-legend button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 4px; border: 0; background: none; border-radius: 6px;
   font-size: var(--ds-pilot-t12); color: var(--ds-text); cursor: pointer; }
 .pilot-fleet-legend button:hover:not(:disabled) { background: var(--ds-hover); }
 .pilot-fleet-legend i { width: 8px; height: 8px; border-radius: 2px; }
 .pilot-fleet-legend b { color: var(--ds-ink); }
 .pilot-free-on { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: var(--ds-pilot-t14); color: var(--ds-text); }
-.pilot-free-on select { min-height: 32px; padding-inline: 6px; border: var(--ds-pilot-border); border-radius: 8px; background: var(--ds-surface); color: var(--ds-ink); font-size: var(--ds-pilot-t14); }
+.pilot-free-on select { min-height: 44px; padding-inline: 6px; border: var(--ds-pilot-border); border-radius: 8px; background: var(--ds-surface); color: var(--ds-ink); font-size: var(--ds-pilot-t14); }
 .pilot-free-on-n { white-space: nowrap; }
 .pilot-free-on b { color: var(--ds-ink); font-size: var(--ds-pilot-t16); }
 
@@ -124,7 +124,7 @@
 .pilot-frieze b { position: absolute; top: 6px; width: 10px; height: 10px; margin-inline-start: -5px; border-radius: 50%; background: var(--ds-role-warning-ui); box-shadow: 0 0 0 2px var(--ds-surface); }
 .pilot-frieze b[data-kind="departure"] { background: var(--ds-role-info-ui); }
 .pilot-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: var(--ds-pilot-s1); padding: 4px; border-radius: var(--ds-pilot-r-inner); background: var(--ds-sunken); }
-.pilot-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding-inline: 4px; white-space: nowrap; border: 0; border-radius: 8px; background: none;
+.pilot-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding-inline: 4px; white-space: nowrap; border: 0; border-radius: 8px; background: none;
   font-size: var(--ds-pilot-t14); font-weight: 600; color: var(--ds-text); cursor: pointer; }
 .pilot-tabs button[aria-selected="true"] { background: var(--ds-surface); color: var(--ds-ink); box-shadow: var(--ds-pilot-shadow); }
 .pilot-count { min-width: 20px; padding-inline: 6px; border-radius: var(--ds-pilot-r-pill); background: var(--ds-role-neutral-soft); color: var(--ds-role-neutral); font-size: var(--ds-pilot-t12); text-align: center; }
