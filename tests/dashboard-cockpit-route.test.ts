@@ -6,7 +6,7 @@ import type { DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
 const { db, requireUser } = vi.hoisted(() => ({
   db: {
     reservation: { aggregate: vi.fn(), count: vi.fn(), findMany: vi.fn(), fields: { paidAmount: "paidAmount" } },
-    vehicle: { findMany: vi.fn() }, client: { findMany: vi.fn() }, invoice: { findMany: vi.fn(), fields: { paidAmount: "invoice-paidAmount" } },
+    vehicle: { findMany: vi.fn() }, client: { findMany: vi.fn() }, invoice: { aggregate: vi.fn(), findMany: vi.fn(), fields: { paidAmount: "invoice-paidAmount" } },
     maintenanceRecord: { findMany: vi.fn() }, infraction: { findMany: vi.fn() }, sinistre: { findMany: vi.fn() },
   },
   requireUser: vi.fn(),
@@ -35,6 +35,7 @@ describe("Snapshot live du cockpit", () => {
     for (const read of reads) read.mockResolvedValue([]);
     db.reservation.count.mockResolvedValue(0);
     db.reservation.aggregate.mockImplementation(async q => q._count ? { _count: 0, _sum: { totalTTC: null, paidAmount: null } } : sum(null));
+    db.invoice.aggregate.mockResolvedValue({ _count: 0, _sum: { totalTTC: null, paidAmount: null } });
   });
   afterEach(() => vi.useRealTimers());
 
@@ -42,7 +43,7 @@ describe("Snapshot live du cockpit", () => {
     const denied = new Response(null, { status: 401 });
     requireUser.mockResolvedValueOnce({ ok: false, response: denied });
     expect(await request("?period=week")).toBe(denied);
-    for (const read of [...reads, db.reservation.count, db.reservation.aggregate]) expect(read).not.toHaveBeenCalled();
+    for (const read of [...reads, db.reservation.count, db.reservation.aggregate, db.invoice.aggregate]) expect(read).not.toHaveBeenCalled();
   });
 
   it("n’interroge ni le planning ni les sinistres pour un agent sans calendrier ni agence", async () => {
@@ -54,6 +55,7 @@ describe("Snapshot live du cockpit", () => {
     expect(db.vehicle.findMany.mock.calls.every(([q]) => !("reservations" in q.select))).toBe(true);
     expect(db.sinistre.findMany).not.toHaveBeenCalled();
     expect(db.invoice.findMany).not.toHaveBeenCalled();
+    expect(db.invoice.aggregate).not.toHaveBeenCalled();
     expect(data.user.agency).toBe("—");
     expect(data.fleet.find(s => s.id === "available")?.count).toBe(1);
     expect(data.planning.rows).toEqual([]);
@@ -66,6 +68,7 @@ describe("Snapshot live du cockpit", () => {
     db.infraction.findMany.mockResolvedValue([{ id: "f", reference: "PV-1", amount: 300, amountPaid: 300, offenseDate: now }]);
     db.sinistre.findMany.mockResolvedValue([{ id: "s", reference: "S-1", statut: "brouillon", montantEstime: 250, dateHeure: now }]);
     db.invoice.findMany.mockResolvedValue([{ id: "i", number: "F-1", totalTTC: 100, paidAmount: 0, issueDate: now }]);
+    db.invoice.aggregate.mockResolvedValueOnce({ _sum: { totalTTC: 100, paidAmount: 0 }, _count: 1 });
     const data = await body();
     expect(db.vehicle.findMany).not.toHaveBeenCalled();
     expect(db.reservation.findMany).not.toHaveBeenCalled();
@@ -75,10 +78,34 @@ describe("Snapshot live du cockpit", () => {
     expect(claimQuery.where.agencyId).toBe("Rabat");
     expect(claimQuery.select).not.toHaveProperty("vehicle");
     expect(data.actions.find(a => a.kind === "unpaid")?.title).toBe("F-1");
-    expect(data.kpis.find(k => k.id === "unpaid")).toBeUndefined();
+    expect(db.invoice.aggregate).toHaveBeenCalledWith({
+      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      _sum: { totalTTC: true, paidAmount: true }, _count: true,
+    });
+    expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 100, label: { fr: "Factures à encaisser" }, unpaidCount: 1 });
+    expect(data.unbilledReservations).toBeUndefined();
     expect(data.actions.find(a => a.kind === "infraction")).toMatchObject({ title: "PV-1", amount: 0, detail: { fr: "Dossier ouvert · infraction du 24/11/2025" } });
     expect(data.actions.find(a => a.kind === "claim")).toMatchObject({ title: "S-1", detail: { fr: "Dossier en brouillon" } });
     expect(data.warnings).toEqual([]);
+  });
+
+  it("préserve le total exact lorsque seule la liste des factures échoue", async () => {
+    db.invoice.aggregate.mockResolvedValueOnce({ _sum: { totalTTC: 250, paidAmount: 50 }, _count: 2 });
+    db.invoice.findMany.mockRejectedValueOnce(secret);
+    const data = await body();
+    expect(data.warnings).toContain("actions.unpaid");
+    expect(data.warnings).not.toContain("kpis.unpaid");
+    expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 200, unpaidCount: 2 });
+  });
+
+  it("préserve la liste des factures lorsque seul l’agrégat du total échoue", async () => {
+    db.invoice.aggregate.mockRejectedValueOnce(secret);
+    db.invoice.findMany.mockResolvedValueOnce([{ id: "i", number: "F-1", totalTTC: 100, paidAmount: 0, issueDate: now }]);
+    const data = await body();
+    expect(data.warnings).toContain("kpis.unpaid");
+    expect(data.warnings).not.toContain("actions.unpaid");
+    expect(data.kpis.find(k => k.id === "unpaid")).toBeUndefined();
+    expect(data.actions.find(action => action.kind === "unpaid")?.title).toBe("F-1");
   });
 
   it("sépare un zéro connu d’un échec et ne met pas en cache la réponse", async () => {
@@ -149,13 +176,23 @@ describe("Snapshot live du cockpit", () => {
     db.vehicle.findMany.mockResolvedValueOnce(["rented", "maintenance", "reserved", "available"].map((status, i) => ({ ...row.vehicle, id: String(i), status, reservations: [] })));
     db.reservation.aggregate.mockResolvedValueOnce(sum(800)).mockResolvedValueOnce(sum(0))
       .mockResolvedValueOnce({ _sum: { totalTTC: 500, paidAmount: 350 }, _count: 2 });
+    db.invoice.aggregate.mockResolvedValueOnce({ _sum: { totalTTC: 500, paidAmount: 350 }, _count: 2 });
     const data = await body();
     expect(db.reservation.aggregate).toHaveBeenCalledWith({
-      where: { status: { not: "cancelled" }, paymentStatus: { not: "paid" }, totalTTC: { gt: db.reservation.fields.paidAmount } },
+      where: {
+        status: { not: "cancelled" }, paymentStatus: { not: "paid" },
+        totalTTC: { gt: db.reservation.fields.paidAmount }, invoices: { none: { status: { not: "cancelled" } } },
+      },
       _sum: { totalTTC: true, paidAmount: true }, _count: true,
     });
-    expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 150, label: { fr: "Solde des réservations à encaisser" }, compareLabel: { fr: "2 réservations non soldées" } });
-    expect(data.kpis.find(k => k.id === "occupancy")).toMatchObject({ value: 50, label: { fr: "Parc loué ou en atelier" } });
+    expect(db.invoice.aggregate).toHaveBeenCalledWith({
+      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+      _sum: { totalTTC: true, paidAmount: true }, _count: true,
+    });
+    expect(data.kpis.find(k => k.id === "unpaid")).toMatchObject({ value: 150, label: { fr: "Factures à encaisser" }, compareLabel: { fr: "2 factures impayées" }, unpaidCount: 2 });
+    expect(data.unbilledReservations).toEqual({ amount: 150, count: 2 });
+    expect(data.kpis.find(k => k.id === "occupancy")).toMatchObject({ value: 33, label: { fr: "Taux d’occupation" }, occupiedCount: 1, usableVehicles: 3 });
+    expect(data.kpis.find(k => k.id === "available")).toMatchObject({ value: 1, availabilityRate: 25 });
     const ttc = data.kpis.find(k => k.id === "revenue");
     expect(ttc).toMatchObject({ value: 800, label: { fr: "Montant des réservations TTC" }, foot: { fr: "Par date de départ · hors encaissements" } });
     expect(ttc).not.toHaveProperty("delta");
@@ -229,11 +266,11 @@ describe("Snapshot live du cockpit", () => {
   });
 
   it("expose exclusivement les clés publiques même en cas d’échec de toutes les lectures", async () => {
-    for (const read of [...reads, db.reservation.count, db.reservation.aggregate]) read.mockRejectedValue(secret);
+    for (const read of [...reads, db.reservation.count, db.reservation.aggregate, db.invoice.aggregate]) read.mockRejectedValue(secret);
     const data = await body();
     expect(data.warnings).toEqual([
       "actions.claim", "actions.document", "actions.infraction", "actions.late_return", "actions.maintenance", "actions.unpaid",
-      "fleet", "kpis.active", "kpis.available", "kpis.occupancy", "kpis.revenue", "kpis.revenue.delta", "kpis.unpaid",
+      "fleet", "kpis.active", "kpis.available", "kpis.occupancy", "kpis.revenue", "kpis.revenue.delta", "kpis.unbilledReservations", "kpis.unpaid",
       "movements.departures", "movements.overdueReturns", "movements.returns", "planning", "searchIndex", "todayCounts.departures", "todayCounts.returns",
     ]);
     expect(data).toMatchObject({ source: "live", kpis: [], todayCounts: { departures: null, returns: null }, actions: [], fleet: [] });

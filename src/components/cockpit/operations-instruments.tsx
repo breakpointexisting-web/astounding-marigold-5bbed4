@@ -11,6 +11,7 @@ const civilClock = new Intl.DateTimeFormat("en-GB", {
 export function MovementScale({ departures, returns, lang, active }: {
   departures: MovementRow[]; returns: MovementRow[]; lang: Locale; active?: MovementRow;
 }) {
+  if (departures.length === 0 && returns.length === 0) return null;
   const lanes = [
     { label: lang === "fr" ? "Départs" : "المغادرات", rows: departures, Icon: ArrowUpRight },
     { label: lang === "fr" ? "Retours" : "العودات", rows: returns, Icon: ArrowDownLeft },
@@ -20,7 +21,7 @@ export function MovementScale({ departures, returns, lang, active }: {
       {active?.offsetDays === 0 ? <bdi>{civilClock.format(new Date(active.at))} · {active.vehicle}</bdi> :
         <span>{lang === "fr" ? "Heure du Maroc" : "بتوقيت المغرب"}</span>}</figcaption>
     {lanes.map(({ label, rows, Icon }) => <div className="movement-lane" key={label}>
-      <span className="lane-label"><Icon size={13} aria-hidden="true"/>{label}</span>
+      <span className="lane-label"><Icon size={13} aria-hidden="true"/><span>{label}</span><b className="lane-count" dir="ltr">{formatCount(rows.length)}</b></span>
       <div className="lane-track" dir="ltr" aria-hidden="true">
         {rows.map(row => {
           const time = civilClock.format(new Date(row.at));
@@ -41,40 +42,56 @@ function LedgerSeal() {
   </svg>;
 }
 
-export function CollectionStatement({ rows, unavailable, lang, onOpen, onAction }: {
-  rows: ActionItemData[]; unavailable: boolean; lang: Locale; onOpen: () => void;
+export function CollectionStatement({ rows, listUnavailable, lang, onOpen, onAction, totalAmount, invoiceCount, unbilledReservations, onOpenUnbilled }: {
+  rows: ActionItemData[]; listUnavailable: boolean; lang: Locale; onOpen: () => void;
   onAction: (item: ActionItemData) => void;
+  totalAmount?: number; invoiceCount?: number;
+  unbilledReservations?: { amount: number; count: number };
+  onOpenUnbilled?: () => void;
 }) {
   const fr = lang === "fr";
   const shown = rows.slice(0,4);
-  const sum = shown.length && shown.every(row => row.amount != null && Number.isFinite(row.amount))
+  const shownTotal = shown.length && shown.every(row => row.amount != null && Number.isFinite(row.amount))
     ? shown.reduce((s,row)=>s+(row.amount ?? 0),0) : null;
+  const total = totalAmount;
   // This mix describes only the listed invoices, never the agency-wide balance.
   const buckets = [
     { id: "overdue", label: fr ? "Échues" : "متأخرة", amount: 0 },
     { id: "current", label: fr ? "Non échues" : "غير متأخرة", amount: 0 },
     { id: "unknown", label: fr ? "Sans échéance connue" : "دون أجل معلوم", amount: 0 },
   ];
-  if (sum != null && sum > 0) {
+  if (!listUnavailable && shownTotal != null && shownTotal > 0) {
     for (const row of shown) {
       const index = row.invoiceDueInDays == null ? 2 : row.invoiceDueInDays < 0 ? 0 : 1;
       buckets[index].amount += row.amount ?? 0;
     }
   }
   const present = buckets.filter(bucket => bucket.amount > 0);
+  const invoiceList = <ul className="statement-lines">{shown.map(row=><li key={row.id}>
+    <button type="button" onClick={()=>onAction(row)}>
+      <span className="statement-line-copy">
+        <small data-due-tone={invoiceDueTone(row.invoiceDueInDays)}>{invoiceDueLabel(row.invoiceDueInDays,lang)}</small>
+        <strong><bdi>{localized(row.title,lang)}</bdi></strong>
+      </span>
+      <Amount value={formatMAD(row.amount)} dir="ltr"/>
+      <ArrowUpRight className="line-open" size={16} aria-hidden="true"/>
+    </button>
+  </li>)}</ul>;
   return <section className="rb-panel ops-collections statement" aria-labelledby="ck-collections-title">
     <header className="statement-cover">
       <LedgerSeal/>
       <div className="statement-copy">
         <span className="instrument-caption"><ReceiptText size={14} aria-hidden="true"/>{fr ? "Comptabilité clients" : "حسابات العملاء"}</span>
         <h2 id="ck-collections-title" tabIndex={-1}>{fr ? "Recouvrement" : "التحصيل"}</h2>
-        {!unavailable && sum != null && <div className="statement-reading">
-          <Amount value={formatMAD(sum)} dir="ltr"/>
-          <span>{fr ? "Montant des factures affichées" : "مبلغ الفواتير المعروضة"}</span>
-        </div>}
+        {total != null
+          ? <div className="statement-reading">
+              <Amount value={formatMAD(total)} dir="ltr"/>
+              <span>{fr ? "Solde total des factures impayées" : "إجمالي رصيد الفواتير غير المسددة"}</span>
+            </div>
+          : <p className="statement-total-unavailable" role="status">{fr ? "Total des factures indisponible." : "إجمالي الفواتير غير متاح."}</p>}
       </div>
     </header>
-    {!unavailable && sum != null && sum > 0 && present.length > 1 && <figure className="statement-mix">
+    {!listUnavailable && shownTotal != null && shownTotal > 0 && present.length > 1 && <figure className="statement-mix">
       <figcaption>{fr ? "Montant affiché par échéance" : "توزيع المبلغ المعروض حسب الأجل"}</figcaption>
       <div className="statement-mix-scale" aria-hidden="true">{present.map(bucket =>
         <i key={bucket.id} data-bucket={bucket.id} style={{ flex: bucket.amount }}/>)}</div>
@@ -82,19 +99,23 @@ export function CollectionStatement({ rows, unavailable, lang, onOpen, onAction 
         <dt>{bucket.label}</dt><dd><bdi>{formatMAD(bucket.amount)}</bdi></dd>
       </div>)}</dl>
     </figure>}
-    <div className="statement-index"><span>{fr ? "Factures à suivre" : "فواتير للمتابعة"} {!unavailable && <b>{formatCount(shown.length)}</b>}</span>
+    <div className="statement-index"><span>{fr ? "Factures à suivre" : "فواتير للمتابعة"} {invoiceCount != null && <b>{formatCount(invoiceCount)}</b>}</span>
       <LinkAction onClick={onOpen}>{fr ? "Factures" : "الفواتير"}</LinkAction>
     </div>
-    {unavailable || !shown.length ? <p className="statement-empty" role="status">{unavailable ? (fr ? "Factures indisponibles." : "الفواتير غير متاحة.") : (fr ? "Aucune facture avec un solde à payer." : "لا فواتير ذات رصيد مستحق.")}</p> :
-      <ul className="statement-lines">{shown.map(row=><li key={row.id}>
-        <button type="button" onClick={()=>onAction(row)}>
-          <span className="statement-line-copy">
-            <small data-due-tone={invoiceDueTone(row.invoiceDueInDays)}>{invoiceDueLabel(row.invoiceDueInDays,lang)}</small>
-            <strong><bdi>{localized(row.title,lang)}</bdi></strong>
-          </span>
-          <Amount value={formatMAD(row.amount)} dir="ltr"/>
-          <ArrowUpRight className="line-open" size={16} aria-hidden="true"/>
-        </button>
-      </li>)}</ul>}
+    {unbilledReservations?.count ? <p className="statement-unbilled">
+      {fr
+        ? <>Réservations non facturées avec solde : <strong>{formatMAD(unbilledReservations.amount)}</strong> ({formatCount(unbilledReservations.count)} dossiers).</>
+        : <>حجوزات غير مفوترة برصيد مستحق: <strong>{formatMAD(unbilledReservations.amount)}</strong> ({formatCount(unbilledReservations.count)} ملفات).</>}{" "}
+      {onOpenUnbilled && <button type="button" onClick={onOpenUnbilled}>{fr ? "Ouvrir les réservations" : "فتح الحجوزات"}</button>}
+    </p> : null}
+    {listUnavailable ? <p className="statement-empty" role="status">{fr ? "Liste des factures indisponible." : "قائمة الفواتير غير متاحة."}</p>
+      : total === 0 && invoiceCount === 0 && !shown.length
+        ? <p className="statement-positive" role="status"><strong>{fr ? "Tout est encaissé ✓" : "تم التحصيل بالكامل ✓"}</strong>{" "}{fr ? "Aucune facture avec un solde à payer." : "لا توجد فواتير ذات رصيد مستحق."}</p>
+        : total === 0
+          ? <>{(invoiceCount !== 0 || shown.length > 0) && <p className="statement-empty" role="status">{fr ? "Le total calculé est nul, mais le compteur ou l’aperçu des factures n’est pas cohérent. Vérifiez la synchronisation." : "الإجمالي المحتسب صفر، لكن عداد الفواتير أو معاينتها غير متطابق. تحقق من المزامنة."}</p>}{shown.length > 0 && invoiceList}</>
+          : !shown.length && total == null
+            ? <p className="statement-empty" role="status">{fr ? "Le total est indisponible et aucune facture n’apparaît dans l’aperçu." : "الإجمالي غير متاح ولا تظهر فواتير في المعاينة."}</p>
+            : !shown.length ? <p className="statement-empty" role="status">{fr ? "Les factures sont comptabilisées, mais leur aperçu est indisponible." : "تم احتساب الفواتير، لكن المعاينة غير متاحة."}</p>
+            : invoiceList}
   </section>;
 }

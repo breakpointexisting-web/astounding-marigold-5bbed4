@@ -599,11 +599,13 @@ export function CockpitDashboard({
                 slices={snapshot.fleet}
                 total={totalVehicles}
                 lang={lang}
-                blocked={snapshot.fleet.find((slice) => slice.id === "maintenance")?.count ?? 0}
+                blocked={(snapshot.fleet.find((slice) => slice.id === "maintenance")?.count ?? 0)
+                  + (snapshot.fleet.find((slice) => slice.id === "out")?.count ?? 0)}
                 onOpen={() => onNavigate("vehicles")}
                 onCategory={onFleetStatus}
                 occupancy={occupancy}
                 availableContext={available?.foot}
+                availability={available ? { rate: available.availabilityRate ?? 0, count: available.value, total: available.totalActive ?? totalVehicles } : undefined}
                 dateSearch={onAvailabilitySearch ? { today: dateDuJourMaroc(now), onApply: onAvailabilitySearch } : undefined}
               />
             </div>
@@ -853,8 +855,17 @@ export function CockpitDashboard({
               </section>
             )}
 
-            {canNavigate("invoices") && <CollectionStatement rows={invoiceRows} unavailable={!!snapshot.warnings?.includes("actions.unpaid")}
-              lang={lang} onOpen={() => onNavigate("invoices")} onAction={onAction} />}
+            {canNavigate("invoices") && <CollectionStatement
+              rows={invoiceRows}
+              listUnavailable={!!snapshot.warnings?.includes("actions.unpaid")}
+              totalAmount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.value}
+              invoiceCount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.unpaidCount}
+              unbilledReservations={snapshot.unbilledReservations}
+              lang={lang}
+              onOpen={() => onNavigate("invoices")}
+              onOpenUnbilled={canNavigate("reservations") ? () => onNavigate("reservations") : undefined}
+              onAction={onAction}
+            />}
           </div>
         )}
 

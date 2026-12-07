@@ -6,7 +6,7 @@ import { ajouterJours, FUSEAU_MAROC, instantEnMaroc, jourCivilMaroc } from "@/li
 import type {
   ActionItemData, DashboardSnapshot, DashboardWarning, FleetSlice, KpiData, Locale, MovementRow, PlanningRow, SearchIndexEntry,
 } from "@/lib/cockpit/dashboard-types";
-import { comparableDelta, lateLabel, occupancyRate, returnSeverity } from "@/lib/cockpit/dashboard-cockpit";
+import { comparableDelta, formatMAD, lateLabel, occupancyRate, availabilityRate, returnSeverity } from "@/lib/cockpit/dashboard-cockpit";
 import { dashboardPeriod, daysDiff, parseDashboardPeriod, planningDays, todayWindow } from "@/lib/cockpit/dashboard-period";
 
 /* ============================================================
@@ -47,7 +47,7 @@ export async function GET(req: NextRequest) {
   if (!Object.hasOwn(PERMISSIONS, userRole) || !can("dashboard")) {
     return NextResponse.json({ error: "Accès au tableau de bord non autorisé." }, { status: 403 });
   }
-  const canVehicles = can("vehicles"), canReservations = can("reservations"), canClients = can("clients");
+  const canVehicles = can("vehicles"), canReservations = can("reservations"), canClients = can("clients"), canInvoices = can("invoices");
   const canMovements = canReservations && canVehicles && canClients;
   const canPlanning = can("calendar") && canMovements;
   const canBlacklist = can("blacklist");
@@ -69,11 +69,18 @@ export async function GET(req: NextRequest) {
   // liste des retours (`offsetDays < 0`), pas « avant maintenant » (un
   // retour prévu aujourd'hui n'est pas en retard).
   const overdueDue = { status: "active", endDate: { lt: today.gte } };
-  // Impayés = dossier non annulé, non soldé, et montant TTC strictement
-  // supérieur au déjà-payé (comparaison de colonnes Prisma). Le filtre est
-  // défini une seule fois : le KPI et l'ancienneté lisent le MÊME ensemble.
-  const unpaidDue = {
-    status: { not: "cancelled" }, paymentStatus: { not: "paid" }, totalTTC: { gt: db.reservation.fields.paidAmount },
+  // La vérité comptable du KPI et du relevé est le même ensemble de factures.
+  const unpaidInvoicesDue = {
+    paymentStatus: { in: ["unpaid", "partial"] },
+    status: { not: "cancelled" },
+    totalTTC: { gt: db.invoice.fields.paidAmount },
+  } as const;
+  // Les réservations sans facture restent un indicateur séparé, jamais inclus
+  // dans le KPI des factures. Cette lecture n'a lieu que si le rôle y a accès.
+  const unbilledDue = {
+    status: { not: "cancelled" }, paymentStatus: { not: "paid" },
+    totalTTC: { gt: db.reservation.fields.paidAmount },
+    invoices: { none: { status: { not: "cancelled" } } },
   } as const;
   const warnings = new Set<DashboardWarning>();
 
@@ -98,8 +105,8 @@ export async function GET(req: NextRequest) {
      laisse simplement la ligne masquée, sans clé d'avertissement — elles
      ne portent aucune valeur principale. */
   const [vehicles, planningVehicles, amount, comparison, activeCount, departureCount, returnCount, overdueCount,
-    departureRows, returnRows, overdueRows, unpaid, invoices, maintenance, infractions, claims,
-    searchVehicles, searchClients, searchReservations, revenueRows, unpaidAging] = await Promise.all([
+    departureRows, returnRows, overdueRows, invoiceBalance, invoices, unbilledBalance, maintenance, infractions, claims,
+    searchVehicles, searchClients, searchReservations, revenueRows] = await Promise.all([
     read(canVehicles, ["fleet", "kpis.occupancy", "kpis.available", "actions.document"], () => db.vehicle.findMany({
       select: { id: true, plate: true, brand: true, model: true, status: true, insuranceExpiry: true, technicalInspection: true, vignetteExpiry: true },
       orderBy: { plate: "asc" },
@@ -132,13 +139,16 @@ export async function GET(req: NextRequest) {
       where: overdueDue, select: { ...movementSelect, endDate: true },
       orderBy: [{ endDate: "asc" }, { id: "asc" }], take: 8,
     })),
-    read(canReservations, ["kpis.unpaid"], () => db.reservation.aggregate({
-      where: unpaidDue, _sum: { totalTTC: true, paidAmount: true }, _count: true,
+    read(canInvoices, ["kpis.unpaid"], () => db.invoice.aggregate({
+      where: unpaidInvoicesDue, _sum: { totalTTC: true, paidAmount: true }, _count: true,
     })),
-    read(can("invoices"), ["actions.unpaid"], () => db.invoice.findMany({
-      where: { paymentStatus: { in: ["unpaid", "partial"] }, status: { not: "cancelled" }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+    read(canInvoices, ["actions.unpaid"], () => db.invoice.findMany({
+      where: unpaidInvoicesDue,
       select: { id: true, number: true, clientName: canClients, totalTTC: true, paidAmount: true, issueDate: true, dueDate: true },
       orderBy: [{ issueDate: "asc" }, { id: "asc" }], take: 6,
+    })),
+    read(canReservations, ["kpis.unbilledReservations"], () => db.reservation.aggregate({
+      where: unbilledDue, _sum: { totalTTC: true, paidAmount: true }, _count: true,
     })),
     read(can("maintenance"), ["actions.maintenance"], () => db.maintenanceRecord.findMany({
       where: { status: "scheduled", scheduledDate: { lt: now } },
@@ -162,11 +172,6 @@ export async function GET(req: NextRequest) {
       // Même filtre que le montant TTC : un point par jour de la fenêtre.
       where: { status: { in: ["completed", "active", "confirmed"] }, startDate: current },
       select: { startDate: true, totalTTC: true },
-    })),
-    read(canReservations, [], () => db.reservation.findMany({
-      // Même ensemble que le KPI impayés, réduit à la date de création :
-      // l'ancienneté affichée ne peut pas contredire le montant.
-      where: unpaidDue, select: { createdAt: true },
     })),
   ]);
 
@@ -204,26 +209,27 @@ export async function GET(req: NextRequest) {
   /* ---------------- Flotte ---------------- */
   if (vehicles !== null) {
     const count = (status: string) => vehicles.filter((v) => v.status === status).length;
-    const rented = count("rented"), atelier = count("maintenance"), available = count("available"), total = vehicles.length;
+    const rented = count("rented"), atelier = count("maintenance"), out = count("out_of_service"), available = count("available"), total = vehicles.length;
+    const usable = Math.max(0, total - atelier - out);
     fleet.push(
       { id: "rented", label: FR_AR("Louée", "مكتراة"), count: rented, tone: "info" },
       { id: "reserved", label: FR_AR("Réservée", "محجوزة"), count: count("reserved"), tone: "brand" },
       { id: "available", label: FR_AR("Disponible", "متوفرة"), count: available, tone: "success" },
       { id: "maintenance", label: FR_AR("Maintenance", "صيانة"), count: atelier, tone: "warning" },
-      { id: "out", label: FR_AR("Hors service", "خارج الخدمة"), count: count("out_of_service"), tone: "danger" },
+      { id: "out", label: FR_AR("Hors service", "خارج الخدمة"), count: out, tone: "danger" },
     );
     kpis.push({
-      id: "occupancy", label: FR_AR("Parc loué ou en atelier", "الأسطول المؤجّر أو قيد الصيانة"),
-      value: occupancyRate({ rented, maintenance: atelier, total }), format: "pct",
-      compareLabel: FR_AR(`${rented + atelier} indisponibles sur ${total}`, `${rented + atelier} غير متوفرة من ${total}`),
+      id: "occupancy", label: FR_AR("Taux d’occupation", "نسبة الإشغال"),
+      value: occupancyRate({ rented, maintenance: atelier, outOfService: out, total }), format: "pct",
+      compareLabel: FR_AR(`${rented} loués sur ${usable} véhicules utilisables`, `${rented} مكتراة من ${usable} مركبة قابلة للاستعمال`),
       spark: null,
-      foot: FR_AR("loués + atelier, jamais les réservations à venir", "الكراءات + الورشة"),
-      occupiedCount: rented + atelier, totalVehicles: total,
+      foot: FR_AR("Atelier et hors service exclus du dénominateur.", "تُستثنى مركبات الورشة وخارج الخدمة من المقام."),
+      occupiedCount: rented, usableVehicles: usable, totalVehicles: total,
       shortLabel: FR_AR("Occupation", "الإشغال"),
     }, {
       id: "available", label: FR_AR("Disponibles aujourd’hui", "متوفرة اليوم"), value: available, format: "count",
-      compareLabel: FR_AR(`sur ${total} véhicules actifs`, `من ${total} مركبة`), tone: "success", spark: null,
-      totalActive: total, shortLabel: FR_AR("Disponibles", "متوفرة"),
+      compareLabel: FR_AR(`sur ${total} véhicules`, `من ${total} مركبة`), tone: "success", spark: null,
+      totalActive: total, availabilityRate: availabilityRate({ available, total }), shortLabel: FR_AR("Disponibles", "متوفرة"),
     });
     for (const vehicle of vehicles) {
       const checks: Array<[Record<Locale, string>, Date | null]> = [
@@ -255,19 +261,26 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  /* ---------------- Impayés (KPI) ---------------- */
-  if (unpaid !== null) {
-    const balance = (unpaid._sum.totalTTC ?? 0) - (unpaid._sum.paidAmount ?? 0);
-    // Ancienneté de création des réservations, sans rapport avec une échéance de facture.
-    const oldestUnpaidDays = unpaidAging?.length
-      ? Math.max(...unpaidAging.map((row) => daysDiff(row.createdAt, now)))
-      : null;
+  /* ---------------- Factures impayées (KPI) ---------------- */
+  const unbilledReservations = unbilledBalance !== null ? {
+    amount: Math.max(0, (unbilledBalance._sum.totalTTC ?? 0) - (unbilledBalance._sum.paidAmount ?? 0)),
+    count: unbilledBalance._count ?? 0,
+  } : undefined;
+  if (invoiceBalance !== null) {
+    const balance = Math.max(0, (invoiceBalance._sum.totalTTC ?? 0) - (invoiceBalance._sum.paidAmount ?? 0));
+    const count = invoiceBalance._count ?? 0;
+    const unbilledFoot = unbilledReservations?.count
+      ? FR_AR(
+          `À date · ${unbilledReservations.count} réservation${unbilledReservations.count > 1 ? "s" : ""} non facturée${unbilledReservations.count > 1 ? "s" : ""} : ${formatMAD(unbilledReservations.amount)}.`,
+          `حتى اليوم · ${unbilledReservations.count} حجز غير مفوتر: ${formatMAD(unbilledReservations.amount)}.`,
+        )
+      : FR_AR("À date · factures émises uniquement.", "حتى اليوم · الفواتير الصادرة فقط.");
     kpis.push({
-      id: "unpaid", label: FR_AR("Solde des réservations à encaisser", "الرصيد المتبقي للحجوزات"), value: balance, format: "mad",
-      compareLabel: FR_AR(unpaid._count > 1 ? `${unpaid._count} réservations non soldées` : `${unpaid._count} réservation non soldée`, `${unpaid._count} حجز غير مسدد بالكامل`),
-      spark: null, tone: "neutral", unpaidCount: unpaid._count, oldestUnpaidDays,
-      foot: FR_AR("À date · hors période sélectionnée", "حتى اليوم · خارج الفترة المحددة"),
-      shortLabel: FR_AR("Solde réservations", "رصيد الحجوزات"),
+      id: "unpaid", label: FR_AR("Factures à encaisser", "فواتير واجبة التحصيل"), value: balance, format: "mad",
+      compareLabel: FR_AR(count > 1 ? `${count} factures impayées` : `${count} facture impayée`, `${count} فاتورة غير مسددة`),
+      spark: null, tone: "neutral", unpaidCount: count,
+      foot: unbilledFoot,
+      shortLabel: FR_AR("Factures à encaisser", "فواتير للتحصيل"),
     });
   }
   if (activeCount !== null) {
@@ -377,7 +390,8 @@ export async function GET(req: NextRequest) {
   const snapshot: DashboardSnapshot = {
     source: "live", user: { firstName, fullName, role, agency: agency?.trim() || "—" }, now: now.toISOString(),
     kpis, actions, fleet, planning: { days: planningDays(now), rows: planningRows }, movements: { departures, returns },
-    todayCounts: { departures: departureCount, returns: returnCount }, notices: [], searchIndex, period, warnings: [...warnings].sort(),
+    todayCounts: { departures: departureCount, returns: returnCount }, notices: [], searchIndex, period,
+    ...(unbilledReservations && { unbilledReservations }), warnings: [...warnings].sort(),
   };
   return NextResponse.json(snapshot, { headers: { "Cache-Control": "no-store" } });
 }

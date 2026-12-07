@@ -73,14 +73,18 @@ export interface KpiData {
   tone?: Tone;
   /** Total de la période précédente (même fenêtre, mois dernier) — revenus. */
   prevTotal?: number;
-  /** Nombre de dossiers impayés (réservations non soldées). */
+  /** Nombre de factures impayées correspondant au KPI `unpaid`. */
   unpaidCount?: number;
   /** Ancienneté max en jours sur tous les impayés — null s'il n'y en a aucun. */
   oldestUnpaidDays?: number | null;
   /** Locations en cours dont le retour est dépassé. */
   overdueCount?: number;
-  /** Véhicules occupés (loués + atelier). */
+  /** Véhicules loués, seuls comptés au numérateur du taux d’occupation. */
   occupiedCount?: number;
+  /** Nombre de véhicules utilisables, hors atelier et hors service. */
+  usableVehicles?: number;
+  /** Taux de disponibilité du parc total. */
+  availabilityRate?: number;
   /** Nombre total de véhicules de la flotte. */
   totalVehicles?: number;
   /** Dénominateur des pastilles : véhicules actifs — disponibles. */
@@ -156,7 +160,7 @@ export type DashboardPeriodKey = "month" | "previous" | "week";
 
 /** Identifiants publics des données indisponibles, jamais des messages d'exception. */
 export type DashboardWarning =
-  | `kpis.${KpiData["id"]}` | "kpis.revenue.delta"
+  | `kpis.${KpiData["id"]}` | "kpis.revenue.delta" | "kpis.unbilledReservations"
   | "fleet" | "planning" | "searchIndex"
   | `actions.${ActionKind}`
   | `movements.${"departures" | "returns" | "overdueReturns"}` | `todayCounts.${"departures" | "returns"}`;
@@ -179,6 +183,8 @@ export interface DashboardSnapshot {
   searchIndex: SearchIndexEntry[];
   /** Comptages non plafonnés du jour civil de Casablanca, hors retards des jours précédents. Null = inconnu. */
   todayCounts?: { departures: number | null; returns: number | null };
+  /** Réservations sans facture émise, séparées des factures impayées. */
+  unbilledReservations?: { amount: number; count: number };
   /** Fenêtre [from, to[ par date de départ, pour le montant des réservations TTC uniquement. */
   period: { key?: DashboardPeriodKey; from: string; to: string; label: Record<Locale, string> };
 }

@@ -117,16 +117,23 @@ export function comparableDelta(current: number, reference: number): number | nu
   return Math.round(((current - reference) / reference) * 100);
 }
 
-/** Taux d'occupation : véhicules indisponibles (loués + maintenance) / parc actif. */
+/** Occupation métier : véhicules loués / flotte hors immobilisations. */
 export function occupancyRate(input: {
   rented: number;
   reserved?: number;
   maintenance?: number;
+  outOfService?: number;
   total: number;
 }): number {
+  const usable = input.total - (input.maintenance ?? 0) - (input.outOfService ?? 0);
+  if (usable <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round((input.rented / usable) * 100)));
+}
+
+/** Disponibilité : véhicules prêts à louer / flotte totale. */
+export function availabilityRate(input: { available: number; total: number }): number {
   if (input.total <= 0) return 0;
-  const busy = input.rented + (input.maintenance ?? 0);
-  return Math.max(0, Math.min(100, Math.round((busy / input.total) * 100)));
+  return Math.max(0, Math.min(100, Math.round((input.available / input.total) * 100)));
 }
 
 /* ------------------------------------------------------------------
