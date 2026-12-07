@@ -305,14 +305,24 @@
   font-size: var(--ds-pilot-t12); color: var(--ds-muted); pointer-events: none; }
 .gantt-tip strong { font-size: var(--ds-pilot-t14); color: var(--ds-ink); }
 .gantt-tip em, .gantt-status { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-weight: 600; color: var(--gantt-ink); }
-.gantt-sheet { width: min(440px, 100vw) !important; }
-.gantt-sheet-body { display: grid; gap: var(--ds-pilot-s2); padding-inline: var(--ds-pilot-s2); margin: 0; }
-.gantt-sheet-body > div { display: grid; gap: 2px; }
+.gantt-sheet { width: min(440px, 100vw) !important; max-width: 440px !important; gap: 0; overflow-y: auto; }
+.gantt-sheet[data-state="open"], .gantt-sheet[data-state="closed"] { animation-duration: 180ms; transition-duration: 180ms; }
+.gantt-sheet [data-slot="sheet-header"] { padding-block: 32px 24px; padding-inline: 24px 56px; border-block-end: var(--ds-pilot-border); text-align: start; }
+.gantt-sheet [data-slot="sheet-title"] { font-size: var(--ds-pilot-t20); line-height: 28px; }
+.gantt-sheet-body { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-pilot-s1); padding: var(--ds-pilot-s3); margin: 0; }
+.gantt-sheet-body > div { display: grid; align-content: start; gap: 8px; min-width: 0; padding: 12px; border: var(--ds-pilot-border); border-radius: var(--ds-pilot-r-inner); background: var(--ds-tint); }
 .gantt-sheet-body dt { font-size: var(--ds-pilot-t12); color: var(--ds-muted); font-weight: 600; }
-.gantt-sheet-body dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--ds-pilot-t16); color: var(--ds-ink); }
+.gantt-sheet-body dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; overflow-wrap: anywhere; font-size: var(--ds-pilot-t14); color: var(--ds-ink); }
+.gantt-sheet-body .gantt-sheet-amount dd { justify-content: flex-end; font-variant-numeric: tabular-nums; font-weight: 700; }
 .gantt-sheet-body .pilot-ref { font-family: var(--ds-font-mono); }
-.gantt-sheet-actions { padding: var(--ds-pilot-s2); }
-@media (prefers-reduced-motion: reduce) { .gantt-row[data-refused] .gantt-track { animation: none; } }
+.gantt-sheet-actions { padding: 0 var(--ds-pilot-s3) var(--ds-pilot-s3); }
+.gantt-sheet-actions .gantt-btn { width: 100%; background: var(--ds-cta-light-bg); color: var(--ds-cta-light-ink); }
+.gantt-sheet-actions .gantt-btn:hover { background: var(--ds-cta-light-bg-hover); }
+@media (max-width: 360px) { .gantt-sheet-body { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .gantt-row[data-refused] .gantt-track { animation: none; }
+  .gantt-sheet[data-state="open"], .gantt-sheet[data-state="closed"] { animation-duration: 0.01ms; transition-duration: 0.01ms; }
+}
 
 /* Panneau Finances : la carte CA héritait d'un dégradé radial rosé (ancienne bande
    KPI « board ») qui débordait sous le graphique. Fond neutre uni, un seul système de tokens. */

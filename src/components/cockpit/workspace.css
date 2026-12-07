@@ -664,6 +664,7 @@
 .finance-mini .finance-empty {margin-block:24px 0}
 
 .billing-queue {display:flex;flex-direction:column;gap:16px;padding:24px;overflow-y:auto}
+.billing-queue[data-state="open"],.billing-queue[data-state="closed"] {animation-duration:180ms;transition-duration:180ms}
 .billing-queue [data-slot=sheet-header] {padding:0;text-align:start}
 .billing-total {display:flex;justify-content:space-between;gap:16px;margin:0;padding:16px;border:1px solid var(--ds-dashboard-line);border-radius:10px;font-size:14px}
 .billing-total bdi,.billing-amount {font-weight:650;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -696,7 +697,7 @@
 .rb-dashboard .ticket-amount {font-variant-numeric:tabular-nums}
 .finance-cursor {stroke:var(--ds-neutral-500);stroke-dasharray:3 3;pointer-events:none}
 .finance-mini .finance-reading {padding:8px 12px;background:var(--ds-neutral-50);border-radius:10px}
-@container (max-width:380px) {
+@container (max-width:320px) {
   .rb-dashboard .ops-journal .rb-tabs-bar {grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (prefers-reduced-motion:no-preference) {
@@ -713,4 +714,24 @@
 }
 @media (prefers-reduced-motion:reduce) {
   .rb-dashboard :is(.command-controls > button,.hero-movement,.pilot-fleet-trigger,.ops-ticket-open,.rb-tab-btn,.gantt-chip,.finance-mini .metric-link) {transition:none !important;animation:none !important}
+}
+
+/* Donner la priorité aux dossiers urgents et garder les outils groupés. */
+.rb-dashboard .priority-controls .ops-search-field {flex:1 1 136px;min-width:136px}
+.rb-dashboard .ops-ticket[data-severity=critical],
+.rb-dashboard .ops-ticket[data-severity=critical]:first-child {background:var(--ds-role-danger-soft);border-radius:var(--ds-pilot-r-inner)}
+.rb-dashboard .ops-ticket[data-severity=critical]::before {opacity:1}
+.rb-dashboard .ops-ticket-copy h3 {line-height:1.35}
+.rb-dashboard .ops-journal .journal-bridge {border-block-end:1px solid var(--ds-dashboard-line)}
+.rb-dashboard .finance-mini > header,.rb-dashboard .gantt-head {padding-block-end:16px;border-block-end:1px solid var(--ds-dashboard-line)}
+.rb-dashboard .finance-mini > header small,.rb-dashboard .gantt-group > div {font-size:12px;letter-spacing:.04em}
+.rb-dashboard .gantt-bar:hover {filter:none;outline:2px solid var(--gantt-c);outline-offset:2px}
+.rb-dashboard .gantt-bar:focus-visible {outline-color:var(--ds-pilot-focus)}
+@media (prefers-reduced-motion:no-preference) {
+  .rb-dashboard .gantt-bar {transition:box-shadow 180ms ease,outline-color 180ms ease}
+  .rb-dashboard .ops-ticket {transition:background-color 180ms ease}
+}
+@media (prefers-reduced-motion:reduce) {
+  .rb-dashboard :is(.gantt-bar,.ops-ticket) {transition:none !important}
+  .billing-queue[data-state="open"],.billing-queue[data-state="closed"] {animation-duration:.01ms;transition-duration:.01ms}
 }

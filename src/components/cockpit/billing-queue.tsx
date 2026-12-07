@@ -10,7 +10,7 @@ import type { Locale } from "@/lib/cockpit/dashboard-types";
 type Row = { id: string; reference: string; balance: number };
 type Reservation = { id: string; reference: string; totalTTC: number; paidAmount: number; status: string; paymentStatus: string };
 
-export function BillingQueue({ lang, demo, onClose, onOpen }: { lang: Locale; demo: boolean; onClose: () => void; onOpen: (id: string) => void }) {
+export function BillingQueue({ lang, demo, onClose, onOpen }: { lang: Locale; demo: boolean; onClose: (restoreFocus?: boolean) => void; onOpen: (id: string) => void }) {
   const [rows, setRows] = useState<Row[] | null | undefined>(demo ? demoBillingQueue : undefined);
   useEffect(() => {
     if (demo) return;
@@ -30,7 +30,7 @@ export function BillingQueue({ lang, demo, onClose, onOpen }: { lang: Locale; de
   }, [demo]);
   const fr = lang === "fr";
   return <Sheet open onOpenChange={open => { if (!open) onClose(); }}>
-    <SheetContent side={fr ? "right" : "left"} dir={fr ? "ltr" : "rtl"} className="billing-queue">
+    <SheetContent side={fr ? "right" : "left"} dir={fr ? "ltr" : "rtl"} className="billing-queue" closeLabel={fr ? "Fermer" : "إغلاق"}>
       <SheetHeader>
         <SheetTitle>{fr ? "Dossiers à facturer" : "ملفات للفوترة"}</SheetTitle>
         <SheetDescription>{demo
@@ -44,7 +44,7 @@ export function BillingQueue({ lang, demo, onClose, onOpen }: { lang: Locale; de
         : rows.length === 0 ? <p className="billing-empty" role="status">{fr ? "Aucun dossier à facturer." : "لا توجد ملفات للفوترة."}</p>
           : <><p className="billing-total"><span>{fr ? `${rows.length} dossiers` : `${rows.length} ملفات`}</span><bdi>{formatMAD(rows.reduce((sum, row) => sum + row.balance, 0))}</bdi></p>
             <ul className="billing-list">{rows.map(row => <li key={row.id}>
-              {demo ? <bdi>{row.reference}</bdi> : <button type="button" onClick={() => { onClose(); onOpen(row.id); }}>
+              {demo ? <bdi>{row.reference}</bdi> : <button type="button" onClick={() => { onClose(false); onOpen(row.id); }}>
                 <bdi>{row.reference}</bdi><span>{fr ? "Ouvrir" : "فتح"}</span>
               </button>}
               <bdi className="billing-amount">{formatMAD(row.balance)}</bdi>

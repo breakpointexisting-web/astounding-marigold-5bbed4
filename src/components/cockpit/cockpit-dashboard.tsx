@@ -139,6 +139,7 @@ export function CockpitDashboard({
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const [billing, setBilling] = React.useState(false);
+  const billingReturnFocus = React.useRef<HTMLElement | null>(null);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
   const periodKey = parseDashboardPeriod(snapshot.period.key ?? null);
@@ -466,11 +467,19 @@ export function CockpitDashboard({
   return (
     <div className="rb-dashboard pilot-root" aria-busy={refreshing || undefined}>
       {hero}
-      {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={() => setBilling(false)} onOpen={onOpenReservation} />}
+      {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
+        setBilling(false);
+        if (restoreFocus) requestAnimationFrame(() => {
+          if (billingReturnFocus.current?.isConnected) billingReturnFocus.current.focus();
+        });
+      }} onOpen={onOpenReservation} />}
       <PilotKpis snapshot={snapshot} lang={lang}
         onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
         onAvailabilitySearch={onAvailabilitySearch}
-        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => setBilling(true) : undefined} />
+        onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
+          billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+          setBilling(true);
+        } : undefined} />
       <div className="rb-grid-primary">
         <section aria-labelledby="ck-actions-title" className="rb-panel rb-panel-command">
           <header className="priority-head">
@@ -530,7 +539,7 @@ export function CockpitDashboard({
                     setActionQuery(event.target.value);
                     setActionsExpanded(false);
                   }}
-                  placeholder={lang === "fr" ? "Rechercher une action…" : "البحث عن إجراء…"}
+                  placeholder={lang === "fr" ? "Rechercher…" : "بحث…"}
                   aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
                 />
                 {actionQuery && (
@@ -684,8 +693,8 @@ export function CockpitDashboard({
                   controlsId="ck-panel-movements"
                   active={movementTab === tab}
                   onClick={() => selectMovementTab(tab)}
-                  label={tab === "overdueReturns" ? (lang === "fr" ? "Retards" : "المتأخرة") : tr(MOVEMENT_TABS[tab], lang)}
-                  fullLabel={tab === "overdueReturns" ? `${tr(MOVEMENT_TABS[tab], lang)} ${formatCount(movementTabCounts[tab])}` : undefined}
+                  label={tab === "timeline" ? (lang === "fr" ? "Tous" : "الكل") : tab === "overdueReturns" ? (lang === "fr" ? "Retards" : "المتأخرة") : tr(MOVEMENT_TABS[tab], lang)}
+                  fullLabel={tab === "timeline" || tab === "overdueReturns" ? `${tr(MOVEMENT_TABS[tab], lang)} ${formatCount(movementTabCounts[tab])}` : undefined}
                   count={movementTabCounts[tab]}
                 />
               ))}

@@ -102,6 +102,8 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
   const [refused, setRefused] = React.useState<{ rowId: string; message: string } | null>(null);
   const [focus, setFocus] = React.useState<{ rowId: string; day: number } | null>(null);
   const gridRef = React.useRef<HTMLDivElement>(null);
+  const returnFocusRef = React.useRef<HTMLElement | null>(null);
+  const openingCalendarRef = React.useRef(false);
   const today = planningWindow(new Date(now), 0).keys[0];
   const { keys, months } = planningWindow(new Date(now), week);
   const monthKey = months.join(",");
@@ -202,7 +204,13 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
     setFocus({ rowId, day });
     requestAnimationFrame(() => gridRef.current?.querySelector<HTMLElement>(`[data-cell="${rowId}:${day}"]`)?.focus());
   };
-  const onCellKey = (event: React.KeyboardEvent, row: FleetPlanningRow, day: number) => {
+  const openSegment = (segment: PlanningSegment, row: FleetPlanningRow, origin: HTMLElement) => {
+    returnFocusRef.current = origin;
+    openingCalendarRef.current = false;
+    setTip(null);
+    setOpened({ segment, row });
+  };
+  const onCellKey = (event: React.KeyboardEvent<HTMLDivElement>, row: FleetPlanningRow, day: number) => {
     const index = visibleRows.findIndex(r => r.id === row.id);
     const forward = rtl ? "ArrowLeft" : "ArrowRight";
     const backward = rtl ? "ArrowRight" : "ArrowLeft";
@@ -212,7 +220,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
     else if (event.key === "ArrowUp" && index > 0) focusCell(visibleRows[index - 1].id, day);
     else if (event.key === "Enter" || event.key === " ") {
       const segment = row.segments.find(s => s.start <= day && s.end >= day && s.tone !== "free");
-      if (segment) setOpened({ segment, row });
+      if (segment) openSegment(segment, row, event.currentTarget);
       else commitRange(row, day, day);
     } else return;
     event.preventDefault();
@@ -367,7 +375,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
                         style={{ insetInlineStart: pct(s.start), width: `calc(${pct(s.end - s.start + 1)} - ${(s.clippedStart ? 0 : 3) + (s.clippedEnd ? 0 : 3)}px)`, top: `calc(${s.lane} * var(--gantt-row) + 6px)` }}
                         aria-label={segmentLabel(row, s)}
                         onPointerEnter={event => showTip(event, row, s)} onPointerLeave={() => setTip(null)}
-                        onClick={() => { setTip(null); setOpened({ segment: s, row }); }}>
+                        onClick={event => openSegment(s, row, event.currentTarget)}>
                         {s.clippedStart && <ChevronLeft className="gantt-clip pilot-dir" size={14} aria-hidden="true" />}
                         <span>{s.client ?? labels[s.tone][lang]}</span>
                         {s.clippedEnd && <ChevronRight className="gantt-clip pilot-dir" size={14} aria-hidden="true" />}
@@ -397,24 +405,30 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
       </div>}
 
       <Sheet open={opened !== null} onOpenChange={open => { if (!open) setOpened(null); }}>
-        <SheetContent side={rtl ? "left" : "right"} dir={direction} className="gantt-sheet">
+        <SheetContent side={rtl ? "left" : "right"} dir={direction} className="gantt-sheet" closeLabel={tx("Fermer", "إغلاق")}
+          onCloseAutoFocus={event => {
+            if (!openingCalendarRef.current && returnFocusRef.current?.isConnected) {
+              event.preventDefault();
+              returnFocusRef.current.focus();
+            }
+          }}>
           {opened && <>
             {/* Les libellés aria (dates, MAD) passent par Intl : le serveur et le
                 navigateur peuvent différer d'un espace insécable. */}
             <SheetHeader>
               <SheetTitle>{opened.segment.client ?? labels[opened.segment.tone][lang]}</SheetTitle>
-              <SheetDescription>{opened.row.vehicle}</SheetDescription>
+              <SheetDescription>{tx("Détails du planning", "تفاصيل التخطيط")}</SheetDescription>
             </SheetHeader>
             <dl className="gantt-sheet-body">
               <div><dt>{tx("Statut", "الحالة")}</dt><dd><span className="gantt-status" data-legend={ganttLegendKey(opened.segment.tone)}>{labels[opened.segment.tone][lang]}</span></dd></div>
               <div><dt>{tx("Véhicule", "المركبة")}</dt><dd>{opened.row.vehicle} <MoroccanPlate plate={opened.row.plate} size="sm" /></dd></div>
               <div><dt>{tx("Période", "الفترة")}</dt><dd>{range(opened.segment)}</dd></div>
               {opened.segment.reference && <div><dt>{tx("Référence", "المرجع")}</dt><dd className="pilot-ref">{opened.segment.reference}</dd></div>}
-              {opened.segment.amount != null && <div><dt>{tx("Montant TTC", "المبلغ شامل الضريبة")}</dt><dd dir="ltr">{formatMAD(opened.segment.amount)}</dd></div>}
+              {opened.segment.amount != null && <div className="gantt-sheet-amount"><dt>{tx("Montant TTC", "المبلغ شامل الضريبة")}</dt><dd dir="ltr">{formatMAD(opened.segment.amount)}</dd></div>}
               {opened.segment.paymentStatus && <div><dt>{tx("Solde", "الرصيد")}</dt><dd>{paymentLabels[opened.segment.paymentStatus]?.[lang] ?? opened.segment.paymentStatus}</dd></div>}
             </dl>
             <div className="gantt-sheet-actions">
-              <Button className="gantt-btn" onClick={() => { setOpened(null); onOpen(); }}>{tx("Ouvrir dans le calendrier", "فتح في التقويم")}</Button>
+              <Button className="gantt-btn" onClick={() => { openingCalendarRef.current = true; setOpened(null); onOpen(); }}>{tx("Ouvrir dans le calendrier", "فتح في التقويم")}</Button>
             </div>
           </>}
         </SheetContent>
