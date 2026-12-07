@@ -117,8 +117,11 @@
 .pilot-frieze-tick { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: var(--ds-pilot-t12); color: var(--ds-muted); }
 .pilot-frieze-tick:first-child { transform: none; }
 .pilot-frieze-tick:last-of-type { transform: translateX(-100%); }
+[dir="rtl"] .pilot-frieze-tick { transform: translateX(50%); }
+[dir="rtl"] .pilot-frieze-tick:first-child { transform: none; }
+[dir="rtl"] .pilot-frieze-tick:last-of-type { transform: translateX(100%); }
 .pilot-frieze-now { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ds-role-info-ui); }
-.pilot-frieze b { position: absolute; top: 6px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--ds-role-warning-ui); box-shadow: 0 0 0 2px var(--ds-surface); }
+.pilot-frieze b { position: absolute; top: 6px; width: 10px; height: 10px; margin-inline-start: -5px; border-radius: 50%; background: var(--ds-role-warning-ui); box-shadow: 0 0 0 2px var(--ds-surface); }
 .pilot-frieze b[data-kind="departure"] { background: var(--ds-role-info-ui); }
 .pilot-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; margin-bottom: var(--ds-pilot-s1); padding: 4px; border-radius: var(--ds-pilot-r-inner); background: var(--ds-sunken); }
 .pilot-tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding-inline: 4px; white-space: nowrap; border: 0; border-radius: 8px; background: none;
@@ -302,3 +305,10 @@
 .gantt-sheet-body .pilot-ref { font-family: var(--ds-font-mono); }
 .gantt-sheet-actions { padding: var(--ds-pilot-s2); }
 @media (prefers-reduced-motion: reduce) { .gantt-row[data-refused] .gantt-track { animation: none; } }
+
+/* Panneau Finances : la carte CA héritait d'un dégradé radial rosé (ancienne bande
+   KPI « board ») qui débordait sous le graphique. Fond neutre uni, un seul système de tokens. */
+.pilot-sheet-body .dispatch-kpis .dispatch-kpi[data-kpi="revenue"] {
+  background: var(--ds-surface) !important; box-shadow: none !important; border-color: var(--ds-line) !important;
+}
+.pilot-sheet-body .ck-kpi-band::before, .pilot-sheet-body .ck-kpi-band::after { content: none !important; background: none !important; }

@@ -304,12 +304,13 @@ export function PilotMovements({ snapshot, lang, onRow, onAll }: {
         </div>
         {onAll && <button type="button" className="pilot-link" onClick={onAll}>{fr ? "Réservations" : "الحجوزات"}<ArrowRight size={16} className="pilot-dir" aria-hidden="true" /></button>}
       </header>
-      {/* Frise 24 h : un marqueur par mouvement du jour, trait « maintenant ». */}
-      <div className="pilot-frieze" dir="ltr" role="img"
+      {/* Frise 24 h : un marqueur par mouvement du jour, trait « maintenant ».
+          Axe logique : 00h à droite en arabe (RTL), chiffres latins conservés. */}
+      <div className="pilot-frieze" role="img"
         aria-label={fr ? `${todayEvents.length} mouvements prévus aujourd’hui` : `${todayEvents.length} حركات مبرمجة اليوم`}>
-        {[0, 6, 12, 18, 24].map(h => <span key={h} className="pilot-frieze-tick" style={{ left: `${h / 24 * 100}%` }}>{String(h).padStart(2, "0")}h</span>)}
-        <i className="pilot-frieze-now" style={{ left: `${nowHour / 24 * 100}%` }} />
-        {todayEvents.map(e => <b key={`${e.kind}:${e.id}`} data-kind={e.kind} style={{ left: `${hourOf(e.at) / 24 * 100}%` }} />)}
+        {[0, 6, 12, 18, 24].map(h => <span key={h} className="pilot-frieze-tick" style={{ insetInlineStart: `${h / 24 * 100}%` }}>{String(h).padStart(2, "0")}h</span>)}
+        <i className="pilot-frieze-now" style={{ insetInlineStart: `${nowHour / 24 * 100}%` }} />
+        {todayEvents.map(e => <b key={`${e.kind}:${e.id}`} data-kind={e.kind} style={{ insetInlineStart: `${hourOf(e.at) / 24 * 100}%` }} />)}
       </div>
       <div className="pilot-tabs" role="tablist" aria-label={fr ? "Filtrer les mouvements" : "تصفية الحركات"}>
         {tabs.map(x => (

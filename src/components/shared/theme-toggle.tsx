@@ -3,14 +3,23 @@
 import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 import { Palette } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
 
 const subscribe = () => () => {};
+
+/* Libellé visible : « Thème » (fr) / « المظهر » (ar). Les noms internes des
+   thèmes (« Signature Light », « Midnight Showroom ») ne sont plus exposés :
+   l'action est décrite en clair (clair ↔ sombre) dans le titre et l'aria-label. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, setTheme } = useTheme();
+  const { lang } = useI18n();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
   const midnight = mounted && theme === "midnight";
-  const target = midnight ? "Signature Light" : "Midnight Showroom";
+  const fr = lang !== "ar";
+  const action = midnight
+    ? (fr ? "Thème : passer en clair" : "المظهر: التبديل إلى الفاتح")
+    : (fr ? "Thème : passer en sombre" : "المظهر: التبديل إلى الداكن");
   return <button type="button" className={`studio-theme ${className}`} onClick={() => setTheme(midnight ? "signature" : "midnight")}
-    title={target} aria-label={target}><Palette size={17} aria-hidden="true" />
-    <span>{midnight ? "Signature Light" : "Midnight Showroom"}</span></button>;
+    title={action} aria-label={action}><Palette size={17} aria-hidden="true" />
+    <span>{fr ? "Thème" : "المظهر"}</span></button>;
 }

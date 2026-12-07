@@ -334,22 +334,31 @@ export function CockpitDashboard({
     return (
       <div className="rb-dashboard pilot-root" aria-busy="true">
         {hero}
-        <div className="reading-brief reading-loading" aria-hidden="true">
-          {[0, 1].map((index) => (
-            <Skeleton key={index} className="flex-1 h-16 rounded-lg" />
-          ))}
-        </div>
-        <div className="rb-grid-primary" aria-hidden="true">
-          {[0, 1].map((column) => (
-            <div className="rb-panel space-y-3" key={column}>
-              <Skeleton className="h-6 w-44" />
-              {[0, 1, 2].map((row) => (
-                <Skeleton className="h-14 w-full" key={row} />
-              ))}
+        {/* Skeletons au gabarit exact de la page chargée (4 KPI, colonnes 7/5,
+            résumé finances) : aucun saut de mise en page à l'arrivée des données. */}
+        <div className="pilot-kpis" aria-hidden="true">
+          {[0, 1, 2, 3].map((index) => (
+            <div className="pilot-kpi pilot-skeleton-card" key={index}>
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-10 w-32" />
+              <Skeleton className="h-3 w-40" />
+              <Skeleton className="h-8 w-full" />
             </div>
           ))}
         </div>
-        <KpiBand kpis={[]} lang={lang} loading onNavigate={onNavigate} />
+        <div className="pilot-columns" aria-hidden="true">
+          {[3, 2].map((rows, column) => (
+            <div className="pilot-panel space-y-3" key={column}>
+              <Skeleton className="h-6 w-44" />
+              {Array.from({ length: rows }, (_, row) => <Skeleton className="h-14 w-full" key={row} />)}
+            </div>
+          ))}
+        </div>
+        <div className="pilot-panel space-y-3" aria-hidden="true">
+          <Skeleton className="h-6 w-52" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+        <p className="sr-only" role="status">{lang === "fr" ? "Chargement du tableau de bord…" : "جارٍ تحميل لوحة التحكم…"}</p>
       </div>
     );
   }
