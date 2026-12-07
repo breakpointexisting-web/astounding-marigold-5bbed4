@@ -8,16 +8,21 @@ import { LinkAction } from "@/components/shared/semantic-colors";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale, PlanningRow } from "@/lib/cockpit/dashboard-types";
+import { RESERVATION_STATUS_LABELS } from "@/lib/cockpit/fleet-rules";
+import { buildDemoPlanning } from "@/lib/cockpit/dashboard-demo";
 import { layoutFleetPlanning, planningWindow, type PlanningCalendar, type PlanningSegment, type PlanningTone, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
 
 const labels: Record<PlanningTone, Record<Locale, string>> = {
   free: { fr: "Disponible", ar: "متاحة" },
-  rented: { fr: "En location", ar: "مكتراة" },
-  reserved: { fr: "Départ prévu", ar: "انطلاق مجدول" },
-  pending: { fr: "En attente", ar: "قيد الانتظار" },
-  overdue: { fr: "Retour en retard", ar: "إرجاع متأخر" },
+  rented: RESERVATION_STATUS_LABELS.rented,
+  reserved: RESERVATION_STATUS_LABELS.reserved,
+  departure_due: RESERVATION_STATUS_LABELS.departure_due,
+  pending: RESERVATION_STATUS_LABELS.pending,
+  departure_late: RESERVATION_STATUS_LABELS.departure_late,
+  no_show: RESERVATION_STATUS_LABELS.no_show,
+  overdue: RESERVATION_STATUS_LABELS.overdue,
   unavailable: { fr: "Indisponible", ar: "غير متاحة" },
-  completed: { fr: "Terminée", ar: "مكتملة" },
+  completed: RESERVATION_STATUS_LABELS.completed,
 };
 
 const date = (key: string) => new Date(`${key}T12:00:00Z`);
@@ -77,14 +82,15 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
   const dayNumber = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const payload = response?.query === query ? response.payload : undefined;
-  const rows = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today) : !live
-    ? preview.map(row => ({ ...row, lanes: 1, overlap: false, segments: [{ id: row.id, start: row.start, end: row.end,
-      tone: (row.late ? "overdue" : row.state === "maintenance" ? "unavailable" : row.state) as PlanningTone,
-      lane: 0, client: row.client }] }))
-    : [];
+  // Démo : même calcul que le live (layoutFleetPlanning) sur le jeu de démonstration,
+  // pour que la règle « départ passé sans remise des clés » s'applique partout.
+  const demo = React.useMemo(() => (live ? null : buildDemoPlanning(new Date(now))), [live, now]);
+  const rows = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today)
+    : demo ? layoutFleetPlanning(demo.vehicles, demo.calendar, keys, today) : [];
+  void preview;
 
   const availableTones: { tone: PlanningTone; count: number }[] = (
-    ["overdue", "rented", "reserved", "pending", "unavailable", "free", "completed"] as PlanningTone[]
+    ["overdue", "departure_late", "no_show", "departure_due", "rented", "reserved", "pending", "unavailable", "free", "completed"] as PlanningTone[]
   )
     .map(tone => ({
       tone,
@@ -147,6 +153,9 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
   };
   const loading = live && allowed && payload === undefined;
   const activeLegends: PlanningTone[] = ["free", "rented", "reserved", "pending", "overdue", "unavailable"];
+  for (const tone of ["departure_due", "departure_late", "no_show"] as PlanningTone[]) {
+    if (rows.some(row => row.segments.some(s => s.tone === tone))) activeLegends.push(tone);
+  }
   if (rows.some(row => row.segments.some(s => s.tone === "completed"))) activeLegends.push("completed");
 
   const segmentSummary = (s: PlanningSegment) => {

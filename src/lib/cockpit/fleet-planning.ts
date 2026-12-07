@@ -1,4 +1,5 @@
 import { ajouterJours, cleJour, instantEnMaroc, jourCivilMaroc } from "@/lib/date-maroc";
+import { reservationDisplayStatus } from "./fleet-rules";
 
 export interface PlanningVehicle {
   id: string;
@@ -7,6 +8,9 @@ export interface PlanningVehicle {
   plate: string;
   status: string;
   reservations?: { status: string; endDate: string }[];
+  /** Catégorie commerciale (Citadine / SUV / Premium…) — regroupement du planning. */
+  category?: { name: string } | null;
+  imageUrl?: string | null;
 }
 
 interface CalendarEntry {
@@ -18,11 +22,14 @@ interface CalendarEntry {
 }
 
 export interface PlanningCalendar {
-  events: (CalendarEntry & { status: string; client: { name: string } })[];
+  events: (CalendarEntry & { status: string; client: { name: string }; totalTTC?: number; paymentStatus?: string })[];
   blocks: (CalendarEntry & { openEnded: boolean })[];
 }
 
-export type PlanningTone = "free" | "rented" | "reserved" | "pending" | "overdue" | "unavailable" | "completed";
+/** Tonalité d'une case du planning. `departure_due`, `departure_late` et
+    `no_show` découlent de `reservationDisplayStatus` (fleet-rules.ts). */
+export type PlanningTone = "free" | "rented" | "reserved" | "departure_due" | "pending" | "departure_late" | "no_show"
+  | "overdue" | "unavailable" | "completed";
 
 export interface PlanningSegment {
   id: string;
@@ -36,6 +43,12 @@ export interface PlanningSegment {
   client?: string;
   from?: string;
   to?: string;
+  /** Montant TTC du dossier et état de paiement (tooltip / panneau). */
+  amount?: number;
+  paymentStatus?: string;
+  /** Coupée au bord de la fenêtre (chevron). */
+  clippedStart?: boolean;
+  clippedEnd?: boolean;
 }
 
 export function planningWindow(now: Date, offset: number) {
@@ -79,18 +92,24 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
     const add = (segment: Omit<PlanningSegment, "start" | "end" | "lane">, startKey: string, endKey: string) => {
       if (endKey < first || startKey > last || endKey < startKey) return;
       segments.push({ ...segment, start: startKey < first ? 0 : keys.indexOf(startKey),
-        end: endKey > last ? keys.length - 1 : keys.indexOf(endKey), lane: 0 });
+        end: endKey > last ? keys.length - 1 : keys.indexOf(endKey), lane: 0,
+        clippedStart: startKey < first, clippedEnd: endKey > last });
     };
     let overdue = false;
     for (const event of eventsByPlate.get(vehicle.plate) ?? []) {
       const from = localKey(event.startDate);
       const to = localKey(event.endDate);
       const late = event.status === "active" && to < today;
-      const tone = event.status === "active" ? "rented" : event.status === "confirmed" ? "reserved" :
-        event.status === "pending" ? "pending" : event.status === "completed" ? "completed" : null;
+      // Règle métier : un départ passé sans remise des clés n'est jamais
+      // « Départ prévu » (cf. reservationDisplayStatus).
+      const display = reservationDisplayStatus({ status: event.status, startKey: from, endKey: to }, today);
+      const tone: PlanningTone | null = display === "rented" || display === "overdue" ? "rented"
+        : display === "reserved" || display === "departure_due" || display === "pending" || display === "departure_late"
+          || display === "no_show" || display === "completed" ? display : null;
       if (!tone) continue;
       overdue ||= late;
       add({ id: event.id, tone, from, to, reference: event.reference, client: event.client.name,
+        amount: event.totalTTC, paymentStatus: event.paymentStatus,
         departure: keys.includes(from), returnDue: keys.includes(to) }, from, to);
       if (late) {
         const firstLateDay = cleJour(ajouterJours(jourCivilMaroc(new Date(event.endDate)), 1));
@@ -137,6 +156,44 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
       if (segment.lane > 0) overlap = true;
     }
     return { id: vehicle.id, vehicle: `${vehicle.brand} ${vehicle.model}`, plate: vehicle.plate,
+      category: vehicle.category?.name ?? null, imageUrl: vehicle.imageUrl ?? null, status: vehicle.status,
       segments: ordered, lanes: Math.max(ends.length, 1), overlap };
   });
+}
+
+export type FleetPlanningRow = ReturnType<typeof layoutFleetPlanning>[number];
+
+/** Véhicules libres un jour donné de la fenêtre : une case « free » et rien d'autre. */
+export function freeVehiclesOn(rows: FleetPlanningRow[], dayIndex: number): number {
+  return rows.filter(row => {
+    const covering = row.segments.filter(s => s.start <= dayIndex && s.end >= dayIndex);
+    return covering.length > 0 && covering.every(s => s.tone === "free");
+  }).length;
+}
+
+const URGENCY: Partial<Record<PlanningTone, number>> = {
+  overdue: 0, no_show: 1, departure_late: 1, departure_due: 2, pending: 3, rented: 4, reserved: 5, unavailable: 6,
+};
+
+/**
+ * Tri par urgence : retards (retour ou départ) d'abord, puis départs et
+ * retours du jour, puis le reste. À urgence égale : catégorie puis nom.
+ */
+export function urgencyRank(row: FleetPlanningRow, todayIndex: number): number {
+  let rank = 9;
+  for (const segment of row.segments) {
+    const base = URGENCY[segment.tone];
+    if (base === undefined) continue;
+    const touchesToday = todayIndex >= 0 && (segment.start === todayIndex || segment.end === todayIndex);
+    const value = base <= 1 ? base : touchesToday ? 2 : base + 1;
+    rank = Math.min(rank, value);
+  }
+  return rank;
+}
+
+/** Ordre d'affichage des catégories dans le planning. */
+export const CATEGORY_ORDER = ["Citadine", "SUV", "Premium"];
+export function categoryRank(name: string | null | undefined): number {
+  const index = CATEGORY_ORDER.indexOf(name ?? "");
+  return index === -1 ? CATEGORY_ORDER.length : index;
 }

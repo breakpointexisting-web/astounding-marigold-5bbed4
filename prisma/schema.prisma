@@ -65,7 +65,7 @@ model VehicleCategory {
 model Vehicle {
   id              String   @id @default(cuid())
   // Identification
-  plate           String   @unique // immatriculation marocaine (ex: 12345-A-6 ou WIAQI-12345)
+  plate           String   @unique // immatriculation marocaine (ex: 12345-A-6 ou WIAQI-12345) — unicité renforcée sur la forme normalisée : prisma/migrations-sql/phase0_vehicles_plaque_unique_normalisation.sql
   brand           String   // marque (Dacia, Renault, Hyundai, Peugeot...)
   model           String   // modèle (Logan, Clio, i10, 208...)
   year            Int      // année de mise en circulation
