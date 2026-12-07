@@ -22,7 +22,7 @@ export interface PlanningCalendar {
   blocks: (CalendarEntry & { openEnded: boolean })[];
 }
 
-export type PlanningTone = "free" | "rented" | "reserved" | "pending" | "overdue" | "unavailable" | "completed";
+export type PlanningTone = "lateDeparture" | "free" | "rented" | "reserved" | "pending" | "overdue" | "unavailable" | "completed";
 
 export interface PlanningSegment {
   id: string;
@@ -86,7 +86,8 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
       const from = localKey(event.startDate);
       const to = localKey(event.endDate);
       const late = event.status === "active" && to < today;
-      const tone = event.status === "active" ? "rented" : event.status === "confirmed" ? "reserved" :
+      // Sans remise des clés, le retard ne prouve pas une non-présentation.
+      const tone = (event.status === "confirmed" || event.status === "pending") && from < today ? "lateDeparture" : event.status === "active" ? "rented" : event.status === "confirmed" ? "reserved" :
         event.status === "pending" ? "pending" : event.status === "completed" ? "completed" : null;
       if (!tone) continue;
       overdue ||= late;

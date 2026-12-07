@@ -23,7 +23,7 @@ describe("dashboard fleet planning", () => {
     const [row] = layoutFleetPlanning([vehicle], { events: [across, across, pending], blocks: [] }, keys, keys[0]);
     expect(row.overlap).toBe(true);
     expect(row.segments).toMatchObject([
-      { id: "A", start: 0, end: 4, lane: 0, tone: "reserved", departure: false, returnDue: true },
+      { id: "A", start: 0, end: 4, lane: 0, tone: "lateDeparture", departure: false, returnDue: true },
       { id: "B", start: 3, end: 3, lane: 1, tone: "pending", departure: true, returnDue: true },
       { tone: "free", start: 5, end: 6 },
     ]);

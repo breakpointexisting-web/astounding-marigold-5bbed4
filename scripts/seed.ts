@@ -599,7 +599,9 @@ async function main() {
     durationDays: number,
     status: string,
     paymentStatus = "paid",
-    options?: string
+    options?: string,
+    tarifNegocie?: number,
+    acompte?: number
   ) {
     const vehicle = createdVehicles[vehicleIdx];
     const client = createdClients[clientIdx];
@@ -611,6 +613,7 @@ async function main() {
     if (durationDays >= 7 && category.price7plusDays) dailyPriceHT = category.price7plusDays;
     else if (durationDays >= 3 && category.price3to6Days) dailyPriceHT = category.price3to6Days;
 
+    dailyPriceHT = tarifNegocie ?? dailyPriceHT;
     const subtotalHT = dailyPriceHT * durationDays;
     const tvaAmount = 0;
     const totalTTC = subtotalHT;
@@ -639,7 +642,7 @@ async function main() {
         depositAmount,
         status,
         paymentStatus,
-        paidAmount: paymentStatus === "paid" ? totalTTC : (paymentStatus === "partial" ? Math.round(totalTTC / 2) : 0),
+        paidAmount: acompte ?? (paymentStatus === "paid" ? totalTTC : (paymentStatus === "partial" ? Math.round(totalTTC / 2) : 0)),
         paymentMethod: paymentStatus === "paid" ? "card" : paymentStatus === "partial" ? "cash" : null,
         options: options || null,
         startMileage: status === "active" || status === "completed" ? vehicle.mileage : null,
@@ -661,17 +664,23 @@ async function main() {
   await createReservation(8, 3, -15, 4, "completed", "paid");
 
   // Réservations actives
-  await createReservation(1, 4, -1, 5, "active", "paid", "Siège bébé");
+  await createReservation(1, 4, -30, 5, "active", "paid", "Siège bébé");
   await createReservation(7, 5, -2, 8, "active", "paid", "GPS, Chauffeur supplémentaire");
   await createReservation(10, 9, 0, 3, "active", "paid");
 
   // Réservations confirmées (à venir)
-  await createReservation(3, 6, 3, 4, "confirmed", "partial", "GPS");
+  await createReservation(3, 6, 3, 4, "confirmed", "paid", "GPS");
   await createReservation(11, 7, 5, 7, "confirmed", "paid");
 
   // En attente
-  await createReservation(0, 10, 7, 2, "pending", "unpaid");
-  await createReservation(5, 11, 10, 5, "pending", "unpaid");
+  await createReservation(0, 10, 7, 2, "pending", "paid");
+  await createReservation(5, 11, 10, 5, "pending", "paid");
+
+  // Locations historiques : 25 contrats de 6 000 MAD TTC, dont un acompte de 1 633 MAD.
+  for (let i = 0; i < 25; i++) {
+    await createReservation(8 + i % 5, i % createdClients.length, -80 - i * 3, 8,
+      "completed", i === 0 ? "partial" : "unpaid", undefined, 750, i === 0 ? 1633 : 0);
+  }
 
   // =================== Maintenance ===================
   console.log("🔧 Création des enregistrements de maintenance...");

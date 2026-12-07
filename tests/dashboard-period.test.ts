@@ -61,7 +61,7 @@ describe("Contrat de démonstration", () => {
     vi.setSystemTime(now);
     const month = buildDemoSnapshot();
     expect(month).toEqual(buildDemoSnapshot({}, now));
-    expect(month).toMatchObject({ source: "demo", warnings: [], period: { key: "month" }, todayCounts: { departures: 4, returns: 2 } });
+    expect(month).toMatchObject({ source: "demo", warnings: [], period: { key: "month" }, todayCounts: { departures: 0, returns: 2 } });
     const amounts = new Set<number>();
     for (const key of ["month", "week", "previous"] as const) {
       const snapshot = buildDemoSnapshot({}, key);

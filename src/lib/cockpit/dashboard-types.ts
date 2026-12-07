@@ -110,7 +110,7 @@ export interface PlanningRow {
   start: number;
   end: number;
   /** État du véhicule sur la fenêtre. */
-  state: "rented" | "reserved" | "maintenance";
+  state: "free" | "rented" | "reserved" | "maintenance";
   client: string;
   /** Vrai si le retour est dépassé (barre hachurée côté sortie). */
   late?: boolean;

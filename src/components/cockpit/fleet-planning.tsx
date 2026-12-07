@@ -11,6 +11,7 @@ import type { Locale, PlanningRow } from "@/lib/cockpit/dashboard-types";
 import { layoutFleetPlanning, planningWindow, type PlanningCalendar, type PlanningSegment, type PlanningTone, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
 
 const labels: Record<PlanningTone, Record<Locale, string>> = {
+  lateDeparture: { fr: "Départ en retard", ar: "تأخر الانطلاق" },
   free: { fr: "Disponible", ar: "متاحة" },
   rented: { fr: "En location", ar: "مكتراة" },
   reserved: { fr: "Départ prévu", ar: "انطلاق مجدول" },
@@ -84,7 +85,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
     : [];
 
   const availableTones: { tone: PlanningTone; count: number }[] = (
-    ["overdue", "rented", "reserved", "pending", "unavailable", "free", "completed"] as PlanningTone[]
+    ["lateDeparture", "overdue", "rented", "reserved", "pending", "unavailable", "free", "completed"] as PlanningTone[]
   )
     .map(tone => ({
       tone,
