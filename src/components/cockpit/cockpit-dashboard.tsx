@@ -17,7 +17,9 @@ import { PeriodComparison } from "./reading-charts";
 import { DailyRevenue } from "./daily-revenue";
 import { WorkspaceIndex } from "./workspace-index";
 import "./workspace.css";
-import { DispatchHero } from "./dispatch-hero";
+import { PilotActions, PilotHero, PilotKpis, PilotMovements } from "./pilot/pilot-top";
+import { PilotFinance } from "./pilot/pilot-finance";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { ajouterJours, cleJour, dateDuJourMaroc, jourCivilMaroc } from "@/lib/date-maroc";
 import type {
   ActionItemData,
@@ -91,6 +93,7 @@ export function CockpitDashboard({
   error,
   onRetry,
   onNewReservation,
+  onReserveVehicle,
   onNavigate,
   onAction,
   canNavigate,
@@ -107,6 +110,8 @@ export function CockpitDashboard({
   error?: boolean;
   onRetry?: () => void;
   onNewReservation?: () => void;
+  /** Création pré-remplie depuis le planning (véhicule + dates). */
+  onReserveVehicle?: (vehicleId: string, dates: AvailabilityDates) => void;
   onNavigate: (tab: string) => void;
   onAction: (item: ActionItemData) => void;
   canNavigate: (tab: string) => boolean;
@@ -127,6 +132,7 @@ export function CockpitDashboard({
   const [movementQuery, setMovementQuery] = React.useState("");
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
+  const [financeOpen, setFinanceOpen] = React.useState(false);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
   const periodKey = parseDashboardPeriod(snapshot.period.key ?? null);
@@ -294,39 +300,8 @@ export function CockpitDashboard({
   const isLive = snapshot.source === "live";
 
   const hero = (
-    <DispatchHero
-      snapshot={snapshot}
-      lang={lang}
-      actions={actions}
-      canSeeMovements={canSeeMovements}
-      stale={stale}
-      onAction={onAction}
-      onAll={() => { setActionQuery(""); updateDashboardUrl({ actions: "all" }, { replace: true }); setActionsExpanded(true); focusSection("ck-actions-title", true); }}
-      onMovement={(tab) => { setHoveredMovement(undefined); setFocusedMovement(undefined); setMovementsExpanded(false); updateDashboardUrl({ movements: tab, today: true }, { replace: true }); focusSection("ck-activity-title", true); }}
-      loading={loading}
-      error={error}
-      refreshing={refreshing}
-      onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
-      onNew={onNewReservation}
-    >
-      {!loading && !error && (
-        <nav className="forest-nav" aria-label={lang === "fr" ? "Accès rapide au tableau de bord" : "وصول سريع إلى لوحة التحكم"}>
-          {[
-            { target: "ck-actions-title", label: lang === "fr" ? "Actions" : "الإجراءات", show: true },
-            { target: "ck-activity-title", label: lang === "fr" ? "Mouvements" : "الحركات", show: canSeeMovements },
-            { target: "dispatch-fleet-title", label: lang === "fr" ? "Flotte" : "الأسطول", show: canNavigate("vehicles") },
-            { target: "ck-kpi-title", label: lang === "fr" ? "Finances" : "المالية", show: hasPerformance },
-          ]
-            .filter((item) => item.show)
-            .map(({ target, label }) => (
-              <a key={target} href={`#${target}`} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return; event.preventDefault(); focusSection(target, true); }}>
-                <span>{label}</span>
-                <ChevronDown size={11} aria-hidden="true" />
-              </a>
-            ))}
-        </nav>
-      )}
-    </DispatchHero>
+    <PilotHero snapshot={snapshot} lang={lang} onNew={onNewReservation} stale={stale} refreshing={refreshing}
+      onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())} />
   );
 
   const brief = [
@@ -357,31 +332,40 @@ export function CockpitDashboard({
 
   if (loading) {
     return (
-      <div className="rb-dashboard" aria-busy="true">
+      <div className="rb-dashboard pilot-root" aria-busy="true">
         {hero}
-        <div className="reading-brief reading-loading" aria-hidden="true">
-          {[0, 1].map((index) => (
-            <Skeleton key={index} className="flex-1 h-16 rounded-lg" />
-          ))}
-        </div>
-        <div className="rb-grid-primary" aria-hidden="true">
-          {[0, 1].map((column) => (
-            <div className="rb-panel space-y-3" key={column}>
-              <Skeleton className="h-6 w-44" />
-              {[0, 1, 2].map((row) => (
-                <Skeleton className="h-14 w-full" key={row} />
-              ))}
+        {/* Skeletons au gabarit exact de la page chargée (4 KPI, colonnes 7/5,
+            résumé finances) : aucun saut de mise en page à l'arrivée des données. */}
+        <div className="pilot-kpis" aria-hidden="true">
+          {[0, 1, 2, 3].map((index) => (
+            <div className="pilot-kpi pilot-skeleton-card" key={index}>
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-10 w-32" />
+              <Skeleton className="h-3 w-40" />
+              <Skeleton className="h-8 w-full" />
             </div>
           ))}
         </div>
-        <KpiBand kpis={[]} lang={lang} loading onNavigate={onNavigate} />
+        <div className="pilot-columns" aria-hidden="true">
+          {[3, 2].map((rows, column) => (
+            <div className="pilot-panel space-y-3" key={column}>
+              <Skeleton className="h-6 w-44" />
+              {Array.from({ length: rows }, (_, row) => <Skeleton className="h-14 w-full" key={row} />)}
+            </div>
+          ))}
+        </div>
+        <div className="pilot-panel space-y-3" aria-hidden="true">
+          <Skeleton className="h-6 w-52" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+        <p className="sr-only" role="status">{lang === "fr" ? "Chargement du tableau de bord…" : "جارٍ تحميل لوحة التحكم…"}</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="rb-dashboard">
+      <div className="rb-dashboard pilot-root">
         {hero}
         <div className="ops-error" role="alert"><ErrorState
           title={lang === "fr" ? "Le tableau de bord n’a pas pu se charger" : "تعذّر تحميل لوحة التحكم"}
@@ -398,481 +382,81 @@ export function CockpitDashboard({
   }
 
   return (
-    <div className="rb-dashboard" aria-busy={refreshing || undefined}>
+    <div className="rb-dashboard pilot-root" aria-busy={refreshing || undefined}>
       {hero}
-
-      <section className="reading-brief" aria-label={lang === "fr" ? "Situation du jour" : "وضع اليوم"}>
-        {brief.map(({id,Icon,value,hint,label,tone,onSelect}) =>
-          <button key={id} type="button" className="brief-entry" data-tone={tone} data-metric={id} onClick={onSelect}>
-            <strong dir="ltr">{value == null ? "—" : formatCount(value)}</strong>
-            <span><b><Icon size={16} aria-hidden="true"/>{label}</b><small>{value == null ? (lang === "fr" ? "Non disponible" : "غير متاح") : hint}</small></span>
-            <ArrowRight size={16} className="rtl:rotate-180" aria-hidden="true"/>
-          </button>)}
-      </section>
-
-      <WorkspaceIndex lang={lang} movements={canSeeMovements} planning={canNavigate("calendar")}
-        financeId={hasPerformance ? "ck-kpi-title" : canNavigate("invoices") ? "ck-collections-title" : null}
-        onJump={id => focusSection(id, true)} />
-      <div className="rb-grid-primary" data-desk-target="ck-actions-title">
-        <section aria-labelledby="ck-actions-title" className="rb-panel rb-panel-command">
-          <header className="priority-head">
-            <div className="priority-mast">
-              <div>
-                <span className="instrument-caption"><span className="priority-mark" aria-hidden="true"/>{lang === "fr" ? "Registre des priorités" : "سجل الأولويات"}</span>
-                <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions à traiter" : "إجراءات للمعالجة"}</h2>
-              </div>
-              <div className="priority-total" role="status">
-                <strong dir="ltr">{formatCount(actions.length)}</strong>
-                <span>{isLive || hasActionWarning ? lang === "fr" ? "à l’aperçu" : "في المعاينة" : lang === "fr" ? "au total" : "الإجمالي"}</span>
-              </div>
-            </div>
-            {actions.length > 0 && <div className="queue-breakdown">
-              {(["critical", "high", "medium"] as const).map(level => {
-                const count = actions.filter(item => item.severity === level).length;
-                const label = { critical: { fr: "Critiques", ar: "حرجة" }, high: { fr: "Urgents", ar: "عاجلة" },
-                  medium: { fr: "À surveiller", ar: "للمتابعة" } }[level][lang];
-                const reading = <><span className="queue-level"><b dir="ltr">{formatCount(count)}</b>{label}</span>
-                  <i aria-hidden="true"><em style={{ width: `${100 * count / actions.length}%` }}/></i></>;
-                return level === "critical" ? <button key={level} type="button" data-level={level} className="priority-critical"
-                  aria-pressed={actionTab === "critical"} onClick={() => selectActionTab(actionTab === "critical" ? "all" : "critical")}>
-                  {reading}</button> : <div key={level} data-level={level}>{reading}</div>;
-              })}
-            </div>}
-          </header>
-
-          {hasActionWarning && (
-            <p role="status" className="dispatch-data-notice mb-3">
-              {lang === "fr" ? "Liste partielle : certains dossiers sont indisponibles." : "القائمة غير مكتملة: بعض الملفات غير متاحة."}
-            </p>
-          )}
-
-          {actions.length > 0 && (
-            <div className="rb-action-toolbar priority-controls">
-              <div className="rb-pill-group" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
-                {ACTION_URGENCIES.map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    className="rb-pill-btn" data-urgency={option.id}
-                    aria-pressed={actionTab === option.id}
-                    onClick={() => selectActionTab(option.id)}
-                  >
-                    <span>{option.label[lang]}</span>
-                    <span dir="ltr">{actionCount(option.id)}</span>
-                  </button>
-                ))}
-              </div>
-              <select
-                className="rb-select"
-                aria-label={lang === "fr" ? "Catégorie" : "الفئة"}
-                value={category?.id ?? ""}
-                onChange={(event) => selectActionTab((event.target.value || "all") as DashboardActionFilter)}
-              >
-                <option value="">{lang === "fr" ? "Toutes catégories" : "كل الفئات"}</option>
-                {ACTION_CATEGORIES.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label[lang]} ({actionCount(option.id)})
-                  </option>
-                ))}
-              </select>
-              <div className="ops-search-field">
-                <Search size={14} aria-hidden="true" />
-                <input
-                  type="search"
-                  value={actionQuery}
-                  onChange={(event) => {
-                    setActionQuery(event.target.value);
-                    setActionsExpanded(false);
-                  }}
-                  placeholder={lang === "fr" ? "Filtrer par véhicule, plaque ou dossier…" : "تصفية حسب المركبة أو اللوحة أو الملف…"}
-                  aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
-                />
-                {actionQuery && (
-                  <button
-                    type="button"
-                    className="ops-search-clear"
-                    onClick={() => setActionQuery("")}
-                    aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
-                  >
-                    <X size={13} aria-hidden="true" />
-                  </button>
-                )}
-              </div>
-              {hasActiveActionFilters && (
-                <button
-                  type="button"
-                  className="ops-reset-btn"
-                  onClick={resetActionFilters}
-                >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  <span>{lang === "fr" ? "Réinitialiser" : "إعادة الضبط"}</span>
-                </button>
-              )}
-            </div>
-          )}
-
-          {actions.length > 0 && hasActiveActionFilters && (
-            <p className="ops-filter-status" role="status">
-              {lang === "fr"
-                ? `${formatCount(filteredActions.length)} sur ${formatCount(actions.length)} actions affichées`
-                : `عرض ${formatCount(filteredActions.length)} من أصل ${formatCount(actions.length)} إجراءات`}
-            </p>
-          )}
-
-          {filteredActions.length === 0 ? (
-            <div className="py-4">
-              <EmptyState
-                compact
-                icon={actions.length || hasActionWarning ? "attention" : "success"}
-                title={
-                  actions.length
-                    ? lang === "fr"
-                      ? "Aucune action pour ce filtre"
-                      : "لا توجد إجراءات لهذا الفلتر"
-                    : hasActionWarning
-                      ? lang === "fr"
-                        ? "Dossiers indisponibles"
-                        : "الملفات غير متاحة"
-                      : lang === "fr"
-                        ? "Aucune action requise"
-                        : "لا يلزم أي إجراء"
-                }
-                hint={
-                  actions.length
-                    ? lang === "fr"
-                      ? "Essayez un autre terme ou réinitialisez les filtres actifs."
-                      : "جرّب عبارة أخرى أو أعد ضبط الفلاتر النشطة."
-                    : !hasActionWarning
-                      ? lang === "fr"
-                        ? "Les dossiers qui nécessitent votre attention s’afficheront ici."
-                        : "ستظهر هنا الملفات التي تتطلب انتباهك."
-                      : undefined
-                }
-              />
-              {actions.length > 0 && hasActiveActionFilters && (
-                <div className="ops-empty-reset">
-                  <button type="button" className="ops-reset-btn" onClick={resetActionFilters}>
-                    <RotateCcw size={13} aria-hidden="true" />
-                    <span>{lang === "fr" ? "Réinitialiser les filtres" : "إعادة ضبط الفلاتر"}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <ul key={actionTab} className="rb-action-list" id="ck-queue-items">
-              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => (
-                <ActionItem
-                  key={item.id}
-                  index={index + 1}
-                  item={item}
-                  lang={lang}
-                  onAction={onAction}
-                  linkedReturn={item.kind === "late_return" && returns.some((row) => `ret-${row.id}` === item.id)}
-                />
-              ))}
-            </ul>
-          )}
-
-          {filteredActions.length > ACTION_LIMIT && (
-            <button
-              className="rb-show-more-btn"
-              type="button"
-              aria-expanded={actionsExpanded}
-              aria-controls="ck-queue-items"
-              onClick={() => setActionsExpanded((value) => !value)}
-            >
-              {actionsExpanded
-                ? lang === "fr"
-                  ? "Réduire la liste"
-                  : "طي القائمة"
-                : lang === "fr"
-                  ? `Afficher les ${formatCount(filteredActions.length - ACTION_LIMIT)} actions restantes`
-                  : `عرض ${formatCount(filteredActions.length - ACTION_LIMIT)} إجراءات أخرى`}
-            </button>
-          )}
-        </section>
-
-        {canNavigate("vehicles") &&
-          (snapshot.fleet.length ? (
-            <div className="rb-panel ops-fleet-panel">
-              <FleetSplit
-                slices={snapshot.fleet}
-                total={totalVehicles}
-                lang={lang}
-                blocked={(snapshot.fleet.find((slice) => slice.id === "maintenance")?.count ?? 0)
-                  + (snapshot.fleet.find((slice) => slice.id === "out")?.count ?? 0)}
-                onOpen={() => onNavigate("vehicles")}
-                onCategory={onFleetStatus}
-                occupancy={occupancy}
-                availableContext={available?.foot}
-                availability={available ? { rate: available.availabilityRate ?? 0, count: available.value, total: available.totalActive ?? totalVehicles } : undefined}
-                dateSearch={onAvailabilitySearch ? { today: dateDuJourMaroc(now), onApply: onAvailabilitySearch } : undefined}
-              />
-            </div>
-          ) : (
-            <section className="rb-panel ops-fleet-panel park-unavailable" aria-labelledby="dispatch-fleet-title">
-              <div className="park-map"><span className="instrument-caption">{lang === "fr" ? "Inventaire véhicules" : "جرد المركبات"}</span><h2 id="dispatch-fleet-title" tabIndex={-1}>
-                {lang === "fr" ? "État du parc" : "حالة الأسطول"}
-              </h2></div>
-              <EmptyState icon="fleet" compact title={lang === "fr" ? "Données du parc indisponibles" : "بيانات الأسطول غير متاحة"} />
-            </section>
-          ))}
+      <PilotKpis snapshot={snapshot} lang={lang}
+        onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
+        // Décision conservatrice : aucune facturation groupée n'existe côté API ;
+        // le CTA ouvre la liste des réservations où chaque dossier se facture.
+        onBill={canNavigate("reservations") ? () => onNavigate("reservations") : undefined} />
+      <div className="pilot-columns">
+        <PilotActions actions={actions} lang={lang} onAction={onAction} partial={hasActionWarning} />
+        {canSeeMovements && <PilotMovements snapshot={snapshot} lang={lang} onRow={onMovementAction}
+          onAll={() => onNavigate("reservations")} />}
       </div>
 
-        {canSeeMovements && (
-          <section data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="rb-panel ops-journal">
-            <header className="journal-bridge">
-              <div>
-                <span className="instrument-caption"><span className="bridge-signal" aria-hidden="true"/>{lang === "fr" ? "Régie du parc" : "تنسيق الأسطول"}</span>
-                <h2 id="ck-activity-title" tabIndex={-1} className="rb-panel-title">
-                  {lang === "fr" ? "Journal des mouvements" : "سجل الحركات"}
-                </h2>
-                <p className="rb-panel-subtitle">
-                  {lang === "fr" ? "Départs du jour et retours à suivre" : "مغادرات اليوم والعودات التي تتطلب المتابعة"}
-                </p>
-              </div>
-              {(departures.length > 0 || todayReturns.length > 0) && <MovementScale departures={departures} returns={todayReturns} lang={lang} active={hoveredMovement ?? focusedMovement}/>}
-              <div className="bridge-links">
-                <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
-                {canNavigate("calendar") && (
-                  <LinkAction onClick={() => onNavigate("calendar")}>{lang === "fr" ? "Calendrier" : "التقويم"}</LinkAction>
-                )}
-              </div>
-            </header>
-
-            <div
-              role="tablist"
-              aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
-              className="rb-tabs-bar"
-              onKeyDown={(event) => {
-                if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-                event.preventDefault();
-                const delta = (event.key === "ArrowRight" ? 1 : -1) * (lang === "ar" ? -1 : 1);
-                const index = movementTabs.indexOf(movementTab);
-                const next =
-                  event.key === "Home"
-                    ? movementTabs[0]
-                    : event.key === "End"
-                      ? movementTabs[movementTabs.length - 1]
-                      : movementTabs[(index + delta + movementTabs.length) % movementTabs.length];
-                selectMovementTab(next);
-                document.getElementById(`ck-tab-${next}`)?.focus();
-              }}
-            >
-              {movementTabs.map((tab) => (
-                <TabButton
-                  key={tab}
-                  id={`ck-tab-${tab}`}
-                  controlsId="ck-panel-movements"
-                  active={movementTab === tab}
-                  onClick={() => selectMovementTab(tab)}
-                  label={tr(MOVEMENT_TABS[tab], lang)}
-                  count={movementTabCounts[tab]}
-                />
-              ))}
-            </div>
-
-            <div className="ops-journal-tools">
-              {(movementTab === "timeline" || movementTab === "returns") && (
-                <label className="rb-today-toggle">
-                  <input
-                    type="checkbox"
-                    checked={todayOnly}
-                    onChange={(event) => setTodayOnly(event.target.checked)}
-                  />
-                  <span>{lang === "fr" ? "Aujourd’hui uniquement" : "اليوم فقط"}</span>
-                </label>
-              )}
-              {totalAvailableMovements > 0 && (
-                <div className="ops-search-field">
-                  <Search size={14} aria-hidden="true" />
-                  <input
-                    type="search"
-                    value={movementQuery}
-                    onChange={(event) => {
-                      setMovementQuery(event.target.value);
-                      setMovementsExpanded(false);
-                    }}
-                    placeholder={lang === "fr" ? "Rechercher véhicule, plaque ou client…" : "ابحث عن مركبة أو لوحة أو عميل…"}
-                    aria-label={lang === "fr" ? "Rechercher dans le journal des mouvements" : "البحث في سجل الحركات"}
-                  />
-                  {movementQuery && (
-                    <button
-                      type="button"
-                      className="ops-search-clear"
-                      onClick={() => setMovementQuery("")}
-                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
-                    >
-                      <X size={13} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              )}
-              {hasActiveMovementFilters && (
-                <button
-                  type="button"
-                  className="ops-reset-btn"
-                  onClick={resetMovementFilters}
-                >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  <span>{lang === "fr" ? "Réinitialiser" : "إعادة الضبط"}</span>
-                </button>
-              )}
-            </div>
-
-            {movements.length > 0 && <div className="manifest-columns" aria-hidden="true">
-              <span>{lang === "fr" ? "Heure" : "الوقت"}</span>
-              <span>{lang === "fr" ? "Véhicule" : "المركبة"}</span>
-              <span>{lang === "fr" ? "Client · Solde" : "العميل · الرصيد"}</span>
-              <span>{lang === "fr" ? "Mouvement" : "الحركة"}</span>
-            </div>}
-            <div id="ck-panel-movements" role="tabpanel" aria-labelledby={`ck-tab-${movementTab}`}>
-              {hasMovementWarning && (
-                <p role="status" className="dispatch-data-notice mb-2">
-                  {lang === "fr" ? "Certains mouvements n’ont pas pu être chargés." : "تعذّر تحميل بعض الحركات."}
-                </p>
-              )}
-              {partialToday && (
-                <p className="dispatch-data-notice mb-2">
-                  {lang === "fr"
-                    ? `Aperçu : ${todayRows.length} sur ${expectedToday} mouvements du jour.`
-                    : `معاينة: ${todayRows.length} من ${expectedToday} حركة اليوم.`}{" "}
-                  <button type="button" className="underline" onClick={() => onNavigate("reservations")}>
-                    {lang === "fr" ? "Ouvrir les réservations" : "فتح الحجوزات"}
-                  </button>
-                </p>
-              )}
-              {partialOverdue && (
-                <p className="dispatch-data-notice mb-2">
-                  {lang === "fr"
-                    ? `Aperçu : ${overdueRows.length} sur ${overdue} retours en retard avant aujourd’hui.`
-                    : `معاينة: ${overdueRows.length} من ${overdue} إرجاعات متأخرة قبل اليوم.`}{" "}
-                  <button type="button" className="underline" onClick={() => onNavigate("reservations")}>
-                    {lang === "fr" ? "Ouvrir les réservations" : "فتح الحجوزات"}
-                  </button>
-                </p>
-              )}
-              {movements.length === 0 ? (
-                (!hasMovementWarning && !partialToday && !partialOverdue) || normalizedMovementQuery.length > 0 ? (
-                  <div className="py-4">
-                    <EmptyState
-                      compact
-                      icon="calendar"
-                      title={
-                        normalizedMovementQuery
-                          ? lang === "fr"
-                            ? "Aucun mouvement ne correspond à cette recherche"
-                            : "لا توجد حركة مطابقة لهذا البحث"
-                          : lang === "fr"
-                            ? "Aucun mouvement à afficher"
-                            : "لا حركات للعرض"
-                      }
-                    />
-                    {hasActiveMovementFilters && totalAvailableMovements > 0 && (
-                      <div className="ops-empty-reset">
-                        <button type="button" className="ops-reset-btn" onClick={resetMovementFilters}>
-                          <RotateCcw size={13} aria-hidden="true" />
-                          <span>{lang === "fr" ? "Réinitialiser les filtres" : "إعادة ضبط الفلاتر"}</span>
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                ) : null
-              ) : (
-                <>
-                  {renderMovements(movements.slice(0, MOVEMENT_LIMIT))}
-                  <OverviewDisclosure
-                    id="ck-more-movements"
-                    label={lang === "fr" ? "mouvements" : "حركات"}
-                    lang={lang}
-                    expanded={movementsExpanded}
-                    onToggle={() => setMovementsExpanded((value) => !value)}
-                    remaining={movements.length - MOVEMENT_LIMIT}
-                  >
-                    {renderMovements(movements.slice(MOVEMENT_LIMIT), movements[MOVEMENT_LIMIT - 1])}
-                  </OverviewDisclosure>
-                </>
-              )}
-            </div>
-          </section>
-        )}
-
         {(hasPerformance || canNavigate("invoices")) && (
-          <div className="desk-finance" data-desk-target={hasPerformance ? "ck-kpi-title" : "ck-collections-title"}>
-            {hasPerformance && (
-              <section className="rb-panel rb-panel-analytical finance-report" aria-labelledby="ck-kpi-title">
-                <header className="rb-panel-header">
-                  <div className="min-w-0">
-                    <span className="instrument-caption finance-caption">{lang === "fr" ? "Relevé de période" : "بيان الفترة"}</span>
-                    <h2 id="ck-kpi-title" tabIndex={-1} className="rb-panel-title">
-                      <button
-                        type="button"
-                        disabled={!canNavigate("reservations")}
-                        onClick={() => onNavigate("reservations")}
-                        className="hover:text-[var(--rb-brand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rb-brand)] rounded"
-                      >
-                        {lang === "fr" ? "Performance & Finances" : "الأداء والمالية"}
-                      </button>
-                    </h2>
-                    <p className="rb-panel-subtitle">
-                      {tr(snapshot.period.label, lang)}{revenueCompare && <> · {tr(revenueCompare, lang)}</>}
-                    </p>
-                  </div>
-
+          <>
+            {hasPerformance && <PilotFinance revenue={revenue} periodFrom={snapshot.period.from} now={snapshot.now} lang={lang}
+              onOpen={() => setFinanceOpen(true)} />}
+            {/* Détail finances (barres par jour, comparaison de périodes,
+                recouvrement) : déplacé hors du tableau de bord, toujours
+                accessible depuis « Voir les finances ». Aucune page Finances
+                n'existe dans l'app : décision conservatrice = panneau latéral,
+                sans nouvelle route ni nouvel appel API. */}
+            <Sheet open={financeOpen} onOpenChange={setFinanceOpen}>
+              <SheetContent side={lang === "ar" ? "left" : "right"} className="pilot-finance-sheet" dir={lang === "ar" ? "rtl" : "ltr"}>
+                <SheetHeader>
+                  <SheetTitle>{lang === "fr" ? "Finances" : "المالية"}</SheetTitle>
+                  <SheetDescription>{tr(snapshot.period.label, lang)}{revenueCompare && <> · {tr(revenueCompare, lang)}</>}</SheetDescription>
+                </SheetHeader>
+                <div className="pilot-sheet-body">
                   <div className="rb-period-switch" role="group" aria-label={lang === "fr" ? "Période" : "الفترة"}>
                     {periodLabels.map(({ key, label }) => (
-                      <button
-                        key={key}
-                        type="button"
-                        className="rb-period-btn"
-                        onClick={() => updateDashboardUrl({ period: key })}
-                        aria-pressed={key === periodKey}
-                      >
+                      <button key={key} type="button" className="rb-period-btn" onClick={() => updateDashboardUrl({ period: key })} aria-pressed={key === periodKey}>
                         {label}
                       </button>
                     ))}
                   </div>
-                </header>
-
-                <KpiBand
-                  kpis={snapshot.kpis.filter((kpi) => kpi.id !== "available" && kpi.id !== "occupancy")}
-                  afterRevenue={<>
-                    {snapshot.source === "live" && revenue?.spark && revenue.spark.length > 1 && (
-                      <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />
-                    )}
-                    {revenue && revenue.prevTotal != null && (
-                      <PeriodComparison lang={lang} rows={[
-                        { label: tr(snapshot.period.label, lang), amount: revenue.value },
-                        { label: revenueCompare ? tr(revenueCompare, lang) : lang === "fr" ? "Période précédente" : "الفترة السابقة", amount: revenue.prevTotal },
-                      ]}/>
-                    )}
-                  </>}
-                  lang={lang}
-                  refreshing={refreshing}
-                  onNavigate={onNavigate}
-                  canNavigate={canNavigate}
-                />
-              </section>
-            )}
-
-            {canNavigate("invoices") && <CollectionStatement
-              rows={invoiceRows}
-              listUnavailable={!!snapshot.warnings?.includes("actions.unpaid")}
-              totalAmount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.value}
-              invoiceCount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.unpaidCount}
-              unbilledReservations={snapshot.unbilledReservations}
-              lang={lang}
-              onOpen={() => onNavigate("invoices")}
-              onOpenUnbilled={canNavigate("reservations") ? () => onNavigate("reservations") : undefined}
-              onAction={onAction}
-            />}
-          </div>
+                  {hasPerformance && <KpiBand
+                    kpis={snapshot.kpis.filter((kpi) => kpi.id !== "available" && kpi.id !== "occupancy")}
+                    afterRevenue={<>
+                      {revenue?.spark && revenue.spark.length > 1 && (
+                        <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />
+                      )}
+                      {revenue && revenue.prevTotal != null && (
+                        <PeriodComparison lang={lang} rows={[
+                          { label: tr(snapshot.period.label, lang), amount: revenue.value },
+                          { label: revenueCompare ? tr(revenueCompare, lang) : lang === "fr" ? "Période précédente" : "الفترة السابقة", amount: revenue.prevTotal },
+                        ]}/>
+                      )}
+                    </>}
+                    lang={lang}
+                    refreshing={refreshing}
+                    onNavigate={onNavigate}
+                    canNavigate={canNavigate}
+                  />}
+                  {canNavigate("invoices") && <CollectionStatement
+                    rows={invoiceRows}
+                    listUnavailable={!!snapshot.warnings?.includes("actions.unpaid")}
+                    totalAmount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.value}
+                    invoiceCount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.unpaidCount}
+                    unbilledReservations={snapshot.unbilledReservations}
+                    lang={lang}
+                    onOpen={() => onNavigate("invoices")}
+                    onOpenUnbilled={canNavigate("reservations") ? () => onNavigate("reservations") : undefined}
+                    onAction={onAction}
+                  />}
+                </div>
+              </SheetContent>
+            </Sheet>
+          </>
         )}
 
       {canNavigate("calendar") && (
         <>
           <div className="rb-grid-planning" data-desk-target="fleet-planning-title">
-            <div className="rb-panel ops-planning">
+            <div className="pilot-panel gantt-panel">
               <FleetPlanning
                 now={snapshot.now}
                 live={snapshot.source === "live"}
@@ -880,6 +464,7 @@ export function CockpitDashboard({
                 preview={snapshot.planning.rows}
                 lang={lang}
                 onOpen={() => onNavigate("calendar")}
+                onReserve={onReserveVehicle}
               />
             </div>
           </div>

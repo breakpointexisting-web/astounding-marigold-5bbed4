@@ -2380,3 +2380,86 @@ html.signature {
   --accent-tint: rgb(184 146 63 / 0.12);
   --accent-glow: rgb(184 146 63 / 0.24);
 }
+
+/* =====================================================================
+   CENTRE DE PILOTAGE — rôles (refonte premium, phase 1)
+   ---------------------------------------------------------------------
+   Pas un second système : ces variables sont des ALIAS de rôle posés sur
+   les rampes --ds-* ci-dessus. Le tableau de bord ne lit que ces rôles,
+   jamais une teinte directe.
+     · rouge = danger, rien d'autre ; le rouge de marque est réservé au logo ;
+     · CTA primaire : lime sur fond sombre, vert foncé sur fond clair ;
+     · statuts de flotte : une seule source (--ds-fleet-*), lue par la
+       légende ET la barre empilée (cf. FLEET_STATUS_ORDER, fleet-rules.ts).
+   Contrastes mesurés sur blanc (texte ≥ 4,5:1, UI ≥ 3:1).
+   ===================================================================== */
+:root {
+  /* Rôles — texte (≥ 4,5:1) / fond doux / trait ou remplissage UI (≥ 3:1) */
+  --ds-role-success: var(--ds-success-700);      /* #067647 · 5,9:1 */
+  --ds-role-success-soft: var(--ds-success-50);
+  --ds-role-success-ui: var(--ds-success-600);   /* #079455 · 3,8:1 */
+  --ds-role-warning: var(--ds-amber-700);        /* #B54708 · 5,6:1 */
+  --ds-role-warning-soft: var(--ds-amber-50);
+  --ds-role-warning-ui: var(--ds-amber-600);     /* #DC6803 · 3,2:1 */
+  --ds-role-danger: var(--ds-danger-600);        /* #B42318 · 6,5:1 */
+  --ds-role-danger-soft: var(--ds-danger-50);
+  --ds-role-danger-ui: var(--ds-danger-500);     /* #D92D20 · 4,6:1 */
+  --ds-role-info: var(--ds-info-700);            /* #175CD3 · 6,0:1 */
+  --ds-role-info-soft: var(--ds-info-50);
+  --ds-role-info-ui: var(--ds-info-600);         /* #1570EF · 4,6:1 */
+  --ds-role-reserved: var(--ds-reserved-700);    /* #6D28D9 · 7,1:1 */
+  --ds-role-reserved-soft: var(--ds-reserved-50);
+  --ds-role-reserved-ui: var(--ds-reserved-500); /* #8B5CF6 · 4,2:1 */
+  --ds-role-neutral: var(--ds-neutral-600);      /* #4E5765 · 7,5:1 */
+  --ds-role-neutral-soft: var(--ds-neutral-100);
+  --ds-role-neutral-ui: var(--ds-neutral-500);   /* #656E7C · 5,2:1 */
+  --ds-role-brand: var(--ds-brand-600);          /* logo uniquement */
+
+  /* Statuts de flotte — source unique */
+  --ds-fleet-rented: var(--ds-role-info-ui);
+  --ds-fleet-reserved: var(--ds-role-reserved-ui);
+  --ds-fleet-available: var(--ds-role-success-ui);
+  --ds-fleet-maintenance: var(--ds-role-warning-ui);
+  --ds-fleet-out: var(--ds-role-neutral-ui);
+
+  /* CTA primaire */
+  --ds-cta-dark-bg: #B5E61D;      /* lime sur hero sombre — 12,9:1 avec l'encre */
+  --ds-cta-dark-bg-hover: #C6F03F;
+  --ds-cta-dark-ink: #14200A;
+  --ds-cta-light-bg: #166534;     /* vert foncé sur surface claire — 7,1:1 avec blanc */
+  --ds-cta-light-bg-hover: #14532D;
+  --ds-cta-light-ink: #FFFFFF;
+
+  /* Surface sombre unique de la page : le hero */
+  --ds-pilot-hero-bg: #0E1A14;
+  --ds-pilot-hero-ink: #F2F5F3;
+  --ds-pilot-hero-muted: #B7C4BC; /* 9,6:1 sur le hero */
+
+  /* Typographie — échelle 12 / 14 / 16 / 20 / 28 / 48 */
+  --ds-pilot-t12: 0.75rem;
+  --ds-pilot-t14: 0.875rem;
+  --ds-pilot-t16: 1rem;
+  --ds-pilot-t20: 1.25rem;
+  --ds-pilot-t28: 1.75rem;
+  --ds-pilot-t48: 3rem;
+  --ds-pilot-eyebrow: 0.6875rem;  /* 11 px minimum */
+  --ds-pilot-eyebrow-track: 0.06em;
+  /* Serif display : H1 et grands chiffres uniquement. Pile système, aucune
+     police téléchargée (pas de nouvelle dépendance). */
+  --ds-pilot-serif: "Iowan Old Style", "Charter", "Georgia", "Times New Roman", serif;
+
+  /* Surfaces — grille 8 px, rayons, bordure et ombre uniques */
+  --ds-pilot-s1: 8px;
+  --ds-pilot-s2: 16px;
+  --ds-pilot-s3: 24px;
+  --ds-pilot-s4: 32px;
+  --ds-pilot-r-container: 16px;
+  --ds-pilot-r-inner: 10px;
+  --ds-pilot-r-pill: 999px;
+  --ds-pilot-border: 1px solid var(--ds-line);
+  --ds-pilot-shadow: 0 1px 2px rgb(16 24 40 / 0.05), 0 2px 8px rgb(16 24 40 / 0.06);
+  --ds-pilot-target: 44px;
+  --ds-pilot-motion: 160ms cubic-bezier(0.2, 0, 0, 1);
+  --ds-pilot-focus: 0 0 0 2px var(--ds-canvas), 0 0 0 4px var(--ds-role-info-ui);
+}
+:lang(ar) { --ds-pilot-serif: var(--type-font-arabic); }

@@ -1,13 +1,21 @@
 /**
  * Seed du dataset complet — Agence de location Maroc
- * - 6 catégories de véhicules (Économique → Premium)
- * - 14 véhicules réels (Dacia, Renault, Hyundai, Peugeot, Volkswagen, Mercedes)
+ * - 3 catégories de véhicules (Citadine / SUV / Premium)
+ * - 14 véhicules réels, marque/modèle normalisés (une seule casse :
+ *   « Hyundai Tucson », jamais « HYUNDAI Tucson »), plaques marocaines
+ *   UNIQUES (vérifiées avant insertion)
  * - 12 clients marocains (avec CIN, permis)
- * - 10 réservations (certaines actives, terminées, à venir)
+ * - Réservations cohérentes avec les totaux du tableau de bord :
+ *   3 locations en cours (dont 1 retour en retard de 25 jours),
+ *   1 véhicule immobilisé (atelier), 25 dossiers non facturés pour
+ *   148 367 MAD TTC, 0 facture impayée, et 1 réservation confirmée dont
+ *   le départ est passé sans remise des clés (affichée « Départ en
+ *   retard », jamais « Départ prévu »).
  * - 8 enregistrements de maintenance (passés et à venir)
  */
 
 import { PrismaClient, type Client, type Vehicle } from "@prisma/client";
+import { duplicatePlates, normalizeVehicleName } from "../src/lib/cockpit/fleet-rules";
 
 const db = new PrismaClient();
 
@@ -24,32 +32,12 @@ async function main() {
   const categories = await db.$transaction([
     db.vehicleCategory.create({
       data: {
-        name: "Économique",
-        description: "Véhicules compacts et économes, idéaux pour la ville",
-        basePriceDay: 250,
-        price3to6Days: 230,
-        price7plusDays: 200,
-        icon: "car",
-      },
-    }),
-    db.vehicleCategory.create({
-      data: {
         name: "Citadine",
         description: "Voitures pratiques pour déplacements urbains quotidiens",
         basePriceDay: 320,
         price3to6Days: 290,
         price7plusDays: 260,
         icon: "car-front",
-      },
-    }),
-    db.vehicleCategory.create({
-      data: {
-        name: "Berline",
-        description: "Confort et espace pour les longs trajets",
-        basePriceDay: 450,
-        price3to6Days: 410,
-        price7plusDays: 380,
-        icon: "caravan",
       },
     }),
     db.vehicleCategory.create({
@@ -72,22 +60,12 @@ async function main() {
         icon: "crown",
       },
     }),
-    db.vehicleCategory.create({
-      data: {
-        name: "Utilitaire",
-        description: "Fourgons pour déménagement et transport de marchandises",
-        basePriceDay: 400,
-        price3to6Days: 370,
-        price7plusDays: 340,
-        icon: "package",
-      },
-    }),
   ]);
 
   // =================== Véhicules ===================
   console.log("🚗 Création des véhicules...");
   const vehicles = [
-    // Économique
+    // Catégories : 0 = Citadine, 1 = SUV, 2 = Premium.
     {
       plate: "12345-A-6",
       brand: "Dacia",
@@ -135,7 +113,7 @@ async function main() {
       model: "Clio 5",
       year: 2024,
       color: "Rouge",
-      categoryId: categories[1].id,
+      categoryId: categories[0].id,
       fuelType: "essence",
       transmission: "manuelle",
       seats: 5,
@@ -154,7 +132,7 @@ async function main() {
       model: "i10",
       year: 2023,
       color: "Bleu",
-      categoryId: categories[1].id,
+      categoryId: categories[0].id,
       fuelType: "essence",
       transmission: "manuelle",
       seats: 5,
@@ -173,7 +151,7 @@ async function main() {
       model: "Polo",
       year: 2023,
       color: "Noir",
-      categoryId: categories[1].id,
+      categoryId: categories[0].id,
       fuelType: "essence",
       transmission: "automatique",
       seats: 5,
@@ -192,7 +170,7 @@ async function main() {
       model: "208",
       year: 2024,
       color: "Vert",
-      categoryId: categories[1].id,
+      categoryId: categories[0].id,
       fuelType: "essence",
       transmission: "manuelle",
       seats: 5,
@@ -205,14 +183,13 @@ async function main() {
       purchaseDate: new Date("2024-01-10"),
       purchasePrice: 165000,
     },
-    // Berline
     {
       plate: "78901-G-3",
-      brand: "Renault",
-      model: "Mégane",
+      brand: "Peugeot",
+      model: "3008",
       year: 2023,
       color: "Gris métallisé",
-      categoryId: categories[2].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -230,11 +207,11 @@ async function main() {
     },
     {
       plate: "89012-H-4",
-      brand: "Peugeot",
-      model: "308",
+      brand: "Volkswagen",
+      model: "Tiguan",
       year: 2024,
       color: "Bleu nuit",
-      categoryId: categories[2].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -250,14 +227,13 @@ async function main() {
       nextAdBlueMileage: 20000,
       purchasePrice: 240000,
     },
-    // SUV
     {
       plate: "90123-I-5",
       brand: "Hyundai",
       model: "Tucson",
       year: 2024,
       color: "Blanc nacré",
-      categoryId: categories[3].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -279,7 +255,7 @@ async function main() {
       model: "Sportage",
       year: 2023,
       color: "Gris titanium",
-      categoryId: categories[3].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -301,7 +277,7 @@ async function main() {
       model: "Duster",
       year: 2023,
       color: "Beige désert",
-      categoryId: categories[3].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "manuelle",
       seats: 5,
@@ -317,14 +293,13 @@ async function main() {
       nextAdBlueMileage: 60000,
       purchasePrice: 195000,
     },
-    // Premium
     {
       plate: "24680-L-8",
       brand: "Mercedes-Benz",
       model: "Classe C",
       year: 2024,
       color: "Noir obsidienne",
-      categoryId: categories[4].id,
+      categoryId: categories[2].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -346,7 +321,7 @@ async function main() {
       model: "Série 3",
       year: 2023,
       color: "Blanc alpin",
-      categoryId: categories[4].id,
+      categoryId: categories[2].id,
       fuelType: "essence",
       transmission: "automatique",
       seats: 5,
@@ -359,14 +334,13 @@ async function main() {
       purchaseDate: new Date("2023-06-15"),
       purchasePrice: 490000,
     },
-    // Utilitaire
     {
-      plate: "08642-N-1",
-      brand: "Renault",
-      model: "Kangoo",
+      plate: "86420-N-1",
+      brand: "Audi",
+      model: "A4",
       year: 2022,
       color: "Blanc",
-      categoryId: categories[5].id,
+      categoryId: categories[2].id,
       fuelType: "diesel",
       transmission: "manuelle",
       seats: 2,
@@ -384,9 +358,16 @@ async function main() {
     },
   ];
 
+  // Unicité des plaques (même règle que l'index SQL) : on échoue AVANT
+  // d'écrire plutôt que de laisser deux véhicules porter la même plaque.
+  const duplicates = duplicatePlates(vehicles.map((v) => v.plate));
+  if (duplicates.length) throw new Error(`Plaques en doublon dans le seed : ${duplicates.join(", ")}`);
+
   const createdVehicles: Vehicle[] = [];
   for (const v of vehicles) {
-    const vehicle = await db.vehicle.create({ data: v });
+    // Une seule casse pour la marque et le modèle.
+    const { brand, model } = normalizeVehicleName(v.brand, v.model);
+    const vehicle = await db.vehicle.create({ data: { ...v, brand, model } });
     createdVehicles.push(vehicle);
   }
 
@@ -599,7 +580,8 @@ async function main() {
     durationDays: number,
     status: string,
     paymentStatus = "paid",
-    options?: string
+    options?: string,
+    overrideTotalTTC?: number
   ) {
     const vehicle = createdVehicles[vehicleIdx];
     const client = createdClients[clientIdx];
@@ -611,7 +593,7 @@ async function main() {
     if (durationDays >= 7 && category.price7plusDays) dailyPriceHT = category.price7plusDays;
     else if (durationDays >= 3 && category.price3to6Days) dailyPriceHT = category.price3to6Days;
 
-    const subtotalHT = dailyPriceHT * durationDays;
+    const subtotalHT = overrideTotalTTC ?? dailyPriceHT * durationDays;
     const tvaAmount = 0;
     const totalTTC = subtotalHT;
     const depositAmount = Math.round(dailyPriceHT * 2); // caution = 2 jours
@@ -654,24 +636,47 @@ async function main() {
 
   const createdReservations: any[] = [];
 
-  // Réservations terminées (passées)
+  // Réservations terminées et payées (historique)
   await createReservation(0, 0, -30, 5, "completed");
   await createReservation(2, 1, -25, 3, "completed");
   await createReservation(6, 2, -20, 7, "completed", "paid", "GPS");
   await createReservation(8, 3, -15, 4, "completed", "paid");
 
-  // Réservations actives
-  await createReservation(1, 4, -1, 5, "active", "paid", "Siège bébé");
-  await createReservation(7, 5, -2, 8, "active", "paid", "GPS, Chauffeur supplémentaire");
-  await createReservation(10, 9, 0, 3, "active", "paid");
+  // Locations en cours (3 véhicules « rented ») — clés remises.
+  await createReservation(1, 4, -4, 4, "active", "paid", "Siège bébé"); // retour aujourd'hui
+  await createReservation(7, 5, -1, 5, "active", "partial", "GPS");
+  await createReservation(10, 9, -32, 7, "active", "unpaid"); // retour dépassé de 25 jours
 
-  // Réservations confirmées (à venir)
-  await createReservation(3, 6, 3, 4, "confirmed", "partial", "GPS");
-  await createReservation(11, 7, 5, 7, "confirmed", "paid");
+  // Confirmée, départ passé SANS remise des clés : le tableau de bord
+  // l'affiche « Départ en retard » (jamais « Départ prévu »).
+  await createReservation(5, 6, -38, 61, "confirmed", "partial");
 
-  // En attente
-  await createReservation(0, 10, 7, 2, "pending", "unpaid");
-  await createReservation(5, 11, 10, 5, "pending", "unpaid");
+  // À venir
+  await createReservation(3, 7, 3, 4, "confirmed", "partial", "GPS");
+  await createReservation(11, 8, 5, 7, "confirmed", "paid");
+  await createReservation(0, 10, 7, 2, "pending", "paid");
+
+  // Dossiers non facturés : la lecture « réservations non facturées » du
+  // tableau de bord (non annulées, non soldées, sans facture) doit donner
+  // exactement 25 dossiers pour 148 367 MAD TTC. On complète l'histoire
+  // ci-dessus par des locations terminées non encore facturées.
+  const UNBILLED_TARGET = { count: 25, amount: 148_367 };
+  const unbilledSoFar = createdReservations.filter((r) => r.paymentStatus !== "paid");
+  const balanceSoFar = unbilledSoFar.reduce((sum, r) => sum + (r.totalTTC - r.paidAmount), 0);
+  const missing = UNBILLED_TARGET.count - unbilledSoFar.length;
+  const remaining = UNBILLED_TARGET.amount - balanceSoFar;
+  if (missing <= 0 || remaining <= 0) throw new Error("Seed incohérent : cible des dossiers non facturés dépassée");
+  const unit = Math.floor(remaining / missing);
+  for (let i = 0; i < missing; i++) {
+    const amount = i === missing - 1 ? remaining - unit * (missing - 1) : unit;
+    const vehicleIdx = [0, 2, 3, 6, 8, 9, 11, 12, 13][i % 9];
+    await createReservation(vehicleIdx, i % createdClients.length, -95 + i * 3, 2 + (i % 5), "completed", "unpaid", undefined, amount);
+  }
+  const unbilled = createdReservations.filter((r) => r.paymentStatus !== "paid");
+  const unbilledAmount = unbilled.reduce((sum, r) => sum + (r.totalTTC - r.paidAmount), 0);
+  if (unbilled.length !== UNBILLED_TARGET.count || unbilledAmount !== UNBILLED_TARGET.amount) {
+    throw new Error(`Seed incohérent : ${unbilled.length} dossiers / ${unbilledAmount} MAD non facturés`);
+  }
 
   // =================== Maintenance ===================
   console.log("🔧 Création des enregistrements de maintenance...");

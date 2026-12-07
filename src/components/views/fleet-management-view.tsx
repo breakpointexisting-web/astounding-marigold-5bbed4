@@ -74,6 +74,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
+import { occupancyRate } from "@/lib/cockpit/dashboard-cockpit";
 import { cn } from "@/lib/utils";
 import {
   FUEL_TYPES,
@@ -225,6 +226,7 @@ export function FleetManagementView({
     available: vehicles.filter((vehicle) => vehicle.status === "available").length,
     rented: vehicles.filter((vehicle) => vehicle.status === "rented").length,
     maintenance: vehicles.filter((vehicle) => vehicle.status === "maintenance").length,
+    outOfService: vehicles.filter((vehicle) => vehicle.status === "out_of_service").length,
   }), [vehicles]);
 
   const filteredVehicles = useMemo(() => {
@@ -251,7 +253,10 @@ export function FleetManagementView({
     Number(priceRange[0] > 0 || priceRange[1] < 1200) + Number(mileageRange[0] > 0 || mileageRange[1] < 100000);
   const activeFilterCount = Number(statusFilter !== "all") + Number(categoryFilter !== "all") + activeAdvancedFilters;
   const hasActiveFilterOrSearch = Boolean(search) || activeFilterCount > 0;
-  const occupancy = vehicles.length ? Math.floor((statusCounts.rented / vehicles.length) * 100) : 0;
+  // Même règle que le tableau de bord (occupancyRate) : loués / flotte hors
+  // maintenance et hors service. Un seul calcul, pas de second dénominateur.
+  const usableVehicles = vehicles.length - statusCounts.maintenance - statusCounts.outOfService;
+  const occupancy = occupancyRate({ rented: statusCounts.rented, maintenance: statusCounts.maintenance, outOfService: statusCounts.outOfService, total: vehicles.length });
 
   const statCards = [
     { key: "all", label: "Total", count: vehicles.length },
@@ -435,7 +440,7 @@ export function FleetManagementView({
       }
     >
 
-      <DesktopFleetKpis loading={loading && !vehicles.length} stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={vehicles.length} onSelect={setStatusFilter} />
+      <DesktopFleetKpis loading={loading && !vehicles.length} stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={usableVehicles} onSelect={setStatusFilter} />
 
       {loadError && vehicles.length > 0 && (
         <div role="alert" className="dispatch-results-summary rounded-lg border border-ck-line bg-ck-surface px-3 py-2">
