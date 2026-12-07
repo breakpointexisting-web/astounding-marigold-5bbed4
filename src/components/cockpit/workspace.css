@@ -518,3 +518,35 @@
 .dispatch-rail.arc-directory {min-block-size:0;overflow:hidden}
 .dispatch-rail.arc-directory > .dispatch-directory {flex:1 1 auto;min-block-size:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
 .rb-dashboard .ops-fleet-panel {overflow:visible;min-height:0}
+
+/* Le bandeau d'accueil et les quatre lectures essentielles. */
+.rb-dashboard .command-hero {position:relative;isolation:isolate;overflow:hidden;background:var(--ds-forest-900);color:white;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;min-height:104px}
+.command-hero:before {content:"AR";position:absolute;z-index:-1;inset-inline-end:20%;top:50%;transform:translateY(-50%);font:italic 160px Georgia,serif;opacity:.07}
+.command-hero p,.command-metric h2 {font:600 14px/1.4 inherit;margin:0}
+.command-hero p {font-size:12px;letter-spacing:.06em;color:var(--ds-forest-100)}
+.command-hero h1 {font:normal clamp(28px,3vw,48px)/1.1 Georgia,serif;color:white;margin:4px 0 0}
+.command-controls {display:flex;align-items:center;gap:8px}
+.command-controls button,.metric-link {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:10px;font-weight:650}
+.command-controls button {background:var(--showroom-lime,#c2ed50);color:var(--ds-forest-950);padding-inline:16px}
+.rb-dashboard .command-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.command-metric {min-width:0;display:flex;flex-direction:column;align-items:start;padding:16px;background:var(--ds-dashboard-paper);color:var(--ds-neutral-900);border:1px solid var(--ds-dashboard-line);border-radius:16px}
+.command-metric header {width:100%;display:flex;align-items:center;justify-content:space-between;color:var(--ds-neutral-500)}
+.metric-symbol {display:grid;place-items:center;width:32px;height:32px;background:var(--ds-forest-50);border-radius:10px;color:var(--ds-forest-800)}
+.command-metric h2 {margin-block:12px 4px;font-size:14px;font-weight:600}
+.command-metric strong {font:normal clamp(28px,2.7vw,48px)/1.1 Georgia,serif;letter-spacing:-.035em}
+.command-metric strong small {font:600 12px system-ui;letter-spacing:0}
+.command-metric p {margin-block:8px 0;font-size:12px;color:var(--ds-neutral-600)}
+.command-split {display:flex;width:100%;gap:2px;height:8px;margin-block-start:8px}
+.command-split button {border-radius:8px}
+.command-metric .metric-link {font-size:12px;text-decoration:underline;text-underline-offset:3px;color:var(--ds-forest-800)}
+.rb-dashboard .rb-grid-primary {display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;gap:16px}
+.rb-dashboard .ops-ticket {position:relative}
+.ops-ticket-open:after {content:"";position:absolute;inset:0}
+.rb-dashboard .journal-bridge {background:var(--ds-dashboard-paper);color:var(--ds-neutral-900);display:flex;flex-wrap:wrap}
+.rb-dashboard .journal-bridge :is(h2,p,span,button) {color:inherit}
+.rb-dashboard .manifest-columns {display:none}
+.rb-dashboard .rb-tabs-bar {flex-wrap:wrap}
+.rb-dashboard .rb-grid-primary>* {min-width:0}
+@media(max-width:1150px){.rb-dashboard .rb-grid-primary{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:950px){.rb-dashboard .command-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.rb-dashboard .command-hero{flex-wrap:wrap}.command-metric{padding:12px}.command-metrics{gap:8px}}
