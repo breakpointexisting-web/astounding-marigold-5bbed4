@@ -185,6 +185,7 @@ export function CockpitApp({
   );
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
+  const [financeDetail,setFinanceDetail] = React.useState(false);
   const [internalTab, setInternalTab] = React.useState<CockpitTab>("dashboard");
   const notificationsTriggerRef = React.useRef<HTMLButtonElement>(null);
   /* Onglet effectif : piloté par l'app quand `activeTab` est fourni,
@@ -294,6 +295,7 @@ export function CockpitApp({
 
   const handleNavigate = (tab: string, destination?: CockpitDestination) => {
     if (!canVisit(tab)) return;
+    setFinanceDetail(false);
     /* Phase 4, étape 13 — quand l'app pilote la navigation, TOUTES les
        destinations (tableau de bord compris) lui sont déléguées : sinon
        l'état interne et l'onglet effectif de l'app se désynchroniseraient
@@ -509,6 +511,9 @@ export function CockpitApp({
             ) : (
             <CockpitDashboard
               snapshot={snapshot}
+              financeDetail={financeDetail}
+              onFinances={()=>{ setFinanceDetail(true); scrollport.current?.scrollTo(0,0); }}
+              onSummary={()=>{updateDashboardUrl({period:"month"});setFinanceDetail(false);}}
               lang={lang}
               loading={loading}
               error={error}

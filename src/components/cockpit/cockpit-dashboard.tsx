@@ -14,6 +14,7 @@ import { FleetPlanning } from "./fleet-planning";
 import { ActionItem, FleetSplit, KpiBand, formatMovementAge } from "./dashboard-components";
 import { MovementScale, CollectionStatement } from "./operations-instruments";
 import { PeriodComparison } from "./reading-charts";
+import { FinanceSummary } from "./finance-summary";
 import { DailyRevenue } from "./daily-revenue";
 import { WorkspaceIndex } from "./workspace-index";
 import "./workspace.css";
@@ -92,6 +93,7 @@ export function CockpitDashboard({
   lang,
   loading,
   error,
+  financeDetail, onFinances, onSummary,
   onRetry,
   onNewReservation,
   onNavigate,
@@ -108,6 +110,7 @@ export function CockpitDashboard({
   lang: Locale;
   loading?: boolean;
   error?: boolean;
+  financeDetail?: boolean; onFinances: () => void; onSummary: () => void;
   onRetry?: () => void;
   onNewReservation?: () => void;
   onNavigate: (tab: string) => void;
@@ -307,7 +310,7 @@ export function CockpitDashboard({
       note:available && (fr ? `Libres le ${shortDate} : ${available.value} véhicules` : `متاحة في ${shortDate}: ${available.value} مركبة`)},
     {id:"occupancy", icon:Gauge, label:fr?"Taux d’occupation":"نسبة الإشغال", value:occupancy && occupancy.value+" %",
       note:occupancy && (fr ? `${occupancy.occupiedCount} loués sur ${occupancy.usableVehicles} utilisables` : `${occupancy.occupiedCount} مكتراة من أصل ${occupancy.usableVehicles} صالحة`)},
-    {id:"revenue", icon:ChartNoAxesCombined, label:fr?"CA du mois (TTC)":"معاملات الشهر شامل الضريبة", value:revenue && formatCount(revenue.value), unit:"MAD",
+    {id:"revenue", icon:ChartNoAxesCombined, label:periodKey==="month" ? (fr?"CA du mois (TTC)":"معاملات الشهر شامل الضريبة") : tr(snapshot.period.label,lang)+" · TTC", value:revenue && formatCount(revenue.value), unit:"MAD",
       note:revenue?.compareLabel && tr(revenue.compareLabel,lang),delta:revenue?.delta},
     {id:"collection", icon:Wallet, label:fr?"À encaisser":"للتحصيل", value:invoice && unbilled && formatCount(invoice.value+unbilled.amount),unit:"MAD",
       note:invoice && unbilled && (fr ? `${unbilled.count} dossiers non facturés · ${invoice.unpaidCount} facture impayée` : `${unbilled.count} ملفات غير مفوترة · ${invoice.unpaidCount} فواتير غير مدفوعة`)}
@@ -354,6 +357,75 @@ export function CockpitDashboard({
     );
   }
 
+  if (financeDetail) return <div className="rb-dashboard"><button className="metric-link" onClick={onSummary}>{fr?"Retour au centre de pilotage":"العودة إلى مركز القيادة"}</button>{<div className="desk-finance" data-desk-target={hasPerformance ? "ck-kpi-title" : "ck-collections-title"}>
+            {hasPerformance && (
+              <section className="rb-panel rb-panel-analytical finance-report" aria-labelledby="ck-kpi-title">
+                <header className="rb-panel-header">
+                  <div className="min-w-0">
+                    <span className="instrument-caption finance-caption">{lang === "fr" ? "Relevé de période" : "بيان الفترة"}</span>
+                    <h2 id="ck-kpi-title" tabIndex={-1} className="rb-panel-title">
+                      <button
+                        type="button"
+                        disabled={!canNavigate("reservations")}
+                        onClick={() => onNavigate("reservations")}
+                        className="hover:text-[var(--rb-brand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rb-brand)] rounded"
+                      >
+                        {lang === "fr" ? "Performance & Finances" : "الأداء والمالية"}
+                      </button>
+                    </h2>
+                    <p className="rb-panel-subtitle">
+                      {tr(snapshot.period.label, lang)}{revenueCompare && <> · {tr(revenueCompare, lang)}</>}
+                    </p>
+                  </div>
+
+                  <div className="rb-period-switch" role="group" aria-label={lang === "fr" ? "Période" : "الفترة"}>
+                    {periodLabels.map(({ key, label }) => (
+                      <button
+                        key={key}
+                        type="button"
+                        className="rb-period-btn"
+                        onClick={() => updateDashboardUrl({ period: key })}
+                        aria-pressed={key === periodKey}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </header>
+
+                <KpiBand
+                  kpis={snapshot.kpis.filter((kpi) => kpi.id !== "available" && kpi.id !== "occupancy")}
+                  afterRevenue={<>
+                    {revenue?.spark && revenue.spark.length > 1 && (
+                      <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />
+                    )}
+                    {revenue && revenue.prevTotal != null && (
+                      <PeriodComparison lang={lang} rows={[
+                        { label: tr(snapshot.period.label, lang), amount: revenue.value },
+                        { label: revenueCompare ? tr(revenueCompare, lang) : lang === "fr" ? "Période précédente" : "الفترة السابقة", amount: revenue.prevTotal },
+                      ]}/>
+                    )}
+                  </>}
+                  lang={lang}
+                  refreshing={refreshing}
+                  onNavigate={onNavigate}
+                  canNavigate={canNavigate}
+                />
+              </section>
+            )}
+
+            {canNavigate("invoices") && <CollectionStatement
+              rows={invoiceRows}
+              listUnavailable={!!snapshot.warnings?.includes("actions.unpaid")}
+              totalAmount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.value}
+              invoiceCount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.unpaidCount}
+              unbilledReservations={snapshot.unbilledReservations}
+              lang={lang}
+              onOpen={() => onNavigate("invoices")}
+              onOpenUnbilled={canNavigate("reservations") ? () => onNavigate("reservations") : undefined}
+              onAction={onAction}
+            />}
+          </div>}</div>;
   return (
     <div className="rb-dashboard" aria-busy={refreshing || undefined}>
       {hero}
@@ -713,78 +785,7 @@ export function CockpitDashboard({
         )}
 
       </div>
-        {(hasPerformance || canNavigate("invoices")) && (
-          <div className="desk-finance" data-desk-target={hasPerformance ? "ck-kpi-title" : "ck-collections-title"}>
-            {hasPerformance && (
-              <section className="rb-panel rb-panel-analytical finance-report" aria-labelledby="ck-kpi-title">
-                <header className="rb-panel-header">
-                  <div className="min-w-0">
-                    <span className="instrument-caption finance-caption">{lang === "fr" ? "Relevé de période" : "بيان الفترة"}</span>
-                    <h2 id="ck-kpi-title" tabIndex={-1} className="rb-panel-title">
-                      <button
-                        type="button"
-                        disabled={!canNavigate("reservations")}
-                        onClick={() => onNavigate("reservations")}
-                        className="hover:text-[var(--rb-brand)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--rb-brand)] rounded"
-                      >
-                        {lang === "fr" ? "Performance & Finances" : "الأداء والمالية"}
-                      </button>
-                    </h2>
-                    <p className="rb-panel-subtitle">
-                      {tr(snapshot.period.label, lang)}{revenueCompare && <> · {tr(revenueCompare, lang)}</>}
-                    </p>
-                  </div>
-
-                  <div className="rb-period-switch" role="group" aria-label={lang === "fr" ? "Période" : "الفترة"}>
-                    {periodLabels.map(({ key, label }) => (
-                      <button
-                        key={key}
-                        type="button"
-                        className="rb-period-btn"
-                        onClick={() => updateDashboardUrl({ period: key })}
-                        aria-pressed={key === periodKey}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </header>
-
-                <KpiBand
-                  kpis={snapshot.kpis.filter((kpi) => kpi.id !== "available" && kpi.id !== "occupancy")}
-                  afterRevenue={<>
-                    {snapshot.source === "live" && revenue?.spark && revenue.spark.length > 1 && (
-                      <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />
-                    )}
-                    {revenue && revenue.prevTotal != null && (
-                      <PeriodComparison lang={lang} rows={[
-                        { label: tr(snapshot.period.label, lang), amount: revenue.value },
-                        { label: revenueCompare ? tr(revenueCompare, lang) : lang === "fr" ? "Période précédente" : "الفترة السابقة", amount: revenue.prevTotal },
-                      ]}/>
-                    )}
-                  </>}
-                  lang={lang}
-                  refreshing={refreshing}
-                  onNavigate={onNavigate}
-                  canNavigate={canNavigate}
-                />
-              </section>
-            )}
-
-            {canNavigate("invoices") && <CollectionStatement
-              rows={invoiceRows}
-              listUnavailable={!!snapshot.warnings?.includes("actions.unpaid")}
-              totalAmount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.value}
-              invoiceCount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.unpaidCount}
-              unbilledReservations={snapshot.unbilledReservations}
-              lang={lang}
-              onOpen={() => onNavigate("invoices")}
-              onOpenUnbilled={canNavigate("reservations") ? () => onNavigate("reservations") : undefined}
-              onAction={onAction}
-            />}
-          </div>
-        )}
-
+      {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances}/>}
       {canNavigate("calendar") && (
         <>
           <div className="rb-grid-planning" data-desk-target="fleet-planning-title">

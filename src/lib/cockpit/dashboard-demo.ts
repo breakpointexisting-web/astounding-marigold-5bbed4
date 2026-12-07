@@ -23,7 +23,7 @@ import type {
 } from "./dashboard-types";
 import { ajouterJours, instantEnMaroc, jourCivilMaroc } from "../date-maroc";
 import { availabilityRate, comparableDelta, formatMAD, occupancyRate } from "./dashboard-cockpit";
-import { dashboardPeriod, planningDays } from "./dashboard-period";
+import { dashboardPeriod, daysDiff, planningDays } from "./dashboard-period";
 
 function at(base: Date, dayOffset: number, hour = 9, minute = 0): Date {
   return instantEnMaroc(ajouterJours(jourCivilMaroc(base), dayOffset), hour, minute);
@@ -67,7 +67,8 @@ function kpis(base: Date, windows: ReturnType<typeof dashboardPeriod>, extreme: 
       delta: comparableDelta(value, prevTotal) ?? undefined,
       deltaUnit: "pct",
       compareLabel: windows.compareLabel,
-      spark: null,
+      spark: Array.from({length:daysDiff(windows.current.gte,new Date(+windows.current.lt-1))+1},(_,i)=>
+        batches.filter(b=>b.start>=windows.current.gte && b.start<windows.current.lt && daysDiff(windows.current.gte,b.start)===i).reduce((n,b)=>n+b.ttc,0)),
       foot: FR_AR("Par date de départ · hors encaissements", "حسب تاريخ المغادرة، وليس المبالغ المحصّلة"),
     },
     {

@@ -550,3 +550,10 @@
 @media(max-width:1150px){.rb-dashboard .rb-grid-primary{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:950px){.rb-dashboard .command-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:540px){.rb-dashboard .command-hero{flex-wrap:wrap}.command-metric{padding:12px}.command-metrics{gap:8px}}
+.rb-dashboard .ops-journal .journal-bridge {background:var(--ds-dashboard-paper);padding:16px 24px;display:flex;justify-content:space-between}
+.rb-dashboard .ops-journal .journal-bridge :is(h2,p,span,button) {color:var(--ds-neutral-800)}
+.rb-dashboard .finance-mini {padding:24px;background:var(--ds-dashboard-paper)}
+.finance-mini header {display:flex;align-items:center;justify-content:space-between;gap:16px}
+.finance-mini h2 {font-weight:650;font-size:20px}
+.finance-mini p,.finance-mini small {font-size:12px;color:var(--ds-neutral-600)}
+.finance-mini svg {width:100%;height:152px}
