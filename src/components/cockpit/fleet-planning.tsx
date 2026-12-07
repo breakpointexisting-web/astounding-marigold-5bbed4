@@ -1,16 +1,40 @@
 "use client";
 
+/* ============================================================
+   PLANNING DE LA FLOTTE — vrai Gantt (refonte, phase 4)
+   ------------------------------------------------------------
+   - Lignes groupées par catégorie (Citadine / SUV / Premium), colonne
+     véhicule sticky (vignette 40×28, nom, plaque marocaine `dir="ltr"`).
+   - Cases libres neutres (pointillé léger) : on colore l'exception.
+   - Réservations = barres continues, coupées au bord de la fenêtre par
+     un chevron, nom du client dedans ; couleur par famille de statut.
+   - Aujourd'hui : trait vertical + pastille ; week-end teinté ;
+     navigation semaine ← → ; densité 40 / 56 px.
+   - Survol → tooltip ; clic → panneau latéral ; glisser sur des cases
+     libres → création pré-remplie ; chevauchement refusé (retour
+     visuel + message) ; clavier (flèches, Entrée) et aria-labels.
+   - Conservés : recherche, export CSV, « Ouvrir le calendrier »,
+     « 8 véhicules sur 14 » + « Afficher toute la flotte ».
+   Le calcul (segments, voies, règle « départ passé ») reste dans
+   `@/lib/cockpit/fleet-planning` — aucun appel API nouveau.
+   ============================================================ */
+
 import * as React from "react";
-import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft, ChevronRight, Download, RotateCcw, Search, X } from "lucide-react";
-import { PlateBadge } from "./ck-primitives";
+import { Car, ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LinkAction } from "@/components/shared/semantic-colors";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale, PlanningRow } from "@/lib/cockpit/dashboard-types";
 import { RESERVATION_STATUS_LABELS } from "@/lib/cockpit/fleet-rules";
 import { buildDemoPlanning } from "@/lib/cockpit/dashboard-demo";
-import { layoutFleetPlanning, planningWindow, type PlanningCalendar, type PlanningSegment, type PlanningTone, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
+import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
+import type { AvailabilityDates } from "@/lib/rental-availability";
+import {
+  GANTT_LEGEND_ORDER, ganttLegendCounts, ganttLegendKey, isRangeFree, layoutFleetPlanning, orderGanttRows, planningWindow,
+  type FleetPlanningRow, type GanttLegendKey, type PlanningCalendar, type PlanningSegment, type PlanningTone, type PlanningVehicle,
+} from "@/lib/cockpit/fleet-planning";
+import { MoroccanPlate } from "./pilot/moroccan-plate";
 
 const labels: Record<PlanningTone, Record<Locale, string>> = {
   free: { fr: "Disponible", ar: "متاحة" },
@@ -25,7 +49,29 @@ const labels: Record<PlanningTone, Record<Locale, string>> = {
   completed: RESERVATION_STATUS_LABELS.completed,
 };
 
+const legendLabels: Record<GanttLegendKey, Record<Locale, string>> = {
+  late: { fr: "Retard", ar: "تأخير" },
+  pending: { fr: "En attente · départ prévu", ar: "في الانتظار · انطلاق مرتقب" },
+  rented: { fr: "Louée", ar: "مؤجرة" },
+  reserved: { fr: "Réservée", ar: "محجوزة" },
+  unavailable: { fr: "Indisponible · maintenance", ar: "غير متاحة · صيانة" },
+  completed: { fr: "Terminée", ar: "منتهية" },
+};
+
+const paymentLabels: Record<string, Record<Locale, string>> = {
+  paid: { fr: "Soldé", ar: "مسدد" },
+  partial: { fr: "Acompte versé", ar: "دفعة جزئية" },
+  unpaid: { fr: "À encaisser", ar: "للتحصيل" },
+};
+
+const CATEGORY_LABELS: Record<string, Record<Locale, string>> = {
+  Citadine: { fr: "Citadine", ar: "سيارة حضرية" },
+  SUV: { fr: "SUV", ar: "دفع رباعي" },
+  Premium: { fr: "Premium", ar: "فاخرة" },
+};
+
 const date = (key: string) => new Date(`${key}T12:00:00Z`);
+const isWeekend = (key: string) => { const d = date(key).getUTCDay(); return d === 0 || d === 6; };
 
 function normalizeText(value: string): string {
   return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
@@ -36,16 +82,26 @@ function escapeCsvCell(value: string): string {
   return /[;"\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
+type Tip = { segment: PlanningSegment; row: FleetPlanningRow; x: number; y: number };
+type Drag = { rowId: string; anchor: number; current: number };
+
+export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onReserve }: {
   now: string; lang: Locale; live: boolean; allowed: boolean; preview: PlanningRow[]; onOpen: () => void;
+  /** Création pré-remplie (véhicule + dates) depuis un glisser sur des cases libres. */
+  onReserve?: (vehicleId: string, dates: AvailabilityDates) => void;
 }) {
   const [week, setWeek] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const [retry, setRetry] = React.useState(0);
   const [searchQuery, setSearchQuery] = React.useState("");
-  const [toneFilter, setToneFilter] = React.useState<PlanningTone | "all">("all");
-  const [sortBy, setSortBy] = React.useState<"default" | "alerts" | "name">("default");
-  const viewport = React.useRef<HTMLDivElement>(null);
+  const [legendFilter, setLegendFilter] = React.useState<GanttLegendKey | null>(null);
+  const [dense, setDense] = React.useState(true);
+  const [tip, setTip] = React.useState<Tip | null>(null);
+  const [opened, setOpened] = React.useState<{ segment: PlanningSegment; row: FleetPlanningRow } | null>(null);
+  const [drag, setDrag] = React.useState<Drag | null>(null);
+  const [refused, setRefused] = React.useState<{ rowId: string; message: string } | null>(null);
+  const [focus, setFocus] = React.useState<{ rowId: string; day: number } | null>(null);
+  const gridRef = React.useRef<HTMLDivElement>(null);
   const today = planningWindow(new Date(now), 0).keys[0];
   const { keys, months } = planningWindow(new Date(now), week);
   const monthKey = months.join(",");
@@ -75,123 +131,110 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
     return () => controller.abort();
   }, [live, allowed, monthKey, query, now]);
 
-  const tx = (fr: string, ar: string) => lang === "fr" ? fr : ar;
-  const direction = lang === "ar" ? "rtl" : "ltr";
-  const locale = lang === "ar" ? "ar-MA" : "fr-MA";
-  const summary = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
-  const dayNumber = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
+  const fr = lang === "fr";
+  const tx = (frText: string, arText: string) => fr ? frText : arText;
+  const rtl = lang === "ar";
+  const direction = rtl ? "rtl" : "ltr";
+  const locale = rtl ? "ar-MA" : "fr-MA";
+  const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", numberingSystem: "latn", ...options });
+  const summary = fmt({ day: "numeric", month: "short", year: "numeric" });
+  const weekday = fmt({ weekday: "short" });
+  const dayNumber = fmt({ day: "numeric", month: "short" });
   const payload = response?.query === query ? response.payload : undefined;
-  // Démo : même calcul que le live (layoutFleetPlanning) sur le jeu de démonstration,
-  // pour que la règle « départ passé sans remise des clés » s'applique partout.
+  // Démo : même calcul que le live (layoutFleetPlanning) sur le jeu de démonstration.
   const demo = React.useMemo(() => (live ? null : buildDemoPlanning(new Date(now))), [live, now]);
   const rows = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today)
     : demo ? layoutFleetPlanning(demo.vehicles, demo.calendar, keys, today) : [];
   void preview;
+  const todayIndex = keys.indexOf(today);
+  const counts = ganttLegendCounts(rows);
 
-  const availableTones: { tone: PlanningTone; count: number }[] = (
-    ["overdue", "departure_late", "no_show", "departure_due", "rented", "reserved", "pending", "unavailable", "free", "completed"] as PlanningTone[]
-  )
-    .map(tone => ({
-      tone,
-      count: rows.filter(row => row.segments.some(s => s.tone === tone)).length,
-    }))
-    .filter(entry => entry.count > 0);
-
-  const effectiveTone = toneFilter !== "all" && availableTones.some(entry => entry.tone === toneFilter)
-    ? toneFilter
-    : "all";
   const normalizedQuery = normalizeText(searchQuery);
   const filteredRows = rows.filter(row => {
-    if (effectiveTone !== "all" && !row.segments.some(s => s.tone === effectiveTone)) return false;
+    if (legendFilter && !row.segments.some(s => ganttLegendKey(s.tone) === legendFilter)) return false;
     if (!normalizedQuery) return true;
-    const haystack = normalizeText(
-      [
-        row.vehicle,
-        row.plate,
-        ...row.segments.map(s => [s.client ?? "", s.reference ?? "", labels[s.tone][lang]].join(" ")),
-      ].join(" "),
-    );
-    return haystack.includes(normalizedQuery);
+    return normalizeText([row.vehicle, row.plate, row.category ?? "",
+      ...row.segments.map(s => [s.client ?? "", s.reference ?? "", labels[s.tone][lang]].join(" "))].join(" ")).includes(normalizedQuery);
   });
-
-  const sortedRows = React.useMemo(() => {
-    if (sortBy === "default") return filteredRows;
-    const copy = [...filteredRows];
-    if (sortBy === "name") {
-      copy.sort((a, b) => a.vehicle.localeCompare(b.vehicle, locale));
-    } else if (sortBy === "alerts") {
-      const rank = (row: (typeof filteredRows)[number]) => {
-        const hasOverdue = row.segments.some(s => s.tone === "overdue") ? 0 : 1;
-        const hasOverlap = row.overlap ? 0 : 1;
-        return hasOverdue * 2 + hasOverlap;
-      };
-      copy.sort((a, b) => rank(a) - rank(b) || a.vehicle.localeCompare(b.vehicle, locale));
-    }
-    return copy;
-  }, [filteredRows, sortBy, locale]);
-
-  const hasFilters = normalizedQuery.length > 0 || effectiveTone !== "all" || sortBy !== "default";
-  const visible = expanded ? sortedRows : sortedRows.slice(0, 8);
-  const rowCount = hasFilters
-    ? lang === "fr"
-      ? `${visible.length} affiché${visible.length === 1 ? "" : "s"} sur ${sortedRows.length} correspondant${sortedRows.length === 1 ? "" : "s"} (${rows.length} au total)`
-      : `عرض ${visible.length} من ${sortedRows.length} مطابقة (${rows.length} إجمالاً)`
-    : visible.length === rows.length
-      ? lang === "fr"
-        ? `${rows.length} véhicule${rows.length === 1 ? "" : "s"}`
-        : `${rows.length} مركبة`
-      : lang === "fr"
-        ? `${visible.length} véhicule${visible.length === 1 ? "" : "s"} sur ${rows.length}`
-        : `${visible.length} مركبة من ${rows.length}`;
-  const changeWeek = (offset: number) => { setWeek(offset); viewport.current?.scrollTo({ left: 0 }); };
-  const resetPlanningFilters = () => {
-    setSearchQuery("");
-    setToneFilter("all");
-    setSortBy("default");
-    setExpanded(false);
-  };
+  const groups = orderGanttRows(filteredRows, todayIndex, expanded ? undefined : 8, locale);
+  const visibleRows = groups.flatMap(group => group.rows);
+  const hasFilters = normalizedQuery.length > 0 || legendFilter !== null;
+  const rowCount = fr
+    ? `${visibleRows.length} véhicule${visibleRows.length > 1 ? "s" : ""} sur ${hasFilters ? `${filteredRows.length} correspondant${filteredRows.length > 1 ? "s" : ""} (${rows.length} au total)` : rows.length}`
+    : `${visibleRows.length} مركبة من ${hasFilters ? `${filteredRows.length} مطابقة (${rows.length} إجمالاً)` : rows.length}`;
   const loading = live && allowed && payload === undefined;
-  const activeLegends: PlanningTone[] = ["free", "rented", "reserved", "pending", "overdue", "unavailable"];
-  for (const tone of ["departure_due", "departure_late", "no_show"] as PlanningTone[]) {
-    if (rows.some(row => row.segments.some(s => s.tone === tone))) activeLegends.push(tone);
-  }
-  if (rows.some(row => row.segments.some(s => s.tone === "completed"))) activeLegends.push("completed");
 
-  const segmentSummary = (s: PlanningSegment) => {
-    if (s.tone === "overdue" && !s.from && s.to) return `${tx("Retour prévu", "موعد الإرجاع")}: ${summary.format(date(s.to))}`;
+  const range = (s: PlanningSegment) => {
     const start = s.from ?? keys[s.start];
     const end = s.to ?? keys[s.end];
-    if (s.from && !s.to && s.tone === "unavailable") return `${summary.format(date(start))} · ${tx("Fin non renseignée", "النهاية غير محددة")}`;
+    if (s.tone === "overdue" && !s.from && s.to) return `${tx("Retour prévu", "موعد الإرجاع")} : ${summary.format(date(s.to))}`;
+    if (s.from && !s.to && s.tone === "unavailable") return `${tx("Depuis le", "منذ")} ${summary.format(date(start))} · ${tx("fin non renseignée", "النهاية غير محددة")}`;
     return start === end ? summary.format(date(start)) : summary.formatRange(date(start), date(end));
+  };
+  const segmentLabel = (row: FleetPlanningRow, s: PlanningSegment) =>
+    [row.vehicle, labels[s.tone][lang], s.client, range(s), s.amount != null ? formatMAD(s.amount) : null].filter(Boolean).join(" · ");
+
+  const changeWeek = (offset: number) => { setWeek(offset); setTip(null); setDrag(null); setRefused(null); };
+  const resetFilters = () => { setSearchQuery(""); setLegendFilter(null); setExpanded(false); };
+
+  /* ---------- création par glisser / clavier ---------- */
+  const commitRange = (row: FleetPlanningRow, a: number, b: number) => {
+    const [from, to] = a <= b ? [a, b] : [b, a];
+    if (!isRangeFree(row, from, to)) {
+      setRefused({ rowId: row.id, message: tx(
+        `Chevauchement refusé : ${row.vehicle} n'est pas libre sur toute la période.`,
+        `تداخل مرفوض: ${row.vehicle} غير متاحة طوال الفترة.`) });
+      return;
+    }
+    setRefused(null);
+    onReserve?.(row.id, { from: keys[from], to: keys[to] });
+  };
+  const dragRange = drag ? [Math.min(drag.anchor, drag.current), Math.max(drag.anchor, drag.current)] as const : null;
+  React.useEffect(() => {
+    if (!drag) return;
+    const end = () => setDrag(null);
+    window.addEventListener("pointerup", end);
+    return () => window.removeEventListener("pointerup", end);
+  }, [drag]);
+
+  /* ---------- clavier : flèches entre cases, Entrée ---------- */
+  const focusCell = (rowId: string, day: number) => {
+    setFocus({ rowId, day });
+    requestAnimationFrame(() => gridRef.current?.querySelector<HTMLElement>(`[data-cell="${rowId}:${day}"]`)?.focus());
+  };
+  const onCellKey = (event: React.KeyboardEvent, row: FleetPlanningRow, day: number) => {
+    const index = visibleRows.findIndex(r => r.id === row.id);
+    const forward = rtl ? "ArrowLeft" : "ArrowRight";
+    const backward = rtl ? "ArrowRight" : "ArrowLeft";
+    if (event.key === forward && day < keys.length - 1) focusCell(row.id, day + 1);
+    else if (event.key === backward && day > 0) focusCell(row.id, day - 1);
+    else if (event.key === "ArrowDown" && index < visibleRows.length - 1) focusCell(visibleRows[index + 1].id, day);
+    else if (event.key === "ArrowUp" && index > 0) focusCell(visibleRows[index - 1].id, day);
+    else if (event.key === "Enter" || event.key === " ") {
+      const segment = row.segments.find(s => s.start <= day && s.end >= day && s.tone !== "free");
+      if (segment) setOpened({ segment, row });
+      else commitRange(row, day, day);
+    } else return;
+    event.preventDefault();
+  };
+
+  const showTip = (event: React.SyntheticEvent<HTMLElement>, row: FleetPlanningRow, segment: PlanningSegment) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    setTip({ row, segment, x: box.left + box.width / 2, y: box.bottom + 8 });
   };
 
   const exportCsv = () => {
-    if (sortedRows.length === 0) return;
-    const headers = [
-      tx("Véhicule", "المركبة"),
-      tx("Plaque", "اللوحة"),
-      tx("Chevauchement", "تداخل"),
-      ...keys.map(key => `${weekday.format(date(key))} ${dayNumber.format(date(key))}`),
-    ];
-    const lines = [
-      headers.map(escapeCsvCell).join(";"),
-      ...sortedRows.map(row => {
-        const dayCells = keys.map((_, dayIdx) => {
-          const covering = row.segments.filter(s => s.start <= dayIdx && s.end >= dayIdx);
-          if (covering.length === 0) return tx("Aucune période", "لا توجد فترة");
-          return covering
-            .map(s => [labels[s.tone][lang], s.client ?? s.reference ?? ""].filter(Boolean).join(" - "))
-            .join(" | ");
-        });
-        return [
-          row.vehicle,
-          row.plate,
-          row.overlap ? tx("Oui", "نعم") : tx("Non", "لا"),
-          ...dayCells,
-        ].map(escapeCsvCell).join(";");
+    if (filteredRows.length === 0) return;
+    const headers = [tx("Véhicule", "المركبة"), tx("Catégorie", "الفئة"), tx("Plaque", "اللوحة"),
+      ...keys.map(key => `${weekday.format(date(key))} ${dayNumber.format(date(key))}`)];
+    const lines = [headers.map(escapeCsvCell).join(";"), ...orderGanttRows(filteredRows, todayIndex, undefined, locale).flatMap(g => g.rows).map(row => [
+      row.vehicle, row.category ?? "", row.plate,
+      ...keys.map((_, day) => {
+        const covering = row.segments.filter(s => s.start <= day && s.end >= day);
+        if (covering.length === 0) return tx("Aucune période", "لا توجد فترة");
+        return covering.map(s => [labels[s.tone][lang], s.client ?? s.reference ?? ""].filter(Boolean).join(" - ")).join(" | ");
       }),
-    ];
+    ].map(escapeCsvCell).join(";"))];
     const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -203,191 +246,179 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
     URL.revokeObjectURL(url);
   };
 
+  const rowHeight = dense ? 40 : 56;
+  const pct = (n: number) => `${(n / keys.length) * 100}%`;
+
   return (
-    <section className="fleet-planning" aria-labelledby="fleet-planning-title" aria-busy={loading || undefined}>
-      <header className="dispatch-ops-header schedule-heading">
-        <div className="schedule-heading-copy">
-          <div className="calendar-leaf" aria-hidden="true">
-            <small>{new Intl.DateTimeFormat(locale, {month:"short",timeZone:"UTC"}).format(date(keys[0]))}</small>
-            <b>{new Intl.DateTimeFormat(locale, {day:"2-digit",timeZone:"UTC"}).format(date(keys[0]))}</b>
-          </div>
-          <div>
-          <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte · 7 jours", "تخطيط الأسطول · 7 أيام")}</h2>
-          <p>{tx("Disponibilités et mouvements par véhicule", "التوافر والحركات حسب المركبة")}</p>
-          </div>
+    <section className="fleet-planning gantt" aria-labelledby="fleet-planning-title" aria-busy={loading || undefined} dir={direction}>
+      <header className="gantt-head">
+        <div>
+          <p className="pilot-eyebrow">{tx("Planning", "التخطيط")}</p>
+          <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
         </div>
-        <LinkAction onClick={onOpen}>{tx("Ouvrir le calendrier", "فتح التقويم")}</LinkAction>
+        <div className="gantt-nav">
+          <Button variant="outline" size="icon" className="gantt-icon-btn" onClick={() => changeWeek(week - 1)}
+            aria-label={tx("Semaine précédente", "الأسبوع السابق")}><ChevronLeft className="pilot-dir" aria-hidden="true" /></Button>
+          <strong aria-live="polite" dir="auto">{summary.formatRange(date(keys[0]), date(keys[6]))}</strong>
+          <Button variant="outline" size="icon" className="gantt-icon-btn" onClick={() => changeWeek(week + 1)}
+            aria-label={tx("Semaine suivante", "الأسبوع التالي")}><ChevronRight className="pilot-dir" aria-hidden="true" /></Button>
+          <Button variant="outline" className="gantt-btn" disabled={week === 0} onClick={() => changeWeek(0)}>{tx("Aujourd’hui", "اليوم")}</Button>
+          <LinkAction onClick={onOpen}>{tx("Ouvrir le calendrier", "فتح التقويم")}</LinkAction>
+        </div>
       </header>
 
-      {(!live || allowed) && <div className="schedule-controls">
-        <div className="fleet-planning-toolbar">
-          <div className="fleet-planning-range">
-            {live && <Button variant="ghost" size="icon" onClick={() => changeWeek(week - 1)}
-              aria-label={tx("7 jours précédents", "الأيام السبعة السابقة")}><ChevronLeft className="rtl:rotate-180" /></Button>}
-            <strong aria-live="polite">{summary.formatRange(date(keys[0]), date(keys[6]))}</strong>
-            {live && <Button variant="ghost" size="icon" onClick={() => changeWeek(week + 1)}
-              aria-label={tx("7 jours suivants", "الأيام السبعة التالية")}><ChevronRight className="rtl:rotate-180" /></Button>}
-          </div>
-          {live && <Button variant="outline" size="sm" disabled={week === 0} onClick={() => changeWeek(0)}>
-            {tx("Aujourd’hui", "اليوم")}
-          </Button>}
+      {(!live || allowed) && rows.length > 0 && <div className="gantt-toolbar">
+        <div className="gantt-legend" role="group" aria-label={tx("Filtrer par statut", "تصفية حسب الحالة")}>
+          {GANTT_LEGEND_ORDER.filter(key => counts[key] > 0 || key !== "completed").map(key => (
+            <button key={key} type="button" className="gantt-chip" data-legend={key} aria-pressed={legendFilter === key}
+              disabled={counts[key] === 0} onClick={() => { setLegendFilter(value => value === key ? null : key); setExpanded(false); }}>
+              <i aria-hidden="true" />{legendLabels[key][lang]}<b>{counts[key]}</b>
+            </button>
+          ))}
         </div>
-        <div className="fleet-planning-legend">
-          {activeLegends.map(tone => <span key={tone}><i data-planning-tone={tone} aria-hidden="true" />{labels[tone][lang]}</span>)}
-          <span><ArrowUpFromLine aria-hidden="true" />{tx("Départ", "انطلاق")}</span>
-          <span><ArrowDownToLine aria-hidden="true" />{tx("Retour", "إرجاع")}</span>
+        <div className="gantt-tools">
+          <label className="gantt-search">
+            <Search size={16} aria-hidden="true" />
+            <input type="search" value={searchQuery} onChange={event => { setSearchQuery(event.target.value); setExpanded(false); }}
+              placeholder={tx("Véhicule, plaque ou client", "المركبة أو اللوحة أو العميل")}
+              aria-label={tx("Filtrer le planning de la flotte", "تصفية تخطيط الأسطول")} />
+            {searchQuery && <button type="button" onClick={() => setSearchQuery("")} aria-label={tx("Effacer la recherche", "مسح البحث")}><X size={14} aria-hidden="true" /></button>}
+          </label>
+          <div className="gantt-density" role="group" aria-label={tx("Densité", "الكثافة")}>
+            <button type="button" aria-pressed={dense} onClick={() => setDense(true)}>{tx("Compact", "مضغوط")}</button>
+            <button type="button" aria-pressed={!dense} onClick={() => setDense(false)}>{tx("Confort", "مريح")}</button>
+          </div>
+          <Button variant="outline" className="gantt-btn" disabled={filteredRows.length === 0} onClick={exportCsv}>
+            <Download size={16} aria-hidden="true" />{tx("Exporter CSV", "تصدير CSV")}
+          </Button>
         </div>
       </div>}
 
-      {!loading && (!live || allowed) && payload !== null && rows.length > 0 && (
-        <div className="planning-filters">
-          <div className="ops-search-field">
-            <Search size={14} aria-hidden="true" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(event) => {
-                setSearchQuery(event.target.value);
-                setExpanded(false);
-              }}
-              placeholder={tx("Filtrer véhicule, plaque ou client…", "تصفية المركبة أو اللوحة أو العميل…")}
-              aria-label={tx("Filtrer le planning de la flotte", "تصفية تخطيط الأسطول")}
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="ops-search-clear"
-                onClick={() => setSearchQuery("")}
-                aria-label={tx("Effacer la recherche", "مسح البحث")}
-              >
-                <X size={13} aria-hidden="true" />
-              </button>
-            )}
-          </div>
-          <select
-            className="rb-select planning-select"
-            aria-label={tx("Filtrer par statut", "تصفية حسب الحالة")}
-            value={effectiveTone}
-            onChange={(event) => {
-              setToneFilter(event.target.value as PlanningTone | "all");
-              setExpanded(false);
-            }}
-          >
-            <option value="all">{tx("Tous les statuts", "كل الحالات")}</option>
-            {availableTones.map(({ tone, count }) => (
-              <option key={tone} value={tone}>
-                {labels[tone][lang]} ({count})
-              </option>
-            ))}
-          </select>
-          <select
-            className="rb-select planning-select"
-            aria-label={tx("Trier les véhicules", "ترتيب المركبات")}
-            value={sortBy}
-            onChange={(event) => setSortBy(event.target.value as "default" | "alerts" | "name")}
-          >
-            <option value="default">{tx("Ordre par défaut", "الترتيب الافتراضي")}</option>
-            <option value="alerts">{tx("Retards et alertes d’abord", "التأخيرات والتنبيهات أولاً")}</option>
-            <option value="name">{tx("Véhicule (A → Z)", "المركبة (أ ← ي)")}</option>
-          </select>
-          {hasFilters && (
-            <button type="button" className="ops-reset-btn" onClick={resetPlanningFilters}>
-              <RotateCcw size={13} aria-hidden="true" />
-              <span>{tx("Réinitialiser", "إعادة الضبط")}</span>
-            </button>
-          )}
-          <button
-            type="button"
-            className="planning-export-btn"
-            disabled={sortedRows.length === 0}
-            onClick={exportCsv}
-          >
-            <Download size={13} aria-hidden="true" />
-            <span>{tx("Exporter CSV", "تصدير CSV")}</span>
-          </button>
-        </div>
-      )}
-
-      {loading ? <div className="fleet-planning-message" role="status">
+      {loading ? <div className="gantt-message" role="status">
         <p>{tx("Chargement du planning…", "جارٍ تحميل التخطيط…")}</p><Skeleton className="h-24" />
-      </div> : live && !allowed ? <p className="fleet-planning-message">{tx("Le détail du planning est réservé aux personnes autorisées.", "تفاصيل التخطيط متاحة للمستخدمين المصرح لهم.")}</p>
-      : payload === null ? <div className="fleet-planning-message" role="status">
+      </div> : live && !allowed ? <p className="gantt-message">{tx("Le détail du planning est réservé aux personnes autorisées.", "تفاصيل التخطيط متاحة للمستخدمين المصرح لهم.")}</p>
+      : payload === null ? <div className="gantt-message" role="status">
         <p>{tx("Le planning est indisponible.", "التخطيط غير متاح.")}</p>
-        <Button variant="outline" size="sm" onClick={() => setRetry(value => value + 1)}>{tx("Réessayer", "إعادة المحاولة")}</Button>
-      </div> : rows.length === 0 ? <p className="fleet-planning-message">{tx("Aucun véhicule à afficher.", "لا توجد مركبات لعرضها.")}</p>
-      : sortedRows.length === 0 ? <div className="fleet-planning-message" role="status">
+        <Button variant="outline" onClick={() => setRetry(value => value + 1)}>{tx("Réessayer", "إعادة المحاولة")}</Button>
+      </div> : rows.length === 0 ? <p className="gantt-message">{tx("Aucun véhicule à afficher.", "لا توجد مركبات لعرضها.")}</p>
+      : filteredRows.length === 0 ? <div className="gantt-message" role="status">
         <p>{tx("Aucun véhicule ne correspond aux filtres actifs.", "لا توجد مركبة مطابقة للفلاتر النشطة.")}</p>
-        <Button variant="outline" size="sm" onClick={resetPlanningFilters}>{tx("Réinitialiser les filtres", "إعادة ضبط الفلاتر")}</Button>
-      </div> :
-        <>
-          <p className="fleet-planning-scroll-hint">{tx("Faites défiler pour voir les 7 jours.", "مرّر لعرض الأيام السبعة.")}</p>
-          <div className="fleet-planning-scroll ck-scroll" dir="ltr" ref={viewport} tabIndex={0} role="region"
-            aria-label={tx("Planning détaillé, défilement horizontal", "التخطيط المفصل، تمرير أفقي")}>
-            <table className="fleet-planning-table">
-              <colgroup><col className="fleet-planning-identity-col" />{keys.map(key => <col key={key} />)}</colgroup>
-              <thead><tr>
-                <th scope="col" dir={direction}>{tx("Véhicule", "المركبة")}</th>
-                {keys.map(key => <th scope="col" key={key} dir={direction} data-today={key === today}>
-                  <small>{weekday.format(date(key))}</small>
-                  <time dateTime={key} aria-current={key === today ? "date" : undefined}>{dayNumber.format(date(key))}</time>
-                  {key === today && <small>{tx("Aujourd’hui", "اليوم")}</small>}
-                </th>)}
-              </tr></thead>
-              <tbody>{visible.map(row => <tr key={row.id}>
-                <th scope="row" dir={direction}>
-                  <strong>{row.vehicle}</strong><PlateBadge plate={row.plate} compact />
-                  {row.overlap && <small className="fleet-planning-overlap">{tx("Chevauchement", "تداخل")}</small>}
-                </th>
-                <td colSpan={7}>
-                  <div className="fleet-planning-track" style={{ gridTemplateRows: `repeat(${row.lanes}, auto)` }}>
-                    {keys.map((key, index) => <i key={key} aria-hidden="true" data-today={key === today}
-                      style={{ gridColumn: index + 1, gridRow: "1 / -1" }} />)}
-                    {row.segments.length === 0 && <span className="fleet-planning-no-event" dir={direction}>
-                      {tx("Aucune période enregistrée", "لا توجد فترة مسجلة")}
-                    </span>}
-                    {row.segments.map(s => {
-                      const style = { gridColumn: `${s.start + 1} / ${s.end + 2}`, gridRow: s.lane + 1 };
-                      const label = labels[s.tone][lang];
-                      if (s.tone === "free" || s.id.startsWith("gap-")) return (
-                        <span className="fleet-planning-segment" data-planning-tone={s.tone} style={style} key={s.id}><span className="fleet-planning-segment-label" dir={direction}>{label}</span></span>
-                      );
-                      return <Popover key={s.id}>
-                        <PopoverTrigger asChild>
-                          <button type="button" className="fleet-planning-segment" data-planning-tone={s.tone}
-                            style={style}
-                            aria-label={`${row.vehicle} · ${label} · ${segmentSummary(s)}`} title={`${label} · ${segmentSummary(s)}`}>
-                            {s.departure && <ArrowUpFromLine className="fleet-planning-departure" aria-hidden="true" />}
-                            <span className="fleet-planning-segment-label" dir={direction}>
-                              {label}
-                              {s.from && s.to && s.end > s.start && <small>{dayNumber.formatRange(date(s.from), date(s.to))}</small>}
-                            </span>
-                            {s.returnDue && <ArrowDownToLine className="fleet-planning-return" aria-hidden="true" />}
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-64 space-y-2" dir={direction} aria-label={`${row.vehicle} · ${label}`}>
-                          <p className="font-semibold">{row.vehicle} · {label}</p>
-                          {s.from && s.to && s.tone !== "unavailable" ? (
-                            <dl className="text-sm text-ck-muted">
-                              <div><dt className="inline font-medium">{tx("Départ", "انطلاق")} : </dt><dd className="inline">{summary.format(date(s.from))}</dd></div>
-                              <div><dt className="inline font-medium">{tx("Retour prévu", "موعد الإرجاع")} : </dt><dd className="inline">{summary.format(date(s.to))}</dd></div>
-                            </dl>
-                          ) : <p className="text-sm text-ck-muted">{segmentSummary(s)}</p>}
-                          {(s.reference || s.client) && <p className="text-sm">{[s.reference, s.client].filter(Boolean).join(" · ")}</p>}
-                        </PopoverContent>
-                      </Popover>;
-                    })}
+        <Button variant="outline" onClick={resetFilters}>{tx("Réinitialiser les filtres", "إعادة ضبط الفلاتر")}</Button>
+      </div> : <>
+        <p className="sr-only" id="gantt-help">{tx(
+          "Flèches pour se déplacer entre les jours et les véhicules, Entrée pour ouvrir une réservation ou créer une réservation sur un jour libre. Glisser sur des cases libres pour pré-remplir une période.",
+          "استعمل الأسهم للتنقل بين الأيام والمركبات، ومفتاح الإدخال لفتح حجز أو إنشاء حجز في يوم متاح. اسحب على الخانات المتاحة لتعبئة فترة.")}</p>
+        <div className="gantt-scroll ck-scroll" tabIndex={-1}>
+          <div className="gantt-grid" ref={gridRef} role="grid" aria-describedby="gantt-help"
+            aria-label={tx(`Planning de la flotte du ${summary.formatRange(date(keys[0]), date(keys[6]))}`, "تخطيط الأسطول")}
+            aria-rowcount={visibleRows.length + 1} style={{ ["--gantt-row" as string]: `${rowHeight}px` }}>
+            <div className="gantt-row gantt-row-head" role="row">
+              <div className="gantt-identity" role="columnheader">{tx("Véhicule", "المركبة")}</div>
+              <div className="gantt-days">
+                {keys.map((key, day) => <div key={key} role="columnheader" className="gantt-day-head" data-weekend={isWeekend(key)} data-today={day === todayIndex}
+                  aria-current={day === todayIndex ? "date" : undefined}>
+                  <small>{weekday.format(date(key))}</small><b>{dayNumber.format(date(key))}</b>
+                  {day === todayIndex && <span className="gantt-today-dot" aria-label={tx("Aujourd’hui", "اليوم")} />}
+                </div>)}
+              </div>
+            </div>
+            {groups.map(group => <div role="rowgroup" key={group.category ?? "none"}>
+              <div className="gantt-group" role="row">
+                <div role="rowheader" aria-colspan={keys.length + 1}>
+                  <span>{group.category ? CATEGORY_LABELS[group.category]?.[lang] ?? group.category : tx("Sans catégorie", "بدون فئة")}</span>
+                  <b>{group.rows.length}</b>
+                </div>
+              </div>
+              {group.rows.map(row => {
+                const isRefused = refused?.rowId === row.id;
+                return <div className="gantt-row" role="row" key={row.id} data-refused={isRefused || undefined}
+                  style={{ ["--gantt-lanes" as string]: row.lanes }}>
+                  <div className="gantt-identity" role="rowheader">
+                    <span className="gantt-thumb" aria-hidden="true">
+                      {row.imageUrl ? <img src={row.imageUrl} alt="" width={40} height={28} loading="lazy" /> : <Car size={18} />}
+                    </span>
+                    <span className="gantt-name">
+                      <strong>{row.vehicle}</strong>
+                      <MoroccanPlate plate={row.plate} size="sm" />
+                    </span>
                   </div>
-                </td>
-              </tr>)}</tbody>
-            </table>
+                  <div className="gantt-days gantt-track">
+                    {keys.map((key, day) => {
+                      const covering = row.segments.filter(s => s.start <= day && s.end >= day);
+                      const free = covering.length > 0 && covering.every(s => s.tone === "free");
+                      const busy = covering.find(s => s.tone !== "free");
+                      const selected = drag?.rowId === row.id && dragRange && day >= dragRange[0] && day <= dragRange[1];
+                      const status = busy ? `${labels[busy.tone][lang]}${busy.client ? ` · ${busy.client}` : ""}` : free ? tx("Libre", "متاحة") : tx("Passé", "منقضٍ");
+                      return <div key={key} role="gridcell" suppressHydrationWarning className="gantt-cell" data-cell={`${row.id}:${day}`}
+                        data-weekend={isWeekend(key)} data-today={day === todayIndex} data-free={free || undefined} data-selected={selected || undefined}
+                        tabIndex={(focus ? focus.rowId === row.id && focus.day === day : row === visibleRows[0] && day === Math.max(0, todayIndex)) ? 0 : -1}
+                        aria-label={`${row.vehicle}, ${weekday.format(date(key))} ${dayNumber.format(date(key))} : ${status}`}
+                        aria-selected={selected || undefined}
+                        onFocus={() => setFocus({ rowId: row.id, day })}
+                        onKeyDown={event => onCellKey(event, row, day)}
+                        onPointerDown={event => { if (!free || event.button !== 0) return; event.preventDefault(); setRefused(null); setDrag({ rowId: row.id, anchor: day, current: day }); }}
+                        onPointerEnter={() => { if (drag?.rowId === row.id) setDrag({ ...drag, current: day }); }}
+                        onPointerUp={() => { if (drag?.rowId === row.id) { commitRange(row, drag.anchor, day); setDrag(null); } }} />;
+                    })}
+                    {todayIndex >= 0 && <span className="gantt-today-line" aria-hidden="true" style={{ insetInlineStart: pct(todayIndex + 0.5) }} />}
+                    {row.segments.filter(s => s.tone !== "free").map(s => (
+                      <button key={s.id} type="button" suppressHydrationWarning className="gantt-bar" data-legend={ganttLegendKey(s.tone)} data-tone={s.tone}
+                        data-clip-start={s.clippedStart || undefined} data-clip-end={s.clippedEnd || undefined} tabIndex={-1}
+                        style={{ insetInlineStart: pct(s.start), width: `calc(${pct(s.end - s.start + 1)} - ${(s.clippedStart ? 0 : 3) + (s.clippedEnd ? 0 : 3)}px)`, top: `calc(${s.lane} * var(--gantt-row) + 6px)` }}
+                        aria-label={segmentLabel(row, s)}
+                        onPointerEnter={event => showTip(event, row, s)} onPointerLeave={() => setTip(null)}
+                        onClick={() => { setTip(null); setOpened({ segment: s, row }); }}>
+                        {s.clippedStart && <ChevronLeft className="gantt-clip pilot-dir" size={14} aria-hidden="true" />}
+                        <span>{s.client ?? labels[s.tone][lang]}</span>
+                        {s.clippedEnd && <ChevronRight className="gantt-clip pilot-dir" size={14} aria-hidden="true" />}
+                      </button>
+                    ))}
+                  </div>
+                </div>;
+              })}
+            </div>)}
           </div>
-          <footer className="fleet-planning-footer">
-            <span role="status">{rowCount}</span>
-            {sortedRows.length > 8 && <Button size="sm" variant="ghost" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
-              {expanded ? tx("Réduire", "عرض أقل") : tx("Afficher toute la flotte", "عرض الأسطول كاملاً")}
-            </Button>}
-          </footer>
-        </>}
+        </div>
+        <p className="gantt-refused" role="status" aria-live="polite">{refused?.message}</p>
+        <footer className="gantt-footer">
+          <span role="status">{rowCount}</span>
+          {filteredRows.length > 8 && <Button variant="outline" className="gantt-btn" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+            {expanded ? tx("Réduire", "عرض أقل") : tx("Afficher toute la flotte", "عرض الأسطول كاملاً")}
+          </Button>}
+        </footer>
+      </>}
+
+      {tip && <div className="gantt-tip" role="tooltip" style={{ left: tip.x, top: tip.y }} dir={direction}>
+        <strong>{tip.segment.client ?? tip.row.vehicle}</strong>
+        <span>{range(tip.segment)}</span>
+        {tip.segment.amount != null && <span dir="ltr">{formatMAD(tip.segment.amount)}</span>}
+        {tip.segment.paymentStatus && <span>{tx("Solde", "الرصيد")} : {paymentLabels[tip.segment.paymentStatus]?.[lang] ?? tip.segment.paymentStatus}</span>}
+        <em data-legend={ganttLegendKey(tip.segment.tone)}>{labels[tip.segment.tone][lang]}</em>
+      </div>}
+
+      <Sheet open={opened !== null} onOpenChange={open => { if (!open) setOpened(null); }}>
+        <SheetContent side={rtl ? "left" : "right"} dir={direction} className="gantt-sheet">
+          {opened && <>
+            {/* Les libellés aria (dates, MAD) passent par Intl : le serveur et le
+                navigateur peuvent différer d'un espace insécable. */}
+            <SheetHeader>
+              <SheetTitle>{opened.segment.client ?? labels[opened.segment.tone][lang]}</SheetTitle>
+              <SheetDescription>{opened.row.vehicle}</SheetDescription>
+            </SheetHeader>
+            <dl className="gantt-sheet-body">
+              <div><dt>{tx("Statut", "الحالة")}</dt><dd><span className="gantt-status" data-legend={ganttLegendKey(opened.segment.tone)}>{labels[opened.segment.tone][lang]}</span></dd></div>
+              <div><dt>{tx("Véhicule", "المركبة")}</dt><dd>{opened.row.vehicle} <MoroccanPlate plate={opened.row.plate} size="sm" /></dd></div>
+              <div><dt>{tx("Période", "الفترة")}</dt><dd>{range(opened.segment)}</dd></div>
+              {opened.segment.reference && <div><dt>{tx("Référence", "المرجع")}</dt><dd className="pilot-ref">{opened.segment.reference}</dd></div>}
+              {opened.segment.amount != null && <div><dt>{tx("Montant TTC", "المبلغ شامل الضريبة")}</dt><dd dir="ltr">{formatMAD(opened.segment.amount)}</dd></div>}
+              {opened.segment.paymentStatus && <div><dt>{tx("Solde", "الرصيد")}</dt><dd>{paymentLabels[opened.segment.paymentStatus]?.[lang] ?? opened.segment.paymentStatus}</dd></div>}
+            </dl>
+            <div className="gantt-sheet-actions">
+              <Button className="gantt-btn" onClick={() => { setOpened(null); onOpen(); }}>{tx("Ouvrir dans le calendrier", "فتح في التقويم")}</Button>
+            </div>
+          </>}
+        </SheetContent>
+      </Sheet>
     </section>
   );
 }

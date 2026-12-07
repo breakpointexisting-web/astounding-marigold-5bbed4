@@ -93,6 +93,7 @@ export function CockpitDashboard({
   error,
   onRetry,
   onNewReservation,
+  onReserveVehicle,
   onNavigate,
   onAction,
   canNavigate,
@@ -109,6 +110,8 @@ export function CockpitDashboard({
   error?: boolean;
   onRetry?: () => void;
   onNewReservation?: () => void;
+  /** Création pré-remplie depuis le planning (véhicule + dates). */
+  onReserveVehicle?: (vehicleId: string, dates: AvailabilityDates) => void;
   onNavigate: (tab: string) => void;
   onAction: (item: ActionItemData) => void;
   canNavigate: (tab: string) => boolean;
@@ -444,7 +447,7 @@ export function CockpitDashboard({
       {canNavigate("calendar") && (
         <>
           <div className="rb-grid-planning" data-desk-target="fleet-planning-title">
-            <div className="rb-panel ops-planning">
+            <div className="pilot-panel gantt-panel">
               <FleetPlanning
                 now={snapshot.now}
                 live={snapshot.source === "live"}
@@ -452,6 +455,7 @@ export function CockpitDashboard({
                 preview={snapshot.planning.rows}
                 lang={lang}
                 onOpen={() => onNavigate("calendar")}
+                onReserve={onReserveVehicle}
               />
             </div>
           </div>

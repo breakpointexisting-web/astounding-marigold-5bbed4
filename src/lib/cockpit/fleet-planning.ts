@@ -197,3 +197,72 @@ export function categoryRank(name: string | null | undefined): number {
   const index = CATEGORY_ORDER.indexOf(name ?? "");
   return index === -1 ? CATEGORY_ORDER.length : index;
 }
+
+/* ------------------------------------------------------------------ */
+/*  Gantt (refonte « Centre de pilotage », phase 4)                    */
+/* ------------------------------------------------------------------ */
+
+/** Familles de la légende du Gantt : une couleur par famille de statut.
+    On colore l'exception, pas la norme : « free » n'a pas de barre. */
+export type GanttLegendKey = "rented" | "reserved" | "pending" | "late" | "unavailable" | "completed";
+
+export const GANTT_LEGEND_ORDER: GanttLegendKey[] = ["late", "pending", "rented", "reserved", "unavailable", "completed"];
+
+export function ganttLegendKey(tone: PlanningTone): GanttLegendKey | null {
+  switch (tone) {
+    case "rented": return "rented";
+    case "reserved": return "reserved";
+    case "pending": case "departure_due": return "pending";
+    case "overdue": case "departure_late": case "no_show": return "late";
+    case "unavailable": return "unavailable";
+    case "completed": return "completed";
+    default: return null;
+  }
+}
+
+/** Nombre de véhicules portant au moins une barre de chaque famille. */
+export function ganttLegendCounts(rows: FleetPlanningRow[]): Record<GanttLegendKey, number> {
+  const counts = { rented: 0, reserved: 0, pending: 0, late: 0, unavailable: 0, completed: 0 };
+  for (const row of rows) {
+    const keys = new Set(row.segments.map(s => ganttLegendKey(s.tone)).filter((k): k is GanttLegendKey => k !== null));
+    for (const key of keys) counts[key]++;
+  }
+  return counts;
+}
+
+/**
+ * Une plage [start, end] (indices de la fenêtre) peut accueillir une nouvelle
+ * réservation seulement si chaque jour est couvert par une case « free » et
+ * rien d'autre. Les jours passés n'ont pas de case : ils sont refusés.
+ */
+export function isRangeFree(row: FleetPlanningRow, start: number, end: number): boolean {
+  const [from, to] = start <= end ? [start, end] : [end, start];
+  for (let day = from; day <= to; day++) {
+    const covering = row.segments.filter(s => s.start <= day && s.end >= day);
+    if (covering.length === 0 || covering.some(s => s.tone !== "free")) return false;
+  }
+  return true;
+}
+
+/**
+ * Ordre du Gantt. Décision conservatrice (groupement par catégorie ET tri
+ * par urgence) : les `limit` véhicules les plus urgents de toute la flotte
+ * sont retenus d'abord — un retard Premium n'est jamais masqué par des
+ * citadines sans enjeu — puis affichés groupés par catégorie, triés par
+ * urgence puis par nom à l'intérieur de chaque groupe.
+ */
+export function orderGanttRows<T extends FleetPlanningRow>(rows: T[], todayIndex: number, limit?: number, locale = "fr") {
+  const byUrgency = [...rows].sort((a, b) => urgencyRank(a, todayIndex) - urgencyRank(b, todayIndex)
+    || categoryRank(a.category) - categoryRank(b.category) || a.vehicle.localeCompare(b.vehicle, locale));
+  const kept = limit === undefined ? byUrgency : byUrgency.slice(0, limit);
+  const groups: { category: string | null; rows: T[] }[] = [];
+  for (const row of [...kept].sort((a, b) => categoryRank(a.category) - categoryRank(b.category)
+    || (a.category ?? "").localeCompare(b.category ?? "", locale))) {
+    const group = groups.find(g => g.category === row.category);
+    if (group) group.rows.push(row);
+    else groups.push({ category: row.category, rows: [row] });
+  }
+  for (const group of groups) group.rows.sort((a, b) => urgencyRank(a, todayIndex) - urgencyRank(b, todayIndex)
+    || a.vehicle.localeCompare(b.vehicle, locale));
+  return groups;
+}
