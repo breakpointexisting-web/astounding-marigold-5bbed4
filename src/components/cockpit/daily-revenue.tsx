@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { BarChart3, Table2 } from "lucide-react";
+import { BarChart3, ChevronLeft, ChevronRight, Table2 } from "lucide-react";
 import { ajouterJours, instantEnMaroc, jourCivilMaroc } from "@/lib/date-maroc";
 import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
@@ -7,7 +7,10 @@ import { axisMAD, scaleCeiling } from "./reading-charts";
 
 /** Left-to-right chronology, like the slider's keyboard progression, in both locales. */
 export function DailyRevenue({ values, start, lang }: { values: number[]; start: string; lang: Locale }) {
-  const [cursor, setCursor] = useState(Math.max(0, values.length - 1));
+  const [cursor, setCursor] = useState(() => {
+    const lastPositive = values.reduce((last, value, index) => value > 0 ? index : last, -1);
+    return lastPositive >= 0 ? lastPositive : Math.max(0, values.length - 1);
+  });
   const [view, setView] = useState<"chart" | "table">("chart");
   const fr = lang === "fr";
   const maxValue = values.length ? Math.max(...values) : 0;
@@ -90,7 +93,22 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
               <span>{axisMAD(cap / 2)}</span>
               <span>0 MAD</span>
             </div>
-            <div className="daily-bars" role="group" aria-label={fr ? "Barres journalières" : "الأعمدة اليومية"}>
+            <div
+              className="daily-bars"
+              role="group"
+              aria-label={fr ? "Barres journalières" : "الأعمدة اليومية"}
+              onKeyDown={(event) => {
+                let next: number | undefined;
+                if (event.key === "ArrowLeft") next = index - 1;
+                else if (event.key === "ArrowRight") next = index + 1;
+                else if (event.key === "Home") next = 0;
+                else if (event.key === "End") next = values.length - 1;
+                if (next !== undefined) {
+                  event.preventDefault();
+                  setCursor(Math.max(0, Math.min(values.length - 1, next)));
+                }
+              }}
+            >
               {values.map((v, i) => {
                 const dayLabel = formatDay(i);
                 const pct = cap ? (v / cap) * 100 : 0;
@@ -100,6 +118,7 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
                     type="button"
                     className="daily-bar-btn"
                     data-selected={i === index}
+                    data-empty={v === 0 ? "true" : undefined}
                     aria-pressed={i === index}
                     aria-label={`${dayLabel} : ${formatMAD(v)}`}
                     title={`${dayLabel} · ${formatMAD(v)}`}
@@ -109,27 +128,41 @@ export function DailyRevenue({ values, start, lang }: { values: number[]; start:
                   </button>
                 );
               })}
+              <span
+                className="daily-average-line"
+                style={{ bottom: `${(average / cap) * 100}%` }}
+                aria-hidden="true"
+              />
             </div>
             <div className="daily-dates">
               <span>{formatDay(0)}</span>
               <span>{formatDay(values.length - 1)}</span>
             </div>
           </div>
-          <label className="daily-scrubber">
-            <span>
-              {formatDay(index)} · <bdi dir="ltr">{formatMAD(values[index])}</bdi>
+          <div className="daily-legend" aria-label={fr ? "Légende du graphique" : "مفتاح المخطط"}>
+            <span><i data-kind="amount" aria-hidden="true" />{fr ? "Montant du jour" : "مبلغ اليوم"}</span>
+            <span><i data-kind="selected" aria-hidden="true" />{fr ? "Jour sélectionné" : "اليوم المحدد"}</span>
+            <span><i data-kind="average" aria-hidden="true" />{fr ? "Moyenne" : "المعدل"}</span>
+          </div>
+          <div className="daily-scrubber" role="group" aria-label={name} dir="ltr">
+            <button
+              type="button"
+              onClick={() => setCursor(Math.max(0, index - 1))}
+              disabled={index <= 0}
+              aria-label={fr ? "Jour précédent" : "اليوم السابق"}
+              title={fr ? "Jour précédent" : "اليوم السابق"}
+            ><ChevronLeft size={16} aria-hidden="true" /></button>
+            <span aria-live="polite" aria-atomic="true">
+              {formatDay(index)} · <bdi>{formatMAD(values[index])}</bdi>
             </span>
-            <input
-              dir="ltr"
-              type="range"
-              min={0}
-              max={values.length - 1}
-              value={index}
-              onChange={(e) => setCursor(Number(e.target.value))}
-              aria-label={name}
-              aria-valuetext={`${formatDay(index)} · ${formatMAD(values[index])}`}
-            />
-          </label>
+            <button
+              type="button"
+              onClick={() => setCursor(Math.min(values.length - 1, index + 1))}
+              disabled={index >= values.length - 1}
+              aria-label={fr ? "Jour suivant" : "اليوم التالي"}
+              title={fr ? "Jour suivant" : "اليوم التالي"}
+            ><ChevronRight size={16} aria-hidden="true" /></button>
+          </div>
         </>
       ) : (
         <div className="daily-table-wrap ck-scroll" tabIndex={0}>
