@@ -55,11 +55,10 @@ function observeDesktop(onChange: () => void) {
 }
 
 export function SettingsView() {
-  const { t: trUi } = useI18n();
-  const {t}=useI18n();
+  const { t: trUi, dir } = useI18n();
   const { theme, setTheme } = useTheme();
   const desktop = useSyncExternalStore(observeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
-  const headerSubtitle = "Gérez les informations de l'agence et les comptes utilisateurs";
+  const headerSubtitle = trUi("settings.subtitle");
 
   return (
     <PageShell
@@ -73,7 +72,7 @@ export function SettingsView() {
       </>}
     >
 
-      <Tabs defaultValue="agency" orientation={desktop ? "vertical" : "horizontal"} className="dispatch-settings-tabs">
+      <Tabs dir={dir} defaultValue="agency" orientation={desktop ? "vertical" : "horizontal"} className="dispatch-settings-tabs">
         <TabsList aria-label={trUi("ui.sections_des_parametres")} className="h-auto w-full flex-wrap justify-start gap-1 p-1 sm:w-fit">
           <TabsTrigger value="agency" className="min-h-11 gap-1.5"><AppIcon name="company" size="sm" /> {trUi("ui.agence")}</TabsTrigger>
           <TabsTrigger value="appearance" className="min-h-11 gap-1.5"><AppIcon name="theme-light" size="sm" /> {trUi("ui.apparence")}</TabsTrigger>
@@ -88,9 +87,9 @@ export function SettingsView() {
         <TabsContent value="appearance" className="studio-ledger">
           <h2>{trUi("ui.apparence_de_l_espace_de_travail")}</h2><p>{trUi("ui.ce_choix_est_enregistre_dans_votre_navigateur")}</p>
           <div className="studio-editions">{[
-            { id: "midnight", name: "Midnight Showroom", detail: "Argent nacré · Citron vert" },
-            { id: "signature", name: t("appearance.theme"), detail: "Papier chaud · Or discret" },
-            { id: "vivid", name: "Vivid premium", detail: "Cramoisi · Bordeaux" },
+            { id: "midnight", name: "Midnight Showroom", detail: trUi("settings.palette_midnight") },
+            { id: "signature", name: trUi("appearance.theme"), detail: trUi("settings.palette_signature") },
+            { id: "vivid", name: "Vivid premium", detail: trUi("settings.palette_vivid") },
           ].map(edition => <button type="button" key={edition.id} data-edition={edition.id} aria-pressed={theme === edition.id}
             onClick={() => setTheme(edition.id)}><i aria-hidden="true" /><strong>{edition.name}</strong><small>{edition.detail}</small>{theme === edition.id && <span className="studio-current-edition">{trUi("ui.selection_actuelle")}</span>}</button>)}</div>
         </TabsContent>

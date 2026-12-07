@@ -1,3 +1,4 @@
+import { renderArabicContract } from "@/lib/arabic-rental-pdf";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import PDFDocument from "pdfkit";
@@ -29,6 +30,11 @@ export async function GET(
   }
 
   const agency = await getAgencySettings();
+  const fileName = `contrat-${reservation.reference}.pdf`;
+
+  if (req.nextUrl.searchParams.get("lang") === "ar") {
+    return pdfResponse(await renderArabicContract(reservation, agency), fileName);
+  }
 
   const doc = new PDFDocument({
     size: "A4",
@@ -316,11 +322,15 @@ export async function GET(
     doc.on("end", () => resolve(Buffer.concat(buffers)));
   });
 
+  return pdfResponse(pdfBuffer, fileName);
+}
+
+function pdfResponse(pdfBuffer: Buffer, fileName: string) {
   return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": `inline; filename="contrat-${reservation.reference}.pdf"`,
+      "Content-Disposition": `inline; filename="${fileName}"`,
       "Cache-Control": "no-cache, no-store, must-revalidate",
     },
   });

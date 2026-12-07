@@ -1,3 +1,4 @@
+import { renderArabicInspection } from "@/lib/arabic-inspection-pdf";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import PDFDocument from "pdfkit";
@@ -47,6 +48,11 @@ export async function GET(
 
   // Build PDF
   const agency = await getAgencySettings();
+  const fileName = `etat-lieux-${inspection.type === "checkout" ? "depart" : "retour"}-${r.reference}.pdf`;
+
+  if (searchParams.get("lang") === "ar") {
+    return pdfResponse(await renderArabicInspection(inspection, agency, checklist, damages), fileName);
+  }
 
   const doc = new PDFDocument({
     size: "A4",
@@ -321,7 +327,10 @@ export async function GET(
     doc.on("end", () => resolve(Buffer.concat(buffers)));
   });
 
-  const fileName = `etat-lieux-${inspection.type === "checkout" ? "depart" : "retour"}-${r.reference}.pdf`;
+  return pdfResponse(pdfBuffer, fileName);
+}
+
+function pdfResponse(pdfBuffer: Buffer, fileName: string) {
   return new NextResponse(new Uint8Array(pdfBuffer), {
     status: 200,
     headers: {

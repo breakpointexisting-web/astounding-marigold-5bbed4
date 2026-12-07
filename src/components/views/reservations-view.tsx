@@ -504,7 +504,7 @@ function ReservationTable({
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
                         <DropdownMenuItem onSelect={() => onEdit(r)}><Pencil className="size-4" /> {trUi("common.edit")}</DropdownMenuItem>
-                        <DropdownMenuItem onSelect={() => window.open(`/api/reservations/${r.id}/contract`, "_blank", "noopener,noreferrer")}>
+                        <DropdownMenuItem onSelect={() => window.open(`/api/reservations/${r.id}/contract?lang=${lang}`, "_blank", "noopener,noreferrer")}>
                           <FileText className="size-4" /> {trUi("ui.telecharger_le_contrat_pdf")}
                         </DropdownMenuItem>
                         {pending && <DropdownMenuItem variant="destructive" onSelect={() => onStatusChange(r, "cancelled")}>
@@ -1628,7 +1628,7 @@ function ReservationDetailDialog({
                       size="sm"
                       variant="outline"
                       className="gap-1"
-                      onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkout.id}`, "_blank")}
+                      onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkout.id}&lang=${lang}`, "_blank", "noopener,noreferrer")}
                     >
                       <AppIcon name="document" size="sm" /> {trUi("reservations.inspection_pdf")}
                     </Button>
@@ -1679,7 +1679,7 @@ function ReservationDetailDialog({
                       size="sm"
                       variant="outline"
                       className="gap-1"
-                      onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkin.id}`, "_blank")}
+                      onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkin.id}&lang=${lang}`, "_blank", "noopener,noreferrer")}
                     >
                       <AppIcon name="document" size="sm" /> {trUi("reservations.inspection_pdf")}
                     </Button>
@@ -1722,7 +1722,7 @@ function ReservationDetailDialog({
             size="sm"
             variant="outline"
             className="gap-1.5 text-brand hover:bg-brand-soft"
-            onClick={() => window.open(`/api/reservations/${r.id}/contract`, "_blank")}
+            onClick={() => window.open(`/api/reservations/${r.id}/contract?lang=${lang}`, "_blank")}
           >
             <AppIcon name="document" size="sm" /> {trUi("ui.contrat_pdf")}
           </Button>
@@ -1790,7 +1790,7 @@ function ReservationDetailDialog({
               if (res.ok) {
                 const invoice = await res.json();
                 toast.success(trUi("action.invoice_created").replace("{reference}", `\u2068${invoice.number}\u2069`));
-                window.open(`/api/invoices/${invoice.id}/pdf`, "_blank");
+                window.open(`/api/invoices/${invoice.id}/pdf?lang=${lang}`, "_blank", "noopener,noreferrer");
               } else {
                 toast.error(trUi("message.erreur_lors_de_la_creation_de_la_facture"));
               }
@@ -1804,7 +1804,7 @@ function ReservationDetailDialog({
               size="sm"
               variant="outline"
               className="gap-1.5 text-ck-warning hover:bg-ck-warning-soft"
-              onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
+              onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take&lang=${lang}`, "_blank", "noopener,noreferrer")}
             >
               <AppIcon name="security" size="sm" /> {trUi("reservations.deposit_receipt_take")}
             </Button>
@@ -1815,7 +1815,7 @@ function ReservationDetailDialog({
               size="sm"
               variant="outline"
               className="gap-1.5 text-ck-info hover:bg-ck-info-soft"
-              onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
+              onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return&lang=${lang}`, "_blank", "noopener,noreferrer")}
             >
               <AppIcon name="security" size="sm" /> {trUi("reservations.deposit_receipt_return")}
             </Button>

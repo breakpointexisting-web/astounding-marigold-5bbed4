@@ -103,6 +103,7 @@ export function creerDocument(options: OptionsDocument): {
     margins: { top: MARGE, bottom: MARGE, left: MARGE, right: MARGE },
     info: { Title: options.titre, Author: options.auteur, Subject: options.sujet },
     autoFirstPage: true,
+    lang: options.rtl ? "ar" : "fr",
   });
 
   if (options.rtl || options.bilingue) {
