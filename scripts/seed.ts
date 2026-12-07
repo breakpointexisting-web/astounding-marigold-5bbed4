@@ -13,6 +13,7 @@ const db = new PrismaClient();
 
 async function main() {
   console.log("🧹 Nettoyage de la base...");
+  await db.sinistre.deleteMany({where:{reference:{in:["SIN-DEMO-0001","SIN-DEMO-0002"]}}});
   await db.maintenanceRecord.deleteMany();
   await db.reservation.deleteMany();
   await db.vehicle.deleteMany();
@@ -24,32 +25,12 @@ async function main() {
   const categories = await db.$transaction([
     db.vehicleCategory.create({
       data: {
-        name: "Économique",
-        description: "Véhicules compacts et économes, idéaux pour la ville",
-        basePriceDay: 250,
-        price3to6Days: 230,
-        price7plusDays: 200,
-        icon: "car",
-      },
-    }),
-    db.vehicleCategory.create({
-      data: {
         name: "Citadine",
         description: "Voitures pratiques pour déplacements urbains quotidiens",
         basePriceDay: 320,
         price3to6Days: 290,
         price7plusDays: 260,
         icon: "car-front",
-      },
-    }),
-    db.vehicleCategory.create({
-      data: {
-        name: "Berline",
-        description: "Confort et espace pour les longs trajets",
-        basePriceDay: 450,
-        price3to6Days: 410,
-        price7plusDays: 380,
-        icon: "caravan",
       },
     }),
     db.vehicleCategory.create({
@@ -72,16 +53,6 @@ async function main() {
         icon: "crown",
       },
     }),
-    db.vehicleCategory.create({
-      data: {
-        name: "Utilitaire",
-        description: "Fourgons pour déménagement et transport de marchandises",
-        basePriceDay: 400,
-        price3to6Days: 370,
-        price7plusDays: 340,
-        icon: "package",
-      },
-    }),
   ]);
 
   // =================== Véhicules ===================
@@ -89,7 +60,7 @@ async function main() {
   const vehicles = [
     // Économique
     {
-      plate: "12345-A-6",
+      plate: "12345-أ-6",
       brand: "Dacia",
       model: "Logan",
       year: 2023,
@@ -111,7 +82,7 @@ async function main() {
       purchasePrice: 110000,
     },
     {
-      plate: "23456-B-7",
+      plate: "23456-ب-7",
       brand: "Dacia",
       model: "Sandero",
       year: 2022,
@@ -130,12 +101,12 @@ async function main() {
       purchasePrice: 105000,
     },
     {
-      plate: "34567-C-8",
+      plate: "34567-د-8",
       brand: "Renault",
       model: "Clio 5",
       year: 2024,
       color: "Rouge",
-      categoryId: categories[1].id,
+      categoryId: categories[0].id,
       fuelType: "essence",
       transmission: "manuelle",
       seats: 5,
@@ -149,12 +120,12 @@ async function main() {
       purchasePrice: 145000,
     },
     {
-      plate: "45678-D-9",
+      plate: "45678-ه-9",
       brand: "Hyundai",
       model: "i10",
       year: 2023,
       color: "Bleu",
-      categoryId: categories[1].id,
+      categoryId: categories[0].id,
       fuelType: "essence",
       transmission: "manuelle",
       seats: 5,
@@ -168,12 +139,12 @@ async function main() {
       purchasePrice: 130000,
     },
     {
-      plate: "56789-E-1",
+      plate: "56789-و-1",
       brand: "Volkswagen",
       model: "Polo",
       year: 2023,
       color: "Noir",
-      categoryId: categories[1].id,
+      categoryId: categories[0].id,
       fuelType: "essence",
       transmission: "automatique",
       seats: 5,
@@ -187,12 +158,12 @@ async function main() {
       purchasePrice: 175000,
     },
     {
-      plate: "67890-F-2",
+      plate: "67890-أ-2",
       brand: "Peugeot",
       model: "208",
       year: 2024,
       color: "Vert",
-      categoryId: categories[1].id,
+      categoryId: categories[0].id,
       fuelType: "essence",
       transmission: "manuelle",
       seats: 5,
@@ -207,12 +178,12 @@ async function main() {
     },
     // Berline
     {
-      plate: "78901-G-3",
+      plate: "78901-ب-3",
       brand: "Renault",
       model: "Mégane",
       year: 2023,
       color: "Gris métallisé",
-      categoryId: categories[2].id,
+      categoryId: categories[0].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -229,12 +200,12 @@ async function main() {
       purchasePrice: 220000,
     },
     {
-      plate: "89012-H-4",
+      plate: "89012-د-4",
       brand: "Peugeot",
       model: "308",
       year: 2024,
       color: "Bleu nuit",
-      categoryId: categories[2].id,
+      categoryId: categories[0].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -252,12 +223,12 @@ async function main() {
     },
     // SUV
     {
-      plate: "90123-I-5",
+      plate: "90123-ه-5",
       brand: "Hyundai",
       model: "Tucson",
       year: 2024,
       color: "Blanc nacré",
-      categoryId: categories[3].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -274,12 +245,12 @@ async function main() {
       purchasePrice: 380000,
     },
     {
-      plate: "01234-J-6",
+      plate: "01234-و-6",
       brand: "Kia",
       model: "Sportage",
       year: 2023,
       color: "Gris titanium",
-      categoryId: categories[3].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -296,12 +267,12 @@ async function main() {
       purchasePrice: 360000,
     },
     {
-      plate: "13579-K-7",
+      plate: "13579-و-7",
       brand: "Dacia",
       model: "Duster",
       year: 2023,
       color: "Beige désert",
-      categoryId: categories[3].id,
+      categoryId: categories[1].id,
       fuelType: "diesel",
       transmission: "manuelle",
       seats: 5,
@@ -319,12 +290,12 @@ async function main() {
     },
     // Premium
     {
-      plate: "24680-L-8",
+      plate: "24680-أ-8",
       brand: "Mercedes-Benz",
       model: "Classe C",
       year: 2024,
       color: "Noir obsidienne",
-      categoryId: categories[4].id,
+      categoryId: categories[2].id,
       fuelType: "diesel",
       transmission: "automatique",
       seats: 5,
@@ -341,12 +312,12 @@ async function main() {
       purchasePrice: 520000,
     },
     {
-      plate: "97531-M-9",
+      plate: "97531-ب-9",
       brand: "BMW",
       model: "Série 3",
       year: 2023,
       color: "Blanc alpin",
-      categoryId: categories[4].id,
+      categoryId: categories[2].id,
       fuelType: "essence",
       transmission: "automatique",
       seats: 5,
@@ -361,12 +332,12 @@ async function main() {
     },
     // Utilitaire
     {
-      plate: "08642-N-1",
+      plate: "08642-د-1",
       brand: "Renault",
       model: "Kangoo",
       year: 2022,
       color: "Blanc",
-      categoryId: categories[5].id,
+      categoryId: categories[0].id,
       fuelType: "diesel",
       transmission: "manuelle",
       seats: 2,
@@ -665,8 +636,8 @@ async function main() {
 
   // Réservations actives
   await createReservation(1, 4, -30, 5, "active", "paid", "Siège bébé");
-  await createReservation(7, 5, -2, 8, "active", "paid", "GPS, Chauffeur supplémentaire");
-  await createReservation(10, 9, 0, 3, "active", "paid");
+  await createReservation(7, 5, -8, 8, "active", "paid", "GPS, Chauffeur supplémentaire");
+  await createReservation(10, 9, -3, 3, "active", "paid");
 
   // Réservations confirmées (à venir)
   await createReservation(3, 6, 3, 4, "confirmed", "paid", "GPS");
@@ -741,7 +712,7 @@ async function main() {
       type: "technical_inspection",
       title: "Visite technique (CTM)",
       description: "Visite technique obligatoire tous les 6 mois",
-      scheduledDate: new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000),
+      scheduledDate: new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000),
       completedDate: null,
       status: "scheduled",
       costHT: 350,
@@ -753,7 +724,7 @@ async function main() {
       type: "technical_inspection",
       title: "Visite technique (CTM)",
       description: "Visite technique obligatoire — échéance imminente",
-      scheduledDate: new Date(now.getTime() + 3 * 24 * 60 * 60 * 1000),
+      scheduledDate: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000),
       completedDate: null,
       status: "scheduled",
       costHT: 350,
@@ -802,6 +773,13 @@ async function main() {
       },
     });
   }
+
+  // Deux dossiers de carrosserie sans immobilisation supplémentaire.
+  await db.sinistre.createMany({data:["brouillon","declare_assureur"].map((statut,i)=>({
+    agencyId:"Casablanca",reference:"SIN-DEMO-000"+(i+1),ville:"Casablanca",type:"bris_glace",
+    vehicleId:createdVehicles[i].id,statut,montantEstime:1800+i*450,
+    dateHeure:new Date(+now-(i+2)*86400000),dateDeclaration:i?new Date(+now-86400000):null,
+  }))});
 
   console.log("✅ Seed terminé !");
   console.log(`   - ${categories.length} catégories`);

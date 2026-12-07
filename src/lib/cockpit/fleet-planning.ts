@@ -53,7 +53,7 @@ export function planningWindow(now: Date, offset: number) {
 
 const localKey = (iso: string) => cleJour(jourCivilMaroc(new Date(iso)));
 
-export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: PlanningCalendar, keys: string[], today: string) {
+export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: PlanningCalendar, keys: string[], today: string, instant?:string) {
   const first = keys[0];
   const last = keys[keys.length - 1];
   const reservations = new Map(calendar.events.map(event => [event.id, event]));
@@ -89,7 +89,7 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
       const to = localKey(event.endDate);
       const late = event.status === "active" && to < today;
       // Sans remise des clés, le retard ne prouve pas une non-présentation.
-      const tone = (event.status === "confirmed" || event.status === "pending") && from < today ? "lateDeparture" : event.status === "active" ? "rented" : event.status === "confirmed" ? "reserved" :
+      const tone = (event.status === "confirmed" || event.status === "pending") && (from < today || (instant!=null && +new Date(event.startDate)<+new Date(instant))) ? "lateDeparture" : event.status === "active" ? "rented" : event.status === "confirmed" ? "reserved" :
         event.status === "pending" ? "pending" : event.status === "completed" ? "completed" : null;
       if (!tone) continue;
       overdue ||= late;

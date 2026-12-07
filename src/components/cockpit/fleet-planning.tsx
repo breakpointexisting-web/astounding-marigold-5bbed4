@@ -79,12 +79,12 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
 
   const tx = (fr: string, ar: string) => lang === "fr" ? fr : ar;
   const direction = lang === "ar" ? "rtl" : "ltr";
-  const locale = lang === "ar" ? "ar-MA" : "fr-MA";
+  const locale = lang === "ar" ? "ar-MA-u-nu-latn" : "fr-MA";
   const summary = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
   const dayNumber = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const payload = response?.query === query ? response.payload : undefined;
-  const rows: ReturnType<typeof layoutFleetPlanning> = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today) : !live
+  const rows: ReturnType<typeof layoutFleetPlanning> = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today,now) : !live
     ? preview.map(row => {
       const category=/Tucson|Duster|Sportage/.test(row.vehicle)?"SUV":/Mercedes|BMW/.test(row.vehicle)?"Premium":"Citadine";
       const tone:PlanningTone=row.late?"overdue":row.state==="maintenance"?"unavailable":row.state;
@@ -120,7 +120,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
   });
 
   const sortedRows = (() => {
-    
+
     const copy = [...filteredRows];
     if (sortBy === "name") {
       copy.sort((a, b) => a.vehicle.localeCompare(b.vehicle, locale));
@@ -136,7 +136,9 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
   })();
 
   const hasFilters = normalizedQuery.length > 0 || effectiveTone !== "all" || sortBy !== "default";
-  const visible = [...(expanded ? sortedRows : sortedRows.slice(0, 8))].sort((a,b)=>(a.category??"").localeCompare(b.category??""));
+  const selectedRows = expanded ? sortedRows : sortedRows.slice(0,8);
+  // Les catégories gardent l’ordre de leur véhicule le plus urgent.
+  const visible = [...new Set(selectedRows.map(row=>row.category))].flatMap(category=>selectedRows.filter(row=>row.category===category));
   const rowCount = hasFilters
     ? lang === "fr"
       ? `${visible.length} affiché${visible.length === 1 ? "" : "s"} sur ${sortedRows.length} correspondant${sortedRows.length === 1 ? "" : "s"} (${rows.length} au total)`
@@ -156,8 +158,8 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
     setExpanded(false);
   };
   const loading = live && allowed && payload === undefined;
-  const activeLegends: PlanningTone[] = ["free", "rented", "reserved", "pending", "overdue", "unavailable"];
-  if (rows.some(row => row.segments.some(s => s.tone === "completed"))) activeLegends.push("completed");
+
+
 
   const segmentSummary = (s: PlanningSegment) => {
     if (s.tone === "overdue" && !s.from && s.to) return `${tx("Retour prévu", "موعد الإرجاع")}: ${summary.format(date(s.to))}`;
@@ -364,6 +366,11 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
                     }
                     setNotice("");onReserve?.(row.id,{from:keys[a],to:keys[b]});
                   }} onKeyDown={e=>{
+                    if(e.key==="ArrowUp" || e.key==="ArrowDown"){
+                      const tracks=Array.from(viewport.current?.querySelectorAll(".fleet-planning-track")??[]);
+                      const other=tracks[tracks.indexOf(e.currentTarget)+(e.key==="ArrowDown"?1:-1)];
+                      if(other){e.preventDefault();other.querySelector<HTMLButtonElement>("button:not(:disabled)")?.focus()}return;
+                    }
                     if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
                     const buttons=Array.from(e.currentTarget.querySelectorAll("button"));
                     const d=(e.key==="ArrowRight"?1:-1)*(lang==="ar"?-1:1);
@@ -382,7 +389,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
                           aria-label={[row.vehicle,keys[day],label].join(" · ")} onPointerDown={e=>{if(e.button===0){drag.current={row:row.id,day};e.currentTarget.setPointerCapture(e.pointerId)}}}
                           onClick={e=>{if(e.detail===0)onReserve?.(row.id,{from:keys[day],to:keys[day]})}}/>;
                       });
-                      const tip=[row.vehicle,s.client,label,segmentSummary(s),s.amount!=null?formatMAD(s.amount):null].filter(Boolean).join(" · ");
+                      const tip=[row.vehicle,s.client,label,segmentSummary(s),s.amount!=null?formatMAD(s.amount):null,s.balance!=null?tx("Solde : ","الرصيد: ")+formatMAD(s.balance):null].filter(Boolean).join(" · ");
                       return <button type="button" key={s.id} className="fleet-planning-segment" style={style} data-planning-tone={s.tone}
                         title={tip} aria-label={tip} onClick={()=>setSelection({vehicle:row.vehicle,plate:row.plate,segment:s})}>
                         {s.from && s.from<keys[0] && "‹ "}{s.client||label}{s.to && s.to>keys[6] && " ›"}</button>;

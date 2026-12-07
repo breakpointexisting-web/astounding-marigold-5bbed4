@@ -3,13 +3,14 @@
    ------------------------------------------------------------
    Données entièrement fictives mais réalistes : noms marocains,
    plaques aux préfectures réelles, montants en MAD cohérents avec
-   une agence de 38 véhicules (TVA 20 %).
+   une agence de 14 véhicules (TVA 20 %).
 
    Le jeu est GÉNÉRÉ à la volée à partir d'un instant de référence
    (par défaut : maintenant), pour que « aujourd'hui », les retards
    et les échéances restent vivants sur une démo statique.
    ============================================================ */
 
+import {demoBillingQueue} from "./demo-billing";
 import type {
   ActionItemData,
   DashboardSnapshot,
@@ -22,7 +23,7 @@ import type {
   SearchIndexEntry,
 } from "./dashboard-types";
 import { ajouterJours, instantEnMaroc, jourCivilMaroc } from "../date-maroc";
-import { availabilityRate, comparableDelta, formatMAD, occupancyRate } from "./dashboard-cockpit";
+import { availabilityRate, comparableDelta, occupancyRate } from "./dashboard-cockpit";
 import { dashboardPeriod, daysDiff, planningDays } from "./dashboard-period";
 
 function at(base: Date, dayOffset: number, hour = 9, minute = 0): Date {
@@ -97,7 +98,7 @@ function actions(): ActionItemData[] {
       id: "act-late-1",
       kind: "late_return",
       severity: "critical",
-      title: "Renault Clio 5 · 34567-C-8",
+      title: "Renault Clio 5 · 34567-د-8",
       detail: FR_AR("Youssef Amrani n’a pas rendu le véhicule · contact du 21 nov. sans réponse", "يوسف العمراني لم يُرجع المركبة · اتصال 21 نونبر بلا جواب"),
       amount: 4_860,
       ageDays: 25,
@@ -107,7 +108,7 @@ function actions(): ActionItemData[] {
     },
     {
       id: "act-document-1", kind: "document", severity: "medium",
-      title: "Dacia Logan · 12345-A-6",
+      title: "Dacia Logan · 12345-أ-6",
       detail: FR_AR("Assurance à renouveler", "تأمين يتطلب التجديد"), inDays: 3, ageDays: 0,
       amount: 0, actionLabel: FR_AR("Renouveler le document", "تجديد الوثيقة"), action: "open", target: "vehicles",
     },
@@ -115,7 +116,7 @@ function actions(): ActionItemData[] {
       id: "act-insurance-1",
       kind: "document",
       severity: "high",
-      title: "Dacia Duster · Assurance · 13579-K-7",
+      title: "Dacia Duster · Assurance · 13579-و-7",
       detail: FR_AR("Échéance dans 3 jours · le véhicule est réservé du 26 au 29", "الاستحقاق بعد 3 أيام · المركبة محجوزة من 26 إلى 29"),
       amount: 0,
       ageDays: 0,
@@ -128,7 +129,7 @@ function actions(): ActionItemData[] {
       id: "act-maintenance-1",
       kind: "maintenance",
       severity: "high",
-      title: "Peugeot 208 · 24680-L-6",
+      title: "Peugeot 208 · 24680-أ-6",
       detail: FR_AR("Vidange en retard de 6 jours · garage partenaire disponible demain", "تغيير الزيت متأخر 6 أيام · الورشة الشريكة متاحة غدًا"),
       amount: 1_450,
       ageDays: 6,
@@ -140,7 +141,7 @@ function actions(): ActionItemData[] {
       id: "act-infrac-1",
       kind: "infraction",
       severity: "high",
-      title: "INF-2025-0092 · 56789-E-1",
+      title: "INF-2025-0092 · 56789-و-1",
       detail: FR_AR("Radar 17520 · conducteur non identifié, délai Tasrih le 26 nov.", "رادار 17520 · السائق غير محدد، أجل التصريح 26 نونبر"),
       amount: 700,
       ageDays: 4,
@@ -150,7 +151,7 @@ function actions(): ActionItemData[] {
     },
     {
       id: "act-document-2", kind: "document", severity: "medium",
-      title: "Renault Clio 5 · 34567-C-8",
+      title: "Renault Clio 5 · 34567-د-8",
       detail: FR_AR("Assurance à renouveler", "تأمين يتطلب التجديد"), inDays: 4, ageDays: 0,
       amount: 0, actionLabel: FR_AR("Renouveler le document", "تجديد الوثيقة"), action: "open", target: "vehicles",
     },
@@ -158,7 +159,7 @@ function actions(): ActionItemData[] {
       id: "act-claim-1",
       kind: "claim",
       severity: "medium",
-      title: "Hyundai i10 · SIN-2025-0041 · 45678-D-9",
+      title: "Hyundai i10 · SIN-2025-0041 · 45678-ه-9",
       detail: FR_AR("Expertise fixée au 27 nov. · pièce manquante : constat amiable", "الخبرة في 27 نونبر · وثيقة ناقصة: محضر ودي"),
       amount: 0,
       ageDays: 9,
@@ -170,7 +171,7 @@ function actions(): ActionItemData[] {
       id: "act-vignette-1",
       kind: "document",
       severity: "medium",
-      title: "Kia Picanto · Visite technique · 97531-M-9",
+      title: "Kia Picanto · Visite technique · 97531-ب-9",
       detail: FR_AR("Valable jusqu’au 5 déc. · créneau CTM à réserver", "صالح حتى 5 دجنبر · موعد الفحص التقني مطلوب"),
       amount: 0,
       ageDays: 0,
@@ -197,20 +198,20 @@ const FLEET: FleetSlice[] = [
 /*  PLANNING 7 JOURS                                                  */
 /* ------------------------------------------------------------------ */
 const PLANNING_SOURCE: Omit<PlanningRow, "id">[] = [
-  { plate: "12345-A-6", vehicle: "Dacia Logan", start: 0, end: 0, state: "rented", client: "Imane Sefrioui" },
-  { plate: "34567-C-8", vehicle: "Renault Clio 5", start: 0, end: 0, state: "rented", client: "Youssef Amrani", late: true },
-  { plate: "13579-K-7", vehicle: "Dacia Duster", start: 2, end: 5, state: "reserved", client: "TechMaroc Solutions" },
-  { plate: "89012-H-4", vehicle: "Peugeot 308", start: 0, end: 6, state: "free", client: "" },
-  { plate: "56789-E-1", vehicle: "Volkswagen Polo", start: 1, end: 4, state: "reserved", client: "Omar Fassi" },
-  { plate: "24680-L-6", vehicle: "Peugeot 208", start: 0, end: 2, state: "maintenance", client: "Garage Atlas Auto" },
-  { plate: "97531-M-9", vehicle: "Kia Picanto", start: 4, end: 6, state: "reserved", client: "Salma Benjelloun" },
-  { plate: "08642-N-1", vehicle: "Renault Kangoo", start: 0, end: 0, state: "rented", client: "Atlas Logistics" },
-  { plate: "23456-B-7", vehicle: "Dacia Sandero", start: 0, end: 6, state: "free", client: "" },
-  { plate: "45678-D-9", vehicle: "Hyundai i10", start: 0, end: 6, state: "free", client: "" },
-  { plate: "78901-G-3", vehicle: "Renault Mégane", start: 0, end: 6, state: "free", client: "" },
-  { plate: "90123-I-5", vehicle: "Hyundai Tucson", start: 0, end: 6, state: "free", client: "" },
-  { plate: "01234-J-6", vehicle: "Kia Sportage", start: 0, end: 6, state: "free", client: "" },
-  { plate: "24681-L-8", vehicle: "Mercedes-Benz Classe C", start: 0, end: 6, state: "free", client: "" },
+  { plate: "12345-أ-6", vehicle: "Dacia Logan", start: 0, end: 0, state: "rented", client: "Imane Sefrioui" },
+  { plate: "34567-د-8", vehicle: "Renault Clio 5", start: 0, end: 0, state: "rented", client: "Youssef Amrani", late: true },
+  { plate: "13579-و-7", vehicle: "Dacia Duster", start: 2, end: 5, state: "reserved", client: "TechMaroc Solutions" },
+  { plate: "89012-د-4", vehicle: "Peugeot 308", start: 0, end: 6, state: "free", client: "" },
+  { plate: "56789-و-1", vehicle: "Volkswagen Polo", start: 1, end: 4, state: "reserved", client: "Omar Fassi" },
+  { plate: "24680-أ-6", vehicle: "Peugeot 208", start: 0, end: 2, state: "maintenance", client: "Garage Atlas Auto" },
+  { plate: "97531-ب-9", vehicle: "Kia Picanto", start: 4, end: 6, state: "reserved", client: "Salma Benjelloun" },
+  { plate: "08642-د-1", vehicle: "Renault Kangoo", start: 0, end: 0, state: "rented", client: "Atlas Logistics" },
+  { plate: "23456-ب-7", vehicle: "Dacia Sandero", start: 0, end: 6, state: "free", client: "" },
+  { plate: "45678-ه-9", vehicle: "Hyundai i10", start: 0, end: 6, state: "free", client: "" },
+  { plate: "78901-ب-3", vehicle: "Renault Mégane", start: 0, end: 6, state: "free", client: "" },
+  { plate: "90123-ه-5", vehicle: "Hyundai Tucson", start: 0, end: 6, state: "free", client: "" },
+  { plate: "01234-و-6", vehicle: "Kia Sportage", start: 0, end: 6, state: "free", client: "" },
+  { plate: "24681-ب-8", vehicle: "Mercedes-Benz Classe C", start: 0, end: 6, state: "free", client: "" },
 ];
 
 function planningRows(): PlanningRow[] {
@@ -228,10 +229,10 @@ function movements(base: Date): DashboardSnapshot["movements"] {
       id: "ret-1",
       kind: "return",
       at: iso(at(base, -25, 15, 0)),
-      plate: "34567-C-8",
+      plate: "34567-د-8",
       vehicle: "Renault Clio 5",
       client: "Youssef Amrani",
-      phone: "+212 664 55 21 08",
+      clientLocale:"ar", phone: "+212 664 55 21 08",
       status: { tone: "danger", label: FR_AR("En retard", "متأخر") },
       offsetDays: -25,
       lateLabel: "+25 j",
@@ -241,10 +242,10 @@ function movements(base: Date): DashboardSnapshot["movements"] {
       id: "ret-3",
       kind: "return",
       at: iso(at(base, 0, 12, 0)),
-      plate: "12345-A-6",
+      plate: "12345-أ-6",
       vehicle: "Dacia Logan",
       client: "Imane Sefrioui",
-      phone: "+212 522 12 34 56",
+      clientLocale:"fr", phone: "+212 522 12 34 56",
       status: { tone: "warning", label: FR_AR("Retour attendu", "عودة منتظرة") },
       offsetDays: 0,
       balance: 0,
@@ -253,10 +254,10 @@ function movements(base: Date): DashboardSnapshot["movements"] {
       id: "ret-4",
       kind: "return",
       at: iso(at(base, 0, 18, 0)),
-      plate: "08642-N-1",
+      plate: "08642-د-1",
       vehicle: "Renault Kangoo",
       client: "Atlas Logistics SARL",
-      phone: "+212 522 88 41 20",
+      clientLocale:"fr", phone: "+212 522 88 41 20",
       status: { tone: "warning", label: FR_AR("Retour attendu", "عودة منتظرة") },
       offsetDays: 0,
       balance: 2_280,
@@ -270,12 +271,12 @@ function movements(base: Date): DashboardSnapshot["movements"] {
 /*  RECHERCHE GLOBALE (⌘K) — échantillon réaliste                     */
 /* ------------------------------------------------------------------ */
 const SEARCH_INDEX: SearchIndexEntry[] = [
-  { id: "s1", kind: "vehicle", label: "Renault Clio 5", meta: "Citadine · 61 240 km", plate: "34567-C-8" },
-  { id: "s2", kind: "vehicle", label: "Dacia Duster", meta: "SUV · 38 900 km", plate: "13579-K-7" },
+  { id: "s1", kind: "vehicle", label: "Renault Clio 5", meta: "Citadine · 61 240 km", plate: "34567-د-8" },
+  { id: "s2", kind: "vehicle", label: "Dacia Duster", meta: "SUV · 38 900 km", plate: "13579-و-7" },
   { id: "s3", kind: "client", label: "Imane Sefrioui", meta: "Client vérifié · 6 locations" },
   { id: "s4", kind: "client", label: "Atlas Logistics SARL", meta: "Entreprise · ICE 002458796000031" },
   { id: "s5", kind: "reservation", label: "RES-2025-0418", meta: "27 nov. → 2 déc. · Peugeot 308" },
-  { id: "s6", kind: "invoice", label: "FACT-2025-0187", meta: "82 944 MAD · échue" },
+
 ];
 
 export const DEMO_SEARCH_INDEX = SEARCH_INDEX;
@@ -304,7 +305,7 @@ export function buildDemoSnapshot(
           id: "ext-1",
           kind: "late_return",
           severity: "critical",
-          title: "Mercedes-Benz Classe C · 24680-L-8",
+          title: "Mercedes-Benz Classe C · 24680-أ-8",
           detail: FR_AR(
             "Abdellah Benjelloun El Idrissi El Ouazzani n’a pas rendu le véhicule — dossier transmis au contentieux",
             "عبد الله بنجلون الإدريسي الوزاني لم يُرجع المركبة — الملف أحيل على القضاء",
@@ -353,7 +354,7 @@ export function buildDemoSnapshot(
     },
     now: iso(now),
     kpis: kpis(now, windows, Boolean(extreme), Boolean(empty)),
-    unbilledReservations: empty ? { amount: 0, count: 0 } : { amount: 148_367, count: 25 },
+    unbilledReservations: empty ? { amount: 0, count: 0 } : { amount:demoBillingQueue.reduce((n,r)=>n+r.balance,0),count:demoBillingQueue.length },
     actions: allActions,
     fleet: FLEET,
     planning: { days: planningDays(now), rows: planningRows() },

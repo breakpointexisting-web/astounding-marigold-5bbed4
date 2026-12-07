@@ -17,6 +17,7 @@ export type DashboardActionFilter =
 export type DashboardMovementTab = "timeline" | "departures" | "returns" | "overdueReturns";
 
 export interface DashboardUrlState {
+  view:"summary"|"finance";
   period: DashboardPeriodKey;
   brand: string;
   category: string;
@@ -45,16 +46,16 @@ const MOVEMENT_TABS = new Set<DashboardMovementTab>([
 ]);
 
 const defaults: DashboardUrlState = {
-  period: "month",
+  view:"summary", period: "month",
   brand: "all",
   category: "all",
   sort: "brand",
   actions: "all",
   movements: "timeline",
-  today: false,
+  today: true,
 };
 
-const keys = ["period", "brand", "category", "sort", "actions", "movements", "today"] as const;
+const keys = ["view","period", "brand", "category", "sort", "actions", "movements", "today"] as const;
 const changeEvent = "dashboard-url-change";
 
 export function parseActionFilter(raw: string | null): DashboardActionFilter {
@@ -72,13 +73,14 @@ export function parseMovementTab(raw: string | null): DashboardMovementTab {
 function parse(params: URLSearchParams): DashboardUrlState {
   const sort = params.get("sort");
   return {
+    view:params.get("view")==="finance"?"finance":"summary",
     period: parseDashboardPeriod(params.get("period")),
     brand: params.get("brand") || defaults.brand,
     category: params.get("category") || defaults.category,
     sort: sort === "price-asc" || sort === "price-desc" ? sort : defaults.sort,
     actions: parseActionFilter(params.get("actions")),
     movements: parseMovementTab(params.get("movements")),
-    today: params.get("today") === "1",
+    today: params.get("today") !== "0",
   };
 }
 
@@ -113,8 +115,8 @@ export function updateDashboardUrl(
     if (key === "today") {
       const nextBool = Boolean(value);
       if (current.today !== nextBool) changed = true;
-      if (!nextBool) url.searchParams.delete(key);
-      else url.searchParams.set(key, "1");
+      if (nextBool) url.searchParams.delete(key);
+      else url.searchParams.set(key, "0");
       continue;
     }
     const next = value || defaults[key];

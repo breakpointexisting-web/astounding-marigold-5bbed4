@@ -34,7 +34,7 @@ export function MovementScale({ departures, returns, lang, active }: {
   </figure>;
 }
 
-function LedgerSeal() {
+export function LedgerSeal() {
   return <svg className="ledger-seal" aria-hidden="true" viewBox="0 0 160 160" fill="none">
     {Array.from({length:24},(_,i)=><ellipse key={i} cx="80" cy="80" rx="72" ry="40" transform={`rotate(${i*7.5} 80 80)`}/>)}
     <circle cx="80" cy="80" r="38"/><circle cx="80" cy="80" r="33"/>
@@ -110,7 +110,7 @@ export function CollectionStatement({ rows, listUnavailable, lang, onOpen, onAct
     </p> : null}
     {listUnavailable ? <p className="statement-empty" role="status">{fr ? "Liste des factures indisponible." : "قائمة الفواتير غير متاحة."}</p>
       : total === 0 && invoiceCount === 0 && !shown.length
-        ? <p className="statement-positive" role="status"><strong>{fr ? "Aucune facture impayée" : "لا توجد فواتير غير مدفوعة"}</strong>{" "}{fr ? "Aucune facture avec un solde à payer." : "لا توجد فواتير ذات رصيد مستحق."}</p>
+        ? <p className="statement-positive" role="status"><strong>{fr ? "Aucune facture impayée" : "لا توجد فواتير غير مدفوعة"}</strong></p>
         : total === 0
           ? <>{(invoiceCount !== 0 || shown.length > 0) && <p className="statement-empty" role="status">{fr ? "Le total calculé est nul, mais le compteur ou l’aperçu des factures n’est pas cohérent. Vérifiez la synchronisation." : "الإجمالي المحتسب صفر، لكن عداد الفواتير أو معاينتها غير متطابق. تحقق من المزامنة."}</p>}{shown.length > 0 && invoiceList}</>
           : !shown.length && total == null

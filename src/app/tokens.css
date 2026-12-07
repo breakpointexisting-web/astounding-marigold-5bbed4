@@ -2386,7 +2386,7 @@ html.signature {
   --park-rented: var(--ds-info-700);
   --park-reserved: var(--ds-reserved-700);
   --park-free: var(--ds-success-700);
-  --park-service: var(--ds-warning-700);
+  --park-service: var(--ds-amber-700);
   --park-out: var(--ds-neutral-600);
   --ds-cta: var(--ds-forest-800);
   --ds-cta-hover: var(--ds-forest-900);

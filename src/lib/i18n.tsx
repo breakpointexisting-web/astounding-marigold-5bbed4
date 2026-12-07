@@ -23,6 +23,7 @@ const I18nContext = createContext<I18nContextType>({
 // mais les nouveaux libellés fournissent aussi leur version anglaise, prête
 // pour une future langue EN, et reprise par les documents générés côté serveur.
 const translations: Record<string, { fr: string; ar: string; en?: string }> = {
+  "appearance.theme": {fr:"Thème",ar:"المظهر"},
   // Navigation
   "nav.dashboard": { fr: "Tableau de bord", ar: "لوحة التحكم" },
   "nav.vehicles": { fr: "Flotte", ar: "الأسطول" },

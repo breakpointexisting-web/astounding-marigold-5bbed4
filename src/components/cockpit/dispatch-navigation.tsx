@@ -101,7 +101,7 @@ function NavigationGroup({ group, active, lang, compact, onSelect }: Omit<Naviga
     </button></li>
   ))}</ul>;
   if (compact) return <div className="dispatch-nav-group" role="group" aria-label={group.label}>{items}</div>;
-  return <details className="dispatch-nav-group" ref={section} open>
+  return <details className="dispatch-nav-group" ref={section} open={selected}>
     <summary aria-label={lang === "fr" ? `Section : ${group.label}` : `القسم: ${group.label}`}>
       <span>{group.label}</span><ChevronDown size={12} aria-hidden="true"/>
     </summary>{items}

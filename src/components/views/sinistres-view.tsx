@@ -56,7 +56,7 @@ const RESPONSIBILITY: Record<string, { fr: string; ar: string }> = {
 type Item = any;
 type Option = { id: string; plate?: string; brand?: string; model?: string; nom?: string; nomAr?: string | null };
 
-export function SinistresView() {
+export function SinistresView({initialId}:{initialId?:string}={}) {
   const { lang, dir } = useI18n();
   const ar = lang === "ar";
   const tx = (fr: string, arabic: string) => ar ? arabic : fr;
@@ -105,6 +105,14 @@ export function SinistresView() {
       setLoadError(true);
     } finally { if (request === latestRequest.current) setLoading(false); }
   }, [filters]);
+  useEffect(()=>{
+    if(!initialId)return;
+    const controller=new AbortController();
+    fetch("/api/sinistres/"+encodeURIComponent(initialId),{signal:controller.signal})
+      .then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>setSelected(data))
+      .catch(()=>{if(!controller.signal.aborted)setLoadError(true)});
+    return ()=>controller.abort();
+  },[initialId]);
   const firstLoad = useRef(true);
   useEffect(() => {
     if (firstLoad.current) { firstLoad.current = false; load(); return; }

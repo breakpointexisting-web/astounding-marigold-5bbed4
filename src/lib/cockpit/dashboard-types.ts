@@ -136,6 +136,7 @@ export interface MovementRow {
   vehicle: string;
   client: string;
   phone: string;
+  clientLocale?: Locale;
   /** Statut affiché (badge). */
   status: { tone: Tone; label: Record<Locale, string> };
   /** Écart en jours : négatif = en retard, 0 = aujourd'hui. */
