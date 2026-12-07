@@ -11,6 +11,7 @@ import {
   lateLabel,
   monthToDateWindow,
   occupancyRate,
+  availabilityRate,
   parsePlate,
   returnSeverity,
   sortActions,
@@ -38,11 +39,11 @@ describe("cockpit v2 — tokens et garde-fous Design System", () => {
   it("lie chaque section landmark aria-labelledby du tableau de bord à un id de titre réel", () => {
     const dash = read("src/components/cockpit/cockpit-dashboard.tsx");
     for (const id of ["ck-kpi-title", "ck-activity-title", "ck-actions-title"]) {
-      expect(dash).toContain(`aria-labelledby="${id}"`);
-      expect(dash).toContain(`id="${id}"`);
+      expect(dash).toContain(`aria-labelledby=\"${id}\"`);
+      expect(dash).toContain(`id=\"${id}\"`);
     }
-    expect(dash).toContain('role="tablist"');
-    expect(dash).toContain('role="tabpanel"');
+    expect(dash).toContain('role=\"tablist\"');
+    expect(dash).toContain('role=\"tabpanel\"');
     expect(dash).toContain('aria-controls={controlsId}');
     expect(dash).not.toContain("Plus ancien impayé : 19 jours");
   });
@@ -62,12 +63,12 @@ describe("cockpit v2 — tokens et garde-fous Design System", () => {
 
 describe("cockpit v2 — logique pure et formatage métier", () => {
   it("formate les montants MAD, pourcentages et deltas avec espaces insécables", () => {
-    expect(formatMAD(286_400)).toBe("286\u00A0400\u00A0MAD");
+    expect(formatMAD(286_400)).toBe("286\\u00A0400\\u00A0MAD");
     expect(formatMAD(null)).toBe("—");
-    expect(compactMAD(1_248_600).value).toBe("1,2\u00A0M\u00A0MAD");
-    expect(formatPct(76)).toBe("76\u00A0%");
-    expect(formatSigned(8, "pct")).toBe("+8\u00A0%");
-    expect(formatSigned(-3, "pp")).toBe("−3\u00A0pt");
+    expect(compactMAD(1_248_600).value).toBe("1,2\\u00A0M\\u00A0MAD");
+    expect(formatPct(76)).toBe("76\\u00A0%");
+    expect(formatSigned(8, "pct")).toBe("+8\\u00A0%");
+    expect(formatSigned(-3, "pp")).toBe("−3\\u00A0pt");
   });
 
   it("découpe les plaques marocaines latines et arabes sans inverser l'ordre", () => {
@@ -91,11 +92,15 @@ describe("cockpit v2 — logique pure et formatage métier", () => {
     expect(win.from.getMonth()).toBe(9);
     expect(comparableDelta(108, 100)).toBe(8);
     expect(comparableDelta(100, 0)).toBeNull();
-    expect(occupancyRate({ rented: 27, maintenance: 2, total: 38 })).toBe(76);
+    expect(occupancyRate({ rented: 27, maintenance: 2, total: 38 })).toBe(75);
+    expect(occupancyRate({ rented: 27, maintenance: 2, outOfService: 2, total: 38 })).toBe(79);
+    expect(occupancyRate({ rented: 2, maintenance: 2, outOfService: 1, total: 3 })).toBe(0);
+    expect(availabilityRate({ available: 10, total: 14 })).toBe(71);
+    expect(availabilityRate({ available: 2, total: 0 })).toBe(0);
     expect(returnSeverity(23)).toBe("critical");
     expect(returnSeverity(2)).toBe("high");
     expect(returnSeverity(0)).toBe("medium");
-    expect(lateLabel(23)).toBe("+23\u00A0j");
+    expect(lateLabel(23)).toBe("+23\\u00A0j");
     expect(lateLabel(0)).toBeUndefined();
   });
 
