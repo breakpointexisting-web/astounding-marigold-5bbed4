@@ -22,7 +22,7 @@ import type {
   SearchIndexEntry,
 } from "./dashboard-types";
 import { ajouterJours, instantEnMaroc, jourCivilMaroc } from "../date-maroc";
-import { comparableDelta } from "./dashboard-cockpit";
+import { availabilityRate, comparableDelta, formatMAD, occupancyRate } from "./dashboard-cockpit";
 import { dashboardPeriod, planningDays } from "./dashboard-period";
 
 function at(base: Date, dayOffset: number, hour = 9, minute = 0): Date {
@@ -48,7 +48,7 @@ export function demoNow(): Date {
 /* ------------------------------------------------------------------ */
 /*  KPI                                                               */
 /* ------------------------------------------------------------------ */
-function kpis(base: Date, windows: ReturnType<typeof dashboardPeriod>, extreme: boolean): KpiData[] {
+function kpis(base: Date, windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, empty = false): KpiData[] {
   // Lots de départs fictifs. Les trois filtres interrogent le même jeu de données.
   const batches = [
     [0, 6_840], [-3, 25_200], [-8, 82_944], [-14, 64_800], [-22, 106_616],
@@ -72,36 +72,41 @@ function kpis(base: Date, windows: ReturnType<typeof dashboardPeriod>, extreme: 
     },
     {
       id: "occupancy",
-      label: FR_AR("Parc loué ou en atelier", "الأسطول المؤجّر أو قيد الصيانة"),
-      value: 76,
+      label: FR_AR("Taux d’occupation", "نسبة الإشغال"),
+      value: occupancyRate({ rented: 27, maintenance: 2, total: 38 }),
       format: "pct",
       delta: -3,
       deltaUnit: "pp",
-      compareLabel: FR_AR("vs moyenne du mois dernier", "مقابل متوسط الشهر الماضي"),
-      spark: [68, 72, 74, 70, 76, 73, 69, 72, 75, 74, 79, 76],
-      foot: FR_AR("29 véhicules sur 38", "29 مركبة من 38"),
+      compareLabel: FR_AR("27 loués sur 36 véhicules utilisables", "27 مكتراة من 36 مركبة قابلة للاستعمال"),
+      spark: [68, 72, 74, 70, 75, 73, 69, 72, 75, 74, 79, 75],
+      foot: FR_AR("2 véhicules en atelier exclus du dénominateur.", "تُستثنى مركبتان في الورشة من المقام."),
+      occupiedCount: 27, usableVehicles: 36, totalVehicles: 38,
     },
     {
       id: "available",
       label: FR_AR("Disponibles aujourd’hui", "متوفرة اليوم"),
       value: 3,
       format: "count",
-      compareLabel: FR_AR("sur 38 véhicules actifs", "من 38 مركبة نشطة"),
+      compareLabel: FR_AR("sur 38 véhicules", "من 38 مركبة"),
       spark: [9, 7, 11, 12, 9, 8, 10, 6, 5, 4, 6, 3],
-      foot: FR_AR("6 réservés à partir de demain", "6 محجوزة انطلاقًا من الغد"),
+      foot: FR_AR("3 disponibles sur 38 véhicules.", "3 مركبات متوفرة من أصل 38."),
       tone: "success",
+      totalActive: 38,
+      availabilityRate: availabilityRate({ available: 3, total: 38 }),
     },
     {
       id: "unpaid",
-      label: FR_AR("Solde des réservations à encaisser", "الرصيد المتبقي للحجوزات"),
-      value: 186_352,
+      label: FR_AR("Factures à encaisser", "فواتير واجبة التحصيل"),
+      value: empty ? 0 : 95_544,
       format: "mad",
-      delta: -12,
-      deltaUnit: "pct",
-      compareLabel: FR_AR("vs début du mois", "مقابل بداية الشهر"),
-      spark: [241, 232, 228, 219, 224, 208, 212, 201, 197, 193, 190, 186],
-      foot: FR_AR("À date · hors période sélectionnée", "حتى اليوم · خارج الفترة المحددة"),
-      tone: "danger",
+      compareLabel: FR_AR(empty ? "0 facture impayée" : "2 factures impayées", empty ? "0 فاتورة غير مسددة" : "فاتورتان غير مسددتين"),
+      spark: null,
+      unpaidCount: empty ? 0 : 2,
+      foot: FR_AR(
+        empty ? "À date · factures émises uniquement." : `À date · réservations non facturées : ${formatMAD(52_823)} (3 dossiers).`,
+        empty ? "حتى اليوم · الفواتير الصادرة فقط." : `حتى اليوم · حجوزات غير مفوترة: ${formatMAD(52_823)} (3 ملفات).`,
+      ),
+      tone: "neutral",
     },
     {
       id: "active",
@@ -233,6 +238,7 @@ const FLEET: FleetSlice[] = [
   { id: "reserved", label: FR_AR("Réservée", "محجوزة"), count: 6, tone: "brand" },
   { id: "available", label: FR_AR("Disponible", "متوفرة"), count: 3, tone: "success" },
   { id: "maintenance", label: FR_AR("Maintenance", "صيانة"), count: 2, tone: "warning" },
+  { id: "out", label: FR_AR("Hors service", "خارج الخدمة"), count: 0, tone: "danger" },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -451,7 +457,8 @@ export function buildDemoSnapshot(
       agency: "Casablanca",
     },
     now: iso(now),
-    kpis: kpis(now, windows, Boolean(extreme)),
+    kpis: kpis(now, windows, Boolean(extreme), Boolean(empty)),
+    unbilledReservations: empty ? { amount: 0, count: 0 } : { amount: 52_823, count: 3 },
     actions: allActions,
     fleet: FLEET,
     planning: { days: planningDays(now), rows: planningRows() },
