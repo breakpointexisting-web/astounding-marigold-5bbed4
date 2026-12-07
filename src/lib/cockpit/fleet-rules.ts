@@ -17,6 +17,27 @@ import type { FleetSlice } from "./dashboard-types";
    ------------------------------------------------------------------ */
 
 /** Somme des compteurs de statuts (Louée + Réservée + Disponible + Maintenance + Hors service). */
+/** Ordre et couleur des statuts de flotte — SOURCE UNIQUE lue par la
+ * légende et par la barre empilée (variables --ds-fleet-* de tokens.css). */
+export const FLEET_STATUS_ORDER: FleetSlice["id"][] = ["rented", "reserved", "available", "maintenance", "out"];
+export const FLEET_STATUS_COLOR: Record<FleetSlice["id"], string> = {
+  rented: "var(--ds-fleet-rented)",
+  reserved: "var(--ds-fleet-reserved)",
+  available: "var(--ds-fleet-available)",
+  maintenance: "var(--ds-fleet-maintenance)",
+  out: "var(--ds-fleet-out)",
+};
+export const FLEET_STATUS_LABEL: Record<FleetSlice["id"], { fr: string; ar: string }> = {
+  rented: { fr: "Louée", ar: "مؤجرة" },
+  reserved: { fr: "Réservée", ar: "محجوزة" },
+  available: { fr: "Disponible", ar: "متاحة" },
+  maintenance: { fr: "Maintenance", ar: "صيانة" },
+  out: { fr: "Hors service", ar: "خارج الخدمة" },
+};
+export function orderedFleet(slices: FleetSlice[]): FleetSlice[] {
+  return FLEET_STATUS_ORDER.map(id => slices.find(s => s.id === id) ?? { id, label: FLEET_STATUS_LABEL[id], count: 0, tone: "neutral" as const });
+}
+
 export function fleetStatusSum(slices: Pick<FleetSlice, "count">[]): number {
   return slices.reduce((total, slice) => total + (Number.isFinite(slice.count) ? slice.count : 0), 0);
 }
