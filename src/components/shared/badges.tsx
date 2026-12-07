@@ -12,6 +12,7 @@ import {
 } from "@/lib/constants";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { useI18n } from "@/lib/i18n";
 
 const statusIcons: Record<string, AppIconName> = {
   success: "success",
@@ -109,22 +110,25 @@ export function StatusChip({
 }
 
 export function ReservationStatusBadge({ status }: { status: keyof typeof RESERVATION_STATUS }) {
+  const { t } = useI18n();
   const s = RESERVATION_STATUS[status];
   if (!s) return null;
-  return <StatusBadge tone={s.color.replace("tone-", "") as StatusTone} label={s.label} />;
+  return <StatusBadge tone={s.color.replace("tone-", "") as StatusTone} label={t(`rstatus.${status}`)} />;
 }
 
 export function PaymentStatusBadge({ status }: { status: keyof typeof PAYMENT_STATUS }) {
+  const { t } = useI18n();
   const s = PAYMENT_STATUS[status];
   if (!s) return null;
-  return <StatusBadge tone={s.color.replace("tone-", "") as StatusTone} label={s.label} dot={status === "unpaid"} />;
+  return <StatusBadge tone={s.color.replace("tone-", "") as StatusTone} label={t(`payment.${status}`)} dot={status === "unpaid"} />;
 }
 
 export function PaymentMethodBadge({ method }: { method?: keyof typeof PAYMENT_METHOD | null }) {
+  const { t } = useI18n();
   if (!method) return <span className="h-meta">—</span>;
   return (
     <span className="status-chip h-badge tone-neutral">
-      {PAYMENT_METHOD[method]}
+      {Object.hasOwn(PAYMENT_METHOD, method) ? t(`payment_method.${method}`) : method}
     </span>
   );
 }
@@ -133,13 +137,14 @@ export function PaymentMethodBadge({ method }: { method?: keyof typeof PAYMENT_M
    Le nom d'icône vient de MAINTENANCE_TYPES (constants.ts) et pointe
    directement sur le registre sémantique : un type = une icône, partout. */
 export function MaintenanceTypeChip({ type, className }: { type: string; className?: string }) {
+  const { t: translateLabel } = useI18n();
   const t = MAINTENANCE_TYPES[type as keyof typeof MAINTENANCE_TYPES];
   if (!t) return null;
   const tone = MAINTENANCE_FAMILY_TONE[t.family as MaintenanceFamily];
   return (
     <span className={cn("status-chip h-badge", tone, className)}>
       <AppIcon name={(t.icon as AppIconName) ?? "maintenance"} size="sm" />
-      {t.label}
+      {translateLabel(`maintenance_type.${type}`)}
     </span>
   );
 }

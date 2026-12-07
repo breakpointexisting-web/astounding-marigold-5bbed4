@@ -672,6 +672,10 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   z-index: 2;
 }
 
+.fleet-card-image .fleet-photo-placeholder {
+  color: #cbd5e1;
+}
+
 /* Machined 2x2 spec micro-cells */
 .fleet-spec-grid,
 .vehicle-spec-grid {
@@ -962,4 +966,8 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 .fleet-register-tools button[aria-label^="Ouvrir la fiche"]:focus-visible {
   outline: 2px solid var(--cx-brand);
   outline-offset: 2px;
+}
+.fleet-kpi-container { container-type: inline-size; }
+@container (max-width: 600px) {
+  .fleet-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

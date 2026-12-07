@@ -1,6 +1,8 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { translate } from "@/lib/i18n";
+import { FUEL_TYPES, TRANSMISSION_TYPES } from "@/lib/constants";
 
 /**
  * SYSTÈME MOBILE MATERIAL / APPLE — garde-fous.
@@ -421,7 +423,9 @@ describe("système mobile — police arabe de secours", () => {
 describe("Flotte mobile — carte allégée et bascule liste / cartes", () => {
   it("ouvre sur la vue LISTE et expose les deux segments", () => {
     expect(fleet).toContain('useState<"list" | "cards">("list")');
-    expect(fleet).toContain('role="group" aria-label="Affichage de la flotte"');
+    expect(fleet).toContain('role="group" aria-label={trUi("ui.affichage_de_la_flotte")}');
+    expect(translate("ui.affichage_de_la_flotte", "fr")).toBe("Affichage de la flotte");
+    expect(translate("ui.affichage_de_la_flotte", "ar")).not.toBe("Affichage de la flotte");
     expect(fleet).toContain('aria-pressed={mobileViewMode === "list"}');
     expect(fleet).toContain('aria-pressed={mobileViewMode === "cards"}');
   });
@@ -433,21 +437,27 @@ describe("Flotte mobile — carte allégée et bascule liste / cartes", () => {
     expect(mobileRow).toContain("<PlateBadge");
     expect(mobileRow).toContain("FleetSpecsLine");
     expect(mobileRow).toContain("FleetMobilePrice");
-    expect(mobileRow).toContain("formatNumber(vehicle.mileage)} km");
+    expect(mobileRow).toContain('formatNumber(vehicle.mileage)} {trUi("ui.km")}');
+    expect(translate("ui.km", "fr")).toBe("km");
     expect(mobileRow).not.toContain("<meter");
   });
 
   it("construit la ligne de specs avec carburant · boîte · places", () => {
-    expect(fleet).toContain("`${fuel} · ${transmission} · ${vehicle.seats} places`");
-    expect(fleet).toContain("FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES]");
-    expect(fleet).toContain("TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES]");
+    expect(fleet).toContain('`${fuel} · ${transmission} · ${t("fleet.seats").replace("{count}", String(vehicle.seats))}`');
+    expect(fleet).toContain("fuelLabel(vehicle.fuelType, lang)");
+    expect(fleet).toContain("transmissionLabel(vehicle.transmission, lang)");
+    for (const [key, label] of Object.entries(FUEL_TYPES)) expect(translate(`fuel.${key}`, "fr")).toBe(label);
+    for (const [key, label] of Object.entries(TRANSMISSION_TYPES)) expect(translate(`transmission.${key}`, "fr")).toBe(label);
+    expect(translate("fleet.seats", "fr").replace("{count}", "5")).toBe("5 places");
   });
 
   it("conserve les caractéristiques et l’édition directe de la carte partagée", () => {
     const card = fleet.split("function FleetVehicleCard(")[1]?.split("/** Ligne unique")[0] ?? "";
-    for (const field of ["VehicleImage", "FleetStatusBadge", "category", "PlateBadge", "portes", "mileage", "TVA 20 % incluse", "onClick={onEdit}"]) {
+    for (const field of ["VehicleImage", "FleetStatusBadge", "category", "PlateBadge", "fleet.doors", "mileage", "ui.tva_20_incluse", "onClick={onEdit}"]) {
       expect(card).toContain(field);
     }
+    expect(translate("fleet.doors", "fr").replace("{count}", "4")).toBe("4 portes");
+    expect(translate("ui.tva_20_incluse", "fr")).toBe("TVA 20 % incluse");
   });
 
   it("ne change aucune logique : aucun appel réseau nouveau dans la vue", () => {

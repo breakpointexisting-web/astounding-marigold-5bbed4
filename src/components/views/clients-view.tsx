@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n , localizeApiError } from "@/lib/i18n";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { motion } from "framer-motion";
@@ -81,6 +83,7 @@ interface Client {
 }
 
 export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: string | null; initialSearch?: { query: string; nonce: number } } = {}) {
+  const { t: trUi } = useI18n();
   const [clients, setClients] = useState<Client[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -194,23 +197,24 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   );
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Supprimer ce client ?")) return;
+    if (!confirm(trUi("clients.confirm_delete"))) return;
     const res = await fetch(`/api/clients/${id}`, { method: "DELETE" });
     if (res.ok) {
-      toast.success("Client supprimé");
+      toast.success(trUi("clients.deleted"));
       setSelected(null);
       loadData();
     } else {
-      toast.error("Impossible de supprimer (réservations liées)");
+      toast.error(trUi("clients.delete_failed"));
     }
   };
 
-  const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{clients.length} clients</span> · Base de données KYC conforme au droit marocain</>;
-  const mobileHeaderSubtitle = <span className="font-medium text-text-body tabular-nums">{clients.length} clients</span>;
+  const clientCount = trUi(clients.length === 1 ? "clients.count_one" : "clients.count_many").replace("{count}", String(clients.length));
+  const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{clientCount}</span> · {trUi("clients.kyc_description")}</>;
+  const mobileHeaderSubtitle = <span className="font-medium text-text-body tabular-nums">{clientCount}</span>;
   const handleAddClient = () => { captureFormTrigger(); setEditing(null); setShowForm(true); };
   const headerActions = (
     <Button onClick={handleAddClient} className="w-full sm:w-auto" variant="brand">
-      <AppIcon name="add" size="sm" /> Ajouter un client
+      <AppIcon name="add" size="sm" /> {trUi("ui.ajouter_un_client")}
     </Button>
   );
 
@@ -219,11 +223,11 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
   const segment = selection.nonce === initialSearch?.nonce ? selection.key : "all";
   const setSegment = (key: string) => setSelection({key, nonce: initialSearch?.nonce});
   const segments = [
-    { key: "all", label: "Tous les clients", matches: (_client: Client) => true },
-    ...Object.entries(CLIENT_KYC_STATUS).map(([key, status]) => ({
-      key, label: "KYC " + status.label, matches: (client: Client) => client.kycStatus === key,
+    { key: "all", label: trUi("clients.all"), matches: (_client: Client) => true },
+    ...Object.entries(CLIENT_KYC_STATUS).map(([key]) => ({
+      key, label: trUi("clients.kyc_label").replace("{status}", trUi(`clients.kyc.${key}`)), matches: (client: Client) => client.kycStatus === key,
     })),
-    { key: "blacklisted", label: "Blacklistés", matches: (client: Client) => client.blacklisted },
+    { key: "blacklisted", label: trUi("clients.blacklisted"), matches: (client: Client) => client.blacklisted },
   ];
   const [directoryOrder, setDirectoryOrder] = useState("default");
   const displayed = clients.filter(segments.find(item => item.key === segment)!.matches);
@@ -236,15 +240,15 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       className="max-lg:gap-4"
       header={<>
         <div className="contents lg:hidden">
-          <AppHeader variant="page" title="Clients" subtitle={mobileHeaderSubtitle} mobileActions={headerActions} className="max-lg:pb-0" />
+          <AppHeader variant="page" title={trUi("search.group.clients")} subtitle={mobileHeaderSubtitle} mobileActions={headerActions} className="max-lg:pb-0" />
         </div>
         <div className="hidden lg:contents">
-          <PageHeaderBanner title="Clients" subtitle={headerSubtitle} actions={headerActions} />
+          <PageHeaderBanner title={trUi("search.group.clients")} subtitle={headerSubtitle} actions={headerActions} />
         </div>
       </>}
     >
 
-      <div className="studio-segments" role="group" aria-label="Dossiers clients">
+      <div className="studio-segments" role="group" aria-label={trUi("ui.dossiers_clients")}>
         {segments.map(item => <button key={item.key} type="button" aria-pressed={item.key === segment}
           onClick={() => setSegment(item.key)}>{item.label}<b>{loading || loadError ? "—" : clients.filter(item.matches).length}</b></button>)}
       </div>
@@ -253,8 +257,8 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
-            aria-label="Rechercher (nom, CIN, téléphone, email)..."
-            placeholder="Rechercher (nom, CIN, téléphone, email)..."
+            aria-label={trUi("ui.rechercher_nom_cin_telephone_email")}
+            placeholder={trUi("ui.rechercher_nom_cin_telephone_email")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="ps-9"
@@ -262,12 +266,12 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
         </div>
       </FilterBar>
 
-      {!loading && !loadError && clients.length > 1 && <label className="studio-order">Ordre du répertoire
+      {!loading && !loadError && clients.length > 1 && <label className="studio-order">{trUi("ui.ordre_du_repertoire")}
         <select value={directoryOrder} onChange={e => setDirectoryOrder(e.target.value)}>
-          <option value="default">Ordre initial</option><option value="rentals">Plus de locations</option><option value="name">Nom de A à Z</option>
+          <option value="default">{trUi("ui.ordre_initial")}</option><option value="rentals">{trUi("ui.plus_de_locations")}</option><option value="name">{trUi("ui.nom_de_a_a_z")}</option>
         </select>
       </label>}
-      {!loading && !loadError && <SectionResults label={`${displayed.length} client${displayed.length === 1 ? "" : "s"} affiché${displayed.length === 1 ? "" : "s"}`}
+      {!loading && !loadError && <SectionResults label={trUi(displayed.length === 1 ? "clients.results_one" : "clients.results_many").replace("{count}", String(displayed.length))}
         onReset={search || segment !== "all" ? () => { setSearch(""); setSegment("all"); } : undefined} />}
 
       {/* Liste : lignes compactes dans une seule surface sur mobile. */}
@@ -294,9 +298,9 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           </div>
         </>
       ) : loadError ? (
-        <SectionLoadError title="Répertoire client indisponible" onRetry={loadData} />
+        <SectionLoadError title={trUi("ui.repertoire_client_indisponible")} onRetry={loadData} />
       ) : displayed.length === 0 ? (
-        <EmptyState icon="clients" title={search || segment !== "all" ? "Aucun client ne correspond" : "Aucun client enregistré"} description={search || segment !== "all" ? "Modifiez la recherche ou les filtres du répertoire." : "Ajoutez un client pour démarrer le répertoire."} />
+        <EmptyState icon="clients" title={trUi(search || segment !== "all" ? "clients.none_matching" : "clients.none")} description={trUi(search || segment !== "all" ? "clients.change_filters" : "clients.add_first")} />
       ) : (
         <>
           <div className="mx-1 lg:hidden">
@@ -369,13 +373,14 @@ function formatPhoneForDisplay(phone: string) {
 }
 
 function MobileClientRow({ client, onClick }: { client: Client; onClick: () => void }) {
+  const { t } = useI18n();
   const name = getClientDisplayName(client);
   const isCompany = client.type === "company";
   const initials = isCompany
     ? (client.companyName || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toLocaleUpperCase("fr-MA")
     : `${client.firstName?.trim()[0] || ""}${client.lastName?.trim()[0] || ""}`.toLocaleUpperCase("fr-MA");
   const status = CLIENT_KYC_STATUS[client.kycStatus as keyof typeof CLIENT_KYC_STATUS];
-  const statusLabel = client.blacklisted ? "Blacklisté" : status?.label || client.kycStatus;
+  const statusLabel = client.blacklisted ? t("ui.blackliste") : status ? t(`clients.kyc.${client.kycStatus}`) : client.kycStatus;
   const statusClass = client.blacklisted || client.kycStatus === "rejected"
     ? "bg-danger-soft text-danger"
     : client.kycStatus === "verified"
@@ -387,7 +392,7 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
     <button
       type="button"
       onClick={onClick}
-      aria-label={`Voir la fiche de ${name}`}
+      aria-label={t("clients.open_detail").replace("{name}", `\u2068${name}\u2069`)}
       className={cn(
         "flex min-h-18 w-full items-center gap-3 px-4 py-3 text-start transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
         client.blacklisted && "border-s-[3px] border-s-danger-solid",
@@ -398,16 +403,16 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex min-w-0 items-center justify-between gap-2 text-sm leading-4">
-          <span className="truncate font-semibold text-ink" title={name}>{name}</span>
+          <span className="truncate font-semibold text-ink" title={name}><bdi>{name}</bdi></span>
           <span className={cn("inline-flex h-5 shrink-0 items-center rounded-full px-2.5 text-xs font-medium", statusClass)}>
             {statusLabel}
           </span>
         </span>
         <span className="block truncate text-sm leading-[14px] text-ck-muted tabular-nums" title={`${formatPhoneForDisplay(client.phone)}${client.city ? ` · ${formatDisplayWords(client.city)}` : ""}`}>
-          {formatPhoneForDisplay(client.phone)}{client.city ? ` · ${formatDisplayWords(client.city)}` : ""}
+          <bdi dir="ltr">{formatPhoneForDisplay(client.phone)}</bdi>{client.city ? ` · ${formatDisplayWords(client.city)}` : ""}
         </span>
-        <span className="block truncate text-xs leading-3 text-ck-subtle tabular-nums" title={`CIN ${client.cin?.trim() || "—"} · ${reservationCount} ${reservationCount <= 1 ? "réservation" : "réservations"}`}>
-          CIN {client.cin?.trim() || "—"} · {reservationCount} {reservationCount <= 1 ? "réservation" : "réservations"}
+        <span className="block truncate text-xs leading-3 text-ck-subtle tabular-nums" title={`CIN \u2068${client.cin?.trim() || "—"}\u2069 · ${t("clients.reservation_count").replace("{count}", String(reservationCount))}`}>
+          CIN <bdi dir="ltr">{client.cin?.trim() || "—"}</bdi> · {t("clients.reservation_count").replace("{count}", String(reservationCount))}
         </span>
       </span>
     </button>
@@ -415,6 +420,7 @@ function MobileClientRow({ client, onClick }: { client: Client; onClick: () => v
 }
 
 function ClientCard({ client: c, onClick }: { client: Client; onClick: () => void }) {
+  const { t: trUi } = useI18n();
   const kyc = CLIENT_KYC_STATUS[c.kycStatus as keyof typeof CLIENT_KYC_STATUS];
   const isCompany = c.type === "company";
   const name = isCompany ? c.companyName : `${c.firstName} ${c.lastName}`;
@@ -435,7 +441,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
         // La carte ne contient aucun bouton : role="button" direct, sans imbrication.
         role="button"
         tabIndex={0}
-        aria-label={`Voir la fiche de ${name}`}
+        aria-label={trUi("clients.open_detail").replace("{name}", `\u2068${name ?? ""}\u2069`)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -460,11 +466,11 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
               {/* N2 — le nom du client ressort */}
               <div className="flex items-center gap-1.5">
                 {isCompany ? <AppIcon name="company" tone="neutral" size="sm" className="shrink-0" /> : <AppIcon name="client" tone="neutral" size="sm" className="shrink-0" />}
-                <p className="h-data-1 truncate" title={name ?? undefined}>{name}</p>
+                <p className="h-data-1 truncate" title={name ?? undefined}><bdi>{name}</bdi></p>
               </div>
               {/* N4 — coordonnées discrètes */}
               <p className="h-meta mt-1 flex items-center gap-1.5">
-                <AppIcon name="phone" tone="neutral" size="sm" className="shrink-0" /> <span className="tabular-nums">{formatPhoneForDisplay(c.phone)}</span>
+                <AppIcon name="phone" tone="neutral" size="sm" className="shrink-0" /> <bdi dir="ltr" className="tabular-nums">{formatPhoneForDisplay(c.phone)}</bdi>
               </p>
               {c.city && (
                 <p className="h-meta mt-0.5 flex items-center gap-1.5">
@@ -477,19 +483,19 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
           {/* N5 — statuts KYC / alertes */}
           <div className="mt-3 flex flex-wrap items-center gap-1.5">
             {kyc && (
-              <StatusBadge tone={kyc.color.replace("tone-", "") as StatusTone} label={`KYC ${kyc.label}`} />
+              <StatusBadge tone={kyc.color.replace("tone-", "") as StatusTone} label={trUi("clients.kyc_label").replace("{status}", trUi(`clients.kyc.${c.kycStatus}`))} />
             )}
             {c.cin && (
-              <span className="plate-chip">CIN : {c.cin}</span>
+              <span className="plate-chip">{trUi("ui.cin")} {c.cin}</span>
             )}
             {c.blacklisted && (
-              <StatusBadge tone="danger" icon="blacklist" label="Blacklisté" />
+              <StatusBadge tone="danger" icon="blacklist" label={trUi("ui.blackliste")} />
             )}
           </div>
 
           {c._count && (
             <p className="h-meta mt-3 pt-2">
-              <span className="h-data-2 tabular-nums">{c._count.reservations}</span> réservation(s)
+              {trUi("clients.reservation_count").replace("{count}", String(c._count.reservations))}
             </p>
           )}
         </CardContent>
@@ -513,6 +519,7 @@ function ClientDetailDialog({
   onDelete: () => void;
   onInfractionsChanged: () => void;
 }) {
+  const { t: trUi } = useI18n();
   const [selectedInfraction, setSelectedInfraction] = useState<ClientInfraction | null>(null);
   // « Voir tout » locaux : listes limitées à 3 éléments dépliés.
   const [showAllReservations, setShowAllReservations] = useState(false);
@@ -537,16 +544,16 @@ function ClientDetailDialog({
                 : `${c.firstName?.[0] ?? ""}${c.lastName?.[0] ?? ""}`.toUpperCase()}
             </div>
             <div>
-              <DialogTitle className="text-xl">{name}</DialogTitle>
+              <DialogTitle className="text-xl"><bdi dir="auto">{name}</bdi></DialogTitle>
               <DialogDescription className="flex flex-wrap items-center gap-2 mt-1">
-                {isCompany && <Badge variant="secondary">Entreprise</Badge>}
+                {isCompany && <Badge variant="secondary">{trUi("ui.entreprise")}</Badge>}
                 {kyc && (
-                  <StatusBadge tone={kyc.color.replace("tone-", "") as StatusTone} label={`KYC ${kyc.label}`} />
+                  <StatusBadge tone={kyc.color.replace("tone-", "") as StatusTone} label={trUi("clients.kyc_label").replace("{status}", trUi(`clients.kyc.${c.kycStatus}`))} />
                 )}
                 {c.blacklisted && (
-                  <StatusBadge tone="danger" icon="blacklist" label="Blacklisté" />
+                  <StatusBadge tone="danger" icon="blacklist" label={trUi("ui.blackliste")} />
                 )}
-                <span className="h-meta">Client depuis {formatDate(c.createdAt)}</span>
+                <span className="h-meta">{trUi("ui.client_depuis")} {formatDate(c.createdAt)}</span>
               </DialogDescription>
             </div>
           </div>
@@ -555,22 +562,22 @@ function ClientDetailDialog({
 
         {/* Coordonnées */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <InfoRow icon="phone" label="Téléphone" value={formatPhoneForDisplay(c.phone)} />
-          {c.email && <InfoRow icon="mail" label="Email" value={c.email} />}
-          {c.address && <InfoRow icon="location" label="Adresse" value={`${c.address}${c.city ? `, ${c.city}` : ""}`} />}
-          <InfoRow icon="globe" label="Nationalité" value={c.nationality || "—"} />
+          <InfoRow icon="phone" label={trUi("reservation.second_driver.phone")} value={formatPhoneForDisplay(c.phone)} />
+          {c.email && <InfoRow icon="mail" label={trUi("login.email")} value={c.email} />}
+          {c.address && <InfoRow icon="location" label={trUi("ui.adresse")} value={`${c.address}${c.city ? `, ${c.city}` : ""}`} />}
+          <InfoRow icon="globe" label={trUi("ui.nationalite")} value={c.nationality || "—"} />
           {c.cin && <InfoRow icon="payment" label="CIN" value={c.cin} />}
-          {c.passportNumber && <InfoRow icon="payment" label="Passeport" value={c.passportNumber} />}
-          {c.licenseNumber && <InfoRow icon="payment" label="Permis" value={c.licenseNumber} />}
-          {c.licenseIssueDate && <InfoRow icon="calendar" label="Permis délivré le" value={formatDate(c.licenseIssueDate)} />}
-          {c.licenseExpiryDate && <InfoRow icon="calendar" label="Permis expire le" value={formatDate(c.licenseExpiryDate)} />}
+          {c.passportNumber && <InfoRow icon="payment" label={trUi("ui.passeport")} value={c.passportNumber} />}
+          {c.licenseNumber && <InfoRow icon="payment" label={trUi("reservation.second_driver.license")} value={c.licenseNumber} />}
+          {c.licenseIssueDate && <InfoRow icon="calendar" label={trUi("ui.permis_delivre_le")} value={formatDate(c.licenseIssueDate)} />}
+          {c.licenseExpiryDate && <InfoRow icon="calendar" label={trUi("ui.permis_expire_le")} value={formatDate(c.licenseExpiryDate)} />}
         </div>
 
         {/* Blacklist reason */}
         {c.blacklisted && c.blacklistReason && (
           <div className="rounded-lg bg-danger-soft p-3">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
-              <AppIcon name="blacklist" size="sm" /> Motif du blacklist
+              <AppIcon name="blacklist" size="sm" /> {trUi("ui.motif_du_blacklist")}
             </p>
             <p className="h-data-2 mt-1.5 font-normal text-destructive">{c.blacklistReason}</p>
           </div>
@@ -579,7 +586,7 @@ function ClientDetailDialog({
         {/* Notes */}
         {c.notes && (
           <div className="rounded-lg p-3 bg-surface-card">
-            <p className="h-eyebrow">Notes</p>
+            <p className="h-eyebrow">{trUi("ui.notes")}</p>
             <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">{c.notes}</p>
           </div>
         )}
@@ -626,7 +633,7 @@ function ClientDetailDialog({
         <div>
           <div className="mb-2 flex items-center justify-between gap-2">
             <p className="h-eyebrow flex items-center gap-1.5">
-              <AppIcon name="infraction" tone="neutral" size="sm" /> Infractions
+              <AppIcon name="infraction" tone="neutral" size="sm" /> {trUi("nav.infractions")}
             </p>
             {infractions.length > 0 && (
               <span className="h-meta tabular-nums text-muted-foreground">
@@ -637,7 +644,7 @@ function ClientDetailDialog({
 
           {infractions.length === 0 ? (
             <div className="rounded-lg p-4 text-center bg-surface-card">
-              <p className="h-meta text-muted-foreground">Aucune infraction enregistrée</p>
+              <p className="h-meta text-muted-foreground">{trUi("ui.aucune_infraction_enregistree")}</p>
             </div>
           ) : (
             <div className="space-y-2">
@@ -695,12 +702,12 @@ function ClientDetailDialog({
         </DialogBody>
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
-            <AppIcon name="delete" size="sm" /> Supprimer
+            <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
           </Button>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
+            <Button variant="ghost" size="sm" onClick={onClose}>{trUi("common.close")}</Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <AppIcon name="edit" size="sm" /> Modifier
+              <AppIcon name="edit" size="sm" /> {trUi("common.edit")}
             </Button>
           </div>
         </DialogFooter>
@@ -741,6 +748,7 @@ function ClientFormDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t: trUi , lang } = useI18n();
   const [saving, setSaving] = useState(false);
   const isEdit = !!client;
 
@@ -759,11 +767,11 @@ function ClientFormDialog({
         body: JSON.stringify(data),
       });
       if (res.ok) {
-        toast.success(isEdit ? "Client modifié" : "Client ajouté");
+        toast.success(trUi(isEdit ? "clients.saved" : "clients.added"));
         onSaved();
       } else {
         const err = await res.json();
-        toast.error(err.error || "Erreur");
+        toast.error(localizeApiError(err.error, lang) || trUi("message.erreur"));
       }
     } finally {
       setSaving(false);
@@ -774,130 +782,130 @@ function ClientFormDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent layout="sections" className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Modifier le client" : "Ajouter un client"}</DialogTitle>
+          <DialogTitle>{trUi(isEdit ? "clients.edit_title" : "ui.ajouter_un_client")}</DialogTitle>
           <DialogDescription>
-            Renseignez les informations du client (CIN obligatoire pour les Marocains)
+            {trUi("ui.renseignez_les_informations_du_client_cin_obligatoire_pour_l")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} data-dialog-form="">
           <DialogBody className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="type">Type de client</Label>
+            <Label htmlFor="type">{trUi("ui.type_de_client")}</Label>
             <Select name="type" defaultValue={client?.type || "individual"}>
               <SelectTrigger id="type" className="w-full"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="individual">Particulier</SelectItem>
-                <SelectItem value="company">Entreprise</SelectItem>
+                <SelectItem value="individual">{trUi("ui.particulier")}</SelectItem>
+                <SelectItem value="company">{trUi("ui.entreprise")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="firstName">Prénom *</Label>
+              <Label htmlFor="firstName">{trUi("ui.prenom")}</Label>
               <Input id="firstName" name="firstName" required defaultValue={client?.firstName} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="lastName">Nom *</Label>
+              <Label htmlFor="lastName">{trUi("ui.nom")}</Label>
               <Input id="lastName" name="lastName" required defaultValue={client?.lastName} />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="companyName">Raison sociale (si entreprise)</Label>
+            <Label htmlFor="companyName">{trUi("ui.raison_sociale_si_entreprise")}</Label>
             <Input id="companyName" name="companyName" defaultValue={client?.companyName || ""} />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="cin">CIN (8 caractères)</Label>
+              <Label htmlFor="cin">{trUi("ui.cin_8_caracteres")}</Label>
               <Input id="cin" name="cin" defaultValue={client?.cin || ""} placeholder="EE123456" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="passportNumber">N° Passeport (si étranger)</Label>
+              <Label htmlFor="passportNumber">{trUi("ui.n_passeport_si_etranger")}</Label>
               <Input id="passportNumber" name="passportNumber" defaultValue={client?.passportNumber || ""} />
             </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="licenseNumber">N° Permis</Label>
+              <Label htmlFor="licenseNumber">{trUi("ui.n_permis")}</Label>
               <Input id="licenseNumber" name="licenseNumber" defaultValue={client?.licenseNumber || ""} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="licenseCountry">Pays du permis</Label>
+              <Label htmlFor="licenseCountry">{trUi("ui.pays_du_permis")}</Label>
               <Input id="licenseCountry" name="licenseCountry" defaultValue={client?.licenseCountry || "Maroc"} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="licenseIssueDate">Permis délivré le</Label>
+              <Label htmlFor="licenseIssueDate">{trUi("ui.permis_delivre_le")}</Label>
               <Input id="licenseIssueDate" name="licenseIssueDate" type="date" defaultValue={client?.licenseIssueDate ? new Date(client.licenseIssueDate).toISOString().split("T")[0] : ""} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="licenseExpiryDate">Permis expire le</Label>
+              <Label htmlFor="licenseExpiryDate">{trUi("ui.permis_expire_le")}</Label>
               <Input id="licenseExpiryDate" name="licenseExpiryDate" type="date" defaultValue={client?.licenseExpiryDate ? new Date(client.licenseExpiryDate).toISOString().split("T")[0] : ""} />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="phone">Téléphone *</Label>
+            <Label htmlFor="phone">{trUi("ui.telephone")}</Label>
             <Input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" required defaultValue={client?.phone} placeholder="+212 6XX-XXXXXX" />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{trUi("login.email")}</Label>
               <Input id="email" name="email" type="email" inputMode="email" autoComplete="email" defaultValue={client?.email || ""} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="city">Ville</Label>
+              <Label htmlFor="city">{trUi("ui.ville")}</Label>
               <Input id="city" name="city" defaultValue={client?.city || ""} />
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="nationality">Nationalité</Label>
+            <Label htmlFor="nationality">{trUi("ui.nationalite")}</Label>
             <select
               id="nationality"
               name="nationality"
               defaultValue={client?.nationality || "Marocaine"}
               className="flex h-10 w-full rounded-md border border-line bg-surface-field px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/20"
             >
-              <option value="Marocaine">Marocaine</option>
-              <option value="Française">Française</option>
-              <option value="Espagnole">Espagnole</option>
-              <option value="Belge">Belge</option>
-              <option value="Italienne">Italienne</option>
-              <option value="Allemande">Allemande</option>
-              <option value="Tunisienne">Tunisienne</option>
-              <option value="Algérienne">Algérienne</option>
-              <option value="Égyptienne">Égyptienne</option>
-              <option value="Sénégalaise">Sénégalaise</option>
-              <option value="Ivoirienne">Ivoirienne</option>
-              <option value="Malianne">Malianne</option>
-              <option value="Britannique">Britannique</option>
-              <option value="Américaine">Américaine</option>
-              <option value="Canadienne">Canadienne</option>
-              <option value="Portugaise">Portugaise</option>
-              <option value="Néerlandaise">Néerlandaise</option>
-              <option value="Suisse">Suisse</option>
-              <option value="Autre">Autre</option>
+              <option value="Marocaine">{trUi("ui.marocaine")}</option>
+              <option value="Française">{trUi("ui.francaise")}</option>
+              <option value="Espagnole">{trUi("ui.espagnole")}</option>
+              <option value="Belge">{trUi("ui.belge")}</option>
+              <option value="Italienne">{trUi("ui.italienne")}</option>
+              <option value="Allemande">{trUi("ui.allemande")}</option>
+              <option value="Tunisienne">{trUi("ui.tunisienne")}</option>
+              <option value="Algérienne">{trUi("ui.algerienne")}</option>
+              <option value="Égyptienne">{trUi("ui.egyptienne")}</option>
+              <option value="Sénégalaise">{trUi("ui.senegalaise")}</option>
+              <option value="Ivoirienne">{trUi("ui.ivoirienne")}</option>
+              <option value="Malianne">{trUi("ui.malianne")}</option>
+              <option value="Britannique">{trUi("ui.britannique")}</option>
+              <option value="Américaine">{trUi("ui.americaine")}</option>
+              <option value="Canadienne">{trUi("ui.canadienne")}</option>
+              <option value="Portugaise">{trUi("ui.portugaise")}</option>
+              <option value="Néerlandaise">{trUi("ui.neerlandaise")}</option>
+              <option value="Suisse">{trUi("ui.suisse")}</option>
+              <option value="Autre">{trUi("ui.autre")}</option>
             </select>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="address">Adresse</Label>
+            <Label htmlFor="address">{trUi("ui.adresse")}</Label>
             <Textarea id="address" name="address" defaultValue={client?.address || ""} rows={2} />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="kycStatus">Statut KYC</Label>
+              <Label htmlFor="kycStatus">{trUi("ui.statut_kyc")}</Label>
               <Select name="kycStatus" defaultValue={client?.kycStatus || "pending"}>
                 <SelectTrigger id="kycStatus" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {Object.entries(CLIENT_KYC_STATUS).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                  {Object.entries(CLIENT_KYC_STATUS).map(([k]) => (
+                    <SelectItem key={k} value={k}>{trUi(`clients.kyc.${k}`)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -905,15 +913,15 @@ function ClientFormDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="notes">Notes</Label>
+            <Label htmlFor="notes">{trUi("ui.notes")}</Label>
             <Textarea id="notes" name="notes" defaultValue={client?.notes || ""} rows={2} />
           </div>
 
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
+            <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
             <Button type="submit" disabled={saving} variant="brand">
-              {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Ajouter"}
+              {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("common.add")}
             </Button>
           </DialogFooter>
         </form>

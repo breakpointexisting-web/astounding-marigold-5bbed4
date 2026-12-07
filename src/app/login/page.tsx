@@ -33,6 +33,8 @@ const loginCopy = {
     signaturePrefix: "Powered by",
     serverError: "Service de connexion temporairement indisponible. Réessayez dans quelques instants.",
     invalidCredentials: "Identifiants invalides",
+    invalidRequest: "Requête de connexion invalide",
+    missingCredentials: "Email et mot de passe requis",
     networkError: "Erreur de connexion. Vérifiez votre réseau puis réessayez.",
   },
   ar: {
@@ -59,6 +61,8 @@ const loginCopy = {
     signaturePrefix: "Powered by",
     serverError: "خدمة تسجيل الدخول غير متاحة مؤقتاً. يرجى المحاولة بعد قليل.",
     invalidCredentials: "بيانات الدخول غير صحيحة",
+    invalidRequest: "طلب تسجيل الدخول غير صالح",
+    missingCredentials: "البريد الإلكتروني وكلمة المرور مطلوبان",
     networkError: "تعذّر الاتصال. تحقق من الشبكة ثم أعد المحاولة.",
   },
 } as const;
@@ -134,10 +138,7 @@ export default function LoginPage() {
 
       if (!res.ok || !data?.ok) {
         setError(
-          data?.error ||
-            (res.status >= 500
-              ? copy.serverError
-              : copy.invalidCredentials)
+          data?.error || (res.status >= 500 ? "serverError" : "invalidCredentials")
         );
         setLoading(false);
         return;
@@ -147,7 +148,7 @@ export default function LoginPage() {
       router.push("/");
       router.refresh();
     } catch {
-      setError(copy.networkError);
+      setError("networkError");
       setLoading(false);
     }
   }
@@ -281,7 +282,16 @@ export default function LoginPage() {
                   aria-live="assertive"
                   aria-atomic="true"
                 >
-                  {error && <span>{error}</span>}
+                  {error && <span>{(() => {
+                    // Seuls les messages connus de l'API sont traduits ; un message inconnu reste intact.
+                    const keys: Record<string, "serverError" | "invalidCredentials" | "invalidRequest" | "missingCredentials" | "networkError"> = {
+                      serverError: "serverError", invalidCredentials: "invalidCredentials", networkError: "networkError",
+                      "Identifiants invalides": "invalidCredentials", "Requête de connexion invalide": "invalidRequest",
+                      "Email et mot de passe requis": "missingCredentials",
+                      "Service de connexion temporairement indisponible. Réessayez dans quelques instants.": "serverError",
+                    };
+                    return keys[error] ? copy[keys[error]] : error;
+                  })()}</span>}
                 </div>
               </div>
 

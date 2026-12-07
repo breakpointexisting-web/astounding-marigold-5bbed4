@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n , localizeApiError } from "@/lib/i18n";
+
 import { useState, useEffect, useCallback } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -160,6 +162,7 @@ export function InfractionDetailDialog({
   onChanged: () => void;
   onNavigate?: (tab: Tab) => void;
 }) {
+  const { t: trUi , lang } = useI18n();
   const [data, setData] = useState<InfractionDetail | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [clients, setClients] = useState<any[]>([]);
@@ -196,13 +199,13 @@ export function InfractionDetailDialog({
         setData(d.infraction);
         setHistory(d.history || []);
       } else {
-        toast.error("Dossier introuvable");
+        toast.error(trUi("message.dossier_introuvable"));
         onClose();
       }
     } catch {
-      if (!signal?.cancelled) toast.error("Erreur de chargement");
+      if (!signal?.cancelled) toast.error(trUi("message.erreur_de_chargement"));
     }
-  }, [initial.id, onClose]);
+  }, [initial.id, onClose, trUi]);
 
   useEffect(() => {
     const signal = { cancelled: false };
@@ -257,10 +260,10 @@ export function InfractionDetailDialog({
         onChanged();
         return d;
       }
-      toast.error(d.error || "Action impossible");
+      toast.error(localizeApiError(d.error, lang) || trUi("message.action_impossible"));
       return null;
     } catch {
-      toast.error("Erreur réseau");
+      toast.error(trUi("message.erreur_reseau"));
       return null;
     }
   };
@@ -273,7 +276,7 @@ export function InfractionDetailDialog({
               connu qu'une fois les données chargées ; ce titre sr-only donne
               son nom accessible au dialogue pendant le chargement. */}
           <DialogTitle className="sr-only">Dossier d&apos;infraction</DialogTitle>
-          <div className="space-y-3 py-6" role="status" aria-busy="true" aria-label="Chargement du dossier">
+          <div className="space-y-3 py-6" role="status" aria-busy="true" aria-label={trUi("ui.chargement_du_dossier")}>
             <Skeleton className="h-16" />
             <Skeleton className="h-16" />
           </div>
@@ -306,7 +309,7 @@ export function InfractionDetailDialog({
             <StatusBadge tone="neutral" dot={false} label={typeLabel} />
           </div>
           <DialogDescription>
-            Dossier d'infraction — véhicule, conducteur, contrat, Tasrih Saeq, documents et paiement.
+            {trUi("ui.dossier_d_infraction_vehicule_conducteur_contrat_tasrih_saeq")}
           </DialogDescription>
         </DialogHeader>
 
@@ -321,7 +324,7 @@ export function InfractionDetailDialog({
               <div className="flex items-start gap-2">
                 <AppIcon name="warning" tone="warning" size="sm" className="mt-0.5 shrink-0" />
                 <div className="min-w-0 flex-1">
-                  <p className="h-data-1">Correspondance à confirmer</p>
+                  <p className="h-data-1">{trUi("ui.correspondance_a_confirmer")}</p>
                   <p className="h-meta mt-1 text-muted-foreground">
                     {contractState.candidates.length === 0
                       ? "Aucun contrat ne recouvre la date de l'infraction pour ce véhicule."
@@ -355,10 +358,10 @@ export function InfractionDetailDialog({
                           const r = await act("POST", `/api/infractions/${data.id}/contract`, {
                             reservationId: contractState.chosen,
                           });
-                          if (r) toast.success("Contrat rattaché");
+                          if (r) toast.success(trUi("message.contrat_rattache"));
                         }}
                       >
-                        <AppIcon name="document-signed" size="sm" className="me-1.5" /> Confirmer le contrat
+                        <AppIcon name="document-signed" size="sm" className="me-1.5" /> {trUi("ui.confirmer_le_contrat")}
                       </Button>
                     </div>
                   )}
@@ -371,25 +374,25 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-2 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="mileage" size="sm" /> Informations générales
+                <AppIcon name="mileage" size="sm" /> {trUi("ui.informations_generales")}
               </p>
               {can("edit") && (
                 <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setShowEdit(true)}>
-                  <AppIcon name="edit" size="sm" /> Modifier
+                  <AppIcon name="edit" size="sm" /> {trUi("common.edit")}
                 </Button>
               )}
             </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div>
-                <p className="h-eyebrow">Date / heure</p>
+                <p className="h-eyebrow">{trUi("ui.date_heure")}</p>
                 <p className="h-data-2 mt-1 tabular-nums">{formatDateTime(data.offenseDate)}</p>
               </div>
               <div>
-                <p className="h-eyebrow">Lieu</p>
+                <p className="h-eyebrow">{trUi("ui.lieu")}</p>
                 <p className="h-data-2 mt-1">{data.offenseLocation || "—"}</p>
               </div>
               <div>
-                <p className="h-eyebrow">Échéance</p>
+                <p className="h-eyebrow">{trUi("ui.echeance")}</p>
                 <p className="h-data-2 mt-1 flex items-center gap-2">
                   <span className="tabular-nums">{data.dueDate ? formatDate(data.dueDate) : "—"}</span>
                   {data.dueDate && open && days !== null && (
@@ -400,13 +403,13 @@ export function InfractionDetailDialog({
             </div>
             {data.description && (
               <div className="mt-3">
-                <p className="h-eyebrow">Description</p>
+                <p className="h-eyebrow">{trUi("ui.description")}</p>
                 <p className="h-data-2 mt-1 font-normal leading-relaxed text-ink-mute">{data.description}</p>
               </div>
             )}
             {data.notes && (
               <div className="mt-3">
-                <p className="h-eyebrow">Notes internes</p>
+                <p className="h-eyebrow">{trUi("ui.notes_internes")}</p>
                 <p className="h-data-2 mt-1 font-normal leading-relaxed text-ink-mute">{data.notes}</p>
               </div>
             )}
@@ -416,10 +419,10 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="vehicle" size="sm" /> Véhicule
+                <AppIcon name="vehicle" size="sm" /> {trUi("ui.vehicule")}
               </p>
               <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate?.("vehicles")}>
-                <AppIcon name="external-link" size="sm" /> Ouvrir la flotte
+                <AppIcon name="external-link" size="sm" /> {trUi("ui.ouvrir_la_flotte")}
               </Button>
             </div>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -436,11 +439,11 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="client" size="sm" /> Conducteur
+                <AppIcon name="client" size="sm" /> {trUi("ui.conducteur")}
               </p>
               {data.driverClient && (
                 <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate?.("clients")}>
-                  <AppIcon name="external-link" size="sm" /> Ouvrir la fiche
+                  <AppIcon name="external-link" size="sm" /> {trUi("ui.ouvrir_la_fiche")}
                 </Button>
               )}
             </div>
@@ -448,10 +451,10 @@ export function InfractionDetailDialog({
               <div className="space-y-1">
                 <p className="h-data-1">{clientDisplayName(data.driverClient)}</p>
                 <p className="h-meta flex flex-wrap items-center gap-x-2 text-muted-foreground">
-                  {data.driverClient.cin && <span>CIN : {data.driverClient.cin}</span>}
+                  {data.driverClient.cin && <span>{trUi("ui.cin")} {data.driverClient.cin}</span>}
                   {data.driverClient.licenseNumber && (
                     <span>
-                      Permis : {data.driverClient.licenseNumber}
+                      {trUi("ui.permis")} {data.driverClient.licenseNumber}
                       {data.driverClient.licenseExpiryDate && ` (exp. ${formatDate(data.driverClient.licenseExpiryDate)})`}
                     </span>
                   )}
@@ -461,9 +464,9 @@ export function InfractionDetailDialog({
             ) : (
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="flex-1 space-y-1.5">
-                  <Label htmlFor="infraction-driver-select">Conducteur à identifier</Label>
+                  <Label htmlFor="infraction-driver-select">{trUi("ui.conducteur_a_identifier")}</Label>
                   <Select value={driverId} onValueChange={setDriverId} disabled={!can("edit") || !open}>
-                    <SelectTrigger id="infraction-driver-select"><SelectValue placeholder="Sélectionner le client conducteur..." /></SelectTrigger>
+                    <SelectTrigger id="infraction-driver-select"><SelectValue placeholder={trUi("ui.selectionner_le_client_conducteur")} /></SelectTrigger>
                     <SelectContent>
                       {clients.map((c) => (
                         <SelectItem key={c.id} value={c.id}>{clientDisplayName(c)}</SelectItem>
@@ -477,7 +480,7 @@ export function InfractionDetailDialog({
                     disabled={!driverId}
                     onClick={() => act("PATCH", `/api/infractions/${data.id}`, { driverClientId: driverId }, "Conducteur identifié")}
                   >
-                    Identifier
+                    {trUi("ui.identifier")}
                   </Button>
                 )}
               </div>
@@ -488,11 +491,11 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="document" size="sm" /> Contrat (réservation)
+                <AppIcon name="document" size="sm" /> {trUi("ui.contrat_reservation")}
               </p>
               {data.reservation && (
                 <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate?.("reservations")}>
-                  <AppIcon name="external-link" size="sm" /> Ouvrir le contrat
+                  <AppIcon name="external-link" size="sm" /> {trUi("ui.ouvrir_le_contrat")}
                 </Button>
               )}
             </div>
@@ -510,7 +513,7 @@ export function InfractionDetailDialog({
                     className="ms-auto"
                     onClick={() => act("POST", `/api/infractions/${data.id}/contract`, { reservationId: null }, "Contrat détaché")}
                   >
-                    Détacher
+                    {trUi("ui.detacher")}
                   </Button>
                 )}
               </div>
@@ -527,7 +530,7 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="document-signed" size="sm" /> Déclaration Tasrih Saeq
+                <AppIcon name="document-signed" size="sm" /> {trUi("ui.declaration_tasrih_saeq")}
               </p>
               {tasrih && (
                 <StatusBadge tone={TASRIH_STATUS_TONE[tasrih.status] ?? "neutral"} label={TASRIH_STATUS_LABELS[tasrih.status as TasrihStatus] || tasrih.status} />
@@ -535,19 +538,18 @@ export function InfractionDetailDialog({
             </div>
 
             <p className="h-meta text-muted-foreground">
-              Workflow semi-manuel : les données sont préparées, la déclaration est effectuée
-              sur le portail officiel par l'utilisateur, puis confirmée ici.
+              {trUi("ui.workflow_semi_manuel_les_donnees_sont_preparees_la_declarati")}
             </p>
 
             {/* Données préparées */}
             {preparedData && (
               <div className="mt-3 grid grid-cols-1 gap-2 rounded-lg bg-surface-card p-3 sm:grid-cols-3">
-                <PreparedField label="Véhicule" value={preparedData.vehicle} />
-                <PreparedField label="Plaque" value={preparedData.plate} />
-                <PreparedField label="Conducteur" value={preparedData.driverFullName} />
+                <PreparedField label={trUi("ui.vehicule")} value={preparedData.vehicle} />
+                <PreparedField label={trUi("ui.plaque")} value={preparedData.plate} />
+                <PreparedField label={trUi("ui.conducteur")} value={preparedData.driverFullName} />
                 <PreparedField label="CIN" value={preparedData.driverCin || "—"} />
-                <PreparedField label="Permis" value={preparedData.licenseNumber || "—"} />
-                <PreparedField label="Infraction du" value={formatDate(preparedData.offenseDate)} />
+                <PreparedField label={trUi("reservation.second_driver.license")} value={preparedData.licenseNumber || "—"} />
+                <PreparedField label={trUi("ui.infraction_du")} value={formatDate(preparedData.offenseDate)} />
               </div>
             )}
 
@@ -555,10 +557,10 @@ export function InfractionDetailDialog({
             {tasrih?.status === "DECLARED" && (
               <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-success/5 p-3 dark:bg-success/15">
                 <AppIcon name="success" tone="success" size="sm" />
-                <span className="h-data-2">Déclarée le {tasrih.declaredAt ? formatDate(tasrih.declaredAt) : "—"}</span>
+                <span className="h-data-2">{trUi("ui.declaree_le")} {tasrih.declaredAt ? formatDate(tasrih.declaredAt) : "—"}</span>
                 {tasrih.reference && <span className="h-ref">{tasrih.reference}</span>}
                 <span className="h-meta text-muted-foreground">
-                  Preuve de déclaration : section Documents (type « Preuve de déclaration »).
+                  {trUi("ui.preuve_de_declaration_section_documents_type_preuve_de_decla")}
                 </span>
               </div>
             )}
@@ -567,22 +569,22 @@ export function InfractionDetailDialog({
             <div className="mt-3 flex flex-wrap gap-2">
               {tasrih?.status === "PENDING" && can("prepareTasrih") && open && (
                 <Button size="sm" className="gap-1.5 bg-info-solid text-on-info hover:bg-info-solid/85" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "prepare" }, "Données de déclaration préparées")}>
-                  <AppIcon name="checklist" size="sm" /> Préparer la déclaration
+                  <AppIcon name="checklist" size="sm" /> {trUi("ui.preparer_la_declaration")}
                 </Button>
               )}
               {tasrih?.status === "PREPARED" && can("declareTasrih") && open && (
                 <Button size="sm" className="gap-1.5 bg-success-solid text-on-success hover:bg-success-solid/90" onClick={() => setShowDeclare(true)}>
-                  <AppIcon name="success" size="sm" /> Marquer comme déclaré
+                  <AppIcon name="success" size="sm" /> {trUi("ui.marquer_comme_declare")}
                 </Button>
               )}
               {(!tasrih || tasrih.status === "PENDING") && can("prepareTasrih") && open && (
                 <Button size="sm" variant="outline" className="gap-1.5" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "exempt" }, "Marquée comme non requise")}>
-                  <AppIcon name="error" size="sm" /> Non requise
+                  <AppIcon name="error" size="sm" /> {trUi("ui.non_requise")}
                 </Button>
               )}
               {tasrih && tasrih.status !== "DECLARED" && tasrih.status !== "CANCELLED" && can("prepareTasrih") && open && (
                 <Button size="sm" variant="outline" className="gap-1.5 text-muted-foreground" onClick={() => act("POST", `/api/infractions/${data.id}/tasrih`, { action: "cancel" }, "Déclaration annulée")}>
-                  <AppIcon name="error" size="sm" /> Annuler
+                  <AppIcon name="error" size="sm" /> {trUi("common.cancel")}
                 </Button>
               )}
               <a
@@ -591,7 +593,7 @@ export function InfractionDetailDialog({
                 rel="noreferrer"
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-md bg-surface-card px-3 py-2 text-xs font-medium transition-colors hover:bg-surface-card-hover"
               >
-                <AppIcon name="external-link" size="sm" /> Ouvrir Tasrih Saeq (portail officiel)
+                <AppIcon name="external-link" size="sm" /> {trUi("ui.ouvrir_tasrih_saeq_portail_officiel")}
               </a>
             </div>
           </Card>
@@ -600,7 +602,7 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="document" size="sm" /> Documents et pièces (dossier + fiche conducteur)
+                <AppIcon name="document" size="sm" /> {trUi("ui.documents_et_pieces_dossier_fiche_conducteur")}
               </p>
             </div>
             <TasrihDocumentsSection
@@ -619,29 +621,29 @@ export function InfractionDetailDialog({
           <Card className="p-4">
             <div className="mb-3 flex items-center justify-between">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="bank" size="sm" /> Paiement
+                <AppIcon name="bank" size="sm" /> {trUi("ui.paiement")}
               </p>
               {can("recordPayment") && open && (
                 <Button size="sm" className="gap-1.5" onClick={() => setShowPayment(true)}>
-                  <AppIcon name="bank" size="sm" /> Enregistrer un paiement
+                  <AppIcon name="bank" size="sm" /> {trUi("ui.enregistrer_un_paiement")}
                 </Button>
               )}
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
               <div>
-                <p className="h-eyebrow">Montant</p>
+                <p className="h-eyebrow">{trUi("ui.montant")}</p>
                 <p className="h-amount-md mt-1.5">{formatMAD(data.amount)}</p>
               </div>
               <div>
-                <p className="h-eyebrow">Payé</p>
+                <p className="h-eyebrow">{trUi("ui.paye")}</p>
                 <p className="h-amount-md mt-1.5 text-success">{formatMAD(data.amountPaid)}</p>
               </div>
               <div>
-                <p className="h-eyebrow">Reste</p>
+                <p className="h-eyebrow">{trUi("ui.reste")}</p>
                 <p className={cn("h-amount-md mt-1.5", remaining > 0 ? "text-warning" : "text-success")}>{formatMAD(Math.max(0, remaining))}</p>
               </div>
               <div>
-                <p className="h-eyebrow">Dernier paiement</p>
+                <p className="h-eyebrow">{trUi("ui.dernier_paiement")}</p>
                 <p className="h-data-2 mt-1.5">
                   {data.paidAt ? formatDate(data.paidAt) : "—"}
                   {data.paymentReference && <span className="text-muted-foreground"> · {data.paymentReference}</span>}
@@ -653,10 +655,10 @@ export function InfractionDetailDialog({
           {/* ===== Historique ===== */}
           <Card className="p-4">
             <p className="h-eyebrow mb-3 flex items-center gap-1.5">
-              <AppIcon name="history" size="sm" /> Historique du dossier
+              <AppIcon name="history" size="sm" /> {trUi("ui.historique_du_dossier")}
             </p>
             {history.length === 0 ? (
-              <p className="h-meta text-muted-foreground">Aucune action enregistrée.</p>
+              <p className="h-meta text-muted-foreground">{trUi("ui.aucune_action_enregistree")}</p>
             ) : (
               <div className="space-y-2">
                 {history.map((h) => (
@@ -681,7 +683,7 @@ export function InfractionDetailDialog({
           <div className="flex flex-wrap items-center gap-2 pt-3">
             {can("changeStatus") && (
               <div className="flex flex-wrap items-center gap-2">
-                <span className="h-meta text-muted-foreground">Passer à :</span>
+                <span className="h-meta text-muted-foreground">{trUi("ui.passer_a")}</span>
                 {transitions.map((t) => (
                   <Button
                     key={t}
@@ -696,7 +698,7 @@ export function InfractionDetailDialog({
               </div>
             )}
             <Button variant="ghost" size="sm" className="ms-auto" onClick={onClose}>
-              Fermer
+              {trUi("common.close")}
             </Button>
           </div>
         )}
@@ -759,6 +761,7 @@ function TasrihDeclareDialog({
   infraction: InfractionDetail;
   onDone: (ok: boolean) => void;
 }) {
+  const { t: trUi , lang } = useI18n();
   const [reference, setReference] = useState("");
   const [declaredAt, setDeclaredAt] = useState(new Date().toISOString().slice(0, 10));
   const [notes, setNotes] = useState("");
@@ -778,11 +781,11 @@ function TasrihDeclareDialog({
         }),
       });
       if (res.ok) {
-        toast.success("Déclaration Tasrih confirmée");
+        toast.success(trUi("message.declaration_tasrih_confirmee"));
         onDone(true);
       } else {
         const err = await res.json();
-        toast.error(err.error || "Échec de la confirmation");
+        toast.error(localizeApiError(err.error, lang) || trUi("message.echec_de_la_confirmation"));
         onDone(false);
       }
     } finally {
@@ -794,31 +797,30 @@ function TasrihDeclareDialog({
     <Dialog open onOpenChange={(o) => !o && onDone(false)}>
       <DialogContent className="max-w-md w-[95vw] sm:w-auto">
         <DialogHeader>
-          <DialogTitle>Marquer comme déclaré</DialogTitle>
+          <DialogTitle>{trUi("ui.marquer_comme_declare")}</DialogTitle>
           <DialogDescription>
-            Confirmez la déclaration effectuée sur le portail Tasrih Saeq (NARSA).
+            {trUi("ui.confirmez_la_declaration_effectuee_sur_le_portail_tasrih_sae")}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="tasrih-declare-reference">Référence de la déclaration</Label>
-            <Input id="tasrih-declare-reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="N° reçu du portail (facultatif)" />
+            <Label htmlFor="tasrih-declare-reference">{trUi("ui.reference_de_la_declaration")}</Label>
+            <Input id="tasrih-declare-reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder={trUi("ui.n_recu_du_portail_facultatif")} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="tasrih-declare-date">Date de la déclaration</Label>
+            <Label htmlFor="tasrih-declare-date">{trUi("ui.date_de_la_declaration")}</Label>
             <Input type="date" id="tasrih-declare-date" value={declaredAt} onChange={(e) => setDeclaredAt(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="tasrih-declare-notes">Notes</Label>
-            <Textarea id="tasrih-declare-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder="Observations..." />
+            <Label htmlFor="tasrih-declare-notes">{trUi("ui.notes")}</Label>
+            <Textarea id="tasrih-declare-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} placeholder={trUi("ui.observations")} />
           </div>
           <p className="h-meta text-muted-foreground">
-            Preuve de déclaration : téléversez-la ensuite dans la section « Documents et pièces »
-            (type « Preuve de déclaration ») — stockage privé, consultable par lien signé.
+            {trUi("ui.preuve_de_declaration_televersez_la_ensuite_dans_la_section_")}
           </p>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
+          <Button variant="outline" onClick={() => onDone(false)}>{trUi("common.cancel")}</Button>
           <Button onClick={submit} disabled={saving} aria-busy={saving}>
             {saving ? "Confirmation..." : "Confirmer la déclaration"}
           </Button>
@@ -835,6 +837,7 @@ function PaymentDialog({
   infraction: InfractionDetail;
   onDone: (ok: boolean) => void;
 }) {
+  const { t: trUi , lang } = useI18n();
   const [amount, setAmount] = useState(String(infraction.amount - infraction.amountPaid));
   const [method, setMethod] = useState("cash");
   const [reference, setReference] = useState("");
@@ -859,7 +862,7 @@ function PaymentDialog({
         onDone(true);
       } else {
         const err = await res.json();
-        toast.error(err.error || "Paiement impossible");
+        toast.error(localizeApiError(err.error, lang) || trUi("message.paiement_impossible"));
         onDone(false);
       }
     } finally {
@@ -871,37 +874,37 @@ function PaymentDialog({
     <Dialog open onOpenChange={(o) => !o && onDone(false)}>
       <DialogContent className="max-w-md w-[95vw] sm:w-auto">
         <DialogHeader>
-          <DialogTitle>Enregistrer un paiement</DialogTitle>
+          <DialogTitle>{trUi("ui.enregistrer_un_paiement")}</DialogTitle>
           <DialogDescription>
-            Reste à encaisser : {formatMAD(remaining)}
+            {trUi("ui.reste_a_encaisser")} {formatMAD(remaining)}
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="payment-amount">Montant (MAD)</Label>
+              <Label htmlFor="payment-amount">{trUi("ui.montant_mad")}</Label>
               <Input type="number" inputMode="decimal" min="1" max={remaining} id="payment-amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="payment-method">Méthode</Label>
+              <Label htmlFor="payment-method">{trUi("ui.methode")}</Label>
               <Select value={method} onValueChange={setMethod}>
                 <SelectTrigger id="payment-method"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="cash">Espèces</SelectItem>
-                  <SelectItem value="card">Carte</SelectItem>
-                  <SelectItem value="cheque">Chèque</SelectItem>
-                  <SelectItem value="bank_transfer">Virement</SelectItem>
+                  <SelectItem value="cash">{trUi("ui.especes")}</SelectItem>
+                  <SelectItem value="card">{trUi("ui.carte")}</SelectItem>
+                  <SelectItem value="cheque">{trUi("ui.cheque")}</SelectItem>
+                  <SelectItem value="bank_transfer">{trUi("ui.virement")}</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="payment-reference">Référence / preuve</Label>
-            <Input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder="N° de recu, référence de paiement..." />
+            <Label htmlFor="payment-reference">{trUi("ui.reference_preuve")}</Label>
+            <Input id="payment-reference" value={reference} onChange={(e) => setReference(e.target.value)} placeholder={trUi("ui.n_de_recu_reference_de_paiement")} />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
+          <Button variant="outline" onClick={() => onDone(false)}>{trUi("common.cancel")}</Button>
           <Button onClick={submit} disabled={saving} aria-busy={saving}>
             {saving ? "Enregistrement..." : "Enregistrer"}
           </Button>
@@ -918,6 +921,7 @@ function EditDialog({
   infraction: InfractionDetail;
   onDone: (ok: boolean) => void;
 }) {
+  const { t: trUi , lang } = useI18n();
   const [type, setType] = useState(i.type);
   const [description, setDescription] = useState(i.description || "");
   const [offenseDate, setOffenseDate] = useState(i.offenseDate.slice(0, 16));
@@ -944,11 +948,11 @@ function EditDialog({
         }),
       });
       if (res.ok) {
-        toast.success("Dossier modifié");
+        toast.success(trUi("message.dossier_modifie"));
         onDone(true);
       } else {
         const err = await res.json();
-        toast.error(err.error || "Modification impossible");
+        toast.error(localizeApiError(err.error, lang) || trUi("message.modification_impossible"));
         onDone(false);
       }
     } finally {
@@ -960,13 +964,13 @@ function EditDialog({
     <Dialog open onOpenChange={(o) => !o && onDone(false)}>
       <DialogContent className="max-w-lg max-h-[90vh] w-[95vw] sm:w-auto overflow-y-auto scrollbar-thin">
         <DialogHeader>
-          <DialogTitle>Modifier le dossier</DialogTitle>
+          <DialogTitle>{trUi("ui.modifier_le_dossier")}</DialogTitle>
           <DialogDescription>{i.reference}</DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="infraction-edit-type">Type</Label>
+              <Label htmlFor="infraction-edit-type">{trUi("ui.type")}</Label>
               <Select value={type} onValueChange={setType}>
                 <SelectTrigger id="infraction-edit-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -977,35 +981,35 @@ function EditDialog({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="infraction-edit-amount">Montant (MAD)</Label>
+              <Label htmlFor="infraction-edit-amount">{trUi("ui.montant_mad")}</Label>
               <Input type="number" inputMode="decimal" min="0" id="infraction-edit-amount" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="infraction-edit-offenseDate">Date / heure</Label>
+              <Label htmlFor="infraction-edit-offenseDate">{trUi("ui.date_heure")}</Label>
               <Input type="datetime-local" id="infraction-edit-offenseDate" value={offenseDate} onChange={(e) => setOffenseDate(e.target.value)} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="infraction-edit-dueDate">Échéance</Label>
+              <Label htmlFor="infraction-edit-dueDate">{trUi("ui.echeance")}</Label>
               <Input type="date" id="infraction-edit-dueDate" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="infraction-edit-location">Lieu</Label>
+            <Label htmlFor="infraction-edit-location">{trUi("ui.lieu")}</Label>
             <Input id="infraction-edit-location" value={offenseLocation} onChange={(e) => setOffenseLocation(e.target.value)} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="infraction-edit-description">Description</Label>
+            <Label htmlFor="infraction-edit-description">{trUi("ui.description")}</Label>
             <Textarea id="infraction-edit-description" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="infraction-edit-notes">Notes internes</Label>
+            <Label htmlFor="infraction-edit-notes">{trUi("ui.notes_internes")}</Label>
             <Textarea id="infraction-edit-notes" value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} />
           </div>
         </div>
         <DialogFooter>
-          <Button variant="outline" onClick={() => onDone(false)}>Annuler</Button>
+          <Button variant="outline" onClick={() => onDone(false)}>{trUi("common.cancel")}</Button>
           <Button onClick={submit} disabled={saving} aria-busy={saving}>
             {saving ? "Enregistrement..." : "Enregistrer"}
           </Button>

@@ -14,6 +14,7 @@ import { formatMAD } from "@/lib/format";
 import { vehicleOptions } from "@/lib/content";
 import { useI18n } from "./i18n-provider";
 import { brandCopy } from "@/lib/brand-copy";
+import { localizeBookingError, pickupOptions } from "@/lib/messages";
 import {
   addDays,
   buildISO,
@@ -94,7 +95,8 @@ export function BookingForm({
   });
   const [retry, setRetry] = useState(0);
   const [submitting, setSubmitting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ kind: "dates" | "availability" | "unavailable" | "api"; message?: string } | null>(null);
+  const errorText = error?.kind === "dates" ? t.booking.errorDates : error?.kind === "availability" ? c.availabilityError : error?.kind === "unavailable" ? t.booking.unavailableMsg : error?.kind === "api" ? localizeBookingError(error.message, locale) || t.contact.form.error : "";
   const errorRef = useRef<HTMLDivElement>(null);
   const requestInFlight = useRef(false);
   const startISO = buildISO(startDate, startTime);
@@ -183,11 +185,11 @@ export function BookingForm({
     event.preventDefault();
     if (requestInFlight.current) return;
     if (!datesValid) {
-      setError(t.booking.errorDates);
+      setError({ kind: "dates" });
       return;
     }
     if (!quoteCurrent || quote.status !== "ready" || !quote.available) {
-      setError(c.availabilityError);
+      setError({ kind: "availability" });
       return;
     }
     requestInFlight.current = true;
@@ -219,10 +221,10 @@ export function BookingForm({
       }
       if (response.status === 409) {
         setQuote((previous) => ({ ...previous, available: false }));
-        setError(t.booking.unavailableMsg);
-      } else setError(data.error || t.contact.form.error);
+        setError({ kind: "unavailable" });
+      } else setError({ kind: "api", message: typeof data.error === "string" ? data.error : undefined });
     } catch {
-      setError(t.contact.form.error);
+      setError({ kind: "api" });
     }
     setSubmitting(false);
     requestInFlight.current = false;
@@ -303,12 +305,12 @@ export function BookingForm({
               onChange={(e) => setPickup(e.target.value)}
               required
             >
-              {!locations.includes(pickup) && (
+              {!pickupOptions(locale, pickup).some(option => option.value === pickup) && (
                 <option value={pickup}>{pickup}</option>
               )}
-              {locations.map((location) => (
-                <option key={location} value={location}>
-                  {location}
+              {pickupOptions(locale, pickup).map((option) => (
+                <option key={option.label} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </Select>
@@ -323,12 +325,12 @@ export function BookingForm({
               onChange={(e) => setDropoff(e.target.value)}
               required
             >
-              {!locations.includes(dropoff) && (
+              {!pickupOptions(locale, dropoff).some(option => option.value === dropoff) && (
                 <option value={dropoff}>{dropoff}</option>
               )}
-              {locations.map((location) => (
-                <option key={location} value={location}>
-                  {location}
+              {pickupOptions(locale, dropoff).map((option) => (
+                <option key={option.label} value={option.value}>
+                  {option.label}
                 </option>
               ))}
             </Select>
@@ -609,7 +611,7 @@ export function BookingForm({
           className="form-feedback form-feedback--error"
         >
           <AlertCircle aria-hidden="true" />
-          {error}
+          {errorText}
         </div>
       )}
       <Button

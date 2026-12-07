@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -41,6 +43,7 @@ interface BlacklistedClient {
 }
 
 export function BlacklistView() {
+  const { t: trUi } = useI18n();
   const [records, setRecords] = useState<BlacklistedClient[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -86,7 +89,7 @@ export function BlacklistView() {
   }, [loadData]);
 
   const handleUnblock = async (client: BlacklistedClient) => {
-    if (!confirm(`Débloquer ${client.firstName} ${client.lastName} ?`)) return;
+    if (!confirm(trUi("action.unblock_client").replace("{name}", `\u2068${client.firstName} ${client.lastName}\u2069`))) return;
     try {
       const res = await fetch(`/api/clients/${client.id}/blacklist`, {
         method: "PUT",
@@ -94,20 +97,20 @@ export function BlacklistView() {
         body: JSON.stringify({ blacklisted: false }),
       });
       if (!res.ok) throw new Error();
-      toast.success("Client débloqué");
+      toast.success(trUi("message.client_debloque"));
       loadData();
     } catch {
-      toast.error("Impossible de débloquer ce client.");
+      toast.error(trUi("message.impossible_de_debloquer_ce_client"));
     }
   };
 
   const handleAddBlacklist = async () => {
     if (!addClientId) {
-      toast.error("Sélectionnez un client");
+      toast.error(trUi("message.selectionnez_un_client"));
       return;
     }
     if (!addReason.trim()) {
-      toast.error("Veuillez indiquer le motif du blacklist");
+      toast.error(trUi("message.veuillez_indiquer_le_motif_du_blacklist"));
       return;
     }
     try {
@@ -117,19 +120,19 @@ export function BlacklistView() {
         body: JSON.stringify({ blacklisted: true, reason: addReason }),
       });
       if (!res.ok) throw new Error();
-      toast.success("Client ajouté à la liste noire");
+      toast.success(trUi("message.client_ajoute_a_la_liste_noire"));
       setShowAddDialog(false);
       setAddReason("");
       setAddClientId("");
       loadData();
     } catch {
-      toast.error("Impossible d’ajouter ce client à la liste noire.");
+      toast.error(trUi("message.impossible_d_ajouter_ce_client_a_la_liste_noire"));
     }
   };
 
-  const headerTitle = <span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="md" /> Liste noire</span>;
+  const headerTitle = <span className="flex items-center gap-2"><AppIcon name="blacklist" tone="danger" size="md" /> {trUi("nav.blacklist")}</span>;
   const headerSubtitle = <><span className="font-medium text-text-body tabular-nums">{loading || loadError ? "—" : records.length} clients</span> sur liste noire · Bloque toute nouvelle réservation</>;
-  const headerActions = <Button onClick={() => setShowAddDialog(true)} className="w-full sm:w-auto" variant="brand"><AppIcon name="blacklist" size="sm" /> Ajouter à la liste noire</Button>;
+  const headerActions = <Button onClick={() => setShowAddDialog(true)} className="w-full sm:w-auto" variant="brand"><AppIcon name="blacklist" size="sm" /> {trUi("ui.ajouter_a_la_liste_noire")}</Button>;
 
   return (
     <PageShell
@@ -153,10 +156,10 @@ export function BlacklistView() {
           <AppIcon name="attention" tone="danger" size="md" className="mt-0.5 shrink-0" />
           <div>
             <p className="h-data-2 text-destructive">
-              Les clients sur liste noire ne peuvent pas effectuer de nouvelles réservations
+              {trUi("ui.les_clients_sur_liste_noire_ne_peuvent_pas_effectuer_de_nouv")}
             </p>
             <p className="h-meta mt-1 text-destructive/90">
-              Le motif du blacklist est enregistré pour traçabilité. Le déblocage est possible à tout moment avec confirmation.
+              {trUi("ui.le_motif_du_blacklist_est_enregistre_pour_tracabilite_le_deb")}
             </p>
           </div>
         </CardContent>
@@ -167,8 +170,8 @@ export function BlacklistView() {
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
-            aria-label="Rechercher dans la liste noire (nom, CIN, téléphone)..."
-            placeholder="Rechercher dans la liste noire (nom, CIN, téléphone)..."
+            aria-label={trUi("ui.rechercher_dans_la_liste_noire_nom_cin_telephone")}
+            placeholder={trUi("ui.rechercher_dans_la_liste_noire_nom_cin_telephone")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="ps-9"
@@ -196,7 +199,7 @@ export function BlacklistView() {
           ))}
         </div>
       ) : loadError ? (
-        <SectionLoadError title="Liste noire indisponible" onRetry={loadData} />
+        <SectionLoadError title={trUi("ui.liste_noire_indisponible")} onRetry={loadData} />
       ) : clients.length === 0 ? (
         <EmptyState icon="client-verified" title={search ? "Aucun client ne correspond" : "Aucun client sur liste noire"} description={search ? "Modifiez votre recherche pour consulter d’autres dossiers." : "Les clients bloqués apparaîtront ici."} />
       ) : (
@@ -213,18 +216,18 @@ export function BlacklistView() {
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <AppIcon name="blacklist" tone="danger" size="md" /> Ajouter à la liste noire
+                <AppIcon name="blacklist" tone="danger" size="md" /> {trUi("ui.ajouter_a_la_liste_noire")}
               </DialogTitle>
               <DialogDescription>
-                Le client sélectionné ne pourra plus effectuer de réservations tant qu'il reste sur la liste noire.
+                {trUi("ui.le_client_selectionne_ne_pourra_plus_effectuer_de_reservatio")}
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
               <div className="space-y-1.5">
-                <Label htmlFor="client">Client à bloquer *</Label>
+                <Label htmlFor="client">{trUi("ui.client_a_bloquer")}</Label>
                 <Select value={addClientId} onValueChange={setAddClientId}>
-                  <SelectTrigger id="client"><SelectValue placeholder="Sélectionner un client..." /></SelectTrigger>
+                  <SelectTrigger id="client"><SelectValue placeholder={trUi("ui.selectionner_un_client")} /></SelectTrigger>
                   <SelectContent>
                     {allClients.map((c) => (
                       <SelectItem key={c.id} value={c.id}>
@@ -234,12 +237,12 @@ export function BlacklistView() {
                   </SelectContent>
                 </Select>
                 {allClients.length === 0 && (
-                  <p className="text-xs text-muted-foreground">Tous les clients sont déjà sur liste noire.</p>
+                  <p className="text-xs text-muted-foreground">{trUi("ui.tous_les_clients_sont_deja_sur_liste_noire")}</p>
                 )}
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="reason">Motif du blacklist *</Label>
+                <Label htmlFor="reason">{trUi("ui.motif_du_blacklist_e8ac68")}</Label>
                 <Textarea
                   id="reason"
                   value={addReason}
@@ -248,15 +251,15 @@ export function BlacklistView() {
                   placeholder="Ex: Retard de retour de 5 jours sur location précédente, dommages volontaires, fraude..."
                 />
                 <p className="text-ck-meta text-muted-foreground">
-                  Le motif sera enregistré pour traçabilité et visible par tous les agents.
+                  {trUi("ui.le_motif_sera_enregistre_pour_tracabilite_et_visible_par_tou")}
                 </p>
               </div>
             </div>
 
             <DialogFooter>
-              <Button variant="outline" onClick={() => setShowAddDialog(false)}>Annuler</Button>
+              <Button variant="outline" onClick={() => setShowAddDialog(false)}>{trUi("common.cancel")}</Button>
               <Button onClick={handleAddBlacklist} variant="destructive" className="gap-1.5">
-                <AppIcon name="blacklist" size="sm" /> Confirmer le blocage
+                <AppIcon name="blacklist" size="sm" /> {trUi("ui.confirmer_le_blocage")}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -267,6 +270,7 @@ export function BlacklistView() {
 }
 
 function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; onUnblock: () => void }) {
+  const { t: trUi } = useI18n();
   const isCompany = c.type === "company";
   const name = isCompany ? c.companyName : `${c.firstName} ${c.lastName}`;
   const initials = isCompany
@@ -291,7 +295,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
               </p>
               {c.cin && (
                 <p className="mt-1">
-                  <span className="plate-chip">CIN : {c.cin}</span>
+                  <span className="plate-chip">{trUi("ui.cin")} {c.cin}</span>
                 </p>
               )}
               {c.city && (
@@ -305,11 +309,11 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
           {/* Motif */}
           <div className="mt-3 rounded-lg bg-danger-soft p-3">
             <p className="h-eyebrow flex items-center gap-1.5 text-destructive">
-              <AppIcon name="blacklist" size="sm" /> Motif du blocage
+              <AppIcon name="blacklist" size="sm" /> {trUi("ui.motif_du_blocage")}
             </p>
             <p className="h-data-2 mt-1.5 font-normal text-destructive">{c.blacklistReason || "Non précisé"}</p>
             <p className="h-ref mt-1 text-destructive/80">
-              Depuis le {formatDate(c.updatedAt)}
+              {trUi("ui.depuis_le")} {formatDate(c.updatedAt)}
             </p>
           </div>
 
@@ -327,7 +331,7 @@ function BlacklistCard({ client: c, onUnblock }: { client: BlacklistedClient; on
             className="mt-3 w-full gap-1.5 text-success hover:bg-success/10"
             onClick={onUnblock}
           >
-            <AppIcon name="unlock" size="sm" /> Débloquer ce client
+            <AppIcon name="unlock" size="sm" /> {trUi("ui.debloquer_ce_client")}
           </Button>
         </CardContent>
       </Card>

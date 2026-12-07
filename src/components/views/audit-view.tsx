@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { motion } from "framer-motion";
 import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
@@ -104,6 +106,7 @@ interface AuditEntry {
 }
 
 export function AuditView() {
+  const { t: trUi } = useI18n();
   const [logs, setLogs] = useState<AuditEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -149,10 +152,10 @@ export function AuditView() {
   }, [loadData]);
 
   const handleClear = async () => {
-    if (!confirm("Vider tout le journal d'audit ? Cette action est irréversible.")) return;
+    if (!confirm(trUi("message.vider_tout_le_journal_d_audit_cette_action_est_irrever"))) return;
     const res = await fetch("/api/audit", { method: "DELETE" });
     if (res.ok) {
-      toast.success("Journal vidé");
+      toast.success(trUi("message.journal_vide"));
       loadData();
     }
   };
@@ -161,16 +164,16 @@ export function AuditView() {
   // Action irréversible : affordance danger (variante destructive-outline).
   // La confirmation reste le confirm() natif existant — son remplacement
   // par un Dialog est une décision « À valider » (phase 6, QA B n° 17).
-  const headerActions = <Button variant="destructive-outline" onClick={handleClear} className="w-full sm:w-auto"><AppIcon name="delete" size="sm" /> Vider le journal</Button>;
+  const headerActions = <Button variant="destructive-outline" onClick={handleClear} className="w-full sm:w-auto"><AppIcon name="delete" size="sm" /> {trUi("ui.vider_le_journal")}</Button>;
 
   return (
     <PageShell
       header={<>
         <div className="contents lg:hidden">
-          <AppHeader variant="page" title="Journal d'audit" subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
+          <AppHeader variant="page" title={trUi("nav.audit")} subtitle={headerSubtitle} mobileActions={headerActions} className="max-lg:mt-1" />
         </div>
         <div className="hidden lg:contents">
-          <PageHeaderBanner title="Journal d'audit" subtitle={headerSubtitle} actions={headerActions} />
+          <PageHeaderBanner title={trUi("nav.audit")} subtitle={headerSubtitle} actions={headerActions} />
         </div>
       </>}
     >
@@ -180,30 +183,30 @@ export function AuditView() {
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
             <Input
-              aria-label="Rechercher (utilisateur, entité, action)..."
-              placeholder="Rechercher (utilisateur, entité, action)..."
+              aria-label={trUi("ui.rechercher_utilisateur_entite_action")}
+              placeholder={trUi("ui.rechercher_utilisateur_entite_action")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="ps-9"
             />
           </div>
           <Select value={actionFilter} onValueChange={setActionFilter}>
-            <SelectTrigger className="w-full md:w-44" aria-label="Action">
-              <SelectValue placeholder="Action" />
+            <SelectTrigger className="w-full md:w-44" aria-label={trUi("ui.action")}>
+              <SelectValue placeholder={trUi("ui.action")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toutes actions</SelectItem>
+              <SelectItem value="all">{trUi("ui.toutes_actions")}</SelectItem>
               {Object.entries(ACTION_LABELS).map(([k, v]) => (
                 <SelectItem key={k} value={k}>{v}</SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Select value={entityFilter} onValueChange={setEntityFilter}>
-            <SelectTrigger className="w-full md:w-44" aria-label="Entité">
-              <SelectValue placeholder="Entité" />
+            <SelectTrigger className="w-full md:w-44" aria-label={trUi("ui.entite")}>
+              <SelectValue placeholder={trUi("ui.entite")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toutes entités</SelectItem>
+              <SelectItem value="all">{trUi("ui.toutes_entites")}</SelectItem>
               {Object.entries(ENTITY_LABELS).map(([k, v]) => (
                 <SelectItem key={k} value={k}>{v}</SelectItem>
               ))}
@@ -216,13 +219,13 @@ export function AuditView() {
           ? () => { setSearch(""); setActionFilter("all"); setEntityFilter("all"); } : undefined} />}
       {/* Liste */}
       {loading ? (
-        <div className="space-y-2" role="status" aria-busy="true" aria-label="Chargement du journal d'audit">
+        <div className="space-y-2" role="status" aria-busy="true" aria-label={trUi("ui.chargement_du_journal_d_audit")}>
           {Array.from({ length: 5 }).map((_, i) => (
             <Skeleton key={i} className="h-16 rounded-card" />
           ))}
         </div>
       ) : loadError ? (
-        <SectionLoadError title="Journal d’audit indisponible" onRetry={loadData} />
+        <SectionLoadError title={trUi("ui.journal_d_audit_indisponible")} onRetry={loadData} />
       ) : logs.length === 0 ? (
         <EmptyState icon="history" title={search || actionFilter !== "all" || entityFilter !== "all" ? "Aucune entrée ne correspond" : "Aucune entrée dans le journal"} />
       ) : (
@@ -274,7 +277,7 @@ export function AuditView() {
                         {log.details && (
                           <>
                             <span className="text-text-faint">·</span>
-                            <details className="studio-audit-detail"><summary>Détail de l’événement</summary><p>{log.details}</p></details>
+                            <details className="studio-audit-detail"><summary>{trUi("ui.detail_de_l_evenement")}</summary><p>{log.details}</p></details>
                           </>
                         )}
                       </div>

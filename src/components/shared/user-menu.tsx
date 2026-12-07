@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n";
+
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { toast } from "@/lib/sonner-util";
 import { cn } from "@/lib/utils";
@@ -29,7 +31,6 @@ import {
   normalizeEmailAddress,
   normalizeFullName,
   passwordStrength,
-  roleLabel,
   validateNewPassword,
 } from "@/lib/profile";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
@@ -85,6 +86,7 @@ export function UserAvatar({
   src?: string | null;
   className?: string;
 }) {
+  const { t } = useI18n();
   const remote = user.id ? avatarSrc(user.id, user.updatedAt) : "";
   const effective = src || remote;
   // Pas d'effet de synchronisation : l'échec est dérivé au rendu, donc changer
@@ -112,7 +114,7 @@ export function UserAvatar({
         width={size}
         height={size}
         src={effective}
-          alt={user.name ? `Photo de ${user.name}` : "Photo de profil"}
+          alt={user.name ? t("profile.photo_of").replace("{name}", `\u2068${user.name}\u2069`) : t("profile.photo")}
           className="h-full w-full object-cover"
           onError={() => {
             if (!src) missingAvatars.add(effective);
@@ -164,12 +166,13 @@ export function UserMenu({
   className?: string;
   onBrand?: boolean;
 }) {
+  const { t: trUi } = useI18n();
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
 
   const perms = PERMISSIONS[user.role as Role];
-  const label = perms?.label || roleLabel(user.role);
+  const label = perms ? trUi(`role.${user.role}`) : trUi("role.unknown");
 
   return (
     <>
@@ -178,7 +181,7 @@ export function UserMenu({
           <button
             type="button"
             title={`${user.name} · ${label}`}
-            aria-label={`${initialsOf(user.name, user.email)} ${user.name || ""} ${label} · ${user.agency || "Casablanca"} — Compte utilisateur`}
+            aria-label={`${initialsOf(user.name, user.email)} \u2068${user.name || ""}\u2069 ${label} · \u2068${user.agency || "Casablanca"}\u2069 — ${trUi("profile.account")}`}
             className={cn(
               // Bloc utilisateur : aplat tonal, AUCUN filet. Sur la barre
               // claire de l'en-tête (onBrand) : avatar seul 44 px, sans
@@ -197,9 +200,9 @@ export function UserMenu({
                 titre de section jusqu'à « T… » (phase 6, QA A n° 7).
                 L'avatar reste visible, le `title` porte le nom. */}
             <div className="hidden text-start lg:block">
-              <p className="max-w-[130px] truncate text-xs font-semibold leading-tight">{user.name}</p>{" "}
+              <p className="max-w-[130px] truncate text-xs font-semibold leading-tight"><bdi>{user.name}</bdi></p>{" "}
               <p className="max-w-[130px] truncate text-xs text-muted-foreground">
-                {label} · {user.agency || "Casablanca"}
+                {label} · <bdi>{user.agency || "Casablanca"}</bdi>
               </p>
             </div>
           </button>
@@ -210,8 +213,8 @@ export function UserMenu({
           <div className="flex items-start gap-3 p-3">
             <UserAvatar user={user} size={46} />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold leading-tight">{user.name || "Utilisateur"}</p>
-              <p className="truncate text-xs text-muted-foreground">{user.email || "—"}</p>
+              <p className="truncate text-sm font-semibold leading-tight"><bdi>{user.name || trUi("role.unknown")}</bdi></p>
+              <p className="truncate text-xs text-muted-foreground"><bdi dir="ltr">{user.email || "—"}</bdi></p>
               <div className="mt-1.5 flex flex-wrap items-center gap-1">
                 <span
                   className={cn(
@@ -233,7 +236,7 @@ export function UserMenu({
           {user.lastLoginAt && (
             <p className="flex items-center gap-1.5 px-3 pb-2.5 text-ck-meta text-muted-foreground">
               <AppIcon name="clock" size="sm" />
-              Dernière connexion · {formatDateTime(user.lastLoginAt)}
+              {trUi("ui.derniere_connexion_68e3d7")} {formatDateTime(user.lastLoginAt)}
             </p>
           )}
 
@@ -250,8 +253,8 @@ export function UserMenu({
             >
               <AppIcon name="client-settings" size="sm" className="mt-0.5" />
               <span className="flex flex-col">
-                <span className="text-ck-sm font-medium leading-tight">Mon profil</span>
-                <span className="text-ck-meta text-muted-foreground">Nom, e-mail et photo</span>
+                <span className="text-ck-sm font-medium leading-tight">{trUi("ui.mon_profil")}</span>
+                <span className="text-ck-meta text-muted-foreground">{trUi("ui.nom_e_mail_et_photo")}</span>
               </span>
             </DropdownMenuItem>
 
@@ -264,8 +267,8 @@ export function UserMenu({
             >
               <AppIcon name="key" size="sm" className="mt-0.5" />
               <span className="flex flex-col">
-                <span className="text-ck-sm font-medium leading-tight">Changer le mot de passe</span>
-                <span className="text-ck-meta text-muted-foreground">Mot de passe actuel requis</span>
+                <span className="text-ck-sm font-medium leading-tight">{trUi("ui.changer_le_mot_de_passe")}</span>
+                <span className="text-ck-meta text-muted-foreground">{trUi("ui.mot_de_passe_actuel_requis")}</span>
               </span>
             </DropdownMenuItem>
           </div>
@@ -300,6 +303,7 @@ function ProfileDialog({
   onClose: () => void;
   onUserChange?: (user: MenuUser) => void;
 }) {
+  const { t: trUi } = useI18n();
   const [name, setName] = useState(user.name);
   const [email, setEmail] = useState(user.email);
   const [pendingPhoto, setPendingPhoto] = useState<string | null>(null);
@@ -434,7 +438,7 @@ function ProfileDialog({
       }
 
       if (updated) onUserChange?.(updated);
-      toast.success("Profil mis à jour");
+      toast.success(trUi("message.profil_mis_a_jour"));
       onClose();
     } catch {
       const message = "Connexion au serveur impossible. Réessayez.";
@@ -457,7 +461,7 @@ function ProfileDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AppIcon name="client-settings" size="md" /> Mon profil
+            <AppIcon name="client-settings" size="md" /> {trUi("ui.mon_profil")}
           </DialogTitle>
           <DialogDescription>
             Vos informations personnelles. Le rôle et l&apos;agence sont gérés par un administrateur.
@@ -469,9 +473,9 @@ function ProfileDialog({
           <div className="flex items-center gap-4 rounded-card bg-surface-card p-3">
             <UserAvatar user={previewUser} src={pendingPhoto} size={72} />
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-medium">Photo de profil</p>
+              <p className="text-sm font-medium">{trUi("ui.photo_de_profil")}</p>
               <p className="text-ck-meta leading-relaxed text-muted-foreground">
-                JPG, PNG ou WebP — recadrée automatiquement en carré.
+                {trUi("ui.jpg_png_ou_webp_recadree_automatiquement_en_carre")}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
                 <Button
@@ -498,7 +502,7 @@ function ProfileDialog({
                     disabled={saving}
                   >
                     <AppIcon name="delete" size="sm" />
-                    Retirer
+                    {trUi("ui.retirer")}
                   </Button>
                 )}
               </div>
@@ -524,7 +528,7 @@ function ProfileDialog({
 
           {/* Identité */}
           <div className="space-y-1.5">
-            <Label htmlFor="profile-name">Nom complet *</Label>
+            <Label htmlFor="profile-name">{trUi("ui.nom_complet")}</Label>
             <Input
               id="profile-name"
               value={name}
@@ -535,7 +539,7 @@ function ProfileDialog({
             />
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="profile-email">E-mail (identifiant de connexion) *</Label>
+            <Label htmlFor="profile-email">{trUi("ui.e_mail_identifiant_de_connexion")}</Label>
             <Input
               id="profile-email"
               type="email"
@@ -552,22 +556,22 @@ function ProfileDialog({
           {/* Informations non modifiables */}
           <div className="grid grid-cols-2 gap-2 rounded-card bg-surface-card p-3 text-xs">
             <div>
-              <p className="text-ck-micro font-semibold text-muted-foreground">Rôle</p>
-              <p className="mt-0.5 font-semibold">{perms?.label || roleLabel(user.role)}</p>
+              <p className="text-ck-micro font-semibold text-muted-foreground">{trUi("ui.role_a1fc96")}</p>
+              <p className="mt-0.5 font-semibold">{perms ? trUi(`role.${user.role}`) : trUi("role.unknown")}</p>
             </div>
             <div>
-              <p className="text-ck-micro font-semibold text-muted-foreground">Agence</p>
+              <p className="text-ck-micro font-semibold text-muted-foreground">{trUi("ui.agence")}</p>
               <p className="mt-0.5 font-semibold">{user.agency || "Casablanca"}</p>
             </div>
             {user.createdAt && (
               <div>
-                <p className="text-ck-micro font-semibold text-muted-foreground">Compte créé le</p>
+                <p className="text-ck-micro font-semibold text-muted-foreground">{trUi("ui.compte_cree_le")}</p>
                 <p className="mt-0.5 font-medium text-muted-foreground">{formatDate(user.createdAt)}</p>
               </div>
             )}
             {user.lastLoginAt && (
               <div>
-                <p className="text-ck-micro font-semibold text-muted-foreground">Dernière connexion</p>
+                <p className="text-ck-micro font-semibold text-muted-foreground">{trUi("ui.derniere_connexion_777925")}</p>
                 <p className="mt-0.5 font-medium text-muted-foreground">{formatDateTime(user.lastLoginAt)}</p>
               </div>
             )}
@@ -581,7 +585,7 @@ function ProfileDialog({
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
-              Annuler
+              {trUi("common.cancel")}
             </Button>
             <Button type="submit" disabled={saving || loading} className="gap-2">
               {saving ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="save" size="sm" />}
@@ -599,6 +603,7 @@ function ProfileDialog({
 /* ------------------------------------------------------------------ */
 
 function PasswordDialog({ onClose }: { onClose: () => void }) {
+  const { t: trUi } = useI18n();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -639,7 +644,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
         toast.error(message);
         return;
       }
-      toast.success("Mot de passe modifié", {
+      toast.success(trUi("message.mot_de_passe_modifie"), {
         description: "Utilisez-le à votre prochaine connexion.",
       });
       onClose();
@@ -657,7 +662,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <AppIcon name="key" size="md" /> Changer le mot de passe
+            <AppIcon name="key" size="md" /> {trUi("ui.changer_le_mot_de_passe")}
           </DialogTitle>
           <DialogDescription>
             Votre mot de passe actuel est demandé pour confirmer que c&apos;est bien vous.
@@ -666,7 +671,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="password-current">Mot de passe actuel *</Label>
+            <Label htmlFor="password-current">{trUi("ui.mot_de_passe_actuel")}</Label>
             <Input
               id="password-current"
               type={show ? "text" : "password"}
@@ -681,7 +686,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password-next">Nouveau mot de passe *</Label>
+              <Label htmlFor="password-next">{trUi("ui.nouveau_mot_de_passe")}</Label>
               <button
                 type="button"
                 onClick={() => setShow((v) => !v)}
@@ -724,7 +729,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="password-confirm">Confirmer le nouveau mot de passe *</Label>
+            <Label htmlFor="password-confirm">{trUi("ui.confirmer_le_nouveau_mot_de_passe")}</Label>
             <Input
               id="password-confirm"
               type={show ? "text" : "password"}
@@ -737,7 +742,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
             />
             {confirm && confirm !== next && (
               <p className="text-ck-meta font-medium text-destructive">
-                La confirmation ne correspond pas.
+                {trUi("ui.la_confirmation_ne_correspond_pas")}
               </p>
             )}
           </div>
@@ -750,7 +755,7 @@ function PasswordDialog({ onClose }: { onClose: () => void }) {
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
-              Annuler
+              {trUi("common.cancel")}
             </Button>
             <Button type="submit" disabled={saving} className="gap-2">
               {saving ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="key" size="sm" />}

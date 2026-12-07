@@ -11,12 +11,14 @@ import { cn } from "@/lib/utils";
 import {
   countUnread,
   isUnread,
-  timeAgoLabel,
   type AppNotification,
   type NotificationKind,
   type NotificationTone,
   type NotificationsPayload,
 } from "@/lib/notifications";
+import { useI18n } from "@/lib/i18n";
+import { localizedTimeAgo } from "@/lib/localized-notification-dates";
+import { localizeNotification } from "@/lib/localized-notifications";
 import { onCountersRefresh } from "@/lib/refresh-bus";
 
 import {
@@ -115,6 +117,7 @@ export function NotificationsMenu({
   className?: string;
   onBrand?: boolean;
 }) {
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[]>([]);
   const [generatedAt, setGeneratedAt] = useState<string | null>(null);
@@ -258,15 +261,15 @@ export function NotificationsMenu({
           )}
           title={
             unreadCount > 0
-              ? `${unreadCount} nouvel(le)s événement(s)`
+              ? t("notifications.unread_title").replace("{count}", String(unreadCount))
               : items.length > 0
-                ? `${items.length} élément(s) en cours`
-                : "Aucune notification"
+                ? t("notifications.active_title").replace("{count}", String(items.length))
+                : t("notifications.none")
           }
           aria-label={
             unreadCount > 0
-              ? `Notifications — ${unreadCount} nouvelle(s)`
-              : "Notifications"
+              ? t("notifications.unread").replace("{count}", String(unreadCount))
+              : t("notifications.title")
           }
         >
           <AppIcon name="notification" size="sm" />
@@ -307,28 +310,28 @@ export function NotificationsMenu({
         {/* En-tête */}
         <div className="flex items-start justify-between gap-2 px-4 pb-2 pt-3">
           <div>
-            <p className="h-data-1">Notifications</p>
+            <p className="h-data-1">{t("notifications.title")}</p>
             <p className="h-meta mt-0.5">
               {loading
-                ? "Chargement…"
+                ? t("notifications.loading")
                 : error
-                  ? "Connexion interrompue"
+                  ? t("notifications.disconnected")
                   : items.length === 0
-                    ? "Aucun événement en cours"
-                    : `${newItems.length} nouvelle${newItems.length > 1 ? "s" : ""} réservation${newItems.length > 1 ? "s" : ""} · ${alertItems.length} alerte${alertItems.length > 1 ? "s" : ""}`}
+                    ? t("notifications.no_events")
+                    : lang === "fr" ? `${newItems.length} nouvelle${newItems.length > 1 ? "s" : ""} réservation${newItems.length > 1 ? "s" : ""} · ${alertItems.length} alerte${alertItems.length > 1 ? "s" : ""}` : t("notifications.summary").replace("{new}", String(newItems.length)).replace("{alerts}", String(alertItems.length))}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-1">
             <Button
               variant="ghost"
               size="icon"
-              aria-label="Actualiser les notifications"
+              aria-label={t("notifications.refresh_label")}
               className="h-7 w-7 text-muted-foreground"
               onClick={() => {
                 setLoading(true);
                 refresh();
               }}
-              title="Actualiser"
+              title={t("notifications.refresh")}
             >
               {loading ? (
                 <AppIcon name="loading" size="sm" className="animate-spin" />
@@ -342,9 +345,9 @@ export function NotificationsMenu({
                 size="sm"
                 className="h-7 gap-1 px-2 text-ck-meta font-medium text-muted-foreground"
                 onClick={markAllRead}
-                title="Tout marquer comme lu"
+                title={t("notifications.mark_all")}
               >
-                <AppIcon name="check-all" size="sm" /> Tout lu
+                <AppIcon name="check-all" size="sm" /> {t("notifications.all_read")}
               </Button>
             )}
           </div>
@@ -353,9 +356,9 @@ export function NotificationsMenu({
         <div className="flex gap-2 px-4 pb-3">
           {(
             [
-              ["all", "Tout", items.length],
-              ["alert", "Alertes", alertItems.length],
-              ["new", "Réservations", newItems.length],
+              ["all", t("notifications.filter.all"), items.length],
+              ["alert", t("notifications.filter.alert"), alertItems.length],
+              ["new", t("notifications.filter.new"), newItems.length],
             ] as const
           ).map(([value, label, count]) => (
             <button
@@ -380,7 +383,7 @@ export function NotificationsMenu({
           className="max-h-[min(30rem,70vh)] overflow-y-auto scrollbar-thin"
         >
           {loading && items.length === 0 ? (
-            <div className="space-y-2 p-3" role="status" aria-busy="true" aria-label="Chargement des notifications">
+            <div className="space-y-2 p-3" role="status" aria-busy="true" aria-label={t("notifications.loading_label")}>
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
@@ -391,11 +394,11 @@ export function NotificationsMenu({
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center px-6 py-10 text-center">
               <AppIcon name="empty" tone="neutral" size="xl" className="mb-2" />
-              <p className="h-data-2">Aucune notification</p>
+              <p className="h-data-2">{t("notifications.none")}</p>
               <p className="h-meta mt-1">
                 {error
-                  ? "Impossible de joindre le serveur — réessayez."
-                  : "Nouvelles réservations et alertes apparaîtront ici."}
+                  ? t("notifications.error")
+                  : t("notifications.empty")}
               </p>
             </div>
           ) : (
@@ -412,7 +415,7 @@ export function NotificationsMenu({
         <div className="sticky bottom-0 flex items-center justify-between gap-2 border-t border-ck-line bg-ck-surface px-4 py-2.5">
           <span className="text-xs text-ck-subtle">
             {generatedAt
-              ? `Actualisé à ${new Date(generatedAt).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`
+              ? t("notifications.updated").replace("{time}", new Date(generatedAt).toLocaleTimeString(lang === "ar" ? "ar-MA-u-nu-latn" : "fr-FR", { hour: "2-digit", minute: "2-digit" }))
               : "—"}
           </span>
           <LinkAction
@@ -422,7 +425,7 @@ export function NotificationsMenu({
               onNavigate?.("reservations");
             }}
           >
-            Voir les réservations
+            {t("notifications.view_reservations")}
           </LinkAction>
         </div>
       </PopoverContent>
@@ -441,16 +444,17 @@ function NotificationList({
   readIds: ReadonlySet<string>;
   onSelect: (n: AppNotification) => void;
 }) {
+  const { t } = useI18n();
   const now = new Date();
   const groups = [
     [
-      "Aujourd'hui",
+      t("notifications.today"),
       items.filter(
         (n) => new Date(n.occurredAt).toDateString() === now.toDateString(),
       ),
     ],
     [
-      "Hier",
+      t("notifications.yesterday"),
       items.filter((n) => {
         const d = new Date(now);
         d.setDate(d.getDate() - 1);
@@ -458,7 +462,7 @@ function NotificationList({
       }),
     ],
     [
-      "Plus ancien",
+      t("notifications.older"),
       items.filter((n) => {
         const d = new Date(n.occurredAt);
         return (
@@ -502,6 +506,8 @@ function NotificationRow({
   unread: boolean;
   onSelect: (n: AppNotification) => void;
 }) {
+  const { lang } = useI18n();
+  const display = localizeNotification(n, lang);
   const icon = KIND_ICON[n.kind] ?? "notification";
   const alert = n.group === "alert";
   const severity =
@@ -513,7 +519,7 @@ function NotificationRow({
   return (
     <button
       onClick={() => onSelect(n)}
-      title={n.dateLabel}
+      title={display.dateLabel}
       className={cn(
         "flex w-full min-w-0 gap-3 rounded-card border-s-4 p-4 text-start transition-colors",
         unread
@@ -538,23 +544,23 @@ function NotificationRow({
               unread ? "text-ck-ink" : "text-ck-muted",
             )}
           >
-            {n.subject}
+            {display.subject}
           </span>
-          <span className="shrink-0 text-xs text-ck-muted" title={n.dateLabel}>
-            {timeAgoLabel(n.occurredAt)}{" "}
+          <span className="shrink-0 text-xs text-ck-muted" title={display.dateLabel}>
+            {localizedTimeAgo(n.occurredAt, lang)}{" "}
             {unread && (
               <i className="ms-1 inline-block h-1.5 w-1.5 rounded-full bg-ck-brand" />
             )}
           </span>
         </span>
-        <span className="mt-1 block text-sm text-ck-muted">{n.detail}</span>
-        {n.secondDriverLabel && (
+        <span className="mt-1 block text-sm text-ck-muted">{display.detail}</span>
+        {display.secondDriverLabel && (
           <span className="mt-1 block text-xs font-medium text-ck-muted">
-            {n.secondDriverLabel}
+            {display.secondDriverLabel}
           </span>
         )}
         <span className="mt-1 block text-sm text-ck-muted">
-          {n.periodLabel || n.dateLabel}
+          {display.periodLabel || display.dateLabel}
         </span>
         <span className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <span
@@ -565,11 +571,11 @@ function NotificationRow({
                 : "bg-ck-brand-soft text-ck-brand-ink",
             )}
           >
-            {n.title}
+            {display.title}
           </span>
           {n.reference && (
             <span className="break-all text-xs text-ck-subtle">
-              {n.reference}
+              <bdi dir="ltr">{n.reference}</bdi>
             </span>
           )}
         </span>

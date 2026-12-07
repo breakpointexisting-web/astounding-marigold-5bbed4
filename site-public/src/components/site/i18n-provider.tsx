@@ -9,6 +9,7 @@ import {
   useCallback,
 } from "react";
 import { dictionaries, type Locale, type Dictionary } from "@/lib/messages";
+import { installNativeValidation } from "@/lib/native-validation";
 
 const COOKIE = "arc_lang";
 
@@ -38,6 +39,8 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
     );
     setLocaleState(stored);
   }, []);
+
+  useEffect(() => installNativeValidation(document, key => dictionaries[locale].validation[key]), [locale]);
 
   // Applique dir/lang sur <html> + persiste le cookie
   useEffect(() => {

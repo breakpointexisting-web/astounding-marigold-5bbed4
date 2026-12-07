@@ -6,6 +6,7 @@
 export type Locale = "fr" | "ar";
 
 export interface Dictionary {
+  validation: Record<"required" | "email" | "url" | "type" | "pattern" | "underflow" | "overflow" | "short" | "long" | "step" | "bad", string>;
   nav: {
     home: string;
     fleet: string;
@@ -247,6 +248,7 @@ export interface Dictionary {
     selecting: string;
     bookBtn: string;
     errorDates: string;
+    serverErrors: Record<string, string>;
     vehicle: string;
     depart: string;
     retour: string;
@@ -322,6 +324,7 @@ export interface Dictionary {
 }
 
 export const fr: Dictionary = {
+  validation: { required: "Veuillez renseigner ce champ.", email: "Saisissez une adresse e-mail valide.", url: "Saisissez une adresse URL valide.", type: "Saisissez une valeur valide.", pattern: "Respectez le format demandé.", underflow: "La valeur est inférieure au minimum autorisé.", overflow: "La valeur dépasse le maximum autorisé.", short: "Le texte est trop court.", long: "Le texte est trop long.", step: "Saisissez une valeur correspondant au pas autorisé.", bad: "Saisissez une valeur valide." },
   nav: {
     home: "Accueil",
     fleet: "Nos véhicules",
@@ -783,6 +786,15 @@ export const fr: Dictionary = {
     selecting: "Sélectionnez vos options",
     bookBtn: "Réserver",
     errorDates: "La date de retour doit être après la date de départ.",
+    serverErrors: {
+      "Requête invalide": "Requête invalide",
+      "Champs manquants ou invalides": "Champs manquants ou invalides",
+      "Période de location invalide.": "Période de location invalide.",
+      "Trop de requêtes. Réessayez dans quelques instants.": "Trop de requêtes. Réessayez dans quelques instants.",
+      "Ce client est inscrit sur la liste noire de l'agence.": "Ce client est inscrit sur la liste noire de l'agence.",
+      "Impossible d'identifier le client": "Impossible d'identifier le client",
+      "Une erreur est survenue": "Une erreur est survenue",
+    },
     vehicle: "Véhicule",
     depart: "Départ",
     retour: "Retour",
@@ -889,6 +901,7 @@ export const fr: Dictionary = {
 };
 
 export const ar: Dictionary = {
+  validation: { required: "يرجى ملء هذا الحقل.", email: "أدخل بريداً إلكترونياً صالحاً.", url: "أدخل رابطاً صالحاً.", type: "أدخل قيمة صالحة.", pattern: "اتبع التنسيق المطلوب.", underflow: "القيمة أقل من الحد الأدنى المسموح.", overflow: "القيمة تتجاوز الحد الأقصى المسموح.", short: "النص قصير جداً.", long: "النص طويل جداً.", step: "أدخل قيمة توافق الفاصل المسموح.", bad: "أدخل قيمة صالحة." },
   nav: {
     home: "الرئيسية",
     fleet: "أسطولنا",
@@ -1344,6 +1357,15 @@ export const ar: Dictionary = {
     selecting: "اختر خياراتك",
     bookBtn: "احجز",
     errorDates: "يجب أن يكون تاريخ العودة بعد تاريخ الانطلاق.",
+    serverErrors: {
+      "Requête invalide": "الطلب غير صالح",
+      "Champs manquants ou invalides": "توجد حقول ناقصة أو غير صالحة",
+      "Période de location invalide.": "فترة الإيجار غير صالحة.",
+      "Trop de requêtes. Réessayez dans quelques instants.": "طلبات كثيرة جداً. حاول مجدداً بعد قليل.",
+      "Ce client est inscrit sur la liste noire de l'agence.": "هذا العميل مدرج في القائمة السوداء للوكالة.",
+      "Impossible d'identifier le client": "تعذر التعرف على العميل",
+      "Une erreur est survenue": "حدث خطأ",
+    },
     vehicle: "المركبة",
     depart: "الانطلاق",
     retour: "العودة",
@@ -1449,3 +1471,19 @@ export const ar: Dictionary = {
 };
 
 export const dictionaries: Record<Locale, Dictionary> = { fr, ar };
+
+/** Les libellés changent de langue, mais la valeur choisie reste intacte. */
+export function pickupOptions(locale: Locale, selected: string): { label: string; value: string }[] {
+  const index = [fr.booking.pickupLocations, ar.booking.pickupLocations]
+    .map(locations => locations.indexOf(selected))
+    .find(found => found >= 0) ?? -1;
+  return dictionaries[locale].booking.pickupLocations.map((label, position) => ({
+    label, value: position === index ? selected : label,
+  }));
+}
+
+export function localizeBookingError(message: unknown, locale: Locale): string | undefined {
+  if (typeof message !== "string" || !message) return undefined;
+  const errors = dictionaries[locale].booking.serverErrors;
+  return Object.hasOwn(errors, message) ? errors[message] : message;
+}

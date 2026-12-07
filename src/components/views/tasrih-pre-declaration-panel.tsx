@@ -42,7 +42,7 @@ import { cn } from "@/lib/utils";
 import { formatDate, toUpperNoAccents } from "@/lib/format";
 import { toMoroccanNationalPhone } from "@/lib/phone";
 import { toast } from "@/lib/sonner-util";
-import { useI18n } from "@/lib/i18n";
+import { localizeApiError, useI18n } from "@/lib/i18n";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
 import { AppIcon } from "@/components/shared/app-icon";
 import { StatusBadge } from "@/components/shared/badges";
@@ -110,16 +110,17 @@ function CopyField({
   field: PortalField;
   copyLabel: string;
 }) {
+  const { lang } = useI18n();
   const [copied, setCopied] = useState(false);
   const invalid = Boolean(field.error);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(field.copyValue);
       setCopied(true);
-      toast("Copié");
+      toast(lang === "ar" ? "تم النسخ" : "Copié");
       setTimeout(() => setCopied(false), 1500);
     } catch {
-      toast("Copie impossible");
+      toast(lang === "ar" ? "تعذر النسخ" : "Copie impossible");
     }
   };
   return (
@@ -240,7 +241,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   if (!data) {
     return (
       <div className="rounded-xl p-4 text-sm text-muted-foreground bg-surface-card">
-        Déclaration préalable indisponible.
+        {ar ? "التصريح المسبق غير متاح." : "Déclaration préalable indisponible."}
       </div>
     );
   }
@@ -309,7 +310,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
     {
       key: "idType",
       label: ar ? "نوع الوثيقة" : "Type de pièce d'identité",
-      value: p.idType === "cin" ? "CNIE" : p.idType === "passport" ? "Passeport" : "",
+      value: p.idType === "cin" ? "CNIE" : p.idType === "passport" ? (ar ? "جواز السفر" : "Passeport") : "",
       copyValue: p.idType === "cin" ? "CNIE" : p.idType === "passport" ? "Passeport" : "",
     },
     {
@@ -318,10 +319,10 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       value: plain(p.idNumber),
       copyValue: plain(p.idNumber).toUpperCase().replace(/\s+/g, ""),
     },
-    { key: "email", label: "Email", value: plain(p.email), copyValue: plain(p.email).trim() },
+    { key: "email", label: ar ? "البريد الإلكتروني" : "Email", value: plain(p.email), copyValue: plain(p.email).trim() },
     {
       key: "gsm",
-      label: "GSM",
+      label: ar ? "الهاتف المحمول" : "GSM",
       value: gsmNational || plain(p.gsm),
       copyValue: gsmNational || "",
       error: gsmInvalid
@@ -380,7 +381,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       toast(ar ? "تم نسخ كل الحقول" : "Tous les champs copiés");
       setTimeout(() => setCopiedAll(false), 1500);
     } catch {
-      toast("Copie impossible");
+      toast(ar ? "تعذر النسخ" : "Copie impossible");
     }
   }
 
@@ -395,10 +396,10 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error);
-      toast("Déclaration préalable créée");
+      toast(ar ? "تم إنشاء التصريح المسبق" : "Déclaration préalable créée");
       await load();
     } catch (e: any) {
-      toast(e?.message || "Erreur");
+      toast(localizeApiError(e?.message, lang) || (ar ? "حدث خطأ" : "Erreur"));
     } finally {
       setBusy(false);
     }
@@ -416,10 +417,10 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error);
-      toast("Référence du portail enregistrée");
+      toast(ar ? "تم حفظ مرجع البوابة" : "Référence du portail enregistrée");
       await load();
     } catch (e: any) {
-      toast(e?.message || "Erreur");
+      toast(localizeApiError(e?.message, lang) || (ar ? "حدث خطأ" : "Erreur"));
     } finally {
       setBusy(false);
     }
@@ -437,10 +438,10 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error);
-      toast("Période alignée sur la réservation (à reporter sur le portail)");
+      toast(ar ? "تمت مطابقة الفترة مع الحجز (يجب تحديثها على البوابة)" : "Période alignée sur la réservation (à reporter sur le portail)");
       await load();
     } catch (e: any) {
-      toast(e?.message || "Erreur");
+      toast(localizeApiError(e?.message, lang) || (ar ? "حدث خطأ" : "Erreur"));
     } finally {
       setBusy(false);
     }
@@ -452,10 +453,10 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
     try {
       const res = await fetch(`/api/tasrih/pre-declarations/${declaration.id}/bundle`, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "include", body: JSON.stringify({ contents: bundleSelection, force, compression }) });
       const json = await res.json().catch(() => ({}));
-      if (!res.ok) { setBundleWarning(json?.error || "Génération impossible."); return; }
-      if (json.oversized) { setBundleWarning(json.error); return; }
-      setBundleOpen(false); toast("PDF pour le portail généré — ouvrez-le depuis les documents.");
-    } catch { setBundleWarning("Erreur réseau."); } finally { setBundleBusy(false); }
+      if (!res.ok) { setBundleWarning(localizeApiError(json?.error, lang) || (ar ? "تعذر إنشاء الملف." : "Génération impossible.")); return; }
+      if (json.oversized) { setBundleWarning(localizeApiError(json.error, lang) || json.error); return; }
+      setBundleOpen(false); toast(ar ? "تم إنشاء ملف البوابة؛ افتحه من الوثائق." : "PDF pour le portail généré — ouvrez-le depuis les documents.");
+    } catch { setBundleWarning(ar ? "خطأ في الاتصال بالشبكة." : "Erreur réseau."); } finally { setBundleBusy(false); }
   }
 
   async function confirmStatus() {
@@ -470,13 +471,13 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.error);
-      toast(`Statut : ${label(pendingStatus.to)}`);
+      toast(`${ar ? "الحالة" : "Statut"} : ${label(pendingStatus.to)}`);
       setPendingStatus(null);
       setReason("");
       setNote("");
       await load();
     } catch (e: any) {
-      toast(e?.message || "Erreur");
+      toast(localizeApiError(e?.message, lang) || (ar ? "حدث خطأ" : "Erreur"));
     } finally {
       setBusy(false);
     }
@@ -623,7 +624,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
         </h4>
         {declaration && (
           <Button type="button" className="mb-3 gap-1.5" onClick={() => setBundleOpen(true)}>
-            <AppIcon name="document-signed" size="sm" /> Générer le PDF pour le portail
+            <AppIcon name="document-signed" size="sm" /> {ar ? "إنشاء ملف PDF للبوابة" : "Générer le PDF pour le portail"}
           </Button>
         )}
         <TasrihDocumentsSection
@@ -639,14 +640,14 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
 
       <Dialog open={bundleOpen} onOpenChange={setBundleOpen}>
         <DialogContent className="max-w-md w-[95vw]">
-          <DialogHeader><DialogTitle>Générer le PDF pour le portail</DialogTitle><DialogDescription>Le choix s'applique à cette génération uniquement. Un récapitulatif est contrôlé avant téléchargement.</DialogDescription></DialogHeader>
+          <DialogHeader><DialogTitle>{ar ? "إنشاء ملف PDF للبوابة" : "Générer le PDF pour le portail"}</DialogTitle><DialogDescription>{ar ? "ينطبق الاختيار على هذا الملف فقط. يُراجع الملخص قبل التنزيل." : "Le choix s'applique à cette génération uniquement. Un récapitulatif est contrôlé avant téléchargement."}</DialogDescription></DialogHeader>
           <div className="space-y-3">
-            {([["contract", "Contrat de location signé (coché par défaut)"], ["identity", "Pièce d'identité du conducteur"], ["license", "Permis du conducteur"]] as const).map(([key, text]) => (
-              <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bundleSelection[key]} onChange={(e) => setBundleSelection((s) => ({ ...s, [key]: e.target.checked }))} />{text}</label>
+            {([["contract", "Contrat de location signé (coché par défaut)", "عقد الإيجار الموقّع (محدد افتراضياً)"], ["identity", "Pièce d'identité du conducteur", "وثيقة هوية السائق"], ["license", "Permis du conducteur", "رخصة سياقة السائق"]] as const).map(([key, text, textAr]) => (
+              <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={bundleSelection[key]} onChange={(e) => setBundleSelection((s) => ({ ...s, [key]: e.target.checked }))} />{ar ? textAr : text}</label>
             ))}
-            <p className="rounded-lg bg-surface-card-hover p-3 text-xs text-muted-foreground">Page de garde : plaque, période, nom du déclaré et pièces sélectionnées avec numéro de page. Aucun numéro de pièce ni de permis n'est imprimé.</p>
+            <p className="rounded-lg bg-surface-card-hover p-3 text-xs text-muted-foreground">{ar ? "صفحة الغلاف: لوحة التسجيل والفترة واسم المصرّح به والوثائق المختارة مع أرقام الصفحات. لا تُطبع أرقام الهوية أو رخصة السياقة." : "Page de garde : plaque, période, nom du déclaré et pièces sélectionnées avec numéro de page. Aucun numéro de pièce ni de permis n'est imprimé."}</p>
             {bundleWarning && <p className="rounded-lg bg-warning-bg dark:bg-warning/15 p-3 text-sm text-warning">{bundleWarning}</p>}
-            <Button onClick={() => generatePreDeclarationBundle()} disabled={bundleBusy}>Récapituler et générer</Button>
+            <Button onClick={() => generatePreDeclarationBundle()} disabled={bundleBusy}>{ar ? "مراجعة الملخص والإنشاء" : "Récapituler et générer"}</Button>
           </div>
         </DialogContent>
       </Dialog>
