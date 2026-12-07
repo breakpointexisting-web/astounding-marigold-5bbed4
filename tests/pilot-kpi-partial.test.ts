@@ -14,3 +14,10 @@ it("ne remplace pas des totaux financiers ou de flotte indisponibles par des zé
   expect(html).toContain('data-kpi="collect"');
   expect(html).toContain("—");
 });
+
+
+it("annonce que le bouton ouvre les dossiers à facturer", () => {
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr", onBill: () => {} }));
+  expect(html).toContain("Voir les 25 dossiers à facturer");
+  expect(html).toContain("Répartition du parc");
+});

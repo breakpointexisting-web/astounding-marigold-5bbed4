@@ -13,7 +13,8 @@
    ============================================================ */
 
 import * as React from "react";
-import { ArrowRight, CarFront, Phone, RefreshCw, Plus } from "lucide-react";
+import { ArrowRight, CarFront, ChevronDown, Phone, RefreshCw, Plus } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ActionItemData, DashboardSnapshot, KpiData, Locale, MovementRow, PlanningRow } from "@/lib/cockpit/dashboard-types";
 import { formatCount, formatMAD, formatPct, formatSigned, greetingFirst, localized, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import { FLEET_STATUS_COLOR, FLEET_STATUS_LABEL, orderedFleet } from "@/lib/cockpit/fleet-rules";
@@ -135,7 +136,6 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
     <section className="pilot-kpis" aria-label={fr ? "Indicateurs clés" : "المؤشرات الرئيسية"}>
       <KpiCard id="available" label={fr ? "Disponibles" : "المتاحة"}
         value={available && fleetKnown ? <span dir="ltr"><CountUp value={available.value} /><span className="pilot-kpi-of">/{formatCount(total)}</span></span> : "—"}
-        context={fr ? `${formatCount(available?.value)} véhicules libres maintenant` : `${formatCount(available?.value)} مركبات متاحة الآن`}
         foot={onAvailabilitySearch ? <DateAvailability today={cleJour(today)} lang={lang} onApply={onAvailabilitySearch} /> : free != null ? <label className="pilot-free-on">
           <span>{fr ? "Libres le" : "متاحة يوم"}</span>
           <select value={day} onChange={e => { const d = Number(e.target.value); setDay(d); onAvailability?.(cleJour(days[d])); }}
@@ -144,20 +144,30 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
           </select>
           <span className="pilot-free-on-n"><b dir="ltr">{formatCount(free)}</b> {fr ? (free > 1 ? "véhicules" : "véhicule") : "مركبة"}</span>
         </label> : undefined}>
-        {fleetKnown && <><div className="pilot-fleet-bar" role="img" aria-label={fleet.map(f => `${t(FLEET_STATUS_LABEL[f.id], lang)} : ${f.count}`).join(", ")}>
-          {fleet.filter(f => f.count > 0).map(f => <i key={f.id} style={{ flexGrow: f.count, background: FLEET_STATUS_COLOR[f.id] }} />)}
-        </div>
-        <ul className="pilot-fleet-legend">
-          {fleet.map(f => (
-            <li key={f.id}>
-              <button type="button" onClick={() => onFleetStatus?.(f.id)} disabled={!onFleetStatus}
-                aria-label={`${t(FLEET_STATUS_LABEL[f.id], lang)} : ${f.count}`}>
-                <i style={{ background: FLEET_STATUS_COLOR[f.id] }} aria-hidden="true" />
-                <span>{t(FLEET_STATUS_LABEL[f.id], lang)}</span><b dir="ltr">{f.count}</b>
-              </button>
-            </li>
-          ))}
-        </ul></>}
+        {fleetKnown && <Popover>
+          <PopoverTrigger asChild>
+            <button type="button" className="pilot-fleet-trigger"
+              aria-label={`${fr ? "Répartition du parc" : "توزيع الأسطول"} : ${fleet.map(f => `${t(FLEET_STATUS_LABEL[f.id], lang)} : ${formatCount(f.count)}`).join(", ")}`}>
+              <ChevronDown className="pilot-fleet-chevron" size={15} aria-hidden="true" />
+              <span className="pilot-fleet-bar" aria-hidden="true">
+                {fleet.filter(f => f.count > 0).map(f => <i key={f.id} style={{ flexGrow: f.count, background: FLEET_STATUS_COLOR[f.id] }} />)}
+              </span>
+              <span className="pilot-fleet-summary" aria-hidden="true">
+                {fleet.filter(f => f.count > 0).map(f => <span key={f.id}>
+                  <i style={{ background: FLEET_STATUS_COLOR[f.id] }} />{t(FLEET_STATUS_LABEL[f.id], lang)} <b dir="ltr">{formatCount(f.count)}</b>
+                </span>)}
+              </span>
+            </button>
+          </PopoverTrigger>
+          <PopoverContent align="start" dir={fr ? "ltr" : "rtl"} className="pilot-fleet-popover">
+            <p>{fr ? "Répartition du parc" : "توزيع الأسطول"}</p>
+            {fleet.map(f => <button key={f.id} type="button" className="distribution-option"
+              onClick={() => onFleetStatus?.(f.id)} disabled={!onFleetStatus}>
+              <i style={{ background: FLEET_STATUS_COLOR[f.id] }} aria-hidden="true" />
+              <span>{t(FLEET_STATUS_LABEL[f.id], lang)}</span><b dir="ltr">{formatCount(f.count)}</b>
+            </button>)}
+          </PopoverContent>
+        </Popover>}
       </KpiCard>
 
       <KpiCard id="occupancy" label={fr ? "Taux d’occupation" : "نسبة الإشغال"}
@@ -187,7 +197,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
           : `${formatCount(unbilled.count)} ملفات غير مفوترة · ${unpaidCount === 0 ? "لا توجد فواتير غير مسددة" : `${formatCount(unpaidCount)} فواتير غير مسددة`}` : undefined}
         foot={unbilled?.count && onBill ? (
           <button type="button" className="pilot-cta pilot-cta-light pilot-cta-sm" onClick={onBill}>
-            {fr ? `Facturer les ${formatCount(unbilled.count)} dossiers` : `فوترة ${formatCount(unbilled.count)} ملفات`}
+            {fr ? `Voir les ${formatCount(unbilled.count)} dossiers à facturer` : `عرض ${formatCount(unbilled.count)} ملفات للفوترة`}
           </button>
         ) : undefined} />
     </section>

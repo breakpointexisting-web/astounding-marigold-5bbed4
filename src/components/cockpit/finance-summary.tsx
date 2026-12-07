@@ -1,43 +1,98 @@
 "use client";
+
 import { useEffect, useState } from "react";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
 import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
+import { comparableRevenue, cumulativeRevenue } from "@/lib/cockpit/finance-series";
+import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
 
-const cumulative = (data: number[]) => { let n=0; return data.map(x=>n+=x); };
-export function FinanceSummary({snapshot,lang,onOpen}:{snapshot:DashboardSnapshot;lang:Locale;onOpen:()=>void}) {
-  const fr=lang==="fr", revenue=snapshot.kpis.find(k=>k.id==="revenue");
-  const [reference,setReference]=useState<number[]>();
-  const [cursor,setCursor]=useState<number>();
-  useEffect(()=>{
-    if(snapshot.period.key!=="month") return;
-    const controller=new AbortController();
-    async function load(){
-      const previous:DashboardSnapshot = snapshot.source==="demo" ? buildDemoSnapshot({}, "previous",new Date(snapshot.now)) :
-        await fetch("/api/dashboard/cockpit?period=previous",{signal:controller.signal,cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json()});
-      if(!controller.signal.aborted) setReference(previous.kpis.find(k=>k.id==="revenue")?.spark??undefined);
+const WIDTH = 640, HEIGHT = 160, START = 5, END = 635, TOP = 8, BOTTOM = 148;
+
+export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: DashboardSnapshot; lang: Locale; onOpen: () => void }) {
+  const fr = lang === "fr";
+  const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue");
+  const requestKey = `${snapshot.source}:${snapshot.now}:${snapshot.period.key}`;
+  const [reference, setReference] = useState<{ key: string; days?: number[] }>();
+  const [cursor, setCursor] = useState<number>();
+
+  useEffect(() => {
+    if (snapshot.period.key !== "month") return;
+    const controller = new AbortController();
+    async function load() {
+      const previous: DashboardSnapshot = snapshot.source === "demo"
+        ? buildDemoSnapshot({}, "previous", new Date(snapshot.now))
+        : await fetch("/api/dashboard/cockpit?period=previous", { signal: controller.signal, cache: "no-store" })
+          .then(response => { if (!response.ok) throw new Error(); return response.json(); });
+      if (!controller.signal.aborted) setReference({ key: requestKey, days: previous.kpis.find(kpi => kpi.id === "revenue")?.spark ?? undefined });
     }
-    void load().catch(()=>{});return ()=>controller.abort();
-  },[snapshot.now,snapshot.source,snapshot.period.key]);
-  const current=cumulative(revenue?.spark??[]), prev=cumulative((reference??[]).slice(0,current.length));
-  // Le dernier jour de M-1 est comparé à la même heure, selon l’agrégat de référence.
-  if(prev.length && revenue?.prevTotal!=null)prev[prev.length-1]=revenue.prevTotal;
-  const max=Math.max(1,...current,...prev), idx=Math.max(0,Math.min(cursor??current.length-1,current.length-1));
-  const x=(i:number)=>16+(fr?i:current.length-1-i)*568/Math.max(1,current.length-1),y=(v:number)=>104-v/max*92;
-  return <section className="finance-mini rb-panel"><header><div><p>{fr?"Finances":"المالية"}</p><h2>{fr?"Réservations TTC cumulées":"المبلغ التراكمي للحجوزات"}</h2></div>
-    <button className="metric-link" onClick={onOpen}>{fr?"Voir les finances":"عرض المالية"}</button></header>
-    {current.length>0 && <><small dir="ltr">{formatMAD(max)}</small><svg viewBox="0 0 600 116" tabIndex={0} role="slider" aria-valuemin={1} aria-valuemax={current.length} aria-valuenow={idx+1}
-      aria-valuetext={(fr?"Jour ":"اليوم ")+(idx+1)+" · "+formatMAD(current[idx])} onKeyDown={e=>{
-        if(!["ArrowLeft","ArrowRight","Home","End"].includes(e.key))return;
-        e.preventDefault();setCursor(e.key==="Home"?0:e.key==="End"?current.length-1:Math.max(0,Math.min(current.length-1,idx+(e.key==="ArrowRight"?1:-1)*(fr?1:-1))));
-      }} aria-label={fr?"Évolution cumulée":"التطور التراكمي"} onPointerMove={e=>{
-      const rect=e.currentTarget.getBoundingClientRect();const pos=(e.clientX-rect.left)/rect.width;
-      setCursor(Math.round((fr?pos:1-pos)*(current.length-1)));
-    }} onPointerLeave={()=>setCursor(undefined)}>
-    {[12,58,104].map(v=><path key={v} d={`M16 ${v}H584`} stroke="var(--ds-dashboard-line)"/>)}
-    {[prev,current].map((line,j)=><polyline key={j} fill="none" stroke={j?"var(--ds-forest-700)":"var(--ds-neutral-500)"} strokeDasharray={j?undefined:"5 4"} strokeWidth="3" points={line.map((n,i)=>x(i)+","+y(n)).join(" ")}/>)}
-    <path d={`M${x(current.length-1)} 8V104`} stroke="var(--ds-neutral-400)" strokeDasharray="2 3"/>
-    <circle cx={x(idx)} cy={y(current[idx])} r="5" fill="var(--ds-forest-700)"/></svg>
-    <p>{fr?"Jour":"اليوم"} {idx+1} · M : {formatMAD(current[idx])}{prev[idx]!=null && <> · M−1 : {formatMAD(prev[idx])}</>}</p></>}
+    void load().catch(() => { if (!controller.signal.aborted) setReference({ key: requestKey }); });
+    return () => controller.abort();
+  }, [requestKey, snapshot.now, snapshot.source, snapshot.period.key]);
+
+  const current = cumulativeRevenue(revenue?.spark ?? []);
+  const previousDays = reference?.key === requestKey ? reference.days : undefined;
+  const previous = comparableRevenue(previousDays ?? [], current.length, revenue?.prevTotal);
+  const max = Math.max(1, ...current, ...previous);
+  const index = Math.max(0, Math.min(cursor ?? current.length - 1, current.length - 1));
+  const x = (i: number) => {
+    const ltr = START + i * (END - START) / Math.max(1, current.length - 1);
+    return fr ? ltr : WIDTH - ltr;
+  };
+  const y = (value: number) => BOTTOM - value / max * (BOTTOM - TOP);
+  const points = (values: number[]) => values.map((value, i) => `${x(i)},${y(value)}`).join(" ");
+  const startDay = jourCivilMaroc(new Date(snapshot.period.from));
+  const dateLabel = (i: number) => new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", {
+    day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn",
+  }).format(new Date(`${cleJour(ajouterJours(startDay, i))}T12:00:00Z`));
+  const ariaValue = current.length ? `${dateLabel(index)} · ${fr ? "Mois en cours" : "الشهر الحالي"} : ${formatMAD(current[index])}${previous[index] != null ? ` · ${fr ? "Mois précédent" : "الشهر السابق"} : ${formatMAD(previous[index])}` : ""}` : "";
+
+  return <section className="finance-mini rb-panel" aria-labelledby="finance-mini-title">
+    <header>
+      <div><p>{fr ? "Finances" : "المالية"}</p><h2 id="finance-mini-title">{fr ? "Réservations TTC cumulées" : "المبلغ التراكمي للحجوزات شامل الضريبة"}</h2>
+        <small>{fr ? "Par date de départ · hors encaissements" : "حسب تاريخ المغادرة · باستثناء التحصيل"}</small></div>
+      <button className="metric-link" type="button" onClick={onOpen}>{fr ? "Voir les finances" : "عرض المالية"}</button>
+    </header>
+    {current.length ? <>
+      <div className="finance-legend" aria-label={fr ? "Légende du graphique" : "مفتاح الرسم البياني"}>
+        <span><i data-series="current" />{fr ? "Mois en cours" : "الشهر الحالي"}</span>
+        <span><i data-series="previous" />{fr ? "Mois précédent à date" : "الشهر السابق حتى اليوم"}</span>
+        {!previous.length && <small>{reference?.key !== requestKey
+          ? (fr ? "Chargement de la comparaison…" : "جار تحميل المقارنة…")
+          : (fr ? "Courbe précédente indisponible" : "منحنى الشهر السابق غير متاح")}</small>}
+        {!previous.length && revenue?.prevTotal != null && <small>{fr ? "M-1 à date" : "الشهر السابق حتى اليوم"} : <bdi>{formatMAD(revenue.prevTotal)}</bdi></small>}
+      </div>
+      <div className="finance-plot">
+        <div className="finance-y-axis" aria-hidden="true">
+          {[1, 0.5, 0].map(fraction => <span key={fraction} dir="ltr">{formatMAD(Math.round(max * fraction))}</span>)}
+        </div>
+        <div className="finance-plot-area">
+      <svg className="finance-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" tabIndex={0} role="slider"
+        aria-valuemin={1} aria-valuemax={current.length} aria-valuenow={index + 1} aria-valuetext={ariaValue}
+        aria-label={fr ? "Évolution cumulée par jour" : "التطور التراكمي حسب اليوم"}
+        onKeyDown={event => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          event.preventDefault();
+          setCursor(event.key === "Home" ? 0 : event.key === "End" ? current.length - 1 : Math.max(0, Math.min(current.length - 1, index + (event.key === "ArrowRight" ? 1 : -1) * (fr ? 1 : -1))));
+        }}
+        onPointerMove={event => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          const position = (event.clientX - rect.left) / rect.width * WIDTH;
+          const ltr = fr ? position : WIDTH - position;
+          setCursor(Math.max(0, Math.min(current.length - 1, Math.round((ltr - START) / (END - START) * (current.length - 1)))));
+        }} onPointerLeave={() => setCursor(undefined)}>
+        {[0, 0.5, 1].map(fraction => <line key={fraction} x1={START} x2={END} y1={y(max * fraction)} y2={y(max * fraction)} className="finance-grid" />)}
+        {previous.length > 0 && <polyline className="finance-line-previous" points={points(previous)} />}
+        <polyline className="finance-line-current" points={points(current)} />
+        {previous.length === 1 && <circle cx={x(0)} cy={y(previous[0])} r="3" className="finance-dot-previous" />}
+        <line x1={x(current.length - 1)} x2={x(current.length - 1)} y1={TOP} y2={BOTTOM} className="finance-today" />
+        <circle cx={x(index)} cy={y(current[index])} r="4" className="finance-dot" />
+      </svg>
+          <div className="finance-x-axis" aria-hidden="true"><span>{dateLabel(0)}</span>{current.length > 1 && <span>{dateLabel(current.length - 1)}</span>}</div>
+        </div>
+      </div>
+      <p className="finance-reading" role="status"><strong>{dateLabel(index)}</strong> · {fr ? "Mois en cours" : "الشهر الحالي"} : <bdi>{formatMAD(current[index])}</bdi>
+        {previous[index] != null && <> · {fr ? "Mois précédent" : "الشهر السابق"} : <bdi>{formatMAD(previous[index])}</bdi></>}</p>
+    </> : <p className="finance-empty">{fr ? "Évolution indisponible pour cette période." : "التطور غير متاح لهذه الفترة."}</p>}
   </section>;
 }
