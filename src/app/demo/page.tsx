@@ -430,7 +430,9 @@ function mockFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Resp> 
   if (p === "/api/invoices") {
     let list = M.INVOICES;
     const status = q("status");
+    const payment = q("paymentStatus");
     if (status && status !== "all") list = list.filter((i) => i.status === status);
+    if (payment && payment !== "all") list = list.filter((i) => i.paymentStatus === payment);
     return Promise.resolve(okJson(list));
   }
 

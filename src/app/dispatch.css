@@ -943,3 +943,71 @@ button.fleet-planning-segment {
 @media (pointer: coarse) {
   .action-queue-urgency button, .action-queue-filters select, .action-queue-open, .action-queue-more { min-block-size: 44px; }
 }
+
+/* Le registre reprend le papier, le filet et le sceau du cockpit.
+   Le module Sinistres conserve sa présentation de référence. */
+.dispatch-module-signature { display: none; }
+.dispatch-module:not([data-module=sinistres]) :is(.dispatch-module-header[data-variant=page], .dispatch-module-banner) {
+  isolation: isolate;
+  padding: clamp(12px, 1.35vw, 20px) var(--workspace-inset);
+  border: 1px solid var(--dispatch-line);
+  border-radius: var(--dispatch-radius);
+  background: var(--dispatch-paper);
+}
+.dispatch-module:not([data-module=sinistres]) .dispatch-module-signature {
+  display: block;
+  position: absolute;
+  inset-inline-end: 2%;
+  inset-block-start: 50%;
+  inline-size: clamp(96px, 15vw, 184px);
+  transform: translateY(-50%);
+  color: var(--dispatch-ink);
+  opacity: .065;
+  pointer-events: none;
+  z-index: -1;
+}
+.dispatch-module-signature > svg {
+  display: block;
+  inline-size: 100%;
+  stroke: currentColor;
+  stroke-width: .8;
+}
+.dispatch-module-signature > svg text { display: none; }
+.dispatch-module:not([data-module=sinistres]) .dispatch-module-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 4px;
+}
+.dispatch-module:not([data-module=sinistres]) .dispatch-module-label::before {
+  content: "";
+  inline-size: 16px;
+  block-size: 2px;
+  background: currentColor;
+  opacity: .45;
+}
+.dispatch-module .dispatch-register-controls {
+  padding: var(--workspace-inset);
+  border: 1px solid var(--dispatch-line);
+  border-radius: var(--dispatch-radius);
+  background: var(--dispatch-paper);
+}
+.dispatch-module .dispatch-register-controls .dispatch-results-summary {
+  border-block-start: 1px solid var(--dispatch-line);
+  padding-block-start: 8px;
+}
+@media (max-width: 639px) {
+  .dispatch-module:not([data-module=sinistres]) > [data-slot=page-shell] { gap: 12px; }
+  .dispatch-module:not([data-module=sinistres]) .dispatch-module-header { row-gap: 8px; }
+  .dispatch-module .dispatch-register-controls { padding: 10px; }
+  .dispatch-module .dispatch-register-controls :is(.fleet-filters, .reservation-filter) { min-block-size: 44px; }
+  .reservation-controls [role=tab] { min-inline-size: 0; min-block-size: 44px; white-space: normal; }
+  .reservation-statuses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 4px; }
+  .reservation-statuses .dispatch-status-choice { justify-content: center; gap: 4px; padding-inline: 2px; line-height: 1.25; }
+
+  .dispatch-module:not([data-module=sinistres]) :is(.dispatch-module-header[data-variant=page], .dispatch-module-banner) h1 {
+    font-size: var(--type-h2);
+    line-height: 1.16;
+    letter-spacing: normal;
+  }
+}

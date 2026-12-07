@@ -3,6 +3,7 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { LedgerSeal } from "@/components/shared/ledger-seal";
 import { AppIcon } from "@/components/shared/app-icon";
 import { TypeIcon, type InformationType } from "@/components/shared/semantic-colors";
 import { useIsPreloadingNavigation } from "@/components/shared/navigation-readiness";
@@ -261,6 +262,7 @@ export function AppHeader({
           Ordre des calques (peinture identique à l'ancienne bannière) :
           lueur radiale (desktop) < contenu (relative) < halo flou (desktop). */}
       <div
+        data-variant={variant}
         className={cn(
           "dispatch-module-header relative overflow-hidden border-b border-border bg-surface-card lg:border-transparent lg:bg-transparent lg:dark:border-transparent lg:dark:bg-transparent",
           HEADER_TOKENS.bleed,
@@ -274,6 +276,8 @@ export function AppHeader({
         )}
       >
 
+
+        {!hero && <ModuleSignature />}
 
         {/* — Colonne texte — (relative : au-dessus de la lueur desktop) */}
         <div className={cn("relative min-w-0", hero && "px-4 pt-1 lg:p-0")}>
@@ -501,6 +505,7 @@ export function PageHeaderBanner({
         className,
       )}
     >
+      <ModuleSignature />
       {/* Une seule colonne sur mobile, texte + actions côte à côte sur desktop. */}
       <div className="relative flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0 flex-1">
@@ -537,6 +542,10 @@ export function PageHeaderBanner({
       </div>
     </div>
   );
+}
+
+function ModuleSignature() {
+  return <span className="dispatch-module-signature" aria-hidden="true"><LedgerSeal /></span>;
 }
 
 function ModuleOverline() {

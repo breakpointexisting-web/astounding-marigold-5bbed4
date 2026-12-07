@@ -468,7 +468,7 @@ export function FleetManagementView({
         </div>
       )}
 
-      <section aria-label={trUi("ui.registre_de_flotte")} className="fleet-register-tools">
+      <section aria-label={trUi("ui.registre_de_flotte")} className="fleet-register-tools dispatch-register-controls">
         <div role="group" className="flex flex-wrap gap-2 lg:hidden" aria-label={trUi("ui.filtrer_les_vehicules_par_statut")}>
           {statCards.map(stat => {
             const active = statusFilter === stat.key;

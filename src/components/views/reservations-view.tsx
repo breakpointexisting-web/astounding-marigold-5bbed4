@@ -1080,8 +1080,8 @@ export function ReservationsView({
       </dl>
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
-        <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="grid gap-(--workspace-group)">
-          <section className="reservation-toolbar" aria-label={trUi("ui.commandes_du_registre")}>
+        <Tabs dir={lang === "ar" ? "rtl" : "ltr"} value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="grid gap-(--workspace-group)">
+          <section className="reservation-toolbar dispatch-register-controls" aria-label={trUi("ui.commandes_du_registre")}>
             <div className="reservation-statuses" role="group" aria-label={trUi("ui.filtrer_les_reservations")}>
               {SEGMENTS.map(({ key }) => (
                 <button key={key} type="button" aria-pressed={statusFilter === key}
@@ -1092,8 +1092,8 @@ export function ReservationsView({
             </div>
             <div className="reservation-controls">
               <div className="dispatch-reservation-search relative min-w-0">
-                <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-                <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label={trUi("ui.rechercher_une_reservation")}
+                <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
+                <Input type="search" value={search} onChange={(event) => setSearch(event.target.value)} aria-label={trUi("ui.rechercher_une_reservation")}
                   placeholder={trUi("ui.client_vehicule_ref")} className="h-11 ps-9 shadow-none" />
               </div>
               <SheetTrigger asChild>
@@ -1155,16 +1155,16 @@ export function ReservationsView({
                       <ReservationTable reservations={reservations} loading={loading} sortBy={sortBy} onSort={setSortBy} onOpen={setSelected} onStatusChange={handleStatusChange} onEdit={openForm} />
                       <div className="space-y-5 xl:hidden">
                         {[
-                          { key: "pending", label: "En attente", rows: reservations.filter((r) => r.status === "pending") },
-                          { key: "active", label: "En cours aujourd'hui", rows: reservations.filter((r) => r.status === "active") },
-                          { key: "confirmed", label: "À venir", rows: reservations.filter((r) => r.status === "confirmed") },
-                          { key: "history", label: "Historique", rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
+                          { key: "pending", label: trUi("rstatus.pending"), rows: reservations.filter((r) => r.status === "pending") },
+                          { key: "active", label: trUi("reservations.group.active_today"), rows: reservations.filter((r) => r.status === "active") },
+                          { key: "confirmed", label: trUi("reservations.segment.confirmed"), rows: reservations.filter((r) => r.status === "confirmed") },
+                          { key: "history", label: trUi("ui.historique"), rows: reservations.filter((r) => ["completed", "cancelled", "no_show"].includes(r.status)) },
                         ].filter((group) => group.rows.length > 0).map((group) => {
                           const groupVisual = STATUS_VISUALS[group.key === "history" ? "completed" : group.key] ?? STATUS_VISUALS.completed;
                           return (
                             <section key={group.key} aria-labelledby={`reservation-group-${group.key}`}>
                               <div className="mb-3 flex items-center justify-between px-0.5">
-                                <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-micro font-extrabold", groupVisual.groupText)}>
+                                <h2 id={`reservation-group-${group.key}`} className={cn("flex items-center gap-1.5 text-ck-meta font-semibold", groupVisual.groupText)}>
                                   <span aria-hidden="true" className={cn("size-1.5 rounded-full", groupVisual.dot)} />
                                   {group.label}
                                 </h2>
