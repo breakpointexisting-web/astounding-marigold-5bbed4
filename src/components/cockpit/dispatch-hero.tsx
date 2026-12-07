@@ -23,7 +23,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
           aria-label={`${label} · ${fr ? "aujourd’hui" : "اليوم"} : ${count == null ? (fr ? "indisponible" : "غير متاح") : formatCount(count)}`}
           aria-controls={onMovement && !loading && !error ? "ck-activity" : undefined}
           onClick={() => onMovement?.(movement)}>
-          <span className="hero-movement-icon"><Icon size={16} aria-hidden="true" /></span>
+          <span className="hero-movement-icon" data-movement={movement}><Icon size={16} aria-hidden="true" /></span>
           <span className="hero-movement-copy"><span>{label}</span><small>{fr ? "Aujourd’hui" : "اليوم"}</small></span>
           <strong dir="ltr">{count == null ? "—" : formatCount(count)}</strong>
         </button>;

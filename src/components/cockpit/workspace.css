@@ -535,6 +535,8 @@
 .command-controls .hero-movement:hover:not(:disabled) {background:color-mix(in srgb,var(--ds-forest-100) 15%,transparent);border-color:var(--ds-forest-100)}
 .command-controls .hero-movement:disabled {cursor:default;opacity:.7}
 .hero-movement-icon {display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:10px;background:color-mix(in srgb,var(--ds-forest-100) 15%,transparent)}
+.hero-movement-icon[data-movement=departures] {color:var(--ds-info-300);background:color-mix(in srgb,var(--ds-info-300) 16%,transparent)}
+.hero-movement-icon[data-movement=returns] {color:var(--ds-success-300);background:color-mix(in srgb,var(--ds-success-300) 16%,transparent)}
 [dir=rtl] .hero-movement-icon svg {transform:scaleX(-1)}
 .hero-movement-copy {display:flex;flex-direction:column;gap:2px;line-height:1.2;font-size:12px;white-space:nowrap}
 .hero-movement-copy small {font-size:11px;font-weight:500;color:var(--ds-forest-100)}
