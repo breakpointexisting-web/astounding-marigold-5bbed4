@@ -25,7 +25,7 @@
 .forest-top,.forest-title,.forest-controls,.forest-primary,.forest-rail,.forest-group,.forest-nav,.forest-date,.forest-cell,.forest-cta,.forest-nav a {display:flex;align-items:center}
 .forest-top,.forest-title,.forest-controls {position:relative;min-width:0;animation:forest-enter .38s ease-out backwards}
 .forest-title {animation-delay:.06s;gap:18px;align-items:baseline;max-width:73%}
-.forest-controls {animation-delay:.12s;gap:10px;width:fit-content;max-width:min(79%,810px)}
+.forest-controls {animation-delay:.12s;gap:10px;width:100%;max-width:100%;flex-wrap:wrap;justify-content:space-between}
 .forest-date {gap:7px;color:var(--hero-accent);font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .forest-date i {display:block;width:6px;height:6px;border-radius:50%;background:var(--hero-accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--hero-accent) 13%,transparent)}
 .forest-top {gap:16px;min-height:26px}
@@ -34,7 +34,7 @@
 .forest-nav a::after {content:"";position:absolute;inset:auto 0 1px;height:1px;background:var(--hero-accent);transform:scaleX(0);transform-origin:left;transition:transform .18s}
 .forest-title h1 {font:800 clamp(29px,3.2vw,38px)/1.1 var(--type-font-heading);letter-spacing:-.01em;word-spacing:.035em;color:var(--hero-text);text-shadow:0 1px rgb(var(--hero-dark)/.9);margin:0}
 .forest-title p {color:var(--hero-muted);font-size:16px;font-weight:500;margin:0}
-.forest-primary,.forest-rail {gap:7px;min-width:0}
+.forest-primary,.forest-rail {gap:7px;min-width:0;max-width:100%}
 .forest-primary {flex:none}
 .forest-hero :is(button,a) {cursor:pointer}
 .forest-hero :is(button,a):focus-visible {outline:2px solid var(--hero-accent);outline-offset:2px}
@@ -63,13 +63,13 @@
 .forest-cell strong {font:800 17px/18px var(--type-font-heading);text-align:start}
 .forest-cell small {color:var(--hero-muted);font-size:11px;font-weight:500;line-height:14px}
 .forest-cell[data-zero=true] strong {color:var(--hero-muted)}
-.forest-alert {max-width:124px;--ink:var(--hero-warning);--glyph:var(--hero-warning-icon);--wash:var(--hero-warning-tint)}
+.forest-alert {flex:0 1 auto;max-width:min(320px,45vw);--ink:var(--hero-warning);--glyph:var(--hero-warning-icon);--wash:var(--hero-warning-tint)}
 .forest-alert[data-severity=critical] {--ink:var(--hero-critical);--glyph:var(--hero-critical-icon);--wash:var(--hero-critical-tint)}
 .forest-alert strong,.forest-alert small {color:var(--ink)}
 .forest-alert i {color:var(--glyph);background:var(--wash)}
 .forest-alert {animation:forest-change .16s ease-out}
 @keyframes forest-change {from{transform:translateY(3px);opacity:.75}}
-.forest-alert small {overflow:hidden;text-overflow:ellipsis}
+.forest-alert small {overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .forest-ok i {color:var(--hero-ok)}
 .forest-more {font:700 12px var(--type-font-ui)}
 .forest-rail[data-stale=true] :is(.forest-alert,a){opacity:.75}
@@ -104,7 +104,7 @@
  .forest-hero :is(.forest-nav a,.forest-cta,.forest-refresh,.forest-cell,.forest-more){min-height:44px!important}
  .forest-title {display:block;max-width:100%}.forest-title h1 {font-size:clamp(22px,6.1vw,28px)}.forest-title p {font-size:12px;line-height:18px}
  .forest-controls {display:grid;gap:4px;width:100%;max-width:100%}.forest-primary{width:100%}.forest-cta{flex:1}
- .forest-group {flex:none}.forest-cell{padding-inline:7px}.forest-alert{max-width:128px}
+ .forest-group {flex:none;max-width:100%;height:auto;min-height:44px;flex-wrap:wrap}.forest-cell{padding-inline:7px}.forest-alert{max-width:240px}
  .forest-rail {overflow-x:auto;max-width:100%;scrollbar-width:none;overscroll-behavior-inline:contain;padding-block:1px}
 }
 @media(pointer:coarse){.forest-nav a {min-height:44px;min-width:44px}}
