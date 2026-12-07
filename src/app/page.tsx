@@ -427,6 +427,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
         visibleTabs={canView}
         onAccessDenied={onAccessDenied}
         onNavigateModule={handleNavigate}
+        onReserve={canCreateReservation ? createReservationForVehicle : undefined}
         onCreateReservation={canCreateReservation ? openReservationForm : undefined}
         onSearchSelect={handleCockpitSearchSelect}
         onSignOut={handleSignOut}

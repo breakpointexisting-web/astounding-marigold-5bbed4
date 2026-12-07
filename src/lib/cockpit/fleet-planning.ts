@@ -6,6 +6,7 @@ export interface PlanningVehicle {
   model: string;
   plate: string;
   status: string;
+  category?: {name:string};
   reservations?: { status: string; endDate: string }[];
 }
 
@@ -18,7 +19,7 @@ interface CalendarEntry {
 }
 
 export interface PlanningCalendar {
-  events: (CalendarEntry & { status: string; client: { name: string } })[];
+  events: (CalendarEntry & { status: string; totalTTC?: number; paymentStatus?:string; client: { name: string } })[];
   blocks: (CalendarEntry & { openEnded: boolean })[];
 }
 
@@ -33,6 +34,7 @@ export interface PlanningSegment {
   departure?: boolean;
   returnDue?: boolean;
   reference?: string;
+  amount?: number; balance?: number;
   client?: string;
   from?: string;
   to?: string;
@@ -91,7 +93,7 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
         event.status === "pending" ? "pending" : event.status === "completed" ? "completed" : null;
       if (!tone) continue;
       overdue ||= late;
-      add({ id: event.id, tone, from, to, reference: event.reference, client: event.client.name,
+      add({ id: event.id, tone, from, to, amount:event.totalTTC, balance:event.paymentStatus==="paid"?0:event.paymentStatus==="unpaid"?event.totalTTC:undefined, reference: event.reference, client: event.client.name,
         departure: keys.includes(from), returnDue: keys.includes(to) }, from, to);
       if (late) {
         const firstLateDay = cleJour(ajouterJours(jourCivilMaroc(new Date(event.endDate)), 1));
@@ -137,7 +139,7 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
       ends[segment.lane] = segment.end;
       if (segment.lane > 0) overlap = true;
     }
-    return { id: vehicle.id, vehicle: `${vehicle.brand} ${vehicle.model}`, plate: vehicle.plate,
+    return { id: vehicle.id, category:vehicle.category?.name, vehicle: `${vehicle.brand} ${vehicle.model}`, plate: vehicle.plate,
       segments: ordered, lanes: Math.max(ends.length, 1), overlap };
   });
 }

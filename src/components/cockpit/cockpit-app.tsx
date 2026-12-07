@@ -108,7 +108,7 @@ export function CockpitApp({
   onRefresh,
   initialLanguage = "fr",
   onNavigateModule,
-  onCreateReservation,
+  onReserve, onCreateReservation,
   /* Phase 4, étape 13 — migration de coque : la coque cockpit rend
      TOUS les onglets, pas seulement le tableau de bord. Toutes ces props
      sont optionnelles : sans elles (démo /cockpit), le comportement
@@ -138,6 +138,7 @@ export function CockpitApp({
   /** Branchement réel : ouvre un module de l'application existante. */
   onNavigateModule?: (tab: CockpitTab, destination?: CockpitDestination) => void;
   /** Branchement réel : ouvre le formulaire de réservation. */
+  onReserve?: (vehicleId:string,dates:AvailabilityDates)=>void;
   onCreateReservation?: () => void;
   /** Onglet piloté par l'app (page.tsx) : quand il est fourni, la coque
       ne gère plus l'onglet en interne — elle l'affiche. */
@@ -518,6 +519,7 @@ export function CockpitApp({
               loading={loading}
               error={error}
               onRetry={onRetry}
+              onReserve={onReserve}
               onNewReservation={newReservation}
               onNavigate={handleNavigate}
               canNavigate={canVisit}

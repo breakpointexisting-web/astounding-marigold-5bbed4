@@ -1,11 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft, ChevronRight, Download, RotateCcw, Search, X } from "lucide-react";
+import { ArrowDownToLine, ArrowUpFromLine, ChevronLeft, ChevronRight, CarFront, Download, RotateCcw, Search, X } from "lucide-react";
 import { PlateBadge } from "./ck-primitives";
 import { Button } from "@/components/ui/button";
 import { LinkAction } from "@/components/shared/semantic-colors";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet";
+import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
+import type { AvailabilityDates } from "@/lib/rental-availability";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale, PlanningRow } from "@/lib/cockpit/dashboard-types";
 import { layoutFleetPlanning, planningWindow, type PlanningCalendar, type PlanningSegment, type PlanningTone, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
@@ -32,9 +34,13 @@ function escapeCsvCell(value: string): string {
   return /[;"\n\r]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 
-export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
-  now: string; lang: Locale; live: boolean; allowed: boolean; preview: PlanningRow[]; onOpen: () => void;
+export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onReserve }: {
+  now: string; lang: Locale; live: boolean; allowed: boolean; preview: PlanningRow[]; onOpen: () => void; onReserve?: (id:string,dates:AvailabilityDates)=>void;
 }) {
+  const [dense,setDense]=React.useState(false);
+  const [selection,setSelection]=React.useState<{vehicle:string;plate:string;segment:PlanningSegment}>();
+  const [notice,setNotice]=React.useState("");
+  const drag=React.useRef<{row:string;day:number}|null>(null);
   const [week, setWeek] = React.useState(0);
   const [expanded, setExpanded] = React.useState(false);
   const [retry, setRetry] = React.useState(0);
@@ -78,11 +84,14 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
   const weekday = new Intl.DateTimeFormat(locale, { weekday: "short", timeZone: "UTC" });
   const dayNumber = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC" });
   const payload = response?.query === query ? response.payload : undefined;
-  const rows = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today) : !live
-    ? preview.map(row => ({ ...row, lanes: 1, overlap: false, segments: [{ id: row.id, start: row.start, end: row.end,
-      tone: (row.late ? "overdue" : row.state === "maintenance" ? "unavailable" : row.state) as PlanningTone,
-      lane: 0, client: row.client }] }))
-    : [];
+  const rows: ReturnType<typeof layoutFleetPlanning> = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today) : !live
+    ? preview.map(row => {
+      const category=/Tucson|Duster|Sportage/.test(row.vehicle)?"SUV":/Mercedes|BMW/.test(row.vehicle)?"Premium":"Citadine";
+      const tone:PlanningTone=row.late?"overdue":row.state==="maintenance"?"unavailable":row.state;
+      const segments:PlanningSegment[]=week===0 && tone!=="free"?[{id:row.id,start:row.start,end:row.end,tone,lane:0,client:row.client,from:keys[row.start],to:keys[row.end]}]:[];
+      for(let i=0;i<7;i++) if(keys[i]>=today && !segments.some(s=>s.start<=i && s.end>=i)) segments.push({id:"gap-"+i,start:i,end:i,tone:row.late?"unavailable":"free",lane:0});
+      return {...row,category,segments,lanes:1,overlap:false};
+    }):[];
 
   const availableTones: { tone: PlanningTone; count: number }[] = (
     ["lateDeparture", "overdue", "rented", "reserved", "pending", "unavailable", "free", "completed"] as PlanningTone[]
@@ -110,24 +119,24 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
     return haystack.includes(normalizedQuery);
   });
 
-  const sortedRows = React.useMemo(() => {
-    if (sortBy === "default") return filteredRows;
+  const sortedRows = (() => {
+    
     const copy = [...filteredRows];
     if (sortBy === "name") {
       copy.sort((a, b) => a.vehicle.localeCompare(b.vehicle, locale));
-    } else if (sortBy === "alerts") {
+    } else {
       const rank = (row: (typeof filteredRows)[number]) => {
-        const hasOverdue = row.segments.some(s => s.tone === "overdue") ? 0 : 1;
+        const hasOverdue = row.segments.some(s => s.tone === "overdue" || s.tone==="lateDeparture" || (s.departure && keys[s.start]===today)) ? 0 : 1;
         const hasOverlap = row.overlap ? 0 : 1;
         return hasOverdue * 2 + hasOverlap;
       };
       copy.sort((a, b) => rank(a) - rank(b) || a.vehicle.localeCompare(b.vehicle, locale));
     }
     return copy;
-  }, [filteredRows, sortBy, locale]);
+  })();
 
   const hasFilters = normalizedQuery.length > 0 || effectiveTone !== "all" || sortBy !== "default";
-  const visible = expanded ? sortedRows : sortedRows.slice(0, 8);
+  const visible = [...(expanded ? sortedRows : sortedRows.slice(0, 8))].sort((a,b)=>(a.category??"").localeCompare(b.category??""));
   const rowCount = hasFilters
     ? lang === "fr"
       ? `${visible.length} affiché${visible.length === 1 ? "" : "s"} sur ${sortedRows.length} correspondant${sortedRows.length === 1 ? "" : "s"} (${rows.length} au total)`
@@ -196,7 +205,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
   };
 
   return (
-    <section className="fleet-planning" aria-labelledby="fleet-planning-title" aria-busy={loading || undefined}>
+    <section data-density={dense?"compact":"normal"} className="fleet-planning" aria-labelledby="fleet-planning-title" aria-busy={loading || undefined}>
       <header className="dispatch-ops-header schedule-heading">
         <div className="schedule-heading-copy">
           <div className="calendar-leaf" aria-hidden="true">
@@ -214,18 +223,19 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
       {(!live || allowed) && <div className="schedule-controls">
         <div className="fleet-planning-toolbar">
           <div className="fleet-planning-range">
-            {live && <Button variant="ghost" size="icon" onClick={() => changeWeek(week - 1)}
+            {<Button variant="ghost" size="icon" onClick={() => changeWeek(week - 1)}
               aria-label={tx("7 jours précédents", "الأيام السبعة السابقة")}><ChevronLeft className="rtl:rotate-180" /></Button>}
             <strong aria-live="polite">{summary.formatRange(date(keys[0]), date(keys[6]))}</strong>
-            {live && <Button variant="ghost" size="icon" onClick={() => changeWeek(week + 1)}
+            {<Button variant="ghost" size="icon" onClick={() => changeWeek(week + 1)}
               aria-label={tx("7 jours suivants", "الأيام السبعة التالية")}><ChevronRight className="rtl:rotate-180" /></Button>}
           </div>
-          {live && <Button variant="outline" size="sm" disabled={week === 0} onClick={() => changeWeek(0)}>
+          {<Button variant="outline" size="sm" disabled={week === 0} onClick={() => changeWeek(0)}>
             {tx("Aujourd’hui", "اليوم")}
           </Button>}
         </div>
         <div className="fleet-planning-legend">
-          {activeLegends.map(tone => <span key={tone}><i data-planning-tone={tone} aria-hidden="true" />{labels[tone][lang]}</span>)}
+          {availableTones.map(({tone,count})=><button key={tone} aria-pressed={effectiveTone===tone} onClick={()=>setToneFilter(effectiveTone===tone?"all":tone)}><i data-planning-tone={tone}/>{labels[tone][lang]} · {count}</button>)}
+          <button aria-pressed={dense} onClick={()=>setDense(!dense)}>{tx("Vue compacte","عرض مضغوط")}</button>
           <span><ArrowUpFromLine aria-hidden="true" />{tx("Départ", "انطلاق")}</span>
           <span><ArrowDownToLine aria-hidden="true" />{tx("Retour", "إرجاع")}</span>
         </div>
@@ -300,6 +310,15 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
         </div>
       )}
 
+      <p role="status">{notice}</p>
+      <Sheet open={!!selection} onOpenChange={open=>{if(!open)setSelection(undefined)}}>
+        {selection && <SheetContent side={lang==="ar"?"left":"right"} dir={direction} className="p-6">
+          <SheetTitle>{selection.vehicle}</SheetTitle><SheetDescription>{labels[selection.segment.tone][lang]}</SheetDescription>
+          <PlateBadge plate={selection.plate}/><p>{selection.segment.client}</p><p>{segmentSummary(selection.segment)}</p>
+          <p>{tx("Montant TTC","المبلغ الإجمالي")} : {formatMAD(selection.segment.amount)}</p>
+          <p>{tx("Solde","الرصيد")} : {formatMAD(selection.segment.balance)}</p>
+        </SheetContent>}
+      </Sheet>
       {loading ? <div className="fleet-planning-message" role="status">
         <p>{tx("Chargement du planning…", "جارٍ تحميل التخطيط…")}</p><Skeleton className="h-24" />
       </div> : live && !allowed ? <p className="fleet-planning-message">{tx("Le détail du planning est réservé aux personnes autorisées.", "تفاصيل التخطيط متاحة للمستخدمين المصرح لهم.")}</p>
@@ -313,7 +332,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
       </div> :
         <>
           <p className="fleet-planning-scroll-hint">{tx("Faites défiler pour voir les 7 jours.", "مرّر لعرض الأيام السبعة.")}</p>
-          <div className="fleet-planning-scroll ck-scroll" dir="ltr" ref={viewport} tabIndex={0} role="region"
+          <div className="fleet-planning-scroll ck-scroll" dir={direction} ref={viewport} tabIndex={0} role="region"
             aria-label={tx("Planning détaillé, défilement horizontal", "التخطيط المفصل، تمرير أفقي")}>
             <table className="fleet-planning-table">
               <colgroup><col className="fleet-planning-identity-col" />{keys.map(key => <col key={key} />)}</colgroup>
@@ -325,14 +344,32 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
                   {key === today && <small>{tx("Aujourd’hui", "اليوم")}</small>}
                 </th>)}
               </tr></thead>
-              <tbody>{visible.map(row => <tr key={row.id}>
+              <tbody>{visible.map((row,index) => <React.Fragment key={row.id}>
+                {(!index || visible[index-1].category!==row.category) && <tr className="gantt-category"><th colSpan={8}>{({Citadine:tx("Citadine","سيارات المدينة"),Premium:tx("Premium","فاخرة"),SUV:"SUV"} as Record<string,string>)[row.category??""] ?? row.category ?? tx("Sans catégorie","بدون فئة")}</th></tr>}<tr>
                 <th scope="row" dir={direction}>
-                  <strong>{row.vehicle}</strong><PlateBadge plate={row.plate} compact />
+                  <CarFront className="gantt-thumb" aria-hidden="true"/><strong>{row.vehicle}</strong><PlateBadge plate={row.plate} compact />
                   {row.overlap && <small className="fleet-planning-overlap">{tx("Chevauchement", "تداخل")}</small>}
                 </th>
                 <td colSpan={7}>
-                  <div className="fleet-planning-track" style={{ gridTemplateRows: `repeat(${row.lanes}, auto)` }}>
-                    {keys.map((key, index) => <i key={key} aria-hidden="true" data-today={key === today}
+                  <div className="fleet-planning-track" onPointerCancel={()=>{drag.current=null}} onPointerUp={e=>{
+                    const start=drag.current;drag.current=null;
+                    if(!start || start.row!==row.id)return;
+                    const r=e.currentTarget.getBoundingClientRect(), pos=(e.clientX-r.left)/r.width;
+                    if(pos<0 || pos>1 || e.clientY<r.top || e.clientY>r.bottom)return;
+                    const day=Math.min(6,Math.floor((lang==="ar"?1-pos:pos)*7));
+                    const a=Math.min(start.day,day),b=Math.max(start.day,day);
+                    if(!row.segments.some(s=>s.tone==="free" && s.start<=a && s.end>=b) &&
+                       !Array.from({length:b-a+1},(_,i)=>a+i).every(i=>row.segments.some(s=>s.tone==="free" && s.start<=i && s.end>=i))){
+                      setNotice(tx("Cette période chevauche une indisponibilité.","تتداخل هذه الفترة مع فترة غير متاحة.")); return;
+                    }
+                    setNotice("");onReserve?.(row.id,{from:keys[a],to:keys[b]});
+                  }} onKeyDown={e=>{
+                    if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+                    const buttons=Array.from(e.currentTarget.querySelectorAll("button"));
+                    const d=(e.key==="ArrowRight"?1:-1)*(lang==="ar"?-1:1);
+                    e.preventDefault();buttons[buttons.indexOf(e.target as HTMLButtonElement)+d]?.focus();
+                  }} style={{ gridTemplateRows: `repeat(${row.lanes}, auto)` }}>
+                    {keys.map((key, index) => <i key={key} aria-hidden="true" data-weekend={[0,6].includes(date(key).getUTCDay())} data-today={key === today}
                       style={{ gridColumn: index + 1, gridRow: "1 / -1" }} />)}
                     {row.segments.length === 0 && <span className="fleet-planning-no-event" dir={direction}>
                       {tx("Aucune période enregistrée", "لا توجد فترة مسجلة")}
@@ -340,37 +377,19 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen }: {
                     {row.segments.map(s => {
                       const style = { gridColumn: `${s.start + 1} / ${s.end + 2}`, gridRow: s.lane + 1 };
                       const label = labels[s.tone][lang];
-                      if (s.tone === "free" || s.id.startsWith("gap-")) return (
-                        <span className="fleet-planning-segment" data-planning-tone={s.tone} style={style} key={s.id}><span className="fleet-planning-segment-label" dir={direction}>{label}</span></span>
-                      );
-                      return <Popover key={s.id}>
-                        <PopoverTrigger asChild>
-                          <button type="button" className="fleet-planning-segment" data-planning-tone={s.tone}
-                            style={style}
-                            aria-label={`${row.vehicle} · ${label} · ${segmentSummary(s)}`} title={`${label} · ${segmentSummary(s)}`}>
-                            {s.departure && <ArrowUpFromLine className="fleet-planning-departure" aria-hidden="true" />}
-                            <span className="fleet-planning-segment-label" dir={direction}>
-                              {label}
-                              {s.from && s.to && s.end > s.start && <small>{dayNumber.formatRange(date(s.from), date(s.to))}</small>}
-                            </span>
-                            {s.returnDue && <ArrowDownToLine className="fleet-planning-return" aria-hidden="true" />}
-                          </button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-64 space-y-2" dir={direction} aria-label={`${row.vehicle} · ${label}`}>
-                          <p className="font-semibold">{row.vehicle} · {label}</p>
-                          {s.from && s.to && s.tone !== "unavailable" ? (
-                            <dl className="text-sm text-ck-muted">
-                              <div><dt className="inline font-medium">{tx("Départ", "انطلاق")} : </dt><dd className="inline">{summary.format(date(s.from))}</dd></div>
-                              <div><dt className="inline font-medium">{tx("Retour prévu", "موعد الإرجاع")} : </dt><dd className="inline">{summary.format(date(s.to))}</dd></div>
-                            </dl>
-                          ) : <p className="text-sm text-ck-muted">{segmentSummary(s)}</p>}
-                          {(s.reference || s.client) && <p className="text-sm">{[s.reference, s.client].filter(Boolean).join(" · ")}</p>}
-                        </PopoverContent>
-                      </Popover>;
+                      if(s.tone==="free")return Array.from({length:s.end-s.start+1},(_,j)=>{
+                        const day=s.start+j;return <button key={s.id+"-"+day} disabled={!onReserve} className="gantt-free" style={{gridColumn:day+1,gridRow:1}}
+                          aria-label={[row.vehicle,keys[day],label].join(" · ")} onPointerDown={e=>{if(e.button===0){drag.current={row:row.id,day};e.currentTarget.setPointerCapture(e.pointerId)}}}
+                          onClick={e=>{if(e.detail===0)onReserve?.(row.id,{from:keys[day],to:keys[day]})}}/>;
+                      });
+                      const tip=[row.vehicle,s.client,label,segmentSummary(s),s.amount!=null?formatMAD(s.amount):null].filter(Boolean).join(" · ");
+                      return <button type="button" key={s.id} className="fleet-planning-segment" style={style} data-planning-tone={s.tone}
+                        title={tip} aria-label={tip} onClick={()=>setSelection({vehicle:row.vehicle,plate:row.plate,segment:s})}>
+                        {s.from && s.from<keys[0] && "‹ "}{s.client||label}{s.to && s.to>keys[6] && " ›"}</button>;
                     })}
                   </div>
                 </td>
-              </tr>)}</tbody>
+              </tr></React.Fragment>)}</tbody>
             </table>
           </div>
           <footer className="fleet-planning-footer">

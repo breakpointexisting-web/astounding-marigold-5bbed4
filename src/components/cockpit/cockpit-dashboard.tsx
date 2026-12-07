@@ -95,7 +95,7 @@ export function CockpitDashboard({
   error,
   financeDetail, onFinances, onSummary,
   onRetry,
-  onNewReservation,
+  onReserve, onNewReservation,
   onNavigate,
   onAction,
   canNavigate,
@@ -112,6 +112,7 @@ export function CockpitDashboard({
   error?: boolean;
   financeDetail?: boolean; onFinances: () => void; onSummary: () => void;
   onRetry?: () => void;
+  onReserve?: (vehicleId:string,dates:AvailabilityDates)=>void;
   onNewReservation?: () => void;
   onNavigate: (tab: string) => void;
   onAction: (item: ActionItemData) => void;
@@ -794,6 +795,7 @@ export function CockpitDashboard({
                 now={snapshot.now}
                 live={snapshot.source === "live"}
                 allowed={["vehicles", "reservations", "clients"].every(canNavigate)}
+                onReserve={onReserve}
                 preview={snapshot.planning.rows}
                 lang={lang}
                 onOpen={() => onNavigate("calendar")}
