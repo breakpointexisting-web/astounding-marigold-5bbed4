@@ -57,7 +57,7 @@ const KPI_TARGET: Record<KpiData["id"], string> = {
   revenue: "reservations",
   occupancy: "vehicles",
   available: "vehicles",
-  unpaid: "reservations",
+  unpaid: "invoices",
   active: "reservations",
 };
 /** Ordre canonique de la bande (le héros Revenus en premier). */
@@ -73,16 +73,16 @@ const KPI_DEFINITION: Record<KpiData["id"], Record<Locale, string>> = {
     ar: "مجموع الحجوزات شامل الضريبة التي يقع تاريخ انطلاقها ضمن الفترة المحددة (باستثناء الملغاة).",
   },
   occupancy: {
-    fr: "Part des véhicules actuellement loués ou immobilisés en atelier rapportée à l’ensemble du parc.",
-    ar: "نسبة المركبات المكتراة حاليًا أو الموجودة في الورشة من إجمالي الأسطول.",
+    fr: "Véhicules loués ÷ flotte utilisable. Les véhicules en atelier ou hors service sont exclus du dénominateur.",
+    ar: "المركبات المكتراة ÷ الأسطول القابل للاستعمال. تُستثنى مركبات الورشة وخارج الخدمة من المقام.",
   },
   available: {
     fr: "Nombre de véhicules immédiatement prêts à la location à cet instant, hors loués, réservés ou en atelier.",
     ar: "عدد المركبات الجاهزة للكراء فورًا في هذه اللحظة، باستثناء المكتراة والمحجوزة والتي بالورشة.",
   },
   unpaid: {
-    fr: "Solde restant dû sur les dossiers de location non soldés. Une variation négative indique une amélioration du recouvrement.",
-    ar: "الرصيد المتبقي المستحق على ملفات الكراء غير المسددة. يشير الانخفاض إلى تحسن في التحصيل.",
+    fr: "Solde des factures émises non réglées ou partiellement réglées. Les réservations non facturées sont affichées séparément.",
+    ar: "رصيد الفواتير الصادرة غير المسددة أو المسددة جزئيًا. تُعرض الحجوزات غير المفوترة بشكل منفصل.",
   },
   active: {
     fr: "Contrats de location actuellement en cours, incluant les retours dépassés non encore clôturés.",
@@ -513,9 +513,9 @@ export function ActionItem({ item, index, lang, onAction, linkedReturn }: {
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
   const timing = actionTiming(item, lang);
-  const action = linkedReturn ? (lang === "fr" ? "Consulter la réservation" : "عرض الحجز")
-    : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Consulter la facture" : "عرض الفاتورة")
-    : item.recordId && item.kind === "document" ? (lang === "fr" ? "Voir le véhicule" : "عرض المركبة")
+  const action = linkedReturn ? (lang === "fr" ? "Traiter le retour" : "معالجة الإرجاع")
+    : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Relancer le client" : "تذكير العميل")
+    : item.recordId && item.kind === "document" ? (lang === "fr" ? "Renouveler le document" : "تجديد الوثيقة")
     : ACTION_CTA[item.kind][lang];
 
   return (
@@ -534,7 +534,9 @@ export function ActionItem({ item, index, lang, onAction, linkedReturn }: {
         {detail && <small><bdi>{detail}</bdi></small>}
       </div>
       <div className="ticket-side">
-        {item.amount != null && item.amount > 0 && <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="ticket-amount"/>}
+        {item.amount != null && item.amount > 0
+          ? <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="ticket-amount"/>
+          : <span className="ticket-amount ticket-amount-empty" aria-hidden="true">&nbsp;</span>}
         <button className="ops-ticket-open" type="button" onClick={() => onAction(item)}
         title={action} aria-label={`${action} : ${subject}`}>
           <span>{action}</span><ArrowUpRight size={15} aria-hidden="true" />
@@ -553,6 +555,7 @@ export function FleetSplit({
   onCategory,
   occupancy,
   availableContext,
+  availability,
   dateSearch,
 }: {
   slices: FleetSlice[];
@@ -563,6 +566,7 @@ export function FleetSplit({
   onCategory?: (category: FleetSlice["id"]) => void;
   occupancy?: KpiData;
   availableContext?: Record<Locale, string>;
+  availability?: { rate: number; count: number; total: number };
   dateSearch?: { today: string; onApply: (dates: AvailabilityDates) => void };
 }) {
   const [hovered, setHovered] = React.useState<FleetSlice["id"] | null>(null);
@@ -598,10 +602,15 @@ export function FleetSplit({
         {occupancy && <b className="occupancy-ratio" dir="ltr">{formatCount(occupancy.value)}<small> %</small></b>}
         <div>
           {occupancy && <h3>{tr(occupancy.label,lang)}</h3>}
-          {occupancy?.occupiedCount != null && occupancy.totalVehicles != null
-            ? <p>{lang === "fr" ? `${occupancy.occupiedCount} véhicules sur ${occupancy.totalVehicles}` : `${occupancy.occupiedCount} مركبة من ${occupancy.totalVehicles}`}</p>
+          {occupancy?.occupiedCount != null && occupancy.usableVehicles != null && occupancy.totalVehicles != null
+            ? <p>{lang === "fr"
+              ? `${occupancy.occupiedCount} loués sur ${occupancy.usableVehicles} véhicules utilisables (${occupancy.totalVehicles} au parc).`
+              : `${occupancy.occupiedCount} مكتراة من ${occupancy.usableVehicles} مركبة قابلة للاستعمال (${occupancy.totalVehicles} في الأسطول).`}</p>
             : occupancy?.foot && <p>{tr(occupancy.foot,lang)}</p>}
-          {occupancy && blocked > 0 && <p>{lang === "fr" ? `${blocked} en atelier comptent dans l’occupation.` : `${blocked} مركبات في الورشة تُحتسب في نسبة الإشغال.`}</p>}
+          {occupancy && blocked > 0 && <p>{lang === "fr" ? `${blocked} véhicule${blocked > 1 ? "s" : ""} immobilisé${blocked > 1 ? "s" : ""} exclu${blocked > 1 ? "s" : ""} du dénominateur.` : `${blocked} مركبة متوقفة مستثناة من المقام.`}</p>}
+          {availability && <p className="availability-rate">{lang === "fr"
+            ? `Disponibilité : ${availability.rate} % · ${availability.count}/${availability.total} véhicules.`
+            : `التوفر: ${availability.rate}٪ · ${availability.count}/${availability.total} مركبة.`}</p>}
           {availableContext && <p>{tr(availableContext, lang)}</p>}
         </div>
       </div>}
