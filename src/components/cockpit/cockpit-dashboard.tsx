@@ -292,7 +292,16 @@ export function CockpitDashboard({
     .sort((a, b) => (a.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER) - (b.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER));
 
   const hero = <DispatchHero snapshot={snapshot} lang={lang} onNew={onNewReservation}
-    onRefresh={onRefresh ?? onRetry} pending={loading || refreshing} stale={stale}/>;
+    onRefresh={onRefresh ?? onRetry} pending={loading || refreshing} stale={stale}
+    loading={loading} error={error} showMovements={canSeeMovements}
+    onMovement={(movement) => {
+      setMovementQuery("");
+      setMovementsExpanded(false);
+      updateDashboardUrl({ movements: movement, today: true }, { replace: true });
+      const heading = document.getElementById("ck-activity-title");
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    }}/>;
   const fr = lang === "fr";
   const invoice = snapshot.kpis.find(k => k.id === "unpaid");
   const unbilled = snapshot.unbilledReservations;
@@ -605,7 +614,7 @@ export function CockpitDashboard({
         </section>
 
         {canSeeMovements && (
-          <section data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="rb-panel ops-journal">
+          <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="rb-panel ops-journal">
             <header className="journal-bridge">
               <div>
                 <span className="instrument-caption"><span className="bridge-signal" aria-hidden="true"/>{lang === "fr" ? "Régie du parc" : "تنسيق الأسطول"}</span>
