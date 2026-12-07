@@ -450,13 +450,13 @@ export function formatMovementAge(
   };
 }
 
-const PRIORITY_LABEL: Record<ActionItemData["severity"], Record<Locale, string>> = {
+export const PRIORITY_LABEL: Record<ActionItemData["severity"], Record<Locale, string>> = {
   critical: { fr: "Critique", ar: "حرج" },
   high: { fr: "Urgent", ar: "عاجل" },
   medium: { fr: "À surveiller", ar: "للمتابعة" },
 };
 
-const ACTION_PROBLEM: Record<ActionKind, Record<Locale, string>> = {
+export const ACTION_PROBLEM: Record<ActionKind, Record<Locale, string>> = {
   late_return: { fr: "Retour de véhicule en retard", ar: "تأخر إرجاع المركبة" },
   unpaid: { fr: "Paiement en attente", ar: "دفعة معلقة" },
   maintenance: { fr: "Intervention de maintenance à traiter", ar: "تدخل صيانة مطلوب" },
@@ -485,7 +485,7 @@ export function invoiceDueLabel(days: number | undefined, lang: Locale) {
   return lang === "fr" ? `Échéance dans ${formatCount(days)} j` : `الاستحقاق بعد ${formatCount(days)} يومًا`;
 }
 
-function actionTiming(item: ActionItemData, lang: Locale) {
+export function actionTiming(item: ActionItemData, lang: Locale) {
   if (item.kind === "unpaid") return invoiceDueLabel(item.invoiceDueInDays, lang);
   if (item.kind === "document" && item.inDays !== undefined) {
     const days = formatCount(Math.abs(item.inDays));

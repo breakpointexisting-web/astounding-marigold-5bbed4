@@ -6,6 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import { demoBillingQueue } from "@/lib/cockpit/demo-billing";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
+import { CockpitSignature } from "./operations-instruments";
 
 type Row = { id: string; reference: string; balance: number };
 type Reservation = { id: string; reference: string; totalTTC: number; paidAmount: number; status: string; paymentStatus: string };
@@ -32,6 +33,7 @@ export function BillingQueue({ lang, demo, onClose, onOpen }: { lang: Locale; de
   return <Sheet open onOpenChange={open => { if (!open) onClose(); }}>
     <SheetContent side={fr ? "right" : "left"} dir={fr ? "ltr" : "rtl"} className="billing-queue" closeLabel={fr ? "Fermer" : "إغلاق"}>
       <SheetHeader>
+        <CockpitSignature />
         <SheetTitle>{fr ? "Dossiers à facturer" : "ملفات للفوترة"}</SheetTitle>
         <SheetDescription>{demo
           ? (fr ? "Aperçu des dossiers non facturés." : "معاينة الملفات غير المفوترة.")

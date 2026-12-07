@@ -735,3 +735,24 @@
   .rb-dashboard :is(.gantt-bar,.ops-ticket) {transition:none !important}
   .billing-queue[data-state="open"],.billing-queue[data-state="closed"] {animation-duration:.01ms;transition-duration:.01ms}
 }
+
+/* Signature guillochée commune aux vues et aux panneaux. */
+.rb-dashboard .finance-mini > header,.rb-dashboard .gantt-head,
+.gantt-sheet [data-slot="sheet-header"],.billing-queue [data-slot="sheet-header"] {position:relative;isolation:isolate;overflow:hidden}
+.cockpit-signature {position:absolute;inset-inline-end:16px;inset-block-start:50%;transform:translateY(-50%);inline-size:120px;block-size:120px;color:var(--ds-forest-700);opacity:.1;pointer-events:none;z-index:-1}
+.cockpit-signature > .ledger-seal {position:static;display:block;inline-size:100%;block-size:100%;translate:none;stroke:currentColor;stroke-width:.8;opacity:1}
+.cockpit-signature > .ledger-seal text {display:none}
+.gantt-sheet [data-slot="sheet-header"] .cockpit-signature,.billing-queue [data-slot="sheet-header"] .cockpit-signature {inset-inline-start:42%;inset-inline-end:auto;opacity:.07}
+.rb-dashboard .ops-journal {display:flex;flex-direction:column}
+.rb-dashboard .ops-journal .journal-links {margin-block-start:auto;padding-block-start:8px;border-block-start:1px solid var(--ds-dashboard-line);gap:8px 20px;flex-wrap:wrap}
+.rb-dashboard .ops-journal .journal-links button {color:var(--ds-forest-700)}
+.gantt-export-feedback {margin:0;color:var(--ds-neutral-700);font-size:12px;line-height:1.5}
+.gantt-export-feedback:not(:empty) {padding:8px 12px;border-radius:var(--ds-pilot-r-inner);background:var(--ds-neutral-50)}
+.gantt-export-feedback:empty {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media (min-width:768px) {
+  .rb-dashboard :is(.finance-mini > header,.gantt-head) .cockpit-signature {inset-inline-start:min(35%,300px);inset-inline-end:auto}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .hero-refreshing {animation:cockpit-refresh 900ms linear infinite}
+  @keyframes cockpit-refresh {to {transform:rotate(360deg)}}
+}

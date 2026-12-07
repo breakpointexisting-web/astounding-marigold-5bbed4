@@ -6,6 +6,7 @@ import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
 import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import { comparableRevenue, cumulativeRevenue } from "@/lib/cockpit/finance-series";
 import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
+import { CockpitSignature } from "./operations-instruments";
 
 const WIDTH = 640, HEIGHT = 160, START = 5, END = 635, TOP = 8, BOTTOM = 148;
 
@@ -49,6 +50,7 @@ export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: Dashboard
 
   return <section className="finance-mini rb-panel" aria-labelledby="finance-mini-title">
     <header>
+      <CockpitSignature />
       <div><p>{fr ? "Finances" : "المالية"}</p><h2 id="finance-mini-title">{fr ? "Réservations TTC cumulées" : "المبلغ التراكمي للحجوزات شامل الضريبة"}</h2>
         <small>{fr ? "Par date de départ · hors encaissements" : "حسب تاريخ المغادرة · باستثناء التحصيل"}</small></div>
       <button className="metric-link" type="button" onClick={onOpen}>{fr ? "Voir les finances" : "عرض المالية"}</button>

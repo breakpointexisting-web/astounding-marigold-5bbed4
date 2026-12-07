@@ -11,7 +11,7 @@ import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState, PlateBadge } from "./ck-primitives";
 import { FleetPlanning } from "./fleet-planning";
-import { ActionItem, FleetSplit, KpiBand, formatMovementAge } from "./dashboard-components";
+import { ACTION_PROBLEM, PRIORITY_LABEL, ActionItem, FleetSplit, KpiBand, actionTiming, formatMovementAge } from "./dashboard-components";
 import { MovementScale, CollectionStatement } from "./operations-instruments";
 import { PeriodComparison } from "./reading-charts";
 import { DailyRevenue } from "./daily-revenue";
@@ -140,6 +140,8 @@ export function CockpitDashboard({
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const [billing, setBilling] = React.useState(false);
   const billingReturnFocus = React.useRef<HTMLElement | null>(null);
+  const actionSearchRef = React.useRef<HTMLInputElement>(null);
+  const movementSearchRef = React.useRef<HTMLInputElement>(null);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
   const periodKey = parseDashboardPeriod(snapshot.period.key ?? null);
@@ -162,6 +164,9 @@ export function CockpitDashboard({
       [
         localized(item.title, lang),
         localized(item.detail, lang),
+        ACTION_PROBLEM[item.kind][lang],
+        PRIORITY_LABEL[item.severity][lang],
+        actionTiming(item, lang) ?? "",
         item.amount != null ? String(item.amount) : "",
         item.kind,
       ].join(" "),
@@ -242,6 +247,7 @@ export function CockpitDashboard({
     setActionQuery("");
     setActionsExpanded(false);
     updateDashboardUrl({ actions: "all" }, { replace: true });
+    actionSearchRef.current?.focus();
   };
   const selectMovementTab = (tab: MovementTab) => {
     if (tab === movementTab) return;
@@ -260,6 +266,7 @@ export function CockpitDashboard({
     setFocusedMovement(undefined);
     setMovementsExpanded(false);
     updateDashboardUrl({ movements: "timeline", today: true }, { replace: true });
+    (movementSearchRef.current ?? document.getElementById("ck-tab-timeline"))?.focus();
   };
 
   const today = jourCivilMaroc(now);
@@ -533,6 +540,7 @@ export function CockpitDashboard({
               <div className="ops-search-field">
                 <Search size={14} aria-hidden="true" />
                 <input
+                  ref={actionSearchRef}
                   type="search"
                   value={actionQuery}
                   onChange={(event) => {
@@ -546,7 +554,7 @@ export function CockpitDashboard({
                   <button
                     type="button"
                     className="ops-search-clear"
-                    onClick={() => setActionQuery("")}
+                    onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
                     aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                   >
                     <X size={13} aria-hidden="true" />
@@ -659,12 +667,6 @@ export function CockpitDashboard({
                   {lang === "fr" ? "Départs du jour et retours à suivre" : "مغادرات اليوم والعودات التي تتطلب المتابعة"}
                 </p>
               </div>
-              <div className="bridge-links">
-                <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
-                {canNavigate("calendar") && (
-                  <LinkAction onClick={() => onNavigate("calendar")}>{lang === "fr" ? "Calendrier" : "التقويم"}</LinkAction>
-                )}
-              </div>
             </header>
 
             <div
@@ -715,6 +717,7 @@ export function CockpitDashboard({
                 <div className="ops-search-field">
                   <Search size={14} aria-hidden="true" />
                   <input
+                    ref={movementSearchRef}
                     type="search"
                     value={movementQuery}
                     onChange={(event) => {
@@ -728,7 +731,7 @@ export function CockpitDashboard({
                     <button
                       type="button"
                       className="ops-search-clear"
-                      onClick={() => setMovementQuery("")}
+                      onClick={() => { setMovementQuery(""); movementSearchRef.current?.focus(); }}
                       aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                     >
                       <X size={13} aria-hidden="true" />
@@ -747,6 +750,10 @@ export function CockpitDashboard({
                 </button>
               )}
             </div>
+
+            <p className="sr-only" role="status">{lang === "fr"
+              ? `${formatCount(movements.length)} mouvement${movements.length > 1 ? "s" : ""} correspondant${movements.length > 1 ? "s" : ""}`
+              : `${formatCount(movements.length)} حركة مطابقة`}</p>
 
             {movements.length > 0 && <div className="manifest-columns" aria-hidden="true">
               <span>{lang === "fr" ? "Heure" : "الوقت"}</span>
@@ -820,6 +827,12 @@ export function CockpitDashboard({
                     {renderMovements(movements.slice(MOVEMENT_LIMIT), movements[MOVEMENT_LIMIT - 1])}
                   </OverviewDisclosure>
                 </>
+              )}
+            </div>
+            <div className="bridge-links journal-links">
+              <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
+              {canNavigate("calendar") && (
+                <LinkAction onClick={() => onNavigate("calendar")}>{lang === "fr" ? "Calendrier" : "التقويم"}</LinkAction>
               )}
             </div>
           </section>
