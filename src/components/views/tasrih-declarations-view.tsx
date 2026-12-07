@@ -649,19 +649,21 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
                 {items.map((d) => (
                   <TableRow
                     key={d.id}
-                    role={d.reservation ? "button" : undefined}
-                    tabIndex={d.reservation ? 0 : undefined}
-                    aria-label={d.reservation ? `${ar ? "فتح التصريح" : "Ouvrir la déclaration"} ${d.reservation.reference} — ${clientName(d.client)}` : undefined}
-                    className="cursor-pointer"
+                    className={d.reservation ? "cursor-pointer" : undefined}
                     onClick={() => d.reservation && setOpenReservation(d.reservation.id)}
-                    onKeyDown={(e) => {
-                      if ((e.key === "Enter" || e.key === " ") && d.reservation) {
-                        e.preventDefault();
-                        setOpenReservation(d.reservation.id);
-                      }
-                    }}
                   >
-                    <TableCell className="font-medium">{d.reservation?.reference || "—"}</TableCell>
+                    <TableCell className="font-medium">
+                      {d.reservation ? (
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-md text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                          aria-label={`${ar ? "فتح التصريح" : "Ouvrir la déclaration"} \u2068${d.reservation.reference}\u2069 — \u2068${clientName(d.client)}\u2069`}
+                          onClick={(e) => { e.stopPropagation(); if (d.reservation) setOpenReservation(d.reservation.id); }}
+                        >
+                          <bdi dir="ltr">{d.reservation.reference}</bdi>
+                        </button>
+                      ) : "—"}
+                    </TableCell>
                     <TableCell><PlateBadge plate={plateLabel(d.vehicle)} compact /></TableCell>
                     <TableCell className="max-w-[16rem] truncate">{clientName(d.client)}</TableCell>
                     <TableCell className="text-muted-foreground">

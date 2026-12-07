@@ -68,7 +68,8 @@ import { IndicatorIcon } from "@/components/shared/icon-tile";
 import { VehicleImage } from "@/components/shared/vehicle-image";
 import { toast } from "@/lib/sonner-util";
 import { emitCountersRefresh } from "@/lib/refresh-bus";
-import { createdAtLabel, isFreshReservation, timeAgoLabel } from "@/lib/notifications";
+import { isFreshReservation } from "@/lib/notifications";
+import { localizedCreatedAt, localizedTimeAgo } from "@/lib/localized-notification-dates";
 import { InspectionFormDialog } from "@/components/views/inspection-form";
 import { ContractSignDialog } from "@/components/views/contract-sign-dialog";
 import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
@@ -81,7 +82,7 @@ import {
   parseStoredSecondDriver,
   type ReservationSecondDriver,
 } from "@/lib/second-driver";
-import { useI18n } from "@/lib/i18n";
+import { useI18n , localizeApiError } from "@/lib/i18n";
 import { AppIcon } from "@/components/shared/app-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
@@ -294,12 +295,13 @@ function StatusPill({ status, className }: { status: string; className?: string 
   // « Confirmée » violette, « No-show » (libellé déjà utilisé par le
   // filtre « Tous les statuts » de cet écran). Statut inconnu : pastille
   // neutre, libellé brut.
+  const { t } = useI18n();
   const entry = (RESERVATION_STATUS as Record<string, { label: string; color: string }>)[status];
   if (!entry) return <StatusBadge tone="neutral" label={status} className={className} />;
   return (
     <StatusBadge
       tone={entry.color.replace("tone-", "") as StatusTone}
-      label={entry.label}
+      label={t(`rstatus.${status}`)}
       className={className}
     />
   );
@@ -344,9 +346,10 @@ function SortableHead({
   onClick: () => void;
   className?: string;
 }) {
+  const { t } = useI18n();
   return (
     <TableHead className={className} aria-sort={active ? (direction === "asc" ? "ascending" : "descending") : "none"}>
-      <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-start transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:text-ck-ink" aria-label={`Trier par ${label}`}>
+      <button type="button" onClick={onClick} className="inline-flex items-center gap-1.5 text-start transition-[color,background-color,border-color] duration-[var(--ck-dur-2)] ease-[var(--ck-ease)] hover:text-ck-ink" aria-label={t("reservations.sort_by").replace("{label}", label)}>
         {label}
         <ArrowDownUp className={cn("size-3.5", active ? "text-ck-ink" : "text-ck-subtle", active && direction === "asc" && "rotate-180")} />
       </button>
@@ -399,6 +402,7 @@ function ReservationTable({
   onStatusChange: (r: Reservation, status: string) => void;
   onEdit: (r: Reservation) => void;
 }) {
+  const { t: trUi, lang } = useI18n();
   const requestSort = (key: "vehicle" | "client" | "reference" | "startDate" | "createdAt" | "amount" | "status") => {
     if (key === "createdAt") onSort(sortBy === "recent" ? "oldest" : "recent");
     if (key === "startDate") onSort(sortBy === "start_asc" ? "start_desc" : "start_asc");
@@ -421,21 +425,21 @@ function ReservationTable({
 
   return (
     <Card className="reservation-table hidden min-w-0 xl:block">
-      <Table stickyHeader className="min-w-[60rem] table-fixed" containerClassName="max-h-[min(70dvh,48rem)] overflow-auto" scrollRegionLabel="Tableau des réservations">
+      <Table stickyHeader className="min-w-[60rem] table-fixed" containerClassName="max-h-[min(70dvh,48rem)] overflow-auto" scrollRegionLabel={trUi("reservations.table")}>
         <colgroup>
           {[16, 13, 10, 12, 10, 16, 11, 12].map((width, index) =>
             <col key={index} style={{ width: `${width}%` }} />)}
         </colgroup>
         <TableHeader>
           <TableRow className="h-11 border-b border-ck-line hover:bg-ck-hover">
-            <SortableHead label="Véhicule" active={sortBy === "vehicle_asc" || sortBy === "vehicle_desc"} direction={sortBy === "vehicle_desc" ? "desc" : "asc"} onClick={() => requestSort("vehicle")} />
-            <SortableHead label="Client" active={sortBy === "client_asc" || sortBy === "client_desc"} direction={sortBy === "client_desc" ? "desc" : "asc"} onClick={() => requestSort("client")} />
-            <SortableHead label="Référence" active={sortBy === "reference_asc" || sortBy === "reference_desc"} direction={sortBy === "reference_desc" ? "desc" : "asc"} onClick={() => requestSort("reference")} />
-            <SortableHead label="Période" active={sortBy === "start_asc" || sortBy === "start_desc"} direction={sortBy === "start_desc" ? "desc" : "asc"} onClick={() => requestSort("startDate")} />
-            <SortableHead label="Créée le" active={sortBy === "recent" || sortBy === "oldest"} direction={sortBy === "oldest" ? "asc" : "desc"} onClick={() => requestSort("createdAt")} />
-            <SortableHead label="Montant" active={sortBy === "amount_desc" || sortBy === "amount_asc"} direction={sortBy === "amount_asc" ? "asc" : "desc"} onClick={() => requestSort("amount")} className="text-end" />
-            <SortableHead label="Statut" active={sortBy === "status_asc" || sortBy === "status_desc"} direction={sortBy === "status_desc" ? "desc" : "asc"} onClick={() => requestSort("status")} />
-            <TableHead className="text-end">Actions</TableHead>
+            <SortableHead label={trUi("ui.vehicule")} active={sortBy === "vehicle_asc" || sortBy === "vehicle_desc"} direction={sortBy === "vehicle_desc" ? "desc" : "asc"} onClick={() => requestSort("vehicle")} />
+            <SortableHead label={trUi("ui.client")} active={sortBy === "client_asc" || sortBy === "client_desc"} direction={sortBy === "client_desc" ? "desc" : "asc"} onClick={() => requestSort("client")} />
+            <SortableHead label={trUi("ui.reference")} active={sortBy === "reference_asc" || sortBy === "reference_desc"} direction={sortBy === "reference_desc" ? "desc" : "asc"} onClick={() => requestSort("reference")} />
+            <SortableHead label={trUi("ui.periode")} active={sortBy === "start_asc" || sortBy === "start_desc"} direction={sortBy === "start_desc" ? "desc" : "asc"} onClick={() => requestSort("startDate")} />
+            <SortableHead label={trUi("ui.creee_le")} active={sortBy === "recent" || sortBy === "oldest"} direction={sortBy === "oldest" ? "asc" : "desc"} onClick={() => requestSort("createdAt")} />
+            <SortableHead label={trUi("ui.montant")} active={sortBy === "amount_desc" || sortBy === "amount_asc"} direction={sortBy === "amount_asc" ? "asc" : "desc"} onClick={() => requestSort("amount")} className="text-end" />
+            <SortableHead label={trUi("ui.statut")} active={sortBy === "status_asc" || sortBy === "status_desc"} direction={sortBy === "status_desc" ? "desc" : "asc"} onClick={() => requestSort("status")} />
+            <TableHead className="text-end">{trUi("ui.actions")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -446,7 +450,7 @@ function ReservationTable({
               <TableRow
                 key={r.id}
                 tabIndex={0}
-                aria-label={`Ouvrir la réservation ${r.reference}`}
+                aria-label={trUi("reservations.open").replace("{reference}", `\u2068${r.reference}\u2069`)}
                 onClick={() => onOpen(r)}
                 onKeyDown={(event) => {
                   if (event.target === event.currentTarget && (event.key === "Enter" || event.key === " ")) {
@@ -470,41 +474,41 @@ function ReservationTable({
                 <TableCell>
                   <p className="text-ck-sm font-medium text-ck-ink [overflow-wrap:anywhere]">{client}</p>
                 </TableCell>
-                <TableCell><span className="font-mono text-ck-micro font-semibold tracking-wide text-ck-subtle [overflow-wrap:anywhere]">{r.reference}</span></TableCell>
+                <TableCell><span className="font-mono text-ck-micro font-semibold tracking-wide text-ck-subtle [overflow-wrap:anywhere]"><bdi dir="ltr">{r.reference}</bdi></span></TableCell>
                 <TableCell>
                   <p className="text-xs font-medium text-ck-ink">{formatDate(r.startDate)} <span className="inline-block text-ck-muted rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</p>
-                  <p className="mt-1 text-ck-meta text-ck-muted">{reservationDays(r)} j</p>
+                  <p className="mt-1 text-ck-meta text-ck-muted">{lang === "ar" ? new Intl.NumberFormat("ar-MA-u-nu-latn", { style: "unit", unit: "day", unitDisplay: "long" }).format(reservationDays(r)) : trUi("reservations.days").replace("{count}", String(reservationDays(r)))}</p>
                 </TableCell>
                 <TableCell>
                   <p className="whitespace-nowrap text-xs font-medium text-ck-subtle">{formatDate(r.createdAt)}</p>
-                  <p className="mt-1 whitespace-nowrap text-ck-meta text-ck-subtle">{timeAgoLabel(r.createdAt)}</p>
+                  <p className="mt-1 whitespace-nowrap text-ck-meta text-ck-subtle">{localizedTimeAgo(r.createdAt, lang)}</p>
                 </TableCell>
                 <TableCell className="text-end">
                   <p className="whitespace-nowrap text-sm"><Amount variant="neutral">{formatMAD(r.totalTTC)}</Amount></p>
                   {/* La mention TVA ne s'affiche que si un montant est en jeu :
                       « 0 MAD — TVA 20 % incluse » est contradictoire (phase 6). */}
                   {(r.tvaAmount > 0 || r.totalTTC > 0) && (
-                    <p className="mt-1 text-ck-meta"><Amount variant="muted">{r.tvaAmount > 0 ? `HT ${formatMAD(r.subtotalHT)} + TVA ${formatMAD(r.tvaAmount)}` : "TVA 20 % incluse"}</Amount></p>
+                    <p className="mt-1 text-ck-meta"><Amount variant="muted">{r.tvaAmount > 0 ? trUi("reservations.tax").replace("{subtotal}", `\u2068${formatMAD(r.subtotalHT)}\u2069`).replace("{tax}", `\u2068${formatMAD(r.tvaAmount)}\u2069`) : trUi("ui.tva_20_incluse")}</Amount></p>
                   )}
                 </TableCell>
                 <TableCell><StatusPill status={r.status} /></TableCell>
                 <TableCell>
                   <div className="flex items-center justify-end gap-1" onClick={(event) => event.stopPropagation()}>
-                    <ActionIconButton title="Voir le détail" onClick={() => onOpen(r)}><Eye className="size-4" /></ActionIconButton>
-                    {pending && <ActionIconButton title="Confirmer" onClick={() => onStatusChange(r, "confirmed")} className="text-success hover:bg-success-soft"><Check className="size-4" /></ActionIconButton>}
+                    <ActionIconButton title={trUi("ui.voir_le_detail")} onClick={() => onOpen(r)}><Eye className="size-4" /></ActionIconButton>
+                    {pending && <ActionIconButton title={trUi("ui.confirmer")} onClick={() => onStatusChange(r, "confirmed")} className="text-success hover:bg-success-soft"><Check className="size-4" /></ActionIconButton>}
                     <DropdownMenu modal={false}>
                       <DropdownMenuTrigger asChild>
-                        <Button type="button" variant="ghost" size="table-icon" aria-label={`Plus d’actions pour ${r.reference}`}>
+                        <Button type="button" variant="ghost" size="table-icon" aria-label={trUi("reservations.more").replace("{reference}", `\u2068${r.reference}\u2069`)}>
                           <MoreHorizontal className="size-4" />
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem onSelect={() => onEdit(r)}><Pencil className="size-4" /> Modifier</DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => onEdit(r)}><Pencil className="size-4" /> {trUi("common.edit")}</DropdownMenuItem>
                         <DropdownMenuItem onSelect={() => window.open(`/api/reservations/${r.id}/contract`, "_blank", "noopener,noreferrer")}>
-                          <FileText className="size-4" /> Télécharger le contrat PDF
+                          <FileText className="size-4" /> {trUi("ui.telecharger_le_contrat_pdf")}
                         </DropdownMenuItem>
                         {pending && <DropdownMenuItem variant="destructive" onSelect={() => onStatusChange(r, "cancelled")}>
-                          <X className="size-4" /> Refuser la réservation
+                          <X className="size-4" /> {trUi("ui.refuser_la_reservation")}
                         </DropdownMenuItem>}
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -516,7 +520,7 @@ function ReservationTable({
         </TableBody>
       </Table>
       <div className="border-t border-ck-line px-4 py-3 text-end text-xs text-ck-muted">
-        <span>Montants exprimés en MAD · TTC</span>
+        <span>{trUi("reservations.amounts_ttc")}</span>
       </div>
     </Card>
   );
@@ -531,6 +535,7 @@ function MobileReservationCard({
   onOpen: () => void;
   onStatusChange: (r: Reservation, status: string) => void;
 }) {
+  const { t: trUi, lang } = useI18n();
   const touchX = useRef<number | null>(null);
   const [swipeOpen, setSwipeOpen] = useState(false);
   const pending = r.status === "pending";
@@ -554,8 +559,8 @@ function MobileReservationCard({
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }} className="relative overflow-hidden rounded-xl">
       {pending && (
         <div inert={!swipeOpen} className="absolute inset-y-0 end-0 z-0 flex w-28 items-stretch gap-1 p-1">
-          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label="Refuser la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger-solid text-ck-meta font-semibold text-on-danger transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><X className="size-4" />Refuser</button>
-          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label="Confirmer la réservation" className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-ck-success-solid text-ck-meta font-semibold text-ck-on-success transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><Check className="size-4" />OK</button>
+          <button type="button" onClick={() => onStatusChange(r, "cancelled")} aria-label={trUi("ui.refuser_la_reservation")} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-danger-solid text-ck-meta font-semibold text-on-danger transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><X className="size-4" />{trUi("ui.refuser")}</button>
+          <button type="button" onClick={() => onStatusChange(r, "confirmed")} aria-label={trUi("ui.confirmer_la_reservation")} className="flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-lg bg-ck-success-solid text-ck-meta font-semibold text-ck-on-success transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] active:scale-[0.98]"><Check className="size-4" />OK</button>
         </div>
       )}
       <Card
@@ -567,7 +572,7 @@ function MobileReservationCard({
           <div
             role="button"
             tabIndex={0}
-            aria-label={`Ouvrir la réservation ${r.reference}`}
+            aria-label={trUi("reservations.open").replace("{reference}", `\u2068${r.reference}\u2069`)}
             onClick={() => { if (swipeOpen) setSwipeOpen(false); else onOpen(); }}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === " ") {
@@ -596,18 +601,18 @@ function MobileReservationCard({
           <div className="mt-3 flex items-center gap-2 text-xs text-ck-ink">
             <TypeIcon type="date" />
             <span className="min-w-0 truncate">{formatDate(r.startDate)} <span className="inline-block text-ck-muted rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</span>
-            <span className="ms-auto shrink-0 rounded-full bg-ck-info-soft px-2 py-1 text-ck-meta font-semibold text-ck-info">{reservationDays(r)}j</span>
+            <span className="ms-auto shrink-0 rounded-full bg-ck-info-soft px-2 py-1 text-ck-meta font-semibold text-ck-info">{lang === "ar" ? new Intl.NumberFormat("ar-MA-u-nu-latn", { style: "unit", unit: "day", unitDisplay: "long" }).format(reservationDays(r)) : trUi("reservations.days").replace("{count}", String(reservationDays(r)))}</span>
           </div>
           <div className="mt-3 flex items-end justify-between gap-3 border-t border-ck-line/80 pt-3">
             <div className="min-w-0">
-              <p className="truncate text-ck-meta text-ck-subtle">{createdAtLabel(r.createdAt)}</p>
-              <p className="mt-0.5 text-ck-meta text-ck-subtle">{timeAgoLabel(r.createdAt)}</p>
+              <p className="truncate text-ck-meta text-ck-subtle">{localizedCreatedAt(r.createdAt, lang)}</p>
+              <p className="mt-0.5 text-ck-meta text-ck-subtle">{localizedTimeAgo(r.createdAt, lang)}</p>
             </div>
             <div className="shrink-0 text-end">
-              <p className="text-ck-micro font-medium text-ck-muted">Total TTC</p>
+              <p className="text-ck-micro font-medium text-ck-muted">{trUi("ui.total_ttc")}</p>
               <Amount variant="neutral" className="text-xl leading-6 tracking-tight">{formatMAD(r.totalTTC)}</Amount>
               {(r.tvaAmount > 0 || r.totalTTC > 0) && (
-                <Amount variant="muted" className="block text-ck-meta">{r.tvaAmount > 0 ? `HT ${formatMAD(r.subtotalHT)} + TVA ${formatMAD(r.tvaAmount)}` : "TVA 20 % incluse"}</Amount>
+                <Amount variant="muted" className="block text-ck-meta">{r.tvaAmount > 0 ? trUi("reservations.tax").replace("{subtotal}", `\u2068${formatMAD(r.subtotalHT)}\u2069`).replace("{tax}", `\u2068${formatMAD(r.tvaAmount)}\u2069`) : trUi("ui.tva_20_incluse")}</Amount>
               )}
             </div>
           </div>
@@ -615,7 +620,7 @@ function MobileReservationCard({
             <div className="mt-3 grid grid-cols-3 gap-2 border-t border-ck-line/80 pt-2">
               {hasPaidAmount && (
                 <div className="min-w-0">
-                  <p className="text-ck-meta text-ck-subtle">Payé</p>
+                  <p className="text-ck-meta text-ck-subtle">{trUi("ui.paye")}</p>
                   {/* Vert = encaissé : uniquement si un montant est réellement
                       payé ; 0 MAD reste neutre. */}
                   <Amount variant={r.paidAmount > 0 ? "positive" : "neutral"} className="block truncate text-ck-meta">{formatMAD(r.paidAmount)}</Amount>
@@ -623,7 +628,7 @@ function MobileReservationCard({
               )}
               {remainingToPay !== null && (
                 <div className="min-w-0">
-                  <p className="text-ck-meta text-ck-subtle">Reste à payer</p>
+                  <p className="text-ck-meta text-ck-subtle">{trUi("ui.reste_a_payer")}</p>
                   <Amount variant="negative" className="block truncate text-ck-meta">{formatMAD(remainingToPay)}</Amount>
                 </div>
               )}
@@ -631,7 +636,7 @@ function MobileReservationCard({
                 <div className="min-w-0 rounded-md bg-teal-tint px-1.5 py-1">
                   {/* Caution retenue (pas encaissée) : sarcelle teal — le
                       vert reste réservé aux montants encaissés. */}
-                  <p className="text-ck-meta text-teal">Caution</p>
+                  <p className="text-ck-meta text-teal">{trUi("ui.caution")}</p>
                   <Amount variant="neutral" className="block truncate text-ck-meta text-teal">{formatMAD(r.depositAmount)}</Amount>
                 </div>
               )}
@@ -640,8 +645,8 @@ function MobileReservationCard({
           </div>
           {pending && (
             <div className="mt-3 grid grid-cols-2 gap-2 border-t border-ck-warning-line pt-3">
-              <Button type="button" variant="destructive-outline" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />Refuser</Button>
-              <Button type="button" variant="brand" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />Confirmer</Button>
+              <Button type="button" variant="destructive-outline" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "cancelled"); }}><X className="size-4" />{trUi("ui.refuser")}</Button>
+              <Button type="button" variant="brand" onClick={(event) => { event.stopPropagation(); onStatusChange(r, "confirmed"); }}><Check className="size-4" />{trUi("ui.confirmer")}</Button>
             </div>
           )}
         </CardContent>
@@ -661,29 +666,30 @@ function CalendarMonthView({
   onMonthChange: (date: Date) => void;
   onOpen: (r: Reservation) => void;
 }) {
+  const { t: trUi, lang } = useI18n();
   const monthStart = new Date(month.getFullYear(), month.getMonth(), 1);
   const weekdayOffset = (monthStart.getDay() + 6) % 7;
   const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const weekCount = Math.ceil((weekdayOffset + daysInMonth) / 7);
   const gridStart = addDays(monthStart, -weekdayOffset);
   const days = Array.from({ length: weekCount * 7 }, (_, i) => addDays(gridStart, i));
-  const weekdays = ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
+  const weekdays = lang === "ar" ? days.slice(0, 7).map(day => day.toLocaleDateString("ar-MA-u-nu-latn", { weekday: "short" })) : ["Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim"];
   const visible = reservations.filter((r) => r.status !== "cancelled" && r.status !== "no_show");
 
   return (
     <Card className="dispatch-reservation-calendar overflow-hidden rounded-xl">
       <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-ck-line px-5 py-4">
         <div>
-          <CardTitle className="text-sm font-bold">Calendrier des locations</CardTitle>
-          <p className="mt-1 text-xs text-ck-muted">Les périodes sont colorées selon le statut de réservation.</p>
+          <CardTitle className="text-sm font-bold">{trUi("ui.calendrier_des_locations")}</CardTitle>
+          <p className="mt-1 text-xs text-ck-muted">{trUi("ui.les_periodes_sont_colorees_selon_le_statut_de_reservation")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="icon" aria-label="Mois précédent" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="size-4 rtl:-scale-x-100" /></Button>
-          <p className="min-w-36 text-center text-sm font-semibold text-ck-ink">{titleCase(month.toLocaleDateString("fr-FR", { month: "long", year: "numeric" }))}</p>
-          <Button type="button" variant="outline" size="icon" aria-label="Mois suivant" onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
+          <Button type="button" variant="outline" size="icon" aria-label={trUi("ui.mois_precedent")} onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() - 1, 1))}><ChevronLeft className="size-4 rtl:-scale-x-100" /></Button>
+          <p className="min-w-36 text-center text-sm font-semibold text-ck-ink">{titleCase(month.toLocaleDateString(lang === "ar" ? "ar-MA-u-nu-latn" : "fr-FR", { month: "long", year: "numeric" }))}</p>
+          <Button type="button" variant="outline" size="icon" aria-label={trUi("ui.mois_suivant")} onClick={() => onMonthChange(new Date(month.getFullYear(), month.getMonth() + 1, 1))}><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
         </div>
       </CardHeader>
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Grille du calendrier">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={trUi("ui.grille_du_calendrier")}>
         <div className="min-w-[42rem]">
       <div className="grid grid-cols-7 border-b border-ck-line bg-ck-sunken/80">
         {weekdays.map((weekday) => <div key={weekday} className="px-3 py-2.5 text-center text-ck-micro font-bold text-ck-muted">{weekday}</div>)}
@@ -745,7 +751,7 @@ function CalendarMonthView({
         })}
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ck-line px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
       </div>
         </div>
       </div>
@@ -764,6 +770,7 @@ function PlanningWeekView({
   onWeekChange: (date: Date) => void;
   onOpen: (r: Reservation) => void;
 }) {
+  const { t: trUi, lang } = useI18n();
   const weekStart = startOfMondayWeek(weekDate);
   const days = Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
   const rows = reservations
@@ -775,26 +782,26 @@ function PlanningWeekView({
     <Card className="dispatch-reservation-calendar overflow-hidden rounded-xl">
       <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-ck-line px-5 py-4">
         <div>
-          <CardTitle className="text-sm font-bold">Planning de flotte</CardTitle>
-          <p className="mt-1 text-xs text-ck-muted">Vue hebdomadaire · chaque ligne représente une réservation.</p>
+          <CardTitle className="text-sm font-bold">{trUi("ui.planning_de_flotte")}</CardTitle>
+          <p className="mt-1 text-xs text-ck-muted">{trUi("ui.vue_hebdomadaire_chaque_ligne_represente_une_reservation")}</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button type="button" variant="outline" size="icon" aria-label="Semaine précédente" onClick={() => onWeekChange(addDays(weekStart, -7))}><ChevronLeft className="size-4 rtl:-scale-x-100" /></Button>
-          <p className="min-w-36 text-center text-sm font-semibold text-ck-ink">{periodLabel}</p>
-          <Button type="button" variant="outline" size="icon" aria-label="Semaine suivante" onClick={() => onWeekChange(addDays(weekStart, 7))}><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
+          <Button type="button" variant="outline" size="icon" aria-label={trUi("ui.semaine_precedente")} onClick={() => onWeekChange(addDays(weekStart, -7))}><ChevronLeft className="size-4 rtl:-scale-x-100" /></Button>
+          <p className="min-w-36 text-center text-sm font-semibold text-ck-ink"><bdi dir="ltr">{periodLabel}</bdi></p>
+          <Button type="button" variant="outline" size="icon" aria-label={trUi("ui.semaine_suivante")} onClick={() => onWeekChange(addDays(weekStart, 7))}><ChevronRight className="size-4 rtl:-scale-x-100" /></Button>
           <Popover>
-            <PopoverTrigger asChild><Button type="button" variant="outline" size="icon" aria-label="Choisir une date"><CalendarDays className="size-4" /></Button></PopoverTrigger>
+            <PopoverTrigger asChild><Button type="button" variant="outline" size="icon" aria-label={trUi("ui.choisir_une_date")}><CalendarDays className="size-4" /></Button></PopoverTrigger>
             <PopoverContent align="end" className="w-auto border-ck-line/60 bg-ck-surface p-2">
               <Calendar mode="single" selected={weekDate} onSelect={(date) => date && onWeekChange(date)} />
             </PopoverContent>
           </Popover>
         </div>
       </CardHeader>
-      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Grille du planning">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={trUi("ui.grille_du_planning")}>
         <div className="min-w-255">
           <div className="grid grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-ck-line bg-ck-sunken/80">
-            <div className="px-4 py-3 text-ck-micro font-bold text-ck-muted">Véhicule · réservation</div>
-            {days.map((day) => <div key={day.toISOString()} className="border-s border-ck-line px-2 py-2 text-center"><p className="text-ck-micro font-semibold text-ck-muted">{day.toLocaleDateString("fr-FR", { weekday: "short" })}</p><p className="mt-0.5 text-xs font-bold text-ck-ink">{day.getDate()} {day.toLocaleDateString("fr-FR", { month: "short" })}</p></div>)}
+            <div className="px-4 py-3 text-ck-micro font-bold text-ck-muted">{trUi("ui.vehicule_reservation")}</div>
+            {days.map((day) => <div key={day.toISOString()} className="border-s border-ck-line px-2 py-2 text-center"><p className="text-ck-micro font-semibold text-ck-muted">{day.toLocaleDateString(lang === "ar" ? "ar-MA-u-nu-latn" : "fr-FR", { weekday: "short" })}</p><p className="mt-0.5 text-xs font-bold text-ck-ink">{day.getDate()} {day.toLocaleDateString(lang === "ar" ? "ar-MA-u-nu-latn" : "fr-FR", { month: "short" })}</p></div>)}
           </div>
           {rows.length ? rows.map((r) => {
             const start = Math.max(0, dateDiffInDays(days[0], localDate(r.startDate)));
@@ -826,26 +833,27 @@ function PlanningWeekView({
               </div>
             );
           }) : (
-            <div className="px-5 py-14 text-center text-sm text-ck-muted">Aucune location planifiée sur cette semaine.</div>
+            <div className="px-5 py-14 text-center text-sm text-ck-muted">{trUi("ui.aucune_location_planifiee_sur_cette_semaine")}</div>
           )}
         </div>
       </div>
       <div className="flex items-center gap-5 border-t border-ck-line px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{STATUS_VISUALS[status].label}</span>)}
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
       </div>
     </Card>
   );
 }
 
 function ReservationEmptyState({ onReset, hasFilters }: { onReset: () => void; hasFilters: boolean }) {
+  const { t: trUi } = useI18n();
   // `EmptyState` unifié (phase 3) : bordure en pointillés, icône 16 px,
   // même titre / description / action qu'avant.
   return (
     <EmptyState
       icon="search"
-      title="Aucune réservation trouvée"
-      description="Modifiez vos filtres ou votre recherche pour afficher les réservations correspondantes."
-      action={hasFilters ? <Button type="button" variant="outline" className="h-11" onClick={onReset}>Effacer les filtres</Button> : undefined}
+      title={trUi("ui.aucune_reservation_trouvee")}
+      description={trUi("ui.modifiez_vos_filtres_ou_votre_recherche_pour_afficher_les_re")}
+      action={hasFilters ? <Button type="button" variant="outline" className="h-11" onClick={onReset}>{trUi("ui.effacer_les_filtres")}</Button> : undefined}
     />
   );
 }
@@ -870,6 +878,7 @@ export function ReservationsView({
   createFormIntent?: { nonce: number } | null;
   onCreateFormIntentHandled?: () => void;
 } = {}) {
+  const { t: trUi , lang } = useI18n();
   const [allReservations, setAllReservations] = useState<Reservation[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [clients, setClients] = useState<any[]>([]);
@@ -964,7 +973,7 @@ export function ReservationsView({
       openedReservationId.current = initialReservationId;
       const match = allReservations.find(reservation => reservation.id === initialReservationId);
       if (match) setSelected(match);
-      else toast.error("Cette réservation n’est plus disponible.");
+      else toast.error(trUi("reservations.not_available"));
     });
     return () => cancelAnimationFrame(frame);
   }, [initialReservationId, loading, loadError, allReservations]);
@@ -1001,35 +1010,35 @@ export function ReservationsView({
   const totalRevenue = allReservations.reduce((sum, r) => sum + (r.status === "cancelled" ? 0 : Number(r.totalTTC) || 0), 0);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Supprimer cette réservation ?")) return;
+    if (!confirm(trUi("reservations.confirm_delete"))) return;
     const response = await fetch(`/api/reservations/${id}`, { method: "DELETE" });
     if (response.ok) {
-      toast.success("Réservation supprimée");
+      toast.success(trUi("reservations.deleted"));
       setSelected(null);
       await loadData();
       emitCountersRefresh();
     } else {
       const error = await response.json().catch(() => ({}));
-      toast.error(error.error || `Suppression refusée (HTTP ${response.status})`);
+      toast.error(localizeApiError(error.error, lang) || trUi("action.http_delete").replace("{status}", String(response.status)));
     }
   };
 
   const handleStatusChange = async (r: Reservation, newStatus: string) => {
-    if (newStatus === "cancelled" && r.status === "pending" && !confirm("Refuser cette demande de réservation ?")) return;
+    if (newStatus === "cancelled" && r.status === "pending" && !confirm(trUi("reservations.confirm_reject"))) return;
     const response = await fetch(`/api/reservations/${r.id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: newStatus }),
     });
     if (response.ok) {
-      toast.success(newStatus === "confirmed" ? "Réservation confirmée" : newStatus === "cancelled" ? "Réservation refusée" : "Statut mis à jour");
+      toast.success(newStatus === "confirmed" ? trUi("reservations.confirmed") : newStatus === "cancelled" ? trUi("reservations.rejected") : trUi("reservations.updated"));
       const updated = await response.json();
       setSelected((current) => current?.id === r.id ? updated : current);
       await loadData();
       emitCountersRefresh();
     } else {
       const error = await response.json().catch(() => ({}));
-      toast.error(error.error || "Erreur lors de la mise à jour");
+      toast.error(localizeApiError(error.error, lang) || trUi("reservations.update_error"));
     }
   };
 
@@ -1048,72 +1057,72 @@ export function ReservationsView({
 
   const hasFilters = statusFilter !== "all" || search.trim().length > 0;
   const showTotals = (!loading && !loadError) || allReservations.length > 0;
-  const filteredStatusLabel = statusFilter === "all" ? "" : RESERVATION_STATUS[statusFilter as keyof typeof RESERVATION_STATUS]?.label;
+  const filteredStatusLabel = statusFilter === "all" ? "" : RESERVATION_STATUS[statusFilter as keyof typeof RESERVATION_STATUS] ? trUi(`rstatus.${statusFilter}`) : statusFilter;
   const headerActions = <Button ref={createButtonRef} type="button" variant="brand" onClick={() => openForm()}>
-    <Plus /> Nouvelle réservation
+    <Plus /> {trUi("dash.new_reservation")}
   </Button>;
 
   return (
     <PageShell
       className="min-h-full pb-8 text-ck-ink lg:pb-3"
-      title="Réservations"
+      title={trUi("search.group.reservations")}
       typeIcon="date"
-      description="Suivez les demandes, les locations en cours et les prochains départs."
+      description={trUi("ui.suivez_les_demandes_les_locations_en_cours_et_les_prochains_")}
       actions={headerActions}
     >
-      <dl className="reservation-summary" aria-label="Indicateurs des réservations" aria-busy={loading}>
-        <div><dt>Réservations</dt><dd>{showTotals ? formatNumber(allReservations.length) : "—"}</dd>
-          <dd className="reservation-summary-note"><small>{showTotals ? `${newCount} nouvelle${newCount === 1 ? "" : "s"} en 48 h` : "Toutes périodes"}</small></dd></div>
-        <div><dt>Demandes à traiter</dt><dd data-attention={showTotals && statusCounts.pending > 0}>{showTotals ? formatNumber(statusCounts.pending) : "—"}</dd>
-          <dd className="reservation-summary-note"><small>En attente de confirmation</small></dd></div>
-        <div><dt>Montant des réservations</dt><dd>{showTotals ? formatMAD(totalRevenue) : "—"}</dd>
-          <dd className="reservation-summary-note"><small>TTC · Hors annulations</small></dd></div>
+      <dl className="reservation-summary" aria-label={trUi("ui.indicateurs_des_reservations")} aria-busy={loading}>
+        <div><dt>{trUi("search.group.reservations")}</dt><dd>{showTotals ? formatNumber(allReservations.length) : "—"}</dd>
+          <dd className="reservation-summary-note"><small>{showTotals ? trUi(newCount === 1 ? "reservations.new_count_one" : "reservations.new_count").replace("{count}", String(newCount)) : trUi("reservations.all_periods")}</small></dd></div>
+        <div><dt>{trUi("ui.demandes_a_traiter")}</dt><dd data-attention={showTotals && statusCounts.pending > 0}>{showTotals ? formatNumber(statusCounts.pending) : "—"}</dd>
+          <dd className="reservation-summary-note"><small>{trUi("ui.en_attente_de_confirmation")}</small></dd></div>
+        <div><dt>{trUi("ui.montant_des_reservations")}</dt><dd>{showTotals ? formatMAD(totalRevenue) : "—"}</dd>
+          <dd className="reservation-summary-note"><small>{trUi("ui.ttc_hors_annulations")}</small></dd></div>
       </dl>
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <Tabs value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="grid gap-(--workspace-group)">
-          <section className="reservation-toolbar" aria-label="Commandes du registre">
-            <div className="reservation-statuses" role="group" aria-label="Filtrer les réservations">
-              {SEGMENTS.map(({ key, label }) => (
+          <section className="reservation-toolbar" aria-label={trUi("ui.commandes_du_registre")}>
+            <div className="reservation-statuses" role="group" aria-label={trUi("ui.filtrer_les_reservations")}>
+              {SEGMENTS.map(({ key }) => (
                 <button key={key} type="button" aria-pressed={statusFilter === key}
                   onClick={() => setStatusFilter(key)} className="dispatch-status-choice">
-                  {label}<span>{showTotals ? (key === "all" ? allReservations.length : statusCounts[key]) : "—"}</span>
+                  {trUi(`reservations.segment.${key}`)}<span>{showTotals ? (key === "all" ? allReservations.length : statusCounts[key]) : "—"}</span>
                 </button>
               ))}
             </div>
             <div className="reservation-controls">
               <div className="dispatch-reservation-search relative min-w-0">
                 <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
-                <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Rechercher une réservation"
-                  placeholder="Client, véhicule, réf.…" className="h-11 ps-9 shadow-none" />
+                <Input value={search} onChange={(event) => setSearch(event.target.value)} aria-label={trUi("ui.rechercher_une_reservation")}
+                  placeholder={trUi("ui.client_vehicule_ref")} className="h-11 ps-9 shadow-none" />
               </div>
               <SheetTrigger asChild>
-                <Button type="button" variant="outline" className="reservation-filter" aria-label="Ouvrir les filtres">
-                  <SlidersHorizontal /> Filtres
+                <Button type="button" variant="outline" className="reservation-filter" aria-label={trUi("ui.ouvrir_les_filtres")}>
+                  <SlidersHorizontal /> {trUi("ui.filtres")}
                   {(statusFilter !== "all" || sortBy !== "recent") && <span className="reservation-filter-dot" aria-hidden="true" />}
                 </Button>
               </SheetTrigger>
               <div className="reservation-view-switch shrink-0">
-                <TabsList aria-label="Affichage des réservations" className="h-auto min-h-10">
-                  <TabsTrigger value="list" className="h-8 px-3 text-xs"><List className="size-3.5" />Liste</TabsTrigger>
-                  <TabsTrigger value="calendar" className="h-8 px-3 text-xs"><CalendarDays className="size-3.5" />Calendrier</TabsTrigger>
-                  <TabsTrigger value="planning" className="h-8 px-3 text-xs"><CalendarRange className="size-3.5" />Planning</TabsTrigger>
+                <TabsList aria-label={trUi("ui.affichage_des_reservations")} className="h-auto min-h-10">
+                  <TabsTrigger value="list" className="h-8 px-3 text-xs"><List className="size-3.5" />{trUi("ui.liste")}</TabsTrigger>
+                  <TabsTrigger value="calendar" className="h-8 px-3 text-xs"><CalendarDays className="size-3.5" />{trUi("nav.calendar")}</TabsTrigger>
+                  <TabsTrigger value="planning" className="h-8 px-3 text-xs"><CalendarRange className="size-3.5" />{trUi("ui.planning")}</TabsTrigger>
                 </TabsList>
               </div>
             </div>
             <div className="dispatch-results-summary reservation-results">
-              <p role="status">{loading ? "Chargement des réservations…" : loadError ? (allReservations.length ? "Dernier résultat disponible" : "Réservations indisponibles") :
-                `${reservations.length} réservation${reservations.length !== 1 ? "s" : ""}${hasFilters ? ` sur ${allReservations.length}` : ""}${filteredStatusLabel ? ` · ${filteredStatusLabel}` : ""}`}</p>
+              <p role="status">{loading ? trUi("reservations.loading") : loadError ? (allReservations.length ? trUi("reservations.last_result") : trUi("reservations.unavailable")) :
+                `${trUi(reservations.length === 1 ? "reservations.results_one" : "reservations.results").replace("{count}", String(reservations.length))}${hasFilters ? trUi("reservations.of_total").replace("{total}", String(allReservations.length)) : ""}${filteredStatusLabel ? ` · ${filteredStatusLabel}` : ""}`}</p>
               {(hasFilters || sortBy !== "recent") &&
-                <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>Réinitialiser</Button>}
+                <Button type="button" variant="ghost" size="sm" onClick={clearFilters}>{trUi("ui.reinitialiser")}</Button>}
             </div>
           </section>
 
           {loadError && allReservations.length > 0 && (
             <div role="alert" className="flex flex-wrap items-center gap-3 rounded-xl border border-ck-line bg-ck-surface px-4 py-3 text-ck-ink">
               <TypeIcon type="alert" />
-              <span className="min-w-0 flex-1 text-sm">Impossible de charger les réservations. Vérifie ta connexion puis réessaie.</span>
-              <Button type="button" variant="outline" className="h-11" onClick={() => void loadData()}>Réessayer</Button>
+              <span className="min-w-0 flex-1 text-sm">{trUi("reservations.load_error")}</span>
+              <Button type="button" variant="outline" className="h-11" onClick={() => void loadData()}>{trUi("ui.reessayer")}</Button>
             </div>
           )}
 
@@ -1132,9 +1141,9 @@ export function ReservationsView({
                 <div role="alert">
                   <EmptyState
                     icon="alert"
-                    title="Impossible de charger les réservations"
-                    description="Vérifie ta connexion puis réessaie."
-                    action={<Button type="button" className="h-11" onClick={() => void loadData()}>Réessayer</Button>}
+                    title={trUi("reservations.load_error_title")}
+                    description={trUi("reservations.check_connection")}
+                    action={<Button type="button" className="h-11" onClick={() => void loadData()}>{trUi("ui.reessayer")}</Button>}
                   />
                 </div>
               ) : reservations.length === 0 ? (
@@ -1180,29 +1189,29 @@ export function ReservationsView({
 
         <SheetContent side="bottom" className="reservation-filter-sheet max-h-[88dvh] rounded-t-2xl border-t border-ck-line/60 bg-ck-surface p-0">
           <SheetHeader className="border-b border-ck-line px-5 py-4 text-start">
-            <SheetTitle className="text-sm font-bold text-ck-ink">Filtres des réservations</SheetTitle>
-            <SheetDescription className="text-xs text-ck-muted">Affinez la liste par statut et par ordre d'affichage.</SheetDescription>
+            <SheetTitle className="text-sm font-bold text-ck-ink">{trUi("ui.filtres_des_reservations")}</SheetTitle>
+            <SheetDescription className="text-xs text-ck-muted">{trUi("ui.affinez_la_liste_par_statut_et_par_ordre_d_affichage")}</SheetDescription>
           </SheetHeader>
           <div className="space-y-4 overflow-y-auto px-4 py-4">
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-ck-ink">Statut</Label>
+              <Label className="text-xs font-semibold text-ck-ink">{trUi("ui.statut")}</Label>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger aria-label="Statut" className="h-11 w-full border-ck-line/60 bg-ck-surface"><SelectValue placeholder="Tous les statuts" /></SelectTrigger>
-                <SelectContent><SelectItem value="all">Tous les statuts</SelectItem>{Object.entries(RESERVATION_STATUS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
+                <SelectTrigger aria-label={trUi("ui.statut")} className="h-11 w-full border-ck-line/60 bg-ck-surface"><SelectValue placeholder={trUi("ui.tous_les_statuts")} /></SelectTrigger>
+                <SelectContent><SelectItem value="all">{trUi("ui.tous_les_statuts")}</SelectItem>{Object.keys(RESERVATION_STATUS).map((key) => <SelectItem key={key} value={key}>{trUi(`rstatus.${key}`)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label className="text-xs font-semibold text-ck-ink">Trier par</Label>
+              <Label className="text-xs font-semibold text-ck-ink">{trUi("ui.trier_par")}</Label>
               <Select value={sortBy} onValueChange={(value) => setSortBy(value as SortKey)}>
-                <SelectTrigger aria-label="Trier par" className="h-11 w-full border-ck-line/60 bg-ck-surface"><SelectValue /></SelectTrigger>
-                <SelectContent>{Object.entries(SORT_OPTIONS).map(([key, value]) => <SelectItem key={key} value={key}>{value.label}</SelectItem>)}</SelectContent>
+                <SelectTrigger aria-label={trUi("ui.trier_par")} className="h-11 w-full border-ck-line/60 bg-ck-surface"><SelectValue /></SelectTrigger>
+                <SelectContent>{Object.keys(SORT_OPTIONS).map((key) => <SelectItem key={key} value={key}>{trUi(`reservations.sort.${key}`)}</SelectItem>)}</SelectContent>
               </Select>
             </div>
           </div>
           <SheetFooter className="border-t border-ck-line bg-ck-surface px-5 py-4">
             <div className="grid grid-cols-2 gap-2">
-              <Button type="button" variant="outline" className="h-11" onClick={clearFilters}>Effacer</Button>
-              <Button type="button" className="h-11" variant="brand" onClick={() => setFiltersOpen(false)}>Afficher {reservations.length} résultat{reservations.length > 1 ? "s" : ""}</Button>
+              <Button type="button" variant="outline" className="h-11" onClick={clearFilters}>{trUi("ui.effacer")}</Button>
+              <Button type="button" className="h-11" variant="brand" onClick={() => setFiltersOpen(false)}>{trUi("ui.afficher")} {reservations.length} {trUi(reservations.length > 1 ? "reservations.result_many" : "reservations.result_one")}</Button>
             </div>
           </SheetFooter>
         </SheetContent>
@@ -1248,6 +1257,7 @@ export function ReservationsView({
 }
 
 function ReservationStatusTimeline({ status }: { status: string }) {
+  const { t: trUi, lang } = useI18n();
   const steps = [
     { key: "pending", label: "En attente" },
     { key: "confirmed", label: "Confirmée" },
@@ -1258,14 +1268,14 @@ function ReservationStatusTimeline({ status }: { status: string }) {
   const cancelled = status === "cancelled" || status === "no_show";
 
   if (cancelled) {
-    return <div className="flex items-center gap-2 rounded-xl border border-ck-line/60 bg-ck-sunken px-4 py-3 text-xs font-semibold text-ck-ink"><CircleX className="size-4 text-ck-muted" />Réservation {STATUS_VISUALS[status]?.label.toLocaleLowerCase("fr-FR") || "clôturée"}</div>;
+    return <div className="flex items-center gap-2 rounded-xl border border-ck-line/60 bg-ck-sunken px-4 py-3 text-xs font-semibold text-ck-ink"><CircleX className="size-4 text-ck-muted" />{trUi("ui.reservation")} {lang === "fr" ? (STATUS_VISUALS[status]?.label.toLocaleLowerCase("fr-FR") || "clôturée") : trUi(`rstatus.${status}`)}</div>;
   }
 
   return (
     <div className="rounded-xl border border-ck-line/60 bg-ck-surface px-4 py-4">
       <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-xs font-bold text-ck-ink">Suivi de la réservation</p>
-        <span className="text-ck-meta font-medium text-ck-muted">Étape {Math.max(1, currentIndex + 1)} sur 4</span>
+        <p className="text-xs font-bold text-ck-ink">{trUi("ui.suivi_de_la_reservation")}</p>
+        <span className="text-ck-meta font-medium text-ck-muted">{trUi("ui.etape")} {Math.max(1, currentIndex + 1)} {trUi("ui.sur_4")}</span>
       </div>
       <div className="grid grid-cols-4 gap-1">
         {steps.map((step, index) => {
@@ -1277,7 +1287,7 @@ function ReservationStatusTimeline({ status }: { status: string }) {
               <span className={cn("relative z-[1] flex size-6 items-center justify-center rounded-full border-2 bg-ck-surface", done ? "border-ck-success-solid bg-ck-success-solid text-ck-on-success" : current ? "border-ck-warning-solid text-ck-warning" : "border-ck-line/60 text-ck-subtle")}>
                 {done ? <Check className="size-3.5" /> : <span className={cn("size-1.5 rounded-full", current ? "bg-ck-warning-solid" : "bg-ck-hover")} />}
               </span>
-              <span className={cn("max-w-full whitespace-normal break-words text-center text-xs leading-tight font-semibold", current ? "text-ck-ink" : done ? "text-success" : "text-ck-muted")}>{step.label}</span>
+              <span className={cn("max-w-full whitespace-normal break-words text-center text-xs leading-tight font-semibold", current ? "text-ck-ink" : done ? "text-success" : "text-ck-muted")}>{trUi(`rstatus.${step.key}`)}</span>
             </div>
           );
         })}
@@ -1301,6 +1311,7 @@ function ReservationDetailDialog({
   onStatusChange: (status: string) => void;
   onUpdated?: () => void;
 }) {
+  const { t: trUi, lang } = useI18n();
   const [r, setR] = useState<Reservation>(initialReservation);
   const [inspections, setInspections] = useState<any[]>([]);
   const [showInspectionForm, setShowInspectionForm] = useState<null | "checkout" | "checkin">(null);
@@ -1357,12 +1368,12 @@ function ReservationDetailDialog({
       });
       const data = await res.json();
       if (res.ok && data.ok) {
-        toast.success("Lien de signature envoyé au client par email");
+        toast.success(trUi("message.lien_de_signature_envoye_au_client_par_email"));
       } else {
-        toast.error(data?.error || "Échec de l'envoi du lien");
+        toast.error(localizeApiError(data?.error, lang) || trUi("message.echec_de_l_envoi_du_lien"));
       }
     } catch {
-      toast.error("Impossible d'envoyer le lien de signature");
+      toast.error(trUi("message.impossible_d_envoyer_le_lien_de_signature"));
     } finally {
       setSendingLink(false);
     }
@@ -1374,11 +1385,11 @@ function ReservationDetailDialog({
         <DialogHeader className="border-b border-ck-line px-5 py-4 pe-12 text-start">
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">
-              <DialogTitle className="truncate text-xl font-bold text-ck-ink">Réservation</DialogTitle>
+              <DialogTitle className="truncate text-xl font-bold text-ck-ink">{trUi("ui.reservation")}</DialogTitle>
               <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ck-muted">
                 <span className="font-mono font-semibold text-ck-ink">{r.reference}</span>
                 <span aria-hidden="true">·</span>
-                <span>{createdAtLabel(r.createdAt)}</span>
+                <span>{localizedCreatedAt(r.createdAt, lang)}</span>
               </DialogDescription>
             </div>
             <StatusPill status={r.status} />
@@ -1400,7 +1411,7 @@ function ReservationDetailDialog({
             </div>
             <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-3">
               <span className="text-xs font-medium text-ck-muted">{r.vehicle.category.name} · {fuelLabel(r.vehicle.fuelType)}</span>
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ck-ink"><CarFront className="size-3.5" /> {formatNumber(r.vehicle.mileage)} km</span>
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ck-ink"><CarFront className="size-3.5" /> {formatNumber(r.vehicle.mileage)} {trUi("ui.km")}</span>
             </div>
           </div>
 
@@ -1408,17 +1419,17 @@ function ReservationDetailDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <Card className="rounded-xl border-ck-line/60 p-4 shadow-none">
-              <div className="flex items-center gap-2 text-ck-micro font-bold text-ck-muted"><UserRound className="size-3.5" /> Client</div>
+              <div className="flex items-center gap-2 text-ck-micro font-bold text-ck-muted"><UserRound className="size-3.5" /> {trUi("ui.client")}</div>
               <p className="mt-2 truncate text-sm font-bold text-ck-ink">{r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}</p>
               <a href={`tel:${r.client.phone}`} className="mt-1.5 flex items-center gap-1.5 text-xs text-ck-ink hover:text-ck-ink"><Phone className="size-3.5" />{r.client.phone}</a>
               {r.client.email && <a href={`mailto:${r.client.email}`} className="mt-1 flex items-center gap-1.5 truncate text-xs text-ck-muted hover:text-ck-ink"><Mail className="size-3.5 shrink-0" /><span className="truncate">{r.client.email}</span></a>}
-              {r.client.cin && <p className="mt-1.5 font-mono text-ck-meta text-ck-muted">CIN · {r.client.cin}</p>}
+              {r.client.cin && <p className="mt-1.5 font-mono text-ck-meta text-ck-muted">{trUi("ui.cin_f8d647")} {r.client.cin}</p>}
             </Card>
             <Card className="rounded-xl border-ck-line/60 p-4 shadow-none">
-              <div className="flex items-center gap-2 text-ck-micro font-bold text-ck-muted"><CalendarDays className="size-3.5" /> Période de location</div>
+              <div className="flex items-center gap-2 text-ck-micro font-bold text-ck-muted"><CalendarDays className="size-3.5" /> {trUi("ui.periode_de_location")}</div>
               <p className="mt-2 text-sm font-bold text-ck-ink">{formatDate(r.startDate)} <span className="inline-block rtl:-scale-x-100">→</span> {formatDate(r.endDate)}</p>
-              <p className="mt-1 text-xs text-ck-muted">{formatDateTime(r.startDate)} au {formatDateTime(r.endDate)}</p>
-              <span className="mt-2 inline-flex rounded-full bg-ck-hover px-2 py-1 text-ck-meta font-semibold text-ck-ink">{reservationDays(r)} jours</span>
+              <p className="mt-1 text-xs text-ck-muted">{formatDateTime(r.startDate)} {trUi("ui.au")} {formatDateTime(r.endDate)}</p>
+              <span className="mt-2 inline-flex rounded-full bg-ck-hover px-2 py-1 text-ck-meta font-semibold text-ck-ink">{lang === "ar" ? new Intl.NumberFormat("ar-MA-u-nu-latn", { style: "unit", unit: "day", unitDisplay: "long" }).format(reservationDays(r)) : `${reservationDays(r)} jours`}</span>
             </Card>
             {secondDriver && (
               <Card className="rounded-xl border-ck-line/60 p-4 shadow-none sm:col-span-2">
@@ -1454,17 +1465,17 @@ function ReservationDetailDialog({
         <Card className="p-4">
           <div className="flex items-center justify-between">
             <div>
-              <p className="h-eyebrow">Départ</p>
+              <p className="h-eyebrow">{trUi("ui.depart")}</p>
               <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.startDate)}</p>
             </div>
             <div className="flex-1 mx-4" />
             <div className="text-center">
               <p className="h-amount-xl tabular-nums">{r.days}</p>
-              <p className="h-eyebrow mt-0.5">jours</p>
+              <p className="h-eyebrow mt-0.5">{trUi("reservations.day_label")}</p>
             </div>
             <div className="flex-1 mx-4" />
             <div className="text-end">
-              <p className="h-eyebrow">Retour</p>
+              <p className="h-eyebrow">{trUi("ui.retour")}</p>
               <p className="h-data-2 mt-1.5 tabular-nums">{formatDateTime(r.endDate)}</p>
             </div>
           </div>
@@ -1474,36 +1485,36 @@ function ReservationDetailDialog({
         <Card className="bg-ck-raised dark:bg-ck-raised">
           <CardContent className="space-y-2 p-4">
             <div className="flex justify-between text-sm">
-              <span className="h-meta">Tarif journalier TTC</span>
+              <span className="h-meta">{trUi("ui.tarif_journalier_ttc")}</span>
               <Amount variant="muted" className="text-sm">{formatMAD(r.dailyPriceHT)}</Amount>
             </div>
             <div className="flex justify-between text-sm">
-              <span className="h-meta">Sous-total ({r.days} jours)</span>
+              <span className="h-meta">{trUi("reservations.subtotal")} ({lang === "ar" ? new Intl.NumberFormat("ar-MA-u-nu-latn", { style: "unit", unit: "day", unitDisplay: "long" }).format(r.days) : `${r.days} jours`})</span>
               <Amount variant="muted" className="text-sm">{formatMAD(r.subtotalHT)}</Amount>
             </div>
             {r.tvaAmount > 0 && (
             <div className="flex justify-between text-sm">
               <span className="h-meta flex items-center gap-1">
-                <AppIcon name="tax" size="sm" /> TVA (20%)
+                <AppIcon name="tax" size="sm" /> {trUi("reservations.vat")}
               </span>
               <Amount variant="muted" className="text-sm">{formatMAD(r.tvaAmount)}</Amount>
             </div>
             )}
             <div className="pt-2.5 flex items-baseline justify-between gap-3">
-              <span className="h-eyebrow">Total TTC</span>
+              <span className="h-eyebrow">{trUi("ui.total_ttc")}</span>
               <Amount variant="neutral" className="text-[length:var(--type-h3)] leading-8">{formatMAD(r.totalTTC)}</Amount>
             </div>
             {r.tvaAmount <= 0 && r.totalTTC > 0 && (
-              <p className="text-ck-meta text-ck-muted">TVA 20 % incluse</p>
+              <p className="text-ck-meta text-ck-muted">{trUi("ui.tva_20_incluse")}</p>
             )}
             <div className="flex justify-between rounded-md bg-teal-tint px-2 py-1 text-xs">
               {/* Caution retenue (pas encaissée) : sarcelle teal. */}
-              <span className="h-meta text-teal">Caution</span>
+              <span className="h-meta text-teal">{trUi("ui.caution")}</span>
               <Amount variant="neutral" className="text-teal">{formatMAD(r.depositAmount)}</Amount>
             </div>
             {r.paidAmount > 0 && r.paidAmount < r.totalTTC && (
               <div className="flex justify-between text-xs">
-                <span className="font-medium text-ck-danger">Reste à payer</span>
+                <span className="font-medium text-ck-danger">{trUi("ui.reste_a_payer")}</span>
                 <Amount variant="negative" className="text-sm">{formatMAD(r.totalTTC - r.paidAmount)}</Amount>
               </div>
             )}
@@ -1518,7 +1529,7 @@ function ReservationDetailDialog({
               return (
                 <div className="rounded-lg p-3 bg-ck-surface">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-ck-muted">
-                    <AppIcon name="document" size="sm" /> Options
+                    <AppIcon name="document" size="sm" /> {trUi("ui.options")}
                   </p>
                   {opts.labels.length > 0 ? (
                     <ul className="mt-1 space-y-0.5 text-sm">
@@ -1535,25 +1546,25 @@ function ReservationDetailDialog({
                         : opts.labels.map((l, i) => <li key={i}>{l}</li>)}
                     </ul>
                   ) : (
-                    <p className="mt-1 text-sm text-ck-muted">Aucune option</p>
+                    <p className="mt-1 text-sm text-ck-muted">{trUi("ui.aucune_option")}</p>
                   )}
 
                   {/* Lieux transmis par le site public (encodés dans options) */}
                   {(opts.pickupLocation || opts.dropoffLocation) && (
                     <div className="mt-2 space-y-0.5 pt-2 text-sm">
                       {opts.pickupLocation && (
-                        <p><span className="text-ck-muted">Prise en charge :</span> {opts.pickupLocation}</p>
+                        <p><span className="text-ck-muted">{trUi("ui.prise_en_charge")}</span> {opts.pickupLocation}</p>
                       )}
                       {opts.dropoffLocation && (
-                        <p><span className="text-ck-muted">Restitution :</span> {opts.dropoffLocation}</p>
+                        <p><span className="text-ck-muted">{trUi("ui.restitution")}</span> {opts.dropoffLocation}</p>
                       )}
                     </div>
                   )}
 
                   {opts.optionsHT !== null && opts.optionsHT > 0 && (
                     <p className="mt-2 text-xs text-ck-muted">
-                      Options : {opts.optionsHT} MAD HT
-                      {opts.source === "website" ? " · réservation reçue du site web" : ""}
+                      {trUi("ui.options_b95e49")} {opts.optionsHT} MAD HT
+                      {opts.source === "website" ? ` · ${trUi("reservations.website_source")}` : ""}
                     </p>
                   )}
                 </div>
@@ -1562,7 +1573,7 @@ function ReservationDetailDialog({
             {r.checkoutNotes && (
               <div className="rounded-lg p-3 bg-ck-surface">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-ck-muted">
-                  <AppIcon name="document" size="sm" /> État des lieux de départ
+                  <AppIcon name="document" size="sm" /> {trUi("ui.etat_des_lieux_de_depart")}
                 </p>
                 <p className="mt-1 text-sm">{r.checkoutNotes}</p>
               </div>
@@ -1570,7 +1581,7 @@ function ReservationDetailDialog({
             {r.checkinNotes && (
               <div className="rounded-lg p-3 bg-ck-surface">
                 <p className="flex items-center gap-1.5 text-xs font-semibold text-ck-muted">
-                  <AppIcon name="document" size="sm" /> État des lieux de retour
+                  <AppIcon name="document" size="sm" /> {trUi("ui.etat_des_lieux_de_retour")}
                 </p>
                 <p className="mt-1 text-sm">{r.checkinNotes}</p>
               </div>
@@ -1582,10 +1593,10 @@ function ReservationDetailDialog({
         <div className="rounded-lg p-4 bg-ck-sunken/20">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="flex items-center gap-2 text-sm font-semibold">
-              <AppIcon name="checklist-done" tone="neutral" size="sm" /> États des lieux
+              <AppIcon name="checklist-done" tone="neutral" size="sm" /> {trUi("ui.etats_des_lieux")}
             </h3>
             <span className="text-xs text-ck-muted">
-              {inspections.length}/2 complétés
+              {inspections.length}/2 {trUi("reservations.completed_inspections")}
             </span>
           </div>
 
@@ -1597,7 +1608,7 @@ function ReservationDetailDialog({
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
-                  <AppIcon name="document" size="sm" /> Départ (retrait)
+                  <AppIcon name="document" size="sm" /> {trUi("ui.depart_retrait")}
                 </p>
                 {checkout ? (
                   <AppIcon name="success" tone="success" size="sm" />
@@ -1610,8 +1621,8 @@ function ReservationDetailDialog({
                   <p className="text-ck-muted">
                     {formatDate(checkout.inspectedAt)} · {checkout.inspectedBy}
                   </p>
-                  <p>Kilométrage : <span className="font-medium">{formatNumber(checkout.mileage)} km</span></p>
-                  <p>Carburant : <span className="font-medium">{checkout.fuelLevel}/8</span></p>
+                  <p>{trUi("ui.kilometrage_5f8c09")} <span className="font-medium">{formatNumber(checkout.mileage)} {trUi("ui.km")}</span></p>
+                  <p>{trUi("ui.carburant_6176ea")} <span className="font-medium">{checkout.fuelLevel}/8</span></p>
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     <Button
                       size="sm"
@@ -1619,7 +1630,7 @@ function ReservationDetailDialog({
                       className="gap-1"
                       onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkout.id}`, "_blank")}
                     >
-                      <AppIcon name="document" size="sm" /> PV PDF
+                      <AppIcon name="document" size="sm" /> {trUi("reservations.inspection_pdf")}
                     </Button>
                   </div>
                 </div>
@@ -1632,10 +1643,10 @@ function ReservationDetailDialog({
                     className="gap-1.5 w-full text-xs"
                     onClick={() => setShowInspectionForm("checkout")}
                   >
-                    <AppIcon name="add" size="sm" /> Faire l'état des lieux de départ
+                    <AppIcon name="add" size="sm" /> {trUi("ui.faire_l_etat_des_lieux_de_depart")}
                   </Button>
                   {!canCheckout && (
-                    <p className="mt-1 text-ck-meta text-ck-muted">Disponible après confirmation</p>
+                    <p className="mt-1 text-ck-meta text-ck-muted">{trUi("ui.disponible_apres_confirmation")}</p>
                   )}
                 </div>
               )}
@@ -1648,7 +1659,7 @@ function ReservationDetailDialog({
             )}>
               <div className="flex items-center justify-between">
                 <p className="flex items-center gap-1.5 text-xs font-semibold">
-                  <AppIcon name="document" size="sm" /> Retour (restitution)
+                  <AppIcon name="document" size="sm" /> {trUi("ui.retour_restitution")}
                 </p>
                 {checkin ? (
                   <AppIcon name="success" tone="success" size="sm" />
@@ -1661,8 +1672,8 @@ function ReservationDetailDialog({
                   <p className="text-ck-muted">
                     {formatDate(checkin.inspectedAt)} · {checkin.inspectedBy}
                   </p>
-                  <p>Kilométrage : <span className="font-medium">{formatNumber(checkin.mileage)} km</span></p>
-                  <p>Carburant : <span className="font-medium">{checkin.fuelLevel}/8</span></p>
+                  <p>{trUi("ui.kilometrage_5f8c09")} <span className="font-medium">{formatNumber(checkin.mileage)} {trUi("ui.km")}</span></p>
+                  <p>{trUi("ui.carburant_6176ea")} <span className="font-medium">{checkin.fuelLevel}/8</span></p>
                   <div className="flex flex-wrap items-center gap-1.5 pt-1">
                     <Button
                       size="sm"
@@ -1670,7 +1681,7 @@ function ReservationDetailDialog({
                       className="gap-1"
                       onClick={() => window.open(`/api/reservations/${r.id}/inspection-pdf?inspectionId=${checkin.id}`, "_blank")}
                     >
-                      <AppIcon name="document" size="sm" /> PV PDF
+                      <AppIcon name="document" size="sm" /> {trUi("reservations.inspection_pdf")}
                     </Button>
                   </div>
                 </div>
@@ -1683,10 +1694,10 @@ function ReservationDetailDialog({
                     className="gap-1.5 w-full text-xs"
                     onClick={() => setShowInspectionForm("checkin")}
                   >
-                    <AppIcon name="add" size="sm" /> Faire l'état des lieux de retour
+                    <AppIcon name="add" size="sm" /> {trUi("ui.faire_l_etat_des_lieux_de_retour")}
                   </Button>
                   {!canCheckin && (
-                    <p className="mt-1 text-ck-meta text-ck-muted">Disponible quand la location est active</p>
+                    <p className="mt-1 text-ck-meta text-ck-muted">{trUi("ui.disponible_quand_la_location_est_active")}</p>
                   )}
                 </div>
               )}
@@ -1698,12 +1709,12 @@ function ReservationDetailDialog({
         <div className="flex flex-wrap gap-2">
           {r.status === "confirmed" && (
             <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("active")}>
-              <AppIcon name="success" size="sm" /> Démarrer la location
+              <AppIcon name="success" size="sm" /> {trUi("ui.demarrer_la_location")}
             </Button>
           )}
           {r.status === "active" && (
             <Button size="sm" className="gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}>
-              <AppIcon name="success" size="sm" /> Clôturer la location
+              <AppIcon name="success" size="sm" /> {trUi("ui.cloturer_la_location")}
             </Button>
           )}
           {/* Contrat PDF */}
@@ -1713,7 +1724,7 @@ function ReservationDetailDialog({
             className="gap-1.5 text-brand hover:bg-brand-soft"
             onClick={() => window.open(`/api/reservations/${r.id}/contract`, "_blank")}
           >
-            <AppIcon name="document" size="sm" /> Contrat PDF
+            <AppIcon name="document" size="sm" /> {trUi("ui.contrat_pdf")}
           </Button>
           {/* Signature électronique du contrat (badge basé sur signedAt, qui
               est dans le payload ; clientSignature est omise globalement) */}
@@ -1730,11 +1741,11 @@ function ReservationDetailDialog({
           >
             {r.signedAt ? (
               <>
-                <AppIcon name="success" size="sm" /> Signé
+                <AppIcon name="success" size="sm" /> {trUi("ui.signe")}
               </>
             ) : (
               <>
-                <AppIcon name="signature" size="sm" /> Faire signer
+                <AppIcon name="signature" size="sm" /> {trUi("ui.faire_signer")}
               </>
             )}
           </Button>
@@ -1748,11 +1759,11 @@ function ReservationDetailDialog({
           >
             {sendingLink ? (
               <>
-                <AppIcon name="loading" size="sm" className="animate-spin" /> Envoi en cours…
+                <AppIcon name="loading" size="sm" className="animate-spin" /> {trUi("ui.envoi_en_cours")}
               </>
             ) : (
               <>
-                <AppIcon name="send" size="sm" /> Envoyer le lien
+                <AppIcon name="send" size="sm" /> {trUi("ui.envoyer_le_lien")}
               </>
             )}
           </Button>
@@ -1778,14 +1789,14 @@ function ReservationDetailDialog({
               });
               if (res.ok) {
                 const invoice = await res.json();
-                toast.success(`Facture ${invoice.number} créée`);
+                toast.success(trUi("action.invoice_created").replace("{reference}", `\u2068${invoice.number}\u2069`));
                 window.open(`/api/invoices/${invoice.id}/pdf`, "_blank");
               } else {
-                toast.error("Erreur lors de la création de la facture");
+                toast.error(trUi("message.erreur_lors_de_la_creation_de_la_facture"));
               }
             }}
           >
-            <AppIcon name="receipt" size="sm" /> Générer facture
+            <AppIcon name="receipt" size="sm" /> {trUi("ui.generer_facture")}
           </Button>
           {/* Reçu de caution (prise) */}
           {r.depositAmount > 0 && (
@@ -1795,7 +1806,7 @@ function ReservationDetailDialog({
               className="gap-1.5 text-ck-warning hover:bg-ck-warning-soft"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=take`, "_blank")}
             >
-              <AppIcon name="security" size="sm" /> Reçu caution (prise)
+              <AppIcon name="security" size="sm" /> {trUi("reservations.deposit_receipt_take")}
             </Button>
           )}
           {/* Reçu de caution (restitution) */}
@@ -1806,7 +1817,7 @@ function ReservationDetailDialog({
               className="gap-1.5 text-ck-info hover:bg-ck-info-soft"
               onClick={() => window.open(`/api/reservations/${r.id}/deposit-receipt?action=return`, "_blank")}
             >
-              <AppIcon name="security" size="sm" /> Reçu caution (retour)
+              <AppIcon name="security" size="sm" /> {trUi("reservations.deposit_receipt_return")}
             </Button>
           )}
         </div>
@@ -1818,28 +1829,28 @@ function ReservationDetailDialog({
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line pt-3">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
-            <AppIcon name="delete" size="sm" /> Supprimer
+            <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
           </Button>
           <Button variant="outline" size="sm" className="gap-1.5" onClick={onEdit}>
-            <AppIcon name="edit" size="sm" /> Modifier la réservation
+            <AppIcon name="edit" size="sm" /> {trUi("ui.modifier_la_reservation")}
           </Button>
         </div>
       </DialogBody>
       <DialogFooter className="block">
         {r.status === "pending" ? (
           <div className="grid grid-cols-1 sm:grid-cols-[0.8fr_1.5fr] gap-2">
-            <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />Annuler</Button>
-            <Button type="button" className="min-h-11 whitespace-normal gap-1.5 bg-ck-success-solid font-semibold text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />Confirmer la réservation</Button>
+            <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />{trUi("common.cancel")}</Button>
+            <Button type="button" className="min-h-11 whitespace-normal gap-1.5 bg-ck-success-solid font-semibold text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("confirmed")}><Check className="size-4" />{trUi("ui.confirmer_la_reservation")}</Button>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <Button type="button" variant="outline" className="h-11" onClick={onClose}>Fermer</Button>
+            <Button type="button" variant="outline" className="h-11" onClick={onClose}>{trUi("common.close")}</Button>
             {r.status === "confirmed" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => onStatusChange("active")}><Check className="size-4" />Démarrer la location</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => onStatusChange("active")}><Check className="size-4" />{trUi("ui.demarrer_la_location")}</Button>
             ) : r.status === "active" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}><Check className="size-4" />Clôturer la location</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}><Check className="size-4" />{trUi("ui.cloturer_la_location")}</Button>
             ) : (
-              <Button type="button" className="h-11 gap-1.5" variant="brand" onClick={onEdit}><Pencil className="size-4" />Modifier</Button>
+              <Button type="button" className="h-11 gap-1.5" variant="brand" onClick={onEdit}><Pencil className="size-4" />{trUi("common.edit")}</Button>
             )}
           </div>
         )}
@@ -1908,6 +1919,7 @@ function ReservationFormDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t: trUi, lang } = useI18n();
   const [saving, setSaving] = useState(false);
   const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || initialVehicleId || "");
   // Sans dates sélectionnées, les deux champs partent du MÊME relevé de l'horloge de Casablanca, effectué
@@ -1956,11 +1968,11 @@ function ReservationFormDialog({
         body: JSON.stringify(data),
       });
       if (res.ok) {
-        toast.success(isEdit ? "Réservation modifiée" : "Réservation créée");
+        toast.success(isEdit ? trUi("reservations.saved_edit") : trUi("reservations.saved_create"));
         onSaved();
       } else {
         const err = await res.json();
-        toast.error(err.error || "Erreur lors de l'enregistrement");
+        toast.error(localizeApiError(err.error, lang) || trUi("reservations.save_error"));
       }
     } finally {
       setSaving(false);
@@ -1977,9 +1989,9 @@ function ReservationFormDialog({
           }
         }}>
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Modifier la réservation" : "Nouvelle réservation"}</DialogTitle>
+          <DialogTitle>{isEdit ? trUi("ui.modifier_la_reservation") : trUi("dash.new_reservation")}</DialogTitle>
           <DialogDescription>
-            Les tarifs sont TTC (TVA 20 % incluse). Le tarif dégressif est calculé automatiquement.
+            {trUi("ui.les_tarifs_sont_ttc_tva_20_incluse_le_tarif_degressif_est_ca")}
           </DialogDescription>
         </DialogHeader>
 
@@ -1988,9 +2000,9 @@ function ReservationFormDialog({
           {/* Véhicule + Client */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="vehicleId">Véhicule *</Label>
+              <Label htmlFor="vehicleId">{trUi("ui.vehicule_a16214")}</Label>
               <Select name="vehicleId" value={vehicleId} onValueChange={setVehicleId}>
-                <SelectTrigger id="vehicleId" className="w-full"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="vehicleId" className="w-full"><SelectValue placeholder={trUi("ui.selectionner")} /></SelectTrigger>
                 <SelectContent>
                   {vehicles.map((v) => (
                     <SelectItem key={v.id} value={v.id}>
@@ -2001,9 +2013,9 @@ function ReservationFormDialog({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="clientId">Client *</Label>
+              <Label htmlFor="clientId">{trUi("reservations.client_required")}</Label>
               <Select name="clientId" defaultValue={reservation?.clientId || ""}>
-                <SelectTrigger id="clientId" className="w-full"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                <SelectTrigger id="clientId" className="w-full"><SelectValue placeholder={trUi("ui.selectionner")} /></SelectTrigger>
                 <SelectContent>
                   {clients.map((c) => (
                     <SelectItem key={c.id} value={c.id}>
@@ -2018,7 +2030,7 @@ function ReservationFormDialog({
           {/* Dates — une seule colonne sur mobile (champs pleine largeur) */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="startDate">Date de départ *</Label>
+              <Label htmlFor="startDate">{trUi("ui.date_de_depart")}</Label>
               <Input
                 id="startDate"
                 name="startDate"
@@ -2031,7 +2043,7 @@ function ReservationFormDialog({
                   une proposition, et l'avertissement d'heure passée ne bloque
                   pas l'envoi. Même emplacement pour les deux messages → aucune
                   hauteur gagnée/perdue à 375 px quand l'agent change la date. */}
-              {!isEdit && initialDates && <p className="text-xs text-ck-muted">Dates sélectionnées ; vérifiez les heures proposées (heure du Maroc).</p>}
+              {!isEdit && initialDates && <p className="text-xs text-ck-muted">{trUi("ui.dates_selectionnees_verifiez_les_heures_proposees_heure_du_m")}</p>}
               {!isEdit && (departPasse ? (
                 <p
                   role="status"
@@ -2039,18 +2051,17 @@ function ReservationFormDialog({
                 >
                   <AppIcon name="warning" className="mt-px" />
                   <span>
-                    Heure de départ déjà passée (il est {departPasse.horloge} au Maroc).
-                    Enregistrez quand même : rien n'est corrigé automatiquement.
+                    {trUi("reservations.past_departure").replace("{time}", `\u2068${departPasse.horloge}\u2069`)}
                   </span>
                 </p>
               ) : !initialDates ? (
                 <p className="text-xs text-ck-muted">
-                  Pré-rempli sur aujourd'hui, heure du Maroc — modifiable.
+                  {trUi("ui.pre_rempli_sur_aujourd_hui_heure_du_maroc_modifiable")}
                 </p>
               ) : null)}
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="endDate">Date de retour *</Label>
+              <Label htmlFor="endDate">{trUi("ui.date_de_retour")}</Label>
               <Input
                 id="endDate"
                 name="endDate"
@@ -2065,34 +2076,34 @@ function ReservationFormDialog({
           {/* Statut + Paiement — une colonne sur mobile */}
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="status">Statut</Label>
+              <Label htmlFor="status">{trUi("ui.statut")}</Label>
               <Select name="status" defaultValue={reservation?.status || "confirmed"}>
                 <SelectTrigger id="status" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {Object.entries(RESERVATION_STATUS).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                  {Object.keys(RESERVATION_STATUS).map((k) => (
+                    <SelectItem key={k} value={k}>{trUi(`rstatus.${k}`)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="paymentStatus">Paiement</Label>
+              <Label htmlFor="paymentStatus">{trUi("ui.paiement")}</Label>
               <Select name="paymentStatus" defaultValue={reservation?.paymentStatus || "unpaid"}>
                 <SelectTrigger id="paymentStatus" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
-                  {Object.entries(PAYMENT_STATUS).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                  {Object.keys(PAYMENT_STATUS).map((k) => (
+                    <SelectItem key={k} value={k}>{trUi(`payment.${k}`)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="paymentMethod">Méthode</Label>
+              <Label htmlFor="paymentMethod">{trUi("ui.methode")}</Label>
               <Select name="paymentMethod" defaultValue={reservation?.paymentMethod || ""}>
                 <SelectTrigger id="paymentMethod" className="w-full"><SelectValue placeholder="—" /></SelectTrigger>
                 <SelectContent>
-                  {Object.entries(PAYMENT_METHOD).map(([k, v]) => (
-                    <SelectItem key={k} value={k}>{v}</SelectItem>
+                  {Object.keys(PAYMENT_METHOD).map((k) => (
+                    <SelectItem key={k} value={k}>{trUi(`payment_method.${k}`)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -2104,26 +2115,26 @@ function ReservationFormDialog({
             <Card className="bg-ck-raised dark:bg-ck-raised">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-xs font-semibold text-ck-muted">
-                  <AppIcon name="wallet" size="sm" /> Aperçu tarification (calculé)
+                  <AppIcon name="wallet" size="sm" /> {trUi("ui.apercu_tarification_calcule")}
                 </div>
                 <div className="mt-2 space-y-1.5 text-sm">
                   <div className="flex justify-between">
-                    <span className="text-ck-muted">Tarif journalier TTC ({preview.days} jour(s))</span>
+                    <span className="text-ck-muted">{trUi("reservations.rate_days").replace("{days}", lang === "ar" ? new Intl.NumberFormat("ar-MA-u-nu-latn", { style: "unit", unit: "day", unitDisplay: "long" }).format(preview.days) : String(preview.days))}</span>
                     <span className="font-medium">{formatMAD(preview.dailyPriceHT)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-ck-muted">Sous-total</span>
+                    <span className="text-ck-muted">{trUi("ui.sous_total")}</span>
                     <span className="font-medium">{formatMAD(preview.subtotalHT)}</span>
                   </div>
                   <div className="pt-1.5 flex justify-between">
-                    <span className="font-semibold">Total TTC</span>
+                    <span className="font-semibold">{trUi("ui.total_ttc")}</span>
                     <span className="text-lg font-bold">{formatMAD(preview.totalTTC)}</span>
                   </div>
                   {preview.totalTTC > 0 && (
-                    <p className="text-ck-meta text-ck-muted">TVA 20 % incluse</p>
+                    <p className="text-ck-meta text-ck-muted">{trUi("ui.tva_20_incluse")}</p>
                   )}
                   <div className="flex justify-between text-xs text-ck-muted">
-                    <span>Caution suggérée</span>
+                    <span>{trUi("ui.caution_suggeree")}</span>
                     <span>{formatMAD(preview.depositAmount)}</span>
                   </div>
                 </div>
@@ -2132,15 +2143,15 @@ function ReservationFormDialog({
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="options">Options (siège bébé, GPS, etc.)</Label>
-            <Input id="options" name="options" defaultValue={reservation?.options || ""} placeholder="Siège bébé, GPS..." />
+            <Label htmlFor="options">{trUi("ui.options_siege_bebe_gps_etc")}</Label>
+            <Input id="options" name="options" defaultValue={reservation?.options || ""} placeholder={trUi("ui.siege_bebe_gps")} />
           </div>
 
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
+            <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
             <Button type="submit" disabled={saving} aria-busy={saving}>
-              {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Créer la réservation"}
+              {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("reservations.create")}
             </Button>
           </DialogFooter>
         </form>

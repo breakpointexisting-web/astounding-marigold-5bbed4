@@ -15,6 +15,7 @@ import "./cockpit-elevation.css";
 import "./command-shell.css";
 import "./command-operations.css";
 import { Providers } from "@/components/providers";
+import { SkipToContent } from "@/components/shared/skip-to-content";
 
 /* Polices auto-hébergées : voir typography.css. */
 
@@ -64,13 +65,7 @@ export default function RootLayout({
             toutes les routes via ce layout ; les pages hors coque
             (login, demo, design-system, erreurs) ont leur propre <main>
             sans cette cible — à compléter dans un lot ultérieur. */}
-        <a
-          href="#contenu-principal"
-          className="sr-only focus:not-sr-only focus:fixed focus:start-2 focus:top-2 focus:z-[100] focus:rounded-ck-md focus:bg-ck-surface focus:px-3 focus:py-2 focus:text-ck-sm focus:font-medium focus:text-ck-ink focus:outline-2 focus:outline-offset-2 focus:outline-ck-nav-focus"
-        >
-          Aller au contenu principal
-        </a>
-        <Providers>{children}</Providers>
+        <Providers><SkipToContent />{children}</Providers>
       </body>
     </html>
   );

@@ -19,7 +19,7 @@ import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { FilterSheet } from "@/components/shared/filter-sheet";
 import { cn } from "@/lib/utils";
-import { useI18n } from "@/lib/i18n";
+import { localizeApiError, useI18n } from "@/lib/i18n";
 import { canModify } from "@/lib/permissions";
 import { formatMAD } from "@/lib/format";
 import { SinistreCreateDialog } from "@/components/views/sinistre-create-dialog";
@@ -262,9 +262,10 @@ export function SinistresView({initialId}:{initialId?:string}={}) {
         <div className="space-y-3 px-1 lg:hidden">
           {orderedItems.map(s => <SinistreMobileCard key={s.id} claim={s} lang={lang} detailLoading={detailLoading} onOpen={() => openDetail(s.id)} />)}
         </div>
-        <div className="hidden space-y-3 lg:block">{orderedItems.map(s => <Card key={s.id} role="button" tabIndex={0} aria-label={`${tx("Ouvrir le sinistre", "فتح ملف الحادث")} ${s.reference} — ${s.vehicle.brand} ${s.vehicle.model} — ${formatMAD(s.montantEstime)}`} onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openDetail(s.id); } }} className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle" onClick={() => openDetail(s.id)}><CardContent className="flex items-center gap-3 p-3">
-        <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1">{s.reference}</span><StatusBadge tone={(STATUS[s.statut]?.cls ?? "tone-neutral").replace("tone-", "") as StatusTone} label={STATUS[s.statut]?.[lang]} />{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <StatusBadge tone="danger" label={tx("Blessé(s)", "إصابات")} />}</div><p className="mt-1 flex flex-wrap items-center gap-2 text-ink"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><PlateBadge plate={s.vehicle.plate} compact /><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{formatMAD(s.montantEstime)}</p></div>
-        <Button variant="outline" size="sm" className="hidden shrink-0 lg:inline-flex" onClick={e => { e.stopPropagation(); openWizard(s.id); }}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Déclaration", "التصريح") : tx("Déclarer", "تصريح")}</Button>
+        <div className="hidden space-y-3 lg:block">{orderedItems.map(s => <Card key={s.id} className="relative transition-colors hover:bg-surface-hover active:bg-surface-subtle"><CardContent className="flex items-center gap-3 p-3">
+        <button type="button" onClick={() => openDetail(s.id)} aria-label={`${tx("Ouvrir le sinistre", "فتح ملف الحادث")} \u2068${s.reference}\u2069 — \u2068${s.vehicle.brand} ${s.vehicle.model}\u2069 — \u2068${formatMAD(s.montantEstime)}\u2069`} className="absolute inset-0 z-[1] rounded-card focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand" />
+        <IconTile name="claims" tone={s.blesses ? "danger" : "neutral"}/><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><span className="h-data-1"><bdi dir="ltr">{s.reference}</bdi></span><StatusBadge tone={(STATUS[s.statut]?.cls ?? "tone-neutral").replace("tone-", "") as StatusTone} label={STATUS[s.statut]?.[lang]} />{/* Compte à rebours de déclaration — phase 2 */}<SinistreDeadlineChip dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang}/>{s.blesses && <StatusBadge tone="danger" label={tx("Blessé(s)", "إصابات")} />}</div><p className="mt-1 flex flex-wrap items-center gap-2 text-ink"><span className="h-data-2">{s.vehicle.brand} {s.vehicle.model}</span><PlateBadge plate={s.vehicle.plate} compact /><span className="h-meta">· {TYPES[s.type]?.[lang]} · {s.ville}</span></p><p className="h-meta mt-1">{date(s.dateHeure)}{s.assureur ? ` · ${(ar && s.assureur.nomAr) || s.assureur.nom}` : ""}</p></div><div className="hidden text-end sm:block"><p className="h-eyebrow">{tx("Estimation", "التقدير")}</p><p className="h-amount-sm mt-1">{formatMAD(s.montantEstime)}</p></div>
+        <Button variant="outline" size="sm" className="relative z-[2] hidden shrink-0 lg:inline-flex" onClick={() => openWizard(s.id)}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Déclaration", "التصريح") : tx("Déclarer", "تصريح")}</Button>
         <AppIcon name={detailLoading ? "loading" : "chevron-right"} size="sm" className={cn(detailLoading && "animate-spin")}/>
       </CardContent></Card>)}</div>
       </>}
@@ -379,7 +380,13 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
   const [savingImmobilisation, setSavingImmobilisation] = useState(false);
   const [immobilisationError, setImmobilisationError] = useState("");
   const tx=(fr:string,a:string)=>ar?a:fr; const lang=ar?"ar":"fr";
-  const date=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(new Date(v));
+  // Une date absente dans une source partielle reste inconnue, sans la remplacer par la date du sinistre.
+  const date=(v:string | null | undefined)=>{
+    const parsed = v ? new Date(v) : null;
+    return parsed && Number.isFinite(parsed.getTime())
+      ? new Intl.DateTimeFormat(ar?"ar-MA-u-nu-latn":"fr-MA",{dateStyle:"medium",timeStyle:"short"}).format(parsed)
+      : "—";
+  };
   const dateOnly=(v:string)=>new Intl.DateTimeFormat(ar?"ar-MA":"fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(v));
   const history = s.historique?.length ? s.historique : [{id:"created",action:tx("Dossier créé","تم إنشاء الملف"),statut:s.statut,createdAt:s.createdAt}];
   const immobilise = Boolean(s.immobilisationDebut && !s.immobilisationFinReelle);
@@ -394,7 +401,7 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
       });
       if (!response.ok) {
         const error = await response.json().catch(() => ({}));
-        setImmobilisationError(error.error || tx("Mise à jour impossible.", "تعذر التحديث."));
+        setImmobilisationError(localizeApiError(error.error, lang) || tx("Mise à jour impossible.", "تعذر التحديث."));
         return;
       }
       const detail = await fetch(`/api/sinistres/${s.id}`);
@@ -410,8 +417,8 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
     <SinistreDeadlineBanner dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang as "fr"|"ar"}/>
     <div className="flex flex-wrap gap-2">
       <Button onClick={onDeclare}><AppIcon name="document-add" size="sm" className="me-1.5"/>{s.dateDeclaration ? tx("Rouvrir la déclaration","فتح التصريح") : tx("Déclarer à l'assureur","التصريح لدى شركة التأمين")}</Button>
-      <Button asChild variant="outline"><a href={`/api/sinistres/${s.id}/declaration/pdf?lang=fr&download=1`} target="_blank" rel="noopener noreferrer"><AppIcon name="download" size="sm" className="me-1.5"/>PDF français</a></Button>
-      <Button asChild variant="outline"><a href={`/api/sinistres/${s.id}/declaration/pdf?lang=ar&download=1`} target="_blank" rel="noopener noreferrer"><AppIcon name="download" size="sm" className="me-1.5"/>PDF العربية</a></Button>
+      <Button asChild variant="outline"><a href={`/api/sinistres/${s.id}/declaration/pdf?lang=fr&download=1`} target="_blank" rel="noopener noreferrer"><AppIcon name="download" size="sm" className="me-1.5"/>{tx("PDF français", "PDF بالفرنسية")}</a></Button>
+      <Button asChild variant="outline"><a href={`/api/sinistres/${s.id}/declaration/pdf?lang=ar&download=1`} target="_blank" rel="noopener noreferrer"><AppIcon name="download" size="sm" className="me-1.5"/>{tx("PDF العربية", "PDF بالعربية")}</a></Button>
       {/* Phase 3 — constat amiable numérique, exportable en PDF bilingue. */}
       <Button variant="outline" onClick={onConstat}><AppIcon name="document-signed" size="sm" className="me-1.5"/>{s.constatSigneLe ? tx("Constat amiable (signé)","المحضر الودي (موقع)") : tx("Constat amiable","المحضر الودي")}</Button>
     </div>

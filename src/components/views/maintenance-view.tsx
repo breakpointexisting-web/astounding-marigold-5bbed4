@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n , localizeApiError } from "@/lib/i18n";
+
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 import { Card, CardContent } from "@/components/ui/card";
@@ -156,6 +158,7 @@ function DesktopRow({
   record: MaintenanceRecord;
   onClick: () => void;
 }) {
+  const { t: trUi } = useI18n();
   const status = MAINTENANCE_STATUS[record.status as keyof typeof MAINTENANCE_STATUS];
   const typeIcon = TYPE_ICONS[record.type] ?? "maintenance";
   const days = daysUntil(record.scheduledDate);
@@ -170,7 +173,7 @@ function DesktopRow({
       onClick={onClick}
       role="button"
       tabIndex={0}
-      aria-label={`Ouvrir la maintenance ${record.title} — ${record.vehicle.brand} ${record.vehicle.model}`}
+      aria-label={trUi("maintenance.open").replace("{title}", `\u2068${record.title}\u2069`).replace("{vehicle}", `\u2068${record.vehicle.brand} ${record.vehicle.model}\u2069`)}
       onKeyDown={(e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -225,7 +228,7 @@ function DesktopRow({
       <td className="px-4 py-3">
         <StatusBadge
           tone={(status?.color ?? "tone-neutral").replace("tone-", "") as StatusTone}
-          label={status?.label}
+          label={status ? trUi(`maintenance.status.${record.status}`) : record.status}
         />
       </td>
       {/* Action */}
@@ -263,6 +266,7 @@ function MobileCard({
   record: MaintenanceRecord;
   onClick: () => void;
 }) {
+  const { t: trUi } = useI18n();
   const status = MAINTENANCE_STATUS[record.status as keyof typeof MAINTENANCE_STATUS];
   const typeIcon = TYPE_ICONS[record.type] ?? "maintenance";
   const days = daysUntil(record.scheduledDate);
@@ -287,7 +291,7 @@ function MobileCard({
         onClick={onClick}
         role="button"
         tabIndex={0}
-        aria-label={`Ouvrir la maintenance ${record.title} — ${record.vehicle.brand} ${record.vehicle.model}`}
+        aria-label={trUi("maintenance.open").replace("{title}", `\u2068${record.title}\u2069`).replace("{vehicle}", `\u2068${record.vehicle.brand} ${record.vehicle.model}\u2069`)}
         onKeyDown={(e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
@@ -301,12 +305,12 @@ function MobileCard({
               <h3 className="h-data-2 truncate font-semibold text-text-title">{record.title}</h3>
               {isOverdue ? (
                 <span className="inline-flex shrink-0 items-center rounded-full bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">
-                  En retard de {Math.abs(days ?? 0)} j
+                  {trUi("ui.en_retard_de")} {Math.abs(days ?? 0)} j
                 </span>
               ) : (
                 <StatusBadge
                   tone={(status?.color ?? "tone-neutral").replace("tone-", "") as StatusTone}
-                  label={status?.label}
+                  label={status ? trUi(`maintenance.status.${record.status}`) : record.status}
                   className="shrink-0"
                 />
               )}
@@ -362,6 +366,7 @@ function DetailSheet({
   onDelete: () => void;
   onEdit: () => void;
 }) {
+  const { t: trUi } = useI18n();
   if (!record) return null;
 
   const type = MAINTENANCE_TYPES[record.type as keyof typeof MAINTENANCE_TYPES];
@@ -386,7 +391,7 @@ function DetailSheet({
                 <MaintenanceTypeChip type={record.type} />
                 <StatusBadge
                   tone={(status?.color ?? "tone-neutral").replace("tone-", "") as StatusTone}
-                  label={status?.label}
+                  label={status ? trUi(`maintenance.status.${record.status}`) : record.status}
                 />
               </DialogDescription>
             </div>
@@ -420,7 +425,7 @@ function DetailSheet({
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl bg-surface-card p-3">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="calendar" size="sm" /> Date prévue
+                <AppIcon name="calendar" size="sm" /> {trUi("ui.date_prevue")}
               </p>
               <p className="h-data-2 mt-1.5 tabular-nums">
                 {formatDate(record.scheduledDate)}
@@ -437,7 +442,7 @@ function DetailSheet({
             </div>
             <div className="rounded-xl bg-surface-card p-3">
               <p className="h-eyebrow flex items-center gap-1.5">
-                <AppIcon name="success" size="sm" /> Date de réalisation
+                <AppIcon name="success" size="sm" /> {trUi("ui.date_de_realisation")}
               </p>
               <p className="h-data-2 mt-1.5 tabular-nums">
                 {record.completedDate ? formatDate(record.completedDate) : "—"}
@@ -448,7 +453,7 @@ function DetailSheet({
           {/* Description */}
           {record.description && (
             <div className="rounded-xl bg-surface-card p-3">
-              <p className="h-eyebrow">Description</p>
+              <p className="h-eyebrow">{trUi("ui.description")}</p>
               <p className="h-data-2 mt-1.5 font-normal leading-relaxed text-ink-mute">
                 {record.description}
               </p>
@@ -459,21 +464,21 @@ function DetailSheet({
           <div className="grid grid-cols-2 gap-3">
             {record.providerName && (
               <div className="rounded-xl bg-surface-card p-3">
-                <p className="h-eyebrow">Prestataire</p>
+                <p className="h-eyebrow">{trUi("ui.prestataire")}</p>
                 <p className="h-data-2 mt-1.5">{record.providerName}</p>
               </div>
             )}
             {record.costHT && (
               <div className="rounded-xl bg-surface-card p-3">
-                <p className="h-eyebrow">Coût HT</p>
+                <p className="h-eyebrow">{trUi("ui.cout_ht")}</p>
                 <p className="h-amount-md mt-1.5">{formatMAD(record.costHT)}</p>
               </div>
             )}
             {record.mileageAtService && (
               <div className="rounded-xl bg-surface-card p-3">
-                <p className="h-eyebrow">Kilométrage</p>
+                <p className="h-eyebrow">{trUi("ui.kilometrage")}</p>
                 <p className="h-data-2 mt-1.5 tabular-nums">
-                  {formatNumber(record.mileageAtService)} km
+                  {formatNumber(record.mileageAtService)} {trUi("ui.km")}
                 </p>
               </div>
             )}
@@ -483,12 +488,12 @@ function DetailSheet({
 
           {/* Timeline */}
           <div>
-            <p className="h-eyebrow mb-3">Historique</p>
+            <p className="h-eyebrow mb-3">{trUi("ui.historique")}</p>
             <div className="space-y-3">
               <div className="flex items-start gap-3">
                 <div className="mt-1 h-2 w-2 rounded-full bg-warning" />
                 <div>
-                  <p className="h-data-2">Tâche planifiée</p>
+                  <p className="h-data-2">{trUi("ui.tache_planifiee")}</p>
                   <p className="h-meta">{formatDate(record.scheduledDate)}</p>
                 </div>
               </div>
@@ -496,8 +501,8 @@ function DetailSheet({
                 <div className="flex items-start gap-3">
                   <div className="mt-1 h-2 w-2 rounded-full bg-danger-strong" />
                   <div>
-                    <p className="h-data-2 text-danger">Échéance dépassée</p>
-                    <p className="h-meta">Maintenance en retard</p>
+                    <p className="h-data-2 text-danger">{trUi("ui.echeance_depassee")}</p>
+                    <p className="h-meta">{trUi("ui.maintenance_en_retard")}</p>
                   </div>
                 </div>
               )}
@@ -505,7 +510,7 @@ function DetailSheet({
                 <div className="flex items-start gap-3">
                   <div className="mt-1 h-2 w-2 rounded-full bg-success-strong" />
                   <div>
-                    <p className="h-data-2">Tâche terminée</p>
+                    <p className="h-data-2">{trUi("ui.tache_terminee")}</p>
                     <p className="h-meta">{formatDate(record.completedDate)}</p>
                   </div>
                 </div>
@@ -523,7 +528,7 @@ function DetailSheet({
                 className="w-full gap-1.5 bg-warning-solid text-on-warning hover:bg-warning-solid/85"
                 onClick={() => onStatusChange("in_progress")}
               >
-                <AppIcon name="maintenance" size="sm" /> Démarrer
+                <AppIcon name="maintenance" size="sm" /> {trUi("ui.demarrer")}
               </Button>
             )}
             {(record.status === "scheduled" || record.status === "in_progress") && (
@@ -533,7 +538,7 @@ function DetailSheet({
                 className="w-full gap-1.5 text-success hover:bg-success/10 dark:text-success"
                 onClick={() => onStatusChange("completed")}
               >
-                <AppIcon name="success" size="sm" /> Marquer comme terminée
+                <AppIcon name="success" size="sm" /> {trUi("ui.marquer_comme_terminee")}
               </Button>
             )}
             {(record.status === "scheduled" || record.status === "in_progress") && (
@@ -543,7 +548,7 @@ function DetailSheet({
                 className="w-full gap-1.5"
                 onClick={() => onStatusChange("scheduled")}
               >
-                <AppIcon name="calendar" size="sm" /> Reprogrammer
+                <AppIcon name="calendar" size="sm" /> {trUi("ui.reprogrammer")}
               </Button>
             )}
           </div>
@@ -557,14 +562,14 @@ function DetailSheet({
               className="gap-1.5"
               onClick={onDelete}
             >
-              <AppIcon name="delete" size="sm" /> Supprimer
+              <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
             </Button>
             <div className="flex-1" />
             <Button variant="ghost" size="sm" onClick={onClose}>
-              Fermer
+              {trUi("common.close")}
             </Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <AppIcon name="edit" size="sm" /> Modifier
+              <AppIcon name="edit" size="sm" /> {trUi("common.edit")}
             </Button>
           </DialogFooter>
       </DialogContent>
@@ -603,6 +608,7 @@ function FilterContent({
   filteredCost: number;
   onReset: () => void;
 }) {
+  const { t: trUi } = useI18n();
   const hasFilters =
     statusFilter !== "all" || typeFilter !== "all" || vehicleFilter !== "all" || search !== "";
 
@@ -610,7 +616,7 @@ function FilterContent({
     <div className="space-y-4">
       {/* Search */}
       <div>
-        <label htmlFor="maintenance-search" className="h-eyebrow mb-2 block">Rechercher</label>
+        <label htmlFor="maintenance-search" className="h-eyebrow mb-2 block">{trUi("ui.rechercher")}</label>
         <div className="relative">
           <AppIcon
             name="search"
@@ -620,8 +626,8 @@ function FilterContent({
           />
           <Input
             id="maintenance-search"
-            aria-label="Rechercher une maintenance (titre, véhicule, prestataire)"
-            placeholder="Titre, véhicule, prestataire..."
+            aria-label={trUi("ui.rechercher_une_maintenance_titre_vehicule_prestataire")}
+            placeholder={trUi("ui.titre_vehicule_prestataire")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="ps-9"
@@ -629,7 +635,7 @@ function FilterContent({
           {search && (
             <button
               onClick={() => setSearch("")}
-              aria-label="Effacer la recherche"
+              aria-label={trUi("ui.effacer_la_recherche")}
               className="absolute end-3 top-1/2 -translate-y-1/2 text-text-faint hover:text-text-subtitle"
             >
               <AppIcon name="close" size="sm" />
@@ -640,17 +646,17 @@ function FilterContent({
 
       {/* Statut */}
       <div>
-        <label htmlFor="maintenance-status-filter" className="h-eyebrow mb-2.5 block">Statut</label>
+        <label htmlFor="maintenance-status-filter" className="h-eyebrow mb-2.5 block">{trUi("ui.statut")}</label>
         <div className="space-y-1">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger id="maintenance-status-filter" aria-label="Filtrer par statut" className="w-full">
-              <SelectValue placeholder="Tous les statuts" />
+            <SelectTrigger id="maintenance-status-filter" aria-label={trUi("ui.filtrer_par_statut")} className="w-full">
+              <SelectValue placeholder={trUi("ui.tous_les_statuts")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tous les statuts</SelectItem>
-              {Object.entries(MAINTENANCE_STATUS).map(([k, v]) => (
+              <SelectItem value="all">{trUi("ui.tous_les_statuts")}</SelectItem>
+              {Object.keys(MAINTENANCE_STATUS).map((k) => (
                 <SelectItem key={k} value={k}>
-                  {v.label}
+                  {trUi(`maintenance.status.${k}`)}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -660,16 +666,16 @@ function FilterContent({
 
       {/* Type */}
       <div>
-        <label htmlFor="maintenance-type-filter" className="h-eyebrow mb-2 block">Type de maintenance</label>
+        <label htmlFor="maintenance-type-filter" className="h-eyebrow mb-2 block">{trUi("ui.type_de_maintenance")}</label>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
-          <SelectTrigger id="maintenance-type-filter" aria-label="Filtrer par type de maintenance" className="w-full">
-            <SelectValue placeholder="Tous les types" />
+          <SelectTrigger id="maintenance-type-filter" aria-label={trUi("ui.filtrer_par_type_de_maintenance")} className="w-full">
+            <SelectValue placeholder={trUi("ui.tous_les_types")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tous les types</SelectItem>
-            {Object.entries(MAINTENANCE_TYPES).map(([k, v]) => (
+            <SelectItem value="all">{trUi("ui.tous_les_types")}</SelectItem>
+            {Object.keys(MAINTENANCE_TYPES).map((k) => (
               <SelectItem key={k} value={k}>
-                {v.label}
+                {trUi(`maintenance_type.${k}`)}
               </SelectItem>
             ))}
           </SelectContent>
@@ -678,13 +684,13 @@ function FilterContent({
 
       {/* Véhicule */}
       <div>
-        <label htmlFor="maintenance-vehicle-filter" className="h-eyebrow mb-2 block">Véhicule</label>
+        <label htmlFor="maintenance-vehicle-filter" className="h-eyebrow mb-2 block">{trUi("ui.vehicule")}</label>
         <Select value={vehicleFilter} onValueChange={setVehicleFilter}>
-          <SelectTrigger id="maintenance-vehicle-filter" aria-label="Filtrer par véhicule" className="w-full">
-            <SelectValue placeholder="Tous les véhicules" />
+          <SelectTrigger id="maintenance-vehicle-filter" aria-label={trUi("ui.filtrer_par_vehicule")} className="w-full">
+            <SelectValue placeholder={trUi("ui.tous_les_vehicules")} />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Tous les véhicules</SelectItem>
+            <SelectItem value="all">{trUi("ui.tous_les_vehicules")}</SelectItem>
             {vehicles.map((v) => (
               <SelectItem key={v.id} value={v.id}>
                 {v.label}
@@ -698,7 +704,7 @@ function FilterContent({
 
       {/* Coût total filtré */}
       <div className="rounded-xl bg-surface-card p-4">
-        <p className="h-meta">Coût total filtré</p>
+        <p className="h-meta">{trUi("ui.cout_total_filtre")}</p>
         <p className="h-amount-lg mt-1 tabular-nums">{formatMAD(filteredCost)}</p>
         <p className="h-meta mt-0.5">
           {filteredCount} tâche{filteredCount > 1 ? "s" : ""}
@@ -713,7 +719,7 @@ function FilterContent({
           className="w-full gap-1.5 text-text-faint"
           onClick={onReset}
         >
-          <AppIcon name="close" size="sm" /> Réinitialiser les filtres
+          <AppIcon name="close" size="sm" /> {trUi("ui.reinitialiser_les_filtres")}
         </Button>
       )}
     </div>
@@ -725,6 +731,10 @@ function FilterContent({
    ============================================================ */
 
 type MobileTab = "a_faire" | "en_cours" | "historique";
+const MOBILE_GROUP_KEYS: Record<string, string> = {
+  "EN RETARD": "overdue", "EN COURS": "in_progress", "PLANIFIÉE CETTE SEMAINE": "this_week",
+  "ULTÉRIEUREMENT": "later", "SANS ÉCHÉANCE": "unscheduled", "TERMINÉES": "completed",
+};
 
 /** Groupes de la liste mobile. `alert: true` marque le groupe
     « EN RETARD » — son en-tête porte alors le point rouge qui a
@@ -768,6 +778,7 @@ function groupRecords(
    ============================================================ */
 
 export function MaintenanceView({ createForVehicle }: { createForVehicle?: string } = {}) {
+  const { t: trUi , lang } = useI18n();
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
   const [vehicles, setVehicles] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -963,16 +974,16 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
   /* ---- Actions ---- */
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Supprimer cet enregistrement de maintenance ?")) return;
+    if (!confirm(trUi("message.supprimer_cet_enregistrement_de_maintenance"))) return;
     const res = await fetch(`/api/maintenance/${id}`, { method: "DELETE" });
     if (res.ok) {
-      toast.success("Enregistrement supprimé");
+      toast.success(trUi("message.enregistrement_supprime"));
       setSelected(null);
       loadData();
       emitCountersRefresh();
     } else {
       const err = await res.json().catch(() => ({}));
-      toast.error(err.error || `Suppression refusée (HTTP ${res.status})`);
+      toast.error(localizeApiError(err.error, lang) || trUi("action.http_delete").replace("{status}", String(res.status)));
     }
   };
 
@@ -985,14 +996,14 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
       body: JSON.stringify(body),
     });
     if (res.ok) {
-      toast.success("Statut mis à jour");
+      toast.success(trUi("reservations.updated"));
       const updated = await res.json();
       setSelected(updated);
       loadData();
       emitCountersRefresh();
     } else {
       const err = await res.json().catch(() => ({}));
-      toast.error(err.error || `Mise à jour refusée (HTTP ${res.status})`);
+      toast.error(localizeApiError(err.error, lang) || trUi("action.http_update").replace("{status}", String(res.status)));
     }
   };
 
@@ -1039,23 +1050,23 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
       onClick={handleCheckAdBlue}
       className="flex-1 gap-2 text-info hover:bg-info/10 dark:text-info sm:flex-none"
     >
-      <AppIcon name="adblue" size="sm" /> Vérifier AdBlue
+      <AppIcon name="adblue" size="sm" /> {trUi("ui.verifier_adblue")}
     </Button>
     <Button
       onClick={openNewRecord}
       className="h-11 flex-1 gap-2 px-5 font-semibold sm:flex-none"
       variant="brand"
     >
-      <AppIcon name="add" size="sm" /> Planifier une maintenance
+      <AppIcon name="add" size="sm" /> {trUi("ui.planifier_une_maintenance")}
     </Button>
   </>;
 
   const mobileHeaderActions = <>
     <Button variant="brand" onClick={openNewRecord}>
-      <AppIcon name="add" size="sm" tone="current" /> Planifier une maintenance
+      <AppIcon name="add" size="sm" tone="current" /> {trUi("ui.planifier_une_maintenance")}
     </Button>
     <Button variant="outline" onClick={handleCheckAdBlue}>
-      <AppIcon name="adblue" size="sm" tone="current" /> Vérifier AdBlue
+      <AppIcon name="adblue" size="sm" tone="current" /> {trUi("ui.verifier_adblue")}
     </Button>
   </>;
 
@@ -1063,10 +1074,10 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
     <PageShell
       header={<>
         <div className="contents lg:hidden">
-          <AppHeader variant="page" title="Maintenance" subtitle={headerSubtitle} mobileActions={mobileHeaderActions} className="max-lg:mt-1" />
+          <AppHeader variant="page" title={trUi("nav.maintenance")} subtitle={headerSubtitle} mobileActions={mobileHeaderActions} className="max-lg:mt-1" />
         </div>
         <div className="hidden lg:contents">
-          <PageHeaderBanner title="Maintenance" subtitle={headerSubtitle} actions={headerActions} />
+          <PageHeaderBanner title={trUi("nav.maintenance")} subtitle={headerSubtitle} actions={headerActions} />
         </div>
       </>}
     >
@@ -1076,25 +1087,25 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
       {/* Desktop: 4 KPI cards */}
       <div className="dispatch-metrics hidden grid-cols-4 gap-3 md:grid">
         <StatCard
-          label="Planifiées"
+          label={trUi("ui.planifiees")}
           value={stats.scheduled}
           icon="clock"
           tone="warning"
         />
         <StatCard
-          label="En cours"
+          label={trUi("rstatus.active")}
           value={stats.inProgress}
           icon="maintenance"
           tone="info"
         />
         <StatCard
-          label="Terminées"
+          label={trUi("ui.terminees")}
           value={stats.completed}
           icon="success"
           tone="success"
         />
         <StatCard
-          label="En retard"
+          label={trUi("ui.en_retard")}
           value={stats.overdue}
           icon="warning"
           tone="danger"
@@ -1112,7 +1123,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
           <Card className="sticky top-3 p-4">
             <div className="mb-3 flex items-center gap-2">
               <AppIcon name="filter" size="sm" tone="neutral" />
-              <h3 className="h-data-2 font-semibold">Filtres</h3>
+              <h3 className="h-data-2 font-semibold">{trUi("ui.filtres")}</h3>
             </div>
             <FilterContent
               search={search}
@@ -1155,7 +1166,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
                       : "text-text-faint hover:text-text-subtitle"
                   )}
                 >
-                  {tab.label}
+                  {trUi(`maintenance.tab.${tab.key}`)}
                   <span
                     className={cn(
                       "rounded-full px-1.5 py-0.5 text-xs font-semibold tabular-nums",
@@ -1186,17 +1197,17 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
                 ))}
               </div>
             ) : loadError ? (
-              <div className="p-5"><SectionLoadError title="Maintenance indisponible" onRetry={loadData} /></div>
+              <div className="p-5"><SectionLoadError title={trUi("ui.maintenance_indisponible")} onRetry={loadData} /></div>
             ) : desktopFiltered.length === 0 ? (
               <div className="p-5">
                 <EmptyState
                   icon="maintenance"
                   title={activeTab === "en_retard" ? "Aucune maintenance en retard" : "Aucune maintenance trouvée"}
-                  description="Essayez de modifier vos filtres ou votre recherche"
+                  description={trUi("ui.essayez_de_modifier_vos_filtres_ou_votre_recherche")}
                   action={
                     (search || statusFilter !== "all" || typeFilter !== "all" || vehicleFilter !== "all") ? (
                       <Button variant="outline" size="sm" onClick={resetFilters}>
-                        Réinitialiser les filtres
+                        {trUi("ui.reinitialiser_les_filtres")}
                       </Button>
                     ) : undefined
                   }
@@ -1205,7 +1216,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
             ) : (
               <Table stickyHeader className="min-w-[885px] table-fixed"
                 containerClassName="max-h-[65dvh] overflow-auto overscroll-contain"
-                scrollRegionLabel="Tableau des maintenances">
+                scrollRegionLabel={trUi("maintenance.table")}>
                   <colgroup>
                     <col className="w-[150px]" />
                     <col className="w-[130px]" />
@@ -1218,13 +1229,13 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
                   </colgroup>
                   <thead>
                     <tr className="border-b border-line text-start">
-                      <th className="px-5 py-3 h-eyebrow">Tâche</th>
-                      <th className="px-4 py-3 h-eyebrow">Véhicule</th>
-                      <th className="px-4 py-3 h-eyebrow">Catégorie</th>
-                      <th className="px-4 py-3 h-eyebrow">Date prévue</th>
-                      <th className="px-4 py-3 h-eyebrow">Prestataire</th>
-                      <th className="px-4 py-3 h-eyebrow text-end">Coût HT</th>
-                      <th className="px-4 py-3 h-eyebrow">Statut</th>
+                      <th className="px-5 py-3 h-eyebrow">{trUi("ui.tache_e4c05d")}</th>
+                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.vehicule")}</th>
+                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.categorie")}</th>
+                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.date_prevue")}</th>
+                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.prestataire")}</th>
+                      <th className="px-4 py-3 h-eyebrow text-end">{trUi("ui.cout_ht")}</th>
+                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.statut")}</th>
                       <th className="w-10 px-4 py-3" />
                     </tr>
                   </thead>
@@ -1269,11 +1280,11 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
               )}
             >
               <span className="flex items-center gap-1.5">
-                <span className="truncate">{t.label}</span>
+                <span className="truncate">{trUi(`maintenance.tab.${t.key}`)}</span>
                 <span className={cn("font-semibold tabular-nums", mobileTab === t.key ? "text-ink" : "text-text-subtitle")}>{t.count}</span>
                 {t.dot && <>
                   <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger" />
-                  <span className="sr-only">{overdueCount} en retard</span>
+                  <span className="sr-only">{overdueCount} {trUi("ui.en_retard_5b5b3a")}</span>
                 </>}
               </span>
             </button>
@@ -1291,8 +1302,8 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
               className="absolute start-3 top-1/2 -translate-y-1/2"
             />
             <Input
-              placeholder="Rechercher..."
-              aria-label="Rechercher une maintenance"
+              placeholder={trUi("common.search")}
+              aria-label={trUi("ui.rechercher_une_maintenance")}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="h-11 rounded-xl border border-line bg-surface-card ps-9 shadow-none hover:bg-surface-hover dark:border-surface-card-hover dark:bg-surface-card dark:hover:bg-surface-card"
@@ -1300,7 +1311,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
             {search && (
               <button
                 onClick={() => setSearch("")}
-                aria-label="Effacer la recherche"
+                aria-label={trUi("ui.effacer_la_recherche")}
                 className="absolute end-3 top-1/2 -translate-y-1/2 text-text-faint"
               >
                 <AppIcon name="close" size="sm" />
@@ -1310,7 +1321,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
           <Button
             variant="outline"
             size="icon"
-            aria-label="Filtres"
+            aria-label={trUi("ui.filtres")}
             className="h-11 w-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
             onClick={() => setMobileFilterOpen(true)}
           >
@@ -1318,7 +1329,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
           </Button>
         </div>
 
-        {!loading && !loadError && <SectionResults label={`${mobileFiltered.length} intervention${mobileFiltered.length === 1 ? "" : "s"}`}
+        {!loading && !loadError && <SectionResults label={trUi(mobileFiltered.length === 1 ? "maintenance.result_one" : "maintenance.results").replace("{count}", String(mobileFiltered.length))}
           onReset={search || typeFilter !== "all" || vehicleFilter !== "all" ? resetFilters : undefined} />}
         {/* Mobile Content */}
         {loading ? (
@@ -1328,24 +1339,24 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
             ))}
           </div>
         ) : loadError ? (
-          <SectionLoadError title="Maintenance indisponible" onRetry={loadData} />
+          <SectionLoadError title={trUi("ui.maintenance_indisponible")} onRetry={loadData} />
         ) : mobileFiltered.length === 0 ? (
           <EmptyState
             icon={mobileTab === "en_cours" ? "maintenance" : "search"}
             title={
               mobileTab === "en_cours"
-                ? "Aucune maintenance en cours"
-                : "Aucune tâche trouvée"
+                ? trUi("maintenance.empty_active")
+                : trUi("maintenance.empty_task")
             }
             description={
               mobileTab === "en_cours"
-                ? "Toutes les interventions sont soit planifiées, soit terminées."
-                : "Essayez de modifier vos critères de recherche."
+                ? trUi("maintenance.empty_active_description")
+                : trUi("maintenance.empty_search_description")
             }
             action={
               search ? (
                 <Button variant="outline" size="sm" onClick={() => setSearch("")}>
-                  Effacer la recherche
+                  {trUi("ui.effacer_la_recherche")}
                 </Button>
               ) : undefined
             }
@@ -1360,7 +1371,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
                     className="h-1.5 w-1.5 shrink-0 rounded-full bg-danger"
                   />
                 )}
-                {group.label}
+                {trUi(`maintenance.group.${MOBILE_GROUP_KEYS[group.label]}`)}
                 <span className="tabular-nums text-ck-muted">
                   ({group.records.length})
                 </span>
@@ -1405,7 +1416,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
         >
           <SheetHeader className="border-b border-separator px-5 py-4">
             <div className="flex items-center justify-between">
-              <SheetTitle className="h-data-1 font-semibold">Filtres</SheetTitle>
+              <SheetTitle className="h-data-1 font-semibold">{trUi("ui.filtres")}</SheetTitle>
             </div>
           </SheetHeader>
           <div className="p-5">
@@ -1430,7 +1441,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
               className="w-full"
               onClick={() => setMobileFilterOpen(false)}
             >
-              Appliquer les filtres
+              {trUi("ui.appliquer_les_filtres")}
             </Button>
           </div>
         </SheetContent>
@@ -1471,6 +1482,7 @@ function MaintenanceFormDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t: trUi , lang } = useI18n();
   const [saving, setSaving] = useState(false);
   const isEdit = !!record;
 
@@ -1489,11 +1501,11 @@ function MaintenanceFormDialog({
         body: JSON.stringify(data),
       });
       if (res.ok) {
-        toast.success(isEdit ? "Maintenance modifiée" : "Maintenance planifiée");
+        toast.success(isEdit ? trUi("message.maintenance_modifiee") : trUi("message.maintenance_planifiee"));
         onSaved();
       } else {
         const err = await res.json();
-        toast.error(err.error || "Erreur");
+        toast.error(localizeApiError(err.error, lang) || trUi("message.erreur"));
       }
     } finally {
       setSaving(false);
@@ -1508,17 +1520,17 @@ function MaintenanceFormDialog({
             {isEdit ? "Modifier la maintenance" : "Planifier une maintenance"}
           </DialogTitle>
           <DialogDescription>
-            Renseignez les détails de l'intervention
+            {trUi("ui.renseignez_les_details_de_l_intervention")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} data-dialog-form="">
           <DialogBody className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="vehicleId">Véhicule *</Label>
+            <Label htmlFor="vehicleId">{trUi("ui.vehicule_a16214")}</Label>
             <Select name="vehicleId" defaultValue={record?.vehicleId ?? initialVehicleId ?? ""}>
               <SelectTrigger id="vehicleId" className="w-full">
-                <SelectValue placeholder="Sélectionner..." />
+                <SelectValue placeholder={trUi("ui.selectionner")} />
               </SelectTrigger>
               <SelectContent>
                 {vehicles.map((v) => (
@@ -1532,30 +1544,30 @@ function MaintenanceFormDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="type">Type d'intervention *</Label>
+              <Label htmlFor="type">{trUi("ui.type_d_intervention")}</Label>
               <Select name="type" defaultValue={record?.type || "oil_change"}>
                 <SelectTrigger id="type" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(MAINTENANCE_TYPES).map(([k, v]) => (
+                  {Object.keys(MAINTENANCE_TYPES).map((k) => (
                     <SelectItem key={k} value={k}>
-                      {v.label}
+                      {trUi(`maintenance_type.${k}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="status">Statut</Label>
+              <Label htmlFor="status">{trUi("ui.statut")}</Label>
               <Select name="status" defaultValue={record?.status || "scheduled"}>
                 <SelectTrigger id="status" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {Object.entries(MAINTENANCE_STATUS).map(([k, v]) => (
+                  {Object.keys(MAINTENANCE_STATUS).map((k) => (
                     <SelectItem key={k} value={k}>
-                      {v.label}
+                      {trUi(`maintenance.status.${k}`)}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -1564,30 +1576,30 @@ function MaintenanceFormDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="title">Titre *</Label>
+            <Label htmlFor="title">{trUi("ui.titre")}</Label>
             <Input
               id="title"
               name="title"
               required
               defaultValue={record?.title}
-              placeholder="Vidange moteur"
+              placeholder={trUi("ui.vidange_moteur")}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="description">Description</Label>
+            <Label htmlFor="description">{trUi("ui.description")}</Label>
             <Textarea
               id="description"
               name="description"
               defaultValue={record?.description || ""}
-              placeholder="Détails de l'intervention..."
+              placeholder={trUi("ui.details_de_l_intervention")}
               rows={3}
             />
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="scheduledDate">Date prévue *</Label>
+              <Label htmlFor="scheduledDate">{trUi("ui.date_prevue_012de8")}</Label>
               <Input
                 id="scheduledDate"
                 name="scheduledDate"
@@ -1601,7 +1613,7 @@ function MaintenanceFormDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="completedDate">Date de réalisation</Label>
+              <Label htmlFor="completedDate">{trUi("ui.date_de_realisation")}</Label>
               <Input
                 id="completedDate"
                 name="completedDate"
@@ -1617,7 +1629,7 @@ function MaintenanceFormDialog({
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="space-y-1.5">
-              <Label htmlFor="costHT">Coût HT (MAD)</Label>
+              <Label htmlFor="costHT">{trUi("ui.cout_ht_mad")}</Label>
               <Input
                 id="costHT"
                 name="costHT"
@@ -1627,7 +1639,7 @@ function MaintenanceFormDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="mileageAtService">Kilométrage</Label>
+              <Label htmlFor="mileageAtService">{trUi("ui.kilometrage")}</Label>
               <Input
                 id="mileageAtService"
                 name="mileageAtService"
@@ -1637,12 +1649,12 @@ function MaintenanceFormDialog({
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="providerName">Prestataire</Label>
+              <Label htmlFor="providerName">{trUi("ui.prestataire")}</Label>
               <Input
                 id="providerName"
                 name="providerName"
                 defaultValue={record?.providerName || ""}
-                placeholder="Garage..."
+                placeholder={trUi("ui.garage")}
               />
             </div>
           </div>
@@ -1650,7 +1662,7 @@ function MaintenanceFormDialog({
           </DialogBody>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose}>
-              Annuler
+              {trUi("common.cancel")}
             </Button>
             <Button type="submit" disabled={saving} variant="brand">
               {saving

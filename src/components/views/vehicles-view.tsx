@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n , localizeApiError } from "@/lib/i18n";
+
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useInitialSearch } from "@/hooks/use-initial-search";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -104,6 +106,7 @@ export interface Category {
 }
 
 export function VehiclesView({ initialSearch }: { initialSearch?: { query: string; nonce: number } } = {}) {
+  const { t: trUi , lang } = useI18n();
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
@@ -151,7 +154,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
     if (res.ok) {
       setSelectedVehicle(await res.json());
     } else {
-      toast.error("Impossible de charger le détail du véhicule");
+      toast.error(trUi("message.impossible_de_charger_le_detail_du_vehicule"));
     }
   };
 
@@ -203,12 +206,12 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         let message = "Erreur lors de la suppression";
         try {
           const err = await res.json();
-          if (err?.error) message = err.error;
+          if (err?.error) message = localizeApiError(err.error, lang) ?? message;
         } catch { /* réponse non-JSON */ }
         toast.error(message);
       }
     } catch {
-      toast.error("Erreur réseau : la suppression n'a pas abouti.");
+      toast.error(trUi("message.erreur_reseau_la_suppression_n_a_pas_abouti"));
     } finally {
       setDeleting(false);
     }
@@ -219,7 +222,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
     try {
       const res = await fetch("/api/site-public/sync", { method: "POST" });
       if (!res.ok) {
-        toast.error("Test de synchronisation impossible");
+        toast.error(trUi("message.test_de_synchronisation_impossible"));
         return;
       }
       const data = await res.json();
@@ -236,7 +239,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         }
       }
     } catch {
-      toast.error("Erreur réseau pendant la synchronisation");
+      toast.error(trUi("message.erreur_reseau_pendant_la_synchronisation"));
     } finally {
       setSyncing(false);
     }
@@ -244,7 +247,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
 
   return (
     <PageShell
-        title="Flotte de véhicules"
+        title={trUi("ui.flotte_de_vehicules")}
         description={<><span className="h-subtitle-data">{vehicles.length} véhicules</span> · Gérez votre parc automobile et les documents associés</>}
         actions={<>
           <Button onClick={handleSyncSite} className="flex-1 gap-1.5 px-2 text-xs sm:flex-none sm:px-3" variant="outline" size="sm" disabled={syncing} title="Vérifier la liaison avec le site public et purger ses caches">
@@ -252,10 +255,10 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             {syncing ? "Vérification…" : "Synchro site public"}
           </Button>
           <Button onClick={() => setShowCategories(true)} className="flex-1 gap-1.5 px-2 text-xs sm:flex-none sm:px-3" variant="outline" size="sm">
-            <AppIcon name="tags" size="sm" /> Tarifs & catégories
+            <AppIcon name="tags" size="sm" /> {trUi("ui.tarifs_categories")}
           </Button>
           <Button onClick={() => { setEditingVehicle(null); setShowForm(true); }} className="flex-1 gap-2 sm:flex-none" variant="brand">
-            <AppIcon name="add" size="sm" /> Ajouter un véhicule
+            <AppIcon name="add" size="sm" /> {trUi("ui.ajouter_un_vehicule")}
           </Button>
         </>}
     >
@@ -291,7 +294,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
           <Input
             placeholder="Rechercher un véhicule..."
-            aria-label="Rechercher un véhicule"
+            aria-label={trUi("ui.rechercher_un_vehicule")}
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="ps-9"
@@ -299,22 +302,22 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
         </div>
         <div className="flex min-w-0 gap-2 overflow-x-auto whitespace-nowrap scrollbar-hide md:contents">
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger aria-label="Filtrer par statut" className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
-              <SelectValue placeholder="Statut" />
+            <SelectTrigger aria-label={trUi("ui.filtrer_par_statut")} className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+              <SelectValue placeholder={trUi("ui.statut")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Tous les statuts</SelectItem>
+              <SelectItem value="all">{trUi("ui.tous_les_statuts")}</SelectItem>
               {Object.entries(VEHICLE_STATUS).map(([k, v]) => (
                 <SelectItem key={k} value={k}>{v.label}</SelectItem>
               ))}
             </SelectContent>
           </Select>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger aria-label="Filtrer par catégorie" className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
-              <SelectValue placeholder="Catégorie" />
+            <SelectTrigger aria-label={trUi("ui.filtrer_par_categorie")} className="w-max min-w-[10rem] shrink-0 rounded-full border border-line/60 bg-surface-card shadow-sm dark:shadow-none dark:border-surface-card-hover dark:bg-surface-card md:w-44">
+              <SelectValue placeholder={trUi("ui.categorie")} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Toutes catégories</SelectItem>
+              <SelectItem value="all">{trUi("ui.toutes_categories")}</SelectItem>
               {categories.map((c) => (
                 <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>
               ))}
@@ -327,7 +330,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
               onClick={() => { setSearch(""); setStatusFilter("all"); setCategoryFilter("all"); }}
               className="shrink-0 gap-1"
             >
-              <AppIcon name="close" size="sm" /> Réinitialiser
+              <AppIcon name="close" size="sm" /> {trUi("ui.reinitialiser")}
             </Button>
           )}
         </div>
@@ -391,7 +394,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
           <DialogContent className="max-w-md w-[95vw]">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
-                <AppIcon name="delete" tone="danger" size="sm" /> Supprimer le véhicule ?
+                <AppIcon name="delete" tone="danger" size="sm" /> {trUi("ui.supprimer_le_vehicule_d5cdc1")}
               </DialogTitle>
               <DialogDescription>
                 {vehicleToDelete.brand} {vehicleToDelete.model} · <PlateBadge plate={vehicleToDelete.plate} compact />
@@ -404,7 +407,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
             {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses > 0) && (
               <div className="rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-sm">
                 <p className="font-medium text-warning">
-                  Ce véhicule a un historique :
+                  {trUi("ui.ce_vehicule_a_un_historique")}
                 </p>
                 <ul className="mt-1.5 space-y-0.5 text-xs text-muted-foreground">
                   {deleteCounts.reservations > 0 && (
@@ -423,7 +426,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
               </div>
             )}
             <DialogFooter>
-              <Button variant="outline" onClick={() => setVehicleToDelete(null)}>Annuler</Button>
+              <Button variant="outline" onClick={() => setVehicleToDelete(null)}>{trUi("common.cancel")}</Button>
               <Button variant="destructive" onClick={confirmDelete} disabled={deleting}>
                 {deleting ? "Suppression…" : "Supprimer définitivement"}
               </Button>
@@ -447,6 +450,7 @@ function VehicleDetailDialog({
   onEdit: () => void;
   onDelete: () => void;
 }) {
+  const { t: trUi } = useI18n();
   const status = VEHICLE_STATUS[vehicle.status as keyof typeof VEHICLE_STATUS];
 
   return (
@@ -483,23 +487,23 @@ function VehicleDetailDialog({
 
         <Tabs defaultValue="info" className="w-full">
           <TabsList className="grid w-full grid-cols-4 [&>*]:px-1 [&>*]:text-ck-micro sm:[&>*]:px-3 sm:[&>*]:text-sm">
-            <TabsTrigger value="info">Infos</TabsTrigger>
-            <TabsTrigger value="documents">Documents</TabsTrigger>
-            <TabsTrigger value="expenses">Dépenses</TabsTrigger>
-            <TabsTrigger value="history">Historique</TabsTrigger>
+            <TabsTrigger value="info">{trUi("ui.infos")}</TabsTrigger>
+            <TabsTrigger value="documents">{trUi("ui.documents")}</TabsTrigger>
+            <TabsTrigger value="expenses">{trUi("ui.depenses")}</TabsTrigger>
+            <TabsTrigger value="history">{trUi("ui.historique")}</TabsTrigger>
           </TabsList>
 
           {/* Informations */}
           <TabsContent value="info" className="space-y-4">
             <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
-              <InfoTile icon="fuel" label="Carburant" value={FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType} />
-              <InfoTile icon="settings" label="Boîte" value={TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission} />
-              <InfoTile icon="seat" label="Places" value={`${vehicle.seats}`} />
-              <InfoTile icon="door" label="Portes" value={`${vehicle.doors}`} />
+              <InfoTile icon="fuel" label={trUi("ui.carburant")} value={FUEL_TYPES[vehicle.fuelType as keyof typeof FUEL_TYPES] || vehicle.fuelType} />
+              <InfoTile icon="settings" label={trUi("ui.boite")} value={TRANSMISSION_TYPES[vehicle.transmission as keyof typeof TRANSMISSION_TYPES] || vehicle.transmission} />
+              <InfoTile icon="seat" label={trUi("fleet.places")} value={`${vehicle.seats}`} />
+              <InfoTile icon="door" label={trUi("fleet.doors_label")} value={`${vehicle.doors}`} />
             </div>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <InfoTile icon="mileage" label="Kilométrage" value={`${formatNumber(vehicle.mileage)} km`} />
-              <InfoTile icon="vehicle" label="Couleur" value={vehicle.color || "—"} />
+              <InfoTile icon="mileage" label={trUi("ui.kilometrage")} value={`${formatNumber(vehicle.mileage)} km`} />
+              <InfoTile icon="vehicle" label={trUi("fleet.color")} value={vehicle.color || "—"} />
               <InfoTile icon="document" label="VIN" value={vehicle.vin || "—"} />
             </div>
 
@@ -510,9 +514,9 @@ function VehicleDetailDialog({
             <Card className="bg-surface-secondary dark:bg-surface-raised">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
-                  <p className="h-eyebrow">Tarification journalière</p>
+                  <p className="h-eyebrow">{trUi("ui.tarification_journaliere")}</p>
                   {vehicle.priceDay != null && (
-                    <StatusBadge tone="info" label="Prix spécifique au véhicule" dot={false} />
+                    <StatusBadge tone="info" label={trUi("ui.prix_specifique_au_vehicule")} dot={false} />
                   )}
                 </div>
                 <div className="mt-1.5 flex items-baseline gap-2">
@@ -520,18 +524,18 @@ function VehicleDetailDialog({
                   <span className="h-meta">HT/jour</span>
                 </div>
                 {vehicle.priceDay != null && (
-                  <p className="h-ref mt-1">Tarif catégorie {vehicle.category.name} : {formatMAD(vehicle.category.basePriceDay)} — remplacé par ce tarif spécifique.</p>
+                  <p className="h-ref mt-1">{trUi("ui.tarif_categorie")} {vehicle.category.name} : {formatMAD(vehicle.category.basePriceDay)} — remplacé par ce tarif spécifique.</p>
                 )}
                 <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
                   <div className="rounded bg-surface-field p-2 dark:bg-surface-card/60">
-                    <span className="h-meta">3-6 jours : </span>
+                    <span className="h-meta">{trUi("ui.3_6_jours")} </span>
                     <span className="h-amount-sm">{formatMAD(vehicle.price3to6Days ?? vehicle.category.price3to6Days)}</span>
-                    {vehicle.price3to6Days != null && <span className="h-ref ms-1">(spécifique)</span>}
+                    {vehicle.price3to6Days != null && <span className="h-ref ms-1">{trUi("ui.specifique")}</span>}
                   </div>
                   <div className="rounded bg-surface-field p-2 dark:bg-surface-card/60">
-                    <span className="h-meta">7+ jours : </span>
+                    <span className="h-meta">{trUi("ui.7_jours")} </span>
                     <span className="h-amount-sm">{formatMAD(vehicle.price7plusDays ?? vehicle.category.price7plusDays)}</span>
-                    {vehicle.price7plusDays != null && <span className="h-ref ms-1">(spécifique)</span>}
+                    {vehicle.price7plusDays != null && <span className="h-ref ms-1">{trUi("ui.specifique")}</span>}
                   </div>
                 </div>
                 <p className="h-ref mt-2">
@@ -544,7 +548,7 @@ function VehicleDetailDialog({
               <div className="flex items-center justify-between rounded-lg p-3 text-sm bg-surface-card">
                 <div className="flex items-center gap-2">
                   <AppIcon name="receipt" tone="neutral" size="sm" />
-                  <span className="h-meta">Achat</span>
+                  <span className="h-meta">{trUi("ui.achat")}</span>
                 </div>
                 <div className="text-end">
                   <p className="h-amount-sm">{formatMAD(vehicle.purchasePrice)}</p>
@@ -556,9 +560,9 @@ function VehicleDetailDialog({
 
           {/* Documents */}
           <TabsContent value="documents" className="space-y-2">
-            <DocumentTile icon="security" label="Assurance auto" date={vehicle.insuranceExpiry} />
-            <DocumentTile icon="checklist-done" label="Visite technique (CTM)" date={vehicle.technicalInspection} critical />
-            <DocumentTile icon="receipt" label="Vignette annuelle" date={vehicle.vignetteExpiry} />
+            <DocumentTile icon="security" label={trUi("ui.assurance_auto")} date={vehicle.insuranceExpiry} />
+            <DocumentTile icon="checklist-done" label={trUi("ui.visite_technique_ctm")} date={vehicle.technicalInspection} critical />
+            <DocumentTile icon="receipt" label={trUi("ui.vignette_annuelle")} date={vehicle.vignetteExpiry} />
           </TabsContent>
 
           {/* Historique */}
@@ -572,25 +576,25 @@ function VehicleDetailDialog({
             {/* Statistiques */}
             <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
               <HistoryStat
-                label="Locations totales"
+                label={trUi("ui.locations_totales")}
                 value={String(vehicle.reservations?.length || 0)}
                 icon="calendar"
                 tone="neutral"
               />
               <HistoryStat
-                label="Revenus générés"
+                label={trUi("ui.revenus_generes")}
                 value={formatMAD((vehicle.reservations || []).reduce((s: number, r: any) => s + (r.status === "completed" || r.status === "active" ? r.totalTTC : 0), 0))}
                 icon="wallet"
                 tone="success"
               />
               <HistoryStat
-                label="Jours loués"
+                label={trUi("ui.jours_loues")}
                 value={String((vehicle.reservations || []).reduce((s: number, r: any) => s + (r.days || 0), 0))}
                 icon="clock"
                 tone="info"
               />
               <HistoryStat
-                label="Maintenances"
+                label={trUi("ui.maintenances")}
                 value={String(vehicle.maintenanceRecords?.length || 0)}
                 icon="maintenance"
                 tone="warning"
@@ -632,7 +636,7 @@ function VehicleDetailDialog({
                 </PeekList>
               ) : (
                 <p className="rounded-lg p-4 text-center text-xs text-muted-foreground bg-surface-card">
-                  Aucune location enregistrée
+                  {trUi("ui.aucune_location_enregistree")}
                 </p>
               )}
             </div>
@@ -665,7 +669,7 @@ function VehicleDetailDialog({
                           )}
                           <div className="mt-1 flex flex-wrap gap-2 text-ck-micro">
                             {m.providerName && <span className="inline-flex items-center gap-1 text-muted-foreground"><AppIcon name="maintenance" size="sm" /> {m.providerName}</span>}
-                            {m.mileageAtService && <span className="inline-flex items-center gap-1 text-muted-foreground"><AppIcon name="mileage" size="sm" /> {formatNumber(m.mileageAtService)} km</span>}
+                            {m.mileageAtService && <span className="inline-flex items-center gap-1 text-muted-foreground"><AppIcon name="mileage" size="sm" /> {formatNumber(m.mileageAtService)} {trUi("ui.km")}</span>}
                             {m.costHT && <span className="inline-flex items-center gap-1 text-muted-foreground"><AppIcon name="wallet" size="sm" /> {formatMAD(m.costHT)} HT</span>}
                           </div>
                         </div>
@@ -675,7 +679,7 @@ function VehicleDetailDialog({
                 </PeekList>
               ) : (
                 <p className="rounded-lg p-4 text-center text-xs text-muted-foreground bg-surface-card">
-                  Aucune maintenance enregistrée
+                  {trUi("ui.aucune_maintenance_enregistree")}
                 </p>
               )}
             </div>
@@ -684,21 +688,21 @@ function VehicleDetailDialog({
             {vehicle.hasAdBlue && (
               <div className="rounded-lg bg-info/10 p-4">
                 <h4 className="h-data-2 mb-3 flex items-center gap-2 text-info">
-                  <AppIcon name="adblue" size="sm" /> Suivi AdBlue (par kilométrage)
+                  <AppIcon name="adblue" size="sm" /> {trUi("ui.suivi_adblue_par_kilometrage")}
                 </h4>
                 <div className="grid grid-cols-2 gap-2 sm:gap-3 sm:grid-cols-4">
                   <div className="rounded-md bg-surface-card p-3">
-                    <p className="h-eyebrow">Dernier remplissage</p>
+                    <p className="h-eyebrow">{trUi("ui.dernier_remplissage")}</p>
                     <p className="h-amount-md mt-1 tabular-nums">{vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.lastAdBlueFillMileage)} km` : "—"}</p>
                   </div>
                   <div className="rounded-md bg-surface-card p-3">
-                    <p className="h-eyebrow">Intervalle configuré</p>
+                    <p className="h-eyebrow">{trUi("ui.intervalle_configure")}</p>
                     <p className="h-amount-md mt-1 tabular-nums text-info">
                       {vehicle.adBlueIntervalKm ? `${formatNumber(vehicle.adBlueIntervalKm)} km` : "10 000 km"}
                     </p>
                   </div>
                   <div className="rounded-md bg-surface-card p-3">
-                    <p className="h-eyebrow">Km parcourus</p>
+                    <p className="h-eyebrow">{trUi("ui.km_parcourus")}</p>
                     <p className="h-amount-md mt-1 tabular-nums">
                       {vehicle.lastAdBlueFillMileage ? `${formatNumber(vehicle.mileage - vehicle.lastAdBlueFillMileage)} km` : "—"}
                     </p>
@@ -711,7 +715,7 @@ function VehicleDetailDialog({
                       ? "bg-warning-bg dark:bg-warning/15"
                       : "bg-success/10 dark:bg-success/15"
                   )}>
-                    <p className="h-eyebrow">Reste avant seuil</p>
+                    <p className="h-eyebrow">{trUi("ui.reste_avant_seuil")}</p>
                     {(() => {
                       const interval = vehicle.adBlueIntervalKm || 10000;
                       const kmSince = vehicle.lastAdBlueFillMileage ? (vehicle.mileage - vehicle.lastAdBlueFillMileage) : 0;
@@ -734,7 +738,7 @@ function VehicleDetailDialog({
                   </div>
                 </div>
                 <p className="h-meta mt-2 text-info/90">
-                  L'AdBlue est obligatoire sur les diesel modernes (Euro 6). Le remplissage se déclenche automatiquement quand le véhicule atteint <strong className="font-semibold tabular-nums">{formatNumber(vehicle.adBlueIntervalKm || 10000)} km</strong> parcourus depuis le dernier remplissage.
+                  L'AdBlue est obligatoire sur les diesel modernes (Euro 6). Le remplissage se déclenche automatiquement quand le véhicule atteint <strong className="font-semibold tabular-nums">{formatNumber(vehicle.adBlueIntervalKm || 10000)} {trUi("ui.km")}</strong> parcourus depuis le dernier remplissage.
                 </p>
               </div>
             )}
@@ -746,12 +750,12 @@ function VehicleDetailDialog({
             « Modifier » en action forte neutre. */}
         <DialogFooter className="gap-2 sm:justify-between">
           <Button variant="destructive-outline" size="sm" className="gap-1.5" onClick={onDelete}>
-            <AppIcon name="delete" size="sm" /> Supprimer
+            <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
           </Button>
           <div className="flex gap-2">
-            <Button variant="ghost" size="sm" onClick={onClose}>Fermer</Button>
+            <Button variant="ghost" size="sm" onClick={onClose}>{trUi("common.close")}</Button>
             <Button variant="ink" size="sm" className="gap-1.5" onClick={onEdit}>
-              <AppIcon name="edit" size="sm" /> Modifier
+              <AppIcon name="edit" size="sm" /> {trUi("common.edit")}
             </Button>
           </div>
         </DialogFooter>
@@ -805,6 +809,7 @@ export function VehicleFormDialog({
   onClose: () => void;
   onSaved: () => void;
 }) {
+  const { t: trUi , lang } = useI18n();
   const [saving, setSaving] = useState(false);
   const isEdit = !!vehicle;
   const [categoryChoice, setCategoryChoice] = useState(vehicle?.categoryId ?? "");
@@ -839,7 +844,7 @@ export function VehicleFormDialog({
     // Le motif de rejet est OBLIGATOIRE quand le statut portail est
     // « Rejeté » (même règle que la phase 1) : on bloque avant tout envoi.
     if (tasrih.tasrihVehicleStatus === "REJETE" && !tasrih.tasrihRejectReason.trim()) {
-      toast.error("Tasrih-Saeq : le motif de rejet est obligatoire.");
+      toast.error(trUi("vehicle.form.reject_reason"));
       return;
     }
     setSaving(true);
@@ -865,10 +870,10 @@ export function VehicleFormDialog({
         body: JSON.stringify(data),
       });
       if (!res.ok) {
-        let message = "Erreur lors de l'enregistrement";
+        let message = trUi("vehicle.form.save_error");
         try {
           const err = await res.json();
-          if (err?.error) message = err.error;
+          if (err?.error) message = localizeApiError(err.error, lang) ?? message;
         } catch { /* réponse non-JSON */ }
         toast.error(message);
         return;
@@ -884,7 +889,7 @@ export function VehicleFormDialog({
         body: JSON.stringify(tasrihFormValueToPayload(tasrih)),
       });
       if (!tasrihRes.ok) {
-        let message = "Véhicule enregistré, mais la mise à jour Tasrih-Saeq a échoué";
+        let message = trUi("vehicle.form.tasrih_error");
         try {
           const err = await tasrihRes.json();
           if (err?.error) message = `Véhicule enregistré, mais Tasrih-Saeq : ${err.error}`;
@@ -902,15 +907,15 @@ export function VehicleFormDialog({
             body: fd,
           });
           if (!photoRes.ok) {
-            let message = "Véhicule enregistré, mais l'import de la photo a échoué";
+            let message = trUi("vehicle.form.photo_error");
             try {
               const err = await photoRes.json();
-              if (err?.error) message = err.error;
+              if (err?.error) message = localizeApiError(err.error, lang) ?? message;
             } catch { /* réponse non-JSON */ }
             toast.error(message);
           }
         } catch {
-          toast.error("Véhicule enregistré, mais l'envoi de la photo a échoué (réseau). Réessayez depuis « Modifier ».");
+          toast.error(trUi("vehicle.form.photo_network_error"));
         }
       } else if (photoRemoved && isEdit) {
         try {
@@ -920,13 +925,13 @@ export function VehicleFormDialog({
 
       toast.success(
         isEdit
-          ? "Véhicule modifié — le site public est mis à jour"
-          : "Véhicule ajouté — le site public est mis à jour",
+          ? trUi("vehicle.form.updated")
+          : trUi("vehicle.form.created"),
       );
       onSaved();
     } catch {
       toast.error(
-        "Erreur réseau : l'enregistrement n'a pas abouti. Vérifiez votre connexion et réessayez.",
+        trUi("vehicle.form.network_error"),
       );
     } finally {
       setSaving(false);
@@ -937,18 +942,18 @@ export function VehicleFormDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="fleet-editor gap-0 sm:max-w-2xl">
         <DialogHeader className="fleet-editor-header">
-          <DialogTitle>{isEdit ? "Modifier le véhicule" : "Ajouter un véhicule"}</DialogTitle>
+          <DialogTitle>{isEdit ? trUi("vehicle.form.edit") : trUi("vehicle.form.add")}</DialogTitle>
           <DialogDescription>
-            Renseignez les informations et les documents du véhicule
+            {trUi("ui.renseignez_les_informations_et_les_documents_du_vehicule")}
           </DialogDescription>
         </DialogHeader>
 
         <form onSubmit={onSubmit} className="flex min-h-0 flex-col">
           <div className="fleet-editor-body">
-            <VehicleFormSection title="Identification">
+            <VehicleFormSection title={trUi("ui.identification")}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="plate">Immatriculation *</Label>
+                  <Label htmlFor="plate">{trUi("ui.immatriculation")}</Label>
                   <Input
                     id="plate"
                     name="plate"
@@ -960,7 +965,7 @@ export function VehicleFormDialog({
                   />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="vin">VIN / Châssis</Label>
+                  <Label htmlFor="vin">{trUi("ui.vin_chassis")}</Label>
                   <Input
                     id="vin"
                     name="vin"
@@ -970,42 +975,42 @@ export function VehicleFormDialog({
                   />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="brand">Marque *</Label>
+                  <Label htmlFor="brand">{trUi("ui.marque")}</Label>
                   <Input id="brand" name="brand" required defaultValue={vehicle?.brand} placeholder="Dacia" />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="model">Modèle *</Label>
+                  <Label htmlFor="model">{trUi("ui.modele")}</Label>
                   <Input id="model" name="model" required defaultValue={vehicle?.model} placeholder="Logan" />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="year">Année *</Label>
+                  <Label htmlFor="year">{trUi("ui.annee")}</Label>
                   <Input id="year" name="year" type="number" inputMode="numeric" required defaultValue={vehicle?.year || new Date().getFullYear()} />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="color">Couleur</Label>
+                  <Label htmlFor="color">{trUi("fleet.color")}</Label>
                   <Input id="color" name="color" defaultValue={vehicle?.color || ""} placeholder="Blanc" />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="categoryId">Catégorie *</Label>
+                  <Label htmlFor="categoryId">{trUi("ui.categorie_d5e02c")}</Label>
                   <Select name="categoryId" value={categoryId} onValueChange={setCategoryChoice}>
-                    <SelectTrigger id="categoryId" className="w-full"><SelectValue placeholder="Sélectionner..." /></SelectTrigger>
+                    <SelectTrigger id="categoryId" className="w-full"><SelectValue placeholder={trUi("ui.selectionner")} /></SelectTrigger>
                     <SelectContent>
                       {categories.map((c) => (
-                        <SelectItem key={c.id} value={c.id}>{c.name} — {formatMAD(c.basePriceDay)}/j</SelectItem>
+                        <SelectItem key={c.id} value={c.id}>{c.name} — <bdi dir="ltr">{formatMAD(c.basePriceDay)}</bdi>{trUi("vehicle.form.per_day")}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="status">Statut</Label>
+                  <Label htmlFor="status">{trUi("ui.statut")}</Label>
                   <Select name="status" defaultValue={vehicle?.status || "available"}>
                     <SelectTrigger id="status" className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {Object.entries(VEHICLE_STATUS).map(([k, v]) => (
-                        <SelectItem key={k} value={k}>{v.label}</SelectItem>
+                      {Object.keys(VEHICLE_STATUS).map((k) => (
+                        <SelectItem key={k} value={k}>{trUi(`status.${k}`)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
@@ -1014,77 +1019,77 @@ export function VehicleFormDialog({
             </VehicleFormSection>
 
             {/* Tarification spécifique (libre) — sinon héritée de la catégorie */}
-            <VehicleFormSection title="Tarifs du véhicule (MAD TTC)">
-              <p className="text-sm text-ck-muted">La TVA de 20 % est incluse. Laissez un champ vide pour appliquer le tarif de la catégorie.</p>
+            <VehicleFormSection title={trUi("ui.tarifs_du_vehicule_mad_ttc")}>
+              <p className="text-sm text-ck-muted">{trUi("ui.la_tva_de_20_est_incluse_laissez_un_champ_vide_pour_applique")}</p>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="priceDay" className="text-xs">Prix / jour</Label>
+                  <Label htmlFor="priceDay" className="text-xs">{trUi("ui.prix_jour")}</Label>
                   <Input
                     id="priceDay" name="priceDay" type="number" min="0" inputMode="numeric"
                     defaultValue={vehicle?.priceDay ?? ""}
-                    placeholder={`Hérité : ${selectedCategory?.basePriceDay ?? "—"}`}
+                    placeholder={trUi("vehicle.form.inherited").replace("{price}", String(selectedCategory?.basePriceDay ?? "—"))}
                   />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="price3to6Days" className="text-xs">Prix / jour (3-6 j)</Label>
+                  <Label htmlFor="price3to6Days" className="text-xs">{trUi("ui.prix_jour_3_6_j")}</Label>
                   <Input
                     id="price3to6Days" name="price3to6Days" type="number" min="0" inputMode="numeric"
                     defaultValue={vehicle?.price3to6Days ?? ""}
-                    placeholder={`Hérité : ${selectedCategory?.price3to6Days ?? "—"}`}
+                    placeholder={trUi("vehicle.form.inherited").replace("{price}", String(selectedCategory?.price3to6Days ?? "—"))}
                   />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="price7plusDays" className="text-xs">Prix / jour (7 j et +)</Label>
+                  <Label htmlFor="price7plusDays" className="text-xs">{trUi("ui.prix_jour_7_j_et")}</Label>
                   <Input
                     id="price7plusDays" name="price7plusDays" type="number" min="0" inputMode="numeric"
                     defaultValue={vehicle?.price7plusDays ?? ""}
-                    placeholder={`Hérité : ${selectedCategory?.price7plusDays ?? "—"}`}
+                    placeholder={trUi("vehicle.form.inherited").replace("{price}", String(selectedCategory?.price7plusDays ?? "—"))}
                   />
                 </div>
               </div>
             </VehicleFormSection>
 
-            <VehicleFormSection title="Caractéristiques et photo">
+            <VehicleFormSection title={trUi("ui.caracteristiques_et_photo")}>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="fuelType">Carburant</Label>
+                  <Label htmlFor="fuelType">{trUi("ui.carburant")}</Label>
                   <Select name="fuelType" defaultValue={vehicle?.fuelType || "essence"}>
                     <SelectTrigger id="fuelType" className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {Object.entries(FUEL_TYPES).map(([k, v]) => (
-                        <SelectItem key={k} value={k}>{v}</SelectItem>
+                      {Object.keys(FUEL_TYPES).map((k) => (
+                        <SelectItem key={k} value={k}>{trUi(`fuel.${k}`)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="transmission">Boîte</Label>
+                  <Label htmlFor="transmission">{trUi("ui.boite")}</Label>
                   <Select name="transmission" defaultValue={vehicle?.transmission || "manuelle"}>
                     <SelectTrigger id="transmission" className="w-full"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      {Object.entries(TRANSMISSION_TYPES).map(([k, v]) => (
-                        <SelectItem key={k} value={k}>{v}</SelectItem>
+                      {Object.keys(TRANSMISSION_TYPES).map((k) => (
+                        <SelectItem key={k} value={k}>{trUi(`transmission.${k}`)}</SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="seats">Places</Label>
+                  <Label htmlFor="seats">{trUi("fleet.places")}</Label>
                   <Input id="seats" name="seats" type="number" inputMode="numeric" defaultValue={vehicle?.seats || 5} />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="doors">Portes</Label>
+                  <Label htmlFor="doors">{trUi("fleet.doors_label")}</Label>
                   <Input id="doors" name="doors" type="number" inputMode="numeric" defaultValue={vehicle?.doors || 5} />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="mileage">Kilométrage</Label>
+                  <Label htmlFor="mileage">{trUi("ui.kilometrage")}</Label>
                   <Input id="mileage" name="mileage" type="number" inputMode="numeric" defaultValue={vehicle?.mileage || 0} />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="vehicle-photo-file">Photo du véhicule</Label>
+                  <Label htmlFor="vehicle-photo-file">{trUi("ui.photo_du_vehicule")}</Label>
                   <VehiclePhotoInput
                     id="vehicle-photo-file"
                     initialPhoto={initialPhoto}
@@ -1095,54 +1100,54 @@ export function VehicleFormDialog({
               </div>
             </VehicleFormSection>
 
-            <VehicleFormSection title="Documents et échéances">
+            <VehicleFormSection title={trUi("ui.documents_et_echeances")}>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="min-w-0 space-y-2">
-                    <Label htmlFor="insuranceExpiry" className="text-xs">Assurance</Label>
+                    <Label htmlFor="insuranceExpiry" className="text-xs">{trUi("ui.assurance")}</Label>
                     <Input id="insuranceExpiry" name="insuranceExpiry" type="date" defaultValue={vehicle?.insuranceExpiry ? new Date(vehicle.insuranceExpiry).toISOString().split("T")[0] : ""} />
                   </div>
                   <div className="min-w-0 space-y-2">
-                    <Label htmlFor="technicalInspection" className="text-xs">Visite technique</Label>
+                    <Label htmlFor="technicalInspection" className="text-xs">{trUi("ui.visite_technique")}</Label>
                     <Input id="technicalInspection" name="technicalInspection" type="date" defaultValue={vehicle?.technicalInspection ? new Date(vehicle.technicalInspection).toISOString().split("T")[0] : ""} />
                   </div>
                   <div className="min-w-0 space-y-2">
-                    <Label htmlFor="vignetteExpiry" className="text-xs">Vignette</Label>
+                    <Label htmlFor="vignetteExpiry" className="text-xs">{trUi("ui.vignette")}</Label>
                     <Input id="vignetteExpiry" name="vignetteExpiry" type="date" defaultValue={vehicle?.vignetteExpiry ? new Date(vehicle.vignetteExpiry).toISOString().split("T")[0] : ""} />
                   </div>
                 </div>
             </VehicleFormSection>
 
-            <VehicleFormSection title="AdBlue (véhicules diesel)">
+            <VehicleFormSection title={trUi("ui.adblue_vehicules_diesel")}>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="min-w-0 space-y-2">
-                    <Label htmlFor="hasAdBlue" className="text-xs">AdBlue actif</Label>
+                    <Label htmlFor="hasAdBlue" className="text-xs">{trUi("ui.adblue_actif")}</Label>
                     <select id="hasAdBlue" name="hasAdBlue" className="h-(--control-h) w-full rounded-lg border border-line bg-surface-card px-3 text-sm focus-visible:outline-2 focus-visible:outline-ring" defaultValue={vehicle?.hasAdBlue ? "true" : "false"}>
-                      <option value="false">Non</option>
-                      <option value="true">Oui</option>
+                      <option value="false">{trUi("ui.non")}</option>
+                      <option value="true">{trUi("ui.oui")}</option>
                     </select>
                   </div>
                   <div className="min-w-0 space-y-2">
-                    <Label htmlFor="adBlueIntervalKm" className="text-xs">Intervalle (km)</Label>
+                    <Label htmlFor="adBlueIntervalKm" className="text-xs">{trUi("ui.intervalle_km")}</Label>
                     <Input id="adBlueIntervalKm" name="adBlueIntervalKm" type="number" inputMode="numeric" defaultValue={vehicle?.adBlueIntervalKm || 10000} placeholder="10000" />
                   </div>
                   <div className="min-w-0 space-y-2">
-                    <Label htmlFor="lastAdBlueFillMileage" className="text-xs">Dernier remplissage (km)</Label>
+                    <Label htmlFor="lastAdBlueFillMileage" className="text-xs">{trUi("ui.dernier_remplissage_km")}</Label>
                     <Input id="lastAdBlueFillMileage" name="lastAdBlueFillMileage" type="number" inputMode="numeric" defaultValue={vehicle?.lastAdBlueFillMileage || ""} placeholder="0" />
                   </div>
                 </div>
                 <p className="text-ck-micro text-muted-foreground">
-                  Le système générera automatiquement une maintenance quand le véhicule aura parcouru l'intervalle configuré depuis le dernier remplissage.
+                  {trUi("ui.le_systeme_generera_automatiquement_une_maintenance_quand_le")}
                 </p>
             </VehicleFormSection>
 
-            <VehicleFormSection title="Achat">
+            <VehicleFormSection title={trUi("ui.achat")}>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="purchaseDate">Date d'achat</Label>
+                  <Label htmlFor="purchaseDate">{trUi("ui.date_d_achat")}</Label>
                   <Input id="purchaseDate" name="purchaseDate" type="date" defaultValue={vehicle?.purchaseDate ? new Date(vehicle.purchaseDate).toISOString().split("T")[0] : ""} />
                 </div>
                 <div className="min-w-0 space-y-2">
-                  <Label htmlFor="purchasePrice">Prix d'achat (MAD)</Label>
+                  <Label htmlFor="purchasePrice">{trUi("ui.prix_d_achat_mad")}</Label>
                   <Input id="purchasePrice" name="purchasePrice" type="number" inputMode="numeric" defaultValue={vehicle?.purchasePrice || ""} />
                 </div>
               </div>
@@ -1159,9 +1164,9 @@ export function VehicleFormDialog({
             />
           </div>
           <DialogFooter className="fleet-editor-footer">
-            <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
+            <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
             <Button type="submit" disabled={saving} aria-busy={saving} variant="brand">
-              {saving ? "Enregistrement..." : isEdit ? "Enregistrer" : "Ajouter"}
+              {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("vehicle.form.add_action")}
             </Button>
           </DialogFooter>
         </form>
@@ -1218,6 +1223,7 @@ function VehiclePhotoInput({
   onFile: (file: File) => void;
   onRemove: () => void;
 }) {
+  const { t: trUi } = useI18n();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState(initialPhoto);
   const [processing, setProcessing] = useState(false);
@@ -1236,7 +1242,7 @@ function VehiclePhotoInput({
     if (!picked || processing) return;
     if (picked.size > VEHICLE_PHOTO_MAX_INPUT_BYTES) {
       toast.error(
-        `Image trop volumineuse (max ${Math.round(VEHICLE_PHOTO_MAX_INPUT_BYTES / 1_000_000)} Mo)`,
+        trUi("vehicle.photo.too_large").replace("{size}", String(Math.round(VEHICLE_PHOTO_MAX_INPUT_BYTES / 1_000_000))),
       );
       return;
     }
@@ -1255,8 +1261,14 @@ function VehiclePhotoInput({
     } catch (err) {
       toast.error(
         err instanceof VehiclePhotoError
-          ? err.message
-          : "Impossible de lire cette image",
+          ? ({
+              "Impossible de lire cette image": trUi("vehicle.photo.read_error"),
+              "Impossible d'afficher cette image. Les formats HEIC/AVIF ne sont pas toujours lisibles : convertissez la photo en JPG ou PNG, puis réessayez.": trUi("vehicle.photo.decode_error"),
+              "Format non pris en charge : choisissez une image (JPG, PNG, WebP…)": trUi("vehicle.photo.format_error"),
+              "Votre navigateur ne permet pas de traiter cette image": trUi("vehicle.photo.browser_error"),
+              "Même après compression, l'image reste trop volumineuse. Essayez une photo moins large.": trUi("vehicle.photo.compress_error"),
+            } as Record<string, string>)[err.message] ?? err.message
+          : trUi("vehicle.photo.read_error"),
       );
     } finally {
       setProcessing(false);
@@ -1276,11 +1288,11 @@ function VehiclePhotoInput({
           {/* onError : l'aperçu initial pointe vers /api/vehicles/[id]/image —
               si le véhicule n'a pas de photo (404), on repasse sur le bouton
               d'import au lieu d'une vignette cassée. */}
-          <img src={preview} alt="Véhicule" onError={() => setPreview("")} className="h-full w-full object-cover" />
+          <img src={preview} alt={trUi("ui.vehicule")} onError={() => setPreview("")} className="h-full w-full object-cover" />
           <button
             type="button"
-            aria-label="Retirer la photo"
-            title="Retirer la photo"
+            aria-label={trUi("ui.retirer_la_photo")}
+            title={trUi("ui.retirer_la_photo")}
             onClick={removePhoto}
             className="absolute end-1 top-1 flex h-10 w-10 items-center justify-center rounded-full bg-black/60 text-white"
           >
@@ -1291,7 +1303,7 @@ function VehiclePhotoInput({
         <button
           type="button"
           onClick={openPicker}
-          aria-label="Importer une photo du véhicule"
+          aria-label={trUi("ui.importer_une_photo_du_vehicule")}
           className="flex h-16 w-24 shrink-0 items-center justify-center rounded-lg bg-surface-card transition-colors hover:bg-surface-card-hover"
         >
           <AppIcon name="vehicle" tone="neutral" size="lg" />
@@ -1310,7 +1322,7 @@ function VehiclePhotoInput({
       />
       <Button type="button" variant="outline" size="sm" className="gap-1.5" onClick={openPicker} disabled={processing}>
         <AppIcon name="upload" size="sm" />
-        {file ? "Changer" : "Importer"}
+        {file ? trUi("vehicle.photo.change") : trUi("vehicle.photo.import")}
       </Button>
     </div>
   );
@@ -1329,6 +1341,7 @@ const EXPENSE_TYPES: Record<string, { label: string; icon: AppIconName }> = {
 };
 
 function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
+  const { t: trUi } = useI18n();
   const [expenses, setExpenses] = useState<any[]>([]);
   const [stats, setStats] = useState({ totalHT: 0, totalTTC: 0, count: 0 });
   const [loading, setLoading] = useState(true);
@@ -1352,9 +1365,9 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
   }, [loadData]);
 
   const handleDelete = async (expenseId: string) => {
-    if (!confirm("Supprimer cette dépense ?")) return;
+    if (!confirm(trUi("message.supprimer_cette_depense"))) return;
     await fetch(`/api/vehicles/${vehicleId}/expenses?expenseId=${expenseId}`, { method: "DELETE" });
-    toast.success("Dépense supprimée");
+    toast.success(trUi("message.depense_supprimee"));
     loadData();
   };
 
@@ -1367,8 +1380,8 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    if (res.ok) { toast.success("Dépense ajoutée"); setShowForm(false); loadData(); }
-    else { toast.error("Erreur"); }
+    if (res.ok) { toast.success(trUi("message.depense_ajoutee")); setShowForm(false); loadData(); }
+    else { toast.error(trUi("message.erreur")); }
   };
 
   if (loading) return <Skeleton className="h-40 rounded-xl" />;
@@ -1378,15 +1391,15 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
       {/* Stats */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         <div className="rounded-lg p-2.5 sm:p-3 bg-surface-card">
-          <p className="text-ck-micro uppercase text-muted-foreground">Total dépenses HT</p>
+          <p className="text-ck-micro uppercase text-muted-foreground">{trUi("ui.total_depenses_ht")}</p>
           <p className="mt-1 text-lg font-bold text-ink">{formatMAD(stats.totalHT)}</p>
         </div>
         <div className="rounded-lg p-3 bg-surface-card">
-          <p className="text-ck-micro uppercase text-muted-foreground">Total TTC</p>
+          <p className="text-ck-micro uppercase text-muted-foreground">{trUi("ui.total_ttc")}</p>
           <p className="mt-1 text-lg font-bold text-ink">{formatMAD(stats.totalTTC)}</p>
         </div>
         <div className="rounded-lg p-3 bg-surface-card">
-          <p className="text-ck-micro uppercase text-muted-foreground">Nombre</p>
+          <p className="text-ck-micro uppercase text-muted-foreground">{trUi("ui.nombre")}</p>
           <p className="mt-1 text-lg font-bold text-ink">{stats.count}</p>
         </div>
       </div>
@@ -1396,7 +1409,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
           <AppIcon name="trend-down" tone="neutral" size="sm" /> Dépenses ({expenses.length})
         </h4>
         <Button size="sm" onClick={() => setShowForm(!showForm)} className="gap-1.5">
-          <AppIcon name="add" size="sm" /> Ajouter
+          <AppIcon name="add" size="sm" /> {trUi("common.add")}
         </Button>
       </div>
 
@@ -1404,29 +1417,29 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
         <form onSubmit={handleSubmit} className="space-y-3 rounded-lg p-4 bg-surface-card">
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="exp-type">Type</Label>
+              <Label htmlFor="exp-type">{trUi("ui.type")}</Label>
               <select id="exp-type" name="type" className="flex h-11 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue="fuel">
                 {Object.entries(EXPENSE_TYPES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
               </select>
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="exp-title">Titre *</Label>
+              <Label htmlFor="exp-title">{trUi("ui.titre")}</Label>
               <Input id="exp-title" name="title" required placeholder="Plein de carburant" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="exp-amount">Montant HT (MAD) *</Label>
+              <Label htmlFor="exp-amount">{trUi("ui.montant_ht_mad")}</Label>
               <Input id="exp-amount" name="amountHT" type="number" inputMode="decimal" required placeholder="500" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="exp-date">Date</Label>
+              <Label htmlFor="exp-date">{trUi("ui.date")}</Label>
               <Input id="exp-date" name="expenseDate" type="date" required defaultValue={new Date().toISOString().split("T")[0]} />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="exp-vendor">Fournisseur</Label>
+              <Label htmlFor="exp-vendor">{trUi("ui.fournisseur")}</Label>
               <Input id="exp-vendor" name="vendor" placeholder="Shell Casablanca" />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="exp-tva">Taux TVA</Label>
+              <Label htmlFor="exp-tva">{trUi("ui.taux_tva")}</Label>
               <select id="exp-tva" name="tvaRate" className="flex h-11 w-full rounded-md bg-surface-field px-3 text-sm" defaultValue="0.2">
                 <option value="0.2">20%</option>
                 <option value="0.14">14%</option>
@@ -1437,19 +1450,19 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
             </div>
           </div>
           <div className="space-y-1.5">
-            <Label htmlFor="exp-desc">Description</Label>
-            <Textarea id="exp-desc" name="description" rows={2} placeholder="Détails..." />
+            <Label htmlFor="exp-desc">{trUi("ui.description")}</Label>
+            <Textarea id="exp-desc" name="description" rows={2} placeholder={trUi("ui.details")} />
           </div>
           <div className="flex gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={() => setShowForm(false)}>Annuler</Button>
-            <Button type="submit" size="sm">Enregistrer</Button>
+            <Button type="button" variant="outline" size="sm" onClick={() => setShowForm(false)}>{trUi("common.cancel")}</Button>
+            <Button type="submit" size="sm">{trUi("common.save")}</Button>
           </div>
         </form>
       )}
 
       {expenses.length === 0 ? (
         <p className="rounded-lg bg-surface-card p-4 text-center text-xs text-muted-foreground">
-          Aucune dépense enregistrée
+          {trUi("ui.aucune_depense_enregistree")}
         </p>
       ) : (
         <PeekList items={expenses}>
@@ -1471,7 +1484,7 @@ function VehicleExpenses({ vehicleId }: { vehicleId: string }) {
                   <p className="text-sm font-semibold text-ink">{formatMAD(e.amountTTC)}</p>
                   <p className="text-ck-micro text-muted-foreground">HT {formatMAD(e.amountHT)} + TVA {formatMAD(e.tvaAmount)}</p>
                 </div>
-                <Button variant="ghost" size="icon" aria-label="Supprimer cette dépense" className="text-danger hover:bg-danger-soft" onClick={() => handleDelete(e.id)}>
+                <Button variant="ghost" size="icon" aria-label={trUi("ui.supprimer_cette_depense")} className="text-danger hover:bg-danger-soft" onClick={() => handleDelete(e.id)}>
                   <AppIcon name="delete" size="sm" />
                 </Button>
               </div>
@@ -1496,16 +1509,16 @@ export function CategoriesDialog({
   onClose: () => void;
   onChanged: () => void;
 }) {
+  const { t: trUi } = useI18n();
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="fleet-editor gap-0 sm:max-w-2xl">
         <DialogHeader className="fleet-editor-header">
           <DialogTitle className="flex items-center gap-2">
-            <AppIcon name="tags" size="sm" /> Tarifs & catégories
+            <AppIcon name="tags" size="sm" /> {trUi("ui.tarifs_categories")}
           </DialogTitle>
           <DialogDescription>
-            Modifiez librement les tarifs de chaque catégorie (MAD TTC/jour). Les véhicules sans
-            tarif spécifique suivent automatiquement ces prix — sur l'application ET le site public.
+            {trUi("ui.modifiez_librement_les_tarifs_de_chaque_categorie_mad_ttc_jo")}
           </DialogDescription>
         </DialogHeader>
         <div className="fleet-editor-body">
@@ -1514,13 +1527,13 @@ export function CategoriesDialog({
           ))}
           {categories.length === 0 && (
             <p className="rounded-lg bg-surface-card p-4 text-center text-xs text-muted-foreground">
-              Aucune catégorie — créez la première ci-dessous.
+              {trUi("ui.aucune_categorie_creez_la_premiere_ci_dessous")}
             </p>
           )}
           <NewCategoryForm onChanged={onChanged} />
         </div>
         <DialogFooter className="fleet-editor-footer">
-          <Button variant="outline" onClick={onClose}>Fermer</Button>
+          <Button variant="outline" onClick={onClose}>{trUi("common.close")}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -1528,6 +1541,7 @@ export function CategoriesDialog({
 }
 
 function CategoryRow({ category, onChanged }: { category: Category; onChanged: () => void }) {
+  const { t: trUi , lang } = useI18n();
   const [saving, setSaving] = useState(false);
   const vehicleCount = category._count?.vehicles ?? 0;
 
@@ -1547,40 +1561,40 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
         }),
       });
       if (res.ok) {
-        toast.success(`Catégorie « ${category.name} » mise à jour — site public synchronisé`);
+        toast.success(trUi("action.category_updated").replace("{name}", `\u2068${category.name}\u2069`));
         onChanged();
       } else {
         let message = "Erreur lors de la mise à jour";
         try {
           const err = await res.json();
-          if (err?.error) message = err.error;
+          if (err?.error) message = localizeApiError(err.error, lang) ?? message;
         } catch { /* non-JSON */ }
         toast.error(message);
       }
     } catch {
-      toast.error("Erreur réseau");
+      toast.error(trUi("message.erreur_reseau"));
     } finally {
       setSaving(false);
     }
   };
 
   const remove = async () => {
-    if (!confirm(`Supprimer la catégorie « ${category.name} » ?`)) return;
+    if (!confirm(trUi("action.delete_category").replace("{name}", `\u2068${category.name}\u2069`))) return;
     try {
       const res = await fetch(`/api/categories/${category.id}`, { method: "DELETE" });
       if (res.ok) {
-        toast.success("Catégorie supprimée");
+        toast.success(trUi("message.categorie_supprimee"));
         onChanged();
       } else {
         let message = "Suppression impossible";
         try {
           const err = await res.json();
-          if (err?.error) message = err.error;
+          if (err?.error) message = localizeApiError(err.error, lang) ?? message;
         } catch { /* non-JSON */ }
         toast.error(message);
       }
     } catch {
-      toast.error("Erreur réseau");
+      toast.error(trUi("message.erreur_reseau"));
     }
   };
 
@@ -1588,19 +1602,19 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
     <form onSubmit={save} className="rounded-lg p-3 bg-surface-card">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor={`cat-${category.id}-name`} className="text-xs">Nom</Label>
+          <Label htmlFor={`cat-${category.id}-name`} className="text-xs">{trUi("ui.nom_b2c124")}</Label>
           <Input id={`cat-${category.id}-name`} name="name" defaultValue={category.name} required />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`cat-${category.id}-base`} className="text-xs">Prix / jour *</Label>
+          <Label htmlFor={`cat-${category.id}-base`} className="text-xs">{trUi("ui.prix_jour_57d95f")}</Label>
           <Input id={`cat-${category.id}-base`} name="basePriceDay" type="number" inputMode="numeric" min="1" required defaultValue={category.basePriceDay} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`cat-${category.id}-3to6`} className="text-xs">3-6 jours</Label>
+          <Label htmlFor={`cat-${category.id}-3to6`} className="text-xs">{trUi("ui.3_6_jours_226ca4")}</Label>
           <Input id={`cat-${category.id}-3to6`} name="price3to6Days" type="number" inputMode="numeric" min="0" defaultValue={category.price3to6Days ?? ""} placeholder="—" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`cat-${category.id}-7plus`} className="text-xs">7 jours et +</Label>
+          <Label htmlFor={`cat-${category.id}-7plus`} className="text-xs">{trUi("ui.7_jours_et")}</Label>
           <Input id={`cat-${category.id}-7plus`} name="price7plusDays" type="number" inputMode="numeric" min="0" defaultValue={category.price7plusDays ?? ""} placeholder="—" />
         </div>
       </div>
@@ -1618,7 +1632,7 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
             disabled={saving || vehicleCount > 0}
             title={vehicleCount > 0 ? "Déplacez les véhicules vers une autre catégorie avant de supprimer" : "Supprimer"}
           >
-            <AppIcon name="delete" size="sm" /> Supprimer
+            <AppIcon name="delete" size="sm" /> {trUi("common.delete")}
           </Button>
           <Button type="submit" variant="outline" size="sm" disabled={saving}>
             {saving ? "Enregistrement…" : "Enregistrer"}
@@ -1630,6 +1644,7 @@ function CategoryRow({ category, onChanged }: { category: Category; onChanged: (
 }
 
 function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
+  const { t: trUi , lang } = useI18n();
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -1649,19 +1664,19 @@ function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
         }),
       });
       if (res.ok) {
-        toast.success("Catégorie créée — disponible immédiatement sur le site public");
+        toast.success(trUi("message.categorie_creee_disponible_immediatement_sur_le_site_p"));
         setOpen(false);
         onChanged();
       } else {
         let message = "Erreur lors de la création";
         try {
           const err = await res.json();
-          if (err?.error) message = err.error;
+          if (err?.error) message = localizeApiError(err.error, lang) ?? message;
         } catch { /* non-JSON */ }
         toast.error(message);
       }
     } catch {
-      toast.error("Erreur réseau");
+      toast.error(trUi("message.erreur_reseau"));
     } finally {
       setSaving(false);
     }
@@ -1670,7 +1685,7 @@ function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
   if (!open) {
     return (
       <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => setOpen(true)}>
-        <AppIcon name="add" size="sm" /> Nouvelle catégorie
+        <AppIcon name="add" size="sm" /> {trUi("ui.nouvelle_categorie")}
       </Button>
     );
   }
@@ -1679,24 +1694,24 @@ function NewCategoryForm({ onChanged }: { onChanged: () => void }) {
     <form onSubmit={create} className="rounded-lg p-3 bg-surface-card">
       <div className="grid grid-cols-1 gap-2 sm:grid-cols-5">
         <div className="space-y-1.5 sm:col-span-2">
-          <Label htmlFor="newcat-name" className="text-xs">Nom *</Label>
-          <Input id="newcat-name" name="name" required placeholder="Ex : Berline Premium" />
+          <Label htmlFor="newcat-name" className="text-xs">{trUi("ui.nom")}</Label>
+          <Input id="newcat-name" name="name" required placeholder={trUi("ui.ex_berline_premium")} />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="newcat-base" className="text-xs">Prix / jour *</Label>
+          <Label htmlFor="newcat-base" className="text-xs">{trUi("ui.prix_jour_57d95f")}</Label>
           <Input id="newcat-base" name="basePriceDay" type="number" inputMode="numeric" min="1" required placeholder="450" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="newcat-3to6" className="text-xs">3-6 jours</Label>
+          <Label htmlFor="newcat-3to6" className="text-xs">{trUi("ui.3_6_jours_226ca4")}</Label>
           <Input id="newcat-3to6" name="price3to6Days" type="number" inputMode="numeric" min="0" placeholder="—" />
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor="newcat-7plus" className="text-xs">7 jours et +</Label>
+          <Label htmlFor="newcat-7plus" className="text-xs">{trUi("ui.7_jours_et")}</Label>
           <Input id="newcat-7plus" name="price7plusDays" type="number" inputMode="numeric" min="0" placeholder="—" />
         </div>
       </div>
       <div className="mt-2 flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>Annuler</Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => setOpen(false)}>{trUi("common.cancel")}</Button>
         <Button type="submit" variant="outline" size="sm" disabled={saving}>
           {saving ? "Création…" : "Créer"}
         </Button>

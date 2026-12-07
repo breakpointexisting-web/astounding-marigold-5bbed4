@@ -84,4 +84,17 @@
 
 :root[dir="rtl"] {
   --type-font-heading: var(--type-font-arabic);
+  --type-font-ui: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Inter", system-ui, sans-serif;
+  --type-font-arabic: "IBM Plex Sans Arabic", "Noto Sans Arabic", "Inter", system-ui, sans-serif;
+  --type-label-size: 0.875rem;
+  --type-table-size: 0.9375rem;
+  --type-body-leading: 1.65;
 }
+
+:root[lang="ar"] body { font-family: var(--type-font-arabic); line-height: var(--type-body-leading); }
+:root[lang="ar"] :is(button, input, select, textarea) { font-family: inherit; letter-spacing: normal; }
+:root[lang="ar"] :is(h1, h2, h3, h4, h5, h6, p, label, th, td) { letter-spacing: normal; }
+:root[lang="ar"] main h1 { font-size: clamp(1.625rem, 2.4vw, 2rem); line-height: 1.35; }
+:root[lang="ar"] :is(.text-xs, .text-ck-meta, .text-ck-micro, .h-meta) { font-size: 0.8125rem; line-height: 1.55; letter-spacing: normal; }
+:root[lang="ar"] .text-sm { font-size: 0.9375rem; line-height: 1.55; }
+:root[lang="ar"] :is(input[type="email"], input[type="tel"], input[type="url"]) { direction: ltr; text-align: start; unicode-bidi: isolate; }

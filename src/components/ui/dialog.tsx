@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import { XIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { translate, useI18n } from "@/lib/i18n"
 import { overlayClose } from "./appearance"
 
 function Dialog({
@@ -59,6 +60,7 @@ function DialogContent({
   showCloseButton?: boolean
   layout?: "flow" | "sections"
 }) {
+  const { lang } = useI18n()
   const opener = React.useRef<HTMLElement | null>(null)
 
   return (
@@ -94,7 +96,7 @@ function DialogContent({
             className={overlayClose}
           >
             <XIcon />
-            <span className="sr-only">Fermer</span>
+            <span className="sr-only">{translate("common.close", lang)}</span>
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

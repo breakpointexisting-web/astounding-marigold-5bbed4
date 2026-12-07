@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n , localizeApiError } from "@/lib/i18n";
+
 import { useState, useRef } from "react";
 import {
   Dialog,
@@ -72,6 +74,7 @@ export function InspectionFormDialog({
   onClose,
   onSaved,
 }: InspectionFormDialogProps) {
+  const { t: trUi , lang } = useI18n();
   const [saving, setSaving] = useState(false);
   const [mileage, setMileage] = useState(defaultMileage);
   const [fuelLevel, setFuelLevel] = useState(8);
@@ -91,11 +94,11 @@ export function InspectionFormDialog({
 
   const handleSubmit = async () => {
     if (!signature) {
-      toast.error("Veuillez apposer votre signature");
+      toast.error(trUi("message.veuillez_apposer_votre_signature"));
       return;
     }
     if (mileage < 0) {
-      toast.error("Kilométrage invalide");
+      toast.error(trUi("message.kilometrage_invalide"));
       return;
     }
 
@@ -123,11 +126,11 @@ export function InspectionFormDialog({
       });
 
       if (res.ok) {
-        toast.success(`État des lieux de ${type === "checkout" ? "départ" : "retour"} enregistré`);
+        toast.success(trUi(type === "checkout" ? "action.inspection_checkout" : "action.inspection_checkin"));
         onSaved();
       } else {
         const err = await res.json();
-        toast.error(err.error || "Erreur");
+        toast.error(localizeApiError(err.error, lang) || trUi("message.erreur"));
       }
     } finally {
       setSaving(false);
@@ -150,12 +153,12 @@ export function InspectionFormDialog({
           {/* Relevés principaux */}
           <section className="rounded-lg p-4 bg-surface-card">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
-              <AppIcon name="mileage" tone="brand" size="sm" /> Relevés du véhicule
+              <AppIcon name="mileage" tone="brand" size="sm" /> {trUi("ui.releves_du_vehicule")}
             </h3>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="mileage" className="flex items-center gap-1.5">
-                  <AppIcon name="mileage" size="sm" /> Kilométrage relevé (km)
+                  <AppIcon name="mileage" size="sm" /> {trUi("ui.kilometrage_releve_km")}
                 </Label>
                 <Input
                   id="mileage"
@@ -165,12 +168,12 @@ export function InspectionFormDialog({
                   className="text-lg font-semibold"
                 />
                 <p className="text-ck-meta tabular-nums text-muted-foreground">
-                  Kilométrage actuel : {formatNumber(vehicle.mileage)} km
+                  {trUi("ui.kilometrage_actuel")} {formatNumber(vehicle.mileage)} {trUi("ui.km")}
                 </p>
               </div>
               <div className="space-y-1.5">
                 <Label id="fuel-level-label" className="flex items-center gap-1.5">
-                  <AppIcon name="fuel" size="sm" /> Niveau de carburant
+                  <AppIcon name="fuel" size="sm" /> {trUi("ui.niveau_de_carburant")}
                 </Label>
                 <FuelGauge level={fuelLevel} onChange={setFuelLevel} />
               </div>
@@ -180,7 +183,7 @@ export function InspectionFormDialog({
           {/* Checklist */}
           <section className="rounded-lg p-4 bg-surface-card">
             <h3 className="mb-3 text-sm font-semibold flex items-center gap-2">
-              <AppIcon name="success" tone="brand" size="sm" /> État du véhicule
+              <AppIcon name="success" tone="brand" size="sm" /> {trUi("ui.etat_du_vehicule")}
             </h3>
             <div className="space-y-2">
               {CHECKLIST_ITEMS.map((item) => {
@@ -274,17 +277,17 @@ export function InspectionFormDialog({
 
             {/* Ajouter un dommage */}
             <div className="rounded-md p-3 space-y-2 bg-surface-card">
-              <p className="text-xs font-medium text-muted-foreground">Ajouter un dommage</p>
+              <p className="text-xs font-medium text-muted-foreground">{trUi("ui.ajouter_un_dommage")}</p>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                 <Input
-                  aria-label="Description (ex: rayure portière)"
-                  placeholder="Description (ex: rayure portière)"
+                  aria-label={trUi("ui.description_ex_rayure_portiere")}
+                  placeholder={trUi("ui.description_ex_rayure_portiere")}
                   value={newDamage.description}
                   onChange={(e) => setNewDamage({ ...newDamage, description: e.target.value })}
                   className="text-xs h-8"
                 />
                 <select
-                  aria-label="Emplacement du dommage"
+                  aria-label={trUi("ui.emplacement_du_dommage")}
                   className="h-8 rounded-md bg-surface-field px-2 text-xs"
                   value={newDamage.location}
                   onChange={(e) => setNewDamage({ ...newDamage, location: e.target.value })}
@@ -292,7 +295,7 @@ export function InspectionFormDialog({
                   {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
                 </select>
                 <select
-                  aria-label="Gravité du dommage"
+                  aria-label={trUi("ui.gravite_du_dommage")}
                   className="h-8 rounded-md bg-surface-field px-2 text-xs"
                   value={newDamage.severity}
                   onChange={(e) => setNewDamage({ ...newDamage, severity: e.target.value })}
@@ -316,7 +319,7 @@ export function InspectionFormDialog({
                     setNewDamage({ description: "", severity: "minor", location: "Avant gauche" });
                   }}
                 >
-                  <AppIcon name="add" size="sm" /> Ajouter
+                  <AppIcon name="add" size="sm" /> {trUi("common.add")}
                 </Button>
               </div>
             </div>
@@ -324,10 +327,10 @@ export function InspectionFormDialog({
 
           {/* Notes */}
           <section className="space-y-1.5">
-            <Label htmlFor="notes">Observations complémentaires</Label>
+            <Label htmlFor="notes">{trUi("ui.observations_complementaires")}</Label>
             <Textarea
               id="notes"
-              placeholder="Notes libres sur l'état du véhicule, accessoires manquants, etc."
+              placeholder={trUi("ui.notes_libres_sur_l_etat_du_vehicule_accessoires_manquants_et")}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               rows={2}
@@ -337,17 +340,17 @@ export function InspectionFormDialog({
           {/* Signature */}
           <section className="rounded-lg p-4 bg-surface-card">
             <h3 className="mb-2 text-sm font-semibold flex items-center gap-2">
-              <AppIcon name="signature" tone="brand" size="sm" /> Signature du locataire
+              <AppIcon name="signature" tone="brand" size="sm" /> {trUi("ui.signature_du_locataire")}
             </h3>
             <p className="mb-3 text-xs text-muted-foreground">
-              Le locataire reconnait avoir vérifié l'état du véhicule et confirmé les informations ci-dessus.
+              {trUi("ui.le_locataire_reconnait_avoir_verifie_l_etat_du_vehicule_et_c")}
             </p>
             <SignaturePad onChange={setSignature} />
           </section>
         </div>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose}>Annuler</Button>
+          <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
           {/* État des lieux = action opérationnelle neutre (noir), pas une
               action de marque : le navy reste réservé aux accents. */}
           <Button type="button" variant="ink" disabled={saving || !signature} onClick={handleSubmit} className="gap-1.5">
@@ -362,6 +365,7 @@ export function InspectionFormDialog({
 
 // ============ Composant: Jauge de carburant ============
 function FuelGauge({ level, onChange }: { level: number; onChange: (l: number) => void }) {
+  const { t: trUi } = useI18n();
   return (
     <div>
       <div role="radiogroup" aria-labelledby="fuel-level-label" className="flex items-center gap-1">
@@ -382,9 +386,9 @@ function FuelGauge({ level, onChange }: { level: number; onChange: (l: number) =
         ))}
       </div>
       <div className="mt-1 flex justify-between text-ck-meta tabular-nums text-muted-foreground">
-        <span>Vide</span>
+        <span>{trUi("ui.vide")}</span>
         <span className="font-semibold text-primary">{level}/8 {level === 8 ? "(Plein)" : level === 0 ? "(Vide)" : ""}</span>
-        <span>Plein</span>
+        <span>{trUi("ui.plein")}</span>
       </div>
     </div>
   );
@@ -392,13 +396,14 @@ function FuelGauge({ level, onChange }: { level: number; onChange: (l: number) =
 
 // ============ Composant: Upload photo (base64) ============
 function PhotoUploader({ onPhoto, photo }: { onPhoto: (p?: string) => void; photo?: string }) {
+  const { t: trUi } = useI18n();
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2_000_000) {
-      toast.error("Image trop volumineuse (max 2MB)");
+      toast.error(trUi("message.image_trop_volumineuse_max_2mb"));
       return;
     }
     const reader = new FileReader();
@@ -417,7 +422,7 @@ function PhotoUploader({ onPhoto, photo }: { onPhoto: (p?: string) => void; phot
           <button
             type="button"
             data-compact="true"
-            aria-label="Retirer la photo"
+            aria-label={trUi("ui.retirer_la_photo")}
             onClick={() => onPhoto(undefined)}
             className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-danger text-danger-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45"
           >
@@ -432,7 +437,7 @@ function PhotoUploader({ onPhoto, photo }: { onPhoto: (p?: string) => void; phot
           className="gap-1.5"
           onClick={() => inputRef.current?.click()}
         >
-          <AppIcon name="camera" size="sm" /> Photo
+          <AppIcon name="camera" size="sm" /> {trUi("ui.photo")}
         </Button>
       )}
     </>

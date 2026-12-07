@@ -1,5 +1,7 @@
 "use client";
 
+import { useI18n } from "@/lib/i18n";
+
 import { useState, useEffect, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -191,6 +193,7 @@ const RETURN_STATE_STYLE: Record<
    L'ancienne pastille unique `PLATE_CHIP_CLASS` est supprimée. */
 
 function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental; onOpen?: () => void; isFirst?: boolean }) {
+  const { t: trUi } = useI18n();
   const endMs = new Date(rental.endDate).getTime();
   const nowMs = Date.now();
   const state = returnStateOf(endMs, nowMs);
@@ -268,7 +271,7 @@ function ReturnCard({ rental, onOpen, isFirst = false }: { rental: ActiveRental;
           <p className="mt-1 text-[length:var(--type-label-size)] leading-4 tabular-nums text-text-meta">
             {/* Mobile : « Retour 19/10 à 15:33 » · desktop : « Retour prévu :
                 19/10/2026 à 15:33 » (inchangé). */}
-            <span className="lg:hidden">Retour {returnDay} à {returnTime}</span>
+            <span className="lg:hidden">{trUi("ui.retour")} {returnDay} à {returnTime}</span>
             <span className="max-lg:hidden">Retour prévu : {formatDate(rental.endDate)} à {returnTime}</span>
           </p>
         </div>
@@ -317,6 +320,7 @@ async function fetchDashboard(): Promise<DashboardData> {
 }
 
 export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void }) {
+  const { t: trUi } = useI18n();
   const { data, isPending, refetch } = useQuery({
     queryKey: DASHBOARD_QUERY_KEY,
     queryFn: fetchDashboard,
@@ -343,7 +347,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
       className="gap-2"
     >
       <AppIcon name="add" size="sm" />
-      Nouvelle réservation
+      {trUi("dash.new_reservation")}
     </Button>
   );
 
@@ -539,7 +543,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     <AttentionIcon name="maintenance" legacy={<AppIcon name="maintenance" size="sm" style={{ color: "var(--ck-warning)" }} />} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[length:var(--type-table-size)] font-semibold leading-5 text-text-title">
-                        {overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} en retard
+                        {overdueMaintenance.length} maintenance{overdueMaintenance.length > 1 ? "s" : ""} {trUi("ui.en_retard_5b5b3a")}
                       </span>
                       <span className="block truncate text-[length:var(--type-label-size)] leading-4 text-text-meta">
                         Intervention à replanifier
@@ -564,7 +568,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
                     <AttentionIcon name="warning" danger legacy={<span className="h-2 w-2 rounded-full bg-destructive" />} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[length:var(--type-table-size)] font-semibold leading-5 text-text-title">
-                        {overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} en retard
+                        {overdueReturns.length} retour{overdueReturns.length > 1 ? "s" : ""} {trUi("ui.en_retard_5b5b3a")}
                       </span>
                       <span className="block truncate text-[length:var(--type-label-size)] leading-4 text-text-meta">
                         Véhicule non restitué
@@ -807,7 +811,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
             </div>
           </div>
           <Badge variant="secondary" className="shrink-0 gap-1">
-            <AppIcon name="tax" size="sm" /> TVA 20%
+            <AppIcon name="tax" size="sm" /> {trUi("ui.tva_20")}
           </Badge>
         </CardHeader>
         <CardContent className="pt-0 pb-3">
@@ -837,7 +841,7 @@ export function DashboardView({ onNavigate }: { onNavigate?: (tab: Tab) => void 
           </ResponsiveContainer>
           <div className="h-meta mt-2 flex items-center gap-3">
             <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-dashboard-primary" /> Revenu HT</span>
-            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-dashboard-secondary" /> TVA collectée</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-chart-dashboard-secondary" /> {trUi("ui.tva_collectee")}</span>
           </div>
         </CardContent>
       </Card>
@@ -870,6 +874,7 @@ function NewReservationsCard({
   pendingCount: number;
   onNavigate?: (tab: Tab) => void;
 }) {
+  const { t: trUi } = useI18n();
   const now = new Date();
 
   // Libellé SANS ambiguïté : « créées ces 7 derniers jours » est un fait
@@ -934,7 +939,7 @@ function NewReservationsCard({
                       {/* Règle « 2 badges max » : statut principal + icônes. */}
                       <ReservationStatusBadge status={r.status as keyof typeof RESERVATION_STATUS} />
                       {fresh && (
-                        <IndicatorIcon name="new" label="Nouvelle réservation" tone="warning" />
+                        <IndicatorIcon name="new" label={trUi("dash.new_reservation")} tone="warning" />
                       )}
                     </div>
                     <p className="h-data-2 mt-0.5 truncate">{clientName}</p>
@@ -945,7 +950,7 @@ function NewReservationsCard({
                         {createdAtLabel(r.createdAt, now)}
                       </span>
                       <span className="h-meta tabular-nums">
-                        Location du {formatDate(r.startDate)} au {formatDate(r.endDate)} · {r.days} j
+                        Location du {formatDate(r.startDate)} {trUi("ui.au")} {formatDate(r.endDate)} · {r.days} j
                       </span>
                       <span className="h-ref font-sans">{r.reference}</span>
                     </p>
@@ -997,6 +1002,7 @@ function MaintenanceHierarchyCard({
   maintenanceDue: DashboardData["maintenanceDue"];
   onNavigate?: (tab: Tab) => void;
 }) {
+  const { t: trUi } = useI18n();
   const buckets = { late: [] as typeof maintenanceDue, urgent: [] as typeof maintenanceDue, upcoming: [] as typeof maintenanceDue, planned: [] as typeof maintenanceDue };
 
   maintenanceDue.forEach((m) => {
@@ -1021,7 +1027,7 @@ function MaintenanceHierarchyCard({
       <CardHeader className="pt-3 pb-1">
         <SectionEyebrow
           icon="warning"
-          label="Maintenance"
+          label={trUi("nav.maintenance")}
           informationType="tool"
           description={`${total} intervention(s) sous 30 jours`}
           action="Voir tout"
@@ -1085,6 +1091,7 @@ function MaintenanceHierarchyCard({
 
 // ============ Finance — Indicateurs + Évolution + Détails ============
 function FinanceSection() {
+  const { t: trUi } = useI18n();
   const [expenses, setExpenses] = useState<any>(null);
   const [accounting, setAccounting] = useState<any>(null);
   // « Voir tout » local : la liste reste limitée à 3 éléments dépliés.
@@ -1131,9 +1138,9 @@ function FinanceSection() {
       <Card>
         {/* INDICATEURS */}
         <CardContent className="grid grid-cols-2 gap-3 py-3 sm:grid-cols-4">
-          <FinanceStat label="Total HT" value={formatMAD(accounting.summary.totalHT)} />
-          <FinanceStat label="TVA 20%" value={formatMAD(accounting.summary.totalTVA)} />
-          <FinanceStat label="Total TTC" value={formatMAD(accounting.summary.totalTTC)} />
+          <FinanceStat label={trUi("ui.total_ht")} value={formatMAD(accounting.summary.totalHT)} />
+          <FinanceStat label={trUi("ui.tva_20")} value={formatMAD(accounting.summary.totalTVA)} />
+          <FinanceStat label={trUi("ui.total_ttc")} value={formatMAD(accounting.summary.totalTTC)} />
           <FinanceStat label="Impayés" value={formatMAD(accounting.summary.totalUnpaid)} tone="danger" />
         </CardContent>
 
@@ -1176,7 +1183,7 @@ function FinanceSection() {
               <Amount variant="neutral" className="h-amount-md">{formatMAD(expenses.grandTotalTTC)}</Amount>
             </div>
             {expenses.byVehicle.length === 0 ? (
-              <p className="py-4 text-center text-sm text-muted-foreground">Aucune dépense enregistrée</p>
+              <p className="py-4 text-center text-sm text-muted-foreground">{trUi("ui.aucune_depense_enregistree")}</p>
             ) : (
               <div className="space-y-2">
                 {/* 3 éléments dépliés — pas de défilement interne à la carte. */}
@@ -1280,6 +1287,7 @@ function ReservationsByStatusCard({
   byStatus: DashboardData["reservationsByStatus"];
   onNavigate?: (tab: Tab) => void;
 }) {
+  const { t: trUi } = useI18n();
   const total = byStatus.reduce((s, r) => s + r.count, 0);
   // Le donut ne trace que les statuts non nuls (une part à 0 n'aurait aucun
   // rendu visuel) ; la légende, elle, liste tout, même à 0.
@@ -1336,7 +1344,7 @@ function ReservationsByStatusCard({
               </ResponsiveContainer>
               <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
                 <p className="h-amount-lg">{total}</p>
-                <p className="h-eyebrow mt-0.5">Réservations</p>
+                <p className="h-eyebrow mt-0.5">{trUi("search.group.reservations")}</p>
               </div>
             </div>
             {/* Légende : une colonne quand elle est à droite du donut, deux

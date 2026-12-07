@@ -404,3 +404,13 @@ html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .di
 @media(prefers-reduced-motion:reduce) {
   :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-masthead button {transition:none;}
 }
+
+/* Keep the header usable when the workspace itself becomes narrow (including enlarged text). */
+:root .dispatch-shell .dispatch-workspace .dispatch-header.arc-mast { container-type: inline-size; }
+@container (max-width: 600px) {
+  :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-masthead { gap: 4px; }
+  :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-search { flex: 0 0 44px; justify-content: center; padding: 0; }
+  :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-search :is(span, kbd),
+  :root .dispatch-shell .dispatch-workspace .arc-mast .studio-theme > span,
+  :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-tools > button[data-slot=dropdown-menu-trigger] > div { display: none; }
+}

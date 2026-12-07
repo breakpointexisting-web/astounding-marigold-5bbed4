@@ -2941,3 +2941,12 @@ body:has(.image-dialog[open]) {
     min-height: 44px;
   }
 }
+
+/* Typographie arabe : conserver les valeurs et les identifiants en direction naturelle. */
+[dir="rtl"] body { font-family: var(--font-arabic); font-size: 16px; line-height: 1.7; font-synthesis: none; }
+[dir="rtl"] :is(button, input, select, textarea) { font-family: inherit; letter-spacing: normal; }
+[dir="rtl"] :is(.eyebrow, .micro-label, .header-meta .site-container, .image-ticket, .hero-bottom-note, .rental-search-top .search-caption, .search-field label) {
+  font-family: var(--font-arabic); font-size: 12px; line-height: 1.6; letter-spacing: normal;
+}
+[dir="rtl"] :is(.desktop-nav a, .field-label, .search-field input, .search-field select) { font-size: 14px; line-height: 1.6; }
+[dir="rtl"] :is(input[type="email"], input[type="tel"], input[type="url"]) { direction: ltr; unicode-bidi: isolate; text-align: start; }
