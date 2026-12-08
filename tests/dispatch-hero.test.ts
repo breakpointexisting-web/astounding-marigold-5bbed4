@@ -34,4 +34,21 @@ describe("indicateurs de mouvements du hero", () => {
     expect(html).toContain("المغادرات · اليوم : 0");
     expect(html).toContain("الإرجاعات · اليوم : 2");
   });
+
+  it("garde les informations et présente seulement les accès disponibles", () => {
+    const html = render({ onNew: () => {}, onRefresh: () => {}, onQuickFleet: () => {}, onQuickFinance: () => {} });
+    expect(html).toContain("Centre de pilotage");
+    expect(html).toContain("Nouvelle réservation");
+    expect(html).toContain("Actualiser");
+    expect(html).toContain("Accès directs");
+    expect(html).toContain("Mouvements");
+    expect(html).toContain("Flotte");
+    expect(html).toContain("Finances");
+    const restricted = render({ showMovements: false });
+    expect(restricted).not.toContain(">Mouvements<");
+    expect(restricted).not.toContain(">Flotte<");
+    expect(restricted).not.toContain(">Finances<");
+    expect(render({ loading: true })).not.toContain("Accès directs");
+    expect(render({ error: true })).not.toContain("Accès directs");
+  });
 });

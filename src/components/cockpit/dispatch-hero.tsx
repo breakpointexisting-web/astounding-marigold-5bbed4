@@ -1,21 +1,28 @@
 "use client";
-import {LedgerSeal} from "./operations-instruments";
 import type { ReactNode } from "react";
-import { ArrowDownLeft, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ArrowDownRight, Plus, RefreshCw } from "lucide-react";
 import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 
 type Movement = "departures" | "returns";
 
-export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, onMovement, attention}: {
+export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, onMovement, attention, onQuickFleet, onQuickFinance}: {
   snapshot: DashboardSnapshot; lang: Locale; onNew?: () => void; onRefresh?: () => void; pending?: boolean; stale?: boolean;
   loading?: boolean; error?: boolean; showMovements?: boolean; onMovement?: (movement: Movement) => void;
-  attention?: ReactNode;
+  attention?: ReactNode; onQuickFleet?: () => void; onQuickFinance?: () => void;
 }) {
   const now = new Date(snapshot.now), fr = lang === "fr";
-  return <header className="command-hero"><LedgerSeal/>
+  const focusSection = (id: string) => {
+    const heading = document.getElementById(id);
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  };
+  return <header className="command-hero">
+    <div className="command-scene">
+    <div className="command-panorama" aria-hidden="true" />
+    <div className="command-vehicle" aria-hidden="true"><span dir="ltr">HYUNDAI <b>/</b> TUCSON</span></div>
     <div className="command-main">
-    <div className="command-greeting"><p>{snapshot.user.agency} · {todayLabel(now, lang)}</p><h1>{greetingFirst(snapshot.user.firstName, now, lang)}</h1></div>
+    <div className="command-greeting"><p className="command-eyebrow"><span aria-hidden="true" />{snapshot.user.agency} · {todayLabel(now, lang)}</p><h1>{fr ? "Centre de pilotage" : "مركز القيادة"}</h1><p className="command-welcome">{greetingFirst(snapshot.user.firstName, now, lang)}</p></div>
     <div className="command-controls">
     {showMovements && <div className="hero-movements" role="group" aria-label={fr ? "Mouvements du jour" : "حركات اليوم"}>
       {(["departures", "returns"] as const).map((movement) => {
@@ -38,5 +45,13 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
     <span className="sr-only" role="status">{pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : ""}</span></div>
     </div>
     {attention}
+    </div>
+    {!loading && !error && <nav className="command-shortcuts" aria-label={fr ? "Accès rapide au tableau de bord" : "وصول سريع إلى لوحة التحكم"}>
+      <span>{fr ? "Accès directs" : "وصول سريع"}</span>
+      <button type="button" onClick={() => focusSection("ck-actions-title")}>{fr ? "Actions" : "الإجراءات"}<ArrowDownRight size={13} aria-hidden="true" /></button>
+      {showMovements && <button type="button" onClick={() => focusSection("ck-activity-title")}>{fr ? "Mouvements" : "الحركات"}<ArrowDownRight size={13} aria-hidden="true" /></button>}
+      {onQuickFleet && <button type="button" onClick={onQuickFleet}>{fr ? "Flotte" : "الأسطول"}<ArrowDownRight size={13} aria-hidden="true" /></button>}
+      {onQuickFinance && <button type="button" onClick={onQuickFinance}>{fr ? "Finances" : "المالية"}<ArrowDownRight size={13} aria-hidden="true" /></button>}
+    </nav>}
   </header>;
 }
