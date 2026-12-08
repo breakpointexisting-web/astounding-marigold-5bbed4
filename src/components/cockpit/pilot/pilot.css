@@ -383,6 +383,46 @@
 .gantt-bar[data-legend="unavailable"] { color: var(--ds-ink); background: repeating-linear-gradient(135deg, var(--ds-role-neutral-soft) 0 6px, color-mix(in srgb, var(--ds-role-neutral-ui) 35%, transparent) 6px 8px);
   box-shadow: inset 0 0 0 1px var(--ds-line-strong); }
 .gantt-bar[data-legend="completed"] { color: var(--ds-ink); background: var(--ds-role-neutral-soft); box-shadow: inset 0 0 0 1px var(--ds-line-strong); }
+
+/* Une grille légère, des repères de date et des vignettes propres à chaque véhicule. */
+.gantt-scroll { border-radius: 14px; background: var(--ds-surface); }
+.gantt-grid { --gantt-id: 250px; }
+.gantt-row { border-block-end-color: color-mix(in srgb, var(--ds-line) 72%, transparent); }
+.gantt-row-head { background: var(--ds-tint); }
+.gantt-row-head .gantt-identity { background: var(--ds-tint); }
+.gantt-identity { gap: 10px; padding-block: 6px; }
+.gantt-thumb {
+  float: none; margin: 0; width: 44px; height: 44px; border-radius: 12px;
+  background: #e3f2ed; color: #24594d; font-size: 13px; font-weight: 750; letter-spacing: .02em;
+}
+.gantt-thumb[data-swatch="1"] { background: #e8efff; color: #315497; }
+.gantt-thumb[data-swatch="2"] { background: #f2eafa; color: #674986; }
+.gantt-thumb[data-swatch="3"] { background: #faeee4; color: #885835; }
+.gantt-thumb[data-swatch="4"] { background: #fbe9eb; color: #8e4654; }
+.gantt-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.gantt-name { display: grid; gap: 3px; align-content: center; }
+.gantt-name strong { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+.gantt-name .pilot-plate { justify-self: start; }
+.gantt-day-head { gap: 4px; padding-block: 10px; }
+.gantt-day-head b { padding: 3px 8px; border-radius: 999px; }
+.gantt-day-head[data-today="true"] b { background: var(--ds-role-info-ui); color: #fff; }
+.gantt-today-dot { width: 8px; height: 8px; inset-block-end: -4px; inset-inline-start: calc(50% - 4px); }
+.gantt-today-line { width: 1px; margin-inline-start: 0; opacity: .7; }
+.gantt-group { background: var(--ds-tint); }
+.gantt-group > div { padding-block: 8px; }
+.gantt-group b { display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding-inline: 5px; border-radius: 999px; background: var(--ds-surface); }
+.gantt-cell { border-inline-start: 1px solid color-mix(in srgb, var(--ds-line) 60%, transparent); }
+.gantt-bar { gap: 7px; border-radius: 999px; padding-inline: 12px; }
+.gantt-bar:not([data-clip-start])::before {
+  content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%;
+  background: currentColor; box-shadow: 0 0 0 3px rgb(255 255 255 / .22);
+}
+@media (max-width: 640px) {
+  .gantt-grid { --gantt-id: 164px; }
+  .gantt-identity { gap: 7px; padding-inline: 8px; }
+  .gantt-thumb { width: 34px; height: 34px; border-radius: 10px; font-size: 11px; }
+  .gantt-name strong { font-size: 12px; }
+}
 .gantt-clip { flex: none; }
 .gantt-refused { min-height: 20px; font-size: var(--ds-pilot-t14); color: var(--ds-role-danger); }
 .gantt-refused:empty { min-height: 0; }

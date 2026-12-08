@@ -11,6 +11,7 @@ export interface PlanningVehicle {
   /** Catégorie commerciale (Citadine / SUV / Premium…) — regroupement du planning. */
   category?: { name: string } | null;
   imageUrl?: string | null;
+  updatedAt?: Date | string | null;
 }
 
 interface CalendarEntry {
@@ -158,8 +159,8 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
       ends[segment.lane] = segment.end;
       if (segment.lane > 0) overlap = true;
     }
-    return { id: vehicle.id, vehicle: `${vehicle.brand} ${vehicle.model}`, plate: vehicle.plate,
-      category: vehicle.category?.name ?? null, imageUrl: vehicle.imageUrl ?? null, status: vehicle.status,
+    return { id: vehicle.id, vehicle: `${vehicle.brand} ${vehicle.model}`, brand: vehicle.brand, model: vehicle.model, plate: vehicle.plate,
+      category: vehicle.category?.name ?? null, imageUrl: vehicle.imageUrl ?? null, updatedAt: vehicle.updatedAt, status: vehicle.status,
       segments: ordered, lanes: Math.max(ends.length, 1), overlap };
   });
 }
