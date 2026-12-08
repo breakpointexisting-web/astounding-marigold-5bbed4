@@ -225,6 +225,11 @@
 .rb-dashboard .pilot-kpi[data-kpi="occupancy"] { --kpi-cover-start: #9FC0E3; --kpi-cover-end: #F3F8FD; }
 .rb-dashboard .pilot-kpi[data-kpi="revenue"] { --kpi-cover-start: #8EB69B; --kpi-cover-end: #DAF1DE; }
 .rb-dashboard .pilot-kpi[data-kpi="collect"] { --kpi-cover-start: #F2A9B7; --kpi-cover-end: #FCE3E8; }
+/* Conserver les quatre teintes de référence du thème clair. */
+html.midnight:not(.dark) .rb-dashboard .pilot-kpi[data-kpi="available"] { --kpi-cover-start:#8bd2c0; --kpi-cover-end:#e9faf4; }
+html.midnight:not(.dark) .rb-dashboard .pilot-kpi[data-kpi="occupancy"] { --kpi-cover-start:#9bcdf3; --kpi-cover-end:#eaf5fc; }
+html.midnight:not(.dark) .rb-dashboard .pilot-kpi[data-kpi="revenue"] { --kpi-cover-start:#c4a4ef; --kpi-cover-end:#f7effd; }
+html.midnight:not(.dark) .rb-dashboard .pilot-kpi[data-kpi="collect"] { --kpi-cover-start:#f1bd9e; --kpi-cover-end:#fff3e9; }
 .rb-dashboard .pilot-kpi-cover {
   position: relative;
   isolation: isolate;
@@ -278,6 +283,8 @@
 .rb-dashboard .pilot-kpi > :last-child:not(.pilot-kpi-cover) { margin-bottom: 8px; }
 .rb-dashboard .pilot-kpi .pilot-cta-light { background: #223A5E; border-color: #223A5E; color: #F3F8FD; }
 .rb-dashboard .pilot-kpi .pilot-cta-light:hover { background: #355982; color: #F3F8FD; }
+html.midnight:not(.dark) .rb-dashboard .pilot-kpi .pilot-cta-light { background:#1b1b1e; border-color:#1b1b1e; color:#fff; }
+html.midnight:not(.dark) .rb-dashboard .pilot-kpi .pilot-cta-light:hover { background:#333438; color:#fff; }
 .dark .rb-dashboard .pilot-kpi,
 .dark .rb-dashboard .pilot-kpi[data-kpi="available"] { background: #171b23; border-color: #39414c; }
 .dark .rb-dashboard .pilot-kpi :is(.pilot-kpi-context, .pilot-kpi-note, .pilot-kpi-foot, .pilot-fleet-summary, .pilot-free-on) { color: #cbd5e1; }

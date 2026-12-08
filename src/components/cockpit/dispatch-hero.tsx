@@ -1,17 +1,20 @@
 "use client";
 import {LedgerSeal} from "./operations-instruments";
+import type { ReactNode } from "react";
 import { ArrowDownLeft, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 
 type Movement = "departures" | "returns";
 
-export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, onMovement}: {
+export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, onMovement, attention}: {
   snapshot: DashboardSnapshot; lang: Locale; onNew?: () => void; onRefresh?: () => void; pending?: boolean; stale?: boolean;
   loading?: boolean; error?: boolean; showMovements?: boolean; onMovement?: (movement: Movement) => void;
+  attention?: ReactNode;
 }) {
   const now = new Date(snapshot.now), fr = lang === "fr";
   return <header className="command-hero"><LedgerSeal/>
+    <div className="command-main">
     <div className="command-greeting"><p>{snapshot.user.agency} · {todayLabel(now, lang)}</p><h1>{greetingFirst(snapshot.user.firstName, now, lang)}</h1></div>
     <div className="command-controls">
     {showMovements && <div className="hero-movements" role="group" aria-label={fr ? "Mouvements du jour" : "حركات اليوم"}>
@@ -33,5 +36,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
     {onNew && <button type="button" className="hero-create" onClick={onNew}><Plus size={18} aria-hidden="true"/>{fr ? "Nouvelle réservation" : "حجز جديد"}</button>}
     {onRefresh && <button type="button" className="hero-refresh" disabled={pending} onClick={onRefresh} aria-label={pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : (fr ? "Actualiser" : "تحديث")}><RefreshCw size={16} className={pending ? "hero-refreshing" : undefined} aria-hidden="true" /></button>}
     <span className="sr-only" role="status">{pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : ""}</span></div>
+    </div>
+    {attention}
   </header>;
 }
