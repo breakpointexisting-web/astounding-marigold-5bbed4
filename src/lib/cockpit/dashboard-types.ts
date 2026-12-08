@@ -163,6 +163,9 @@ export type SearchIndexEntry = {
   label: string;
   meta: string;
   plate?: string;
+  reservationStatus?: string;
+  /** Période connue dans l'aperçu local ; la recherche live interroge la base. */
+  reservationPeriod?: { start: string; end: string };
 };
 
 export type DashboardPeriodKey = "month" | "previous" | "week";

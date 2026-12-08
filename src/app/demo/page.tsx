@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { CockpitApp, SEARCH_DESTINATION, type CockpitDestination, type CockpitTab } from "@/components/cockpit/cockpit-app";
 import { buildDemoSnapshot, demoNow } from "@/lib/cockpit/dashboard-demo";
+import type { SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
 import { useDashboardUrl } from "@/lib/cockpit/dashboard-url";
 import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
@@ -505,7 +506,20 @@ export default function DemoPage() {
   const [search, setSearch] = useState<{ tab: CockpitTab; query: string; nonce: number } | null>(null);
   const { period } = useDashboardUrl();
   const [now] = useState(demoNow);
-  const snapshot = useMemo(() => buildDemoSnapshot({}, period, now), [period, now]);
+  const snapshot = useMemo(() => {
+    const dashboard = buildDemoSnapshot({}, period, now);
+    const format = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Casablanca" });
+    return { ...dashboard, searchIndex: [
+      ...dashboard.searchIndex.filter(entry => entry.kind !== "reservation"),
+      ...RESERVATIONS.map((reservation): SearchIndexEntry => {
+        const vehicle = reservation.vehicle as { brand: string; model: string; plate: string };
+        return { id: `r-${reservation.id}`, kind: "reservation", label: String(reservation.reference),
+          meta: `${vehicle.brand} ${vehicle.model} · ${format.format(new Date(reservation.startDate))} → ${format.format(new Date(reservation.endDate))}`,
+          plate: vehicle.plate, reservationStatus: String(reservation.status),
+          reservationPeriod: { start: String(reservation.startDate), end: String(reservation.endDate) } };
+      }),
+    ] };
+  }, [period, now]);
 
   useEffect(() => {
     // Install the existing mock only while this preview is mounted. Next
@@ -535,7 +549,7 @@ export default function DemoPage() {
         onSearchSelect={entry => {
           setFleetDestination(undefined);
           const destination = SEARCH_DESTINATION[entry.kind];
-          setSearch({ tab: destination, query: entry.plate ?? entry.label, nonce: Date.now() });
+          setSearch({ tab: destination, query: entry.kind === "reservation" ? entry.label : entry.plate ?? entry.label, nonce: Date.now() });
           setTab(destination);
         }}
         onCreateReservation={() => { setSearch(null); setCreateIntent({ nonce: Date.now() }); setTab("reservations"); }}

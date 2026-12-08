@@ -261,7 +261,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
     const tab = SEARCH_DESTINATION[entry.kind];
     if (!canView.includes(tab)) return;
     setCockpitDestination(undefined);
-    setSearchFocus({ tab, query: entry.plate ?? entry.label, nonce: Date.now() });
+    setSearchFocus({ tab, query: entry.kind === "reservation" ? entry.label : entry.plate ?? entry.label, nonce: Date.now() });
     setActiveTab(tab);
     setQuickAddOpen(false);
   };

@@ -20,6 +20,8 @@ import { cn } from "@/lib/utils";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PlateBadge } from "./ck-primitives";
 import type { Locale, SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
+import { parseReservationSearch, reservationOverlapsDay } from "@/lib/cockpit/reservation-search";
+import { useI18n } from "@/lib/i18n";
 
 const KIND_ICON: Record<SearchIndexEntry["kind"], AppIconName> = {
   vehicle: "fleet",
@@ -44,6 +46,7 @@ export function CommandPalette({
   placeholder,
   emptyLabel,
   quickActions,
+  searchReservations,
 }: {
   open: boolean;
   onClose: () => void;
@@ -53,12 +56,17 @@ export function CommandPalette({
   placeholder: string;
   emptyLabel: string;
   quickActions?: { id: string; label: string; icon: AppIconName; onSelect: () => void }[];
+  searchReservations?: (query: string, signal: AbortSignal) => Promise<SearchIndexEntry[]>;
 }) {
+  const { t } = useI18n();
   const [query, setQuery] = React.useState("");
   const [active, setActive] = React.useState(0);
+  const [remote, setRemote] = React.useState<{ key: string; results: SearchIndexEntry[]; failed?: boolean }>();
   const [prevOpen, setPrevOpen] = React.useState(open);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const dialogRef = React.useRef<HTMLDivElement>(null);
+  const listRef = React.useRef<HTMLUListElement>(null);
+  const keyboardNavigation = React.useRef(false);
   // Déclencheur à restituer à la fermeture (phase 5 étape 3) : la palette
   // ne restituait pas le focus — après Échap, le focus retombait sur
   // <body> au lieu du bouton qui avait ouvert ⌘K (vérifié au clavier).
@@ -69,21 +77,56 @@ export function CommandPalette({
     if (open) {
       setQuery("");
       setActive(0);
+      setRemote(undefined);
     }
   }
+
+  const parsed = React.useMemo(() => parseReservationSearch(query), [query]);
+  const searchKey = query.trim();
+  const canSearchRemote = Boolean(searchReservations && searchKey.length >= 2 && searchKey.length <= 100 && (parsed.kind === "date" || parsed.kind === "text"));
+  const remoteResult = remote?.key === searchKey ? remote : undefined;
+  const remoteLoading = open && canSearchRemote && !remoteResult;
+
+  React.useEffect(() => {
+    if (!open || !canSearchRemote || !searchReservations) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      void searchReservations(searchKey, controller.signal).then(results => {
+        if (!controller.signal.aborted) setRemote({ key: searchKey, results });
+      }).catch(() => {
+        if (!controller.signal.aborted) setRemote({ key: searchKey, results: [], failed: true });
+      });
+    }, 250);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [open, canSearchRemote, searchKey, searchReservations, query]);
 
   const results = React.useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return index
+    if (parsed.kind === "invalid-date" || parsed.kind === "incomplete-date") return [];
+    if (parsed.kind === "date") {
+      return searchReservations ? remoteResult?.results ?? [] : index.filter(entry => entry.kind === "reservation" && entry.reservationPeriod &&
+        reservationOverlapsDay(entry.reservationPeriod.start, entry.reservationPeriod.end, parsed.day));
+    }
+    const fromServer = remoteResult?.results ?? [];
+    const serverIds = new Set(fromServer.map(entry => entry.id));
+    const local = index
       .filter((entry) =>
-        `${entry.label} ${entry.meta} ${entry.plate ?? ""}`.toLowerCase().includes(q),
+        !serverIds.has(entry.id) && `${entry.label} ${entry.meta} ${entry.plate ?? ""}`.toLowerCase().includes(q),
       )
       .slice(0, 8);
-  }, [index, query]);
+    return [...local, ...fromServer];
+  }, [index, query, parsed, remoteResult, searchReservations]);
 
   const showQuick = query.trim().length === 0 && (quickActions?.length ?? 0) > 0;
   const rows = showQuick ? quickActions!.length : results.length;
+  const activeIndex = Math.min(active, Math.max(0, rows - 1));
+
+  React.useEffect(() => {
+    if (!keyboardNavigation.current) return;
+    keyboardNavigation.current = false;
+    listRef.current?.querySelector(`#ck-search-row-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
+  }, [activeIndex]);
 
   React.useEffect(() => {
     if (open) {
@@ -109,16 +152,19 @@ export function CommandPalette({
       }
       if (event.key === "ArrowDown") {
         event.preventDefault();
+        keyboardNavigation.current = true;
         setActive((prev) => (rows === 0 ? 0 : (prev + 1) % rows));
       }
       if (event.key === "ArrowUp") {
         event.preventDefault();
+        keyboardNavigation.current = true;
         setActive((prev) => (rows === 0 ? 0 : (prev - 1 + rows) % rows));
       }
       if (event.key === "Enter") {
         event.preventDefault();
-        if (showQuick) quickActions![active]?.onSelect();
-        else if (results[active]) onSelect(results[active]);
+        if (!rows && (remoteLoading || remoteResult?.failed || parsed.kind === "invalid-date" || parsed.kind === "incomplete-date")) return;
+        if (showQuick) quickActions![activeIndex]?.onSelect();
+        else if (results[activeIndex]) onSelect(results[activeIndex]);
         onClose();
       }
       if (event.key === "Tab" && dialogRef.current) {
@@ -140,7 +186,7 @@ export function CommandPalette({
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose, rows, active, results, showQuick, quickActions, onSelect]);
+  }, [open, onClose, rows, activeIndex, results, showQuick, quickActions, onSelect, remoteLoading, remoteResult, parsed.kind]);
 
   if (!open) return null;
 
@@ -172,6 +218,9 @@ export function CommandPalette({
             onChange={(event) => {
               setQuery(event.target.value);
               setActive(0);
+              setRemote(undefined);
+              keyboardNavigation.current = false;
+              listRef.current?.scrollTo({ top: 0 });
             }}
             placeholder={placeholder}
             aria-label={placeholder}
@@ -179,7 +228,7 @@ export function CommandPalette({
             aria-expanded="true"
             aria-autocomplete="list"
             aria-controls="ck-search-results"
-            aria-activedescendant={rows > 0 ? `ck-search-row-${active}` : undefined}
+            aria-activedescendant={rows > 0 ? `ck-search-row-${activeIndex}` : undefined}
             className="dispatch-command-input text-ck-body text-ck-ink placeholder:text-ck-subtle [&::-webkit-search-cancel-button]:hidden"
           />
           <kbd className="shrink-0 rounded-ck-xs border border-ck-line px-1.5 py-0.5 text-ck-meta font-medium text-ck-subtle">
@@ -187,14 +236,14 @@ export function CommandPalette({
           </kbd>
         </div>
 
-        <ul id="ck-search-results" role="listbox" className="ck-scroll max-h-[min(52vh,380px)] overflow-y-auto p-1.5">
+        <ul ref={listRef} id="ck-search-results" role="listbox" aria-busy={remoteLoading || undefined} className="ck-scroll max-h-[min(52vh,380px)] overflow-y-auto p-1.5">
           {showQuick
             ? quickActions!.map((action, index) => (
                 <li key={action.id} role="presentation">
                   <button
                     type="button"
                     role="option"
-                    aria-selected={index === active}
+                    aria-selected={index === activeIndex}
                     id={`ck-search-row-${index}`}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => {
@@ -203,7 +252,7 @@ export function CommandPalette({
                     }}
                     className={cn(
                       "flex min-h-11 w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start text-ck-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
-                      index === active ? "bg-ck-selected text-ck-ink" : "text-ck-text hover:bg-ck-hover",
+                      index === activeIndex ? "bg-ck-selected text-ck-ink" : "text-ck-text hover:bg-ck-hover",
                     )}
                   >
                     <AppIcon name={action.icon} size="sm" className="text-ck-subtle" />
@@ -217,7 +266,7 @@ export function CommandPalette({
                   <button
                     type="button"
                     role="option"
-                    aria-selected={index === active}
+                    aria-selected={index === activeIndex}
                     id={`ck-search-row-${index}`}
                     onMouseEnter={() => setActive(index)}
                     onClick={() => {
@@ -226,23 +275,24 @@ export function CommandPalette({
                     }}
                     className={cn(
                       "flex min-h-11 w-full items-center gap-2.5 rounded-ck-sm px-2.5 py-2 text-start focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus",
-                      index === active ? "bg-ck-selected" : "hover:bg-ck-hover",
+                      index === activeIndex ? "bg-ck-selected" : "hover:bg-ck-hover",
                     )}
                   >
                     <AppIcon name={KIND_ICON[entry.kind]} size="sm" className="shrink-0 text-ck-subtle" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-ck-sm font-medium text-ck-ink">{entry.label}</span>
-                      <span className={cn("block truncate text-ck-sm", index === active ? "text-ck-muted" : "text-ck-subtle")}>{entry.meta}</span>
+                      <span className={cn("block truncate text-ck-sm", index === activeIndex ? "text-ck-muted" : "text-ck-subtle")}>{entry.meta}</span>
+                      {entry.reservationStatus && <span className="block text-ck-meta text-ck-subtle">{t(`rstatus.${entry.reservationStatus}`)}</span>}
                     </span>
                     {entry.plate ? <PlateBadge plate={entry.plate} compact /> : null}
-                    <span className={cn("shrink-0 text-ck-meta", index === active ? "text-ck-muted" : "text-ck-subtle")}>
+                    <span className={cn("shrink-0 text-ck-meta", index === activeIndex ? "text-ck-muted" : "text-ck-subtle")}>
                       {KIND_LABEL[entry.kind][lang]}
                     </span>
                   </button>
                 </li>
               ))}
 
-          {!showQuick && results.length === 0 ? (
+          {!showQuick && results.length === 0 && !remoteLoading && !remoteResult?.failed && parsed.kind === "text" ? (
             <li className="px-3 py-8 text-center">
               <p className="text-ck-sm font-medium text-ck-ink">{emptyLabel}</p>
               <p className="mt-1 text-ck-meta text-ck-subtle">
@@ -252,7 +302,21 @@ export function CommandPalette({
               </p>
             </li>
           ) : null}
+          {!showQuick && results.length === 0 && !remoteLoading && !remoteResult?.failed && parsed.kind === "date" ? (
+            <li className="px-3 py-8 text-center text-ck-sm text-ck-subtle">{emptyLabel}</li>
+          ) : null}
         </ul>
+
+        {parsed.kind === "date" && !remoteLoading && !remoteResult?.failed && results.length > 0 && <p role="status" className="px-4 pb-3 text-ck-sm text-ck-subtle">
+          {lang === "fr" ? `${results.length} réservation${results.length > 1 ? "s" : ""}` : `الحجوزات: ${results.length}`}
+        </p>}
+
+        {(remoteLoading || remoteResult?.failed || parsed.kind === "invalid-date" || parsed.kind === "incomplete-date") && <p role="status" className="px-4 pb-3 text-ck-sm text-ck-subtle">
+          {remoteLoading ? (lang === "fr" ? "Recherche des réservations…" : "جار البحث عن الحجوزات…")
+            : remoteResult?.failed ? (lang === "fr" ? "Recherche des réservations indisponible." : "البحث عن الحجوزات غير متاح.")
+              : parsed.kind === "invalid-date" ? (lang === "fr" ? "Date invalide. Utilisez JJ/MM/AAAA." : "تاريخ غير صالح. استخدم يوم/شهر/سنة.")
+                : (lang === "fr" ? "Saisissez une date complète : JJ/MM/AAAA." : "أدخل التاريخ كاملاً: يوم/شهر/سنة.")}
+        </p>}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/50 px-3.5 py-2 text-ck-sm text-ck-subtle">
           <span className="flex items-center gap-3">
