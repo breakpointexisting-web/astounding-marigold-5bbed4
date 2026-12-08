@@ -423,3 +423,43 @@ html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .di
   :root .dispatch-shell .dispatch-workspace .arc-mast .studio-theme > span,
   :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-tools > button[data-slot=dropdown-menu-trigger] > div { display: none; }
 }
+
+/* Encre lisible sur le fond clair du tableau de bord. */
+:root:not(.dark) .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-header.arc-mast {
+  --arc-toolbar-muted: #355982;
+}
+
+/* Palette du cockpit : bleu poudré, vert profond et accents grenat. */
+html:not(.dark) :is(.ck.dispatch-shell, .dispatch-drawer.arc-directory) {
+  --arc-rail: #F3F8FD;
+  --arc-rail-raised: #D0E1F2;
+  --arc-rail-ink: #223A5E;
+  --arc-rail-muted: #355982;
+  --arc-rail-line: #D0E1F2;
+  --arc-nav-selected: #D0E1F2;
+  --arc-selected-ink: #223A5E;
+  --arc-identity-accent: #BCE29F;
+  --arc-passport-ground: #0B2B26;
+  --arc-wordmark: #F3F8FD;
+  --arc-burgundy: #921733;
+  --arc-tarmac: #FFFFFF;
+  --showroom-lime: #BCE29F;
+  --ds-forest-900: #0B2B26;
+  --ds-forest-800: #235347;
+  --ds-forest-100: #DAF1DE;
+  --vj-canvas: #F3F8FD;
+  --vj-canvas-edge: #D0E1F2;
+  --vj-panel: #FFFFFF;
+  --vj-panel-2: #F3F8FD;
+  --vj-well: #D0E1F2;
+  --vj-ink: #223A5E;
+  --vj-ink-2: #355982;
+  --vj-muted: #355982;
+  --vj-brand: #921733;
+  --vj-brand-2: #C82A4C;
+  --vj-brand-soft: rgb(146 23 51 / .07);
+  --vj-brand-soft-2: rgb(146 23 51 / .13);
+  --vj-brand-line: rgb(146 23 51 / .24);
+  --vj-success: #28623A;
+  --vj-info: #355982;
+}
