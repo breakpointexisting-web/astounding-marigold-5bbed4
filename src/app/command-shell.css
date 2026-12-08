@@ -415,6 +415,11 @@ html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .di
   :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-tools > button[data-slot=dropdown-menu-trigger] > div { display: none; }
 }
 
+/* Encre lisible sur le fond Polar White du tableau de bord. */
+:root:not(.dark) .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-header.arc-mast {
+  --arc-toolbar-muted: #355982;
+}
+
 /* Palette du cockpit : bleu poudré, vert profond et accents grenat. */
 html:not(.dark) :is(.ck.dispatch-shell, .dispatch-drawer.arc-directory) {
   --arc-rail: #F3F8FD;
@@ -428,7 +433,7 @@ html:not(.dark) :is(.ck.dispatch-shell, .dispatch-drawer.arc-directory) {
   --arc-passport-ground: #0B2B26;
   --arc-wordmark: #F3F8FD;
   --arc-burgundy: #921733;
-  --arc-tarmac: #EAF2F9;
+  --arc-tarmac: #E3E1DE;
   --showroom-lime: #BCE29F;
   --ds-forest-900: #0B2B26;
   --ds-forest-800: #235347;
