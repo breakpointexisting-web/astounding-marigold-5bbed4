@@ -20,9 +20,10 @@
    ============================================================ */
 
 import * as React from "react";
-import { Car, ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LinkAction } from "@/components/shared/semantic-colors";
+import { vehicleImageSrc } from "@/components/shared/vehicle-image";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale, PlanningRow } from "@/lib/cockpit/dashboard-types";
@@ -85,6 +86,18 @@ function escapeCsvCell(value: string): string {
 
 type Tip = { segment: PlanningSegment; row: FleetPlanningRow; x: number; y: number };
 type Drag = { rowId: string; anchor: number; current: number };
+
+function PlanningVehicleThumb({ row, live }: { row: FleetPlanningRow; live: boolean }) {
+  const source = row.imageUrl || (live ? vehicleImageSrc(row) : null);
+  const [failedSource, setFailedSource] = React.useState<string | null>(null);
+  const initials = `${row.brand.trim().charAt(0)}${row.model.trim().charAt(0)}`.toUpperCase();
+  const swatch = Array.from(`${row.brand} ${row.model}`).reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) % 5, 0);
+  return <span className="gantt-thumb" data-swatch={swatch} aria-hidden="true">
+    {source && source !== failedSource
+      ? <img src={source} alt="" loading="lazy" onError={() => setFailedSource(source)} />
+      : <span>{initials || "•"}</span>}
+  </span>;
+}
 
 export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onReserve }: {
   now: string; lang: Locale; live: boolean; allowed: boolean; preview: PlanningRow[]; onOpen: () => void;
@@ -264,7 +277,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
     setExportCount(count => count + 1);
   };
 
-  const rowHeight = dense ? 40 : 56;
+  const rowHeight = dense ? 56 : 72;
   const pct = (n: number) => `${(n / keys.length) * 100}%`;
 
   return (
@@ -354,9 +367,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
                 return <div className="gantt-row" role="row" key={row.id} data-refused={isRefused || undefined}
                   style={{ ["--gantt-lanes" as string]: row.lanes }}>
                   <div className="gantt-identity" role="rowheader">
-                    <span className="gantt-thumb" aria-hidden="true">
-                      {row.imageUrl ? <img src={row.imageUrl} alt="" width={40} height={28} loading="lazy" /> : <Car size={18} />}
-                    </span>
+                    <PlanningVehicleThumb row={row} live={live} />
                     <span className="gantt-name">
                       <strong>{row.vehicle}</strong>
                       <MoroccanPlate plate={row.plate} size="sm" />

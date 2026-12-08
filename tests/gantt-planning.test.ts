@@ -8,6 +8,12 @@ const demo = buildDemoPlanning(now);
 const rows = layoutFleetPlanning(demo.vehicles, demo.calendar, keys, keys[0]);
 
 describe("Gantt du planning — règles", () => {
+  it("conserve l'identité et la version de la photo pour chaque véhicule", () => {
+    const vehicle = { ...demo.vehicles[0], updatedAt: "2026-12-07T10:00:00.000Z" };
+    const [row] = layoutFleetPlanning([vehicle], demo.calendar, keys, keys[0]);
+    expect(row).toMatchObject({ brand: vehicle.brand, model: vehicle.model, updatedAt: vehicle.updatedAt });
+  });
+
   it("ne colore jamais la norme : « free » n'a pas de famille de légende", () => {
     expect(ganttLegendKey("free")).toBeNull();
     expect(ganttLegendKey("overdue")).toBe("late");

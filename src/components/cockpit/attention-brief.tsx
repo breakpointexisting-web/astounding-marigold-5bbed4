@@ -26,7 +26,7 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
     return <section className="attention-brief" data-attention="movement" aria-labelledby="attention-title">
       <span className="attention-icon" aria-hidden="true"><Icon size={20} /></span>
       <div className="attention-copy">
-        <p className="attention-meta">{fr ? "Aujourd’hui" : "اليوم"} <time dateTime={row.at} dir="ltr">{time}</time></p>
+        <p className="attention-meta"><span className="attention-label">{fr ? "Aujourd’hui" : "اليوم"}</span> <time dateTime={row.at} dir="ltr">{time}</time></p>
         <h2 id="attention-title">{title}</h2>
         <p className="attention-vehicle"><bdi>{row.vehicle}</bdi> <PlateBadge plate={row.plate} compact /> <span>{row.status.label[lang]}</span></p>
       </div>
@@ -39,7 +39,7 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
   return <section className="attention-brief" data-attention={attention.kind} aria-labelledby="attention-title">
     <span className="attention-icon" aria-hidden="true"><TriangleAlert size={20} /></span>
     <div className="attention-copy">
-      <p className="attention-meta">{PRIORITY_LABEL[item.severity][lang]}{timing && <span>{timing}</span>}</p>
+      <p className="attention-meta"><span className="attention-label">{PRIORITY_LABEL[item.severity][lang]}</span>{timing && <span>{timing}</span>}</p>
       <h2 id="attention-title">{ACTION_PROBLEM[item.kind][lang]}</h2>
       {linkedReturn
         ? <p className="attention-vehicle"><bdi>{linkedReturn.vehicle}</bdi> <PlateBadge plate={linkedReturn.plate} compact /></p>
