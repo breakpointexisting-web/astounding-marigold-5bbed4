@@ -15,7 +15,7 @@ import { FleetMap } from "./fleet-map";
 import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
-import { ArrowUpRight, Clock3, ReceiptText, Wrench, FileClock, TriangleAlert, ShieldAlert, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowUpRight, ChevronRight, CircleAlert, Clock3, ReceiptText, Wrench, FileClock, TriangleAlert, ShieldAlert, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -516,7 +516,7 @@ export function ActionItem({ item, index, lang, onAction }: {
   lang: Locale;
   onAction: (item: ActionItemData) => void;
 }) {
-  const KindIcon = { late_return: Clock3, unpaid: ReceiptText, maintenance: Wrench, document: FileClock, claim: ShieldAlert, infraction: TriangleAlert }[item.kind];
+  const KindIcon = item.severity === "critical" ? CircleAlert : { late_return: Clock3, unpaid: ReceiptText, maintenance: Wrench, document: FileClock, claim: ShieldAlert, infraction: TriangleAlert }[item.kind];
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
   const timing = actionTiming(item, lang);
@@ -543,7 +543,7 @@ export function ActionItem({ item, index, lang, onAction }: {
           : <span className="ticket-amount ticket-amount-empty" aria-hidden="true">&nbsp;</span>}
         <button className="ops-ticket-open" type="button" onClick={() => onAction(item)}
         title={action} aria-label={`${action} : ${subject}`}>
-          <span>{action}</span>
+          <span>{action}</span><ChevronRight size={16} className="pilot-dir" aria-hidden="true" />
         </button>
       </div>
     </li>
