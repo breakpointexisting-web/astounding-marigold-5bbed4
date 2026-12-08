@@ -355,8 +355,10 @@ export function CockpitDashboard({
         <div className="pilot-kpis" aria-hidden="true">
           {[0, 1, 2, 3].map((index) => (
             <div className="pilot-kpi pilot-skeleton-card" key={index}>
-              <div className="pilot-kpi-head"><Skeleton className="h-3 w-24" /><Skeleton className="size-8 rounded-lg" /></div>
-              <Skeleton className="h-10 w-32" />
+              <div className="pilot-kpi-cover">
+                <div className="pilot-kpi-head"><Skeleton className="h-3 w-24" /><Skeleton className="size-8 rounded-lg" /></div>
+                <Skeleton className="h-10 w-32" />
+              </div>
               <Skeleton className="h-3 w-40" />
               <Skeleton className="h-8 w-full" />
             </div>
