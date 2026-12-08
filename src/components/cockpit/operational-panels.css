@@ -101,3 +101,27 @@
   #contenu-principal .rb-dashboard .ticket-side {flex-wrap:wrap;gap:6px}
   #contenu-principal .rb-dashboard .ticket-side .ops-ticket-open {flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
 }
+
+/* En-têtes plus légers, proportionnés aux listes opérationnelles. */
+#contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge) {
+  min-height:88px; padding-block:12px; color:#183c2d;
+  background:linear-gradient(110deg,#eff5ef,#dbe9de);
+}
+#contenu-principal .rb-dashboard .ops-journal .journal-bridge { background:linear-gradient(110deg,#f0f6f5,#dcebe8); }
+#contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge)::before {
+  inset:0; inset-inline-start:auto; opacity:.10;
+  mask-image:linear-gradient(to right,transparent,#000 65%);
+}
+[dir=rtl] #contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge)::before { mask-image:linear-gradient(to left,transparent,#000 65%); }
+#contenu-principal .rb-dashboard :is(.priority-head,.journal-bridge) :is(h2,p,span,button) { color:#183c2d; }
+#contenu-principal .rb-dashboard :is(.priority-head,.journal-bridge) h2 { font-size:clamp(18px,1.4vw,21px); }
+#contenu-principal .rb-dashboard :is(.priority-head,.journal-bridge) p { font-size:12px; color:#466458; }
+#contenu-principal .rb-dashboard .module-hero-icon { width:44px; height:44px; border-color:#c1d9c7; border-radius:12px; background:#e2efe5; color:#315b45; box-shadow:none; }
+#contenu-principal .rb-dashboard .module-hero-icon svg { width:21px; height:21px; }
+#contenu-principal .rb-dashboard .priority-total { min-width:55px; padding:5px; border-color:#c5dac9; border-radius:10px; background:rgb(255 255 255 / .55); }
+#contenu-principal .rb-dashboard .priority-total strong { color:#183c2d; font-size:19px; }
+#contenu-principal .rb-dashboard .module-planning-link { border-color:#c5d8cf; border-radius:10px; background:rgb(255 255 255 / .55); color:#183c2d; }
+@media(max-width:600px) {
+  #contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge) { min-height:76px; padding-block:10px; }
+  #contenu-principal .rb-dashboard .module-hero-icon { width:38px; height:38px; }
+}

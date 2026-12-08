@@ -26,6 +26,15 @@ html.midnight {
   --arc-nav-selected:var(--showroom-lime);--arc-selected-ink:var(--ds-ink);
   --arc-identity-accent:var(--showroom-lime);
 }
+/* Palette de référence du cockpit clair : le menu conserve ses propres
+   couleurs même si une palette d'espace de travail redéfinit les jetons. */
+html.midnight:not(.dark) .ck.dispatch-shell { --arc-tarmac:#edf0f3; }
+html.midnight:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory {
+  --arc-rail:#f8f9fc; --arc-rail-raised:#e9ecf2; --arc-rail-ink:#172033;
+  --arc-rail-muted:#626d80; --arc-rail-line:#cdd3df; --arc-nav-selected:#a8d900;
+  --arc-selected-ink:#172033; --arc-identity-accent:#a8d900;
+  --arc-passport-ground:#202724; --arc-wordmark:#fff8f6;
+}
 :root:has(.dispatch-rail[data-compact=true]) { --arc-rail-width: 68px; }
 
 :root .dispatch-shell .dispatch-header.arc-mast {

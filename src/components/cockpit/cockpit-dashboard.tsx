@@ -330,9 +330,14 @@ export function CockpitDashboard({
     .sort((a, b) => (a.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER) - (b.invoiceDueInDays ?? Number.MAX_SAFE_INTEGER));
   const isLive = snapshot.source === "live";
 
+  const attention = dashboardAttention(snapshot, canSeeMovements);
+  const linkedReturn = attention && "action" in attention && attention.action.kind === "late_return"
+    ? returns.find(row => `ret-${row.id}` === attention.action.id)
+    : undefined;
   const hero = <DispatchHero snapshot={snapshot} lang={lang} onNew={onNewReservation}
     onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
     pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovements}
+    attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
     onMovement={(movement) => {
       setMovementQuery("");
       setMovementsExpanded(false);
@@ -341,11 +346,6 @@ export function CockpitDashboard({
       heading?.focus({ preventScroll: true });
       heading?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
     }} />;
-
-  const attention = dashboardAttention(snapshot, canSeeMovements);
-  const linkedReturn = attention && "action" in attention && attention.action.kind === "late_return"
-    ? returns.find(row => `ret-${row.id}` === attention.action.id)
-    : undefined;
 
   if (loading) {
     return (
@@ -472,7 +472,6 @@ export function CockpitDashboard({
   return (
     <div className="rb-dashboard pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
       {hero}
-      {attention && <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} />}
       {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
         setBilling(false);
         if (restoreFocus) requestAnimationFrame(() => {
