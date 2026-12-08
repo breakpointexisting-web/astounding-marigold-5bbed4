@@ -520,7 +520,7 @@
 .rb-dashboard .ops-fleet-panel {overflow:visible;min-height:0}
 
 /* Le bandeau d'accueil et les quatre lectures essentielles. */
-.rb-dashboard .command-hero {position:relative;isolation:isolate;overflow:hidden;background:var(--ds-forest-900);color:white;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;min-height:104px}
+.rb-dashboard .command-hero {position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg, #0F2027, #235347 72%, #28623A);color:white;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;min-height:104px}
 .command-hero p,.command-metric h2 {font-size:14px;line-height:1.4;font-weight:600;margin:0}
 .command-hero p {font-size:12px;letter-spacing:.06em;color:var(--ds-forest-100)}
 .command-hero h1 {font:normal clamp(28px,2.1vw,36px)/1.1 Georgia,serif;color:white;margin:4px 0 0;overflow-wrap:anywhere}
