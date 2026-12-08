@@ -5,9 +5,9 @@
   --ops-line: var(--rb-border);
   --ops-paper: var(--rb-surface-0);
   --ops-inset: var(--rb-surface-1);
-  --ops-graphite: #20252b;
-  --ops-on-graphite: #f7f6f3;
-  --ops-silver: #c4c9ca;
+  --ops-graphite: #0F2027;
+  --ops-on-graphite: #F3F8FD;
+  --ops-silver: #D0E1F2;
 }
 .rb-dashboard .rb-panel {
   padding:var(--ops-pad); border:1px solid var(--ops-line); border-radius:14px;
@@ -160,14 +160,14 @@
 /* The dispatch board is an instrument; collections is a numbered statement.
    Both use the same edge, caption scale and tactile interaction vocabulary. */
 .rb-dashboard {
-  --board-night: #132e37;
-  --board-well: #0e242c;
-  --board-mint: #83e4cb;
-  --board-sky: #95caff;
-  --board-ink: #edf7f4;
+  --board-night: #28623A;
+  --board-well: #0F2027;
+  --board-mint: #BCE29F;
+  --board-sky: #9FC0E3;
+  --board-ink: #F3F8FD;
   --board-rule: rgb(204 242 240 / .18);
-  --ledger-wine: #4d1e2e;
-  --ledger-foil: #edd3a1;
+  --ledger-wine: #5C0F21;
+  --ledger-foil: #F2A9B7;
   --ledger-stock: color-mix(in srgb,var(--rb-surface-0) 95%,var(--ledger-foil));
   --ops-depth: 0 2px 3px rgb(21 31 41 / .06),0 12px 28px -17px rgb(21 31 41 / .35);
 }
