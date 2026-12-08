@@ -606,3 +606,11 @@ html:not(.dark) :is(.ck.dispatch-shell, .dispatch-drawer.arc-directory) {
 :root:not(.dark) .dispatch-shell .dispatch-module :nth-child(4n + 2):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #9FC0E3; }
 :root:not(.dark) .dispatch-shell .dispatch-module :nth-child(4n + 3):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #8EB69B; }
 :root:not(.dark) .dispatch-shell .dispatch-module :nth-child(4n):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #F2A9B7; }
+
+/* Papier opaque pour les cartes de réservation et leurs actions de balayage. */
+:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module [data-slot=card].reservation-record-card {
+  background: #F9FAFB;
+}
+:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module [data-slot=card].reservation-record-card[data-pending=true] {
+  border-inline-start: 4px solid var(--ck-warning);
+}

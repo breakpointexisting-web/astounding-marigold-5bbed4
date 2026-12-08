@@ -92,9 +92,12 @@ function KpiCard({ id, label, value, context, foot, children }: {
         <header className="pilot-kpi-head"><h3 id={`pilot-kpi-${id}`} className="pilot-eyebrow">{label}</h3><span className="pilot-kpi-icon"><Icon size={17} aria-hidden="true" /></span></header>
         <p className="pilot-kpi-value">{value}</p>
       </div>
-      {context && <p className="pilot-kpi-context">{context}</p>}
-      {children}
-      {foot && <div className="pilot-kpi-foot">{foot}</div>}
+      {(context || children || foot) && <div className="pilot-kpi-details">
+        <span className="pilot-kpi-details-label" aria-hidden="true">{label}</span>
+        {context && <p className="pilot-kpi-context">{context}</p>}
+        {children}
+        {foot && <div className="pilot-kpi-foot">{foot}</div>}
+      </div>}
     </article>
   );
 }
