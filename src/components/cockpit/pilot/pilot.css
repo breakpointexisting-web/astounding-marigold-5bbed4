@@ -208,6 +208,87 @@
 /* Le détail finances (ancienne bande KPI) s'empile dans le panneau latéral. */
 .pilot-sheet-body .ck-kpi-band > .grid { display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: var(--ds-pilot-s2); }
 .pilot-sheet-body .ck-kpi-band > .grid > * { grid-column: auto !important; max-width: none !important; width: auto !important; border-inline-start: 0 !important; }
+
+/* Cartes d'indicateurs : bandeau pastel tramé et contenu sur papier. */
+.rb-dashboard .pilot-kpi,
+.rb-dashboard .pilot-kpi[data-kpi="available"] {
+  --kpi-cover-start: #9bcdf3;
+  --kpi-cover-end: #eaf5fc;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--ds-line);
+  border-radius: 16px;
+  background: var(--ds-surface);
+  box-shadow: none;
+}
+.rb-dashboard .pilot-kpi[data-kpi="available"] { --kpi-cover-start: #8bd2c0; --kpi-cover-end: #e9faf4; }
+.rb-dashboard .pilot-kpi[data-kpi="occupancy"] { --kpi-cover-start: #9bcdf3; --kpi-cover-end: #eaf5fc; }
+.rb-dashboard .pilot-kpi[data-kpi="revenue"] { --kpi-cover-start: #c4a4ef; --kpi-cover-end: #f7effd; }
+.rb-dashboard .pilot-kpi[data-kpi="collect"] { --kpi-cover-start: #f1bd9e; --kpi-cover-end: #fff3e9; }
+.rb-dashboard .pilot-kpi-cover {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 130px;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(140deg, var(--kpi-cover-start), var(--kpi-cover-end) 85%);
+  color: #1d2024;
+}
+.rb-dashboard .pilot-kpi-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: repeating-conic-gradient(rgb(255 255 255 / .72) 0 25%, transparent 0 50%) 0 0 / 8px 8px;
+  mask-image: radial-gradient(ellipse at 42% 0%, #000 0%, transparent 76%);
+  pointer-events: none;
+}
+.rb-dashboard .pilot-kpi-cover .pilot-kpi-head { min-height: 32px; background: none; }
+.rb-dashboard .pilot-kpi-cover .pilot-kpi-head h3 {
+  color: #1d2024;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.rb-dashboard .pilot-kpi-cover .pilot-kpi-icon,
+.rb-dashboard .pilot-kpi:not([data-kpi="available"]) .pilot-kpi-cover .pilot-kpi-icon {
+  background: rgb(255 255 255 / .4);
+  color: #343a40;
+}
+.rb-dashboard .pilot-kpi-cover .pilot-kpi-value,
+.rb-dashboard .pilot-kpi[data-kpi="available"] .pilot-kpi-cover .pilot-kpi-value,
+.rb-dashboard .pilot-kpi[data-kpi="occupancy"] .pilot-kpi-cover .pilot-kpi-value,
+.rb-dashboard .pilot-kpi[data-kpi="revenue"] .pilot-kpi-cover .pilot-kpi-value,
+.rb-dashboard .pilot-kpi[data-kpi="collect"] .pilot-kpi-cover .pilot-kpi-value {
+  color: #1d2024;
+  font-family: var(--ds-font-ui);
+  font-size: clamp(1.65rem, 2vw, 2rem);
+  font-weight: 600;
+  line-height: 1.15;
+  text-align: start;
+}
+.rb-dashboard .pilot-kpi-cover .pilot-kpi-of { color: #4f5962; }
+.rb-dashboard .pilot-kpi > :not(.pilot-kpi-cover) { margin-inline: 8px; }
+.rb-dashboard .pilot-kpi > :last-child:not(.pilot-kpi-cover) { margin-bottom: 8px; }
+.rb-dashboard .pilot-kpi .pilot-cta-light { background: #1b1b1e; border-color: #1b1b1e; color: #fff; }
+.rb-dashboard .pilot-kpi .pilot-cta-light:hover { background: #333438; color: #fff; }
+.dark .rb-dashboard .pilot-kpi,
+.dark .rb-dashboard .pilot-kpi[data-kpi="available"] { background: #171b23; border-color: #39414c; }
+.dark .rb-dashboard .pilot-kpi :is(.pilot-kpi-context, .pilot-kpi-note, .pilot-kpi-foot, .pilot-fleet-summary, .pilot-free-on) { color: #cbd5e1; }
+.dark .rb-dashboard .pilot-kpi :is(.pilot-fleet-summary b, .pilot-free-on b) { color: #f8fafc; }
+.dark .rb-dashboard .pilot-kpi .pilot-cta-light { background: #f1f5f9; border-color: #f1f5f9; color: #171b23; }
+.dark .rb-dashboard .pilot-kpi .pilot-cta-light:hover { background: #dbe3ec; color: #171b23; }
+@media (max-width: 640px) {
+  .rb-dashboard .pilot-kpis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .rb-dashboard .pilot-kpi:is([data-kpi="available"], [data-kpi="collect"]) { grid-column: auto; }
+  .rb-dashboard .pilot-kpi { padding: 8px; }
+}
 /* Rouge = danger uniquement : le jour sélectionné passe en encre neutre
    (au lieu du rouge de marque `--rb-brand`), y compris dans la légende. */
 .pilot-sheet-body .daily-reading { --rb-brand: var(--ds-ink); }

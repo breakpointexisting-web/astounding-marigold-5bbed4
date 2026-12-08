@@ -88,8 +88,10 @@ function KpiCard({ id, label, value, context, foot, children }: {
   const Icon = KPI_ICONS[id];
   return (
     <article className="pilot-kpi" data-kpi={id} aria-labelledby={`pilot-kpi-${id}`}>
-      <header className="pilot-kpi-head"><h3 id={`pilot-kpi-${id}`} className="pilot-eyebrow">{label}</h3><span className="pilot-kpi-icon"><Icon size={17} aria-hidden="true" /></span></header>
-      <p className="pilot-kpi-value">{value}</p>
+      <div className="pilot-kpi-cover">
+        <header className="pilot-kpi-head"><h3 id={`pilot-kpi-${id}`} className="pilot-eyebrow">{label}</h3><span className="pilot-kpi-icon"><Icon size={17} aria-hidden="true" /></span></header>
+        <p className="pilot-kpi-value">{value}</p>
+      </div>
       {context && <p className="pilot-kpi-context">{context}</p>}
       {children}
       {foot && <div className="pilot-kpi-foot">{foot}</div>}
