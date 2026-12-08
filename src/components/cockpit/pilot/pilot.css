@@ -274,8 +274,10 @@
   text-align: start;
 }
 .rb-dashboard .pilot-kpi-cover .pilot-kpi-of { color: #4f5962; }
-.rb-dashboard .pilot-kpi > :not(.pilot-kpi-cover) { margin-inline: 8px; }
-.rb-dashboard .pilot-kpi > :last-child:not(.pilot-kpi-cover) { margin-bottom: 8px; }
+.pilot-kpi-details { display: contents; }
+.pilot-kpi-details-label { display: none; }
+.rb-dashboard .pilot-kpi-details > :not(.pilot-kpi-details-label) { margin-inline: 8px; }
+.rb-dashboard .pilot-kpi-details > :last-child:not(.pilot-kpi-details-label) { margin-bottom: 8px; }
 .rb-dashboard .pilot-kpi .pilot-cta-light { background: #223A5E; border-color: #223A5E; color: #F3F8FD; }
 .rb-dashboard .pilot-kpi .pilot-cta-light:hover { background: #355982; color: #F3F8FD; }
 .dark .rb-dashboard .pilot-kpi,
@@ -285,9 +287,52 @@
 .dark .rb-dashboard .pilot-kpi .pilot-cta-light { background: #f1f5f9; border-color: #f1f5f9; color: #171b23; }
 .dark .rb-dashboard .pilot-kpi .pilot-cta-light:hover { background: #dbe3ec; color: #171b23; }
 @media (max-width: 640px) {
-  .rb-dashboard .pilot-kpis { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .rb-dashboard .pilot-kpi:is([data-kpi="available"], [data-kpi="collect"]) { grid-column: auto; }
-  .rb-dashboard .pilot-kpi { padding: 8px; }
+  .rb-dashboard .pilot-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .rb-dashboard .pilot-kpi { display: contents; }
+  .rb-dashboard .pilot-kpi-cover { min-width: 0; min-height: 104px; gap: 12px; padding: 12px; border: 6px solid var(--ds-surface); border-radius: 16px; box-shadow: 0 0 0 1px var(--ds-line); }
+  .rb-dashboard .pilot-kpi[data-kpi="available"] .pilot-kpi-cover { grid-area: 1 / 1; }
+  .rb-dashboard .pilot-kpi[data-kpi="occupancy"] .pilot-kpi-cover { grid-area: 1 / 2; }
+  .rb-dashboard .pilot-kpi[data-kpi="revenue"] .pilot-kpi-cover { grid-area: 2 / 1; }
+  .rb-dashboard .pilot-kpi[data-kpi="collect"] .pilot-kpi-cover { grid-area: 2 / 2; }
+  .rb-dashboard .pilot-kpi-cover .pilot-kpi-head { align-items: flex-start; gap: 4px; }
+  .rb-dashboard .pilot-kpi-cover .pilot-kpi-head h3 { font-size: 13px; line-height: 1.3; }
+  .rb-dashboard .pilot-kpi-cover .pilot-kpi-icon { width: 28px; height: 28px; }
+  .rb-dashboard .pilot-kpi[data-kpi] .pilot-kpi-cover .pilot-kpi-value { font-size: clamp(1.125rem, 5vw, 1.35rem); overflow-wrap: anywhere; }
+  .rb-dashboard .pilot-kpi-details { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; grid-column: 1 / -1; min-width: 0; margin-top: -8px; padding: 8px 12px; border: 1px solid var(--ds-line); border-top: 0; border-radius: 0; background: var(--ds-surface); }
+  .rb-dashboard .pilot-kpi[data-kpi="available"] .pilot-kpi-details { grid-row: 3; margin-top: 0; border-top: 1px solid var(--ds-line); border-radius: 12px 12px 0 0; }
+  .rb-dashboard .pilot-kpi[data-kpi="occupancy"] .pilot-kpi-details { grid-row: 4; }
+  .rb-dashboard .pilot-kpi[data-kpi="revenue"] .pilot-kpi-details { grid-row: 5; }
+  .rb-dashboard .pilot-kpi[data-kpi="collect"] .pilot-kpi-details { grid-row: 6; border-radius: 0 0 12px 12px; }
+  .rb-dashboard .pilot-kpis:not(:has([data-kpi="available"] .pilot-kpi-details)) [data-kpi="occupancy"] .pilot-kpi-details { margin-top: 0; border-top: 1px solid var(--ds-line); border-radius: 12px 12px 0 0; }
+  .rb-dashboard .pilot-kpis:not(:has([data-kpi="collect"] .pilot-kpi-details)) [data-kpi="revenue"] .pilot-kpi-details { border-radius: 0 0 12px 12px; }
+  .rb-dashboard .pilot-kpi-details-label { display: block; color: var(--ds-muted); font-size: 12px; font-weight: 600; }
+  .rb-dashboard .pilot-kpi[data-kpi="available"] .pilot-kpi-details-label { width: 100%; }
+  .rb-dashboard .pilot-kpi-details > :not(.pilot-kpi-details-label) { margin: 0; }
+  .rb-dashboard .pilot-kpi-details > :last-child:not(.pilot-kpi-details-label) { margin-bottom: 0; }
+  .rb-dashboard .pilot-kpi .pilot-cta { padding-inline: 8px; white-space: normal; }
+  .rb-dashboard .pilot-free-on, .rb-dashboard .date-availability, .rb-dashboard .date-availability label { min-width: 0; }
+  .rb-dashboard .pilot-free-on select, .rb-dashboard .date-availability input { max-width: 100%; min-width: 0; }
+  .rb-dashboard .pilot-kpi.pilot-skeleton-card { display: flex; min-width: 0; gap: 8px; padding: 6px; }
+  .rb-dashboard .pilot-skeleton-card .pilot-kpi-cover { border: 0; box-shadow: none; }
+  .rb-dashboard .pilot-skeleton-card [data-slot="skeleton"] { max-width: 100%; min-width: 0; }
+  .rb-dashboard .pilot-skeleton-card > [data-slot="skeleton"] { display: none; }
+  .rb-dashboard .pilot-kpis:has(.pilot-skeleton-card)::after {
+    content: ""; grid-column: 1 / -1; min-height: 300px; border: 1px solid var(--ds-line); border-radius: 12px;
+    background: linear-gradient(var(--ds-sunken), var(--ds-sunken)) 16px 20px / 40% 12px no-repeat,
+      linear-gradient(var(--ds-sunken), var(--ds-sunken)) 16px 52px / calc(100% - 32px) 36px no-repeat,
+      linear-gradient(var(--ds-sunken), var(--ds-sunken)) 16px 110px / 70% 24px no-repeat,
+      linear-gradient(var(--ds-sunken), var(--ds-sunken)) 16px 156px / 85% 24px no-repeat,
+      linear-gradient(var(--ds-sunken), var(--ds-sunken)) 16px 202px / 65% 24px no-repeat,
+      var(--ds-surface);
+  }
+}
+@media (max-width: 350px) {
+  .rb-dashboard .pilot-kpi-cover .pilot-kpi-icon { display: none; }
+}
+@media (max-width: 280px) {
+  .rb-dashboard .pilot-kpis { grid-template-columns: minmax(0, 1fr); }
+  .rb-dashboard .pilot-kpi[data-kpi] .pilot-kpi-cover { grid-area: auto; }
+  .rb-dashboard .pilot-kpi[data-kpi] .pilot-kpi-details { grid-row: auto; margin-top: 0; border: 1px solid var(--ds-line); border-radius: 12px; }
 }
 /* Rouge = danger uniquement : le jour sélectionné passe en encre neutre
    (au lieu du rouge de marque `--rb-brand`), y compris dans la légende. */

@@ -564,9 +564,10 @@ function MobileReservationCard({
         </div>
       )}
       <Card
+        data-pending={pending || undefined}
         onTouchStart={(event) => { touchX.current = event.touches[0]?.clientX ?? null; }}
         onTouchEnd={(event) => handleSwipeEnd(event.changedTouches[0]?.clientX ?? 0, typeof document !== "undefined" && document.documentElement.dir === "rtl")}
-        className={cn("relative z-10 rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1  transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", pending && "border-s-4 border-s-ck-warning bg-ck-warning-soft", swipeOpen && pending && "ltr:-translate-x-28 rtl:translate-x-28")}
+        className={cn("reservation-record-card relative z-10 rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1  transition-transform duration-[var(--ck-dur-2)] ease-[var(--ck-ease)]", pending && "border-s-4 border-s-ck-warning bg-ck-warning-soft", swipeOpen && pending && "ltr:-translate-x-28 rtl:translate-x-28")}
       >
         <CardContent className="p-3.5">
           <div
