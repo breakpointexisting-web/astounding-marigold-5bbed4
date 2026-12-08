@@ -909,6 +909,41 @@
 .rb-dashboard .desk-finance .statement-cover .ledger-seal { opacity: .045; }
 .rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi[data-kpi=revenue] { background-size: 100% 1px, min(54%, 12rem) 3rem, 100% 3rem; background-position: top, var(--cockpit-header-edge) top, top; }
 
+/* Des teintes coordonnées distinguent finances et planning sans colorer les données. */
+#contenu-principal .rb-dashboard .finance-mini > header,
+#contenu-principal .rb-dashboard .gantt-head {
+  padding:12px 16px; border:0; border-radius:12px;
+}
+#contenu-principal .rb-dashboard .finance-mini > header { background:linear-gradient(110deg,#f2dfdf,#e8d4e2); }
+#contenu-principal .rb-dashboard .gantt-head { background:linear-gradient(110deg,#dae4f1,#cdd7e9); }
+html.dark #contenu-principal .rb-dashboard .finance-mini > header { background:linear-gradient(110deg,#49343f,#382e46); }
+html.dark #contenu-principal .rb-dashboard .gantt-head { background:linear-gradient(110deg,#303d50,#30344d); }
+html.dark #contenu-principal .rb-dashboard .finance-mini > header :is(p,small) { color:#e0d1db; }
+html.dark #contenu-principal .rb-dashboard .finance-mini > header :is(h2,button),
+html.dark #contenu-principal .rb-dashboard .gantt-head :is(h2,strong) { color:#f5f2f7; }
+
+#contenu-principal .rb-dashboard .finance-mini { --finance-current:#514c8b; --finance-previous:#a24e40; }
+html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5baff; --finance-previous:#ffb8a5; }
+#contenu-principal .rb-dashboard .finance-legend i[data-series=current] { border-color:var(--finance-current); }
+#contenu-principal .rb-dashboard .finance-legend i[data-series=previous] { border-color:var(--finance-previous); }
+#contenu-principal .rb-dashboard .finance-line-current { stroke:var(--finance-current); }
+#contenu-principal .rb-dashboard .finance-line-previous { stroke:var(--finance-previous); }
+#contenu-principal .rb-dashboard .finance-dot { fill:var(--finance-current); }
+#contenu-principal .rb-dashboard .finance-dot-previous { fill:var(--finance-previous); }
+
+/* Le planning occupe moins de place tout en gardant ses cibles tactiles. */
+#contenu-principal .rb-dashboard .gantt { gap:12px; }
+#contenu-principal .rb-dashboard .gantt-identity { padding-block:4px; }
+#contenu-principal .rb-dashboard .gantt-thumb { width:34px; height:34px; }
+#contenu-principal .rb-dashboard .gantt-day-head { padding-block:6px; gap:2px; }
+#contenu-principal .rb-dashboard .gantt-group > div { padding-block:4px; }
+@media (max-width:600px) {
+  #contenu-principal .rb-dashboard .gantt-nav { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px; flex:1 1 100%; gap:6px; }
+  #contenu-principal .rb-dashboard .gantt-nav > strong { grid-column:span 2; min-width:0; white-space:nowrap; }
+  #contenu-principal .rb-dashboard .gantt-nav > .gantt-btn { grid-column:span 2; }
+  #contenu-principal .rb-dashboard .gantt-nav > :last-child { grid-column:span 2; justify-self:end; }
+}
+
 /* Rails de filtres communs aux cartes du cockpit. */
 #contenu-principal .rb-dashboard {
   --cockpit-filter-hover: color-mix(in srgb, var(--ds-ink) 5%, transparent);

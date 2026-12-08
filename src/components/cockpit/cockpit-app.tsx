@@ -200,9 +200,13 @@ export function CockpitApp({
     isCockpitTab(tab) && (!allowedTabs || allowedTabs.includes(tab)), [allowedTabs]);
   const activeTab = controlledTab ?? internalTab;
   const scrollport = React.useRef<HTMLElement>(null);
+  const resetScroll = React.useCallback(() => {
+    scrollport.current?.scrollTo({ top: 0, left: 0, behavior: "instant" });
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
   React.useLayoutEffect(() => {
-    scrollport.current?.scrollTo(0, 0);
-  }, [activeTab]);
+    resetScroll();
+  }, [activeTab, resetScroll]);
   const snapshot = React.useMemo<DashboardSnapshot>(() => ({
     ...rawSnapshot,
     actions: rawSnapshot.actions.filter(item => canVisit(item.target)).map(item => ({
@@ -518,7 +522,7 @@ export function CockpitApp({
             <CockpitDashboard
               snapshot={snapshot}
               financeDetail={financeDetail}
-              onFinances={() => { updateDashboardUrl({ view: "finance" }); scrollport.current?.scrollTo(0, 0); }}
+              onFinances={() => { updateDashboardUrl({ view: "finance" }); resetScroll(); }}
               onSummary={() => updateDashboardUrl({ view: "summary", period: "month" })}
               lang={lang}
               loading={loading}
