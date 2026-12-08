@@ -337,6 +337,8 @@ export function CockpitDashboard({
   const hero = <DispatchHero snapshot={snapshot} lang={lang} onNew={onNewReservation}
     onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
     pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovements}
+    onQuickFleet={canNavigate("vehicles") ? () => onNavigate("vehicles") : undefined}
+    onQuickFinance={revenue || canNavigate("invoices") ? onFinances : undefined}
     attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
     onMovement={(movement) => {
       setMovementQuery("");

@@ -520,7 +520,7 @@
 .rb-dashboard .ops-fleet-panel {overflow:visible;min-height:0}
 
 /* Le bandeau d'accueil et les quatre lectures essentielles. */
-.rb-dashboard .command-hero {position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(110deg, #0F2027, #235347 72%, #28623A);color:white;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;min-height:104px}
+.rb-dashboard .command-hero {--ds-forest-100:#e2e8ed;position:relative;isolation:isolate;overflow:hidden;background:#34414f;color:white;border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 24px;min-height:104px}
 .command-hero p,.command-metric h2 {font-size:14px;line-height:1.4;font-weight:600;margin:0}
 .command-hero p {font-size:12px;letter-spacing:.06em;color:var(--ds-forest-100)}
 .command-hero h1 {font:normal clamp(28px,2.1vw,36px)/1.1 Georgia,serif;color:white;margin:4px 0 0;overflow-wrap:anywhere}
@@ -1064,19 +1064,15 @@
 
 /* Le signal prioritaire fait partie du bandeau d'accueil. */
 .rb-dashboard .command-hero { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
-html.midnight:not(.dark) .rb-dashboard .command-hero {
-  --ds-forest-100:oklch(0.9489 0.0556 156.34);
-  background:oklch(0.2280 0.0375 167.97);
-}
 .command-main { display:flex; justify-content:space-between; align-items:center; gap:16px; min-width:0; }
 .rb-dashboard .command-hero .attention-brief {
-  --attention-accent:#a7d8f5; --attention-surface:rgb(127 193 233 / .15);
+  --attention-accent:#b9e0fa; --attention-surface:rgb(127 193 233 / .15);
   grid-template-columns:auto minmax(0,1fr) auto; gap:8px; padding:4px 8px;
   border:1px solid rgb(255 255 255 / .14); border-inline-start:2px solid var(--attention-accent);
   border-radius:9px; background:rgb(255 255 255 / .07); color:#f7faf8;
 }
-.rb-dashboard .command-hero .attention-brief[data-attention=critical] { --attention-accent:#ffb4ad; --attention-surface:rgb(255 139 130 / .14); }
-.rb-dashboard .command-hero .attention-brief[data-attention=high] { --attention-accent:#f8d18d; --attention-surface:rgb(245 190 105 / .14); }
+.rb-dashboard .command-hero .attention-brief[data-attention=critical] { --attention-accent:#ffc3be; --attention-surface:rgb(255 139 130 / .14); }
+.rb-dashboard .command-hero .attention-brief[data-attention=high] { --attention-accent:#ffda9b; --attention-surface:rgb(245 190 105 / .14); }
 .rb-dashboard .command-hero .attention-icon { inline-size:28px; block-size:28px; border-radius:8px; }
 .rb-dashboard .command-hero .attention-icon svg { width:16px; height:16px; }
 .rb-dashboard .command-hero .attention-copy { gap:3px 10px; }
@@ -1097,4 +1093,51 @@ html.midnight:not(.dark) .rb-dashboard .command-hero {
   .command-controls .hero-movement-icon { width:24px; height:24px; }
   .command-controls .hero-movement-copy { min-inline-size:0; font-size:11px; }
   .command-controls .hero-movement-copy small { font-size:10px; }
+}
+
+/* Scène Atlas : les informations actuelles restent au premier plan. */
+.rb-dashboard .command-hero { display:block; padding:0; overflow:hidden; background:#17231e; box-shadow:0 8px 22px -13px rgb(14 28 19 / .55); }
+.command-scene { position:relative; isolation:isolate; padding:28px 30px 14px; }
+.command-panorama { position:absolute; inset:0; z-index:-2; pointer-events:none; background:
+  linear-gradient(90deg,#17231e 8%,rgb(23 35 30 / .93) 29%,rgb(23 35 30 / .47) 59%,transparent 83%),
+  linear-gradient(0deg,rgb(23 35 30 / .95) 0%,rgb(35 43 36 / .8) 16%,transparent 42%),
+  url('/studio/atlas-panorama.webp') center 55% / cover no-repeat; }
+[dir=rtl] .command-panorama { background:
+  linear-gradient(270deg,#17231e 8%,rgb(23 35 30 / .93) 29%,rgb(23 35 30 / .47) 59%,transparent 83%),
+  linear-gradient(0deg,rgb(23 35 30 / .95) 0%,rgb(35 43 36 / .8) 16%,transparent 42%),
+  url('/studio/atlas-panorama.webp') center 55% / cover no-repeat; }
+.command-vehicle { position:absolute; z-index:-1; inset-inline-end:20px; bottom:65px; width:min(39%,405px); height:65%; pointer-events:none; background:url('/studio/tucson-atlas.webp') center bottom / contain no-repeat; filter:brightness(1.09) contrast(1.035) drop-shadow(0 5px 3px rgb(8 13 10 / .52)); }
+.command-vehicle > span { position:absolute; inset-inline-end:0; bottom:0; padding:3px 6px; background:#14221bdd; border-radius:3px; color:#fff; font:600 9px/1.4 var(--type-font-id); letter-spacing:.13em; }
+.command-vehicle b { color:#a8d900; }
+.command-main { display:grid; gap:16px; width:65%; align-content:start; }
+.command-greeting .command-eyebrow { display:flex; align-items:center; gap:8px; color:#d7d5d8; font:600 10px/1.45 var(--type-font-id); letter-spacing:.115em; text-transform:uppercase; }
+.command-eyebrow > span { flex:none; width:20px; height:7px; background:repeating-linear-gradient(115deg,#a8d900 0 3px,transparent 3px 6px); }
+.rb-dashboard .command-hero h1 { margin:6px 0; font:650 clamp(32px,3.2vw,48px)/1.06 var(--type-font-heading); letter-spacing:-.055em; color:#fff; }
+.command-greeting .command-welcome { color:#fff; font:500 15px/1.4 var(--type-font-ui); letter-spacing:normal; }
+.command-controls { flex-wrap:wrap; }
+.rb-dashboard .command-hero .command-controls .hero-movement,
+.rb-dashboard .command-hero .hero-refresh { background:rgb(16 31 26 / .86); }
+.rb-dashboard .command-hero .command-controls .hero-movement:hover:not(:disabled),
+.rb-dashboard .command-hero .hero-refresh:hover:not(:disabled) { background:rgb(38 57 48 / .96); }
+#contenu-principal .rb-dashboard .command-hero .hero-create { background:#921733; border:1px solid rgb(255 255 255 / .23); color:#fff; }
+#contenu-principal .rb-dashboard .command-hero .hero-create:hover { background:#721629; }
+.rb-dashboard .command-hero .attention-brief { position:relative; margin-top:14px; background:rgb(10 24 18 / .82); }
+.command-shortcuts { display:flex; flex-wrap:wrap; align-items:center; gap:2px; padding:0 24px; background:var(--rb-surface-0); border-top:1px solid var(--rb-border); }
+.command-shortcuts > span { margin-inline-end:12px; color:var(--rb-muted); font:600 9px/1.4 var(--type-font-id); letter-spacing:.1em; text-transform:uppercase; }
+#contenu-principal .rb-dashboard .command-shortcuts button { display:inline-flex; align-items:center; gap:5px; padding:0 10px; background:transparent; color:var(--rb-ink); font-size:12px; font-weight:600; border:0; }
+.command-shortcuts button svg { color:var(--ds-brand-ink); }
+.command-shortcuts button:hover { background:var(--ds-selected); }
+[dir=rtl] .command-shortcuts button svg { transform:scaleX(-1); }
+@media(max-width:900px) { .command-main { width:75%; } .command-vehicle { width:34%; } }
+@media(max-width:640px) {
+  .command-scene { padding:20px 16px 14px; }
+  .command-main { width:100%; gap:12px; }
+  .command-greeting { max-width:59%; min-height:132px; }
+  .rb-dashboard .command-hero h1 { font-size:31px; }
+  .command-vehicle { inset-inline-end:5px; top:42px; bottom:auto; width:39%; height:110px; opacity:.9; }
+  .command-vehicle > span { display:none; }
+  .command-panorama { opacity:.7; }
+  .command-shortcuts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); padding:0 8px; }
+  .command-shortcuts > span { display:none; }
+  #contenu-principal .rb-dashboard .command-shortcuts button { justify-content:center; }
 }
