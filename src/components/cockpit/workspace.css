@@ -832,7 +832,7 @@
 .rb-dashboard .pilot-kpi[data-kpi=occupancy] .pilot-kpi-value { font-size: 1.55rem; }
 .rb-dashboard .pilot-kpi .pilot-cta-light { background: var(--ds-surface); border: 1px solid var(--ds-line-strong); color: var(--ds-ink); }
 .rb-dashboard .pilot-kpi .pilot-cta-light:hover { background: var(--ds-hover); }
-.rb-dashboard[data-hierarchy=critical] .rb-panel-command { border-block-start: 3px solid var(--ds-danger); }
+.rb-dashboard[data-hierarchy=critical] .rb-panel-command { border-block-start: 3px solid var(--ds-line-strong); }
 .rb-dashboard[data-hierarchy=high] .rb-panel-command { border-block-start: 3px solid var(--ds-warning); }
 .rb-dashboard[data-hierarchy=movement] .ops-journal { border-block-start: 3px solid var(--ds-info); }
 .rb-dashboard .ops-journal .rb-timeline-time { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -867,4 +867,195 @@
   .rb-dashboard .pilot-kpi { padding: 12px; }
   .rb-dashboard .pilot-kpi-value { font-size: 1.35rem; }
   .rb-dashboard .pilot-kpi[data-kpi=revenue] .pilot-kpi-value { text-align: start; }
+}
+
+/* Gravure en bordure, inspirée du guilloché du cockpit. */
+.rb-dashboard { --cockpit-header-edge: right; --cockpit-header-wash-direction: 255deg; }
+.rb-dashboard:dir(rtl) { --cockpit-header-edge: left; --cockpit-header-wash-direction: 105deg; }
+
+.rb-dashboard :is(.pilot-kpi > .pilot-kpi-head, .priority-head, .ops-journal > .journal-bridge, .finance-mini > header, .gantt-head, .desk-finance .finance-report > .rb-panel-header, .desk-finance .dispatch-kpis .dispatch-kpi[data-kpi=revenue], .desk-finance .statement-cover) {
+  --cockpit-header-ink: var(--cockpit-header-accent, var(--ds-muted));
+  --cockpit-header-etch: color-mix(in srgb, var(--cockpit-header-ink) 16%, transparent);
+  --cockpit-header-etch-light: color-mix(in srgb, var(--cockpit-header-ink) 9%, transparent);
+  background-image:
+    linear-gradient(var(--cockpit-header-wash-direction), color-mix(in srgb, var(--cockpit-header-ink) 36%, transparent), transparent 62%),
+    radial-gradient(ellipse 96% 125% at var(--cockpit-header-edge) top,
+      transparent 32%, var(--cockpit-header-etch) 33% 33.5%, transparent 34.5% 45%,
+      var(--cockpit-header-etch) 46% 46.5%, transparent 47.5% 59%,
+      var(--cockpit-header-etch-light) 60% 60.5%, transparent 61.5% 74%,
+      var(--cockpit-header-etch-light) 75% 75.5%, transparent 76.5%),
+    radial-gradient(ellipse 80% 150% at var(--cockpit-header-edge) top, color-mix(in srgb, var(--cockpit-header-ink) 9%, transparent), transparent 76%);
+  background-size: 100% 1px, min(54%, 12rem) min(100%, 5.5rem), 100% 100%;
+  background-position: top, var(--cockpit-header-edge) top, center;
+  background-repeat: no-repeat;
+  border-start-start-radius: var(--ds-pilot-r-inner);
+  border-start-end-radius: var(--ds-pilot-r-inner);
+}
+
+.rb-dashboard :is(.pilot-kpi[data-kpi=available] > .pilot-kpi-head, .gantt-head) {
+  --cockpit-header-accent: var(--ds-forest);
+}
+.rb-dashboard :is(.ops-journal > .journal-bridge, .pilot-kpi[data-kpi=occupancy] > .pilot-kpi-head) {
+  --cockpit-header-accent: var(--ds-info);
+}
+.rb-dashboard :is(.pilot-kpi[data-kpi=revenue] > .pilot-kpi-head, .pilot-kpi[data-kpi=collect] > .pilot-kpi-head, .finance-mini > header, .finance-report > .rb-panel-header, .desk-finance .dispatch-kpi[data-kpi=revenue], .desk-finance .statement-cover) {
+  --cockpit-header-accent: var(--ds-teal-600);
+}
+.rb-dashboard[data-hierarchy=high] .priority-head { --cockpit-header-accent: var(--ds-warning); }
+
+.rb-dashboard :is(.finance-mini > header, .gantt-head) .cockpit-signature,
+.rb-dashboard .desk-finance .statement-cover .ledger-seal { opacity: .045; }
+.rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi[data-kpi=revenue] { background-size: 100% 1px, min(54%, 12rem) 3rem, 100% 3rem; background-position: top, var(--cockpit-header-edge) top, top; }
+
+/* Rails de filtres communs aux cartes du cockpit. */
+#contenu-principal .rb-dashboard {
+  --cockpit-filter-hover: color-mix(in srgb, var(--ds-ink) 5%, transparent);
+}
+
+#contenu-principal .rb-dashboard .priority-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  gap: 8px;
+  padding-block: 12px;
+  margin: 0;
+  border: 0;
+}
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-group, .ops-journal .rb-tabs-bar, .finance-report .rb-period-switch, .gantt-density, .daily-mode-switch) {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 3px;
+  min-inline-size: 0;
+  padding: 3px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-group, .ops-journal .rb-tabs-bar) { inline-size: 100%; }
+#contenu-principal .rb-dashboard .priority-controls .rb-pill-group { grid-column: 1 / -1; }
+#contenu-principal .rb-dashboard .ops-journal .rb-tabs-bar { margin-block-end: 0; }
+#contenu-principal .rb-dashboard .ops-journal-tools { gap: 8px; }
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn, .ops-journal .rb-tab-btn, .finance-report .rb-period-btn, .gantt-density button, .daily-mode-switch button) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-block-size: 44px;
+  min-inline-size: 0;
+  padding: 4px 6px;
+  border: 1px solid transparent;
+  border-block-end: 2px solid var(--ds-line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ds-muted);
+  font: 600 12px/1.35 var(--type-font-ui);
+  letter-spacing: normal;
+  text-align: center;
+  white-space: normal;
+}
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn, .ops-journal .rb-tab-btn, .finance-report .rb-period-btn, .gantt-density button, .daily-mode-switch button):hover {
+  background: var(--cockpit-filter-hover);
+  color: var(--ds-ink);
+}
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn, .ops-journal .rb-tab-btn, .finance-report .rb-period-btn, .gantt-density button, .daily-mode-switch button):is([aria-pressed=true], [aria-selected=true]) {
+  border-block-end-color: var(--ds-forest);
+  background: transparent;
+  color: var(--ds-ink);
+  font-weight: 700;
+}
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn, .ops-journal .rb-tab-btn, .finance-report .rb-period-btn, .gantt-density button, .daily-mode-switch button, .gantt-chip, .priority-controls .rb-select, .ops-search-clear):focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: -2px;
+}
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn > span:last-child, .ops-journal .rb-tab-count, .gantt-chip b) {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 19px;
+  min-block-size: 18px;
+  padding-inline: 4px;
+  margin: 0;
+  border-radius: var(--ds-radius-pill);
+  background: transparent;
+  color: var(--ds-muted);
+  font: 700 11px/1.2 var(--type-font-ui);
+  font-variant-numeric: tabular-nums;
+}
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn, .ops-journal .rb-tab-btn):is([aria-pressed=true], [aria-selected=true]) > span:last-child {
+  background: var(--ds-forest-soft);
+  color: var(--ds-ink);
+}
+
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-select, .priority-controls .ops-search-field, .ops-journal-tools .ops-search-field, .ops-journal-tools .rb-today-toggle) {
+  min-block-size: 44px;
+  min-inline-size: 0;
+  border: 1px solid var(--ds-line-strong);
+  border-radius: var(--ds-pilot-r-inner);
+  background-color: transparent;
+  color: var(--ds-ink);
+}
+
+#contenu-principal .rb-dashboard .priority-controls .rb-select { inline-size: 100%; }
+#contenu-principal .rb-dashboard .priority-controls .ops-reset-btn {
+  min-block-size: 44px;
+  justify-self: start;
+  grid-column: 1 / -1;
+  border-color: transparent;
+  background: transparent;
+  color: var(--ds-muted);
+}
+#contenu-principal .rb-dashboard .priority-controls .ops-reset-btn:hover { background: var(--cockpit-filter-hover); color: var(--ds-ink); }
+#contenu-principal .rb-dashboard .ops-journal-tools .rb-today-toggle { margin: 0; }
+#contenu-principal .rb-dashboard .ops-journal-tools .rb-today-toggle input { accent-color: var(--ds-ink); }
+#contenu-principal .rb-dashboard .ops-search-clear { inline-size: 44px; block-size: 44px; }
+
+#contenu-principal .rb-dashboard .gantt-chip {
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  gap: 6px;
+  padding-inline: 10px;
+  border-color: var(--ds-line-strong);
+  border-radius: var(--ds-pilot-r-inner);
+  background: transparent;
+  text-align: start;
+}
+#contenu-principal .rb-dashboard .gantt-chip:hover:not(:disabled),
+#contenu-principal .rb-dashboard .gantt-tools > .gantt-btn:hover:not(:disabled) { background: var(--cockpit-filter-hover); }
+#contenu-principal .rb-dashboard .gantt-chip[aria-pressed=true] {
+  background: transparent;
+  border-color: var(--ds-forest);
+  box-shadow: inset 0 0 0 1px var(--ds-forest);
+}
+#contenu-principal .rb-dashboard .gantt-tools :is(.gantt-search, .gantt-btn) { background-color: transparent; }
+#contenu-principal .rb-dashboard .gantt-chip b { margin-inline-start: auto; }
+#contenu-principal .rb-dashboard .gantt-density button { padding-inline: 10px; }
+
+@container (max-width: 320px) {
+  #contenu-principal .rb-dashboard .ops-journal .rb-tabs-bar { grid-auto-flow: row; }
+}
+
+@media (max-width: 480px) {
+  #contenu-principal .rb-dashboard .priority-controls .rb-pill-btn { flex-direction: column; gap: 2px; }
+  #contenu-principal .rb-dashboard .gantt-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); inline-size: 100%; }
+  #contenu-principal .rb-dashboard .gantt-chip { gap: 4px; padding-inline: 8px; font-size: 12px; }
+  #contenu-principal .rb-dashboard .gantt-chip:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  #contenu-principal .rb-dashboard .gantt-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); inline-size: 100%; }
+  #contenu-principal .rb-dashboard .gantt-tools :is(.gantt-search, .gantt-export-feedback) { grid-column: 1 / -1; }
+  #contenu-principal .rb-dashboard .gantt-search input { inline-size: 100%; }
+  #contenu-principal .rb-dashboard .gantt-density button { padding-inline: 4px; }
+  #contenu-principal .rb-dashboard .gantt-tools > .gantt-btn { padding-inline: 4px; font-size: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn, .ops-journal .rb-tab-btn, .finance-report .rb-period-btn, .gantt-density button, .daily-mode-switch button) { transition: none; }
 }
