@@ -162,7 +162,7 @@ export function CommandPalette({
         aria-label={placeholder}
         className="dispatch-command w-full max-w-140"
       >
-        <div className="flex items-center gap-2.5 border-b border-ck-line px-3.5">
+        <div className="dispatch-command-search flex items-center gap-2.5 px-3.5">
           <AppIcon name="search" size="sm" className="shrink-0 text-ck-subtle" />
           <input
             ref={inputRef}
@@ -180,7 +180,7 @@ export function CommandPalette({
             aria-autocomplete="list"
             aria-controls="ck-search-results"
             aria-activedescendant={rows > 0 ? `ck-search-row-${active}` : undefined}
-            className="h-12 w-full bg-transparent text-ck-body text-ck-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ck-nav-focus placeholder:text-ck-subtle [&::-webkit-search-cancel-button]:hidden"
+            className="dispatch-command-input text-ck-body text-ck-ink placeholder:text-ck-subtle [&::-webkit-search-cancel-button]:hidden"
           />
           <kbd className="shrink-0 rounded-ck-xs border border-ck-line px-1.5 py-0.5 text-ck-meta font-medium text-ck-subtle">
             ESC
@@ -254,7 +254,7 @@ export function CommandPalette({
           ) : null}
         </ul>
 
-        <div className="flex items-center justify-between gap-3 border-t border-ck-line bg-ck-sunken/50 px-3.5 py-2 text-ck-sm text-ck-subtle">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/50 px-3.5 py-2 text-ck-sm text-ck-subtle">
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="rounded border border-ck-line bg-ck-surface px-1">↑</kbd>

@@ -1,22 +1,17 @@
 "use client";
 import type { ReactNode } from "react";
-import { ArrowDownLeft, ArrowUpRight, ArrowDownRight, Plus, RefreshCw } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 
 type Movement = "departures" | "returns";
 
-export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, onMovement, attention, onQuickFleet, onQuickFinance}: {
+export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, onMovement, attention}: {
   snapshot: DashboardSnapshot; lang: Locale; onNew?: () => void; onRefresh?: () => void; pending?: boolean; stale?: boolean;
   loading?: boolean; error?: boolean; showMovements?: boolean; onMovement?: (movement: Movement) => void;
-  attention?: ReactNode; onQuickFleet?: () => void; onQuickFinance?: () => void;
+  attention?: ReactNode;
 }) {
   const now = new Date(snapshot.now), fr = lang === "fr";
-  const focusSection = (id: string) => {
-    const heading = document.getElementById(id);
-    heading?.focus({ preventScroll: true });
-    heading?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
-  };
   return <header className="command-hero">
     <div className="command-scene">
     <div className="command-panorama" aria-hidden="true" />
@@ -46,12 +41,5 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
     </div>
     {attention}
     </div>
-    {!loading && !error && <nav className="command-shortcuts" aria-label={fr ? "Accès rapide au tableau de bord" : "وصول سريع إلى لوحة التحكم"}>
-      <span>{fr ? "Accès directs" : "وصول سريع"}</span>
-      <button type="button" onClick={() => focusSection("ck-actions-title")}>{fr ? "Actions" : "الإجراءات"}<ArrowDownRight size={13} aria-hidden="true" /></button>
-      {showMovements && <button type="button" onClick={() => focusSection("ck-activity-title")}>{fr ? "Mouvements" : "الحركات"}<ArrowDownRight size={13} aria-hidden="true" /></button>}
-      {onQuickFleet && <button type="button" onClick={onQuickFleet}>{fr ? "Flotte" : "الأسطول"}<ArrowDownRight size={13} aria-hidden="true" /></button>}
-      {onQuickFinance && <button type="button" onClick={onQuickFinance}>{fr ? "Finances" : "المالية"}<ArrowDownRight size={13} aria-hidden="true" /></button>}
-    </nav>}
   </header>;
 }

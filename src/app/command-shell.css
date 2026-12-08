@@ -142,9 +142,21 @@ html.midnight:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory {
 body:has(.dispatch-shell) :is(.dispatch-command,.dispatch-notifications,[data-slot=dialog-content],[data-slot=dropdown-menu-content]) {
   border-radius:14px;border-color:var(--dispatch-line);box-shadow:var(--shadow-popover);
 }
-body:has(.dispatch-shell) :is(.dispatch-command,.dispatch-notifications) > div:first-child {
+body:has(.dispatch-shell) .dispatch-notifications > div:first-child {
   background:var(--arc-toolbar-wash);border-block-start:3px solid var(--arc-burgundy);
 }
+.dispatch-command .dispatch-command-search {
+  min-block-size:60px; background:var(--arc-toolbar-wash,var(--dispatch-paper)); border-block-end:1px solid var(--dispatch-line);
+}
+.dispatch-command .dispatch-command-search:has(input:focus-visible) {
+  box-shadow:inset 0 0 0 2px #625a88;
+}
+.dispatch-command .dispatch-command-input {
+  flex:1 1 auto; min-inline-size:0; min-block-size:48px; padding:0; border:0; border-radius:0;
+  background:transparent; box-shadow:none; outline:0; text-overflow:ellipsis;
+}
+:root .dispatch-command .dispatch-command-input:focus-visible { outline:0; }
+@media(max-width:480px) { .dispatch-command .dispatch-command-search kbd { display:none; } }
 body:has(.dispatch-shell) .dispatch-command [role=option][aria-selected=true] {
   box-shadow:inset 0 0 0 1px var(--dispatch-line);
   background:var(--arc-toolbar-wash);
