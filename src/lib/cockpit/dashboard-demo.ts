@@ -427,7 +427,6 @@ const SEARCH_INDEX: SearchIndexEntry[] = [
   { id: "s2", kind: "vehicle", label: "Hyundai Tucson", meta: "SUV · 18 760 km", plate: "78901-ب-3" },
   { id: "s3", kind: "client", label: "Salma Benjelloun", meta: "Client vérifié · 6 locations" },
   { id: "s4", kind: "client", label: "Atlas Logistics SARL", meta: "Entreprise · ICE 002458796000031" },
-  { id: "s5", kind: "reservation", label: "RES-2026-0371", meta: "Peugeot 208 · départ en retard" },
   { id: "s6", kind: "invoice", label: "FACT-2026-0187", meta: "Payée" },
 ];
 
@@ -502,7 +501,15 @@ export function buildDemoSnapshot(
     planning: { days: planningDays(now), rows: planningRows() },
     movements: allMovements,
     notices: [],
-    searchIndex: SEARCH_INDEX,
+    searchIndex: [...SEARCH_INDEX, ...BOOKINGS.map((booking): SearchIndexEntry => {
+      const vehicle = vehicleById(booking.vehicleId);
+      const start = at(now, booking.start, booking.startHour ?? 9);
+      const end = at(now, booking.end, booking.endHour ?? 10);
+      const format = new Intl.DateTimeFormat("fr-FR", { timeZone: "Africa/Casablanca" });
+      return { id: booking.id, kind: "reservation", label: booking.reference,
+        meta: `${name(vehicle)} · ${format.format(start)} → ${format.format(end)}`, plate: vehicle.plate,
+        reservationStatus: booking.status, reservationPeriod: { start: iso(start), end: iso(end) } };
+    })],
     period: windows.period,
   };
 }

@@ -92,6 +92,15 @@ const TYPE_ICONS: Record<string, AppIconName> = {
   other: "settings",
 };
 
+function maintenanceFamily(type: string) {
+  return MAINTENANCE_TYPES[type as keyof typeof MAINTENANCE_TYPES]?.family ?? "mechanical";
+}
+
+function maintenanceIconClass(type: string, isOverdue: boolean): string | undefined {
+  if (isOverdue) return undefined;
+  return `maintenance-icon--${maintenanceFamily(type)}`;
+}
+
 
 /* ============================================================
    StatCard — Desktop KPI
@@ -188,7 +197,7 @@ function DesktopRow({
       {/* Tâche */}
       <td className="px-5 py-3.5">
         <div className="flex min-w-0 items-center gap-3">
-          <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} className="shrink-0" />
+          <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} className={cn("shrink-0", maintenanceIconClass(record.type, isOverdue))} />
           <span className="h-data-2 min-w-0 truncate font-medium" title={record.title}>{record.title}</span>
         </div>
       </td>
@@ -203,7 +212,7 @@ function DesktopRow({
       </td>
       {/* Catégorie */}
       <td className="px-4 py-3.5">
-        <MaintenanceTypeChip type={record.type} />
+        <MaintenanceTypeChip type={record.type} className={maintenanceFamily(record.type) === "mechanical" ? "maintenance-chip--mechanical" : undefined} />
       </td>
       {/* Date prévue */}
       <td className="px-4 py-3.5">
@@ -382,13 +391,13 @@ function DetailSheet({
         {/* Header */}
         <DialogHeader className="border-b border-separator p-5 pb-4">
           <div className="flex items-start gap-3">
-            <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} />
+            <IconTile name={typeIcon} tone={isOverdue ? "danger" : "neutral"} className={maintenanceIconClass(record.type, isOverdue)} />
             <div className="min-w-0 flex-1">
               <DialogTitle className="text-lg font-bold text-text-title">
                 {record.title}
               </DialogTitle>
               <DialogDescription className="mt-1.5 flex flex-wrap items-center gap-2">
-                <MaintenanceTypeChip type={record.type} />
+                <MaintenanceTypeChip type={record.type} className={maintenanceFamily(record.type) === "mechanical" ? "maintenance-chip--mechanical" : undefined} />
                 <StatusBadge
                   tone={(status?.color ?? "tone-neutral").replace("tone-", "") as StatusTone}
                   label={status ? trUi(`maintenance.status.${record.status}`) : record.status}
@@ -1214,29 +1223,29 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
                 />
               </div>
             ) : (
-              <Table stickyHeader className="min-w-[885px] table-fixed"
+              <Table stickyHeader className="min-w-[1109px] table-fixed"
                 containerClassName="max-h-[65dvh] overflow-auto overscroll-contain"
                 scrollRegionLabel={trUi("maintenance.table")}>
                   <colgroup>
+                    <col className="w-[225px]" />
                     <col className="w-[150px]" />
+                    <col className="w-[180px]" />
+                    <col className="w-[115px]" />
                     <col className="w-[130px]" />
-                    <col className="w-[135px]" />
-                    <col className="w-[105px]" />
                     <col className="w-[120px]" />
-                    <col className="w-[95px]" />
-                    <col className="w-[110px]" />
-                    <col className="w-10" />
+                    <col className="w-[145px]" />
+                    <col className="w-[44px]" />
                   </colgroup>
                   <thead>
                     <tr className="border-b border-line text-start">
-                      <th className="px-5 py-3 h-eyebrow">{trUi("ui.tache_e4c05d")}</th>
-                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.vehicule")}</th>
-                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.categorie")}</th>
-                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.date_prevue")}</th>
-                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.prestataire")}</th>
+                      <th className="px-5 py-3 h-eyebrow text-start">{trUi("ui.tache_e4c05d")}</th>
+                      <th className="px-4 py-3 h-eyebrow text-start">{trUi("ui.vehicule")}</th>
+                      <th className="px-4 py-3 h-eyebrow text-start">{trUi("ui.categorie")}</th>
+                      <th className="px-4 py-3 h-eyebrow text-start">{trUi("ui.date_prevue")}</th>
+                      <th className="px-4 py-3 h-eyebrow text-start">{trUi("ui.prestataire")}</th>
                       <th className="px-4 py-3 h-eyebrow text-end">{trUi("ui.cout_ht")}</th>
-                      <th className="px-4 py-3 h-eyebrow">{trUi("ui.statut")}</th>
-                      <th className="w-10 px-4 py-3" />
+                      <th className="px-4 py-3 h-eyebrow text-start">{trUi("ui.statut")}</th>
+                      <th className="w-[44px] px-4 py-3" />
                     </tr>
                   </thead>
                   <tbody>

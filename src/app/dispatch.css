@@ -532,7 +532,7 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
   .fleet-table [data-slot=table-container] { overflow: visible; max-block-size: none; }
 }
 .maintenance-table { container: maintenance-register / inline-size; }
-@container maintenance-register (min-width: 885px) {
+@container maintenance-register (min-width: 1109px) {
   .maintenance-table [data-slot=table-container] { overflow: visible; max-block-size: none; }
 }
 @media (min-width: 1024px) {

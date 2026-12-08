@@ -894,9 +894,15 @@ background-color var(--cx-dur-fast) var(--cx-ease);
   box-shadow: var(--cx-dock-shadow);
 }
 
+/* Couleurs de famille pour les interventions ; un retard conserve son ton danger. */
+.maintenance-icon--mechanical { color:var(--teal); background:var(--teal-tint); }
+.maintenance-icon--service { color:var(--info-text); background:var(--info-bg); }
+.maintenance-icon--admin { color:var(--admin); background:var(--violet-tint); }
+.maintenance-chip--mechanical .app-icon { color:var(--teal); }
+
 /* Mobile operational cards share the same record-ticket language as desktop */
 [data-sinistre-card],
-[role="button"][aria-label^="Ouvrir la maintenance"] {
+div[role="button"][aria-label^="Ouvrir la maintenance"] {
   position: relative;
   border-color: var(--cx-sheet-border);
   border-radius: var(--cx-r);
@@ -909,7 +915,7 @@ background-color var(--cx-dur-fast) var(--cx-ease);
     border-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-[role="button"][aria-label^="Ouvrir la maintenance"]::before {
+div[role="button"][aria-label^="Ouvrir la maintenance"]::before {
   content: "";
   position: absolute;
   inset-block: 9px;
@@ -921,29 +927,29 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
 [data-sinistre-card][class*="border-s-danger"],
-[role="button"][aria-label^="Ouvrir la maintenance"][class*="border-s-danger"] { --cx-record-rail: var(--cx-danger); }
+div[role="button"][aria-label^="Ouvrir la maintenance"][class*="border-s-danger"] { --cx-record-rail: var(--cx-danger); }
 [data-sinistre-card][class*="border-s-warning"],
-[role="button"][aria-label^="Ouvrir la maintenance"][class*="border-s-warning"] { --cx-record-rail: var(--cx-warning); }
+div[role="button"][aria-label^="Ouvrir la maintenance"][class*="border-s-warning"] { --cx-record-rail: var(--cx-warning); }
 
-[role="button"][aria-label^="Ouvrir la maintenance"]:focus-visible {
+div[role="button"][aria-label^="Ouvrir la maintenance"]:focus-visible {
   outline: 2px solid var(--cx-brand);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--cx-brand-soft), var(--cx-sheet-shadow-hover);
 }
 
-[role="button"][aria-label^="Ouvrir la maintenance"] > div {
+div[role="button"][aria-label^="Ouvrir la maintenance"] > div {
   position: relative;
   z-index: 1;
 }
 
-[role="button"][aria-label^="Ouvrir la maintenance"]:active,
+div[role="button"][aria-label^="Ouvrir la maintenance"]:active,
 [data-sinistre-card]:active {
   transform: scale(0.994);
 }
 
 @media (prefers-reduced-motion: reduce) {
   [data-sinistre-card],
-  [role="button"][aria-label^="Ouvrir la maintenance"] { transition: none !important; }
+  div[role="button"][aria-label^="Ouvrir la maintenance"] { transition: none !important; }
 }
 
 /* Compact fleet list rows are identified by their existing accessible action. */

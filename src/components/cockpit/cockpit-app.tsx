@@ -198,6 +198,14 @@ export function CockpitApp({
   const allowedTabs = visibleTabs ?? (isDemo ? undefined : NO_TABS);
   const canVisit = React.useCallback((tab: string): tab is CockpitTab =>
     isCockpitTab(tab) && (!allowedTabs || allowedTabs.includes(tab)), [allowedTabs]);
+  const searchReservations = React.useCallback(async (query: string, signal: AbortSignal): Promise<SearchIndexEntry[]> => {
+    const response = await fetch(`/api/dashboard/search/reservations?q=${encodeURIComponent(query)}`, { signal, credentials: "include", cache: "no-store" });
+    if (!signal.aborted && (response.status === 401 || response.status === 403)) onAccessDenied?.(response.status);
+    if (!response.ok) throw new Error("Recherche des réservations indisponible");
+    const data: unknown = await response.json();
+    if (!Array.isArray(data)) throw new Error("Réponse de recherche invalide");
+    return data as SearchIndexEntry[];
+  }, [onAccessDenied]);
   const activeTab = controlledTab ?? internalTab;
   const scrollport = React.useRef<HTMLElement>(null);
   const resetScroll = React.useCallback(() => {
@@ -559,8 +567,9 @@ export function CockpitApp({
         index={snapshot.searchIndex}
         lang={lang}
         onSelect={handleSearchSelect}
-        placeholder={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
+        placeholder={t({ fr: "Nom, véhicule ou date (JJ/MM/AAAA)…", ar: "اسم أو مركبة أو تاريخ (يوم/شهر/سنة)…" })}
         emptyLabel={t({ fr: "Aucun résultat", ar: "لا نتائج" })}
+        searchReservations={!isDemo && canVisit("reservations") ? searchReservations : undefined}
         quickActions={[
           ...(newReservation ? [{ id: "qa-new", label: t({ fr: "Nouvelle réservation", ar: "حجز جديد" }), icon: "add" as const, onSelect: newReservation }] : []),
           ...(["vehicles", "invoices", "calendar"] as const).filter(canVisit).map(tab => ({
