@@ -9,7 +9,7 @@
    - Réservations = barres continues, coupées au bord de la fenêtre par
      un chevron, nom du client dedans ; couleur par famille de statut.
    - Aujourd'hui : trait vertical + pastille ; week-end teinté ;
-     navigation semaine ← → ; densité 40 / 56 px.
+     navigation semaine ← → ; densité 48 / 64 px.
    - Survol → tooltip ; clic → panneau latéral ; glisser sur des cases
      libres → création pré-remplie ; chevauchement refusé (retour
      visuel + message) ; clavier (flèches, Entrée) et aria-labels.
@@ -277,7 +277,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onRes
     setExportCount(count => count + 1);
   };
 
-  const rowHeight = dense ? 56 : 72;
+  const rowHeight = dense ? 48 : 64;
   const pct = (n: number) => `${(n / keys.length) * 100}%`;
 
   return (

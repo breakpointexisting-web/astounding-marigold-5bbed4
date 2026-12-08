@@ -405,7 +405,23 @@ html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .di
   outline:2px solid var(--ds-info-700);outline-offset:2px;
 }
 :root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-content:has(.rb-dashboard) {
-  padding-block-start:8px;
+  max-inline-size:none; max-width:none; padding-block-start:8px;
+}
+
+/* Le tableau de bord défile avec la page, sans zone encadrée de hauteur fixe. */
+:root:has(.dispatch-shell .dispatch-workspace[data-active-tab=dashboard]) { scroll-padding-block-start:calc(4rem + env(safe-area-inset-top, 0px) + 12px); }
+.dispatch-shell:has(> .dispatch-body > .dispatch-workspace[data-active-tab=dashboard]) {
+  block-size:auto; min-block-size:100dvh; overflow:visible;
+}
+.dispatch-shell:has(> .dispatch-body > .dispatch-workspace[data-active-tab=dashboard]) > .dispatch-body { flex:1 0 auto; }
+.dispatch-shell:has(> .dispatch-body > .dispatch-workspace[data-active-tab=dashboard]) .dispatch-rail {
+  position:sticky; inset-block-start:0; align-self:flex-start; block-size:100dvh;
+}
+:root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-header { position:sticky; inset-block-start:0; }
+:root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-masthead { max-inline-size:none; }
+:root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-scroll { flex:1 0 auto; overflow:visible; overscroll-behavior:auto; }
+@media(max-width:1023px) {
+  .dispatch-shell:has(> .dispatch-body > .dispatch-workspace[data-active-tab=dashboard]) > .dispatch-mobile-dock { position:sticky; inset-block-end:0; }
 }
 @media(max-width:739px) {
   :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-masthead {padding-inline:8px;gap:4px;}

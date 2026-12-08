@@ -433,7 +433,6 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
         onSignOut={handleSignOut}
         userMenu={<UserMenu user={user} onUserChange={onUserChange} onSignedOut={signedOut} />}
         mobileNavigation={mobileNavigation}
-        footer={<>AHMED RED CARS · {t("nav.tva")}</>}
       >
         {renderTab(effectiveTab)}
       </CockpitLive>
