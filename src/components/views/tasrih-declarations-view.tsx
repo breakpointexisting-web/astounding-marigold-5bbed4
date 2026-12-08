@@ -284,7 +284,7 @@ function MobileAttentionPanel({
   return (
     <section
       aria-labelledby="tasrih-attention-title"
-      className="overflow-hidden rounded-card border border-border bg-surface-card lg:hidden"
+      className="module-record-card overflow-hidden rounded-card border border-border bg-surface-card lg:hidden"
     >
       <div className="flex items-center gap-2 ps-4 pe-2">
         <h3 id="tasrih-attention-title" className="flex min-w-0 items-center gap-2 py-3 text-sm font-semibold text-ink">
@@ -704,7 +704,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
           </Card>
 
           {/* Mobile : UNE carte, lignes séparées (toute la ligne est tappable) */}
-          <div className="overflow-hidden rounded-card border border-border bg-surface-card lg:hidden">
+          <div className="module-record-card overflow-hidden rounded-card border border-border bg-surface-card lg:hidden">
             <ul className="divide-y divide-border">
               {items.map((d) => (
                 <li key={d.id}>

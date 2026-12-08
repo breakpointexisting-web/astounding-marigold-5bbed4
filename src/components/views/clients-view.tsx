@@ -304,7 +304,7 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       ) : (
         <>
           <div className="mx-1 lg:hidden">
-            <div className="overflow-hidden rounded-card border border-line bg-surface-card">
+            <div className="module-record-card overflow-hidden rounded-card border border-line bg-surface-card">
               <div className="divide-y divide-line">
                 {displayed.map((client) => (
                   <MobileClientRow key={client.id} client={client} onClick={() => handleView(client)} />
