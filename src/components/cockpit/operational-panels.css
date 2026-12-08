@@ -1,5 +1,7 @@
 /* Actions et mouvements : surfaces opérationnelles inspirées de la maquette. */
-#contenu-principal .rb-dashboard .rb-grid-primary { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:start; gap:16px; }
+#contenu-principal .rb-dashboard .pilot-kpis { gap:40px; }
+#contenu-principal .rb-dashboard .pilot-kpis + .rb-grid-primary { margin-block-start:24px; }
+#contenu-principal .rb-dashboard .rb-grid-primary { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:start; gap:40px; }
 #contenu-principal .rb-dashboard .rb-grid-primary .ops-journal { align-self:start; }
 #contenu-principal .rb-dashboard :is(.rb-panel-command,.ops-journal) {
   --module-paper:#f5f6fa; --module-line:#dce2eb; --module-ink:#111827; --module-muted:#485976;
@@ -89,7 +91,15 @@
 #contenu-principal .rb-dashboard .movement-contact {display:flex;justify-content:flex-end;gap:4px;margin-top:4px}
 #contenu-principal .rb-dashboard .ops-journal .journal-links {margin-top:auto;padding-top:10px}
 #contenu-principal .rb-dashboard :is(.movement-contact a,.ops-journal .journal-links button) {color:#37335f}
+@media (min-width:1101px) and (max-width:1300px) {
+  #contenu-principal .rb-dashboard .pilot-kpis { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 @media (max-width:1150px) {#contenu-principal .rb-dashboard .rb-grid-primary {grid-template-columns:minmax(0,1fr)}}
+@media (max-width:640px) {
+  #contenu-principal .rb-dashboard .pilot-kpis { gap:24px; }
+  #contenu-principal .rb-dashboard .pilot-kpis + .rb-grid-primary { margin-block-start:16px; }
+  #contenu-principal .rb-dashboard .rb-grid-primary { gap:28px; }
+}
 @media (max-width:600px) {
   #contenu-principal .rb-dashboard :is(.rb-panel-command,.ops-journal) {padding-inline:12px}
   #contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge) {margin-inline:-12px;padding:12px;gap:8px;min-height:100px}
