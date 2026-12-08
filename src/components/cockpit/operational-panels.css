@@ -1,0 +1,103 @@
+/* Actions et mouvements : surfaces opérationnelles inspirées de la maquette. */
+#contenu-principal .rb-dashboard .rb-grid-primary { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:stretch; gap:16px; }
+#contenu-principal .rb-dashboard :is(.rb-panel-command,.ops-journal) {
+  --module-paper:#f5f6fa; --module-line:#dce2eb; --module-ink:#111827; --module-muted:#485976;
+  padding:0 16px 16px; border:1px solid #d5dce7; border-radius:17px; background:var(--module-paper);
+  color:var(--module-ink); box-shadow:0 8px 22px rgb(29 44 62 / .09); overflow:hidden;
+}
+#contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge) {
+  position:relative; isolation:isolate; display:flex; flex-wrap:nowrap; align-items:center; gap:14px; min-height:120px;
+  margin:0 -16px 14px; padding:16px; border:0; border-radius:0; color:#fff;
+  background:linear-gradient(90deg,#00180d 0%,#032414 55%,#092d1b 100%);
+}
+#contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge)::before {
+  display:block; content:""; position:absolute; inset:0 0 0 auto; width:38%; z-index:-1; pointer-events:none;
+  background:linear-gradient(90deg,#032414 0%,transparent 50%), url('/cockpit/registre-automobile.webp') center/cover no-repeat;
+  opacity:.72;
+}
+#contenu-principal .rb-dashboard :is(.priority-head,.journal-bridge) :is(h2,p,span,button) {color:#fff}
+#contenu-principal .rb-dashboard :is(.priority-head,.journal-bridge) h2 {margin:0; font:700 clamp(19px,1.6vw,25px)/1.2 var(--type-font-ui); letter-spacing:-.02em}
+#contenu-principal .rb-dashboard :is(.priority-head,.journal-bridge) p {margin:5px 0 0; font-size:13px; line-height:1.35}
+#contenu-principal .rb-dashboard .module-hero-icon {display:grid;place-items:center;flex:none;width:58px;height:58px;border:1px solid #8cc85b;border-radius:17px;background:#173e27;box-shadow:inset 0 0 14px #9ff47633;color:#fff}
+#contenu-principal .rb-dashboard .priority-mast {display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;flex:1}
+#contenu-principal .rb-dashboard .priority-total {display:grid;justify-items:center;min-width:65px;padding:7px;border:1px solid #7fa367;border-radius:14px;background:#00160eba}
+#contenu-principal .rb-dashboard .priority-total strong {font-size:22px;line-height:1;color:#fff}
+#contenu-principal .rb-dashboard .priority-total span {font-size:11px}
+#contenu-principal .rb-dashboard .journal-bridge > div {min-width:0;flex:1}
+#contenu-principal .rb-dashboard .module-planning-link {display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;min-height:44px;padding:6px 9px;border:1px solid #789b78;border-radius:18px;background:#00160eba;font-size:12px;font-weight:650}
+#contenu-principal .rb-dashboard .priority-controls {display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-group,.ops-journal .rb-tabs-bar) {display:flex;flex-wrap:wrap;gap:6px;width:100%;padding:0;border:0;background:none;box-shadow:none}
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn,.ops-journal .rb-tab-btn) {
+  flex:1 1 auto;min-height:44px;padding:6px 9px;border:1px solid var(--module-line);border-radius:13px;
+  background:#eceff6;color:#27344a;box-shadow:0 2px 6px #1d2c3e0d;white-space:normal;
+}
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn,.ops-journal .rb-tab-btn):is([aria-pressed=true],[aria-selected=true]) {border-color:#497c4b;background:#06351c;color:#fff;box-shadow:inset 0 1px 4px #82b88470,0 3px 8px #1e513a33}
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn,.ops-journal .rb-tab-btn):is([aria-pressed=true],[aria-selected=true]) > span:last-child {color:#fff;background:transparent}
+#contenu-principal .rb-dashboard .priority-controls .rb-pill-btn[data-urgency=urgent]::before,#contenu-principal .rb-dashboard .priority-controls .rb-pill-btn[data-urgency=watch]::before {content:"";width:8px;height:8px;flex:none;border-radius:50%;background:#d32227}
+#contenu-principal .rb-dashboard .priority-controls .rb-pill-btn[data-urgency=watch]::before {background:#1479e0}
+#contenu-principal .rb-dashboard :is(.priority-controls .rb-select,.priority-controls .ops-search-field,.ops-journal-tools .ops-search-field,.ops-journal-tools .rb-today-toggle) {background:#f4f6fa;border-color:var(--module-line);border-radius:11px;color:#293750}
+#contenu-principal .rb-dashboard .priority-controls .rb-select {flex:1 1 140px;width:auto}
+#contenu-principal .rb-dashboard .priority-controls .ops-search-field {flex:1 1 150px}
+#contenu-principal .rb-dashboard .rb-panel-command .rb-action-list {display:grid;gap:7px;border:0}
+#contenu-principal .rb-dashboard .ops-ticket {--ticket-accent:#0a72dd;--ticket-fill:#edf3fa;display:grid;grid-template-columns:52px minmax(0,1fr) auto;align-items:center;gap:10px;position:relative;min-width:0;padding:10px;border:1px solid #d9e4f0;border-inline-start:4px solid var(--ticket-accent);border-radius:13px;background:var(--ticket-fill)}
+#contenu-principal .rb-dashboard .ops-ticket[data-severity=critical] {--ticket-accent:#c40000;--ticket-fill:#fae2e5;border-color:#efbfc5;border-inline-start-color:var(--ticket-accent)}
+#contenu-principal .rb-dashboard .ops-ticket[data-severity=high] {--ticket-accent:#e99c00;--ticket-fill:#f8f3f0;border-color:#f0e6db;border-inline-start-color:var(--ticket-accent)}
+#contenu-principal .rb-dashboard .ops-ticket::before {display:none}
+#contenu-principal .rb-dashboard .ticket-stub {align-self:center;display:block;padding:0;border:0}
+#contenu-principal .rb-dashboard .ticket-stub > span:last-child {display:none}
+#contenu-principal .rb-dashboard .ticket-stub .ops-ticket-icon {display:grid;place-items:center;width:50px;height:50px;margin:0;border:0;border-radius:13px;background:color-mix(in srgb,var(--ticket-accent) 13%,white);color:var(--ticket-accent);box-shadow:none}
+#contenu-principal .rb-dashboard .ticket-stub .ops-ticket-icon svg {width:25px;height:25px}
+#contenu-principal .rb-dashboard .ops-ticket-meta {gap:5px;font-size:11px;color:var(--module-muted)}
+#contenu-principal .rb-dashboard .ops-priority {padding:2px 7px;border-radius:7px;background:color-mix(in srgb,var(--ticket-accent) 14%,white);color:var(--ticket-accent);font-weight:700}
+#contenu-principal .rb-dashboard .ops-priority::before {display:none}
+#contenu-principal .rb-dashboard .ops-ticket-copy h3 {margin:4px 0 2px;color:var(--module-ink);font:700 15px/1.25 var(--type-font-ui);letter-spacing:-.02em}
+#contenu-principal .rb-dashboard .ops-ticket-copy :is(p,small) {color:var(--module-muted);font-size:12px;line-height:1.4}
+#contenu-principal .rb-dashboard .ticket-side {min-width:0;align-items:flex-end;gap:8px}
+#contenu-principal .rb-dashboard .ticket-side .ticket-amount {color:var(--module-ink);font-size:15px}
+#contenu-principal .rb-dashboard .ops-ticket[data-severity=critical] .ticket-amount {color:#b00000}
+#contenu-principal .rb-dashboard .ticket-side .ops-ticket-open {position:static;min-height:44px;max-width:100%;padding:6px 10px;border:1px solid #d6deeb;border-radius:12px;background:#eff2f8;color:#172237;box-shadow:0 4px 9px #182d481a;white-space:normal}
+#contenu-principal .rb-dashboard .ops-ticket[data-severity=critical] .ops-ticket-open {border-color:#d30000;background:#bb0808;color:white}
+#contenu-principal .rb-dashboard .rb-show-more-btn {margin-top:10px;width:100%;min-height:44px;border:1px solid #e1e5ed;border-radius:12px;background:#e8edf3;color:#064323;font-weight:700}
+#contenu-principal .rb-dashboard .ops-journal {display:flex;flex-direction:column}
+#contenu-principal .rb-dashboard .ops-journal-tools {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+#contenu-principal .rb-dashboard .ops-journal-tools .ops-search-field {flex:1 1 170px;max-width:none}
+#contenu-principal .rb-dashboard .manifest-columns {display:none}
+#contenu-principal .rb-dashboard .rb-timeline {display:grid;gap:8px}
+#contenu-principal .rb-dashboard .rb-timeline-day h3 {margin:0;padding:5px 0;color:var(--module-muted);font-size:11px}
+#contenu-principal .rb-dashboard .ops-journal .rb-timeline-row {display:block;min-height:0;padding:12px;border:1px solid #d4e9db;border-inline-start:4px solid #00843e;border-radius:14px;background:#e6f2eb;color:var(--module-ink)}
+#contenu-principal .rb-dashboard .ops-journal .rb-timeline-row[data-tone=info] {border-color:#d5e5f2;border-inline-start-color:#2472aa;background:#eaf2f8}
+#contenu-principal .rb-dashboard .ops-journal .rb-timeline-row[data-tone=danger] {border-color:#f0c6c8;border-inline-start-color:#bd1a28;background:#f8e9e9}
+#contenu-principal .rb-dashboard .ops-journal .rb-timeline-main {display:grid;grid-template-columns:88px minmax(0,1fr) 40px;align-items:center;gap:12px;width:100%;padding:0;text-align:start;color:var(--module-ink)}
+#contenu-principal .rb-dashboard .movement-art {display:grid;justify-items:center;align-content:center;overflow:hidden;border-radius:13px;background:#f0f8f2;color:#54645b;font-size:9px}
+#contenu-principal .rb-dashboard .movement-art img {width:100%;height:auto;object-fit:cover}
+#contenu-principal .rb-dashboard .movement-art small {padding:0 2px 3px;font-size:9px;line-height:1}
+#contenu-principal .rb-dashboard .movement-details {display:grid;justify-items:start;gap:7px;min-width:0}
+#contenu-principal .rb-dashboard .rb-timeline-kind {display:inline-flex;padding:4px 9px;border-radius:999px;background:#caead3;color:#006c31;font-size:12px;font-weight:700}
+#contenu-principal .rb-dashboard .rb-timeline-vehicle {display:flex;flex-wrap:wrap;align-items:center;gap:7px;order:initial;color:var(--module-ink);font:700 16px/1.25 var(--type-font-ui)}
+#contenu-principal .rb-dashboard .ops-journal .rb-timeline-time {display:flex;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:7px;padding:0;border:0;color:var(--module-ink);font:700 14px var(--type-font-ui)}
+#contenu-principal .rb-dashboard .ops-journal .rb-timeline-time::before {display:none}
+#contenu-principal .rb-dashboard .rb-timeline-time svg,#contenu-principal .rb-dashboard .rb-timeline-person svg {color:var(--module-muted)}
+#contenu-principal .rb-dashboard .rb-timeline-person {display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:var(--module-ink);font-size:12px}
+#contenu-principal .rb-dashboard .rb-state-pill {font-size:11px}
+#contenu-principal .rb-dashboard .movement-open {display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#007a32;color:#fff;box-shadow:0 0 0 6px #b8e2c4}
+#contenu-principal .rb-dashboard .movement-contact {display:flex;justify-content:flex-end;gap:4px;margin-top:4px}
+#contenu-principal .rb-dashboard .ops-journal .journal-links {margin-top:auto;padding-top:10px}
+@media (max-width:1150px) {#contenu-principal .rb-dashboard .rb-grid-primary {grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px) {
+  #contenu-principal .rb-dashboard :is(.rb-panel-command,.ops-journal) {padding-inline:12px}
+  #contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge) {margin-inline:-12px;padding:12px;gap:8px;min-height:100px}
+  #contenu-principal .rb-dashboard .module-hero-icon {width:42px;height:42px;border-radius:12px}
+  #contenu-principal .rb-dashboard :is(.priority-head,.journal-bridge) h2 {font-size:18px}
+  #contenu-principal .rb-dashboard .module-planning-link {font-size:11px}
+  #contenu-principal .rb-dashboard .ops-ticket {grid-template-columns:40px minmax(0,1fr);gap:8px}
+  #contenu-principal .rb-dashboard .ticket-stub .ops-ticket-icon {width:40px;height:40px}
+  #contenu-principal .rb-dashboard .ticket-side {grid-column:2;display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+  #contenu-principal .rb-dashboard .ops-journal .rb-timeline-main {grid-template-columns:65px minmax(0,1fr) 28px;gap:8px}
+  #contenu-principal .rb-dashboard .movement-open {width:28px;height:28px;box-shadow:0 0 0 3px #b8e2c4}
+}
+#contenu-principal .rb-dashboard .movement-summary {display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px 14px;border:1px solid #d5e8dc;border-radius:13px;background:#e2f1e6;color:#075126;font-size:12px;font-weight:700}
+#contenu-principal .rb-dashboard .movement-summary svg:last-child {margin-inline-start:auto}
+@media (max-width:600px) {
+  #contenu-principal .rb-dashboard .ticket-side {flex-wrap:wrap;gap:6px}
+  #contenu-principal .rb-dashboard .ticket-side .ops-ticket-open {flex:0 1 auto;min-width:0;overflow-wrap:anywhere}
+}

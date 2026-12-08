@@ -3,7 +3,7 @@
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { ChevronDown, MessageCircle, ArrowDownToLine, ArrowUpFromLine, CarFront, Phone, RotateCcw, Search, X } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumnIncreasing, ChevronDown, ChevronRight, Clock3, MessageCircle, Phone, RotateCcw, Search, UserRound, X, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -18,6 +18,7 @@ import { DailyRevenue } from "./daily-revenue";
 import { WorkspaceIndex } from "./workspace-index";
 import "./workspace.css";
 import "./pilot/pilot.css";
+import "./operational-panels.css";
 import { PilotKpis } from "./pilot/pilot-top";
 import { FinanceSummary } from "./finance-summary";
 import { dashboardAttention } from "@/lib/cockpit/dashboard-attention";
@@ -488,10 +489,11 @@ export function CockpitDashboard({
       <div className="rb-grid-primary">
         <section aria-labelledby="ck-actions-title" className="rb-panel rb-panel-command">
           <header className="priority-head">
+            <span className="module-hero-icon" aria-hidden="true"><Zap size={27} /></span>
             <div className="priority-mast">
               <div>
-                <span className="instrument-caption"><span className="priority-mark" aria-hidden="true"/>{lang === "fr" ? "Registre des priorités" : "سجل الأولويات"}</span>
                 <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
+                <p>{lang === "fr" ? "Vos actions essentielles pour aujourd’hui" : "إجراءاتك الأساسية لهذا اليوم"}</p>
               </div>
               <div className="priority-total" role="status">
                 <strong dir="ltr">{formatCount(actions.length)}</strong>
@@ -646,8 +648,8 @@ export function CockpitDashboard({
                   ? "Réduire la liste"
                   : "طي القائمة"
                 : lang === "fr"
-                  ? `Afficher les ${formatCount(filteredActions.length - ACTION_LIMIT)} actions restantes`
-                  : `عرض ${formatCount(filteredActions.length - ACTION_LIMIT)} إجراءات أخرى`}
+                  ? "Voir toutes les actions →"
+                  : "عرض كل الإجراءات ←"}
             </button>
           )}
         </section>
@@ -655,15 +657,18 @@ export function CockpitDashboard({
         {canSeeMovements && (
           <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="rb-panel ops-journal">
             <header className="journal-bridge">
+              <span className="module-hero-icon" aria-hidden="true"><CalendarDays size={26} /></span>
               <div>
-                <span className="instrument-caption"><span className="bridge-signal" aria-hidden="true"/>{lang === "fr" ? "Régie du parc" : "تنسيق الأسطول"}</span>
                 <h2 id="ck-activity-title" tabIndex={-1} className="rb-panel-title">
                   {lang === "fr" ? "Mouvements du jour" : "سجل الحركات"}
                 </h2>
                 <p className="rb-panel-subtitle">
-                  {lang === "fr" ? "Départs du jour et retours à suivre" : "مغادرات اليوم والعودات التي تتطلب المتابعة"}
+                  {lang === "fr" ? "Suivi des activités et retours" : "متابعة الأنشطة والعودات"}
                 </p>
               </div>
+              {canNavigate("calendar") && <button type="button" className="module-planning-link" onClick={() => onNavigate("calendar")}>
+                {lang === "fr" ? "Voir le planning" : "عرض التخطيط"}<ChevronRight className="pilot-dir" size={18} aria-hidden="true" />
+              </button>}
             </header>
 
             <div
@@ -826,6 +831,15 @@ export function CockpitDashboard({
                 </>
               )}
             </div>
+            {dayCounts?.departures != null && dayCounts.returns != null && !hasMovementWarning && (
+              <div className="movement-summary">
+                <CalendarDays size={18} aria-hidden="true" />
+                <span>{lang === "fr"
+                  ? `${formatCount(dayCounts.departures + dayCounts.returns)} mouvement${dayCounts.departures + dayCounts.returns > 1 ? "s" : ""} aujourd’hui`
+                  : `${formatCount(dayCounts.departures + dayCounts.returns)} حركة اليوم`}</span>
+                <ChartNoAxesColumnIncreasing size={20} aria-hidden="true" />
+              </div>
+            )}
             <div className="bridge-links journal-links">
               <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
               {canNavigate("calendar") && (
@@ -999,17 +1013,9 @@ function ActivityRow({
   const wa = whatsappLink({ ...row, clientLang: row.clientLang ?? row.clientLocale }, lang);
   const departure = row.kind === "departure";
   const kind = departure ? (lang === "fr" ? "Départ" : "مغادرة") : lang === "fr" ? "Retour" : "عودة";
-  const EventIcon = departure ? ArrowUpFromLine : ArrowDownToLine;
-
   return (
     <li className="rb-timeline-row"
       data-tone={row.offsetDays < 0 ? "danger" : departure ? "info" : "brand"}>
-      <div className="rb-timeline-time">
-        <span className="event-marker"><EventIcon size={13} aria-hidden="true" /></span>
-        <time dateTime={row.at} dir="ltr">
-          {time}
-        </time>
-      </div>
       <button
         type="button"
         onClick={() => onAction?.(row)}
@@ -1017,25 +1023,28 @@ function ActivityRow({
         aria-label={[kind, time, row.vehicle, row.plate, display, pill.label].join(" · ")}
         className="rb-timeline-main"
       >
-        <span className="rb-timeline-kind">
-          <span>{kind}</span>
-          <span className="rb-state-pill" data-tone={pill.tone}>
-            {pill.label}
+        <span className="movement-art" aria-hidden="true">
+          <img src="/cockpit/illustration-voiture.webp" alt="" />
+          <small>{lang === "fr" ? "Illustration" : "صورة توضيحية"}</small>
+        </span>
+        <span className="movement-details">
+          <span className="rb-timeline-kind">{kind}</span>
+          <span className="rb-timeline-vehicle">
+            <strong>{row.vehicle}</strong><PlateBadge plate={row.plate} compact />
+          </span>
+          <span className="rb-timeline-time">
+            <Clock3 size={17} aria-hidden="true" /><time dateTime={row.at} dir="ltr">{time}</time>
+            <span className="rb-state-pill" data-tone={pill.tone}>{pill.label}</span>
+          </span>
+          <span className="rb-timeline-person">
+            <UserRound size={17} aria-hidden="true" /><span>{display}</span>
+            {row.flagged && <span className="rb-state-pill" data-tone="danger">
+              {lang === "fr" ? "Liste noire" : "القائمة السوداء"}
+            </span>}
+            {hasAmount && <Amount value={formatMAD(row.balance)} size="sm" dir="ltr" className="font-semibold tabular-nums" />}
           </span>
         </span>
-        <span className="rb-timeline-vehicle">
-          <CarFront size={24} aria-hidden="true"/><strong>{row.vehicle}</strong>
-          <PlateBadge plate={row.plate} compact />
-        </span>
-        <span className="rb-timeline-person">
-          <span>{display}</span>
-          {row.flagged && (
-            <span className="rb-state-pill" data-tone="danger">
-              {lang === "fr" ? "Liste noire" : "القائمة السوداء"}
-            </span>
-          )}
-          {hasAmount && <Amount value={formatMAD(row.balance)} size="sm" dir="ltr" className="font-semibold tabular-nums" />}
-        </span>
+        <span className="movement-open" aria-hidden="true"><ChevronRight className="pilot-dir" size={22} /></span>
       </button>
       <div className="movement-contact">{wa && <a href={wa} target="_blank" rel="noopener noreferrer" aria-label={"WhatsApp · "+display} title="WhatsApp"><MessageCircle size={17}/></a>}{phone && (
         <Button asChild variant="ghost" size="icon" className="min-h-11 min-w-11 shrink-0">
