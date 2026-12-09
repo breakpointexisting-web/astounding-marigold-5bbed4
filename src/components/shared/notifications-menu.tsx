@@ -61,6 +61,7 @@ const KIND_ICON: Record<NotificationKind, AppIconName> = {
   maintenance_overdue: "maintenance",
   maintenance_soon: "maintenance",
   payment_unpaid: "cash",
+  credit_due: "cash",
   infraction_action: "infraction",
   sinistre_deadline: "claims",
 };

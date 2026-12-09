@@ -31,7 +31,8 @@ export async function GET(
         orderBy: { scheduledDate: "desc" },
         take: 10,
       },
-      _count: { select: { reservations: true, maintenanceRecords: true, expenses: true } },
+      credit: { select: { id: true } },
+      _count: { select: { reservations: true, maintenanceRecords: true, expenses: true, rentalPayments: true } },
     },
   });
   if (!vehicle) {
@@ -147,7 +148,8 @@ export async function DELETE(
     where: { id },
     select: {
       id: true, brand: true, model: true, plate: true,
-      _count: { select: { reservations: true, maintenanceRecords: true, expenses: true } },
+      credit: { select: { id: true } },
+      _count: { select: { reservations: true, maintenanceRecords: true, expenses: true, rentalPayments: true } },
     },
   });
   if (!vehicle) {
@@ -155,7 +157,8 @@ export async function DELETE(
   }
 
   const { reservations, maintenanceRecords, expenses } = vehicle._count;
-  const linked = reservations + maintenanceRecords + expenses;
+  const financialRecords = vehicle._count.rentalPayments + (vehicle.credit ? 1 : 0);
+  const linked = reservations + maintenanceRecords + expenses + financialRecords;
 
   if (linked > 0 && !force) {
     return NextResponse.json(
@@ -163,7 +166,7 @@ export async function DELETE(
         error:
           "Ce véhicule est lié à un historique. Supprimez-le définitivement avec son historique ?",
         code: "LINKED_RECORDS",
-        counts: { reservations, maintenanceRecords, expenses },
+        counts: { reservations, maintenanceRecords, expenses, financialRecords },
       },
       { status: 409 },
     );
@@ -195,7 +198,7 @@ export async function DELETE(
       entityId: id,
       entityLabel: `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}`,
       details: linked > 0
-        ? `Véhicule supprimé avec son historique (${reservations} réservation(s), ${maintenanceRecords} maintenance(s), ${expenses} dépense(s))`
+        ? `Véhicule supprimé avec son historique (${reservations} réservation(s), ${maintenanceRecords} maintenance(s), ${expenses} dépense(s), ${financialRecords} élément(s) financier(s))`
         : "Véhicule supprimé",
     });
     notifySitePublic("vehicle.delete");
