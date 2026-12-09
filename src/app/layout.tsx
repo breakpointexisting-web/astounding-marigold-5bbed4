@@ -15,6 +15,7 @@ import "./cockpit-elevation.css";
 import "./command-shell.css";
 import "./command-operations.css";
 import "./calendar-planning.css";
+import "./tasrih-surfaces.css";
 import { Providers } from "@/components/providers";
 import { SkipToContent } from "@/components/shared/skip-to-content";
 

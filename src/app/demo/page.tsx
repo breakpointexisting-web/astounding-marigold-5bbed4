@@ -567,7 +567,7 @@ export default function DemoPage() {
           {tab === "invoices" && <InvoicesView initialSearch={currentSearch} />}
           {tab === "maintenance" && <MaintenanceView />}
           {tab === "sinistres" && <SinistresView />}
-          {tab === "tasrih" && <TasrihView />}
+          {tab === "tasrih" && <TasrihView canViewReservations />}
         </>}
       </CockpitApp>
       <Toaster />

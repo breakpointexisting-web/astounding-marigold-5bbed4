@@ -485,10 +485,10 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
           pleine largeur) pour rester lisible sur grand écran. Les détails du
           jour ne réservent plus 25 % de l'écran : ils s'ouvrent dans un
           panneau latéral coulissant. */}
-      <div className="dispatch-calendar-frame hidden min-w-0 lg:block">
-          <div className="calendar-board overflow-hidden rounded-xl border border-line/60 bg-surface-card">
+      <div className="calendar-planning-workspace hidden min-w-0 lg:block">
+          <div className="calendar-board">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
-            <div className="calendar-board-header flex flex-col gap-4 border-b border-line/60 p-4 sm:p-5">
+            <div className="calendar-board-header flex flex-col gap-4 p-4 sm:p-5">
               <div className="calendar-board-heading">
                 <div>
                   <p className="calendar-board-kicker">{tx("VUE D’ENSEMBLE", "نظرة عامة")}</p>

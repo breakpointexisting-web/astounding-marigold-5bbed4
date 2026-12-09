@@ -52,6 +52,7 @@ export function TasrihView({ canViewReservations }: { canViewReservations: boole
 
   return (
     <PageShell
+      className="tasrih-surface-view"
       dir={ar ? "rtl" : "ltr"}
       header={<>
         <div className="contents lg:hidden">

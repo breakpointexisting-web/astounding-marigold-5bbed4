@@ -157,3 +157,54 @@
   .calendar-mobile-range { flex: 1 1 100%; justify-content: space-between; }
   .calendar-mobile-actions { margin-inline-start: auto; }
 }
+
+/* Le planning garde sa propre surface sans cadre autour de la grille. */
+.calendar-planning-workspace { min-width: 0; }
+.calendar-board { min-width: 0; }
+.calendar-board-header {
+  border: 1px solid #c9dce3;
+  border-radius: 16px;
+  background: linear-gradient(120deg, #e4f2f3, #f4f8fa 72%);
+}
+.calendar-board-header .calendar-board-controls { border-color: #c9dce3; }
+.calendar-board-kicker { color: #32636d; }
+.calendar-board-count { border-color: #bad3d9; background: #f4faf9; }
+.calendar-legend { margin-top: 12px; border: 0; border-radius: 10px; background: #e5edf0; }
+.calendar-planning-workspace .calendar-board > .relative { margin-top: 8px; background: var(--ds-surface); }
+.calendar-summary { gap: 10px; border: 0; border-radius: 0; background: transparent; }
+.calendar-summary-item { border: 1px solid #d6e2e8; border-radius: 14px; background: linear-gradient(135deg, #eff8f7, #fff); }
+.calendar-summary-item:nth-child(2) { background: linear-gradient(135deg, #edf1fc, #fff); border-color: #d9def0; }
+.calendar-summary-item:nth-child(3) { background: linear-gradient(135deg, #f8f1e8, #fff); border-color: #e9ddce; }
+.calendar-summary-item:nth-child(4) { background: linear-gradient(135deg, #f3eff8, #fff); border-color: #e2daeb; }
+.calendar-summary-item:last-child { border-inline-end: 1px solid #e2daeb; }
+.calendar-mobile-dates { background: linear-gradient(145deg, #eaf5f5, #f9fbfc); border-color: #c9dce3; }
+.calendar-mobile-vehicle[data-slot="card"] { border-inline-start: 3px solid #6a98a1; background: linear-gradient(110deg, #eff8f7, #fff 80%); }
+.dark .calendar-board-header { border-color: #35535c; background: linear-gradient(120deg, #203b40, #1a2934 75%); }
+.dark .calendar-board-kicker { color: #abd1d4; }
+.dark .calendar-board-header .calendar-board-controls { border-color: #35535c; }
+.dark .calendar-board-count { border-color: #43626a; background: #213b41; }
+.dark .calendar-legend { background: #202e37; }
+.dark .calendar-summary-item { background: linear-gradient(135deg, #203a3c, #1b2530); border-color: #35535c; }
+.dark .calendar-summary-item:nth-child(2) { background: linear-gradient(135deg, #2a3048, #1b2530); border-color: #414c66; }
+.dark .calendar-summary-item:nth-child(3) { background: linear-gradient(135deg, #42382d, #1b2530); border-color: #5a4a39; }
+.dark .calendar-summary-item:nth-child(4) { background: linear-gradient(135deg, #362c40, #1b2530); border-color: #50405c; }
+.dark .calendar-mobile-dates { background: linear-gradient(145deg, #203a3c, #1b2530); border-color: #35535c; }
+.dark .calendar-mobile-vehicle[data-slot="card"] { background: linear-gradient(110deg, #203a3c, #1b2530 80%); }
+.calendar-legend > .h-eyebrow { color: #465b65; }
+.dark .calendar-legend > .h-eyebrow { color: #c5d5d9; }
+:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .calendar-mobile-vehicle[data-slot="card"] { background: linear-gradient(110deg, #eaf6f3, #fff 80%); }
+
+/* En-tête du calendrier : une surface turquoise distincte du canevas. */
+:root .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+  border-color: #aecfd3;
+  border-inline-start: 4px solid #4d8890;
+  background: radial-gradient(ellipse at 85% 12%, #e8f6f4 0%, transparent 38%), linear-gradient(112deg, #cbe5e5, #e0f0ef 75%);
+}
+.dark .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+  border-color: #416970;
+  border-inline-start-color: #80b8b9;
+  background: radial-gradient(ellipse at 85% 12%, #2a5152 0%, transparent 42%), linear-gradient(112deg, #1d3e40, #1a3038 75%);
+}
+:root .dispatch-module[data-module="calendar"] :is(.dispatch-module-header, .dispatch-module-banner) .dispatch-module-label { color: #385966; }
+.dark .dispatch-module[data-module="calendar"] :is(.dispatch-module-header, .dispatch-module-banner) :is(.dispatch-module-label, .text-text-subtitle) { color: #d0e5e3; }
+:root:not(.dark) .dispatch-module[data-module="calendar"] :is(.dispatch-module-header, .dispatch-module-banner) .text-text-subtitle { color: #3c4e61; }

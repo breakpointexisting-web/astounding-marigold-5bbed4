@@ -77,3 +77,96 @@
 @media (max-width: 380px) {
   .infraction-filter-grid, .infraction-extra-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Teintes décoratives sans signification juridique : les badges gardent leurs libellés. */
+.infraction-overview { background: linear-gradient(120deg, #f0f2fb, #fafafa 72%); border-color: #d9dded; }
+.infraction-eyebrow { color: #515b86; }
+.infraction-summary { gap: 8px; border: 0; border-radius: 0; }
+.infraction-summary > div { border: 1px solid #dadfed; border-radius: 10px; background: #f7f8fd; }
+.infraction-summary > div:nth-child(2) { background: #faf3e9; border-color: #eadfce; }
+.infraction-summary > div:nth-child(3) { background: #eaf5f3; border-color: #d4e6e1; }
+.infraction-summary > div:nth-child(4) { background: #f1f1fa; border-color: #dedff0; }
+.infraction-summary > div:nth-child(5) { background: #edf3f7; border-color: #d7e3e9; }
+.infraction-summary > div:last-child { border-inline-end: 1px solid #d7e3e9; }
+.infraction-result[data-slot="card"] { border-color: #d9dfeb; background: linear-gradient(110deg, #f3f5fc, #fff 70%); }
+.infraction-result-aside { background: #eaf0f7; border-color: #d9dfeb; }
+.infraction-result[data-slot="card"]:hover { border-color: #aab9d0; background: linear-gradient(110deg, #e8edf9, #f9fbfe 70%); }
+.dark .infraction-overview { background: linear-gradient(120deg, #292e45, #1b2430 72%); border-color: #414c66; }
+.dark .infraction-eyebrow { color: #bec9eb; }
+.dark .infraction-summary > div { border-color: #414c66; background: #2a3044; }
+.dark .infraction-summary > div:nth-child(2) { background: #3e352b; border-color: #594b3b; }
+.dark .infraction-summary > div:nth-child(3) { background: #233b39; border-color: #35534f; }
+.dark .infraction-summary > div:nth-child(4) { background: #302e43; border-color: #494861; }
+.dark .infraction-summary > div:nth-child(5) { background: #283743; border-color: #405463; }
+.dark .infraction-result[data-slot="card"] { border-color: #414c66; background: linear-gradient(110deg, #282f43, #1b2530 70%); }
+.dark .infraction-result-aside { background: #2a3848; border-color: #414c66; }
+.dark .infraction-result[data-slot="card"]:hover { border-color: #899dbb; background: linear-gradient(110deg, #323d55, #212d3a 70%); }
+/* La règle commune des cartes a une spécificité plus forte que le composant. */
+:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"] { background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
+:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"]:hover { background: linear-gradient(110deg, #e6ecf9, #fafbfd 70%); }
+
+/* Le bandeau garde sa lisibilité tout en reprenant la tonalité du registre. */
+:root .dispatch-module[data-module="infractions"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+  border-color: #c3c9e2;
+  border-inline-start: 4px solid #7884b4;
+  background: radial-gradient(ellipse at 85% 12%, #f2f1fb 0%, transparent 38%), linear-gradient(112deg, #d9def1, #ebedf8 75%);
+}
+.dark .dispatch-module[data-module="infractions"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+  border-color: #525c7e;
+  border-inline-start-color: #aeb8df;
+  background: radial-gradient(ellipse at 85% 12%, #414766 0%, transparent 42%), linear-gradient(112deg, #303954, #252c40 75%);
+}
+:root .dispatch-module[data-module="infractions"] :is(.dispatch-module-header, .dispatch-module-banner) .dispatch-module-label { color: #4b5976; }
+.dark .dispatch-module[data-module="infractions"] :is(.dispatch-module-header, .dispatch-module-banner) :is(.dispatch-module-label, .text-text-subtitle) { color: #e0e4f2; }
+:root:not(.dark) .dispatch-module[data-module="infractions"] :is(.dispatch-module-header, .dispatch-module-banner) .text-text-subtitle { color: #3c4e61; }
+
+/* Cinq teintes inspirées de la référence, sans modifier les statuts. */
+.infraction-overview .infraction-summary > div {
+  position: relative;
+  min-height: 145px;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: inset 0 1px rgb(255 255 255 / 0.12), 0 4px 12px rgb(9 22 47 / 0.12);
+}
+.infraction-overview .infraction-summary > div:nth-child(1) { background: linear-gradient(135deg, #1639aa, #09256d); }
+.infraction-overview .infraction-summary > div:nth-child(2) { background: linear-gradient(135deg, #006455, #03413f); }
+.infraction-overview .infraction-summary > div:nth-child(3) { background: linear-gradient(135deg, #815022, #59372a); }
+.infraction-overview .infraction-summary > div:nth-child(4) { background: linear-gradient(135deg, #5126af, #241675); }
+.infraction-overview .infraction-summary > div:nth-child(5) { background: linear-gradient(135deg, #066a98, #073d6a); }
+.infraction-overview .infraction-summary .infraction-summary-icon {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-end: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(255 255 255 / 0.17);
+  box-shadow: 0 0 0 4px rgb(255 255 255 / 0.06);
+}
+.infraction-overview .infraction-summary .infraction-summary-label {
+  min-height: 32px;
+  padding-inline-end: 42px;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.infraction-overview .infraction-summary strong { color: #fff; font-size: 24px; }
+.infraction-overview .infraction-summary small { color: #fff; }
+.infraction-overview .infraction-summary .studio-status-link {
+  padding-inline: 0;
+  color: #fff;
+  text-decoration-color: rgb(255 255 255 / 0.72);
+}
+.infraction-overview .infraction-summary .studio-status-link:hover { text-decoration-thickness: 2px; }
+.infraction-overview .infraction-summary .studio-status-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.infraction-overview .infraction-summary > div:nth-child(1) .infraction-summary-icon { background: #3459cf; }
+.infraction-overview .infraction-summary > div:nth-child(2) .infraction-summary-icon { background: #087c66; }
+.infraction-overview .infraction-summary > div:nth-child(3) .infraction-summary-icon { background: #a86d0a; }
+.infraction-overview .infraction-summary > div:nth-child(4) .infraction-summary-icon { background: #7833b0; }
+.infraction-overview .infraction-summary > div:nth-child(5) .infraction-summary-icon { background: #087c9d; }

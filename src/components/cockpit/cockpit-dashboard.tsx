@@ -155,6 +155,7 @@ export function CockpitDashboard({
   const actionListRef = React.useRef<HTMLUListElement>(null);
   const pendingActionFocus = React.useRef<string>(null);
   const actionSearchRef = React.useRef<HTMLInputElement>(null);
+  const actionFiltersRef = React.useRef<HTMLDetailsElement>(null);
   const movementSearchRef = React.useRef<HTMLInputElement>(null);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
@@ -251,6 +252,7 @@ export function CockpitDashboard({
     setActionQuery("");
     setActionsExpanded(false);
     updateDashboardUrl({ actions: "all" }, { replace: true });
+    if (actionFiltersRef.current) actionFiltersRef.current.open = true;
     actionSearchRef.current?.focus();
   };
   React.useEffect(() => {
@@ -508,69 +510,72 @@ export function CockpitDashboard({
           )}
 
           {actions.length > 0 && (
-            <div className="rb-action-toolbar priority-controls">
-              <div className="rb-pill-group" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
-                {ACTION_URGENCIES.map((option) => (
+            <details className="priority-filter-disclosure" ref={actionFiltersRef}>
+              <summary>{lang === "fr" ? "Filtres et recherche" : "الفلاتر والبحث"}<ChevronDown size={16} aria-hidden="true" /></summary>
+              <div className="rb-action-toolbar priority-controls">
+                <div className="rb-pill-group" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
+                  {ACTION_URGENCIES.map((option) => (
+                    <button
+                      key={option.id}
+                      type="button"
+                      className="rb-pill-btn" data-urgency={option.id}
+                      aria-pressed={actionTab === option.id}
+                      onClick={() => selectActionTab(option.id)}
+                    >
+                      <span>{option.label[lang]}</span>
+                      <span dir="ltr">{actionCount(option.id)}</span>
+                    </button>
+                  ))}
+                </div>
+                <select
+                  className="rb-select"
+                  aria-label={lang === "fr" ? "Catégorie" : "الفئة"}
+                  value={category?.id ?? ""}
+                  onChange={(event) => selectActionTab((event.target.value || "all") as DashboardActionFilter)}
+                >
+                  <option value="">{lang === "fr" ? "Toutes catégories" : "كل الفئات"}</option>
+                  {ACTION_CATEGORIES.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.label[lang]} ({actionCount(option.id)})
+                    </option>
+                  ))}
+                </select>
+                <div className="ops-search-field">
+                  <Search size={14} aria-hidden="true" />
+                  <input
+                    ref={actionSearchRef}
+                    type="search"
+                    value={actionQuery}
+                    onChange={(event) => {
+                      setActionQuery(event.target.value);
+                      setActionsExpanded(false);
+                    }}
+                    placeholder={lang === "fr" ? "Rechercher…" : "بحث…"}
+                    aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
+                  />
+                  {actionQuery && (
+                    <button
+                      type="button"
+                      className="ops-search-clear"
+                      onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
+                      aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
+                    >
+                      <X size={13} aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+                {hasActiveActionFilters && (
                   <button
-                    key={option.id}
                     type="button"
-                    className="rb-pill-btn" data-urgency={option.id}
-                    aria-pressed={actionTab === option.id}
-                    onClick={() => selectActionTab(option.id)}
+                    className="ops-reset-btn"
+                    onClick={resetActionFilters}
                   >
-                    <span>{option.label[lang]}</span>
-                    <span dir="ltr">{actionCount(option.id)}</span>
-                  </button>
-                ))}
-              </div>
-              <select
-                className="rb-select"
-                aria-label={lang === "fr" ? "Catégorie" : "الفئة"}
-                value={category?.id ?? ""}
-                onChange={(event) => selectActionTab((event.target.value || "all") as DashboardActionFilter)}
-              >
-                <option value="">{lang === "fr" ? "Toutes catégories" : "كل الفئات"}</option>
-                {ACTION_CATEGORIES.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.label[lang]} ({actionCount(option.id)})
-                  </option>
-                ))}
-              </select>
-              <div className="ops-search-field">
-                <Search size={14} aria-hidden="true" />
-                <input
-                  ref={actionSearchRef}
-                  type="search"
-                  value={actionQuery}
-                  onChange={(event) => {
-                    setActionQuery(event.target.value);
-                    setActionsExpanded(false);
-                  }}
-                  placeholder={lang === "fr" ? "Rechercher…" : "بحث…"}
-                  aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
-                />
-                {actionQuery && (
-                  <button
-                    type="button"
-                    className="ops-search-clear"
-                    onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
-                    aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
-                  >
-                    <X size={13} aria-hidden="true" />
+                    <RotateCcw size={13} aria-hidden="true" />
+                    <span>{lang === "fr" ? "Réinitialiser" : "إعادة الضبط"}</span>
                   </button>
                 )}
               </div>
-              {hasActiveActionFilters && (
-                <button
-                  type="button"
-                  className="ops-reset-btn"
-                  onClick={resetActionFilters}
-                >
-                  <RotateCcw size={13} aria-hidden="true" />
-                  <span>{lang === "fr" ? "Réinitialiser" : "إعادة الضبط"}</span>
-                </button>
-              )}
-            </div>
+            </details>
           )}
 
           {actions.length > 0 && hasActiveActionFilters && (
@@ -622,10 +627,9 @@ export function CockpitDashboard({
             </div>
           ) : (
             <ul ref={actionListRef} key={actionTab} className="rb-action-list" id="ck-queue-items">
-              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => (
+              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item) => (
                 <ActionItem
                   key={item.id}
-                  index={index + 1}
                   item={item}
                   lang={lang}
                   onAction={onAction}
@@ -634,22 +638,23 @@ export function CockpitDashboard({
             </ul>
           )}
 
-          {filteredActions.length > ACTION_LIMIT && (
-            <button
-              className="rb-show-more-btn"
-              type="button"
-              aria-expanded={actionsExpanded}
-              aria-controls="ck-queue-items"
-              onClick={() => setActionsExpanded((value) => !value)}
-            >
-              {actionsExpanded
-                ? lang === "fr"
-                  ? "Réduire la liste"
-                  : "طي القائمة"
-                : lang === "fr"
-                  ? "Voir toutes les actions →"
-                  : "عرض كل الإجراءات ←"}
-            </button>
+          {actions.length > 0 && (
+            <div className="priority-timeline-footer">
+              <span><Zap size={17} aria-hidden="true" /> {lang === "fr" ? `${formatCount(filteredActions.length)} action${filteredActions.length === 1 ? "" : "s"} pour ce filtre` : `${formatCount(filteredActions.length)} إجراءات لهذا الفلتر`}</span>
+              {filteredActions.length > ACTION_LIMIT && (
+                <button
+                  className="rb-show-more-btn"
+                  type="button"
+                  aria-expanded={actionsExpanded}
+                  aria-controls="ck-queue-items"
+                  onClick={() => setActionsExpanded((value) => !value)}
+                >
+                  {actionsExpanded
+                    ? lang === "fr" ? "Réduire la liste" : "طي القائمة"
+                    : lang === "fr" ? "Voir toutes les actions →" : "عرض كل الإجراءات ←"}
+                </button>
+              )}
+            </div>
           )}
         </section>
 
