@@ -8,9 +8,11 @@ import {
   findMatchingContracts,
   generateInfractionReference,
   INFRACTION_STATUS_LABELS,
+  INFRACTION_TYPES,
   isInfractionType,
   isInfractionStatus,
 } from "@/lib/infractions";
+import { infractionTypeLabel } from "@/lib/infraction-labels";
 
 // GET /api/infractions — Liste avec filtres, recherche, tri et pagination.
 export async function GET(req: NextRequest) {
@@ -19,6 +21,9 @@ export async function GET(req: NextRequest) {
 
   const { searchParams } = new URL(req.url);
   const status = searchParams.get("status");
+  const type = searchParams.get("type");
+  const minAmount = searchParams.get("minAmount");
+  const maxAmount = searchParams.get("maxAmount");
   const vehicleId = searchParams.get("vehicleId");
   const driverId = searchParams.get("driverId");
   const contractRef = searchParams.get("contract");
@@ -32,6 +37,22 @@ export async function GET(req: NextRequest) {
 
   const where: any = {};
   if (status && status !== "all") where.status = status;
+  if (type && type !== "all") {
+    if (!isInfractionType(type)) return NextResponse.json({ error: "Type d'infraction invalide." }, { status: 400 });
+    where.type = type;
+  }
+  const parseAmount = (value: string | null) => {
+    if (value === null || value === "") return undefined;
+    if (!/^\d+$/.test(value)) return null;
+    const amount = Number(value);
+    return Number.isSafeInteger(amount) && amount <= 2147483647 ? amount : null;
+  };
+  const min = parseAmount(minAmount);
+  const max = parseAmount(maxAmount);
+  if (min === null || max === null || (min !== undefined && max !== undefined && min > max)) {
+    return NextResponse.json({ error: "Montant invalide." }, { status: 400 });
+  }
+  if (min !== undefined || max !== undefined) where.amount = { ...(min !== undefined && { gte: min }), ...(max !== undefined && { lte: max }) };
   if (vehicleId) where.vehicleId = vehicleId;
   if (driverId) where.driverClientId = driverId;
   if (contractRef) where.reservation = { is: { reference: contractRef } };
@@ -45,6 +66,8 @@ export async function GET(req: NextRequest) {
     }
   }
   if (search) {
+    const normalize = (value: string) => value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase();
+    const matchingTypes = INFRACTION_TYPES.filter(type => [type, infractionTypeLabel(type, "fr"), infractionTypeLabel(type, "ar")].some(label => normalize(label).includes(normalize(search))));
     where.OR = [
       { reference: { contains: search, mode: "insensitive" } },
       { description: { contains: search, mode: "insensitive" } },
@@ -54,6 +77,7 @@ export async function GET(req: NextRequest) {
       { driverClient: { firstName: { contains: search, mode: "insensitive" } } },
       { driverClient: { lastName: { contains: search, mode: "insensitive" } } },
       { reservation: { reference: { contains: search, mode: "insensitive" } } },
+      ...(matchingTypes.length ? [{ type: { in: matchingTypes } }] : []),
     ];
   }
 
@@ -69,7 +93,9 @@ export async function GET(req: NextRequest) {
     ref: "reference",
     updatedAt: "updatedAt",
   };
-  const orderBy: any = { [sortable[sort] || "offenseDate"]: dir };
+  const orderBy: any = searchParams.get("group") === "type"
+    ? [{ type: "asc" }, { [sortable[sort] || "offenseDate"]: dir }, { id: "asc" }]
+    : { [sortable[sort] || "offenseDate"]: dir };
 
   const [total, items] = await Promise.all([
     db.infraction.count({ where }),

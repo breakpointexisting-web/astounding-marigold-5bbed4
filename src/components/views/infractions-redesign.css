@@ -1,0 +1,79 @@
+/* Vue du registre : lisibilité des montants saisis et des informations disponibles. */
+.infraction-overview, .infraction-detail-summary {
+  border: 1px solid var(--ds-line);
+  border-radius: 16px;
+  background: var(--ds-surface);
+  padding: 20px;
+}
+.infraction-overview-heading h2, .infraction-detail-summary h3 {
+  color: var(--ds-ink);
+  font-family: var(--type-font-heading);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+}
+.infraction-eyebrow { color: var(--ds-muted); font-size: 11px; font-weight: 700; letter-spacing: .08em; }
+.infraction-overview-heading p:not(.infraction-eyebrow), .infraction-detail-summary > p {
+  margin-top: 5px; color: var(--ds-muted); font-size: 13px; line-height: 1.5;
+}
+.infraction-search-wrap { position: relative; margin-top: 16px; max-width: 620px; }
+.infraction-search-wrap input { min-height: 48px; }
+.infraction-summary { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 18px; border: 1px solid var(--ds-line); border-radius: 12px; overflow: hidden; }
+.infraction-summary:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: 2px; }
+.infraction-summary > div { display: flex; min-width: 0; flex-direction: column; align-items: start; gap: 5px; padding: 12px; border-inline-end: 1px solid var(--ds-line); }
+.infraction-summary > div:last-child { border-inline-end: 0; }
+.infraction-summary span, .infraction-summary small { color: var(--ds-muted); font-size: 12px; }
+.infraction-summary strong { color: var(--ds-ink); font-size: 20px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.infraction-summary .studio-status-link { margin-top: auto; text-align: start; }
+.infraction-glossary { margin-top: 12px; color: var(--ds-text); font-size: 13px; }
+.infraction-glossary summary, .infraction-more-filters summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.infraction-glossary summary::before, .infraction-more-filters summary::before { content: "+"; display: inline-grid; place-items: center; width: 24px; height: 24px; border: 1px solid var(--ds-line-strong); border-radius: 6px; }
+.infraction-glossary[open] summary::before, .infraction-more-filters[open] summary::before { content: "−"; }
+.infraction-glossary dl { display: grid; gap: 10px; padding: 0 0 10px; }
+.infraction-glossary dt { color: var(--ds-ink); font-weight: 700; }
+.infraction-glossary dd { color: var(--ds-muted); }
+.infraction-filter-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--ds-muted); font-size: 13px; }
+.infraction-filter-heading h2 { color: var(--ds-ink); font-size: 15px; font-weight: 700; }
+.infraction-filter-grid, .infraction-extra-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 10px; }
+.infraction-money-filter { display: flex; flex-direction: column; gap: 4px; color: var(--ds-muted); font-size: 12px; font-weight: 600; }
+.infraction-money-filter input { width: 100%; }
+.infraction-more-filters { border-top: 1px solid var(--ds-line); color: var(--ds-text); font-size: 13px; }
+.infraction-extra-grid { padding: 0 0 10px; }
+.infraction-group-toggle { display: flex; align-items: center; gap: 8px; min-height: 44px; color: var(--ds-text); font-size: 13px; }
+.infraction-group-toggle input { width: 18px; height: 18px; accent-color: var(--ds-brand-solid); }
+.infraction-group-title { padding-inline: 2px; color: var(--ds-ink); font-size: 15px; font-weight: 700; }
+.infraction-result[data-slot="card"] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 250px); gap: 0; padding: 0; overflow: hidden; }
+.infraction-result[data-slot="card"]::before { display: none; }
+.infraction-result:hover { border-color: var(--ds-line-strong); background: var(--ds-hover); }
+.infraction-result-main { min-width: 0; padding: 16px; }
+.infraction-result-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.infraction-result-heading h3 { color: var(--ds-ink); font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.infraction-result-ref { color: var(--ds-muted); font-size: 12px; }
+.infraction-result-description { margin-top: 12px; overflow: hidden; color: var(--ds-text); font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.infraction-result-meta { display: flex; flex-wrap: wrap; gap: 7px 16px; margin-top: 12px; color: var(--ds-muted); font-size: 12px; }
+.infraction-result-meta > span { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 5px; }
+.infraction-result-legal { margin-top: 12px; color: var(--ds-muted); font-size: 12px; line-height: 1.4; }
+.infraction-result-aside { display: flex; flex-direction: column; align-items: start; gap: 7px; border-inline-start: 1px solid var(--ds-line); background: var(--ds-tint); padding: 16px; color: var(--ds-text); font-size: 12px; }
+.infraction-result-aside > div { display: flex; flex-direction: column; gap: 4px; }
+.infraction-result-aside > div span { color: var(--ds-muted); }
+.infraction-result-aside strong { color: var(--ds-ink); font-size: 20px; font-variant-numeric: tabular-nums; }
+.infraction-result-open { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; color: var(--ds-ink); font-weight: 700; }
+.infraction-detail-summary > div { display: flex; flex-wrap: wrap; gap: 12px 24px; margin-top: 12px; font-size: 13px; }
+.infraction-detail-summary strong { display: block; color: var(--ds-ink); font-size: 18px; }
+.dark .infraction-overview, .dark .infraction-filters, .dark .infraction-result, .dark .infraction-detail-summary {
+  --ds-ink: var(--ds-neutral-50);
+  --ds-text: var(--ds-neutral-200);
+  --ds-muted: var(--ds-neutral-300);
+}
+@media (max-width: 767px) {
+  .infraction-overview, .infraction-detail-summary { padding: 16px; }
+  .infraction-summary { grid-template-columns: repeat(5, minmax(140px, 1fr)); overflow-x: auto; }
+  .infraction-filter-grid, .infraction-extra-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .infraction-result[data-slot="card"] { grid-template-columns: minmax(0, 1fr); }
+  .infraction-result-heading > .min-w-0 { flex-basis: calc(100% - 52px); }
+  .infraction-result-heading > .status-chip { margin-inline-start: 52px; }
+  .infraction-result-aside { border-inline-start: 0; border-top: 1px solid var(--ds-line); }
+}
+@media (max-width: 380px) {
+  .infraction-filter-grid, .infraction-extra-grid { grid-template-columns: minmax(0, 1fr); }
+}

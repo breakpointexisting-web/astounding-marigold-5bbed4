@@ -1,0 +1,48 @@
+<!-- coderabbit-ai-generated:v1 -->
+
+# À vérifier — données des infractions
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:8408b1017eba1f9c2253d0724c32b63eb6cfdb3272db1104c26568501343e894 -->
+
+- `prisma/schema.prisma`, modèle `Infraction` (`type`, `amount`, `amountPaid`, `description`, `notes`) : les montants sont saisis par dossier ; le modèle ne comporte pas de champs structurés pour la classe, les points, les sanctions complémentaires ou l’article de loi. Les champs libres et les données de production n’ont pas été vérifiés.
+
+<!-- /coderabbit-ai-generated:v1 -->
+- `src/lib/infractions.ts`, `INFRACTION_TYPES` et `INFRACTION_TYPE_LABELS` : les sept types servent au classement des dossiers ; aucune classe de gravité juridique n’est définie. Ne pas déduire une classe à partir du type ou du statut.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:a3834eac7c0ac4fc165a193a008e658d134d95582ecf5a663698efac963b3615 -->
+
+- `src/lib/format.ts`, fonction `urgencyLabel` : les délais supérieurs à 30 jours y sont arrondis en mois. Dans la section Infractions, l’affichage utilise désormais des jours exacts ; les autres écrans n’ont pas été modifiés.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f3f50b8d0e6c2ab2582da733a4e40f94a5bfce625e725f2b64398776965ce5b2 -->
+
+- `prisma/schema.prisma`, `Infraction.amount` et `src/app/api/infractions/route.ts`, création (`amount`) : le montant saisi ne porte pas de lien structuré vers un article ou une version juridique. Impossible de déterminer si un montant donné dépend du décret n° 2.24.655 ; aucune modification des montants n’a été faite.
+- `src/lib/arabic-rental-pdf.ts` et `src/app/api/reservations/[id]/contract/route.ts` : ces documents mentionnent la loi 52-05 sans préciser la version ou les modifications applicables. La correspondance avec la version de référence demandée (loi 52-05 modifiée par la loi 116-14) reste à vérifier, sans présumer de l’application ou de l’entrée en vigueur d’une réforme ou du décret n° 2.24.655.
+- Sources officielles : les pages d’accueil Adala et SGG sont accessibles, mais les textes de référence précis n’ont pas été obtenus lors de cette vérification ; les deux sites NARSA sollicités ont expiré. Les classes, points, sanctions, articles et montants n’ont donc pas pu être comparés aux sources officielles.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:b373f3506881e5d582c784ef0039e85eeed365e267f29a6085f7e652a224c4b6 -->
+
+- « Tasrih Tariq » : le demandeur précise que cette section concerne les déclarations préalables sur Tasrih Saeq. Dans le code, `TasrihPreDeclaration` suit la réservation et `TasrihDeclaration` suit séparément une infraction.
+- `src/lib/tasrih/documents.ts`, `REQUIRED_PRE_DECLARATION_KINDS` et `TASRIH_PRE_DECLARATION_DOC_NOTICE` : la liste de contrôle utilise un justificatif d’affectation ; le type exact de justificatif pour une déclaration préalable est indiqué comme restant à vérifier avec NARSA. Ne pas présenter les documents facultatifs du PDF comme des obligations confirmées.
+- `src/components/views/tasrih-pre-declaration-panel.tsx`, `fields` : la copie met les noms en majuscules sans accents, normalise le téléphone et modifie la présentation du numéro de pièce. Cet usage existant est à concilier avec la nouvelle demande de copie identique aux données en base ; la nécessité de ces transformations sur le portail n’a pas été vérifiée.
+- `src/app/api/tasrih/pre-declarations/route.ts`, `upcoming` et `needsAttention` : la sélection est limitée à 100 réservations avant filtrage des déclarations actives. Elle ne suffit pas à garantir la visibilité de toutes les réservations à déclarer ; la fenêtre de rappel est configurable. La liste paginée retourne des déclarations existantes, pas toutes les réservations.
+- `prisma/schema.prisma`, `TasrihPreDeclaration` et `TasrihStatusHistory.createdAt` : la date mémorisée est celle du changement de statut local ; aucune date de déclaration saisie séparément n’a été identifiée. Les statuts sont manuels et non synchronisés avec le portail.
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dbdffeb5b39ca71a396991e6585edbba9b177e8a25f1626c06ce2c85a59f7871 -->
+
+- Portail Tasrih Saeq : l’accès de consultation n’a pas abouti lors de l’audit ; fonctionnement et existence d’une API officielle non vérifiés.
+- `src/components/views/tasrih-reservation-queue.tsx`, `TasrihReservationQueue` : pour les rôles autorisés à voir les réservations, la file croise les réservations avec les pages des déclarations existantes. Les rôles en lecture Tasrih seule conservent le périmètre du rappel existant. La complétude locale est connue lors de l’ouverture du dossier ; aucune acceptation par le portail n’en est déduite.
+- `src/components/views/tasrih-pre-declaration-panel.tsx`, `visibleFields` : la copie formatée existante est conservée. Le mode « valeurs source » permet de copier les champs préremplis sans les transformations de copie ; la nature de la pièce d’identité est dérivée, pas saisie séparément dans ces données.
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+<!-- /coderabbit-ai-generated:v1 -->

@@ -43,6 +43,7 @@ import { formatDate, toUpperNoAccents } from "@/lib/format";
 import { toMoroccanNationalPhone } from "@/lib/phone";
 import { toast } from "@/lib/sonner-util";
 import { localizeApiError, useI18n } from "@/lib/i18n";
+import { needsDepartureReminder } from "@/lib/tasrih/reservation-workflow";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
 import { AppIcon } from "@/components/shared/app-icon";
 import { StatusBadge } from "@/components/shared/badges";
@@ -63,10 +64,13 @@ import {
 
 interface Props {
   reservationId: string;
+  onReadiness?: (id: string, value: "incomplete" | "ready" | undefined) => void;
+  onDepartureReminder?: (reminder: boolean | null) => void;
 }
 
 interface Declaration {
   id: string;
+  createdAt: string;
   status: PreDeclarationStatus;
   externalRef: string | null;
   rejectionReason: string | null;
@@ -166,7 +170,7 @@ function CopyField({
         onClick={copy}
         disabled={!field.copyValue}
         aria-label={`${copyLabel} — ${field.label}`}
-        title={field.copyValue ? `${copyLabel} : ${field.copyValue}` : copyLabel}
+        title={copyLabel}
       >
         {copied ? <AppIcon name="check" tone="success" size="sm" /> : <AppIcon name="copy" size="sm" />}
       </Button>
@@ -174,13 +178,19 @@ function CopyField({
   );
 }
 
-export function TasrihPreDeclarationPanel({ reservationId }: Props) {
+export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, onReadiness }: Props) {
   const { lang } = useI18n();
   const ar = lang === "ar";
   const [data, setData] = useState<PrefillData | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [refInput, setRefInput] = useState("");
+  const [documentsComplete, setDocumentsComplete] = useState<boolean>();
+  const validPhone = Boolean(toMoroccanNationalPhone(String(data?.prefill.gsm ?? "")));
+  const readiness = documentsComplete === undefined || !data ? undefined : documentsComplete && validPhone ? "ready" : "incomplete";
+  useEffect(() => { onReadiness?.(reservationId, readiness); }, [onReadiness, reservationId, readiness]);
+
+  const [rawCopy, setRawCopy] = useState(false);
   const [copiedAll, setCopiedAll] = useState(false);
   const [pendingStatus, setPendingStatus] = useState<{ declarationId: string; to: PreDeclarationStatus } | null>(null);
   const [reason, setReason] = useState("");
@@ -205,13 +215,14 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       const json = await res.json();
       if (signal?.cancelled) return;
       setData(json);
+      onDepartureReminder?.(needsDepartureReminder(json.reservation.status, json.declarations));
       setRefInput(json.declarations?.[0]?.externalRef || "");
     } catch {
-      if (!signal?.cancelled) setData(null);
+      if (!signal?.cancelled) { setData(null); onDepartureReminder?.(null); }
     } finally {
       if (!signal?.cancelled) setLoading(false);
     }
-  }, [reservationId]);
+  }, [reservationId, onDepartureReminder]);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -242,6 +253,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
     return (
       <div className="rounded-xl p-4 text-sm text-muted-foreground bg-surface-card">
         {ar ? "التصريح المسبق غير متاح." : "Déclaration préalable indisponible."}
+        <Button type="button" variant="outline" className="ms-2" onClick={load}>{ar ? "إعادة المحاولة" : "Réessayer"}</Button>
       </div>
     );
   }
@@ -250,6 +262,10 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
   const declaration = data.declarations[0] || null;
   const portalUrl = data.settings?.portalUrl || TASRIH_PORTAL_URL;
   const copyLabel = ar ? "نسخ" : "Copier";
+  const active = data.declarations.find(d => d.status === "ACTIVE" && !d.periodNeedsUpdate);
+  const confirmedAt = active?.history?.find(h => h.toStatus === "ACTIVE")?.createdAt;
+  const tx = (fr: string, arText: string) => ar ? arText : fr;
+  const steps = [tx("Réservation", "الحجز"), tx("Dossier client", "ملف العميل"), tx("Saisie sur NARSA", "الإدخال في البوابة"), tx("Confirmation", "التأكيد")];
 
   // Fiche du client de la réservation (lien de correction des données).
   const clientId: string | undefined = data.reservation?.clientId || data.reservation?.client?.id;
@@ -370,9 +386,17 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
     );
   }
 
+  const visibleFields = rawCopy ? fields.map(field => {
+    const key = field.key;
+    const value = key === "idType" ? "" : plain(key === "plate" ? p.plate : p[key]);
+    return { ...field, value: key === "idType" ? field.value : value, copyValue: value };
+  }) : fields;
+  const missing = fields.filter(field => !field.value || field.error);
+
   /** « Tout copier » : une ligne par champ, dans l'ordre du formulaire. */
   async function copyAll() {
-    const text = fields
+    const text = visibleFields
+      .filter(f => !rawCopy || f.copyValue)
       .map((f) => `${f.label} : ${f.copyValue || "—"}`)
       .join("\n");
     try {
@@ -492,11 +516,23 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
           <AppIcon name="attention" tone="info" size="sm" className="shrink-0" />
           {ar ? "التصريح المسبق (Tasrih-Saeq)" : "Déclaration préalable (Tasrih-Saeq)"}
         </h3>
-        {declaration && (
-          <StatusBadge tone={preDeclarationTone(declaration.status)} label={label(declaration.status)} className="w-fit" />
-        )}
+        <StatusBadge tone={declaration ? preDeclarationTone(declaration.status) : "warning"} label={declaration ? label(declaration.status) : tx("À déclarer", "في انتظار التصريح")} className="w-fit" />
       </div>
 
+      <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={tx("Parcours de déclaration", "مراحل التصريح")}>
+        {steps.map((step, index) => (
+          <li key={step} aria-current={index === (active ? 3 : readiness === "ready" ? 2 : 1) ? "step" : undefined} className="rounded-lg border border-border bg-surface-card p-2 text-sm font-medium aria-[current=step]:border-ink aria-[current=step]:font-bold">
+            <span className="me-2 tabular-nums" aria-hidden>{index + 1}.</span>{step}
+          </li>
+        ))}
+      </ol>
+      <section className="rounded-xl border border-border p-3">
+        <h4 className="font-semibold">1. {steps[0]}</h4>
+        <p className="break-words">{p.reservationReference} · {p.vehicleLabel}</p>
+        <p><bdi>{formatDate(p.periodStart)} – {formatDate(p.periodEnd)}</bdi></p>
+        <p>{p.companyName || [p.firstName, p.lastName].filter(Boolean).join(" ")}</p>
+        {active && <p className="mt-2 text-sm">{tx("Active, confirmée dans l’application", "نشط، تأكد داخل التطبيق")}{confirmedAt ? ` · ${formatDate(confirmedAt)}` : ""}</p>}
+      </section>
       {/* Unique emplacement du rappel « non synchronisé » : l'encadré gris. */}
       <p className="flex items-start gap-2 rounded-lg bg-surface-card-hover p-3 text-xs text-muted-foreground">
         <AppIcon name="info" size="sm" className="mt-0.5 shrink-0" />
@@ -520,6 +556,48 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
         </div>
       )}
 
+      <section className="space-y-2 rounded-xl border border-border p-3">
+        <h4 className="font-semibold">2. {steps[1]}</h4>
+        <p className="text-sm">{missing.length
+          ? tx("Champs à vérifier, y compris les champs facultatifs :", "حقول للتحقق، بما فيها الحقول الاختيارية:")
+          : tx("Les champs du récapitulatif sont renseignés.", "حقول الملخص معبأة.")}</p>
+        {missing.length > 0 && <ul className="list-disc ps-6 text-sm">{missing.map(field =>
+          <li key={field.key}>{field.label} — {field.error || tx("non renseigné", "غير معبأ")}</li>
+        )}</ul>}
+        {missing.length > 0 && clientHref && <a className="inline-flex min-h-11 items-center underline" href={clientHref}>{clientFixLabel}</a>}
+      {/* ===== Pièce justificative (phase 3 — stockage privé, URL signées) =====
+          Le portail demande une pièce justificative à téléverser. Le type
+          n'est PAS précisé dans le guide : contrat de location par défaut,
+          point marqué « à vérifier avec NARSA » (voir la checklist). */}
+      <div className="rounded-xl p-3 bg-surface-card">
+        <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold normal-case tracking-normal text-foreground">
+          <AppIcon name="attention" tone="info" size="sm" className="shrink-0" />
+          {ar ? "الوثيقة الإثباتية (للرفع على البوابة)" : "Pièce justificative (à téléverser sur le portail)"}
+        </h4>
+        {declaration && (
+          <Button type="button" className="mb-3 gap-1.5" onClick={() => setBundleOpen(true)}>
+            <AppIcon name="document-signed" size="sm" /> {ar ? "إنشاء ملف PDF للبوابة" : "Générer le PDF pour le portail"}
+          </Button>
+        )}
+        <TasrihDocumentsSection
+          scope={{
+            reservationId,
+            clientId,
+            preDeclarationId: declaration?.id,
+          }}
+          checklistMode="preDeclaration"
+          onChecklist={setDocumentsComplete}
+          allowContractAttach
+        />
+      </div>
+
+      </section>
+
+      <h4 className="font-semibold">3. {steps[2]}</h4>
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input type="checkbox" checked={rawCopy} onChange={e => setRawCopy(e.target.checked)} />
+        {tx("Afficher et copier les valeurs source", "عرض ونسخ القيم الأصلية")}
+      </label>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-xs text-muted-foreground">
           {ar
@@ -533,7 +611,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
       </div>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        {fields.map((f) => (
+        {visibleFields.map((f) => (
           <CopyField key={f.key} field={f} copyLabel={copyLabel} />
         ))}
       </div>
@@ -552,8 +630,15 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
         )}
       </div>
 
+      <h4 className="font-semibold">4. {steps[3]}</h4>
+      {!declaration && <p className="text-sm">{tx("Créez le suivi local ci-dessus pour enregistrer la confirmation.", "أنشئ المتابعة المحلية أعلاه لتسجيل التأكيد.")}</p>}
       {declaration && (
         <div className="space-y-3 rounded-xl p-3 bg-surface-card">
+          {data.canChangeStatus && PRE_DECLARATION_TRANSITIONS[declaration.status].includes("ACTIVE") && (
+            <Button type="button" disabled={busy} onClick={() => setPendingStatus({ declarationId: declaration.id, to: "ACTIVE" })}>
+              {tx("Confirmer Active après vérification sur NARSA", "تأكيد الحالة النشطة بعد التحقق في البوابة")}
+            </Button>
+          )}
           <div className="space-y-1.5">
             <Label htmlFor="tasrih-ref">{ar ? "مرجع البوابة" : "Référence du portail"}</Label>
             <div className="flex flex-col gap-2 sm:flex-row">
@@ -613,31 +698,6 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
         </div>
       )}
 
-      {/* ===== Pièce justificative (phase 3 — stockage privé, URL signées) =====
-          Le portail demande une pièce justificative à téléverser. Le type
-          n'est PAS précisé dans le guide : contrat de location par défaut,
-          point marqué « à vérifier avec NARSA » (voir la checklist). */}
-      <div className="rounded-xl p-3 bg-surface-card">
-        <h4 className="mb-3 flex items-center gap-2 text-sm font-semibold normal-case tracking-normal text-foreground">
-          <AppIcon name="attention" tone="info" size="sm" className="shrink-0" />
-          {ar ? "الوثيقة الإثباتية (للرفع على البوابة)" : "Pièce justificative (à téléverser sur le portail)"}
-        </h4>
-        {declaration && (
-          <Button type="button" className="mb-3 gap-1.5" onClick={() => setBundleOpen(true)}>
-            <AppIcon name="document-signed" size="sm" /> {ar ? "إنشاء ملف PDF للبوابة" : "Générer le PDF pour le portail"}
-          </Button>
-        )}
-        <TasrihDocumentsSection
-          scope={{
-            reservationId,
-            clientId,
-            preDeclarationId: declaration?.id,
-          }}
-          checklistMode="preDeclaration"
-          allowContractAttach
-        />
-      </div>
-
       <Dialog open={bundleOpen} onOpenChange={setBundleOpen}>
         <DialogContent className="max-w-md w-[95vw]">
           <DialogHeader><DialogTitle>{ar ? "إنشاء ملف PDF للبوابة" : "Générer le PDF pour le portail"}</DialogTitle><DialogDescription>{ar ? "ينطبق الاختيار على هذا الملف فقط. يُراجع الملخص قبل التنزيل." : "Le choix s'applique à cette génération uniquement. Un récapitulatif est contrôlé avant téléchargement."}</DialogDescription></DialogHeader>
@@ -660,7 +720,7 @@ export function TasrihPreDeclarationPanel({ reservationId }: Props) {
             </AlertDialogTitle>
             {/* Le rappel « non synchronisé » n'est plus répété ici. */}
             <AlertDialogDescription>
-              {pendingStatus ? label(pendingStatus.to) : ""}
+              {pendingStatus?.to === "ACTIVE" ? tx("Vérifiez que le portail affiche Active avant de confirmer. La date enregistrée est celle de votre confirmation dans l’application.", "تحقق من ظهور الحالة النشطة على البوابة. التاريخ المسجل هو تاريخ التأكيد في التطبيق.") : pendingStatus ? label(pendingStatus.to) : ""}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-3">

@@ -24,7 +24,7 @@ import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { TasrihDeclarationsView } from "@/components/views/tasrih-declarations-view";
 import { TasrihVehiclesView } from "@/components/views/tasrih-vehicles-view";
 
-export function TasrihView() {
+export function TasrihView({ canViewReservations }: { canViewReservations: boolean }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
   const [tab, setTab] = useState<"declarations" | "vehicles">("declarations");
@@ -101,7 +101,7 @@ export function TasrihView() {
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="declarations" className="pt-2"><TasrihDeclarationsView onPortalUrl={setPortalUrl} /></TabsContent>
+        <TabsContent value="declarations" className="pt-2"><TasrihDeclarationsView canViewReservations={canViewReservations} onPortalUrl={setPortalUrl} /></TabsContent>
         <TabsContent value="vehicles" className="pt-2"><TasrihVehiclesView /></TabsContent>
       </Tabs>
     </PageShell>

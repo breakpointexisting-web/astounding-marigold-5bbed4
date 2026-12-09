@@ -3,7 +3,6 @@
 import { CalendarAvailability } from "@/components/views/calendar-availability";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import { useState, useEffect, useRef } from "react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { formatMAD, formatDate } from "@/lib/format";
@@ -22,6 +21,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { CalendarMobile } from "@/components/views/calendar-mobile";
 import { Dialog, DialogBody, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { plural } from "@/lib/cockpit/dashboard-cockpit";
+import { calendarRowGeometry, shiftCalendarWindow } from "@/lib/calendar-planning-layout";
 
 /* ------------------------------------------------------------------
    FRISE (timeline) — refonte visuelle uniquement.
@@ -209,9 +209,9 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
   const goToday = () => setCurrentDate(new Date());
   // Navigation de la frise : réutilise setCurrentDate (le fetch mensuel suit).
   const goPrev = () =>
-    mode === "month" ? prevMonth() : setCurrentDate(new Date(year, month, anchorDay - step));
+    mode === "month" ? prevMonth() : setCurrentDate(shiftCalendarWindow(currentDate, step, -1));
   const goNext = () =>
-    mode === "month" ? nextMonth() : setCurrentDate(new Date(year, month, anchorDay + step));
+    mode === "month" ? nextMonth() : setCurrentDate(shiftCalendarWindow(currentDate, step, 1));
 
   // Libellés d'en-tête de la fenêtre affichée
   const rangeFmt = new Intl.DateTimeFormat(ar ? "ar-MA" : "fr-FR", { day: "numeric", month: "short" });
@@ -237,7 +237,6 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
   // Stats du mois (inchangées)
   const monthRevenue = events.reduce((s, e) => s + (e.status !== "cancelled" ? e.totalTTC : 0), 0);
   const activeCount = events.filter((e) => e.status === "active").length;
-  const confirmedCount = events.filter((e) => e.status === "confirmed").length;
 
   /* --- Lignes véhicules + segments de barres (géométrie d'affichage) --- */
   // Lignes dérivées des données chargées (aucun fetch supplémentaire).
@@ -327,15 +326,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
     });
   };
 
-  // Position verticale d'une barre selon densité + couloir.
-  const barGeom = (lane: number, multi: boolean) => {
-    if (!compact) {
-      if (!multi) return "top-1/2 h-7 -translate-y-1/2";
-      return lane === 0 ? "top-1.5 h-6" : "top-8.5 h-6";
-    }
-    if (!multi) return "top-1/2 h-5 -translate-y-1/2";
-    return lane === 0 ? "top-0.75 h-4.5" : "top-6.75 h-4.5";
-  };
+  // Une ligne grandit pour chaque chevauchement : aucune barre ne masque une autre.
 
   /* --- Glissement horizontal en bord de piste (mobile) = semaine préc./suiv. --- */
   const scrollerRef = useRef<HTMLDivElement | null>(null);
@@ -452,23 +443,15 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
       {loadError ? <SectionLoadError title={tx("Calendrier indisponible", "التقويم غير متاح")}
         retryLabel={tx("Réessayer", "إعادة المحاولة")} onRetry={() => setRetryCount(count => count + 1)} /> : <>
       {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}
-      <div className="dispatch-metrics hidden gap-3 lg:grid lg:grid-cols-4">
-        <Card className="p-3">
-          <p className="h-eyebrow">{tx("Réservations", "الحجوزات")}</p>
-          <p className="h-amount-lg mt-1 tabular-nums">{events.length}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="h-eyebrow">{tx("En cours", "جارية")}</p>
-          <p className="h-amount-lg mt-1 tabular-nums text-success">{activeCount}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="h-eyebrow">{tx("Revenus mois", "مداخيل الشهر")}</p>
-          <p className="h-amount-lg mt-1">{formatMAD(monthRevenue)}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="h-eyebrow">{tx("Immobilisés", "متوقفة")}</p>
-          <p className="h-amount-lg mt-1 tabular-nums text-destructive">{blocks.filter((b) => b.active).length}</p>
-        </Card>
+      <div className="calendar-summary calendar-summary-desktop hidden lg:grid" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
+        {[
+          { label: tx("Réservations", "الحجوزات"), value: events.length },
+          { label: tx("En cours", "جارية"), value: activeCount },
+          { label: tx("Revenus du mois", "مداخيل الشهر"), value: formatMAD(monthRevenue) },
+          { label: tx("Immobilisés", "متوقفة"), value: blocks.filter((b) => b.active).length },
+        ].map((item) => <div className="calendar-summary-item" key={item.label}>
+          <span>{item.label}</span><strong>{item.value}</strong>
+        </div>)}
       </div>
 
       {/* Vue mobile (< lg) : Agenda / Véhicules — mêmes données, mêmes handlers,
@@ -503,25 +486,28 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
           jour ne réservent plus 25 % de l'écran : ils s'ouvrent dans un
           panneau latéral coulissant. */}
       <div className="dispatch-calendar-frame hidden min-w-0 lg:block">
-          <div className="overflow-hidden rounded-xl border border-line/60 bg-surface-card shadow-hairline dark:shadow-none">
+          <div className="calendar-board overflow-hidden rounded-xl border border-line/60 bg-surface-card">
             {/* En-tête de fenêtre : navigation + bascules vue / densité */}
-            <div className="flex flex-col gap-2 border-b border-line/60 p-3 sm:p-4">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex min-w-0 flex-1 items-center justify-center gap-1 sm:justify-start">
+            <div className="calendar-board-header flex flex-col gap-4 border-b border-line/60 p-4 sm:p-5">
+              <div className="calendar-board-heading">
+                <div>
+                  <p className="calendar-board-kicker">{tx("VUE D’ENSEMBLE", "نظرة عامة")}</p>
+                  <h2>{tx("Planning des véhicules", "جدول المركبات")}</h2>
+                  <p>{tx("Une ligne par véhicule · Sélectionnez un jour pour voir le détail", "سطر لكل مركبة · اختر يوماً لعرض التفاصيل")}</p>
+                </div>
+                <span className="calendar-board-count">{ar ? `${rows.length} مركبة` : `${rows.length} véhicule${rows.length > 1 ? "s" : ""} ce mois`}</span>
+              </div>
+              <div className="calendar-board-controls flex flex-wrap items-center justify-between gap-3">
+                <div className="calendar-range flex min-w-0 items-center gap-2">
                   <Button variant="outline" size="sm" onClick={goPrev} aria-label={prevLabel}>
-                    <AppIcon name="chevron-left" size="sm" />
-                    <span className="hidden lg:inline">{prevLabel}</span>
+                    <AppIcon name="chevron-left" size="sm" className="rtl:-scale-x-100" />
                   </Button>
-                  <span className="h-data-1 min-w-0 truncate text-center tabular-nums" title={rangeLabel}>
-                    <span className="md:hidden">{mode === "week" ? `${tx("Semaine du", "أسبوع")} ` : ""}</span>
-                    {rangeLabel}
-                  </span>
+                  <span className="calendar-range-label" title={rangeLabel}>{rangeLabel}</span>
                   <Button variant="outline" size="sm" onClick={goNext} aria-label={nextLabel}>
-                    <span className="hidden lg:inline">{nextLabel}</span>
-                    <AppIcon name="chevron-right" size="sm" />
+                    <AppIcon name="chevron-right" size="sm" className="rtl:-scale-x-100" />
                   </Button>
                 </div>
-                <div className="hidden items-center gap-2 md:flex">
+                <div className="flex flex-wrap items-center gap-2">
                   <Segmented
                     ariaLabel={tx("Période affichée", "الفترة المعروضة")}
                     value={mode}
@@ -543,27 +529,21 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                   />
                 </div>
               </div>
-              <div className="flex items-center justify-between gap-2 md:hidden">
-                <Segmented
-                  ariaLabel={tx("Période affichée", "الفترة المعروضة")}
-                  value={mode}
-                  onChange={setViewMode}
-                  options={[
-                    { value: "week", label: tx("Semaine", "أسبوع") },
-                    { value: "14d", label: tx("14 jours", "١٤ يوماً") },
-                    { value: "month", label: tx("Mois", "شهر") },
-                  ]}
-                />
-                <Segmented
-                  ariaLabel={tx("Densité d'affichage", "كثافة العرض")}
-                  value={density}
-                  onChange={setDensity}
-                  options={[
-                    { value: "comfort", label: tx("Confort", "مريح") },
-                    { value: "compact", label: tx("Compact", "مضغوط") },
-                  ]}
-                />
-              </div>
+            </div>
+
+            {/* Légende */}
+            <div className="calendar-legend flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 sm:px-5">
+              <span className="h-eyebrow">{tx("Légende", "مفتاح")} :</span>
+              {legendItems.map((item) => (
+                <span key={item.label} className="flex items-center gap-1.5 text-ck-meta font-medium text-ink">
+                  <span className={cn("h-2.5 w-2.5 rounded-full", item.dot)} aria-hidden="true" />
+                  <AppIcon name={item.icon} size="sm" />
+                  {item.label}
+                </span>
+              ))}
+              <span className="ms-auto hidden text-ck-meta text-ck-muted md:block">
+                {tx("Glissez horizontalement pour voir plus de jours", "اسحب أفقياً لعرض المزيد من الأيام")}
+              </span>
             </div>
 
             {/* Piste défilante */}
@@ -576,11 +556,11 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
               >
                 {/* Semaine mobile : la piste se cale sur 7 colonnes tapables ;
                     sinon gabarit 900 / 1100 px avec défilement horizontal. */}
-                <div className={cn("min-w-225 md:min-w-275", isMobile && mode === "week" && "min-w-0")}>
+                <div style={{ minWidth: 220 + colCount * 72 }}>
                   {/* En-tête des jours */}
                   <div className="sticky top-0 z-30 flex border-b border-line/60 bg-surface-card">
-                    <div className="sticky start-0 z-20 flex h-12 w-35 shrink-0 items-center border-e border-line/60 bg-surface-card px-3 md:w-55">
-                      <span className="text-ck-micro font-semibold text-ck-muted">
+                    <div className="calendar-identity-heading sticky start-0 z-20 flex h-16 w-55 shrink-0 items-center border-e border-line/60 bg-surface-card px-4">
+                      <span>
                         {tx("Véhicule", "المركبة")}
                       </span>
                     </div>
@@ -591,8 +571,8 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                           <div
                             key={d}
                             className={cn(
-                              "flex h-12 min-w-12 flex-1 flex-col items-center justify-center border-s border-line md:min-w-14",
-                              t && "border-s-2 border-s-ink bg-surface-hover"
+                              "calendar-day-heading flex h-16 min-w-[72px] flex-1 flex-col items-center justify-center border-s border-line",
+                              t && "calendar-day-today"
                             )}
                           >
                             <span className={cn("text-ck-micro font-semibold", t ? "text-ink" : "text-ck-muted")}>
@@ -625,14 +605,15 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                   )}
                   {rows.map((row) => {
                     const segs = buildSegs(row);
-                    const multi = segs.some((s) => s.lane > 0);
+                    const laneCount = Math.max(1, ...segs.map(s => s.lane + 1));
+                    const geometry = calendarRowGeometry(laneCount, compact);
                     const busy = new Set<number>();
                     for (const s of segs) for (let i = s.first; i <= s.last; i++) busy.add(windowDays[i]);
                     return (
-                      <div key={row.plate} className={cn("flex border-b border-line", compact ? "h-12" : "h-16")}>
+                      <div key={row.plate} className="calendar-vehicle-row flex border-b border-line" style={{ height: geometry.height }}>
                         {/* Colonne véhicule collante */}
-                        <div className="sticky start-0 z-20 flex w-35 shrink-0 flex-col justify-center border-e border-line/60 bg-surface-card px-3 md:w-55">
-                          <p className="truncate text-sm font-medium text-ink">
+                        <div className="calendar-vehicle-identity sticky start-0 z-20 flex w-55 shrink-0 flex-col justify-center border-e border-line/60 bg-surface-card px-4">
+                          <p className="truncate text-sm font-semibold text-ink">
                             {row.brand} {row.model}
                           </p>
                           {!compact && (
@@ -653,8 +634,8 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                                 aria-label={`${row.brand} ${row.model} · ${row.plate} · ${dayLabelFmt.format(new Date(year, month, d))} · ${free ? tx("Libre", "متاح") : tx("Événement affiché", "حدث معروض")}`}
                                 title={free ? tx("Libre", "متاح") : undefined}
                                 className={cn(
-                                  "group relative min-w-12 flex-1 border-s border-line bg-surface-card transition-colors hover:bg-surface-hover focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand md:min-w-14",
-                                  t && "border-s-2 border-s-ink bg-surface-hover",
+                                  "calendar-day-cell group relative min-w-[72px] flex-1 border-s border-line bg-surface-card transition-colors hover:bg-surface-hover focus-visible:z-20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+                                  t && "calendar-day-today",
                                   selectedDay === d && "bg-surface-hover"
                                 )}
                               >
@@ -688,11 +669,8 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                                     onClick={() => setSelectedDay(windowDays[s.first])}
                                     title={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.plate} · ${b.reference}`}
                                     aria-label={`${tx("Immobilisé", "متوقفة")} · ${b.vehicle.brand} ${b.vehicle.model} · ${b.vehicle.plate} · ${b.reference}`}
-                                    className={cn(
-                                      "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full bg-slate-solid px-2 text-xs font-medium text-on-slate shadow-sm dark:shadow-none hover:bg-slate-solid",
-                                      barGeom(s.lane, multi)
-                                    )}
-                                    style={{ insetInlineStart: left, width }}
+                                    className="calendar-event pointer-events-auto absolute flex items-center gap-1 overflow-hidden bg-slate-solid px-2 text-xs font-medium text-on-slate hover:bg-slate-solid"
+                                    style={{ insetInlineStart: left, width, top: geometry.top(s.lane), height: geometry.barHeight }}
                                   >
                                     <AppIcon name="maintenance" size="sm" />
                                     <span className="hidden min-w-0 truncate md:inline">{tx("Immobilisé", "متوقفة")} · <span dir="ltr">{b.vehicle.plate}</span></span>
@@ -711,11 +689,10 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
                                   title={eventLabel}
                                   aria-label={eventLabel}
                                   className={cn(
-                                    "pointer-events-auto absolute flex items-center gap-1 overflow-hidden rounded-full px-2 text-xs font-medium shadow-sm dark:shadow-none",
-                                    barTone(e),
-                                    barGeom(s.lane, multi)
+                                    "calendar-event pointer-events-auto absolute flex items-center gap-1 overflow-hidden px-2 text-xs font-medium",
+                                    barTone(e)
                                   )}
-                                  style={{ insetInlineStart: left, width }}
+                                  style={{ insetInlineStart: left, width, top: geometry.top(s.lane), height: geometry.barHeight }}
                                 >
                                   <AppIcon name={eventIcon(e)} size="sm" />
                                   {/* Les barres courtes affichent l'icône et le début du statut. */}
@@ -747,20 +724,7 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
               </div>
             </div>
 
-            {/* Légende */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-line px-3 py-2 sm:px-4">
-              <span className="h-eyebrow">{tx("Légende", "مفتاح")} :</span>
-              {legendItems.map((item) => (
-                <span key={item.label} className="flex items-center gap-1.5 text-ck-meta font-medium text-ink">
-                  <span className={cn("h-2.5 w-2.5 rounded-full", item.dot)} aria-hidden="true" />
-                  <AppIcon name={item.icon} size="sm" />
-                  {item.label}
-                </span>
-              ))}
-              <span className="ms-auto hidden text-ck-meta text-ck-muted md:block">
-                {tx("Glissez horizontalement pour voir plus de jours", "اسحب أفقياً لعرض المزيد من الأيام")}
-              </span>
-            </div>
+
           </div>
       </div>
 

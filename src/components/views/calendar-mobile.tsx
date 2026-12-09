@@ -25,6 +25,7 @@ import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { AppIcon } from "@/components/shared/app-icon";
 import { useI18n } from "@/lib/i18n";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { shiftCalendarWindow } from "@/lib/calendar-planning-layout";
 
 export interface MobileVehicle {
   brand: string;
@@ -103,7 +104,8 @@ export function CalendarMobile({
   stats,
 }: CalendarMobileProps) {
   const locale = ar ? "ar-MA" : "fr-FR";
-  const weekdayShortFmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const weekdayShortFmt = new Intl.DateTimeFormat(locale, { weekday: ar ? "narrow" : "short" });
+  const fullDayFmt = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
   const shortDateFmt = new Intl.DateTimeFormat(locale, { day: "2-digit", month: "2-digit" });
   const monthShortFmt = new Intl.DateTimeFormat(locale, { month: "short" });
   const timeFmt = new Intl.DateTimeFormat(locale, { hour: "2-digit", minute: "2-digit" });
@@ -129,8 +131,8 @@ export function CalendarMobile({
   const [selectedDayAgendaState, setSelectedDayAgenda] = useState<number>(firstOfWindow);
   const selectedDayAgenda = weekDays.includes(selectedDayAgendaState) ? selectedDayAgendaState : firstOfWindow;
 
-  const goPrevWeek = () => setCurrentDate(new Date(year, month, anchorDay - 7));
-  const goNextWeek = () => setCurrentDate(new Date(year, month, anchorDay + 7));
+  const goPrevWeek = () => setCurrentDate(shiftCalendarWindow(currentDate, 7, -1));
+  const goNextWeek = () => setCurrentDate(shiftCalendarWindow(currentDate, 7, 1));
 
   const headerLabel =
     weekDays.length > 1
@@ -165,29 +167,19 @@ export function CalendarMobile({
   const dayEndOfSelected = new Date(year, month, selectedDayAgenda, 23, 59, 59);
 
   return (
-    <div className="flex min-w-0 flex-col gap-3 lg:hidden">
+    <div className="calendar-mobile flex min-w-0 flex-col gap-3 lg:hidden">
       {/* a. Cartes de stats — version compacte */}
-      <div className="grid grid-cols-2 gap-3">
-        <Card className="p-3">
-          <p className="h-eyebrow">{tx("Réservations", "الحجوزات")}</p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-ink">{stats.total}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="h-eyebrow">{tx("En cours", "جارية")}</p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-success">{stats.active}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="h-eyebrow">{tx("Revenus mois", "مداخيل الشهر")}</p>
-          <p className="mt-1 text-lg font-bold text-ink">{formatMAD(stats.revenue)}</p>
-        </Card>
-        <Card className="p-3">
-          <p className="h-eyebrow">{tx("Immobilisés", "متوقفة")}</p>
-          <p className="mt-1 text-lg font-bold tabular-nums text-destructive">{stats.blocked}</p>
-        </Card>
+      <div className="calendar-summary" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
+        {[
+          { label: tx("Réservations", "الحجوزات"), value: stats.total },
+          { label: tx("En cours", "جارية"), value: stats.active },
+          { label: tx("Revenus du mois", "مداخيل الشهر"), value: formatMAD(stats.revenue) },
+          { label: tx("Immobilisés", "متوقفة"), value: stats.blocked },
+        ].map(item => <div className="calendar-summary-item" key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}
       </div>
 
       {/* b. Contrôle de vue — Agenda / Véhicules */}
-      <div className="flex items-center gap-1 rounded-full bg-surface-hover p-1" role="group" aria-label={tx("Vue du calendrier", "عرض التقويم")}>
+      <div className="calendar-mobile-tabs flex items-center gap-1 rounded-full bg-surface-hover p-1" role="group" aria-label={tx("Vue du calendrier", "عرض التقويم")}>
         <button
           type="button"
           onClick={() => setTab("agenda")}
@@ -213,9 +205,9 @@ export function CalendarMobile({
       </div>
 
       {/* Sélecteur de jour — visible au-dessus des deux vues */}
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex min-w-0 items-center gap-1">
+      <div className="calendar-mobile-dates flex flex-col gap-2">
+        <div className="calendar-mobile-navigation flex items-center justify-between gap-2">
+          <div className="calendar-mobile-range flex min-w-0 items-center gap-1">
             <button
               type="button"
               aria-label={tx("Semaine précédente", "الأسبوع السابق")}
@@ -224,7 +216,7 @@ export function CalendarMobile({
             >
               <AppIcon name="chevron-left" size="sm" />
             </button>
-            <span className="min-w-0 truncate text-sm font-semibold tabular-nums text-ink">{headerLabel}</span>
+            <span className="min-w-0 text-center text-sm font-semibold tabular-nums text-ink">{headerLabel}</span>
             <button
               type="button"
               aria-label={tx("Semaine suivante", "الأسبوع التالي")}
@@ -234,7 +226,7 @@ export function CalendarMobile({
               <AppIcon name="chevron-right" size="sm" />
             </button>
           </div>
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="calendar-mobile-actions flex shrink-0 items-center gap-1">
             <button
               type="button"
               onClick={onToday}
@@ -264,6 +256,7 @@ export function CalendarMobile({
                 type="button"
                 key={d}
                 onClick={() => setSelectedDayAgenda(d)}
+                aria-label={fullDayFmt.format(new Date(year, month, d))}
                 aria-current={selected ? "date" : undefined}
                 className={cn(
                   "flex min-h-14 min-w-11 flex-col items-center justify-center gap-1 rounded-card py-1.5 transition-colors",
@@ -548,7 +541,7 @@ function MonthGrid({
 }) {
   // Lundi de référence (2026-01-05) pour générer les 7 initiales de jour,
   // indépendamment du mois affiché.
-  const weekdayShortFmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
+  const weekdayShortFmt = new Intl.DateTimeFormat(locale, { weekday: locale.startsWith("ar") ? "narrow" : "short" });
   const refMonday = new Date(2026, 0, 5);
   const weekdayLabels = Array.from({ length: 7 }, (_, i) => weekdayShortFmt.format(new Date(refMonday.getFullYear(), refMonday.getMonth(), refMonday.getDate() + i)));
 

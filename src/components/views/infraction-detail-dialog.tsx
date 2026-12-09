@@ -11,18 +11,17 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { formatMAD, formatDate, formatDateTime, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
+import { formatMAD, formatDate, formatDateTime, daysUntil, urgencyClass } from "@/lib/format";
 import {
-  INFRACTION_STATUS_LABELS,
   INFRACTION_TRANSITIONS,
   INFRACTION_TYPES,
-  INFRACTION_TYPE_LABELS,
   TASRIH_STATUS_LABELS,
   type InfractionStatus,
-  type InfractionType,
   type TasrihStatus,
   clientDisplayName,
 } from "@/lib/infractions";
+import { infractionDueLabel, infractionStatusLabel, infractionTypeLabel } from "@/lib/infraction-labels";
+import "./infractions-redesign.css";
 import { TasrihDocumentsSection } from "@/components/views/tasrih-documents-section";
 import { toast } from "@/lib/sonner-util";
 
@@ -285,8 +284,8 @@ export function InfractionDetailDialog({
     );
   }
 
-  const status = INFRACTION_STATUS_LABELS[data.status as InfractionStatus] || data.status;
-  const typeLabel = INFRACTION_TYPE_LABELS[data.type as InfractionType] || data.type;
+  const status = infractionStatusLabel(data.status, lang);
+  const typeLabel = infractionTypeLabel(data.type, lang);
   const tasrih = data.tasrihDeclaration;
   const remaining = data.amount - data.amountPaid;
   const open = !["CLOSED", "CANCELLED", "PAID"].includes(data.status);
@@ -314,6 +313,11 @@ export function InfractionDetailDialog({
         </DialogHeader>
 
         <div className="space-y-3">
+          <section className="infraction-detail-summary" aria-labelledby="infraction-detail-summary-title">
+            <h3 id="infraction-detail-summary-title">{lang === "ar" ? "ملخص الملف" : "Résumé du dossier"}</h3>
+            <div><p>{trUi("ui.montant")} <strong>{formatMAD(data.amount)}</strong></p><p>{trUi("ui.paye")} <strong>{formatMAD(data.amountPaid)}</strong></p><p>{trUi("ui.reste")} <strong>{formatMAD(Math.max(0, remaining))}</strong></p></div>
+            <p>{lang === "ar" ? "النقاط والعقوبات الإضافية والمرجع القانوني غير متاحة كبيانات منظمة." : "Points, sanctions complémentaires et référence légale indisponibles sous forme structurée."}</p>
+          </section>
           {/* ===== Correspondance à confirmer ===== */}
           {!data.reservationId && contractState && (
             /* Piege 3 (coordinateur) : la regle globale non layeree
@@ -396,7 +400,7 @@ export function InfractionDetailDialog({
                 <p className="h-data-2 mt-1 flex items-center gap-2">
                   <span className="tabular-nums">{data.dueDate ? formatDate(data.dueDate) : "—"}</span>
                   {data.dueDate && open && days !== null && (
-                    <StatusBadge tone={urgencyClass(days).replace("tone-", "") as StatusTone} label={urgencyLabel(days)} />
+                    <StatusBadge tone={urgencyClass(days).replace("tone-", "") as StatusTone} label={infractionDueLabel(days, lang)} />
                   )}
                 </p>
               </div>
@@ -442,9 +446,9 @@ export function InfractionDetailDialog({
                 <AppIcon name="client" size="sm" /> {trUi("ui.conducteur")}
               </p>
               {data.driverClient && (
-                <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate?.("clients")}>
+                <Button asChild variant="ghost" size="sm" className="gap-1.5"><a href={`/?tab=clients&client=${encodeURIComponent(data.driverClient.id)}`}>
                   <AppIcon name="external-link" size="sm" /> {trUi("ui.ouvrir_la_fiche")}
-                </Button>
+                </a></Button>
               )}
             </div>
             {data.driverClient ? (
@@ -494,9 +498,9 @@ export function InfractionDetailDialog({
                 <AppIcon name="document" size="sm" /> {trUi("ui.contrat_reservation")}
               </p>
               {data.reservation && (
-                <Button variant="ghost" size="sm" className="gap-1.5" onClick={() => onNavigate?.("reservations")}>
+                <Button asChild variant="ghost" size="sm" className="gap-1.5"><a href={`/?tab=reservations&reservation=${encodeURIComponent(data.reservation.id)}`}>
                   <AppIcon name="external-link" size="sm" /> {trUi("ui.ouvrir_le_contrat")}
-                </Button>
+                </a></Button>
               )}
             </div>
             {data.reservation ? (
@@ -692,7 +696,7 @@ export function InfractionDetailDialog({
                     className={cn(t === "PAID" && "bg-success-solid text-on-success hover:bg-success-solid/90")}
                     onClick={() => act("PATCH", `/api/infractions/${data.id}/status`, { status: t }, "Statut mis à jour")}
                   >
-                    {INFRACTION_STATUS_LABELS[t]}
+                    {infractionStatusLabel(t, lang)}
                   </Button>
                 ))}
               </div>
@@ -975,7 +979,7 @@ function EditDialog({
                 <SelectTrigger id="infraction-edit-type"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {INFRACTION_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>{INFRACTION_TYPE_LABELS[t]}</SelectItem>
+                    <SelectItem key={t} value={t}>{infractionTypeLabel(t, lang)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>

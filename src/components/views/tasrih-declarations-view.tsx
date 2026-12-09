@@ -35,6 +35,7 @@ import {
 import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { useI18n } from "@/lib/i18n";
+import { TasrihReservationQueue } from "@/components/views/tasrih-reservation-queue";
 import { TasrihPreDeclarationPanel } from "@/components/views/tasrih-pre-declaration-panel";
 import {
   PRE_DECLARATION_STATUSES,
@@ -441,9 +442,14 @@ function AttentionGroup({
  * portail » de l'en-tête mobile, rendu par TasrihView). Doit être stable
  * (ex. setState) : elle figure dans les dépendances de `load`.
  */
-export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: string) => void } = {}) {
+export function TasrihDeclarationsView({ onPortalUrl, canViewReservations }: { onPortalUrl?: (url: string) => void; canViewReservations: boolean }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
+  const [queueRevision, setQueueRevision] = useState(0);
+  const [readiness, setReadiness] = useState<Record<string, "incomplete" | "ready" | undefined>>({});
+  const updateReadiness = useCallback((id: string, value: "incomplete" | "ready" | undefined) => {
+    setReadiness(current => ({ ...current, [id]: value }));
+  }, []);
   const [status, setStatus] = useState<string>("all");
   const [search, setSearch] = useState("");
   const [items, setItems] = useState<Item[]>([]);
@@ -518,6 +524,8 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
         </Button>
       </div>
 
+      {canViewReservations && <TasrihReservationQueue ar={ar} windowHours={windowHours} revision={queueRevision} onOpen={setOpenReservation} readiness={readiness} />}
+      <h3 className="font-semibold">{ar ? "سجل التصاريح" : "Historique des déclarations"}</h3>
       {/* Puces de statut (filtre + compteur) — une ligne défilante sur mobile,
           entièrement visible sur ordinateur. */}
       <div
@@ -545,7 +553,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
       </div>
 
       {/* Mobile : carte unique « Nécessite votre attention » */}
-      {!loadError && <MobileAttentionPanel
+      {!canViewReservations && !loading && !loadError && <MobileAttentionPanel
         ongoing={ongoing}
         upcoming={upcoming}
         windowHours={windowHours}
@@ -554,7 +562,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
       />}
 
       {/* Nécessite votre attention — « Déjà en cours » puis « Commence bientôt » (ordinateur) */}
-      {!loadError && <Card className="hidden p-4 lg:flex">
+      {!canViewReservations && !loading && !loadError && <Card className="hidden p-4 lg:flex">
         <h3 className="flex items-center gap-2 text-sm font-semibold">
           <AppIcon name="warning" tone="warning" size="sm" />
           {ar ? "يتطلب انتباهكم" : "Nécessite votre attention"}
@@ -747,7 +755,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
         </>
       )}
 
-      <Dialog open={!!openReservation} onOpenChange={(o) => { if (!o) { setOpenReservation(null); load(); } }}>
+      <Dialog open={!!openReservation} onOpenChange={(o) => { if (!o) { setOpenReservation(null); setQueueRevision(n => n + 1); load(); } }}>
         {/* pt-8 : la poignée de la feuille mobile reste au-dessus du titre,
             qui n'est donc plus tronqué. */}
         <DialogContent className="max-h-[90vh] w-[95vw] max-w-2xl overflow-y-auto scrollbar-thin pt-8 sm:w-auto sm:pt-6">
@@ -761,7 +769,7 @@ export function TasrihDeclarationsView({ onPortalUrl }: { onPortalUrl?: (url: st
                 : "Préparation de la saisie manuelle sur le portail officiel."}
             </DialogDescription>
           </DialogHeader>
-          {openReservation && <TasrihPreDeclarationPanel reservationId={openReservation} />}
+          {openReservation && <TasrihPreDeclarationPanel reservationId={openReservation} onReadiness={updateReadiness} />}
         </DialogContent>
       </Dialog>
     </div>
