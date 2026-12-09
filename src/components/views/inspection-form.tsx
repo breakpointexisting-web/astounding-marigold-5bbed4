@@ -61,6 +61,7 @@ interface InspectionFormDialogProps {
   vehicle: { brand: string; model: string; plate: string; mileage: number; fuelType: string };
   clientName: string;
   defaultMileage: number;
+  departureNotice?: React.ReactNode;
   onClose: () => void;
   onSaved: () => void;
 }
@@ -71,6 +72,7 @@ export function InspectionFormDialog({
   vehicle,
   clientName,
   defaultMileage,
+  departureNotice,
   onClose,
   onSaved,
 }: InspectionFormDialogProps) {
@@ -149,6 +151,7 @@ export function InspectionFormDialog({
           </DialogDescription>
         </DialogHeader>
 
+        {type === "checkout" && departureNotice}
         <div className="space-y-5">
           {/* Relevés principaux */}
           <section className="rounded-lg p-4 bg-surface-card">

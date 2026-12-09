@@ -113,6 +113,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   // Lien profond « ?tab=clients&client=<id> » : utilisé par les écrans qui
   // renvoient vers une fiche à corriger (ex. GSM invalide dans la
   // déclaration préalable). Lu une seule fois, au montage.
+  const [deepLinkReservationId, setDeepLinkReservationId] = useState<string | null>(null);
   const [deepLinkClientId, setDeepLinkClientId] = useState<string | null>(null);
   useEffect(() => {
     let cancelled = false;
@@ -125,6 +126,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       const tab = params.get("tab");
       if (!tab || !isCockpitTab(tab) || !canView.includes(tab)) return;
       setActiveTab(tab);
+      if (tab === "reservations") setDeepLinkReservationId(params.get("reservation"));
       if (tab === "clients") setDeepLinkClientId(params.get("client"));
     })();
     return () => { cancelled = true; };
@@ -311,8 +313,8 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   const renderTab = (tab: Tab) => (
     <>
       {tab === "vehicles" && <FleetManagementView initialVehicleId={cockpitDestination?.kind === "vehicle" ? cockpitDestination.id : undefined} initialStatus={cockpitDestination?.kind === "fleet-status" ? cockpitDestination.status : undefined} initialSearch={searchFocus?.tab === "vehicles" ? searchFocus : undefined} onCreateReservation={canCreateReservation ? createReservationForVehicle : undefined} onScheduleMaintenance={canScheduleMaintenance ? scheduleMaintenanceForVehicle : undefined} createFormIntent={vehicleCreateIntent} onCreateFormIntentHandled={() => setVehicleCreateIntent(null)} />}
-      {tab === "reservations" && <ReservationsView initialReservationId={cockpitDestination?.kind === "reservation" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
-      {tab === "tasrih" && <TasrihView />}
+      {tab === "reservations" && <ReservationsView initialReservationId={cockpitDestination?.kind === "reservation" ? cockpitDestination.id : deepLinkReservationId ?? undefined} initialSearch={searchFocus?.tab === "reservations" ? searchFocus : undefined} createForVehicle={fleetReservationIntent} onCreateForVehicleHandled={() => setFleetReservationIntent(null)} createFormIntent={reservationCreateIntent} onCreateFormIntentHandled={() => setReservationCreateIntent(null)} />}
+      {tab === "tasrih" && <TasrihView canViewReservations={canView.includes("reservations")} />}
       {tab === "calendar" && <CalendarView availability={cockpitDestination?.kind === "calendar-availability" ? cockpitDestination.dates : undefined} onReserve={canCreateReservation && canView.includes("vehicles") ? createReservationForVehicle : undefined} />}
       {tab === "maintenance" && <MaintenanceView createForVehicle={fleetMaintenanceVehicle} />}
       {tab === "sinistres" && <SinistresView initialId={cockpitDestination?.kind==="claim"?cockpitDestination.id:undefined} />}

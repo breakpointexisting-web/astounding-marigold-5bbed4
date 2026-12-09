@@ -12,19 +12,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogDescription } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
-import { formatMAD, formatDate, daysUntil, urgencyClass, urgencyLabel } from "@/lib/format";
+import { formatMAD, formatDate, daysUntil, urgencyClass } from "@/lib/format";
 import {
   INFRACTION_STATUSES,
-  INFRACTION_STATUS_LABELS,
   INFRACTION_TYPES,
-  INFRACTION_TYPE_LABELS,
-  type InfractionStatus,
-  type InfractionType,
   clientDisplayName,
 } from "@/lib/infractions";
 import { toast } from "@/lib/sonner-util";
 import { InfractionDetailDialog } from "@/components/views/infraction-detail-dialog";
-import { IconTile, IndicatorIcon } from "@/components/shared/icon-tile";
+import { IconTile } from "@/components/shared/icon-tile";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PageShell } from "@/components/ui/PageShell";
@@ -32,12 +28,13 @@ import { AppHeader, PageHeaderBanner } from "@/components/shared/app-header";
 import { FilterBar } from "@/components/shared/filter-bar";
 import { SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
-import { KpiCard } from "@/components/shared/kpi-card";
 import { StatusBadge } from "@/components/shared/badges";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
 import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
+import { infractionDueLabel, infractionStatusLabel, infractionTypeLabel } from "@/lib/infraction-labels";
+import "./infractions-redesign.css";
 
 type Tab =
   | "dashboard"
@@ -105,12 +102,13 @@ interface InfractionItem {
 }
 
 const SORT_OPTIONS = [
-  { value: "offenseDate:desc", label: "Date (récent → ancien)" },
-  { value: "offenseDate:asc", label: "Date (ancien → récent)" },
-  { value: "dueDate:asc", label: "Échéance (proche → lointaine)" },
-  { value: "amount:desc", label: "Montant (haut → bas)" },
-  { value: "status:asc", label: "Statut (A → Z)" },
-  { value: "reference:asc", label: "Référence (A → Z)" },
+  { value: "offenseDate:desc", label: "Date (récent → ancien)", ar: "التاريخ (الأحدث أولاً)" },
+  { value: "offenseDate:asc", label: "Date (ancien → récent)", ar: "التاريخ (الأقدم أولاً)" },
+  { value: "dueDate:asc", label: "Échéance (proche → lointaine)", ar: "الاستحقاق (الأقرب أولاً)" },
+  { value: "amount:desc", label: "Montant (haut → bas)", ar: "المبلغ (الأعلى أولاً)" },
+  { value: "amount:asc", label: "Montant (bas → haut)", ar: "المبلغ (الأقل أولاً)" },
+  { value: "status:asc", label: "Statut (A → Z)", ar: "حالة الملف" },
+  { value: "reference:asc", label: "Référence (A → Z)", ar: "المرجع" },
 ];
 
 /* Statut infraction → ton du `StatusBadge` unique (phase 4, étape 10).
@@ -131,7 +129,8 @@ const INFRACTION_STATUS_TONE: Record<string, StatusTone> = {
 };
 
 export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => void }) {
-  const { t: trUi } = useI18n();
+  const { t: trUi, lang } = useI18n();
+  const tx = (fr: string, ar: string) => lang === "ar" ? ar : fr;
   const [items, setItems] = useState<InfractionItem[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -145,12 +144,18 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   // Radix ne peut donc pas restituer le focus tout seul — on mémorise le
   // déclencheur à l'ouverture et on y revient.
   const formTriggerRef = useRef<HTMLElement | null>(null);
+  const detailTriggerRef = useRef<HTMLElement | null>(null);
   const captureFormTrigger = () => { formTriggerRef.current = document.activeElement as HTMLElement | null; };
   const closeForm = () => { setShowForm(false); requestAnimationFrame(() => formTriggerRef.current?.focus()); };
+  const closeDetail = useCallback(() => { setSelected(null); requestAnimationFrame(() => detailTriggerRef.current?.focus()); }, []);
 
   // Filtres
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [typeFilter, setTypeFilter] = useState("all");
+  const [minAmount, setMinAmount] = useState("");
+  const [maxAmount, setMaxAmount] = useState("");
+  const [groupByType, setGroupByType] = useState(true);
   const [vehicleFilter, setVehicleFilter] = useState("all");
   const [driverFilter, setDriverFilter] = useState("all");
   const [fromDate, setFromDate] = useState("");
@@ -166,6 +171,10 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
     paymentPending: { count: number; remainingTotal: number };
     closed: number;
   } | null>(null);
+  const [summaryError, setSummaryError] = useState(false);
+  const [optionsError, setOptionsError] = useState(false);
+  const latestSummaryRequest = useRef(0);
+  const latestOptionsRequest = useRef(0);
 
   // Rôle de l'utilisateur (masquage des actions selon les droits API).
   useEffect(() => {
@@ -180,11 +189,15 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
     })();
   }, []);
 
-  const hasFilters = Boolean(search || fromDate || toDate || statusFilter !== "all" || vehicleFilter !== "all" || driverFilter !== "all");
+  const hasFilters = Boolean(search || fromDate || toDate || minAmount || maxAmount || typeFilter !== "all" || statusFilter !== "all" || vehicleFilter !== "all" || driverFilter !== "all");
 
   const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
     const request = ++latestRequest.current;
+    if ([minAmount, maxAmount].some(value => value !== "" && (!/^\d+$/.test(value) || Number(value) > 2147483647)) || (minAmount !== "" && maxAmount !== "" && Number(minAmount) > Number(maxAmount))) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setLoadError(false);
     try {
@@ -194,6 +207,10 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
       params.set("sort", sort.split(":")[0]);
       params.set("dir", sort.split(":")[1] || "desc");
       if (statusFilter !== "all") params.set("status", statusFilter);
+      if (typeFilter !== "all") params.set("type", typeFilter);
+      if (minAmount) params.set("minAmount", minAmount);
+      if (maxAmount) params.set("maxAmount", maxAmount);
+      if (groupByType) params.set("group", "type");
       if (vehicleFilter !== "all") params.set("vehicleId", vehicleFilter);
       if (driverFilter !== "all") params.set("driverId", driverFilter);
       if (fromDate) params.set("from", fromDate);
@@ -213,43 +230,65 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
       setLoadError(true); } finally {
       if (request === latestRequest.current) setLoading(false);
     }
-  }, [page, pageSize, sort, statusFilter, vehicleFilter, driverFilter, fromDate, toDate, search]);
+  }, [page, pageSize, sort, statusFilter, typeFilter, minAmount, maxAmount, groupByType, vehicleFilter, driverFilter, fromDate, toDate, search]);
 
   useEffect(() => {
     const t = setTimeout(loadData, 200);
     return () => clearTimeout(t);
   }, [loadData]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const [vehRes, cliRes, dashRes] = await Promise.all([
-          fetch("/api/vehicles"),
-          fetch("/api/clients"),
-          fetch("/api/dashboard"),
-        ]);
-        if (vehRes.ok) setVehicles(await vehRes.json());
-        if (cliRes.ok) setClients(await cliRes.json());
-        if (dashRes.ok) {
-          const data = await dashRes.json();
-          if (data?.infractions) setKpis(data.infractions);
-        }
-      } catch {}
-    })();
+  const loadSummary = useCallback(async () => {
+    const request = ++latestSummaryRequest.current;
+    try {
+      const response = await fetch("/api/dashboard");
+      if (!response.ok) throw new Error("summary unavailable");
+      const data = await response.json();
+      if (!data?.infractions) throw new Error("summary unavailable");
+      if (request === latestSummaryRequest.current) { setKpis(data.infractions); setSummaryError(false); }
+    } catch {
+      if (request === latestSummaryRequest.current) { setKpis(null); setSummaryError(true); }
+    }
   }, []);
 
+  const loadOptions = useCallback(async () => {
+    const request = ++latestOptionsRequest.current;
+    try {
+      const [vehRes, cliRes] = await Promise.all([fetch("/api/vehicles"), fetch("/api/clients")]);
+      if (!vehRes.ok || !cliRes.ok) throw new Error("filter options unavailable");
+      const [vehiclesData, clientsData] = await Promise.all([vehRes.json(), cliRes.json()]);
+      if (request !== latestOptionsRequest.current) return;
+      setVehicles(vehiclesData);
+      setClients(clientsData);
+      setOptionsError(false);
+    } catch { if (request === latestOptionsRequest.current) setOptionsError(true); }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => { void loadSummary(); void loadOptions(); }, 0);
+    return () => { window.clearTimeout(timer); latestSummaryRequest.current++; latestOptionsRequest.current++; };
+  }, [loadSummary, loadOptions]);
+
+  const invalidAmount = [minAmount, maxAmount].some(value => value !== "" && (!/^\d+$/.test(value) || Number(value) > 2147483647)) || (minAmount !== "" && maxAmount !== "" && Number(minAmount) > Number(maxAmount));
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const groups = groupByType
+    ? items.reduce<{ type: string; items: InfractionItem[] }[]>((result, item) => {
+        const last = result[result.length - 1];
+        if (last?.type === item.type) last.items.push(item);
+        else result.push({ type: item.type, items: [item] });
+        return result;
+      }, [])
+    : [{ type: "", items }];
   const canCreate = role === "admin" || role === "agent";
   const canPay = role === "admin" || role === "comptable";
 
   const inspectStatus = (status: string, label: string) => (
-    <button type="button" className="studio-status-link" aria-label={`Filtrer : ${label}`}
+    <button type="button" className="studio-status-link" aria-label={`${tx("Filtrer", "تصفية")} : ${label}`}
       aria-pressed={statusFilter === status}
       onClick={() => { setStatusFilter(statusFilter === status ? "all" : status); setPage(1); }}>
-      {statusFilter === status ? "Effacer" : "Voir les dossiers"}
+      {statusFilter === status ? tx("Effacer", "مسح") : tx("Voir les dossiers", "عرض الملفات")}
     </button>
   );
-  const headerSubtitle = "Contraventions de la flotte : dossiers, déclaration Tasrih Saeq et paiements";
+  const headerSubtitle = tx("Dossiers de la flotte, déclarations et paiements", "ملفات الأسطول والتصريحات والمدفوعات");
   const headerActions = canCreate ? <Button onClick={() => { captureFormTrigger(); setShowForm(true); }} className="w-full sm:w-auto" variant="brand"><AppIcon name="add" size="sm" /> {trUi("ui.nouvelle_infraction")}</Button> : undefined;
 
   return (
@@ -264,114 +303,77 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
       </>}
     >
 
-      {/* KPI (données réelles de la base, via /api/dashboard) */}
-      {/* Hiérarchie « Le registre » : « À traiter » domine — pleine largeur
-          sur mobile (`col-span-2`) + valeur rouge (ton danger) ; les 4 autres
-          KPI restent au même niveau. Le `KpiCard` générique exige un
-          `context` : seul « Paiements en attente » en a un dans les données
-          (montant restant) — les 4 autres rendent une ligne vide, sans texte
-          inventé (voir « À valider par moi » du rapport d'étape). */}
-      <div className="dispatch-metrics grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-3 xl:grid-cols-5">
-        <KpiCard label={trUi("ui.a_traiter")} value={kpis ? String(kpis.toProcess) : "—"} context="" icon="attention" tone="danger" className="col-span-2 md:col-span-1" />
-        <KpiCard action={inspectStatus("TASRIH_PENDING", "Tasrih en attente")} label={trUi("ui.tasrih_en_attente")} value={kpis ? String(kpis.tasrihPending) : "—"} context="" icon="document" tone="info" />
-        <KpiCard label={trUi("rstatus.active")} value={kpis ? String(kpis.inProgress) : "—"} context="" icon="cone" tone="warning" />
-        <KpiCard
-          action={inspectStatus("PAYMENT_PENDING", "Paiements en attente")}
-          label={trUi("ui.paiements_en_attente")}
-          value={kpis ? String(kpis.paymentPending.count) : "—"}
-          context={kpis?.paymentPending ? `${formatMAD(kpis.paymentPending.remainingTotal)} restants` : ""}
-          icon="bank"
-          tone="warning"
-        />
-        <KpiCard action={inspectStatus("CLOSED", "Clôturées")} label={trUi("ui.cloturees")} value={kpis ? String(kpis.closed) : "—"} context="" icon="check" tone="success" />
-      </div>
+      <section className="infraction-overview" aria-labelledby="infraction-overview-title">
+        <div className="infraction-overview-heading">
+          <div>
+            <p className="infraction-eyebrow">{tx("VOS DOSSIERS", "ملفاتكم")}</p>
+            <h2 id="infraction-overview-title">{tx("Que risquez-vous ?", "ما الذي يترتب عليكم؟")}</h2>
+            <p>{tx("Synthèse de tous les dossiers de la flotte, indépendamment des filtres. Les points et références légales ne sont pas disponibles sous forme structurée.", "ملخص جميع ملفات الأسطول، دون اعتبار عوامل التصفية. النقاط والمراجع القانونية غير متاحة كبيانات منظمة.")}</p>
+          </div>
+        </div>
+        <div className="infraction-search-wrap">
+          <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
+          <Input id="infractions-search" aria-label={tx("Rechercher par type, référence, véhicule, plaque, conducteur ou contrat", "البحث بالنوع أو المرجع أو المركبة أو رقم التسجيل أو السائق أو العقد")}
+            placeholder={tx("Référence, type, plaque…", "المرجع، النوع، رقم التسجيل…")}
+            value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="ps-9" />
+        </div>
+        <div className="infraction-summary" role="region" tabIndex={0} aria-label={tx("Synthèse des dossiers", "ملخص الملفات")}>
+          <div><span>{trUi("ui.a_traiter")}</span><strong>{kpis ? kpis.toProcess : "—"}</strong></div>
+          <div><span>{trUi("ui.paiements_en_attente")}</span><strong>{kpis ? kpis.paymentPending.count : "—"}</strong><small>{kpis ? `${formatMAD(kpis.paymentPending.remainingTotal)} ${tx("restants", "متبقية")}` : "—"}</small>{inspectStatus("PAYMENT_PENDING", tx("Paiements en attente", "المدفوعات في الانتظار"))}</div>
+          <div><span>{trUi("ui.tasrih_en_attente")}</span><strong>{kpis ? kpis.tasrihPending : "—"}</strong>{inspectStatus("TASRIH_PENDING", tx("Tasrih en attente", "تصريح تسريح في الانتظار"))}</div>
+          <div><span>{trUi("rstatus.active")}</span><strong>{kpis ? kpis.inProgress : "—"}</strong></div>
+          <div><span>{trUi("ui.cloturees")}</span><strong>{kpis ? kpis.closed : "—"}</strong>{inspectStatus("CLOSED", tx("Clôturées", "مغلقة"))}</div>
+        </div>
+        {summaryError && <p role="alert" className="mt-2 text-sm text-destructive">{tx("Synthèse indisponible.", "الملخص غير متاح.")} <Button variant="ghost" size="sm" onClick={() => void loadSummary()}>{tx("Réessayer", "إعادة المحاولة")}</Button></p>}
+        <details className="infraction-glossary"><summary>{tx("Comprendre les termes", "شرح المصطلحات")}</summary>
+          <dl>
+            <div><dt>{tx("Échéance", "الاستحقاق")}</dt><dd>{tx("Date de paiement indiquée dans le dossier.", "تاريخ الدفع المسجل في الملف.")}</dd></div>
+            <div><dt>{tx("Reste à payer", "المبلغ المتبقي")}</dt><dd>{tx("Montant du dossier diminué des paiements enregistrés.", "مبلغ الملف بعد خصم المدفوعات المسجلة.")}</dd></div>
+            <div><dt>Tasrih Saeq</dt><dd>{tx("Déclaration du conducteur sur le portail ; une préparation ne vaut pas déclaration.", "التصريح بالسائق عبر البوابة؛ الإعداد لا يعني إتمام التصريح.")}</dd></div>
+          </dl>
+        </details>
+      </section>
 
-      {/* Filtres */}
-      <FilterBar contentClassName="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-6">
-          <div className="relative md:col-span-2">
-            <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
-            <Input
-              id="infractions-search"
-              aria-label={trUi("ui.rechercher_par_reference_vehicule_plaque_conducteur_ou_contr")}
-              placeholder={trUi("ui.rechercher_ref_vehicule_plaque_conducteur_contrat")}
-              value={search}
-              onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              className="ps-9"
-            />
-          </div>
+      <FilterBar className="infraction-filters" contentClassName="space-y-3">
+        <div className="infraction-filter-heading"><h2>{tx("Affiner les résultats", "تصفية النتائج")}</h2><span>{!loading && !loadError ? `${total} ${tx(total === 1 ? "dossier" : "dossiers", "ملف")}` : ""}</span></div>
+        <div className="infraction-filter-grid">
+          <Select value={typeFilter} onValueChange={(v) => { setTypeFilter(v); setPage(1); }}>
+            <SelectTrigger className="w-full min-w-0" aria-label={tx("Filtrer par type", "تصفية حسب النوع")}><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="all">{tx("Tous les types", "كل الأنواع")}</SelectItem>{INFRACTION_TYPES.map(type => <SelectItem key={type} value={type}>{infractionTypeLabel(type, lang)}</SelectItem>)}</SelectContent>
+          </Select>
           <Select value={statusFilter} onValueChange={(v) => { setStatusFilter(v); setPage(1); }}>
-            <SelectTrigger className="w-full min-w-0" aria-label={trUi("ui.filtrer_par_statut")}>
-              <SelectValue placeholder={trUi("ui.statut")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{trUi("ui.tous_les_statuts")}</SelectItem>
-              {INFRACTION_STATUSES.map((s) => (
-                <SelectItem key={s} value={s}>{INFRACTION_STATUS_LABELS[s]}</SelectItem>
-              ))}
-            </SelectContent>
+            <SelectTrigger className="w-full min-w-0" aria-label={trUi("ui.filtrer_par_statut")}><SelectValue /></SelectTrigger>
+            <SelectContent><SelectItem value="all">{trUi("ui.tous_les_statuts")}</SelectItem>{INFRACTION_STATUSES.map(status => <SelectItem key={status} value={status}>{infractionStatusLabel(status, lang)}</SelectItem>)}</SelectContent>
           </Select>
-          <Select value={vehicleFilter} onValueChange={(v) => { setVehicleFilter(v); setPage(1); }}>
-            <SelectTrigger className="w-full min-w-0" aria-label={trUi("ui.filtrer_par_vehicule")}>
-              <SelectValue placeholder={trUi("ui.vehicule")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{trUi("ui.tous_les_vehicules")}</SelectItem>
-              {vehicles.map((v) => (
-                <SelectItem key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate}</SelectItem>
-              ))}
-            </SelectContent>
+          <Select value={sort} onValueChange={(value) => { setSort(value); setPage(1); }}>
+            <SelectTrigger className="w-full min-w-0" aria-label={trUi("ui.trier_la_liste")}><SelectValue /></SelectTrigger>
+            <SelectContent>{SORT_OPTIONS.map(option => <SelectItem key={option.value} value={option.value}>{lang === "ar" ? option.ar : option.label}</SelectItem>)}</SelectContent>
           </Select>
-          <Select value={driverFilter} onValueChange={(v) => { setDriverFilter(v); setPage(1); }}>
-            <SelectTrigger className="w-full min-w-0" aria-label={trUi("ui.filtrer_par_conducteur")}>
-              <SelectValue placeholder={trUi("ui.conducteur")} />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">{trUi("ui.tous_les_conducteurs")}</SelectItem>
-              {clients.map((c) => (
-                <SelectItem key={c.id} value={c.id}>{clientDisplayName(c)}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Select value={sort} onValueChange={setSort}>
-            <SelectTrigger className="w-full min-w-0" aria-label={trUi("ui.trier_la_liste")}>
-              <SelectValue placeholder={trUi("ui.tri")} />
-            </SelectTrigger>
-            <SelectContent>
-              {SORT_OPTIONS.map((o) => (
-                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <div className="flex flex-wrap items-center gap-2 md:col-span-2 xl:col-span-6">
-            <Label className="text-xs text-muted-foreground">{trUi("ui.periode_b15708")}</Label>
-            <Input type="date" id="infractions-from" aria-label={trUi("ui.debut_de_la_periode")} value={fromDate} onChange={(e) => { setFromDate(e.target.value); setPage(1); }} className="w-36 max-w-full sm:w-40" />
-            <AppIcon name="arrow-right" tone="neutral" size="sm" className="shrink-0" />
-            <Input type="date" id="infractions-to" aria-label={trUi("ui.fin_de_la_periode")} value={toDate} onChange={(e) => { setToDate(e.target.value); setPage(1); }} className="w-36 max-w-full sm:w-40" />
-            {hasFilters && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setStatusFilter("all");
-                  setVehicleFilter("all");
-                  setDriverFilter("all");
-                  setFromDate("");
-                  setToDate("");
-                  setSearch("");
-                  setPage(1);
-                }}
-              >
-                {trUi("ui.reinitialiser")}
-              </Button>
-            )}
-            {!loading && !loadError && <span role="status" className="ms-auto h-meta text-muted-foreground">
-              {total} dossier{total !== 1 ? "s" : ""}
-            </span>}
+          <label className="infraction-money-filter"><span>{tx("Montant min. (MAD)", "المبلغ الأدنى (درهم)")}</span><Input type="number" min="0" max="2147483647" step="1" inputMode="numeric" value={minAmount} aria-invalid={invalidAmount} onChange={e => { setMinAmount(e.target.value); setPage(1); }} /></label>
+          <label className="infraction-money-filter"><span>{tx("Montant max. (MAD)", "المبلغ الأقصى (درهم)")}</span><Input type="number" min="0" max="2147483647" step="1" inputMode="numeric" value={maxAmount} aria-invalid={invalidAmount} onChange={e => { setMaxAmount(e.target.value); setPage(1); }} /></label>
+        </div>
+        {invalidAmount && <p role="alert" className="text-sm text-destructive">{tx("Saisissez des montants entiers valides : le minimum doit être inférieur ou égal au maximum.", "أدخل مبالغ صحيحة؛ يجب ألا يتجاوز الحد الأدنى الحد الأقصى.")}</p>}
+        <label className="infraction-group-toggle"><input type="checkbox" checked={groupByType} onChange={e => { setGroupByType(e.target.checked); setPage(1); }} />{tx("Regrouper par type (tri dans chaque groupe)", "التجميع حسب النوع (الترتيب داخل كل مجموعة)")}</label>
+        <details className="infraction-more-filters"><summary>{tx("Véhicule, conducteur et période", "المركبة والسائق والفترة")}</summary>
+          {optionsError && <p role="alert" className="text-sm text-destructive">{tx("Véhicules ou conducteurs indisponibles.", "تعذر تحميل المركبات أو السائقين.")} <Button variant="ghost" size="sm" onClick={() => void loadOptions()}>{tx("Réessayer", "إعادة المحاولة")}</Button></p>}
+          <div className="infraction-extra-grid">
+            <Select value={vehicleFilter} onValueChange={(v) => { setVehicleFilter(v); setPage(1); }}>
+              <SelectTrigger className="w-full min-w-0" aria-label={trUi("ui.filtrer_par_vehicule")}><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="all">{trUi("ui.tous_les_vehicules")}</SelectItem>{vehicles.map(v => <SelectItem key={v.id} value={v.id}>{v.brand} {v.model} · {v.plate}</SelectItem>)}</SelectContent>
+            </Select>
+            <Select value={driverFilter} onValueChange={(v) => { setDriverFilter(v); setPage(1); }}>
+              <SelectTrigger className="w-full min-w-0" aria-label={trUi("ui.filtrer_par_conducteur")}><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="all">{trUi("ui.tous_les_conducteurs")}</SelectItem>{clients.map(c => <SelectItem key={c.id} value={c.id}>{clientDisplayName(c)}</SelectItem>)}</SelectContent>
+            </Select>
+            <label className="infraction-money-filter"><span>{trUi("ui.debut_de_la_periode")}</span><Input type="date" id="infractions-from" value={fromDate} onChange={e => { setFromDate(e.target.value); setPage(1); }} /></label>
+            <label className="infraction-money-filter"><span>{trUi("ui.fin_de_la_periode")}</span><Input type="date" id="infractions-to" value={toDate} onChange={e => { setToDate(e.target.value); setPage(1); }} /></label>
           </div>
+        </details>
+        {hasFilters && <Button variant="ghost" size="sm" onClick={() => { setStatusFilter("all"); setTypeFilter("all"); setMinAmount(""); setMaxAmount(""); setVehicleFilter("all"); setDriverFilter("all"); setFromDate(""); setToDate(""); setSearch(""); setPage(1); }}>{trUi("ui.reinitialiser")}</Button>}
       </FilterBar>
 
       {/* Liste */}
-      {loading ? (
+      {invalidAmount ? null : loading ? (
         <div className="space-y-3" role="status" aria-busy="true" aria-label={trUi("ui.chargement_des_infractions")}>
           {Array.from({ length: 4 }).map((_, i) => (
             <Skeleton key={i} className="h-24" />
@@ -383,18 +385,19 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
         <EmptyState
           icon="mileage"
           title={trUi("ui.aucune_infraction")}
-          description={hasFilters ? "Aucun résultat pour ces filtres. Modifiez les critères ou réinitialisez-les." : "Enregistrez une contravention pour suivre son dossier."}
+          description={hasFilters ? tx("Aucun résultat pour ces filtres. Modifiez les critères ou réinitialisez-les.", "لا نتائج لهذه التصفية. غيّر المعايير أو أعد ضبطها.") : tx("Enregistrez une contravention pour suivre son dossier.", "سجّل مخالفة لمتابعة ملفها.")}
         />
       ) : (
-        <div className="space-y-3">
-          {items.map((i) => (
-            <InfractionCard key={i.id} infraction={i} onClick={() => setSelected(i)} canPay={canPay} onNavigate={onNavigate} />
-          ))}
+        <div className="space-y-5">
+          {groups.map(group => <section key={group.type || "all"} className="space-y-3">
+            {groupByType && <h2 className="infraction-group-title">{infractionTypeLabel(group.type, lang)}</h2>}
+            {group.items.map(i => <InfractionCard key={i.id} infraction={i} onClick={() => { detailTriggerRef.current = document.activeElement as HTMLElement | null; setSelected(i); }} canPay={canPay} />)}
+          </section>)}
         </div>
       )}
 
       {/* Pagination */}
-      {!loadError && totalPages > 1 && (
+      {!invalidAmount && !loadError && totalPages > 1 && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="h-meta text-muted-foreground">
             {trUi("ui.page")} {page} / {totalPages} · {total} dossiers
@@ -419,7 +422,8 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
           onSaved={(created) => {
             setShowForm(false);
             loadData();
-            if (created) setSelected(created);
+            void loadSummary();
+            if (created) { detailTriggerRef.current = formTriggerRef.current; setSelected(created); }
           }}
         />
       )}
@@ -428,8 +432,8 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
         <InfractionDetailDialog
           initial={selected}
           role={role}
-          onClose={() => setSelected(null)}
-          onChanged={() => { loadData(); }}
+          onClose={closeDetail}
+          onChanged={() => { loadData(); void loadSummary(); }}
           onNavigate={onNavigate}
         />
       )}
@@ -437,109 +441,44 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
   );
 }
 
-function InfractionCard({
-  infraction: i,
-  onClick,
-  canPay,
-  onNavigate,
-}: {
-  infraction: InfractionItem;
-  onClick: () => void;
-  canPay: boolean;
-  onNavigate?: (tab: Tab) => void;
-}) {
-  const { t: trUi } = useI18n();
+function InfractionCard({ infraction: i, onClick, canPay }: { infraction: InfractionItem; onClick: () => void; canPay: boolean }) {
+  const { t: trUi, lang } = useI18n();
+  const tx = (fr: string, ar: string) => lang === "ar" ? ar : fr;
   const typeIcon = TYPE_ICONS[i.type] ?? "help";
-  const status = INFRACTION_STATUS_LABELS[i.status as InfractionStatus] || i.status;
-  const typeLabel = INFRACTION_TYPE_LABELS[i.type as InfractionType] || i.type;
+  const status = infractionStatusLabel(i.status, lang);
+  const typeLabel = infractionTypeLabel(i.type, lang);
   const days = i.dueDate ? daysUntil(i.dueDate) : null;
   const open = !["CLOSED", "CANCELLED", "PAID"].includes(i.status);
-  const driver = i.driverClient;
   const remaining = i.amount - i.amountPaid;
 
-  return (
-    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
-      <Card
-        className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45 dark:hover:bg-surface-card-hover"
-        onClick={onClick}
-        role="button"
-        tabIndex={0}
-        aria-label={`Ouvrir le dossier ${i.reference} — ${i.vehicle.brand} ${i.vehicle.model}, ${status}`}
-        onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
-            e.preventDefault();
-            onClick();
-          }
-        }}
-      >
-        <div className="flex items-center gap-3 p-3">
-          {/* Icône type */}
+  return <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
+    <Card className="infraction-result cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45" style={{ borderBlockStart: "1px solid var(--ds-line)" }} onClick={onClick} role="button" tabIndex={0}
+      aria-label={`${tx("Ouvrir le dossier", "فتح الملف")} ${i.reference} — ${typeLabel}, ${tx("statut", "الحالة")} : ${status}. ${tx("Montant du dossier", "مبلغ الملف")} : ${formatMAD(i.amount)}. ${tx("Payé", "المدفوع")} : ${formatMAD(i.amountPaid)}. ${tx("Reste", "المتبقي")} : ${formatMAD(remaining)}. ${i.vehicle.brand} ${i.vehicle.model}, ${i.vehicle.plate}. ${i.description || tx("Aucune description saisie", "لم يتم إدخال وصف")}. ${tx("Points, sanctions complémentaires et référence légale : données structurées indisponibles", "النقاط والعقوبات الإضافية والمرجع القانوني: بيانات منظمة غير متاحة")}.`}
+      onKeyDown={e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}>
+      <div className="infraction-result-main">
+        <div className="infraction-result-heading">
           <IconTile name={typeIcon} tone="neutral" />
-
-          {/* Infos principales */}
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="h-ref">{i.reference}</span>
-              <StatusBadge tone={INFRACTION_STATUS_TONE[i.status] ?? "neutral"} label={status} />
-              <StatusBadge tone="neutral" dot={false} label={typeLabel} />
-              {i.driverClientId === null && open && (
-                <IndicatorIcon name="client" label={trUi("ui.conducteur_a_identifier")} tone="danger" />
-              )}
-            </div>
-
-            <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink">
-              <span className="h-data-2 truncate">{i.vehicle.brand} {i.vehicle.model}</span>
-              <PlateBadge plate={i.vehicle.plate} compact />
-              <span className="h-meta text-muted-foreground">
-                {driver ? clientDisplayName(driver) : "—"}
-              </span>
-              {i.reservation && (
-                <span className="h-meta text-muted-foreground">
-                  · <span className="h-ref">{i.reservation.reference}</span>
-                </span>
-              )}
-            </p>
-
-            <p className="h-meta mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-              <AppIcon name="calendar" tone="neutral" size="sm" className="shrink-0" />
-              <span className="tabular-nums">{formatDate(i.offenseDate)}</span>
-              <span className="text-text-faint hidden sm:inline">·</span>
-              <span className={cn("h-amount-sm", remaining > 0 ? "text-ink-soft" : "text-success")}>
-                {formatMAD(i.amount)}
-                {i.amountPaid > 0 && remaining > 0 && (
-                  <span className="text-muted-foreground"> · reste {formatMAD(remaining)}</span>
-                )}
-                {remaining <= 0 && i.amountPaid > 0 && <span className="text-success"> · soldée</span>}
-              </span>
-              {i.dueDate && open && (
-                <>
-                  <span className="text-text-faint hidden sm:inline">·</span>
-                  <span className="tabular-nums">échéance {formatDate(i.dueDate)}</span>
-                </>
-              )}
-              {canPay && remaining > 0 && i.status === "PAYMENT_PENDING" && (
-                <StatusBadge tone="warning" dot={false} label={`${formatMAD(remaining)} à encaisser`} />
-              )}
-            </p>
-
-            {i.lastAction && (
-              <p className="h-meta mt-1 truncate text-text-faint">
-                <span className="text-text-faint">{trUi("ui.derniere_action")}</span> {i.lastAction.label}
-              </p>
-            )}
-          </div>
-
-          {/* Échéance + chevron — visibles aussi sur mobile */}
-          <div className="flex shrink-0 flex-col items-end gap-1.5">
-            {i.dueDate && open && days !== null && (
-              <StatusBadge tone={urgencyClass(days).replace("tone-", "") as StatusTone} label={urgencyLabel(days)} />
-            )}
-            <AppIcon name="chevron-right" tone="neutral" size="sm" className="hidden shrink-0 sm:block" />
-          </div>
+          <div className="min-w-0 flex-1"><p className="infraction-result-ref">{tx("Dossier", "الملف")} <bdi>{i.reference}</bdi></p><h3>{typeLabel}</h3></div>
+          <StatusBadge tone={INFRACTION_STATUS_TONE[i.status] ?? "neutral"} label={`${tx("Statut", "الحالة")} : ${status}`} />
         </div>
-      </Card>
-    </motion.div>
-  );
+        <p className="infraction-result-description">{i.description || tx("Aucune description saisie", "لم يتم إدخال وصف")}</p>
+        <div className="infraction-result-meta">
+          <span><AppIcon name="vehicle" size="sm" /> {i.vehicle.brand} {i.vehicle.model} <PlateBadge plate={i.vehicle.plate} compact /></span>
+          <span><AppIcon name="client" size="sm" /> {i.driverClient ? clientDisplayName(i.driverClient) : trUi("ui.conducteur_a_identifier")}</span>
+          <span><AppIcon name="calendar" size="sm" /> {formatDate(i.offenseDate)}</span>
+          {i.reservation && <span>{tx("Contrat", "العقد")} <bdi>{i.reservation.reference}</bdi></span>}
+        </div>
+        <div className="infraction-result-legal">{tx("Points, sanctions complémentaires et référence légale : données structurées indisponibles.", "النقاط والعقوبات الإضافية والمرجع القانوني: بيانات منظمة غير متاحة.")}</div>
+      </div>
+      <div className="infraction-result-aside">
+        <div><span>{tx("Montant du dossier", "مبلغ الملف")}</span><strong>{formatMAD(i.amount)}</strong></div>
+        {i.amountPaid > 0 && <p>{tx("Payé", "المدفوع")} {formatMAD(i.amountPaid)} · {tx("Reste", "المتبقي")} {formatMAD(remaining)}</p>}
+        {i.dueDate && open && <p>{tx("Échéance", "الاستحقاق")} {formatDate(i.dueDate)} {days !== null && <StatusBadge tone={urgencyClass(days).replace("tone-", "") as StatusTone} label={infractionDueLabel(days, lang)} />}</p>}
+        {canPay && remaining > 0 && i.status === "PAYMENT_PENDING" && <StatusBadge tone="warning" dot={false} label={`${formatMAD(remaining)} ${tx("à encaisser", "للتحصيل")}`} />}
+        <span className="infraction-result-open">{tx("Voir le dossier", "عرض الملف")} <AppIcon name="chevron-right" size="sm" className="rtl:-scale-x-100" /></span>
+      </div>
+    </Card>
+  </motion.div>;
 }
 
 function InfractionFormDialog({
@@ -626,7 +565,7 @@ function InfractionFormDialog({
                 <SelectTrigger id="infraction-create-type" className="w-full"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {INFRACTION_TYPES.map((t) => (
-                    <SelectItem key={t} value={t}>{INFRACTION_TYPE_LABELS[t]}</SelectItem>
+                    <SelectItem key={t} value={t}>{infractionTypeLabel(t, lang)}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>

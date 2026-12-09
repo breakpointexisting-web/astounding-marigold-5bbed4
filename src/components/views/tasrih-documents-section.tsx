@@ -121,6 +121,7 @@ export function TasrihDocumentsSection({
   allowBundle = false,
   allowContractAttach = false,
   role,
+  onChecklist,
 }: {
   scope: TasrihDocumentScope;
   /** « driverDeclaration » (3 pièces, guide NARSA) ou « preDeclaration ». */
@@ -134,6 +135,7 @@ export function TasrihDocumentsSection({
   /** Rôle de l'utilisateur connecté (simple repli d'affichage : la source
    *  de vérité est la réponse du serveur — canUpload / canDelete). */
   role?: string;
+  onChecklist?: (complete: boolean | undefined) => void;
 }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
@@ -215,6 +217,9 @@ export function TasrihDocumentsSection({
     checklistMode === "driverDeclaration"
       ? computeDriverDeclarationChecklist(items, hasContract)
       : computePreDeclarationChecklist(items);
+
+  const documentComplete = !loading && data && !forbidden ? checklist.complete : undefined;
+  useEffect(() => { onChecklist?.(documentComplete); }, [onChecklist, documentComplete]);
 
   const lineages = useMemo(() => groupDocumentVersions(items), [items]);
 

@@ -1314,6 +1314,15 @@ function ReservationDetailDialog({
 }) {
   const { t: trUi, lang } = useI18n();
   const [r, setR] = useState<Reservation>(initialReservation);
+  const [departureReminder, setDepartureReminder] = useState<boolean | null>(null);
+  const departureNotice = departureReminder === false ? null : (
+    <p className="mb-2 flex items-start gap-2 rounded-lg border border-border p-2 text-sm">
+      <AppIcon name="warning" tone="warning" size="sm" className="mt-0.5 shrink-0" />
+      {departureReminder
+        ? lang === "ar" ? "تحقق من تصريح السائق قبل تسليم المركبة." : "Vérifiez la déclaration du conducteur avant la remise du véhicule."
+        : lang === "ar" ? "لم يتم التحقق من حالة التصريح." : "Statut de la déclaration non vérifié."}
+    </p>
+  );
   const [inspections, setInspections] = useState<any[]>([]);
   const [showInspectionForm, setShowInspectionForm] = useState<null | "checkout" | "checkin">(null);
   const [showSignDialog, setShowSignDialog] = useState(false);
@@ -1637,6 +1646,7 @@ function ReservationDetailDialog({
                 </div>
               ) : (
                 <div className="mt-2">
+                  {canCheckout && departureNotice}
                   <Button
                     size="sm"
                     variant={canCheckout ? "ink" : "ghost"}
@@ -1825,7 +1835,7 @@ function ReservationDetailDialog({
 
         {/* Déclaration préalable Tasrih-Saeq (saisie manuelle sur le portail) */}
         <div className="mt-4 rounded-xl p-4 bg-ck-surface">
-          <TasrihPreDeclarationPanel reservationId={r.id} />
+          <TasrihPreDeclarationPanel key={`${r.id}:${r.startDate}:${r.endDate}:${r.status}`} reservationId={r.id} onDepartureReminder={setDepartureReminder} />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line pt-3">
@@ -1838,6 +1848,7 @@ function ReservationDetailDialog({
         </div>
       </DialogBody>
       <DialogFooter className="block">
+        {r.status === "confirmed" && departureNotice}
         {r.status === "pending" ? (
           <div className="grid grid-cols-1 sm:grid-cols-[0.8fr_1.5fr] gap-2">
             <Button type="button" variant="destructive-outline" className="h-11 gap-1.5" onClick={() => onStatusChange("cancelled")}><X className="size-4" />{trUi("common.cancel")}</Button>
@@ -1871,6 +1882,7 @@ function ReservationDetailDialog({
             fuelType: r.vehicle.fuelType,
           }}
           clientName={r.client.companyName || `${r.client.firstName} ${r.client.lastName}`}
+          departureNotice={departureNotice}
           defaultMileage={showInspectionForm === "checkout" ? (r.vehicle.mileage || 0) : (r.startMileage || r.vehicle.mileage || 0)}
           onClose={() => setShowInspectionForm(null)}
           onSaved={handleInspectionSaved}
