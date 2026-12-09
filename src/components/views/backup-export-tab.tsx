@@ -31,6 +31,8 @@ export function BackupExportTab({ userId }: { userId: string }) {
   }, serverSnapshot);
   const [sessionBackup, setSessionBackup] = useState("");
   const [key, setKey] = useState<string>(backupTables[0][0]);
+  const [supabaseEmail, setSupabaseEmail] = useState("");
+  const [supabasePassword, setSupabasePassword] = useState("");
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
   const busy = useRef(false);
@@ -41,6 +43,10 @@ export function BackupExportTab({ userId }: { userId: string }) {
   const stale = last > 0 && Date.now() - last > 7 * 24 * 60 * 60 * 1000;
 
   function errorMessage(code?: string, status?: number) {
+    if (code === "AUTH_NETWORK") return t("backup.auth_network");
+    if (code === "AUTH_CONFIG") return t("backup.auth_config");
+    if (code === "AUTH_INVALID") return t("backup.auth_invalid");
+    if (code === "AUTH_AGENCY") return t("backup.auth_agency");
     if (code === "RLS") return t("backup.rls");
     if (code === "MISSING") return t("backup.missing");
     if (code === "VOLUME") return t("backup.volume");
@@ -57,6 +63,10 @@ export function BackupExportTab({ userId }: { userId: string }) {
       setFeedback({ error: true, text: errorMessage("INVALID") });
       return;
     }
+    if (!!supabaseEmail !== !!supabasePassword) {
+      setFeedback({ error: true, text: t("backup.auth_invalid") });
+      return;
+    }
     busy.current = true;
     setFeedback(null);
     setWorking(full ? t("backup.preparing") :
@@ -65,7 +75,8 @@ export function BackupExportTab({ userId }: { userId: string }) {
       const res = await fetch("/api/backup/export", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ table: full ? "all" : key, ...(!full && from && to ? { from, to } : {}) }),
+        body: JSON.stringify({ table: full ? "all" : key, ...(!full && from && to ? { from, to } : {}),
+          ...(supabaseEmail && supabasePassword ? { credentials: { email: supabaseEmail, password: supabasePassword } } : {}) }),
       });
       if (!res.ok) {
         const detail = await res.json().catch(() => ({}));
@@ -102,6 +113,7 @@ export function BackupExportTab({ userId }: { userId: string }) {
     } catch {
       setFeedback({ error: true, text: t("backup.network") });
     } finally {
+      setSupabasePassword("");
       busy.current = false;
       setWorking("");
     }
@@ -117,6 +129,16 @@ export function BackupExportTab({ userId }: { userId: string }) {
         <p className="rounded-lg bg-warning-bg p-3 text-sm text-warning">
           {t("backup.privacy")}
         </p>
+        <fieldset disabled={!!working} className="space-y-3 rounded-lg border border-border p-3">
+          <legend className="px-1 text-sm font-medium">{t("backup.auth_legend")}</legend>
+          <p className="text-sm text-muted-foreground">{t("backup.auth_help")}</p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-2"><Label htmlFor="backup-auth-email">{t("backup.auth_email")}</Label>
+              <Input id="backup-auth-email" type="email" autoComplete="username" dir="ltr" value={supabaseEmail} onChange={e => setSupabaseEmail(e.target.value)} /></div>
+            <div className="space-y-2"><Label htmlFor="backup-auth-password">{t("backup.auth_password")}</Label>
+              <Input id="backup-auth-password" type="password" autoComplete="current-password" dir="ltr" value={supabasePassword} onChange={e => setSupabasePassword(e.target.value)} /></div>
+          </div>
+        </fieldset>
         <Button disabled={!!working} className="min-h-11 w-full whitespace-normal sm:w-auto" onClick={() => void download(true)}>
           <AppIcon name="download" size="sm" /> {t("backup.download")}
         </Button>

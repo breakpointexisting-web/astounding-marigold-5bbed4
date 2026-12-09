@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { NextRequest, NextResponse } from "next/server";
 import ExcelJS from "exceljs";
-import { BackupError, parseBackupRequest } from "@/lib/backup-workbook";
+import { BackupError, generateBackup, parseBackupRequest } from "@/lib/backup-workbook";
 import { POST } from "@/app/api/backup/export/route";
 
 const mocks = vi.hoisted(() => ({ transaction: vi.fn(), requireAdmin: vi.fn() }));
@@ -38,6 +38,19 @@ describe("sauvegarde Excel", () => {
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ code: "RLS", tables: ["pre-declarations"] });
     expect(query).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuse une politique qui ne lie pas la session à l’admin actif", async () => {
+    const uid = "11111111-1111-4111-8111-111111111111";
+    const query = vi.fn()
+      .mockResolvedValueOnce([{ valid: true }])
+      .mockResolvedValueOnce([{ name: "TasrihPlateLetterMap", rls: true, canSelect: true, backupPolicy: true,
+        backupExpression: `(auth.uid() = '${uid}'::uuid)`, restrictivePolicy: false },
+        { name: "User", rls: false, canSelect: true }]);
+    mocks.transaction.mockImplementationOnce(fn => fn({ $executeRaw: vi.fn(), $queryRaw: query }));
+    await expect(generateBackup(parseBackupRequest({ table: "tasrih-letters" }), { id: "admin", agency: "Test" },
+      { sub: uid, role: "authenticated", app_metadata: { agency: "Test" } }))
+      .rejects.toMatchObject({ code: "RLS", tables: ["tasrih-letters"] });
   });
 
   it("produit 1001 lignes, garde les montants numériques et neutralise une formule", async () => {
