@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { resolveApiUser } from "@/lib/api-auth";
+import { canAccess } from "@/lib/permissions";
 import {
   buildNotifications,
   filterNotificationsByRole,
@@ -70,6 +71,7 @@ export async function GET(req: NextRequest) {
       infractionsCount,
       lastInfraction,
       sinistres,
+      credits,
     ] = await Promise.all([
       // Nouvelles réservations (création récente) — le cœur de la demande.
       db.reservation.findMany({
@@ -159,6 +161,9 @@ export async function GET(req: NextRequest) {
         orderBy: { dateHeure: "asc" },
         take: 30,
       }),
+      user && canAccess(user.role, "vehicles") ? db.vehicleCredit.findMany({
+        include: { payments: true, vehicle: { select: { brand: true, model: true, plate: true } } },
+      }) : Promise.resolve([]),
     ]);
 
     // Fusion sans doublon : une même réservation peut être à la fois
@@ -183,6 +188,7 @@ export async function GET(req: NextRequest) {
             lastCreatedAt: lastInfraction?.createdAt ?? null,
           },
           sinistres: sinistres as unknown as NotifSinistre[],
+          credits,
         },
         now
       ),

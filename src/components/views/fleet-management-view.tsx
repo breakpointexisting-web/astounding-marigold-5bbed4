@@ -94,6 +94,7 @@ import {
   type Vehicle,
 } from "@/components/views/vehicles-view";
 import { TasrihVehicleInfoBlock } from "@/components/views/tasrih-vehicle-info";
+import { VehicleFinance } from "@/components/views/vehicle-finance";
 
 const FLEET_CARD_GRID = "fleet-card-grid grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
 
@@ -192,7 +193,7 @@ export function FleetManagementView({
   const [showForm, setShowForm] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
   const [vehicleToDelete, setVehicleToDelete] = useState<Vehicle | null>(null);
-  const [deleteCounts, setDeleteCounts] = useState({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+  const [deleteCounts, setDeleteCounts] = useState({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
   const [deleting, setDeleting] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [savingStatus, setSavingStatus] = useState(false);
@@ -321,12 +322,13 @@ export function FleetManagementView({
           reservations: detail._count?.reservations ?? detail.reservations?.length ?? 0,
           maintenanceRecords: detail._count?.maintenanceRecords ?? detail.maintenanceRecords?.length ?? 0,
           expenses: detail._count?.expenses ?? 0,
+          financialRecords: (detail._count?.rentalPayments ?? 0) + (detail.credit ? 1 : 0),
         });
       } else {
-        setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+        setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
       }
     } catch {
-      setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+      setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
     }
     setVehicleToDelete(vehicle);
   };
@@ -335,7 +337,7 @@ export function FleetManagementView({
     if (!vehicleToDelete) return;
     setDeleting(true);
     try {
-      const linkedCount = deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses;
+      const linkedCount = deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses + deleteCounts.financialRecords;
       const response = await fetch(`/api/vehicles/${vehicleToDelete.id}${linkedCount ? "?force=1" : ""}`, { method: "DELETE" });
       if (!response.ok) {
         const error = await response.json().catch(() => null);
@@ -664,12 +666,13 @@ export function FleetManagementView({
               <DialogDescription>{vehicleToDelete.brand} {vehicleToDelete.model} · {vehicleToDelete.plate}</DialogDescription>
             </DialogHeader>
             <p className="text-sm text-ck-muted">{trUi("ui.le_vehicule_sera_retire_de_l_application_et_du_site_public_c")}</p>
-            {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses > 0) && (
+            {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses + deleteCounts.financialRecords > 0) && (
               <div className="rounded-xl bg-ck-warning-soft p-3 text-sm text-ck-warning">
                 <p className="font-semibold text-ck-warning">{trUi("ui.ce_vehicule_a_un_historique")}</p>
                 <ul className="mt-1.5 space-y-0.5 text-xs text-ck-warning">
                   {deleteCounts.reservations > 0 && <li>• {deleteCounts.reservations} réservation(s)</li>}
                   {deleteCounts.maintenanceRecords > 0 && <li>• {deleteCounts.maintenanceRecords} maintenance(s)</li>}
+                  {deleteCounts.financialRecords > 0 && <li>• Crédit et historique des encaissements</li>}
                   {deleteCounts.expenses > 0 && <li>• {deleteCounts.expenses} dépense(s)</li>}
                 </ul>
                 <p className="mt-2 text-xs text-ck-warning">{trUi("ui.l_historique_lie_sera_egalement_supprime_apres_confirmation")}</p>
@@ -1095,9 +1098,11 @@ function VehicleDetailSheet({
               <TabsTrigger value="availability" aria-label={trUi("ui.disponibilite")} className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">{trUi("ui.planning")}</TabsTrigger>
               <TabsTrigger value="documents" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">{trUi("ui.documents")}</TabsTrigger>
               <TabsTrigger value="pricing" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">{trUi("ui.tarifs")}</TabsTrigger>
+              <TabsTrigger value="finance" className="min-w-11 flex-[1_1_auto] px-0 text-[length:var(--type-label-size)]">{lang === "ar" ? "المالية" : "Finances"}</TabsTrigger>
             </TabsList>
           </div>
           <DialogBody ref={bodyRef} className="flex-1 px-4 py-4 sm:px-5" data-fleet-detail-body="" tabIndex={0} role="region" aria-label={trUi("ui.contenu_de_la_fiche_vehicule")}>
+            <TabsContent value="finance"><VehicleFinance vehicleId={vehicle.id} /></TabsContent>
             <TabsContent value="overview" className="grid gap-4 md:grid-cols-2">
               <figure className="relative overflow-hidden rounded-card bg-ck-hover">
                 <div className="h-[clamp(8rem,25vw,13rem)]">

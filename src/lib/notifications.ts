@@ -20,6 +20,7 @@ import { MAINTENANCE_TYPES } from "@/lib/constants";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 import { evaluerDelai, REGLE_DELAIS } from "@/lib/sinistres/delais";
 import { formatSecondDriverLine, parseStoredSecondDriver } from "@/lib/second-driver";
+import { creditPosition, type CreditSnapshot } from "@/lib/vehicle-finance";
 
 // ============ Fenêtres temporelles ============
 /** Une réservation est considérée « nouvelle » pendant 7 jours après sa création. */
@@ -56,7 +57,8 @@ export type NotificationKind =
   | "maintenance_soon"
   | "payment_unpaid"
   | "infraction_action"
-  | "sinistre_deadline";
+  | "sinistre_deadline"
+  | "credit_due";
 
 export interface AppNotification {
   id: string;
@@ -161,6 +163,7 @@ export interface NotificationsInput {
   unpaid?: NotifAggregate | null;
   infractions?: NotifAggregate | null;
   sinistres?: NotifSinistre[];
+  credits?: (CreditSnapshot & { id: string; createdAt: Date | string; vehicle: NotifVehicle })[];
 }
 
 // ============ Utilitaires de date ============
@@ -617,6 +620,24 @@ export function buildNotifications(
       target: "sinistres",
       view: "sinistres",
       entityId: s.id,
+    });
+  }
+
+  for (const credit of input.credits ?? []) {
+    const position = creditPosition(credit, now);
+    if (!position.due || !position.dueDate) continue;
+    const dueDate = new Date(`${position.dueDate}T12:00:00Z`);
+    items.push({
+      id: `credit_due:${credit.id}:${position.dueDate.slice(0, 7)}`,
+      kind: "credit_due", group: "alert", tone: "warning",
+      title: "Échéance de crédit à payer",
+      subject: vehicleSubject(credit.vehicle),
+      detail: `Montant à payer ${formatMAD(position.due)}`,
+      dateLabel: `Échéance le ${formatDate(dueDate)}`,
+      periodLabel: null,
+      occurredAt: activationDate(new Date(dueDate.getTime() - 7 * DAY), toDate(credit.createdAt), now),
+      eventDate: dueDate.toISOString(), reference: null,
+      target: "vehicles", view: "vehicles", entityId: null,
     });
   }
 

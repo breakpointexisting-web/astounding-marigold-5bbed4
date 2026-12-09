@@ -35,6 +35,7 @@ import {
   tasrihFormValueToPayload,
 } from "@/components/views/tasrih-vehicle-form-block";
 import { TasrihVehicleInfoBlock } from "@/components/views/tasrih-vehicle-info";
+import { VehicleFinance } from "@/components/views/vehicle-finance";
 
 import { AppIcon, AppIconPill, type AppIconName } from "@/components/shared/app-icon";
 import type { StatusTone } from "@/components/shared/icon-tile";
@@ -119,7 +120,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
   const [showForm, setShowForm] = useState(false);
   const [showCategories, setShowCategories] = useState(false);
   const [vehicleToDelete, setVehicleToDelete] = useState<Vehicle | null>(null);
-  const [deleteCounts, setDeleteCounts] = useState({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+  const [deleteCounts, setDeleteCounts] = useState({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
   const [deleting, setDeleting] = useState(false);
   const [syncing, setSyncing] = useState(false);
 
@@ -173,12 +174,13 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
           reservations: detail._count?.reservations ?? detail.reservations?.length ?? 0,
           maintenanceRecords: detail._count?.maintenanceRecords ?? detail.maintenanceRecords?.length ?? 0,
           expenses: detail._count?.expenses ?? 0,
+          financialRecords: (detail._count?.rentalPayments ?? 0) + (detail.credit ? 1 : 0),
         });
       } else {
-        setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+        setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
       }
     } catch {
-      setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0 });
+      setDeleteCounts({ reservations: 0, maintenanceRecords: 0, expenses: 0, financialRecords: 0 });
     }
     setVehicleToDelete(vehicle);
   };
@@ -188,7 +190,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
     setDeleting(true);
     try {
       const linked =
-        deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses;
+        deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses + deleteCounts.financialRecords;
       const res = await fetch(
         `/api/vehicles/${vehicleToDelete.id}${linked > 0 ? "?force=1" : ""}`,
         { method: "DELETE" },
@@ -404,7 +406,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
               Le véhicule sera retiré de l'application <strong>et du site public</strong>. Cette
               action est irréversible.
             </p>
-            {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses > 0) && (
+            {(deleteCounts.reservations + deleteCounts.maintenanceRecords + deleteCounts.expenses + deleteCounts.financialRecords > 0) && (
               <div className="rounded-lg bg-warning-bg dark:bg-warning/10 p-3 text-sm">
                 <p className="font-medium text-warning">
                   {trUi("ui.ce_vehicule_a_un_historique")}
@@ -416,6 +418,7 @@ export function VehiclesView({ initialSearch }: { initialSearch?: { query: strin
                   {deleteCounts.maintenanceRecords > 0 && (
                     <li>• {deleteCounts.maintenanceRecords} enregistrement(s) de maintenance</li>
                   )}
+                  {deleteCounts.financialRecords > 0 && <li>• Crédit et historique des encaissements</li>}
                   {deleteCounts.expenses > 0 && (
                     <li>• {deleteCounts.expenses} dépense(s)</li>
                   )}
@@ -486,12 +489,14 @@ function VehicleDetailDialog({
         </div>
 
         <Tabs defaultValue="info" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 [&>*]:px-1 [&>*]:text-ck-micro sm:[&>*]:px-3 sm:[&>*]:text-sm">
+          <TabsList className="grid w-full grid-cols-5 [&>*]:px-1 [&>*]:text-ck-micro sm:[&>*]:px-3 sm:[&>*]:text-sm">
             <TabsTrigger value="info">{trUi("ui.infos")}</TabsTrigger>
             <TabsTrigger value="documents">{trUi("ui.documents")}</TabsTrigger>
             <TabsTrigger value="expenses">{trUi("ui.depenses")}</TabsTrigger>
             <TabsTrigger value="history">{trUi("ui.historique")}</TabsTrigger>
+            <TabsTrigger value="finance">Finances</TabsTrigger>
           </TabsList>
+          <TabsContent value="finance"><VehicleFinance vehicleId={vehicle.id} /></TabsContent>
 
           {/* Informations */}
           <TabsContent value="info" className="space-y-4">

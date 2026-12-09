@@ -41,26 +41,30 @@ export async function PUT(
     updateData.status = "paid";
   }
 
-  const invoice = await db.invoice.update({ where: { id }, data: updateData });
-
   // Répercuter l'encaissement sur la réservation liée : le compteur
   // « factures impayées » du tableau de bord compte les RÉSERVATIONS
   // impayées — sans cette synchronisation, « Marquer payée » côté Factures
   // ne faisait jamais baisser le compteur.
-  if (body.paymentStatus && invoice.reservationId) {
-    await db.reservation.update({
-      where: { id: invoice.reservationId },
-      data: {
-        paymentStatus: body.paymentStatus,
-        ...(body.paidAmount !== undefined
-          ? { paidAmount: parseInt(body.paidAmount) || 0 }
-          : body.paymentStatus === "paid"
-            ? { paidAmount: invoice.totalTTC }
-            : {}),
-        ...(body.paymentMethod !== undefined ? { paymentMethod: body.paymentMethod } : {}),
-      },
-    });
-  }
+  // Les deux écritures sont atomiques : le déclencheur SQL enregistre chaque
+  // variation d'encaissement de la réservation dans l'historique du véhicule.
+  const invoice = await db.$transaction(async (tx) => {
+    const updated = await tx.invoice.update({ where: { id }, data: updateData });
+    if ((body.paymentStatus || body.paidAmount !== undefined || body.paymentMethod !== undefined) && updated.reservationId) {
+      await tx.reservation.update({
+        where: { id: updated.reservationId },
+        data: {
+          ...(body.paymentStatus ? { paymentStatus: body.paymentStatus } : {}),
+          ...(body.paidAmount !== undefined
+            ? { paidAmount: parseInt(body.paidAmount) || 0 }
+            : body.paymentStatus === "paid"
+              ? { paidAmount: updated.totalTTC }
+              : {}),
+          ...(body.paymentMethod !== undefined ? { paymentMethod: body.paymentMethod } : {}),
+        },
+      });
+    }
+    return updated;
+  });
 
   return NextResponse.json(invoice);
 }

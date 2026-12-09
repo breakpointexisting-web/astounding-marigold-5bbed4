@@ -133,6 +133,8 @@ model Vehicle {
   reservations    Reservation[]
   maintenanceRecords MaintenanceRecord[]
   expenses        VehicleExpense[]
+  credit          VehicleCredit?
+  rentalPayments  RentalPaymentHistory[]
   infractions     Infraction[]
   tasrihPreDeclarations TasrihPreDeclaration[]
   sinistres             Sinistre[]
@@ -263,6 +265,47 @@ model Reservation {
   // Phase 3 — documents Tasrih sécurisés liés au contrat (relation
   // virtuelle : la clé étrangère est portée par TasrihDocument).
   tasrihDocuments        TasrihDocument[]
+  rentalPayments         RentalPaymentHistory[]
+}
+
+// Historique daté des changements de montant encaissé, alimenté par la
+// migration SQL pour tous les clients qui écrivent dans Reservation.
+model RentalPaymentHistory {
+  id             String       @id
+  vehicleId      String
+  vehicle        Vehicle      @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  reservationId  String?
+  reservation    Reservation? @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  reference      String
+  amount         Int
+  occurredAt     DateTime?
+  createdAt      DateTime     @default(now())
+
+  @@index([vehicleId, occurredAt])
+  @@index([reservationId])
+}
+
+model VehicleCredit {
+  id             String                 @id @default(cuid())
+  vehicleId      String                 @unique
+  vehicle        Vehicle                @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  totalAmount    Int
+  monthlyAmount  Int
+  firstDueDate   DateTime               @db.Date
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  payments       VehicleCreditPayment[]
+}
+
+model VehicleCreditPayment {
+  id             String        @id @default(cuid())
+  creditId       String
+  credit         VehicleCredit @relation(fields: [creditId], references: [id], onDelete: Cascade)
+  amount         Int
+  paidDate       DateTime?     @db.Date
+  createdAt      DateTime      @default(now())
+
+  @@index([creditId, paidDate])
 }
 
 // =================== État des lieux (checkout / checkin) ===================
