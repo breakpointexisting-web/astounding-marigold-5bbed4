@@ -124,3 +124,5 @@ avec ce Root Directory sans y intégrer la nouvelle structure.
 locales sont validés. La connexion au service Vercel depuis l’environnement de travail
 a échoué avant l’authentification ; aucun nouveau déploiement de production n’y a
 été lancé. Aucun mot de passe ni token d’hébergement n’est stocké dans le dépôt.
+
+<!-- Redeploy trigger: production deploy after PR #701 merge (2026-12-09) -->
