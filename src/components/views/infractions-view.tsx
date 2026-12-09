@@ -318,11 +318,11 @@ export function InfractionsView({ onNavigate }: { onNavigate?: (tab: Tab) => voi
             value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} className="ps-9" />
         </div>
         <div className="infraction-summary" role="region" tabIndex={0} aria-label={tx("Synthèse des dossiers", "ملخص الملفات")}>
-          <div><span>{trUi("ui.a_traiter")}</span><strong>{kpis ? kpis.toProcess : "—"}</strong></div>
-          <div><span>{trUi("ui.paiements_en_attente")}</span><strong>{kpis ? kpis.paymentPending.count : "—"}</strong><small>{kpis ? `${formatMAD(kpis.paymentPending.remainingTotal)} ${tx("restants", "متبقية")}` : "—"}</small>{inspectStatus("PAYMENT_PENDING", tx("Paiements en attente", "المدفوعات في الانتظار"))}</div>
-          <div><span>{trUi("ui.tasrih_en_attente")}</span><strong>{kpis ? kpis.tasrihPending : "—"}</strong>{inspectStatus("TASRIH_PENDING", tx("Tasrih en attente", "تصريح تسريح في الانتظار"))}</div>
-          <div><span>{trUi("rstatus.active")}</span><strong>{kpis ? kpis.inProgress : "—"}</strong></div>
-          <div><span>{trUi("ui.cloturees")}</span><strong>{kpis ? kpis.closed : "—"}</strong>{inspectStatus("CLOSED", tx("Clôturées", "مغلقة"))}</div>
+          <div><span className="infraction-summary-icon"><AppIcon name="attention" size="lg" /></span><span className="infraction-summary-label">{trUi("ui.a_traiter")}</span><strong>{kpis ? kpis.toProcess : "—"}</strong></div>
+          <div><span className="infraction-summary-icon"><AppIcon name="payment" size="lg" /></span><span className="infraction-summary-label">{trUi("ui.paiements_en_attente")}</span><strong>{kpis ? kpis.paymentPending.count : "—"}</strong><small>{kpis ? `${formatMAD(kpis.paymentPending.remainingTotal)} ${tx("restants", "متبقية")}` : "—"}</small>{inspectStatus("PAYMENT_PENDING", tx("Paiements en attente", "المدفوعات في الانتظار"))}</div>
+          <div><span className="infraction-summary-icon"><AppIcon name="document-signed" size="lg" /></span><span className="infraction-summary-label">{trUi("ui.tasrih_en_attente")}</span><strong>{kpis ? kpis.tasrihPending : "—"}</strong>{inspectStatus("TASRIH_PENDING", tx("Tasrih en attente", "تصريح تسريح في الانتظار"))}</div>
+          <div><span className="infraction-summary-icon"><AppIcon name="clock" size="lg" /></span><span className="infraction-summary-label">{trUi("rstatus.active")}</span><strong>{kpis ? kpis.inProgress : "—"}</strong></div>
+          <div><span className="infraction-summary-icon"><AppIcon name="checklist-done" size="lg" /></span><span className="infraction-summary-label">{trUi("ui.cloturees")}</span><strong>{kpis ? kpis.closed : "—"}</strong>{inspectStatus("CLOSED", tx("Clôturées", "مغلقة"))}</div>
         </div>
         {summaryError && <p role="alert" className="mt-2 text-sm text-destructive">{tx("Synthèse indisponible.", "الملخص غير متاح.")} <Button variant="ghost" size="sm" onClick={() => void loadSummary()}>{tx("Réessayer", "إعادة المحاولة")}</Button></p>}
         <details className="infraction-glossary"><summary>{tx("Comprendre les termes", "شرح المصطلحات")}</summary>

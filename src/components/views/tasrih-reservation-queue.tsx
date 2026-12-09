@@ -65,7 +65,7 @@ export function TasrihReservationQueue({ ar, windowHours, revision, onOpen, read
   };
   const rows = loading ? [] : (result.rows ?? []).filter(r => Date.parse(r.endDate) >= now);
   return (
-    <section className="space-y-3 rounded-xl border border-border bg-surface-card p-3 sm:p-4" aria-labelledby="tasrih-queue-title">
+    <section className="tasrih-queue space-y-3 rounded-xl border border-border bg-surface-card p-3 sm:p-4" aria-labelledby="tasrih-queue-title">
       <h3 id="tasrih-queue-title" className="flex items-center gap-2 font-semibold"><AppIcon name="attention" size="sm" />{tx("À déclarer · suivi des réservations", "التصريح · متابعة الحجوزات")}</h3>
       <p className="text-sm text-muted-foreground">{tx("Départs à venir et locations en cours. La complétude se vérifie dans chaque fiche.", "المغادرات القادمة والإيجارات الجارية. تحقق من اكتمال الملف في بطاقة كل حجز.")}</p>
       {loading ? <p role="status">{tx("Chargement des réservations…", "جارٍ تحميل الحجوزات…")}</p> : !result.rows ? (
@@ -78,7 +78,7 @@ export function TasrihReservationQueue({ ar, windowHours, revision, onOpen, read
           })
             .sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
           if (!group.length) return null;
-          return <section key={key} className="space-y-2">
+          return <section key={key} className="tasrih-queue-group space-y-2" data-group={key}>
             <h4 className="font-semibold">{label} <span className="text-muted-foreground">({group.length})</span></h4>
             <ul className="divide-y divide-border rounded-lg border border-border">
               {group.map(r => {

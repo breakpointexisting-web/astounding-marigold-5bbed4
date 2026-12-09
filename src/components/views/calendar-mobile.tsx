@@ -360,7 +360,7 @@ export function CalendarMobile({
 
               if (activeBlock) {
                 return (
-                  <Card key={row.plate} className="flex flex-row items-center justify-between gap-3 p-4">
+                  <Card key={row.plate} className="calendar-mobile-vehicle flex flex-row items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-ink">
                         {row.brand} {row.model} <PlateBadge plate={row.plate} compact className="ms-1 align-middle" />
@@ -376,7 +376,7 @@ export function CalendarMobile({
 
               if (activeEvent) {
                 return (
-                  <Card key={row.plate} className="flex flex-row items-center justify-between gap-3 p-4">
+                  <Card key={row.plate} className="calendar-mobile-vehicle flex flex-row items-center justify-between gap-3 p-4">
                     <div className="min-w-0">
                       <p className="truncate font-semibold text-ink">
                         {row.brand} {row.model} <PlateBadge plate={row.plate} compact className="ms-1 align-middle" />
@@ -396,7 +396,7 @@ export function CalendarMobile({
                 .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())[0];
 
               return (
-                <Card key={row.plate} className="flex flex-row items-center justify-between gap-3 p-4">
+                <Card key={row.plate} className="calendar-mobile-vehicle flex flex-row items-center justify-between gap-3 p-4">
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-ink">
                       {row.brand} {row.model} <PlateBadge plate={row.plate} compact className="ms-1 align-middle" />

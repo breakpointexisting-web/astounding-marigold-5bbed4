@@ -15,7 +15,7 @@ import { FleetMap } from "./fleet-map";
 import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
-import { ArrowUpRight, ChevronRight, CircleAlert, Clock3, ReceiptText, Wrench, FileClock, TriangleAlert, ShieldAlert, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowUpRight, ChevronRight, Clock3, ReceiptText, Wrench, FileClock, TriangleAlert, ShieldAlert, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -510,37 +510,30 @@ function actionVerb(item: ActionItemData, lang: Locale) {
     : ACTION_CTA[item.kind][lang];
 }
 
-export function ActionItem({ item, index, lang, onAction }: {
-  index: number;
+export function ActionItem({ item, lang, onAction }: {
   item: ActionItemData;
   lang: Locale;
   onAction: (item: ActionItemData) => void;
 }) {
-  const KindIcon = item.severity === "critical" ? CircleAlert : { late_return: Clock3, unpaid: ReceiptText, maintenance: Wrench, document: FileClock, claim: ShieldAlert, infraction: TriangleAlert }[item.kind];
+  const KindIcon = { late_return: Clock3, unpaid: ReceiptText, maintenance: Wrench, document: FileClock, claim: ShieldAlert, infraction: TriangleAlert }[item.kind];
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
   const timing = actionTiming(item, lang);
   const action = actionVerb(item, lang);
 
   return (
-    <li className="ops-ticket" data-severity={item.severity} data-action-id={item.id}>
-      <span className="ticket-stub" aria-hidden="true">
-        <span className="ops-ticket-icon"><KindIcon size={17}/></span>
-        <span>{String(index).padStart(2,"0")}</span>
-      </span>
+    <li className="ops-ticket priority-timeline-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id}>
+      <span className="priority-timeline-time">{timing ?? <><span aria-hidden="true">—</span><span className="sr-only">{lang === "fr" ? "Repère temporel indisponible" : "البيان الزمني غير متاح"}</span></>}</span>
+      <span className="priority-timeline-marker" aria-hidden="true"><span /></span>
+      <span className="ops-ticket-icon priority-timeline-icon" aria-hidden="true"><KindIcon size={19} /></span>
       <div className="ops-ticket-copy">
-        <div className="ops-ticket-meta">
-          <span className="ops-priority">{PRIORITY_LABEL[item.severity][lang]}</span>
-          {timing && <span>{timing}</span>}
-        </div>
         <h3>{ACTION_PROBLEM[item.kind][lang]}</h3>
         <p><bdi>{subject}</bdi></p>
         {detail && <small><bdi>{detail}</bdi></small>}
       </div>
+      <span className="ops-priority priority-timeline-badge">{PRIORITY_LABEL[item.severity][lang]}</span>
       <div className="ticket-side">
-        {item.amount != null && item.amount > 0
-          ? <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="ticket-amount"/>
-          : <span className="ticket-amount ticket-amount-empty" aria-hidden="true">&nbsp;</span>}
+        {item.amount != null && item.amount > 0 && <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="ticket-amount"/>}
         <button className="ops-ticket-open" type="button" onClick={() => onAction(item)}
         title={action} aria-label={`${action} : ${subject}`}>
           <span>{action}</span><ChevronRight size={16} className="pilot-dir" aria-hidden="true" />

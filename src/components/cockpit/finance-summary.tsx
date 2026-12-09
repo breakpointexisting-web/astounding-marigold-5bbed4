@@ -40,7 +40,14 @@ export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: Dashboard
     return fr ? ltr : WIDTH - ltr;
   };
   const y = (value: number) => BOTTOM - value / max * (BOTTOM - TOP);
-  const points = (values: number[]) => values.map((value, i) => `${x(i)},${y(value)}`).join(" ");
+  // Chaque courbe passe par les valeurs journalières, sans dépasser les valeurs voisines.
+  const curve = (values: number[]) => values.map((value, i) => {
+    if (i === 0) return `M ${x(i)} ${y(value)}`;
+    const middle = (x(i - 1) + x(i)) / 2;
+    return `C ${middle} ${y(values[i - 1])} ${middle} ${y(value)} ${x(i)} ${y(value)}`;
+  }).join(" ");
+  const dateTicks = Array.from(new Set(Array.from({ length: Math.min(5, current.length) }, (_, i) =>
+    Math.round(i * (current.length - 1) / Math.max(1, Math.min(5, current.length) - 1)))));
   const startDay = jourCivilMaroc(new Date(snapshot.period.from));
   const dateLabel = (i: number) => new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", {
     day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn",
@@ -54,7 +61,7 @@ export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: Dashboard
       <button className="metric-link" type="button" onClick={onOpen}>{fr ? "Voir les finances" : "عرض المالية"}</button>
     </header>
     {current.length ? <>
-      <div className="finance-legend" aria-label={fr ? "Légende du graphique" : "مفتاح الرسم البياني"}>
+      <div className="finance-legend" role="group" aria-label={fr ? "Légende du graphique" : "مفتاح الرسم البياني"}>
         <span><i data-series="current" />{fr ? "Mois en cours" : "الشهر الحالي"}</span>
         <span><i data-series="previous" />{fr ? "Mois précédent à date" : "الشهر السابق حتى اليوم"}</span>
         {!previous.length && <small>{reference?.key !== requestKey
@@ -81,16 +88,19 @@ export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: Dashboard
           const ltr = fr ? position : WIDTH - position;
           setCursor(Math.max(0, Math.min(current.length - 1, Math.round((ltr - START) / (END - START) * (current.length - 1)))));
         }} onPointerLeave={() => setCursor(undefined)}>
-        {[0, 0.5, 1].map(fraction => <line key={fraction} x1={START} x2={END} y1={y(max * fraction)} y2={y(max * fraction)} className="finance-grid" />)}
-        {previous.length > 0 && <polyline className="finance-line-previous" points={points(previous)} />}
-        <polyline className="finance-line-current" points={points(current)} />
+        {dateTicks.map(i => <line key={i} x1={x(i)} x2={x(i)} y1={TOP} y2={BOTTOM} className="finance-grid" />)}
+        {previous.length > 0 && <path className="finance-line-previous" d={curve(previous)} />}
+        <path className="finance-line-current" d={curve(current)} />
         {previous.length === 1 && <circle cx={x(0)} cy={y(previous[0])} r="3" className="finance-dot-previous" />}
         <line x1={x(current.length - 1)} x2={x(current.length - 1)} y1={TOP} y2={BOTTOM} className="finance-today" />
         {cursor != null && <line x1={x(index)} x2={x(index)} y1={TOP} y2={BOTTOM} className="finance-cursor" />}
         {previous[index] != null && <circle cx={x(index)} cy={y(previous[index])} r="3" className="finance-dot-previous" />}
         <circle cx={x(index)} cy={y(current[index])} r="4" className="finance-dot" />
       </svg>
-          <div className="finance-x-axis" aria-hidden="true"><span>{dateLabel(0)}</span>{current.length > 1 && <span>{dateLabel(current.length - 1)}</span>}</div>
+          {cursor != null && <div className="finance-tooltip" aria-hidden="true" style={{ left: `${Math.max(14, Math.min(86, x(index) / WIDTH * 100))}%`, top: `${Math.max(30, Math.min(85, y(current[index]) / HEIGHT * 100))}%` }}>
+            <span>{dateLabel(index)}</span><strong dir="ltr">{formatMAD(current[index])}</strong>
+          </div>}
+          <div className="finance-x-axis" aria-hidden="true">{dateTicks.map(i => <span key={i} style={{ left: `${x(i) / WIDTH * 100}%`, transform: x(i) < 10 ? "none" : x(i) > WIDTH - 10 ? "translateX(-100%)" : "translateX(-50%)" }}>{dateLabel(i)}</span>)}</div>
         </div>
       </div>
       <div className="finance-reading" role="status">

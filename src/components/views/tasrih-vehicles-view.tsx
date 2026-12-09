@@ -498,7 +498,7 @@ export function TasrihVehiclesView() {
           {/* Mobile / tablette : cartes */}
           <div className="space-y-2 lg:hidden">
             {items.map((v) => (
-              <Card key={v.id} className="p-4">
+              <Card key={v.id} className="tasrih-vehicle-card p-4">
                 <div className="flex flex-col gap-2">
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
