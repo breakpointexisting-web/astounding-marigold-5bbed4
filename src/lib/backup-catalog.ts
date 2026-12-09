@@ -1,0 +1,32 @@
+// Only the tables below can be requested. Worksheet labels stay in French.
+export const backupTables = [
+  ["clients", "Client", "Clients", "العملاء", "createdAt", "Date de création"],
+  ["categories", "VehicleCategory", "Catégories de véhicules", "فئات المركبات", "", ""],
+  ["vehicles", "Vehicle", "Véhicules", "المركبات", "", ""],
+  ["reservations", "Reservation", "Réservations", "الحجوزات", "startDate", "Date de départ"],
+  ["inspections", "Inspection", "États des lieux", "معاينات المركبات", "inspectedAt", "Date de l’état des lieux"],
+  ["maintenance", "MaintenanceRecord", "Maintenance", "الصيانة", "scheduledDate", "Date prévue"],
+  ["invoices", "Invoice", "Factures", "الفواتير", "issueDate", "Date d’émission"],
+  ["receipts", "RentalPaymentHistory", "Encaissements", "المقبوضات", "occurredAt", "Date d’encaissement"],
+  ["expenses", "VehicleExpense", "Dépenses", "المصروفات", "expenseDate", "Date de la dépense"],
+  ["credits", "VehicleCredit", "Crédits véhicules", "تمويل المركبات", "", ""],
+  ["credit-payments", "VehicleCreditPayment", "Paiements des crédits", "أقساط التمويل", "paidDate", "Date du paiement"],
+  ["infractions", "Infraction", "Infractions", "المخالفات", "offenseDate", "Date de l’infraction"],
+  ["declarations", "TasrihDeclaration", "Déclarations Tasrih", "تصاريح السائق", "createdAt", "Date de création"],
+  ["legacy-documents", "InfractionDocument", "Anciennes pièces d’infraction", "مرفقات المخالفات السابقة", "", ""],
+  ["pre-declarations", "TasrihPreDeclaration", "Pré-déclarations Tasrih", "التصاريح المسبقة", "periodStart", "Début de période"],
+  ["tasrih-history", "TasrihStatusHistory", "Historique Tasrih", "سجل التصاريح", "", ""],
+  ["tasrih-settings", "TasrihSettings", "Paramètres Tasrih", "إعدادات التصريح", "", ""],
+  ["tasrih-letters", "TasrihPlateLetterMap", "Lettres des plaques", "حروف لوحات التسجيل", "", ""],
+  ["tasrih-documents", "TasrihDocument", "Métadonnées des pièces Tasrih", "بيانات وثائق التصريح", "", ""],
+  ["insurers", "Assureur", "Assureurs", "شركات التأمين", "", ""],
+  ["policies", "PoliceAssurance", "Polices d’assurance", "وثائق التأمين", "", ""],
+  ["claims", "Sinistre", "Sinistres", "الحوادث", "dateHeure", "Date du sinistre"],
+  ["claim-parties", "SinistrePartie", "Parties des sinistres", "أطراف الحوادث", "", ""],
+  ["claim-documents", "SinistreDocument", "Métadonnées pièces sinistres", "بيانات وثائق الحوادث", "", ""],
+  ["claim-history", "SinistreHistorique", "Historique des sinistres", "سجل الحوادث", "", ""],
+  ["agency", "AgencySettings", "Paramètres d’agence", "إعدادات الوكالة", "", ""],
+  ["users", "User", "Personnel", "الموظفون", "", ""],
+] as const;
+
+export type BackupTable = (typeof backupTables)[number];

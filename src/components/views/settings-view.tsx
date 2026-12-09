@@ -14,7 +14,7 @@ import { UserAvatar } from "@/components/shared/user-menu";
 import { cn } from "@/lib/utils";
 import { formatDate } from "@/lib/format";
 import { toast } from "@/lib/sonner-util";
-import { IconTile, PeekList } from "@/components/shared/icon-tile";
+import { BackupExportTab } from "@/components/views/backup-export-tab";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionLoadError } from "@/components/shared/section-results";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -54,7 +54,7 @@ function observeDesktop(onChange: () => void) {
   return () => media.removeEventListener("change", onChange);
 }
 
-export function SettingsView() {
+export function SettingsView({ userId }: { userId: string }) {
   const { t: trUi, dir } = useI18n();
   const { theme, setTheme } = useTheme();
   const desktop = useSyncExternalStore(observeDesktop, () => window.matchMedia(DESKTOP).matches, () => false);
@@ -102,7 +102,7 @@ export function SettingsView() {
           <TasrihLetterMapTab />
         </TabsContent>
         <TabsContent value="backup">
-          <BackupTab />
+          <BackupExportTab userId={userId} />
         </TabsContent>
       </Tabs>
     </PageShell>
@@ -446,129 +446,5 @@ function UserFormDialog({ user, onClose, onSaved }: { user: UserItem | null; onC
         </form>
       </DialogContent>
     </Dialog>
-  );
-}
-
-// ============ Onglet Sauvegardes ============
-function BackupTab() {
-  const { t: trUi } = useI18n();
-  const [backups, setBackups] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [creating, setCreating] = useState(false);
-
-  const fetchBackups = useCallback(async (signal?: { cancelled: boolean }) => {
-    try {
-      const res = await fetch("/api/backup");
-      if (!signal?.cancelled && res.ok) {
-        const data = await res.json();
-        setBackups(data.backups || []);
-      }
-    } catch {} finally {
-      if (!signal?.cancelled) setLoading(false);
-    }
-  }, []);
-
-  const loadData = useCallback(async () => {
-    setLoading(true);
-    await fetchBackups();
-  }, [fetchBackups]);
-
-  useEffect(() => {
-    const signal = { cancelled: false };
-    void (async () => {
-      await Promise.resolve();
-      if (!signal.cancelled) await fetchBackups(signal);
-    })();
-    return () => { signal.cancelled = true; };
-  }, [fetchBackups]);
-
-  const handleCreateBackup = async () => {
-    setCreating(true);
-    try {
-      const res = await fetch("/api/backup", { method: "POST" });
-      if (res.ok) {
-        toast.success(trUi("settings.backup_created"));
-        loadData();
-      } else {
-        toast.error(trUi("settings.backup_error"));
-      }
-    } finally { setCreating(false); }
-  };
-
-  const handleDownload = (backupName: string) => {
-    window.open(`/api/backup?download=${backupName}`, "_blank");
-  };
-
-  return (
-    <div className="space-y-4">
-      <Card>
-        <CardHeader className="flex flex-col items-start gap-3 space-y-0 pb-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-hover">
-              <AppIcon name="database" tone="neutral" size="sm" />
-            </div>
-            <div>
-              <CardTitle className="text-sm">{trUi("ui.sauvegardes_de_la_base_de_donnees")}</CardTitle>
-              <CardDescription className="text-xs">{trUi("ui.protegez_vos_donnees_contre_les_pertes")}</CardDescription>
-            </div>
-          </div>
-          <Button onClick={handleCreateBackup} disabled={creating} className="w-full gap-2 sm:w-auto">
-            {creating ? <AppIcon name="loading" size="sm" className="animate-spin" /> : <AppIcon name="add" size="sm" />}
-            {creating ? trUi("settings.backing_up") : trUi("settings.backup_now")}
-          </Button>
-        </CardHeader>
-        <CardContent className="pt-0">
-          {/* Info */}
-          <div className="mb-4 rounded-lg bg-warning-bg dark:bg-warning/15 p-3">
-            <div className="flex items-start gap-2">
-              <AppIcon name="backup" tone="warning" size="sm" className="mt-0.5 shrink-0" />
-              <div className="text-xs">
-                <p className="font-medium text-warning">{trUi("ui.recommandation")}</p>
-                <p className="mt-0.5 text-warning">
-                  {trUi("settings.backup_advice")}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Liste des backups */}
-          {loading ? (
-            <div className="space-y-2" role="status" aria-busy="true" aria-label={trUi("ui.chargement_des_sauvegardes")}>
-              <Skeleton className="h-[68px] rounded-lg" />
-              <Skeleton className="h-[60px] rounded-lg" />
-              <Skeleton className="h-[60px] rounded-lg" />
-            </div>
-          ) : backups.length === 0 ? (
-            <EmptyState
-              icon="database"
-              title={trUi("ui.aucune_sauvegarde")}
-              description={trUi("ui.cliquez_sur_sauvegarder_maintenant_pour_creer_la_premiere")}
-            />
-          ) : (
-            <PeekList items={backups}>
-              {(backup) => (
-                <div className="flex items-center gap-3 rounded-lg p-3 hover:bg-surface-card-hover transition-colors">
-                  <IconTile name="database" tone="neutral" />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium font-mono text-ink">{backup.date}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {backup.sizeLabel} · {new Date(backup.created).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
-                    </p>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="gap-1.5 text-xs"
-                    onClick={() => handleDownload(backup.name)}
-                  >
-                    <AppIcon name="download" size="sm" /> {trUi("ui.telecharger")}
-                  </Button>
-                </div>
-              )}
-            </PeekList>
-          )}
-        </CardContent>
-      </Card>
-    </div>
   );
 }

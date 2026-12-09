@@ -321,7 +321,7 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       {tab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
       {tab === "invoices" && <InvoicesView initialInvoiceId={cockpitDestination?.kind === "invoice" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
       {tab === "blacklist" && <BlacklistView />}
-      {tab === "settings" && <SettingsView />}
+      {tab === "settings" && <SettingsView userId={user.id} />}
       {tab === "audit" && <AuditView />}
       {tab === "infractions" && <InfractionsView onNavigate={handleNavigate} />}
     </>
