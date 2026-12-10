@@ -17,6 +17,7 @@
  * de simples fonctions de présentation (`splitAttention`).
  */
 
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { motionDuration, MOTION_EASE } from "@/lib/motion-durations";
@@ -114,20 +115,6 @@ const PRE_DECLARATION_TONE: Record<PreDeclarationStatus, StatusTone> = {
   ANNULEE: "neutral",
 };
 
-/** Ton → classe de texte du point (variante mobile neutre de la puce). */
-const TONE_DOT_TEXT: Record<StatusTone, string> = {
-  success: "text-success",
-  info: "text-info",
-  warning: "text-warning",
-  amber: "text-warning",
-  danger: "text-danger",
-  neutral: "text-muted-foreground",
-  teal: "text-success",
-  violet: "text-violet",
-  admin: "text-violet",
-  brand: "text-brand-text",
-};
-
 /**
  * Phase 2 : plaque affichée au FORMAT DU PORTAIL « numéro - lettre arabe -
  * préfecture », avec repli sur la plaque d'origine tant que les trois champs
@@ -143,42 +130,19 @@ const plateLabel = (v: Item["vehicle"]) =>
 function StatusCountChip({
   label,
   count,
-  tone,
   active,
   onClick,
 }: {
   label: string;
-  count: number;
+  count: number | string;
   tone: StatusTone;
   active: boolean;
   onClick: () => void;
 }) {
-  // Mobile : pastille inactive = teinte du statut ; active = règle globale
-  // `.status-chip[data-active]` (neutre), le statut reste porté par le point.
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      data-active={active || undefined}
-      className={cn(
-        "status-chip h-badge min-h-11 shrink-0 snap-start gap-2 px-3 py-1.5 transition-colors",
-        `tone-${tone}`,
-        // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
-        active ? "opacity-100" : "opacity-85 hover:opacity-100",
-        "max-lg:rounded-full max-lg:border max-lg:px-4 max-lg:py-0",
-        // Clair et sombre : la règle globale `.status-chip[data-active]`
-        // (neutre) gouverne ; le statut reste porté par le point.
-        active
-          ? ""
-          : "max-lg:!border-border max-lg:!bg-surface-card max-lg:!text-ink"
-      )}
-    >
-      <span aria-hidden className={cn("h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70", !active && TONE_DOT_TEXT[tone])} />
-      <span className="whitespace-nowrap">{label}</span>
-      <span className="rounded-full bg-current/15 px-1.5 text-ck-meta font-semibold tabular-nums">
-        {count}
-      </span>
+    <button type="button" onClick={onClick} aria-pressed={active} className="register-status-card">
+      <span className="register-card-icon"><AppIcon name="document-signed" size="lg" /></span>
+      <span>{label}</span><strong>{count}</strong>
     </button>
   );
 }
@@ -528,14 +492,15 @@ export function TasrihDeclarationsView({ onPortalUrl, canViewReservations }: { o
       <h3 className="font-semibold">{ar ? "سجل التصاريح" : "Historique des déclarations"}</h3>
       {/* Puces de statut (filtre + compteur) — une ligne défilante sur mobile,
           entièrement visible sur ordinateur. */}
+      <RegisterOverview title={ar ? "ملخص الحالات" : "Synthèse des statuts"}>
       <div
-        className="-mx-1 flex snap-x flex-nowrap gap-2 overflow-x-auto px-1 pb-1 scrollbar-thin max-lg:-mx-4 max-lg:px-4 max-lg:pb-0 max-lg:[scrollbar-width:none]! max-lg:[&::-webkit-scrollbar]:hidden"
+        className="register-segments"
         role="group"
         aria-label={ar ? "تصفية حسب الحالة" : "Filtrer par statut"}
       >
         <StatusCountChip
           label={ar ? "الكل" : "Tous"}
-          count={totalCount}
+          count={loading || loadError ? "—" : totalCount}
           tone="neutral"
           active={status === "all"}
           onClick={() => setStatus("all")}
@@ -544,13 +509,14 @@ export function TasrihDeclarationsView({ onPortalUrl, canViewReservations }: { o
           <StatusCountChip
             key={s}
             label={label(s)}
-            count={counts[s] ?? 0}
+            count={loading || loadError ? "—" : counts[s] ?? 0}
             tone={PRE_DECLARATION_TONE[s]}
             active={status === s}
             onClick={() => setStatus(s)}
           />
         ))}
       </div>
+      </RegisterOverview>
 
       {/* Mobile : carte unique « Nécessite votre attention » */}
       {!canViewReservations && !loading && !loadError && <MobileAttentionPanel

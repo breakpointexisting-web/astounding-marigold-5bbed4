@@ -1,0 +1,27 @@
+.date-suggestion-field { position: relative; display: block; min-width: 0; width: 100%; direction: ltr; }
+.date-suggestion-label {
+  position: absolute;
+  left: 12px;
+  right: 40px;
+  inset-block: 1px;
+  display: flex;
+  align-items: center;
+  background: var(--surface-card);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  color: var(--ds-field-placeholder);
+  font-size: var(--type-body-size);
+}
+[dir="rtl"] .date-suggestion-label { direction: rtl; }
+.dark .date-suggestion-label { background: var(--surface-raised); }
+.date-suggestion-field:has(input:disabled) .date-suggestion-label { background: var(--surface-secondary); }
+/* Let the native editor appear while the user enters a date with the keyboard. */
+.date-suggestion-field:has(input[data-date-editing]) .date-suggestion-label { display: none; }
+.date-suggestion-field input[data-date-empty]:not([data-date-editing])::-webkit-datetime-edit { color: transparent; }
+.date-suggestion-field input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset-inline-end: 12px;
+  cursor: pointer;
+}
