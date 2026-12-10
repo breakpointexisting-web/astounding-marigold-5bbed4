@@ -1,5 +1,6 @@
 "use client";
 
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -212,13 +213,15 @@ export function InvoicesView({ initialSearch, initialInvoiceId }: {
       </>}
     >
 
-      {/* Stats */}
+      <RegisterOverview title={trUi("search.group.invoices")} >
       <div className="dispatch-metrics grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
         <StatCard label={trUi("ui.total_ht")} value={formatMAD(stats.totalHT)} icon="wallet" tone="neutral" />
         <StatCard label={trUi("ui.tva_collectee")} value={formatMAD(stats.totalTVA)} icon="tax" tone="warning" />
         <StatCard label={trUi("ui.total_ttc")} value={formatMAD(stats.totalTTC)} icon="cash" tone="success" />
         <StatCard label={trUi("ui.impayees")} value={String(stats.unpaid)} icon="clock" tone="danger" />
       </div>
+
+      </RegisterOverview>
 
       {!loading && !loadError && stats.total > 0 && <section className="studio-ledger">
         <h2>{trUi("ui.repartition_des_paiements")}</h2>
@@ -358,7 +361,7 @@ function InvoiceRow({ invoice: i, onClick }: { invoice: Invoice; onClick: () => 
         tabIndex={0}
         aria-label={trUi("invoice.open").replace("{number}", `\u2068${i.number}\u2069`).replace("{client}", `\u2068${i.clientCompany || i.clientName}\u2069`).replace("{amount}", `\u2068${formatMAD(i.totalTTC)}\u2069`)}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onClick(); } }}
-        className="cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand dark:hover:bg-surface-card-hover"
+        className="register-result cursor-pointer transition-colors hover:bg-surface-hover active:bg-surface-subtle focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-brand dark:hover:bg-surface-card-hover"
         onClick={onClick}
       >
         <CardContent className="flex items-center gap-3 p-3">
