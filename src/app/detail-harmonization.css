@@ -1,0 +1,53 @@
+/* Fiches et formulaires : mêmes surfaces que le registre des infractions. */
+body:has(.dispatch-shell) [data-slot="dialog-content"] {
+  border-color: #c3c9e2;
+  box-shadow: 0 24px 64px rgb(17 29 53 / 0.24), 0 2px 8px rgb(17 29 53 / 0.1);
+}
+body:has(.dispatch-shell) [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+  border-color: #d4daeb;
+  border-inline-start: 4px solid #7884b4;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 85% 12%, #f2f1fb 0%, transparent 38%), linear-gradient(112deg, #d9def1, #ebedf8 75%);
+  padding-block: 16px;
+  padding-inline: 16px 52px;
+}
+body:has(.dispatch-shell) [data-dialog-layout="sections"] > [data-slot="dialog-header"] {
+  border-radius: 0;
+  padding-inline: var(--ui-dialog-inset, 1rem) 4rem;
+}
+body:has(.dispatch-shell) [data-fleet-detail] > [data-slot="dialog-header"] { padding-inline-end: 7rem; }
+body:has(.dispatch-shell) [data-slot="dialog-content"] [data-slot="dialog-title"] { line-height: 1.25; }
+body:has(.dispatch-shell) [data-slot="dialog-content"] [data-slot="card"] {
+  border-color: #d9dfeb;
+  border-radius: 12px;
+}
+.detail-overview {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid #d9dded;
+  border-radius: 14px;
+  background: linear-gradient(120deg, #f0f2fb, #fafafa 72%);
+}
+.detail-overview h3 { color: var(--ds-ink); font-size: 16px; font-weight: 700; line-height: 1.3; }
+.detail-overview-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr)); gap: 8px; margin-top: 12px; }
+.detail-overview-item { min-width: 0; min-height: 72px; padding: 10px 12px; border-radius: 10px; color: #fff; background: linear-gradient(135deg, #1639aa, #09256d); }
+.detail-overview-item:nth-child(2) { background: linear-gradient(135deg, #006455, #03413f); }
+.detail-overview-item:nth-child(3) { background: linear-gradient(135deg, #815022, #59372a); }
+.detail-overview-item:nth-child(4) { background: linear-gradient(135deg, #5126af, #241675); }
+.detail-overview-item dt { font-size: 12px; font-weight: 600; line-height: 1.35; color: #fff; }
+.detail-overview-item dd { margin-top: 6px; overflow-wrap: anywhere; font-size: 15px; font-weight: 700; line-height: 1.35; color: #fff; font-variant-numeric: tabular-nums; }
+.dark body:has(.dispatch-shell) [data-slot="dialog-content"] { border-color: #525c7e; }
+.dark body:has(.dispatch-shell) [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+  border-color: #525c7e;
+  border-inline-start-color: #aeb8df;
+  background: radial-gradient(ellipse at 85% 12%, #414766 0%, transparent 42%), linear-gradient(112deg, #303954, #252c40 75%);
+}
+.dark body:has(.dispatch-shell) [data-slot="dialog-content"] [data-slot="card"] { border-color: #414c66; }
+.dark .detail-overview { background: linear-gradient(120deg, #292e45, #1b2430 72%); border-color: #414c66; }
+@media (max-width: 639px) {
+  .detail-overview { padding: 12px; }
+  .detail-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .detail-overview-item { min-height: 68px; }
+}
+/* Les actions graphite gardent un libellé lisible même en taille compacte. */
+:root:not(.dark) body:has(.dispatch-shell) [data-slot="dialog-content"] button.bg-ink { color: #fff; }

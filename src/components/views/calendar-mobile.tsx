@@ -15,6 +15,7 @@
    ------------------------------------------------------------------ */
 
 import { useState } from "react";
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { formatMAD } from "@/lib/format";
@@ -169,14 +170,14 @@ export function CalendarMobile({
   return (
     <div className="calendar-mobile flex min-w-0 flex-col gap-3 lg:hidden">
       {/* a. Cartes de stats — version compacte */}
-      <div className="calendar-summary" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
+      <RegisterOverview title={tx("Synthèse du mois", "ملخص الشهر")}><div className="calendar-summary" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
         {[
-          { label: tx("Réservations", "الحجوزات"), value: stats.total },
-          { label: tx("En cours", "جارية"), value: stats.active },
-          { label: tx("Revenus du mois", "مداخيل الشهر"), value: formatMAD(stats.revenue) },
-          { label: tx("Immobilisés", "متوقفة"), value: stats.blocked },
-        ].map(item => <div className="calendar-summary-item" key={item.label}><span>{item.label}</span><strong>{item.value}</strong></div>)}
-      </div>
+          { icon: "reservation" as const, label: tx("Réservations", "الحجوزات"), value: stats.total },
+          { icon: "calendar" as const, label: tx("En cours", "جارية"), value: stats.active },
+          { icon: "payment" as const, label: tx("Revenus du mois", "مداخيل الشهر"), value: formatMAD(stats.revenue) },
+          { icon: "maintenance" as const, label: tx("Immobilisés", "متوقفة"), value: stats.blocked },
+        ].map(item => <div className="calendar-summary-item" key={item.label}><span className="register-card-icon"><AppIcon name={item.icon} size="md" /></span><span>{item.label}</span><strong>{item.value}</strong></div>)}
+      </div></RegisterOverview>
 
       {/* b. Contrôle de vue — Agenda / Véhicules */}
       <div className="calendar-mobile-tabs flex items-center gap-1 rounded-full bg-surface-hover p-1" role="group" aria-label={tx("Vue du calendrier", "عرض التقويم")}>

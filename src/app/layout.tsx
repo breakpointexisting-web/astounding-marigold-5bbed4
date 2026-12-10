@@ -16,6 +16,9 @@ import "./command-shell.css";
 import "./command-operations.css";
 import "./calendar-planning.css";
 import "./tasrih-surfaces.css";
+import "./register-harmonization.css";
+import "./date-suggestion.css";
+import "./detail-harmonization.css";
 import { Providers } from "@/components/providers";
 import { SkipToContent } from "@/components/shared/skip-to-content";
 

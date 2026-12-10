@@ -1,5 +1,8 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -248,10 +251,12 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       </>}
     >
 
-      <div className="studio-segments" role="group" aria-label={trUi("ui.dossiers_clients")}>
+      <RegisterOverview title={trUi("ui.dossiers_clients")}>
+      <div className="register-segments" role="group" aria-label={trUi("ui.dossiers_clients")}>
         {segments.map(item => <button key={item.key} type="button" aria-pressed={item.key === segment}
-          onClick={() => setSegment(item.key)}>{item.label}<b>{loading || loadError ? "—" : clients.filter(item.matches).length}</b></button>)}
+          onClick={() => setSegment(item.key)}><span className="register-card-icon"><AppIcon name="clients" size="lg" /></span><span>{item.label}</span><b>{loading || loadError ? "—" : clients.filter(item.matches).length}</b></button>)}
       </div>
+      </RegisterOverview>
 
       <FilterBar contentClassName="block">
         <div className="relative">
@@ -433,7 +438,7 @@ function ClientCard({ client: c, onClick }: { client: Client; onClick: () => voi
     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}>
       <Card
         className={cn(
-          "cursor-pointer transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong active:scale-[0.99] focus-visible:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
+          "register-result cursor-pointer transition-[transform,scale] duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:border-ck-line-strong active:scale-[0.99] focus-visible:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
           c.blacklisted && ""
         )}
         onClick={onClick}
@@ -559,7 +564,11 @@ function ClientDetailDialog({
           </div>
         </DialogHeader>
         <DialogBody className="space-y-4">
-
+        <DetailOverview items={[
+          { label: trUi("reservation.second_driver.phone"), value: formatPhoneForDisplay(c.phone) || "—" },
+          { label: trUi("ui.nationalite"), value: c.nationality || "—" },
+          { label: trUi("ui.client_depuis"), value: formatDate(c.createdAt) },
+        ]} />
         {/* Coordonnées */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InfoRow icon="phone" label={trUi("reservation.second_driver.phone")} value={formatPhoneForDisplay(c.phone)} />

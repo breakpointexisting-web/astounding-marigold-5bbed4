@@ -1,5 +1,8 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { motion } from "framer-motion";
 import {
@@ -1071,14 +1074,16 @@ export function ReservationsView({
       description={trUi("ui.suivez_les_demandes_les_locations_en_cours_et_les_prochains_")}
       actions={headerActions}
     >
+      <RegisterOverview title={trUi("ui.indicateurs_des_reservations")}>
       <dl className="reservation-summary" aria-label={trUi("ui.indicateurs_des_reservations")} aria-busy={loading}>
-        <div><dt>{trUi("search.group.reservations")}</dt><dd>{showTotals ? formatNumber(allReservations.length) : "—"}</dd>
+        <div><span className="register-card-icon"><AppIcon name="calendar" size="lg" /></span><dt>{trUi("search.group.reservations")}</dt><dd>{showTotals ? formatNumber(allReservations.length) : "—"}</dd>
           <dd className="reservation-summary-note"><small>{showTotals ? trUi(newCount === 1 ? "reservations.new_count_one" : "reservations.new_count").replace("{count}", String(newCount)) : trUi("reservations.all_periods")}</small></dd></div>
-        <div><dt>{trUi("ui.demandes_a_traiter")}</dt><dd data-attention={showTotals && statusCounts.pending > 0}>{showTotals ? formatNumber(statusCounts.pending) : "—"}</dd>
+        <div><span className="register-card-icon"><AppIcon name="attention" size="lg" /></span><dt>{trUi("ui.demandes_a_traiter")}</dt><dd data-attention={showTotals && statusCounts.pending > 0}>{showTotals ? formatNumber(statusCounts.pending) : "—"}</dd>
           <dd className="reservation-summary-note"><small>{trUi("ui.en_attente_de_confirmation")}</small></dd></div>
-        <div><dt>{trUi("ui.montant_des_reservations")}</dt><dd>{showTotals ? formatMAD(totalRevenue) : "—"}</dd>
+        <div><span className="register-card-icon"><AppIcon name="payment" size="lg" /></span><dt>{trUi("ui.montant_des_reservations")}</dt><dd>{showTotals ? formatMAD(totalRevenue) : "—"}</dd>
           <dd className="reservation-summary-note"><small>{trUi("ui.ttc_hors_annulations")}</small></dd></div>
       </dl>
+      </RegisterOverview>
 
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <Tabs dir={lang === "ar" ? "rtl" : "ltr"} value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="grid gap-(--workspace-group)">
@@ -1407,6 +1412,12 @@ function ReservationDetailDialog({
         </DialogHeader>
 
         <DialogBody className="space-y-4 px-5 py-5">
+          <DetailOverview items={[
+            { label: trUi("ui.client"), value: r.client.companyName || `${r.client.firstName} ${r.client.lastName}` },
+            { label: trUi("ui.vehicule"), value: `${r.vehicle.brand} ${r.vehicle.model}` },
+            { label: trUi("ui.depart"), value: formatDate(r.startDate) },
+            { label: trUi("ui.total_ttc"), value: formatMAD(r.totalTTC) },
+          ]} />
           <div className="overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1 ">
             <div className="relative h-36 overflow-hidden bg-ck-raised sm:h-44">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-ck-muted" />} />

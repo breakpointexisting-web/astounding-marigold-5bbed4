@@ -1,5 +1,8 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
@@ -290,7 +293,7 @@ function MobileCard({
         animate={{ opacity: 1 }}
         transition={{ duration: motionDuration("fast"), ease: MOTION_EASE }}
         className={cn(
-          "relative rounded-card border border-s-[3px] border-border border-s-transparent bg-surface-card dark:bg-surface-card shadow-none transition-colors active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
+          "register-maintenance-result relative rounded-card border border-s-[3px] border-border border-s-transparent bg-surface-card dark:bg-surface-card shadow-none transition-colors active:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/45",
           isOverdue
             ? "border-s-danger-strong"
             : days !== null && days >= 0 && days <= 7
@@ -408,6 +411,11 @@ function DetailSheet({
         </DialogHeader>
 
         <DialogBody className="space-y-4 p-4">
+          <DetailOverview items={[
+            { label: trUi("ui.vehicule"), value: `${record.vehicle.brand} ${record.vehicle.model}` },
+            { label: trUi("ui.date_prevue"), value: formatDate(record.scheduledDate) },
+            { label: trUi("ui.cout_ht_mad"), value: record.costHT != null ? formatMAD(record.costHT) : "—" },
+          ]} />
           {/* Vehicle */}
           <div className="rounded-xl border border-border p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
@@ -1094,7 +1102,8 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
       {/* ───────────────── KPI ROW ───────────────── */}
 
       {/* Desktop: 4 KPI cards */}
-      <div className="dispatch-metrics hidden grid-cols-4 gap-3 md:grid">
+      <RegisterOverview title={trUi("nav.maintenance")}>
+      <div className="dispatch-metrics grid grid-cols-2 gap-3 md:grid-cols-4">
         <StatCard
           label={trUi("ui.planifiees")}
           value={stats.scheduled}
@@ -1121,6 +1130,8 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
           pulse
         />
       </div>
+
+      </RegisterOverview>
 
       {/* Mobile : plus de rangée de puces de statut (défilement
           horizontal) — les onglets ci-dessous portent les compteurs. */}

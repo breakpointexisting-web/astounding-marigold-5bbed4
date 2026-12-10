@@ -18,6 +18,7 @@
  * Rappel : aucune API, aucun scraping, aucun identifiant du portail.
  */
 
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -114,34 +115,19 @@ const TASRIH_VEHICLE_TONE: Record<TasrihVehicleStatus, StatusTone> = {
 function StatusCountChip({
   label,
   count,
-  tone,
   active,
   onClick,
 }: {
   label: string;
-  count: number;
+  count: number | string;
   tone: StatusTone;
   active: boolean;
   onClick: () => void;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-pressed={active}
-      data-active={active || undefined}
-      className={cn(
-        "status-chip h-badge min-h-11 shrink-0 snap-start gap-2 px-3 py-1.5 transition-colors",
-        `tone-${tone}`,
-        // Aucun filet : l'état retenu densifie la teinte du statut (cf. globals.css).
-        active ? "opacity-100" : "opacity-85 hover:opacity-100"
-      )}
-    >
-      <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-current opacity-70" />
-      <span className="whitespace-nowrap">{label}</span>
-      <span className="rounded-full bg-current/15 px-1.5 text-ck-meta font-semibold tabular-nums">
-        {count}
-      </span>
+    <button type="button" onClick={onClick} aria-pressed={active} className="register-status-card">
+      <span className="register-card-icon"><AppIcon name="document-signed" size="lg" /></span>
+      <span>{label}</span><strong>{count}</strong>
     </button>
   );
 }
@@ -352,14 +338,15 @@ export function TasrihVehiclesView() {
       </p>
 
       {/* Puces de statut (filtre + compteur) */}
+      <RegisterOverview title={ar ? "ملخص الحالات" : "Synthèse des statuts"}>
       <div
-        className="-mx-1 flex snap-x flex-nowrap gap-2 overflow-x-auto px-1 pb-1 scrollbar-thin"
+        className="register-segments"
         role="group"
         aria-label={ar ? "تصفية حسب حالة البوابة" : "Filtrer par statut portail"}
       >
         <StatusCountChip
           label={ar ? "الكل" : "Tous"}
-          count={totalCount}
+          count={loading || loadError ? "—" : totalCount}
           tone="neutral"
           active={statusFilter === "all"}
           onClick={() => setStatusFilter("all")}
@@ -368,7 +355,7 @@ export function TasrihVehiclesView() {
           <StatusCountChip
             key={s}
             label={label(s)}
-            count={data?.counts.byStatus[s] ?? 0}
+            count={loading || loadError ? "—" : data?.counts.byStatus[s] ?? 0}
             tone={TASRIH_VEHICLE_TONE[s]}
             active={statusFilter === s}
             onClick={() => setStatusFilter(s)}
@@ -376,7 +363,7 @@ export function TasrihVehiclesView() {
         ))}
         <StatusCountChip
           label={ar ? "مكتملة" : "Complets"}
-          count={data?.counts.complete ?? 0}
+          count={loading || loadError ? "—" : data?.counts.complete ?? 0}
           tone="success"
           active={completenessFilter === "complete"}
           onClick={() =>
@@ -385,7 +372,7 @@ export function TasrihVehiclesView() {
         />
         <StatusCountChip
           label={ar ? "غير مكتملة" : "Incomplets"}
-          count={data?.counts.incomplete ?? 0}
+          count={loading || loadError ? "—" : data?.counts.incomplete ?? 0}
           tone="warning"
           active={completenessFilter === "incomplete"}
           onClick={() =>
@@ -393,6 +380,7 @@ export function TasrihVehiclesView() {
           }
         />
       </div>
+      </RegisterOverview>
 
       {/* Recherche */}
       <FilterBar contentClassName="block">
