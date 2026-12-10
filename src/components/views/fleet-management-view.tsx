@@ -1100,7 +1100,7 @@ function VehicleDetailSheet({
                 { label: lang === "ar" ? "رقم اللوحة" : "Immatriculation", value: <bdi>{vehicle.plate}</bdi> },
                 { label: trUi("fleet.year"), value: vehicle.year },
                 { label: trUi("ui.kilometrage"), value: `${formatNumber(vehicle.mileage)} ${trUi("ui.km")}` },
-                { label: trUi("ui.tarif_journalier"), value: rates.basePriceDay > 0 ? formatMAD(rates.basePriceDay) : "—" },
+                { label: trUi("ui.tarif_journalier"), value: formatMAD(rates.basePriceDay) },
               ]} /></div>
               <figure className="relative overflow-hidden rounded-card bg-ck-hover">
                 <div className="h-[clamp(8rem,25vw,13rem)]">
