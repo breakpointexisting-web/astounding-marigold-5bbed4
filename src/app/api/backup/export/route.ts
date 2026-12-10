@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
           Object.keys(credentials).some(key => !["email", "password"].includes(key))) throw new BackupError("INVALID");
       const { email, password } = credentials as Record<string, unknown>;
       if (typeof email !== "string" || typeof password !== "string") throw new BackupError("INVALID");
-      claims = await authenticateBackupIdentity({ email, password }, admin.user.agency);
+      claims = await authenticateBackupIdentity({ email, password }, admin.user);
     }
     const { bytes, filename } = await generateBackup(parseBackupRequest(request), admin.user, claims);
     return new Response(bytes, { headers: {

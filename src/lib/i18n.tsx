@@ -88,7 +88,7 @@ export const translations: Record<string, { fr: string; ar: string; en?: string 
   "backup.auth_network": { fr: "Le service Supabase Authentication est indisponible. Vérifiez la connexion et réessayez.", ar: "خدمة Supabase Authentication غير متاحة. تحقق من الاتصال وأعد المحاولة." },
   "backup.auth_config": { fr: "L’accès Supabase Authentication doit être configuré sur le serveur.", ar: "يجب إعداد الوصول إلى Supabase Authentication على الخادم." },
   "backup.auth_invalid": { fr: "Vérifiez le compte Supabase Authentication autorisé.", ar: "تحقق من حساب Supabase Authentication المصرح به." },
-  "backup.auth_agency": { fr: "L’agence du compte Supabase ne correspond pas à votre agence.", ar: "لا تتطابق وكالة حساب Supabase مع وكالتك." },
+  "backup.auth_agency": { fr: "Le compte Supabase doit être lié à cet administrateur, à son agence et au rôle de sauvegarde.", ar: "يجب ربط حساب Supabase بهذا المدير ووكالته ودور النسخ الاحتياطي." },
   "backup.rls": { fr: "Les droits de lecture de ces tables ne permettent pas l’export.", ar: "صلاحيات القراءة لهذه الجداول لا تسمح بالتصدير." },
   "backup.missing": { fr: "Des tables sont absentes. Vérifiez les migrations de la base.", ar: "بعض الجداول غير موجودة. تحقق من ترحيلات قاعدة البيانات." },
   "backup.volume": { fr: "Le volume dépasse la limite de téléchargement. Essayez un export par table ou réduisez la période.", ar: "الحجم يتجاوز حد التنزيل. صدّر جدولًا واحدًا أو قلّل الفترة." },

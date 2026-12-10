@@ -26,11 +26,17 @@ Une table manquante ou protégée empêche un classeur annoncé comme complet. L
 
 ## Autoriser l’export des tables protégées
 
-La connexion à l’application et la connexion Supabase Authentication sont deux comptes distincts. Dans **Supabase → Authentication → Users**, choisissez un utilisateur dont l’e-mail est confirmé. Son `app_metadata.agency` doit correspondre exactement à l’agence du compte administrateur dans l’application. Si cette métadonnée manque, elle doit être configurée par l’administrateur Supabase avant l’installation ; le script s’arrête sans modifier de permissions si elle ne correspond pas.
+<!-- coderabbit-ai-generated:v1 -->
 
-Dans **SQL Editor → New query**, collez `prisma/migrations-sql/backup_supabase_auth.sql`. Remplacez `REMPLACER_UUID_SUPABASE_AUTH` par l’UUID de cet utilisateur et `REMPLACER_EMAIL_ADMIN_APPLICATION` par l’adresse de l’administrateur de l’application, puis exécutez le script. Le script ne demande aucun mot de passe. Il vérifie les permissions existantes et préserve les politiques déjà en place. S’il affiche une erreur, relevez le message avant de changer les droits.
+<!-- coderabbit-ai-generated-section:v1:ed89d1263bad53ebba63c5dda80fbc9e289860058c3edfe94ade5bf924671d07 -->
 
-Dans les variables serveur du déploiement, configurez `SUPABASE_URL`, `SUPABASE_ANON_KEY` (clé publique anon ou publishable) et `BACKUP_SUPABASE_UID` (le même UUID). La clé `service_role` ne doit pas servir à cet export. Déployez ensuite la version de l’application qui contient la correction.
+1. Dans **Authentication → Auth Hooks**, vérifiez si un **Custom Access Token Hook** est déjà actif. Si oui, arrêtez-vous : ne le remplacez pas. Il faudra intégrer le traitement au hook existant et tester ses autres utilisateurs.
+2. Utilisez le compte Supabase Auth confirmé, dédié à la sauvegarde, avec le même e-mail que l’admin actif dans l’application. Laissez son agence Supabase vide. Ne connectez pas ce compte avant l’activation du hook. Les jetons émis précédemment gardent leurs droits jusqu’à leur expiration ; si le compte a déjà servi, révoquez ses sessions et attendez l’expiration des jetons avant de le réutiliser.
+3. Dans **SQL Editor → New query**, collez la nouvelle version de `prisma/migrations-sql/backup_supabase_auth.sql`. Remplacez seulement `REMPLACER_UUID_SUPABASE_AUTH` et `REMPLACER_EMAIL_ADMIN_APPLICATION`. Exécutez le script une fois. Il crée un rôle sans connexion, sans droit d’écriture sur les tables métier, et un hook privé. Le rôle est attribué au serveur PostgreSQL (`postgres`), pas à la passerelle de la Data API. Si votre serveur utilise un autre rôle, vérifiez sa configuration avant le déploiement. Le script est transactionnel : en cas d’erreur arrêtez-vous et relevez le message.
+4. Dans **Authentication → Auth Hooks**, activez le **Custom Access Token Hook** de type PostgreSQL : schéma `atlas_backup_auth`, fonction `issue_token`. Gardez ce schéma privé. Le hook change le rôle dans les nouveaux jetons de ce seul UID ; les autres comptes conservent leurs revendications. Le désactiver restituerait les droits ordinaires aux prochains jetons : suspendez d’abord le compte de sauvegarde si vous devez le désactiver. Un changement d’agence ou d’admin nécessite une nouvelle vérification de la liaison.
+5. Dans les variables serveur du déploiement, configurez `SUPABASE_URL`, `SUPABASE_ANON_KEY` (clé publique anon ou publishable) et `BACKUP_SUPABASE_UID` (le même UUID). La clé `service_role` ne doit pas servir à cet export. Déployez ensuite la version de l’application qui contient la correction.
+
+<!-- /coderabbit-ai-generated:v1 -->
 
 Pour une sauvegarde complète, connectez-vous à l’application avec le compte administrateur lié. Dans **Paramètres → Sauvegardes**, saisissez l’e-mail et le mot de passe du compte Supabase Authentication choisi, puis téléchargez le classeur. Le mot de passe n’est pas enregistré par cette fonctionnalité et doit être ressaisi à chaque export ; Supabase peut enregistrer l’événement de connexion dans les données de son service Auth. Les exports ciblés sans table protégée fonctionnent sans ce second compte.
 

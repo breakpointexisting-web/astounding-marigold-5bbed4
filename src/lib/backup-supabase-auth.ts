@@ -5,11 +5,11 @@ export class BackupIdentityError extends Error {
   }
 }
 
-type VerifiedClaims = { sub: string; role: "authenticated"; app_metadata: { agency: string } };
+export type VerifiedClaims = { sub: string; role: "atlas_backup_readonly"; atlas_admin_id: string; atlas_agency: string };
 
 export async function authenticateBackupIdentity(
   credentials: { email: string; password: string },
-  agency: string,
+  admin: { id: string; agency: string },
 ): Promise<VerifiedClaims> {
   const { SUPABASE_URL: base, SUPABASE_ANON_KEY: key, BACKUP_SUPABASE_UID: expected } = process.env;
   if (!base || !key || !expected || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(expected)) {
@@ -57,15 +57,10 @@ export async function authenticateBackupIdentity(
     decoded = JSON.parse(Buffer.from(parts[1], "base64url").toString("utf8"));
   } catch { throw new BackupIdentityError("AUTH_INVALID"); }
   if (!decoded || typeof decoded !== "object" || !("sub" in decoded) || decoded.sub !== expectedId ||
-      !("role" in decoded) || decoded.role !== "authenticated" ||
-      !("app_metadata" in decoded) || !decoded.app_metadata || typeof decoded.app_metadata !== "object" ||
-      !("agency" in decoded.app_metadata) || decoded.app_metadata.agency !== agency) {
+      !("role" in decoded) || decoded.role !== "atlas_backup_readonly" ||
+      !("atlas_agency" in decoded) || decoded.atlas_agency !== admin.agency ||
+      !("atlas_admin_id" in decoded) || decoded.atlas_admin_id !== admin.id) {
     throw new BackupIdentityError("AUTH_AGENCY");
   }
-  if (!("app_metadata" in user) || !user.app_metadata || typeof user.app_metadata !== "object" ||
-      !("agency" in user.app_metadata) || user.app_metadata.agency !== agency) {
-    throw new BackupIdentityError("AUTH_AGENCY");
-  }
-  // Send only verified, necessary claims to PostgreSQL; never forward a service-role token.
-  return { sub: expectedId, role: "authenticated", app_metadata: { agency } };
+  return { sub: expectedId, role: "atlas_backup_readonly", atlas_admin_id: admin.id, atlas_agency: admin.agency };
 }

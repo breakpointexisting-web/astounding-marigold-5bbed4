@@ -43,13 +43,14 @@ describe("sauvegarde Excel", () => {
   it("refuse une politique qui ne lie pas la session à l’admin actif", async () => {
     const uid = "11111111-1111-4111-8111-111111111111";
     const query = vi.fn()
+      .mockResolvedValueOnce([])
       .mockResolvedValueOnce([{ valid: true }])
       .mockResolvedValueOnce([{ name: "TasrihPlateLetterMap", rls: true, canSelect: true, backupPolicy: true,
         backupExpression: `(auth.uid() = '${uid}'::uuid)`, restrictivePolicy: false },
         { name: "User", rls: false, canSelect: true }]);
     mocks.transaction.mockImplementationOnce(fn => fn({ $executeRaw: vi.fn(), $queryRaw: query }));
     await expect(generateBackup(parseBackupRequest({ table: "tasrih-letters" }), { id: "admin", agency: "Test" },
-      { sub: uid, role: "authenticated", app_metadata: { agency: "Test" } }))
+      { sub: uid, role: "atlas_backup_readonly", atlas_admin_id: "admin", atlas_agency: "Test" }))
       .rejects.toMatchObject({ code: "RLS", tables: ["tasrih-letters"] });
   });
 
