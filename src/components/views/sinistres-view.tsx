@@ -212,7 +212,7 @@ export function SinistresView({initialId}:{initialId?:string}={}) {
           applyLabel={tx("Appliquer", "تطبيق")}
           closeLabel={tx("Fermer", "إغلاق")}
           trigger={
-            <Button type="button" variant="outline" size="icon" aria-label={tx("Filtres", "الفلاتر")} className="relative size-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-card-hover sm:size-11">
+            <Button type="button" variant="outline" size="icon" aria-label={tx("Filtres", "الفلاتر")} className="mobile-filter-control relative size-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-card-hover sm:size-11">
               <AppIcon name="filter" size="sm" />
               {filtresActifs && <span aria-hidden="true" data-active-filter-dot className="absolute end-2 top-2 size-1.5 rounded-full bg-ink" />}
             </Button>
@@ -319,7 +319,7 @@ function FilterDate({ id, label, value, onChange }: { id: string; label: string;
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-xs font-semibold text-ck-muted">{label}</label>
       <div className="relative">
-        <button id={id} type="button" aria-describedby={`${id}-display`} onClick={openPicker} className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface-card px-3 text-sm text-ink tabular-nums focus-visible:ring-2 focus-visible:ring-brand-text focus-visible:outline-none">
+        <button id={id} type="button" aria-describedby={`${id}-display`} onClick={openPicker} className="mobile-filter-control flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface-card px-3 text-sm text-ink tabular-nums focus-visible:ring-2 focus-visible:ring-brand-text focus-visible:outline-none">
           <span id={`${id}-display`} dir="auto">{value ? <bdi dir="ltr">{displayFilterDate(value)}</bdi> : <DateSuggestionText />}</span>
           <AppIcon name="calendar" size="sm" className="text-ck-subtle" />
         </button>

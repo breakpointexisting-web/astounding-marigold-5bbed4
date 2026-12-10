@@ -1103,7 +1103,7 @@ export function ReservationsView({
                   placeholder={trUi("ui.client_vehicule_ref")} className="h-11 ps-9 shadow-none" />
               </div>
               <SheetTrigger asChild>
-                <Button type="button" variant="outline" className="reservation-filter" aria-label={trUi("ui.ouvrir_les_filtres")}>
+                <Button type="button" variant="outline" className="reservation-filter mobile-filter-control" aria-label={trUi("ui.ouvrir_les_filtres")}>
                   <SlidersHorizontal /> {trUi("ui.filtres")}
                   {(statusFilter !== "all" || sortBy !== "recent") && <span className="reservation-filter-dot" aria-hidden="true" />}
                 </Button>

@@ -510,7 +510,7 @@ export function FleetManagementView({
               </SelectContent>
             </Select>
           </div>
-          <Button ref={filterTriggerRef} type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="fleet-filters"
+          <Button ref={filterTriggerRef} type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="fleet-filters mobile-filter-control"
             aria-label={trUi("ui.ouvrir_les_filtres_avances")} aria-haspopup="dialog">
             <SlidersHorizontal /> <span className="hidden sm:inline">{trUi("ui.filtres")}</span>
             {activeFilterCount > 0 && <span className="rounded-md bg-brand-soft px-1.5 text-xs tabular-nums text-brand-text">{activeFilterCount}</span>}
