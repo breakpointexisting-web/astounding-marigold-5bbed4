@@ -1,5 +1,6 @@
 "use client";
 
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { CalendarAvailability } from "@/components/views/calendar-availability";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import { useState, useEffect, useRef } from "react";
@@ -443,16 +444,16 @@ export function CalendarView({ availability, onReserve }: { availability?: Avail
       {loadError ? <SectionLoadError title={tx("Calendrier indisponible", "التقويم غير متاح")}
         retryLabel={tx("Réessayer", "إعادة المحاولة")} onRetry={() => setRetryCount(count => count + 1)} /> : <>
       {/* Stats rapides (desktop) — la version mobile compacte vit dans CalendarMobile */}
-      <div className="calendar-summary calendar-summary-desktop hidden lg:grid" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
+      <div className="hidden lg:block"><RegisterOverview title={tx("Synthèse du mois", "ملخص الشهر")}><div className="calendar-summary calendar-summary-desktop" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
         {[
-          { label: tx("Réservations", "الحجوزات"), value: events.length },
-          { label: tx("En cours", "جارية"), value: activeCount },
-          { label: tx("Revenus du mois", "مداخيل الشهر"), value: formatMAD(monthRevenue) },
-          { label: tx("Immobilisés", "متوقفة"), value: blocks.filter((b) => b.active).length },
+          { icon: "reservation" as const, label: tx("Réservations", "الحجوزات"), value: events.length },
+          { icon: "calendar" as const, label: tx("En cours", "جارية"), value: activeCount },
+          { icon: "payment" as const, label: tx("Revenus du mois", "مداخيل الشهر"), value: formatMAD(monthRevenue) },
+          { icon: "maintenance" as const, label: tx("Immobilisés", "متوقفة"), value: blocks.filter((b) => b.active).length },
         ].map((item) => <div className="calendar-summary-item" key={item.label}>
-          <span>{item.label}</span><strong>{item.value}</strong>
+          <span className="register-card-icon"><AppIcon name={item.icon} size="md" /></span><span>{item.label}</span><strong>{item.value}</strong>
         </div>)}
-      </div>
+      </div></RegisterOverview></div>
 
       {/* Vue mobile (< lg) : Agenda / Véhicules — mêmes données, mêmes handlers,
           réutilise notamment setSelectedDay (identique au clic sur une barre). */}

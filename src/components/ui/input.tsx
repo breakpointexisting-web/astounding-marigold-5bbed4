@@ -14,14 +14,18 @@ function DateInput({ className, onChange, onKeyDown, onBlur, value, defaultValue
   const [hasUncontrolledValue, setHasUncontrolledValue] = React.useState(Boolean(defaultValue))
   const empty = value !== undefined ? !value : !hasUncontrolledValue
   const [editing, setEditing] = React.useState(false)
+  // A partial date entry has an empty value but must stay visible after blur:
+  // the native control reports it through validity.badInput.
+  const [hasPartialInput, setHasPartialInput] = React.useState(false)
+  const showSuggestion = empty && !hasPartialInput
   const suggestionId = React.useId()
-  const describedBy = [props["aria-describedby"], empty && !props.disabled ? suggestionId : null].filter(Boolean).join(" ") || undefined
+  const describedBy = [props["aria-describedby"], showSuggestion && !props.disabled ? suggestionId : null].filter(Boolean).join(" ") || undefined
 
   return (
     <span className="date-suggestion-field">
       <input
         data-slot="input"
-        data-date-empty={empty || undefined}
+        data-date-empty={showSuggestion || undefined}
         data-date-editing={editing || undefined}
         className={cn(fieldSurface, inputClasses, className)}
         {...props}
@@ -32,13 +36,14 @@ function DateInput({ className, onChange, onKeyDown, onBlur, value, defaultValue
           if (event.key !== "Tab" && event.key !== "Shift") setEditing(true)
           onKeyDown?.(event)
         }}
-        onBlur={event => { setEditing(false); onBlur?.(event) }}
+        onBlur={event => { setHasPartialInput(event.currentTarget.validity.badInput); setEditing(false); onBlur?.(event) }}
         onChange={event => {
+          setHasPartialInput(event.currentTarget.validity.badInput)
           if (value === undefined) setHasUncontrolledValue(Boolean(event.currentTarget.value))
           onChange?.(event)
         }}
       />
-      {empty && <span id={suggestionId} className="date-suggestion-label">
+      {showSuggestion && <span id={suggestionId} className="date-suggestion-label">
         {props.disabled ? "—" : <DateSuggestionText />}
       </span>}
     </span>

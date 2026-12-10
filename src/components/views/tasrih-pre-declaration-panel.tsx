@@ -1,5 +1,7 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
 /**
  * Panneau « Déclaration préalable » (Tasrih-Saeq / NARSA) affiché dans le
  * détail d'une réservation.
@@ -519,6 +521,12 @@ export function TasrihPreDeclarationPanel({ reservationId, onDepartureReminder, 
         <StatusBadge tone={declaration ? preDeclarationTone(declaration.status) : "warning"} label={declaration ? label(declaration.status) : tx("À déclarer", "في انتظار التصريح")} className="w-fit" />
       </div>
 
+      <DetailOverview items={[
+        { label: tx("Réservation", "الحجز"), value: p.reservationReference },
+        { label: tx("Véhicule", "المركبة"), value: p.vehicleLabel },
+        { label: tx("Début", "البداية"), value: formatDate(p.periodStart) },
+        { label: tx("Fin", "النهاية"), value: formatDate(p.periodEnd) },
+      ]} />
       <ol className="grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label={tx("Parcours de déclaration", "مراحل التصريح")}>
         {steps.map((step, index) => (
           <li key={step} aria-current={index === (active ? 3 : readiness === "ready" ? 2 : 1) ? "step" : undefined} className="rounded-lg border border-border bg-surface-card p-2 text-sm font-medium aria-[current=step]:border-ink aria-[current=step]:font-bold">

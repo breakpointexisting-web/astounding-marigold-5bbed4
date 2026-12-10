@@ -1,5 +1,7 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
 import { RegisterOverview } from "@/components/shared/register-overview";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
@@ -562,7 +564,11 @@ function ClientDetailDialog({
           </div>
         </DialogHeader>
         <DialogBody className="space-y-4">
-
+        <DetailOverview items={[
+          { label: trUi("reservation.second_driver.phone"), value: formatPhoneForDisplay(c.phone) || "—" },
+          { label: trUi("ui.nationalite"), value: c.nationality || "—" },
+          { label: trUi("ui.client_depuis"), value: formatDate(c.createdAt) },
+        ]} />
         {/* Coordonnées */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <InfoRow icon="phone" label={trUi("reservation.second_driver.phone")} value={formatPhoneForDisplay(c.phone)} />

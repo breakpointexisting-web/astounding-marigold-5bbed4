@@ -915,7 +915,7 @@ div[role="button"][aria-label^="Ouvrir la maintenance"] {
     border-color var(--cx-dur-fast) var(--cx-ease);
 }
 
-div[role="button"][aria-label^="Ouvrir la maintenance"]::before {
+div[role="button"].register-maintenance-result::before {
   content: "";
   position: absolute;
   inset-block: 9px;
@@ -927,9 +927,9 @@ div[role="button"][aria-label^="Ouvrir la maintenance"]::before {
 }
 
 [data-sinistre-card][class*="border-s-danger"],
-div[role="button"][aria-label^="Ouvrir la maintenance"][class*="border-s-danger"] { --cx-record-rail: var(--cx-danger); }
+div[role="button"].register-maintenance-result[class*="border-s-danger"] { --cx-record-rail: var(--cx-danger); }
 [data-sinistre-card][class*="border-s-warning"],
-div[role="button"][aria-label^="Ouvrir la maintenance"][class*="border-s-warning"] { --cx-record-rail: var(--cx-warning); }
+div[role="button"].register-maintenance-result[class*="border-s-warning"] { --cx-record-rail: var(--cx-warning); }
 
 div[role="button"][aria-label^="Ouvrir la maintenance"]:focus-visible {
   outline: 2px solid var(--cx-brand);

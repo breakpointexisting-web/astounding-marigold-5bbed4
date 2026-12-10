@@ -1,5 +1,7 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
 import { RegisterOverview } from "@/components/shared/register-overview";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
@@ -443,7 +445,12 @@ function InvoiceDetailDialog({
           </div>
         </DialogHeader>
         <DialogBody className="space-y-4">
-
+        <DetailOverview items={[
+          { label: trUi("ui.client_facture"), value: i.clientName },
+          { label: trUi("ui.emise_le"), value: formatDate(i.issueDate) },
+          { label: trUi("ui.total_ttc"), value: formatMAD(i.totalTTC) },
+          { label: trUi("ui.paye"), value: formatMAD(i.paidAmount) },
+        ]} />
         {/* Client */}
         <Card className="p-3">
           <div className="h-eyebrow flex items-center gap-1.5">
