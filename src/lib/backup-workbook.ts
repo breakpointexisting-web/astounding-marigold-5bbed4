@@ -1,3 +1,4 @@
+import type { VerifiedClaims } from "./backup-supabase-auth";
 import ExcelJS from "exceljs";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -82,14 +83,16 @@ export function parseBackupRequest(input: unknown) {
   return { tables: [target], bounds: bounds as [Date, Date] };
 }
 
-type CatalogRow = { name: string; rls: boolean; canSelect: boolean };
+type CatalogRow = { name: string; rls: boolean; canSelect: boolean; backupPolicy: boolean; backupExpression: string | null; restrictivePolicy: boolean; otherPolicy: boolean };
+
 type ExportInput = ReturnType<typeof parseBackupRequest>;
 
 function descriptor(entry: BackupTable) {
   const model = models.get(entry[1])!;
   const fields = backupColumns[model.name].split(" ").map(name => {
     const field = model.fields.find(f => f.name === name)!;
-    return { name, sql: identifier(field.dbName ?? name) };
+    const dbName = field.dbName ?? name;
+    return { name, dbName, sql: identifier(dbName) };
   });
   return { entry, table: model.dbName ?? model.name, fields };
 }
@@ -102,7 +105,8 @@ const labels = [
   ["categoryId", "VehicleCategory", "Nom de catégorie", Prisma.sql`ref."name"`],
 ] as const;
 
-export async function generateBackup(input: ExportInput, agency: string) {
+export async function generateBackup(input: ExportInput, admin: { id: string; agency: string }, claims?: VerifiedClaims) {
+  const { agency } = admin;
   const workbook = new ExcelJS.Workbook();
   const now = new Date();
   const summary = workbook.addWorksheet("Résumé", { views: [{ state: "frozen", ySplit: 1 }] });
@@ -119,22 +123,73 @@ export async function generateBackup(input: ExportInput, agency: string) {
 
   await db.$transaction(async tx => {
     await tx.$executeRaw`SET TRANSACTION READ ONLY`;
+    if (claims) {
+      await tx.$executeRaw`SET LOCAL ROLE atlas_backup_readonly`;
+      await tx.$queryRaw`SELECT set_config('request.jwt.claims', ${JSON.stringify(claims)}, true)`;
+      const [current] = await tx.$queryRaw<{ valid: boolean }[]>`
+        SELECT EXISTS (SELECT 1 FROM public."User"
+          WHERE id = ${admin.id} AND agency = ${agency} AND active = true AND role = 'admin')
+          AND current_user = 'atlas_backup_readonly'
+          AND (SELECT NOT rolsuper AND NOT rolbypassrls AND NOT rolcanlogin FROM pg_roles WHERE rolname = current_user)
+          AS valid
+      `;
+      if (!current?.valid) throw new BackupError("RLS");
+    }
     // Fail closed even if the existing connection is an owner or has BYPASSRLS.
     // This application session does not supply a Supabase JWT to apply RLS policies.
     const catalog = await tx.$queryRaw<CatalogRow[]>`
-      SELECT c.relname AS name, c.relrowsecurity AS rls, has_table_privilege(c.oid, 'SELECT') AS "canSelect"
+      SELECT c.relname AS name, c.relrowsecurity AS rls, has_any_column_privilege(c.oid, 'SELECT') AS "canSelect",
+        EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid
+          AND p.polname = 'atlas_backup_verified' AND p.polcmd = 'r' AND p.polpermissive
+          AND p.polroles = ARRAY[(SELECT oid FROM pg_roles WHERE rolname = 'atlas_backup_readonly')]) AS "backupPolicy",
+        (SELECT pg_get_expr(p.polqual, p.polrelid) FROM pg_policy p
+          WHERE p.polrelid = c.oid AND p.polname = 'atlas_backup_verified') AS "backupExpression",
+        EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid
+          AND (0::oid = ANY(p.polroles) OR (SELECT oid FROM pg_roles WHERE rolname = 'atlas_backup_readonly') = ANY(p.polroles))
+          AND p.polcmd IN ('r', '*') AND NOT p.polpermissive) AS "restrictivePolicy",
+        EXISTS (SELECT 1 FROM pg_policy p WHERE p.polrelid = c.oid
+          AND (0::oid = ANY(p.polroles) OR (SELECT oid FROM pg_roles WHERE rolname = 'atlas_backup_readonly') = ANY(p.polroles))
+          AND p.polcmd IN ('r', '*') AND p.polname <> 'atlas_backup_verified') AS "otherPolicy"
       FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p')
     `;
     const access = new Map(catalog.map(row => [row.name, row]));
+    if (claims && (!access.has("User") || access.get("User")!.rls)) throw new BackupError("RLS", ["users"]);
     const missing = selected.filter(t => !access.has(t.table));
     const forbidden = selected.filter(t => {
       const row = access.get(t.table);
-      return row && (row.rls || !row.canSelect);
+      if (!row) return false;
+      if (!row.rls) return !row.canSelect || t.table.startsWith("Tasrih") || t.table === "AgencySettings" || t.fields.some(field => field.name === "agencyId");
+      if (!claims || !row.backupPolicy || row.restrictivePolicy ||
+          row.otherPolicy) return true;
+      const safeId = admin.id.replaceAll("'", "''");
+      const auth = `(auth.uid() = '${claims.sub}'::uuid)`;
+      const scope = t.fields.some(field => field.name === "agencyId") ? ` AND (u.agency = ${t.table}.agency_id)` : "";
+      const linked = `(EXISTS ( SELECT 1 FROM "User" u WHERE ((u.id = '${safeId}'::text) AND (u.active = true) AND (u.role = 'admin'::text)${scope})))`;
+      const expected = `(${auth} AND ${linked})`;
+      const actual = row.backupExpression?.replace("public.current_agency()", "current_agency()")
+        .replace('public."User"', '"User"').replace(/\s+/g, " ").trim();
+      return actual !== expected;
     });
     if (forbidden.length) throw new BackupError("RLS", forbidden.map(t => t.entry[0]));
     if (missing.length) throw new BackupError("MISSING", missing.map(t => t.entry[0]));
     for (const { entry, table, fields } of selected) {
+      const protectedTable = access.get(table)!.rls;
+      if (protectedTable) {
+        // The JWT was verified by Supabase Auth before this transaction.
+        // A transaction-local role and claim context ensure PostgreSQL applies RLS.
+        const [{ allowed }] = await tx.$queryRaw<{ allowed: boolean }[]>`
+          SELECT current_user = 'atlas_backup_readonly'
+            AND row_security_active(${'public.' + '"' + table.replaceAll('"', '""') + '"'}::regclass)
+            AND (SELECT NOT rolsuper AND NOT rolbypassrls FROM pg_roles WHERE rolname = current_user)
+            AND has_column_privilege(current_user, 'public."User"', 'id', 'SELECT')
+            AND has_column_privilege(current_user, 'public."User"', 'active', 'SELECT')
+            AND has_column_privilege(current_user, 'public."User"', 'role', 'SELECT')
+            AND ${Prisma.join(fields.map(field =>
+              Prisma.sql`has_column_privilege(current_user, ${'public.' + '"' + table.replaceAll('"', '""') + '"'}::regclass, ${field.dbName}, 'SELECT')`), " AND ")} AS allowed
+        `;
+        if (!allowed) throw new BackupError("RLS", [entry[0]]);
+      }
       const dateColumn = fields.find(f => f.name === entry[4]);
       const scope = fields.find(f => f.name === "agencyId");
       const conditions: Prisma.Sql[] = [Prisma.sql`TRUE`];
@@ -157,7 +212,7 @@ export async function generateBackup(input: ExportInput, agency: string) {
         expression: Prisma.sql`src.${f.sql} AS ${identifier(f.name)}` }));
       for (const [key, refTable, header, expression] of labels) {
         const foreign = fields.find(f => f.name === key), allowed = access.get(refTable);
-        if (!foreign || !allowed?.canSelect || allowed.rls) continue;
+        if (protectedTable || !foreign || !allowed?.canSelect || allowed.rls) continue;
         const output = key + "Label";
         columns.splice(columns.findIndex(col => col.key === key) + 1, 0, {
           key: output, header,
