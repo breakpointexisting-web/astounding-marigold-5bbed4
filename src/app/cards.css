@@ -902,7 +902,7 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 
 /* Mobile operational cards share the same record-ticket language as desktop */
 [data-sinistre-card],
-div[role="button"][aria-label^="Ouvrir la maintenance"] {
+div[role="button"].register-maintenance-result {
   position: relative;
   border-color: var(--cx-sheet-border);
   border-radius: var(--cx-r);
@@ -931,18 +931,18 @@ div[role="button"].register-maintenance-result[class*="border-s-danger"] { --cx-
 [data-sinistre-card][class*="border-s-warning"],
 div[role="button"].register-maintenance-result[class*="border-s-warning"] { --cx-record-rail: var(--cx-warning); }
 
-div[role="button"][aria-label^="Ouvrir la maintenance"]:focus-visible {
+div[role="button"].register-maintenance-result:focus-visible {
   outline: 2px solid var(--cx-brand);
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--cx-brand-soft), var(--cx-sheet-shadow-hover);
 }
 
-div[role="button"][aria-label^="Ouvrir la maintenance"] > div {
+div[role="button"].register-maintenance-result > div {
   position: relative;
   z-index: 1;
 }
 
-div[role="button"][aria-label^="Ouvrir la maintenance"]:active,
+div[role="button"].register-maintenance-result:active,
 [data-sinistre-card]:active {
   transform: scale(0.994);
 }
