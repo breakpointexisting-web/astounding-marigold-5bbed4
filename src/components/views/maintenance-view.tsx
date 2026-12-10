@@ -794,6 +794,10 @@ function groupRecords(
    MAIN COMPONENT — MaintenanceView
    ============================================================ */
 
+async function requestMaintenanceAndVehicles() {
+  return Promise.all([fetch("/api/maintenance"), fetch("/api/vehicles")]);
+}
+
 export function MaintenanceView({ createForVehicle }: { createForVehicle?: string } = {}) {
   const { t: trUi , lang } = useI18n();
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
@@ -826,25 +830,23 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
   /* ---- Data loading ---- */
 
 
-  const fetchMaintenanceAndVehicles = useCallback(async (signal?: { cancelled: boolean }) => {
-    try {
-      const [resRes, vehRes] = await Promise.all([
-        fetch("/api/maintenance"),
-        fetch("/api/vehicles"),
-      ]);
+  const fetchMaintenanceAndVehicles = useCallback((signal?: { cancelled: boolean }) =>
+    requestMaintenanceAndVehicles().then(async ([resRes, vehRes]) => {
       if (signal?.cancelled) return;
       if (!resRes.ok) throw new Error("Maintenance indisponible");
       const data = await resRes.json();
       if (signal?.cancelled) return;
       setRecords(data);
       setLoadError(false);
-      if (vehRes.ok) setVehicles(await vehRes.json());
-    } catch {
+      if (vehRes.ok) {
+        const vehicleData = await vehRes.json();
+        if (!signal?.cancelled) setVehicles(vehicleData);
+      }
+    }).catch(() => {
       if (!signal?.cancelled) setLoadError(true);
-    } finally {
+    }).finally(() => {
       if (!signal?.cancelled) setLoading(false);
-    }
-  }, []);
+    }), []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
