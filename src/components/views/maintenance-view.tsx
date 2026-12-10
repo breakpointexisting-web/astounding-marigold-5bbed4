@@ -1342,7 +1342,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
             variant="outline"
             size="icon"
             aria-label={trUi("ui.filtres")}
-            className="h-11 w-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
+            className="mobile-filter-control h-11 w-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
             onClick={() => setMobileFilterOpen(true)}
           >
             <AppIcon name="filter" size="sm" tone="current" />

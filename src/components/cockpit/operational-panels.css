@@ -1,7 +1,7 @@
 /* Actions et mouvements : surfaces opérationnelles inspirées de la maquette. */
 #contenu-principal .rb-dashboard .pilot-kpis { gap:40px; }
 #contenu-principal .rb-dashboard .pilot-kpis + .rb-grid-primary { margin-block-start:24px; }
-#contenu-principal .rb-dashboard .rb-grid-primary { grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr); align-items:start; gap:40px; }
+#contenu-principal .rb-dashboard .rb-grid-primary { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:40px; }
 #contenu-principal .rb-dashboard .rb-grid-primary .ops-journal { align-self:start; }
 #contenu-principal .rb-dashboard :is(.rb-panel-command,.ops-journal) {
   --module-paper:#f5f6fa; --module-line:#dce2eb; --module-ink:#111827; --module-muted:#485976;
