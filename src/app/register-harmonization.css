@@ -92,3 +92,60 @@
 }
 :root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-queue { background: linear-gradient(120deg, #f0f2fb, #fafafa 72%); border-color: #d9dded; }
 :root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-queue h3 { color: var(--ds-ink); }
+
+/* Calendrier : mêmes repères que les dossiers de sinistres, sans toucher aux couleurs des événements. */
+:root .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+  isolation: isolate;
+  padding: clamp(12px, 1.35vw, 20px) var(--workspace-inset);
+  border: 1px solid #c3c9e2;
+  border-inline-start: 4px solid #7884b4;
+  border-radius: var(--dispatch-radius);
+  background: radial-gradient(ellipse at 85% 12%, #f2f1fb 0%, transparent 38%), linear-gradient(112deg, #d9def1, #ebedf8 75%);
+}
+.dark .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+  border-color: #525c7e;
+  border-inline-start-color: #aeb8df;
+  background: radial-gradient(ellipse at 85% 12%, #414766 0%, transparent 42%), linear-gradient(112deg, #303954, #252c40 75%);
+}
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 18px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+}
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item {
+  position: relative;
+  min-width: 0;
+  min-height: 145px;
+  gap: 5px;
+  padding: 16px;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 10px;
+  color: #fff;
+  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 4px 12px rgb(9 22 47 / 12%);
+}
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item:nth-child(1) { background: linear-gradient(135deg, #1639aa, #09256d); }
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item:nth-child(2) { background: linear-gradient(135deg, #006455, #03413f); }
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item:nth-child(3) { background: linear-gradient(135deg, #815022, #59372a); }
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item:nth-child(4) { background: linear-gradient(135deg, #5126af, #241675); }
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item :is(span, strong) { color: #fff; }
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item > span:not(.register-card-icon) { min-height: 32px; padding-inline-end: 42px; }
+:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item strong { font-size: 24px; }
+:root .dispatch-module[data-module="calendar"] .calendar-board-header,
+:root .dispatch-module[data-module="calendar"] .calendar-mobile-dates { border-color: #d9dded; background: linear-gradient(120deg, #f0f2fb, #fafafa 72%); }
+.dark .dispatch-module[data-module="calendar"] :is(.calendar-board-header, .calendar-mobile-dates) { border-color: #414c66; background: linear-gradient(120deg, #292e45, #1b2430 72%); }
+:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="calendar"] .calendar-mobile-vehicle[data-slot="card"] { border-color: #d9dfeb; background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
+/* Vignettes de flotte : même lecture que les fiches clients. */
+:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="vehicles"] :is(.fleet-client-card[data-slot="card"], .fleet-client-row) { border-color: #d9dfeb; background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
+.dark .dispatch-shell .dispatch-workspace [data-module="vehicles"] :is(.fleet-client-card[data-slot="card"], .fleet-client-row) { border-color: #414c66; background: linear-gradient(110deg, #282f43, #1b2530 70%); }
+.fleet-client-avatar { background: #e5eaf6; color: #515b86; }
+.dark .fleet-client-avatar { background: #303a50; color: #c4d0e9; }
+@media (max-width: 767px) {
+  :root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767px) {
+  :root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item strong { font-size: clamp(16px, 4.5vw, 20px); }
+}

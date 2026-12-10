@@ -1,5 +1,7 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
 import { RegisterOverview } from "@/components/shared/register-overview";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -426,6 +428,12 @@ function ClaimDetail({claim,ar,close,onDeclare,onConstat,onDocsChange}:{claim:an
     }
   }
   return <Dialog open onOpenChange={o=>!o&&close()}><DialogContent className="max-h-[90vh] w-[95vw] max-w-3xl overflow-y-auto" dir={ar?"rtl":"ltr"}><DialogHeader><DialogTitle className="flex items-center gap-2"><AppIcon name="claims" tone="neutral"/> {s.reference}</DialogTitle><DialogDescription>{TYPES[s.type]?.[lang]} · {s.ville} · {date(s.dateHeure)}</DialogDescription></DialogHeader>
+    <DetailOverview items={[
+      { label: tx("Statut", "الحالة"), value: STATUS[s.statut]?.[lang] || "—" },
+      { label: tx("Véhicule", "المركبة"), value: `${s.vehicle.brand} ${s.vehicle.model}` },
+      { label: tx("Date", "التاريخ"), value: date(s.dateHeure) },
+      { label: tx("Montant estimé", "المبلغ المقدر"), value: s.montantEstime != null ? formatMAD(s.montantEstime) : "—" },
+    ]} />
     {/* Phase 2 — l'échéance assureur ouvre le détail : c'est l'information
         la plus périssable du dossier. */}
     <SinistreDeadlineBanner dateHeure={s.dateHeure} type={s.type} dateDeclaration={s.dateDeclaration} lang={lang as "fr"|"ar"}/>

@@ -1,5 +1,7 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
 import { RegisterOverview } from "@/components/shared/register-overview";
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { motion } from "framer-motion";
@@ -1410,6 +1412,12 @@ function ReservationDetailDialog({
         </DialogHeader>
 
         <DialogBody className="space-y-4 px-5 py-5">
+          <DetailOverview items={[
+            { label: trUi("ui.client"), value: r.client.companyName || `${r.client.firstName} ${r.client.lastName}` },
+            { label: trUi("ui.vehicule"), value: `${r.vehicle.brand} ${r.vehicle.model}` },
+            { label: trUi("ui.depart"), value: formatDate(r.startDate) },
+            { label: trUi("ui.total_ttc"), value: formatMAD(r.totalTTC) },
+          ]} />
           <div className="overflow-hidden rounded-xl border border-ck-line/60 bg-ck-surface shadow-ck-1 ">
             <div className="relative h-36 overflow-hidden bg-ck-raised sm:h-44">
               <VehicleImage vehicle={r.vehicle} alt={`${r.vehicle.brand} ${r.vehicle.model}`} className="h-full w-full object-cover" fallback={<CarFront className="size-14 text-ck-muted" />} />

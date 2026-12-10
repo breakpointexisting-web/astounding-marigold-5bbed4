@@ -1,5 +1,7 @@
 "use client";
 
+import { DetailOverview } from "@/components/shared/detail-overview";
+
 import { RegisterOverview } from "@/components/shared/register-overview";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
@@ -409,6 +411,11 @@ function DetailSheet({
         </DialogHeader>
 
         <DialogBody className="space-y-4 p-4">
+          <DetailOverview items={[
+            { label: trUi("ui.vehicule"), value: `${record.vehicle.brand} ${record.vehicle.model}` },
+            { label: trUi("ui.date_prevue"), value: formatDate(record.scheduledDate) },
+            { label: trUi("ui.cout_ht_mad"), value: record.costHT != null ? formatMAD(record.costHT) : "—" },
+          ]} />
           {/* Vehicle */}
           <div className="rounded-xl border border-border p-4 dark:border-surface-card-hover">
             <div className="flex items-center gap-3">
