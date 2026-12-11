@@ -219,7 +219,7 @@ body:has(.dispatch-module[data-module="infractions"]) {
   border-color: #d9dfe8;
   background: #fff;
 }
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button,
+:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
 :root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
   border-inline-start: 4px solid var(--record-accent, #bce29f);
 }
@@ -230,7 +230,7 @@ body:has(.dispatch-module[data-module="infractions"]) {
 .dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .reservation-record-card[data-slot="card"][data-pending="true"] {
   border-inline-start: 4px solid var(--ck-warning);
 }
-.dark .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button,
+.dark .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
 .dark .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
   border-inline-start: 4px solid var(--record-accent, #bce29f);
 }
