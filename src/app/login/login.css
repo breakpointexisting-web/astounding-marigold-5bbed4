@@ -75,12 +75,12 @@
 .auth-language, .auth-page .auth-theme { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; min-height: 44px; padding: 0 9px; border: 1px solid #e0e2e6; border-radius: 9px; background: transparent; color: #555c67; font-size: 12px; cursor: pointer; }
 .auth-language svg, .auth-theme svg { width: 16px; height: 16px; }
 .auth-page button:focus-visible, .auth-remember input:focus-visible { outline: 3px solid #b97000; outline-offset: 3px; }
-.dark .auth-card { background: #15191e; color: #f6f7f8; }
-.dark .auth-lede, .dark .auth-remember, .dark .auth-signup, .dark .auth-notice { color: #b8bec8; }
-.dark .auth-input, .dark .auth-google, .dark .auth-language, .dark .auth-page .auth-theme { border-color: #4b515a; }
-.dark .auth-page .auth-theme, .dark .auth-language { color: #f6f7f8; }
-.dark .auth-link { color: #ffc35a; }
-.dark .auth-divider::before, .dark .auth-divider::after { background: #4b515a; }
+.midnight .auth-card { background: #15191e; color: #f6f7f8; }
+.midnight .auth-lede, .midnight .auth-remember, .midnight .auth-signup, .midnight .auth-notice { color: #b8bec8; }
+.midnight .auth-input, .midnight .auth-google, .midnight .auth-language, .midnight .auth-page .auth-theme { border-color: #4b515a; }
+.midnight .auth-page .auth-theme, .midnight .auth-language { color: #f6f7f8; }
+.midnight .auth-link { color: #ffc35a; }
+.midnight .auth-divider::before, .midnight .auth-divider::after { background: #4b515a; }
 @media (max-width: 900px), (orientation: portrait) {
   .auth-layout { flex-direction: column; }
   .auth-hero { flex: none; min-height: 310px; padding: 20px 20px 24px; }
