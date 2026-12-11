@@ -821,17 +821,19 @@ export function PlanningWeekView<T extends PlanningReservation>({
             const startRatio = start / 7;
             const spanRatio = span / 7;
             const visual = STATUS_VISUALS[r.status] || STATUS_VISUALS.completed;
+            const statusLabel = STATUS_VISUALS[r.status] ? trUi(`rstatus.${r.status}`) : r.status;
             return (
               <div key={r.id} className="relative grid min-h-16 grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-ck-line last:border-b-0">
                 <div className="z-[1] flex min-w-0 items-center gap-2.5 bg-ck-surface px-3 py-2">
                   <div className="size-9 shrink-0 overflow-hidden rounded-md bg-ck-hover"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /></div>
-                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-ck-meta text-ck-muted">{r.reference}</p></div>
+                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-ck-meta text-ck-muted">{r.reference}</p><p className="truncate text-ck-meta text-ck-muted">{statusLabel}</p></div>
                 </div>
                 {days.map((day) => <div key={day.toISOString()} className="border-s border-ck-line bg-ck-surface" />)}
                 <button
                   type="button"
                   onClick={() => onOpen(r)}
-                  title={`${r.reference} · ${formatDate(r.startDate)} au ${formatDate(r.endDate)}`}
+                  title={`${r.reference} · ${statusLabel} · ${formatDate(r.startDate)} — ${formatDate(r.endDate)}`}
+                  aria-label={`${r.vehicle.brand} ${r.vehicle.model} · ${clientName(r)} · ${statusLabel} · ${r.reference} · ${formatDate(r.startDate)} — ${formatDate(r.endDate)}`}
                   className={cn("absolute top-1/2 z-[2] flex h-8 -translate-y-1/2 items-center gap-2 overflow-hidden rounded-lg border px-2.5 text-start text-ck-micro font-semibold shadow-ck-1 ", visual.calendar)}
                   style={{
                     insetInlineStart: `calc(${(startRatio * 100).toFixed(4)}% + ${(220 * (1 - startRatio)).toFixed(2)}px)`,

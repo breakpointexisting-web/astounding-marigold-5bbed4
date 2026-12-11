@@ -138,7 +138,9 @@
 #contenu-principal .rb-dashboard .module-hero-icon svg { width:21px; height:21px; }
 #contenu-principal .rb-dashboard .priority-total { min-width:55px; padding:5px; border-color:#ded5e4; border-radius:10px; background:rgb(255 255 255 / .65); }
 #contenu-principal .rb-dashboard .priority-total strong { color:#302b48; font-size:19px; }
-#contenu-principal .rb-dashboard .rb-panel-command > .priority-head { background:linear-gradient(110deg,#e9f9bd 0%,#c6ff34 100%); }
+#contenu-principal .rb-dashboard .rb-panel-command > .priority-head { background:#92ff5f; }
+#contenu-principal .rb-dashboard .rb-panel-command .priority-head .module-hero-icon { background:#f7f9f7; border-color:#c2d8bc; color:#28332a; }
+#contenu-principal .rb-dashboard .rb-panel-command > .priority-head::before { display:none; }
 #contenu-principal .rb-dashboard .module-planning-link { border-color:#d6d8e9; border-radius:10px; background:rgb(255 255 255 / .65); color:#302b48; }
 @media(max-width:600px) {
   #contenu-principal .rb-dashboard :is(.priority-head,.ops-journal .journal-bridge) { min-height:64px; padding-block:7px; }
@@ -201,4 +203,15 @@
   #contenu-principal .rb-dashboard .priority-timeline-row .priority-timeline-badge { grid-column:4; grid-row:2; justify-self:start; margin-top:0; }
   #contenu-principal .rb-dashboard .priority-timeline-row .ticket-side { grid-column:4; grid-row:3; justify-content:flex-start; }
   #contenu-principal .rb-dashboard .priority-timeline-marker { grid-row:1 / span 3; }
+}
+
+/* Align the collapsed priority card with the adjacent journal. */
+@media (min-width:1151px) {
+  #contenu-principal .rb-dashboard .rb-grid-primary { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #contenu-principal .rb-dashboard .rb-grid-primary > .rb-panel-command { align-self:stretch; display:flex; flex-direction:column; }
+  #contenu-principal .rb-dashboard .rb-panel-command .priority-timeline-footer { margin-top:auto; }
+  #contenu-principal .rb-dashboard .rb-panel-command .rb-action-list { padding-bottom:8px; }
+}
+#contenu-principal .rb-dashboard .priority-timeline-footer .rb-show-more-btn {
+  display:inline-flex; align-items:center; justify-content:center; gap:6px;
 }

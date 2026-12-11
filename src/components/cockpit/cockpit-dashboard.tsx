@@ -88,7 +88,7 @@ const MOVEMENT_TABS = {
 type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
-const ACTION_LIMIT = 4;
+const ACTION_LIMIT = 2;
 const MOVEMENT_LIMIT = 6;
 const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
 
@@ -258,7 +258,7 @@ export function CockpitDashboard({
     if (pendingActionFocus.current && focusRegisterAction(actionListRef.current, pendingActionFocus.current)) {
       pendingActionFocus.current = null;
     }
-  }, [actionTab, actionQuery]);
+  }, [actionTab, actionQuery, actionsExpanded]);
 
   const locateAction = (item: ActionItemData) => {
     if (focusRegisterAction(actionListRef.current, item.id)) return;
@@ -266,6 +266,7 @@ export function CockpitDashboard({
     pendingActionFocus.current = item.id;
     setActionQuery("");
     if (!matchesAction(item, actionTab)) selectActionTab("all");
+    setActionsExpanded(true);
   };
 
   const selectMovementTab = (tab: MovementTab) => {
@@ -648,9 +649,10 @@ export function CockpitDashboard({
                   aria-controls="ck-queue-items"
                   onClick={() => setActionsExpanded((value) => !value)}
                 >
-                  {actionsExpanded
+                  <span>{actionsExpanded
                     ? lang === "fr" ? "Réduire la liste" : "طي القائمة"
-                    : lang === "fr" ? "Voir toutes les actions →" : "عرض كل الإجراءات ←"}
+                    : lang === "fr" ? `Voir les ${formatCount(filteredActions.length - ACTION_LIMIT)} autres actions` : `عرض ${formatCount(filteredActions.length - ACTION_LIMIT)} إجراءات أخرى`}</span>
+                  <ChevronDown size={16} aria-hidden="true" className={actionsExpanded ? "rotate-180" : undefined} />
                 </button>
               )}
             </div>
