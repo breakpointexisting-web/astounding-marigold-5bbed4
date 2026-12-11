@@ -1176,7 +1176,7 @@ export function ReservationsView({
                                 </h2>
                                 <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
                               </div>
-                              <div className="grid gap-3 md:grid-cols-2">
+                              <div className="reservation-card-list grid gap-3 md:grid-cols-2">
                                 {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
                               </div>
                             </section>
