@@ -30,9 +30,40 @@
   }
 }
 
+/* Resserre les panneaux sans réduire les zones tactiles des champs. */
+.dispatch-module :is(.dispatch-filter, .dispatch-register-controls, .dispatch-register-filters):not([class~="max-lg:p-0"]) {
+  padding: 10px;
+}
+.dispatch-module :is(.reservation-toolbar, .fleet-register-tools) { gap: 8px; }
+.dispatch-module .reservation-controls { gap: 8px; }
+.dispatch-module .dispatch-register-controls .dispatch-results-summary { padding-block-start: 4px; }
+.dispatch-module .maintenance-filter-panel { padding: 10px; }
+.dispatch-module .maintenance-filter-content > * + * { margin-block-start: 10px; }
+.dispatch-module .maintenance-filter-content label { margin-block-end: 6px; }
+
+@media (max-width: 767px) {
+  .dispatch-module :is(.dispatch-filter, .dispatch-register-controls):not([class~="max-lg:p-0"]) { padding: 8px; }
+  /* Les deux listes déroulantes restent visibles côte à côte sous la recherche. */
+  .dispatch-module .dispatch-filter > div:has(> [data-slot="select-trigger"] + [data-slot="select-trigger"]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dispatch-module .dispatch-filter > div:has(> [data-slot="select-trigger"] + [data-slot="select-trigger"]) > :first-child { grid-column: 1 / -1; min-width: 0; }
+  .dispatch-module .dispatch-filter > div:has(> [data-slot="select-trigger"] + [data-slot="select-trigger"]) > [data-slot="select-trigger"] { height: auto; min-height: 44px; padding-inline: 8px; gap: 4px; font-size: 14px; text-align: start; }
+  .dispatch-module .dispatch-filter > div:has(> [data-slot="select-trigger"] + [data-slot="select-trigger"]) > [data-slot="select-trigger"] [data-slot="select-value"] { display: block; white-space: normal; overflow-wrap: anywhere; -webkit-line-clamp: unset; }
+}
+
 /* Donner assez de place aux libellés des listes d'infractions. */
 @media (max-width: 480px) {
   .dispatch-module :is(.infraction-filter-grid, .infraction-extra-grid) {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Sur les mobiles assez larges, les filtres principaux tiennent sur deux colonnes. */
+@media (min-width: 360px) and (max-width: 480px) {
+  .dispatch-module .infraction-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dispatch-module .infraction-filter-grid > [data-slot="select-trigger"] { height: auto; min-height: 44px; padding-inline: 8px; gap: 4px; font-size: 14px; text-align: start; }
+  .dispatch-module .infraction-filter-grid > [data-slot="select-trigger"] [data-slot="select-value"] { display: block; white-space: normal; overflow-wrap: anywhere; -webkit-line-clamp: unset; }
 }

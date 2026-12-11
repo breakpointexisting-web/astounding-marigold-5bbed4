@@ -630,7 +630,7 @@ function FilterContent({
     statusFilter !== "all" || typeFilter !== "all" || vehicleFilter !== "all" || search !== "";
 
   return (
-    <div className="space-y-4">
+    <div className="maintenance-filter-content space-y-4">
       {/* Search */}
       <div>
         <label htmlFor="maintenance-search" className="h-eyebrow mb-2 block">{trUi("ui.rechercher")}</label>
@@ -1142,7 +1142,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
       <div className="dispatch-workshop hidden gap-3 lg:flex">
         {/* ─── Left Filter Sidebar [240px] ─── */}
         <div className="w-[240px] shrink-0">
-          <Card className="sticky top-3 p-4">
+          <Card className="maintenance-filter-panel sticky top-3 p-4">
             <div className="mb-3 flex items-center gap-2">
               <AppIcon name="filter" size="sm" tone="neutral" />
               <h3 className="h-data-2 font-semibold">{trUi("ui.filtres")}</h3>

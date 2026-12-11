@@ -824,31 +824,41 @@ function FleetVehicleCard({
   return (
     <Card className="fleet-vehicle-card fleet-client-card group relative min-w-0 gap-0 overflow-hidden">
       <button type="button" onClick={onClick} aria-label={vehicleLabel("fleet.open_detail", name, vehicle.plate, lang)}
-        className="flex h-full w-full min-w-0 flex-col rounded-card p-3 text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
-        <div className="flex w-full items-start gap-3">
-          <span className="fleet-client-avatar relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full" aria-hidden="true">
-            <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" fallback={<CarFront className="size-5" />} />
-          </span>
-          <div className="min-w-0 flex-1">
-            <h2 className="break-words text-sm font-semibold text-ck-ink"><bdi>{name}</bdi></h2>
-            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1"><PlateBadge compact plate={vehicle.plate} /><span className="text-xs text-ck-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</span></div>
-            {rental && <p className="mt-1 text-xs text-ck-muted">{availabilityLabel(vehicle, lang)}</p>}
+        className="flex h-full w-full min-w-0 flex-col rounded-card text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
+        <div className="fleet-card-image relative w-full shrink-0 overflow-hidden bg-ck-hover">
+          <VehicleImage vehicle={vehicle} alt={name} className="absolute inset-0 h-full w-full object-cover" fallback={<FleetPhotoPlaceholder />} />
+          <div className="absolute inset-x-2 top-2 flex flex-wrap items-start justify-between gap-1.5">
+            <FleetStatusBadge status={vehicle.status} />
+            <span className="max-w-full break-words rounded-md bg-surface-card px-1.5 py-0.5 text-xs font-medium text-ck-ink" dir="auto">{vehicle.category?.name ?? trUi("fleet.no_category")}</span>
           </div>
         </div>
-        <div className="mt-3 flex flex-wrap items-center gap-1.5">
-          <FleetStatusBadge status={vehicle.status} />
-          <span className="plate-chip" dir="auto">{vehicle.category?.name ?? trUi("fleet.no_category")}</span>
-        </div>
-        <ul className="mt-3 grid w-full grid-cols-2 gap-x-2 gap-y-1 text-xs text-ck-muted">
-          {specs.map(({ label, Icon }) => <li key={label} className="flex min-w-0 items-center gap-1.5"><Icon aria-hidden="true" className="size-3.5 shrink-0" /><span className="[overflow-wrap:anywhere]">{label}</span></li>)}
-        </ul>
-        <div className="mt-3 w-full">
-          <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-ck-muted"><span>{trUi("ui.kilometrage")}</span><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(vehicle.mileage)} {trUi("ui.km")}</span></div>
-          {vehicle.mileage > 0 && vehicle.mileage < 100000 && <meter className="fleet-mileage-meter mt-1" aria-label={trUi("ui.kilometrage_sur_un_repere_de_100_000_km")} max={100000} value={vehicle.mileage} />}
-        </div>
-        <div className="mt-3 w-full border-t border-line pt-2 pe-12">
-          <p className="text-sm font-bold tabular-nums text-ck-ink"><bdi>{formatNumber(price)}</bdi> <span className="text-xs font-medium text-ck-muted">{trUi("fleet.price_per_day")}</span></p>
-          {price > 0 && <p className="text-xs text-ck-muted">{trUi("ui.tva_20_incluse")}</p>}
+        <div className="fleet-card-body flex w-full flex-1 flex-col">
+          <div>
+            <h2 className="break-words text-base font-semibold leading-tight text-ck-ink"><bdi>{name}</bdi></h2>
+            <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <PlateBadge compact plate={vehicle.plate} />
+              <span className="text-xs text-ck-muted">{vehicle.year}{vehicle.color ? ` · ${vehicle.color}` : ""}</span>
+            </div>
+            {rental && <p className="mt-1.5 text-xs text-ck-muted">{availabilityLabel(vehicle, lang)}</p>}
+          </div>
+          <ul className="grid grid-cols-2 gap-x-2 gap-y-1 text-xs text-ck-ink">
+            {specs.map(({ label, Icon }) => (
+              <li key={label} className="flex min-w-0 items-center gap-1.5">
+                <Icon aria-hidden="true" className="size-3.5 shrink-0 text-ck-muted" />
+                <span className="[overflow-wrap:anywhere]">{label}</span>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 text-xs text-ck-muted">
+              <span>{trUi("ui.kilometrage")}</span><span className="font-semibold tabular-nums text-ck-ink">{formatNumber(vehicle.mileage)} {trUi("ui.km")}</span>
+            </div>
+            {vehicle.mileage > 0 && vehicle.mileage < 100000 && <meter className="fleet-mileage-meter mt-1" aria-label={trUi("ui.kilometrage_sur_un_repere_de_100_000_km")} max={100000} value={vehicle.mileage} />}
+          </div>
+          <div className="fleet-card-price mt-auto border-t border-line pe-12">
+            <p className="text-base font-bold tabular-nums text-ck-ink"><bdi>{formatNumber(price)}</bdi> <span className="text-xs font-medium text-ck-muted">{trUi("fleet.price_per_day")}</span></p>
+            {price > 0 && <p className="text-xs text-ck-muted">{trUi("ui.tva_20_incluse")}</p>}
+          </div>
         </div>
       </button>
       <Button type="button" size="icon" variant="ghost" onClick={onEdit} className="absolute bottom-2 end-2"
@@ -884,10 +894,10 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
       type="button"
       onClick={onClick}
       aria-label={vehicleLabel("fleet.open_detail", `${vehicle.brand} ${vehicle.model}`, vehicle.plate, lang)}
-      className="module-record-card fleet-client-row group flex w-full min-w-0 items-start gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+      className="module-record-card fleet-client-row group flex w-full min-w-0 items-stretch gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
     >
-      <div className="fleet-client-avatar relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-full" aria-hidden="true">
-        <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" fallback={<CarFront className="size-5" />} />
+      <div className="relative aspect-[16/9] w-[38%] max-w-36 shrink-0 self-start overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
+        <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" />
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-between gap-1">
         <h2 className="min-w-0 break-words text-sm font-semibold text-ck-ink"><bdi>{vehicle.brand} {vehicle.model}</bdi></h2>
