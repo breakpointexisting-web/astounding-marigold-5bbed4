@@ -64,6 +64,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader } from "@/components/shared/app-header";
+import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
+import { RegisterOverview } from "@/components/shared/register-overview";
 import { TypeIcon } from "@/components/shared/semantic-colors";
 import { StatusChip } from "@/components/shared/badges";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -281,10 +283,10 @@ export function FleetManagementView({
   const occupancy = occupancyRate({ rented: statusCounts.rented, maintenance: statusCounts.maintenance, outOfService: statusCounts.outOfService, total: vehicles.length });
 
   const statCards = [
-    { key: "all", label: trUi("fleet.total"), count: vehicles.length },
-    { key: "available", label: trUi("status.available"), count: statusCounts.available },
-    { key: "rented", label: trUi("status.rented"), count: statusCounts.rented },
-    { key: "maintenance", label: trUi("status.maintenance"), count: statusCounts.maintenance },
+    { key: "all", label: trUi("fleet.total"), count: vehicles.length, icon: "fleet" },
+    { key: "available", label: trUi("status.available"), count: statusCounts.available, icon: "available" },
+    { key: "rented", label: trUi("status.rented"), count: statusCounts.rented, icon: "reservation" },
+    { key: "maintenance", label: trUi("status.maintenance"), count: statusCounts.maintenance, icon: "maintenance" },
   ] as const;
 
   const handleView = useCallback(async (vehicleId: string) => {
@@ -463,7 +465,7 @@ export function FleetManagementView({
       }
     >
 
-      <div className="fleet-kpi-container"><DesktopFleetKpis loading={loading && !vehicles.length} stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={usableVehicles} onSelect={setStatusFilter} /></div>
+      <div className="fleet-kpi-container hidden lg:block"><DesktopFleetKpis loading={loading && !vehicles.length} stats={statCards} selectedStatus={statusFilter} occupancy={occupancy} rentedCount={statusCounts.rented} total={usableVehicles} onSelect={setStatusFilter} /></div>
 
       {loadError && vehicles.length > 0 && (
         <div role="alert" className="dispatch-results-summary rounded-lg border border-ck-line bg-ck-surface px-3 py-2">
@@ -694,7 +696,7 @@ export function FleetManagementView({
 function DesktopFleetKpis({
   stats, selectedStatus, occupancy, rentedCount, total, onSelect, loading,
 }: {
-  stats: ReadonlyArray<{ key: string; label: string; count: number }>;
+  stats: ReadonlyArray<{ key: string; label: string; count: number; icon: AppIconName }>;
   selectedStatus: string;
   occupancy: number;
   rentedCount: number;
@@ -704,26 +706,24 @@ function DesktopFleetKpis({
 }) {
   const { t: trUi } = useI18n();
   return (
-    <section aria-label={trUi("ui.indicateurs_de_la_flotte")} aria-busy={loading} className="fleet-metrics hidden lg:grid">
-      {stats.map(stat => (
-        <button key={stat.key} type="button" aria-pressed={selectedStatus === stat.key}
-          onClick={() => onSelect(selectedStatus === stat.key ? "all" : stat.key)}
-          className="fleet-metric flex min-w-0 flex-col items-start gap-1 text-start">
-          <span className="flex items-center gap-2 text-xs text-ck-muted">
-            <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", statusChipDotClass(stat.key))} />
-            {stat.label}
-          </span>
-          <strong className="text-2xl font-semibold leading-none tabular-nums text-ck-ink">{loading ? "—" : formatNumber(stat.count)}</strong>
-        </button>
-      ))}
-      <div className="fleet-metric flex min-w-0 flex-col gap-1">
-        <span className="text-xs text-ck-muted">{trUi("ui.taux_d_occupation")}</span>
-        <div className="flex flex-wrap items-baseline gap-x-2">
-          <strong className="text-2xl font-semibold leading-none tabular-nums text-ck-ink">{loading ? "—" : `${occupancy} %`}</strong>
-          {!loading && <small className="text-ck-muted">{trUi("fleet.occupied_count").replace("{rented}", formatNumber(rentedCount)).replace("{total}", formatNumber(total))}</small>}
+    <RegisterOverview title={trUi("ui.indicateurs_de_la_flotte")}>
+      <div className="register-summary register-segments" role="group" aria-label={trUi("ui.indicateurs_de_la_flotte")} aria-busy={loading}>
+        {stats.map(stat => (
+          <button key={stat.key} type="button" aria-pressed={selectedStatus === stat.key}
+            onClick={() => onSelect(selectedStatus === stat.key ? "all" : stat.key)}>
+            <span className="register-card-icon"><AppIcon name={stat.icon} size="lg" /></span>
+            <span>{stat.label}</span>
+            <strong>{loading ? "—" : formatNumber(stat.count)}</strong>
+          </button>
+        ))}
+        <div>
+          <span className="register-card-icon"><AppIcon name="mileage" size="lg" /></span>
+          <span>{trUi("ui.taux_d_occupation")}</span>
+          <strong>{loading ? "—" : `${occupancy} %`}</strong>
+          {!loading && <small>{trUi("fleet.occupied_count").replace("{rented}", formatNumber(rentedCount)).replace("{total}", formatNumber(total))}</small>}
         </div>
       </div>
-    </section>
+    </RegisterOverview>
   );
 }
 
