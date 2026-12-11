@@ -166,13 +166,13 @@ body:has(.dispatch-module[data-module="infractions"]) {
 :root .dispatch-module[data-module="infractions"] .infraction-summary .studio-status-link:focus-visible { outline-color: var(--card-foreground); }
 :root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="invoices"] .register-overview .dispatch-metrics [data-tone] .h-amount-lg { color: var(--card-foreground); }
 
-/* Synthèse des sinistres : les cinq couleurs des cartes de référence. */
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="sinistres"] .register-overview .register-summary.register-summary > * { --card-foreground: #fff; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="sinistres"] .register-overview .register-summary > :nth-child(1) { background: linear-gradient(135deg, #1639aa, #09256d); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="sinistres"] .register-overview .register-summary > :nth-child(2) { background: linear-gradient(135deg, #006455, #03413f); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="sinistres"] .register-overview .register-summary > :nth-child(3) { background: linear-gradient(135deg, #815022, #59372a); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="sinistres"] .register-overview .register-summary > :nth-child(4) { background: linear-gradient(135deg, #5126af, #241675); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="sinistres"] .register-overview .register-summary > :nth-child(5) { background: linear-gradient(135deg, #066a98, #073d6a); }
+/* Les synthèses de Flotte et Sinistres partagent les mêmes cinq couleurs. */
+:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary.register-summary > * { --card-foreground: #fff; }
+:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(1) { background: linear-gradient(135deg, #1639aa, #09256d); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(2) { background: linear-gradient(135deg, #006455, #03413f); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(3) { background: linear-gradient(135deg, #815022, #59372a); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(4) { background: linear-gradient(135deg, #5126af, #241675); }
+:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(5) { background: linear-gradient(135deg, #066a98, #073d6a); }
 
 /* Les indicateurs de réservations reprennent les trois premières couleurs. */
 :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .register-overview .reservation-summary.reservation-summary > * { --card-foreground: #fff; }
@@ -219,7 +219,7 @@ body:has(.dispatch-module[data-module="infractions"]) {
   border-color: #d9dfe8;
   background: #fff;
 }
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button,
+:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
 :root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
   border-inline-start: 4px solid var(--record-accent, #bce29f);
 }
@@ -230,28 +230,7 @@ body:has(.dispatch-module[data-module="infractions"]) {
 .dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .reservation-record-card[data-slot="card"][data-pending="true"] {
   border-inline-start: 4px solid var(--ck-warning);
 }
-.dark .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button,
+.dark .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
 .dark .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
   border-inline-start: 4px solid var(--record-accent, #bce29f);
 }
-
-/* Les cinq indicateurs de Flotte suivent la même finition que les synthèses. */
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > .fleet-metric {
-  --fleet-metric-bg: #1a1d2e;
-  --fleet-metric-ink: #fff;
-  min-height: 120px;
-  border: 1px solid color-mix(in srgb, var(--fleet-metric-ink) 15%, transparent);
-  border-radius: 10px;
-  color: var(--fleet-metric-ink);
-  background: linear-gradient(135deg, var(--fleet-metric-bg), color-mix(in srgb, var(--fleet-metric-bg) 88%, white));
-  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 4px 12px rgb(9 22 47 / 12%);
-}
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > .fleet-metric:nth-child(2) { --fleet-metric-bg: #d9edcf; --fleet-metric-ink: #142932; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > .fleet-metric:nth-child(3) { --fleet-metric-bg: #d9e8f5; --fleet-metric-ink: #142932; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > .fleet-metric:nth-child(4) { --fleet-metric-bg: #7de2df; --fleet-metric-ink: #142932; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > .fleet-metric:nth-child(5) { --fleet-metric-bg: #2d567d; --fleet-metric-ink: #fff; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > .fleet-metric :is(strong, small, span:not([aria-hidden="true"])) { color: var(--fleet-metric-ink); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > .fleet-metric::before,
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > .fleet-metric::after { display: none; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > button[aria-pressed="true"] { outline: 3px solid #91add5; outline-offset: 2px; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] .fleet-metrics > button:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 3px; }
