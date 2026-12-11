@@ -90,7 +90,7 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
 import { StatusBadge } from "@/components/shared/badges";
-import { toneDotBg, toneFg } from "@/lib/icon-tokens";
+import { toneFg } from "@/lib/icon-tokens";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -194,42 +194,42 @@ const STATUS_VISUALS: Record<string, {
   // uniquement de classes statiques pour les barres, compteurs et légendes.
   pending: {
     label: "En attente",
-    dot: toneDotBg("warning"),
+    dot: "bg-ck-warning",
     calendar: "border-ck-warning-line bg-ck-warning-soft text-ck-warning hover:bg-ck-warning-soft",
     groupText: "text-ck-warning",
     groupCount: "bg-ck-warning-soft text-ck-warning",
   },
   confirmed: {
     label: "Confirmée",
-    dot: toneDotBg("reserved"),
+    dot: "bg-ck-reserved",
     calendar: "border-ck-reserved-line bg-ck-reserved-soft text-ck-reserved hover:bg-ck-reserved-soft",
     groupText: "text-ck-reserved",
     groupCount: "bg-ck-reserved-soft text-ck-reserved",
   },
   active: {
     label: "En cours",
-    dot: toneDotBg("info"),
+    dot: "bg-ck-info",
     calendar: "border-ck-info-line bg-ck-info-soft text-ck-info hover:bg-ck-info-soft",
     groupText: "text-ck-info",
     groupCount: "bg-ck-info-soft text-ck-info",
   },
   completed: {
     label: "Terminée",
-    dot: toneDotBg("success"),
+    dot: "bg-ck-success",
     calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
     groupText: "text-ck-muted",
     groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
   cancelled: {
     label: "Annulée",
-    dot: toneDotBg("slate"),
+    dot: "bg-ck-muted",
     calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
     groupText: "text-ck-muted",
     groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
   no_show: {
     label: "Absent",
-    dot: toneDotBg("danger"),
+    dot: "bg-ck-danger",
     calendar: "border-ck-danger-line bg-ck-danger-soft text-ck-danger hover:bg-ck-danger-soft",
     groupText: "text-ck-danger",
     groupCount: "bg-ck-danger-soft text-ck-danger",
@@ -273,7 +273,7 @@ function sortReservations(list: Reservation[], sort: SortKey): Reservation[] {
   });
 }
 
-function clientName(r: Reservation) {
+function clientName(r: { client: Pick<Reservation["client"], "firstName" | "lastName" | "companyName"> }) {
   return r.client.companyName || `${r.client.firstName} ${r.client.lastName}`;
 }
 
@@ -755,7 +755,7 @@ function CalendarMonthView({
         })}
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ck-line px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 shrink-0 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
       </div>
         </div>
       </div>
@@ -763,16 +763,23 @@ function CalendarMonthView({
   );
 }
 
-function PlanningWeekView({
+export type PlanningReservation = Pick<Reservation, "id" | "reference" | "startDate" | "endDate" | "status"> & {
+  vehicle: Pick<Reservation["vehicle"], "id" | "brand" | "model" | "updatedAt">;
+  client: Pick<Reservation["client"], "firstName" | "lastName" | "companyName">;
+};
+
+export function PlanningWeekView<T extends PlanningReservation>({
   reservations,
   weekDate,
   onWeekChange,
   onOpen,
+  titleId,
 }: {
-  reservations: Reservation[];
+  reservations: T[];
   weekDate: Date;
   onWeekChange: (date: Date) => void;
-  onOpen: (r: Reservation) => void;
+  onOpen: (r: T) => void;
+  titleId?: string;
 }) {
   const { t: trUi, lang } = useI18n();
   const weekStart = startOfMondayWeek(weekDate);
@@ -786,7 +793,7 @@ function PlanningWeekView({
     <Card className="dispatch-reservation-calendar overflow-hidden rounded-xl">
       <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-ck-line px-5 py-4">
         <div>
-          <CardTitle className="text-sm font-bold">{trUi("ui.planning_de_flotte")}</CardTitle>
+          <CardTitle id={titleId} tabIndex={titleId ? -1 : undefined} className="text-sm font-bold">{trUi("ui.planning_de_flotte")}</CardTitle>
           <p className="mt-1 text-xs text-ck-muted">{trUi("ui.vue_hebdomadaire_chaque_ligne_represente_une_reservation")}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -841,8 +848,8 @@ function PlanningWeekView({
           )}
         </div>
       </div>
-      <div className="flex items-center gap-5 border-t border-ck-line px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
+      <div className="flex flex-wrap items-center gap-5 border-t border-ck-line px-5 py-3">
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 shrink-0 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
       </div>
     </Card>
   );
