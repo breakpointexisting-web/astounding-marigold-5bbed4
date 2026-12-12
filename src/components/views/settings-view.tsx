@@ -88,7 +88,7 @@ export function SettingsView({ userId }: { userId: string }) {
           <h2>{trUi("ui.apparence_de_l_espace_de_travail")}</h2><p>{trUi("ui.ce_choix_est_enregistre_dans_votre_navigateur")}</p>
           <div className="studio-editions">{[
             { id: "midnight", name: "Midnight Showroom", detail: trUi("settings.palette_midnight") },
-            { id: "signature", name: trUi("appearance.theme"), detail: trUi("settings.palette_signature") },
+            { id: "signature", name: "Signature", detail: trUi("settings.palette_signature") },
             { id: "vivid", name: "Vivid premium", detail: trUi("settings.palette_vivid") },
           ].map(edition => <button type="button" key={edition.id} data-edition={edition.id} aria-pressed={theme === edition.id}
             onClick={() => setTheme(edition.id)}><i aria-hidden="true" /><strong>{edition.name}</strong><small>{edition.detail}</small>{theme === edition.id && <span className="studio-current-edition">{trUi("ui.selection_actuelle")}</span>}</button>)}</div>
