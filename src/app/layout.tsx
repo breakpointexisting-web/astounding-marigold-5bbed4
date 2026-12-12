@@ -21,6 +21,7 @@ import "./date-suggestion.css";
 import "./detail-harmonization.css";
 import "./section-palettes.css";
 import "./mobile-controls.css";
+import "./signature-atelier.css";
 import { Providers } from "@/components/providers";
 import { SkipToContent } from "@/components/shared/skip-to-content";
 
