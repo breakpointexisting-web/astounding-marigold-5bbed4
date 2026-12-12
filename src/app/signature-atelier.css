@@ -326,7 +326,7 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero .hero-c
 html.signature:not(.dark) #contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn,.ops-journal .rb-tab-btn):is([aria-pressed=true],[aria-selected=true]) { background: #c3ff2e; color: #111318; border-color: #c3ff2e; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .finance-mini {
   --finance-current: #38d9e8;
-  --finance-previous: #abb5c2;
+  --finance-previous: #6475b9;
   background: #111318;
   border-color: #111318;
   color: #fff;
@@ -454,3 +454,25 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard :is(.rb-panel-command
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi:not([data-kpi=available], [data-kpi=revenue]) .pilot-kpi-icon { background: #f5f6f8; color: #111318; }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module :is(.dispatch-module-header[data-variant=page],.dispatch-module-banner) { background: linear-gradient(110deg, #fff 35%, #f5f6f8); border-color: #e1e4e9; }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .register-overview { background: #fff; border-color: #e1e4e9; }
+
+/* Accent strokes and icons only: preserve the approved surfaces. */
+html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi[data-kpi=occupancy] .pilot-kpi-icon svg,
+html.signature:not(.dark) #contenu-principal .rb-dashboard .ops-journal .journal-bridge .module-hero-icon svg { color: #6475b9; }
+html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .dispatch-nav-group button:not([aria-current=page]) svg.lucide-wrench { color: #d9a441; }
+html.signature:not(.dark) #contenu-principal .rb-dashboard .rb-panel-command .priority-timeline-row:is([data-kind=maintenance],[data-severity=medium]) .priority-timeline-icon { border-color: #d9a441; }
+
+/* Shared accents for section controls and dossier details. */
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module :is(.register-overview,.infraction-overview) :is(.register-card-icon,.infraction-summary-icon,.app-icon-pill) svg:not(:is(.lucide-triangle-alert,.lucide-shield-alert,.lucide-circle-alert,.lucide-circle-check,.lucide-circle-x,.lucide-ban,.lucide-wrench)) { color: #6475b9; }
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module svg.lucide-search:not(button svg),
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .fleet-client-avatar svg.lucide-car-front,
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-settings-tabs [role=tab] svg { color: #6475b9; }
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .register-overview .register-segments button[aria-pressed=true]:not(:focus-visible) { outline-color: #6475b9; }
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module :is(.register-card-icon,.app-icon-pill):has(> svg.lucide-wrench),
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module=maintenance] .register-overview .app-icon-pill:has(> svg.lucide-clock) { outline: 1px solid #d9a441; outline-offset: 1px; }
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module=maintenance] button.text-info { color: #4e5d95; }
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module=maintenance] button.text-info > svg { color: #6475b9; }
+html.signature:not(.dark) body:has(.dispatch-shell) :is(.maintenance-icon--service,.maintenance-icon--admin) > svg { color: #6475b9; }
+html.signature:not(.dark) body:has(.dispatch-shell) .maintenance-type-chip:is(.tone-info,.tone-admin) { color: #4e5d95; }
+html.signature:not(.dark) body:has(.dispatch-shell) [role=dialog]:has(.detail-overview) :is(p,dt,dd) > svg:is(.lucide-calendar,.lucide-car,.lucide-phone,.lucide-map-pin,.lucide-user-round,.lucide-mail) { color: #6475b9; }
+html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .dispatch-nav-group button:not([aria-current=page]) svg.lucide-calendar { color: #6475b9; }
+html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .dispatch-nav-group button:not([aria-current=page]) svg.lucide-file-text { color: #38d9e8; }
