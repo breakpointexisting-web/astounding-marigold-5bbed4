@@ -212,7 +212,7 @@ export function SinistresView({initialId}:{initialId?:string}={}) {
           applyLabel={tx("Appliquer", "تطبيق")}
           closeLabel={tx("Fermer", "إغلاق")}
           trigger={
-            <Button type="button" variant="outline" size="icon" aria-label={tx("Filtres", "الفلاتر")} className="relative size-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-card-hover sm:size-11">
+            <Button type="button" variant="outline" size="icon" aria-label={tx("Filtres", "الفلاتر")} className="mobile-filter-control relative size-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-card-hover sm:size-11">
               <AppIcon name="filter" size="sm" />
               {filtresActifs && <span aria-hidden="true" data-active-filter-dot className="absolute end-2 top-2 size-1.5 rounded-full bg-ink" />}
             </Button>
@@ -250,12 +250,12 @@ export function SinistresView({initialId}:{initialId?:string}={}) {
       )}
     </div>
 
-    <Card className="dispatch-register-filters hidden p-3 lg:block"><div className="grid grid-cols-2 gap-3 xl:grid-cols-6">
-      <div className="relative col-span-2 xl:col-span-6"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input aria-label={tx("Rechercher un sinistre", "البحث عن حادث")} className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
-      <Filter className="w-full min-w-0 xl:col-span-2" ariaLabel={tx("Statut", "الحالة")} value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
-      <Filter className="w-full min-w-0 xl:col-span-2" ariaLabel={tx("Véhicule", "المركبة")} value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
-      <Filter className="w-full min-w-0 xl:col-span-2" ariaLabel={tx("Assureur", "شركة التأمين")} value={filters.assureurId} onChange={v => setFilters(f => ({...f, assureurId:v}))} placeholder={tx("Assureur", "شركة التأمين")} all={tx("Tous les assureurs", "كل شركات التأمين")} options={options.assureurs.map(v => ({ id:v.id, label:(ar && v.nomAr) || v.nom || "" }))}/>
-      <div className="col-span-2 grid min-w-0 grid-cols-2 gap-2 xl:col-span-6"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
+    <Card className="dispatch-register-filters hidden p-3 lg:block"><div className="grid grid-cols-2 gap-2 lg:grid-cols-6 xl:grid-cols-12">
+      <div className="relative col-span-2 lg:col-span-6 xl:col-span-4"><AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2"/><Input aria-label={tx("Rechercher un sinistre", "البحث عن حادث")} className="ps-9" value={filters.q} onChange={e => setFilters(f => ({...f, q:e.target.value}))} placeholder={tx("Référence, plaque, conducteur, ville…", "المرجع، اللوحة، السائق، المدينة…")}/></div>
+      <Filter className="w-full min-w-0 lg:col-span-2" ariaLabel={tx("Statut", "الحالة")} value={filters.statut} onChange={v => setFilters(f => ({...f, statut:v}))} placeholder={tx("Statut", "الحالة")} all={tx("Tous les statuts", "كل الحالات")} options={STATUSES.map(id => ({ id, label: STATUS[id][lang] }))}/>
+      <Filter className="w-full min-w-0 lg:col-span-2 xl:col-span-3" ariaLabel={tx("Véhicule", "المركبة")} value={filters.vehicleId} onChange={v => setFilters(f => ({...f, vehicleId:v}))} placeholder={tx("Véhicule", "المركبة")} all={tx("Tous les véhicules", "كل المركبات")} options={options.vehicles.map(v => ({ id:v.id, label:`${v.plate} · ${v.brand} ${v.model}` }))}/>
+      <Filter className="w-full min-w-0 lg:col-span-2 xl:col-span-3" ariaLabel={tx("Assureur", "شركة التأمين")} value={filters.assureurId} onChange={v => setFilters(f => ({...f, assureurId:v}))} placeholder={tx("Assureur", "شركة التأمين")} all={tx("Tous les assureurs", "كل شركات التأمين")} options={options.assureurs.map(v => ({ id:v.id, label:(ar && v.nomAr) || v.nom || "" }))}/>
+      <div className="col-span-2 grid min-w-0 grid-cols-2 gap-2 lg:col-span-6"><Input aria-label={tx("Du", "من")} type="date" value={filters.du} onChange={e => setFilters(f => ({...f, du:e.target.value}))}/><Input aria-label={tx("Au", "إلى")} type="date" value={filters.au} onChange={e => setFilters(f => ({...f, au:e.target.value}))}/></div>
     </div></Card>
 
     {!loading && !loadError && items.length > 0 && <div className="studio-exposure">
@@ -319,7 +319,7 @@ function FilterDate({ id, label, value, onChange }: { id: string; label: string;
     <div className="space-y-1.5">
       <label htmlFor={id} className="block text-xs font-semibold text-ck-muted">{label}</label>
       <div className="relative">
-        <button id={id} type="button" aria-describedby={`${id}-display`} onClick={openPicker} className="flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface-card px-3 text-sm text-ink tabular-nums focus-visible:ring-2 focus-visible:ring-brand-text focus-visible:outline-none">
+        <button id={id} type="button" aria-describedby={`${id}-display`} onClick={openPicker} className="mobile-filter-control flex h-11 w-full items-center justify-between gap-2 rounded-xl border border-line bg-surface-card px-3 text-sm text-ink tabular-nums focus-visible:ring-2 focus-visible:ring-brand-text focus-visible:outline-none">
           <span id={`${id}-display`} dir="auto">{value ? <bdi dir="ltr">{displayFilterDate(value)}</bdi> : <DateSuggestionText />}</span>
           <AppIcon name="calendar" size="sm" className="text-ck-subtle" />
         </button>

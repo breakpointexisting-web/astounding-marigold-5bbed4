@@ -1,0 +1,69 @@
+/* Sur mobile, une surface douce distingue le panneau de ses champs. */
+@media (max-width: 1023.98px) {
+  :root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-filter, .dispatch-register-controls) {
+    background: color-mix(in srgb, var(--section-surface, #edf2f4) 65%, white);
+    box-shadow: 0 3px 12px rgb(25 41 54 / 7%);
+  }
+
+  .dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-filter, .dispatch-register-controls) {
+    background: color-mix(in srgb, var(--section-dark-surface, #27313b) 60%, #171e28);
+    box-shadow: 0 3px 12px rgb(0 0 0 / 20%);
+  }
+
+  /* Les volets et fiches sont rendus dans un portail en dehors du module. */
+  body:has(.dispatch-shell) :is(.dispatch-module, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="filter-sheet-content"])
+    :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], select:not([aria-hidden="true"]), .mobile-filter-control):not(:disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):not(:focus-visible) {
+    background-color: #fff;
+    border-color: var(--ds-field-border);
+    box-shadow: 0 2px 7px rgb(25 41 54 / 12%);
+  }
+
+  body:has(.dispatch-shell) :is([data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="filter-sheet-content"])
+    :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], select:not([aria-hidden="true"]), .mobile-filter-control):not(:disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):not(:focus-visible) {
+    background-color: #f5f8fa;
+  }
+
+  .dark body:has(.dispatch-shell) :is(.dispatch-module, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="filter-sheet-content"])
+    :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], select:not([aria-hidden="true"]), .mobile-filter-control):not(:disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):not(:focus-visible) {
+    background-color: #283443;
+    box-shadow: 0 2px 7px rgb(0 0 0 / 24%);
+  }
+}
+
+/* Resserre les panneaux sans réduire les zones tactiles des champs. */
+.dispatch-module :is(.dispatch-filter, .dispatch-register-controls, .dispatch-register-filters):not([class~="max-lg:p-0"]) {
+  padding: 10px;
+}
+.dispatch-module :is(.reservation-toolbar, .fleet-register-tools) { gap: 8px; }
+.dispatch-module .reservation-controls { gap: 8px; }
+.dispatch-module .dispatch-register-controls .dispatch-results-summary { padding-block-start: 4px; }
+.dispatch-module .maintenance-filter-panel { padding: 10px; }
+.dispatch-module .maintenance-filter-content > * + * { margin-block-start: 10px; }
+.dispatch-module .maintenance-filter-content label { margin-block-end: 6px; }
+
+@media (max-width: 767px) {
+  .dispatch-module :is(.dispatch-filter, .dispatch-register-controls):not([class~="max-lg:p-0"]) { padding: 8px; }
+  /* Les deux listes déroulantes restent visibles côte à côte sous la recherche. */
+  .dispatch-module .dispatch-filter > div:has(> [data-slot="select-trigger"] + [data-slot="select-trigger"]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dispatch-module .dispatch-filter > div:has(> [data-slot="select-trigger"] + [data-slot="select-trigger"]) > :first-child { grid-column: 1 / -1; min-width: 0; }
+  .dispatch-module .dispatch-filter > div:has(> [data-slot="select-trigger"] + [data-slot="select-trigger"]) > [data-slot="select-trigger"] { height: auto; min-height: 44px; padding-inline: 8px; gap: 4px; font-size: 14px; text-align: start; }
+  .dispatch-module .dispatch-filter > div:has(> [data-slot="select-trigger"] + [data-slot="select-trigger"]) > [data-slot="select-trigger"] [data-slot="select-value"] { display: block; white-space: normal; overflow-wrap: anywhere; -webkit-line-clamp: unset; }
+}
+
+/* Donner assez de place aux libellés des listes d'infractions. */
+@media (max-width: 480px) {
+  .dispatch-module :is(.infraction-filter-grid, .infraction-extra-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Sur les mobiles assez larges, les filtres principaux tiennent sur deux colonnes. */
+@media (min-width: 360px) and (max-width: 480px) {
+  .dispatch-module .infraction-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .dispatch-module .infraction-filter-grid > [data-slot="select-trigger"] { height: auto; min-height: 44px; padding-inline: 8px; gap: 4px; font-size: 14px; text-align: start; }
+  .dispatch-module .infraction-filter-grid > [data-slot="select-trigger"] [data-slot="select-value"] { display: block; white-space: normal; overflow-wrap: anywhere; -webkit-line-clamp: unset; }
+}

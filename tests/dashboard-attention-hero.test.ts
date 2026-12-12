@@ -48,3 +48,19 @@ describe("signal intégré au héros", () => {
     expect(hero(render(snapshot, { error: true }))).not.toContain('data-attention=');
   });
 });
+
+
+describe("liste compacte des actions prioritaires", () => {
+  it("affiche deux actions et annonce les autres dans un bouton de dépliage", () => {
+    const html = render(snapshot);
+    expect(html.match(/data-action-id=/g)).toHaveLength(2);
+    expect(html).toContain(`Voir les ${snapshot.actions.length - 2} autres actions`);
+    expect(html).toMatch(/aria-expanded="false"[^>]*aria-controls="ck-queue-items"/);
+  });
+
+  it("n’affiche pas le bouton lorsque toutes les actions tiennent dans la liste", () => {
+    const html = render({ ...snapshot, actions: snapshot.actions.slice(0, 2) });
+    expect(html.match(/data-action-id=/g)).toHaveLength(2);
+    expect(html).not.toContain('aria-controls="ck-queue-items"');
+  });
+});
