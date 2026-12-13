@@ -7,9 +7,6 @@ import { useI18n } from "@/lib/i18n";
 
 const subscribe = () => () => {};
 
-/* Libellé visible : « Thème » (fr) / « المظهر » (ar). Les noms internes des
-   thèmes (« Signature Light », « Midnight Showroom ») ne sont plus exposés :
-   l'action est décrite en clair (clair ↔ sombre) dans le titre et l'aria-label. */
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, setTheme } = useTheme();
   const { lang } = useI18n();
@@ -17,8 +14,8 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const midnight = mounted && theme === "midnight";
   const fr = lang !== "ar";
   const action = midnight
-    ? (fr ? "Thème : passer en clair" : "المظهر: التبديل إلى الفاتح")
-    : (fr ? "Thème : passer en sombre" : "المظهر: التبديل إلى الداكن");
+    ? (fr ? "Thème : passer à Signature" : "المظهر: التبديل إلى سيغناتور")
+    : (fr ? "Thème : passer au thème principal" : "المظهر: التبديل إلى المظهر الرئيسي");
   return <button type="button" className={`studio-theme ${className}`} onClick={() => setTheme(midnight ? "signature" : "midnight")}
     title={action} aria-label={action}><Palette size={17} aria-hidden="true" />
     <span>{fr ? "Thème" : "المظهر"}</span></button>;

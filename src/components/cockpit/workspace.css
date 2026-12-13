@@ -624,7 +624,7 @@
 .rb-dashboard .desk-finance .ledger-seal {opacity:.08}
 .rb-dashboard .desk-finance .daily-bar-btn[data-selected=true] i,.rb-dashboard .daily-legend [data-kind=selected] {background:var(--ds-forest-700)}
 .rb-dashboard .metric-spark {margin-block-start:8px}
-#contenu-principal .rb-dashboard :is(button:not(:disabled),a[href],select,input[type=search],label:has(input[type=checkbox])) {min-block-size:44px;min-inline-size:44px}
+#contenu-principal .rb-dashboard :is(button:not(:disabled):not(.dispatch-reservation-calendar button),a[href],select,input[type=search],label:has(input[type=checkbox])) {min-block-size:44px;min-inline-size:44px}
 #contenu-principal .rb-dashboard .ops-search-field {min-block-size:44px}
 #contenu-principal .rb-dashboard label:has(input[type=checkbox]) {display:inline-flex;align-items:center}
 .dispatch-shell :is(.dispatch-nav-group summary,.dispatch-nav-group li button,.command-controls button) {min-block-size:44px}
@@ -1223,3 +1223,121 @@ html.dark #contenu-principal .rb-dashboard .finance-mini .finance-reading :is(dt
   #contenu-principal .rb-dashboard .finance-mini .finance-x-axis { font-size:10px; gap:2px; }
 }
 :root:not(.dark) #contenu-principal .rb-dashboard .finance-mini { background:linear-gradient(145deg,#fff 0%,#f1faf7 55%,#fff 100%); }
+
+/* Financial readings share a compact row on the dashboard. */
+#contenu-principal .rb-dashboard .dashboard-finance-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; min-width:0;
+}
+#contenu-principal .rb-dashboard .dashboard-finance-grid > * { min-width:0; }
+#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini { padding:16px; }
+#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini .finance-y-axis,
+#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini .finance-chart { height:140px; }
+#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini .finance-plot { padding-top:8px; }
+#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini .finance-reading { margin:10px -16px -16px; padding:10px 16px; }
+#contenu-principal .rb-dashboard .dashboard-performance { padding:16px; }
+#contenu-principal .rb-dashboard .dashboard-performance > header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+#contenu-principal .rb-dashboard .dashboard-performance > header div { min-width:0; }
+#contenu-principal .rb-dashboard .dashboard-performance > header p { font-size:11px; color:var(--rb-muted); font-weight:700; text-transform:uppercase; }
+#contenu-principal .rb-dashboard .dashboard-performance > header h2 { font-size:19px; line-height:1.25; font-weight:700; color:var(--rb-ink); }
+#contenu-principal .rb-dashboard .dashboard-performance > header small { font-size:12px; color:var(--rb-muted); }
+#contenu-principal .rb-dashboard .dashboard-performance .metric-link { flex:none; font-size:12px; }
+#contenu-principal .rb-dashboard .dashboard-performance-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:8px; margin:12px 0 0; }
+#contenu-principal .rb-dashboard .dashboard-performance-metrics > div { min-width:0; padding:8px; background:var(--ops-inset); border-radius:8px; }
+#contenu-principal .rb-dashboard .dashboard-performance-metrics dt { color:var(--rb-muted); font-size:11px; line-height:1.3; }
+#contenu-principal .rb-dashboard .dashboard-performance-metrics dd { margin:4px 0 0; color:var(--rb-ink); font-size:14px; font-weight:700; }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-reading { margin:10px 0 0; padding:10px 0 0; border:0; border-top:1px solid var(--desk-rule); }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-head { margin-bottom:4px; }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-table-wrap { max-height:150px; }
+.daily-table tfoot th,.daily-table tfoot td { position:sticky; bottom:0; background:var(--ops-inset); font-weight:700; }
+@media (max-width:1050px) {
+  #contenu-principal .rb-dashboard .dashboard-finance-grid { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:600px) {
+  #contenu-principal .rb-dashboard .dashboard-performance > header { flex-wrap:wrap; }
+  #contenu-principal .rb-dashboard .dashboard-performance-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Keep the detailed report readable within a dashboard viewport. */
+.rb-dashboard .finance-report .daily-table-wrap { max-height:140px; }
+@media (min-width:1100px) {
+  .rb-dashboard .desk-finance .finance-report .dispatch-kpis > .grid { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+  .rb-dashboard .desk-finance .finance-report .dispatch-kpi[data-kpi=revenue],
+  .rb-dashboard .desk-finance .finance-report .dispatch-kpis :is(.daily-reading,.period-comparison) { grid-column:auto; }
+  .rb-dashboard .desk-finance .finance-report .dispatch-kpis :is(.daily-reading,.period-comparison) { padding:4px 0; }
+}
+
+/* Distinct headers and neutral table readings for the dashboard. */
+#contenu-principal .rb-dashboard .dashboard-performance {
+  --report-ink:#292633; --report-muted:#605a6a; --report-rule:#dedce4;
+  --report-header:linear-gradient(110deg,#44357c,#5a4899);
+  --report-wash:#f6f4fc; --report-stripe:#faf9fd; --report-total:#ece9f7;
+}
+#contenu-principal .rb-dashboard .dashboard-performance > header {
+  margin:-16px -16px 0; padding:12px 16px;
+  border-radius:12px 12px 0 0; border-bottom:1px solid var(--report-rule);
+  background:radial-gradient(ellipse at 95% -60%,transparent 45%,rgb(255 255 255 / .12) 46%,transparent 47%,transparent 56%,rgb(255 255 255 / .09) 57%,transparent 58%),var(--report-header);
+}
+#contenu-principal .rb-dashboard .dashboard-performance > header :is(h2,p,small) { color:#fff; }
+#contenu-principal .rb-dashboard .dashboard-performance > header .metric-link {
+  padding:4px 10px; border:1px solid rgb(255 255 255 / .45); border-radius:10px;
+  background:rgb(22 18 52 / .32); color:#fff;
+}
+#contenu-principal .rb-dashboard .dashboard-performance-metrics > div { background:var(--report-wash); border:1px solid var(--report-rule); }
+#contenu-principal .rb-dashboard .dashboard-performance-metrics dt,
+#contenu-principal .rb-dashboard .dashboard-performance .daily-summary dt { color:var(--report-muted); }
+#contenu-principal .rb-dashboard .dashboard-performance-metrics dd,
+#contenu-principal .rb-dashboard .dashboard-performance :is(figcaption,.daily-summary dd) { color:var(--report-ink); }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-table-wrap { border-color:var(--report-rule); }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-table :is(th,td) { color:var(--report-ink); border-color:var(--report-rule); }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-table thead th { background:var(--report-total); color:var(--report-muted); }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-table tbody tr:nth-child(even) { background:var(--report-stripe); }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-table tbody td:nth-child(2) { font-weight:650; }
+#contenu-principal .rb-dashboard .dashboard-performance .daily-table tfoot :is(th,td) { background:var(--report-total); }
+
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar {
+  --planning-ink:#292b33; --planning-muted:#626570; --planning-rule:#dcdde3;
+  --planning-header:linear-gradient(110deg,#164475,#1e5d96);
+  --planning-grid-head:#eaf1f9; --planning-row:#fff; --planning-stripe:#f7f9fc;
+}
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar > [data-slot=card-header] {
+  border-color:var(--planning-rule);
+  background:radial-gradient(ellipse at 96% -80%,transparent 45%,rgb(255 255 255 / .12) 46%,transparent 47%,transparent 56%,rgb(255 255 255 / .09) 57%,transparent 58%),var(--planning-header);
+}
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar > [data-slot=card-header] :is([data-slot=card-title],p) { color:#fff; }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar > [data-slot=card-header] [data-slot=card-title] { font-size:19px; line-height:1.25; }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar > [data-slot=card-header] button { background:rgb(9 31 56 / .32); border-color:rgb(255 255 255 / .48); color:#fff; }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar [role=region] > div > div:first-child { background:var(--planning-grid-head); border-color:var(--planning-rule); }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar [role=region] > div > div:first-child :is(div,p) { border-color:var(--planning-rule); color:var(--planning-ink); }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar [role=region] > div > div:has(> button) { border-color:var(--planning-rule); }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar [role=region] > div > div:has(> button) > div { background:var(--planning-row); border-color:var(--planning-rule); }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar [role=region] > div > div:has(> button):nth-child(odd) > div { background:var(--planning-stripe); }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar [role=region] > div > div:has(> button) > div:first-child > div:last-child > p:first-child { color:var(--planning-ink); }
+#contenu-principal .rb-dashboard .dispatch-reservation-calendar [role=region] > div > div:has(> button) > div:first-child > div:last-child > p:not(:first-child) { color:var(--planning-muted); }
+
+html.dark #contenu-principal .rb-dashboard .dashboard-performance {
+  --report-ink:#f1edf8; --report-muted:#ccc5d9; --report-rule:#554d60;
+  --report-header:linear-gradient(110deg,#44357c,#5a4899);
+  --report-wash:#302d37; --report-stripe:#28262d; --report-total:#393440;
+}
+html.dark #contenu-principal .rb-dashboard .dashboard-performance > header .metric-link { background:rgb(22 18 52 / .32); border-color:rgb(255 255 255 / .45); color:#fff; }
+html.dark #contenu-principal .rb-dashboard .dispatch-reservation-calendar {
+  --planning-ink:#ebebf0; --planning-muted:#c3c4cf; --planning-rule:#4a4c58;
+  --planning-header:linear-gradient(110deg,#164475,#1e5d96);
+  --planning-grid-head:#34353e; --planning-row:#22232b; --planning-stripe:#2b2c35;
+}
+html.dark #contenu-principal .rb-dashboard .dispatch-reservation-calendar > [data-slot=card-header] button { background:rgb(9 31 56 / .32); border-color:rgb(255 255 255 / .48); color:#fff; }
+#contenu-principal .rb-dashboard :is(.dashboard-performance > header .metric-link,.dispatch-reservation-calendar > [data-slot=card-header] button):hover:not(:disabled) {
+  background:rgb(9 13 38 / .58); color:#fff;
+}
+#contenu-principal .rb-dashboard :is(.dashboard-performance > header .metric-link,.dispatch-reservation-calendar > [data-slot=card-header] button):focus-visible {
+  outline:2px solid #fff; outline-offset:-4px;
+}
+html.dark #contenu-principal .rb-dashboard :is(.dashboard-performance > header .metric-link,.dispatch-reservation-calendar > [data-slot=card-header] button):hover:not(:disabled) {
+  background:rgb(9 13 38 / .58); color:#fff;
+}
+/* The restored finance action keeps its green palette readable in dark mode. */
+html.dark #contenu-principal .rb-dashboard .finance-mini > header .metric-link {
+  background:#285a47; border-color:#73b996; color:#f1fff8;
+}
+html.dark #contenu-principal .rb-dashboard .finance-mini > header .metric-link:hover { background:#347059; }
+html.dark #contenu-principal .rb-dashboard .finance-mini > header .metric-link:focus-visible { outline-color:#a5e6c2; }

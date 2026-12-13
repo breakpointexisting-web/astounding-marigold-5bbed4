@@ -11,7 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ErrorState, PlateBadge } from "./ck-primitives";
-import { FleetPlanning } from "./fleet-planning";
+import { DashboardReservationPlanning } from "./dashboard-reservation-planning";
 import { ACTION_PROBLEM, PRIORITY_LABEL, ActionItem, FleetSplit, KpiBand, actionTiming, formatMovementAge } from "./dashboard-components";
 import { MovementScale, CollectionStatement } from "./operations-instruments";
 import { PeriodComparison } from "./reading-charts";
@@ -89,7 +89,7 @@ const MOVEMENT_TABS = {
 type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
-const ACTION_LIMIT = 4;
+const ACTION_LIMIT = 2;
 const MOVEMENT_LIMIT = 6;
 const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
 
@@ -110,7 +110,6 @@ export function CockpitDashboard({
   financeDetail, onFinances, onSummary,
   onRetry,
   onNewReservation,
-  onReserveVehicle,
   onNavigate,
   onAction,
   canNavigate,
@@ -260,7 +259,7 @@ export function CockpitDashboard({
     if (pendingActionFocus.current && focusRegisterAction(actionListRef.current, pendingActionFocus.current)) {
       pendingActionFocus.current = null;
     }
-  }, [actionTab, actionQuery]);
+  }, [actionTab, actionQuery, actionsExpanded]);
 
   const locateAction = (item: ActionItemData) => {
     if (focusRegisterAction(actionListRef.current, item.id)) return;
@@ -268,6 +267,7 @@ export function CockpitDashboard({
     pendingActionFocus.current = item.id;
     setActionQuery("");
     if (!matchesAction(item, actionTab)) selectActionTab("all");
+    setActionsExpanded(true);
   };
 
   const selectMovementTab = (tab: MovementTab) => {
@@ -651,9 +651,10 @@ export function CockpitDashboard({
                   aria-controls="ck-queue-items"
                   onClick={() => setActionsExpanded((value) => !value)}
                 >
-                  {actionsExpanded
+                  <span>{actionsExpanded
                     ? lang === "fr" ? "Réduire la liste" : "طي القائمة"
-                    : lang === "fr" ? "Voir toutes les actions →" : "عرض كل الإجراءات ←"}
+                    : lang === "fr" ? `Voir les ${formatCount(filteredActions.length - ACTION_LIMIT)} autres actions` : `عرض ${formatCount(filteredActions.length - ACTION_LIMIT)} إجراءات أخرى`}</span>
+                  <ChevronDown size={16} aria-hidden="true" className={actionsExpanded ? "rotate-180" : undefined} />
                 </button>
               )}
             </div>
@@ -856,20 +857,42 @@ export function CockpitDashboard({
         )}
 
       </div>
+      {(revenue ||  hasPerformance
+       
+       
+       ) && <div className="dashboard-finance-grid">
+        {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />}
+        {hasPerformance && <section className="dashboard-performance rb-panel" aria-labelledby="dashboard-performance-title">
+          <header>
+            <div>
+              <p>{lang === "fr" ? "Relevé de période" : "بيان الفترة"}</p>
+              <h2 id="dashboard-performance-title">{lang === "fr" ? "Performance & Finances" : "الأداء والمالية"}</h2>
+              <small>{tr(snapshot.period.label, lang)}</small>
+            </div>
+            <button className="metric-link" type="button" onClick={onFinances}>{lang === "fr" ? "Voir le détail" : "عرض التفاصيل"}</button>
+          </header>
+          <dl className="dashboard-performance-metrics">
+            {snapshot.kpis.filter((kpi) => kpi.id !== "available" && kpi.id !== "occupancy").map((kpi) => <div key={kpi.id}>
+              <dt>{tr(kpi.label, lang)}</dt>
+              <dd><bdi>{kpi.format === "mad" ? formatMAD(kpi.value) : kpi.format === "pct" ? `${formatCount(kpi.value)} %` : formatCount(kpi.value)}</bdi></dd>
+            </div>)}
+          </dl>
+          {revenue?.spark && <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />}
+        </section>}
+      </div>}
+      {!revenue && !hasPerformance && canNavigate("invoices") && <button className="metric-link" onClick={onFinances}>{lang === "fr" ? "Voir les finances" : "عرض المالية"}</button>}
+
       {canNavigate("calendar") && (
         <>
           <div className="rb-grid-planning" data-desk-target="fleet-planning-title">
-            <div className="pilot-panel gantt-panel">
-              <FleetPlanning
-                now={snapshot.now}
-                live={snapshot.source === "live"}
-                allowed={["vehicles", "reservations", "clients"].every(canNavigate)}
-                preview={snapshot.planning.rows}
-                lang={lang}
-                onOpen={() => onNavigate("calendar")}
-                onReserve={onReserveVehicle}
-              />
-            </div>
+            <DashboardReservationPlanning
+              now={snapshot.now}
+              live={snapshot.source === "live"}
+              allowed={["vehicles", "reservations", "clients"].every(canNavigate)}
+              lang={lang}
+              refreshing={refreshing}
+              onOpenReservation={onOpenReservation}
+            />
           </div>
         </>
       )}
