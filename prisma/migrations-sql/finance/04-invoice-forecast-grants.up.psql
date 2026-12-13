@@ -1,0 +1,8 @@
+\set ON_ERROR_STOP on
+\ir guard.psql
+BEGIN;
+-- Colonnes strictement nécessaires au solde des factures et à leur rattachement.
+-- Le filtrage par agence reste obligatoire dans les requêtes serveur.
+GRANT SELECT ("reservationId", "dueDate", status, "paymentStatus", "totalTTC", "paidAmount")
+  ON public."Invoice" TO atlas_finance_app;
+COMMIT;

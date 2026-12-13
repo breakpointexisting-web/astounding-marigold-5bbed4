@@ -874,12 +874,14 @@ function ReservationEmptyState({ onReset, hasFilters }: { onReset: () => void; h
 export function ReservationsView({
   initialSearch,
   initialReservationId,
+  onOpenInvoice,
   createForVehicle,
   onCreateForVehicleHandled,
   createFormIntent,
   onCreateFormIntentHandled,
 }: {
   initialReservationId?: string;
+  onOpenInvoice?: (id: string) => void;
   initialSearch?: { query: string; nonce: number };
   createForVehicle?: { vehicleId: string; nonce: number; dates?: AvailabilityDates } | null;
   onCreateForVehicleHandled?: () => void;
@@ -1253,6 +1255,7 @@ export function ReservationsView({
           onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
           onDelete={() => handleDelete(selected.id)}
           onStatusChange={(status) => handleStatusChange(selected, status)}
+          onOpenInvoice={onOpenInvoice}
           onUpdated={() => {
             void (async () => {
               const response = await fetch(`/api/reservations/${selected.id}`);
@@ -1317,6 +1320,7 @@ function ReservationDetailDialog({
   onEdit,
   onDelete,
   onStatusChange,
+  onOpenInvoice,
   onUpdated,
 }: {
   reservation: Reservation;
@@ -1324,6 +1328,7 @@ function ReservationDetailDialog({
   onEdit: () => void;
   onDelete: () => void;
   onStatusChange: (status: string) => void;
+  onOpenInvoice?: (id: string) => void;
   onUpdated?: () => void;
 }) {
   const { t: trUi, lang } = useI18n();
@@ -1341,6 +1346,7 @@ function ReservationDetailDialog({
   const [showInspectionForm, setShowInspectionForm] = useState<null | "checkout" | "checkin">(null);
   const [showSignDialog, setShowSignDialog] = useState(false);
   const [sendingLink, setSendingLink] = useState(false);
+  const [openingInvoice, setOpeningInvoice] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const { t } = useI18n();
   // Lecture défensive : les réservations antérieures n'ont pas ce champ
@@ -1380,6 +1386,25 @@ function ReservationDetailDialog({
     setReloadKey((k) => k + 1);
     // Recharger la réservation (statut peut avoir changé)
     refreshReservation();
+  };
+
+  const openInvoice = async () => {
+    if (!onOpenInvoice || openingInvoice) return;
+    setOpeningInvoice(true);
+    try {
+      const res = await fetch("/api/invoices/from-reservation", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reservationId: r.id }),
+      });
+      if (!res.ok) throw new Error();
+      const invoice = await res.json();
+      onOpenInvoice(invoice.id);
+      emitCountersRefresh();
+    } catch {
+      toast.error(trUi("message.erreur_lors_de_la_creation_de_la_facture"));
+    } finally {
+      setOpeningInvoice(false);
+    }
   };
 
   // Envoyer le lien de signature au client via le site public
@@ -1739,14 +1764,9 @@ function ReservationDetailDialog({
         {/* Actions secondaires ; les décisions principales restent dans le pied fixe du tiroir. */}
         <div className="flex flex-wrap gap-2">
           {r.status === "confirmed" && (
-            <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("active")}>
-              <AppIcon name="success" size="sm" /> {trUi("ui.demarrer_la_location")}
-            </Button>
-          )}
-          {r.status === "active" && (
-            <Button size="sm" className="gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}>
-              <AppIcon name="success" size="sm" /> {trUi("ui.cloturer_la_location")}
-            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => {
+              if (confirm(lang === "ar" ? "إلغاء هذا الحجز؟" : "Annuler cette réservation ?")) onStatusChange("cancelled");
+            }}>{lang === "ar" ? "إلغاء الحجز" : "Annuler la réservation"}</Button>
           )}
           {/* Contrat PDF */}
           <Button
@@ -1807,28 +1827,11 @@ function ReservationDetailDialog({
             secondDriver={secondDriver}
             signedAt={r.signedAt}
           />
-          {/* Générer facture */}
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-1.5 text-success hover:bg-success-soft"
-            onClick={async () => {
-              const res = await fetch("/api/invoices/from-reservation", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ reservationId: r.id }),
-              });
-              if (res.ok) {
-                const invoice = await res.json();
-                toast.success(trUi("action.invoice_created").replace("{reference}", `\u2068${invoice.number}\u2069`));
-                window.open(`/api/invoices/${invoice.id}/pdf?lang=${lang}`, "_blank", "noopener,noreferrer");
-              } else {
-                toast.error(trUi("message.erreur_lors_de_la_creation_de_la_facture"));
-              }
-            }}
-          >
-            <AppIcon name="receipt" size="sm" /> {trUi("ui.generer_facture")}
-          </Button>
+          {onOpenInvoice && r.status !== "completed" && (
+            <Button size="sm" variant="outline" disabled={openingInvoice} onClick={openInvoice}>
+              <AppIcon name="receipt" size="sm" /> {lang === "ar" ? "إنشاء أو فتح الفاتورة" : "Créer ou ouvrir la facture"}
+            </Button>
+          )}
           {/* Reçu de caution (prise) */}
           {r.depositAmount > 0 && (
             <Button
@@ -1878,9 +1881,13 @@ function ReservationDetailDialog({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{trUi("common.close")}</Button>
             {r.status === "confirmed" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => onStatusChange("active")}><Check className="size-4" />{trUi("ui.demarrer_la_location")}</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => canCheckout ? setShowInspectionForm("checkout") : onStatusChange("active")}><Check className="size-4" />{lang === "ar" ? "تسجيل تسليم المفاتيح" : "Enregistrer la remise des clés"}</Button>
             ) : r.status === "active" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}><Check className="size-4" />{trUi("ui.cloturer_la_location")}</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => canCheckin ? setShowInspectionForm("checkin") : onStatusChange("completed")}><Check className="size-4" />{lang === "ar" ? "تسجيل الإرجاع" : "Enregistrer le retour"}</Button>
+            ) : r.status === "completed" && onOpenInvoice ? (
+              <Button type="button" className="min-h-11 gap-1.5" variant="brand" disabled={openingInvoice} onClick={openInvoice}>
+                <AppIcon name="receipt" size="sm" /> {lang === "ar" ? "إنشاء أو فتح الفاتورة" : "Créer ou ouvrir la facture"}
+              </Button>
             ) : (
               <Button type="button" className="h-11 gap-1.5" variant="brand" onClick={onEdit}><Pencil className="size-4" />{trUi("common.edit")}</Button>
             )}

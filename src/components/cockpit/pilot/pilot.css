@@ -510,3 +510,26 @@ html.midnight:not(.dark) .rb-dashboard .pilot-kpi .pilot-cta-light:hover { backg
   background: var(--ds-surface) !important; box-shadow: none !important; border-color: var(--ds-line) !important;
 }
 .pilot-sheet-body .ck-kpi-band::before, .pilot-sheet-body .ck-kpi-band::after { content: none !important; background: none !important; }
+
+.pilot-collection-row, .pilot-collection-link {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  width: 100%;
+  min-height: 36px;
+  text-align: start;
+  padding-block: .25rem;
+  font-size: var(--ds-pilot-t12);
+}
+.pilot-collection-row { border-block-start: 1px solid var(--ds-line); }
+.pilot-collection-row span { flex: 1; }
+.pilot-collection-row strong, .pilot-collection-row svg { flex: none; }
+button.pilot-collection-row:hover, .pilot-collection-link { text-decoration: underline; text-underline-offset: 3px; }
+@media (min-width: 1151px) {
+  #contenu-principal .rb-dashboard .pilot-kpis { gap: 16px; }
+  .rb-dashboard .pilot-kpis .pilot-kpi[data-kpi] { min-height: 0; }
+  .rb-dashboard .pilot-kpi .pilot-kpi-cover { min-height: 102px; gap: 8px; padding: 12px; }
+}
+
+.cockpit-finance-disclosure > summary { cursor: pointer; padding: .75rem 1rem; font-weight: 600; }
+.cockpit-finance-disclosure .finance-mini { box-shadow: none; }

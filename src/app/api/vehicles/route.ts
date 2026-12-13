@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
-import { db } from "@/lib/db";
+import { db, vehicleAgencyReadOptions } from "@/lib/db";
 import { normalizeVehicleImageUrl } from "@/lib/vehicle-image";
 import { notifySitePublic } from "@/lib/site-revalidate";
 import { agencyAssignment, FleetAgencyError, recordAgency } from "@/lib/finance/fleet";
@@ -28,6 +28,7 @@ export async function GET(req: NextRequest) {
   }
 
   const vehicles = await db.vehicle.findMany({
+    ...await vehicleAgencyReadOptions(),
     where,
     include: {
       category: true,
@@ -63,6 +64,7 @@ export async function POST(req: NextRequest) {
     const allowed = await tx.agencyAccess.findUnique({ where: { userId_agencyId: { userId:auth.user.id, agencyId:assignment.agencyId } }, select:{agencyId:true} });
     if (!allowed) throw new FleetAgencyError(403, "Agence non autorisée.");
       const created = await tx.vehicle.create({
+      omit: { agencyId: false },
       data: {
         agencyId: assignment.agencyId,
         plate: body.plate,

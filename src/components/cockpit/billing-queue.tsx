@@ -9,26 +9,27 @@ import type { Locale } from "@/lib/cockpit/dashboard-types";
 import { CockpitSignature } from "./operations-instruments";
 
 type Row = { id: string; reference: string; balance: number };
-type Reservation = { id: string; reference: string; totalTTC: number; paidAmount: number; status: string; paymentStatus: string };
+type Page = { rows: Row[]; amount: number; count: number };
 
 export function BillingQueue({ lang, demo, onClose, onOpen }: { lang: Locale; demo: boolean; onClose: (restoreFocus?: boolean) => void; onOpen: (id: string) => void }) {
-  const [rows, setRows] = useState<Row[] | null | undefined>(demo ? demoBillingQueue : undefined);
+  const [page, setPage] = useState(0);
+  const [result, setResult] = useState<Page | null | undefined>(demo ? {
+    rows: demoBillingQueue, count: demoBillingQueue.length,
+    amount: demoBillingQueue.reduce((total,row) => total + row.balance, 0),
+  } : undefined);
   useEffect(() => {
     if (demo) return;
     const controller = new AbortController();
-    async function read<T>(url: string): Promise<T> {
-      const response = await fetch(url, { cache: "no-store", signal: controller.signal });
-      if (!response.ok) throw new Error();
-      return response.json();
-    }
-    Promise.all([read<Reservation[]>("/api/reservations"), read<{ reservationId?: string; status: string }[]>("/api/invoices")])
-      .then(([reservations, invoices]) => {
-        const issued = new Set(invoices.filter(invoice => invoice.status !== "cancelled").map(invoice => invoice.reservationId));
-        setRows(reservations.filter(reservation => !issued.has(reservation.id) && reservation.status !== "cancelled" && reservation.paymentStatus !== "paid" && reservation.totalTTC > reservation.paidAmount)
-          .map(reservation => ({ id: reservation.id, reference: reservation.reference, balance: reservation.totalTTC - reservation.paidAmount })));
-      }).catch(() => { if (!controller.signal.aborted) setRows(null); });
+    fetch(`/api/dashboard/cockpit/billing?page=${page}`, { cache: "no-store", signal: controller.signal })
+      .then(response => {
+        if (!response.ok) throw new Error();
+        return response.json() as Promise<Page>;
+      })
+      .then(data => { if (!controller.signal.aborted) setResult(data); })
+      .catch(() => { if (!controller.signal.aborted) setResult(null); });
     return () => controller.abort();
-  }, [demo]);
+  }, [demo, page]);
+  const changePage = (next: number) => { setResult(undefined); setPage(next); };
   const fr = lang === "fr";
   return <Sheet open onOpenChange={open => { if (!open) onClose(); }}>
     <SheetContent side={fr ? "right" : "left"} dir={fr ? "ltr" : "rtl"} className="billing-queue" closeLabel={fr ? "Fermer" : "إغلاق"}>
@@ -39,18 +40,22 @@ export function BillingQueue({ lang, demo, onClose, onOpen }: { lang: Locale; de
           ? (fr ? "Aperçu des dossiers non facturés." : "معاينة الملفات غير المفوترة.")
           : (fr ? "Ouvrez une réservation pour préparer sa facturation." : "افتح حجزًا لإعداد فاتورته.")}</SheetDescription>
       </SheetHeader>
-      {rows === undefined ? <div className="billing-loading" role="status">
+      {result === undefined ? <div className="billing-loading" role="status">
         <span className="sr-only">{fr ? "Chargement des dossiers" : "جار تحميل الملفات"}</span>
         {[0, 1, 2].map(i => <Skeleton key={i} className="h-14 w-full" />)}
-      </div> : rows === null ? <p className="billing-empty" role="status">{fr ? "Dossiers indisponibles." : "الملفات غير متاحة."}</p>
-        : rows.length === 0 ? <p className="billing-empty" role="status">{fr ? "Aucun dossier à facturer." : "لا توجد ملفات للفوترة."}</p>
-          : <><p className="billing-total"><span>{fr ? `${rows.length} dossiers` : `${rows.length} ملفات`}</span><bdi>{formatMAD(rows.reduce((sum, row) => sum + row.balance, 0))}</bdi></p>
-            <ul className="billing-list">{rows.map(row => <li key={row.id}>
+      </div> : result === null ? <p className="billing-empty" role="status">{fr ? "Dossiers indisponibles." : "الملفات غير متاحة."}</p>
+        : result.count === 0 ? <p className="billing-empty" role="status">{fr ? "Aucun dossier à facturer." : "لا توجد ملفات للفوترة."}</p>
+          : <><p className="billing-total"><span>{fr ? `${result.count} dossiers` : `${result.count} ملفات`}</span><bdi>{formatMAD(result.amount)}</bdi></p>
+            <ul className="billing-list">{result.rows.map(row => <li key={row.id}>
               {demo ? <bdi>{row.reference}</bdi> : <button type="button" onClick={() => { onClose(false); onOpen(row.id); }}>
                 <bdi>{row.reference}</bdi><span>{fr ? "Ouvrir" : "فتح"}</span>
               </button>}
               <bdi className="billing-amount">{formatMAD(row.balance)}</bdi>
-            </li>)}</ul></>}
+            </li>)}</ul>
+            {!demo && result.count > 25 && <nav className="mt-3 flex justify-between px-4" aria-label={fr ? "Pages des dossiers" : "صفحات الملفات"}>
+              <button type="button" disabled={page === 0} onClick={() => changePage(page - 1)}>{fr ? "Précédent" : "السابق"}</button>
+              <button type="button" disabled={(page + 1) * 25 >= result.count} onClick={() => changePage(page + 1)}>{fr ? "Suivant" : "التالي"}</button>
+            </nav>}</>}
     </SheetContent>
   </Sheet>;
 }

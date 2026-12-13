@@ -2,6 +2,9 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { dateDuJourMaroc } from "@/lib/date-maroc";
+import { FinanceForecast } from "./finance-forecast";
+import { FinanceGoals } from "./finance-goals";
+import { FinanceConfig } from "./finance-config";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,7 +58,7 @@ function periodPreset(key: string) {
   return { from:month, through:today };
 }
 
-export function ProfitabilityView({ onReservation }: { onReservation?: (id: string) => void }) {
+export function ProfitabilityView({ onReservation, canEdit = false }: { onReservation?: (id: string) => void; canEdit?: boolean }) {
   const { lang } = useI18n();
   const ar = lang === "ar";
   const l = (fr: string, arabic: string) => ar ? arabic : fr;
@@ -64,7 +67,7 @@ export function ProfitabilityView({ onReservation }: { onReservation?: (id: stri
   const number = (value: Amount, unit: string) => value == null ? "—" :
     `${new Intl.NumberFormat(ar ? "ar-MA" : "fr-FR", { maximumFractionDigits:1, minimumFractionDigits:1 }).format(value)} ${unit}`;
   const [agencies, setAgencies] = useState<Agency[] | null>(null);
-  const [blocked, setBlocked] = useState(false);
+  const [blocked, setBlocked] = useState<"access" | "unavailable" | null>(null);
   const [agency, setAgency] = useState("");
   const [preset, setPreset] = useState("month");
   const [period, setPeriod] = useState(() => periodPreset("month"));
@@ -92,8 +95,13 @@ export function ProfitabilityView({ onReservation }: { onReservation?: (id: stri
       if (data.items.length) {
         setAgency(data.items[0].id);
         setFilters({ agencyId:data.items[0].id, period:periodPreset("month"), mode:"prorata" });
+      } else {
+        setBlocked("access");
       }
-    }).catch(() => { if (!abort.signal.aborted) setBlocked(true); });
+    }).catch((error: unknown) => {
+      if (abort.signal.aborted) return;
+      setBlocked(error instanceof Error && ["401", "403"].includes(error.message) ? "access" : "unavailable");
+    });
     return () => abort.abort();
   }, []);
   useEffect(() => {
@@ -144,7 +152,9 @@ export function ProfitabilityView({ onReservation }: { onReservation?: (id: stri
       <h1 id="profitability-title" className="text-2xl font-semibold">{l("Rentabilité","الربحية")}</h1>
       {filters && <p className="mt-1 text-sm">{modes[filters.mode]} · <bdi>{filters.period.from} — {filters.period.through}</bdi></p>}
     </header>
-    {blocked ? <p role="alert">{l("Aucune agence autorisée ou service indisponible.","لا توجد وكالة مصرح بها أو الخدمة غير متاحة.")}</p> :
+    {blocked ? <p role="alert">{blocked === "access"
+      ? l("Ce compte n’a pas accès à une agence dans Rentabilité.", "هذا الحساب لا يملك صلاحية الوصول إلى وكالة في قسم الربحية.")
+      : l("Le module Rentabilité est indisponible. Vérifiez sa configuration ou réessayez plus tard.", "قسم الربحية غير متاح. تحقق من إعداده أو أعد المحاولة لاحقاً.")}</p> :
       !agencies ? <Skeleton aria-label={l("Chargement","جار التحميل")} className="h-24 w-full" /> :
       <form onSubmit={apply} className="grid min-w-0 grid-cols-2 gap-2 rounded-lg border p-3 md:grid-cols-4">
         <label className="grid min-w-0 gap-1 text-sm">{l("Agence","الوكالة")}<select className={field} value={agency} onChange={e=>setAgency(e.target.value)}>{agencies.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}</select></label>
@@ -218,6 +228,11 @@ export function ProfitabilityView({ onReservation }: { onReservation?: (id: stri
         {[createMoney(v[selectedRevenue],tax),createMoney(v.costHT,"HT"),createMoney(v.marginHT,"HT"),number(v.marginPct,"%"),number(v.rentedDays,l("j","يوم")),number(v.utilization,"%"),createMoney(v[price],tax)].map((x,i)=><td key={i} className="px-3 py-2"><bdi>{x}</bdi></td>)}
       </tr>)}</tbody></table></div>}
     </>}
+    {filters && <FinanceForecast key={`forecast-${filters.agencyId}`} agencyId={filters.agencyId}/>}
+    {filters && <FinanceGoals key={`goals-${filters.agencyId}`} agencyId={filters.agencyId} canEdit={canEdit}/>}
+    {filters && <FinanceConfig key={`config-${filters.agencyId}`} agencyId={filters.agencyId} canEdit={canEdit} onSaved={()=>{
+      setReport(null);setFilters({...filters});
+    }}/>}
     <Sheet open={selected !== null} onOpenChange={open=>{if(!open)setSelected(null);}}>
       <SheetContent side={ar?"left":"right"} className="w-full overflow-auto sm:max-w-xl" dir={ar?"rtl":"ltr"}>
         <SheetHeader><SheetTitle>{selected?.brand} {selected?.model}</SheetTitle><SheetDescription>{l("Détail des écritures de la période","تفاصيل قيود الفترة")}</SheetDescription></SheetHeader>

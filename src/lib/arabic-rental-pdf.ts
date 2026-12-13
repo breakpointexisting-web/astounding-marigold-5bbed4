@@ -9,7 +9,7 @@ type RentalData = Prisma.ReservationGetPayload<{
   include: { vehicle: { include: { category: true } }; client: true };
 }>;
 export type RentalPdfData = Omit<RentalData, "clientSignature" | "ownerSignature" | "vehicle"> & {
-  vehicle: Omit<RentalData["vehicle"], "imageUrl">;
+  vehicle: Omit<RentalData["vehicle"], "imageUrl" | "agencyId">;
 };
 type SignedRental = RentalPdfData & { clientSignature: string | null; ownerSignature: string | null };
 

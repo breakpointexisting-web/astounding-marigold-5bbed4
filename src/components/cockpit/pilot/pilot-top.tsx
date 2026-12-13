@@ -24,6 +24,7 @@ import { LedgerSeal } from "../operations-instruments";
 import { MoroccanPlate, isolatePlates } from "./moroccan-plate";
 import { CountUp } from "./count-up";
 import { DateAvailability } from "../date-availability";
+import type { CollectionFilter } from "@/lib/cockpit/receivables";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import { buildDemoPlanning } from "@/lib/cockpit/dashboard-demo";
 import { freeVehiclesOn, layoutFleetPlanning } from "@/lib/cockpit/fleet-planning";
@@ -112,10 +113,11 @@ export function freeOnDay(snapshot: Pick<DashboardSnapshot, "fleet" | "planning"
   return Math.max(0, total - blocked - busy.size);
 }
 
-export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailability, onAvailabilitySearch }: {
+export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onCollections, onAvailability, onAvailabilitySearch }: {
   snapshot: DashboardSnapshot; lang: Locale;
   onFleetStatus?: (status: "rented" | "reserved" | "available" | "maintenance" | "out") => void;
   onBill?: () => void;
+  onCollections?: (scope: CollectionFilter) => void;
   onAvailability?: (dayKey: string) => void;
   onAvailabilitySearch?: (dates: AvailabilityDates) => void;
 }) {
@@ -138,8 +140,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
   // pour qu'une variation soit un signal (règle produit).
   const deltaTone = revenue?.delta == null || dayOfMonth < 10 ? "neutral" : revenue.delta >= 0 ? "success" : "danger";
   const unbilled = snapshot.unbilledReservations;
-  const toCollect = unbilled && unpaid ? unbilled.amount + unpaid.value : null;
-  const unpaidCount = unpaid?.unpaidCount;
+  const overdue = snapshot.overdueInvoices;
   const fleetKnown = !snapshot.warnings?.includes("fleet");
   const last7 = (points?: number[] | null) => (points ?? []).slice(-7);
 
@@ -201,18 +202,36 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onAvailabilit
           {revenue?.spark && <MiniSpark points={last7(revenue.spark)} label={fr ? "CA des 7 derniers jours" : "رقم معاملات آخر 7 أيام"} />}
         </>} />
 
-      <KpiCard id="collect" label={fr ? "À encaisser" : "للتحصيل"}
-        value={toCollect != null ? <span dir="ltr"><CountUp value={toCollect} format={formatKpiMAD} /></span> : "—"}
-        context={unbilled && unpaidCount != null ? fr
-          ? `${formatCount(unbilled.count)} dossiers non facturés · ${unpaidCount === 0 ? "aucune facture impayée" : `${formatCount(unpaidCount)} ${unpaidCount > 1 ? "factures impayées" : "facture impayée"}`}`
-          : `${formatCount(unbilled.count)} ملفات غير مفوترة · ${unpaidCount === 0 ? "لا توجد فواتير غير مسددة" : `${formatCount(unpaidCount)} فواتير غير مسددة`}` : undefined}
-        foot={unbilled?.count && onBill ? (
-          <button type="button" className="pilot-cta pilot-cta-light pilot-cta-sm" onClick={onBill}>
-            {fr ? `Voir les ${formatCount(unbilled.count)} dossiers à facturer` : `عرض ${formatCount(unbilled.count)} ملفات للفوترة`}
-          </button>
-        ) : undefined} />
+      <KpiCard id="collect" label={fr ? "Factures à encaisser" : "فواتير للتحصيل"}
+        value={unpaid ? <span dir="ltr"><CountUp value={unpaid.value} format={formatKpiMAD} /></span> : "—"}>
+        {onCollections && unpaid && <button type="button" className="pilot-collection-link"
+          onClick={() => onCollections("outstanding")}>{fr
+            ? `Voir les factures à encaisser (${formatCount(unpaid.unpaidCount ?? 0)})`
+            : `عرض فواتير التحصيل (${formatCount(unpaid.unpaidCount ?? 0)})`}</button>}
+        {(overdue || snapshot.warnings?.includes("kpis.overdueInvoices")) && <CollectionRow
+          label={fr ? "Dont factures en retard" : "منها فواتير متأخرة"}
+          value={overdue?.amount}
+          actionLabel={fr ? "Voir les factures en retard" : "عرض الفواتير المتأخرة"}
+          onOpen={overdue && overdue.count > 0 && onCollections ? () => onCollections("overdue") : undefined}
+        />}
+        {(unbilled || snapshot.warnings?.includes("kpis.unbilledReservations")) && <CollectionRow
+          label={fr ? "À facturer · solde des dossiers" : "للفوترة · رصيد الملفات"}
+          value={unbilled?.amount}
+          actionLabel={fr ? `Voir les ${formatCount(unbilled?.count ?? 0)} dossiers à facturer` : `عرض ${formatCount(unbilled?.count ?? 0)} ملفات للفوترة`}
+          onOpen={unbilled && unbilled.count > 0 ? onBill : undefined}
+        />}
+      </KpiCard>
     </section>
   );
+}
+
+function CollectionRow({ label, value, actionLabel, onOpen }: {
+  label: string; value?: number; actionLabel: string; onOpen?: () => void;
+}) {
+  const content = <><span>{label}</span><strong><bdi>{value === undefined ? "—" : formatKpiMAD(value)}</bdi></strong></>;
+  return onOpen ? <button type="button" className="pilot-collection-row" aria-label={actionLabel}
+    onClick={onOpen}>{content}<ArrowRight size={14} className="pilot-dir" aria-hidden="true" /></button>
+    : <div className="pilot-collection-row">{content}</div>;
 }
 
 /* ------------------------------------------------------------------ */

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CollectionFilter } from "@/lib/cockpit/receivables";
 import { DetailOverview } from "@/components/shared/detail-overview";
 
 import { RegisterOverview } from "@/components/shared/register-overview";
@@ -79,9 +80,10 @@ const DEPOSIT_STATUS = {
   withheld: { label: "Conservée", color: "tone-danger" },
 } as const;
 
-export function InvoicesView({ initialSearch, initialInvoiceId }: {
+export function InvoicesView({ initialSearch, initialInvoiceId, initialCollection }: {
   initialSearch?: { query: string; nonce: number };
   initialInvoiceId?: string;
+  initialCollection?: CollectionFilter;
 } = {}) {
   const { t: trUi , lang } = useI18n();
   const [records, setRecords] = useState<Invoice[]>([]);
@@ -92,14 +94,18 @@ export function InvoicesView({ initialSearch, initialInvoiceId }: {
   const [search, setSearch] = useInitialSearch(initialSearch);
   const [statusFilter, setStatusFilter] = useState("all");
   const [paymentFilter, setPaymentFilter] = useState("all");
+  const [collection, setCollection] = useState(initialCollection);
   const [selected, setSelected] = useState<Invoice | null>(null);
   const [showForm, setShowForm] = useState(false);
-  const hasFilters = Boolean(search) || statusFilter !== "all" || paymentFilter !== "all";
-  const clearFilters = () => { setSearch(""); setStatusFilter("all"); setPaymentFilter("all"); };
+  const hasFilters = Boolean(search || collection) || statusFilter !== "all" || paymentFilter !== "all";
+  const clearFilters = () => { setSearch(""); setStatusFilter("all"); setPaymentFilter("all"); setCollection(undefined); };
 
   const query = search.trim().toLocaleLowerCase();
-  const invoices = records.filter(i => !query || [i.number, i.clientName, i.clientCompany, i.clientCin, i.vehicleLabel]
-    .some(value => value?.toLocaleLowerCase().includes(query)));
+  const invoices = records.filter(i =>
+    (!collection || (statusFilter === "all" || i.status === statusFilter) &&
+      (paymentFilter === "all" || i.paymentStatus === paymentFilter)) &&
+    (!query || [i.number, i.clientName, i.clientCompany, i.clientCin, i.vehicleLabel]
+      .some(value => value?.toLocaleLowerCase().includes(query))));
 
   const latestRequest = useRef(0);
   const loadData = useCallback(async () => {
@@ -107,6 +113,7 @@ export function InvoicesView({ initialSearch, initialInvoiceId }: {
     setLoading(true);
     setLoadError(false);
     const params = new URLSearchParams();
+    if (collection) params.set("collection", collection);
     if (statusFilter !== "all") params.set("status", statusFilter);
     if (paymentFilter !== "all") params.set("paymentStatus", paymentFilter);
 
@@ -122,7 +129,7 @@ export function InvoicesView({ initialSearch, initialInvoiceId }: {
       setLoadError(true); } finally {
       if (request === latestRequest.current) setLoading(false);
     }
-  }, [statusFilter, paymentFilter]);
+  }, [collection, statusFilter, paymentFilter]);
 
   useEffect(() => {
     const t = setTimeout(loadData, 200);
@@ -239,6 +246,14 @@ export function InvoicesView({ initialSearch, initialInvoiceId }: {
           </button>)}</div>
       </section>}
       {/* Filtres */}
+      {collection && <div className="mb-3 flex flex-wrap items-center gap-3" role="status">
+        <strong>{collection === "overdue"
+          ? lang === "ar" ? "الفواتير المتأخرة" : "Factures en retard"
+          : lang === "ar" ? "فواتير للتحصيل" : "Factures à encaisser"}</strong>
+        <button type="button" className="underline underline-offset-2" onClick={clearFilters}>
+          {lang === "ar" ? "عرض كل الفواتير" : "Voir toutes les factures"}
+        </button>
+      </div>}
       <FilterBar>
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />

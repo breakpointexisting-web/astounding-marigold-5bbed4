@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Invoice } from "@prisma/client";
+import { requireUser } from "@/lib/api-auth";
+import { canModify } from "@/lib/permissions";
 import { db } from "@/lib/db";
 
 // POST /api/invoices/from-reservation — Génère une facture depuis une réservation
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const { reservationId } = body;
+  const auth = await requireUser(req);
+  if (!auth.ok) return auth.response;
+  if (!canModify(auth.user.role, "invoices")) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
+  const body = await req.json().catch(() => null);
+  const reservationId = body?.reservationId;
+  if (typeof reservationId !== "string" || !reservationId.trim()) return NextResponse.json({ error: "Réservation requise." }, { status: 400 });
 
   const reservation = await db.reservation.findUnique({
     where: { id: reservationId },
