@@ -256,7 +256,7 @@ describe("Snapshot live du cockpit", () => {
     db.invoice.findMany.mockResolvedValue([{ id: "i", number: "F", clientName: "Test", totalTTC: 100, paidAmount: 80, issueDate: now }]);
     db.maintenanceRecord.findMany.mockRejectedValueOnce(secret);
     const data = await body();
-    expect(data.warnings).toEqual(["actions.document", "actions.late_return", "actions.maintenance", "fleet", "kpis.available", "kpis.occupancy", "movements.overdueReturns", "movements.returns", "searchIndex"]);
+    expect(data.warnings).toEqual(["actions.document", "actions.late_departure", "actions.late_return", "actions.maintenance", "fleet", "kpis.available", "kpis.occupancy", "movements.overdueReturns", "movements.returns", "searchIndex"]);
     expect(data.kpis.map(k => k.id)).toEqual(["revenue", "unpaid", "active"]);
     expect(data.todayCounts).toEqual({ departures: 0, returns: 0 });
     expect(data.actions.map(a => a.kind)).toEqual(["unpaid"]);
@@ -265,12 +265,36 @@ describe("Snapshot live du cockpit", () => {
     expect(data.planning.rows).toEqual([expect.objectContaining({ id: "v", state: "rented", client: "Test Client" })]);
   });
 
+  it("fait remonter une confirmation échue sans remise de clés vers sa réservation", async () => {
+    db.reservation.findMany.mockImplementation(async q => q.where?.actualStartDate === null
+      ? [{ ...row, reference: "R-LATE" }] : []);
+    const data = await body();
+    expect(db.reservation.findMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { status: "confirmed", actualStartDate: null, startDate: { lt: now } },
+    }));
+    expect(data.actions).toContainEqual(expect.objectContaining({
+      kind: "late_departure", recordId: "r", severity: "high", target: "reservations",
+    }));
+  });
+
+  it("présente le retard comme une partie du solde des factures émises", async () => {
+    db.invoice.aggregate.mockImplementation(async query => query.where.dueDate
+      ? { _sum: { totalTTC: 100, paidAmount: 25 }, _count: 1 }
+      : { _sum: { totalTTC: 400, paidAmount: 50 }, _count: 3 });
+    const data = await body();
+    expect(db.invoice.aggregate).toHaveBeenCalledWith(expect.objectContaining({
+      where: { status: { not: "cancelled" }, dueDate: { lt: gte }, paymentStatus: { in: ["unpaid", "partial"] }, totalTTC: { gt: db.invoice.fields.paidAmount } },
+    }));
+    expect(data.overdueInvoices).toEqual({ amount: 75, count: 1 });
+    expect(data.kpis.find(k => k.id === "unpaid")?.value).toBe(350);
+  });
+
   it("expose exclusivement les clés publiques même en cas d’échec de toutes les lectures", async () => {
     for (const read of [...reads, db.reservation.count, db.reservation.aggregate, db.invoice.aggregate]) read.mockRejectedValue(secret);
     const data = await body();
     expect(data.warnings).toEqual([
-      "actions.claim", "actions.document", "actions.infraction", "actions.late_return", "actions.maintenance", "actions.unpaid",
-      "fleet", "kpis.active", "kpis.available", "kpis.occupancy", "kpis.revenue", "kpis.revenue.delta", "kpis.unbilledReservations", "kpis.unpaid",
+      "actions.claim", "actions.document", "actions.infraction", "actions.late_departure", "actions.late_return", "actions.maintenance", "actions.unpaid",
+      "fleet", "kpis.active", "kpis.available", "kpis.occupancy", "kpis.overdueInvoices", "kpis.revenue", "kpis.revenue.delta", "kpis.unbilledReservations", "kpis.unpaid",
       "movements.departures", "movements.overdueReturns", "movements.returns", "planning", "searchIndex", "todayCounts.departures", "todayCounts.returns",
     ]);
     expect(data).toMatchObject({ source: "live", kpis: [], todayCounts: { departures: null, returns: null }, actions: [], fleet: [] });

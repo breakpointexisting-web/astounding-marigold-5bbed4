@@ -1,5 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { logAction } from "@/lib/audit";
+import { requireUser } from "@/lib/api-auth";
+import { canAccess } from "@/lib/permissions";
+import { receivablesWhere } from "@/lib/cockpit/receivables";
 import { db } from "@/lib/db";
 
 // GET /api/invoices — Liste avec filtres
@@ -8,6 +11,17 @@ export async function GET(req: NextRequest) {
   const status = searchParams.get("status");
   const paymentStatus = searchParams.get("paymentStatus");
   const search = searchParams.get("search");
+  const scope = searchParams.get("collection");
+  if (scope === "outstanding" || scope === "overdue") {
+    const auth = await requireUser(req);
+    if (!auth.ok) return auth.response;
+    if (!canAccess(auth.user.role, "invoices")) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
+    const invoices = await db.invoice.findMany({
+      where: receivablesWhere(db.invoice, scope, new Date()),
+      orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { id: "asc" }],
+    });
+    return NextResponse.json(invoices, { headers: { "Cache-Control": "private, no-store" } });
+  }
 
   const where: any = {};
   if (status && status !== "all") where.status = status;

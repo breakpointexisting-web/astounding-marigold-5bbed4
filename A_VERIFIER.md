@@ -114,3 +114,29 @@ Le cockpit n’a reçu aucun changement. Le contrôle de l’agence doit être f
 
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:f9951e1ffde4ad76835d2f0c56c8cbc4b098c00a04712fe0ad648922d6a62205 -->
+
+## Suivi — séparation des soldes dans le cockpit
+
+La carte principale affiche désormais le solde positif des factures émises non soldées, la part échue avant aujourd’hui à Casablanca et, séparément, le solde des dossiers non facturés. Chaque file utilise le même filtre que son indicateur. La file « À facturer » conserve le périmètre historique : elle ne décompte pas tous les dossiers sans facture, seulement ceux ayant un solde. Les factures sans échéance renseignée ne sont pas comptées en retard.
+
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:dbfeeb9372ba934348db43d1403c8fcb80e513c5672d5140b55c1e55fe622471 -->
+
+Une réservation encore confirmée après l’heure prévue sans date réelle de départ remonte dans les actions à traiter. Son statut ne change qu’au moment d’une action explicite de l’équipe. Les KPI de CA et d’occupation conservent leurs définitions ; leurs divergences historiques et le cloisonnement des anciens registres restent documentés ci-dessus.
+
+## Prévisions — points à rapprocher
+
+- Les montants réservés concernent les locations confirmées ; ils ne constituent pas des échéances d’encaissement. La lecture de ces échéances nécessite le droit SQL proposé séparément pour le rôle serveur Finance. Les factures sans réservation ne sont pas rattachables automatiquement à une agence.
+- Les prévisions d’occupation utilisent les périodes de flotte et les immobilisations renseignées. Un arrêt ou un rattachement non saisi ne peut pas être détecté. Une location qui traverse un transfert d’agence rend sa valorisation et l’estimation des journées concernées indisponibles jusqu’au rapprochement.
+- La projection mensuelle inclut le réalisé au moment de la consultation et les engagements à partir du lendemain : la partie restante de la journée courante est exclue.
+
+
+<!-- /coderabbit-ai-generated:v1 -->
+
+
+<!-- /coderabbit-ai-generated:v1 -->

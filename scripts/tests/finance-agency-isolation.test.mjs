@@ -35,10 +35,18 @@ test('Finance : liste et détail autorisés dans son agence seulement', async ()
       ['/api/finance/vehicles/search', { agencyId: a.agencyId }],
       ['/api/finance/vehicles/detail', { agencyId: a.agencyId, vehicleId: a.vehicleId }],
       [summaryRoute, { agencyId: a.agencyId }],
+      ['/api/finance/config', { action:'read', agencyId:a.agencyId }],
+      ['/api/finance/goals', { action:'read', agencyId:a.agencyId, month:period.from.slice(0,7)+'-01' }],
+      ['/api/finance/forecast', { agencyId:a.agencyId, days:30 }],
     ]) assert.equal((await request(route, user, body)).status, denied);
   }
 
   for (const [owner, other] of [[a, b], [b, a]]) {
+    for (const [route, body] of [
+      ['/api/finance/config', {action:'read',agencyId:other.agencyId}],
+      ['/api/finance/goals', {action:'read',agencyId:other.agencyId,month:period.from.slice(0,7)+'-01'}],
+      ['/api/finance/forecast', {agencyId:other.agencyId,days:30}],
+    ]) assert.equal((await request(route,owner,body)).status,403);
     const listRoute = '/api/finance/vehicles/search';
     const detailRoute = '/api/finance/vehicles/detail';
     const list = await request(listRoute, owner, { agencyId: owner.agencyId });
@@ -77,7 +85,7 @@ test('Finance : liste et détail autorisés dans son agence seulement', async ()
 });
 
 test('Finance : écritures Objectifs bornées au rôle et à l’agence', {
-  skip: process.env.FINANCE_TEST_GOALS !== '1' && 'Le lot Objectifs n’est pas encore actif.',
+  skip: process.env.FINANCE_TEST_GOALS !== '1' && 'Écriture de fixture non activée.',
 }, async () => {
   assert.equal(process.env.FINANCE_DB_TARGET, 'test');
   const origin = new URL(process.env.FINANCE_TEST_ORIGIN);
@@ -90,9 +98,9 @@ test('Finance : écritures Objectifs bornées au rôle et à l’agence', {
   const unassigned=process.env.FINANCE_TEST_SESSION_NO_AGENCY;
   assert.ok(a && b && a!==b && admin && reader && agent && unassigned);
   const month=process.env.FINANCE_TEST_FROM.slice(0,7)+'-01';
-  const write=(agencyId,cookie)=>fetch(new URL('/api/finance/goals/save',origin),{
+  const write=(agencyId,cookie)=>fetch(new URL('/api/finance/goals',origin),{
     method:'POST',redirect:'error',headers:{'Content-Type':'application/json',Origin:origin.origin,...(cookie&&{Cookie:cookie})},
-    body:JSON.stringify({agencyId,month,revenueHT:12001,utilizationPct:61}),signal:AbortSignal.timeout(5000),
+    body:JSON.stringify({action:'save',agencyId,month,revenueHT:'12001',utilizationPct:'61'}),signal:AbortSignal.timeout(5000),
   });
   for(const [cookie,status] of [[null,401],[reader,403],[agent,403],[unassigned,403]]) {
     assert.equal((await write(a,cookie)).status,status);
@@ -101,5 +109,5 @@ test('Finance : écritures Objectifs bornées au rôle et à l’agence', {
   const saved=await write(a,admin);
   assert.equal(saved.status,201);
   const data=await saved.json();
-  assert.ok(data.agencyId===a && data.month===month);
+  assert.ok(Number.isInteger(data.version));
 });

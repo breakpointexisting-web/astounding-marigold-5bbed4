@@ -1,5 +1,6 @@
 "use client";
 
+import type { CockpitDestination } from "./cockpit-app";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
@@ -59,7 +60,7 @@ function normalizeSearch(value: string): string {
 
 const ACTION_CATEGORIES: readonly { id: DashboardActionFilter; label: Record<Locale, string>; kinds?: ActionKind[] }[] = [
   { id: "critical", label: { fr: "Critiques", ar: "حرجة" } },
-  { id: "late", label: { fr: "Retours", ar: "الإرجاعات" }, kinds: ["late_return"] },
+  { id: "late", label: { fr: "Départs et retours", ar: "الانطلاق والإرجاع" }, kinds: ["late_departure", "late_return"] },
   { id: "unpaid", label: { fr: "Impayés", ar: "غير مؤداة" }, kinds: ["unpaid"] },
   { id: "due", label: { fr: "Conformité", ar: "الامتثال" }, kinds: ["document", "infraction", "claim"] },
   { id: "maintenance", label: { fr: "Atelier", ar: "الورشة" }, kinds: ["maintenance"] },
@@ -129,7 +130,7 @@ export function CockpitDashboard({
   onNewReservation?: () => void;
   /** Création pré-remplie depuis le planning (véhicule + dates). */
   onReserveVehicle?: (vehicleId: string, dates: AvailabilityDates) => void;
-  onNavigate: (tab: string) => void;
+  onNavigate: (tab: string, destination?: CockpitDestination) => void;
   onAction: (item: ActionItemData) => void;
   canNavigate: (tab: string) => boolean;
   onFleetStatus: (status: FleetSlice["id"]) => void;
@@ -466,7 +467,7 @@ export function CockpitDashboard({
               invoiceCount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.unpaidCount}
               unbilledReservations={snapshot.unbilledReservations}
               lang={lang}
-              onOpen={() => onNavigate("invoices")}
+              onOpen={() => onNavigate("invoices", { kind: "collections", scope: "outstanding" })}
               onOpenUnbilled={canNavigate("reservations") ? () => onNavigate("reservations") : undefined}
               onAction={onAction}
             />}
@@ -483,6 +484,7 @@ export function CockpitDashboard({
       <PilotKpis snapshot={snapshot} lang={lang}
         onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
         onAvailabilitySearch={onAvailabilitySearch}
+        onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
         onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
           billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           setBilling(true);
@@ -854,9 +856,6 @@ export function CockpitDashboard({
         )}
 
       </div>
-      {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />}
-      {!revenue && canNavigate("invoices") && <button className="metric-link" onClick={onFinances}>{lang === "fr" ? "Voir les finances" : "عرض المالية"}</button>}
-
       {canNavigate("calendar") && (
         <>
           <div className="rb-grid-planning" data-desk-target="fleet-planning-title">
@@ -874,6 +873,12 @@ export function CockpitDashboard({
           </div>
         </>
       )}
+
+      {revenue && <details className="rb-panel cockpit-finance-disclosure">
+        <summary>{lang === "fr" ? "Évolution du CA des réservations" : "تطور رقم معاملات الحجوزات"}</summary>
+        <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />
+      </details>}
+      {!revenue && canNavigate("invoices") && <button className="metric-link" onClick={onFinances}>{lang === "fr" ? "Voir les finances" : "عرض المالية"}</button>}
 
       {snapshot.notices.length > 0 && (
         <section aria-label={lang === "fr" ? "Pour information" : "للعلم"} className="rb-notices">

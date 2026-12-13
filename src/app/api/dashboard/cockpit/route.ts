@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/api-auth";
+import { receivablesWhere, unbilledWhere } from "@/lib/cockpit/receivables";
 import { canAccess, PERMISSIONS } from "@/lib/permissions";
 import { ajouterJours, FUSEAU_MAROC, instantEnMaroc, jourCivilMaroc } from "@/lib/date-maroc";
 import type {
@@ -71,18 +72,14 @@ export async function GET(req: NextRequest) {
   // retour prévu aujourd'hui n'est pas en retard).
   const overdueDue = { status: "active", endDate: { lt: today.gte } };
   // La vérité comptable du KPI et du relevé est le même ensemble de factures.
-  const unpaidInvoicesDue = {
-    paymentStatus: { in: ["unpaid", "partial"] },
-    status: { not: "cancelled" },
-    totalTTC: { gt: db.invoice.fields.paidAmount },
-  } satisfies Prisma.InvoiceWhereInput;
+  const unpaidInvoicesDue = receivablesWhere(db.invoice, "outstanding", now);
+  const overdueInvoicesDue = receivablesWhere(db.invoice, "overdue", now);
+  const missedDepartures = {
+    status: "confirmed", actualStartDate: null, startDate: { lt: now },
+  } satisfies Prisma.ReservationWhereInput;
   // Les réservations sans facture restent un indicateur séparé, jamais inclus
   // dans le KPI des factures. Cette lecture n'a lieu que si le rôle y a accès.
-  const unbilledDue = {
-    status: { not: "cancelled" }, paymentStatus: { not: "paid" },
-    totalTTC: { gt: db.reservation.fields.paidAmount },
-    invoices: { none: { status: { not: "cancelled" } } },
-  } as const;
+  const unbilledDue = unbilledWhere(db.reservation);
   const warnings = new Set<DashboardWarning>();
 
   // Une source interdite n'est ni interrogée ni signalée comme défaillante.
@@ -107,7 +104,7 @@ export async function GET(req: NextRequest) {
      ne portent aucune valeur principale. */
   const [vehicles, planningVehicles, amount, comparison, activeCount, departureCount, returnCount, overdueCount,
     departureRows, returnRows, overdueRows, invoiceBalance, invoices, unbilledBalance, maintenance, infractions, claims,
-    searchVehicles, searchClients, searchReservations, revenueRows] = await Promise.all([
+    searchVehicles, searchClients, searchReservations, revenueRows, overdueInvoices, missedRows] = await Promise.all([
     read(canVehicles, ["fleet", "kpis.occupancy", "kpis.available", "actions.document"], () => db.vehicle.findMany({
       select: { id: true, plate: true, brand: true, model: true, status: true, insuranceExpiry: true, technicalInspection: true, vignetteExpiry: true },
       orderBy: { plate: "asc" },
@@ -146,7 +143,7 @@ export async function GET(req: NextRequest) {
     read(canInvoices, ["actions.unpaid"], () => db.invoice.findMany({
       where: unpaidInvoicesDue,
       select: { id: true, number: true, clientName: canClients, totalTTC: true, paidAmount: true, issueDate: true, dueDate: true },
-      orderBy: [{ issueDate: "asc" }, { id: "asc" }], take: 6,
+      orderBy: [{ dueDate: { sort: "asc", nulls: "last" } }, { issueDate: "asc" }, { id: "asc" }], take: 6,
     })),
     read(canReservations, ["kpis.unbilledReservations"], () => db.reservation.aggregate({
       where: unbilledDue, _sum: { totalTTC: true, paidAmount: true }, _count: true,
@@ -173,6 +170,16 @@ export async function GET(req: NextRequest) {
       // Même filtre que le montant TTC : un point par jour de la fenêtre.
       where: { status: { in: ["completed", "active", "confirmed"] }, startDate: current },
       select: { startDate: true, totalTTC: true },
+    })),
+    read(canInvoices, ["kpis.overdueInvoices"], () => db.invoice.aggregate({
+      where: overdueInvoicesDue, _sum: { totalTTC: true, paidAmount: true }, _count: true,
+    })),
+    read(canReservations, ["actions.late_departure"], () => db.reservation.findMany({
+      where: missedDepartures, select: {
+        id: true, reference: true, startDate: true,
+        ...(canVehicles && { vehicle: { select: { brand: true, model: true, plate: true } } }),
+      },
+      orderBy: [{ startDate: "asc" }, { id: "asc" }], take: 8,
     })),
   ]);
 
@@ -319,11 +326,12 @@ export async function GET(req: NextRequest) {
   const actions: ActionItemData[] = [];
   const ageOf = (date: Date) => Math.max(0, daysDiff(date, now));
   for (const invoice of invoices ?? []) {
-    const age = ageOf(invoice.issueDate), balance = Math.max(0, invoice.totalTTC - invoice.paidAmount);
+    const balance = Math.max(0, invoice.totalTTC - invoice.paidAmount);
     const invoiceDueInDays = invoice.dueDate ? daysDiff(now, invoice.dueDate) : undefined;
+    const age = Math.max(0, -(invoiceDueInDays ?? 0));
     actions.push({
       id: `inv-${invoice.id}`, recordId: invoice.id, kind: "unpaid",
-      severity: age >= 15 ? "critical" : age >= 7 ? "high" : "medium",
+      severity: invoiceDueInDays !== undefined && invoiceDueInDays < 0 ? "high" : "medium",
       title: invoice.clientName?.trim() ? `${invoice.number} · ${invoice.clientName.trim()}` : invoice.number,
       detail: FR_AR(`Émise le ${frDate.format(invoice.issueDate)}`, `صدرت في ${arDate.format(invoice.issueDate)}`),
       amount: balance, ageDays: age, invoiceDueInDays,
@@ -376,9 +384,20 @@ export async function GET(req: NextRequest) {
     if (row.offsetDays >= 0) continue;
     const age = -row.offsetDays;
     actions.push({
-      id: `ret-${row.id}`, kind: "late_return", severity: returnSeverity(age), title: `${row.vehicle} · ${row.plate}`,
+      id: `ret-${row.id}`, recordId: row.id, kind: "late_return", severity: returnSeverity(age), title: `${row.vehicle} · ${row.plate}`,
       detail: FR_AR(`${row.client} · retour prévu le ${frDate.format(new Date(row.at))}`, `${row.client} · موعد الإرجاع ${arDate.format(new Date(row.at))}`),
       amount: row.balance, ageDays: age, actionLabel: FR_AR("Voir les réservations", "عرض الحجوزات"), action: "open", target: "reservations",
+    });
+  }
+
+  for (const row of missedRows ?? []) {
+    const vehicle = row.vehicle ? ` · ${row.vehicle.brand} ${row.vehicle.model} · ${row.vehicle.plate}` : "";
+    actions.push({
+      id: `dep-${row.id}`, recordId: row.id, kind: "late_departure", severity: "high",
+      title: `${row.reference}${vehicle}`,
+      detail: FR_AR(`Départ prévu le ${frDate.format(row.startDate)} · clés non remises`,
+        `موعد الانطلاق ${arDate.format(row.startDate)} · لم تُسلّم المفاتيح`),
+      ageDays: ageOf(row.startDate), actionLabel: FR_AR("Ouvrir la réservation", "فتح الحجز"), action: "open", target: "reservations",
     });
   }
 
@@ -392,7 +411,11 @@ export async function GET(req: NextRequest) {
     source: "live", user: { firstName, fullName, role, agency: agency?.trim() || "—" }, now: now.toISOString(),
     kpis, actions, fleet, planning: { days: planningDays(now), rows: planningRows }, movements: { departures, returns },
     todayCounts: { departures: departureCount, returns: returnCount }, notices: [], searchIndex, period,
-    ...(unbilledReservations && { unbilledReservations }), warnings: [...warnings].sort(),
+    ...(unbilledReservations && { unbilledReservations }),
+    ...(overdueInvoices && { overdueInvoices: {
+      amount: (overdueInvoices._sum.totalTTC ?? 0) - (overdueInvoices._sum.paidAmount ?? 0),
+      count: overdueInvoices._count ?? 0,
+    } }), warnings: [...warnings].sort(),
   };
   return NextResponse.json(snapshot, { headers: { "Cache-Control": "no-store" } });
 }

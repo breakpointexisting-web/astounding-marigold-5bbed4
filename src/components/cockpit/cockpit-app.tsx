@@ -67,6 +67,7 @@ export type CockpitTab =
 
 export type CockpitDestination =
   | { kind: "calendar-availability"; dates: AvailabilityDates }
+  | { kind: "collections"; scope: import("@/lib/cockpit/receivables").CollectionFilter }
   | { kind: "fleet-status"; status: FleetSlice["id"] }
   | { kind: "claim" | "reservation" | "invoice" | "vehicle"; id: string };
 
@@ -345,6 +346,7 @@ export function CockpitApp({
   const handleAction = (item: ActionItemData) => {
     const lateReturn = item.kind === "late_return" && snapshot.movements.returns.find(row => `ret-${row.id}` === item.id);
     if (lateReturn) handleMovement(lateReturn);
+    else if (!isDemo && item.recordId && item.kind === "late_departure") handleNavigate("reservations", { kind: "reservation", id: item.recordId });
     else if (!isDemo && item.recordId && item.kind === "unpaid") handleNavigate("invoices", { kind: "invoice", id: item.recordId });
     else if (!isDemo && item.recordId && item.kind === "document") handleNavigate("vehicles", { kind: "vehicle", id: item.recordId });
     else if (!isDemo && item.kind === "claim" && item.id.startsWith("claim-")) handleNavigate("sinistres", { kind: "claim", id: item.id.slice(6) });

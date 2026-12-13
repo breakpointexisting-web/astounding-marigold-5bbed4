@@ -21,4 +21,22 @@ Les fenêtres couvrent des dates civiles à Casablanca. Les intervalles sont fer
 | Marge nette et marge % | Revenu HT moins coûts HT. En pourcentage, la marge nette divisée par le revenu HT. Un dénominateur nul ou inconnu affiche un tiret. |
 | Comparaison | Mois complet comparé au mois complet précédent ; mois en cours comparé à date équivalente lorsqu’elle existe. Pour une plage libre, comparaison à la plage précédente de même longueur. Les ratios regroupés sont recalculés à partir des totaux. |
 
+<!-- coderabbit-ai-generated:v1 -->
+
+<!-- coderabbit-ai-generated-section:v1:22ba2a9f5c939d0ae3caf8bbd9823af0b6f2f3048c9da36d30e9f856f81dc10a -->
+
 Les montants sont affichés en MAD sans décimale, les pourcentages à une décimale. La valeur arrondie à l’écran ne remplace pas le calcul en base. Les seuils de classement restent inactifs tant qu’aucune valeur d’agence n’est configurée.
+
+## Objectifs et prévisions
+
+- Objectif de CA : montant mensuel HT saisi pour l’agence ; le TTC éventuel utilise le taux actuel configuré. L’avancement est le réalisé HT au prorata divisé par l’objectif HT. L’écart est le réalisé moins l’objectif ; le rythme nécessaire est le reste à atteindre divisé par les jours civils restants après aujourd’hui.
+- Objectif d’utilisation : utilisation réalisée divisée par l’objectif ; son écart est exprimé en points. Le besoin futur utilise la capacité des véhicules encore disponibles et le nombre de jours restants.
+- Réservé : part à venir des locations confirmées, distincte des locations déjà en cours et des attentes. Ce montant est un engagement de location, pas une échéance de paiement.
+- Estimation additionnelle : revenu HT réalisé le mois civil précédent divisé par ses jours disponibles, multiplié par le nombre de véhicules libres chaque jour futur. Les locations confirmées et en cours ne sont pas comptées parmi les véhicules libres. Un historique manquant ou un rattachement ambigu rend l’estimation indisponible.
+- Projection du mois : réalisé HT à la consultation, plus engagements et estimation à partir de demain. Le reste de la journée courante est exclu.
+- Creux et pics : calculés sur le rapport véhicules occupés / disponibles, uniquement si les seuils correspondants ont été saisis pour l’agence.
+
+Les prévisions se fondent uniquement sur les périodes de flotte et immobilisations renseignées. Les réservations traversant un transfert ne sont pas valorisées sans rapprochement. Les dates d’encaissement ne sont pas encore calculées dans ce module.
+
+
+<!-- /coderabbit-ai-generated:v1 -->

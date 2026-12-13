@@ -38,7 +38,8 @@ import { PrismaClient } from '@prisma/client'
  * `db.user.*` doit conserver un `select` explicite.
  */
 const globalOmit = {
-  vehicle: { imageUrl: true },
+  // Les lectures historiques doivent fonctionner avant la migration Finance 01.
+  vehicle: { imageUrl: true, agencyId: true },
   reservation: { clientSignature: true, ownerSignature: true },
   inspection: { signature: true },
 } as const
@@ -78,3 +79,17 @@ const globalForPrisma = globalThis as unknown as {
 export const db: DbClient = globalForPrisma.prisma ?? createDb()
 
 if (process.env.NODE_ENV !== 'production') globalForPrisma.prisma = db
+
+
+// Les écrans de flotte peuvent afficher le rattachement une fois la colonne
+// créée. L'inspection du schéma reste en lecture seule et ne masque aucune
+// autre panne Prisma. Les écritures Finance gardent leurs contrôles d'accès.
+export async function vehicleAgencyReadOptions() {
+  const [column] = await db.$queryRaw<{ present: boolean }[]>`
+    SELECT EXISTS (
+      SELECT 1 FROM information_schema.columns
+      WHERE table_schema = 'public' AND table_name = 'Vehicle' AND column_name = 'agencyId'
+    ) AS present
+  `;
+  return { omit: { agencyId: !column?.present } };
+}
