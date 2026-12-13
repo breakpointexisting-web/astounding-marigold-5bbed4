@@ -1,0 +1,13 @@
+\set ON_ERROR_STOP on
+\ir guard.psql
+BEGIN;
+REVOKE SELECT (id, brand, model, plate, "categoryId") ON public."Vehicle" FROM atlas_finance_app;
+REVOKE SELECT (id, name) ON public."VehicleCategory" FROM atlas_finance_app;
+REVOKE SELECT (id, reference, "vehicleId", status, "startDate", "endDate", "actualStartDate", "actualEndDate",
+  "totalTTC", "subtotalHT", "tvaRate", "tvaAmount") ON public."Reservation" FROM atlas_finance_app;
+REVOKE SELECT (id, "reservationId", "occurredAt", amount) ON public."RentalPaymentHistory" FROM atlas_finance_app;
+REVOKE SELECT (id, "vehicleId", status, title, "completedDate", "costHT") ON public."MaintenanceRecord" FROM atlas_finance_app;
+REVOKE SELECT (id, "vehicleId", title, "expenseDate", "amountHT", type) ON public."VehicleExpense" FROM atlas_finance_app;
+REVOKE SELECT (id, vehicle_id, agency_id, reference, date_heure, montant_indemnise,
+  immobilisation_debut, immobilisation_fin_reelle) ON public.sinistres FROM atlas_finance_app;
+COMMIT;

@@ -1,0 +1,54 @@
+-- Inclusion obligatoire par chaque point d'entrée; aucune écriture ici.
+\set ON_ERROR_STOP on
+SELECT :VERSION_NUM >= 160000 AS finance_psql_supported
+\gset
+\if :finance_psql_supported
+\else
+DO $$ BEGIN RAISE EXCEPTION 'Client psql 16 ou plus récent requis.'; END $$;
+\endif
+\set finance_target ''
+\set finance_database ''
+\set finance_host ''
+\set finance_marker ''
+\getenv finance_target FINANCE_DB_TARGET
+\getenv finance_database FINANCE_DB_NAME
+\getenv finance_host FINANCE_DB_HOST
+\getenv finance_marker FINANCE_DB_MARKER
+
+SELECT :'finance_target' IN ('development', 'test')
+   AND :'finance_host' <> '' AND :'finance_host' = :'HOST'
+   AND current_database() = :'finance_database'
+   AND :'finance_marker' ~ '^[A-Za-z0-9_-]{16,128}$' AS finance_identity_ok,
+   coalesce(pg_catalog.shobj_description(oid, 'pg_database'), '') LIKE 'finance-nonprod:%'
+     AS finance_has_comment_marker,
+   coalesce(pg_catalog.shobj_description(oid, 'pg_database'), '') =
+     'finance-nonprod:' || :'finance_target' || ':' || :'finance_marker'
+     AS finance_target_ok
+FROM pg_catalog.pg_database WHERE datname = current_database()
+\gset
+
+\if :finance_identity_ok
+  \if :finance_has_comment_marker
+  \else
+    -- Nettoyée séparément et détenue par l'administrateur de la cible.
+    SELECT pg_catalog.to_regclass('finance_target_guard.marker') IS NOT NULL AS finance_has_table_marker
+    \gset
+    \if :finance_has_table_marker
+      SELECT EXISTS (
+        SELECT FROM finance_target_guard.marker
+        WHERE target = :'finance_target' AND token = :'finance_marker'
+      ) AS finance_target_ok
+      \gset
+    \endif
+  \endif
+\else
+  \set finance_target_ok false
+\endif
+
+\if :finance_target_ok
+\else
+DO $$ BEGIN
+  RAISE EXCEPTION 'Cible Finance non confirmée : aucune écriture effectuée.';
+END $$;
+\endif
+\unset finance_marker
