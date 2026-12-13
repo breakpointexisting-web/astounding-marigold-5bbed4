@@ -1,0 +1,22 @@
+\set ON_ERROR_STOP on
+\ir guard.psql
+BEGIN;
+LOCK TABLE public."Vehicle" IN ACCESS EXCLUSIVE MODE;
+LOCK TABLE finance.fleet_period IN SHARE MODE;
+DO $$ BEGIN
+  IF EXISTS (SELECT FROM public."Vehicle" WHERE "agencyId" IS NULL) THEN
+    RAISE EXCEPTION 'Attribuez une agence à chaque véhicule avant de rendre le rattachement obligatoire.';
+  END IF;
+  IF EXISTS (
+    SELECT FROM public."Vehicle" v WHERE NOT EXISTS (
+      SELECT FROM finance.fleet_period p
+      WHERE p.vehicle_id = v.id AND p.agency_id = v."agencyId"
+        AND p.ends_before IS NULL
+        AND p.starts_on <= (statement_timestamp() AT TIME ZONE 'Africa/Casablanca')::date
+    )
+  ) THEN
+    RAISE EXCEPTION 'Chaque véhicule doit avoir une période ouverte effective dans son agence.';
+  END IF;
+END $$;
+ALTER TABLE public."Vehicle" ALTER COLUMN "agencyId" SET NOT NULL;
+COMMIT;
