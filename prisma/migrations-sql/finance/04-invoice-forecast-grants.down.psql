@@ -1,6 +1,0 @@
-\set ON_ERROR_STOP on
-\ir guard.psql
-BEGIN;
-REVOKE SELECT ("reservationId", "dueDate", status, "paymentStatus", "totalTTC", "paidAmount")
-  ON public."Invoice" FROM atlas_finance_app;
-COMMIT;

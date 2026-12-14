@@ -1,6 +1,5 @@
 "use client";
 
-import { dateDuJourMaroc } from "@/lib/date-maroc";
 import { useI18n , localizeApiError } from "@/lib/i18n";
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -54,7 +53,6 @@ export interface Vehicle {
   color?: string | null;
   vin?: string | null;
   categoryId: string;
-  agencyId?: string | null;
   category: { id: string; name: string; basePriceDay: number; price3to6Days?: number | null; price7plusDays?: number | null };
   fuelType: string;
   transmission: string;
@@ -819,17 +817,6 @@ export function VehicleFormDialog({
   const { t: trUi , lang } = useI18n();
   const [saving, setSaving] = useState(false);
   const isEdit = !!vehicle;
-  const [agencies, setAgencies] = useState<{id: string; name: string}[] | null>(null);
-  const [retireConfirm, setRetireConfirm] = useState(false);
-  const [agencyChoice, setAgencyChoice] = useState(vehicle?.agencyId ?? "");
-  useEffect(() => {
-    const abort = new AbortController();
-    fetch(isEdit ? "/api/finance/agencies?purpose=fleet-edit" : "/api/finance/agencies?purpose=fleet", { cache: "no-store", signal: abort.signal })
-      .then(async r => r.ok ? (await r.json()).items : [])
-      .then(items => { if (!abort.signal.aborted) setAgencies(items); })
-      .catch(() => { if (!abort.signal.aborted) setAgencies([]); });
-    return () => abort.abort();
-  }, [isEdit]);
   const [categoryChoice, setCategoryChoice] = useState(vehicle?.categoryId ?? "");
   const categoryId = categoryChoice || categories[0]?.id || "";
   const selectedCategory = categories.find(category => category.id === categoryId) ??
@@ -857,24 +844,6 @@ export function VehicleFormDialog({
   const [currentPlate, setCurrentPlate] = useState(vehicle?.plate || "");
   const [currentVin, setCurrentVin] = useState(vehicle?.vin || "");
 
-  const retire = async () => {
-    if (!vehicle) return;
-    setSaving(true);
-    try {
-      const response = await fetch(`/api/vehicles/${vehicle.id}/retire`,{
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({effectiveOn:dateDuJourMaroc()}),
-      });
-      if (!response.ok) {
-        toast.error(lang === "ar" ? "تعذر إخراج المركبة. تحقق من الحجوزات وفترة الوكالة." : (await response.json()).error);
-        return;
-      }
-      onSaved();
-    } catch {
-      toast.error(lang === "ar" ? "تعذر إخراج المركبة." : "Sortie de flotte indisponible.");
-    } finally { setSaving(false); }
-  };
-
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     // Le motif de rejet est OBLIGATOIRE quand le statut portail est
@@ -890,10 +859,6 @@ export function VehicleFormDialog({
       if (typeof value === "string") data[key] = value;
     }
     delete data.imageUrl;
-    if (isEdit && (!data.agencyId || data.agencyId === vehicle?.agencyId) && !data.agencyEffectiveOn) {
-      delete data.agencyId;
-      delete data.agencyEffectiveOn;
-    }
     // Tarifs : champ vide = hériter de la catégorie (envoyé tel quel, l'API
     // interprète "" comme null).
     data.priceDay = data.priceDay ?? "";
@@ -1034,39 +999,6 @@ export function VehicleFormDialog({
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="min-w-0 space-y-2">
-                  {agencies && agencies.length > 0 && (
-                    <fieldset className="mb-3 space-y-2">
-                      <legend>{lang === "ar" ? "الوكالة" : "Agence"}</legend>
-                      <select aria-label={lang === "ar" ? "الوكالة" : "Agence"} name="agencyId"
-                        className="w-full rounded-md border bg-background px-3 py-2"
-                        value={agencyChoice} onChange={e => setAgencyChoice(e.target.value)} required={!isEdit}>
-                        <option value="">{lang === "ar" ? "اختر وكالة" : "Choisir une agence"}</option>
-                        {agencies.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
-                      </select>
-                      {vehicle?.agencyId && (
-                        <div>
-                          <Button type="button" variant="outline" size="sm" onClick={()=>setRetireConfirm(!retireConfirm)}>
-                            {lang === "ar" ? "إخراج من الأسطول" : "Sortir de la flotte"}
-                          </Button>
-                          {retireConfirm && <div className="mt-2 space-y-2 text-sm">
-                            <p>{lang === "ar" ? "تُغلق فترة الوكالة اليوم مع حفظ السجل." : "La période d’agence se ferme aujourd’hui. L’historique est conservé."}</p>
-                            <Button type="button" variant="outline" disabled={saving} onClick={retire}>
-                              {lang === "ar" ? "تأكيد الخروج" : "Confirmer la sortie"}
-                            </Button>
-                          </div>}
-                        </div>
-                      )}
-                      {(agencyChoice !== vehicle?.agencyId || !isEdit) && agencyChoice && (
-                        <label className="block">
-                          {lang === "ar" ? "تاريخ السريان" : "Date d’effet"}
-                          <Input name="agencyEffectiveOn" type="date" required />
-                        </label>
-                      )}
-                    </fieldset>
-                  )}
-                  {!isEdit && agencies?.length === 0 && <p role="status" className="mb-2 text-sm">
-                    {lang === "ar" ? "لا توجد وكالة مصرح بها." : "Aucune agence autorisée. Contactez l’administrateur."}
-                  </p>}
                   <Label htmlFor="categoryId">{trUi("ui.categorie_d5e02c")}</Label>
                   <Select name="categoryId" value={categoryId} onValueChange={setCategoryChoice}>
                     <SelectTrigger id="categoryId" className="w-full"><SelectValue placeholder={trUi("ui.selectionner")} /></SelectTrigger>

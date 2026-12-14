@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
-import { db, vehicleAgencyReadOptions } from "@/lib/db";
+import { db } from "@/lib/db";
 import { normalizeVehicleImageUrl } from "@/lib/vehicle-image";
 import { notifySitePublic } from "@/lib/site-revalidate";
-import { agencyAssignment, FleetAgencyError, recordAgency } from "@/lib/finance/fleet";
-import { requireAdmin } from "@/lib/api-auth";
 import { parseOptionalInt } from "@/lib/parse-int";
 
 // GET /api/vehicles/[id]
@@ -15,7 +13,6 @@ export async function GET(
 ) {
   const { id } = await params;
   const vehicle = await db.vehicle.findUnique({
-    ...await vehicleAgencyReadOptions(),
     where: { id },
     include: {
       category: true,
@@ -66,22 +63,9 @@ export async function PUT(
   }
 
   try {
-    const assignment = body.agencyId !== undefined ? agencyAssignment(body) : null;
-    const auth = assignment ? await requireAdmin(req) : null;
-    if (auth && !auth.ok) return auth.response;
-    const vehicle = await db.$transaction(async tx => {
-      if (assignment && auth?.ok) {
-        const [previous] = await tx.$queryRaw<{ agencyId: string | null }[]>`
-          SELECT "agencyId" FROM public."Vehicle" WHERE id=${id} FOR UPDATE
-        `;
-        if (!previous) throw new FleetAgencyError(404, "Véhicule introuvable.");
-        await recordAgency(tx, id, previous.agencyId, assignment, auth.user.id);
-      }
-    return tx.vehicle.update({
-      ...(assignment && { omit: { agencyId: false } }),
+    const vehicle = await db.vehicle.update({
       where: { id },
       data: {
-        ...(assignment && { agencyId: assignment.agencyId }),
         ...(body.plate !== undefined && { plate: body.plate }),
         ...(body.brand !== undefined && { brand: body.brand }),
         ...(body.model !== undefined && { model: body.model }),
@@ -129,13 +113,10 @@ export async function PUT(
       },
       include: { category: true },
     });
-    });
     await logAction({ action: "update", entity: "vehicle", entityId: id, entityLabel: `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}` });
     notifySitePublic("vehicle.update");
     return NextResponse.json(vehicle);
   } catch (e) {
-    if (e instanceof FleetAgencyError) return NextResponse.json({ error: e.message }, { status: e.status });
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2010") return NextResponse.json({ error: "Rattachement impossible. Vérifiez la période et les accès." }, { status: 409 });
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       return NextResponse.json(
         { error: "Un autre véhicule utilise déjà cette immatriculation." },
@@ -166,7 +147,7 @@ export async function DELETE(
   const vehicle = await db.vehicle.findUnique({
     where: { id },
     select: {
-      id: true, agencyId: true, brand: true, model: true, plate: true,
+      id: true, brand: true, model: true, plate: true,
       credit: { select: { id: true } },
       _count: { select: { reservations: true, maintenanceRecords: true, expenses: true, rentalPayments: true } },
     },
@@ -175,9 +156,6 @@ export async function DELETE(
     return NextResponse.json({ error: "Véhicule introuvable" }, { status: 404 });
   }
 
-  if (vehicle.agencyId) return NextResponse.json({
-    error: "Véhicule rattaché à une agence : utilisez la sortie de flotte pour conserver son historique.",
-  }, { status: 409 });
   const { reservations, maintenanceRecords, expenses } = vehicle._count;
   const financialRecords = vehicle._count.rentalPayments + (vehicle.credit ? 1 : 0);
   const linked = reservations + maintenanceRecords + expenses + financialRecords;

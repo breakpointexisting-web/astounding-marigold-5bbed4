@@ -1,5 +1,0 @@
-\set ON_ERROR_STOP on
-\ir guard.psql
-BEGIN;
-ALTER TABLE public."Vehicle" ALTER COLUMN "agencyId" DROP NOT NULL;
-COMMIT;
