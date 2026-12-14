@@ -46,3 +46,39 @@
 <!-- /coderabbit-ai-generated:v1 -->
 
 <!-- /coderabbit-ai-generated:v1 -->
+
+
+---
+
+## À vérifier — Refonte du « Centre de pilotage » (présentation)
+
+> Section ajoutée par la refonte. Les constats ci-dessus concernent les **infractions / Tasrih** et
+> restent valables. Rien n'a été corrigé silencieusement ; l'onglet actif est signalé.
+
+### Constats RETIRÉS après vérification (faux positifs — ne pas les rouvrir)
+
+- **« Fuite de données » sur `/cockpit` public — RETIRÉ.** Une note antérieure affirmait que la page
+  exposait des noms de clients et des montants sans authentification. **Non fondée** : la page
+  publique rend des **fixtures** (`buildDemoSnapshot`) et l'endpoint live
+  `GET /api/dashboard/cockpit` renvoie **401** sans session (vérifié directement).
+  Aucune donnée client réelle n'est exposée.
+- **« 8 actions » vs 9 jetons de filtre — RETIRÉ.** Les jetons des *Actions prioritaires* sont des
+  comptages **par catégorie** ; une même action peut relever de deux catégories à la fois
+  (ex. *Critiques* et *Départs et retours*). Une somme supérieure au total est **attendue**.
+- **Écart « CA +72 % » vs graphique — NON PROUVÉ, consigné comme tel.** Le KPI calcule son delta via
+  `comparableDelta(value, comparison._sum.totalTTC)` (`src/app/api/dashboard/cockpit/route.ts:209`),
+  soit la même fenêtre *à date* du mois précédent (`src/lib/cockpit/dashboard-cockpit.ts:115-118`).
+  Un écart apparent avec la légende du graphique n'a **pas** pu être tranché sans les fixtures.
+  **Ne pas consigner comme bug avant preuve.**
+
+### Constats CONFIRMÉS et non modifiés (hors périmètre)
+
+- **Famille de widgets en doublon.** `src/components/cockpit/pilot/pilot-finance.tsx` n'a
+  **aucun importeur** (0 mesuré) ; l'arbre réellement monté passe par `CockpitDashboard`
+  (`cockpit-app.tsx:37`). La démo (`cockpit-demo-view.tsx`) et le dashboard authentifié
+  (`cockpit-live.tsx`) montent **le même** `CockpitApp` et ne diffèrent que par la prop `snapshot`.
+  Duplication documentée, **non supprimée** (changement de périmètre).
+- **Dette de système mesurée** dans le CSS : 5 295 `px` codés en dur, 2 464 littéraux `#hex`,
+  192 `!important` ; **16 points de rupture** distincts dont trois quasi-doublons
+  (`639`/`640`, `767`/`767.98`, `1023`/`1023.98`/`1024`). Chiffres et détails dans `DESIGN.md`.
+  Ce sont des indicateurs, pas des verdicts.
