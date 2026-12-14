@@ -34,8 +34,6 @@ export type PlanningTone = "free" | "rented" | "reserved" | "departure_due" | "p
 
 export interface PlanningSegment {
   id: string;
-  /** Aucun lien de dossier pour une immobilisation ou un créneau synthétique. */
-  reservationId?: string;
   start: number;
   end: number;
   tone: PlanningTone;
@@ -52,13 +50,6 @@ export interface PlanningSegment {
   /** Coupée au bord de la fenêtre (chevron). */
   clippedStart?: boolean;
   clippedEnd?: boolean;
-}
-
-/** Lundi de la semaine civile à Casablanca, indépendamment du fuseau du navigateur. */
-export function planningMonday(now: Date) {
-  const day = jourCivilMaroc(now);
-  const weekday = new Date(Date.UTC(day.annee, day.mois - 1, day.jour)).getUTCDay();
-  return instantEnMaroc(ajouterJours(day, -((weekday + 6) % 7)), 12);
 }
 
 export function planningWindow(now: Date, offset: number) {
@@ -121,12 +112,12 @@ export function layoutFleetPlanning(vehicles: PlanningVehicle[], calendar: Plann
           || display === "no_show" || display === "completed" ? display : null;
       if (!tone) continue;
       overdue ||= late;
-      add({ id: event.id, reservationId: event.id, tone, from, to, reference: event.reference, client: event.client.name,
+      add({ id: event.id, tone, from, to, reference: event.reference, client: event.client.name,
         amount: event.totalTTC, paymentStatus: event.paymentStatus,
         departure: keys.includes(from), returnDue: keys.includes(to) }, from, to);
       if (late) {
         const firstLateDay = cleJour(ajouterJours(jourCivilMaroc(new Date(event.endDate)), 1));
-        add({ id: `late-${event.id}`, reservationId: event.id, tone: "overdue", to, reference: event.reference, client: event.client.name }, firstLateDay, today);
+        add({ id: `late-${event.id}`, tone: "overdue", to, reference: event.reference, client: event.client.name }, firstLateDay, today);
       }
     }
     const active = vehicle.reservations?.find(rental => rental.status === "active");

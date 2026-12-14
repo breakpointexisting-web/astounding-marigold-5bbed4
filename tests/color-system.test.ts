@@ -70,7 +70,7 @@ const types = ["vehicle", "client", "date", "money", "tool", "alert", "legal", "
 function sources() {
   const root = resolve(process.cwd(), "src");
   return readdirSync(root, { recursive: true }).map(String).filter((p) => /\.(tsx|ts|css)$/.test(p))
-    .map((p) => ({ file: `src/${p.replaceAll("\\", "/")}`, content: readFileSync(resolve(root, p), "utf8") }));
+    .map((p) => ({ file: `src/${p}`, content: readFileSync(resolve(root, p), "utf8") }));
 }
 
 describe("système de couleurs sémantique", () => {

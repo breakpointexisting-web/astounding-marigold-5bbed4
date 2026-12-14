@@ -402,7 +402,7 @@ describe("système mobile Material / Apple — zones tactiles et WCAG 2.2 AA", (
 describe("système mobile — police arabe de secours", () => {
   it("charge les quatre graisses IBM Plex Sans Arabic et garde le repli", () => {
     const directory = resolve(process.cwd(), "src/app");
-    const typography = readFileSync(resolve(directory, "typography.css"), "utf8").replaceAll("\r\n", "\n");
+    const typography = readFileSync(resolve(directory, "typography.css"), "utf8");
     for (const weight of [400, 500, 600, 700]) {
       const asset = `fonts/ibm-plex-sans-arabic-arabic-${weight}-normal.woff2`;
       expect(typography).toContain(`font-weight: ${weight};\n  font-display: swap;\n  src: url("./${asset}")`);
