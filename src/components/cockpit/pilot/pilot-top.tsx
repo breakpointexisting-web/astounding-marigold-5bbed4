@@ -5,9 +5,7 @@
    ------------------------------------------------------------
    · une seule navigation (la sidebar) : plus de menu d'ancres dans
      le hero ni de barre d'onglets ;
-   · hero compact (≤ 120 px), seule surface sombre de la page ;
-   · 4 KPI au même gabarit ;
-   · deux colonnes 7/5 : actions prioritaires / mouvements du jour.
+   · 4 indicateurs alignés dans une même grille adaptative.
    Toutes les valeurs viennent du snapshot : aucune n'est recalculée
    ici sauf les comptages d'affichage (N restantes, compteurs d'onglets).
    ============================================================ */
@@ -16,18 +14,13 @@ import * as React from "react";
 import { ArrowRight, CarFront, ChartNoAxesCombined, ChevronDown, Gauge, Phone, RefreshCw, Plus, Wallet } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ActionItemData, DashboardSnapshot, KpiData, Locale, MovementRow, PlanningRow } from "@/lib/cockpit/dashboard-types";
-import { formatCount, formatMAD, formatPct, formatSigned, greetingFirst, localized, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
+import { formatCount, formatMAD, formatSigned, greetingFirst, localized, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import { FLEET_STATUS_COLOR, FLEET_STATUS_LABEL, orderedFleet } from "@/lib/cockpit/fleet-rules";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
-import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
+import { cleJour, jourCivilMaroc } from "@/lib/date-maroc";
 import { LedgerSeal } from "../operations-instruments";
 import { MoroccanPlate, isolatePlates } from "./moroccan-plate";
-import { CountUp } from "./count-up";
-import { DateAvailability } from "../date-availability";
 import type { CollectionFilter } from "@/lib/cockpit/receivables";
-import type { AvailabilityDates } from "@/lib/rental-availability";
-import { buildDemoPlanning } from "@/lib/cockpit/dashboard-demo";
-import { freeVehiclesOn, layoutFleetPlanning } from "@/lib/cockpit/fleet-planning";
 
 type L = Record<Locale, string>;
 const t = (record: L, lang: Locale) => record[lang] ?? record.fr;
@@ -78,29 +71,17 @@ function MiniSpark({ points, label }: { points: number[]; label: string }) {
   return <svg className="pilot-spark" viewBox={`0 0 ${w} ${h}`} width={w} height={h} role="img" aria-label={label}><path d={d} /></svg>;
 }
 
-// Autorise le passage de l’unité à la ligne sur mobile, sans séparer les milliers.
-const formatKpiMAD = (amount: number) => formatMAD(amount).replace(/\u00a0MAD$/, " MAD");
-
 const KPI_ICONS = { available: CarFront, occupancy: Gauge, revenue: ChartNoAxesCombined, collect: Wallet };
 
-function KpiCard({ id, label, value, context, foot, children }: {
-  id: keyof typeof KPI_ICONS; label: string; value: React.ReactNode; context?: React.ReactNode; foot?: React.ReactNode; children?: React.ReactNode;
+function KpiCard({ id, label, value, unit, children }: {
+  id: keyof typeof KPI_ICONS; label: string; value?: number; unit: string; children: React.ReactNode;
 }) {
   const Icon = KPI_ICONS[id];
-  return (
-    <article className="pilot-kpi" data-kpi={id} aria-labelledby={`pilot-kpi-${id}`}>
-      <div className="pilot-kpi-cover">
-        <header className="pilot-kpi-head"><h3 id={`pilot-kpi-${id}`} className="pilot-eyebrow">{label}</h3><span className="pilot-kpi-icon"><Icon size={17} aria-hidden="true" /></span></header>
-        <p className="pilot-kpi-value">{value}</p>
-      </div>
-      {(context || children || foot) && <div className="pilot-kpi-details">
-        <span className="pilot-kpi-details-label" aria-hidden="true">{label}</span>
-        {context && <p className="pilot-kpi-context">{context}</p>}
-        {children}
-        {foot && <div className="pilot-kpi-foot">{foot}</div>}
-      </div>}
-    </article>
-  );
+  return <article className="desk-stat" data-kpi={id} aria-labelledby={`pilot-kpi-${id}`}>
+    <h3 id={`pilot-kpi-${id}`}><Icon size={16} aria-hidden="true" />{label}</h3>
+    <p className="desk-value" dir="ltr">{formatCount(value)}{value != null && <small>{unit}</small>}</p>
+    <div className="desk-context">{children}</div>
+  </article>;
 }
 
 /** Véhicules libres un jour donné, à partir du même aperçu planning que le
@@ -113,13 +94,11 @@ export function freeOnDay(snapshot: Pick<DashboardSnapshot, "fleet" | "planning"
   return Math.max(0, total - blocked - busy.size);
 }
 
-export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onCollections, onAvailability, onAvailabilitySearch }: {
+export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onCollections }: {
   snapshot: DashboardSnapshot; lang: Locale;
   onFleetStatus?: (status: "rented" | "reserved" | "available" | "maintenance" | "out") => void;
   onBill?: () => void;
   onCollections?: (scope: CollectionFilter) => void;
-  onAvailability?: (dayKey: string) => void;
-  onAvailabilitySearch?: (dates: AvailabilityDates) => void;
 }) {
   const fr = lang === "fr";
   const now = new Date(snapshot.now);
@@ -128,13 +107,6 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onCollections
   const available = kpi("available"), occupancy = kpi("occupancy"), revenue = kpi("revenue"), unpaid = kpi("unpaid");
   const fleet = orderedFleet(snapshot.fleet);
   const total = fleet.reduce((s, f) => s + f.count, 0);
-  const [day, setDay] = React.useState(1);
-  const days = Array.from({ length: 7 }, (_, i) => ajouterJours(today, i));
-  const dayFmt = new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
-  const keys = days.map(cleJour);
-  const demo = snapshot.source === "demo" ? buildDemoPlanning(now) : null;
-  // Le planning de démonstration complet inclut les retards et immobilisations.
-  const free = demo ? freeVehiclesOn(layoutFleetPlanning(demo.vehicles, demo.calendar, keys, keys[0], snapshot.now), day) : null;
   const dayOfMonth = Number(cleJour(today).slice(8, 10));
   // Delta neutre tant que le mois a moins de 10 jours : trop peu de jours
   // pour qu'une variation soit un signal (règle produit).
@@ -145,30 +117,17 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onCollections
   const last7 = (points?: number[] | null) => (points ?? []).slice(-7);
 
   return (
-    <section className="pilot-kpis" aria-label={fr ? "Indicateurs clés" : "المؤشرات الرئيسية"}>
-      <KpiCard id="available" label={fr ? "Disponibles" : "المتاحة"}
-        value={available && fleetKnown ? <span dir="ltr"><CountUp value={available.value} /><span className="pilot-kpi-of">/{formatCount(total)}</span></span> : "—"}
-        foot={onAvailabilitySearch ? <DateAvailability today={cleJour(today)} lang={lang} onApply={onAvailabilitySearch} /> : free != null ? <label className="pilot-free-on">
-          <span>{fr ? "Libres le" : "متاحة يوم"}</span>
-          <select value={day} onChange={e => { const d = Number(e.target.value); setDay(d); onAvailability?.(cleJour(days[d])); }}
-            aria-label={fr ? "Choisir la date" : "اختيار التاريخ"}>
-            {days.map((d, i) => <option key={i} value={i}>{i === 0 ? (fr ? "aujourd’hui" : "اليوم") : dayFmt.format(new Date(`${cleJour(d)}T12:00:00Z`))}</option>)}
-          </select>
-          <span className="pilot-free-on-n"><b dir="ltr">{formatCount(free)}</b> {fr ? (free > 1 ? "véhicules" : "véhicule") : "مركبة"}</span>
-        </label> : undefined}>
+    <section className="desk-stats" aria-label={fr ? "Indicateurs clés" : "المؤشرات الرئيسية"}>
+      <KpiCard id="available" label={fr ? "Disponibles" : "متاحة الآن"}
+        value={fleetKnown ? available?.value : undefined} unit={`/ ${formatCount(total)}`}>
         {fleetKnown && <Popover>
           <PopoverTrigger asChild>
-            <button type="button" className="pilot-fleet-trigger"
+            <button type="button" className="desk-distribution"
               aria-label={`${fr ? "Répartition du parc" : "توزيع الأسطول"} : ${fleet.map(f => `${t(FLEET_STATUS_LABEL[f.id], lang)} : ${formatCount(f.count)}`).join(", ")}`}>
-              <ChevronDown className="pilot-fleet-chevron" size={15} aria-hidden="true" />
               <span className="pilot-fleet-bar" aria-hidden="true">
                 {fleet.filter(f => f.count > 0).map(f => <i key={f.id} style={{ flexGrow: f.count, background: FLEET_STATUS_COLOR[f.id] }} />)}
               </span>
-              <span className="pilot-fleet-summary" aria-hidden="true">
-                {fleet.filter(f => f.count > 0).map(f => <span key={f.id}>
-                  <i style={{ background: FLEET_STATUS_COLOR[f.id] }} />{t(FLEET_STATUS_LABEL[f.id], lang)} <b dir="ltr">{formatCount(f.count)}</b>
-                </span>)}
-              </span>
+              <span>{fr ? "État du parc" : "توزيع الأسطول"}</span><ChevronDown size={14} aria-hidden="true" />
             </button>
           </PopoverTrigger>
           <PopoverContent align="start" dir={fr ? "ltr" : "rtl"} className="pilot-fleet-popover">
@@ -182,40 +141,32 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onCollections
         </Popover>}
       </KpiCard>
 
-      <KpiCard id="occupancy" label={fr ? "Taux d’occupation" : "نسبة الإشغال"}
-        value={occupancy ? <span dir="ltr"><CountUp value={occupancy.value} format={formatPct} /></span> : "—"}
-        context={occupancy?.occupiedCount != null && occupancy.usableVehicles != null
-          ? (fr ? `${formatCount(occupancy.occupiedCount)} loués sur ${formatCount(occupancy.usableVehicles)} utilisables`
+      <KpiCard id="occupancy" label={fr ? "Taux d’occupation" : "نسبة الإشغال"} value={occupancy?.value} unit="%">
+        <span>{occupancy?.occupiedCount != null && occupancy.usableVehicles != null
+          ? (fr ? `${formatCount(occupancy.occupiedCount)} ${occupancy.occupiedCount > 1 ? "loués" : "loué"} sur ${formatCount(occupancy.usableVehicles)} utilisables`
             : `${formatCount(occupancy.occupiedCount)} مكتراة من ${formatCount(occupancy.usableVehicles)} قابلة للاستعمال`)
-          : occupancy?.compareLabel ? t(occupancy.compareLabel, lang) : undefined}
-        foot={<>
-          <span className="pilot-kpi-note">{fr ? "Hors véhicules immobilisés" : "دون المركبات المتوقفة"}</span>
-          {occupancy?.spark && <MiniSpark points={last7(occupancy.spark)} label={fr ? "Tendance sur 7 jours" : "المنحى على 7 أيام"} />}
-        </>} />
-
-      <KpiCard id="revenue" label={fr ? "CA du mois (TTC)" : "رقم معاملات الشهر (شامل الضريبة)"}
-        value={revenue ? <span dir="ltr"><CountUp value={revenue.value} format={formatKpiMAD} /></span> : "—"}
-        context={revenue?.compareLabel ? t(revenue.compareLabel, lang) : undefined}
-        foot={<>
-          {revenue?.delta != null && <span className="pilot-delta" data-tone={deltaTone} dir="ltr">{formatSigned(revenue.delta, revenue.deltaUnit ?? "pct")}</span>}
-          {revenue?.delta != null && dayOfMonth < 10 && <span className="pilot-kpi-note">{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</span>}
-          {revenue?.spark && <MiniSpark points={last7(revenue.spark)} label={fr ? "CA des 7 derniers jours" : "رقم معاملات آخر 7 أيام"} />}
-        </>} />
-
-      <KpiCard id="collect" label={fr ? "Factures à encaisser" : "فواتير للتحصيل"}
-        value={unpaid ? <span dir="ltr"><CountUp value={unpaid.value} format={formatKpiMAD} /></span> : "—"}>
-        {onCollections && unpaid && <button type="button" className="pilot-collection-link"
-          onClick={() => onCollections("outstanding")}>{fr
-            ? `Voir les factures à encaisser (${formatCount(unpaid.unpaidCount ?? 0)})`
-            : `عرض فواتير التحصيل (${formatCount(unpaid.unpaidCount ?? 0)})`}</button>}
-        {(overdue || snapshot.warnings?.includes("kpis.overdueInvoices")) && <CollectionRow
-          label={fr ? "Dont factures en retard" : "منها فواتير متأخرة"}
+          : occupancy?.compareLabel && t(occupancy.compareLabel, lang)}</span>
+        {occupancy?.spark && <MiniSpark points={last7(occupancy.spark)} label={fr ? "Occupation sur 7 jours" : "الإشغال على 7 أيام"} />}
+      </KpiCard>
+      <KpiCard id="revenue" label={fr ? "Réservations TTC" : "الحجوزات شاملة الضريبة"} value={revenue?.value} unit="MAD">
+        <span>{t(snapshot.period.label, lang)}</span>
+        {revenue?.delta != null && <span className="pilot-delta" data-tone={deltaTone} dir="ltr"
+          title={revenue.compareLabel && t(revenue.compareLabel, lang)}>{formatSigned(revenue.delta, revenue.deltaUnit ?? "pct")}</span>}
+        {revenue?.delta != null && dayOfMonth < 10 && <span>{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</span>}
+        {revenue?.spark && <MiniSpark points={last7(revenue.spark)} label={fr ? "Réservations TTC sur 7 jours" : "الحجوزات على 7 أيام"} />}
+      </KpiCard>
+      <KpiCard id="collect" label={fr ? "Factures à encaisser" : "فواتير للتحصيل"} value={unpaid?.value} unit="MAD">
+        {onCollections && unpaid && <button type="button" className="desk-invoices" onClick={() => onCollections("outstanding")}>
+          {fr ? "Voir les factures" : "عرض الفواتير"}{unpaid.unpaidCount != null && ` (${formatCount(unpaid.unpaidCount)})`}
+        </button>}
+        {((overdue && (overdue.count > 0 || overdue.amount !== 0)) || snapshot.warnings?.includes("kpis.overdueInvoices")) && <CollectionRow
+          label={fr ? "Dont en retard" : "منها متأخرة"}
           value={overdue?.amount}
           actionLabel={fr ? "Voir les factures en retard" : "عرض الفواتير المتأخرة"}
           onOpen={overdue && overdue.count > 0 && onCollections ? () => onCollections("overdue") : undefined}
         />}
         {(unbilled || snapshot.warnings?.includes("kpis.unbilledReservations")) && <CollectionRow
-          label={fr ? "À facturer · solde des dossiers" : "للفوترة · رصيد الملفات"}
+          label={`${fr ? "À facturer" : "للفوترة"}${unbilled ? ` (${formatCount(unbilled.count)})` : ""}`}
           value={unbilled?.amount}
           actionLabel={fr ? `Voir les ${formatCount(unbilled?.count ?? 0)} dossiers à facturer` : `عرض ${formatCount(unbilled?.count ?? 0)} ملفات للفوترة`}
           onOpen={unbilled && unbilled.count > 0 ? onBill : undefined}
@@ -228,10 +179,10 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onCollections
 function CollectionRow({ label, value, actionLabel, onOpen }: {
   label: string; value?: number; actionLabel: string; onOpen?: () => void;
 }) {
-  const content = <><span>{label}</span><strong><bdi>{value === undefined ? "—" : formatKpiMAD(value)}</bdi></strong></>;
-  return onOpen ? <button type="button" className="pilot-collection-row" aria-label={actionLabel}
+  const content = <><span>{label}</span><strong><bdi>{value === undefined ? "—" : formatMAD(value)}</bdi></strong></>;
+  return onOpen ? <button type="button" className="desk-collection" aria-label={`${actionLabel} · ${formatMAD(value)}`}
     onClick={onOpen}>{content}<ArrowRight size={14} className="pilot-dir" aria-hidden="true" /></button>
-    : <div className="pilot-collection-row">{content}</div>;
+    : <div className="desk-collection">{content}</div>;
 }
 
 /* ------------------------------------------------------------------ */
