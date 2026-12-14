@@ -22,7 +22,9 @@ function demoReservations(now: string): PlanningReservation[] {
   });
 }
 
-export function DashboardReservationPlanning({ now, live, allowed, lang, refreshing, onOpenReservation }: {
+export function DashboardReservationPlanning({ now, live, allowed, lang, refreshing, onOpenReservation, weekDate, onWeekChange }: {
+  weekDate: Date;
+  onWeekChange: (date: Date) => void;
   now: string;
   live: boolean;
   allowed: boolean;
@@ -30,7 +32,6 @@ export function DashboardReservationPlanning({ now, live, allowed, lang, refresh
   refreshing?: boolean;
   onOpenReservation: (id: string) => void;
 }) {
-  const [week, setWeek] = React.useState(() => new Date(now));
   const [result, setResult] = React.useState<{ reservations: PlanningReservation[]; error: boolean } | null>(null);
   const demo = React.useMemo(() => live ? [] : demoReservations(now), [live, now]);
 
@@ -56,9 +57,10 @@ export function DashboardReservationPlanning({ now, live, allowed, lang, refresh
 
   return <PlanningWeekView
     titleId="fleet-planning-title"
+    showPhotos={live}
     reservations={live ? result?.reservations ?? [] : demo}
-    weekDate={week}
-    onWeekChange={setWeek}
+    weekDate={weekDate}
+    onWeekChange={onWeekChange}
     onOpen={(reservation) => onOpenReservation(reservation.id)}
   />;
 }

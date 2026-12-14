@@ -15,9 +15,12 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
   return <header className="command-hero">
     <div className="command-scene">
     <div className="command-panorama" aria-hidden="true" />
-    <div className="command-vehicle" aria-hidden="true"><span dir="ltr">HYUNDAI <b>/</b> TUCSON</span></div>
+    <div className="command-vehicle" aria-hidden="true" />
     <div className="command-main">
-    <div className="command-greeting"><p className="command-eyebrow"><span aria-hidden="true" />{snapshot.user.agency} · {todayLabel(now, lang)}</p><h1>{fr ? "Centre de pilotage" : "مركز القيادة"}</h1><p className="command-welcome">{greetingFirst(snapshot.user.firstName, now, lang)}</p></div>
+    <div className="command-greeting">
+      <p className="command-eyebrow"><span aria-hidden="true" /><bdi>{snapshot.user.agency}</bdi> · {todayLabel(now, lang)}</p>
+      <h1><span className="sr-only">{fr ? "Centre de pilotage" : "مركز القيادة"} · </span>{greetingFirst(snapshot.user.firstName, now, lang)}</h1>
+    </div>
     <div className="command-controls">
     {showMovements && <div className="hero-movements" role="group" aria-label={fr ? "Mouvements du jour" : "حركات اليوم"}>
       {(["departures", "returns"] as const).map((movement) => {
@@ -29,7 +32,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
           aria-controls={onMovement && !loading && !error ? "ck-activity" : undefined}
           onClick={() => onMovement?.(movement)}>
           <span className="hero-movement-icon" data-movement={movement}><Icon size={16} aria-hidden="true" /></span>
-          <span className="hero-movement-copy"><span>{label}</span><small>{fr ? "Aujourd’hui" : "اليوم"}</small></span>
+          <span className="hero-movement-copy"><span>{label}</span></span>
           <strong dir="ltr">{count == null ? "—" : formatCount(count)}</strong>
         </button>;
       })}

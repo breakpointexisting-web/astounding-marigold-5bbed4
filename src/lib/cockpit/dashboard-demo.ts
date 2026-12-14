@@ -259,8 +259,8 @@ function kpis(windows: ReturnType<typeof dashboardPeriod>, extreme: boolean, emp
       format: "count",
       compareLabel: FR_AR(`sur ${FLEET_TOTAL} véhicules`, `من ${FLEET_TOTAL} مركبة`),
       spark: null,
-      overdueCount: 1,
-      foot: FR_AR("À date · dont 1 en retard", "حتى اليوم · منها 1 متأخرة"),
+      overdueCount: empty ? 0 : 1,
+      foot: empty ? FR_AR("Aucun retard", "لا تأخير") : FR_AR("À date · dont 1 en retard", "حتى اليوم · منها 1 متأخرة"),
       tone: "info",
     },
   ];

@@ -774,12 +774,14 @@ export function PlanningWeekView<T extends PlanningReservation>({
   onWeekChange,
   onOpen,
   titleId,
+  showPhotos = true,
 }: {
   reservations: T[];
   weekDate: Date;
   onWeekChange: (date: Date) => void;
   onOpen: (r: T) => void;
   titleId?: string;
+  showPhotos?: boolean;
 }) {
   const { t: trUi, lang } = useI18n();
   const weekStart = startOfMondayWeek(weekDate);
@@ -825,7 +827,9 @@ export function PlanningWeekView<T extends PlanningReservation>({
             return (
               <div key={r.id} className="relative grid min-h-16 grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-ck-line last:border-b-0">
                 <div className="z-[1] flex min-w-0 items-center gap-2.5 bg-ck-surface px-3 py-2">
-                  <div className="size-9 shrink-0 overflow-hidden rounded-md bg-ck-hover"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /></div>
+                  <div className="grid size-9 shrink-0 place-items-center overflow-hidden rounded-md bg-ck-hover" aria-hidden="true">
+                    {showPhotos ? <VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /> : <CarFront className="size-4 text-ck-muted" />}
+                  </div>
                   <div className="min-w-0"><p className="truncate text-xs font-semibold text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-ck-meta text-ck-muted">{r.reference}</p><p className="truncate text-ck-meta text-ck-muted">{statusLabel}</p></div>
                 </div>
                 {days.map((day) => <div key={day.toISOString()} className="border-s border-ck-line bg-ck-surface" />)}
