@@ -15,7 +15,6 @@ import { FleetManagementView } from "@/components/views/fleet-management-view";
 import { ReservationsView } from "@/components/views/reservations-view";
 import { MaintenanceView } from "@/components/views/maintenance-view";
 import { ClientsView } from "@/components/views/clients-view";
-import { ProfitabilityView } from "@/components/views/profitability-view";
 import { InvoicesView } from "@/components/views/invoices-view";
 import { BlacklistView } from "@/components/views/blacklist-view";
 import { SettingsView } from "@/components/views/settings-view";
@@ -320,7 +319,6 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
       {tab === "maintenance" && <MaintenanceView createForVehicle={fleetMaintenanceVehicle} />}
       {tab === "sinistres" && <SinistresView initialId={cockpitDestination?.kind==="claim"?cockpitDestination.id:undefined} />}
       {tab === "clients" && <ClientsView focusClientId={deepLinkClientId} initialSearch={searchFocus?.tab === "clients" ? searchFocus : undefined} />}
-      {tab === "profitability" && <ProfitabilityView canEdit={user.role === "admin"} onReservation={canView.includes("reservations") ? id => handleNavigate("reservations", { kind:"reservation", id }) : undefined} />}
       {tab === "invoices" && <InvoicesView key={cockpitDestination?.kind === "collections" ? cockpitDestination.scope : "all-invoices"} initialCollection={cockpitDestination?.kind === "collections" ? cockpitDestination.scope : undefined} initialInvoiceId={cockpitDestination?.kind === "invoice" ? cockpitDestination.id : undefined} initialSearch={searchFocus?.tab === "invoices" ? searchFocus : undefined} />}
       {tab === "blacklist" && <BlacklistView />}
       {tab === "settings" && <SettingsView userId={user.id} />}

@@ -14,7 +14,7 @@ export const PERMISSIONS: Record<Role, {
   admin: {
     label: "Administrateur",
     color: "bg-secondary text-secondary-foreground",
-    canView: ["dashboard", "vehicles", "reservations", "calendar", "invoices", "profitability", "maintenance", "clients", "blacklist", "settings", "audit", "infractions", "tasrih", "sinistres"],
+    canView: ["dashboard", "vehicles", "reservations", "calendar", "invoices", "maintenance", "clients", "blacklist", "settings", "audit", "infractions", "tasrih", "sinistres"],
     canEdit: ["vehicles", "reservations", "calendar", "invoices", "maintenance", "clients", "blacklist", "settings", "audit", "infractions", "tasrih", "sinistres"],
     canDelete: true,
     canManageUsers: true,
@@ -34,7 +34,7 @@ export const PERMISSIONS: Record<Role, {
   comptable: {
     label: "Comptable",
     color: "bg-violet-tint text-violet",
-    canView: ["dashboard", "invoices", "profitability", "clients", "infractions", "tasrih", "sinistres"], // lecture + enregistrement des paiements (via canInfraction)
+    canView: ["dashboard", "invoices", "clients", "infractions", "tasrih", "sinistres"], // lecture + enregistrement des paiements (via canInfraction)
     canEdit: ["invoices"],
     canDelete: false,
     canManageUsers: false,

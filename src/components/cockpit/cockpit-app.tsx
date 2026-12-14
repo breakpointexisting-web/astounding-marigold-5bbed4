@@ -57,7 +57,6 @@ export type CockpitTab =
   | "clients"
   | "blacklist"
   | "invoices"
-  | "profitability"
   | "maintenance"
   | "sinistres"
   | "infractions"
@@ -78,7 +77,6 @@ const SECTIONS: Record<CockpitTab, Record<Locale, string>> = {
   calendar: { fr: "Calendrier", ar: "التقويم" },
   clients: { fr: "Clients", ar: "العملاء" },
   blacklist: { fr: "Liste noire", ar: "القائمة السوداء" },
-  profitability: { fr: "Rentabilité", ar: "الربحية" },
   invoices: { fr: "Factures", ar: "الفواتير" },
   maintenance: { fr: "Maintenance", ar: "الصيانة" },
   sinistres: { fr: "Sinistres", ar: "الحوادث" },
@@ -285,7 +283,6 @@ export function CockpitApp({
         key: "money",
         label: lang === "fr" ? "Finance" : "المالية",
         items: [
-          { id: "profitability", label: t(SECTIONS.profitability), icon: "invoice" },
           { id: "invoices", label: t(SECTIONS.invoices), icon: "invoice", count: count("invoices") },
           { id: "maintenance", label: t(SECTIONS.maintenance), icon: "maintenance", count: count("maintenance") },
         ],

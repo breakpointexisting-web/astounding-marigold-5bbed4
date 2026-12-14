@@ -6,7 +6,7 @@
 import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
-import { importTarget, importVehicles, validateVehicleImport, verifyImportTarget } from "./vehicle-import-agency.mjs";
+import { importTarget, validateImportActor, verifyImportTarget } from "./import-safety.mjs";
 
 const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 const target = importTarget(url);
@@ -46,7 +46,7 @@ async function main() {
 
   await verifyImportTarget(db,target);
   const vehicleFile = path.join(exportDir,"vehicles.json");
-  if (fs.existsSync(vehicleFile)) await validateVehicleImport(db,JSON.parse(fs.readFileSync(vehicleFile,"utf8"),reviveDates),target.actor);
+  if (fs.existsSync(vehicleFile)) await validateImportActor(db, target.actor);
   console.log("Import JSON -> PostgreSQL");
   let total = 0;
 
@@ -62,13 +62,6 @@ async function main() {
 
     if (rows.length === 0) {
       console.log(`  ${fileName}: 0 enregistrement, ignoré`);
-      continue;
-    }
-
-    if (model === "vehicle") {
-      const count = await importVehicles(db,rows,target.actor);
-      console.log(`  véhicules : ${count} importés`);
-      total += count;
       continue;
     }
 

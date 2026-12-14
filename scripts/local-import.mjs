@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import fs from "fs";
 import path from "path";
-import { importTarget, importVehicles, validateVehicleImport, verifyImportTarget } from "./vehicle-import-agency.mjs";
+import { importTarget, validateImportActor, verifyImportTarget } from "./import-safety.mjs";
 
 const connectionString = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
 const target = importTarget(connectionString);
@@ -29,15 +29,11 @@ const revive = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) =>
 
 await verifyImportTarget(db,target);
 const vehicleFile = path.join("db/export","vehicles.json");
-if (fs.existsSync(vehicleFile)) await validateVehicleImport(db,JSON.parse(fs.readFileSync(vehicleFile,"utf8")),target.actor);
+if (fs.existsSync(vehicleFile)) await validateImportActor(db, target.actor);
 for (const [file, model] of Object.entries(FILE_TO_MODEL)) {
   const p = path.join("db/export", file);
   if (!fs.existsSync(p)) { console.log(`- ${file} absent`); continue; }
   const rows = JSON.parse(fs.readFileSync(p, "utf8"));
-  if (model === "vehicle") {
-    console.log(`Véhicules : ${await importVehicles(db,rows.map(revive),target.actor)} importés`);
-    continue;
-  }
   let n = 0;
   for (const row of rows) {
     try { await db[model].create({ data: revive(row) }); n++; }

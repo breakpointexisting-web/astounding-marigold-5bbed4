@@ -1,12 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { logAction } from "@/lib/audit";
-import { db, vehicleAgencyReadOptions } from "@/lib/db";
+import { db } from "@/lib/db";
 import { normalizeVehicleImageUrl } from "@/lib/vehicle-image";
 import { notifySitePublic } from "@/lib/site-revalidate";
-import { agencyAssignment, FleetAgencyError, recordAgency } from "@/lib/finance/fleet";
-import { requireUser } from "@/lib/api-auth";
-import { canModify } from "@/lib/permissions";
 import { parseOptionalInt } from "@/lib/parse-int";
 
 // GET /api/vehicles — Liste tous les véhicules (avec catégorie)
@@ -28,7 +25,6 @@ export async function GET(req: NextRequest) {
   }
 
   const vehicles = await db.vehicle.findMany({
-    ...await vehicleAgencyReadOptions(),
     where,
     include: {
       category: true,
@@ -50,23 +46,14 @@ export async function GET(req: NextRequest) {
 // (la photo, elle, est envoyée séparément via POST /api/vehicles/[id]/photo —
 //  plus de payload JSON géant refusé par la plateforme)
 export async function POST(req: NextRequest) {
-  const auth = await requireUser(req);
-  if (!auth.ok) return auth.response;
-  if (!canModify(auth.user.role,"vehicles")) return NextResponse.json({ error: "Accès refusé." }, { status: 403 });
   const body = await req.json();
   const image = normalizeVehicleImageUrl(body.imageUrl);
   if (!image.ok) {
     return NextResponse.json({ error: image.error }, { status: 400 });
   }
   try {
-    const assignment = agencyAssignment(body);
-    const vehicle = await db.$transaction(async tx => {
-    const allowed = await tx.agencyAccess.findUnique({ where: { userId_agencyId: { userId:auth.user.id, agencyId:assignment.agencyId } }, select:{agencyId:true} });
-    if (!allowed) throw new FleetAgencyError(403, "Agence non autorisée.");
-      const created = await tx.vehicle.create({
-      omit: { agencyId: false },
+    const vehicle = await db.vehicle.create({
       data: {
-        agencyId: assignment.agencyId,
         plate: body.plate,
         brand: body.brand,
         model: body.model,
@@ -93,15 +80,10 @@ export async function POST(req: NextRequest) {
       },
       include: { category: true },
     });
-      await recordAgency(tx, created.id, null, assignment, auth.user.id);
-      return created;
-    });
     await logAction({ action: "create", entity: "vehicle", entityId: vehicle.id, entityLabel: `${vehicle.brand} ${vehicle.model} · ${vehicle.plate}` });
     notifySitePublic("vehicle.create");
     return NextResponse.json(vehicle, { status: 201 });
   } catch (e) {
-    if (e instanceof FleetAgencyError) return NextResponse.json({ error: e.message }, { status: e.status });
-    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2010") return NextResponse.json({ error: "Rattachement impossible. Vérifiez la période et les accès." }, { status: 409 });
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
       return NextResponse.json(
         { error: "Un véhicule avec cette immatriculation existe déjà." },

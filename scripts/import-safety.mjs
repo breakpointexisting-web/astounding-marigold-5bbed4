@@ -1,4 +1,4 @@
-/** Shared fleet import preparation. No connection is opened with a missing confirmation. */
+/** Shared import safety checks. No connection is opened with a missing confirmation. */
 export function importTarget(connectionString) {
   const target = process.env.FINANCE_DB_TARGET;
   const name = process.env.FINANCE_DB_NAME;
@@ -29,34 +29,8 @@ export async function verifyImportTarget(db,t) {
   }
 }
 
-/** @param {import('@prisma/client').PrismaClient} db @param {Record<string,any>[]} rows @param {string} actor */
-export async function validateVehicleImport(db,rows,actor) {
-  const user = await db.user.findUnique({ where:{id:actor}, select:{role:true, active:true, agencyAccess:{select:{agencyId:true}}} });
+/** Importing vehicles requires an active administrator. */
+export async function validateImportActor(db, actor) {
+  const user = await db.user.findUnique({ where: { id: actor }, select: { role: true, active: true } });
   if (!user?.active || user.role !== "admin") throw new Error("L’auteur de l’import véhicules doit être administrateur actif.");
-  const allowed = new Set(user.agencyAccess.map(a=>a.agencyId));
-  const today = new Intl.DateTimeFormat("fr-CA",{timeZone:"Africa/Casablanca",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
-  for (const row of rows) {
-    const on = row.agencyEffectiveOn;
-    if (typeof row.agencyId !== "string" || !allowed.has(row.agencyId) || typeof on !== "string" ||
-        !/^\d{4}-\d{2}-\d{2}$/.test(on) || !Number.isFinite(Date.parse(on)) ||
-        new Date(on).toISOString().slice(0,10)!==on || on>today) {
-      throw new Error("Chaque véhicule importé doit avoir une agence autorisée et une date d’effet civile.");
-    }
-  }
-}
-
-/** @param {import('@prisma/client').PrismaClient} db @param {Record<string,any>[]} rows @param {string} actor */
-export async function importVehicles(db,rows,actor) {
-  return db.$transaction(async tx => {
-    let count=0;
-    for (const {agencyEffectiveOn,...vehicle} of rows) {
-      const {count:added}=await tx.vehicle.createMany({data:[vehicle],skipDuplicates:true});
-      if (!added) continue;
-      const created=await tx.vehicle.findUniqueOrThrow({where:{plate:vehicle.plate},select:{id:true}});
-      await tx.$executeRaw`INSERT INTO finance.fleet_period (vehicle_id,agency_id,starts_on,created_by)
-        VALUES (${created.id},${vehicle.agencyId},${agencyEffectiveOn}::date,${actor})`;
-      count+=added;
-    }
-    return count;
-  });
 }
