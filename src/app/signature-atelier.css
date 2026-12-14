@@ -89,7 +89,7 @@ html.signature:not(.dark) .dispatch-shell .arc-mast .dispatch-masthead .dispatch
 html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero {
   background: #fff;
   border: 1px solid #e0e3dd;
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 8px 28px -23px rgb(35 55 81 / .45);
 }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .command-scene { padding: 28px 30px 16px; }
@@ -117,11 +117,11 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero :is(.he
   background: #f7f8f5;
   color: #242838;
   border-color: #dfe3dc;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero :is(.hero-movement,.hero-refresh):hover:not(:disabled) { background: #edf1e8; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .hero-movement :is(strong,.hero-movement-copy span,.hero-movement-copy small) { color: #242838; }
-html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero .hero-create { background: var(--signature-accent); color: var(--signature-ink); border-color: var(--signature-accent); border-radius: 9px; }
+html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero .hero-create { background: var(--signature-accent); color: var(--signature-ink); border-color: var(--signature-accent); border-radius: 10px; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero .hero-create:hover { background: var(--signature-accent-hover); }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero .attention-brief { background: #f7f8f5; border-color: #dfe3dc; color: #2e3240; box-shadow: none; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero .attention-brief :is(h2,p,.attention-meta > :not(.attention-label),button) { color: #2e3240; }
@@ -134,7 +134,7 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero .attent
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi {
   background: #fff;
   border: 1px solid #e0e3dd;
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: 0 6px 22px -22px rgb(39 62 89 / .55);
   padding: 16px;
 }
@@ -149,7 +149,7 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi-cover {
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi-cover::before { display: none; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi-cover h3 { color: #5b5f69; font-size: 13px; font-weight: 600; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi-cover .pilot-kpi-value { color: #060a27; font-weight: 700; letter-spacing: -.025em; }
-html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi-cover .pilot-kpi-icon { background: #eff3e9; color: #303623; border-radius: 9px; }
+html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi-cover .pilot-kpi-icon { background: #eff3e9; color: #303623; border-radius: 10px; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi-details > :not(.pilot-kpi-details-label) { margin-inline: 0; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi-details > :last-child:not(.pilot-kpi-details-label) { margin-bottom: 0; }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi .pilot-cta-light { background: var(--signature-ink); border-color: var(--signature-ink); color: #fff; }
@@ -165,7 +165,7 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard .finance-mini { --fin
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module :is(.dispatch-module-header[data-variant=page],.dispatch-module-banner) {
   background: linear-gradient(110deg, #fff 35%, #f0f3ec);
   border-color: #e0e3dd;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module :is(.dispatch-filter,.dispatch-register-filters,.dispatch-register-controls,.register-result[data-slot=card],.reservation-record-card[data-slot=card],.tasrih-vehicle-card[data-slot=card],[data-sinistre-card],.module-record-card,.fleet-client-card[data-slot=card],.fleet-client-row) { background: #fff; border-color: #e0e3dd; }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .register-overview { background: #f8f9f6; border-color: #e0e3dd; }
@@ -212,7 +212,7 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard .command-hero .hero-c
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi[data-kpi=available] .pilot-kpi-cover {
   padding: 14px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #c3ff2e;
 }
 html.signature:not(.dark) #contenu-principal .rb-dashboard .pilot-kpi[data-kpi=available] .pilot-kpi-cover :is(h3,.pilot-kpi-value,.pilot-kpi-of) { color: #060a27; }

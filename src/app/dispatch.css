@@ -136,7 +136,7 @@
 .dispatch-work-grid [role=tablist] { border-radius: 8px; }
 .dispatch-work-grid [role=tab] { border-radius: 6px; }
 .dispatch-performance { padding: 16px; gap: 8px; }
-.dispatch-period { display: flex; flex-wrap: wrap; gap: 3px; background: var(--dispatch-tint); padding: 4px; border-radius: 9px; }
+.dispatch-period { display: flex; flex-wrap: wrap; gap: 3px; background: var(--dispatch-tint); padding: 4px; border-radius: 10px; }
 .dispatch-period button { border-radius: 6px; }
 .dispatch-notices { border-block-start: 1px solid var(--dispatch-line); }
 .dispatch-fleet-loading, .dispatch-stack-loading { min-block-size: 240px; padding: 18px; gap: 14px; }
@@ -208,7 +208,7 @@
 .dispatch-module [data-slot=table-cell] { border-block-end: 1px solid var(--dispatch-line); }
 .dispatch-module .dispatch-filter { border-radius: var(--dispatch-radius); box-shadow: none; }
 .dispatch-empty { border: 1px dashed var(--dispatch-line); border-radius: 10px; background: var(--dispatch-tint); }
-.dispatch-empty .dispatch-empty-icon { border-radius: 9px; border: 1px solid var(--dispatch-line); color: var(--dispatch-ink); background: var(--dispatch-paper); }
+.dispatch-empty .dispatch-empty-icon { border-radius: 10px; border: 1px solid var(--dispatch-line); color: var(--dispatch-ink); background: var(--dispatch-paper); }
 .dispatch-mobile-dock { background: var(--dispatch-mast); }
 .dispatch-mobile-dock button:not([aria-current=page]) { color: var(--ds-shell-dock-muted); }
 .dispatch-mobile-dock button[aria-current=page] { color: var(--dispatch-signal); }
@@ -236,7 +236,7 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
   .dispatch-masthead { gap: 2px; padding-inline: 5px; min-block-size: calc(3.5rem + env(safe-area-inset-top, 0px)); }
   .dispatch-brand { margin-inline-end: auto; gap: 7px; }
   .dispatch-brand strong { font-size: var(--type-label-size); white-space: normal; }
-  .dispatch-brand-mark { inline-size: 25px; block-size: 25px; border-radius: 5px; }
+  .dispatch-brand-mark { inline-size: 25px; block-size: 25px; border-radius: 6px; }
   .dispatch-brand-mark svg { inline-size: 19px; }
   .dispatch-brand small { display: none; }
   .dispatch-tools { gap: 0; margin-inline-start: 0; }
@@ -332,7 +332,7 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
 .dispatch-overview-jumps button { display: inline-flex; align-items: center; gap: 4px; min-block-size: var(--ds-touch-min); color: var(--ds-shell-overview-ink); font-size: var(--type-table-size); font-weight: 600; }
 .dispatch-overview-jumps button:hover { color: var(--dispatch-signal); }
 .dispatch-dashboard h2[tabindex="-1"] { scroll-margin-block-start: 12px; }
-.dispatch-dashboard h2[tabindex="-1"]:focus { outline: 2px solid var(--dispatch-muted); outline-offset: 4px; border-radius: 3px; }
+.dispatch-dashboard h2[tabindex="-1"]:focus { outline: 2px solid var(--dispatch-muted); outline-offset: 4px; border-radius: 4px; }
 .dispatch-data-notice { margin: 10px 14px; padding: 8px 10px; border-inline-start: 2px solid currentColor; background: var(--ds-warning-soft); color: var(--ds-warning); font-size: var(--type-table-size); }
 .dispatch-list-disclosure { padding-inline: 14px; border-block-start: 1px solid var(--dispatch-line); }
 .dispatch-list-disclosure button { display: inline-flex; align-items: center; gap: 6px; min-block-size: var(--ds-touch-min); color: var(--dispatch-ink); font-size: var(--type-table-size); font-weight: 600; }
@@ -348,7 +348,7 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
 }
 
 /* Controls shared across the reservation register and section search results. */
-.dispatch-status-choice { display: inline-flex; align-items: center; gap: 6px; min-block-size: var(--ds-touch-min); padding: 4px 8px; border-radius: 7px; color: var(--dispatch-muted); font-size: var(--type-table-size); font-weight: 600; }
+.dispatch-status-choice { display: inline-flex; align-items: center; gap: 6px; min-block-size: var(--ds-touch-min); padding: 4px 8px; border-radius: 8px; color: var(--dispatch-muted); font-size: var(--type-table-size); font-weight: 600; }
 .dispatch-status-choice span { font-variant-numeric: tabular-nums; border-radius: 4px; padding-inline: 4px; background: var(--dispatch-paper); color: var(--dispatch-ink); }
 .dispatch-status-choice[aria-pressed="true"], .dispatch-status-choice:hover { background: var(--dispatch-selected); color: var(--dispatch-ink); }
 .dispatch-results-summary { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; padding-inline: 2px; min-block-size: 24px; font-size: var(--type-table-size); color: var(--dispatch-muted); }
@@ -678,7 +678,7 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
   font-size: var(--type-label-size); color: var(--dispatch-muted);
 }
 .fleet-planning-legend > span { display: inline-flex; gap: 6px; align-items: center; }
-.fleet-planning-legend i { display: block; inline-size: 10px; block-size: 10px; border-radius: 3px; background: var(--plan-bg); border: 1px solid var(--plan-fg); }
+.fleet-planning-legend i { display: block; inline-size: 10px; block-size: 10px; border-radius: 4px; background: var(--plan-bg); border: 1px solid var(--plan-fg); }
 .fleet-planning-legend svg, .fleet-planning-segment svg { inline-size: 13px; block-size: 13px; flex: none; }
 .fleet-planning-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
 .fleet-planning-scroll:focus-visible { outline-offset: -2px; }
@@ -862,7 +862,7 @@ button.fleet-planning-segment {
   gap: 2px;
   padding: 2px;
   border: 1px solid var(--dispatch-line);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--ds-sunken);
 }
 .action-queue-urgency button, .action-queue-filters select {

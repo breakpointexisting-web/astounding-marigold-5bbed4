@@ -223,7 +223,7 @@
   gap: 7px;
   padding: 5px 11px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   background: rgba(255, 255, 255, 0.08);
   border: 1px solid rgba(255, 255, 255, 0.14);
@@ -266,7 +266,7 @@
   border-radius: 10px;
   background: var(--rb-brand);
   color: #FFFFFF;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 600;
   border: 1px solid rgba(255, 255, 255, 0.14);
   box-shadow: 0 4px 14px rgba(200, 30, 43, 0.35);
@@ -377,7 +377,7 @@
   border-radius: 999px;
   background: rgba(15, 18, 26, 0.65);
   border: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--rb-hero-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -448,7 +448,7 @@
 }
 
 .rb-instrument-label {
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--rb-muted);
   letter-spacing: 0.01em;
@@ -623,7 +623,7 @@
 
 .rb-panel-subtitle {
   margin: 2px 0 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--rb-muted);
 }
 
@@ -668,7 +668,7 @@
   border: 1px solid var(--rb-border);
   background: var(--rb-surface-1);
   color: var(--rb-ink-2);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 140ms var(--rb-ease);
@@ -697,7 +697,7 @@
   border: 1px solid var(--rb-border);
   background: var(--rb-surface-0);
   color: var(--rb-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
 }
 
@@ -724,7 +724,7 @@
   border: 1px dashed var(--rb-border-strong);
   background: var(--rb-surface-1);
   color: var(--rb-ink-2);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 140ms var(--rb-ease), color 140ms var(--rb-ease);
@@ -754,11 +754,11 @@
 .rb-tab-btn {
   min-height: 32px;
   padding: 0 12px;
-  border-radius: 7px;
+  border-radius: 8px;
   border: none;
   background: transparent;
   color: var(--rb-muted);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   transition: all 140ms var(--rb-ease);
@@ -779,7 +779,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--rb-ink-2);
   margin-bottom: 10px;
@@ -797,7 +797,7 @@
 
 .rb-timeline-day h3 {
   margin: 8px 0 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -832,7 +832,7 @@
   align-items: center;
   gap: 3px;
   font-family: var(--font-mono, monospace);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--rb-ink);
 }
@@ -860,7 +860,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--rb-muted);
 }
@@ -870,7 +870,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: 14px;
   color: var(--rb-ink);
 }
 
@@ -879,7 +879,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--rb-muted);
 }
 
@@ -997,7 +997,7 @@
 
   .rb-panel {
     padding: 16px;
-    border-radius: 14px;
+    border-radius: 16px;
   }
 
   .rb-btn-primary,

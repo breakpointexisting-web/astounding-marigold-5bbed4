@@ -651,7 +651,7 @@
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > .dispatch-metric-symbol {
     inline-size: 34px;
     block-size: 34px;
-    border-radius: 9px;
+    border-radius: 10px;
   }
   :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-command-metric > svg {
     display: none;
@@ -799,7 +799,7 @@
 :root:is(.signature, .midnight):not(.dark) .dispatch-workspace .dispatch-dashboard .dispatch-fleet-plot {
   padding: 14px;
   border: 1px solid var(--dashboard-detail-line);
-  border-radius: 14px;
+  border-radius: 16px;
   background: color-mix(in srgb, var(--ds-surface) 84%, var(--dashboard-material));
   box-shadow: var(--dashboard-inset-rim), 0 2px 7px var(--ds-dashboard-shade-6);
 }
