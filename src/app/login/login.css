@@ -46,7 +46,7 @@
 .auth-lede { margin: 12px 0 0; color: #646973; font-size: 15px; line-height: 1.4; }
 .auth-label { display: block; margin: 36px 0 8px; color: inherit; font-size: 14px; font-weight: 600; }
 .auth-password-label { margin-top: 18px; }
-.auth-input { display: block; width: 100%; height: 56px; padding: 0 16px; border: 1px solid #dcdfe3; border-radius: 9px; background: transparent; color: inherit; font: inherit; font-size: 15px; outline: none; }
+.auth-input { display: block; width: 100%; height: 56px; padding: 0 16px; border: 1px solid #dcdfe3; border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 15px; outline: none; }
 .auth-input::placeholder { color: #979da8; opacity: 1; }
 .auth-input:focus-visible { border-color: #a96500; box-shadow: 0 0 0 3px rgb(245 158 11 / 22%); }
 .auth-input[aria-invalid="true"] { border-color: #bb3030; }
@@ -72,7 +72,7 @@
 .auth-signup { margin: 32px 0 0; color: #646973; text-align: center; font-size: 14px; }
 .auth-notice { margin: 22px 0 0; color: #646973; text-align: center; font-size: 11px; line-height: 1.4; }
 .auth-preferences { position: absolute; top: 18px; inset-inline-end: 22px; display: flex; gap: 8px; }
-.auth-language, .auth-page .auth-theme { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; min-height: 44px; padding: 0 9px; border: 1px solid #e0e2e6; border-radius: 9px; background: transparent; color: #555c67; font-size: 12px; cursor: pointer; }
+.auth-language, .auth-page .auth-theme { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-width: 44px; min-height: 44px; padding: 0 9px; border: 1px solid #e0e2e6; border-radius: 10px; background: transparent; color: #555c67; font-size: 12px; cursor: pointer; }
 .auth-language svg, .auth-theme svg { width: 16px; height: 16px; }
 .auth-page button:focus-visible, .auth-remember input:focus-visible { outline: 3px solid #b97000; outline-offset: 3px; }
 .midnight .auth-card { background: #15191e; color: #f6f7f8; }

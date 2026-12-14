@@ -688,7 +688,7 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 .vehicle-spec-grid > div {
   background: var(--cx-dock-bg);
   border: 1px solid var(--cx-dock-border);
-  border-radius: 9px;
+  border-radius: 10px;
   padding: 0.35rem 0.55rem;
 }
 

@@ -15,7 +15,7 @@
 .desk-filter-heading svg {color:var(--rb-muted)}
 .desk-index-links {display:flex;flex-wrap:nowrap;min-width:0;gap:4px;overflow-x:auto;scrollbar-width:none}
 .desk-index-links a {display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;padding:0 13px;
-  min-height:38px;position:relative;border-radius:7px;color:var(--rb-ink-2);font-size:13px;font-weight:600;white-space:nowrap}
+  min-height:38px;position:relative;border-radius:8px;color:var(--rb-ink-2);font-size:13px;font-weight:600;white-space:nowrap}
 .desk-index-links a:hover {background:var(--ops-inset)}
 .desk-index-links a[aria-current=location] {background:var(--board-well);color:var(--board-ink);box-shadow:inset 0 1px var(--board-rule)}
 .desk-index-links a[aria-current=location] svg {color:var(--board-mint)}
@@ -36,14 +36,14 @@
 .queue-breakdown>[data-level=high] {--level-ink:var(--rb-warning)}
 .queue-level {display:flex;align-items:baseline;gap:7px;line-height:1.2}
 .queue-level b {font:700 19px/1 var(--type-font-heading);font-variant-numeric:tabular-nums;color:var(--level-ink)}
-.queue-breakdown i {height:3px;display:block;background:var(--desk-metal);border-radius:2px;overflow:hidden}
+.queue-breakdown i {height:3px;display:block;background:var(--desk-metal);border-radius:4px;overflow:hidden}
 .queue-breakdown em {display:block;height:100%;background:var(--level-ink)}
 .queue-breakdown button:is(:hover,[aria-pressed=true]) .queue-level {color:var(--rb-danger);text-decoration:underline;text-underline-offset:3px}
-.queue-breakdown button:focus-visible {outline:2px solid var(--rb-info);outline-offset:1px;border-radius:3px}
-.rb-dashboard .ops-ticket[data-severity=critical]:first-child {background:linear-gradient(100deg,color-mix(in srgb,var(--rb-danger-soft) 54%,var(--ops-paper)),var(--ops-paper) 82%);border-radius:7px}
+.queue-breakdown button:focus-visible {outline:2px solid var(--rb-info);outline-offset:1px;border-radius:4px}
+.rb-dashboard .ops-ticket[data-severity=critical]:first-child {background:linear-gradient(100deg,color-mix(in srgb,var(--rb-danger-soft) 54%,var(--ops-paper)),var(--ops-paper) 82%);border-radius:8px}
 .rb-dashboard .ops-ticket-copy h3 {font-size:16px;letter-spacing:-.015em}
 .park-category {display:grid;grid-template-columns:minmax(70px,1fr) minmax(30px,.65fr);gap:10px;align-items:center}
-.park-category i {display:block;height:4px;border-radius:5px;background:var(--desk-metal);overflow:hidden}
+.park-category i {display:block;height:4px;border-radius:6px;background:var(--desk-metal);overflow:hidden}
 .park-category em {display:block;height:100%;border-radius:inherit}
 .rb-dashboard .ops-fleet-legend li>* {gap:9px}
 .rb-dashboard .park-map {box-shadow:inset 0 1px var(--board-rule)}
@@ -94,7 +94,7 @@
 .rb-dashboard .ops-planning .fleet-planning-table th[scope=row] {border-inline-end:1px solid var(--desk-rule)}
 @media(max-width:980px) {.desk-finance {grid-template-columns:1fr}}
 @media(max-width:680px) {
- .desk-filter {padding:2px;border-radius:9px;gap:0}
+ .desk-filter {padding:2px;border-radius:10px;gap:0}
  .desk-filter-heading {display:none}
  .desk-index-links {width:100%;gap:0}
  .desk-index-links a {flex:1 0 auto;min-height:44px;font-size:11px;padding:0 5px;gap:4px}
@@ -110,7 +110,7 @@
 [dir=rtl] .queue-breakdown button.priority-critical .queue-level::after {content:"↖"}
 .statement-mix {margin:0;padding:17px var(--desk-pad) 14px;background:var(--ledger-stock);border-block-end:1px solid var(--ops-line)}
 .statement-mix figcaption {color:var(--rb-ink-2);font-size:12px;font-weight:650}
-.statement-mix-scale {display:flex;gap:3px;height:6px;margin-block:10px;border-radius:3px;overflow:hidden}
+.statement-mix-scale {display:flex;gap:3px;height:6px;margin-block:10px;border-radius:4px;overflow:hidden}
 .statement-mix [data-bucket=overdue] {--bucket:var(--rb-danger)}
 .statement-mix [data-bucket=current] {--bucket:var(--rb-info)}
 .statement-mix [data-bucket=unknown] {--bucket:var(--rb-muted)}
@@ -118,7 +118,7 @@
 .statement-mix dl {display:grid;gap:5px;font-size:12px;line-height:1.5;color:var(--rb-ink-2)}
 .statement-mix dl>div,.statement-mix dt {display:flex;align-items:baseline;gap:7px}
 .statement-mix dl>div {justify-content:space-between}
-.statement-mix dt::before {content:"";width:6px;height:6px;border-radius:2px;align-self:center;flex:none}
+.statement-mix dt::before {content:"";width:6px;height:6px;border-radius:4px;align-self:center;flex:none}
 .statement-mix dd {margin:0;text-align:end;font-weight:650;font-variant-numeric:tabular-nums;color:var(--rb-ink)}
 .rb-dashboard .ops-planning .schedule-heading {
   margin:calc(-1 * var(--ops-pad)) calc(-1 * var(--ops-pad)) 0;
@@ -185,7 +185,7 @@
 .rb-dashboard .priority-head h2 {font-size:clamp(24px,2.2vw,32px)}
 .rb-dashboard :is(.park-map h2,.journal-bridge h2,.finance-report h2,.statement-cover h2) {font-size:clamp(20px,1.65vw,26px)}
 .rb-dashboard .park-reading strong,.rb-dashboard .priority-total strong {font-size:30px}
-.fleet-distribution {display:flex;height:24px;margin-block-start:16px;overflow:hidden;border-radius:3px}
+.fleet-distribution {display:flex;height:24px;margin-block-start:16px;overflow:hidden;border-radius:4px}
 .fleet-distribution i {display:block;box-shadow:inset -1px 0 var(--park-night)}
 .fleet-distribution i[data-muted=true] {opacity:.35}
 .fleet-axis,.read-axis,.count-ends,.daily-dates {display:flex;justify-content:space-between;font-variant-numeric:tabular-nums}
@@ -196,7 +196,7 @@
 .period-comparison figcaption,.daily-reading figcaption {font-size:13px;font-weight:700;color:var(--rb-ink);margin-bottom:12px}
 .comparison-record {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px;margin-top:8px}
 .comparison-record b {font-variant-numeric:tabular-nums;color:var(--rb-ink)}
-.comparison-track {grid-column:1/-1;display:block;height:8px;border-radius:2px;background:var(--ops-inset);overflow:hidden}
+.comparison-track {grid-column:1/-1;display:block;height:8px;border-radius:4px;background:var(--ops-inset);overflow:hidden}
 .comparison-track i {display:block;height:100%;background:var(--rb-info)}
 .comparison-record:nth-of-type(2) i {background:var(--rb-muted)}
 .read-axis {font-size:10px;color:var(--rb-muted);margin-top:6px;border-top:1px solid var(--desk-rule)}
@@ -381,11 +381,11 @@
 .daily-head figcaption {margin-bottom:0}
 .daily-summary {margin:3px 0 0;font-size:11px;color:var(--rb-muted);font-variant-numeric:tabular-nums}
 .daily-mode-switch {
-  flex:none;display:inline-flex;border:1px solid var(--ops-line);border-radius:7px;
+  flex:none;display:inline-flex;border:1px solid var(--ops-line);border-radius:8px;
   padding:2px;background:var(--ops-inset);gap:2px;
 }
 .daily-mode-switch button {
-  display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 9px;border-radius:5px;
+  display:inline-flex;align-items:center;gap:5px;min-height:28px;padding:0 9px;border-radius:6px;
   font:600 11px/1 var(--type-font-ui);color:var(--rb-muted);background:transparent;cursor:pointer;
   transition:background-color .15s ease,color .15s ease;
 }
@@ -394,7 +394,7 @@
 }
 .daily-mode-switch button:focus-visible {outline:2px solid var(--rb-brand);outline-offset:1px}
 .daily-bars .daily-bar-btn {
-  flex:1;min-width:2px;border:0;padding:0;margin:0;border-radius:2px 2px 0 0;
+  flex:1;min-width:2px;border:0;padding:0;margin:0;border-radius:4px 4px 0 0;
   background:transparent;cursor:pointer;
   transition:opacity .15s ease;
 }
@@ -410,7 +410,7 @@
 .daily-scrubber button:focus-visible {outline:2px solid var(--rb-info);outline-offset:2px}
 .daily-legend {display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;margin-top:8px;color:var(--rb-muted);font-size:11px}
 .daily-legend > span {display:inline-flex;align-items:center;gap:6px}
-.daily-legend i {display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--rb-info)}
+.daily-legend i {display:inline-block;width:10px;height:10px;border-radius:4px;background:var(--rb-info)}
 .daily-legend i[data-kind="selected"] {background:var(--rb-brand)}
 .daily-legend i[data-kind="average"] {width:15px;height:0;border-top:1px dashed var(--rb-warning);border-radius:0;background:transparent}
 .daily-peak-tag {
@@ -487,7 +487,7 @@
   height:100%;background:transparent;
 }
 .daily-bars .daily-bar-btn i {
-  display:block;flex:none;width:100%;min-height:2px;border-radius:2px 2px 0 0;
+  display:block;flex:none;width:100%;min-height:2px;border-radius:4px 4px 0 0;
   background:var(--rb-info);
 }
 .daily-bars .daily-bar-btn[data-selected=true] i {background:var(--rb-brand)}
@@ -769,7 +769,7 @@
   padding: 8px 12px;
   border: var(--ds-pilot-border);
   border-inline-start: 3px solid var(--attention-accent);
-  border-radius: 14px;
+  border-radius: 16px;
   background: var(--ds-surface);
   color: var(--ds-ink);
 }
@@ -830,7 +830,7 @@
 .rb-dashboard .pilot-kpi[data-kpi=available] .pilot-kpi-value { font-size: clamp(2rem, 3.3vw, 2.75rem); }
 .rb-dashboard .pilot-kpi:not([data-kpi=available]) .pilot-kpi-head { min-block-size: 28px; }
 .rb-dashboard .pilot-kpi:not([data-kpi=available]) .pilot-kpi-icon { background: var(--ds-tint); color: var(--ds-muted); }
-.rb-dashboard .pilot-kpi[data-kpi=occupancy] .pilot-kpi-value { font-size: 1.55rem; }
+.rb-dashboard .pilot-kpi[data-kpi=occupancy] .pilot-kpi-value { font-size: 1.5625rem; }
 .rb-dashboard .pilot-kpi .pilot-cta-light { background: var(--ds-surface); border: 1px solid var(--ds-line-strong); color: var(--ds-ink); }
 .rb-dashboard .pilot-kpi .pilot-cta-light:hover { background: var(--ds-hover); }
 .rb-dashboard[data-hierarchy=critical] .rb-panel-command { border-block-start: 3px solid var(--ds-line-strong); }
@@ -867,7 +867,7 @@
   .rb-dashboard .pilot-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .rb-dashboard .pilot-kpi:is([data-kpi=available], [data-kpi=collect]) { grid-column: 1 / -1; }
   .rb-dashboard .pilot-kpi { padding: 12px; }
-  .rb-dashboard .pilot-kpi-value { font-size: 1.35rem; }
+  .rb-dashboard .pilot-kpi-value { font-size: 1.375rem; }
   .rb-dashboard .pilot-kpi[data-kpi=revenue] .pilot-kpi-value { text-align: start; }
 }
 
@@ -1106,7 +1106,7 @@ html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5
   --attention-accent:#b9e0fa; --attention-surface:rgb(127 193 233 / .15);
   grid-template-columns:auto minmax(0,1fr) auto; gap:8px; padding:4px 8px;
   border:1px solid rgb(255 255 255 / .14); border-inline-start:2px solid var(--attention-accent);
-  border-radius:9px; background:rgb(255 255 255 / .07); color:#f7faf8;
+  border-radius:10px; background:rgb(255 255 255 / .07); color:#f7faf8;
 }
 .rb-dashboard .command-hero .attention-brief[data-attention=critical] { --attention-accent:#ffc3be; --attention-surface:rgb(255 139 130 / .14); }
 .rb-dashboard .command-hero .attention-brief[data-attention=high] { --attention-accent:#ffda9b; --attention-surface:rgb(245 190 105 / .14); }
@@ -1145,7 +1145,7 @@ html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5
   linear-gradient(0deg,rgb(23 35 30 / .95) 0%,rgb(35 43 36 / .8) 16%,transparent 42%),
   url('/studio/atlas-panorama.webp') center 55% / cover no-repeat; }
 .command-vehicle { position:absolute; z-index:-1; inset-inline-end:20px; bottom:65px; width:min(39%,405px); height:65%; pointer-events:none; background:url('/studio/tucson-atlas.webp') center bottom / contain no-repeat; filter:brightness(1.09) contrast(1.035) drop-shadow(0 5px 3px rgb(8 13 10 / .52)); }
-.command-vehicle > span { position:absolute; inset-inline-end:0; bottom:0; padding:3px 6px; background:#14221bdd; border-radius:3px; color:#fff; font:600 9px/1.4 var(--type-font-id); letter-spacing:.13em; }
+.command-vehicle > span { position:absolute; inset-inline-end:0; bottom:0; padding:3px 6px; background:#14221bdd; border-radius:4px; color:#fff; font:600 9px/1.4 var(--type-font-id); letter-spacing:.13em; }
 .command-vehicle b { color:#a8d900; }
 .command-main { display:grid; gap:12px; width:65%; align-content:start; }
 .command-greeting .command-eyebrow { display:flex; align-items:center; gap:8px; color:#d7d5d8; font:600 10px/1.45 var(--type-font-id); letter-spacing:.115em; text-transform:uppercase; }
@@ -1203,7 +1203,7 @@ html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5
 #contenu-principal .rb-dashboard .finance-mini .finance-x-axis span { position:absolute; top:8px; white-space:nowrap; }
 #contenu-principal .rb-dashboard .finance-mini .finance-tooltip {
   position:absolute; transform:translate(-50%,-115%); pointer-events:none; z-index:2;
-  display:grid; gap:3px; padding:8px 10px; border:1px solid #dfe9e6; border-radius:9px;
+  display:grid; gap:3px; padding:8px 10px; border:1px solid #dfe9e6; border-radius:10px;
   background:#fff; box-shadow:0 5px 18px rgb(28 61 55 / .15); color:#526165; font-size:11px; white-space:nowrap;
 }
 #contenu-principal .rb-dashboard .finance-mini .finance-tooltip strong { color:#172325; font-size:12px; }
