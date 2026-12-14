@@ -1,8 +1,8 @@
 "use client";
 
-import { DailyRevenue } from "./daily-revenue";
 import { useEffect, useState } from "react";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
+import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
 import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import { comparableRevenue, cumulativeRevenue } from "@/lib/cockpit/finance-series";
 import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
@@ -11,27 +11,27 @@ const WIDTH = 640, HEIGHT = 160, START = 5, END = 635, TOP = 8, BOTTOM = 148;
 
 export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: DashboardSnapshot; lang: Locale; onOpen: () => void }) {
   const fr = lang === "fr";
-  const [daily, setDaily] = useState(false);
-  const periodName = snapshot.period.label[lang];
   const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue");
   const requestKey = `${snapshot.source}:${snapshot.now}:${snapshot.period.key}`;
   const [reference, setReference] = useState<{ key: string; days?: number[] }>();
   const [cursor, setCursor] = useState<number>();
 
   useEffect(() => {
-    if (snapshot.period.key !== "month" || revenue?.prevSpark?.length || snapshot.source === "demo") return;
+    if (snapshot.period.key !== "month") return;
     const controller = new AbortController();
     async function load() {
-      const previous: DashboardSnapshot = await fetch("/api/dashboard/cockpit?period=previous", { signal: controller.signal, cache: "no-store" })
-        .then(response => { if (!response.ok) throw new Error(); return response.json(); });
+      const previous: DashboardSnapshot = snapshot.source === "demo"
+        ? buildDemoSnapshot({}, "previous", new Date(snapshot.now))
+        : await fetch("/api/dashboard/cockpit?period=previous", { signal: controller.signal, cache: "no-store" })
+          .then(response => { if (!response.ok) throw new Error(); return response.json(); });
       if (!controller.signal.aborted) setReference({ key: requestKey, days: previous.kpis.find(kpi => kpi.id === "revenue")?.spark ?? undefined });
     }
     void load().catch(() => { if (!controller.signal.aborted) setReference({ key: requestKey }); });
     return () => controller.abort();
-  }, [requestKey, revenue?.prevSpark?.length, snapshot.source, snapshot.period.key]);
+  }, [requestKey, snapshot.now, snapshot.source, snapshot.period.key]);
 
   const current = cumulativeRevenue(revenue?.spark ?? []);
-  const previousDays = revenue?.prevSpark?.length ? revenue.prevSpark : reference?.key === requestKey ? reference.days : undefined;
+  const previousDays = reference?.key === requestKey ? reference.days : undefined;
   const previous = comparableRevenue(previousDays ?? [], current.length, revenue?.prevTotal);
   const max = Math.max(1, ...current, ...previous);
   const index = Math.max(0, Math.min(cursor ?? current.length - 1, current.length - 1));
@@ -52,26 +52,22 @@ export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: Dashboard
   const dateLabel = (i: number) => new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", {
     day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn",
   }).format(new Date(`${cleJour(ajouterJours(startDay, i))}T12:00:00Z`));
-  const ariaValue = current.length ? `${dateLabel(index)} · ${periodName} : ${formatMAD(current[index])}${previous[index] != null ? ` · ${fr ? "Période précédente" : "الفترة السابقة"} : ${formatMAD(previous[index])}` : ""}` : "";
+  const ariaValue = current.length ? `${dateLabel(index)} · ${fr ? "Mois en cours" : "الشهر الحالي"} : ${formatMAD(current[index])}${previous[index] != null ? ` · ${fr ? "Mois précédent" : "الشهر السابق"} : ${formatMAD(previous[index])}` : ""}` : "";
 
-  return <section className="desk-finance-summary finance-mini rb-panel" aria-labelledby="finance-mini-title">
+  return <section className="finance-mini rb-panel" aria-labelledby="finance-mini-title">
     <header>
-      <div><h2 id="finance-mini-title">{fr ? "Réservations TTC" : "الحجوزات شاملة الضريبة"}</h2>
+      <div><p>{fr ? "Finances" : "المالية"}</p><h2 id="finance-mini-title">{fr ? "Réservations TTC cumulées" : "المبلغ التراكمي للحجوزات شامل الضريبة"}</h2>
         <small>{fr ? "Par date de départ · hors encaissements" : "حسب تاريخ المغادرة · باستثناء التحصيل"}</small></div>
-      {current.length > 0 && <div className="desk-switch" role="group" aria-label={fr ? "Affichage des montants" : "عرض المبالغ"}>
-        <button type="button" aria-pressed={!daily} onClick={() => setDaily(false)}>{fr ? "Cumul" : "تراكمي"}</button>
-        <button type="button" aria-pressed={daily} onClick={() => setDaily(true)}>{fr ? "Par jour" : "يومي"}</button>
-      </div>}
       <button className="metric-link" type="button" onClick={onOpen}>{fr ? "Voir les finances" : "عرض المالية"}</button>
     </header>
-    {daily && revenue?.spark ? <DailyRevenue values={revenue.spark} start={snapshot.period.from} lang={lang} /> : current.length ? <>
+    {current.length ? <>
       <div className="finance-legend" role="group" aria-label={fr ? "Légende du graphique" : "مفتاح الرسم البياني"}>
-        <span><i data-series="current" />{periodName}</span>
-        {previous.length > 0 && <span><i data-series="previous" />{snapshot.period.key === "month" ? (fr ? "Mois précédent à date" : "الشهر السابق حتى اليوم") : (fr ? "Période précédente" : "الفترة السابقة")}</span>}
-        {!previous.length && <small>{snapshot.period.key === "month" && snapshot.source !== "demo" && !previousDays && reference?.key !== requestKey
+        <span><i data-series="current" />{fr ? "Mois en cours" : "الشهر الحالي"}</span>
+        <span><i data-series="previous" />{fr ? "Mois précédent à date" : "الشهر السابق حتى اليوم"}</span>
+        {!previous.length && <small>{reference?.key !== requestKey
           ? (fr ? "Chargement de la comparaison…" : "جار تحميل المقارنة…")
           : (fr ? "Courbe précédente indisponible" : "منحنى الشهر السابق غير متاح")}</small>}
-        {!previous.length && revenue?.prevTotal != null && <small>{fr ? "Période précédente" : "الفترة السابقة"} : <bdi>{formatMAD(revenue.prevTotal)}</bdi></small>}
+        {!previous.length && revenue?.prevTotal != null && <small>{fr ? "M-1 à date" : "الشهر السابق حتى اليوم"} : <bdi>{formatMAD(revenue.prevTotal)}</bdi></small>}
       </div>
       <div className="finance-plot">
         <div className="finance-y-axis" aria-hidden="true">
@@ -110,8 +106,8 @@ export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: Dashboard
       <div className="finance-reading" role="status">
         <strong>{dateLabel(index)}</strong>
         <dl>
-          <div><dt>{periodName}</dt><dd><bdi>{formatMAD(current[index])}</bdi></dd></div>
-          {previous[index] != null && <div><dt>{snapshot.period.key === "month" ? (fr ? "Mois précédent à date" : "الشهر السابق حتى اليوم") : (fr ? "Période précédente" : "الفترة السابقة")}</dt><dd><bdi>{formatMAD(previous[index])}</bdi></dd></div>}
+          <div><dt>{fr ? "Mois en cours" : "الشهر الحالي"}</dt><dd><bdi>{formatMAD(current[index])}</bdi></dd></div>
+          {previous[index] != null && <div><dt>{fr ? "Mois précédent à date" : "الشهر السابق حتى اليوم"}</dt><dd><bdi>{formatMAD(previous[index])}</bdi></dd></div>}
         </dl>
       </div>
     </> : <p className="finance-empty">{fr ? "Évolution indisponible pour cette période." : "التطور غير متاح لهذه الفترة."}</p>}

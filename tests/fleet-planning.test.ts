@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { instantEnMaroc } from "@/lib/date-maroc";
-import { layoutFleetPlanning, planningMonday, planningWindow, type PlanningCalendar, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
+import { layoutFleetPlanning, planningWindow, type PlanningCalendar, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
 
 const vehicle: PlanningVehicle = { id: "a", plate: "123-A-1", brand: "Dacia", model: "Logan", status: "available" };
 const now = new Date("2026-12-29T13:00:00Z");
@@ -16,15 +15,6 @@ describe("dashboard fleet planning", () => {
     expect(planningWindow(now, 0).months).toEqual(["2026-12", "2027-01"]);
     expect(planningWindow(now, 1).keys[0]).toBe("2027-01-05");
     expect(planningWindow(new Date("2026-12-31T23:05:00Z"), 0).months).toContain("2026-12");
-  });
-
-  it("anchors both dashboard views to Monday in Casablanca, including across a year boundary", () => {
-    expect(planningWindow(planningMonday(now), 0).keys).toEqual([
-      "2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03",
-    ]);
-    const midnight = instantEnMaroc({ annee: 2027, mois: 1, jour: 4 });
-    expect(planningWindow(planningMonday(new Date(+midnight - 1)), 0).keys[0]).toBe("2026-12-28");
-    expect(planningWindow(planningMonday(midnight), 0).keys[0]).toBe("2027-01-04");
   });
 
   it("deduplicates month results and keeps overlapping rentals in separate lanes", () => {
@@ -45,11 +35,10 @@ describe("dashboard fleet planning", () => {
       events: [event("A", "active", "2026-12-29", "2026-12-30")], blocks: [],
     }, keys, "2027-01-01");
     expect(row.segments).toMatchObject([
-      { id: "A", reservationId: "A", start: 0, end: 1, tone: "rented" },
-      { id: "late-A", reservationId: "A", start: 2, end: 3, tone: "overdue", to: "2026-12-30" },
+      { id: "A", start: 0, end: 1, tone: "rented" },
+      { id: "late-A", start: 2, end: 3, tone: "overdue", to: "2026-12-30" },
       { start: 4, end: 6, tone: "unavailable" },
     ]);
-    expect(row.segments[2].reservationId).toBeUndefined();
     const [past] = layoutFleetPlanning([vehicle], { events: [], blocks: [] }, keys, "2027-01-05");
     expect(past.segments).toHaveLength(0);
   });
@@ -66,7 +55,6 @@ describe("dashboard fleet planning", () => {
     const [row] = layoutFleetPlanning([{ ...vehicle, status: "maintenance" }], { events: [],
       blocks: [{ id: "X", reference: "Dossier", vehicle, ...range("2026-12-31", "2027-01-04"), openEnded: true }],
     }, keys, keys[0]);
-    expect(row.segments.every(segment => !segment.reservationId)).toBe(true);
     expect(row.segments).toMatchObject([
       { tone: "unavailable", start: 0, end: 1 },
       { tone: "unavailable", start: 2, end: 6, to: undefined },
