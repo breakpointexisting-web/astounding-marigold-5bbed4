@@ -76,7 +76,7 @@ export function CollectionStatement({ rows, listUnavailable, lang, onOpen, onAct
       <ArrowUpRight className="line-open" size={16} aria-hidden="true"/>
     </button>
   </li>)}</ul>;
-  return <section className="rb-panel ops-collections statement" aria-labelledby="ck-collections-title">
+  return <section className="statement" aria-labelledby="ck-collections-title">
     <header className="statement-cover">
       <div className="statement-copy">
         <h2 id="ck-collections-title" tabIndex={-1}>{fr ? "Recouvrement" : "التحصيل"}</h2>

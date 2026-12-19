@@ -1,5 +1,7 @@
 "use client";
 
+import { EllipsisVertical } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useI18n } from "@/lib/i18n";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
@@ -51,7 +53,7 @@ import { HEADER_BAR_CONTROL } from "@/components/shared/app-header";
  *  2. « Mon profil » — nom, e-mail et photo modifiables par l'utilisateur ;
  *  3. « Changer le mot de passe » — avec vérification du mot de passe actuel.
  *
- * La déconnexion se fait depuis le bouton dédié en bas de la barre latérale.
+ * La coque fournit la confirmation et le traitement de la déconnexion.
  */
 
 export interface MenuUser {
@@ -147,8 +149,9 @@ export async function postLogout(): Promise<void> {
 export function UserMenu({
   user,
   onUserChange,
-  onSignedOut,
-  redirectTo = "/login",
+  onRequestSignOut,
+  placement,
+  compact = false,
   className,
   /**
    * Posé sur la barre du haut de l'en-tête (AppHeader, mobile) : avatar
@@ -160,13 +163,15 @@ export function UserMenu({
   user: MenuUser;
   /** Appelé après une modification du profil (rafraîchit le bandeau). */
   onUserChange?: (user: MenuUser) => void;
-  /** Aperçu / démo : remplace la redirection par un traitement local. */
-  onSignedOut?: () => void;
-  redirectTo?: string;
+  onRequestSignOut?: (trigger: HTMLButtonElement | null) => void;
+  placement?: "rail" | "mobile";
+  compact?: boolean;
   className?: string;
   onBrand?: boolean;
 }) {
-  const { t: trUi } = useI18n();
+  const { t: trUi, lang } = useI18n();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const signingOut = useRef(false);
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
@@ -174,41 +179,59 @@ export function UserMenu({
   const perms = PERMISSIONS[user.role as Role];
   const label = perms ? trUi(`role.${user.role}`) : trUi("role.unknown");
 
+  const trigger = (
+    <DropdownMenuTrigger asChild>
+      <button
+        ref={triggerRef}
+        type="button"
+        title={compact ? undefined : `${user.name} · ${label}`}
+        aria-label={`${trUi("profile.account")} : \u2068${user.name || ""}\u2069 · ${label}`}
+        className={cn(
+          placement ? "dispatch-account-trigger" : onBrand
+            ? cn("flex h-11 w-11 items-center justify-center rounded-full bg-transparent p-0 [&>div]:!hidden", HEADER_BAR_CONTROL)
+            : "flex items-center gap-2 rounded-full bg-surface-card px-1.5 py-1 sm:px-2.5 sm:py-1.5",
+          className,
+        )}
+      >
+        <UserAvatar user={user} size={placement === "rail" ? 32 : 28} className={placement ? "dispatch-account-avatar" : undefined} />
+        {placement === "rail" && !compact ? (
+          <>
+            <div className="dispatch-account-copy">
+              <strong><bdi>{user.name}</bdi></strong>
+              <small>{label}</small>
+            </div>
+            <EllipsisVertical size={16} aria-hidden="true" />
+          </>
+        ) : !placement && !onBrand && (
+          <div className="hidden text-start lg:block">
+            <p className="max-w-[130px] truncate text-xs font-semibold leading-tight"><bdi>{user.name}</bdi></p>
+            <p className="max-w-[130px] truncate text-xs text-muted-foreground">{label}</p>
+          </div>
+        )}
+      </button>
+    </DropdownMenuTrigger>
+  );
+
   return (
     <>
-      <DropdownMenu open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild>
-          <button
-            type="button"
-            title={`${user.name} · ${label}`}
-            aria-label={`${initialsOf(user.name, user.email)} \u2068${user.name || ""}\u2069 ${label} · \u2068${user.agency || "Casablanca"}\u2069 — ${trUi("profile.account")}`}
-            className={cn(
-              // Bloc utilisateur : aplat tonal, AUCUN filet. Sur la barre
-              // claire de l'en-tête (onBrand) : avatar seul 44 px, sans
-              // anneau coloré, aucun aplat clair.
-              onBrand
-                ? cn(
-                    "flex h-11 w-11 items-center justify-center rounded-full bg-transparent p-0 [&>div]:!hidden",
-                    HEADER_BAR_CONTROL,
-                  )
-                : "flex items-center gap-2 rounded-full bg-surface-card px-1.5 py-1 transition-colors duration-[var(--ck-dur-1)] ease-[var(--ck-ease)] hover:bg-surface-card-hover sm:px-2.5 sm:py-1.5",
-              className,
-            )}
-          >
-            <UserAvatar user={user} size={28} />{" "}
-            {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient le
-                titre de section jusqu'à « T… » (phase 6, QA A n° 7).
-                L'avatar reste visible, le `title` porte le nom. */}
-            <div className="hidden text-start lg:block">
-              <p className="max-w-[130px] truncate text-xs font-semibold leading-tight"><bdi>{user.name}</bdi></p>{" "}
-              <p className="max-w-[130px] truncate text-xs text-muted-foreground">
-                {label} · <bdi>{user.agency || "Casablanca"}</bdi>
-              </p>
-            </div>
-          </button>
-        </DropdownMenuTrigger>
-
-        <DropdownMenuContent align="end" className="w-[19rem] p-0">
+      <DropdownMenu open={open} onOpenChange={setOpen} dir={lang === "ar" ? "rtl" : "ltr"}>
+        {placement === "rail" && compact ? (
+          <Tooltip>
+            <TooltipTrigger asChild>{trigger}</TooltipTrigger>
+            <TooltipContent side={lang === "ar" ? "left" : "right"} sideOffset={10}>
+              <bdi>{user.name}</bdi> · {label}
+            </TooltipContent>
+          </Tooltip>
+        ) : trigger}
+        <DropdownMenuContent align={placement === "rail" ? "start" : "end"}
+          side={placement === "rail" ? (compact ? (lang === "ar" ? "left" : "right") : "top") : "bottom"}
+          sideOffset={8} className="w-[19rem] max-w-[calc(100vw-16px)] p-0"
+          onCloseAutoFocus={(event) => {
+            if (!signingOut.current) return;
+            signingOut.current = false;
+            event.preventDefault();
+            onRequestSignOut?.(triggerRef.current);
+          }}>
           {/* 1 — Identité */}
           <div className="flex items-start gap-3 p-3">
             <UserAvatar user={user} size={46} />
@@ -273,6 +296,15 @@ export function UserMenu({
             </DropdownMenuItem>
           </div>
 
+          {onRequestSignOut && <>
+            <DropdownMenuSeparator className="my-0" />
+            <div className="p-1">
+              <DropdownMenuItem className="gap-2.5 py-2" onSelect={() => { signingOut.current = true; }}>
+                <AppIcon name="logout" size="sm" />
+                {trUi("common.logout")}
+              </DropdownMenuItem>
+            </div>
+          </>}
         </DropdownMenuContent>
       </DropdownMenu>
 

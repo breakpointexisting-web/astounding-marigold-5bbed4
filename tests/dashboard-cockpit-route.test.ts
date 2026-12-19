@@ -49,7 +49,7 @@ describe("Snapshot live du cockpit", () => {
   it("n’interroge ni le planning ni les sinistres pour un agent sans calendrier ni agence", async () => {
     signIn("agent", "");
     db.vehicle.findMany.mockResolvedValueOnce([{ id: "v", plate: row.vehicle.plate, status: "available" }]);
-    db.reservation.findMany.mockImplementation(async q => q.select.reference
+    db.reservation.findMany.mockImplementation(async q => q.select.reference && q.select.startDate
       ? [{ id: "r", reference: "R-1", startDate: gte, endDate: lt }] : []);
     const data = await body();
     expect(db.vehicle.findMany.mock.calls.every(([q]) => !("reservations" in q.select))).toBe(true);
@@ -151,7 +151,7 @@ describe("Snapshot live du cockpit", () => {
     db.reservation.count.mockImplementation(async ({ where }) => where.startDate ? 24 : where.endDate ? 19 : 64);
     db.reservation.findMany.mockImplementation(async q => q.select.signedAt ? Array(q.take).fill(row)
       : q.where?.endDate?.gte ? Array(q.take).fill(row)
-      : q.where?.endDate ? Array(q.take).fill({ ...row, endDate: new Date(+gte - 1) }) : []);
+      : q.where?.endDate ? Array(q.take).fill({ ...row, reference: "RES-OVERDUE", endDate: new Date(+gte - 1) }) : []);
     db.maintenanceRecord.findMany.mockResolvedValue([{ id: "m1", scheduledDate: new Date("2025-11-16T23:55:00Z"), title: "Révision", vehicle: row.vehicle }]);
     const data = await body("?period=previous");
     expect(db.reservation.count.mock.calls.map(([q]) => q)).toEqual([
@@ -167,7 +167,9 @@ describe("Snapshot live du cockpit", () => {
     expect(data.kpis.find(k => k.id === "active")?.value).toBe(64);
     expect(data.movements.departures).toHaveLength(10);
     expect(data.movements.returns.filter(r => r.offsetDays === 0)).toHaveLength(8);
-    expect(data.movements.returns.filter(r => r.offsetDays === -1)).toHaveLength(8);
+    const overdueRows = data.movements.returns.filter(r => r.offsetDays === -1);
+    expect(overdueRows).toHaveLength(8);
+    expect(overdueRows.every(row => row.reference === "RES-OVERDUE")).toBe(true);
     expect(data.actions.find(a => a.kind === "maintenance")).toMatchObject({ ageDays: 7, severity: "critical", detail: { fr: "Révision · prévue le 17/11/2025" } });
     expect(data.actions.find(a => a.kind === "late_return")).toMatchObject({ action: "open", target: "reservations" });
   });

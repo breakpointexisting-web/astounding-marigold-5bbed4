@@ -219,16 +219,14 @@
 .rb-dashboard .ops-journal .rb-timeline-person {gap:6px}
 .rb-dashboard .ops-journal .rb-timeline-row > a {border:1px solid var(--ops-line);border-radius:50%;inline-size:32px;block-size:32px;min-width:32px;min-height:32px;background:var(--ops-paper)}
 .rb-dashboard .ops-journal .rb-timeline-row:is(:hover,:focus-within) {background:color-mix(in srgb,var(--event-ink) 5%,var(--ops-paper))}
-.rb-dashboard .statement {padding:0;background:var(--ledger-stock)}
-.statement-cover {position:relative;isolation:isolate;overflow:hidden;padding:21px clamp(18px,2vw,30px);color:var(--arc-pearl);
-  background:linear-gradient(105deg,var(--ledger-wine),var(--arc-claret) 60%,var(--arc-ruby) 145%)}
+.statement-cover {padding:16px;color:var(--ds-ink);background:var(--ds-tint);border-radius:10px}
 .statement-copy {position:relative;z-index:1}
-.statement-cover .instrument-caption {color:var(--ledger-foil)}
+.statement-cover .instrument-caption {color:var(--ds-muted)}
 .statement-reading {display:grid;gap:1px;margin-top:15px}
-.statement-total-unavailable {margin:12px 0 0;color:var(--arc-silver);font-size:12px}
-.statement-reading > span:first-child {font:550 clamp(26px,3vw,42px)/1.15 var(--type-font-heading);letter-spacing:-.045em;color:var(--arc-pearl);justify-self:start}
-.statement-reading > span:first-child > span {font:550 12px var(--type-font-id);letter-spacing:.07em;color:var(--ledger-foil);margin-inline-start:4px}
-.statement-reading > span:last-child {font-size:12px;color:var(--arc-silver)}
+.statement-total-unavailable {margin:12px 0 0;color:var(--ds-muted);font-size:12px}
+.statement-reading > span:first-child {font:550 clamp(26px,3vw,42px)/1.15 var(--garage-ui);letter-spacing:-.045em;color:var(--ds-ink);justify-self:start}
+.statement-reading > span:first-child > span {font:550 12px var(--type-font-id);letter-spacing:.07em;color:var(--ds-muted);margin-inline-start:4px}
+.statement-reading > span:last-child {font-size:12px;color:var(--ds-muted)}
 .ledger-seal {position:absolute;width:clamp(115px,15vw,205px);height:auto;inset-inline-end:-12px;top:50%;translate:0 -50%;stroke:var(--ledger-foil);stroke-width:.65;opacity:.45}
 .ledger-seal text {fill:var(--ledger-foil);stroke:none;font:italic 600 28px Georgia,serif}
 .statement-index {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 20px;border-bottom:1px dashed var(--rb-border-strong)}
@@ -239,10 +237,11 @@
 .statement-unbilled a,.statement-unbilled button {display:inline-flex;align-items:center;min-height:36px;margin-inline-start:6px;color:var(--rb-brand);font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .statement-index > span {display:flex;align-items:center;gap:6px;font:650 11px var(--type-font-id);letter-spacing:.045em;text-transform:uppercase}
 .statement-index b {color:var(--rb-muted)}
-.statement-index button {min-height:40px}
-.rb-dashboard .statement .statement-lines {list-style:none;padding:0 16px;margin:0;border:0}
+.statement-index button {min-height:40px;color:var(--rb-brand)}
+.statement-index button:hover {text-decoration:underline}
+.statement .statement-lines {list-style:none;padding:0 16px;margin:0;border:0}
 .statement-lines li + li {border-block-start:1px solid var(--ops-line)}
-.rb-dashboard .statement-lines button {display:grid;grid-template-columns:minmax(0,1fr) auto 24px;align-items:center;gap:10px;width:100%;padding:15px 4px;text-align:start}
+.statement-lines button {display:grid;grid-template-columns:minmax(0,1fr) auto 24px;align-items:center;gap:10px;width:100%;padding:15px 4px;text-align:start}
 .statement-line-copy {display:grid;gap:4px}
 .statement-line-copy small {font-size:11px;display:flex;align-items:center;gap:6px;color:var(--rb-muted)}
 .statement-line-copy small::before {content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
@@ -250,11 +249,11 @@
 .statement-lines button > span:nth-child(2) {font-size:17px;color:var(--rb-ink);font-weight:650;letter-spacing:-.035em}
 .line-open {box-sizing:content-box;padding:4px;border:1px solid var(--ops-line);border-radius:50%;color:var(--rb-brand)}
 .statement-empty {padding:16px 20px;color:var(--rb-muted);font-size:13px}
-.rb-dashboard .statement .statement-lines li {min-height:56px}
+.statement .statement-lines li {min-height:56px}
 .rb-dashboard .ops-fleet-panel {overflow:visible}
 .rb-dashboard .ops-fleet-legend {min-height:0;overflow:visible}
 .rb-dashboard .ops-fleet-legend li {min-height:42px}
-.rb-dashboard .statement-lines button:is(:hover,:focus-visible){background:color-mix(in srgb,var(--ledger-foil) 16%,var(--ops-paper))}
+.statement-lines button:is(:hover,:focus-visible){background:var(--ops-inset)}
 .rb-dashboard :is(.statement-lines button,.ops-journal button,.ops-journal a):focus-visible {outline:2px solid var(--rb-info);outline-offset:-2px}
 :lang(ar) :is(.instrument-caption,.journal-bridge h2,.statement-cover h2,.statement-index > span,.rb-timeline-day h3) {letter-spacing:normal;font-family:var(--type-font-arabic)}
 @media(max-width:700px) {
@@ -262,7 +261,7 @@
   .rb-dashboard .ops-journal .rb-timeline-row > a {min-width:44px}
   .statement-cover {padding:18px}
   .statement-index {padding-inline:16px}
-  .rb-dashboard .statement-lines button {grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  .statement-lines button {grid-template-columns:minmax(0,1fr) auto;gap:8px}
   .statement-lines .line-open {display:none}
   .movement-lane {grid-template-columns:60px minmax(0,1fr)}
 }
@@ -292,9 +291,6 @@
 }
 @media(prefers-reduced-motion:no-preference) {
   .lane-track i {transition:background .2s ease,box-shadow .2s ease}
-  .statement-cover::after {content:"";position:absolute;inset:-50% -100%;pointer-events:none;background:linear-gradient(112deg,transparent 44%,rgb(255 237 199 / .12) 49%,transparent 54%);transform:translateX(-50%);opacity:0}
-  .statement:is(:hover,:focus-within) .statement-cover::after {animation:ledger-light .9s ease-out}
-  @keyframes ledger-light {0%{transform:translateX(-45%);opacity:0}22%{opacity:1}100%{transform:translateX(45%);opacity:0}}
   @supports (animation-timeline:view()) {
     .rb-dashboard :is(.journal-bridge,.statement-cover,.ops-fleet-instrument) {animation:instrument-enter ease-out both;animation-timeline:view();animation-range:entry 0% entry 80%}
     @keyframes instrument-enter {from{transform:translateY(7px);filter:brightness(.9)}to{transform:none;filter:none}}

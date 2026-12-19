@@ -553,8 +553,10 @@ export default function DemoPage() {
           setTab(destination);
         }}
         onCreateReservation={() => { setSearch(null); setCreateIntent({ nonce: Date.now() }); setTab("reservations"); }}
-        userMenu={ready ? <UserMenu user={DEMO_USER}
-          onSignedOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })} /> : undefined}
+        onSignOut={() => toast.info("Déconnexion simulée", { description: "Aperçu de conception : aucune session réelle." })}
+        userMenu={ready ? ({ placement, compact, onRequestSignOut }) => (
+          <UserMenu user={DEMO_USER} placement={placement} compact={compact} onRequestSignOut={onRequestSignOut} />
+        ) : undefined}
       >
         {ready && <>
           {tab === "vehicles" && <FleetManagementView initialStatus={fleetDestination?.status} initialSearch={currentSearch} onCreateReservation={vehicleId => {

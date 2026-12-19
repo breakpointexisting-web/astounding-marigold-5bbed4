@@ -7,7 +7,7 @@ import type { DashboardPeriodKey, DashboardSnapshot } from "@/lib/cockpit/dashbo
 
 type LiveProps = Pick<React.ComponentProps<typeof CockpitApp>,
   | "onNavigateModule" | "onCreateReservation" | "onReserveVehicle" | "activeTab" | "children"
-  | "onSearchSelect" | "onSignOut" | "userMenu" | "footerExtra" | "footer" | "mobileNavigation"
+  | "onSearchSelect" | "onSignOut" | "userMenu" | "workspaceAgency" | "footerExtra" | "footer" | "mobileNavigation"
 > & {
   visibleTabs: readonly string[];
   onAccessDenied: (status: 401 | 403) => void;

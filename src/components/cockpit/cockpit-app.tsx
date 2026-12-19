@@ -30,7 +30,7 @@ import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { TopbarIconButton, type NavGroup } from "./ck-shell";
-import { DispatchHeader, DispatchRail } from "./dispatch-navigation";
+import { DispatchHeader, DispatchRail, SignOutConfirmDialog } from "./dispatch-navigation";
 import { MotionConfig, motion } from "framer-motion";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CommandPalette } from "./ck-command";
@@ -98,6 +98,14 @@ export const SEARCH_DESTINATION: Record<SearchIndexEntry["kind"], CockpitTab> = 
 };
 const NO_TABS: readonly string[] = [];
 
+const desktopQuery = "(min-width: 1024px)";
+function subscribeDesktop(listener: () => void) {
+  const media = window.matchMedia(desktopQuery);
+  media.addEventListener("change", listener);
+  return () => media.removeEventListener("change", listener);
+}
+const isDesktop = () => window.matchMedia(desktopQuery).matches;
+
 export function CockpitApp({
   snapshot: rawSnapshot,
   staleAt,
@@ -124,6 +132,7 @@ export function CockpitApp({
      garde ses comportements simulés d'aperçu. */
   onSignOut,
   userMenu,
+  workspaceAgency,
   footerExtra,
   footer,
   mobileNavigation,
@@ -158,8 +167,13 @@ export function CockpitApp({
   /** Branchement réel : déconnexion de l'app (POST /api/auth/logout).
       Défaut : toast « Déconnexion simulée » (aperçu /cockpit). */
   onSignOut?: () => void;
+  workspaceAgency?: string;
   /** Menu profil réel de l'app. La démo affiche les initiales du snapshot. */
-  userMenu?: React.ReactNode;
+  userMenu?: (options: {
+    placement: "rail" | "mobile";
+    compact: boolean;
+    onRequestSignOut: (trigger: HTMLButtonElement | null) => void;
+  }) => React.ReactNode;
   /** Contenu additionnel en pied de sidebar (relayé vers le
       `footerExtra` de `Sidebar`). Défaut : rien. */
   footerExtra?: React.ReactNode;
@@ -169,6 +183,13 @@ export function CockpitApp({
 }) {
   const { lang: contextLang, setLang: setContextLang } = useI18n();
   const lang: Locale = contextLang ?? initialLanguage;
+  const desktop = React.useSyncExternalStore(subscribeDesktop, isDesktop, () => false);
+  const [confirmAccountSignOut, setConfirmAccountSignOut] = React.useState(false);
+  const [accountTrigger, setAccountTrigger] = React.useState<HTMLButtonElement | null>(null);
+  const requestAccountSignOut = React.useCallback((trigger: HTMLButtonElement | null) => {
+    setAccountTrigger(trigger);
+    setConfirmAccountSignOut(true);
+  }, []);
   const collapsed = React.useSyncExternalStore(
     (onStoreChange) => {
       if (typeof window === "undefined") return () => {};
@@ -390,31 +411,54 @@ export function CockpitApp({
   };
   const navigate = { groups, active: activeTab, lang, onSelect: handleNavigate };
 
+  const account = userMenu?.({
+    placement: desktop ? "rail" : "mobile",
+    compact: desktop && collapsed,
+    onRequestSignOut: requestAccountSignOut,
+  }) ?? (
+    <div className="dispatch-demo-account" title={snapshot.user.fullName}>
+      <span className="dispatch-account-avatar" aria-hidden="true">
+        {snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}
+      </span>
+      <div className="dispatch-account-copy">
+        <strong><bdi>{snapshot.user.fullName}</bdi></strong>
+        <small>{t(snapshot.user.role)}</small>
+      </div>
+    </div>
+  );
+
   return (
     <MotionConfig reducedMotion="user">
-      <div dir={dir} className="ck dispatch-shell">
+      <div dir={dir} className="ck dispatch-shell" data-dashboard={activeTab === "dashboard" || undefined}>
         <div className="dispatch-body">
           <DispatchRail
             {...navigate}
             compact={collapsed}
-            onToggle={toggleCollapsed}
-            agency={snapshot.user.agency}
-            onSignOut={signOut}
+            agency={workspaceAgency ?? snapshot.user.agency}
+            onSignOut={userMenu ? undefined : signOut}
+            account={desktop ? account : undefined}
             extra={footerExtra}
           />
           <div className="dispatch-workspace" data-active-tab={activeTab}>
             <DispatchHeader
-              agency={snapshot.user.agency}
+              agency={workspaceAgency ?? snapshot.user.agency}
               {...navigate}
               className="pt-[env(safe-area-inset-top,0px)]"
               searchLabel={t({ fr: "Rechercher un nom ou une référence…", ar: "ابحث عن اسم أو مرجع…" })}
               onSearch={() => setSearchOpen(true)}
-              onSignOut={signOut}
+              onSignOut={userMenu ? undefined : signOut}
+              compact={collapsed}
+              onToggle={toggleCollapsed}
+              account={!desktop ? account : undefined}
+              detail={activeTab === "dashboard" && financeDetail
+                ? t({ fr: "Performance financière", ar: "الأداء المالي" })
+                : undefined}
               right={
                 <>
                   <TopbarIconButton
                     ref={notificationsTriggerRef}
                     icon="notification"
+                    className="dispatch-notification-trigger"
                     label={t({ fr: "Notifications", ar: "الإشعارات" })}
                     badge={criticalActions.length}
                     ariaExpanded={notificationsOpen}
@@ -422,7 +466,7 @@ export function CockpitApp({
                     ariaControls={notificationsOpen ? "ck-notifications-panel" : undefined}
                     onClick={() => setNotificationsOpen((open) => !open)}
                   />
-                  <ThemeToggle />
+                  <ThemeToggle iconOnly />
                   <button
                     type="button"
                     onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}
@@ -432,35 +476,8 @@ export function CockpitApp({
                     className="dispatch-language"
                   >
                     <AppIcon name="language" size="md" />
+                    <span aria-hidden="true">{lang === "fr" ? "FR" : "ع"}</span>
                   </button>
-                  <span className="mx-0.5 hidden h-5 w-px bg-ds-line sm:block" aria-hidden="true" />
-                  {userMenu ?? (
-                  <button
-                    type="button"
-                    /* Phase 4 — courbe tokenisée + anneau de focus grenat. */
-                    className="dispatch-preview-user"
-                    aria-label={t({ fr: `Compte : ${snapshot.user.fullName}`, ar: `الحساب: ${snapshot.user.fullName}` })}
-                    onClick={() => toast(t({ fr: "Profil : aperçu", ar: "الملف: معاينة" }))}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className="flex size-7 items-center justify-center rounded-full bg-ds-line text-ds-xs font-semibold text-ds-ink"
-                    >
-                      {snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}
-                    </span>
-                    {/* Nom + rôle masqués sous lg : à 768 px ils comprimaient
-                        le titre de section jusqu'à « T… » (phase 6, QA A n° 7).
-                        L'avatar reste visible, le menu profil est inchangé. */}
-                    <span className="hidden text-start leading-tight lg:block">
-                      <span className="block max-w-[120px] truncate text-ds-xs font-medium text-ds-ink">
-                        {snapshot.user.fullName}
-                      </span>
-                      <span className="block text-ds-xs text-ds-subtle">
-                        {t(snapshot.user.role)} · {snapshot.user.agency}
-                      </span>
-                    </span>
-                  </button>
-                  )}
                 </>
               }
             />
@@ -560,6 +577,9 @@ export function CockpitApp({
             {footer ? <footer className="dispatch-footer">{footer}</footer> : null}
           </div>
         </div>
+
+      {userMenu && signOut && <SignOutConfirmDialog open={confirmAccountSignOut}
+        lang={lang} onOpenChange={setConfirmAccountSignOut} onConfirm={signOut} returnFocus={accountTrigger} />}
 
       {mobileNavigation}
 

@@ -24,27 +24,31 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
     }).format(new Date(row.at));
 
     return <section className="attention-brief" data-attention="movement" aria-labelledby="attention-title">
-      <span className="attention-icon" aria-hidden="true"><Icon size={20} /></span>
-      <div className="attention-copy">
+      <div className="attention-signal">
+        <span className="attention-icon" aria-hidden="true"><Icon size={20} /></span>
         <p className="attention-meta"><span className="attention-label">{fr ? "Aujourd’hui" : "اليوم"}</span> <time dateTime={row.at} dir="ltr">{time}</time></p>
+      </div>
+      <div className="attention-copy">
         <h2 id="attention-title">{title}</h2>
         <p className="attention-vehicle"><bdi>{row.vehicle}</bdi> <PlateBadge plate={row.plate} compact /> <span>{row.status.label[lang]}</span></p>
       </div>
-      <button type="button" onClick={() => onMovement(row)}>{fr ? "Ouvrir la réservation" : "فتح الحجز"} <ArrowRight size={16} aria-hidden="true" /></button>
+      <button type="button" onClick={() => onMovement(row)}>{fr ? "Ouvrir la réservation" : "فتح الحجز"} <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>
     </section>;
   }
 
   const item = attention.action;
   const timing = actionTiming(item, lang);
   return <section className="attention-brief" data-attention={attention.kind} aria-labelledby="attention-title">
-    <span className="attention-icon" aria-hidden="true"><TriangleAlert size={20} /></span>
-    <div className="attention-copy">
+    <div className="attention-signal">
+      <span className="attention-icon" aria-hidden="true"><TriangleAlert size={20} /></span>
       <p className="attention-meta"><span className="attention-label">{PRIORITY_LABEL[item.severity][lang]}</span>{timing && <span>{timing}</span>}</p>
+    </div>
+    <div className="attention-copy">
       <h2 id="attention-title">{ACTION_PROBLEM[item.kind][lang]}</h2>
       {linkedReturn
         ? <p className="attention-vehicle"><bdi>{linkedReturn.vehicle}</bdi> <PlateBadge plate={linkedReturn.plate} compact /></p>
-        : <p><bdi>{localized(item.title, lang)}</bdi></p>}
+        : <p className="attention-vehicle"><bdi>{localized(item.title, lang)}</bdi></p>}
     </div>
-    {canNavigate(item.target) && <button type="button" onClick={() => onLocateAction(item)}>{fr ? "Voir le dossier" : "عرض الملف"} <ArrowRight size={16} aria-hidden="true" /></button>}
+    {canNavigate(item.target) && <button type="button" onClick={() => onLocateAction(item)}>{fr ? "Voir le dossier" : "عرض الملف"} <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>}
   </section>;
 }

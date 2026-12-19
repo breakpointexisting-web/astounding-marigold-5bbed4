@@ -130,7 +130,7 @@ function RevenuePlot({ current, previous, dateAt, lang, comparisonLoading }: {
   </figure>;
 }
 
-export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: DashboardSnapshot; lang: Locale; onOpen: () => void }) {
+export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: DashboardSnapshot; lang: Locale; onOpen?: () => void }) {
   const fr = lang === "fr";
   const locale = fr ? "fr-MA" : "ar-MA";
   const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue");
@@ -223,9 +223,9 @@ export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: Dashboard
           <dd><bdi>{formatMAD(previousTotal)}</bdi></dd>
         </div>
       </dl>
-      <button className="finance-open" type="button" onClick={onOpen}>
+      {onOpen && <button className="finance-open" type="button" onClick={onOpen}>
         {fr ? "Voir les finances" : "عرض المالية"}<ArrowUpRight className="pilot-dir" size={16} aria-hidden="true" />
-      </button>
+      </button>}
     </aside>
   </section>;
 }

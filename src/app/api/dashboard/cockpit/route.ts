@@ -130,11 +130,11 @@ export async function GET(req: NextRequest) {
       orderBy: [{ startDate: "asc" }, { id: "asc" }], take: 10,
     })),
     read(canMovements, ["movements.returns"], () => db.reservation.findMany({
-      where: returnsDue, select: { ...movementSelect, endDate: true },
+      where: returnsDue, select: { ...movementSelect, endDate: true, reference: true },
       orderBy: [{ endDate: "asc" }, { id: "asc" }], take: 8,
     })),
     read(canMovements, ["movements.overdueReturns", "actions.late_return"], () => db.reservation.findMany({
-      where: overdueDue, select: { ...movementSelect, endDate: true },
+      where: overdueDue, select: { ...movementSelect, endDate: true, reference: true },
       orderBy: [{ endDate: "asc" }, { id: "asc" }], take: 8,
     })),
     read(canInvoices, ["kpis.unpaid"], () => db.invoice.aggregate({
@@ -315,7 +315,7 @@ export async function GET(req: NextRequest) {
   const returns: MovementRow[] = [...(returnRows ?? []), ...(overdueRows ?? [])].map((r) => {
     const offsetDays = daysDiff(now, r.endDate);
     return {
-      id: r.id, kind: "return", at: r.endDate.toISOString(), plate: r.vehicle.plate, vehicle: `${r.vehicle.brand} ${r.vehicle.model}`,
+      id: r.id, reference: r.reference, kind: "return", at: r.endDate.toISOString(), plate: r.vehicle.plate, vehicle: `${r.vehicle.brand} ${r.vehicle.model}`,
       client: clientName(r.client), phone: r.client.phone, balance: Math.max(0, r.totalTTC - r.paidAmount), flagged: r.client.blacklisted,
       offsetDays, lateLabel: lateLabel(-offsetDays), status: offsetDays < 0
         ? { tone: "danger", label: FR_AR("En retard", "متأخر") } : { tone: "warning", label: FR_AR("Retour attendu", "عودة منتظرة") },

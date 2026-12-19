@@ -2,7 +2,7 @@
 import { useEffect,useState } from "react";
 import type {AvailabilityDates,AvailabilityResult} from "@/lib/rental-availability";
 import type {Locale} from "@/lib/cockpit/dashboard-types";
-import { CalendarDays } from "lucide-react";
+import { ArrowRight, CalendarDays } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {Input} from "@/components/ui/input";
 
@@ -22,6 +22,7 @@ export function DateAvailability({today,lang,onApply}:{today:string;lang:Locale;
     <PopoverTrigger className="pilot-check">
       <CalendarDays size={15} aria-hidden="true" />
       {fr ? "Vérifier une date" : "التحقق من تاريخ"}
+      <ArrowRight size={15} className="pilot-dir" aria-hidden="true" />
     </PopoverTrigger>
     <PopoverContent dir={fr ? "ltr" : "rtl"} align="start">
       <div className="date-availability">

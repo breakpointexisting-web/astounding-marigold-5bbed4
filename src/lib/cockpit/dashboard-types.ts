@@ -133,6 +133,8 @@ export interface PlanningDay {
 /** Départ ou retour du jour. */
 export interface MovementRow {
   id: string;
+  /** Référence publique de réservation, lorsque fournie avec le mouvement. */
+  reference?: string;
   kind: "departure" | "return";
   /** Heure de l'événement, ISO. */
   at: string;
