@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { instantEnMaroc } from "@/lib/date-maroc";
 import { layoutFleetPlanning, planningWindow, type PlanningCalendar, type PlanningVehicle } from "@/lib/cockpit/fleet-planning";
 
 const vehicle: PlanningVehicle = { id: "a", plate: "123-A-1", brand: "Dacia", model: "Logan", status: "available" };
@@ -27,6 +28,19 @@ describe("dashboard fleet planning", () => {
       { id: "A", start: 0, end: 4, lane: 0, tone: "departure_late", departure: false, returnDue: true, clippedStart: true },
       { id: "B", start: 3, end: 3, lane: 1, tone: "pending", departure: true, returnDue: true },
       { tone: "free", start: 5, end: 6 },
+    ]);
+  });
+
+  it("keeps a short rental crossing Moroccan midnight blocked on both civil days", () => {
+    const midnight = +instantEnMaroc({ annee: 2027, mois: 1, jour: 1 });
+    const crossing = { ...event("short", "confirmed", keys[2], keys[3]),
+      startDate: new Date(midnight - 10 * 60000).toISOString(),
+      endDate: new Date(midnight + 10 * 60000).toISOString() };
+    const [row] = layoutFleetPlanning([vehicle], { events: [crossing], blocks: [] }, keys, keys[0]);
+    expect(row.segments).toMatchObject([
+      { tone: "free", start: 0, end: 1 },
+      { id: "short", from: "2026-12-31", to: "2027-01-01", start: 2, end: 3, clippedStart: false, clippedEnd: false },
+      { tone: "free", start: 4, end: 6 },
     ]);
   });
 

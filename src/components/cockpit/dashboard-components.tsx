@@ -1,4 +1,5 @@
 "use client";
+import { DashboardVehicle, type DashboardVehiclePhoto } from "./dashboard-vehicle";
 import { FLEET_STATUS_COLOR } from "@/lib/cockpit/fleet-rules";
 
 /* ============================================================
@@ -15,7 +16,7 @@ import { FleetMap } from "./fleet-map";
 import { AvailabilityRangeForm } from "@/components/shared/availability-range-form";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
-import { ArrowUpRight, ChevronRight, Clock3, ReceiptText, Wrench, FileClock, TriangleAlert, ShieldAlert, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
+import { ArrowRight, ArrowUpRight, ChevronDown, ChevronRight, Info, Minus, TrendingDown, TrendingUp } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
@@ -512,35 +513,48 @@ function actionVerb(item: ActionItemData, lang: Locale) {
     : ACTION_CTA[item.kind][lang];
 }
 
-export function ActionItem({ item, lang, onAction }: {
+export function ActionItem({ item, lang, onAction, vehicle, movement }: {
   item: ActionItemData;
+  vehicle?: { name: string; plate: string; photo?: DashboardVehiclePhoto };
+  movement?: Pick<MovementRow, "at" | "client">;
   lang: Locale;
   onAction: (item: ActionItemData) => void;
 }) {
-  const KindIcon = { late_return: Clock3, late_departure: Clock3, unpaid: ReceiptText, maintenance: Wrench, document: FileClock, claim: ShieldAlert, infraction: TriangleAlert }[item.kind];
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
   const timing = actionTiming(item, lang);
   const action = actionVerb(item, lang);
+  const days = item.kind === "unpaid" ? item.invoiceDueInDays : item.kind === "document" ? item.inDays : item.ageDays;
+  const deadline = days == null || !timing ? "—" : days === 0 ? (lang === "fr" ? "Ce jour" : "اليوم")
+    : `${formatCount(Math.abs(days))} ${lang === "fr" ? "j" : "ي"}`;
+  const summary = movement && vehicle ? [vehicle.name, movement.client].filter(Boolean).join(" · ") : subject;
 
   return (
-    <li className="ops-ticket priority-timeline-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id}>
-      <span className="priority-timeline-time">{timing ?? <><span aria-hidden="true">—</span><span className="sr-only">{lang === "fr" ? "Repère temporel indisponible" : "البيان الزمني غير متاح"}</span></>}</span>
-      <span className="priority-timeline-marker" aria-hidden="true"><span /></span>
-      <span className="ops-ticket-icon priority-timeline-icon" aria-hidden="true"><KindIcon size={19} /></span>
-      <div className="ops-ticket-copy">
-        <h3>{ACTION_PROBLEM[item.kind][lang]}</h3>
-        <p><bdi>{subject}</bdi></p>
-        {detail && <small><bdi>{detail}</bdi></small>}
-      </div>
-      <span className="ops-priority priority-timeline-badge">{PRIORITY_LABEL[item.severity][lang]}</span>
-      <div className="ticket-side">
-        {item.amount != null && item.amount > 0 && <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" className="ticket-amount"/>}
-        <button className="ops-ticket-open" type="button" onClick={() => onAction(item)}
+    <li className="inbox-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id}>
+      <span className="inbox-severity" title={PRIORITY_LABEL[item.severity][lang]}><span className="sr-only">{PRIORITY_LABEL[item.severity][lang]}</span></span>
+      <details className="inbox-details">
+        <summary>
+          <span><strong>{ACTION_PROBLEM[item.kind][lang]}</strong><bdi>{summary}</bdi></span>
+          <ChevronDown size={13} aria-hidden="true" />
+        </summary>
+        <div className="inbox-disclosure">
+          {vehicle && <DashboardVehicle {...vehicle} />}
+          {detail && <p><bdi>{detail}</bdi></p>}
+          {movement && <time dateTime={movement.at}>{new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA",
+            { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" }).format(new Date(movement.at))}</time>}
+          {timing && <p>{timing}</p>}
+        </div>
+      </details>
+      <span className="inbox-amount">
+        {item.amount != null && item.amount > 0 && <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" />}
+      </span>
+      <span className="inbox-deadline" title={timing ?? undefined}>
+        <span aria-hidden={!!timing}>{deadline}</span>{timing && <span className="sr-only">{timing}</span>}
+      </span>
+      <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
         title={action} aria-label={`${action} : ${subject}`}>
-          <span>{action}</span><ChevronRight size={16} className="pilot-dir" aria-hidden="true" />
-        </button>
-      </div>
+        <ArrowRight size={17} className="pilot-dir" aria-hidden="true" />
+      </button>
     </li>
   );
 }
