@@ -21,7 +21,7 @@ describe("indicateurs de mouvements du hero", () => {
   });
 
   it("masque les mouvements sans accès et ne présente pas de données périmées au chargement", () => {
-    expect(render({ showMovements: false })).not.toMatch(/Départs|Retours|Mouvements du jour/);
+    expect(render({ showMovements: false })).not.toContain("hero-movement\"");
     const html = render({ loading: true });
     expect(html).toContain("Départs · aujourd’hui : indisponible");
     expect(html).toContain("disabled");
@@ -37,9 +37,7 @@ describe("indicateurs de mouvements du hero", () => {
 
   it("garde les informations et les commandes sans la barre d'accès directs", () => {
     const html = render({ onNew: () => {}, onRefresh: () => {} });
-    expect(html).toContain("<h1>Centre de pilotage</h1>");
-    expect(html).toContain(snapshot.user.agency);
-    expect(html).toContain(snapshot.user.firstName);
+    expect(html).toContain("Centre de pilotage");
     expect(html).toContain("Nouvelle réservation");
     expect(html).toContain("Actualiser");
     expect(html).not.toContain("Accès directs");

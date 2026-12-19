@@ -11,7 +11,7 @@
   --arc-toolbar-text: var(--ds-ink);
   --arc-toolbar-muted: var(--ds-muted);
   --arc-toolbar-wash: var(--ds-sunken);
-  --arc-rail-width: clamp(228px,16vw,244px);
+  --arc-rail-width: clamp(204px,16vw,244px);
   --arc-rail-ink:var(--arc-wordmark);
   --arc-nav-selected:var(--arc-burgundy);
   --arc-selected-ink:var(--arc-wordmark);
@@ -23,66 +23,16 @@
 html.midnight {
   --arc-rail:var(--showroom-pearl);--arc-rail-raised:var(--showroom-silver);
   --arc-rail-ink:var(--ds-ink);--arc-rail-muted:var(--ds-muted);--arc-rail-line:var(--ds-line-strong);
-  --arc-nav-selected:#304234;--arc-selected-ink:#eef7e7;
+  --arc-nav-selected:var(--showroom-lime);--arc-selected-ink:var(--ds-ink);
   --arc-identity-accent:var(--showroom-lime);
 }
 /* Palette de référence du cockpit clair : le menu conserve ses propres
    couleurs même si une palette d'espace de travail redéfinit les jetons. */
-@font-face {
-  font-family: Manrope;
-  src: url("./fonts/manrope-latin.woff2") format("woff2");
-  font-weight: 400 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Geist Mono";
-  src: url("./fonts/geistmono-latin.woff2") format("woff2");
-  font-weight: 400 600;
-  font-display: swap;
-}
-
-.dispatch-body:has([data-active-tab=dashboard]), .dispatch-drawer[data-dashboard] {
-  --garage-ui: Manrope, var(--type-font-arabic), sans-serif;
-  --garage-mono: "Geist Mono", var(--ds-font-mono);
-  --garage-lime:#b9f227;
-  --garage-ink:#101114;
-  --garage-dark:#151719;
-  --arc-rail:var(--garage-dark); --arc-rail-raised:#24272c; --arc-rail-ink:#f0f2f6;
-  --arc-rail-muted:#aab2be; --arc-rail-line:#34383e;
-  --arc-nav-selected:#243018; --arc-selected-ink:var(--garage-lime);
-  --arc-identity-accent:var(--garage-lime);
-  --arc-passport-ground:#202326; --arc-wordmark:#f5f7fa;
-  background:var(--arc-rail);
-}
-.dispatch-workspace[data-active-tab=dashboard] {
-  --arc-tarmac:#f1f3f7; --arc-toolbar-text:#101114; --arc-toolbar-muted:#586272;
-  --arc-toolbar-wash:#e9edf3; --ds-dashboard-paper:#ffffff;
-  --dispatch-line:#dce1e9; --arc-mast-paper:#fbfcfe;
-}
-html:is(.midnight,.dark) .dispatch-workspace[data-active-tab=dashboard] {
-  --arc-tarmac:#101216; --arc-toolbar-text:#edf0f6; --arc-toolbar-muted:#aeb8c8;
-  --arc-toolbar-wash:#242830; --ds-dashboard-paper:#20242a; --arc-mast-paper:#191c21; --dispatch-line:#363b44;
-}
-:is(.dispatch-body:has([data-active-tab=dashboard]) .arc-directory,.dispatch-drawer[data-dashboard]) {
-  --type-font-heading:var(--garage-ui);
-  --type-font-ui:var(--garage-ui);
-  font-family:var(--garage-ui);
-}
-:is(.dispatch-body:has([data-active-tab=dashboard]) .arc-directory,.dispatch-drawer[data-dashboard]) .passport-mark {
-  background:var(--garage-lime); color:var(--garage-ink); border:0;
-}
-:is(.dispatch-body:has([data-active-tab=dashboard]) .arc-directory,.dispatch-drawer[data-dashboard]) .nav-position {
-  color:var(--garage-lime);
-}
- :is(.dispatch-body:has([data-active-tab=dashboard]) .arc-directory,.dispatch-drawer[data-dashboard]) .dispatch-nav-group button[aria-current=page] {
-  --nav-ink:var(--arc-selected-ink);
-  --nav-accent:var(--arc-selected-ink);
-  color:var(--arc-selected-ink);
-}
-html.midnight:not(.dark) .dispatch-body:not(:has([data-active-tab=dashboard])) .arc-directory {
-  --arc-rail:#ffffff; --arc-rail-raised:#f5f6f4; --arc-rail-ink:#191c1a;
-  --arc-rail-muted:#626963; --arc-rail-line:#e3e6e2; --arc-nav-selected:#eaf3dc;
-  --arc-selected-ink:#191c1a; --arc-identity-accent:#a8d900;
+html.midnight:not(.dark) .ck.dispatch-shell { --arc-tarmac:#edf0f3; }
+html.midnight:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory {
+  --arc-rail:#f8f9fc; --arc-rail-raised:#e9ecf2; --arc-rail-ink:#172033;
+  --arc-rail-muted:#626d80; --arc-rail-line:#cdd3df; --arc-nav-selected:#a8d900;
+  --arc-selected-ink:#172033; --arc-identity-accent:#a8d900;
   --arc-passport-ground:#202724; --arc-wordmark:#fff8f6;
 }
 :root:has(.dispatch-rail[data-compact=true]) { --arc-rail-width: 68px; }
@@ -244,10 +194,15 @@ body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=table-header] {
   display:flex;align-items:center;gap:11px;position:relative;isolation:isolate;overflow:hidden;
   flex:none;margin:14px 12px 12px;padding:12px;border-radius:10px;
   color:var(--arc-wordmark);background:var(--arc-passport-ground);
+  box-shadow:inset 0 0 0 1px rgb(255 255 255 / .14),0 2px 4px rgb(15 24 18 / .09);
+}
+.rail-passport::after {
+  content:"";position:absolute;z-index:-1;width:45%;inset-block:-50%;inset-inline-end:-10%;
+  transform:skewX(-25deg);background:repeating-linear-gradient(90deg,transparent 0 7px,color-mix(in srgb,var(--arc-identity-accent) 16%,transparent) 7px 8px);
 }
 .passport-mark {width:33px;height:36px;flex:none;display:grid;place-items:center;color:var(--arc-identity-accent);border:1px solid rgb(255 255 255 / .21);border-radius:8px}
 .passport-copy {display:grid;min-width:0;gap:2px}
-.passport-copy small {color:var(--arc-identity-accent);font:650 11px/1.4 var(--type-font-ui);}
+.passport-copy small {color:var(--arc-identity-accent);font:650 11px/1.4 var(--type-font-ui);text-transform:uppercase;letter-spacing:.06em}
 .passport-copy strong {font:650 16px/1.3 var(--type-font-heading);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 :root .arc-directory .dispatch-directory {padding:0 11px 12px;scrollbar-width:thin;scrollbar-color:var(--arc-rail-line) transparent}
 .arc-directory .dispatch-nav-group > :is(summary,.dispatch-nav-heading) {
@@ -310,19 +265,19 @@ body:has(.dispatch-shell) [data-slot=dialog-content] [data-slot=table-header] {
 /* The agency plaque and the active locator are the rail's two identity marks. */
 html.signature {
   --arc-rail:#17221f;--arc-rail-raised:#26342e;--arc-rail-muted:#b2c2b9;--arc-rail-line:#35443c;
-  --arc-identity-accent:#c8f03c;--arc-nav-selected:#314332;--arc-selected-ink:#edf8e6;
+  --arc-identity-accent:#c8f03c;--arc-nav-selected:var(--arc-identity-accent);--arc-selected-ink:#192511;
   --arc-passport-ground:#22372d;
 }
-.arc-directory .nav-position {width:5px;height:13px;border-radius:2px}
 .rail-passport {padding-block:15px;border-radius:10px}
 .rail-passport::after {display:none}
 .passport-road {position:absolute;z-index:-1;inset-block:0;inset-inline-end:-8px;height:100%;width:45%;color:var(--arc-identity-accent);stroke:currentColor;stroke-width:1;opacity:.27}
 [dir=rtl] .passport-road {transform:scaleX(-1)}
 [data-compact=true] .passport-road {display:none}
 :root .arc-directory .dispatch-nav-group button[aria-current=page] {box-shadow:inset 0 1px color-mix(in srgb,var(--arc-wordmark) 45%,transparent),0 2px 5px color-mix(in srgb,var(--arc-rail-line) 35%,transparent)}
+.arc-directory .nav-position {width:5px;height:13px;border-radius:4px}
 :root .arc-directory .dispatch-nav-group button:not([aria-current=page]):hover {background:var(--arc-rail-raised);color:var(--arc-rail-ink)}
 :root .arc-directory .dispatch-nav-group button[aria-current=page] .dispatch-nav-count {background:var(--arc-selected-ink);color:var(--arc-nav-selected)}
-html.signature:not(.dark) :is(.dispatch-body:not(:has([data-active-tab=dashboard])) .dispatch-rail,.dispatch-drawer:not([data-dashboard])).arc-directory .dispatch-nav-group button[aria-current=page] {
+html.signature:not(.dark) :is(.dispatch-rail,.dispatch-drawer).arc-directory .dispatch-nav-group button[aria-current=page] {
   --nav-ink:var(--arc-selected-ink);--nav-accent:var(--arc-selected-ink)
 }
 
@@ -440,12 +395,12 @@ html.signature:not(.dark) :is(.dispatch-body:not(:has([data-active-tab=dashboard
 :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-masthead {
   box-sizing:border-box;
   inline-size:100%;max-inline-size:calc(1560px + 2 * var(--dispatch-gap));margin-inline:auto;
-  min-block-size:56px;padding-inline:var(--dispatch-gap);gap:16px;
+  min-block-size:64px;padding-inline:var(--dispatch-gap);gap:16px;
   background:transparent;box-shadow:none;
 }
-:root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .arc-mast .dispatch-masthead { border-block-end:1px solid var(--dispatch-line); background:var(--arc-mast-paper); font-family:var(--garage-ui); }
+:root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .arc-mast .dispatch-masthead { border-block-end:0; }
 :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-search {
-  flex:0 1 300px;inline-size:auto;min-inline-size:0;min-block-size:36px;
+  flex:0 1 320px;inline-size:auto;min-inline-size:0;min-block-size:44px;
   margin-inline-start:0;background:var(--ds-dashboard-paper);color:var(--arc-toolbar-muted);
 }
 :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-tools {
@@ -462,8 +417,8 @@ html.signature:not(.dark) :is(.dispatch-body:not(:has([data-active-tab=dashboard
 :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-masthead button:focus-visible {
   outline:2px solid var(--ds-info-700);outline-offset:2px;
 }
-:root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-content:has(.pilot-root) {
-  max-inline-size:none; max-width:none; padding-block-start:16px;
+:root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-content:has(.rb-dashboard) {
+  max-inline-size:none; max-width:none; padding-block-start:8px;
 }
 
 /* Le tableau de bord défile avec la page, sans zone encadrée de hauteur fixe. */
@@ -504,24 +459,24 @@ html.signature:not(.dark) :is(.dispatch-body:not(:has([data-active-tab=dashboard
 }
 
 /* Encre lisible sur le fond clair de l'espace de travail. */
-:root:not(.dark,.midnight) .dispatch-shell .dispatch-workspace:not([data-active-tab=dashboard]) .dispatch-header.arc-mast {
-  --arc-toolbar-muted: #59615c;
+:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-header.arc-mast {
+  --arc-toolbar-muted: #355982;
 }
 
 /* Palette du cockpit : bleu poudré, vert profond et accents grenat. */
 html:not(.dark) :is(.ck.dispatch-shell, .dispatch-drawer.arc-directory) {
-  --arc-rail: #fff;
-  --arc-rail-raised: #f5f6f4;
-  --arc-rail-ink: #191c1a;
-  --arc-rail-muted: #626963;
-  --arc-rail-line: #e3e6e2;
-  --arc-nav-selected: #eaf3dc;
+  --arc-rail: #F3F8FD;
+  --arc-rail-raised: #D0E1F2;
+  --arc-rail-ink: #223A5E;
+  --arc-rail-muted: #355982;
+  --arc-rail-line: #D0E1F2;
+  --arc-nav-selected: #D0E1F2;
   --arc-selected-ink: #223A5E;
   --arc-identity-accent: #BCE29F;
   --arc-passport-ground: #0B2B26;
   --arc-wordmark: #F3F8FD;
   --arc-burgundy: #921733;
-  --arc-tarmac: #f5f6f4;
+  --arc-tarmac: #FFFFFF;
   --showroom-lime: #BCE29F;
   --ds-forest-900: #0B2B26;
   --ds-forest-800: #235347;
