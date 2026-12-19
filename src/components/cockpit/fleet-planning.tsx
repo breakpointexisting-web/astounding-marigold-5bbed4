@@ -158,7 +158,10 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
     timeZone: FUSEAU_MAROC, hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn",
   });
   const summary = fmt({ day: "numeric", month: "short", year: "numeric" });
-  const monthName = fmt({ month: "short" });
+  const crossesYear = keys[0].slice(0, 4) !== keys.at(-1)?.slice(0, 4);
+  const crossesMonth = keys[0].slice(0, 7) !== keys.at(-1)?.slice(0, 7);
+  const monthName = fmt({ month: "short", ...(crossesYear && { year: "numeric" }) });
+  const fullDay = fmt({ dateStyle: "full" });
   const weekday = fmt({ weekday: "short" });
   const dayNumber = fmt({ day: "numeric", month: "short" });
   const payload = response?.query === query ? response.payload : undefined;
@@ -197,13 +200,16 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
     </span>;
   };
 
-  const { filteredRows, counts, total } = filterPlanningVehicles(rows, searchQuery, legendFilter, lang);
+  const { filteredRows, counts } = filterPlanningVehicles(rows, searchQuery, legendFilter, lang);
   const groups = orderGanttRows(filteredRows, todayIndex, expanded ? undefined : 8, locale);
   const visibleRows = groups.flatMap(group => collapsed.has(group.category) ? [] : group.rows);
   const hasFilters = searchQuery.trim().length > 0 || legendFilter !== null;
-  const rowCount = fr
-    ? `${visibleRows.length} véhicule${visibleRows.length > 1 ? "s" : ""} sur ${hasFilters ? `${filteredRows.length} correspondant${filteredRows.length > 1 ? "s" : ""} (${rows.length} au total)` : rows.length}`
-    : `${visibleRows.length} مركبة من ${hasFilters ? `${filteredRows.length} مطابقة (${rows.length} إجمالاً)` : rows.length}`;
+  const vehicleCount = (count: number) => tx(`${count} véhicule${count > 1 ? "s" : ""}`, `${count} مركبة`);
+  const rowCount = tx(
+    `${vehicleCount(visibleRows.length)} affiché${visibleRows.length > 1 ? "s" : ""} sur ${rows.length}${hasFilters ? ` · ${filteredRows.length} correspondent aux filtres` : ""}`,
+    `${visibleRows.length} مركبة معروضة من أصل ${rows.length}${hasFilters ? ` · ${filteredRows.length} مطابقة للفلاتر` : ""}`,
+  );
+  const remaining = filteredRows.length - groups.reduce((sum, group) => sum + group.rows.length, 0);
   const loading = live && allowed && payload === undefined;
 
   const range = (s: PlanningSegment) => {
@@ -220,7 +226,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
     isMaintenance(row, s)
       ? tx("Maintenance", "صيانة") : labels[s.tone][lang];
   const segmentLabel = (row: FleetPlanningRow, s: PlanningSegment) =>
-    [row.vehicle, segmentStatus(row, s), s.client, range(s), s.amount != null ? formatMAD(s.amount) : null].filter(Boolean).join(" · ");
+    [row.vehicle, segmentStatus(row, s), s.client, s.reference, range(s), s.amount != null ? formatMAD(s.amount) : null].filter(Boolean).join(" · ");
 
   const changeWeek = (offset: number) => { setWeek(offset); setOpened(null); setDrag(null); setRefused(null); };
   const selectStatus = (status: GanttLegendKey | null) => {
@@ -320,7 +326,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
       <header className="gantt-head">
         <div className="gantt-heading">
           <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
-          {rows.length > 0 && <span role="status">{rowCount}</span>}
+          {rows.length > 0 && <span title={tx("Taille totale du parc", "إجمالي الأسطول")}>{vehicleCount(rows.length)}</span>}
         </div>
         <button type="button" className="gantt-calendar" onClick={onOpen} aria-label={tx("Ouvrir le calendrier", "فتح التقويم")}>
           <span className="gantt-calendar-full">{tx("Ouvrir le calendrier", "فتح التقويم")}</span>
@@ -358,15 +364,20 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
           </div>
         </>}
       </div>
-      {(!live || allowed) && rows.length > 0 && <div className="gantt-legend" role="group" aria-label={tx("Filtrer par statut", "تصفية حسب الحالة")}>
+      {(!live || allowed) && rows.length > 0 && <div className="gantt-legend" role="group" aria-describedby="gantt-legend-scope" aria-label={tx("Filtrer par statut", "تصفية حسب الحالة")}>
         <button type="button" className="scheduler-filter" aria-pressed={legendFilter === null}
           onClick={() => selectStatus(null)}>
-          {tx("Tous", "الكل")} <b>{total}</b>
+          {tx("Tous", "الكل")}
         </button>
+        <span id="gantt-legend-scope" className="sr-only">{tx(
+          "Nombre de véhicules concernés par statut sur la période et dans les résultats de recherche. Un véhicule peut compter dans plusieurs statuts.",
+          "عدد المركبات المعنية بكل حالة خلال الفترة وفي نتائج البحث. قد تحسب المركبة في أكثر من حالة.",
+        )}</span>
         {GANTT_LEGEND_ORDER.filter(key => counts[key] || key !== "completed" || key === legendFilter).map(key => (
           <button key={key} type="button" className="scheduler-filter" data-legend={key} aria-pressed={legendFilter === key}
+            title={tx("Véhicules concernés sur la période, selon la recherche", "المركبات المعنية خلال الفترة وفقاً للبحث")}
             disabled={counts[key] === 0 && legendFilter !== key} onClick={() => selectStatus(legendFilter === key ? null : key)}>
-            <i aria-hidden="true" />{legendLabels[key][lang]}<b>{counts[key]}</b>
+            <i aria-hidden="true" />{legendLabels[key][lang]}<b><span className="sr-only"> · </span>{counts[key]}<span className="sr-only">{tx(" véhicules", " مركبات")}</span></b>
           </button>
         ))}
       </div>}
@@ -396,8 +407,9 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                   {keys.map((key, day) => <div key={key} role="columnheader" className="gantt-day-head" data-weekend={isWeekend(key)} data-today={day === todayIndex}
                     aria-current={day === todayIndex ? "date" : undefined}>
                     <time dateTime={key}>
-                      <b>{date(key).getUTCDate()}</b>
-                      <span>{weekday.format(date(key))}<small>{monthName.format(date(key))}</small></span>
+                      <span className="sr-only">{fullDay.format(date(key))}</span>
+                      <b aria-hidden="true">{date(key).getUTCDate()}</b>
+                      <span aria-hidden="true">{weekday.format(date(key))}{crossesMonth && <small>{monthName.format(date(key))}</small>}</span>
                     </time>
                     {day === todayIndex && <span className="gantt-today-mark" aria-hidden="true" />}
                   </div>)}
@@ -419,9 +431,9 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                   return <div className="gantt-row" role="row" key={row.id} data-refused={isRefused || undefined}
                     style={{ ["--gantt-lanes" as string]: row.lanes }}>
                     <div className="gantt-identity" role="rowheader">
+                      <div className="gantt-vehicle"><bdi title={row.vehicle}>{row.vehicle}</bdi><MoroccanPlate plate={row.plate} size="sm" /></div>
                       {live && allowed && <VehicleImage key={`${row.id}:${row.updatedAt ?? ""}`} vehicle={row} alt=""
                         className="gantt-photo" fallback={<span />} fallbackClassName="gantt-photo-missing" />}
-                      <div className="gantt-vehicle"><bdi title={row.vehicle}>{row.vehicle}</bdi><MoroccanPlate plate={row.plate} size="sm" /></div>
                     </div>
                     <div className="gantt-days gantt-track">
                       {keys.map((key, day) => {
@@ -452,6 +464,10 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                       {row.segments.filter(s => s.tone !== "free").map(s => {
                         const event = eventFor(s);
                         const status = segmentStatus(row, s);
+                        const visibleStatus = ganttLegendKey(s.tone) === "late" ? <>
+                          <span className="gantt-long-delay">{status}</span>
+                          <span className="gantt-short-delay">{tx("Retard", "تأخير")}</span>
+                        </> : status;
                         const selected = opened?.row.id === row.id && opened.segment.id === s.id;
                         return <Tooltip.Root key={s.id}>
                           <Tooltip.Trigger asChild>
@@ -465,11 +481,13 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                               {s.clippedStart && <ChevronLeft className="pilot-dir" size={14} aria-hidden="true" />}
                               {isMaintenance(row, s) && <Wrench size={15} aria-hidden="true" />}
                               <span className="gantt-booking-copy" data-single={!s.client || undefined}>
-                                <bdi>{s.client || status}</bdi>
-                                {s.client && <small>{status}</small>}
+                                <bdi>{s.client || visibleStatus}</bdi>
+                                {s.client && <small>{visibleStatus}</small>}
                               </span>
-                              {s.reference && <bdi className="gantt-bar-ref">{s.reference}</bdi>}
-                              {event && s.tone !== "overdue" && bookingRange(event.startDate, event.endDate)}
+                              {(event && s.tone !== "overdue" || s.reference) && <span className="gantt-booking-meta" aria-hidden="true">
+                                {event && s.tone !== "overdue" && bookingRange(event.startDate, event.endDate)}
+                                {s.reference && <bdi className="gantt-bar-ref">{s.reference}</bdi>}
+                              </span>}
                               {s.clippedEnd && <ChevronRight className="pilot-dir" size={14} aria-hidden="true" />}
                             </button>
                           </Tooltip.Trigger>
@@ -490,12 +508,12 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
           </div>
         </Tooltip.Provider>
         <p className="gantt-refused" role="status" aria-live="polite">{refused?.message}</p>
-        {filteredRows.length > 8 && <footer className="gantt-footer">
-          <span>{rowCount}</span>
-          <button type="button" className="gantt-btn" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
-            {expanded ? tx("Réduire", "عرض أقل") : tx("Afficher toute la flotte", "عرض الأسطول كاملاً")}
-          </button>
-        </footer>}
+        <footer className="gantt-footer">
+          <span role="status">{rowCount}</span>
+          {filteredRows.length > 8 && <button type="button" className="gantt-btn" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>
+            {expanded ? tx("Réduire", "عرض أقل") : collapsed.size > 0 ? tx("Étendre la liste", "توسيع القائمة") : tx(`Afficher ${remaining === 1 ? "l’autre véhicule" : `les ${remaining} autres véhicules`}`, `عرض المركبات المتبقية (${remaining})`)}
+          </button>}
+        </footer>
       </>}
 
       <div ref={setOverlayHost} />
@@ -529,7 +547,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                 <dd>{durationParts}</dd></div>}
               {opened.segment.client && opened.segment.reference && <div><dt>{tx("Référence", "المرجع")}</dt><dd className="pilot-ref"><bdi>{opened.segment.reference}</bdi></dd></div>}
               {amount != null && <div><dt>{tx("Montant TTC", "المبلغ شامل الضريبة")}</dt><dd><bdi>{formatMAD(amount)}</bdi></dd></div>}
-              {payment && <div><dt>{tx("Solde", "الرصيد")}</dt><dd>{paymentLabels[payment]?.[lang] ?? payment}</dd></div>}
+              {payment && <div><dt>{tx("Paiement", "الدفع")}</dt><dd>{paymentLabels[payment]?.[lang] ?? payment}</dd></div>}
             </dl>
             {detail && onOpenReservation && <button type="button" className="gantt-calendar gantt-detail-action"
               onClick={() => { restoreFocusRef.current = false; setOpened(null); onOpenReservation(detail.id); }}>

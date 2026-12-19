@@ -63,7 +63,7 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
               <span>{fmt({ weekday:"short", day:"numeric", month:"short" }).format(current.time)}</span>
             </div>
             <time dateTime={row.at} dir="ltr">{fmt({hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).format(current.time)}</time>
-            {current.state === "past" && <small>{tx("Horaire prévu écoulé", "انقضى الموعد المحدد")}</small>}
+            {current.state === "past" && <small>{tx("Heure prévue dépassée", "انقضى الموعد المحدد")}</small>}
           </div>
           <div className="dispatch-ticket-manifest">
             <div className="dispatch-ticket-identity">

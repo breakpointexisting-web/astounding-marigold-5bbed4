@@ -51,11 +51,17 @@ describe("signal intégré au héros", () => {
 
 
 describe("liste compacte des actions prioritaires", () => {
-  it("affiche deux actions et annonce les autres dans un bouton de dépliage", () => {
+  it("affiche quatre actions et annonce les autres dans un bouton de dépliage", () => {
     const html = render(snapshot);
-    expect(html.match(/data-action-id=/g)).toHaveLength(2);
-    expect(html).toContain(`Voir les ${snapshot.actions.length - 2} autres actions`);
+    expect(html.match(/data-action-id=/g)).toHaveLength(4);
+    expect(html).toContain(`Voir les ${snapshot.actions.length - 4} autres actions`);
     expect(html).toMatch(/aria-expanded="false"[^>]*aria-controls="ck-queue-items"/);
+  });
+
+  it("annonce la seule action restante au singulier", () => {
+    const html = render({ ...snapshot, actions: snapshot.actions.slice(0, 5) });
+    expect(html.match(/data-action-id=/g)).toHaveLength(4);
+    expect(html).toContain("Voir l’autre action");
   });
 
   it("n’affiche pas le bouton lorsque toutes les actions tiennent dans la liste", () => {

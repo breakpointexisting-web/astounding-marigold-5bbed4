@@ -58,7 +58,6 @@ html.signature:not(.dark) .dispatch-shell .dispatch-workspace {
 html.signature:not(.dark) .dispatch-shell .dispatch-scroll { background: var(--signature-canvas); }
 html.signature:not(.dark) .dispatch-shell .dispatch-header.arc-mast,
 html.signature:not(.dark) .dispatch-shell .arc-mast .dispatch-masthead { background: #fff; }
-html.signature:not(.dark) .dispatch-shell .arc-mast .dispatch-masthead .dispatch-search { background: #f5f6f3; border-color: #e2e5df; }
 
 /* Dashboard: a calm instrument panel with the vehicle set into a silver field. */
 

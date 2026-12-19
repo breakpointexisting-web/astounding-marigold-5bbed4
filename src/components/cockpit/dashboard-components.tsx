@@ -538,7 +538,7 @@ function inboxTiming(item: ActionItemData, lang: Locale) {
     if (item.kind === "claim") return fr
       ? (age ? `Survenu il y a ${formatCount(age)} j` : "Survenu aujourd’hui")
       : (age ? `وقع منذ ${formatCount(age)} يومًا` : "وقع اليوم");
-    return fr ? (age ? `Commis il y a ${formatCount(age)} j` : "Commis aujourd’hui")
+    return fr ? (age ? `Commise il y a ${formatCount(age)} j` : "Commise aujourd’hui")
       : (age ? `وقعت المخالفة منذ ${formatCount(age)} يومًا` : "وقعت المخالفة اليوم");
   }
   if (fr && age && item.kind === "late_return") return `En retard · ${formatCount(age)} j`;

@@ -559,57 +559,6 @@
 }
 
 /* Un seul signal dominant, déterminé par les données du cockpit. */
-.rb-dashboard .attention-brief {
-  --attention-accent: var(--ds-info);
-  --attention-surface: var(--ds-info-soft);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-inline-size: 0;
-  padding: 8px 12px;
-  border: var(--ds-pilot-border);
-  border-inline-start: 3px solid var(--attention-accent);
-  border-radius: 16px;
-  background: var(--ds-surface);
-  color: var(--ds-ink);
-}
-.rb-dashboard .attention-brief[data-attention=critical] { --attention-accent: var(--ds-danger); --attention-surface: var(--ds-danger-soft); }
-.rb-dashboard .attention-brief[data-attention=high] { --attention-accent: var(--ds-warning); --attention-surface: var(--ds-warning-soft); }
-.attention-icon {
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  border-radius: 10px;
-  background: var(--attention-surface);
-  color: var(--attention-accent);
-}
-.attention-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; overflow-wrap: anywhere; }
-.attention-copy h2 { margin: 0; font-size: var(--ds-pilot-t16); font-weight: 680; line-height: 1.3; }
-.attention-copy .attention-vehicle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.attention-copy p { color: var(--ds-text); font-size: var(--ds-pilot-t14); line-height: 1.4; }
-.attention-copy .attention-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--attention-accent); font-weight: 680; }
-.attention-meta > span, .attention-meta > time { color: var(--ds-text); font-weight: 550; }
-.attention-meta > .attention-label { padding: 3px 8px; border-radius: 999px; background: var(--attention-surface); color: var(--attention-accent); font-size: 12px; font-weight: 700; }
-.attention-brief button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-block-size: var(--ds-pilot-target);
-  padding: 6px 12px;
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-pilot-r-inner);
-  background: transparent;
-  color: var(--attention-accent);
-  font-size: var(--ds-pilot-t14);
-  font-weight: 680;
-}
-.attention-brief button:hover { background: var(--ds-hover); }
-.attention-brief button svg { flex: none; }
-[dir=rtl] .attention-brief button svg { transform: scaleX(-1); }
-
 .rb-dashboard .command-hero { min-block-size: 92px; padding-block: 12px; }
 .rb-dashboard .command-hero h1 { font-family: var(--ds-pilot-serif); }
 .rb-dashboard .command-hero .ledger-seal { opacity: .055; }
@@ -662,9 +611,6 @@
   .rb-dashboard .command-hero { padding-inline: 12px; }
   .rb-dashboard .command-controls .hero-movement { gap: 6px; padding-inline: 8px; }
   .hero-movement-copy { white-space: normal; }
-  .rb-dashboard .attention-brief { grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; padding: 10px 12px; }
-  .attention-copy { gap: 4px 8px; }
-  .attention-brief button { grid-column: 2; justify-self: start; max-inline-size: 100%; }
   .rb-dashboard .pilot-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .rb-dashboard .pilot-kpi:is([data-kpi=available], [data-kpi=collect]) { grid-column: 1 / -1; }
   .rb-dashboard .pilot-kpi { padding: 12px; }
@@ -821,28 +767,7 @@
 /* Le signal prioritaire fait partie du bandeau d'accueil. */
 .rb-dashboard .command-hero { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 .command-main { display:flex; justify-content:space-between; align-items:center; gap:16px; min-width:0; }
-.rb-dashboard .command-hero .attention-brief {
-  --attention-accent:#b9e0fa; --attention-surface:rgb(127 193 233 / .15);
-  grid-template-columns:auto minmax(0,1fr) auto; gap:8px; padding:4px 8px;
-  border:1px solid rgb(255 255 255 / .14); border-inline-start:2px solid var(--attention-accent);
-  border-radius:10px; background:rgb(255 255 255 / .07); color:#f7faf8;
-}
-.rb-dashboard .command-hero .attention-brief[data-attention=critical] { --attention-accent:#ffc3be; --attention-surface:rgb(255 139 130 / .14); }
-.rb-dashboard .command-hero .attention-brief[data-attention=high] { --attention-accent:#ffda9b; --attention-surface:rgb(245 190 105 / .14); }
-.rb-dashboard .command-hero .attention-icon { inline-size:28px; block-size:28px; border-radius:8px; }
-.rb-dashboard .command-hero .attention-icon svg { width:16px; height:16px; }
-.rb-dashboard .command-hero .attention-copy { gap:3px 10px; }
-.rb-dashboard .command-hero .attention-copy h2 { color:#fff; font-size:13px; line-height:1.3; }
-.rb-dashboard .command-hero .attention-copy p { color:#e1ebe4; font-size:12px; letter-spacing:normal; line-height:1.35; }
-.rb-dashboard .command-hero .attention-meta > .attention-label { color:var(--attention-accent); background:var(--attention-surface); font-size:11px; }
-.rb-dashboard .command-hero .attention-meta > :not(.attention-label) { color:#e1ebe4; }
-.rb-dashboard .command-hero .attention-brief button { min-block-size:40px; padding:4px 10px; border-color:rgb(255 255 255 / .3); color:#fff; font-size:12px; }
-.rb-dashboard .command-hero .attention-brief button:hover { background:rgb(255 255 255 / .12); }
 @media(max-width:1150px) { .command-main { flex-wrap:wrap; gap:8px; } }
-@media(max-width:640px) {
-  .rb-dashboard .command-hero .attention-brief { grid-template-columns:auto minmax(0,1fr); gap:4px 8px; }
-  .rb-dashboard .command-hero .attention-brief button { grid-column:2; justify-self:start; min-block-size:44px; }
-}
 @media(max-width:380px) {
   .command-controls .hero-movements { min-inline-size:0; }
   .rb-dashboard .command-controls .hero-movement { gap:4px; padding-inline:6px; }
@@ -878,7 +803,6 @@
 .rb-dashboard .command-hero .hero-refresh:hover:not(:disabled) { background:rgb(38 57 48 / .96); }
 #contenu-principal .rb-dashboard .command-hero .hero-create { background:#403b69; border:1px solid rgb(255 255 255 / .28); color:#fff; }
 #contenu-principal .rb-dashboard .command-hero .hero-create:hover { background:#565080; }
-.rb-dashboard .command-hero .attention-brief { position:relative; margin-top:14px; background:rgb(10 24 18 / .82); }
 @media(max-width:900px) { .command-main { width:75%; } .command-vehicle { width:34%; } }
 @media(max-width:640px) {
   .command-scene { padding:20px 16px 14px; }

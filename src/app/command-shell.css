@@ -49,7 +49,11 @@ html.midnight {
   --garage-dark:#151719;
   --garage-inverse-text:#f3f5f9;
   --garage-inverse-muted:#c0c8d3;
-  --arc-rail:var(--garage-dark); --arc-rail-raised:#24272c; --arc-rail-ink:#f0f2f6;
+  --garage-inverse-panel:#202326;
+  --garage-inverse-edge:#424953;
+  --garage-inverse-danger:#ff929d;
+  --garage-inverse-positive:#89dec0;
+  --arc-rail:var(--garage-dark); --arc-rail-raised:#24272c; --arc-rail-ink:var(--garage-inverse-text);
   --arc-rail-muted:#aab2be; --arc-rail-line:#34383e;
   --arc-nav-selected:#243018; --arc-selected-ink:var(--garage-lime);
   --arc-identity-accent:var(--garage-lime);

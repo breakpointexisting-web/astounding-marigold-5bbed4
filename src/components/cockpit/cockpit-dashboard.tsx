@@ -92,7 +92,7 @@ const MOVEMENT_TABS = {
 type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
-const ACTION_LIMIT = 2;
+const ACTION_LIMIT = 4;
 const MOVEMENT_LIMIT = 6;
 const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
 
@@ -201,6 +201,7 @@ export function CockpitDashboard({
     );
     return haystack.includes(normalizedActionQuery);
   });
+  const remainingActions = filteredActions.length - ACTION_LIMIT;
   const hasActiveActionFilters = actionTab !== "all" || normalizedActionQuery.length > 0;
   const category = ACTION_CATEGORIES.find((option) => option.id === actionTab);
   const actionCount = (filter: string) => formatCount(actions.filter((item) => matchesAction(item, filter)).length);
@@ -428,7 +429,11 @@ export function CockpitDashboard({
   const active = snapshot.kpis.find(kpi => kpi.id === "active");
   const finances = (
     <>
-      {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={financeDetail ? undefined : onFinances} />}
+      {revenue && <FinanceSummary snapshot={snapshot} lang={lang} onOpen={financeDetail ? undefined : onFinances}
+        periodControl={<select aria-label={fr ? "Période financière" : "الفترة المالية"} value={periodKey}
+          onChange={event => updateDashboardUrl({ period: parseDashboardPeriod(event.target.value) })}>
+          {periodLabels.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
+        </select>} />}
       {!financeDetail && !revenue && (active || canNavigate("invoices")) && (
         <button className="metric-link" onClick={onFinances}>{fr ? "Voir les finances" : "عرض المالية"}</button>
       )}
@@ -436,13 +441,6 @@ export function CockpitDashboard({
         <section className="finance-details" aria-labelledby="ck-kpi-title">
           <header>
             <h2 id="ck-kpi-title" tabIndex={-1}>{fr ? "Détails financiers" : "التفاصيل المالية"}</h2>
-            {revenue && <div role="group" aria-label={fr ? "Période" : "الفترة"}>
-              {periodLabels.map(({ key, label }) => (
-                <button key={key} type="button" onClick={() => updateDashboardUrl({ period: key })} aria-pressed={key === periodKey}>
-                  {label}
-                </button>
-              ))}
-            </div>}
             {canNavigate("reservations") && <button type="button" onClick={() => onNavigate("reservations")}>
               {fr ? "Ouvrir les réservations" : "فتح الحجوزات"}
             </button>}
@@ -663,7 +661,7 @@ export function CockpitDashboard({
           {actions.length > 0 && (
             <div className="queue-timeline-footer">
               <span>{lang === "fr" ? `${formatCount(filteredActions.length)} action${filteredActions.length === 1 ? "" : "s"} pour ce filtre` : `${formatCount(filteredActions.length)} إجراءات لهذا الفلتر`}</span>
-              {filteredActions.length > ACTION_LIMIT && (
+              {remainingActions > 0 && (
                 <button
                   className="shift-show-more-btn"
                   type="button"
@@ -673,7 +671,8 @@ export function CockpitDashboard({
                 >
                   <span>{actionsExpanded
                     ? lang === "fr" ? "Réduire la liste" : "طي القائمة"
-                    : lang === "fr" ? `Voir les ${formatCount(filteredActions.length - ACTION_LIMIT)} autres actions` : `عرض ${formatCount(filteredActions.length - ACTION_LIMIT)} إجراءات أخرى`}</span>
+                    : lang === "fr" ? (remainingActions === 1 ? "Voir l’autre action" : `Voir les ${formatCount(remainingActions)} autres actions`)
+                    : (remainingActions === 1 ? "عرض الإجراء الآخر" : `عرض ${formatCount(remainingActions)} إجراءات أخرى`)}</span>
                   <ChevronDown size={16} aria-hidden="true" className={actionsExpanded ? "rotate-180" : undefined} />
                 </button>
               )}

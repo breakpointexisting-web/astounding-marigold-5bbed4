@@ -27,7 +27,7 @@ describe("présentation de la boîte d’actions", () => {
   });
 
   it.each([
-    [{ kind: "infraction" }, "Commis il y a 4 j"],
+    [{ kind: "infraction" }, "Commise il y a 4 j"],
     [{ kind: "claim" }, "Survenu il y a 4 j"],
     [{ kind: "maintenance" }, "Prévue il y a 4 j"],
     [{ kind: "late_return" }, "En retard · 4 j"],

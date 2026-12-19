@@ -60,6 +60,20 @@ describe("dashboard financial analysis", () => {
     expect(html).toContain("Période précédente</dt><dd><bdi>—");
   });
 
+  it("renders an all-zero series on a finite scale without inventing a peak or variation", () => {
+    const html = render({ value: 0, spark: [0, 0, 0], prevTotal: 0, prevSpark: [0, 0, 0] });
+    expect(html).toContain('role="slider"');
+    expect(html).toContain("Meilleure journée</dt><dd><bdi>—");
+    expect(html).not.toMatch(/NaN|Infinity|finance-change/);
+  });
+
+  it("retains centimes in amounts and signed differences across corrections", () => {
+    const html = render({ value: 10.25, spark: [12.5, -3, 0.75], prevTotal: 10 });
+    expect(html).toContain("10,25<small> MAD");
+    expect(html).toContain("+0,25\u00a0MAD");
+    expect(html).toContain("12,50\u00a0MAD");
+  });
+
   it("keeps full MAD amounts for the headline, peak and comparison when chart axes are compact", () => {
     const html = render({ value: 12_000_000, spark: [5_000_000, 6_000_000, 1_000_000], prevTotal: 10_000_000 });
     expect(html).toContain('12\u00a0000\u00a0000<small> MAD</small>');
