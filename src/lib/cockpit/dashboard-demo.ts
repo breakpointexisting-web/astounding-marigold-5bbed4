@@ -393,6 +393,7 @@ function movementOf(b: DemoBooking, kind: MovementRow["kind"], base: Date): Move
   const late = kind === "return" && offset < 0;
   return {
     id: b.id,
+    reference: b.reference,
     kind,
     at: iso(at(base, offset, kind === "return" ? b.endHour ?? 10 : b.startHour ?? 10)),
     plate: v.plate,

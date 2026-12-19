@@ -17,3 +17,21 @@ export function comparableRevenue(previousDays: readonly number[], currentDays: 
   else if (previousDays.length >= currentDays) series.pop();
   return series;
 }
+
+/** Differences preserve the partial last day of the comparable window. */
+export function dailyFromCumulative(values: readonly number[]) {
+  return values.map((value, i) => value - (values[i - 1] ?? 0));
+}
+
+export function dayShare(value: number, total: number) {
+  return total > 0 && Number.isFinite(value / total) ? value / total : null;
+}
+
+export function periodHighlights(days: readonly number[]) {
+  const peak = Math.max(0, ...days);
+  return {
+    peak,
+    peakIndex: peak > 0 ? days.indexOf(peak) : -1,
+    positiveDays: days.filter(value => value > 0).length,
+  };
+}

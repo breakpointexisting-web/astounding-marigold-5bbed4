@@ -10,21 +10,28 @@ describe("identité et commandes de la navigation", () => {
   it("affiche l’agence active dans la sidebar, même en mode compact", () => {
     for (const compact of [false, true]) {
       const html = renderToStaticMarkup(createElement(DispatchRail, {
-        ...navigation, agency: "Rabat", compact, onToggle: () => {},
+        ...navigation, agency: "Rabat", compact,
       }));
       expect(html).toContain("Espace agence");
       expect(html).toContain("Rabat");
     }
   });
 
-  it("conserve la recherche sans logo ni fil d’Ariane dans la barre", () => {
-    const html = renderToStaticMarkup(createElement(DispatchHeader, {
-      ...navigation, agency: "Rabat", searchLabel: "Rechercher", onSearch: () => {}, right: null,
+  it("affiche le fil d’Ariane autorisé et le raccourci initial sans dupliquer la marque", () => {
+    const groups: NavGroup[] = [{
+      key: "ops", label: "Opérations", items: [{ id: "vehicles", label: "Flotte", icon: "fleet" }],
+    }];
+    const renderHeader = (active: string) => renderToStaticMarkup(createElement(DispatchHeader, {
+      ...navigation, groups, active, agency: "Rabat", searchLabel: "Rechercher", onSearch: () => {}, right: null,
     }));
+    const html = renderHeader("vehicles");
     expect(html).toContain('aria-label="Rechercher"');
-    expect(html).not.toContain("AHMED RED CARS");
-    expect(html).not.toContain("Fil d’Ariane");
+    expect(html).toContain('aria-keyshortcuts="Control+K"');
+    expect(html).toContain('aria-label="Fil d’Ariane"');
+    expect(html).toContain('aria-current="page" title="Flotte"');
+    expect(html).toContain("Opérations");
     expect(html).not.toContain("dispatch-brand");
+    expect(renderHeader("invoices")).not.toContain("Fil d’Ariane");
   });
 
   it("garde les groupes Opérations et Finance visibles selon les liens autorisés", () => {
@@ -37,7 +44,7 @@ describe("identité et commandes de la navigation", () => {
     ];
     for (const compact of [false, true]) {
       const html = renderToStaticMarkup(createElement(DispatchRail, {
-        ...navigation, groups, agency: "Rabat", compact, onToggle: () => {},
+        ...navigation, groups, agency: "Rabat", compact,
       }));
       expect(html).toContain('role="group" aria-label="Opérations"');
       expect(html).toContain('role="group" aria-label="Finance"');

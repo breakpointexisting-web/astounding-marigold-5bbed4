@@ -1,3 +1,6 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { DispatchTicket } from "@/components/cockpit/dispatch-ticket";
 import { describe, expect, it } from "vitest";
 import { rankDispatchMovements } from "@/lib/cockpit/dispatch-movements";
 import type { MovementRow } from "@/lib/cockpit/dashboard-types";
@@ -23,5 +26,37 @@ describe("dispatch movement order", () => {
     const late = row("late", "2026-12-18T15:00:00Z", -1);
     expect(rankDispatchMovements([late, happened], now).map(({ state }) => state)).toEqual(["past", "late"]);
     expect(rankDispatchMovements([], now)).toEqual([]);
+  });
+});
+
+describe("dispatch ticket presentation", () => {
+  const render = (rows: MovementRow[], counts: [number | null, number | null, number | null], partial = false) =>
+    renderToStaticMarkup(createElement(DispatchTicket, { rows, now, lang: "fr", counts, partial, onOpen: () => {}, agenda: null }));
+
+  it("distinguishes an elapsed active return from a civil-day overdue return", () => {
+    const elapsed = row("elapsed", "2026-12-19T11:59:00Z");
+    expect(render([elapsed], [0, 1, 0])).toContain("Retour en attente");
+    expect(render([elapsed], [0, 1, 0])).not.toContain("Prochain mouvement");
+    const late = row("late", "2026-12-18T11:59:00Z", -1);
+    expect(render([late], [0, 0, 1])).toContain("Retour en retard");
+  });
+
+  it("only confirms an empty day when both of today’s counters are known to be zero", () => {
+    expect(render([], [0, 0, 0])).toContain("Aucun mouvement aujourd’hui");
+    expect(render([], [0, 0, 2], true)).toContain("Aucun mouvement aujourd’hui");
+    expect(render([], [null, 0, 0], true)).toContain("Aucun mouvement dans l’aperçu");
+  });
+
+  it("keeps the reservation action when no phone number is provided", () => {
+    const html = render([row("no-contact", now)], [0, 1, 0]);
+    expect(html).toContain("Ouvrir la réservation");
+    expect(html).not.toContain('href="tel:');
+    expect(html).not.toContain("WhatsApp");
+  });
+
+  it("identifies the next scheduled movement and keeps the pager on the preview", () => {
+    const html = render([row("next", now), row("later", "2026-12-19T14:00:00Z")], [0, 2, 0]);
+    expect(html).toContain("Prochain mouvement");
+    expect(html).toContain("Mouvement 1 sur 2");
   });
 });

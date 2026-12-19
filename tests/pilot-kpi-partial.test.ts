@@ -25,7 +25,9 @@ it("annonce que le bouton ouvre les dossiers à facturer", () => {
 it("sépare le solde des factures émises du montant des dossiers à facturer", () => {
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr" }));
   const card = html.split('data-kpi="collect"')[1];
-  const [headline, details] = card.split('class="pilot-kpi-details"');
+  // Phase 3A gives each balance its own labelled section instead of a
+  // headline and a secondary detail block; retain the isolation assertions.
+  const [headline, details] = card.split('<section class="pilot-billing-side" aria-labelledby="pilot-kpi-unbilled">');
   expect(headline).toContain("Factures impayées");
   expect(headline).toContain("0 <small>MAD</small>");
   expect(headline).not.toContain("148");
@@ -39,7 +41,63 @@ it.each([0, 1, 14, 50, 200])("affiche le fonds de flotte pour %s véhicules avec
     ...slice, count: slice.id === "available" ? count : 0,
   })), kpis: demo.kpis.map(kpi => kpi.id === "available" ? { ...kpi, value: count } : kpi) };
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
-  expect(html).toContain(`/ ${count} véhicules`);
+  expect(html).toContain(`/ ${count} <span class="sr-only">véhicules</span>`);
   const visual = html.split('class="pilot-fleet-visual"')[1].split('class="pilot-fleet-summary"')[0];
   expect(visual.match(/flex-grow:/g) ?? []).toHaveLength(count > 0 ? 1 : 0);
+});
+
+it("ne crée pas de montant impayé ou d'action de facturation sans données ou droit", () => {
+  const demo = buildDemoSnapshot();
+  const snapshot = { ...demo, kpis: demo.kpis.filter(kpi => kpi.id !== "unpaid") };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const card = html.split('data-kpi="collect"')[1];
+  expect(card).not.toContain("Factures impayées");
+  expect(card).toContain("25 dossiers à facturer");
+  expect(card).not.toContain("Voir les");
+});
+
+it.each([0, 1, 50, 99, 100])("affiche le taux métier de %s %% avec une progression bornée", value => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "occupancy" ? { ...kpi, value, usableVehicles: value === 0 ? 0 : 100 } : kpi);
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const card = html.split('data-kpi="occupancy"')[1].split("</article>")[0];
+  expect(card).toContain(`${value} %`);
+  expect(card.includes('class="dial-progress"')).toBe(value > 0);
+  if (value === 0) expect(card).toContain("Aucun véhicule utilisable");
+  if (value > 0 && value < 100) expect(card).toContain(`stroke-dasharray="${value} 100"`);
+});
+
+it.each([0, undefined])("n'affiche pas de variation sans base de comparaison (%s)", prevTotal => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "revenue"
+    ? { ...kpi, value: 0, spark: [0, 0], prevTotal, delta: undefined }
+    : kpi);
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const card = html.split('data-kpi="revenue"')[1].split("</article>")[0];
+  expect(card).not.toContain("pilot-delta");
+  expect(card).not.toContain("Infinity");
+  expect(card).toContain("0 <small>MAD</small>");
+});
+
+it.each([2, -2])("ne colore en retard que la part réellement échue (%s jours)", invoiceDueInDays => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 620, unpaidCount: 2 } : kpi);
+  snapshot.actions = [{ ...snapshot.actions[0], kind: "unpaid", amount: 250, invoiceDueInDays }];
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const card = html.split('data-kpi="collect"')[1].split("</article>")[0];
+  expect(card).toContain("620 <small>MAD</small>");
+  expect(card.includes("Factures en retard (aperçu)")).toBe(invoiceDueInDays < 0);
+  expect(card).not.toContain("Aucune facture impayée");
+});
+
+it("utilise le total serveur des factures en retard, même si elles sont absentes de l’aperçu", () => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "unpaid" ? { ...kpi, value: 620, unpaidCount: 2 } : kpi);
+  snapshot.overdueInvoices = { amount: 360, count: 1 };
+  snapshot.actions = [];
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr", onCollections: () => {} }));
+  const card = html.split('data-kpi="collect"')[1];
+  expect(card).toMatch(/Dont factures en retard.*360\sMAD/);
+  expect(card).not.toContain("(aperçu)");
+  expect(card).toContain("Voir les factures en retard");
 });

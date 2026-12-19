@@ -22,7 +22,7 @@ import { cn } from "@/lib/utils";
 import { AppIcon } from "@/components/shared/app-icon";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/shared/empty-state";
-import { Amount, LinkAction } from "@/components/shared/semantic-colors";
+import { LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/shared/badges";
 import {
@@ -49,6 +49,7 @@ import {
   formatMAD,
   localized,
   plural,
+  parsePlate,
   splitClientName,
 } from "@/lib/cockpit/dashboard-cockpit";
 
@@ -69,7 +70,7 @@ const KPI_ORDER: KpiData["id"][] = ["revenue", "occupancy", "available", "unpaid
    négatif), blanc-10 % sinon (positif ou nul, maquette) — la flèche
    double le sens, jamais la couleur seule. Hauteur 22 px, 12 px/600.
    ------------------------------------------------------------------ */
-const KPI_DEFINITION: Record<KpiData["id"], Record<Locale, string>> = {
+export const KPI_DEFINITION: Record<KpiData["id"], Record<Locale, string>> = {
   revenue: {
     fr: "Somme TTC des réservations dont la date de départ appartient à la période sélectionnée (hors réservations annulées).",
     ar: "مجموع الحجوزات شامل الضريبة التي يقع تاريخ انطلاقها ضمن الفترة المحددة (باستثناء الملغاة).",
@@ -501,7 +502,7 @@ export function actionTiming(item: ActionItemData, lang: Locale) {
     if (item.kind === "late_return" || item.kind === "late_departure" || item.kind === "maintenance") {
       return lang === "fr" ? `Retard de ${days} j` : `تأخر ${days} يومًا`;
     }
-    return lang === "fr" ? `Événement il y a ${days} j` : `وقع منذ ${days} يومًا`;
+    return lang === "fr" ? `Il y a ${days} j` : `وقع منذ ${days} يومًا`;
   }
   return null;
 }
@@ -513,48 +514,90 @@ function actionVerb(item: ActionItemData, lang: Locale) {
     : ACTION_CTA[item.kind][lang];
 }
 
+// Separate the existing title segments so punctuation between fields and the
+// Arabic letter inside a registration cannot be reordered across boundaries.
+function InboxSubject({ subject }: { subject: string }) {
+  return subject.split(" · ").map((segment, index) => {
+    const plate = parsePlate(segment);
+    return <React.Fragment key={index}>
+      {index > 0 && " · "}
+      {plate?.prefecture ? (
+        <bdi dir="ltr" className="inbox-plate-text">{plate.number}-<bdi>{plate.letter}</bdi>-{plate.prefecture}</bdi>
+      ) : <bdi>{segment}</bdi>}
+    </React.Fragment>;
+  });
+}
+
+function inboxTiming(item: ActionItemData, lang: Locale) {
+  const fr = lang === "fr";
+  const due = item.kind === "document" ? item.inDays : item.kind === "unpaid" ? item.invoiceDueInDays : undefined;
+  if (due === 1) return fr ? "Demain" : "غدًا";
+  if (fr && due != null && due > 1) return `Dans ${formatCount(due)} jours`;
+  const age = item.ageDays;
+  if (age != null && age >= 0 && (item.kind === "claim" || item.kind === "infraction")) {
+    if (item.kind === "claim") return fr
+      ? (age ? `Survenu il y a ${formatCount(age)} j` : "Survenu aujourd’hui")
+      : (age ? `وقع منذ ${formatCount(age)} يومًا` : "وقع اليوم");
+    return fr ? (age ? `Commise il y a ${formatCount(age)} j` : "Commise aujourd’hui")
+      : (age ? `وقعت المخالفة منذ ${formatCount(age)} يومًا` : "وقعت المخالفة اليوم");
+  }
+  if (fr && age && item.kind === "late_return") return `En retard · ${formatCount(age)} j`;
+  if (age && item.kind === "maintenance") return fr ? `Prévue il y a ${formatCount(age)} j` : `كانت مقررة قبل ${formatCount(age)} يومًا`;
+  return actionTiming(item, lang);
+}
+
 export function ActionItem({ item, lang, onAction, vehicle, movement }: {
   item: ActionItemData;
   vehicle?: { name: string; plate: string; photo?: DashboardVehiclePhoto };
-  movement?: Pick<MovementRow, "at" | "client">;
+  movement?: Pick<MovementRow, "at" | "client" | "reference">;
   lang: Locale;
   onAction: (item: ActionItemData) => void;
 }) {
+  const [expanded, setExpanded] = React.useState(false);
+  const disclosureId = React.useId();
+  const fr = lang === "fr";
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
-  const timing = actionTiming(item, lang);
+  const timing = inboxTiming(item, lang);
   const action = actionVerb(item, lang);
-  const days = item.kind === "unpaid" ? item.invoiceDueInDays : item.kind === "document" ? item.inDays : item.ageDays;
-  const deadline = days == null || !timing ? "—" : days === 0 ? (lang === "fr" ? "Ce jour" : "اليوم")
-    : `${formatCount(Math.abs(days))} ${lang === "fr" ? "j" : "ي"}`;
-  const summary = movement && vehicle ? [vehicle.name, movement.client].filter(Boolean).join(" · ") : subject;
+  const title = ACTION_PROBLEM[item.kind][lang];
+  const severity = PRIORITY_LABEL[item.severity][lang];
+  const dueAt = movement && new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA",
+    { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" }).format(new Date(movement.at));
 
   return (
     <li className="inbox-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id}>
-      <span className="inbox-severity" title={PRIORITY_LABEL[item.severity][lang]}><span className="sr-only">{PRIORITY_LABEL[item.severity][lang]}</span></span>
-      <details className="inbox-details">
-        <summary>
-          <span><strong>{ACTION_PROBLEM[item.kind][lang]}</strong><bdi>{summary}</bdi></span>
-          <ChevronDown size={13} aria-hidden="true" />
-        </summary>
-        <div className="inbox-disclosure">
-          {vehicle && <DashboardVehicle {...vehicle} />}
-          {detail && <p><bdi>{detail}</bdi></p>}
-          {movement && <time dateTime={movement.at}>{new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA",
-            { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" }).format(new Date(movement.at))}</time>}
-          {timing && <p>{timing}</p>}
+      <div className="inbox-entry">
+        <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
+          onClick={() => setExpanded(value => !value)}>
+          <span className="inbox-subject">
+            <strong>{title}</strong>
+            <span className="inbox-context">
+              {movement && vehicle ? <><bdi>{vehicle.name}</bdi><span aria-hidden="true"> · </span><bdi>{movement.client}</bdi></> : <InboxSubject subject={subject} />}
+            </span>
+          </span>
+          <ChevronDown size={14} aria-hidden="true" />
+        </button>
+        <div className="inbox-facts">
+          <span className="inbox-priority">{severity}</span>
+          {item.amount != null && item.amount > 0 && <bdi className="inbox-amount" dir="ltr">{formatMAD(item.amount)}</bdi>}
+          {timing && <span className="inbox-deadline">{timing}</span>}
         </div>
-      </details>
-      <span className="inbox-amount">
-        {item.amount != null && item.amount > 0 && <Amount value={formatMAD(item.amount)} size="sm" dir="ltr" />}
-      </span>
-      <span className="inbox-deadline" title={timing ?? undefined}>
-        <span aria-hidden={!!timing}>{deadline}</span>{timing && <span className="sr-only">{timing}</span>}
-      </span>
-      <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
-        title={action} aria-label={`${action} : ${subject}`}>
-        <ArrowRight size={17} className="pilot-dir" aria-hidden="true" />
-      </button>
+        <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
+          title={action} aria-label={`${action} : ${subject}`}>
+          <ArrowRight size={17} className="pilot-dir" aria-hidden="true" />
+        </button>
+      </div>
+      <div id={disclosureId} className="inbox-details" data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}>
+        <div className="inbox-details-clip">
+          <dl className="inbox-disclosure">
+            {vehicle && <div><dt>{fr ? "Véhicule" : "المركبة"}</dt><dd><DashboardVehicle {...vehicle} /></dd></div>}
+            {movement?.reference && <div><dt>{fr ? "Dossier" : "الملف"}</dt><dd><bdi dir="ltr" className="inbox-reference">{movement.reference}</bdi></dd></div>}
+            {movement && <div><dt>{fr ? "Retour prévu" : "موعد الإرجاع"}</dt><dd><time dateTime={movement.at}>{dueAt}</time></dd></div>}
+            {detail && <div className="inbox-description"><dt>{fr ? "À traiter" : "للمعالجة"}</dt><dd><bdi>{detail}</bdi></dd></div>}
+          </dl>
+        </div>
+      </div>
     </li>
   );
 }

@@ -433,7 +433,11 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
         onReserveVehicle={canCreateReservation && canView.includes("vehicles") ? createReservationForVehicle : undefined}
         onSearchSelect={handleCockpitSearchSelect}
         onSignOut={handleSignOut}
-        userMenu={<UserMenu user={user} onUserChange={onUserChange} onSignedOut={signedOut} />}
+        workspaceAgency={user.agency}
+        userMenu={({ placement, compact, onRequestSignOut }) => (
+          <UserMenu user={user} onUserChange={onUserChange} placement={placement}
+            compact={compact} onRequestSignOut={onRequestSignOut} />
+        )}
         mobileNavigation={mobileNavigation}
       >
         {renderTab(effectiveTab)}

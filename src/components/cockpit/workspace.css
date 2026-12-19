@@ -75,21 +75,31 @@
 }
 
 /* The period report and receivables are two distinct books on the same desk. */
-.desk-finance {display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);align-items:start;gap:var(--rb-gap)}
-.desk-finance>:only-child {grid-column:1/-1}
-.rb-dashboard .desk-finance .finance-report {padding:var(--desk-pad)}
-.rb-dashboard .desk-finance .finance-report .rb-panel-header {border:0;padding-bottom:0}
-.finance-back { justify-self:start; font-weight:600; padding-block:10px; text-decoration:underline }
-:is(.midnight,.dark) .finance-back { color:var(--arc-toolbar-text) }
-.rb-dashboard .desk-finance .statement-cover { padding:var(--desk-pad) }
-.rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi[data-kpi=revenue] { padding:16px }
-.desk-finance .statement-reading {border-block-start:1px solid color-mix(in srgb,var(--ledger-foil) 25%,transparent);padding-block-start:12px}
-.desk-finance .statement-lines button {align-items:center;min-height:62px}
-.desk-finance .statement-lines button>span:nth-child(2) {white-space:nowrap}
+.finance-back { justify-self:start; font-weight:600; padding-block:10px; text-decoration:underline; color:var(--arc-toolbar-text) }
+.finance-details {
+  --rb-ink:var(--ds-ink); --rb-ink-2:var(--ds-ink); --rb-muted:var(--ds-muted);
+  --brand-text:var(--pilot-plot); --brand-hover:var(--pilot-plot);
+  --rb-brand:var(--pilot-plot); --rb-info:var(--ds-muted); --rb-warning:var(--pilot-warning);
+  --rb-danger:var(--pilot-danger); --rb-success:var(--pilot-plot);
+  --rb-success-soft:var(--ds-tint); --rb-warning-soft:var(--ds-tint);
+  --rb-success-border:var(--ds-line); --rb-warning-border:var(--ds-line);
+  --ops-line:var(--ds-line); --ops-paper:var(--ds-surface); --ops-inset:var(--ds-tint);
+  --desk-rule:var(--ds-line); --desk-pad:16px; --ledger-stock:var(--ds-surface);
+  min-width:0; background:var(--ds-surface); padding:var(--inset);
+  border:1px solid var(--ds-line); border-radius:18px;
+}
+.finance-details > header,.finance-details [role=group] {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.finance-details > header h2 {margin-inline-end:auto}
+.finance-details > header button {padding:8px;border-radius:6px;font-weight:600;font-size:13px}
+.finance-details > header button:hover {background:var(--ds-tint)}
+.finance-details > header button[aria-pressed=true] {background:var(--pilot-accent);color:var(--pilot-on-accent)}
+.finance-details > p,.finance-details > details > p {font-size:13px;color:var(--ds-muted);margin-block:10px}
+.finance-details > details {border-block-start:1px solid var(--ds-line)}
+.finance-details > details > summary {cursor:pointer;font-weight:650;padding-block:13px}
+.finance-details > details > summary:hover {color:var(--pilot-plot)}
 .rb-dashboard .ops-planning {border-block-start:3px solid var(--board-night)}
 .rb-dashboard .ops-planning .fleet-planning-scroll {box-shadow:inset 0 1px 3px var(--desk-metal)}
 .rb-dashboard .ops-planning .fleet-planning-table th[scope=row] {border-inline-end:1px solid var(--desk-rule)}
-@media(max-width:980px) {.desk-finance {grid-template-columns:1fr}}
 @media(max-width:680px) {
  .desk-filter {padding:2px;border-radius:10px;gap:0}
  .desk-filter-heading {display:none}
@@ -97,8 +107,6 @@
  .desk-index-links a {flex:1 0 auto;min-height:44px;font-size:11px;padding:0 5px;gap:4px}
  .desk-index-links svg {width:12px}
  .queue-level {gap:5px}.queue-breakdown>* {padding-inline:6px;font-size:11px}
- .desk-finance .statement-lines button {grid-template-columns:minmax(0,1fr) auto;gap:4px 8px}
- .desk-finance .statement-lines .line-open {display:none}
 }
 @media(max-width:360px) {.desk-index-links svg {display:none}}
 [dir=rtl] :is(.manifest-columns,.desk-filter-heading,.queue-level b) {letter-spacing:normal;font-family:var(--type-font-arabic)}
@@ -242,9 +250,6 @@
 }
 .mast-jumps>button {display:none}
 .product-mast .forest-nav {border:0}
-.rb-dashboard .finance-report .dispatch-kpis :is(.daily-reading,.period-comparison) {grid-column:1/-1;margin:0;padding:16px 0;border-top:0}
-.rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi:not([data-kpi=revenue]) {border:0;border-radius:0;box-shadow:none;background:none;padding:16px 8px}
-.rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi:not([data-kpi=revenue]):hover {background:var(--ops-inset)}
 .reading-delta {font-variant-numeric:tabular-nums;font-weight:700;font-size:13px;color:var(--ds-kpi-band-value)}
 @media(min-width:921px) {
  .product-mast .forest-top {grid-area:1/1/2/-1;padding-inline-end:240px}
@@ -260,7 +265,6 @@
  .mast-jumps[data-open=true] {display:contents}
  .mast-jumps[data-open=true]>div {display:block;width:100%}
  .mast-jumps .forest-nav {padding-inline:0}
- .rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi:not([data-kpi=revenue]) {padding:12px 4px}
 }
 /* On a handset the menu shares the height of the dateline and title. */
 @media(max-width:600px) {
@@ -519,10 +523,6 @@
 .date-availability {font-size:12px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
 .date-availability input {min-height:44px;border-bottom:1px solid var(--ds-field-border);max-width:100%}
 
-.rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi[data-kpi=revenue],
-.rb-dashboard .desk-finance .statement-cover {background:var(--ds-surface);border:0;border-bottom:1px solid var(--ds-dashboard-line);box-shadow:none}
-.rb-dashboard .desk-finance :is(.dispatch-kpi[data-kpi=revenue],.statement-cover) :is(span,bdi,h2,strong,small) {color:var(--ds-neutral-800)}
-.rb-dashboard .desk-finance .daily-bar-btn[data-selected=true] i,.rb-dashboard .daily-legend [data-kind=selected] {background:var(--ds-forest-700)}
 .rb-dashboard .metric-spark {margin-block-start:8px}
 #contenu-principal .rb-dashboard :is(button:not(:disabled):not(.dispatch-reservation-calendar button):not(.gantt *),a[href],select,input[type=search],label:has(input[type=checkbox])) {min-block-size:44px;min-inline-size:44px}
 #contenu-principal .rb-dashboard .ops-search-field {min-block-size:44px}
@@ -559,57 +559,6 @@
 }
 
 /* Un seul signal dominant, déterminé par les données du cockpit. */
-.rb-dashboard .attention-brief {
-  --attention-accent: var(--ds-info);
-  --attention-surface: var(--ds-info-soft);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  min-inline-size: 0;
-  padding: 8px 12px;
-  border: var(--ds-pilot-border);
-  border-inline-start: 3px solid var(--attention-accent);
-  border-radius: 16px;
-  background: var(--ds-surface);
-  color: var(--ds-ink);
-}
-.rb-dashboard .attention-brief[data-attention=critical] { --attention-accent: var(--ds-danger); --attention-surface: var(--ds-danger-soft); }
-.rb-dashboard .attention-brief[data-attention=high] { --attention-accent: var(--ds-warning); --attention-surface: var(--ds-warning-soft); }
-.attention-icon {
-  display: grid;
-  place-items: center;
-  inline-size: 36px;
-  block-size: 36px;
-  border-radius: 10px;
-  background: var(--attention-surface);
-  color: var(--attention-accent);
-}
-.attention-copy { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-inline-size: 0; overflow-wrap: anywhere; }
-.attention-copy h2 { margin: 0; font-size: var(--ds-pilot-t16); font-weight: 680; line-height: 1.3; }
-.attention-copy .attention-vehicle { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
-.attention-copy p { color: var(--ds-text); font-size: var(--ds-pilot-t14); line-height: 1.4; }
-.attention-copy .attention-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--attention-accent); font-weight: 680; }
-.attention-meta > span, .attention-meta > time { color: var(--ds-text); font-weight: 550; }
-.attention-meta > .attention-label { padding: 3px 8px; border-radius: 999px; background: var(--attention-surface); color: var(--attention-accent); font-size: 12px; font-weight: 700; }
-.attention-brief button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-block-size: var(--ds-pilot-target);
-  padding: 6px 12px;
-  border: 1px solid var(--ds-line);
-  border-radius: var(--ds-pilot-r-inner);
-  background: transparent;
-  color: var(--attention-accent);
-  font-size: var(--ds-pilot-t14);
-  font-weight: 680;
-}
-.attention-brief button:hover { background: var(--ds-hover); }
-.attention-brief button svg { flex: none; }
-[dir=rtl] .attention-brief button svg { transform: scaleX(-1); }
-
 .rb-dashboard .command-hero { min-block-size: 92px; padding-block: 12px; }
 .rb-dashboard .command-hero h1 { font-family: var(--ds-pilot-serif); }
 .rb-dashboard .command-hero .ledger-seal { opacity: .055; }
@@ -662,9 +611,6 @@
   .rb-dashboard .command-hero { padding-inline: 12px; }
   .rb-dashboard .command-controls .hero-movement { gap: 6px; padding-inline: 8px; }
   .hero-movement-copy { white-space: normal; }
-  .rb-dashboard .attention-brief { grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; padding: 10px 12px; }
-  .attention-copy { gap: 4px 8px; }
-  .attention-brief button { grid-column: 2; justify-self: start; max-inline-size: 100%; }
   .rb-dashboard .pilot-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .rb-dashboard .pilot-kpi:is([data-kpi=available], [data-kpi=collect]) { grid-column: 1 / -1; }
   .rb-dashboard .pilot-kpi { padding: 12px; }
@@ -675,58 +621,15 @@
 /* Gravure en bordure, inspirée du guilloché du cockpit. */
 .rb-dashboard { --cockpit-header-edge: right; --cockpit-header-wash-direction: 255deg; }
 .rb-dashboard:dir(rtl) { --cockpit-header-edge: left; --cockpit-header-wash-direction: 105deg; }
-
-.rb-dashboard :is(.pilot-kpi > .pilot-kpi-head, .priority-head, .ops-journal > .journal-bridge, .finance-mini > header, .gantt-head, .desk-finance .finance-report > .rb-panel-header, .desk-finance .dispatch-kpis .dispatch-kpi[data-kpi=revenue], .desk-finance .statement-cover) {
-  --cockpit-header-ink: var(--cockpit-header-accent, var(--ds-muted));
-  --cockpit-header-etch: color-mix(in srgb, var(--cockpit-header-ink) 16%, transparent);
-  --cockpit-header-etch-light: color-mix(in srgb, var(--cockpit-header-ink) 9%, transparent);
-  background-image:
-    linear-gradient(var(--cockpit-header-wash-direction), color-mix(in srgb, var(--cockpit-header-ink) 36%, transparent), transparent 62%),
-    radial-gradient(ellipse 96% 125% at var(--cockpit-header-edge) top,
-      transparent 32%, var(--cockpit-header-etch) 33% 33.5%, transparent 34.5% 45%,
-      var(--cockpit-header-etch) 46% 46.5%, transparent 47.5% 59%,
-      var(--cockpit-header-etch-light) 60% 60.5%, transparent 61.5% 74%,
-      var(--cockpit-header-etch-light) 75% 75.5%, transparent 76.5%),
-    radial-gradient(ellipse 80% 150% at var(--cockpit-header-edge) top, color-mix(in srgb, var(--cockpit-header-ink) 9%, transparent), transparent 76%);
-  background-size: 100% 1px, min(54%, 12rem) min(100%, 5.5rem), 100% 100%;
-  background-position: top, var(--cockpit-header-edge) top, center;
-  background-repeat: no-repeat;
-  border-start-start-radius: var(--ds-pilot-r-inner);
-  border-start-end-radius: var(--ds-pilot-r-inner);
-}
-
-.rb-dashboard :is(.pilot-kpi[data-kpi=available] > .pilot-kpi-head, .gantt-head) {
-  --cockpit-header-accent: var(--ds-forest);
-}
 .rb-dashboard :is(.ops-journal > .journal-bridge, .pilot-kpi[data-kpi=occupancy] > .pilot-kpi-head) {
   --cockpit-header-accent: var(--ds-info);
 }
-.rb-dashboard :is(.pilot-kpi[data-kpi=revenue] > .pilot-kpi-head, .pilot-kpi[data-kpi=collect] > .pilot-kpi-head, .finance-mini > header, .finance-report > .rb-panel-header, .desk-finance .dispatch-kpi[data-kpi=revenue], .desk-finance .statement-cover) {
-  --cockpit-header-accent: var(--ds-teal-600);
-}
 .rb-dashboard[data-hierarchy=high] .priority-head { --cockpit-header-accent: var(--ds-warning); }
 
-.rb-dashboard :is(.finance-mini > header, .gantt-head) .cockpit-signature,
 .rb-dashboard .desk-finance .statement-cover .ledger-seal { opacity: .045; }
 .rb-dashboard .desk-finance .dispatch-kpis .dispatch-kpi[data-kpi=revenue] { background-size: 100% 1px, min(54%, 12rem) 3rem, 100% 3rem; background-position: top, var(--cockpit-header-edge) top, top; }
 
 /* Des teintes coordonnées distinguent finances et planning sans colorer les données. */
-#contenu-principal .rb-dashboard .finance-mini > header,
-#contenu-principal .rb-dashboard .gantt-head {
-  padding:12px 16px; border:0; border-radius:12px;
-}
-#contenu-principal .rb-dashboard .finance-mini > header { background:linear-gradient(110deg,#f2dfdf,#e8d4e2); }
-#contenu-principal .rb-dashboard .gantt-head { background:linear-gradient(110deg,#dae4f1,#cdd7e9); }
-html.dark #contenu-principal .rb-dashboard .finance-mini > header { background:linear-gradient(110deg,#49343f,#382e46); }
-html.dark #contenu-principal .rb-dashboard .gantt-head { background:linear-gradient(110deg,#303d50,#30344d); }
-html.dark #contenu-principal .rb-dashboard .finance-mini > header :is(p,small) { color:#e0d1db; }
-html.dark #contenu-principal .rb-dashboard .finance-mini > header :is(h2,button),
-html.dark #contenu-principal .rb-dashboard .gantt-head :is(h2,strong) { color:#f5f2f7; }
-
-#contenu-principal .rb-dashboard .finance-mini { --finance-current:#514c8b; --finance-previous:#a24e40; }
-:root:not(.dark) #contenu-principal .rb-dashboard .finance-mini { background:#e5e9f2; }
-:root:not(.dark) #contenu-principal .rb-dashboard .finance-mini :is(.finance-legend,.finance-y-axis,.finance-x-axis) { color:#4e5c71; }
-html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5baff; --finance-previous:#ffb8a5; }
 #contenu-principal .rb-dashboard .finance-legend i[data-series=current] { border-color:var(--finance-current); }
 #contenu-principal .rb-dashboard .finance-legend i[data-series=previous] { border-color:var(--finance-previous); }
 #contenu-principal .rb-dashboard .finance-line-current { stroke:var(--finance-current); }
@@ -735,17 +638,6 @@ html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5
 #contenu-principal .rb-dashboard .finance-dot-previous { fill:var(--finance-previous); }
 
 /* Le planning occupe moins de place tout en gardant ses cibles tactiles. */
-#contenu-principal .rb-dashboard .gantt { gap:12px; }
-#contenu-principal .rb-dashboard .gantt-identity { padding-block:4px; }
-#contenu-principal .rb-dashboard .gantt-thumb { width:34px; height:34px; }
-#contenu-principal .rb-dashboard .gantt-day-head { padding-block:6px; gap:2px; }
-#contenu-principal .rb-dashboard .gantt-group > div { padding-block:4px; }
-@media (max-width:600px) {
-  #contenu-principal .rb-dashboard .gantt-nav { display:grid; grid-template-columns:44px minmax(0,1fr) minmax(0,1fr) 44px; flex:1 1 100%; gap:6px; }
-  #contenu-principal .rb-dashboard .gantt-nav > strong { grid-column:span 2; min-width:0; white-space:nowrap; }
-  #contenu-principal .rb-dashboard .gantt-nav > .gantt-btn { grid-column:span 2; }
-  #contenu-principal .rb-dashboard .gantt-nav > :last-child { grid-column:span 2; justify-self:end; }
-}
 
 /* Rails de filtres communs aux cartes du cockpit. */
 #contenu-principal .rb-dashboard {
@@ -875,28 +767,7 @@ html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5
 /* Le signal prioritaire fait partie du bandeau d'accueil. */
 .rb-dashboard .command-hero { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; }
 .command-main { display:flex; justify-content:space-between; align-items:center; gap:16px; min-width:0; }
-.rb-dashboard .command-hero .attention-brief {
-  --attention-accent:#b9e0fa; --attention-surface:rgb(127 193 233 / .15);
-  grid-template-columns:auto minmax(0,1fr) auto; gap:8px; padding:4px 8px;
-  border:1px solid rgb(255 255 255 / .14); border-inline-start:2px solid var(--attention-accent);
-  border-radius:10px; background:rgb(255 255 255 / .07); color:#f7faf8;
-}
-.rb-dashboard .command-hero .attention-brief[data-attention=critical] { --attention-accent:#ffc3be; --attention-surface:rgb(255 139 130 / .14); }
-.rb-dashboard .command-hero .attention-brief[data-attention=high] { --attention-accent:#ffda9b; --attention-surface:rgb(245 190 105 / .14); }
-.rb-dashboard .command-hero .attention-icon { inline-size:28px; block-size:28px; border-radius:8px; }
-.rb-dashboard .command-hero .attention-icon svg { width:16px; height:16px; }
-.rb-dashboard .command-hero .attention-copy { gap:3px 10px; }
-.rb-dashboard .command-hero .attention-copy h2 { color:#fff; font-size:13px; line-height:1.3; }
-.rb-dashboard .command-hero .attention-copy p { color:#e1ebe4; font-size:12px; letter-spacing:normal; line-height:1.35; }
-.rb-dashboard .command-hero .attention-meta > .attention-label { color:var(--attention-accent); background:var(--attention-surface); font-size:11px; }
-.rb-dashboard .command-hero .attention-meta > :not(.attention-label) { color:#e1ebe4; }
-.rb-dashboard .command-hero .attention-brief button { min-block-size:40px; padding:4px 10px; border-color:rgb(255 255 255 / .3); color:#fff; font-size:12px; }
-.rb-dashboard .command-hero .attention-brief button:hover { background:rgb(255 255 255 / .12); }
 @media(max-width:1150px) { .command-main { flex-wrap:wrap; gap:8px; } }
-@media(max-width:640px) {
-  .rb-dashboard .command-hero .attention-brief { grid-template-columns:auto minmax(0,1fr); gap:4px 8px; }
-  .rb-dashboard .command-hero .attention-brief button { grid-column:2; justify-self:start; min-block-size:44px; }
-}
 @media(max-width:380px) {
   .command-controls .hero-movements { min-inline-size:0; }
   .rb-dashboard .command-controls .hero-movement { gap:4px; padding-inline:6px; }
@@ -932,7 +803,6 @@ html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5
 .rb-dashboard .command-hero .hero-refresh:hover:not(:disabled) { background:rgb(38 57 48 / .96); }
 #contenu-principal .rb-dashboard .command-hero .hero-create { background:#403b69; border:1px solid rgb(255 255 255 / .28); color:#fff; }
 #contenu-principal .rb-dashboard .command-hero .hero-create:hover { background:#565080; }
-.rb-dashboard .command-hero .attention-brief { position:relative; margin-top:14px; background:rgb(10 24 18 / .82); }
 @media(max-width:900px) { .command-main { width:75%; } .command-vehicle { width:34%; } }
 @media(max-width:640px) {
   .command-scene { padding:20px 16px 14px; }
@@ -945,68 +815,12 @@ html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#c5
 }
 
 /* Carte financière : courbes fines et surface claire inspirées de la référence. */
-#contenu-principal .rb-dashboard .finance-mini {
-  --finance-current:#168455; --finance-previous:#7b858c;
-  padding:24px; border:1px solid #e7edf0; border-radius:18px;
-  background:linear-gradient(145deg,#fff 0%,#f4faf9 58%,#fff 100%); color:#172325;
-  box-shadow:0 12px 35px rgb(61 101 100 / .08);
-}
-#contenu-principal .rb-dashboard .finance-mini > header {
-  align-items:center; gap:12px; padding:0 0 12px; border:0; background:none;
-}
-#contenu-principal .rb-dashboard .finance-mini > header :is(p,small) { color:#506366; }
-#contenu-principal .rb-dashboard .finance-mini > header h2 { color:#172325; font-size:19px; }
-#contenu-principal .rb-dashboard .finance-mini > header .metric-link {
-  min-height:44px; padding:8px 14px; border:1px solid #a8dccc; border-radius:10px;
-  background:#dcf4e9; color:#145b41; font-weight:700;
-}
-#contenu-principal .rb-dashboard .finance-mini > header .metric-link:hover { background:#c9eddd; }
-#contenu-principal .rb-dashboard .finance-mini > header .metric-link:focus-visible { outline:2px solid #176e4c; outline-offset:3px; }
-#contenu-principal .rb-dashboard .finance-mini .finance-legend { margin:4px 0 8px; color:#526165; }
-#contenu-principal .rb-dashboard .finance-mini .finance-legend i { width:22px; border-width:2px; }
-#contenu-principal .rb-dashboard .finance-mini .finance-plot { gap:10px; margin-top:0; padding:16px 0 0; }
-#contenu-principal .rb-dashboard .finance-mini .finance-y-axis { height:200px; color:#526165; }
-#contenu-principal .rb-dashboard .finance-mini .finance-plot-area { position:relative; }
-#contenu-principal .rb-dashboard .finance-mini .finance-chart { height:200px; overflow:visible; }
-#contenu-principal .rb-dashboard .finance-mini .finance-grid { stroke:#d7e5e1; stroke-width:.8; stroke-dasharray:2 5; }
-#contenu-principal .rb-dashboard .finance-mini .finance-line-current { stroke-width:2.5; }
-#contenu-principal .rb-dashboard .finance-mini .finance-line-previous { stroke-width:2; stroke-dasharray:5 4; }
-#contenu-principal .rb-dashboard .finance-mini .finance-dot { stroke:#d8f2e7; stroke-width:5; paint-order:stroke; }
-#contenu-principal .rb-dashboard .finance-mini .finance-x-axis { display:block; position:relative; height:28px; padding:0; color:#526165; }
-#contenu-principal .rb-dashboard .finance-mini .finance-x-axis span { position:absolute; top:8px; white-space:nowrap; }
-#contenu-principal .rb-dashboard .finance-mini .finance-tooltip {
-  position:absolute; transform:translate(-50%,-115%); pointer-events:none; z-index:2;
-  display:grid; gap:3px; padding:8px 10px; border:1px solid #dfe9e6; border-radius:10px;
-  background:#fff; box-shadow:0 5px 18px rgb(28 61 55 / .15); color:#526165; font-size:11px; white-space:nowrap;
-}
-#contenu-principal .rb-dashboard .finance-mini .finance-tooltip strong { color:#172325; font-size:12px; }
-#contenu-principal .rb-dashboard .finance-mini .finance-reading { margin:16px -24px -24px; padding:16px 24px; border-top:1px solid #e4ece9; border-radius:0 0 18px 18px; background:#fff; color:#172325; }
-#contenu-principal .rb-dashboard .finance-mini .finance-reading :is(dt,dd) { color:#43575a; }
-html.dark #contenu-principal .rb-dashboard .finance-mini { --finance-current:#66d4a6; --finance-previous:#aebec1; border-color:#3d5554; background:linear-gradient(145deg,#1d3030,#263b3a); color:#eaf5f1; }
-html.dark #contenu-principal .rb-dashboard .finance-mini > header :is(h2,p,small) { color:#eaf5f1; }
-html.dark #contenu-principal .rb-dashboard .finance-mini :is(.finance-legend,.finance-y-axis,.finance-x-axis) { color:#c4d6d0; }
-html.dark #contenu-principal .rb-dashboard .finance-mini .finance-grid { stroke:#52716a; }
-html.dark #contenu-principal .rb-dashboard .finance-mini .finance-dot { stroke:#295443; }
-html.dark #contenu-principal .rb-dashboard .finance-mini .finance-reading { border-color:#3d5554; background:#1d3030; color:#eaf5f1; }
-html.dark #contenu-principal .rb-dashboard .finance-mini .finance-reading :is(dt,dd) { color:#d4e8e0; }
-@media (max-width:600px) {
-  #contenu-principal .rb-dashboard .finance-mini { padding:16px; }
-  #contenu-principal .rb-dashboard .finance-mini .finance-reading { margin:16px -16px -16px; padding:14px 16px; }
-  #contenu-principal .rb-dashboard .finance-mini .finance-y-axis,#contenu-principal .rb-dashboard .finance-mini .finance-chart { height:160px; }
-  #contenu-principal .rb-dashboard .finance-mini .finance-x-axis { font-size:10px; gap:2px; }
-}
-:root:not(.dark) #contenu-principal .rb-dashboard .finance-mini { background:linear-gradient(145deg,#fff 0%,#f1faf7 55%,#fff 100%); }
 
 /* Financial readings share a compact row on the dashboard. */
 #contenu-principal .rb-dashboard .dashboard-finance-grid {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:16px; min-width:0;
 }
 #contenu-principal .rb-dashboard .dashboard-finance-grid > * { min-width:0; }
-#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini { padding:16px; }
-#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini .finance-y-axis,
-#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini .finance-chart { height:140px; }
-#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini .finance-plot { padding-top:8px; }
-#contenu-principal .rb-dashboard .dashboard-finance-grid .finance-mini .finance-reading { margin:10px -16px -16px; padding:10px 16px; }
 #contenu-principal .rb-dashboard .dashboard-performance { padding:16px; }
 #contenu-principal .rb-dashboard .dashboard-performance > header { display:flex; align-items:center; justify-content:space-between; gap:12px; }
 #contenu-principal .rb-dashboard .dashboard-performance > header div { min-width:0; }
@@ -1109,8 +923,3 @@ html.dark #contenu-principal .rb-dashboard :is(.dashboard-performance > header .
   background:rgb(9 13 38 / .58); color:#fff;
 }
 /* The restored finance action keeps its green palette readable in dark mode. */
-html.dark #contenu-principal .rb-dashboard .finance-mini > header .metric-link {
-  background:#285a47; border-color:#73b996; color:#f1fff8;
-}
-html.dark #contenu-principal .rb-dashboard .finance-mini > header .metric-link:hover { background:#347059; }
-html.dark #contenu-principal .rb-dashboard .finance-mini > header .metric-link:focus-visible { outline-color:#a5e6c2; }
