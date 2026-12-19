@@ -113,9 +113,6 @@ function Directory({ groups, ...props }: NavigationProps & { compact?: boolean }
 
 function AgencyIdentity({agency,lang,compact}:{agency:string;lang:Locale;compact?:boolean}) {
   return <div className="rail-passport" title={compact ? agency : undefined}>
-    <svg className="passport-road" viewBox="0 0 120 72" aria-hidden="true" fill="none">
-      <path d="M-8 72C25 42 37 84 68 42S96 7 126 0M-8 63C23 37 40 74 64 39S94 2 126-6M-8 54C22 32 40 65 59 36S90-3 126-12M-8 81C30 50 40 94 73 46S101 12 126 7"/>
-    </svg>
     <span className="passport-mark"><Building2 size={18} aria-hidden="true"/></span>
     <div className={compact ? "sr-only" : "passport-copy"}>
       <small>{lang === "fr" ? "Espace agence" : "مساحة الوكالة"}</small>
@@ -152,7 +149,7 @@ export function DispatchHeader({ groups, active, lang, agency, onSelect, searchL
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="dispatch-drawer-overlay" />
-            <Dialog.Content dir={lang === "ar" ? "rtl" : "ltr"} className="dispatch-drawer arc-directory">
+            <Dialog.Content dir={lang === "ar" ? "rtl" : "ltr"} className="dispatch-drawer arc-directory" data-dashboard={active === "dashboard" || undefined}>
               <div className="dispatch-drawer-heading">
                 <Dialog.Title>{directoryLabel}</Dialog.Title>
                 <Dialog.Close className="dispatch-plain-icon" aria-label={lang === "fr" ? "Fermer le menu" : "إغلاق القائمة"}><X size={20} /></Dialog.Close>

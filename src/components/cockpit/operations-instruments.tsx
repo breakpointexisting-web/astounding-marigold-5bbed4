@@ -1,5 +1,5 @@
 import { LedgerSeal } from "@/components/shared/ledger-seal";
-import { ArrowDownLeft, ArrowUpRight, ReceiptText } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight } from "lucide-react";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { formatCount, formatMAD, localized } from "@/lib/cockpit/dashboard-cockpit";
 import type { ActionItemData, Locale, MovementRow } from "@/lib/cockpit/dashboard-types";
@@ -78,9 +78,7 @@ export function CollectionStatement({ rows, listUnavailable, lang, onOpen, onAct
   </li>)}</ul>;
   return <section className="rb-panel ops-collections statement" aria-labelledby="ck-collections-title">
     <header className="statement-cover">
-      <LedgerSeal/>
       <div className="statement-copy">
-        <span className="instrument-caption"><ReceiptText size={14} aria-hidden="true"/>{fr ? "Comptabilité clients" : "حسابات العملاء"}</span>
         <h2 id="ck-collections-title" tabIndex={-1}>{fr ? "Recouvrement" : "التحصيل"}</h2>
         {total != null
           ? <div className="statement-reading">
