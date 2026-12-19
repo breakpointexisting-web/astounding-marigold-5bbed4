@@ -16,6 +16,7 @@ export type Severity = "critical" | "high" | "medium";
 
 export type ActionKind =
   | "late_return"
+  | "late_departure"
   | "unpaid"
   | "maintenance"
   | "infraction"
@@ -172,7 +173,7 @@ export type DashboardPeriodKey = "month" | "previous" | "week";
 
 /** Identifiants publics des données indisponibles, jamais des messages d'exception. */
 export type DashboardWarning =
-  | `kpis.${KpiData["id"]}` | "kpis.revenue.delta" | "kpis.unbilledReservations"
+  | `kpis.${KpiData["id"]}` | "kpis.revenue.delta" | "kpis.unbilledReservations" | "kpis.overdueInvoices"
   | "fleet" | "planning" | "searchIndex"
   | `actions.${ActionKind}`
   | `movements.${"departures" | "returns" | "overdueReturns"}` | `todayCounts.${"departures" | "returns"}`;
@@ -196,6 +197,7 @@ export interface DashboardSnapshot {
   /** Comptages non plafonnés du jour civil de Casablanca, hors retards des jours précédents. Null = inconnu. */
   todayCounts?: { departures: number | null; returns: number | null };
   /** Réservations sans facture émise, séparées des factures impayées. */
+  overdueInvoices?: { amount: number; count: number };
   unbilledReservations?: { amount: number; count: number };
   /** Fenêtre [from, to[ par date de départ, pour le montant des réservations TTC uniquement. */
   period: { key?: DashboardPeriodKey; from: string; to: string; label: Record<Locale, string> };

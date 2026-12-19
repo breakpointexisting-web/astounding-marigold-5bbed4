@@ -1,5 +1,6 @@
 "use client";
 
+import type { CockpitDestination } from "./cockpit-app";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
@@ -62,7 +63,7 @@ function normalizeSearch(value: string): string {
 
 const ACTION_CATEGORIES: readonly { id: DashboardActionFilter; label: Record<Locale, string>; kinds?: ActionKind[] }[] = [
   { id: "critical", label: { fr: "Critiques", ar: "حرجة" } },
-  { id: "late", label: { fr: "Retours", ar: "الإرجاعات" }, kinds: ["late_return"] },
+  { id: "late", label: { fr: "Départs et retours", ar: "الانطلاق والإرجاع" }, kinds: ["late_departure", "late_return"] },
   { id: "unpaid", label: { fr: "Impayés", ar: "غير مؤداة" }, kinds: ["unpaid"] },
   { id: "due", label: { fr: "Conformité", ar: "الامتثال" }, kinds: ["document", "infraction", "claim"] },
   { id: "maintenance", label: { fr: "Atelier", ar: "الورشة" }, kinds: ["maintenance"] },
@@ -91,7 +92,7 @@ const MOVEMENT_TABS = {
 type MovementTab = DashboardMovementTab;
 const movementTabs = Object.keys(MOVEMENT_TABS) as MovementTab[];
 
-const ACTION_LIMIT = 4;
+const ACTION_LIMIT = 2;
 const MOVEMENT_LIMIT = 6;
 const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
 
@@ -119,7 +120,6 @@ export function CockpitDashboard({
   financeDetail, onFinances, onSummary,
   onRetry,
   onNewReservation,
-  onReserveVehicle,
   onNavigate,
   onAction,
   canNavigate,
@@ -139,7 +139,7 @@ export function CockpitDashboard({
   onNewReservation?: () => void;
   /** Création pré-remplie depuis le planning (véhicule + dates). */
   onReserveVehicle?: (vehicleId: string, dates: AvailabilityDates) => void;
-  onNavigate: (tab: string) => void;
+  onNavigate: (tab: string, destination?: CockpitDestination) => void;
   onAction: (item: ActionItemData) => void;
   canNavigate: (tab: string) => boolean;
   onFleetStatus: (status: FleetSlice["id"]) => void;
@@ -487,7 +487,7 @@ export function CockpitDashboard({
               invoiceCount={snapshot.kpis.find((kpi) => kpi.id === "unpaid")?.unpaidCount}
               unbilledReservations={snapshot.unbilledReservations}
               lang={lang}
-              onOpen={() => onNavigate("invoices")}
+              onOpen={() => onNavigate("invoices", { kind: "collections", scope: "outstanding" })}
               onOpenUnbilled={canNavigate("reservations") ? () => onNavigate("reservations") : undefined}
               onAction={onAction}
             />}
@@ -505,6 +505,7 @@ export function CockpitDashboard({
         onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
         onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
         onAvailabilitySearch={onAvailabilitySearch}
+        onCollections={canNavigate("invoices") ? scope => onNavigate("invoices", { kind: "collections", scope }) : undefined}
         onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
           billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           setBilling(true);
@@ -665,9 +666,10 @@ export function CockpitDashboard({
                   aria-controls="ck-queue-items"
                   onClick={() => setActionsExpanded((value) => !value)}
                 >
-                  {actionsExpanded
+                  <span>{actionsExpanded
                     ? lang === "fr" ? "Réduire la liste" : "طي القائمة"
-                    : lang === "fr" ? "Voir toutes les actions →" : "عرض كل الإجراءات ←"}
+                    : lang === "fr" ? `Voir les ${formatCount(filteredActions.length - ACTION_LIMIT)} autres actions` : `عرض ${formatCount(filteredActions.length - ACTION_LIMIT)} إجراءات أخرى`}</span>
+                  <ChevronDown size={16} aria-hidden="true" className={actionsExpanded ? "rotate-180" : undefined} />
                 </button>
               )}
             </div>
@@ -901,10 +903,37 @@ export function CockpitDashboard({
               />
             </div>
           </div>
-        </>
-      )}
+          </>
+        )}
+      {(revenue ||  hasPerformance
+       
+       
+       ) && <div className="dashboard-finance-grid">
+        {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />}
+        {hasPerformance && <section className="dashboard-performance rb-panel" aria-labelledby="dashboard-performance-title">
+          <header>
+            <div>
+              <p>{lang === "fr" ? "Relevé de période" : "بيان الفترة"}</p>
+              <h2 id="dashboard-performance-title">{lang === "fr" ? "Performance & Finances" : "الأداء والمالية"}</h2>
+              <small>{tr(snapshot.period.label, lang)}</small>
+            </div>
+            <button className="metric-link" type="button" onClick={onFinances}>{lang === "fr" ? "Voir le détail" : "عرض التفاصيل"}</button>
+          </header>
+          <dl className="dashboard-performance-metrics">
+            {snapshot.kpis.filter((kpi) => kpi.id !== "available" && kpi.id !== "occupancy").map((kpi) => <div key={kpi.id}>
+              <dt>{tr(kpi.label, lang)}</dt>
+              <dd><bdi>{kpi.format === "mad" ? formatMAD(kpi.value) : kpi.format === "pct" ? `${formatCount(kpi.value)} %` : formatCount(kpi.value)}</bdi></dd>
+            </div>)}
+          </dl>
+          {revenue?.spark && <DailyRevenue key={snapshot.period.from} values={revenue.spark} start={snapshot.period.from} lang={lang} />}
+        </section>}
+      </div>}
+      {!revenue && !hasPerformance && canNavigate("invoices") && <button className="metric-link" onClick={onFinances}>{lang === "fr" ? "Voir les finances" : "عرض المالية"}</button>}
 
-      {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />}
+      {revenue && <details className="rb-panel cockpit-finance-disclosure">
+        <summary>{lang === "fr" ? "Évolution du CA des réservations" : "تطور رقم معاملات الحجوزات"}</summary>
+        <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />
+      </details>}
       {!revenue && canNavigate("invoices") && <button className="metric-link" onClick={onFinances}>{lang === "fr" ? "Voir les finances" : "عرض المالية"}</button>}
 
       {snapshot.notices.length > 0 && (

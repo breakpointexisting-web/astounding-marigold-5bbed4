@@ -26,6 +26,7 @@ import { LedgerSeal } from "../operations-instruments";
 import { MoroccanPlate, isolatePlates } from "./moroccan-plate";
 
 import { DateAvailability } from "../date-availability";
+import type { CollectionFilter } from "@/lib/cockpit/receivables";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import { buildDemoPlanning } from "@/lib/cockpit/dashboard-demo";
 import { freeVehiclesOn, layoutFleetPlanning } from "@/lib/cockpit/fleet-planning";
@@ -172,11 +173,12 @@ export function freeOnDay(snapshot: Pick<DashboardSnapshot, "fleet" | "planning"
   return Math.max(0, total - blocked - busy.size);
 }
 
-export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, onAvailability, onAvailabilitySearch }: {
+export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, onCollections, onAvailability, onAvailabilitySearch }: {
   snapshot: DashboardSnapshot; lang: Locale;
   onFleetStatus?: (status: "rented" | "reserved" | "available" | "maintenance" | "out") => void;
   onInvoices?: () => void;
   onBill?: () => void;
+  onCollections?: (scope: CollectionFilter) => void;
   onAvailability?: (dayKey: string) => void;
   onAvailabilitySearch?: (dates: AvailabilityDates) => void;
 }) {
@@ -200,9 +202,8 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
   const deltaTone = revenue?.delta == null || dayOfMonth < 10 ? "neutral" : revenue.delta >= 0 ? "success" : "danger";
   const unbilled = snapshot.unbilledReservations;
   const invoices = snapshot.actions.filter(item => item.kind === "unpaid");
-  const overdue = invoices.filter(item => (item.invoiceDueInDays ?? 0) < 0);
-  const overdueBalance = overdue.reduce((sum, item) => sum + (item.amount ?? 0), 0);
   const unpaidCount = unpaid?.unpaidCount;
+  const overdue = snapshot.overdueInvoices;
   const fleetKnown = !snapshot.warnings?.includes("fleet");
 
   return (
@@ -274,12 +275,12 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
       <KpiCard id="collect" label={fr ? "Factures impayées" : "فواتير غير مسددة"}
         value={unpaid ? <Money value={unpaid.value} /> : "—"}
         context={<>
-          {unpaid && <button type="button" className="pilot-invoices" disabled={!onInvoices} onClick={onInvoices}>
+          {unpaid && <button type="button" className="pilot-invoices" disabled={!onInvoices && !onCollections} onClick={onCollections ? () => onCollections("overdue") : onInvoices}>
             <span>{unpaidCount != null && formatCount(unpaidCount)} {fr ? ((unpaidCount ?? 2) <= 1 ? "facture impayée" : "factures impayées") : "فواتير غير مسددة"}</span>
-            {onInvoices && <ArrowRight size={14} className="pilot-dir" aria-hidden="true" />}
+            {(onInvoices || onCollections) && <ArrowRight size={14} className="pilot-dir" aria-hidden="true" />}
           </button>}
-          {(unpaidCount === 0 || (overdue.length > 0 && overdue.every(item => item.amount != null))) && <span className="pilot-overdue">
-            {unpaidCount === 0 || unpaidCount === invoices.length ? (fr ? "Dont factures en retard" : "منها متأخرة") : (fr ? "Factures en retard (aperçu)" : "متأخرة في المعاينة")} <bdi>{formatMAD(overdueBalance)}</bdi>
+          {(unpaidCount === 0 || overdue?.amount != null && <span className="pilot-overdue">
+            {unpaidCount === 0 || unpaidCount === invoices.length ? (fr ? "Dont factures en retard" : "منها متأخرة") : (fr ? "Factures en retard (aperçu)" : "متأخرة في المعاينة")} <bdi>{formatMAD(overdue?.amount ?? 0)}</bdi>
           </span>}
           {unbilled && <span className="pilot-unbilled">
             <span>{formatCount(unbilled.count)} {fr ? "dossiers à facturer" : "غير مفوترة"}</span>
@@ -294,6 +295,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
     </section>
   );
 }
+
 
 /* ------------------------------------------------------------------ */
 /*  ACTIONS PRIORITAIRES                                              */

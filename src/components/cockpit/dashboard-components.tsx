@@ -458,6 +458,7 @@ export const PRIORITY_LABEL: Record<ActionItemData["severity"], Record<Locale, s
 };
 
 export const ACTION_PROBLEM: Record<ActionKind, Record<Locale, string>> = {
+  late_departure: { fr: "Départ à confirmer", ar: "انطلاق يحتاج إلى تأكيد" },
   late_return: { fr: "Retour de véhicule en retard", ar: "تأخر إرجاع المركبة" },
   unpaid: { fr: "Paiement en attente", ar: "دفعة معلقة" },
   maintenance: { fr: "Intervention de maintenance à traiter", ar: "تدخل صيانة مطلوب" },
@@ -467,6 +468,7 @@ export const ACTION_PROBLEM: Record<ActionKind, Record<Locale, string>> = {
 };
 
 const ACTION_CTA: Record<ActionKind, Record<Locale, string>> = {
+  late_departure: { fr: "Ouvrir la réservation", ar: "فتح الحجز" },
   late_return: { fr: "Consulter les réservations", ar: "عرض الحجوزات" },
   unpaid: { fr: "Consulter les factures", ar: "عرض الفواتير" },
   maintenance: { fr: "Ouvrir le suivi atelier", ar: "فتح متابعة الورشة" },
@@ -496,7 +498,7 @@ export function actionTiming(item: ActionItemData, lang: Locale) {
   }
   if (item.ageDays !== undefined && item.ageDays !== 0 && item.kind !== "document") {
     const days = formatCount(Math.abs(item.ageDays));
-    if (item.kind === "late_return" || item.kind === "maintenance") {
+    if (item.kind === "late_return" || item.kind === "late_departure" || item.kind === "maintenance") {
       return lang === "fr" ? `Retard de ${days} j` : `تأخر ${days} يومًا`;
     }
     return lang === "fr" ? `Événement il y a ${days} j` : `وقع منذ ${days} يومًا`;
@@ -506,7 +508,7 @@ export function actionTiming(item: ActionItemData, lang: Locale) {
 
 function actionVerb(item: ActionItemData, lang: Locale) {
   return item.kind === "claim" ? (localized(item.detail, "fr").includes("Déclaré") ? (lang==="fr"?"Relancer l’assureur":"تذكير شركة التأمين") : (lang==="fr"?"Compléter le dossier":"إكمال الملف")) : item.kind === "late_return" ? (lang === "fr" ? "Traiter le retour" : "معالجة الإرجاع")
-    : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Relancer le client" : "تذكير العميل")
+    : item.recordId && item.kind === "unpaid" ? (lang === "fr" ? "Ouvrir la facture" : "فتح الفاتورة")
     : item.kind === "document" ? (lang === "fr" ? "Renouveler le document" : "تجديد الوثيقة")
     : ACTION_CTA[item.kind][lang];
 }

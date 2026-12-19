@@ -142,7 +142,7 @@ export function MaintenanceTypeChip({ type, className }: { type: string; classNa
   if (!t) return null;
   const tone = MAINTENANCE_FAMILY_TONE[t.family as MaintenanceFamily];
   return (
-    <span className={cn("status-chip h-badge", tone, className)}>
+    <span className={cn("status-chip h-badge maintenance-type-chip", tone, className)}>
       <AppIcon name={(t.icon as AppIconName) ?? "maintenance"} size="sm" />
       {translateLabel(`maintenance_type.${type}`)}
     </span>

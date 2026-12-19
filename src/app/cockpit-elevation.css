@@ -272,7 +272,7 @@ html.dark .ck.dispatch-shell {
   background: var(--vj-brand-soft);
   color: var(--vj-brand);
   font-family: var(--type-font-id, monospace);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
 }
@@ -368,7 +368,7 @@ html.dark #contenu-principal .rb-hero {
 }
 
 [dir="rtl"] #contenu-principal .rb-hero-eyebrow {
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0;
 }
 
@@ -377,7 +377,7 @@ html.dark #contenu-principal .rb-hero {
   width: 7px;
   height: 7px;
   flex: 0 0 7px;
-  border-radius: 2px;
+  border-radius: 4px;
   background: var(--vj-brand);
   box-shadow: 0 0 0 3px var(--vj-brand-soft-2);
 }
@@ -427,7 +427,7 @@ html.dark #contenu-principal .rb-hero {
   border-radius: 10px;
   background: var(--vj-panel-2);
   color: var(--vj-ink-2);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.4;
   text-wrap: pretty;
 }
@@ -546,9 +546,9 @@ html.dark #contenu-principal .rb-hero {
 #contenu-principal .rb-hero-jump-btn {
   min-height: 34px;
   padding-inline: 11px;
-  border-radius: 7px;
+  border-radius: 8px;
   color: var(--vj-muted);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   transition:
     color var(--vj-dur) var(--vj-ease),
@@ -580,7 +580,7 @@ html.dark #contenu-principal .rb-hero {
   border-radius: 8px;
   background: var(--vj-danger-soft);
   color: var(--vj-danger);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.005em;
   text-decoration: none;
@@ -765,7 +765,7 @@ html.dark #contenu-principal .rb-instrument[data-metric="return"] {
 }
 
 [dir="rtl"] #contenu-principal .rb-instrument-label {
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -845,7 +845,7 @@ html.dark #contenu-principal .rb-instrument[data-metric="return"] {
 
 #contenu-principal .rb-instrument-foot {
   color: var(--vj-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.35;
 }
 
@@ -1008,7 +1008,7 @@ html.dark #contenu-principal .rb-panel-command {
   border-radius: 999px;
   background: var(--vj-panel-2);
   color: var(--vj-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.01em;
   font-variant-numeric: tabular-nums;
@@ -1223,7 +1223,7 @@ html.dark #contenu-principal .dispatch-kpis {
   gap: 0;
   padding: 3px;
   border: 1px solid var(--vj-line);
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--vj-well);
   box-shadow: inset 0 1px 3px rgb(17 24 39 / 0.09);
 }
@@ -1247,7 +1247,7 @@ html.dark #contenu-principal .dispatch-kpis {
 
 #contenu-principal .rb-pill-btn > span:last-child {
   color: var(--vj-ink-2);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -1275,7 +1275,7 @@ html.dark #contenu-principal .dispatch-kpis {
   border-radius: 10px;
   background-color: var(--vj-panel-3);
   color: var(--vj-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   box-shadow: var(--vj-shadow-1);
   appearance: none;
@@ -1366,7 +1366,7 @@ html.dark[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critica
 
 #contenu-principal .action-queue-copy h3 {
   color: var(--vj-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.002em;
   line-height: 1.3;
@@ -1382,7 +1382,7 @@ html.dark[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critica
 #contenu-principal .action-queue-copy .action-queue-detail {
   margin-top: 1px;
   color: var(--vj-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -1432,10 +1432,10 @@ html.dark[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critica
   line-height: 1.2;
   text-align: center;
   border: 1px solid var(--vj-line);
-  border-radius: 9px;
+  border-radius: 10px;
   background: transparent;
   color: var(--vj-ink);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   text-decoration: none;
   transition:
@@ -1503,7 +1503,7 @@ html.dark[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critica
   padding: 3px;
   margin-bottom: var(--vj-space-3);
   border: 1px solid var(--vj-line);
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--vj-well);
   box-shadow: inset 0 1px 3px rgb(17 24 39 / 0.09);
 }
@@ -1535,10 +1535,10 @@ html.dark[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critica
   margin-bottom: 12px;
   padding: 5px 10px 5px 8px;
   border: 1px solid var(--vj-line);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--vj-panel-2);
   color: var(--vj-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -1624,7 +1624,7 @@ html.dark[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critica
   gap: 5px;
   padding: 7px 4px 6px;
   border: 1px solid var(--vj-line-soft);
-  border-radius: 9px;
+  border-radius: 10px;
   background: var(--vj-panel-2);
   color: var(--vj-muted);
   font-family: var(--type-font-id, monospace);
@@ -1699,7 +1699,7 @@ html.dark[dir="rtl"] #contenu-principal .action-queue-row[data-severity="critica
   border-radius: 999px;
   background: var(--vj-panel-2);
   color: var(--vj-ink-2);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.01em;
 }
@@ -1786,7 +1786,7 @@ html.dark #contenu-principal .dispatch-fleet {
 #contenu-principal .dispatch-dial-value strong {
   color: var(--vj-ink);
   font-family: var(--type-font-heading, inherit);
-  font-size: 1.85rem;
+  font-size: 1.875rem;
   font-weight: 650;
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
@@ -1847,7 +1847,7 @@ html.dark #contenu-principal .dispatch-fleet {
 #contenu-principal .dispatch-fleet-legend li > button > span:last-child small,
 #contenu-principal .dispatch-fleet-legend li > div > span:last-child small {
   color: var(--vj-muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -1863,7 +1863,7 @@ html.dark #contenu-principal .dispatch-fleet {
 
 #contenu-principal .dispatch-fleet-note p {
   color: var(--vj-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.45;
 }
 
@@ -1897,7 +1897,7 @@ html.dark #contenu-principal .dispatch-fleet {
 
 #contenu-principal .dispatch-fleet details > summary {
   color: var(--vj-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
 }
 
@@ -1910,7 +1910,7 @@ html.dark #contenu-principal .dispatch-fleet {
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--vj-line);
-  border-radius: 11px;
+  border-radius: 12px;
   background: var(--vj-well);
   box-shadow: inset 0 1px 3px rgb(17 24 39 / 0.09);
 }
@@ -1920,7 +1920,7 @@ html.dark #contenu-principal .dispatch-fleet {
   padding-inline: 11px;
   border-radius: 8px;
   color: var(--vj-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   transition:
     background-color var(--vj-dur) var(--vj-ease),
@@ -1954,14 +1954,14 @@ html.dark #contenu-principal .studio-daily {
 #contenu-principal .studio-daily figcaption {
   align-items: baseline;
   color: var(--vj-muted);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
 
 [dir="rtl"] #contenu-principal .studio-daily figcaption {
-  font-size: 11.5px;
+  font-size: 12px;
   letter-spacing: 0;
   text-transform: none;
 }
@@ -1991,7 +1991,7 @@ html.dark #contenu-principal .studio-daily {
 }
 
 #contenu-principal .studio-bars i {
-  border-radius: 3px 3px 0 0;
+  border-radius: 4px 4px 0 0;
   background: linear-gradient(180deg, rgb(142 27 43 / 0.4) 0%, rgb(142 27 43 / 0.14) 100%);
   transition: background-color var(--vj-dur) var(--vj-ease);
 }
@@ -2023,7 +2023,7 @@ html.dark #contenu-principal .studio-daily {
 
 #contenu-principal .studio-comparison > summary {
   color: var(--vj-ink);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.005em;
 }
@@ -2036,7 +2036,7 @@ html.dark #contenu-principal .studio-daily {
 
 #contenu-principal .studio-comparison > div > span {
   color: var(--vj-muted);
-  font-size: 11.5px;
+  font-size: 12px;
 }
 
 #contenu-principal .studio-comparison > div > b {
@@ -2175,7 +2175,7 @@ html.dark #contenu-principal .fleet-planning {
   border-radius: 10px;
   background: var(--vj-warning-soft);
   color: var(--vj-warning);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 550;
   line-height: 1.45;
 }
@@ -2199,18 +2199,18 @@ html .ck.dispatch-shell .dispatch-rail {
 
 html .ck.dispatch-shell .dispatch-nav-group > .dispatch-label {
   color: var(--vj-muted);
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.12em;
 }
 
 [dir="rtl"] html .ck.dispatch-shell .dispatch-nav-group > .dispatch-label {
-  font-size: 10.5px;
+  font-size: 11px;
   letter-spacing: 0;
 }
 
 html .ck.dispatch-shell .dispatch-nav-group button {
-  border-radius: 9px;
+  border-radius: 10px;
   color: var(--vj-ink-2);
   font-size: 13px;
   transition:
@@ -2236,7 +2236,7 @@ html .ck.dispatch-shell .dispatch-nav-group button[aria-current="page"] {
 }
 
 html .ck.dispatch-shell .dispatch-brand-mark {
-  border-radius: 9px;
+  border-radius: 10px;
   background: linear-gradient(180deg, #9c2233, var(--vj-brand));
   color: #ffffff;
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2);
@@ -2310,7 +2310,7 @@ html .ck.dispatch-shell .dispatch-rail :focus-visible {
   }
 
   #contenu-principal .rb-hero-title {
-    font-size: 1.55rem;
+    font-size: 1.5625rem;
   }
 
   #contenu-principal .rb-hero-visual {
@@ -2339,7 +2339,7 @@ html .ck.dispatch-shell .dispatch-rail :focus-visible {
   }
 
   #contenu-principal .rb-hero-title {
-    font-size: 1.4rem;
+    font-size: 1.375rem;
   }
 
   #contenu-principal .rb-hero-visual {
@@ -2447,12 +2447,12 @@ html .ck.dispatch-shell .dispatch-rail :focus-visible {
   }
 
   #contenu-principal .rb-hero-eyebrow {
-    font-size: 9.5px;
+    font-size: 10px;
     letter-spacing: 0.1em;
   }
 
   #contenu-principal .rb-hero-title {
-    font-size: 1.28rem;
+    font-size: 1.25rem;
     line-height: 1.14;
   }
 
@@ -2507,11 +2507,11 @@ html .ck.dispatch-shell .dispatch-rail :focus-visible {
   }
 
   #contenu-principal .rb-instrument-value {
-    font-size: 1.7rem;
+    font-size: 1.6875rem;
   }
 
   #contenu-principal .dispatch-dial-value strong {
-    font-size: 1.6rem;
+    font-size: 1.625rem;
   }
 
   #contenu-principal .dispatch-fleet-plot {
@@ -2523,7 +2523,7 @@ html .ck.dispatch-shell .dispatch-rail :focus-visible {
   }
 
   #contenu-principal .rb-section-divider {
-    font-size: 9.5px;
+    font-size: 10px;
     letter-spacing: 0.12em;
   }
 
@@ -2548,7 +2548,7 @@ html .ck.dispatch-shell .dispatch-rail :focus-visible {
   }
 
   #contenu-principal .rb-hero-title {
-    font-size: 1.18rem;
+    font-size: 1.1875rem;
   }
 
   #contenu-principal .rb-hero-visual {
@@ -2583,13 +2583,13 @@ html .ck.dispatch-shell .dispatch-rail :focus-visible {
 
 #contenu-principal .dispatch-empty p:first-of-type {
   color: var(--vj-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
 #contenu-principal .dispatch-empty p + p {
   color: var(--vj-muted);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -2669,7 +2669,7 @@ html .ck.dispatch-shell .dispatch-command {
   border-radius: 999px;
   background: var(--vj-panel-3);
   color: var(--vj-ink-2);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 650;
   letter-spacing: 0.005em;
   box-shadow: var(--vj-shadow-1);
@@ -2716,7 +2716,7 @@ html .ck.dispatch-shell .dispatch-command {
 
 #contenu-principal .ck-plate-cell {
   font-family: var(--type-font-id, monospace);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
 }
@@ -2736,7 +2736,7 @@ html .ck.dispatch-shell .dispatch-command {
 /* Bouton téléphone du journal : cible tactile discrète. */
 #contenu-principal .rb-timeline-row > a:last-child {
   color: var(--vj-muted);
-  border-radius: 9px;
+  border-radius: 10px;
   transition: background-color var(--vj-dur) var(--vj-ease), color var(--vj-dur) var(--vj-ease);
 }
 

@@ -630,7 +630,7 @@ function FilterContent({
     statusFilter !== "all" || typeFilter !== "all" || vehicleFilter !== "all" || search !== "";
 
   return (
-    <div className="space-y-4">
+    <div className="maintenance-filter-content space-y-4">
       {/* Search */}
       <div>
         <label htmlFor="maintenance-search" className="h-eyebrow mb-2 block">{trUi("ui.rechercher")}</label>
@@ -794,6 +794,10 @@ function groupRecords(
    MAIN COMPONENT — MaintenanceView
    ============================================================ */
 
+async function requestMaintenanceAndVehicles() {
+  return Promise.all([fetch("/api/maintenance"), fetch("/api/vehicles")]);
+}
+
 export function MaintenanceView({ createForVehicle }: { createForVehicle?: string } = {}) {
   const { t: trUi , lang } = useI18n();
   const [records, setRecords] = useState<MaintenanceRecord[]>([]);
@@ -826,25 +830,23 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
   /* ---- Data loading ---- */
 
 
-  const fetchMaintenanceAndVehicles = useCallback(async (signal?: { cancelled: boolean }) => {
-    try {
-      const [resRes, vehRes] = await Promise.all([
-        fetch("/api/maintenance"),
-        fetch("/api/vehicles"),
-      ]);
+  const fetchMaintenanceAndVehicles = useCallback((signal?: { cancelled: boolean }) =>
+    requestMaintenanceAndVehicles().then(async ([resRes, vehRes]) => {
       if (signal?.cancelled) return;
       if (!resRes.ok) throw new Error("Maintenance indisponible");
       const data = await resRes.json();
       if (signal?.cancelled) return;
       setRecords(data);
       setLoadError(false);
-      if (vehRes.ok) setVehicles(await vehRes.json());
-    } catch {
+      if (vehRes.ok) {
+        const vehicleData = await vehRes.json();
+        if (!signal?.cancelled) setVehicles(vehicleData);
+      }
+    }).catch(() => {
       if (!signal?.cancelled) setLoadError(true);
-    } finally {
+    }).finally(() => {
       if (!signal?.cancelled) setLoading(false);
-    }
-  }, []);
+    }), []);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -1140,7 +1142,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
       <div className="dispatch-workshop hidden gap-3 lg:flex">
         {/* ─── Left Filter Sidebar [240px] ─── */}
         <div className="w-[240px] shrink-0">
-          <Card className="sticky top-3 p-4">
+          <Card className="maintenance-filter-panel sticky top-3 p-4">
             <div className="mb-3 flex items-center gap-2">
               <AppIcon name="filter" size="sm" tone="neutral" />
               <h3 className="h-data-2 font-semibold">{trUi("ui.filtres")}</h3>
@@ -1342,7 +1344,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
             variant="outline"
             size="icon"
             aria-label={trUi("ui.filtres")}
-            className="h-11 w-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
+            className="mobile-filter-control h-11 w-11 shrink-0 rounded-xl border border-line bg-surface-card text-ink shadow-none hover:bg-surface-hover dark:border-surface-card-hover dark:bg-surface-card dark:text-foreground dark:hover:bg-surface-card-hover"
             onClick={() => setMobileFilterOpen(true)}
           >
             <AppIcon name="filter" size="sm" tone="current" />

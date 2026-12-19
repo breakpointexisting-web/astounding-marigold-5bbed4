@@ -27,7 +27,7 @@
 :root:is(.signature, .vivid):not(.dark) .dispatch-header .dispatch-search kbd {
   background: var(--nav-graphite);
   border: 1px solid var(--nav-line);
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 2px 5px;
 }
 

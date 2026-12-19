@@ -6,8 +6,11 @@
 import { PrismaClient } from "@prisma/client";
 import fs from "fs";
 import path from "path";
+import { importTarget, validateImportActor, verifyImportTarget } from "./import-safety.mjs";
 
-const db = new PrismaClient();
+const url = process.env.DIRECT_URL ?? process.env.DATABASE_URL;
+const target = importTarget(url);
+const db = new PrismaClient({ datasourceUrl: url, log: [] });
 
 // Correspondance nom de fichier JSON -> nom du modèle Prisma.
 // Respecte l'ordre de dépendance des clés étrangères.
@@ -41,6 +44,9 @@ async function main() {
     throw new Error(`Dossier introuvable: ${exportDir}`);
   }
 
+  await verifyImportTarget(db,target);
+  const vehicleFile = path.join(exportDir,"vehicles.json");
+  if (fs.existsSync(vehicleFile)) await validateImportActor(db, target.actor);
   console.log("Import JSON -> PostgreSQL");
   let total = 0;
 
@@ -72,8 +78,8 @@ async function main() {
 }
 
 main()
-  .catch((e) => {
-    console.error("Erreur pendant l'import:", e);
+  .catch(() => {
+    console.error("Import interrompu. Vérifiez la cible, les droits et les données.");
     process.exit(1);
   })
   .finally(async () => {

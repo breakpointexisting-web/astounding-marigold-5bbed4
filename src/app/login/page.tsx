@@ -1,23 +1,21 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { useI18n } from "@/lib/i18n";
 
 import { AppIcon } from "@/components/shared/app-icon";
+import "./login.css";
 
 const loginCopy = {
   fr: {
     languageLabel: "Afficher l’interface en arabe",
     preferencesLabel: "Préférences d’affichage",
-    secureAccess: "Accès sécurisé",
-    identification: "Identification",
-    title: "Bienvenue à bord",
-    help: "Connectez-vous pour gérer les réservations, les véhicules et les opérations de l'agence.",
-    email: "Adresse email professionnelle",
-    emailPlaceholder: "prenom@ahmed-red-cars.ma",
+    title: "Bon retour !",
+    help: "Connectez-vous pour suivre votre flotte et vos réservations.",
+    email: "Adresse e-mail",
+    emailPlaceholder: "Saisissez votre adresse e-mail",
     password: "Mot de passe",
     showPassword: "Afficher le mot de passe",
     hidePassword: "Masquer le mot de passe",
@@ -26,11 +24,18 @@ const loginCopy = {
     loading: "Connexion…",
     restricted: "Accès strictement réservé au personnel autorisé.",
     accountHelp: "Contactez votre administrateur pour obtenir un compte.",
-    slogan: "L’espace de pilotage.",
-    heroEyebrow: "Espace professionnel",
-    heroText: "L’exigence automobile, pilotée avec précision.",
-    vehicleAlt: "Hyundai Tucson en studio",
-    signaturePrefix: "Powered by",
+    passwordPlaceholder: "Saisissez votre mot de passe",
+    headline: "Votre flotte. Vos réservations.",
+    headlineSecond: "Vos revenus au quotidien.",
+    pitch: "Suivez les véhicules, les réservations, les paiements et les clients en un coup d’œil.",
+    back: "Retour au site",
+    forgot: "Mot de passe oublié ?",
+    alternative: "Ou continuer avec :",
+    google: "Continuer avec Google",
+    signup: "Vous n’avez pas de compte ?",
+    signupAction: "Inscrivez-vous",
+    unavailable: "Option indisponible",
+    unavailableHelp: "Connexion Google, inscription et récupération du mot de passe indisponibles.",
     serverError: "Service de connexion temporairement indisponible. Réessayez dans quelques instants.",
     invalidCredentials: "Identifiants invalides",
     invalidRequest: "Requête de connexion invalide",
@@ -40,8 +45,6 @@ const loginCopy = {
   ar: {
     languageLabel: "عرض الواجهة بالفرنسية",
     preferencesLabel: "تفضيلات العرض",
-    secureAccess: "دخول آمن",
-    identification: "التحقق من الهوية",
     title: "تسجيل الدخول الداخلي",
     help: "سجّل الدخول لإدارة الحجوزات والمركبات وعمليات الوكالة.",
     email: "البريد الإلكتروني المهني",
@@ -54,11 +57,18 @@ const loginCopy = {
     loading: "جارٍ تسجيل الدخول…",
     restricted: "الدخول مخصص حصراً للموظفين المصرح لهم.",
     accountHelp: "تواصل مع المسؤول للحصول على حساب.",
-    slogan: "وكالة سيارات فاخرة",
-    heroEyebrow: "فضاء مهني",
-    heroText: "التميّز في عالم السيارات، بإدارة دقيقة.",
-    vehicleAlt: "هيونداي توسان",
-    signaturePrefix: "Powered by",
+    passwordPlaceholder: "أدخل كلمة المرور",
+    headline: "أسطولك. حجوزاتك.",
+    headlineSecond: "إيراداتك كل يوم.",
+    pitch: "تابع المركبات والحجوزات والمدفوعات والعملاء في لمحة واحدة.",
+    back: "العودة إلى الموقع",
+    forgot: "نسيت كلمة المرور؟",
+    alternative: "أو المتابعة عبر:",
+    google: "المتابعة باستخدام Google",
+    signup: "ليس لديك حساب؟",
+    signupAction: "أنشئ حساباً",
+    unavailable: "الخيار غير متاح",
+    unavailableHelp: "الدخول عبر Google والتسجيل واستعادة كلمة المرور غير متاحة.",
     serverError: "خدمة تسجيل الدخول غير متاحة مؤقتاً. يرجى المحاولة بعد قليل.",
     invalidCredentials: "بيانات الدخول غير صحيحة",
     invalidRequest: "طلب تسجيل الدخول غير صالح",
@@ -66,43 +76,6 @@ const loginCopy = {
     networkError: "تعذّر الاتصال. تحقق من الشبكة ثم أعد المحاولة.",
   },
 } as const;
-
-function PublicSiteBrand({ compact = false }: { compact?: boolean }) {
-  return (
-    <div
-      className={`login-brand-lockup${compact ? " login-brand-lockup--compact" : ""}`}
-      dir="ltr"
-      aria-label="Ahmed Red Cars"
-    >
-      <svg
-        className="login-brand-symbol"
-        viewBox="0 0 35 40"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="M3 35 17.5 5 32 35M9 24h17"
-          stroke="currentColor"
-          strokeWidth="1.75"
-        />
-        <path
-          d="M17.5 21v7m0 4v5"
-          stroke="currentColor"
-          strokeWidth="2"
-          className="login-brand-line"
-        />
-      </svg>
-      <span className="login-brand-copy">
-        <span className="login-brand-name">
-          <span>AHMED</span>
-          <span className="login-brand-accent">RED</span>
-          <span>CARS</span>
-        </span>
-        <span className="login-brand-subtitle">LOCATION AUTOMOBILE · MAROC</span>
-      </span>
-    </div>
-  );
-}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -154,189 +127,73 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="login-page">
-
-      <header className="login-topbar">
-        <div className="login-mobile-brand">
-          <PublicSiteBrand compact />
-        </div>
-        <div className="login-page-actions" aria-label={copy.preferencesLabel}>
-          <button
-            type="button"
-            className="login-language-toggle"
-            onClick={() => setLang(lang === "fr" ? "ar" : "fr")}
-            aria-label={copy.languageLabel}
-            aria-pressed={lang === "ar"}
-            title={copy.languageLabel}
-          >
-            <AppIcon name="language" size="sm" aria-hidden="true" />
-            <span>{lang === "fr" ? "AR" : "FR"}</span>
-          </button>
-          <ThemeToggle className="login-theme-toggle" />
-        </div>
-      </header>
-
-      <main className="login-layout">
-        <aside className="login-brand-panel" aria-label="Ahmed Red Cars">
-          <Image
-            src="/studio/tucson.webp"
-            alt={copy.vehicleAlt}
-            fill
-            priority
-            sizes="(min-width: 1024px) 56vw, 0px"
-            className="login-hero-image"
-          />
-          <div className="login-hero-overlay" aria-hidden="true" />
-          <div className="login-brand-content">
-            <PublicSiteBrand />
-
-            <div className="login-hero-copy">
-              <p className="login-hero-eyebrow">
-                <span aria-hidden="true" />
-                {copy.heroEyebrow}
-              </p>
-              <p className="login-hero-title">{copy.slogan}</p>
-              <p>{copy.heroText}</p>
+    <div className="auth-page" dir={lang === "ar" ? "rtl" : "ltr"}>
+      <div className="auth-background" aria-hidden="true" />
+      <main className="auth-layout" id="contenu-principal">
+        <section className="auth-hero" aria-label="AhmedRedCars">
+          <header className="auth-topbar">
+            <div className="auth-brand" dir="ltr" aria-label="AhmedRedCars">
+              <svg className="auth-brand-mark" viewBox="0 0 37.5 37.5" aria-hidden="true">
+                <defs><linearGradient id="auth-amber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFC233" /><stop offset="1" stopColor="#F58A07" /></linearGradient></defs>
+                <rect width="37.5" height="37.5" rx="9.5" fill="#0B0B0C" />
+                <path d="M26.6 12.4a9.6 9.6 0 1 0 0 12.7" fill="none" stroke="url(#auth-amber)" strokeWidth="5.2" strokeLinecap="round" />
+              </svg>
+              <span>AhmedRedCars</span>
             </div>
+            <button type="button" className="auth-back" disabled title={copy.unavailable}>
+              <span aria-hidden="true">←</span> {copy.back}
+            </button>
+          </header>
+          <div className="auth-pitch">
+            <h2>{copy.headline}<br />{copy.headlineSecond}</h2>
+            <p>{copy.pitch}</p>
+            <div className="auth-dots" aria-hidden="true"><span /><span /><span /></div>
           </div>
-        </aside>
-
-        <section className="login-form-panel" aria-labelledby="login-title">
-          <div className="login-card">
-            <div className="login-security-strip">
-              <span className="login-security-icon" aria-hidden="true">
-                <AppIcon name="security" size="sm" />
-              </span>
-              <span>{copy.secureAccess}</span>
-              <span className="login-security-status" aria-hidden="true" />
-            </div>
-
-            <div className="login-card-heading">
-              <p className="login-section-index" aria-hidden="true">
-                01&nbsp;&nbsp;/&nbsp;&nbsp;{copy.identification}
-              </p>
-              <h1 id="login-title">{copy.title}</h1>
-              <p>{copy.help}</p>
-            </div>
-
-            <form
-              onSubmit={handleSubmit}
-              className="login-form"
-              aria-busy={loading}
-            >
-              <div className="login-field">
-                <label htmlFor="email">{copy.email}</label>
-                <div className="login-input-shell">
-                  <AppIcon name="mail" size="sm" className="login-input-icon" aria-hidden="true" />
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    required
-                    autoComplete="email"
-                    inputMode="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder={copy.emailPlaceholder}
-                    aria-invalid={Boolean(error)}
-                    aria-describedby={error ? "login-error" : undefined}
-                  />
-                </div>
-              </div>
-
-              <div className="login-field">
-                <label htmlFor="password">{copy.password}</label>
-                <div className="login-input-shell">
-                  <AppIcon name="lock" size="sm" className="login-input-icon" aria-hidden="true" />
-                  <input
-                    id="password"
-                    name="password"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    aria-invalid={Boolean(error)}
-                    aria-describedby={error ? "login-error" : undefined}
-                  />
-                  <button
-                    type="button"
-                    className="login-password-toggle"
-                    onClick={() => setShowPassword((s) => !s)}
-                    aria-label={showPassword ? copy.hidePassword : copy.showPassword}
-                    aria-pressed={showPassword}
-                    title={showPassword ? copy.hidePassword : copy.showPassword}
-                  >
-                    {showPassword ? (
-                      <AppIcon name="hide" size="sm" aria-hidden="true" />
-                    ) : (
-                      <AppIcon name="view" size="sm" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-                <div
-                  id="login-error"
-                  className="login-field-error"
-                  role={error ? "alert" : undefined}
-                  aria-live="assertive"
-                  aria-atomic="true"
-                >
-                  {error && <span>{(() => {
-                    // Seuls les messages connus de l'API sont traduits ; un message inconnu reste intact.
-                    const keys: Record<string, "serverError" | "invalidCredentials" | "invalidRequest" | "missingCredentials" | "networkError"> = {
-                      serverError: "serverError", invalidCredentials: "invalidCredentials", networkError: "networkError",
-                      "Identifiants invalides": "invalidCredentials", "Requête de connexion invalide": "invalidRequest",
-                      "Email et mot de passe requis": "missingCredentials",
-                      "Service de connexion temporairement indisponible. Réessayez dans quelques instants.": "serverError",
-                    };
-                    return keys[error] ? copy[keys[error]] : error;
-                  })()}</span>}
-                </div>
-              </div>
-
-              <label htmlFor="remember" className="login-remember">
-                <input
-                  id="remember"
-                  name="remember"
-                  type="checkbox"
-                  checked={remember}
-                  onChange={(e) => setRemember(e.target.checked)}
-                />
-                <span aria-hidden="true" className="login-checkbox" />
-                <span>{copy.remember}</span>
-              </label>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="login-submit"
-              >
-                {loading ? (
-                  <>
-                    <AppIcon name="loading" size="sm" className="login-spinner" aria-hidden="true" />
-                    <span>{copy.loading}</span>
-                  </>
-                ) : (
-                  <>
-                    <span>{copy.submit}</span>
-                    <AppIcon name="arrow-right" size="sm" className="login-submit-arrow" aria-hidden="true" />
-                  </>
-                )}
+        </section>
+        <section className="auth-panel" aria-labelledby="login-title">
+          <div className="auth-card">
+            <div className="auth-preferences" aria-label={copy.preferencesLabel}>
+              <button type="button" className="auth-language" onClick={() => setLang(lang === "fr" ? "ar" : "fr")} aria-label={copy.languageLabel} aria-pressed={lang === "ar"} title={copy.languageLabel}>
+                <AppIcon name="language" size="sm" aria-hidden="true" /><span>{lang === "fr" ? "AR" : "FR"}</span>
               </button>
-            </form>
-
-            <div className="login-card-footer">
-              <p>
-                {copy.restricted}
-                <br />
-                {copy.accountHelp}
-              </p>
-              <div className="login-powered" dir="ltr">
-                <span>{copy.signaturePrefix}</span>
-                <strong>Sarhane OldTech.No.Logic</strong>
-              </div>
+              <ThemeToggle className="auth-theme" />
             </div>
+            <form onSubmit={handleSubmit} className="auth-form" aria-busy={loading}>
+              <h1 id="login-title">{copy.title}</h1>
+              <p className="auth-lede">{copy.help}</p>
+              <label className="auth-label" htmlFor="email">{copy.email}</label>
+              <input className="auth-input" id="email" name="email" type="email" required autoComplete="email" inputMode="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={copy.emailPlaceholder} aria-invalid={Boolean(error)} aria-describedby={error ? "auth-error" : undefined} />
+              <label className="auth-label auth-password-label" htmlFor="password">{copy.password}</label>
+              <div className="auth-password-field">
+                <input className="auth-input" id="password" name="password" type={showPassword ? "text" : "password"} required autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={copy.passwordPlaceholder} aria-invalid={Boolean(error)} aria-describedby={error ? "auth-error" : undefined} />
+                <button type="button" className="auth-eye" onClick={() => setShowPassword((s) => !s)} aria-label={showPassword ? copy.hidePassword : copy.showPassword} aria-pressed={showPassword} title={showPassword ? copy.hidePassword : copy.showPassword}>
+                  <AppIcon name={showPassword ? "hide" : "view"} size="sm" aria-hidden="true" />
+                </button>
+              </div>
+              <div id="auth-error" className="auth-error" role={error ? "alert" : undefined} aria-live="assertive" aria-atomic="true">
+                {error && <span>{(() => {
+                  const keys: Record<string, "serverError" | "invalidCredentials" | "invalidRequest" | "missingCredentials" | "networkError"> = {
+                    serverError: "serverError", invalidCredentials: "invalidCredentials", networkError: "networkError",
+                    "Identifiants invalides": "invalidCredentials", "Requête de connexion invalide": "invalidRequest",
+                    "Email et mot de passe requis": "missingCredentials",
+                    "Service de connexion temporairement indisponible. Réessayez dans quelques instants.": "serverError",
+                  };
+                  return keys[error] ? copy[keys[error]] : error;
+                })()}</span>}
+              </div>
+              <div className="auth-row">
+                <label className="auth-remember"><input name="remember" type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} /><span>{copy.remember}</span></label>
+                <button type="button" className="auth-link" disabled title={copy.unavailable}>{copy.forgot}</button>
+              </div>
+              <button type="submit" disabled={loading} className="auth-submit">{loading ? copy.loading : copy.submit}</button>
+              <div className="auth-divider"><span>{copy.alternative}</span></div>
+              <button className="auth-google" type="button" disabled title={copy.unavailable}>
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" /><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" /><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" /><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" /></svg>
+                <span>{copy.google}</span>
+              </button>
+              <p className="auth-signup">{copy.signup} <button className="auth-link" type="button" disabled title={copy.unavailable}>{copy.signupAction}</button></p>
+              <p className="auth-notice">{copy.unavailableHelp}<br />{copy.restricted} {copy.accountHelp}</p>
+            </form>
           </div>
         </section>
       </main>

@@ -90,7 +90,7 @@ import { AppIcon } from "@/components/shared/app-icon";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Amount, TypeIcon } from "@/components/shared/semantic-colors";
 import { StatusBadge } from "@/components/shared/badges";
-import { toneDotBg, toneFg } from "@/lib/icon-tokens";
+import { toneFg } from "@/lib/icon-tokens";
 import type { StatusTone } from "@/components/shared/icon-tile";
 import { PlateBadge } from "@/components/cockpit/ck-primitives";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -194,42 +194,42 @@ const STATUS_VISUALS: Record<string, {
   // uniquement de classes statiques pour les barres, compteurs et légendes.
   pending: {
     label: "En attente",
-    dot: toneDotBg("warning"),
+    dot: "bg-ck-warning",
     calendar: "border-ck-warning-line bg-ck-warning-soft text-ck-warning hover:bg-ck-warning-soft",
     groupText: "text-ck-warning",
     groupCount: "bg-ck-warning-soft text-ck-warning",
   },
   confirmed: {
     label: "Confirmée",
-    dot: toneDotBg("reserved"),
+    dot: "bg-ck-reserved",
     calendar: "border-ck-reserved-line bg-ck-reserved-soft text-ck-reserved hover:bg-ck-reserved-soft",
     groupText: "text-ck-reserved",
     groupCount: "bg-ck-reserved-soft text-ck-reserved",
   },
   active: {
     label: "En cours",
-    dot: toneDotBg("info"),
+    dot: "bg-ck-info",
     calendar: "border-ck-info-line bg-ck-info-soft text-ck-info hover:bg-ck-info-soft",
     groupText: "text-ck-info",
     groupCount: "bg-ck-info-soft text-ck-info",
   },
   completed: {
     label: "Terminée",
-    dot: toneDotBg("success"),
+    dot: "bg-ck-success",
     calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
     groupText: "text-ck-muted",
     groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
   cancelled: {
     label: "Annulée",
-    dot: toneDotBg("slate"),
+    dot: "bg-ck-muted",
     calendar: "border-ck-line/60 bg-ck-hover text-ck-ink hover:bg-ck-hover",
     groupText: "text-ck-muted",
     groupCount: "border border-ck-line bg-ck-raised text-ck-muted",
   },
   no_show: {
     label: "Absent",
-    dot: toneDotBg("danger"),
+    dot: "bg-ck-danger",
     calendar: "border-ck-danger-line bg-ck-danger-soft text-ck-danger hover:bg-ck-danger-soft",
     groupText: "text-ck-danger",
     groupCount: "bg-ck-danger-soft text-ck-danger",
@@ -273,7 +273,7 @@ function sortReservations(list: Reservation[], sort: SortKey): Reservation[] {
   });
 }
 
-function clientName(r: Reservation) {
+function clientName(r: { client: Pick<Reservation["client"], "firstName" | "lastName" | "companyName"> }) {
   return r.client.companyName || `${r.client.firstName} ${r.client.lastName}`;
 }
 
@@ -755,7 +755,7 @@ function CalendarMonthView({
         })}
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-ck-line px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 shrink-0 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
       </div>
         </div>
       </div>
@@ -763,16 +763,23 @@ function CalendarMonthView({
   );
 }
 
-function PlanningWeekView({
+export type PlanningReservation = Pick<Reservation, "id" | "reference" | "startDate" | "endDate" | "status"> & {
+  vehicle: Pick<Reservation["vehicle"], "id" | "brand" | "model" | "updatedAt">;
+  client: Pick<Reservation["client"], "firstName" | "lastName" | "companyName">;
+};
+
+export function PlanningWeekView<T extends PlanningReservation>({
   reservations,
   weekDate,
   onWeekChange,
   onOpen,
+  titleId,
 }: {
-  reservations: Reservation[];
+  reservations: T[];
   weekDate: Date;
   onWeekChange: (date: Date) => void;
-  onOpen: (r: Reservation) => void;
+  onOpen: (r: T) => void;
+  titleId?: string;
 }) {
   const { t: trUi, lang } = useI18n();
   const weekStart = startOfMondayWeek(weekDate);
@@ -786,7 +793,7 @@ function PlanningWeekView({
     <Card className="dispatch-reservation-calendar overflow-hidden rounded-xl">
       <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-ck-line px-5 py-4">
         <div>
-          <CardTitle className="text-sm font-bold">{trUi("ui.planning_de_flotte")}</CardTitle>
+          <CardTitle id={titleId} tabIndex={titleId ? -1 : undefined} className="text-sm font-bold">{trUi("ui.planning_de_flotte")}</CardTitle>
           <p className="mt-1 text-xs text-ck-muted">{trUi("ui.vue_hebdomadaire_chaque_ligne_represente_une_reservation")}</p>
         </div>
         <div className="flex items-center gap-2">
@@ -814,17 +821,19 @@ function PlanningWeekView({
             const startRatio = start / 7;
             const spanRatio = span / 7;
             const visual = STATUS_VISUALS[r.status] || STATUS_VISUALS.completed;
+            const statusLabel = STATUS_VISUALS[r.status] ? trUi(`rstatus.${r.status}`) : r.status;
             return (
               <div key={r.id} className="relative grid min-h-16 grid-cols-[220px_repeat(7,minmax(0,1fr))] border-b border-ck-line last:border-b-0">
                 <div className="z-[1] flex min-w-0 items-center gap-2.5 bg-ck-surface px-3 py-2">
                   <div className="size-9 shrink-0 overflow-hidden rounded-md bg-ck-hover"><VehicleImage vehicle={r.vehicle} alt="" className="h-full w-full object-cover" /></div>
-                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-ck-meta text-ck-muted">{r.reference}</p></div>
+                  <div className="min-w-0"><p className="truncate text-xs font-semibold text-ck-ink">{r.vehicle.brand} {r.vehicle.model}</p><p className="truncate font-mono text-ck-meta text-ck-muted">{r.reference}</p><p className="truncate text-ck-meta text-ck-muted">{statusLabel}</p></div>
                 </div>
                 {days.map((day) => <div key={day.toISOString()} className="border-s border-ck-line bg-ck-surface" />)}
                 <button
                   type="button"
                   onClick={() => onOpen(r)}
-                  title={`${r.reference} · ${formatDate(r.startDate)} au ${formatDate(r.endDate)}`}
+                  title={`${r.reference} · ${statusLabel} · ${formatDate(r.startDate)} — ${formatDate(r.endDate)}`}
+                  aria-label={`${r.vehicle.brand} ${r.vehicle.model} · ${clientName(r)} · ${statusLabel} · ${r.reference} · ${formatDate(r.startDate)} — ${formatDate(r.endDate)}`}
                   className={cn("absolute top-1/2 z-[2] flex h-8 -translate-y-1/2 items-center gap-2 overflow-hidden rounded-lg border px-2.5 text-start text-ck-micro font-semibold shadow-ck-1 ", visual.calendar)}
                   style={{
                     insetInlineStart: `calc(${(startRatio * 100).toFixed(4)}% + ${(220 * (1 - startRatio)).toFixed(2)}px)`,
@@ -841,8 +850,8 @@ function PlanningWeekView({
           )}
         </div>
       </div>
-      <div className="flex items-center gap-5 border-t border-ck-line px-5 py-3">
-        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
+      <div className="flex flex-wrap items-center gap-5 border-t border-ck-line px-5 py-3">
+        {KPI_STATUS_KEYS.map((status) => <span key={status} className="inline-flex items-center gap-2 text-xs text-ck-ink"><span className={cn("size-2 shrink-0 rounded-full", STATUS_VISUALS[status].dot)} />{trUi(`rstatus.${status}`)}</span>)}
       </div>
     </Card>
   );
@@ -865,12 +874,14 @@ function ReservationEmptyState({ onReset, hasFilters }: { onReset: () => void; h
 export function ReservationsView({
   initialSearch,
   initialReservationId,
+  onOpenInvoice,
   createForVehicle,
   onCreateForVehicleHandled,
   createFormIntent,
   onCreateFormIntentHandled,
 }: {
   initialReservationId?: string;
+  onOpenInvoice?: (id: string) => void;
   initialSearch?: { query: string; nonce: number };
   createForVehicle?: { vehicleId: string; nonce: number; dates?: AvailabilityDates } | null;
   onCreateForVehicleHandled?: () => void;
@@ -1103,7 +1114,7 @@ export function ReservationsView({
                   placeholder={trUi("ui.client_vehicule_ref")} className="h-11 ps-9 shadow-none" />
               </div>
               <SheetTrigger asChild>
-                <Button type="button" variant="outline" className="reservation-filter" aria-label={trUi("ui.ouvrir_les_filtres")}>
+                <Button type="button" variant="outline" className="reservation-filter mobile-filter-control" aria-label={trUi("ui.ouvrir_les_filtres")}>
                   <SlidersHorizontal /> {trUi("ui.filtres")}
                   {(statusFilter !== "all" || sortBy !== "recent") && <span className="reservation-filter-dot" aria-hidden="true" />}
                 </Button>
@@ -1176,7 +1187,7 @@ export function ReservationsView({
                                 </h2>
                                 <span className={cn("rounded-full px-2 py-0.5 text-ck-meta font-semibold tabular-nums", groupVisual.groupCount)}>{group.rows.length}</span>
                               </div>
-                              <div className="grid gap-3 md:grid-cols-2">
+                              <div className="reservation-card-list grid gap-3 md:grid-cols-2">
                                 {group.rows.map((r) => <MobileReservationCard key={r.id} reservation={r} onOpen={() => setSelected(r)} onStatusChange={handleStatusChange} />)}
                               </div>
                             </section>
@@ -1244,6 +1255,7 @@ export function ReservationsView({
           onEdit={() => { setEditing(selected); setSelected(null); setShowForm(true); }}
           onDelete={() => handleDelete(selected.id)}
           onStatusChange={(status) => handleStatusChange(selected, status)}
+          onOpenInvoice={onOpenInvoice}
           onUpdated={() => {
             void (async () => {
               const response = await fetch(`/api/reservations/${selected.id}`);
@@ -1308,6 +1320,7 @@ function ReservationDetailDialog({
   onEdit,
   onDelete,
   onStatusChange,
+  onOpenInvoice,
   onUpdated,
 }: {
   reservation: Reservation;
@@ -1315,6 +1328,7 @@ function ReservationDetailDialog({
   onEdit: () => void;
   onDelete: () => void;
   onStatusChange: (status: string) => void;
+  onOpenInvoice?: (id: string) => void;
   onUpdated?: () => void;
 }) {
   const { t: trUi, lang } = useI18n();
@@ -1332,6 +1346,7 @@ function ReservationDetailDialog({
   const [showInspectionForm, setShowInspectionForm] = useState<null | "checkout" | "checkin">(null);
   const [showSignDialog, setShowSignDialog] = useState(false);
   const [sendingLink, setSendingLink] = useState(false);
+  const [openingInvoice, setOpeningInvoice] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const { t } = useI18n();
   // Lecture défensive : les réservations antérieures n'ont pas ce champ
@@ -1371,6 +1386,25 @@ function ReservationDetailDialog({
     setReloadKey((k) => k + 1);
     // Recharger la réservation (statut peut avoir changé)
     refreshReservation();
+  };
+
+  const openInvoice = async () => {
+    if (!onOpenInvoice || openingInvoice) return;
+    setOpeningInvoice(true);
+    try {
+      const res = await fetch("/api/invoices/from-reservation", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ reservationId: r.id }),
+      });
+      if (!res.ok) throw new Error();
+      const invoice = await res.json();
+      onOpenInvoice(invoice.id);
+      emitCountersRefresh();
+    } catch {
+      toast.error(trUi("message.erreur_lors_de_la_creation_de_la_facture"));
+    } finally {
+      setOpeningInvoice(false);
+    }
   };
 
   // Envoyer le lien de signature au client via le site public
@@ -1730,14 +1764,9 @@ function ReservationDetailDialog({
         {/* Actions secondaires ; les décisions principales restent dans le pied fixe du tiroir. */}
         <div className="flex flex-wrap gap-2">
           {r.status === "confirmed" && (
-            <Button size="sm" className="gap-1.5" onClick={() => onStatusChange("active")}>
-              <AppIcon name="success" size="sm" /> {trUi("ui.demarrer_la_location")}
-            </Button>
-          )}
-          {r.status === "active" && (
-            <Button size="sm" className="gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}>
-              <AppIcon name="success" size="sm" /> {trUi("ui.cloturer_la_location")}
-            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => {
+              if (confirm(lang === "ar" ? "إلغاء هذا الحجز؟" : "Annuler cette réservation ?")) onStatusChange("cancelled");
+            }}>{lang === "ar" ? "إلغاء الحجز" : "Annuler la réservation"}</Button>
           )}
           {/* Contrat PDF */}
           <Button
@@ -1798,28 +1827,11 @@ function ReservationDetailDialog({
             secondDriver={secondDriver}
             signedAt={r.signedAt}
           />
-          {/* Générer facture */}
-          <Button
-            size="sm"
-            variant="outline"
-            className="gap-1.5 text-success hover:bg-success-soft"
-            onClick={async () => {
-              const res = await fetch("/api/invoices/from-reservation", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ reservationId: r.id }),
-              });
-              if (res.ok) {
-                const invoice = await res.json();
-                toast.success(trUi("action.invoice_created").replace("{reference}", `\u2068${invoice.number}\u2069`));
-                window.open(`/api/invoices/${invoice.id}/pdf?lang=${lang}`, "_blank", "noopener,noreferrer");
-              } else {
-                toast.error(trUi("message.erreur_lors_de_la_creation_de_la_facture"));
-              }
-            }}
-          >
-            <AppIcon name="receipt" size="sm" /> {trUi("ui.generer_facture")}
-          </Button>
+          {onOpenInvoice && r.status !== "completed" && (
+            <Button size="sm" variant="outline" disabled={openingInvoice} onClick={openInvoice}>
+              <AppIcon name="receipt" size="sm" /> {lang === "ar" ? "إنشاء أو فتح الفاتورة" : "Créer ou ouvrir la facture"}
+            </Button>
+          )}
           {/* Reçu de caution (prise) */}
           {r.depositAmount > 0 && (
             <Button
@@ -1869,9 +1881,13 @@ function ReservationDetailDialog({
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <Button type="button" variant="outline" className="h-11" onClick={onClose}>{trUi("common.close")}</Button>
             {r.status === "confirmed" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => onStatusChange("active")}><Check className="size-4" />{trUi("ui.demarrer_la_location")}</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-info-solid text-on-info hover:bg-info-solid" onClick={() => canCheckout ? setShowInspectionForm("checkout") : onStatusChange("active")}><Check className="size-4" />{lang === "ar" ? "تسجيل تسليم المفاتيح" : "Enregistrer la remise des clés"}</Button>
             ) : r.status === "active" ? (
-              <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => onStatusChange("completed")}><Check className="size-4" />{trUi("ui.cloturer_la_location")}</Button>
+              <Button type="button" className="h-11 gap-1.5 bg-ck-success-solid text-ck-on-success hover:bg-ck-success-solid" onClick={() => canCheckin ? setShowInspectionForm("checkin") : onStatusChange("completed")}><Check className="size-4" />{lang === "ar" ? "تسجيل الإرجاع" : "Enregistrer le retour"}</Button>
+            ) : r.status === "completed" && onOpenInvoice ? (
+              <Button type="button" className="min-h-11 gap-1.5" variant="brand" disabled={openingInvoice} onClick={openInvoice}>
+                <AppIcon name="receipt" size="sm" /> {lang === "ar" ? "إنشاء أو فتح الفاتورة" : "Créer ou ouvrir la facture"}
+              </Button>
             ) : (
               <Button type="button" className="h-11 gap-1.5" variant="brand" onClick={onEdit}><Pencil className="size-4" />{trUi("common.edit")}</Button>
             )}
