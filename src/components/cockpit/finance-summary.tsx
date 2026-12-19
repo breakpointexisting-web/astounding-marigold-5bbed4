@@ -1,115 +1,231 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type PointerEvent } from "react";
+import { ArrowUpRight } from "lucide-react";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
-import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
-import { formatMAD } from "@/lib/cockpit/dashboard-cockpit";
+import { comparableDelta, formatMAD, formatSigned } from "@/lib/cockpit/dashboard-cockpit";
 import { comparableRevenue, cumulativeRevenue } from "@/lib/cockpit/finance-series";
-import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
+import { dashboardPeriod, daysDiff } from "@/lib/cockpit/dashboard-period";
+import { ajouterJours, cleJour, FUSEAU_MAROC, jourCivilMaroc } from "@/lib/date-maroc";
+import { scaleCeiling } from "./reading-charts";
 
-const WIDTH = 640, HEIGHT = 160, START = 5, END = 635, TOP = 8, BOTTOM = 148;
+const WIDTH = 640, HEIGHT = 200, START = 6, END = 634, TOP = 9, BOTTOM = 189;
+const signedMAD = (value: number) => `${value > 0 ? "+" : ""}${formatMAD(value)}`;
+const trend = (value: number) => value < 0 ? "down" : value > 0 ? "up" : "flat";
+
+function RevenuePlot({ current, previous, dateAt, lang, comparisonLoading }: {
+  current: number[]; previous: number[]; dateAt: (index: number) => Date; lang: Locale; comparisonLoading: boolean;
+}) {
+  const areaId = useId();
+  const helpId = useId();
+  const [cursor, setCursor] = useState<number>();
+  const fr = lang === "fr";
+  const locale = fr ? "fr-MA" : "ar-MA";
+  const shortDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn" });
+  const fullDate = new Intl.DateTimeFormat(locale, { dateStyle: "long", timeZone: "UTC", numberingSystem: "latn" });
+  const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1, numberingSystem: "latn" });
+  const highest = Math.max(0, ...current, ...previous);
+  const lowest = Math.min(0, ...current, ...previous);
+  const step = scaleCeiling((highest - lowest) / 4) || 1;
+  const topTick = Math.ceil(highest / step);
+  const bottomTick = Math.floor(lowest / step);
+  const max = topTick * step;
+  const min = bottomTick * step;
+  const ticks = Array.from({ length: topTick - bottomTick + 1 }, (_, i) => (topTick - i) * step);
+  const terminal = current.length - 1;
+  const index = Math.min(cursor ?? terminal, terminal);
+  const x = (i: number) => {
+    const ltr = terminal === 0 ? WIDTH / 2 : START + i * (END - START) / terminal;
+    return fr ? ltr : WIDTH - ltr;
+  };
+  const y = (value: number) => BOTTOM - (value - min) / (max - min || 1) * (BOTTOM - TOP);
+  const curve = (values: number[]) => values.map((value, i) => `${i === 0 ? "M" : "L"} ${x(i)} ${y(value)}`).join(" ");
+  const dateTicks = Array.from({ length: Math.min(5, current.length) }, (_, i) =>
+    Math.round(i * terminal / Math.max(1, Math.min(5, current.length) - 1)));
+  const currentValue = current[index];
+  const previousValue = previous[index];
+  const difference = previousValue == null ? undefined : currentValue - previousValue;
+  const variation = previousValue == null ? null : comparableDelta(currentValue, previousValue);
+  const currentLabel = fr ? "Période actuelle" : "الفترة الحالية";
+  const previousLabel = fr ? "Période précédente" : "الفترة السابقة";
+  const changeLabel = fr ? "Variation" : "التغير";
+  const differenceLabel = fr ? "Écart" : "الفرق";
+  const notAvailable = fr ? "Non disponible" : "غير متاح";
+  const pointText = [
+    fullDate.format(dateAt(index)), `${currentLabel} : ${formatMAD(currentValue)}`,
+    `${previousLabel} : ${previousValue != null ? formatMAD(previousValue) : notAvailable}`,
+    difference != null && `${differenceLabel} : ${signedMAD(difference)}`,
+    variation != null && `${changeLabel} : ${formatSigned(variation)}`,
+  ].filter(Boolean).join(". ");
+
+  function selectPoint(event: PointerEvent<SVGSVGElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const position = (event.clientX - rect.left) / rect.width * WIDTH;
+    const ltr = fr ? position : WIDTH - position;
+    setCursor(Math.max(0, Math.min(terminal, Math.round((ltr - START) / (END - START) * terminal))));
+  }
+
+  function marker(i: number, value: number, kind: string) {
+    return <span className="finance-point" data-kind={kind} aria-hidden="true"
+      style={{ left: `${x(i) / WIDTH * 100}%`, top: `calc(var(--finance-plot-height) * ${y(value) / HEIGHT})` }} />;
+  }
+
+  return <figure className="finance-figure">
+    <figcaption className="finance-legend">
+      <span><i aria-hidden="true" />{currentLabel}</span>
+      {previous.length > 0 ? <span><i data-series="previous" aria-hidden="true" />{previousLabel}</span>
+        : <span className="finance-series-note">{comparisonLoading
+          ? fr ? "Chargement de la comparaison…" : "جار تحميل المقارنة…"
+          : fr ? "Historique comparatif indisponible" : "السجل المقارن غير متاح"}</span>}
+    </figcaption>
+    <div className="finance-plot">
+      <div className="finance-y-axis" aria-hidden="true">
+        {ticks.map(value => <span key={value} dir="ltr" style={{ top: `${y(value) / HEIGHT * 100}%` }}>{compact.format(value)} MAD</span>)}
+      </div>
+      <div className="finance-plot-area">
+        <p className="sr-only" id={helpId}>{fr ? "Utilisez les flèches pour parcourir les jours, Échap pour fermer le détail." : "استخدم الأسهم لاستعراض الأيام ومفتاح الهروب لإغلاق التفاصيل."}</p>
+        <svg className="finance-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" tabIndex={0} role="slider"
+          aria-valuemin={1} aria-valuemax={current.length} aria-valuenow={index + 1} aria-valuetext={pointText} aria-describedby={helpId}
+          aria-label={fr ? "Évolution cumulée par jour" : "التطور التراكمي حسب اليوم"}
+          onKeyDown={event => {
+            if (event.key === "Escape") { setCursor(undefined); return; }
+            if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+            event.preventDefault();
+            setCursor(event.key === "Home" ? 0 : event.key === "End" ? terminal : Math.max(0, Math.min(terminal, index + (event.key === "ArrowRight" ? 1 : -1) * (fr ? 1 : -1))));
+          }}
+          onPointerDown={selectPoint} onPointerMove={selectPoint} onPointerCancel={() => setCursor(undefined)}
+          onFocus={() => setCursor(active => active ?? terminal)} onBlur={() => setCursor(undefined)}
+          onPointerLeave={event => { if (event.pointerType !== "touch" && document.activeElement !== event.currentTarget) setCursor(undefined); }}>
+          <defs><linearGradient id={areaId} x1="0%" x2="0%" y1="0%" y2="100%">
+            <stop offset="0%" stopColor="currentColor" stopOpacity=".15" />
+            <stop offset="100%" stopColor="currentColor" stopOpacity=".025" />
+          </linearGradient></defs>
+          {ticks.map(value => <line key={value} x1={START} x2={END} y1={y(value)} y2={y(value)} className="finance-grid" />)}
+          {dateTicks.map(i => <line key={i} x1={x(i)} x2={x(i)} y1={TOP} y2={BOTTOM} className="finance-grid-vertical" />)}
+          {terminal > 0 && <path fill={`url(#${areaId})`} d={`${curve(current)} L ${x(terminal)} ${y(0)} L ${x(0)} ${y(0)} Z`} />}
+          {previous.length > 1 && <path className="finance-line-previous" d={curve(previous)} />}
+          <path className="finance-line-current" d={curve(current)} />
+          {cursor != null && <line x1={x(index)} x2={x(index)} y1={TOP} y2={BOTTOM} className="finance-cursor" />}
+        </svg>
+        {marker(terminal, current[terminal], "terminal")}
+        {cursor != null && index !== terminal && marker(index, currentValue, "current")}
+        {previousValue != null && (cursor != null || previous.length === 1) && marker(index, previousValue, "previous")}
+        {previous.length === 1 && index !== 0 && marker(0, previous[0], "previous")}
+        <div className="finance-x-axis" aria-hidden="true">{dateTicks.map((i, order) =>
+          <span key={i} data-secondary={order % 2 === 1 && order < dateTicks.length - 1} style={{
+            left: `${x(i) / WIDTH * 100}%`,
+            transform: x(i) === START ? "none" : x(i) === END ? "translateX(-100%)" : "translateX(-50%)",
+          }}>{shortDate.format(dateAt(i))}</span>)}</div>
+      </div>
+      {cursor != null && <div className="finance-tooltip" aria-hidden="true" data-side={x(index) > WIDTH / 2 ? "left" : "right"} dir={fr ? "ltr" : "rtl"}>
+        <strong>{fullDate.format(dateAt(index))}</strong>
+        <dl>
+          <div><dt>{currentLabel}</dt><dd><bdi>{formatMAD(currentValue)}</bdi></dd></div>
+          <div><dt>{previousLabel}</dt><dd><bdi>{previousValue != null ? formatMAD(previousValue) : notAvailable}</bdi></dd></div>
+          {difference != null && <div><dt>{differenceLabel}</dt><dd><bdi>{signedMAD(difference)}</bdi></dd></div>}
+          {difference != null && <div><dt>{changeLabel}</dt><dd><bdi>{variation != null ? formatSigned(variation) : "—"}</bdi></dd></div>}
+        </dl>
+      </div>}
+    </div>
+  </figure>;
+}
 
 export function FinanceSummary({ snapshot, lang, onOpen }: { snapshot: DashboardSnapshot; lang: Locale; onOpen: () => void }) {
   const fr = lang === "fr";
+  const locale = fr ? "fr-MA" : "ar-MA";
   const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue");
-  const requestKey = `${snapshot.source}:${snapshot.now}:${snapshot.period.key}`;
-  const [reference, setReference] = useState<{ key: string; days?: number[] }>();
-  const [cursor, setCursor] = useState<number>();
+  const { period, now, source } = snapshot;
+  const loadComparison = source === "live" && period.key === "month" && Boolean(revenue?.spark?.length);
+  const [reference, setReference] = useState<{ now: string; days?: number[] }>();
 
+  // Keep the existing authorized month comparison request. The demo already
+  // carries its own correctly scaled, comparable daily series.
   useEffect(() => {
-    if (snapshot.period.key !== "month") return;
+    if (!loadComparison) return;
     const controller = new AbortController();
     async function load() {
-      const previous: DashboardSnapshot = snapshot.source === "demo"
-        ? buildDemoSnapshot({}, "previous", new Date(snapshot.now))
-        : await fetch("/api/dashboard/cockpit?period=previous", { signal: controller.signal, cache: "no-store" })
-          .then(response => { if (!response.ok) throw new Error(); return response.json(); });
-      if (!controller.signal.aborted) setReference({ key: requestKey, days: previous.kpis.find(kpi => kpi.id === "revenue")?.spark ?? undefined });
+      const response = await fetch("/api/dashboard/cockpit?period=previous", { signal: controller.signal, cache: "no-store" });
+      if (!response.ok) throw new Error();
+      const previous: DashboardSnapshot = await response.json();
+      if (!controller.signal.aborted) setReference({ now, days: previous.kpis.find(kpi => kpi.id === "revenue")?.spark ?? undefined });
     }
-    void load().catch(() => { if (!controller.signal.aborted) setReference({ key: requestKey }); });
+    void load().catch(() => { if (!controller.signal.aborted) setReference({ now }); });
     return () => controller.abort();
-  }, [requestKey, snapshot.now, snapshot.source, snapshot.period.key]);
+  }, [loadComparison, now]);
 
-  const current = cumulativeRevenue(revenue?.spark ?? []);
-  const previousDays = reference?.key === requestKey ? reference.days : undefined;
-  const previous = comparableRevenue(previousDays ?? [], current.length, revenue?.prevTotal);
-  const max = Math.max(1, ...current, ...previous);
-  const index = Math.max(0, Math.min(cursor ?? current.length - 1, current.length - 1));
-  const x = (i: number) => {
-    const ltr = START + i * (END - START) / Math.max(1, current.length - 1);
-    return fr ? ltr : WIDTH - ltr;
-  };
-  const y = (value: number) => BOTTOM - value / max * (BOTTOM - TOP);
-  // Chaque courbe passe par les valeurs journalières, sans dépasser les valeurs voisines.
-  const curve = (values: number[]) => values.map((value, i) => {
-    if (i === 0) return `M ${x(i)} ${y(value)}`;
-    const middle = (x(i - 1) + x(i)) / 2;
-    return `C ${middle} ${y(values[i - 1])} ${middle} ${y(value)} ${x(i)} ${y(value)}`;
-  }).join(" ");
-  const dateTicks = Array.from(new Set(Array.from({ length: Math.min(5, current.length) }, (_, i) =>
-    Math.round(i * (current.length - 1) / Math.max(1, Math.min(5, current.length) - 1)))));
-  const startDay = jourCivilMaroc(new Date(snapshot.period.from));
-  const dateLabel = (i: number) => new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA", {
-    day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn",
-  }).format(new Date(`${cleJour(ajouterJours(startDay, i))}T12:00:00Z`));
-  const ariaValue = current.length ? `${dateLabel(index)} · ${fr ? "Mois en cours" : "الشهر الحالي"} : ${formatMAD(current[index])}${previous[index] != null ? ` · ${fr ? "Mois précédent" : "الشهر السابق"} : ${formatMAD(previous[index])}` : ""}` : "";
+  if (!revenue) return null;
+  const days = revenue.spark ?? [];
+  const current = cumulativeRevenue(days);
+  // The live endpoint supplies compareLabel only after a successful aggregate.
+  // A successful sum with no reservations omits prevTotal; a failed query omits both.
+  const previousTotal = revenue.prevTotal ?? (source === "live" && revenue.compareLabel ? 0 : undefined);
+  const previous = revenue.prevSpark?.length
+    ? cumulativeRevenue(revenue.prevSpark.slice(0, current.length))
+    : comparableRevenue(reference?.now === now && loadComparison ? reference.days ?? [] : [], current.length, previousTotal);
+  const from = new Date(period.from);
+  const last = new Date(Math.max(+from, +new Date(period.to) - 1));
+  const elapsedDays = +new Date(period.to) > +from ? daysDiff(from, last) + 1 : 0;
+  const rangeFormat = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", year: "numeric", timeZone: FUSEAU_MAROC, numberingSystem: "latn" });
+  const shortDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn" });
+  const first = jourCivilMaroc(from);
+  const dateAt = (index: number) => new Date(`${cleJour(ajouterJours(first, index))}T12:00:00Z`);
+  const peak = Math.max(0, ...days);
+  const peakDay = peak > 0 ? shortDate.format(dateAt(days.indexOf(peak))) : undefined;
+  const { reference: comparisonWindow } = dashboardPeriod(new Date(now), period.key);
+  const referenceRange = previousTotal != null && comparisonWindow.lt > comparisonWindow.gte
+    ? rangeFormat.formatRange(comparisonWindow.gte, new Date(+comparisonWindow.lt - 1)) : undefined;
+  const difference = previousTotal != null ? revenue.value - previousTotal : undefined;
+  const variation = revenue.delta;
+  const amount = formatMAD(revenue.value);
 
-  return <section className="finance-mini rb-panel" aria-labelledby="finance-mini-title">
-    <header>
-      <div><p>{fr ? "Finances" : "المالية"}</p><h2 id="finance-mini-title">{fr ? "Réservations TTC cumulées" : "المبلغ التراكمي للحجوزات شامل الضريبة"}</h2>
-        <small>{fr ? "Par date de départ · hors encaissements" : "حسب تاريخ المغادرة · باستثناء التحصيل"}</small></div>
-      <button className="metric-link" type="button" onClick={onOpen}>{fr ? "Voir les finances" : "عرض المالية"}</button>
-    </header>
-    {current.length ? <>
-      <div className="finance-legend" role="group" aria-label={fr ? "Légende du graphique" : "مفتاح الرسم البياني"}>
-        <span><i data-series="current" />{fr ? "Mois en cours" : "الشهر الحالي"}</span>
-        <span><i data-series="previous" />{fr ? "Mois précédent à date" : "الشهر السابق حتى اليوم"}</span>
-        {!previous.length && <small>{reference?.key !== requestKey
-          ? (fr ? "Chargement de la comparaison…" : "جار تحميل المقارنة…")
-          : (fr ? "Courbe précédente indisponible" : "منحنى الشهر السابق غير متاح")}</small>}
-        {!previous.length && revenue?.prevTotal != null && <small>{fr ? "M-1 à date" : "الشهر السابق حتى اليوم"} : <bdi>{formatMAD(revenue.prevTotal)}</bdi></small>}
+  return <section className="finance-mini" aria-labelledby="finance-mini-title" dir={fr ? "ltr" : "rtl"}>
+    <article className="finance-performance">
+      <header className="finance-performance-head">
+        <h2 id="finance-mini-title">{fr ? "Performance financière" : "الأداء المالي"}</h2>
+        <span className="finance-date">{rangeFormat.formatRange(from, last)}</span>
+      </header>
+      <div className="finance-headline">
+        <strong dir="ltr">{amount.replace(/\u00a0MAD$/, "")}<small> MAD</small></strong>
+        {variation != null && <span className="finance-change" data-trend={trend(difference ?? variation)}>
+          <bdi>{formatSigned(variation, revenue.deltaUnit)}</bdi><span className="sr-only"> {revenue.compareLabel?.[lang]}</span>
+        </span>}
       </div>
-      <div className="finance-plot">
-        <div className="finance-y-axis" aria-hidden="true">
-          {[1, 0.5, 0].map(fraction => <span key={fraction} dir="ltr">{formatMAD(Math.round(max * fraction))}</span>)}
+      <p className="finance-metric-name">{fr ? "Réservations TTC cumulées" : "المبلغ التراكمي للحجوزات شامل الضريبة"}</p>
+      <p className="finance-metric-note">{fr ? "Par date de départ · hors encaissements" : "حسب تاريخ المغادرة · باستثناء التحصيل"}</p>
+      {current.length ? <RevenuePlot key={period.from} current={current} previous={previous} dateAt={dateAt} lang={lang}
+        comparisonLoading={loadComparison && reference?.now !== now} />
+        : <p className="finance-empty">{fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة."}</p>}
+    </article>
+    <aside className="finance-analysis" aria-labelledby="finance-analysis-title">
+      <header>
+        <h2 id="finance-analysis-title">{fr ? "Analyse de la période" : "تحليل الفترة"}</h2>
+        <p>{period.label[lang]}</p>
+      </header>
+      <dl className="finance-insights">
+        <div>
+          <dt>{fr ? "Moyenne journalière" : "المعدل اليومي"}
+            {elapsedDays > 0 && <small>{fr ? `Sur ${elapsedDays} jour${elapsedDays === 1 ? "" : "s"} calendaire${elapsedDays === 1 ? "" : "s"}` : `على مدى ${elapsedDays} يومًا تقويميًا`}</small>}
+          </dt>
+          <dd><bdi>{elapsedDays > 0 ? formatMAD(revenue.value / elapsedDays) : "—"}</bdi></dd>
         </div>
-        <div className="finance-plot-area">
-      <svg className="finance-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" tabIndex={0} role="slider"
-        aria-valuemin={1} aria-valuemax={current.length} aria-valuenow={index + 1} aria-valuetext={ariaValue}
-        aria-label={fr ? "Évolution cumulée par jour" : "التطور التراكمي حسب اليوم"}
-        onKeyDown={event => {
-          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
-          event.preventDefault();
-          setCursor(event.key === "Home" ? 0 : event.key === "End" ? current.length - 1 : Math.max(0, Math.min(current.length - 1, index + (event.key === "ArrowRight" ? 1 : -1) * (fr ? 1 : -1))));
-        }}
-        onPointerMove={event => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          const position = (event.clientX - rect.left) / rect.width * WIDTH;
-          const ltr = fr ? position : WIDTH - position;
-          setCursor(Math.max(0, Math.min(current.length - 1, Math.round((ltr - START) / (END - START) * (current.length - 1)))));
-        }} onPointerLeave={() => setCursor(undefined)}>
-        {dateTicks.map(i => <line key={i} x1={x(i)} x2={x(i)} y1={TOP} y2={BOTTOM} className="finance-grid" />)}
-        {previous.length > 0 && <path className="finance-line-previous" d={curve(previous)} />}
-        <path className="finance-line-current" d={curve(current)} />
-        {previous.length === 1 && <circle cx={x(0)} cy={y(previous[0])} r="3" className="finance-dot-previous" />}
-        <line x1={x(current.length - 1)} x2={x(current.length - 1)} y1={TOP} y2={BOTTOM} className="finance-today" />
-        {cursor != null && <line x1={x(index)} x2={x(index)} y1={TOP} y2={BOTTOM} className="finance-cursor" />}
-        {previous[index] != null && <circle cx={x(index)} cy={y(previous[index])} r="3" className="finance-dot-previous" />}
-        <circle cx={x(index)} cy={y(current[index])} r="4" className="finance-dot" />
-      </svg>
-          {cursor != null && <div className="finance-tooltip" aria-hidden="true" style={{ left: `${Math.max(14, Math.min(86, x(index) / WIDTH * 100))}%`, top: `${Math.max(30, Math.min(85, y(current[index]) / HEIGHT * 100))}%` }}>
-            <span>{dateLabel(index)}</span><strong dir="ltr">{formatMAD(current[index])}</strong>
-          </div>}
-          <div className="finance-x-axis" aria-hidden="true">{dateTicks.map(i => <span key={i} style={{ left: `${x(i) / WIDTH * 100}%`, transform: x(i) < 10 ? "none" : x(i) > WIDTH - 10 ? "translateX(-100%)" : "translateX(-50%)" }}>{dateLabel(i)}</span>)}</div>
+        <div>
+          <dt>{fr ? "Meilleure journée" : "أفضل يوم"}{peakDay && <small>{peakDay}</small>}</dt>
+          <dd><bdi>{peakDay ? formatMAD(peak) : "—"}</bdi></dd>
         </div>
-      </div>
-      <div className="finance-reading" role="status">
-        <strong>{dateLabel(index)}</strong>
-        <dl>
-          <div><dt>{fr ? "Mois en cours" : "الشهر الحالي"}</dt><dd><bdi>{formatMAD(current[index])}</bdi></dd></div>
-          {previous[index] != null && <div><dt>{fr ? "Mois précédent à date" : "الشهر السابق حتى اليوم"}</dt><dd><bdi>{formatMAD(previous[index])}</bdi></dd></div>}
-        </dl>
-      </div>
-    </> : <p className="finance-empty">{fr ? "Évolution indisponible pour cette période." : "التطور غير متاح لهذه الفترة."}</p>}
+        <div>
+          <dt>{fr ? "Écart sur la période comparable" : "الفرق عن الفترة المقارنة"}</dt>
+          <dd data-trend={difference == null ? undefined : trend(difference)}><bdi>{difference == null ? "—" : signedMAD(difference)}</bdi></dd>
+        </div>
+        <div>
+          <dt>{fr ? "Période précédente" : "الفترة السابقة"}
+            {referenceRange && <small>{referenceRange}</small>}
+          </dt>
+          <dd><bdi>{formatMAD(previousTotal)}</bdi></dd>
+        </div>
+      </dl>
+      <button className="finance-open" type="button" onClick={onOpen}>
+        {fr ? "Voir les finances" : "عرض المالية"}<ArrowUpRight className="pilot-dir" size={16} aria-hidden="true" />
+      </button>
+    </aside>
   </section>;
 }

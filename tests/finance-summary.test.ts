@@ -1,0 +1,64 @@
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+import { FinanceSummary } from "@/components/cockpit/finance-summary";
+import { buildDemoSnapshot } from "@/lib/cockpit/dashboard-demo";
+import { comparableDelta, formatMAD } from "@/lib/cockpit/dashboard-cockpit";
+import type { KpiData } from "@/lib/cockpit/dashboard-types";
+
+function render(overrides: Partial<KpiData>, source: "demo" | "live" = "demo") {
+  const snapshot = buildDemoSnapshot({}, "month", new Date("2026-12-03T14:00:00Z"));
+  snapshot.source = source;
+  const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue")!;
+  Object.assign(revenue, { value: 1500, spark: [100, 1100, 300], prevSpark: undefined, prevTotal: undefined, delta: undefined }, overrides);
+  if (revenue.prevTotal != null) revenue.delta = comparableDelta(revenue.value, revenue.prevTotal) ?? undefined;
+  return renderToStaticMarkup(createElement(FinanceSummary, { snapshot, lang: "fr", onOpen() {} }));
+}
+
+describe("dashboard financial analysis", () => {
+  it("uses elapsed calendar days and finds the peak from daily values, not the cumulative amount", () => {
+    const html = render({ prevTotal: 1200, prevSpark: [300, 400, 500] });
+    expect(html).toContain("Sur 3 jours calendaires");
+    expect(html).toContain(formatMAD(500));
+    expect(html).toContain(formatMAD(1100));
+    expect(html).toContain("2 déc.");
+    expect(html).toContain(`+${formatMAD(300)}`);
+    expect(html).toContain("+25\u00a0%");
+    expect(html).toContain("hors encaissements");
+  });
+
+  it("shows a negative change with a real reference and no percentage when the reference is zero", () => {
+    expect(render({ prevTotal: 2000 })).toContain("−25\u00a0%");
+    const zero = render({ prevTotal: 0, prevSpark: [0, 0, 0] });
+    expect(zero).not.toContain("finance-change");
+    expect(zero).toContain(`+${formatMAD(1500)}`);
+    expect(zero).toContain(formatMAD(0));
+  });
+
+  it("distinguishes an empty successful live aggregate from an unavailable comparison", () => {
+    const empty = render({}, "live");
+    expect(empty).toContain(`+${formatMAD(1500)}`);
+    expect(empty).toContain(formatMAD(0));
+    expect(empty).not.toContain("finance-change");
+    const missing = render({ compareLabel: undefined }, "live");
+    expect(missing).not.toContain(`+${formatMAD(1500)}`);
+    expect(missing).toContain("Période précédente</dt><dd><bdi>—");
+  });
+
+  it("does not invent a comparison, chart, or peak when the series are missing", () => {
+    const html = render({ value: 0, spark: null });
+    expect(html).toContain("Aucune série journalière");
+    expect(html).not.toContain('role="slider"');
+    expect(html).not.toContain("finance-change");
+    expect(html).toContain("Meilleure journée</dt><dd><bdi>—");
+    expect(html).toContain("Période précédente</dt><dd><bdi>—");
+  });
+
+  it("keeps full MAD amounts for the headline, peak and comparison when chart axes are compact", () => {
+    const html = render({ value: 12_000_000, spark: [5_000_000, 6_000_000, 1_000_000], prevTotal: 10_000_000 });
+    expect(html).toContain('12\u00a0000\u00a0000<small> MAD</small>');
+    expect(html).toContain(formatMAD(6_000_000));
+    expect(html).toContain(formatMAD(10_000_000));
+    expect(html).toContain("+20\u00a0%");
+  });
+});
