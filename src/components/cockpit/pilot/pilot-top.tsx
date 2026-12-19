@@ -279,9 +279,9 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
             <span>{unpaidCount != null && formatCount(unpaidCount)} {fr ? ((unpaidCount ?? 2) <= 1 ? "facture impayée" : "factures impayées") : "فواتير غير مسددة"}</span>
             {(onInvoices || onCollections) && <ArrowRight size={14} className="pilot-dir" aria-hidden="true" />}
           </button>}
-          {(unpaidCount === 0 || overdue?.amount != null && <span className="pilot-overdue">
+          {(unpaidCount === 0 || overdue?.amount != null) && (<span className="pilot-overdue">
             {unpaidCount === 0 || unpaidCount === invoices.length ? (fr ? "Dont factures en retard" : "منها متأخرة") : (fr ? "Factures en retard (aperçu)" : "متأخرة في المعاينة")} <bdi>{formatMAD(overdue?.amount ?? 0)}</bdi>
-          </span>}
+          </span>)}
           {unbilled && <span className="pilot-unbilled">
             <span>{formatCount(unbilled.count)} {fr ? "dossiers à facturer" : "غير مفوترة"}</span>
             <bdi>{formatMAD(unbilled.amount)}</bdi>
