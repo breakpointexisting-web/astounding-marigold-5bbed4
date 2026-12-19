@@ -3,13 +3,16 @@
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { CalendarDays, ChartNoAxesColumnIncreasing, ChevronDown, ChevronRight, Clock3, MessageCircle, Phone, RotateCcw, Search, UserRound, X, Zap } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, MessageCircle, Phone, RotateCcw, Search, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/shared/empty-state";
+import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { DispatchTicket } from "./dispatch-ticket";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ErrorState, PlateBadge } from "./ck-primitives";
+import { ErrorState } from "./ck-primitives";
+import { DashboardVehicle, type DashboardVehiclePhoto } from "./dashboard-vehicle";
+import type { PlanningVehicle } from "@/lib/cockpit/fleet-planning";
 import { FleetPlanning } from "./fleet-planning";
 import { ACTION_PROBLEM, PRIORITY_LABEL, ActionItem, FleetSplit, KpiBand, actionTiming, formatMovementAge } from "./dashboard-components";
 import { MovementScale, CollectionStatement } from "./operations-instruments";
@@ -94,11 +97,18 @@ const PERIOD_KEYS: DashboardPeriodKey[] = ["month", "previous", "week"];
 
 function focusRegisterAction(list: HTMLUListElement | null, actionId: string) {
   const row = Array.from(list?.children ?? []).find((element) => element.getAttribute("data-action-id") === actionId);
-  const button = row?.querySelector<HTMLButtonElement>(".ops-ticket-open");
+  const button = row?.querySelector<HTMLButtonElement>(".queue-open");
   if (!button) return false;
   button.focus({ preventScroll: true });
   button.scrollIntoView({ block: "center", behavior: "instant" });
   return true;
+}
+
+function QueueMessage({ title, hint }: { title: string; hint?: string }) {
+  return <div role="status" className="queue-message">
+    <strong>{title}</strong>
+    {hint && <p>{hint}</p>}
+  </div>;
 }
 
 export function CockpitDashboard({
@@ -147,6 +157,9 @@ export function CockpitDashboard({
   const [hoveredMovement, setHoveredMovement] = React.useState<MovementRow>();
   const [focusedMovement, setFocusedMovement] = React.useState<MovementRow>();
   const [actionQuery, setActionQuery] = React.useState("");
+  const [planningVehicles, setPlanningVehicles] = React.useState<readonly PlanningVehicle[]>([]);
+  const [agendaOpen, setAgendaOpen] = React.useState(() => movementTab !== "timeline" || !todayOnly);
+  const [movementSearchOpen, setMovementSearchOpen] = React.useState(false);
   const [movementQuery, setMovementQuery] = React.useState("");
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
@@ -192,6 +205,9 @@ export function CockpitDashboard({
   const actionCount = (filter: string) => formatCount(actions.filter((item) => matchesAction(item, filter)).length);
   const hasActionWarning = snapshot.warnings?.some((key) => key.startsWith("actions."));
   const canSeeMovements = canNavigate("reservations");
+  const canLoadPlanning = ["vehicles", "reservations", "clients"].every(canNavigate);
+  const photosByPlate = new Map(canLoadPlanning && snapshot.source === "live" ? planningVehicles.map(vehicle => [vehicle.plate, vehicle]) : []);
+  React.useEffect(() => { if (agendaOpen && movementSearchOpen) movementSearchRef.current?.focus(); }, [agendaOpen, movementSearchOpen]);
   const includesOverdue = movementTab === "overdueReturns" || (!todayOnly && movementTab !== "departures");
   const hasMovementWarning = snapshot.warnings?.some(
     (key) =>
@@ -259,7 +275,7 @@ export function CockpitDashboard({
     if (pendingActionFocus.current && focusRegisterAction(actionListRef.current, pendingActionFocus.current)) {
       pendingActionFocus.current = null;
     }
-  }, [actionTab, actionQuery]);
+  }, [actionTab, actionQuery, actionsExpanded]);
 
   const locateAction = (item: ActionItemData) => {
     if (focusRegisterAction(actionListRef.current, item.id)) return;
@@ -267,6 +283,7 @@ export function CockpitDashboard({
     pendingActionFocus.current = item.id;
     setActionQuery("");
     if (!matchesAction(item, actionTab)) selectActionTab("all");
+    setActionsExpanded(true);
   };
 
   const selectMovementTab = (tab: MovementTab) => {
@@ -300,15 +317,18 @@ export function CockpitDashboard({
   });
   const dayKey = (row: MovementRow) => cleJour(jourCivilMaroc(new Date(row.at)));
 
+  const snapshotClock = new Intl.DateTimeFormat(lang === "fr" ? "fr-MA" : "ar-MA", {
+    hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca",
+  }).format(now);
   const renderMovements = (items: MovementRow[], previous?: MovementRow) => (
-    <ol className="rb-timeline">
+    <ol className="shift-timeline">
       {items.map((row, index) => {
         const before = items[index - 1] ?? previous;
         const key = dayKey(row);
         return (
           <React.Fragment key={`${row.kind}:${row.id}`}>
             {(!before || dayKey(before) !== key) && (
-              <li className="rb-timeline-day">
+              <li className="shift-timeline-day">
                 <h3>
                   {key === todayKey ? (
                     lang === "fr" ? "Aujourd’hui" : "اليوم"
@@ -320,7 +340,13 @@ export function CockpitDashboard({
                 </h3>
               </li>
             )}
-            <ActivityRow row={row} lang={lang} onAction={onMovementAction} />
+            {before && dayKey(before) === todayKey && key === todayKey
+              && new Date(before.at) < now && new Date(row.at) >= now && (
+                <li className="shift-now"><time dateTime={snapshot.now}>{snapshotClock}</time>
+                  {lang === "fr" ? "À l’actualisation" : "وقت التحديث"}
+                </li>
+              )}
+            <ActivityRow row={row} photo={photosByPlate.get(row.plate)} lang={lang} onAction={selected => { setAgendaOpen(false); onMovementAction(selected); }} />
           </React.Fragment>
         );
       })}
@@ -344,26 +370,22 @@ export function CockpitDashboard({
       setMovementQuery("");
       setMovementsExpanded(false);
       updateDashboardUrl({ movements: movement, today: true }, { replace: true });
-      const heading = document.getElementById("ck-activity-title");
-      heading?.focus({ preventScroll: true });
-      heading?.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+      setAgendaOpen(true);
     }} />;
 
   if (loading) {
     return (
-      <div className="rb-dashboard pilot-root" aria-busy="true">
+      <div className="pilot-root" aria-busy="true">
         {hero}
         {/* Skeletons au gabarit exact de la page chargée (4 KPI, colonnes 7/5,
             résumé finances) : aucun saut de mise en page à l'arrivée des données. */}
         <div className="pilot-kpis" aria-hidden="true">
           {[0, 1, 2, 3].map((index) => (
             <div className="pilot-kpi pilot-skeleton-card" key={index}>
-              <div className="pilot-kpi-cover">
-                <div className="pilot-kpi-head"><Skeleton className="h-3 w-24" /><Skeleton className="size-8 rounded-lg" /></div>
-                <Skeleton className="h-10 w-32" />
-              </div>
+              <Skeleton className="h-3 w-24" />
+              <Skeleton className="h-9 w-32" />
+              <Skeleton className="h-2 w-full" />
               <Skeleton className="h-3 w-40" />
-              <Skeleton className="h-8 w-full" />
             </div>
           ))}
         </div>
@@ -386,7 +408,7 @@ export function CockpitDashboard({
 
   if (error) {
     return (
-      <div className="rb-dashboard pilot-root">
+      <div className="pilot-root">
         {hero}
         <div className="ops-error" role="alert"><ErrorState
           title={lang === "fr" ? "Le tableau de bord n’a pas pu se charger" : "تعذّر تحميل لوحة التحكم"}
@@ -402,12 +424,11 @@ export function CockpitDashboard({
     );
   }
 
-  if (financeDetail) return <div className="rb-dashboard"><button className="metric-link" onClick={onSummary}>{lang === "fr" ? "Retour au centre de pilotage" : "العودة إلى مركز القيادة"}</button>{<div className="desk-finance" data-desk-target={hasPerformance ? "ck-kpi-title" : "ck-collections-title"}>
+  if (financeDetail) return <div className="rb-dashboard"><button className="finance-back" onClick={onSummary}>{lang === "fr" ? "Retour au tableau de bord" : "العودة إلى لوحة التحكم"}</button>{<div className="desk-finance" data-desk-target={hasPerformance ? "ck-kpi-title" : "ck-collections-title"}>
             {hasPerformance && (
               <section className="rb-panel rb-panel-analytical finance-report" aria-labelledby="ck-kpi-title">
                 <header className="rb-panel-header">
                   <div className="min-w-0">
-                    <span className="instrument-caption finance-caption">{lang === "fr" ? "Relevé de période" : "بيان الفترة"}</span>
                     <h2 id="ck-kpi-title" tabIndex={-1} className="rb-panel-title">
                       <button
                         type="button"
@@ -472,7 +493,7 @@ export function CockpitDashboard({
             />}
           </div>}</div>;
   return (
-    <div className="rb-dashboard pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
+    <div className="pilot-root" data-hierarchy={attention?.kind ?? "calm"} aria-busy={refreshing || undefined}>
       {hero}
       {billing && <BillingQueue lang={lang} demo={snapshot.source === "demo"} onClose={(restoreFocus = true) => {
         setBilling(false);
@@ -481,54 +502,38 @@ export function CockpitDashboard({
         });
       }} onOpen={onOpenReservation} />}
       <PilotKpis snapshot={snapshot} lang={lang}
+        onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
         onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
         onAvailabilitySearch={onAvailabilitySearch}
         onBill={canNavigate("reservations") && canNavigate("invoices") ? () => {
           billingReturnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
           setBilling(true);
         } : undefined} />
-      <div className="rb-grid-primary">
-        <section aria-labelledby="ck-actions-title" className="rb-panel rb-panel-command">
-          <header className="priority-head">
-            <span className="module-hero-icon" aria-hidden="true"><Zap size={27} /></span>
-            <div className="priority-mast">
-              <div>
-                <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
-                <p>{lang === "fr" ? "Vos actions essentielles pour aujourd’hui" : "إجراءاتك الأساسية لهذا اليوم"}</p>
-              </div>
-              <div className="priority-total" role="status">
-                <strong dir="ltr">{formatCount(actions.length)}</strong>
-                <span>{lang === "fr" ? "actions" : "إجراءات"}</span>
-              </div>
-            </div>
-          </header>
-
-          {hasActionWarning && (
-            <p role="status" className="dispatch-data-notice mb-3">
-              {lang === "fr" ? "Liste partielle : certains dossiers sont indisponibles." : "القائمة غير مكتملة: بعض الملفات غير متاحة."}
-            </p>
-          )}
-
+      <div className="shift-grid-primary">
+        <section aria-labelledby="ck-actions-title" className="shift-panel operational-inbox">
+          <header className="shift-section">
+            <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
+            <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
           {actions.length > 0 && (
-            <details className="priority-filter-disclosure" ref={actionFiltersRef}>
-              <summary>{lang === "fr" ? "Filtres et recherche" : "الفلاتر والبحث"}<ChevronDown size={16} aria-hidden="true" /></summary>
-              <div className="rb-action-toolbar priority-controls">
-                <div className="rb-pill-group" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
+            <details className="queue-filter-disclosure" ref={actionFiltersRef}>
+              <summary><Search size={14} aria-hidden="true" />{lang === "fr" ? "Filtres" : "الفلاتر"}<ChevronDown size={14} aria-hidden="true" /></summary>
+              <div className="shift-action-toolbar queue-controls">
+                <div className="shift-pill-group" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
                   {ACTION_URGENCIES.map((option) => (
                     <button
                       key={option.id}
                       type="button"
-                      className="rb-pill-btn" data-urgency={option.id}
+                      className="shift-pill-btn" data-urgency={option.id}
                       aria-pressed={actionTab === option.id}
                       onClick={() => selectActionTab(option.id)}
                     >
                       <span>{option.label[lang]}</span>
-                      <span dir="ltr">{actionCount(option.id)}</span>
+                      <span className="shift-tab-count" dir="ltr">{actionCount(option.id)}</span>
                     </button>
                   ))}
                 </div>
                 <select
-                  className="rb-select"
+                  className="shift-select"
                   aria-label={lang === "fr" ? "Catégorie" : "الفئة"}
                   value={category?.id ?? ""}
                   onChange={(event) => selectActionTab((event.target.value || "all") as DashboardActionFilter)}
@@ -540,7 +545,7 @@ export function CockpitDashboard({
                     </option>
                   ))}
                 </select>
-                <div className="ops-search-field">
+                <div className="shift-search-field">
                   <Search size={14} aria-hidden="true" />
                   <input
                     ref={actionSearchRef}
@@ -556,7 +561,7 @@ export function CockpitDashboard({
                   {actionQuery && (
                     <button
                       type="button"
-                      className="ops-search-clear"
+                      className="shift-search-clear"
                       onClick={() => { setActionQuery(""); actionSearchRef.current?.focus(); }}
                       aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                     >
@@ -567,7 +572,7 @@ export function CockpitDashboard({
                 {hasActiveActionFilters && (
                   <button
                     type="button"
-                    className="ops-reset-btn"
+                    className="shift-reset-btn"
                     onClick={resetActionFilters}
                   >
                     <RotateCcw size={13} aria-hidden="true" />
@@ -576,6 +581,14 @@ export function CockpitDashboard({
                 )}
               </div>
             </details>
+          )}
+
+          </header>
+
+          {hasActionWarning && (
+            <p role="status" className="dispatch-data-notice mb-3">
+              {lang === "fr" ? "Liste partielle : certains dossiers sont indisponibles." : "القائمة غير مكتملة: بعض الملفات غير متاحة."}
+            </p>
           )}
 
           {actions.length > 0 && hasActiveActionFilters && (
@@ -588,9 +601,7 @@ export function CockpitDashboard({
 
           {filteredActions.length === 0 ? (
             <div className="py-4">
-              <EmptyState
-                compact
-                icon={actions.length || hasActionWarning ? "attention" : "success"}
+              <QueueMessage
                 title={
                   actions.length
                     ? lang === "fr"
@@ -618,7 +629,7 @@ export function CockpitDashboard({
               />
               {actions.length > 0 && hasActiveActionFilters && (
                 <div className="ops-empty-reset">
-                  <button type="button" className="ops-reset-btn" onClick={resetActionFilters}>
+                  <button type="button" className="shift-reset-btn" onClick={resetActionFilters}>
                     <RotateCcw size={13} aria-hidden="true" />
                     <span>{lang === "fr" ? "Réinitialiser les filtres" : "إعادة ضبط الفلاتر"}</span>
                   </button>
@@ -626,24 +637,29 @@ export function CockpitDashboard({
               )}
             </div>
           ) : (
-            <ul ref={actionListRef} key={actionTab} className="rb-action-list" id="ck-queue-items">
-              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item) => (
-                <ActionItem
+            <ul ref={actionListRef} key={actionTab} className="shift-action-list" id="ck-queue-items">
+              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item) => {
+                const vehicle = item.kind === "late_return" ? returns.find(row => `ret-${row.id}` === item.id) : undefined;
+                const documentVehicle = item.kind === "document" && canLoadPlanning && snapshot.source === "live" ? planningVehicles.find(row => row.id === item.recordId) : undefined;
+                return <ActionItem
                   key={item.id}
                   item={item}
                   lang={lang}
                   onAction={onAction}
-                />
-              ))}
+                  movement={vehicle}
+                  vehicle={vehicle ? { name: vehicle.vehicle, plate: vehicle.plate, photo: photosByPlate.get(vehicle.plate) }
+                    : documentVehicle ? { name: `${documentVehicle.brand} ${documentVehicle.model}`, plate: documentVehicle.plate, photo: documentVehicle } : undefined}
+                />;
+              })}
             </ul>
           )}
 
           {actions.length > 0 && (
-            <div className="priority-timeline-footer">
-              <span><Zap size={17} aria-hidden="true" /> {lang === "fr" ? `${formatCount(filteredActions.length)} action${filteredActions.length === 1 ? "" : "s"} pour ce filtre` : `${formatCount(filteredActions.length)} إجراءات لهذا الفلتر`}</span>
+            <div className="queue-timeline-footer">
+              <span>{lang === "fr" ? `${formatCount(filteredActions.length)} action${filteredActions.length === 1 ? "" : "s"} pour ce filtre` : `${formatCount(filteredActions.length)} إجراءات لهذا الفلتر`}</span>
               {filteredActions.length > ACTION_LIMIT && (
                 <button
-                  className="rb-show-more-btn"
+                  className="shift-show-more-btn"
                   type="button"
                   aria-expanded={actionsExpanded}
                   aria-controls="ck-queue-items"
@@ -659,18 +675,33 @@ export function CockpitDashboard({
         </section>
 
         {canSeeMovements && (
-          <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="rb-panel ops-journal">
-            <header className="journal-bridge">
-              <span className="module-hero-icon" aria-hidden="true"><CalendarDays size={26} /></span>
+          <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="dispatch-ticket-shell">
+            <Sheet open={agendaOpen} onOpenChange={setAgendaOpen}>
+              <DispatchTicket rows={[...departures, ...returns]} now={snapshot.now} lang={lang}
+                counts={[
+                  dayCounts?.departures ?? (snapshot.warnings?.some(key => key === "movements.departures" || key === "todayCounts.departures") ? null : departures.length),
+                  dayCounts?.returns ?? (snapshot.warnings?.some(key => key === "movements.returns" || key === "todayCounts.returns") ? null : todayReturns.length),
+                  overdue ?? (snapshot.warnings?.includes("movements.overdueReturns") ? null : overdueRows.length),
+                ]}
+                partial={!!snapshot.warnings?.some(key => key.startsWith("movements.") || key.startsWith("todayCounts."))
+                  || (dayCounts?.departures ?? 0) > departures.length || (dayCounts?.returns ?? 0) > todayReturns.length
+                  || (overdue ?? 0) > overdueRows.length}
+                onOpen={onMovementAction}
+                agenda={<SheetTrigger asChild><button type="button" className="dispatch-agenda-trigger">
+                  {lang === "fr" ? "Voir l’agenda" : "عرض الجدول"} <ChevronRight size={15} className="pilot-dir" />
+                </button></SheetTrigger>} />
+              <SheetContent className="dispatch-agenda w-full sm:max-w-xl overflow-y-auto"
+                side={lang === "ar" ? "left" : "right"} dir={lang === "ar" ? "rtl" : "ltr"}>
+                <div className="dispatch-agenda-body">
+            <header className="shift-section">
               <div>
-                <h2 id="ck-activity-title" tabIndex={-1} className="rb-panel-title">
+                <SheetTitle className="shift-panel-title">
                   {lang === "fr" ? "Mouvements du jour" : "سجل الحركات"}
-                </h2>
-                <p className="rb-panel-subtitle">
-                  {lang === "fr" ? "Suivi des activités et retours" : "متابعة الأنشطة والعودات"}
-                </p>
+                </SheetTitle>
+                <SheetDescription className="sr-only">{lang === "fr" ? "Départs, retours et retards de l’agence." : "مغادرات الوكالة وإرجاعاتها وتأخيراتها."}</SheetDescription>
+                <time className="shift-date-context" dateTime={todayKey}>{movementDate.format(now)}</time>
               </div>
-              {canNavigate("calendar") && <button type="button" className="module-planning-link" onClick={() => onNavigate("calendar")}>
+              {canNavigate("calendar") && <button type="button" className="shift-link" onClick={() => { setAgendaOpen(false); onNavigate("calendar"); }}>
                 {lang === "fr" ? "Voir le planning" : "عرض التخطيط"}<ChevronRight className="pilot-dir" size={18} aria-hidden="true" />
               </button>}
             </header>
@@ -678,7 +709,7 @@ export function CockpitDashboard({
             <div
               role="tablist"
               aria-label={lang === "fr" ? "Type de mouvement" : "نوع الحركة"}
-              className="rb-tabs-bar"
+              className="shift-tabs-bar"
               onKeyDown={(event) => {
                 if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
                 event.preventDefault();
@@ -708,9 +739,9 @@ export function CockpitDashboard({
               ))}
             </div>
 
-            <div className="ops-journal-tools">
+            <div className="shift-tools">
               {(movementTab === "timeline" || movementTab === "returns") && (
-                <label className="rb-today-toggle">
+                <label className="shift-today-toggle">
                   <input
                     type="checkbox"
                     checked={todayOnly}
@@ -719,8 +750,13 @@ export function CockpitDashboard({
                   <span>{lang === "fr" ? "Aujourd’hui uniquement" : "اليوم فقط"}</span>
                 </label>
               )}
+              {totalAvailableMovements > 0 && <button type="button" className="shift-reset-btn shift-search-toggle"
+                aria-expanded={movementSearchOpen} aria-controls="ck-movement-search"
+                onClick={() => setMovementSearchOpen(open => !open)}>
+                <Search size={15} aria-hidden="true" />{lang === "fr" ? "Rechercher" : "بحث"}
+              </button>}
               {totalAvailableMovements > 0 && (
-                <div className="ops-search-field">
+                <div className="shift-search-field" id="ck-movement-search" hidden={!movementSearchOpen}>
                   <Search size={14} aria-hidden="true" />
                   <input
                     ref={movementSearchRef}
@@ -736,7 +772,7 @@ export function CockpitDashboard({
                   {movementQuery && (
                     <button
                       type="button"
-                      className="ops-search-clear"
+                      className="shift-search-clear"
                       onClick={() => { setMovementQuery(""); movementSearchRef.current?.focus(); }}
                       aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"}
                     >
@@ -748,7 +784,7 @@ export function CockpitDashboard({
               {hasActiveMovementFilters && (
                 <button
                   type="button"
-                  className="ops-reset-btn"
+                  className="shift-reset-btn"
                   onClick={resetMovementFilters}
                 >
                   <RotateCcw size={13} aria-hidden="true" />
@@ -761,12 +797,6 @@ export function CockpitDashboard({
               ? `${formatCount(movements.length)} mouvement${movements.length > 1 ? "s" : ""} correspondant${movements.length > 1 ? "s" : ""}`
               : `${formatCount(movements.length)} حركة مطابقة`}</p>
 
-            {movements.length > 0 && <div className="manifest-columns" aria-hidden="true">
-              <span>{lang === "fr" ? "Heure" : "الوقت"}</span>
-              <span>{lang === "fr" ? "Véhicule" : "المركبة"}</span>
-              <span>{lang === "fr" ? "Client · Solde" : "العميل · الرصيد"}</span>
-              <span>{lang === "fr" ? "Mouvement" : "الحركة"}</span>
-            </div>}
             <div id="ck-panel-movements" role="tabpanel" aria-labelledby={`ck-tab-${movementTab}`}>
               {hasMovementWarning && (
                 <p role="status" className="dispatch-data-notice mb-2">
@@ -778,7 +808,7 @@ export function CockpitDashboard({
                   {lang === "fr"
                     ? `Aperçu : ${todayRows.length} sur ${expectedToday} mouvements du jour.`
                     : `معاينة: ${todayRows.length} من ${expectedToday} حركة اليوم.`}{" "}
-                  <button type="button" className="underline" onClick={() => onNavigate("reservations")}>
+                  <button type="button" className="underline" onClick={() => { setAgendaOpen(false); onNavigate("reservations"); }}>
                     {lang === "fr" ? "Ouvrir les réservations" : "فتح الحجوزات"}
                   </button>
                 </p>
@@ -788,7 +818,7 @@ export function CockpitDashboard({
                   {lang === "fr"
                     ? `Aperçu : ${overdueRows.length} sur ${overdue} retours en retard avant aujourd’hui.`
                     : `معاينة: ${overdueRows.length} من ${overdue} إرجاعات متأخرة قبل اليوم.`}{" "}
-                  <button type="button" className="underline" onClick={() => onNavigate("reservations")}>
+                  <button type="button" className="underline" onClick={() => { setAgendaOpen(false); onNavigate("reservations"); }}>
                     {lang === "fr" ? "Ouvrir les réservations" : "فتح الحجوزات"}
                   </button>
                 </p>
@@ -796,9 +826,7 @@ export function CockpitDashboard({
               {movements.length === 0 ? (
                 (!hasMovementWarning && !partialToday && !partialOverdue) || normalizedMovementQuery.length > 0 ? (
                   <div className="py-4">
-                    <EmptyState
-                      compact
-                      icon="calendar"
+                    <QueueMessage
                       title={
                         normalizedMovementQuery
                           ? lang === "fr"
@@ -811,7 +839,7 @@ export function CockpitDashboard({
                     />
                     {hasActiveMovementFilters && totalAvailableMovements > 0 && (
                       <div className="ops-empty-reset">
-                        <button type="button" className="ops-reset-btn" onClick={resetMovementFilters}>
+                        <button type="button" className="shift-reset-btn" onClick={resetMovementFilters}>
                           <RotateCcw size={13} aria-hidden="true" />
                           <span>{lang === "fr" ? "Réinitialiser les filtres" : "إعادة ضبط الفلاتر"}</span>
                         </button>
@@ -841,30 +869,31 @@ export function CockpitDashboard({
                 <span>{lang === "fr"
                   ? `${formatCount(dayCounts.departures + dayCounts.returns)} mouvement${dayCounts.departures + dayCounts.returns > 1 ? "s" : ""} aujourd’hui`
                   : `${formatCount(dayCounts.departures + dayCounts.returns)} حركة اليوم`}</span>
-                <ChartNoAxesColumnIncreasing size={20} aria-hidden="true" />
+
               </div>
             )}
-            <div className="bridge-links journal-links">
-              <LinkAction onClick={() => onNavigate("reservations")}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
+            <div className="shift-links">
+              <LinkAction onClick={() => { setAgendaOpen(false); onNavigate("reservations"); }}>{lang === "fr" ? "Réservations" : "الحجوزات"}</LinkAction>
               {canNavigate("calendar") && (
-                <LinkAction onClick={() => onNavigate("calendar")}>{lang === "fr" ? "Calendrier" : "التقويم"}</LinkAction>
+                <LinkAction onClick={() => { setAgendaOpen(false); onNavigate("calendar"); }}>{lang === "fr" ? "Calendrier" : "التقويم"}</LinkAction>
               )}
             </div>
+                </div>
+              </SheetContent>
+            </Sheet>
           </section>
         )}
 
       </div>
-      {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />}
-      {!revenue && canNavigate("invoices") && <button className="metric-link" onClick={onFinances}>{lang === "fr" ? "Voir les finances" : "عرض المالية"}</button>}
-
       {canNavigate("calendar") && (
         <>
-          <div className="rb-grid-planning" data-desk-target="fleet-planning-title">
-            <div className="pilot-panel gantt-panel">
+          <div className="shift-grid-planning" data-desk-target="fleet-planning-title">
+            <div className="gantt-panel">
               <FleetPlanning
                 now={snapshot.now}
                 live={snapshot.source === "live"}
-                allowed={["vehicles", "reservations", "clients"].every(canNavigate)}
+                allowed={canLoadPlanning}
+                onVehicles={setPlanningVehicles}
                 preview={snapshot.planning.rows}
                 lang={lang}
                 onOpen={() => onNavigate("calendar")}
@@ -875,12 +904,15 @@ export function CockpitDashboard({
         </>
       )}
 
+      {revenue && <FinanceSummary key={snapshot.now} snapshot={snapshot} lang={lang} onOpen={onFinances} />}
+      {!revenue && canNavigate("invoices") && <button className="metric-link" onClick={onFinances}>{lang === "fr" ? "Voir les finances" : "عرض المالية"}</button>}
+
       {snapshot.notices.length > 0 && (
-        <section aria-label={lang === "fr" ? "Pour information" : "للعلم"} className="rb-notices">
+        <section aria-label={lang === "fr" ? "Pour information" : "للعلم"} className="shift-notices">
           <button
             type="button"
             onClick={() => onNavigate("settings")}
-            className="rb-badge-count hover:text-[var(--rb-brand)] cursor-pointer"
+            className="shift-badge-count hover:text-[var(--rb-brand)] cursor-pointer"
           >
             {lang === "fr" ? "Pour information" : "للعلم"}
           </button>
@@ -938,11 +970,11 @@ function TabButton({
       aria-controls={controlsId}
       tabIndex={active ? 0 : -1}
       onClick={onClick}
-      className="rb-tab-btn"
+      className="shift-tab-btn"
     >
       <span>{label}</span>
       {count != null && (
-        <span className="rb-tab-count" dir="ltr">
+        <span className="shift-tab-count" dir="ltr">
           {formatCount(count)}
         </span>
       )}
@@ -972,7 +1004,7 @@ function OverviewDisclosure({
     <>
       <button
         type="button"
-        className="rb-show-more-btn inline-flex items-center justify-center gap-1.5"
+        className="shift-show-more-btn inline-flex items-center justify-center gap-1.5"
         aria-expanded={expanded}
         aria-controls={id}
         onClick={onToggle}
@@ -998,10 +1030,12 @@ function OverviewDisclosure({
 
 function ActivityRow({
   row,
+  photo,
   lang,
   onAction,
 }: {
   row: MovementRow;
+  photo?: DashboardVehiclePhoto;
   lang: Locale;
   onAction?: (row: MovementRow) => void;
 }) {
@@ -1018,31 +1052,27 @@ function ActivityRow({
   const departure = row.kind === "departure";
   const kind = departure ? (lang === "fr" ? "Départ" : "مغادرة") : lang === "fr" ? "Retour" : "عودة";
   return (
-    <li className="rb-timeline-row"
+    <li className="shift-timeline-row"
       data-tone={row.offsetDays < 0 ? "danger" : departure ? "info" : "brand"}>
+      <div className="shift-timeline-time">
+        <time dateTime={row.at} dir="ltr">{time}</time>
+        <span aria-hidden="true" className="movement-marker" />
+      </div>
       <button
         type="button"
         onClick={() => onAction?.(row)}
         disabled={!onAction}
         aria-label={[kind, time, row.vehicle, row.plate, display, pill.label].join(" · ")}
-        className="rb-timeline-main"
+        className="shift-timeline-main"
       >
-        <span className="movement-art" aria-hidden="true">
-          <img src="/cockpit/illustration-voiture.webp" alt="" />
-          <small>{lang === "fr" ? "Illustration" : "صورة توضيحية"}</small>
-        </span>
         <span className="movement-details">
-          <span className="rb-timeline-kind">{kind}</span>
-          <span className="rb-timeline-vehicle">
-            <strong>{row.vehicle}</strong><PlateBadge plate={row.plate} compact />
+          <span className="shift-timeline-meta"><span className="shift-timeline-kind">{kind}</span>
+            <span className="shift-state-pill" data-tone={pill.tone}>{pill.label}</span>
           </span>
-          <span className="rb-timeline-time">
-            <Clock3 size={17} aria-hidden="true" /><time dateTime={row.at} dir="ltr">{time}</time>
-            <span className="rb-state-pill" data-tone={pill.tone}>{pill.label}</span>
-          </span>
-          <span className="rb-timeline-person">
+          <DashboardVehicle name={row.vehicle} plate={row.plate} photo={photo} />
+          <span className="shift-timeline-person">
             <UserRound size={17} aria-hidden="true" /><span>{display}</span>
-            {row.flagged && <span className="rb-state-pill" data-tone="danger">
+            {row.flagged && <span className="shift-state-pill" data-tone="danger">
               {lang === "fr" ? "Liste noire" : "القائمة السوداء"}
             </span>}
             {hasAmount && <Amount value={formatMAD(row.balance)} size="sm" dir="ltr" className="font-semibold tabular-nums" />}
