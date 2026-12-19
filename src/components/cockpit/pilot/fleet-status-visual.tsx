@@ -10,7 +10,7 @@ export function FleetStatusVisual({ fleet }: { fleet: readonly FleetSlice[] }) {
   return (
     <span className="pilot-fleet-visual" aria-hidden="true">
       {fleet.filter(({ count }) => count > 0).map(({ id, count }) => (
-        <span key={id} style={{ flexGrow: count, backgroundColor: fleetStatusColor(id) }} />
+        <span key={id} data-fleet={id} style={{ flexGrow: count, backgroundColor: fleetStatusColor(id) }} />
       ))}
     </span>
   );

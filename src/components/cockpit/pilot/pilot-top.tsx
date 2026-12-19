@@ -1,20 +1,8 @@
 "use client";
 
-/* ============================================================
-   CENTRE DE PILOTAGE — haut de page (refonte premium, phase 2)
-   ------------------------------------------------------------
-   · une seule navigation (la sidebar) : plus de menu d'ancres dans
-     le hero ni de barre d'onglets ;
-   · hero compact (≤ 120 px), seule surface sombre de la page ;
-   · 4 KPI au même gabarit ;
-   · deux colonnes 7/5 : actions prioritaires / mouvements du jour.
-   Toutes les valeurs viennent du snapshot : aucune n'est recalculée
-   ici sauf les comptages d'affichage (N restantes, compteurs d'onglets).
-   ============================================================ */
-
 import Image from "next/image";
 import * as React from "react";
-import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, CircleCheck, CarFront, CalendarDays, ChevronDown, Phone, RefreshCw, Plus } from "lucide-react";
+import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, ReceiptText, FileClock, CircleCheck, CarFront, CalendarDays, ChevronDown, Phone, RefreshCw, Plus } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ActionItemData, DashboardSnapshot, KpiData, Locale, MovementRow, PlanningRow } from "@/lib/cockpit/dashboard-types";
 import { formatCount, formatMAD, formatPct, formatSigned, greetingFirst, localized, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
@@ -95,7 +83,7 @@ function RevenueTrace({ points, from, lang }: { points: number[]; from: string; 
     <div className="revenue-plot">
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id={fillId} x2="0" y2="1">
-          <stop stopColor="currentColor" stopOpacity=".19" />
+          <stop stopColor="currentColor" stopOpacity=".24" />
           <stop offset="1" stopColor="currentColor" stopOpacity="0" />
         </linearGradient></defs>
         <path className="revenue-grid" d={`M0,${y(0)} H${w}`} />
@@ -106,6 +94,7 @@ function RevenueTrace({ points, from, lang }: { points: number[]; from: string; 
       <span aria-hidden="true" className="revenue-marker" style={{ left: `${100 * x(active) / w}%`, top: `${100 * y(totals[active]) / h}%` }} />
       <input type="range" min={0} max={points.length - 1} value={active} aria-label={label}
         aria-valuetext={summary} onChange={e => setCursor(e.currentTarget.valueAsNumber)}
+        onKeyDown={event => { if (event.key === "Escape") setCursor(null); }}
         onFocus={() => setCursor(active)} onBlur={() => setCursor(null)}
         onPointerMove={event => {
           if (event.pointerType !== "mouse") return;
@@ -119,30 +108,42 @@ function RevenueTrace({ points, from, lang }: { points: number[]; from: string; 
   </div>;
 }
 
-function OccupancyDial({ value, children }: { value?: number; children: React.ReactNode }) {
-  const arc = "M 14,100 A 86,86 0 0,1 186,100";
-  const progress = value == null ? 0 : Math.max(0, Math.min(100, value));
-  const coordinate = (step: number, radius: number) => {
-    const angle = Math.PI * (1 - step / 20);
-    return { x: (100 + Math.cos(angle) * radius).toFixed(3), y: (100 - Math.sin(angle) * radius).toFixed(3) };
+// The scale and the terminal index share a 180° sweep, from left to right.
+function dialPoint(percent: number, radius: number) {
+  const angle = Math.PI * (1 - percent / 100);
+  return {
+    x: (110 + Math.cos(angle) * radius).toFixed(3),
+    y: (110 - Math.sin(angle) * radius).toFixed(3),
   };
-  const endpoint = coordinate(progress / 5, 86);
-  return <div className="pilot-dial" data-unavailable={value == null || undefined}>
-    <svg viewBox="0 0 200 110" aria-hidden="true">
-      <path className="dial-rim" d="M 6,100 A 94,94 0 0,1 194,100" />
-      <path className="dial-track" pathLength="100" d={arc} />
-      {progress > 0 && <>
-        <path className="dial-progress" pathLength="100" strokeDasharray={progress === 100 ? undefined : `${progress} 100`} d={arc} />
-        <circle className="dial-endpoint" cx={endpoint.x} cy={endpoint.y} r={4} />
+}
+
+function OccupancyDial({ value }: { value?: number }) {
+  const progress = value != null && Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : undefined;
+  const arc = "M 22,110 A 88,88 0 0,1 198,110";
+  const marker = dialPoint(progress ?? 0, 88);
+  return <div className="pilot-dial" dir="ltr" data-unavailable={progress == null || undefined}
+    {...(progress != null && {
+      role: "meter", "aria-labelledby": "pilot-kpi-occupancy", "aria-valuenow": progress,
+      "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": formatPct(progress),
+    })}>
+    <svg viewBox="0 0 220 116" aria-hidden="true">
+      <path className="dial-track" d={arc} />
+      {progress != null && progress > 0 && <>
+        <path className="dial-progress" pathLength="100" strokeDasharray={`${progress} 100`} d={arc} />
+        <circle className="dial-endpoint" cx={marker.x} cy={marker.y} r={4.5} />
       </>}
-      {Array.from({ length: 21 }, (_, step) => {
-        const outer = coordinate(step, 76);
-        const inner = coordinate(step, step % 5 === 0 ? 63 : 71);
-        return <line key={step} data-major={step % 5 === 0 || undefined} data-passed={value != null && step * 5 <= progress && progress > 0 || undefined} className="dial-scale" x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} />;
+      {Array.from({ length: 41 }, (_, step) => {
+        const percent = step * 2.5;
+        const major = step % 4 === 0;
+        const outer = dialPoint(percent, major ? 109 : 104);
+        const inner = dialPoint(percent, 99);
+        return <line key={step} className="dial-scale" data-major={major || undefined}
+          data-passed={progress != null && progress > 0 && percent <= progress || undefined}
+          x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} />;
       })}
     </svg>
-    {children}
-    <div className="dial-labels" aria-hidden="true" dir="ltr"><span>0</span><span>100</span></div>
+    <p className="pilot-kpi-value">{formatPct(progress)}</p>
+    <div className="dial-labels" aria-hidden="true"><span>0</span><span>100</span></div>
   </div>;
 }
 
@@ -266,9 +267,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
 
       <article className="pilot-kpi" data-kpi="occupancy" aria-labelledby="pilot-kpi-occupancy">
         <h3 id="pilot-kpi-occupancy">{fr ? "Taux d’occupation" : "نسبة الإشغال"}</h3>
-        <OccupancyDial value={occupancy?.value}>
-          <p className="pilot-kpi-value" dir="ltr">{occupancy ? formatPct(occupancy.value) : "—"}</p>
-        </OccupancyDial>
+        <OccupancyDial value={occupancy?.value} />
         <div className="pilot-occupancy-caption">
           {occupancy?.occupiedCount != null && occupancy.usableVehicles != null
             ? occupancy.usableVehicles === 0 ? (fr ? "Aucun véhicule utilisable" : "لا توجد مركبات قابلة للاستعمال")
@@ -281,7 +280,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
 
       <article className="pilot-kpi" data-kpi="revenue" aria-labelledby="pilot-kpi-revenue">
         <header>
-          <h3 id="pilot-kpi-revenue">{snapshot.period.key && snapshot.period.key !== "month" ? t(snapshot.period.label, lang) : fr ? "CA du mois (TTC)" : "رقم معاملات الشهر (شامل الضريبة)"}</h3>
+          <h3 id="pilot-kpi-revenue">{snapshot.period.key && snapshot.period.key !== "month" ? t(snapshot.period.label, lang) : fr ? "Réservations du mois (TTC)" : "حجوزات الشهر (شاملة الضريبة)"}</h3>
           <div className="pilot-kpi-reading">
             <p className="pilot-kpi-value">{revenue ? <Money value={revenue.value} /> : "—"}</p>
             {showDelta && <span className="pilot-delta" data-tone={deltaTone} dir="ltr">
@@ -296,32 +295,35 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
           {showDelta && dayOfMonth < 10 && <p className="pilot-kpi-note">{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</p>}
         </header>
         {revenue?.spark && <RevenueTrace points={revenue.spark} from={snapshot.period.from} lang={lang} />}
-        {revenue && <p className="pilot-kpi-note">{fr ? "Cumul des réservations TTC · hors encaissements" : "الحجوزات التراكمية شاملة الضريبة · دون التحصيلات"}</p>}
+        {revenue && <p className="pilot-kpi-note">{fr ? "Cumul par date de départ · hors encaissements" : "حسب تاريخ المغادرة · تراكمي دون التحصيلات"}</p>}
       </article>
 
       <article className="pilot-kpi pilot-billing" data-kpi="collect" aria-label={fr ? "Facturation" : "الفوترة"}>
         {(unpaid || !unbilled) && <section className="pilot-billing-side" aria-labelledby="pilot-kpi-unpaid">
-          <h3 id="pilot-kpi-unpaid">{fr ? "Factures impayées" : "فواتير غير مسددة"}</h3>
+          <h3 id="pilot-kpi-unpaid"><ReceiptText size={17} aria-hidden="true" />{fr ? "Factures impayées" : "فواتير غير مسددة"}</h3>
           <p className="pilot-kpi-value">{unpaid ? <Money value={unpaid.value} /> : "—"}</p>
-          {unpaidCount === 0 && unpaid?.value === 0
-            ? <p className="pilot-billing-clear"><CircleCheck size={14} aria-hidden="true" />{fr ? "Aucune facture impayée" : "لا توجد فواتير غير مسددة"}</p>
-            : unpaidCount != null && <p>{formatCount(unpaidCount)} {fr ? (unpaidCount === 1 ? "facture impayée" : "factures impayées") : "فواتير غير مسددة"}</p>}
-          {overdueBalance > 0 && unpaid && <p className="pilot-overdue">
-            {overdue || unpaidCount === invoices.length ? (fr ? "Dont factures en retard" : "منها متأخرة") : (fr ? "Factures en retard (aperçu)" : "متأخرة في المعاينة")} <bdi>{formatMAD(overdueBalance)}</bdi>
-            {onCollections && <button type="button" className="pilot-billing-action" onClick={() => onCollections("overdue")}>
-              {fr ? "Voir les factures en retard" : "عرض الفواتير المتأخرة"}<ArrowRight size={14} className="pilot-dir" aria-hidden="true" />
-            </button>}
-          </p>}
+          <div className="pilot-billing-status">
+            {unpaidCount === 0 && unpaid?.value === 0
+              ? <p className="pilot-billing-clear"><CircleCheck size={14} aria-hidden="true" />{fr ? "Aucune facture impayée" : "لا توجد فواتير غير مسددة"}</p>
+              : unpaidCount != null && <div>{formatCount(unpaidCount)} {fr ? (unpaidCount === 1 ? "facture impayée" : "factures impayées") : "فواتير غير مسددة"}</div>}
+            {overdueBalance > 0 && unpaid && <p className="pilot-overdue">
+              {overdue || unpaidCount === invoices.length ? (fr ? "Dont factures en retard" : "منها متأخرة") : (fr ? "Factures en retard (aperçu)" : "متأخرة في المعاينة")} <bdi>{formatMAD(overdueBalance)}</bdi>
+              {onCollections && <button type="button" className="pilot-billing-action" onClick={() => onCollections("overdue")}>
+                {fr ? "Voir les factures en retard" : "عرض الفواتير المتأخرة"}<ArrowRight size={14} className="pilot-dir" aria-hidden="true" />
+              </button>}
+            </p>}
+          </div>
           {(onCollections || onInvoices) && <button type="button" className="pilot-billing-action" onClick={onCollections ? () => onCollections("outstanding") : onInvoices}>
             {fr ? "Voir les factures" : "عرض الفواتير"}<ArrowRight size={14} className="pilot-dir" aria-hidden="true" />
           </button>}
         </section>}
         {unbilled && <section className="pilot-billing-side" aria-labelledby="pilot-kpi-unbilled">
-          <h3 id="pilot-kpi-unbilled">{fr ? "À facturer" : "للفوترة"}</h3>
+          <h3 id="pilot-kpi-unbilled"><FileClock size={17} aria-hidden="true" />{fr ? "À facturer" : "للفوترة"}</h3>
           <p className="pilot-kpi-value"><Money value={unbilled.amount} /></p>
-          <p>{fr ? (unbilled.count === 0 ? "Aucun dossier à facturer" : `${formatCount(unbilled.count)} ${unbilled.count === 1 ? "dossier" : "dossiers"} à facturer`) : `${formatCount(unbilled.count)} ملفات للفوترة`}</p>
-          {unbilled.count > 0 && onBill && <button type="button" className="pilot-billing-action" onClick={onBill}>
-            {fr ? `Voir les ${formatCount(unbilled.count)} dossiers à facturer` : `عرض ${formatCount(unbilled.count)} ملفات للفوترة`}
+          <div className="pilot-billing-status pilot-billing-count">{unbilled.count === 0 && <CircleCheck size={14} aria-hidden="true" />}{fr ? (unbilled.count === 0 ? "Aucun dossier à facturer" : `${formatCount(unbilled.count)} ${unbilled.count === 1 ? "dossier" : "dossiers"} à facturer`) : `${formatCount(unbilled.count)} ملفات للفوترة`}</div>
+          {unbilled.count > 0 && onBill && <button type="button" className="pilot-billing-action" onClick={onBill}
+            aria-label={fr ? (unbilled.count === 1 ? "Voir le dossier à facturer" : `Voir les ${formatCount(unbilled.count)} dossiers à facturer`) : `عرض ${formatCount(unbilled.count)} ملفات للفوترة`}>
+            {fr ? (unbilled.count === 1 ? "Voir le dossier" : "Voir les dossiers") : "عرض الملفات"}
             <ArrowRight size={14} className="pilot-dir" aria-hidden="true" />
           </button>}
         </section>}

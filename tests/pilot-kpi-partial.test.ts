@@ -101,3 +101,20 @@ it("utilise le total serveur des factures en retard, même si elles sont absente
   expect(card).not.toContain("(aperçu)");
   expect(card).toContain("Voir les factures en retard");
 });
+
+it("ne présente pas une mesure d’occupation absente comme un taux nul", () => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.kpis = snapshot.kpis.filter(kpi => kpi.id !== "occupancy");
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const dial = html.split('data-kpi="occupancy"')[1].split("</article>")[0];
+  expect(dial).not.toContain('role="meter"');
+  expect(dial).toContain("—");
+});
+
+it.each([0, 1])("adapte le libellé et l’accès pour %s dossier à facturer", count => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.unbilledReservations = { amount: count * 250, count };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr", onBill: () => {} }));
+  expect(html).toContain(count ? "1 dossier à facturer" : "Aucun dossier à facturer");
+  expect(html.includes("Voir le dossier à facturer")).toBe(count === 1);
+});
