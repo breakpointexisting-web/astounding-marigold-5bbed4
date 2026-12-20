@@ -10,7 +10,7 @@ const subscribe = () => () => {};
 /* Libellé visible : « Thème » (fr) / « المظهر » (ar). Les noms internes des
    thèmes (« Signature Light », « Midnight Showroom ») ne sont plus exposés :
    l'action est décrite en clair (clair ↔ sombre) dans le titre et l'aria-label. */
-export function ThemeToggle({ className = "", iconOnly = false }: { className?: string; iconOnly?: boolean }) {
+export function ThemeToggle({ className = "", iconOnly = false, onToggle }: { onToggle?: () => void; className?: string; iconOnly?: boolean }) {
   const { theme, setTheme } = useTheme();
   const { lang } = useI18n();
   const mounted = useSyncExternalStore(subscribe, () => true, () => false);
@@ -20,7 +20,7 @@ export function ThemeToggle({ className = "", iconOnly = false }: { className?: 
     ? (fr ? "Thème : passer en clair" : "المظهر: التبديل إلى الفاتح")
     : (fr ? "Thème : passer en sombre" : "المظهر: التبديل إلى الداكن");
   const Icon = iconOnly ? (midnight ? Moon : Sun) : Palette;
-  return <button type="button" className={`studio-theme ${className}`} onClick={() => setTheme(midnight ? "signature" : "midnight")}
+  return <button type="button" className={`studio-theme ${className}`} onClick={() => { onToggle?.(); setTheme(midnight ? "signature" : "midnight"); }}
     title={action} aria-label={action}><Icon size={17} aria-hidden="true" />
     {!iconOnly && <span>{fr ? "Thème" : "المظهر"}</span>}</button>;
 }

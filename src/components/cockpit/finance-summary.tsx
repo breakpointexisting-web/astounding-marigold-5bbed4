@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useId, useState, type ReactNode, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type RefObject, type ReactNode, type PointerEvent, type Dispatch, type SetStateAction } from "react";
 import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 import { comparableDelta, formatMAD, formatSigned } from "@/lib/cockpit/dashboard-cockpit";
 import { comparableRevenue, cumulativeRevenue, dailyFromCumulative, dayShare, periodHighlights } from "@/lib/cockpit/finance-series";
 import { dashboardPeriod, daysDiff } from "@/lib/cockpit/dashboard-period";
 import { ajouterJours, cleJour, FUSEAU_MAROC, jourCivilMaroc } from "@/lib/date-maroc";
+import { useChartMotion, type ChartPresentation } from "./chart-motion";
 import { scaleCeiling } from "./reading-charts";
 
 const WIDTH = 640, HEIGHT = 200, START = 6, END = 634, TOP = 9, BOTTOM = 189;
@@ -18,13 +19,25 @@ function money(value?: number) {
 const signedMAD = (value: number) => `${value > 0 ? "+" : ""}${money(value)}`;
 const trend = (value: number) => value < 0 ? "down" : value > 0 ? "up" : "flat";
 
-function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily, lang, comparisonLoading, compare, toggle }: {
+type FinanceSelection = { key: string; index: number; open: boolean };
+
+function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily, lang, comparisonLoading, compare, toggle, scope, period, presentation, selection, setSelection }: {
+  scope: string; period: string; presentation: RefObject<ChartPresentation>;
+  selection?: FinanceSelection; setSelection: Dispatch<SetStateAction<FinanceSelection | undefined>>;
   daily: boolean; compare: boolean; toggle: () => void; previousDate: (index: number) => Date;
   current: number[]; previous: number[]; dateAt: (index: number) => Date; lang: Locale; comparisonLoading: boolean;
 }) {
   const areaId = useId();
   const helpId = useId();
-  const [cursor, setCursor] = useState<number>();
+  const clipId = useId();
+  const selectionKey = JSON.stringify([scope, period, daily, lang]);
+  const selected = selection?.key === selectionKey ? selection : undefined;
+  const cursor = selected?.open ? selected.index : undefined;
+  function setCursor(index?: number) {
+    setSelection(last => index == null
+      ? last?.open ? { ...last, open: false } : last
+      : last?.key === selectionKey && last.index === index && last.open ? last : { key: selectionKey, index, open: true });
+  }
   const fr = lang === "fr";
   const locale = fr ? "fr-MA" : "ar-MA";
   const shortDate = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", timeZone: "UTC", numberingSystem: "latn" });
@@ -33,16 +46,24 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
   const available = reference.length > 0;
   const VisibilityIcon = compare ? Eye : EyeOff;
   const previous = compare ? reference : [];
-  const highest = Math.max(0, ...current, ...previous);
-  const lowest = Math.min(0, ...current, ...previous);
-  const step = scaleCeiling((highest - lowest) * 1.04 / 4) || 1;
-  const topTick = highest === lowest ? 1 : Math.ceil(highest / step);
-  const bottomTick = Math.floor(lowest / step);
+  function axis(series: number[]) {
+    const highest = Math.max(0, ...current, ...series);
+    const lowest = Math.min(0, ...current, ...series);
+    const step = scaleCeiling((highest - lowest) * 1.04 / 4) || 1;
+    return { step, topTick: highest === lowest ? 1 : Math.ceil(highest / step), bottomTick: Math.floor(lowest / step) };
+  }
+  const { step, topTick, bottomTick } = axis(previous);
+  const otherAxis = axis(compare ? [] : reference);
+  const canFadeComparison = !daily && reference.length > 1 && step === otherAxis.step
+    && topTick === otherAxis.topTick && bottomTick === otherAxis.bottomTick;
+  const renderedReference = canFadeComparison ? reference : previous;
+  const [motionRef, settleMotion] = useChartMotion({ mode: daily ? "daily" : "cumulative", scope, period,
+    series: JSON.stringify([current, renderedReference, lang]), compare: canFadeComparison || compare, presentation });
   const max = topTick * step;
   const min = bottomTick * step;
   const ticks = Array.from({ length: topTick - bottomTick + 1 }, (_, i) => (topTick - i) * step);
   const terminal = current.length - 1;
-  const index = Math.min(cursor ?? terminal, terminal);
+  const index = Math.min(selected?.index ?? terminal, terminal);
   const band = (END - START) / current.length;
   const barWidth = Math.min(32, band * (previous.length ? .35 : .64));
   const x = (i: number) => {
@@ -70,6 +91,7 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
   ].filter(Boolean).join(". ");
 
   function selectPoint(event: PointerEvent<SVGSVGElement>) {
+    settleMotion();
     const rect = event.currentTarget.getBoundingClientRect();
     const position = (event.clientX - rect.left) / rect.width * WIDTH;
     const ltr = fr ? position : WIDTH - position;
@@ -102,7 +124,7 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
           ? fr ? "Chargement de la comparaison…" : "جار تحميل المقارنة…"
           : fr ? "Historique comparatif indisponible" : "السجل المقارن غير متاح"}</span>}
     </figcaption>
-    <div className="finance-plot">
+    <div className="finance-plot" ref={motionRef}>
       <div className="finance-y-axis" aria-hidden="true">
         {ticks.map(value => <span key={value} dir="ltr" style={{ top: `${y(value) / HEIGHT * 100}%` }}>{compact.format(value)} MAD</span>)}
       </div>
@@ -118,18 +140,19 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
             setCursor(event.key === "Home" ? 0 : event.key === "End" ? terminal : Math.max(0, Math.min(terminal, index + (event.key === "ArrowRight" ? 1 : -1) * (fr ? 1 : -1))));
           }}
           onPointerDown={event => { event.currentTarget.focus({ preventScroll: true }); selectPoint(event); }} onPointerMove={selectPoint} onPointerCancel={() => setCursor(undefined)}
-          onFocus={() => setCursor(active => active ?? terminal)} onBlur={() => setCursor(undefined)}
+          onFocus={() => { settleMotion(); setCursor(index); }} onBlur={() => setCursor(undefined)}
           onPointerLeave={event => { if (event.pointerType !== "touch" && document.activeElement !== event.currentTarget) setCursor(undefined); }}>
           <defs><linearGradient id={areaId} x1="0%" x2="0%" y1="0%" y2="100%">
             <stop offset="0%" stopColor="currentColor" stopOpacity=".15" />
             <stop offset="100%" stopColor="currentColor" stopOpacity=".025" />
-          </linearGradient></defs>
+          </linearGradient><clipPath id={clipId}><rect data-chart-clip="" data-width={WIDTH} data-height={HEIGHT}
+            data-baseline={y(0)} data-reverse={!fr} width={WIDTH} height={HEIGHT} /></clipPath></defs>
           {ticks.map(value => <line key={value} x1={START} x2={END} y1={y(value)} y2={y(value)} className="finance-grid" />)}
-          {daily ? <>{bars(previous, true)}{bars(current, false)}</> : <>
+          <g clipPath={`url(#${clipId})`}>{daily ? <>{bars(previous, true)}{bars(current, false)}</> : <>
           {terminal > 0 && <path fill={`url(#${areaId})`} d={`${curve(current)} L ${x(terminal)} ${y(0)} L ${x(0)} ${y(0)} Z`} />}
-          {previous.length > 1 && <path className="finance-line-previous" d={curve(previous)} />}
+          {renderedReference.length > 1 && <path className="finance-line-previous" data-fade={canFadeComparison} data-hidden={!compare} d={curve(renderedReference)} />}
           <path className="finance-line-current" d={curve(current)} />
-          </>}
+          </>}</g>
           {cursor != null && <line x1={x(index)} x2={x(index)} y1={TOP} y2={BOTTOM} className="finance-cursor" />}
         </svg>
         {!daily && <>
@@ -144,26 +167,28 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
             transform: x(i) < 45 ? "none" : x(i) > WIDTH - 45 ? "translateX(-100%)" : "translateX(-50%)",
           }}>{shortDate.format(dateAt(i))}</span>)}</div>
       </div>
-      {cursor != null && <div className="finance-tooltip" aria-hidden="true" data-side={x(index) > WIDTH / 2 ? "left" : "right"} dir={fr ? "ltr" : "rtl"}>
+      {selected && <div className="finance-tooltip" data-open={selected.open} aria-hidden="true" data-side={x(index) > WIDTH / 2 ? "left" : "right"} dir={fr ? "ltr" : "rtl"}>
         <strong>{fullDate.format(dateAt(index))}</strong>
         <dl>
           <div><dt>{currentLabel}</dt><dd><bdi>{money(currentValue)}</bdi></dd></div>
           {compare && <div><dt>{previousValue != null ? fullDate.format(previousDate(index)) : previousLabel}</dt><dd><bdi>{previousValue != null ? money(previousValue) : notAvailable}</bdi></dd></div>}
-          {difference != null && <div><dt>{differenceLabel}</dt><dd><bdi>{signedMAD(difference)}</bdi></dd></div>}
-          {difference != null && <div><dt>{changeLabel}</dt><dd><bdi>{variation != null ? formatSigned(variation) : "—"}</bdi></dd></div>}
+          {difference != null && <div data-trend={trend(difference)}><dt>{differenceLabel}</dt><dd><bdi>{signedMAD(difference)}</bdi></dd></div>}
+          {variation != null && <div data-trend={trend(variation)}><dt>{changeLabel}</dt><dd><bdi>{formatSigned(variation)}</bdi></dd></div>}
         </dl>
       </div>}
     </div>
   </figure>;
 }
 
-export function FinanceSummary({ snapshot, lang, onOpen, periodControl }: { periodControl?: ReactNode; snapshot: DashboardSnapshot; lang: Locale; onOpen?: () => void }) {
+export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presentation }: { presentation?: RefObject<ChartPresentation>; periodControl?: ReactNode; snapshot: DashboardSnapshot; lang: Locale; onOpen?: () => void }) {
   const fr = lang === "fr";
   const locale = fr ? "fr-MA" : "ar-MA";
   const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue");
   const { period, now, source } = snapshot;
+  const localPresentation = useRef<ChartPresentation>(null);
+  const scope = JSON.stringify([source, snapshot.user.agency, snapshot.user.fullName, snapshot.user.role.fr]);
   const loadComparison = source === "live" && period.key === "month" && Boolean(revenue?.spark?.length);
-  const [reference, setReference] = useState<{ now: string; days?: number[] }>();
+  const [reference, setReference] = useState<{ scope: string; now: string; days?: number[] }>();
 
   // Keep the existing authorized month comparison request. The demo already
   // carries its own correctly scaled, comparable daily series.
@@ -174,15 +199,16 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl }: { peri
       const response = await fetch("/api/dashboard/cockpit?period=previous", { signal: controller.signal, cache: "no-store" });
       if (!response.ok) throw new Error();
       const previous: DashboardSnapshot = await response.json();
-      if (!controller.signal.aborted) setReference({ now, days: previous.kpis.find(kpi => kpi.id === "revenue")?.spark ?? undefined });
+      if (!controller.signal.aborted) setReference({ scope, now, days: previous.kpis.find(kpi => kpi.id === "revenue")?.spark ?? undefined });
     }
-    void load().catch(() => { if (!controller.signal.aborted) setReference({ now }); });
+    void load().catch(() => { if (!controller.signal.aborted) setReference({ scope, now }); });
     return () => controller.abort();
-  }, [loadComparison, now]);
+  }, [loadComparison, now, scope]);
 
   const [table, setTable] = useState(false);
   const [daily, setDaily] = useState(false);
   const [compare, setCompare] = useState(true);
+  const [selection, setSelection] = useState<FinanceSelection>();
   if (!revenue) return null;
   const days = revenue.spark ?? [];
   const current = cumulativeRevenue(days);
@@ -191,7 +217,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl }: { peri
   const previousTotal = revenue.prevTotal ?? (source === "live" && revenue.compareLabel ? 0 : undefined);
   const previous = revenue.prevSpark?.length
     ? cumulativeRevenue(revenue.prevSpark.slice(0, current.length))
-    : comparableRevenue(reference?.now === now && loadComparison ? reference.days ?? [] : [], current.length, previousTotal);
+    : comparableRevenue(reference?.scope === scope && reference.now === now && loadComparison ? reference.days ?? [] : [], current.length, previousTotal);
   const from = new Date(period.from);
   const last = new Date(Math.max(+from, +new Date(period.to) - 1));
   const elapsedDays = period.key === "week" ? 7 : +new Date(period.to) > +from ? daysDiff(from, last) + 1 : 0;
@@ -243,7 +269,10 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl }: { peri
           </div>}
           <div role="group" aria-label={fr ? "Affichage" : "العرض"}>
             <button type="button" aria-pressed={!table} onClick={() => setTable(false)}>{fr ? "Graphique" : "رسم بياني"}</button>
-            <button type="button" aria-pressed={table} onClick={() => setTable(true)}>{fr ? "Tableau" : "جدول"}</button>
+            <button type="button" aria-pressed={table} onClick={() => {
+              setSelection(last => last?.open ? { ...last, open: false } : last);
+              setTable(true);
+            }}>{fr ? "Tableau" : "جدول"}</button>
           </div>
         </div>
         {table ? <div className="finance-ledger" tabIndex={0} role="region" aria-label={fr ? "Détail journalier TTC" : "التفاصيل اليومية شاملة الضريبة"}>
@@ -268,10 +297,10 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl }: { peri
               <td>{revenue.value > 0 ? percent.format(1) : "—"}</td>
             </tr></tfoot>
           </table>
-        </div> : <RevenuePlot key={period.from} daily={daily} current={daily ? days : current}
+        </div> : <RevenuePlot scope={scope} period={`${period.key}:${period.from}`} selection={selection} setSelection={setSelection} presentation={presentation ?? localPresentation} daily={daily} current={daily ? days : current}
           previous={daily ? dailyFromCumulative(previous) : previous} previousDate={previousDate}
           compare={compare} toggle={() => setCompare(value => !value)} dateAt={dateAt} lang={lang}
-          comparisonLoading={loadComparison && reference?.now !== now} />}
+          comparisonLoading={loadComparison && (reference?.scope !== scope || reference.now !== now)} />}
       </>
         : <p className="finance-empty">{fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة."}</p>}
     </article>

@@ -24,7 +24,7 @@ export function DateAvailability({today,lang,onApply}:{today:string;lang:Locale;
       {fr ? "Vérifier une date" : "التحقق من تاريخ"}
       <ArrowRight size={15} className="pilot-dir" aria-hidden="true" />
     </PopoverTrigger>
-    <PopoverContent dir={fr ? "ltr" : "rtl"} align="start">
+    <PopoverContent className="pilot-date-popover" dir={fr ? "ltr" : "rtl"} align="start">
       <div className="date-availability">
         <label>{fr?"Libres le":"متاحة بتاريخ"} <Input type="date" lang={fr ? "fr-MA" : "ar-MA-u-nu-latn"} min={today} value={day} onChange={e=>setDay(e.target.value)}/></label>
     <span role="status">{result?.day===day && result.count!=null ? result.count+(fr?" véhicules":" مركبة") : "—"}</span>

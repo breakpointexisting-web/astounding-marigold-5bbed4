@@ -45,7 +45,7 @@ describe("indicateurs de mouvements du hero", () => {
 
   it("garde les informations et les commandes sans la barre d'accès directs", () => {
     const html = render({ onNew: () => {}, onRefresh: () => {} });
-    expect(html).toContain(`<h1><bdi>Bon après-midi ${snapshot.user.firstName}</bdi></h1>`);
+    expect(html).toContain(`<h1><bdi>Bon après-midi, ${snapshot.user.firstName}</bdi></h1>`);
     expect(html).toContain(snapshot.user.agency);
     expect(html).toContain(snapshot.user.firstName);
     expect(html).toContain("Nouvelle réservation");

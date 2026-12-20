@@ -25,6 +25,7 @@ import "./workspace.css";
 import "./pilot/pilot.css";
 import "./operational-panels.css";
 import { PilotKpis } from "./pilot/pilot-top";
+import type { ChartPresentation } from "./chart-motion";
 import { FinanceSummary } from "./finance-summary";
 import { dashboardAttention } from "@/lib/cockpit/dashboard-attention";
 import { AttentionBrief } from "./attention-brief";
@@ -166,7 +167,9 @@ export function CockpitDashboard({
   const [actionsExpanded, setActionsExpanded] = React.useState(false);
   const [movementsExpanded, setMovementsExpanded] = React.useState(false);
   const [billing, setBilling] = React.useState(false);
+  const financialPresentation = React.useRef<ChartPresentation>(null);
   const billingReturnFocus = React.useRef<HTMLElement | null>(null);
+  const collapseActionsRef = React.useRef<HTMLButtonElement | null>(null);
   const actionListRef = React.useRef<HTMLUListElement>(null);
   const pendingActionFocus = React.useRef<string>(null);
   const actionSearchRef = React.useRef<HTMLInputElement>(null);
@@ -281,6 +284,12 @@ export function CockpitDashboard({
       pendingActionFocus.current = null;
     }
   }, [actionTab, actionQuery, actionsExpanded]);
+
+  React.useLayoutEffect(() => {
+    if (actionsExpanded || !collapseActionsRef.current) return;
+    collapseActionsRef.current.scrollIntoView({ block: "nearest", behavior: "instant" });
+    collapseActionsRef.current = null;
+  }, [actionsExpanded]);
 
   const locateAction = (item: ActionItemData) => {
     if (focusRegisterAction(actionListRef.current, item.id)) return;
@@ -433,7 +442,7 @@ export function CockpitDashboard({
   const active = snapshot.kpis.find(kpi => kpi.id === "active");
   const finances = (
     <>
-      {revenue && <FinanceSummary snapshot={snapshot} lang={lang} onOpen={financeDetail ? undefined : onFinances}
+      {revenue && <FinanceSummary presentation={financialPresentation} snapshot={snapshot} lang={lang} onOpen={financeDetail ? undefined : onFinances}
         periodControl={<select aria-label={fr ? "Période financière" : "الفترة المالية"} value={periodKey}
           onChange={event => updateDashboardUrl({ period: parseDashboardPeriod(event.target.value) })}>
           {periodLabels.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
@@ -644,12 +653,13 @@ export function CockpitDashboard({
             </div>
           ) : (
             <ul ref={actionListRef} key={actionTab} className="shift-action-list" id="ck-queue-items">
-              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item) => {
+              {filteredActions.slice(0, actionsExpanded ? undefined : ACTION_LIMIT).map((item, index) => {
                 const vehicle = item.kind === "late_return" ? returns.find(row => `ret-${row.id}` === item.id) : undefined;
                 const documentVehicle = item.kind === "document" && canLoadPlanning && snapshot.source === "live" ? planningVehicles.find(row => row.id === item.recordId) : undefined;
                 return <ActionItem
                   key={item.id}
                   item={item}
+                  reveal={index >= ACTION_LIMIT && filteredActions.length - ACTION_LIMIT <= 12}
                   lang={lang}
                   onAction={onAction}
                   movement={vehicle}
@@ -671,7 +681,10 @@ export function CockpitDashboard({
                   type="button"
                   aria-expanded={actionsExpanded}
                   aria-controls="ck-queue-items"
-                  onClick={() => setActionsExpanded((value) => !value)}
+                  onClick={event => {
+                    if (actionsExpanded) collapseActionsRef.current = event.currentTarget;
+                    setActionsExpanded(value => !value);
+                  }}
                 >
                   <span>{actionsExpanded
                     ? lang === "fr" ? "Réduire la liste" : "طي القائمة"

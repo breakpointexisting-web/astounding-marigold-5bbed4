@@ -62,7 +62,8 @@ it.each([0, 1, 50, 99, 100])("affiche le taux métier de %s %% avec une progress
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
   const card = html.split('data-kpi="occupancy"')[1].split("</article>")[0];
   expect(card).toContain(`${value} %`);
-  expect(card.includes('class="dial-progress"')).toBe(value > 0);
+  expect(card).toContain('class="dial-progress"');
+  expect(card.includes('visibility="hidden"')).toBe(value === 0);
   if (value === 0) expect(card).toContain("Aucun véhicule utilisable");
   if (value > 0 && value < 100) expect(card).toContain(`stroke-dasharray="${value} 100"`);
 });
@@ -117,4 +118,15 @@ it.each([0, 1])("adapte le libellé et l’accès pour %s dossier à facturer", 
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr", onBill: () => {} }));
   expect(html).toContain(count ? "1 dossier à facturer" : "Aucun dossier à facturer");
   expect(html.includes("Voir le dossier à facturer")).toBe(count === 1);
+});
+
+it("ne trace pas d’occupation lorsque le dénominateur est indisponible", () => {
+  const demo = buildDemoSnapshot();
+  const snapshot = { ...demo, kpis: demo.kpis.map(kpi =>
+    kpi.id === "occupancy" ? { ...kpi, usableVehicles: undefined } : kpi) };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const dial = html.split('data-kpi="occupancy"')[1].split("</article>")[0];
+  expect(dial).toContain("—");
+  expect(dial).not.toContain('role="meter"');
+  expect(dial).not.toContain('class="dial-progress"');
 });

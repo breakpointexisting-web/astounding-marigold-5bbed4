@@ -63,10 +63,10 @@ html.midnight {
 :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-workspace[data-active-tab=dashboard],.dispatch-confirm-dialog) {
   --arc-tarmac:var(--garage-canvas,#f1f3f7); --arc-toolbar-text:#101114; --arc-toolbar-muted:#586272;
   --arc-toolbar-wash:#e9edf3; --ds-dashboard-paper:#ffffff;
-  --dispatch-line:#dce1e9; --arc-mast-paper:#fbfcfe;
+  --dispatch-line:#e0e5ec; --arc-mast-paper:#fbfcfe;
 }
 html:is(.midnight,.dark) :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-workspace[data-active-tab=dashboard],.dispatch-confirm-dialog) {
-  --arc-tarmac:var(--garage-canvas,#101216); --arc-toolbar-text:#edf0f6; --arc-toolbar-muted:#aeb8c8;
+  --arc-tarmac:var(--garage-canvas,#101216); --arc-toolbar-text:#f3f5f9; --arc-toolbar-muted:#bec6d2;
   --arc-toolbar-wash:#242830; --ds-dashboard-paper:#20242a; --arc-mast-paper:#191c21; --dispatch-line:#363b44;
 }
 /* The directory keeps the same graphite materials across modules and themes. */
@@ -87,9 +87,20 @@ html:is(.midnight,.dark) :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-
   :root .dispatch-shell .dispatch-rail.arc-directory { inline-size:236px }
   :root .dispatch-shell .dispatch-rail.arc-directory[data-compact=true] { inline-size:72px }
 }
-@media (prefers-reduced-motion:no-preference) {
-  :root .dispatch-shell .dispatch-rail.arc-directory { transition:inline-size 180ms ease }
+/* Commit the workspace width once: chart observers see only the final grid.
+   Settle rail content locally, without stretching labels or moving hit areas. */
+@media (min-width:1024px) and (prefers-reduced-motion:no-preference) {
+  .dispatch-shell[data-rail-motion] .dispatch-rail[data-compact=false]
+    :is(.dispatch-brand-lock span,.passport-copy,.dispatch-account-copy,.dispatch-directory) {
+    animation:rail-expand 240ms var(--ck-ease);
+  }
+  .dispatch-shell[data-rail-motion] .dispatch-rail[data-compact=true] .dispatch-directory {
+    animation:rail-compact 230ms var(--ck-ease);
+  }
+  .dispatch-rail:dir(rtl) { --rail-offset:4px }
 }
+@keyframes rail-expand { from { opacity:.5; translate:var(--rail-offset,-4px) 0 } }
+@keyframes rail-compact { from { opacity:.76; translate:var(--rail-offset,-4px) 0 } }
 .dispatch-rail-identity { flex:none; padding:8px 12px 12px; }
 .dispatch-brand-lock {
   display:flex; align-items:center; gap:10px; min-inline-size:0; min-block-size:42px;
@@ -108,26 +119,44 @@ html:is(.midnight,.dark) :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-
 .passport-copy strong, .dispatch-account-copy strong {
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:13px; font-weight:720; line-height:1.45;
 }
-.passport-copy small, .dispatch-account-copy small { color:var(--arc-rail-muted); font-size:11px; line-height:1.4 }
+.passport-copy small, .dispatch-account-copy small { color:var(--arc-rail-muted); font-size:12px; line-height:1.4 }
 :root .arc-directory .dispatch-directory {
   padding:0 12px 10px; scrollbar-width:thin; scrollbar-color:var(--arc-rail-line) transparent;
 }
 :root .arc-directory .dispatch-nav-group + .dispatch-nav-group { margin-block-start:7px; }
 .arc-directory .dispatch-nav-group > :is(summary,.dispatch-nav-heading) {
   display:flex; align-items:center; justify-content:space-between; min-block-size:28px; padding:4px 9px;
-  color:var(--arc-rail-muted); font-size:11px; font-weight:700; letter-spacing:.025em; list-style:none;
+  color:var(--arc-rail-muted); font-size:12px; font-weight:700; letter-spacing:.01em; list-style:none;
 }
 .arc-directory .dispatch-nav-group > summary { cursor:pointer; border-radius:6px; }
+@media (prefers-reduced-motion:no-preference) {
+  .arc-directory summary svg { transition:rotate 180ms var(--ck-ease) }
+  .arc-directory summary { transition:background-color 140ms var(--ck-ease),color 140ms var(--ck-ease) }
+  .arc-directory .dispatch-nav-group button > svg { transition:color 140ms var(--ck-ease) }
+  .arc-directory .dispatch-nav-group button[aria-current=page]::before {
+    animation:rail-active 160ms var(--ck-ease);
+  }
+  @supports (interpolate-size:allow-keywords) {
+    .arc-directory details::details-content {
+      interpolate-size:allow-keywords; block-size:0; overflow:clip; opacity:0;
+      transition:block-size 160ms var(--ck-ease),opacity 120ms,content-visibility 160ms allow-discrete;
+    }
+    .arc-directory details[open]::details-content {
+      block-size:auto; opacity:1; transition-duration:210ms,180ms,210ms;
+    }
+  }
+}
+@keyframes rail-active { from { opacity:.5; scale:1 .6 } }
 .arc-directory summary::-webkit-details-marker { display:none; }
 .arc-directory summary:hover { color:var(--arc-rail-ink); background:var(--arc-rail-raised); }
 .arc-directory details:not([open]) > summary svg { rotate:-90deg }
 [dir=rtl] .arc-directory details:not([open]) > summary svg { rotate:90deg }
 [dir=rtl] .arc-directory .dispatch-nav-group > :is(summary,.dispatch-nav-heading) { letter-spacing:normal }
 :root .arc-directory .dispatch-nav-group button {
-  gap:10px; min-block-size:40px; padding:5px 10px; font-size:13px; font-weight:580;
-  border-radius:9px; color:var(--arc-rail-ink); transition:background-color 160ms ease,color 160ms ease;
+  gap:10px; min-block-size:40px; padding:5px 10px; font-size:14px; font-weight:600;
+  border-radius:9px; color:var(--arc-rail-ink); transition:background-color 140ms var(--ck-ease),color 140ms var(--ck-ease);
 }
-:root .arc-directory .dispatch-nav-group button > svg { color:var(--arc-rail-muted); inline-size:18px; block-size:18px }
+:root .arc-directory .dispatch-nav-group button > svg { color:var(--arc-rail-muted); inline-size:18px; block-size:18px; stroke-width:1.75 }
 :root .arc-directory .dispatch-nav-group button:not([aria-current]):hover {
   background:var(--arc-rail-raised); color:var(--arc-rail-ink);
 }
@@ -349,14 +378,14 @@ html:is(.midnight,.dark) .dispatch-shell .dispatch-workspace .dispatch-header.ar
 .dispatch-crumb-current { color:var(--header-ink); font-weight:740 }
 .dispatch-crumb-parent button { padding:4px; border-radius:5px; }
 :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-search {
-  min-inline-size:0; inline-size:100%; min-block-size:36px; block-size:36px; padding-inline:10px;
+  min-inline-size:0; inline-size:100%; min-block-size:38px; block-size:38px; padding-inline:11px; font-size:14px;
   gap:8px; border:1px solid var(--header-line); border-radius:8px; background:var(--header-field); color:var(--header-muted);
 }
 .dispatch-search svg { flex:none }
 .dispatch-search span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 :root .dispatch-shell .dispatch-header.arc-mast .dispatch-search kbd {
   flex:none; padding:0 4px; border-radius:4px; border:1px solid var(--header-line); background:var(--header-paper);
-  color:var(--header-muted); font-size:11px; white-space:nowrap;
+  color:var(--header-muted); font-size:12px; white-space:nowrap;
 }
 :root .dispatch-shell .arc-mast .dispatch-tools { margin-inline-start:0; gap:2px; }
 :root .dispatch-shell .arc-mast .dispatch-masthead :is(.dispatch-tools > button,.dispatch-mobile-menu,.rail-collapse) {
@@ -402,9 +431,42 @@ html:is(.midnight,.dark) .dispatch-shell .dispatch-workspace .dispatch-header.ar
   .dispatch-search > span, .dispatch-language > span, .dispatch-tools .dispatch-account-copy { display:none }
   .dispatch-breadcrumb { font-size:12px }
 }
-@media(prefers-reduced-motion:no-preference) {
-  .dispatch-masthead button,.dispatch-account-trigger { transition:background-color 160ms ease,color 160ms ease; }
+/* Only the gutters blend between themes. Text-bearing surfaces switch atomically. */
+:root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-search:focus-visible {
+  border-color:var(--header-muted); color:var(--header-ink);
+  outline:2px solid var(--header-ink); outline-offset:2px;
 }
+@media (hover:hover) and (pointer:fine) {
+  :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-search:hover {
+    border-color:var(--header-muted); color:var(--header-ink);
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .dispatch-shell[data-theme-motion][data-dashboard] .dispatch-scroll {
+    transition:background-color 220ms var(--ck-ease);
+  }
+  .dispatch-shell[data-theme-motion] .studio-theme svg { animation:shell-light 180ms var(--ck-ease) }
+  .midnight .dispatch-shell[data-theme-motion] .studio-theme svg { animation-name:shell-dark }
+  :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-masthead button,.dispatch-account-trigger {
+    transition:background-color 140ms var(--ck-ease),border-color 140ms var(--ck-ease),scale 100ms var(--ck-ease);
+  }
+  .dispatch-masthead button:enabled:active,.dispatch-account-trigger:enabled:active { scale:.98 }
+  .dispatch-command, .dispatch-notifications[data-state=open] { animation:shell-panel 160ms var(--ck-ease) }
+  .dispatch-nav-tooltip { animation:shell-tip 140ms var(--ck-ease) }
+  [data-shell-account][data-state=open] { animation-duration:160ms }
+  [data-shell-account][data-state=closed] { animation-duration:110ms; pointer-events:none }
+}
+@media (prefers-reduced-motion:reduce) {
+  [data-shell-account][data-state] { animation:none }
+  :root .dispatch-shell .dispatch-workspace .arc-mast .dispatch-masthead button { transition:none }
+}
+:root .dispatch-shell[data-switching] .dispatch-workspace :is(.arc-mast,.pilot-root) :is(button,a,.inbox-row) {
+  transition-duration:0s;
+}
+@keyframes shell-panel { from { opacity:0; translate:0 -5px } }
+@keyframes shell-tip { from { opacity:0 } }
+@keyframes shell-light { from { opacity:.65; rotate:-15deg } }
+@keyframes shell-dark { from { opacity:.65; rotate:15deg } }
 :root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-content:has(.pilot-root) {
   max-inline-size:none; max-width:none; padding-block-start:16px;
 }

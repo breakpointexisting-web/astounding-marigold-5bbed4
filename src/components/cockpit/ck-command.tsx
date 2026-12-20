@@ -15,7 +15,6 @@
    ============================================================ */
 
 import * as React from "react";
-import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PlateBadge } from "./ck-primitives";
@@ -128,12 +127,12 @@ export function CommandPalette({
     listRef.current?.querySelector(`#ck-search-row-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex]);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     if (open) {
       // Mémorise le déclencheur AVANT de déplacer le focus vers l'input.
-      triggerRef.current = document.activeElement as HTMLElement | null;
-      const timer = window.setTimeout(() => inputRef.current?.focus(), 30);
-      return () => window.clearTimeout(timer);
+      triggerRef.current ??= document.activeElement as HTMLElement | null;
+      inputRef.current?.focus();
+      return;
     }
     // Fermeture : restitution du focus au déclencheur s'il existe encore
     // dans le document (sinon le focus reste où le navigateur le met).
@@ -198,10 +197,7 @@ export function CommandPalette({
       }}
       role="presentation"
     >
-      <motion.div
-        initial={{ opacity: 0, y: 8, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.18, ease: "easeOut" }}
+      <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
@@ -332,7 +328,7 @@ export function CommandPalette({
           </span>
           <span>{lang === "fr" ? "Recherche globale" : "بحث شامل"}</span>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -557,8 +557,9 @@ function inboxTiming(item: ActionItemData, lang: Locale) {
   return actionTiming(item, lang);
 }
 
-export function ActionItem({ item, lang, onAction, vehicle, movement }: {
+export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: {
   item: ActionItemData;
+  reveal?: boolean;
   vehicle?: { name: string; plate: string; photo?: DashboardVehiclePhoto };
   movement?: Pick<MovementRow, "at" | "client" | "reference">;
   lang: Locale;
@@ -589,7 +590,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement }: {
     { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" }).format(new Date(movement.at));
 
   return (
-    <li className="inbox-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id}>
+    <li className="inbox-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id} data-extra-action={reveal || undefined}>
       <div className="inbox-entry">
         <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
           onClick={() => setExpanded(value => !value)}>
