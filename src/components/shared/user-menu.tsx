@@ -1,6 +1,6 @@
 "use client";
 
-import { EllipsisVertical, X } from "lucide-react";
+import { ChevronRight, EllipsisVertical, X } from "lucide-react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useI18n } from "@/lib/i18n";
@@ -209,17 +209,18 @@ export function UserMenu({
           onCloseAutoFocus={event => {
             if (signingOut.current) { signingOut.current = false; event.preventDefault(); onRequestSignOut?.(triggerRef.current); }
             else if (profileOpen || passwordOpen) event.preventDefault();
-            else restoreNavigationAfterResize(event);
+            else restoreNavigationAfterResize(event, triggerRef.current);
           }}>
-          <div className="mobile-sheet-handle" aria-hidden="true" />
-          <div className="mobile-sheet-heading"><DialogPrimitive.Title>{trUi("profile.account")}</DialogPrimitive.Title><DialogPrimitive.Close className="mobile-sheet-close" aria-label={lang === "fr" ? "Fermer" : "إغلاق"}><X size={20} /></DialogPrimitive.Close></div>
+          <div className="mobile-sheet-heading"><DialogPrimitive.Title>{lang === "fr" ? "Mon compte" : "حسابي"}</DialogPrimitive.Title><DialogPrimitive.Close className="mobile-sheet-close" aria-label={lang === "fr" ? "Fermer" : "إغلاق"}><X size={20} /></DialogPrimitive.Close></div>
           <DialogPrimitive.Description className="sr-only">{lang === "fr" ? "Compte et préférences" : "الحساب والتفضيلات"}</DialogPrimitive.Description>
-          <div className="mobile-account-identity"><UserAvatar user={user} size={46} /><div><strong><bdi>{user.name}</bdi></strong><span>{label}{user.agency ? <> · <bdi>{user.agency}</bdi></> : null}</span></div></div>
-          <div className="mobile-sheet-list">
-            <button type="button" onClick={() => { setOpen(false); setProfileOpen(true); }}><AppIcon name="client-settings" size="md" tone="current" /><span>{trUi("ui.mon_profil")}</span></button>
-            <button type="button" onClick={() => { setOpen(false); setPasswordOpen(true); }}><AppIcon name="key" size="md" tone="current" /><span>{trUi("ui.changer_le_mot_de_passe")}</span></button>
-            {mobilePreferences}
-            {onRequestSignOut && <button type="button" className="mobile-account-logout" onClick={() => { signingOut.current = true; setOpen(false); }}><AppIcon name="logout" size="md" tone="current" /><span>{trUi("common.logout")}</span></button>}
+          <div className="mobile-sheet-body">
+            <div className="mobile-account-identity"><UserAvatar user={user} size={46} /><div><strong><bdi>{user.name}</bdi></strong><span>{label}{user.agency ? <> · <bdi>{user.agency}</bdi></> : null}</span></div></div>
+            <section className="mobile-account-group"><h3>{lang === "fr" ? "Compte" : "الحساب"}</h3><div className="mobile-sheet-list">
+              <button type="button" onClick={() => { setOpen(false); setProfileOpen(true); }}><AppIcon name="client-settings" size="md" tone="current" /><span>{trUi("ui.mon_profil")}</span><ChevronRight className="mobile-row-arrow" size={16} /></button>
+              <button type="button" onClick={() => { setOpen(false); setPasswordOpen(true); }}><AppIcon name="key" size="md" tone="current" /><span>{trUi("ui.changer_le_mot_de_passe")}</span><ChevronRight className="mobile-row-arrow" size={16} /></button>
+            </div></section>
+            <section className="mobile-preferences"><h3>{lang === "fr" ? "Préférences" : "التفضيلات"}</h3><div className="mobile-sheet-list">{mobilePreferences}</div></section>
+            {onRequestSignOut && <div className="mobile-sheet-list mobile-signout"><button type="button" className="mobile-account-logout" onClick={() => { signingOut.current = true; setOpen(false); }}><AppIcon name="logout" size="md" tone="current" /><span>{trUi("common.logout")}</span></button></div>}
           </div>
         </DialogPrimitive.Content></DialogPrimitive.Portal>
       </DialogPrimitive.Root>

@@ -32,7 +32,7 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
         <h2 id="attention-title">{title}</h2>
         <p className="attention-vehicle"><bdi>{row.vehicle}</bdi> <PlateBadge plate={row.plate} compact /> {row.reference && <bdi dir="ltr">{row.reference}</bdi>} <span>{row.status.label[lang]}</span></p>
       </div>
-      <button type="button" onClick={() => onMovement(row)}>{fr ? "Ouvrir la réservation" : "فتح الحجز"} <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>
+      <button type="button" onClick={() => onMovement(row)}><span className="attention-action-label">{fr ? "Ouvrir la réservation" : "فتح الحجز"}</span> <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>
     </section>;
   }
 
@@ -49,6 +49,6 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
         ? <p className="attention-vehicle"><bdi>{linkedReturn.vehicle}</bdi> <PlateBadge plate={linkedReturn.plate} compact /> {linkedReturn.reference && <bdi dir="ltr">{linkedReturn.reference}</bdi>}</p>
         : <p className="attention-vehicle"><bdi>{localized(item.title, lang)}</bdi></p>}
     </div>
-    {canNavigate(item.target) && <button type="button" onClick={() => onLocateAction(item)}>{fr ? "Voir le dossier" : "عرض الملف"} <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>}
+    {canNavigate(item.target) && <button type="button" onClick={() => onLocateAction(item)}><span className="attention-action-label">{fr ? "Voir le dossier" : "عرض الملف"}</span> <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>}
   </section>;
 }
