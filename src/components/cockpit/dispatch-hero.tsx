@@ -1,5 +1,4 @@
 "use client";
-import Image from "next/image";
 import type { ReactNode } from "react";
 import { ArrowDownLeft, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
@@ -14,13 +13,21 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
   attention?: ReactNode;
 }) {
   const now = new Date(snapshot.now), fr = lang === "fr";
+  const availability = !loading && !error && !stale && !snapshot.warnings?.includes("fleet")
+    ? snapshot.kpis.find(kpi => kpi.id === "available")
+    : undefined;
+  const summary = availability && availability.totalActive != null && availability.totalActive > 0
+    ? fr
+      ? `${formatCount(availability.value)} ${availability.value === 1 ? "véhicule disponible" : "véhicules disponibles"} sur ${formatCount(availability.totalActive)} aujourd’hui.`
+      : `المركبات المتوفرة اليوم: ${formatCount(availability.value)} من أصل ${formatCount(availability.totalActive)}`
+    : null;
   return <header className="command-hero">
     <div className="shift-heading">
       <div className="shift-console">
         <div className="shift-intro">
           <p className="shift-context"><bdi>{snapshot.user.agency}</bdi><span aria-hidden="true">·</span><time dateTime={cleJour(jourCivilMaroc(now))}>{todayLabel(now, lang)}</time></p>
-          <h1>{fr ? "Centre de pilotage" : "مركز القيادة"}</h1>
-          <p className="shift-greeting"><bdi>{greetingFirst(snapshot.user.firstName, now, lang)}</bdi></p>
+          <h1><bdi>{greetingFirst(snapshot.user.firstName, now, lang)}</bdi></h1>
+          {summary && <p className="shift-summary">{summary}</p>}
         </div>
         <div className="shift-controls">
           {(onNew || onRefresh) && <div className="shift-primary-actions">
@@ -46,11 +53,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
           <span className="sr-only" role="status">{pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : ""}</span>
         </div>
       </div>
-      <div className="shift-vehicle" aria-hidden="true">
-        <div className="shift-vehicle-stage">
-          <Image src="/studio/tucson-atlas.webp" loading="eager" unoptimized alt="" width={856} height={385} />
-        </div>
-      </div>
+      <div className="shift-vehicle" aria-hidden="true" />
     </div>
     {attention}
   </header>;

@@ -4,10 +4,11 @@ import type { CockpitDestination } from "./cockpit-app";
 import type { AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
 import { CaretRight } from "@phosphor-icons/react";
-import { CalendarDays, ChevronDown, ChevronRight, ClipboardCheck, MessageCircle, Phone, RotateCcw, Search, UserRound, X } from "lucide-react";
+import { CalendarDays, ChevronDown, ChevronRight, ClipboardCheck, MessageCircle, Phone, RotateCcw, Search, SlidersHorizontal, UserRound, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import * as ActionPopover from "@radix-ui/react-popover";
 import { DispatchTicket } from "./dispatch-ticket";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -71,7 +72,7 @@ const ACTION_CATEGORIES: readonly { id: DashboardActionFilter; label: Record<Loc
 
 const ACTION_URGENCIES: readonly { id: DashboardActionFilter; label: Record<Locale, string> }[] = [
   { id: "all", label: { fr: "Tous", ar: "الكل" } },
-  { id: "urgent", label: { fr: "Urgents", ar: "عاجلة" } },
+  { id: "urgent", label: { fr: "Critiques et urgentes", ar: "حرجة وعاجلة" } },
   { id: "watch", label: { fr: "À surveiller", ar: "للمتابعة" } },
 ];
 
@@ -106,8 +107,8 @@ function focusRegisterAction(list: HTMLUListElement | null, actionId: string) {
 }
 
 function QueueMessage({ title, hint, clear }: { title: string; hint?: string; clear?: boolean }) {
-  return <div role="status" className="queue-message">
-    {clear ? <ClipboardCheck size={22} aria-hidden="true" /> : <Search size={20} aria-hidden="true" />}
+  return <div role="status" className="queue-message" data-clear={clear || undefined}>
+    {clear ? <ClipboardCheck size={48} strokeWidth={1.25} aria-hidden="true" /> : <Search size={20} aria-hidden="true" />}
     <div><strong>{title}</strong>{hint && <p>{hint}</p>}</div>
   </div>;
 }
@@ -169,7 +170,7 @@ export function CockpitDashboard({
   const actionListRef = React.useRef<HTMLUListElement>(null);
   const pendingActionFocus = React.useRef<string>(null);
   const actionSearchRef = React.useRef<HTMLInputElement>(null);
-  const actionFiltersRef = React.useRef<HTMLDetailsElement>(null);
+  const [actionFiltersOpen, setActionFiltersOpen] = React.useState(false);
   const movementSearchRef = React.useRef<HTMLInputElement>(null);
   const now = React.useMemo(() => new Date(snapshot.now), [snapshot.now]);
 
@@ -202,11 +203,14 @@ export function CockpitDashboard({
     return haystack.includes(normalizedActionQuery);
   });
   const remainingActions = filteredActions.length - ACTION_LIMIT;
+  const visibleActionCount = actionsExpanded ? filteredActions.length : Math.min(filteredActions.length, ACTION_LIMIT);
   const hasActiveActionFilters = actionTab !== "all" || normalizedActionQuery.length > 0;
   const category = ACTION_CATEGORIES.find((option) => option.id === actionTab);
   const actionCount = (filter: string) => formatCount(actions.filter((item) => matchesAction(item, filter)).length);
   const hasActionWarning = snapshot.warnings?.some((key) => key.startsWith("actions."));
   const canSeeMovements = canNavigate("reservations");
+  const canSeeMovementDetails = canSeeMovements && canNavigate("vehicles") && canNavigate("clients");
+  const hasActionSources = ["reservations", "vehicles", "invoices", "maintenance", "infractions", "sinistres"].some(canNavigate);
   const canLoadPlanning = ["vehicles", "reservations", "clients"].every(canNavigate);
   const photosByPlate = new Map(canLoadPlanning && snapshot.source === "live" ? planningVehicles.map(vehicle => [vehicle.plate, vehicle]) : []);
   React.useEffect(() => { if (agendaOpen && movementSearchOpen) movementSearchRef.current?.focus(); }, [agendaOpen, movementSearchOpen]);
@@ -269,7 +273,7 @@ export function CockpitDashboard({
     setActionQuery("");
     setActionsExpanded(false);
     updateDashboardUrl({ actions: "all" }, { replace: true });
-    if (actionFiltersRef.current) actionFiltersRef.current.open = true;
+    setActionFiltersOpen(true);
     actionSearchRef.current?.focus();
   };
   React.useEffect(() => {
@@ -365,7 +369,7 @@ export function CockpitDashboard({
     : undefined;
   const hero = <DispatchHero snapshot={snapshot} lang={lang} onNew={onNewReservation}
     onRefresh={onRefresh ?? (error ? onRetry : undefined) ?? (isLive ? undefined : () => window.location.reload())}
-    pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovements}
+    pending={loading || refreshing} stale={stale} loading={loading} error={error} showMovements={canSeeMovementDetails}
     attention={!loading && !error && attention ? <AttentionBrief attention={attention} linkedReturn={linkedReturn} lang={lang} canNavigate={canNavigate} onLocateAction={locateAction} onMovement={onMovementAction} /> : undefined}
     onMovement={(movement) => {
       setMovementQuery("");
@@ -516,11 +520,15 @@ export function CockpitDashboard({
             <h2 id="ck-actions-title" tabIndex={-1}>{lang === "fr" ? "Actions prioritaires" : "إجراءات للمعالجة"}</h2>
             <strong role="status" dir="ltr">{formatCount(actions.length)}</strong>
           {actions.length > 0 && (
-            <details className="queue-filter-disclosure" ref={actionFiltersRef}>
-              <summary data-filtered={hasActiveActionFilters}><Search size={14} aria-hidden="true" />
+            <ActionPopover.Root open={actionFiltersOpen} onOpenChange={setActionFiltersOpen}>
+              <ActionPopover.Trigger className="queue-filter-trigger" data-filtered={hasActiveActionFilters}>
+                <SlidersHorizontal size={14} aria-hidden="true" />
                 {hasActiveActionFilters ? (lang === "fr" ? "Filtres actifs" : "فلاتر نشطة") : (lang === "fr" ? "Filtres" : "الفلاتر")}
-                <ChevronDown size={14} aria-hidden="true" /></summary>
-              <div className="shift-action-toolbar queue-controls">
+                <ChevronDown size={14} aria-hidden="true" /></ActionPopover.Trigger>
+              <ActionPopover.Content className="shift-action-toolbar queue-controls" align={lang === "ar" ? "start" : "end"}
+                sideOffset={8} collisionPadding={12} aria-label={lang === "fr" ? "Filtres des actions" : "فلاتر الإجراءات"}
+                onOpenAutoFocus={event => { event.preventDefault(); actionSearchRef.current?.focus(); }}>
+                <p className="queue-filter-scope">{lang === "fr" ? "Totaux avant recherche" : "الإجماليات قبل البحث"}</p>
                 <div className="shift-pill-group" role="group" aria-label={lang === "fr" ? "Urgence" : "الأولوية"}>
                   {ACTION_URGENCIES.map((option) => (
                     <button
@@ -558,7 +566,7 @@ export function CockpitDashboard({
                       setActionQuery(event.target.value);
                       setActionsExpanded(false);
                     }}
-                    placeholder={lang === "fr" ? "Rechercher…" : "بحث…"}
+                    placeholder={lang === "fr" ? "Véhicule, plaque ou dossier…" : "مركبة أو لوحة أو ملف…"}
                     aria-label={lang === "fr" ? "Rechercher dans les actions à traiter" : "البحث في الإجراءات المطلوبة"}
                   />
                   {actionQuery && (
@@ -582,8 +590,8 @@ export function CockpitDashboard({
                     <span>{lang === "fr" ? "Réinitialiser" : "إعادة الضبط"}</span>
                   </button>
                 )}
-              </div>
-            </details>
+              </ActionPopover.Content>
+            </ActionPopover.Root>
           )}
 
           </header>
@@ -594,29 +602,23 @@ export function CockpitDashboard({
             </p>
           )}
 
-          {actions.length > 0 && hasActiveActionFilters && (
-            <p className="ops-filter-status" role="status">
-              {lang === "fr"
-                ? `${formatCount(filteredActions.length)} sur ${formatCount(actions.length)} actions affichées`
-                : `عرض ${formatCount(filteredActions.length)} من أصل ${formatCount(actions.length)} إجراءات`}
-            </p>
-          )}
-
           {filteredActions.length === 0 ? (
             <div className="py-4">
               <QueueMessage
-                clear={actions.length === 0 && !hasActionWarning}
+                clear={actions.length === 0 && !hasActionWarning && hasActionSources && !stale}
                 title={
-                  actions.length
+                  !hasActionSources ? (lang === "fr" ? "Accès aux actions restreint" : "الوصول إلى الإجراءات مقيّد")
+                    : stale && !actions.length ? (lang === "fr" ? "Données non actualisées" : "البيانات غير محدّثة")
+                    : actions.length
                     ? lang === "fr"
-                      ? "Aucune action pour ce filtre"
+                      ? "Aucune action ne correspond à ces filtres"
                       : "لا توجد إجراءات لهذا الفلتر"
                     : hasActionWarning
                       ? lang === "fr"
                         ? "Dossiers indisponibles"
                         : "الملفات غير متاحة"
                       : lang === "fr"
-                        ? "Aucune action requise"
+                        ? "Aucune action prioritaire"
                         : "لا يلزم أي إجراء"
                 }
                 hint={
@@ -624,9 +626,9 @@ export function CockpitDashboard({
                     ? lang === "fr"
                       ? "Essayez un autre terme ou réinitialisez les filtres actifs."
                       : "جرّب عبارة أخرى أو أعد ضبط الفلاتر النشطة."
-                    : !hasActionWarning
+                    : !hasActionWarning && hasActionSources && !stale
                       ? lang === "fr"
-                        ? "Les dossiers qui nécessitent votre attention s’afficheront ici."
+                        ? "Aucun dossier ne demande votre attention pour le moment."
                         : "ستظهر هنا الملفات التي تتطلب انتباهك."
                       : undefined
                 }
@@ -660,7 +662,9 @@ export function CockpitDashboard({
 
           {actions.length > 0 && (
             <div className="queue-timeline-footer">
-              <span>{lang === "fr" ? `${formatCount(filteredActions.length)} action${filteredActions.length === 1 ? "" : "s"} pour ce filtre` : `${formatCount(filteredActions.length)} إجراءات لهذا الفلتر`}</span>
+              <span role="status">{lang === "fr"
+                ? `${formatCount(visibleActionCount)} action${visibleActionCount === 1 ? "" : "s"} affichée${visibleActionCount === 1 ? "" : "s"} sur ${formatCount(filteredActions.length)}${hasActiveActionFilters ? " résultats" : ""}`
+                : `${formatCount(visibleActionCount)} من ${formatCount(filteredActions.length)} إجراءات`}</span>
               {remainingActions > 0 && (
                 <button
                   className="shift-show-more-btn"
@@ -680,16 +684,16 @@ export function CockpitDashboard({
           )}
         </section>
 
-        {canSeeMovements && (
+        {canSeeMovementDetails && (
           <section id="ck-activity" data-desk-target="ck-activity-title" aria-labelledby="ck-activity-title" className="dispatch-ticket-shell">
             <Sheet open={agendaOpen} onOpenChange={setAgendaOpen}>
               <DispatchTicket rows={[...departures, ...returns]} now={snapshot.now} lang={lang}
                 counts={[
-                  dayCounts?.departures ?? (snapshot.warnings?.some(key => key === "movements.departures" || key === "todayCounts.departures") ? null : departures.length),
-                  dayCounts?.returns ?? (snapshot.warnings?.some(key => key === "movements.returns" || key === "todayCounts.returns") ? null : todayReturns.length),
-                  overdue ?? (snapshot.warnings?.includes("movements.overdueReturns") ? null : overdueRows.length),
+                  dayCounts?.departures ?? null,
+                  dayCounts?.returns ?? null,
+                  overdue ?? null,
                 ]}
-                partial={!!snapshot.warnings?.some(key => key.startsWith("movements.") || key.startsWith("todayCounts."))
+                partial={!!stale || dayCounts?.departures == null || dayCounts?.returns == null || overdue == null || !!snapshot.warnings?.some(key => key.startsWith("movements.") || key.startsWith("todayCounts."))
                   || (dayCounts?.departures ?? 0) > departures.length || (dayCounts?.returns ?? 0) > todayReturns.length
                   || (overdue ?? 0) > overdueRows.length}
                 onOpen={onMovementAction}

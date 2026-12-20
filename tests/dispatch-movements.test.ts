@@ -43,8 +43,29 @@ describe("dispatch ticket presentation", () => {
 
   it("only confirms an empty day when both of today’s counters are known to be zero", () => {
     expect(render([], [0, 0, 0])).toContain("Aucun mouvement aujourd’hui");
-    expect(render([], [0, 0, 2], true)).toContain("Aucun mouvement aujourd’hui");
-    expect(render([], [null, 0, 0], true)).toContain("Aucun mouvement dans l’aperçu");
+    expect(render([], [0, 0, 1])).toContain("Un retour en retard reste à traiter.");
+    expect(render([], [0, 0, 2])).toContain("2 retours en retard restent à traiter.");
+    expect(render([], [0, 0, 2], true)).toContain("Aperçu incomplet");
+    expect(render([], [0, 0, 2], true)).not.toContain("Aucun mouvement");
+    expect(render([], [3, 0, 0], true)).toContain("<dd>3</dd>");
+    const unavailable = render([], [null, 0, 0], true);
+    expect(unavailable).toContain("Aperçu incomplet");
+    expect(unavailable).toContain("<dd>—</dd>");
+    expect(unavailable).not.toContain("Aucun mouvement aujourd’hui");
+  });
+
+  it("labels future dates without equating the featured movement to today’s totals", () => {
+    const html = render([row("tomorrow", "2026-12-20T14:00:00Z", 1)], [0, 0, 1]);
+    expect(html).toContain("Prochain mouvement");
+    expect(html).toContain("Aujourd’hui · Retards antérieurs");
+    expect(html).not.toContain("Heure prévue dépassée");
+  });
+
+  it("retains an elapsed departure as a task to confirm", () => {
+    const departure = { ...row("departure", "2026-12-19T11:59:00Z"), kind: "departure" as const };
+    const html = render([departure], [1, 0, 0]);
+    expect(html).toContain("Départ à confirmer");
+    expect(html).not.toContain("Prochain mouvement");
   });
 
   it("keeps the reservation action when no phone number is provided", () => {

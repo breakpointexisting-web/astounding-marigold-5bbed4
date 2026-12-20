@@ -15,8 +15,10 @@ const render = (values: Partial<ActionItemData> = {}, lang: Locale = "fr",
 
 describe("présentation de la boîte d’actions", () => {
   it.each(["fr", "ar"] as const)("isole les trois parties de la plaque en %s", lang => {
-    expect(render({}, lang)).toContain('<bdi dir="ltr" class="inbox-plate-text">12345-<bdi>ج</bdi>-8</bdi>');
-    expect(render({}, lang)).toContain("<bdi>INF-42</bdi>");
+    const html = render({}, lang);
+    expect(html).toMatch(/class="ck-plate [^"]+" dir="ltr" title="12345-ج-8"/);
+    expect(html).toMatch(/>12345<\/span>.*>ج<\/span>.*>8<\/span>/);
+    expect(render({}, lang)).toContain('<bdi class="inbox-reference">INF-42</bdi>');
   });
 
   it("affiche uniquement une référence publique dans le champ Dossier", () => {
@@ -37,4 +39,27 @@ describe("présentation de la boîte d’actions", () => {
   ] satisfies [Partial<ActionItemData>, string][])("affiche la nature du repère temporel %o", (values, text) => {
     expect(render(values)).toContain(text);
   });
+});
+
+it("identifie le véhicule et conserve la référence d’un départ à confirmer", () => {
+  const html = render({ kind: "late_departure", title: "RES-42 · Renault Clio · 34567-A-8" });
+  expect(html).toContain("<strong><bdi>Renault Clio</bdi></strong>");
+  expect(html).toContain("Départ à confirmer");
+  expect(html).toContain('<bdi class="inbox-reference">RES-42</bdi>');
+  expect(html).toContain('title="34567-A-8"');
+});
+
+it("ne crée pas de plaque pour un départ sans véhicule", () => {
+  const html = render({ kind: "late_departure", title: "RES-42" });
+  expect(html).toContain("<strong><bdi>RES-42</bdi></strong>");
+  expect(html).not.toContain('class="ck-plate');
+});
+
+it.each([
+  ["late_return", "Solde de la réservation"],
+  ["unpaid", "Solde de la facture"],
+  ["claim", "Montant estimé du sinistre"],
+  ["infraction", "Solde de l’infraction"],
+] as const)("identifie le montant de l’action %s", (kind, label) => {
+  expect(render({ kind, amount: 700 })).toContain(`<dt>${label}</dt><dd><bdi dir="ltr">700 MAD</bdi></dd>`);
 });

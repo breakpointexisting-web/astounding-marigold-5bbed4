@@ -29,6 +29,14 @@ describe("indicateurs de mouvements du hero", () => {
     expect(render({ error: true })).toContain("Retours · aujourd’hui : indisponible");
   });
 
+  it("ne résume le parc que pour un instantané disponible et à jour", () => {
+    expect(render({})).toContain("10 véhicules disponibles sur 14 aujourd’hui.");
+    for (const html of [render({ stale: true }), render({ loading: true }), render({ error: true }),
+      render({ snapshot: { ...snapshot, kpis: [] } }), render({ snapshot: { ...snapshot, warnings: ["fleet"] } })]) {
+      expect(html).not.toContain("shift-summary");
+    }
+  });
+
   it("traduit les indicateurs en arabe", () => {
     const html = render({ lang: "ar", snapshot: { ...snapshot, todayCounts: { departures: 0, returns: 2 } } });
     expect(html).toContain("المغادرات · اليوم : 0");
@@ -37,7 +45,7 @@ describe("indicateurs de mouvements du hero", () => {
 
   it("garde les informations et les commandes sans la barre d'accès directs", () => {
     const html = render({ onNew: () => {}, onRefresh: () => {} });
-    expect(html).toContain("<h1>Centre de pilotage</h1>");
+    expect(html).toContain(`<h1><bdi>Bon après-midi ${snapshot.user.firstName}</bdi></h1>`);
     expect(html).toContain(snapshot.user.agency);
     expect(html).toContain(snapshot.user.firstName);
     expect(html).toContain("Nouvelle réservation");

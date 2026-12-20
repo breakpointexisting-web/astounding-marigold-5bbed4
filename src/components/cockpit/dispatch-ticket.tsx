@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDownLeft, ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, MessageCircle, Phone } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, ChevronLeft, ChevronRight, MessageCircle, Phone } from "lucide-react";
 import { PlateBadge } from "./ck-primitives";
 import { formatCount, formatMAD } from "@/lib/cockpit/dashboard-cockpit";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
@@ -37,24 +37,35 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
       ? tx(index === 0 ? "Prochain mouvement" : "Mouvement à venir", index === 0 ? "الحركة القادمة" : "حركة قادمة")
       : current.state === "late" ? tx("Retour en retard", "إرجاع متأخر")
       : row?.kind === "return" ? tx("Retour en attente", "إرجاع قيد الانتظار")
-      : index === 0 && !partial && row?.offsetDays === 0 ? tx("Dernier mouvement", "آخر حركة")
-      : tx("Départ à vérifier", "مغادرة تحتاج إلى التحقق");
-  const emptyToday = counts[0] === 0 && counts[1] === 0;
-
+      : tx("Départ à confirmer", "انطلاق يحتاج إلى تأكيد");
+  const incomplete = partial || counts.some(count => count == null) || counts[0] !== 0 || counts[1] !== 0;
+  const delays = counts[2] ?? 0;
+  const delayHint = tx(delays === 1 ? "Un retour en retard reste à traiter." : `${formatCount(delays)} retours en retard restent à traiter.`,
+    delays === 1 ? "هناك إرجاع متأخر يحتاج إلى المعالجة." : `إرجاعات متأخرة للمعالجة: ${formatCount(delays)}.`);
+  const emptyTitle = incomplete
+    ? tx("Aperçu incomplet", "معاينة غير مكتملة")
+    : delays > 0
+      ? tx("Aucun mouvement prévu aujourd’hui", "لا توجد حركة مبرمجة اليوم")
+      : tx("Aucun mouvement aujourd’hui", "لا توجد حركة اليوم");
+  const emptyHint = incomplete
+    ? tx("Consultez l’agenda pour vérifier l’ensemble des mouvements.", "راجع الجدول للتحقق من جميع الحركات.")
+    : delays > 0
+      ? delayHint
+      : tx("Aucun départ à traiter ni retour attendu pour cette journée.", "لا توجد مغادرات للمعالجة أو إرجاعات منتظرة لهذا اليوم.");
 
   return (
-    <div className="dispatch-ticket" onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
+    <div className="dispatch-ticket" data-empty={!row} onFocusCapture={() => { if (row) setSelected(keyOf(row)); }}>
       <header className="dispatch-ticket-header">
         <h2 id="ck-activity-title" tabIndex={-1}>{heading}</h2>
-        {row && <div className="dispatch-ticket-pager">
-          {movements.length > 1 && <button type="button" aria-label={tx("Mouvement précédent", "الحركة السابقة")}
-            aria-disabled={index === 0} onClick={() => { if (index > 0) setSelected(keyOf(movements[index - 1].row)); }}><ChevronLeft size={16} className="pilot-dir" /></button>}
+        {movements.length > 1 && <div className="dispatch-ticket-pager">
+          <button type="button" aria-label={tx("Mouvement précédent", "الحركة السابقة")}
+            aria-disabled={index === 0} onClick={() => { if (index > 0) setSelected(keyOf(movements[index - 1].row)); }}><ChevronLeft size={16} className="pilot-dir" /></button>
           <output dir="ltr" aria-label={tx(`Mouvement ${index + 1} sur ${movements.length}`, `الحركة ${index + 1} من ${movements.length}`)}>{String(index + 1).padStart(2,"0")} / {String(movements.length).padStart(2,"0")}</output>
-          {movements.length > 1 && <button type="button" aria-label={tx("Mouvement suivant", "الحركة التالية")}
-            aria-disabled={index === movements.length - 1} onClick={() => { if (movements[index + 1]) setSelected(keyOf(movements[index + 1].row)); }}><ChevronRight size={16} className="pilot-dir" /></button>}
+          <button type="button" aria-label={tx("Mouvement suivant", "الحركة التالية")}
+            aria-disabled={index === movements.length - 1} onClick={() => { if (movements[index + 1]) setSelected(keyOf(movements[index + 1].row)); }}><ChevronRight size={16} className="pilot-dir" /></button>
         </div>}
       </header>
-      {partial && <p className="dispatch-ticket-note" role="status">{tx("Aperçu partiel : consultez l’agenda.", "معاينة جزئية: راجع الجدول.")}</p>}
+      {row && partial && <p className="dispatch-ticket-note" role="status">{tx("Aperçu partiel : consultez l’agenda.", "معاينة جزئية: راجع الجدول.")}</p>}
       <div className="dispatch-ticket-main" aria-live="polite">
         {row && current ? <>
           <div className="dispatch-ticket-schedule" data-direction={row.kind}>
@@ -70,7 +81,7 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
               <bdi>{row.vehicle}</bdi><PlateBadge plate={row.plate} compact />
             </div>
             <dl className="dispatch-ticket-context">
-              <div><dt>{tx("Client", "العميل")}</dt><dd><bdi>{row.client}</bdi>{row.flagged && <> · {tx("Liste noire", "القائمة السوداء")}</>}</dd></div>
+              {(row.client.trim() || row.flagged) && <div><dt>{tx("Client", "العميل")}</dt><dd><bdi>{row.client}</bdi>{row.flagged && <> · {tx("Liste noire", "القائمة السوداء")}</>}</dd></div>}
               {row.balance != null && <div><dt>{tx("Solde", "الرصيد")}</dt><dd><bdi>{formatMAD(row.balance)}</bdi></dd></div>}
               <div className="dispatch-ticket-status"><dt>{tx("Statut du dossier", "حالة الملف")}</dt><dd>
                 {row.status.label[lang]}{row.lateLabel ? ` · ${row.lateLabel}` : ""}
@@ -79,9 +90,15 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
           </div>
         </> : (
           <div className="dispatch-ticket-empty">
-            <CalendarDays size={24} strokeWidth={1.5} aria-hidden="true" />
-            <strong>{emptyToday ? tx("Aucun mouvement aujourd’hui", "لا توجد حركة اليوم") : tx("Aucun mouvement dans l’aperçu", "لا توجد حركة في المعاينة")}</strong>
-            <span>{tx("L’agenda reste accessible pour consulter les départs, retours et retards.", "يبقى الجدول متاحًا لعرض المغادرات والإرجاعات والتأخيرات.")}</span>
+            <svg viewBox="0 0 64 64" width="60" height="60" fill="none" aria-hidden="true">
+              <path d="M19 14v-4m26 4v-4M11 25h42" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+              <rect x="11" y="14" width="42" height="40" rx="7" stroke="currentColor" strokeWidth="1.5" />
+              <path d="M20 34h4m6 0h4m6 0h4m-24 9h4m6 0h4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              <circle cx="42" cy="43" r="3" className="dispatch-empty-accent" />
+            </svg>
+            <strong>{emptyTitle}</strong>
+            <span>{emptyHint}</span>
+            {agenda}
           </div>
         )}
       </div>
@@ -93,12 +110,16 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
         {message && <a href={message} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp · ${row.client}`}><MessageCircle size={17} /></a>}
       </div>}
       <footer className="dispatch-ticket-footer">
+        {row && !incomplete && delays > 0 && <p className="dispatch-ticket-scope">
+          {tx("Aucun mouvement prévu aujourd’hui.", "لا توجد حركة مبرمجة اليوم.")} {delayHint}
+        </p>}
+        <p className="dispatch-ticket-scope">{tx("Aujourd’hui · Retards antérieurs", "اليوم · تأخيرات سابقة")}</p>
         <dl>
           {[tx("Départs", "مغادرات"), tx("Retours", "إرجاعات"), tx("Retards", "تأخيرات")].map((label, i) => (
             <div key={label} data-late={i === 2 && (counts[i] ?? 0) > 0}><dt>{label}</dt><dd>{counts[i] == null ? "—" : formatCount(counts[i])}</dd></div>
           ))}
         </dl>
-        {agenda}
+        {row && agenda}
       </footer>
     </div>
   );
