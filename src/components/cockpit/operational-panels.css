@@ -376,6 +376,14 @@
   outline-color:var(--lower-focus);
 }
 .shift-grid-primary { display:grid; grid-template-columns:minmax(0,62fr) minmax(0,38fr); gap:var(--ops-gap,20px); align-items:start }
+/* At wide container sizes, keep related ticket and chart details readable
+   without stretching them across the entire canvas. */
+@media (min-width:1536px) {
+  @container agency (min-width:1400px) {
+    .shift-heading h1 { font-size:clamp(42px,2.8cqi,46px) }
+    .dispatch-ticket-manifest { max-inline-size:36rem }
+  }
+}
 .shift-panel,.gantt,.pilot-root .pilot-panel {
   min-width:0; background:var(--ds-surface); padding:var(--inset); border:1px solid var(--ds-line); border-radius:var(--panel-radius,18px);
   box-shadow:var(--panel-raised);
@@ -730,6 +738,14 @@
   --finance-plot-height: 244px;
   font-variant-numeric:tabular-nums;
   display:grid; grid-template-columns:minmax(0,2.125fr) minmax(0,1fr); gap:20px; min-width:0;
+}
+@media (min-width:1536px) {
+  @container agency (min-width:1400px) {
+    .finance-mini {
+      grid-template-columns:minmax(0,1fr) minmax(380px,500px);
+      --finance-plot-height:clamp(244px,14cqi,280px);
+    }
+  }
 }
 :is(.midnight,.dark) .finance-mini {
   --finance-series: var(--garage-lime);

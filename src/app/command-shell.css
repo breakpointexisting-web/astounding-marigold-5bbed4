@@ -94,6 +94,17 @@ html:is(.midnight,.dark) :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-
     inline-size:clamp(204px,calc(12.5vw + 52px),236px);
   }
 }
+/* Bound only the dashboard canvas, keeping the shell and its header aligned. */
+@media (min-width:1536px) {
+  .dispatch-shell[data-dashboard] { --dispatch-gap:clamp(28px,2vw,48px); --dashboard-content-max:2000px }
+  :root .dispatch-shell[data-dashboard] .dispatch-rail.arc-directory[data-compact=false] {
+    inline-size:clamp(236px,calc(1.5625vw + 212px),256px);
+  }
+  :root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .arc-mast .dispatch-masthead {
+    max-inline-size:calc(2000px + 2 * var(--dispatch-gap));
+    grid-template-columns:auto minmax(0,1fr) minmax(0,clamp(320px,20vw,420px)) auto;
+  }
+}
 @media (1024px <= width < 1536px) and (max-height:820px) {
   :root .dispatch-shell[data-dashboard] .dispatch-workspace .arc-mast .dispatch-masthead { min-block-size:51px }
 }
@@ -496,7 +507,7 @@ html:is(.midnight,.dark) [data-sonner-toast].cockpit-feedback-toast [data-descri
   color:#d5dbe4; opacity:1;
 }
 :root .dispatch-shell .dispatch-workspace[data-active-tab=dashboard] .dispatch-content:has(.pilot-root) {
-  max-inline-size:none; max-width:none; padding-block-start:16px;
+  max-inline-size:var(--dashboard-content-max,none); padding-block-start:16px;
 }
 
 /* Le tableau de bord défile avec la page, sans zone encadrée de hauteur fixe. */
