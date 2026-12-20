@@ -8,6 +8,8 @@ import type { ActionItemData, DashboardSnapshot, KpiData, Locale, MovementRow, P
 import { formatCount, formatMAD, formatPct, formatSigned, greetingFirst, localized, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import { FLEET_STATUS_LABEL, orderedFleet } from "@/lib/cockpit/fleet-rules";
 import { cumulativeRevenue } from "@/lib/cockpit/finance-series";
+import { useChartMotion } from "../chart-motion";
+import { KPI_MOTION, useInstrumentMotion } from "./instrument-motion";
 import { FleetStatusVisual, fleetStatusColor } from "./fleet-status-visual";
 import { whatsappLink } from "@/lib/cockpit/contact-links";
 import { ajouterJours, cleJour, jourCivilMaroc } from "@/lib/date-maroc";
@@ -62,9 +64,11 @@ export function PilotHero({ snapshot, lang, onNew, onRefresh, refreshing, stale 
 /* ------------------------------------------------------------------ */
 /*  KPI                                                               */
 /* ------------------------------------------------------------------ */
-function RevenueTrace({ points, from, lang }: { points: number[]; from: string; lang: Locale }) {
+function RevenueTrace({ points, from, lang, scope }: { points: number[]; from: string; lang: Locale; scope: string }) {
   const [cursor, setCursor] = React.useState<number | null>(null);
   const fillId = React.useId();
+  const clipId = React.useId();
+  const [motionRef, settleMotion] = useChartMotion({ mode: "spark", scope, period: from, series: points.length > 1 ? points.join(",") : null });
   const active = Math.min(cursor ?? points.length - 1, points.length - 1);
   if (points.length < 2) return null;
   const fr = lang === "fr";
@@ -80,24 +84,27 @@ function RevenueTrace({ points, from, lang }: { points: number[]; from: string; 
   const summary = `${dateLabel(active)} · ${fr ? "Cumul" : "تراكمي"} ${formatMAD(totals[active])} · ${fr ? "Jour" : "اليوم"} ${formatMAD(points[active])}`;
 
   return <div className="revenue-trace" dir="ltr">
-    <div className="revenue-plot">
+    <div className="revenue-plot" ref={motionRef}>
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <defs><linearGradient id={fillId} x2="0" y2="1">
           <stop stopColor="currentColor" stopOpacity=".24" />
           <stop offset="1" stopColor="currentColor" stopOpacity="0" />
-        </linearGradient></defs>
+        </linearGradient><clipPath id={clipId}><rect data-chart-clip="" data-width={w} data-height={h} width={w} height={h} /></clipPath></defs>
         <path className="revenue-grid" d={`M0,${y(0)} H${w}`} />
+        <g clipPath={`url(#${clipId})`}>
         <path fill={`url(#${fillId})`} d={`${path} L${x(points.length - 1)},${y(0)} L${x(0)},${y(0)} Z`} />
         <path className="revenue-stroke" d={path} />
+        </g>
         {cursor != null && <path className="revenue-cursor" d={`M${x(active)},8 V82`} />}
       </svg>
       <span aria-hidden="true" className="revenue-marker" style={{ left: `${100 * x(active) / w}%`, top: `${100 * y(totals[active]) / h}%` }} />
       <input type="range" min={0} max={points.length - 1} value={active} aria-label={label}
-        aria-valuetext={summary} onChange={e => setCursor(e.currentTarget.valueAsNumber)}
+        aria-valuetext={summary} onChange={e => { settleMotion(); setCursor(e.currentTarget.valueAsNumber); }}
         onKeyDown={event => { if (event.key === "Escape") setCursor(null); }}
-        onFocus={() => setCursor(active)} onBlur={() => setCursor(null)}
+        onFocus={() => { settleMotion(); setCursor(active); }} onBlur={() => setCursor(null)}
         onPointerMove={event => {
           if (event.pointerType !== "mouse") return;
+          settleMotion();
           const rect = event.currentTarget.getBoundingClientRect();
           const fraction = ((event.clientX - rect.left) / rect.width * w - 6) / (w - 12);
           setCursor(Math.max(0, Math.min(points.length - 1, Math.round(fraction * (points.length - 1)))));
@@ -117,8 +124,26 @@ function dialPoint(percent: number, radius: number) {
   };
 }
 
-function OccupancyDial({ value }: { value?: number }) {
+const gaugeMotion = {
+  entry: KPI_MOTION.gaugeEntry,
+  update: KPI_MOTION.gaugeUpdate,
+  origin: () => [0],
+  paint(svg: SVGSVGElement, [position]: number[]) {
+    const arc = svg.querySelector(".dial-progress");
+    const marker = svg.querySelector(".dial-endpoint");
+    const point = dialPoint(position, 88);
+    arc?.setAttribute("stroke-dasharray", `${position} 100`);
+    marker?.setAttribute("cx", point.x);
+    marker?.setAttribute("cy", point.y);
+    const visibility = position > 0 ? "visible" : "hidden";
+    arc?.setAttribute("visibility", visibility);
+    marker?.setAttribute("visibility", visibility);
+  },
+};
+
+function OccupancyDial({ value, context }: { value?: number; context: string }) {
   const progress = value != null && Number.isFinite(value) ? Math.max(0, Math.min(100, value)) : undefined;
+  const motionRef = useInstrumentMotion(progress == null ? null : String(progress), context, gaugeMotion);
   const arc = "M 22,110 A 88,88 0 0,1 198,110";
   const marker = dialPoint(progress ?? 0, 88);
   return <div className="pilot-dial" dir="ltr" data-unavailable={progress == null || undefined}
@@ -126,11 +151,11 @@ function OccupancyDial({ value }: { value?: number }) {
       role: "meter", "aria-labelledby": "pilot-kpi-occupancy", "aria-valuenow": progress,
       "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuetext": formatPct(progress),
     })}>
-    <svg viewBox="0 0 220 116" aria-hidden="true">
+    <svg ref={motionRef} viewBox="0 0 220 116" aria-hidden="true">
       <path className="dial-track" d={arc} />
-      {progress != null && progress > 0 && <>
-        <path className="dial-progress" pathLength="100" strokeDasharray={`${progress} 100`} d={arc} />
-        <circle className="dial-endpoint" cx={marker.x} cy={marker.y} r={4.5} />
+      {progress != null && <>
+        <path className="dial-progress" pathLength="100" strokeDasharray={`${progress} 100`} visibility={progress === 0 ? "hidden" : undefined} d={arc} />
+        <circle className="dial-endpoint" cx={marker.x} cy={marker.y} r={4.5} visibility={progress === 0 ? "hidden" : undefined} />
       </>}
       {Array.from({ length: 41 }, (_, step) => {
         const percent = step * 2.5;
@@ -204,6 +229,9 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
   const overdueBalance = overdue?.amount ?? (overduePreview.every(item => item.amount != null)
     ? overduePreview.reduce((total, item) => total + (item.amount ?? 0), 0) : 0);
   const fleetKnown = !snapshot.warnings?.includes("fleet");
+  const financialScope = JSON.stringify([snapshot.source, snapshot.user.agency, snapshot.user.fullName, snapshot.user.role.fr]);
+  const instrumentContext = JSON.stringify([snapshot.source, snapshot.user.agency, snapshot.user.fullName,
+    snapshot.user.role.fr, snapshot.period.key]);
 
   return (
     <section className="pilot-kpis" aria-label={fr ? "Indicateurs clés" : "المؤشرات الرئيسية"}>
@@ -230,7 +258,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
             <button type="button" className="pilot-fleet-trigger"
               aria-label={`${fr ? "Répartition du parc" : "توزيع الأسطول"} : ${distribution.map(f => `${t(FLEET_STATUS_LABEL[f.id], lang)} : ${formatCount(f.count)}`).join(", ")}`}>
               <span className="pilot-fleet-caption">{fr ? "Répartition du parc" : "توزيع الأسطول"}<ChevronDown size={15} aria-hidden="true" /></span>
-              <FleetStatusVisual fleet={distribution} />
+              <FleetStatusVisual fleet={distribution} context={instrumentContext} />
               {total === 0 && <span className="pilot-fleet-empty">{fr ? "Aucun véhicule" : "لا توجد مركبات"}</span>}
               <span className="pilot-fleet-summary" aria-hidden="true">
                 {distribution.filter(f => f.count > 0 || ["available", "rented", "maintenance"].includes(f.id)).map(f => <span key={f.id}>
@@ -252,7 +280,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
           <DateAvailability today={cleJour(today)} lang={lang} onApply={onAvailabilitySearch} />
         ) : free != null ? <Popover>
           <PopoverTrigger className="pilot-check"><CalendarDays size={15} aria-hidden="true" />{fr ? "Vérifier une date" : "التحقق من تاريخ"}<ArrowRight size={15} className="pilot-dir" aria-hidden="true" /></PopoverTrigger>
-          <PopoverContent dir={fr ? "ltr" : "rtl"} align="start">
+          <PopoverContent className="pilot-date-popover" dir={fr ? "ltr" : "rtl"} align="start">
           <label className="pilot-free-on">
           <span>{fr ? "Libres le" : "متاحة يوم"}</span>
           <select value={day} onChange={e => { const d = Number(e.target.value); setDay(d); onAvailability?.(cleJour(days[d])); }}
@@ -267,7 +295,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
 
       <article className="pilot-kpi" data-kpi="occupancy" aria-labelledby="pilot-kpi-occupancy">
         <h3 id="pilot-kpi-occupancy">{fr ? "Taux d’occupation" : "نسبة الإشغال"}</h3>
-        <OccupancyDial value={occupancy?.value} />
+        <OccupancyDial context={occupancy?.usableVehicles === 0 ? instrumentContext + ":empty" : instrumentContext} value={fleetKnown && occupancy?.usableVehicles != null ? occupancy.value : undefined} />
         <div className="pilot-occupancy-caption">
           {occupancy?.occupiedCount != null && occupancy.usableVehicles != null
             ? occupancy.usableVehicles === 0 ? (fr ? "Aucun véhicule utilisable" : "لا توجد مركبات قابلة للاستعمال")
@@ -294,7 +322,7 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
           </p>}
           {showDelta && dayOfMonth < 10 && <p className="pilot-kpi-note">{fr ? "Mois trop récent pour conclure" : "الشهر حديث جدًا للحكم"}</p>}
         </header>
-        {revenue?.spark && <RevenueTrace points={revenue.spark} from={snapshot.period.from} lang={lang} />}
+        {revenue?.spark && <RevenueTrace scope={financialScope} points={revenue.spark} from={snapshot.period.from} lang={lang} />}
         {revenue && <p className="pilot-kpi-note">{fr ? "Cumul par date de départ · hors encaissements" : "حسب تاريخ المغادرة · تراكمي دون التحصيلات"}</p>}
       </article>
 

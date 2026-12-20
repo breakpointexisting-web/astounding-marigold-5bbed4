@@ -1,11 +1,50 @@
 "use client";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { ArrowDownLeft, ArrowUpRight, Plus, RefreshCw } from "lucide-react";
 import { formatCount, greetingFirst, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
 import { cleJour, jourCivilMaroc } from "@/lib/date-maroc";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 
 type Movement = "departures" | "returns";
+
+// CSS selects the first photo before hydration. Keep it behind the alternate
+// exposure so rapid toggles can reverse the same opacity transition.
+function StudioPhoto() {
+  const stage = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const node = stage.current;
+    if (!node) return;
+    const root = document.documentElement;
+    const night = () => root.matches(".midnight, .dark");
+    const initial = night();
+    node.dataset.base = initial ? "night" : "day";
+    let disposed = false;
+    let incoming: HTMLImageElement | undefined;
+    const update = () => {
+      const alternate = night() !== initial;
+      node.toggleAttribute("data-alternate", alternate);
+      if (!alternate || incoming) return;
+      const file = "/cockpit/hero/automotive-" + (initial ? "daylight" : "night");
+      incoming = new Image();
+      incoming.srcset = file + ".webp 1x, " + file + "@2x.webp 2x";
+      incoming.decode().then(() => {
+        if (!disposed) node.setAttribute("data-ready", "");
+      }).catch(() => {
+        // Retain the first photograph on a failed request.
+      });
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(root, { attributes: true, attributeFilter: ["class"] });
+    return () => {
+      disposed = true;
+      observer.disconnect();
+      node.removeAttribute("data-ready");
+      node.removeAttribute("data-alternate");
+      node.removeAttribute("data-base");
+    };
+  }, []);
+  return <div ref={stage} className="shift-vehicle" aria-hidden="true" />;
+}
 
 export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, loading, error, showMovements, onMovement, attention}: {
   snapshot: DashboardSnapshot; lang: Locale; onNew?: () => void; onRefresh?: () => void; pending?: boolean; stale?: boolean;
@@ -53,7 +92,7 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
           <span className="sr-only" role="status">{pending ? (fr ? "Actualisation en cours" : "جارٍ التحديث") : ""}</span>
         </div>
       </div>
-      <div className="shift-vehicle" aria-hidden="true" />
+      <StudioPhoto />
     </div>
     {attention}
   </header>;

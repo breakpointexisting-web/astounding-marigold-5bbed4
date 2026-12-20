@@ -225,7 +225,7 @@ export function UserMenu({
         ) : trigger}
         <DropdownMenuContent align={placement === "rail" ? "start" : "end"}
           side={placement === "rail" ? (compact ? (lang === "ar" ? "left" : "right") : "top") : "bottom"}
-          sideOffset={8} className="w-[19rem] max-w-[calc(100vw-16px)] p-0"
+          sideOffset={8} data-shell-account={placement} className="w-[19rem] max-w-[calc(100vw-16px)] p-0"
           onCloseAutoFocus={(event) => {
             if (!signingOut.current) return;
             signingOut.current = false;

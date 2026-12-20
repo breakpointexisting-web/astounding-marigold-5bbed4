@@ -90,6 +90,8 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   onReserve?: (vehicleId: string, dates: AvailabilityDates) => void;
 }) {
   const [week, setWeek] = React.useState(0);
+  const requestedWeek = React.useRef<number | null>(null);
+  const [revealedCategory, setRevealedCategory] = React.useState<string>();
   const [overlayHost, setOverlayHost] = React.useState<HTMLDivElement | null>(null);
   const [expanded, setExpanded] = React.useState(false);
   const [collapsed, setCollapsed] = React.useState<Set<string | null>>(new Set());
@@ -228,7 +230,25 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   const segmentLabel = (row: FleetPlanningRow, s: PlanningSegment) =>
     [row.vehicle, segmentStatus(row, s), s.client, s.reference, range(s), s.amount != null ? formatMAD(s.amount) : null].filter(Boolean).join(" · ");
 
-  const changeWeek = (offset: number) => { setWeek(offset); setOpened(null); setDrag(null); setRefused(null); };
+  // Runs only once the existing loading gate has mounted the matching grid.
+  React.useLayoutEffect(() => {
+    if (requestedWeek.current !== week || !gridRef.current) return;
+    requestedWeek.current = null;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (preference.matches || document.hidden) return;
+    const grid = gridRef.current;
+    const easing = getComputedStyle(grid).getPropertyValue("--ck-ease").trim() || "ease-out";
+    const animation = grid.animate([{ opacity: .8 }, { opacity: 1 }], {
+      duration: 180, easing,
+    });
+    const cancel = () => animation.cancel();
+    const unsubscribe = () => preference.removeEventListener("change", cancel);
+    preference.addEventListener("change", cancel, { once: true });
+    void animation.finished.then(unsubscribe, unsubscribe);
+    return () => { unsubscribe(); cancel(); };
+  }, [week, loading, payload]);
+
+  const changeWeek = (offset: number) => { requestedWeek.current = offset; setWeek(offset); setOpened(null); setDrag(null); setRefused(null); };
   const selectStatus = (status: GanttLegendKey | null) => {
     setLegendFilter(status);
     setExpanded(false);
@@ -419,7 +439,10 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                 <div className="gantt-group" role="row">
                   <div role="rowheader" aria-colspan={keys.length + 1}>
                     <button type="button" className="gantt-category" aria-expanded={!collapsed.has(group.category)}
-                      onClick={() => toggleCategory(group.category)}>
+                      onClick={() => {
+                        setRevealedCategory(collapsed.has(group.category) && group.rows.length <= 12 ? JSON.stringify(group.category) : undefined);
+                        toggleCategory(group.category);
+                      }}>
                       <ChevronDown size={14} aria-hidden="true" />
                       <span>{group.category ? CATEGORY_LABELS[group.category]?.[lang] ?? group.category : tx("Sans catégorie", "بدون فئة")}</span>
                       <b>{group.rows.length}</b>
@@ -428,7 +451,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                 </div>
                 {!collapsed.has(group.category) && group.rows.map(row => {
                   const isRefused = refused?.rowId === row.id;
-                  return <div className="gantt-row" role="row" key={row.id} data-refused={isRefused || undefined}
+                  return <div className="gantt-row" role="row" key={row.id} data-reveal-row={(revealedCategory === JSON.stringify(group.category) || expanded && filteredRows.length <= 20 && visibleRows.indexOf(row) >= 8) || undefined} data-refused={isRefused || undefined}
                     style={{ ["--gantt-lanes" as string]: row.lanes }}>
                     <div className="gantt-identity" role="rowheader">
                       <div className="gantt-vehicle"><bdi title={row.vehicle}>{row.vehicle}</bdi><MoroccanPlate plate={row.plate} size="sm" /></div>

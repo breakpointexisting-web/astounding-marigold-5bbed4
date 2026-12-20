@@ -85,12 +85,15 @@ export function SignOutConfirmDialog({
 function NavigationGroup({ group, active, lang, compact, onSelect }: Omit<NavigationProps, "groups"> & {
   group: NavGroup; compact?: boolean;
 }) {
-  const section = React.useRef<HTMLDetailsElement>(null);
+
   const selected = group.items.some(item => item.id === active);
+  const [expanded, setExpanded] = React.useState(selected);
   // Les autres groupes repliables s'ouvrent lorsque l'un de leurs liens devient actif.
-  React.useEffect(() => {
-    if (selected && section.current) section.current.open = true;
-  }, [active, selected]);
+  const [lastActive, setLastActive] = React.useState(active);
+  if (active !== lastActive) {
+    setLastActive(active);
+    if (selected) setExpanded(true);
+  }
 
   const items = <ul>{group.items.map(item => {
     const count = item.count || 0;
@@ -118,10 +121,10 @@ function NavigationGroup({ group, active, lang, compact, onSelect }: Omit<Naviga
   if (group.key === "ops" || group.key === "money") return <div className="dispatch-nav-group" role="group" aria-label={group.label}>
     <div className="dispatch-nav-heading">{group.label}</div>{items}
   </div>;
-  return <details className="dispatch-nav-group" ref={section} open={selected || undefined}>
+  return <details className="dispatch-nav-group" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}>
     <summary aria-label={lang === "fr" ? `Section : ${group.label}` : `القسم: ${group.label}`}>
       <span>{group.label}</span><ChevronDown size={12} aria-hidden="true"/>
-    </summary>{items}
+    </summary><div inert={!expanded}>{items}</div>
   </details>;
 }
 
@@ -166,6 +169,7 @@ export function DispatchHeader({
   account?: React.ReactNode;
   detail?: string;
 }) {
+  const railToggle = React.useRef<HTMLButtonElement>(null);
   const [drawer, setDrawer] = React.useState(false);
   const [confirmSignOut, setConfirmSignOut] = React.useState(false);
   const directoryLabel = lang === "fr" ? "Toutes les sections" : "جميع الأقسام";
@@ -194,7 +198,18 @@ export function DispatchHeader({
           </Dialog.Trigger>
           <Dialog.Portal>
             <Dialog.Overlay className="dispatch-drawer-overlay" />
-            <Dialog.Content dir={lang === "ar" ? "rtl" : "ltr"} className="dispatch-drawer arc-directory" data-dashboard={active === "dashboard" || undefined}>
+            <Dialog.Content
+              dir={lang === "ar" ? "rtl" : "ltr"}
+              className="dispatch-drawer arc-directory"
+              inert={!drawer}
+              data-dashboard={active === "dashboard" || undefined}
+              onCloseAutoFocus={event => {
+                if (railToggle.current && window.matchMedia("(min-width: 1024px)").matches) {
+                  event.preventDefault();
+                  railToggle.current.focus();
+                }
+              }}
+            >
               <div className="dispatch-drawer-heading">
                 <Dialog.Title className="sr-only">{directoryLabel}</Dialog.Title>
                 <WorkspaceBrand />
@@ -210,7 +225,7 @@ export function DispatchHeader({
             </Dialog.Content>
           </Dialog.Portal>
         </Dialog.Root>
-        {onToggle && <button className="rail-collapse" type="button" title={toggleLabel}
+        {onToggle && <button ref={railToggle} className="rail-collapse" type="button" title={toggleLabel}
           aria-label={toggleLabel} aria-expanded={!compact} onClick={onToggle}>
           <Panel size={18} aria-hidden="true" />
         </button>}

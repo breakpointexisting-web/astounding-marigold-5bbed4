@@ -259,7 +259,7 @@ export function greetingFirst(firstName: string, now: Date, lang: Locale): strin
     return name ? `${ar} ${name}` : ar;
   }
   const fr = hour < 12 ? "Bonjour" : hour < 18 ? "Bon après-midi" : "Bonsoir";
-  return name ? `${fr} ${name}` : fr;
+  return name ? `${fr}, ${name}` : fr;
 }
 
 export function todayLabel(now: Date, lang: Locale): string {

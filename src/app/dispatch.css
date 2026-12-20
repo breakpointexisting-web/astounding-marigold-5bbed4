@@ -87,19 +87,19 @@
 .dispatch-notifications { position: fixed; inset-block-start: calc(3.75rem + env(safe-area-inset-top, 0px)); inset-inline-end: 24px; inline-size: min(calc(100vw - 24px), 400px); transform-origin: top center; }
 .dispatch-drawer-overlay { position: fixed; inset: 0; z-index: 70; background: var(--ds-shell-drawer-backdrop); }
 .dispatch-drawer { position: fixed; z-index: 71; inset: 0 auto 0 0; display: flex; flex-direction: column; inline-size: min(340px, 90vw); background: var(--dispatch-paper); color: var(--dispatch-ink); padding-block: env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px); }
-[dir=rtl] .dispatch-drawer { inset: 0 0 0 auto; }
+.dispatch-drawer[dir=rtl] { inset: 0 0 0 auto; --drawer-start:100%; }
 .dispatch-drawer-heading { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px 8px; font: 650 var(--type-h3)/1.2 var(--dispatch-display); }
 .dispatch-drawer .dispatch-directory { padding: 8px 16px 16px; }
 .dispatch-drawer :is(.dispatch-directory button, .dispatch-plain-icon) { min-block-size: 48px; }
 .dispatch-drawer-signout { display: flex; align-items: center; gap: 8px; min-block-size: 48px; padding-inline: 14px; margin: 8px 16px 12px; border-radius: var(--radius-control); background: var(--dispatch-canvas); font-size: var(--type-table-size); }
-.dispatch-drawer-overlay[data-state=open] { animation: dispatch-fade 180ms ease-out both; }
-.dispatch-drawer-overlay[data-state=closed] { animation: dispatch-fade 160ms ease-in reverse both; }
-.dispatch-drawer[data-state=open] { animation: dispatch-drawer-in 220ms cubic-bezier(.2,.75,.25,1) both; }
-.dispatch-drawer[data-state=closed] { animation: dispatch-drawer-in 180ms ease-in reverse both; }
+.dispatch-drawer-overlay[data-state=open] { animation: dispatch-fade 200ms var(--ck-ease) both; }
+.dispatch-drawer-overlay[data-state=closed] { animation: dispatch-dim-out 180ms ease-in both; }
+.dispatch-drawer[data-state=open] { animation: dispatch-drawer-in 240ms var(--ck-ease) both; }
+.dispatch-drawer[data-state=closed] { animation: dispatch-drawer-out 200ms var(--ck-ease) both; pointer-events:none; }
 @keyframes dispatch-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes dispatch-drawer-in { from { transform: translateX(-100%); } to { transform: translateX(0); } }
-@keyframes dispatch-drawer-in-rtl { from { transform: translateX(100%); } to { transform: translateX(0); } }
-[dir=rtl] .dispatch-drawer[data-state] { animation-name: dispatch-drawer-in-rtl; }
+@keyframes dispatch-dim-out { to { opacity: 0; } }
+@keyframes dispatch-drawer-in { from { transform:translateX(var(--drawer-start,-100%)); } }
+@keyframes dispatch-drawer-out { to { transform:translateX(var(--drawer-start,-100%)); } }
 .dispatch-shell button:focus-visible, .dispatch-drawer button:focus-visible { outline: 2px solid var(--ds-shell-focus); outline-offset: 2px; }
 .dispatch-masthead button:focus-visible, .dispatch-hero button:focus-visible { outline-color: var(--dispatch-signal); }
 

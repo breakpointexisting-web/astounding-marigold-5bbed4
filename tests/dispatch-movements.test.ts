@@ -57,7 +57,8 @@ describe("dispatch ticket presentation", () => {
   it("labels future dates without equating the featured movement to today’s totals", () => {
     const html = render([row("tomorrow", "2026-12-20T14:00:00Z", 1)], [0, 0, 1]);
     expect(html).toContain("Prochain mouvement");
-    expect(html).toContain("Aujourd’hui · Retards antérieurs");
+    expect(html).toContain('aria-label="Aujourd’hui"');
+    expect(html).toContain('aria-label="Retards antérieurs"');
     expect(html).not.toContain("Heure prévue dépassée");
   });
 

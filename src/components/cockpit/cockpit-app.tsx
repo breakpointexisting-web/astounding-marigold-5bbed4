@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { TopbarIconButton, type NavGroup } from "./ck-shell";
 import { DispatchHeader, DispatchRail, SignOutConfirmDialog } from "./dispatch-navigation";
-import { MotionConfig, motion } from "framer-motion";
+import { MotionConfig } from "framer-motion";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CommandPalette } from "./ck-command";
 import { CockpitDashboard } from "./cockpit-dashboard";
@@ -230,6 +230,24 @@ export function CockpitApp({
   }, [onAccessDenied]);
   const activeTab = controlledTab ?? internalTab;
   const scrollport = React.useRef<HTMLElement>(null);
+  // Only animate a new destination. No snapshot or transform on sticky descendants.
+  const destination = activeTab === "dashboard" && financeDetail ? "dashboard:finance" : activeTab;
+  const previousDestination = React.useRef(destination);
+  React.useLayoutEffect(() => {
+    if (previousDestination.current === destination) return;
+    previousDestination.current = destination;
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (motion.matches) return;
+    const entry = scrollport.current?.animate?.([{ opacity: 0.96 }, { opacity: 1 }], {
+      duration: 170, easing: "ease-out",
+    });
+    const cancel = () => entry?.cancel();
+    motion.addEventListener("change", cancel);
+    return () => {
+      motion.removeEventListener("change", cancel);
+      cancel();
+    };
+  }, [destination]);
   const resetScroll = React.useCallback(() => {
     scrollport.current?.scrollTo({ top: 0, left: 0, behavior: "instant" });
     window.scrollTo({ top: 0, left: 0, behavior: "instant" });
@@ -250,9 +268,24 @@ export function CockpitApp({
   const dir: "ltr" | "rtl" = lang === "ar" ? "rtl" : "ltr";
 
   /* Persistance du repli de la barre latérale (spec § 2.1 : « Repli à 64 px, mémorisé »). */
+  const [railTouched, setRailTouched] = React.useState(false);
+  const [themeTouched, setThemeTouched] = React.useState(false);
+  // Avoid interpolating hover colours against the opposite theme's surface.
+  const shell = React.useRef<HTMLDivElement>(null);
+  const themeFrame = React.useRef<number>(0);
+  React.useEffect(() => () => cancelAnimationFrame(themeFrame.current), []);
+  const beginThemeChange = () => {
+    setThemeTouched(true);
+    shell.current?.setAttribute("data-switching", "");
+    cancelAnimationFrame(themeFrame.current);
+    themeFrame.current = requestAnimationFrame(() => {
+      themeFrame.current = requestAnimationFrame(() => shell.current?.removeAttribute("data-switching"));
+    });
+  };
   const toggleCollapsed = React.useCallback(() => {
     try {
       const next = localStorage.getItem("ck-sidebar-collapsed") !== "1";
+      setRailTouched(true);
       localStorage.setItem("ck-sidebar-collapsed", next ? "1" : "0");
       window.dispatchEvent(new Event("ck-sidebar-toggle"));
     } catch {
@@ -429,7 +462,7 @@ export function CockpitApp({
 
   return (
     <MotionConfig reducedMotion="user">
-      <div dir={dir} className="ck dispatch-shell" data-dashboard={activeTab === "dashboard" || undefined}>
+      <div ref={shell} dir={dir} className="ck dispatch-shell" data-rail-motion={railTouched || undefined} data-theme-motion={themeTouched || undefined} data-dashboard={activeTab === "dashboard" || undefined}>
         <div className="dispatch-body">
           <DispatchRail
             {...navigate}
@@ -466,7 +499,7 @@ export function CockpitApp({
                     ariaControls={notificationsOpen ? "ck-notifications-panel" : undefined}
                     onClick={() => setNotificationsOpen((open) => !open)}
                   />
-                  <ThemeToggle iconOnly />
+                  <ThemeToggle iconOnly onToggle={beginThemeChange} />
                   <button
                     type="button"
                     onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}
@@ -535,16 +568,9 @@ export function CockpitApp({
                 </div>
               </section>
             ) : activeTab !== "dashboard" && children ? (
-              <motion.div
-                key={activeTab}
-                className="dispatch-module"
-                data-module={activeTab}
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.19, ease: "easeOut" }}
-              >
+              <div key={activeTab} className="dispatch-module" data-module={activeTab}>
                 {children}
-              </motion.div>
+              </div>
             ) : (
             <CockpitDashboard
               snapshot={snapshot}
