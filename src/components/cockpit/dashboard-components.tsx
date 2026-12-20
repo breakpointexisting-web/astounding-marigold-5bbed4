@@ -519,7 +519,7 @@ function actionVerb(item: ActionItemData, lang: Locale) {
 // Arabic letter inside a registration cannot be reordered across boundaries.
 // Live and demo titles carry different fields by category. Only split
 // the supported forms; keep an unrecognized subject intact.
-function inboxIdentity(kind: ActionItemData["kind"], subject: string) {
+export function inboxIdentity(kind: ActionItemData["kind"], subject: string) {
   const [first, second, third, ...rest] = subject.split(" · ");
   if (rest.length) return { name: subject };
   switch (kind) {

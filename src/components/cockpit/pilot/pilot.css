@@ -441,6 +441,11 @@
 .pilot-sheet-body .dispatch-kpis .dispatch-kpi[data-kpi="revenue"] {
   background: var(--ds-surface); box-shadow: none; border-color: var(--ds-line);
 }
+@media (max-width:340px) {
+  @container agency (max-width:590px) {
+    .pilot-kpi[data-kpi=occupancy],.pilot-kpi[data-kpi=revenue] { grid-column:1/-1 }
+  }
+}
 .pilot-sheet-body .ck-kpi-band::before, .pilot-sheet-body .ck-kpi-band::after { content: none; background: none; }
 /* Dashboard instruments */
 .pilot-kpis {
@@ -461,6 +466,12 @@
   border:1px solid var(--kpi-line); background:var(--kpi-paper); border-radius:var(--panel-radius); box-shadow:var(--panel-highlight);
 }
 .pilot-kpi h3 { font:var(--instrument-title); color:var(--kpi-text); margin:0 }
+.pilot-kpi-heading { display:flex; align-items:center; justify-content:space-between; gap:4px; min-width:0 }
+.pilot-kpi-info,.pilot-mobile-label { display:none }
+.pilot-kpi-info-content { max-width:calc(100vw - 24px); color:var(--ds-text); font-size:13px; line-height:1.5 }
+:is(.midnight,.dark) .pilot-kpi-info-content { background:#242930; border-color:#424b56; color:var(--garage-inverse-text,#f5f7fa) }
+.pilot-kpi-info-content h4 { font-weight:700; margin:0 0 8px }
+.pilot-kpi-info-content p + p { margin-block-start:8px }
 .pilot-kpi-value { font-family:var(--garage-ui,system-ui,sans-serif); color:var(--kpi-text); font-size:clamp(30px,3.2cqi,42px); font-weight:750; line-height:1.08; margin:0; overflow-wrap:anywhere; letter-spacing:var(--figure-tracking) }
 .pilot-kpi-value small { font-size:15px; font-weight:650; color:var(--kpi-muted); letter-spacing:0 }
 .pilot-kpi-note { color:var(--kpi-muted); font-size:13px; line-height:1.35 }
@@ -652,16 +663,77 @@
 @container agency (max-width:590px) {
   .pilot-kpis { gap:12px }
   .pilot-kpi { padding:12px; border-radius:16px }
-  .pilot-kpi[data-kpi=available],.pilot-kpi[data-kpi=revenue],.pilot-billing[data-kpi=collect] { grid-column:1/-1 }
-  .pilot-kpi[data-kpi=occupancy] { grid-column:1/-1 }
+  .pilot-kpi[data-kpi=available],.pilot-billing[data-kpi=collect] { grid-column:1/-1 }
 }
-@container agency (max-width:500px) {
-  .pilot-billing[data-kpi=collect] { display:flex; flex-direction:column }
-  .pilot-billing-side { grid-template-rows:auto auto auto auto; gap:4px }
-  .pilot-billing-side:first-child:not(:only-child) { padding-inline-end:0 }
-  .pilot-billing-side + .pilot-billing-side {
-    border-inline-start:0; margin-inline-start:0; padding-inline-start:0;
-    border-block-start:1px solid var(--kpi-line); padding-block-start:12px; margin-block-start:12px;
+/* Phone-specific instrument layout: the same data, controls and SVGs remain mounted. */
+@media (max-width:600px) {
+  @container agency (max-width:590px) {
+    .pilot-kpis { grid-template-columns:minmax(0, .91fr) minmax(0, 1.09fr); gap:10px }
+    .pilot-kpi[data-kpi=available] { grid-row:auto; padding:14px; gap:4px }
+    .pilot-fleet-stage { grid-template-columns:minmax(0,1fr) minmax(0,1.12fr); gap:8px }
+    .pilot-fleet-art { max-inline-size:172px; aspect-ratio:1.8 }
+    .pilot-fleet-reading .pilot-kpi-value { font-size:clamp(40px,12vw,50px) }
+    .pilot-fleet-trigger { margin:0; gap:6px; padding-block:5px }
+    .pilot-fleet-summary { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px }
+    .pilot-fleet-summary > span { font-size:12px }
+    .pilot-fleet-summary > span > span { display:flex; align-items:center; white-space:nowrap }
+    .pilot-fleet-summary i { width:5px; height:5px; flex:none; margin-inline-end:3px }
+    .pilot-fleet-summary b { font-size:18px }
+    .pilot-kpi .pilot-check { min-height:44px; padding-block:4px }
+    .pilot-kpi[data-kpi=occupancy],.pilot-kpi[data-kpi=revenue] { grid-column:auto; min-width:0; gap:6px }
+    .pilot-kpis:not(:has([data-kpi=occupancy])) [data-kpi=revenue],
+    .pilot-kpis:not(:has([data-kpi=revenue])) [data-kpi=occupancy] { grid-column:1/-1 }
+    .pilot-kpi[data-kpi=occupancy] { justify-content:start; text-align:start; padding:10px }
+    .pilot-kpi[data-kpi=occupancy] h3,.pilot-kpi[data-kpi=revenue] h3 { font-size:14px; line-height:1.25 }
+    .pilot-kpi-heading { min-height:36px }
+    .pilot-kpi-info { display:grid; place-items:center; flex:none; width:44px; height:44px; margin:-6px -8px; color:var(--kpi-muted); border-radius:8px }
+    .pilot-kpi-info:hover { background:var(--kpi-tint) }
+    .pilot-kpi-info:focus-visible { outline:2px solid var(--kpi-positive); outline-offset:2px }
+    .pilot-mobile-label { display:inline }
+    .pilot-kpi-heading .pilot-mobile-label small { display:block; margin-block-start:2px; font-size:12px; font-weight:550; color:var(--kpi-muted) }
+    .pilot-kpi-heading .pilot-desktop-label,.pilot-billing-side .pilot-desktop-label { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    .pilot-dial { width:min(calc(100% + 12px),176px); max-width:176px; align-self:center; margin:3px -6px 0 }
+    .pilot-dial .pilot-kpi-value { font-size:min(23cqi,34px); inset:auto 0 25%; text-align:center }
+    .dial-labels { font-size:11px }
+    .pilot-occupancy-caption { font-size:12px; line-height:1.35; text-align:center }
+    .pilot-occupancy-caption small { display:none }
+    .pilot-kpi[data-kpi=revenue] .pilot-kpi-value { font-size:clamp(21px,5.7vw,28px) }
+    .pilot-kpi[data-kpi=revenue] header { display:contents }
+    .pilot-kpi[data-kpi=revenue] .pilot-kpi-heading { order:0 }
+    .pilot-kpi-reading { order:1; gap:5px; margin-block:1px }
+    .pilot-kpi[data-kpi=revenue] .revenue-trace { order:2; margin-block-start:2px }
+    .pilot-kpi[data-kpi=revenue] .pilot-revenue-comparison { order:3 }
+    .pilot-kpi[data-kpi=revenue] .pilot-kpi-note { display:none }
+    .pilot-money { overflow-wrap:normal; word-break:normal }
+    .pilot-kpi-value small { font-size:12px }
+    .pilot-revenue-comparison,.pilot-kpi-note { font-size:12px; line-height:1.3 }
+    .revenue-plot { height:48px }
+    .revenue-trace-caption { display:none }
+    .pilot-billing[data-kpi=collect] { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:auto auto 1fr; gap:5px 10px; padding:0; border:0; background:none; box-shadow:none }
+    .pilot-billing-side,.pilot-billing-side:first-child:not(:only-child),.pilot-billing-side + .pilot-billing-side {
+      position:relative; grid-row:1 / span 3; display:grid; grid-template-rows:subgrid; min-width:0; margin:0; padding:12px;
+      border:1px solid var(--kpi-line); border-radius:16px; background:var(--kpi-paper); box-shadow:var(--panel-highlight);
+    }
+    .pilot-billing-side h3 { flex-direction:column; align-items:start; font-size:14px; line-height:1.25; gap:7px; padding-inline-end:18px }
+    .pilot-billing-side h3 svg { width:30px; height:30px; padding:7px; border-radius:8px; color:var(--kpi-positive); background:var(--kpi-tint) }
+    .pilot-billing-side .pilot-kpi-value { font-size:clamp(20px,5.5vw,27px) }
+    .pilot-billing-status { font-size:12px; line-height:1.3 }
+    .pilot-billing-side > .pilot-billing-action { position:absolute; grid-row:auto; z-index:1; inset:0; width:100%; height:100%; min-height:44px; margin:0; padding:0; border:0; border-radius:16px }
+    .pilot-billing-side > .pilot-billing-action span { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+    .pilot-billing-side > .pilot-billing-action svg { position:absolute; inset-block-start:15px; inset-inline-end:14px; color:var(--kpi-muted) }
+    .pilot-billing-side > .pilot-billing-action:hover { background:color-mix(in srgb,var(--kpi-text) 4%,transparent) }
+    .pilot-billing-side > .pilot-billing-action:focus-visible { outline:2px solid var(--kpi-positive); outline-offset:2px }
+    .pilot-overdue .pilot-billing-action { position:relative; z-index:2 }
+    .pilot-billing-side:only-child { grid-column:1/-1 }
+    .pilot-billing:has([data-wide-amount]) { grid-template-rows:auto }
+    .pilot-billing:has([data-wide-amount]) .pilot-billing-side { grid-row:auto; grid-column:1/-1; display:flex; flex-direction:column; gap:5px }
+    .pilot-kpi[data-kpi=revenue]:is(:has([data-wide-amount]),[data-wide-comparison]),
+    .pilot-kpis:has(.pilot-kpi[data-kpi=revenue]:is(:has([data-wide-amount]),[data-wide-comparison])) .pilot-kpi[data-kpi=occupancy] { grid-column:1/-1 }
+  }
+}
+@media (max-width:340px) {
+  @container agency (max-width:590px) {
+    .pilot-kpi[data-kpi=occupancy],.pilot-kpi[data-kpi=revenue] { grid-column:1/-1 }
   }
 }
 .pilot-sheet-body .ck-kpi-band::before, .pilot-sheet-body .ck-kpi-band::after { content: none !important; background: none !important; }

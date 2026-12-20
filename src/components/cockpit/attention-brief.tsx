@@ -3,7 +3,7 @@ import { dashboardAttention } from "@/lib/cockpit/dashboard-attention";
 import { localized } from "@/lib/cockpit/dashboard-cockpit";
 import type { ActionItemData, DashboardSnapshot, Locale, MovementRow } from "@/lib/cockpit/dashboard-types";
 import { PlateBadge } from "./ck-primitives";
-import { ACTION_PROBLEM, PRIORITY_LABEL, actionTiming } from "./dashboard-components";
+import { ACTION_PROBLEM, PRIORITY_LABEL, actionTiming, inboxIdentity } from "./dashboard-components";
 
 export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onLocateAction, onMovement }: {
   attention: NonNullable<ReturnType<typeof dashboardAttention>>;
@@ -30,7 +30,7 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
       </div>
       <div className="attention-copy">
         <h2 id="attention-title">{title}</h2>
-        <p className="attention-vehicle"><bdi>{row.vehicle}</bdi> <PlateBadge plate={row.plate} compact /> {row.reference && <bdi dir="ltr">{row.reference}</bdi>} <span>{row.status.label[lang]}</span></p>
+        <p className="attention-vehicle"><bdi>{row.vehicle}</bdi> <PlateBadge plate={row.plate} compact /> {row.reference && <bdi className="attention-reference" dir="ltr">{row.reference}</bdi>} <span>{row.status.label[lang]}</span></p>
       </div>
       <button type="button" onClick={() => onMovement(row)}><span className="attention-action-label">{fr ? "Ouvrir la réservation" : "فتح الحجز"}</span> <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>
     </section>;
@@ -38,6 +38,9 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
 
   const item = attention.action;
   const timing = actionTiming(item, lang);
+  const subject = localized(item.title, lang);
+  // Reuse the operational inbox interpretation of the existing action title.
+  const departureIdentity = item.kind === "late_departure" ? inboxIdentity(item.kind, subject) : null;
   return <section className="attention-brief" data-attention={attention.kind} aria-labelledby="attention-title">
     <div className="attention-signal">
       <span className="attention-icon" aria-hidden="true"><TriangleAlert size={20} /></span>
@@ -46,8 +49,10 @@ export function AttentionBrief({ attention, linkedReturn, lang, canNavigate, onL
     <div className="attention-copy">
       <h2 id="attention-title">{ACTION_PROBLEM[item.kind][lang]}</h2>
       {linkedReturn
-        ? <p className="attention-vehicle"><bdi>{linkedReturn.vehicle}</bdi> <PlateBadge plate={linkedReturn.plate} compact /> {linkedReturn.reference && <bdi dir="ltr">{linkedReturn.reference}</bdi>}</p>
-        : <p className="attention-vehicle"><bdi>{localized(item.title, lang)}</bdi></p>}
+        ? <p className="attention-vehicle"><bdi>{linkedReturn.vehicle}</bdi> <PlateBadge plate={linkedReturn.plate} compact /> {linkedReturn.reference && <bdi className="attention-reference" dir="ltr">{linkedReturn.reference}</bdi>}</p>
+        : departureIdentity?.plate && departureIdentity.reference
+          ? <p className="attention-vehicle"><span className="attention-desktop-subject"><bdi>{subject}</bdi></span><span className="attention-mobile-subject"><bdi>{departureIdentity.name}</bdi> <PlateBadge plate={departureIdentity.plate} compact /> <bdi className="attention-reference" dir="ltr">{departureIdentity.reference}</bdi></span></p>
+          : <p className="attention-vehicle"><bdi>{subject}</bdi></p>}
     </div>
     {canNavigate(item.target) && <button type="button" onClick={() => onLocateAction(item)}><span className="attention-action-label">{fr ? "Voir le dossier" : "عرض الملف"}</span> <ArrowRight className="pilot-dir" size={16} aria-hidden="true" /></button>}
   </section>;

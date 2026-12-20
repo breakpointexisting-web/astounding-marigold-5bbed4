@@ -502,6 +502,7 @@ export function CockpitDashboard({
         });
       }} onOpen={onOpenReservation} />}
       <PilotKpis snapshot={snapshot} lang={lang}
+        access={{ fleet: canNavigate("vehicles"), reservations: canNavigate("reservations"), invoices: canNavigate("invoices") }}
         onInvoices={canNavigate("invoices") ? () => onNavigate("invoices") : undefined}
         onFleetStatus={canNavigate("vehicles") ? onFleetStatus : undefined}
         onAvailabilitySearch={onAvailabilitySearch}

@@ -300,6 +300,7 @@
 .attention-icon { display:flex; flex:none; color:var(--signal) }
 .attention-brief .attention-meta { display:grid; gap:1px; font-size:12px; line-height:1.3; color:var(--studio-muted) }
 .attention-meta .attention-label { color:var(--signal); font-weight:800 }
+.attention-mobile-subject { display:none }
 .attention-copy { display:flex; gap:3px 14px; min-width:0; align-items:baseline; flex-wrap:wrap; overflow-wrap:anywhere; border-inline-start:1px solid var(--studio-edge); padding-inline-start:14px }
 .command-hero .attention-copy h2 { font-size:14px; font-weight:750; color:inherit }
 .attention-brief .attention-vehicle { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; font-size:13px; color:var(--studio-muted); min-width:0 }
@@ -386,6 +387,9 @@
   .command-hero .attention-brief { grid-template-columns:minmax(0,1fr) auto; padding:8px 10px; gap:5px 8px; }
   .attention-signal { grid-column:1/-1 }
   .attention-copy { padding-inline-start:0; border:0 }
+  .attention-desktop-subject { display:none }
+  .attention-mobile-subject { display:inline-flex; align-items:center; flex-wrap:wrap; gap:4px 7px }
+  .attention-reference { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0 }
   .command-hero .attention-brief button { padding-inline:4px }
 }
 /* Scope the shell palette to the lower workspace. The hero and KPIs retain their tokens. */
