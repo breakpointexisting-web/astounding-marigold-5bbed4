@@ -154,11 +154,11 @@
 .pilot-root :is(h1,h2,h3,p,bdi) { overflow-wrap:anywhere }
 .shift-section,.attention-brief,.attention-copy,.attention-meta,.attention-vehicle,
 .attention-brief button,.shift-link,.shift-links,.shift-tabs-bar,.shift-tools,.shift-today-toggle,.shift-pill-group,
-.queue-filter-disclosure summary,.queue-timeline-footer,.queue-side,.queue-open,.movement-summary,.movement-contact,.shift-timeline-row,
+.queue-timeline-footer,.queue-side,.queue-open,.movement-summary,.movement-contact,.shift-timeline-row,
 .shift-timeline-main,.movement-details > span,.finance-reading,.shift-notices {
   display:flex; align-items:center; gap:8px; flex-wrap:wrap;
 }
-.queue-filter-disclosure summary,.queue-timeline-footer { justify-content:space-between }
+.queue-timeline-footer { justify-content:space-between }
 .pilot-free-on,.shift-today-toggle,.shift-timeline-person .inline-flex,.movement-contact a,.queue-copy h3,.shift-timeline-vehicle strong,.queue-side .ticket-amount { color:var(--ds-ink) }
 /* Separate the dispatch controls from the vehicle stage; both can grow with their content. */
 .command-hero {
@@ -292,7 +292,7 @@
 .pilot-root :is(.shift-grid-primary,.shift-grid-planning,.finance-mini,.finance-details) :focus-visible {
   outline-color:var(--lower-focus);
 }
-.shift-grid-primary { display:grid; grid-template-columns:minmax(0,62fr) minmax(0,38fr); gap:20px; align-items:stretch }
+.shift-grid-primary { display:grid; grid-template-columns:minmax(0,62fr) minmax(0,38fr); gap:20px; align-items:start }
 .shift-panel,.gantt,.pilot-root .pilot-panel {
   min-width:0; background:var(--ds-surface); padding:var(--inset); border:1px solid var(--ds-line); border-radius:var(--panel-radius,18px);
 }
@@ -307,51 +307,50 @@
 .shift-link,.shift-show-more-btn,.queue-side button,.shift-links button,.shift-reset-btn {
   color:var(--pilot-plot); font-size:13px; font-weight:600; min-height:32px;
 }
-.shift-panel button:enabled:hover,.gantt .shift-link:hover { text-decoration:underline }
-.queue-filter-disclosure summary,.shift-tabs-bar { min-height:40px; border-block-end:1px solid var(--ds-line); font-size:13px; color:var(--ds-muted) }
-.queue-filter-disclosure summary { cursor:pointer; justify-content:flex-start; list-style:none }
-.queue-filter-disclosure summary::after { content:none }
-.queue-filter-disclosure[open] summary svg { transform:rotate(180deg) }
-.queue-controls { display:grid; gap:8px; padding-block:12px }
+.shift-panel button:enabled:hover:not(.inbox-summary,.queue-filter-trigger,.shift-pill-btn),.gantt .shift-link:hover { text-decoration:underline }
+.shift-tabs-bar { min-height:40px; border-block-end:1px solid var(--ds-line); font-size:13px; color:var(--ds-muted) }
 .shift-search-field,.shift-select { display:flex; align-items:center; gap:8px; padding-inline:10px; min-height:36px; border:1px solid var(--ds-line); border-radius:6px; min-width:0; font-size:13px; background:var(--ds-surface) }
 .shift-search-field { flex:1 1 150px }
 .shift-search-field input { width:100%; min-width:0; background:transparent; padding-block:5px }
 .shift-action-list { list-style:none }
 .operational-inbox .shift-section { min-height:40px; margin-block-end:8px }
-.operational-inbox .queue-filter-disclosure { position:relative; margin-inline-start:auto }
-.operational-inbox .queue-filter-disclosure summary {
+.operational-inbox .queue-filter-trigger {
+  display:inline-flex; align-items:center; gap:7px; margin-inline-start:auto;
   min-height:36px; border:1px solid var(--ds-line); border-radius:7px; padding-inline:10px;
+  font-size:13px; color:var(--ds-muted);
 }
+.operational-inbox .queue-filter-trigger[data-state=open] svg:last-child { rotate:180deg }
 .operational-inbox .queue-controls {
-  position:absolute; z-index:5; inset-inline-end:0; top:calc(100% + 5px); width:min(300px,77cqi);
-  padding:12px; background:var(--ds-surface); border:1px solid var(--ds-line); border-radius:10px;
-  box-shadow:0 8px 18px #10121619;
+  display:grid; gap:10px; z-index:30; width:min(365px,calc(100vw - 24px));
+  max-height:var(--radix-popover-content-available-height); overflow:auto;
+  padding:14px; background:var(--ds-surface); border:1px solid var(--ds-line); border-radius:10px;
+  box-shadow:0 8px 18px #10121626;
 }
+.queue-filter-scope { font-size:12px; color:var(--ds-muted) }
+.queue-controls .shift-pill-group { flex-wrap:wrap; gap:4px 8px; font-size:13px }
+.queue-controls .shift-select { width:100% }
 /* Inbox: the decision row and its detail span the same full-width entry. */
 .operational-inbox { container:inbox / inline-size; align-self:start }
 .shift-grid-primary :is(.operational-inbox,.dispatch-ticket) {
   --ops-focus:#35434a;
-  --ops-recess:#f2f3f4;
 }
 :is(.midnight,.dark) .shift-grid-primary :is(.operational-inbox,.dispatch-ticket) {
   --ops-focus:var(--garage-lime);
-  --ops-recess:#171a1e;
 }
 .pilot-root .shift-grid-primary :is(.operational-inbox,.dispatch-ticket) :focus-visible {
   outline:2px solid var(--ops-focus);
   outline-offset:3px;
 }
-.operational-inbox summary[data-filtered=true] { background:var(--lower-selected); color:var(--ds-ink) }
+.operational-inbox .queue-filter-trigger[data-filtered=true] { background:var(--lower-selected); color:var(--ds-ink) }
 .inbox-row {
   --signal:var(--ds-muted); --row-wash:transparent;
-  min-inline-size:0; position:relative; border-block-start:1px solid var(--ds-line);
+  min-inline-size:0; position:relative; border-block-start:1px solid var(--ds-line); background:var(--row-wash);
 }
 .inbox-row[data-severity=critical] { --signal:var(--pilot-danger); --row-wash:color-mix(in srgb,var(--signal) 6%,transparent) }
 .inbox-row[data-severity=high] { --signal:var(--pilot-warning) }
 .inbox-entry {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,38%) 40px; align-items:center; gap:10px;
-  min-block-size:66px; padding-block:8px; padding-inline:8px 3px;
-  background:var(--row-wash);
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,26%) 40px; align-items:center; gap:8px;
+  min-block-size:72px; padding:5px 3px 5px 0; padding-inline-start:8px;
 }
 .inbox-entry::before {
   content:""; position:absolute; inset-inline-start:0; inset-block-start:12px;
@@ -359,35 +358,36 @@
 }
 .inbox-summary {
   display:flex; align-items:center; justify-content:space-between; text-align:start;
-  gap:8px; min-inline-size:0; min-block-size:42px; border-radius:6px; padding-inline:5px;
+  gap:8px; min-inline-size:0; min-block-size:44px; border-radius:6px; padding:3px 5px;
 }
-.inbox-subject { display:grid; min-inline-size:0; gap:2px }
-.inbox-subject strong { font-size:14px; line-height:1.35; font-weight:750 }
-.inbox-row[data-severity=critical] .inbox-subject strong { color:var(--signal) }
-.inbox-context { font-size:13px; line-height:1.45; color:var(--ds-muted); overflow-wrap:anywhere }
-.inbox-summary svg { color:var(--ds-muted); flex:none }
-.inbox-summary[aria-expanded=true] svg { rotate:180deg }
-.inbox-facts {
-  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  gap:2px 10px; align-items:center; text-align:end; font-size:12px; overflow-wrap:anywhere;
-}
-.inbox-plate-text { display:inline-block; white-space:nowrap }
-.inbox-priority { grid-column:1/-1; color:var(--signal); font-size:12px; font-weight:650; line-height:1.2 }
+.inbox-subject { display:grid; min-inline-size:0; gap:2px; overflow-wrap:anywhere }
+.inbox-identity { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px }
+.inbox-identity { line-height:1.25 }
+.inbox-identity strong { font-size:15px; line-height:1.3; font-weight:750 }
+.inbox-identity .ck-plate { max-inline-size:100%; height:auto; min-block-size:20px }
+.inbox-identity .ck-plate-cell { min-inline-size:0; overflow-wrap:anywhere }
+.inbox-context { font-size:12px; line-height:1.45; color:var(--ds-muted) }
+.inbox-problem { color:var(--ds-ink); font-weight:700 }
+.inbox-summary > svg { color:var(--ds-muted); flex:none }
+.inbox-summary[aria-expanded=true] > svg { rotate:180deg }
+.inbox-facts { display:grid; gap:4px; text-align:end; overflow-wrap:anywhere }
+.inbox-priority { color:var(--signal); font-size:12px; font-weight:700 }
 .inbox-reference { font-family:var(--garage-mono,monospace) }
-.inbox-amount { grid-column:1; font-size:13px; font-weight:650; font-variant-numeric:tabular-nums }
-.inbox-deadline { grid-column:2; color:var(--ds-muted) }
-.inbox-row[data-severity=critical] .inbox-deadline { color:var(--signal) }
+.inbox-amount { font-size:14px; font-weight:750; font-variant-numeric:tabular-nums }
+.inbox-deadline { font-size:12px; line-height:1.3; color:var(--ds-muted) }
+.inbox-row[data-severity=critical] .inbox-deadline { color:var(--signal); font-weight:650 }
 .inbox-open { display:grid; place-items:center; min-block-size:40px; border-radius:7px }
-.inbox-open:hover,.inbox-summary:hover { background:var(--ds-tint) }
+.inbox-open:hover,.inbox-summary:hover:not([aria-expanded=true]) { background:color-mix(in srgb,var(--ds-ink) 5%,transparent) }
 .inbox-details { display:grid; grid-template-rows:0fr; visibility:hidden }
 .inbox-details[data-expanded=true] { grid-template-rows:1fr; visibility:visible }
 .inbox-details-clip { min-block-size:0; overflow:hidden }
 .inbox-disclosure {
   display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px 18px;
-  margin:0 4px 8px; padding:12px; border-radius:7px; background:var(--ops-recess); border:1px solid var(--ds-line); font-size:13px; overflow-wrap:anywhere;
+  margin-inline:13px; padding-block:12px 14px; border-block-start:1px solid var(--ds-line); font-size:13px; overflow-wrap:anywhere;
 }
+.inbox-description { grid-column:1/-1 }
 .inbox-disclosure > div { min-inline-size:0 }
-.inbox-disclosure dt { color:var(--ds-muted); font-size:11px; margin-block-end:4px }
+.inbox-disclosure dt { color:var(--ds-muted); font-size:12px; margin-block-end:4px }
 .operational-inbox .queue-timeline-footer { border-block-start:1px solid var(--ds-line); color:var(--ds-muted); font-size:12px; flex-wrap:wrap; gap:7px }
 .operational-inbox .shift-show-more-btn {
   display:inline-flex; align-items:center; gap:8px; padding-inline:10px;
@@ -395,13 +395,15 @@
 }
 .operational-inbox .shift-show-more-btn:hover { background:var(--lower-selected) }
 .queue-message { display:flex; align-items:flex-start; gap:12px; background:var(--ds-tint); border-radius:8px; padding:14px }
+.operational-inbox .queue-message { background:none; border-radius:0 }
+.operational-inbox .queue-message[data-clear] { display:grid; justify-items:center; text-align:center; padding-block:8px 12px }
+.operational-inbox .queue-message[data-clear] svg { color:var(--pilot-plot) }
 .queue-message svg { flex:none; color:var(--pilot-plot) }
 .queue-message p { margin-block-start:3px; color:var(--ds-muted); font-size:13px }
 @container inbox (max-width:450px) {
   .inbox-description { grid-column:1/-1 }
-  .inbox-entry { grid-template-columns:minmax(0,1fr) auto 36px; min-block-size:48px; gap:5px }
-  .inbox-facts { grid-template-columns:minmax(0,1fr); max-inline-size:min(96px,24cqi); gap:3px; font-size:11px }
-  .inbox-deadline { grid-column:1 }
+  .inbox-entry { grid-template-columns:minmax(0,1fr) minmax(0,24%) 40px; gap:4px }
+  .inbox-amount { font-size:13px }
 }
 @media (prefers-reduced-motion:no-preference) {
   .inbox-details { transition:grid-template-rows 170ms ease,visibility 170ms }
@@ -456,7 +458,12 @@
 .dispatch-ticket-status dt,.dispatch-ticket-status dd { display:inline }
 .dispatch-ticket-status dt { margin-inline-end:8px }
 .dispatch-ticket-note,.dispatch-ticket-empty { color:var(--ticket-muted); font-size:12px }
-.dispatch-ticket-empty { display:grid; gap:7px; background:var(--ticket-schedule); border-radius:9px; padding:14px; font-size:13px }
+.dispatch-ticket-empty {
+  display:grid; justify-items:center; gap:8px; padding:14px 10px 10px; text-align:center; font-size:13px;
+}
+.dispatch-ticket-empty > span { max-inline-size:36ch; text-wrap:balance }
+.dispatch-empty-accent { fill:var(--garage-lime); stroke:currentColor; stroke-width:1 }
+.dispatch-ticket-empty .dispatch-agenda-trigger { padding-inline:12px; border:1px solid var(--ticket-edge); border-radius:var(--control-radius); margin-block-start:4px }
 .dispatch-ticket-empty strong { color:var(--ticket-text); font-size:16px }
 .dispatch-ticket-actions a { min-width:40px; min-height:40px }
 .dispatch-ticket .dispatch-reservation-action,.dispatch-agenda-trigger { display:inline-flex; align-items:center; justify-content:center; gap:5px; text-align:start }
@@ -467,8 +474,10 @@
 .dispatch-ticket a:hover,.dispatch-ticket-pager button:not([aria-disabled=true]):hover { background:var(--ticket-schedule) }
 .dispatch-reservation-action:hover,.dispatch-agenda-trigger:hover { text-decoration:underline }
 .dispatch-ticket-footer { justify-content:space-between; gap:7px 12px; border-block-start:1px dashed var(--ticket-edge); padding-block-start:8px }
-.dispatch-ticket-footer dl { display:flex; flex-wrap:wrap; gap:7px 14px }
-.dispatch-ticket-footer dl div { display:grid; gap:2px }
+.dispatch-ticket-scope { flex-basis:100%; font-size:12px; color:var(--ticket-muted) }
+.dispatch-ticket-footer dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); flex:1 1 180px; gap:8px }
+.dispatch-ticket-footer dl div { display:grid; gap:2px; overflow-wrap:anywhere }
+.dispatch-ticket-footer dd { font-size:17px }
 .dispatch-ticket-footer dl div[data-late=true] dd { color:var(--pilot-danger) }
 .dispatch-ticket-footer dt { font-size:12px; color:var(--ticket-muted) }
 .dispatch-agenda-trigger { font-size:12px; min-height:36px; font-weight:700 }

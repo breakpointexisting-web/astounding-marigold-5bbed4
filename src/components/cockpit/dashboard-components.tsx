@@ -1,5 +1,6 @@
 "use client";
-import { DashboardVehicle, type DashboardVehiclePhoto } from "./dashboard-vehicle";
+import type { DashboardVehiclePhoto } from "./dashboard-vehicle";
+import { VehicleImage } from "@/components/shared/vehicle-image";
 import { FLEET_STATUS_COLOR } from "@/lib/cockpit/fleet-rules";
 
 /* ============================================================
@@ -33,6 +34,7 @@ import {
   toneDot,
   toneText,
   type AgingTier,
+  PlateBadge,
 } from "./ck-primitives";
 import type {
   ActionItemData,
@@ -49,7 +51,6 @@ import {
   formatMAD,
   localized,
   plural,
-  parsePlate,
   splitClientName,
 } from "@/lib/cockpit/dashboard-cockpit";
 
@@ -516,16 +517,26 @@ function actionVerb(item: ActionItemData, lang: Locale) {
 
 // Separate the existing title segments so punctuation between fields and the
 // Arabic letter inside a registration cannot be reordered across boundaries.
-function InboxSubject({ subject }: { subject: string }) {
-  return subject.split(" · ").map((segment, index) => {
-    const plate = parsePlate(segment);
-    return <React.Fragment key={index}>
-      {index > 0 && " · "}
-      {plate?.prefecture ? (
-        <bdi dir="ltr" className="inbox-plate-text">{plate.number}-<bdi>{plate.letter}</bdi>-{plate.prefecture}</bdi>
-      ) : <bdi>{segment}</bdi>}
-    </React.Fragment>;
-  });
+// Live and demo titles carry different fields by category. Only split
+// the supported forms; keep an unrecognized subject intact.
+function inboxIdentity(kind: ActionItemData["kind"], subject: string) {
+  const [first, second, third, ...rest] = subject.split(" · ");
+  if (rest.length) return { name: subject };
+  switch (kind) {
+    case "late_departure":
+      return third ? { name: second, reference: first, plate: third } : { name: subject };
+    case "infraction":
+      return { name: third ? second : first, reference: first, plate: third ?? second };
+    case "claim":
+      return third ? { name: subject } : { name: second || first, reference: first };
+    case "document":
+      return third ? { name: first, context: second, plate: third } : { name: subject };
+    case "late_return":
+    case "maintenance":
+      return !third && second ? { name: first, plate: second } : { name: subject };
+    case "unpaid":
+      return third ? { name: subject } : { name: first, context: second };
+  }
 }
 
 function inboxTiming(item: ActionItemData, lang: Locale) {
@@ -558,10 +569,22 @@ export function ActionItem({ item, lang, onAction, vehicle, movement }: {
   const fr = lang === "fr";
   const subject = localized(item.title, lang);
   const detail = localized(item.detail, lang);
+  const identity = inboxIdentity(item.kind, subject);
+  const name = vehicle?.name || identity.name;
+  const plate = vehicle?.plate || identity.plate;
+  const reference = movement?.reference || identity.reference;
+  const context = movement?.client || identity.context;
   const timing = inboxTiming(item, lang);
   const action = actionVerb(item, lang);
   const title = ACTION_PROBLEM[item.kind][lang];
   const severity = PRIORITY_LABEL[item.severity][lang];
+  const amountLabels = {
+    late_return: fr ? "Solde de la réservation" : "رصيد الحجز",
+    unpaid: fr ? "Solde de la facture" : "رصيد الفاتورة",
+    claim: fr ? "Montant estimé du sinistre" : "المبلغ التقديري للحادث",
+    infraction: fr ? "Solde de l’infraction" : "رصيد المخالفة",
+  } as const;
+  const amountLabel = item.kind in amountLabels ? amountLabels[item.kind as keyof typeof amountLabels] : undefined;
   const dueAt = movement && new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA",
     { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" }).format(new Date(movement.at));
 
@@ -571,17 +594,22 @@ export function ActionItem({ item, lang, onAction, vehicle, movement }: {
         <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
           onClick={() => setExpanded(value => !value)}>
           <span className="inbox-subject">
-            <strong>{title}</strong>
-            <span className="inbox-context">
-              {movement && vehicle ? <><bdi>{vehicle.name}</bdi><span aria-hidden="true"> · </span><bdi>{movement.client}</bdi></> : <InboxSubject subject={subject} />}
+            <span className="inbox-identity">
+              <strong><bdi>{name || title}</bdi></strong>
+              {plate && <PlateBadge plate={plate} compact />}
             </span>
+            <span className="inbox-context">
+              <span className="inbox-problem">{title}</span>
+              {context && <> · <bdi>{context}</bdi></>}
+              {reference && reference !== name && <> · <bdi className="inbox-reference">{reference}</bdi></>}
+            </span>
+            {timing && <span className="inbox-deadline">{timing}</span>}
           </span>
           <ChevronDown size={14} aria-hidden="true" />
         </button>
         <div className="inbox-facts">
-          <span className="inbox-priority">{severity}</span>
           {item.amount != null && item.amount > 0 && <bdi className="inbox-amount" dir="ltr">{formatMAD(item.amount)}</bdi>}
-          {timing && <span className="inbox-deadline">{timing}</span>}
+          <span className="inbox-priority">{severity}</span>
         </div>
         <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
           title={action} aria-label={`${action} : ${subject}`}>
@@ -591,9 +619,10 @@ export function ActionItem({ item, lang, onAction, vehicle, movement }: {
       <div id={disclosureId} className="inbox-details" data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}>
         <div className="inbox-details-clip">
           <dl className="inbox-disclosure">
-            {vehicle && <div><dt>{fr ? "Véhicule" : "المركبة"}</dt><dd><DashboardVehicle {...vehicle} /></dd></div>}
-            {movement?.reference && <div><dt>{fr ? "Dossier" : "الملف"}</dt><dd><bdi dir="ltr" className="inbox-reference">{movement.reference}</bdi></dd></div>}
+            {vehicle?.photo && <div><dt>{fr ? "Photo du véhicule" : "صورة المركبة"}</dt><dd><span className="dashboard-vehicle-photo"><VehicleImage vehicle={vehicle.photo} alt="" fallback={<span />} /></span></dd></div>}
+            {reference && <div><dt>{fr ? "Dossier" : "الملف"}</dt><dd><bdi dir="ltr" className="inbox-reference">{reference}</bdi></dd></div>}
             {movement && <div><dt>{fr ? "Retour prévu" : "موعد الإرجاع"}</dt><dd><time dateTime={movement.at}>{dueAt}</time></dd></div>}
+            {amountLabel && item.amount != null && item.amount > 0 && <div><dt>{amountLabel}</dt><dd><bdi dir="ltr">{formatMAD(item.amount)}</bdi></dd></div>}
             {detail && <div className="inbox-description"><dt>{fr ? "À traiter" : "للمعالجة"}</dt><dd><bdi>{detail}</bdi></dd></div>}
           </dl>
         </div>
