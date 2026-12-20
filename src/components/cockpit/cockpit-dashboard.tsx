@@ -11,7 +11,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import * as ActionPopover from "@radix-ui/react-popover";
 import { DispatchTicket } from "./dispatch-ticket";
 import { Amount, LinkAction } from "@/components/shared/semantic-colors";
-import { Skeleton } from "@/components/ui/skeleton";
+import { DashboardLoading } from "./dashboard-loading";
 import { ErrorState } from "./ck-primitives";
 import { DashboardVehicle, type DashboardVehiclePhoto } from "./dashboard-vehicle";
 import type { PlanningVehicle } from "@/lib/cockpit/fleet-planning";
@@ -391,30 +391,8 @@ export function CockpitDashboard({
     return (
       <div className="pilot-root" aria-busy="true">
         {hero}
-        {/* Skeletons au gabarit exact de la page chargée (4 KPI, colonnes 7/5,
-            résumé finances) : aucun saut de mise en page à l'arrivée des données. */}
-        <div className="pilot-kpis" aria-hidden="true">
-          {[0, 1, 2, 3].map((index) => (
-            <div className="pilot-kpi pilot-skeleton-card" key={index}>
-              <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-9 w-32" />
-              <Skeleton className="h-2 w-full" />
-              <Skeleton className="h-3 w-40" />
-            </div>
-          ))}
-        </div>
-        <div className="pilot-columns" aria-hidden="true">
-          {[3, 2].map((rows, column) => (
-            <div className="pilot-panel space-y-3" key={column}>
-              <Skeleton className="h-6 w-44" />
-              {Array.from({ length: rows }, (_, row) => <Skeleton className="h-14 w-full" key={row} />)}
-            </div>
-          ))}
-        </div>
-        <div className="pilot-panel space-y-3" aria-hidden="true">
-          <Skeleton className="h-6 w-52" />
-          <Skeleton className="h-40 w-full" />
-        </div>
+        <DashboardLoading lang={lang} canNavigate={canNavigate} period={urlState.period} periodLabels={periodLabels}
+          onPeriodChange={value => updateDashboardUrl({ period: parseDashboardPeriod(value) })} />
         <p className="sr-only" role="status">{lang === "fr" ? "Chargement du tableau de bord…" : "جارٍ تحميل لوحة التحكم…"}</p>
       </div>
     );
@@ -428,7 +406,7 @@ export function CockpitDashboard({
           title={lang === "fr" ? "Le tableau de bord n’a pas pu se charger" : "تعذّر تحميل لوحة التحكم"}
           hint={
             lang === "fr"
-              ? "Les données n’ont pas été reçues. Aucune saisie n’est perdue : réessaie, ou ouvre directement Réservations."
+              ? "Les données n’ont pas pu être chargées. Réessayez dans quelques instants."
               : "لم تصل البيانات. لم يُفقد أي شيء."
           }
           onRetry={onRetry}
@@ -447,6 +425,15 @@ export function CockpitDashboard({
           onChange={event => updateDashboardUrl({ period: parseDashboardPeriod(event.target.value) })}>
           {periodLabels.map(({ key, label }) => <option key={key} value={key}>{label}</option>)}
         </select>} />}
+      {!revenue && canNavigate("reservations") && snapshot.warnings?.includes("kpis.revenue") && (
+        <section className="finance-performance feedback-finance-error" aria-labelledby="finance-unavailable-title" role="status">
+          <h2 id="finance-unavailable-title">{fr ? "Performance financière" : "الأداء المالي"}</h2>
+          <p>{fr ? "Impossible de charger le montant des réservations." : "تعذّر تحميل مبلغ الحجوزات."}</p>
+          {onRefresh && <button type="button" className="finance-back" disabled={refreshing} onClick={onRefresh}>
+            {fr ? "Réessayer" : "إعادة المحاولة"}
+          </button>}
+        </section>
+      )}
       {!financeDetail && !revenue && (active || canNavigate("invoices")) && (
         <button className="metric-link" onClick={onFinances}>{fr ? "Voir les finances" : "عرض المالية"}</button>
       )}
@@ -913,6 +900,7 @@ export function CockpitDashboard({
           <div className="shift-grid-planning" data-desk-target="fleet-planning-title">
             <div className="gantt-panel">
               <FleetPlanning
+                key={canLoadPlanning ? "planning-authorized" : "planning-restricted"}
                 now={snapshot.now}
                 live={snapshot.source === "live"}
                 allowed={canLoadPlanning}

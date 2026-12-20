@@ -6,7 +6,7 @@ import { VehicleImage } from "@/components/shared/vehicle-image";
 import { Content as PopoverContent } from "@radix-ui/react-popover";
 import * as Tooltip from "@radix-ui/react-tooltip";
 import { Popover, PopoverAnchor } from "@/components/ui/popover";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PlanningLoading } from "./dashboard-loading";
 import type { Locale, PlanningRow } from "@/lib/cockpit/dashboard-types";
 import { RESERVATION_STATUS_LABELS } from "@/lib/cockpit/fleet-rules";
 import { buildDemoPlanning } from "@/lib/cockpit/dashboard-demo";
@@ -81,6 +81,12 @@ export function filterPlanningVehicles(rows: FleetPlanningRow[], searchQuery: st
 }
 
 type Drag = { rowId: string; anchor: number; current: number };
+type PlanningResponse = { query: string; asOf: string; payload: { vehicles: PlanningVehicle[]; calendar: PlanningCalendar } | null };
+
+export function planningResponseState(response: PlanningResponse | undefined, query: string, now: string, allowed: boolean, live: boolean) {
+  const payload = allowed && response?.query === query ? response.payload : undefined;
+  return { payload, revalidating: live && allowed && payload != null && response?.asOf !== now };
+}
 
 export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpenReservation, onReserve, onVehicles }: {
   now: string; lang: Locale; live: boolean; allowed: boolean; preview: PlanningRow[]; onOpen: () => void;
@@ -105,7 +111,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   const [searchQuery, setSearchQuery] = React.useState("");
   const [legendFilter, setLegendFilter] = React.useState<GanttLegendKey | null>(null);
   const [dense, setDense] = React.useState(true);
-  const [opened, setOpened] = React.useState<{ segment: PlanningSegment; row: FleetPlanningRow } | null>(null);
+  const [selection, setOpened] = React.useState<{ rowId: string; segmentId: string } | null>(null);
   const [drag, setDrag] = React.useState<Drag | null>(null);
   const [refused, setRefused] = React.useState<{ rowId: string; message: string } | null>(null);
   const [exportCount, setExportCount] = React.useState(0);
@@ -115,14 +121,11 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   const returnFocusRef = React.useRef<HTMLElement | null>(null);
   const restoreFocusRef = React.useRef(true);
   const detailId = React.useId();
-  const today = planningWindow(new Date(now), 0).keys[0];
-  const { keys, months } = planningWindow(new Date(now), week);
+  const today = React.useMemo(() => planningWindow(new Date(now), 0).keys[0], [now]);
+  const { keys, months } = React.useMemo(() => planningWindow(new Date(now), week), [now, week]);
   const monthKey = months.join(",");
   const query = `${monthKey}:${retry}`;
-  const [response, setResponse] = React.useState<{
-    query: string;
-    payload: { vehicles: PlanningVehicle[]; calendar: PlanningCalendar } | null;
-  }>();
+  const [response, setResponse] = React.useState<PlanningResponse>();
 
   React.useEffect(() => {
     if (!live || !allowed) return;
@@ -136,11 +139,11 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
     Promise.all([read<PlanningVehicle[]>("/api/vehicles"), ...monthKey.split(",").map(month =>
       read<PlanningCalendar>(`/api/calendar?month=${month}`))])
       .then(([vehicles, ...calendar]) => {
-        if (!controller.signal.aborted) setResponse({ query, payload: { vehicles, calendar: {
+        if (!controller.signal.aborted) setResponse({ query, asOf: now, payload: { vehicles, calendar: {
           events: calendar.flatMap(month => month.events), blocks: calendar.flatMap(month => month.blocks),
         } } });
       })
-      .catch(() => { if (!controller.signal.aborted) setResponse({ query, payload: null }); });
+      .catch(() => { if (!controller.signal.aborted) setResponse({ query, asOf: now, payload: null }); });
     return () => controller.abort();
   }, [live, allowed, monthKey, query, now]);
 
@@ -155,34 +158,39 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   const rtl = lang === "ar";
   const direction = rtl ? "rtl" : "ltr";
   const locale = rtl ? "ar-MA" : "fr-MA";
-  const fmt = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: "UTC", numberingSystem: "latn", ...options });
-  const eventClock = new Intl.DateTimeFormat(locale, {
-    timeZone: FUSEAU_MAROC, hour: "2-digit", minute: "2-digit", hourCycle: "h23", numberingSystem: "latn",
-  });
-  const summary = fmt({ day: "numeric", month: "short", year: "numeric" });
   const crossesYear = keys[0].slice(0, 4) !== keys.at(-1)?.slice(0, 4);
   const crossesMonth = keys[0].slice(0, 7) !== keys.at(-1)?.slice(0, 7);
-  const monthName = fmt({ month: "short", ...(crossesYear && { year: "numeric" }) });
-  const fullDay = fmt({ dateStyle: "full" });
-  const weekday = fmt({ weekday: "short" });
-  const dayNumber = fmt({ day: "numeric", month: "short" });
-  const payload = response?.query === query ? response.payload : undefined;
+  const { summary, monthName, fullDay, weekday, dayNumber, eventClock, bookingYear, bookingDay, eventDate } = React.useMemo(() => {
+    const fmt = (options: Intl.DateTimeFormatOptions) =>
+      new Intl.DateTimeFormat(locale, { timeZone: "UTC", numberingSystem: "latn", ...options });
+    return {
+      summary: fmt({ day: "numeric", month: "short", year: "numeric" }),
+      monthName: fmt({ month: "short", ...(crossesYear && { year: "numeric" }) }),
+      fullDay: fmt({ dateStyle: "full" }),
+      weekday: fmt({ weekday: "short" }),
+      dayNumber: fmt({ day: "numeric", month: "short" }),
+      eventClock: fmt({ timeZone: FUSEAU_MAROC, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
+      bookingYear: fmt({ year: "numeric", timeZone: FUSEAU_MAROC }),
+      bookingDay: fmt({ day: "numeric", month: "short", timeZone: FUSEAU_MAROC }),
+      eventDate: fmt({ day: "numeric", month: "short", year: "numeric", timeZone: FUSEAU_MAROC }),
+    };
+  }, [locale, crossesYear]);
+  // Same authorised period: keep the old schedule visible while making its age explicit.
+  const { payload, revalidating } = planningResponseState(response, query, now, allowed, live);
   const photoVehicles = allowed && live ? payload?.vehicles : undefined;
   React.useEffect(() => { onVehicles?.(photoVehicles ?? []); }, [photoVehicles, onVehicles]);
   // Démo : même calcul que le live (layoutFleetPlanning) sur le jeu de démonstration.
   const demo = React.useMemo(() => (live ? null : buildDemoPlanning(new Date(now))), [live, now]);
-  const rows = payload ? layoutFleetPlanning(payload.vehicles, payload.calendar, keys, today, now)
-    : demo ? layoutFleetPlanning(demo.vehicles, demo.calendar, keys, today, now) : [];
+  // Focus, dragging and popovers don't change the schedule or its event index.
+  const source = payload ?? demo;
+  const rows = React.useMemo(() => source
+    ? layoutFleetPlanning(source.vehicles, source.calendar, keys, today, now) : [],
+  [source, keys, today, now]);
   void preview;
   const todayIndex = keys.indexOf(today);
-  // The grid represents civil days. Preserve exact timestamps for display only.
-  const calendar = payload?.calendar ?? demo?.calendar;
-  const reservations = new Map(calendar?.events.map(event => [event.id, event]));
+  const reservations = React.useMemo(() => new Map(source?.calendar.events.map(event => [event.id, event])), [source]);
   const eventFor = (segment: PlanningSegment) => reservations.get(segment.id)
     ?? (segment.id.startsWith("late-") ? reservations.get(segment.id.slice(5)) : undefined);
-  const bookingYear = fmt({ year: "numeric", timeZone: FUSEAU_MAROC });
-  const bookingDay = fmt({ day: "numeric", month: "short", timeZone: FUSEAU_MAROC });
-  const eventDate = fmt({ day: "numeric", month: "short", year: "numeric", timeZone: FUSEAU_MAROC });
   const dateTime = (instant: string) => {
     const time = new Date(instant);
     return `${eventDate.format(time)} · ${eventClock.format(time)}`;
@@ -202,9 +210,12 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
     </span>;
   };
 
-  const { filteredRows, counts } = filterPlanningVehicles(rows, searchQuery, legendFilter, lang);
-  const groups = orderGanttRows(filteredRows, todayIndex, expanded ? undefined : 8, locale);
+  const { filteredRows, counts } = React.useMemo(() =>
+    filterPlanningVehicles(rows, searchQuery, legendFilter, lang), [rows, searchQuery, legendFilter, lang]);
+  const groups = React.useMemo(() => orderGanttRows(filteredRows, todayIndex, expanded ? undefined : 8, locale),
+    [filteredRows, todayIndex, expanded, locale]);
   const visibleRows = groups.flatMap(group => collapsed.has(group.category) ? [] : group.rows);
+  const focusedRowVisible = focus && visibleRows.some(row => row.id === focus.rowId);
   const hasFilters = searchQuery.trim().length > 0 || legendFilter !== null;
   const vehicleCount = (count: number) => tx(`${count} véhicule${count > 1 ? "s" : ""}`, `${count} مركبة`);
   const rowCount = tx(
@@ -258,6 +269,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
 
   /* ---------- création par glisser / clavier ---------- */
   const commitRange = (row: FleetPlanningRow, a: number, b: number) => {
+    if (revalidating) return;
     const [from, to] = a <= b ? [a, b] : [b, a];
     if (!isRangeFree(row, from, to)) {
       setRefused({ rowId: row.id, message: tx(
@@ -278,13 +290,13 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
 
   /* ---------- clavier : flèches entre cases, Entrée ---------- */
   const focusCell = (rowId: string, day: number) => {
-    setFocus({ rowId, day });
-    requestAnimationFrame(() => gridRef.current?.querySelector<HTMLElement>(`[data-cell="${rowId}:${day}"]`)?.focus());
+    // The target is already mounted with tabIndex=-1. onFocus owns the roving tab stop.
+    gridRef.current?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(rowId)}:${day}"]`)?.focus();
   };
   const openSegment = (segment: PlanningSegment, row: FleetPlanningRow, origin: HTMLElement) => {
     returnFocusRef.current = origin;
     restoreFocusRef.current = true;
-    setOpened({ segment, row });
+    setOpened({ segmentId: segment.id, rowId: row.id });
   };
   const onCellKey = (event: React.KeyboardEvent<HTMLDivElement>, row: FleetPlanningRow, day: number) => {
     const index = visibleRows.findIndex(r => r.id === row.id);
@@ -329,6 +341,11 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   const rowHeight = dense ? 56 : 72;
   const pct = (n: number) => `${(n / keys.length) * 100}%`;
   const period = summary.formatRange(date(keys[0]), date(keys[6]));
+  // A refresh may replace or withdraw a booking while its popover is open.
+  const selectedRow = selection && visibleRows.find(row => row.id === selection.rowId);
+  const selectedSegment = selectedRow && selectedRow.segments.find(segment => segment.id === selection.segmentId);
+  const opened = selectedRow && selectedSegment ? { row: selectedRow, segment: selectedSegment } : null;
+  if (selection && !opened) setOpened(null);
   const detail = opened && eventFor(opened.segment);
   const duration = detail ? Math.round((Date.parse(detail.endDate) - Date.parse(detail.startDate)) / 60000) : 0;
   const amount = opened?.segment.amount ?? detail?.totalTTC;
@@ -342,7 +359,7 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
   ].filter(Boolean).join(" ");
 
   return (
-    <section className="gantt" data-density={dense ? "compact" : "comfort"} aria-labelledby="fleet-planning-title" aria-busy={loading || undefined} dir={direction}>
+    <section className="gantt" data-density={dense ? "compact" : "comfort"} aria-labelledby="fleet-planning-title" aria-busy={loading || revalidating || undefined} dir={direction}>
       <header className="gantt-head">
         <div className="gantt-heading">
           <h2 id="fleet-planning-title" tabIndex={-1}>{tx("Planning de la flotte", "تخطيط الأسطول")}</h2>
@@ -402,8 +419,9 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
         ))}
       </div>}
 
+      {revalidating && <p className="gantt-refreshing" role="status">{tx("Actualisation du planning : disponibilités à confirmer.", "جارٍ تحديث التخطيط: يجب تأكيد التوفر.")}</p>}
       {loading ? <div className="gantt-message" role="status">
-        <p>{tx("Chargement du planning…", "جارٍ تحميل التخطيط…")}</p><Skeleton className="h-24" />
+        <p>{tx("Chargement du planning : disponibilités non confirmées.", "جارٍ تحميل التخطيط: لم يتم تأكيد التوفر بعد.")}</p><PlanningLoading />
       </div> : live && !allowed ? <p className="gantt-message">{tx("Le détail du planning est réservé aux personnes autorisées.", "تفاصيل التخطيط متاحة للمستخدمين المصرح لهم.")}</p>
       : payload === null ? <div className="gantt-message" role="status">
         <p>{tx("Le planning est indisponible.", "التخطيط غير متاح.")}</p>
@@ -461,13 +479,13 @@ export function FleetPlanning({ now, lang, live, allowed, preview, onOpen, onOpe
                     <div className="gantt-days gantt-track">
                       {keys.map((key, day) => {
                         const covering = row.segments.filter(s => s.start <= day && s.end >= day);
-                        const free = covering.length > 0 && covering.every(s => s.tone === "free");
+                        const free = !revalidating && covering.length > 0 && covering.every(s => s.tone === "free");
                         const busy = covering.find(s => s.tone !== "free");
                         const selected = drag?.rowId === row.id && dragRange && day >= dragRange[0] && day <= dragRange[1];
-                        const status = busy ? `${segmentStatus(row, busy)}${busy.client ? ` · ${busy.client}` : ""}` : free ? tx("Libre", "متاحة") : tx("Passé", "منقضٍ");
+                        const status = busy ? `${segmentStatus(row, busy)}${busy.client ? ` · ${busy.client}` : ""}` : revalidating ? tx("Disponibilité à confirmer", "التوفر بحاجة إلى تأكيد") : free ? tx("Libre", "متاحة") : tx("Passé", "منقضٍ");
                         return <div key={key} role="gridcell" suppressHydrationWarning className="gantt-cell" data-cell={`${row.id}:${day}`}
                           data-weekend={isWeekend(key)} data-today={day === todayIndex} data-free={free || undefined} data-selected={selected || undefined}
-                          tabIndex={(focus && visibleRows.some(r => r.id === focus.rowId) ? focus.rowId === row.id && focus.day === day : row === visibleRows[0] && day === Math.max(0, todayIndex)) ? 0 : -1}
+                          tabIndex={(focusedRowVisible ? focus.rowId === row.id && focus.day === day : row === visibleRows[0] && day === Math.max(0, todayIndex)) ? 0 : -1}
                           aria-label={`${row.vehicle}, ${weekday.format(date(key))} ${dayNumber.format(date(key))} : ${status}`}
                           aria-selected={selected || undefined}
                           onFocus={() => setFocus({ rowId: row.id, day })}

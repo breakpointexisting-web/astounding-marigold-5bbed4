@@ -64,8 +64,8 @@ export function DispatchHero({snapshot, lang, onNew, onRefresh, pending, stale, 
     <div className="shift-heading">
       <div className="shift-console">
         <div className="shift-intro">
-          <p className="shift-context"><bdi>{snapshot.user.agency}</bdi><span aria-hidden="true">·</span><time dateTime={cleJour(jourCivilMaroc(now))}>{todayLabel(now, lang)}</time></p>
-          <h1><bdi>{greetingFirst(snapshot.user.firstName, now, lang)}</bdi></h1>
+          {!loading && !error && <p className="shift-context"><bdi>{snapshot.user.agency}</bdi><span aria-hidden="true">·</span><time dateTime={cleJour(jourCivilMaroc(now))}>{todayLabel(now, lang)}</time></p>}
+          <h1><bdi>{loading || error ? (fr ? "Tableau de bord" : "لوحة التحكم") : greetingFirst(snapshot.user.firstName, now, lang)}</bdi></h1>
           {summary && <p className="shift-summary">{summary}</p>}
         </div>
         <div className="shift-controls">

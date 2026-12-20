@@ -15,6 +15,17 @@ it("ne remplace pas des totaux financiers ou de flotte indisponibles par des zé
   expect(html).toContain("—");
 });
 
+it("ne présente pas un parc non autorisé comme vide", () => {
+  const demo = buildDemoSnapshot();
+  const snapshot = { ...demo, source: "live" as const, fleet: [], warnings: [],
+    kpis: demo.kpis.filter(kpi => kpi.id !== "available" && kpi.id !== "occupancy") };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const card = html.split('data-kpi="available"')[1].split("</article>")[0];
+  expect(card).toContain("—");
+  expect(card).not.toContain("Aucun véhicule");
+  expect(card).not.toContain("Répartition du parc");
+});
+
 
 it("annonce que le bouton ouvre les dossiers à facturer", () => {
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr", onBill: () => {} }));

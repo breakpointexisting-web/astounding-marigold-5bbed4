@@ -57,11 +57,15 @@ export function useChartMotion({
       for (const [key, value] of Object.entries(bounds)) clip.setAttribute(key, String(value));
       node?.style.setProperty("--chart-marker-opacity", String(Math.max(0, (fraction - .85) / .15)));
     }
-    function clear() {
+    function stopWaiting() {
       observer?.disconnect();
-      cancel?.();
+      observer = undefined;
       preference.removeEventListener("change", onPreferenceChange);
       document.removeEventListener("visibilitychange", onVisibility);
+    }
+    function clear() {
+      stopWaiting();
+      cancel?.();
       node?.style.removeProperty("opacity");
       drawClip(1);
       node?.style.removeProperty("--chart-marker-opacity");
@@ -73,7 +77,8 @@ export function useChartMotion({
     finish.current = settle;
     function play() {
       if (!active) return;
-      observer?.disconnect();
+      // animateInstrument owns visibility and reduced motion during playback.
+      stopWaiting();
       if (preference.matches || document.hidden || !sameScope) { settle(); return; }
       node?.setAttribute("data-chart-animating", reveal ? "reveal" : "replace");
       const duration = reveal ? FINANCE_MOTION[mode] : compareChanged ? FINANCE_MOTION.comparison : FINANCE_MOTION.replace;
@@ -88,9 +93,11 @@ export function useChartMotion({
     else if (first && mode !== "spark" && typeof IntersectionObserver !== "undefined") {
       // Leave server geometry visible until the observer delivers its first entry.
       try {
-        observer = new IntersectionObserver(([entry]) => {
-          if (entry?.intersectionRatio >= .25) play();
-          else if (active) drawClip(0);
+        observer = new IntersectionObserver(entries => {
+          // A quick scroll can batch both the entry and exit in one delivery.
+          if (!observer || !active) return;
+          if ((entries.at(-1)?.intersectionRatio ?? 0) >= .25) play();
+          else drawClip(0);
         }, { threshold: [0, .25] });
         observer.observe(node.querySelector(".finance-chart") ?? node);
         preference.addEventListener("change", onPreferenceChange);
