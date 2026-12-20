@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { TopbarIconButton, type NavGroup } from "./ck-shell";
 import { DispatchHeader, DispatchRail, SignOutConfirmDialog } from "./dispatch-navigation";
+import { MobileNavigation } from "./mobile-navigation";
 import { MotionConfig } from "framer-motion";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { CommandPalette } from "./ck-command";
@@ -48,6 +49,7 @@ import type {
 } from "@/lib/cockpit/dashboard-types";
 import { localized } from "@/lib/cockpit/dashboard-cockpit";
 import { useDashboardUrl, updateDashboardUrl } from "@/lib/cockpit/dashboard-url";
+import { MOBILE_SHELL_QUERY, restoreNavigationAfterResize } from "@/lib/mobile-shell";
 
 export type CockpitTab =
   | "dashboard"
@@ -118,6 +120,7 @@ export function CockpitApp({
   initialLanguage = "fr",
   onNavigateModule,
   onCreateReservation,
+  onCreateVehicle,
   onReserveVehicle,
   /* Phase 4, étape 13 — migration de coque : la coque cockpit rend
      TOUS les onglets, pas seulement le tableau de bord. Toutes ces props
@@ -150,6 +153,7 @@ export function CockpitApp({
   onNavigateModule?: (tab: CockpitTab, destination?: CockpitDestination) => void;
   /** Branchement réel : ouvre le formulaire de réservation. */
   onCreateReservation?: () => void;
+  onCreateVehicle?: () => void;
   /** Branchement réel : formulaire de réservation pré-rempli (véhicule + dates),
       depuis un glisser sur des cases libres du planning. */
   onReserveVehicle?: (vehicleId: string, dates: AvailabilityDates) => void;
@@ -173,6 +177,7 @@ export function CockpitApp({
     placement: "rail" | "mobile";
     compact: boolean;
     onRequestSignOut: (trigger: HTMLButtonElement | null) => void;
+    preferences?: React.ReactNode;
   }) => React.ReactNode;
   /** Contenu additionnel en pied de sidebar (relayé vers le
       `footerExtra` de `Sidebar`). Défaut : rien. */
@@ -211,6 +216,13 @@ export function CockpitApp({
   );
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
+  const [demoAccountOpen, setDemoAccountOpen] = React.useState(false);
+  React.useEffect(() => {
+    const media = window.matchMedia(MOBILE_SHELL_QUERY);
+    const close = () => { if (!media.matches) setDemoAccountOpen(false); };
+    media.addEventListener("change", close);
+    return () => media.removeEventListener("change", close);
+  }, []);
   const financeDetail = useDashboardUrl().view === "finance";
   const [internalTab, setInternalTab] = React.useState<CockpitTab>("dashboard");
   const notificationsTriggerRef = React.useRef<HTMLButtonElement>(null);
@@ -301,14 +313,15 @@ export function CockpitApp({
 
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (!notificationsOpen && (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setSearchOpen((open) => !open);
-      }
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
+      const modalOpen = document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]');
+      if (notificationsOpen || (modalOpen && !searchOpen)) { event.preventDefault(); return; }
+      event.preventDefault();
+      setSearchOpen((open) => !open);
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [notificationsOpen]);
+  }, [notificationsOpen, searchOpen]);
 
   const t = React.useCallback((record: Record<Locale, string>) => record[lang] ?? record.fr, [lang]);
 
@@ -444,10 +457,18 @@ export function CockpitApp({
   };
   const navigate = { groups, active: activeTab, lang, onSelect: handleNavigate };
 
+  const mobilePreferences = <>
+    <ThemeToggle className="mobile-preference" onToggle={beginThemeChange} />
+    <button className="mobile-preference" type="button" onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}>
+      <AppIcon name="language" size="md" tone="current" /><span>{lang === "fr" ? "Langue · Français" : "اللغة · العربية"}</span>
+    </button>
+  </>;
+
   const account = userMenu?.({
     placement: desktop ? "rail" : "mobile",
     compact: desktop && collapsed,
     onRequestSignOut: requestAccountSignOut,
+    preferences: mobilePreferences,
   }) ?? (
     <div className="dispatch-demo-account" title={snapshot.user.fullName}>
       <span className="dispatch-account-avatar" aria-hidden="true">
@@ -459,6 +480,19 @@ export function CockpitApp({
       </div>
     </div>
   );
+
+  const demoMobileAccount = <DialogPrimitive.Root open={demoAccountOpen} onOpenChange={setDemoAccountOpen}>
+    <DialogPrimitive.Trigger asChild><button type="button" className="dispatch-account-trigger mobile-account-trigger" aria-label={t({ fr: "Compte et préférences", ar: "الحساب والتفضيلات" })}>
+      <span className="dispatch-account-avatar" aria-hidden="true">{snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}</span>
+    </button></DialogPrimitive.Trigger>
+    <DialogPrimitive.Portal><DialogPrimitive.Overlay className="mobile-sheet-overlay" /><DialogPrimitive.Content dir={dir} aria-modal="true" className="mobile-sheet" onCloseAutoFocus={restoreNavigationAfterResize}>
+      <div className="mobile-sheet-handle" aria-hidden="true" />
+      <div className="mobile-sheet-heading"><DialogPrimitive.Title>{t({ fr: "Compte et préférences", ar: "الحساب والتفضيلات" })}</DialogPrimitive.Title><DialogPrimitive.Close className="mobile-sheet-close" aria-label={t({ fr: "Fermer", ar: "إغلاق" })}>×</DialogPrimitive.Close></div>
+      <DialogPrimitive.Description className="sr-only">{t({ fr: "Préférences de l’espace agence", ar: "تفضيلات مساحة الوكالة" })}</DialogPrimitive.Description>
+      <div className="mobile-account-identity"><span className="dispatch-account-avatar" aria-hidden="true">{snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}</span><div><strong><bdi>{snapshot.user.fullName}</bdi></strong><span>{t(snapshot.user.role)} · <bdi>{snapshot.user.agency}</bdi></span></div></div>
+      <div className="mobile-sheet-list">{mobilePreferences}</div>
+    </DialogPrimitive.Content></DialogPrimitive.Portal>
+  </DialogPrimitive.Root>;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -482,7 +516,7 @@ export function CockpitApp({
               onSignOut={userMenu ? undefined : signOut}
               compact={collapsed}
               onToggle={toggleCollapsed}
-              account={!desktop ? account : undefined}
+              account={!desktop ? (userMenu ? account : <><span className="mobile-demo-account">{demoMobileAccount}</span><span className="tablet-demo-account">{account}</span></>) : undefined}
               detail={activeTab === "dashboard" && financeDetail
                 ? t({ fr: "Performance financière", ar: "الأداء المالي" })
                 : undefined}
@@ -499,14 +533,14 @@ export function CockpitApp({
                     ariaControls={notificationsOpen ? "ck-notifications-panel" : undefined}
                     onClick={() => setNotificationsOpen((open) => !open)}
                   />
-                  <ThemeToggle iconOnly onToggle={beginThemeChange} />
+                  <ThemeToggle className="desktop-header-preference" iconOnly onToggle={beginThemeChange} />
                   <button
                     type="button"
                     onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}
                     aria-label={t({ fr: "Passer en arabe", ar: "التبديل إلى الفرنسية" })}
                     aria-pressed={lang === "ar"}
                     title={t({ fr: "Passer en arabe", ar: "التبديل إلى الفرنسية" })}
-                    className="dispatch-language"
+                    className="dispatch-language desktop-header-preference"
                   >
                     <AppIcon name="language" size="md" />
                     <span aria-hidden="true">{lang === "fr" ? "FR" : "ع"}</span>
@@ -617,6 +651,8 @@ export function CockpitApp({
         lang={lang} onOpenChange={setConfirmAccountSignOut} onConfirm={signOut} returnFocus={accountTrigger} />}
 
       {mobileNavigation}
+
+      <MobileNavigation {...navigate} onCreateReservation={newReservation} onCreateVehicle={onCreateVehicle} />
 
       <CommandPalette
         open={searchOpen}

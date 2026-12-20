@@ -26,6 +26,7 @@ import { TasrihView } from "@/components/views/tasrih-view";
 import { SinistresView } from "@/components/views/sinistres-view";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 import type { SearchIndexEntry } from "@/lib/cockpit/dashboard-types";
+import { MOBILE_SHELL_QUERY } from "@/lib/mobile-shell";
 
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 
@@ -149,6 +150,13 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
   const quickAddMenuRef = useRef<HTMLDivElement>(null);
   const quickAddFirstActionRef = useRef<HTMLButtonElement>(null);
   const [vehicleCreateIntent, setVehicleCreateIntent] = useState<{ nonce: number } | null>(null);
+
+  useEffect(() => {
+    const media = window.matchMedia(MOBILE_SHELL_QUERY);
+    const close = () => { if (media.matches) setQuickAddOpen(false); };
+    media.addEventListener("change", close);
+    return () => media.removeEventListener("change", close);
+  }, []);
 
   // Menu compact du « + » : fermeture au toucher extérieur et à Échap.
   // L'ouverture place le focus sur la première action ; les flèches du clavier
@@ -430,13 +438,14 @@ function AuthenticatedHome({ user, onUserChange, onAccessDenied }: {
         onAccessDenied={onAccessDenied}
         onNavigateModule={handleNavigate}
         onCreateReservation={canCreateReservation ? openReservationForm : undefined}
+        onCreateVehicle={canCreateVehicle ? openVehicleForm : undefined}
         onReserveVehicle={canCreateReservation && canView.includes("vehicles") ? createReservationForVehicle : undefined}
         onSearchSelect={handleCockpitSearchSelect}
         onSignOut={handleSignOut}
         workspaceAgency={user.agency}
-        userMenu={({ placement, compact, onRequestSignOut }) => (
+        userMenu={({ placement, compact, onRequestSignOut, preferences }) => (
           <UserMenu user={user} onUserChange={onUserChange} placement={placement}
-            compact={compact} onRequestSignOut={onRequestSignOut} />
+            compact={compact} onRequestSignOut={onRequestSignOut} mobilePreferences={preferences} />
         )}
         mobileNavigation={mobileNavigation}
       >

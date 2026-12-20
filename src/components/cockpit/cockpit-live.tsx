@@ -9,7 +9,7 @@ import { feedbackExpiry } from "./feedback-expiry";
 import type { DashboardPeriodKey, DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
 
 type LiveProps = Pick<React.ComponentProps<typeof CockpitApp>,
-  | "onNavigateModule" | "onCreateReservation" | "onReserveVehicle" | "activeTab" | "children"
+  | "onNavigateModule" | "onCreateReservation" | "onCreateVehicle" | "onReserveVehicle" | "activeTab" | "children"
   | "onSearchSelect" | "onSignOut" | "userMenu" | "workspaceAgency" | "footerExtra" | "footer" | "mobileNavigation"
 > & {
   visibleTabs: readonly string[];
