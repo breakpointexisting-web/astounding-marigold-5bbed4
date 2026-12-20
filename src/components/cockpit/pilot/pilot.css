@@ -483,6 +483,15 @@
   align-items:center; gap:4px; position:relative;
 }
 .pilot-fleet-stage:not(:has(.pilot-fleet-art)) { grid-template-columns:minmax(0,1fr) }
+@media (min-width:1536px) {
+  @container agency (min-width:1400px) {
+    .pilot-fleet-stage:has(.pilot-fleet-art) {
+      inline-size:100%; max-inline-size:560px;
+      grid-template-columns:minmax(0,1fr) minmax(0,284px);
+    }
+    .gantt-scroll { --gantt-id:clamp(220px,14cqi,260px) }
+  }
+}
 .pilot-fleet-reading { min-width:0; z-index:1 }
 .pilot-fleet-art {
   position:relative; isolation:isolate; pointer-events:none;
