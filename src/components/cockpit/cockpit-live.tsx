@@ -3,6 +3,9 @@
 import * as React from "react";
 import { CockpitApp } from "./cockpit-app";
 import { useDashboardUrl } from "@/lib/cockpit/dashboard-url";
+import { useI18n } from "@/lib/i18n";
+import { toast } from "sonner";
+import { feedbackExpiry } from "./feedback-expiry";
 import type { DashboardPeriodKey, DashboardSnapshot } from "@/lib/cockpit/dashboard-types";
 
 type LiveProps = Pick<React.ComponentProps<typeof CockpitApp>,
@@ -24,19 +27,47 @@ export function CockpitLive({ onAccessDenied, ...shell }: LiveProps) {
   const { period } = useDashboardUrl();
   const [result, setResult] = React.useState<Result | null>(null);
   const [placeholder] = React.useState(emptySnapshot);
+  const { lang } = useI18n();
+  const language = React.useRef(lang);
+  React.useEffect(() => { language.current = lang; }, [lang]);
+  const toastId = React.useId();
+  const expiry = React.useRef<(() => void) | undefined>(undefined);
+  const toastVersion = React.useRef(0);
   const request = React.useRef<AbortController | null>(null);
   const denied = React.useRef(false);
+  React.useEffect(() => () => { expiry.current?.(); toast.dismiss(toastId); }, [period, toastId]);
+
+  const notify = React.useCallback((kind: "received" | "partial" | "error") => {
+    expiry.current?.();
+    const version = ++toastVersion.current;
+    const fr = language.current !== "ar";
+    const title = kind === "received" ? (fr ? "Réponse d’actualisation reçue" : "تم استلام استجابة التحديث")
+      : kind === "partial" ? (fr ? "Actualisation partielle" : "تحديث جزئي")
+      : (fr ? "Actualisation impossible" : "تعذّر التحديث");
+    const description = kind === "partial" ? (fr ? "Certaines données restent indisponibles." : "بعض البيانات لا تزال غير متاحة.")
+      : kind === "error" ? (fr ? "Réessayez dans quelques instants." : "أعد المحاولة بعد قليل.") : undefined;
+    const stop = () => { if (toastVersion.current === version) expiry.current?.(); };
+    const options = { id: toastId, duration: Infinity, className: "cockpit-feedback-toast", description,
+      style: { direction: fr ? "ltr" as const : "rtl" as const }, onDismiss: stop,
+      cancel: { label: fr ? "Fermer" : "إغلاق", onClick: stop } };
+    if (kind === "received") toast.info(title, options);
+    else if (kind === "partial") toast.warning(title, options);
+    else toast.error(title, options);
+    expiry.current = feedbackExpiry(kind === "received" ? 3500 : 7000, () => toast.dismiss(toastId));
+  }, [toastId]);
 
   const denyAccess = React.useCallback((status: 401 | 403) => {
     if (denied.current || request.current?.signal.aborted) return;
     denied.current = true;
     request.current?.abort();
+    expiry.current?.();
+    toast.dismiss(toastId);
     setResult(null);
     // L’hôte démonte toute la session : profil, palette, panneaux et vues métier.
     onAccessDenied(status);
-  }, [onAccessDenied]);
+  }, [onAccessDenied, toastId]);
 
-  const load = React.useCallback(async () => {
+  const load = React.useCallback(async (manual = false) => {
     if (denied.current) return;
     request.current?.abort();
     const controller = new AbortController();
@@ -72,12 +103,16 @@ export function CockpitLive({ onAccessDenied, ...shell }: LiveProps) {
         throw new Error("Instantané incompatible");
       }
       setResult({ period, snapshot, pending: false, failed: false });
+      if (manual) notify(snapshot.warnings?.length ? "partial" : "received");
     } catch {
       if (signal.aborted) return;
       setResult(last => ({ period, pending: false, failed: true,
         snapshot: transient && last?.period === period ? last.snapshot : null }));
+      if (manual) notify("error");
     }
-  }, [period, denyAccess]);
+  }, [period, denyAccess, notify]);
+
+  const refresh = React.useCallback(() => { void load(true); }, [load]);
 
   React.useLayoutEffect(() => {
     // Le chargement part après le premier rendu de la coque (squelettes
@@ -102,8 +137,8 @@ export function CockpitLive({ onAccessDenied, ...shell }: LiveProps) {
       refreshing={Boolean(snapshot && current?.pending)}
       staleAt={current?.failed ? snapshot?.now : undefined}
       onAccessDenied={denyAccess}
-      onRetry={load}
-      onRefresh={load}
+      onRetry={refresh}
+      onRefresh={refresh}
     />
   );
 }

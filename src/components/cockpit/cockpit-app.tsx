@@ -540,6 +540,15 @@ export function CockpitApp({
                 )}
               </div>
             )}
+            {!staleAt && !loading && !error && activeTab === "dashboard" && Boolean(rawSnapshot.warnings?.length) && (
+              <div role="status" className="dispatch-stale-banner">
+                <span><AppIcon name="warning" size="sm" className="shrink-0 text-ds-warning" />
+                  {t({ fr: "Certaines données sont indisponibles. Les autres informations restent affichées.", ar: "بعض البيانات غير متاحة. تبقى المعلومات الأخرى معروضة." })}</span>
+                {onRefresh && <Button type="button" size="sm" variant="outline" disabled={refreshing} onClick={onRefresh}>
+                  {t({ fr: "Réessayer", ar: "إعادة المحاولة" })}
+                </Button>}
+              </div>
+            )}
             {!canVisit(activeTab) ? (
               <section className="dispatch-access-denied" role="alert" aria-labelledby="ck-access-denied-title">
                 <span className="dispatch-access-denied-icon" aria-hidden="true">

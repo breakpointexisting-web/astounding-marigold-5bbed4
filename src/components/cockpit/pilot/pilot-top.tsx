@@ -228,7 +228,8 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
   const overdue = snapshot.overdueInvoices;
   const overdueBalance = overdue?.amount ?? (overduePreview.every(item => item.amount != null)
     ? overduePreview.reduce((total, item) => total + (item.amount ?? 0), 0) : 0);
-  const fleetKnown = !snapshot.warnings?.includes("fleet");
+  // Sans indicateur autorisé, une liste vide ne prouve pas que le parc est vide.
+  const fleetKnown = !!available && !snapshot.warnings?.includes("fleet");
   const financialScope = JSON.stringify([snapshot.source, snapshot.user.agency, snapshot.user.fullName, snapshot.user.role.fr]);
   const instrumentContext = JSON.stringify([snapshot.source, snapshot.user.agency, snapshot.user.fullName,
     snapshot.user.role.fr, snapshot.period.key]);
