@@ -190,7 +190,7 @@ export function DispatchHeader({
   }, []);
 
   return (
-    <header className="dispatch-header midnight-topbar arc-mast">
+    <header className="dispatch-header midnight-topbar arc-mast" data-has-detail={Boolean(detail) || undefined}>
       <div className={["dispatch-masthead", className].filter(Boolean).join(" ")}>
         <Dialog.Root open={drawer} onOpenChange={setDrawer}>
           <Dialog.Trigger asChild>
@@ -229,6 +229,10 @@ export function DispatchHeader({
           aria-label={toggleLabel} aria-expanded={!compact} onClick={onToggle}>
           <Panel size={18} aria-hidden="true" />
         </button>}
+        <div className="mobile-header-brand">
+          <Image src="/logo-agence.png" width={34} height={34} alt="" />
+          <div><strong>Ahmed Red Cars</strong><span><bdi>{agency}</bdi></span></div>
+        </div>
         <div className="dispatch-header-context">
           {current && group && <nav className="dispatch-breadcrumb" aria-label={lang === "fr" ? "Fil d’Ariane" : "مسار التنقل"}>
             <ol>

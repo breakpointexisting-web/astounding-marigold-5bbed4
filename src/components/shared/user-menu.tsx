@@ -1,10 +1,11 @@
 "use client";
 
-import { EllipsisVertical } from "lucide-react";
+import { EllipsisVertical, X } from "lucide-react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useI18n } from "@/lib/i18n";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react";
 import { toast } from "@/lib/sonner-util";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -37,6 +38,7 @@ import {
 } from "@/lib/profile";
 import { PERMISSIONS, type Role } from "@/lib/permissions";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { MOBILE_SHELL_QUERY, restoreNavigationAfterResize } from "@/lib/mobile-shell";
 
 import { AppIcon } from "@/components/shared/app-icon";
 import { HEADER_BAR_CONTROL } from "@/components/shared/app-header";
@@ -142,6 +144,12 @@ export async function postLogout(): Promise<void> {
   }
 }
 
+const subscribeMobile = (notify: () => void) => {
+  const media = window.matchMedia(MOBILE_SHELL_QUERY);
+  media.addEventListener("change", notify);
+  return () => media.removeEventListener("change", notify);
+};
+
 /* ------------------------------------------------------------------ */
 /* Menu utilisateur                                                    */
 /* ------------------------------------------------------------------ */
@@ -159,6 +167,7 @@ export function UserMenu({
    * reste strictement inchangé.
    */
   onBrand = false,
+  mobilePreferences,
 }: {
   user: MenuUser;
   /** Appelé après une modification du profil (rafraîchit le bandeau). */
@@ -168,6 +177,7 @@ export function UserMenu({
   compact?: boolean;
   className?: string;
   onBrand?: boolean;
+  mobilePreferences?: ReactNode;
 }) {
   const { t: trUi, lang } = useI18n();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -175,9 +185,48 @@ export function UserMenu({
   const [open, setOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const isMobile = useSyncExternalStore(subscribeMobile, () => window.matchMedia(MOBILE_SHELL_QUERY).matches, () => false);
+
+  useEffect(() => {
+    if (placement !== "mobile") return;
+    const media = window.matchMedia(MOBILE_SHELL_QUERY);
+    const close = () => setOpen(false);
+    media.addEventListener("change", close);
+    return () => media.removeEventListener("change", close);
+  }, [placement]);
 
   const perms = PERMISSIONS[user.role as Role];
   const label = perms ? trUi(`role.${user.role}`) : trUi("role.unknown");
+
+  if (placement === "mobile" && isMobile) {
+    return <>
+      <DialogPrimitive.Root open={open} onOpenChange={setOpen}>
+        <DialogPrimitive.Trigger asChild><button ref={triggerRef} type="button" className="dispatch-account-trigger mobile-account-trigger" aria-label={`${trUi("profile.account")} : ${user.name}`}>
+          <UserAvatar user={user} size={34} className="dispatch-account-avatar" />
+        </button></DialogPrimitive.Trigger>
+        <DialogPrimitive.Portal><DialogPrimitive.Overlay className="mobile-sheet-overlay" /><DialogPrimitive.Content
+          dir={lang === "ar" ? "rtl" : "ltr"} aria-modal="true" className="mobile-sheet"
+          onCloseAutoFocus={event => {
+            if (signingOut.current) { signingOut.current = false; event.preventDefault(); onRequestSignOut?.(triggerRef.current); }
+            else if (profileOpen || passwordOpen) event.preventDefault();
+            else restoreNavigationAfterResize(event);
+          }}>
+          <div className="mobile-sheet-handle" aria-hidden="true" />
+          <div className="mobile-sheet-heading"><DialogPrimitive.Title>{trUi("profile.account")}</DialogPrimitive.Title><DialogPrimitive.Close className="mobile-sheet-close" aria-label={lang === "fr" ? "Fermer" : "إغلاق"}><X size={20} /></DialogPrimitive.Close></div>
+          <DialogPrimitive.Description className="sr-only">{lang === "fr" ? "Compte et préférences" : "الحساب والتفضيلات"}</DialogPrimitive.Description>
+          <div className="mobile-account-identity"><UserAvatar user={user} size={46} /><div><strong><bdi>{user.name}</bdi></strong><span>{label}{user.agency ? <> · <bdi>{user.agency}</bdi></> : null}</span></div></div>
+          <div className="mobile-sheet-list">
+            <button type="button" onClick={() => { setOpen(false); setProfileOpen(true); }}><AppIcon name="client-settings" size="md" tone="current" /><span>{trUi("ui.mon_profil")}</span></button>
+            <button type="button" onClick={() => { setOpen(false); setPasswordOpen(true); }}><AppIcon name="key" size="md" tone="current" /><span>{trUi("ui.changer_le_mot_de_passe")}</span></button>
+            {mobilePreferences}
+            {onRequestSignOut && <button type="button" className="mobile-account-logout" onClick={() => { signingOut.current = true; setOpen(false); }}><AppIcon name="logout" size="md" tone="current" /><span>{trUi("common.logout")}</span></button>}
+          </div>
+        </DialogPrimitive.Content></DialogPrimitive.Portal>
+      </DialogPrimitive.Root>
+      {profileOpen && <ProfileDialog user={user} onClose={() => setProfileOpen(false)} onUserChange={onUserChange} />}
+      {passwordOpen && <PasswordDialog onClose={() => setPasswordOpen(false)} />}
+    </>;
+  }
 
   const trigger = (
     <DropdownMenuTrigger asChild>
