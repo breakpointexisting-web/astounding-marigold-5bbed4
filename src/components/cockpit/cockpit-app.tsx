@@ -26,7 +26,7 @@
 
 import { AVAILABILITY_MODULES, type AvailabilityDates } from "@/lib/rental-availability";
 import * as React from "react";
-import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { MobileAppearance, ThemeToggle } from "@/components/shared/theme-toggle";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { TopbarIconButton, type NavGroup } from "./ck-shell";
@@ -217,6 +217,7 @@ export function CockpitApp({
   const [searchOpen, setSearchOpen] = React.useState(false);
   const [notificationsOpen, setNotificationsOpen] = React.useState(false);
   const [demoAccountOpen, setDemoAccountOpen] = React.useState(false);
+  const demoAccountTrigger = React.useRef<HTMLButtonElement>(null);
   React.useEffect(() => {
     const media = window.matchMedia(MOBILE_SHELL_QUERY);
     const close = () => { if (!media.matches) setDemoAccountOpen(false); };
@@ -458,9 +459,9 @@ export function CockpitApp({
   const navigate = { groups, active: activeTab, lang, onSelect: handleNavigate };
 
   const mobilePreferences = <>
-    <ThemeToggle className="mobile-preference" onToggle={beginThemeChange} />
+    <MobileAppearance onToggle={beginThemeChange} />
     <button className="mobile-preference" type="button" onClick={() => setContextLang(lang === "fr" ? "ar" : "fr")}>
-      <AppIcon name="language" size="md" tone="current" /><span>{lang === "fr" ? "Langue · Français" : "اللغة · العربية"}</span>
+      <AppIcon name="language" size="md" tone="current" /><span>{lang === "fr" ? "Langue" : "اللغة"}</span><small>{lang === "fr" ? "Français" : "العربية"}</small><AppIcon name="chevron-right" size="sm" tone="current" />
     </button>
   </>;
 
@@ -482,15 +483,14 @@ export function CockpitApp({
   );
 
   const demoMobileAccount = <DialogPrimitive.Root open={demoAccountOpen} onOpenChange={setDemoAccountOpen}>
-    <DialogPrimitive.Trigger asChild><button type="button" className="dispatch-account-trigger mobile-account-trigger" aria-label={t({ fr: "Compte et préférences", ar: "الحساب والتفضيلات" })}>
+    <DialogPrimitive.Trigger asChild><button ref={demoAccountTrigger} type="button" className="dispatch-account-trigger mobile-account-trigger" aria-label={t({ fr: "Compte et préférences", ar: "الحساب والتفضيلات" })}>
       <span className="dispatch-account-avatar" aria-hidden="true">{snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}</span>
     </button></DialogPrimitive.Trigger>
-    <DialogPrimitive.Portal><DialogPrimitive.Overlay className="mobile-sheet-overlay" /><DialogPrimitive.Content dir={dir} aria-modal="true" className="mobile-sheet" onCloseAutoFocus={restoreNavigationAfterResize}>
-      <div className="mobile-sheet-handle" aria-hidden="true" />
-      <div className="mobile-sheet-heading"><DialogPrimitive.Title>{t({ fr: "Compte et préférences", ar: "الحساب والتفضيلات" })}</DialogPrimitive.Title><DialogPrimitive.Close className="mobile-sheet-close" aria-label={t({ fr: "Fermer", ar: "إغلاق" })}>×</DialogPrimitive.Close></div>
+    <DialogPrimitive.Portal><DialogPrimitive.Overlay className="mobile-sheet-overlay" /><DialogPrimitive.Content dir={dir} aria-modal="true" className="mobile-sheet" onCloseAutoFocus={event => restoreNavigationAfterResize(event, demoAccountTrigger.current)}>
+      <div className="mobile-sheet-heading"><DialogPrimitive.Title>{t({ fr: "Mon compte", ar: "حسابي" })}</DialogPrimitive.Title><DialogPrimitive.Close className="mobile-sheet-close" aria-label={t({ fr: "Fermer", ar: "إغلاق" })}>×</DialogPrimitive.Close></div>
       <DialogPrimitive.Description className="sr-only">{t({ fr: "Préférences de l’espace agence", ar: "تفضيلات مساحة الوكالة" })}</DialogPrimitive.Description>
-      <div className="mobile-account-identity"><span className="dispatch-account-avatar" aria-hidden="true">{snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}</span><div><strong><bdi>{snapshot.user.fullName}</bdi></strong><span>{t(snapshot.user.role)} · <bdi>{snapshot.user.agency}</bdi></span></div></div>
-      <div className="mobile-sheet-list">{mobilePreferences}</div>
+      <div className="mobile-sheet-body"><div className="mobile-account-identity"><span className="dispatch-account-avatar" aria-hidden="true">{snapshot.user.fullName.split(/\s+/).slice(0, 2).map(part => part.charAt(0)).join("")}</span><div><strong><bdi>{snapshot.user.fullName}</bdi></strong><span>{t(snapshot.user.role)} · <bdi>{snapshot.user.agency}</bdi></span></div></div>
+      <section className="mobile-preferences"><h3>{t({ fr: "Préférences", ar: "التفضيلات" })}</h3><div className="mobile-sheet-list">{mobilePreferences}</div></section></div>
     </DialogPrimitive.Content></DialogPrimitive.Portal>
   </DialogPrimitive.Root>;
 
