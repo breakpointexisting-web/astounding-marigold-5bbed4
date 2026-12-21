@@ -3,7 +3,7 @@ body:has(.dispatch-shell) [data-slot="dialog-content"] {
   border-color: #c3c9e2;
   box-shadow: 0 24px 64px rgb(17 29 53 / 0.24), 0 2px 8px rgb(17 29 53 / 0.1);
 }
-body:has(.dispatch-shell) [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+body:has(.dispatch-shell) [data-slot="dialog-content"]:where(:not([data-fleet-detail])) > [data-slot="dialog-header"] {
   border-color: #d4daeb;
   border-inline-start: 4px solid #7884b4;
   border-radius: 10px;
@@ -37,7 +37,7 @@ body:has(.dispatch-shell) [data-slot="dialog-content"] [data-slot="card"] {
 .detail-overview-item dt { font-size: 12px; font-weight: 600; line-height: 1.35; color: #fff; }
 .detail-overview-item dd { margin-top: 6px; overflow-wrap: anywhere; font-size: 15px; font-weight: 700; line-height: 1.35; color: #fff; font-variant-numeric: tabular-nums; }
 .dark body:has(.dispatch-shell) [data-slot="dialog-content"] { border-color: #525c7e; }
-.dark body:has(.dispatch-shell) [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+.dark body:has(.dispatch-shell) [data-slot="dialog-content"]:where(:not([data-fleet-detail])) > [data-slot="dialog-header"] {
   border-color: #525c7e;
   border-inline-start-color: #aeb8df;
   background: radial-gradient(ellipse at 85% 12%, #414766 0%, transparent 42%), linear-gradient(112deg, #303954, #252c40 75%);

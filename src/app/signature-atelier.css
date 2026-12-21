@@ -66,7 +66,7 @@ html.signature:not(.dark) #contenu-principal .rb-dashboard .priority-filter-disc
 html.signature:not(.dark) #contenu-principal .rb-dashboard :is(.priority-controls .rb-pill-btn,.ops-journal .rb-tab-btn):is([aria-pressed=true],[aria-selected=true]) { background: var(--signature-accent); border-color: var(--signature-accent); color: var(--signature-ink); }
 
 /* Carry the same surfaces through the registers and their summary cards. */
-html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module :is(.dispatch-module-header[data-variant=page],.dispatch-module-banner) {
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module:where(:not([data-module=vehicles])) :is(.dispatch-module-header[data-variant=page],.dispatch-module-banner) {
   background: linear-gradient(110deg, #fff 35%, #f0f3ec);
   border-color: #e0e3dd;
   border-radius: 16px;
@@ -120,7 +120,7 @@ html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] {
   --ds-focus-brand: rgb(115 150 0 / .35);
   border-color: #dfe2dc;
 }
-html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] > [data-slot=dialog-header] {
+html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content]:where(:not([data-fleet-detail])) > [data-slot=dialog-header] {
   background: #f5f7f1;
   border-color: #dfe2dc;
   border-inline-start: 4px solid #c3ff2e;
@@ -190,7 +190,7 @@ html.signature:not(.dark) body:has(.dispatch-shell) .detail-overview .detail-ove
 html.signature:not(.dark) body:has(.dispatch-shell) .detail-overview .detail-overview-item :is(dt,dd) { color: #111318; }
 html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] button.bg-brand-solid { background: #c3ff2e; color: #111318; }
 html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] button.bg-brand-solid:hover { background: #b3e927; }
-html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content] > [data-slot=dialog-header] { background: #f5f6f8; border-inline-start-color: #c3ff2e; }
+html.signature:not(.dark) body:has(.dispatch-shell) [data-slot=dialog-content]:where(:not([data-fleet-detail])) > [data-slot=dialog-header] { background: #f5f6f8; border-inline-start-color: #c3ff2e; }
 
 /* Canonical aliases also reach portaled sheets and shared primitives. */
 html.signature:not(.dark) {
@@ -269,7 +269,7 @@ html.signature:not(.dark) {
   --cx-brand: #405600;
   --cx-brand-soft: rgb(64 86 0 / .14);
 }
-html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module :is(.dispatch-module-header[data-variant=page],.dispatch-module-banner) { background: linear-gradient(110deg, #fff 35%, #f5f6f8); border-color: #e1e4e9; }
+html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module:where(:not([data-module=vehicles])) :is(.dispatch-module-header[data-variant=page],.dispatch-module-banner) { background: linear-gradient(110deg, #fff 35%, #f5f6f8); border-color: #e1e4e9; }
 html.signature:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .register-overview { background: #fff; border-color: #e1e4e9; }
 
 /* Accent strokes and icons only: preserve the approved surfaces. */

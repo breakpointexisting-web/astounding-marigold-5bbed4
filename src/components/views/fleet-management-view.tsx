@@ -1,7 +1,5 @@
 "use client";
 
-import { DetailOverview } from "@/components/shared/detail-overview";
-
 import { translate, useI18n, type Lang , localizeApiError } from "@/lib/i18n";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -65,7 +63,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageShell } from "@/components/ui/PageShell";
 import { AppHeader } from "@/components/shared/app-header";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
-import { RegisterOverview } from "@/components/shared/register-overview";
 import { TypeIcon } from "@/components/shared/semantic-colors";
 import { StatusChip } from "@/components/shared/badges";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -432,6 +429,7 @@ export function FleetManagementView({
         <AppHeader
           title={trUi("ui.flotte_de_vehicules")}
           typeIcon="vehicle"
+          className="fleet-page-header"
           subtitle={
             <>
               {/* Mobile : le compte seul — jamais tronqué. Desktop : le
@@ -475,26 +473,12 @@ export function FleetManagementView({
       )}
 
       <section aria-label={trUi("ui.registre_de_flotte")} className="fleet-register-tools dispatch-register-controls">
-        <div role="group" className="flex flex-wrap gap-2 lg:hidden" aria-label={trUi("ui.filtrer_les_vehicules_par_statut")}>
-          {statCards.map(stat => {
-            const active = statusFilter === stat.key;
-            return (
-              <Button key={stat.key} type="button" size="sm" variant="ghost" aria-pressed={active}
-                onClick={() => setStatusFilter(active ? "all" : stat.key)}
-                className={cn("border border-transparent px-2.5", active && "border-line bg-surface-selected text-ck-ink")}>
-                <span aria-hidden="true" className={cn("size-1.5 rounded-full", statusChipDotClass(stat.key))} />
-                {stat.key === "maintenance" ? trUi("nav.maintenance") : stat.label}
-                <span className="tabular-nums text-ck-muted">{loading && !vehicles.length ? "—" : stat.count}</span>
-              </Button>
-            );
-          })}
-        </div>
-
         <div className="fleet-toolbar">
           <div className="fleet-search relative min-w-0">
             <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
             <Input type="search" value={search} onChange={event => setSearch(event.target.value)}
-              placeholder={trUi("ui.marque_modele_immatriculation")} aria-label={trUi("ui.rechercher_un_vehicule")} className="ps-9" />
+              placeholder={trUi("fleet.search_placeholder")} aria-label={trUi("ui.rechercher_un_vehicule")}
+              aria-description={trUi("ui.marque_modele_immatriculation")} className="ps-9" />
           </div>
           <div className="fleet-selects hidden min-w-0 gap-2 lg:grid lg:grid-cols-2">
             <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -513,9 +497,9 @@ export function FleetManagementView({
             </Select>
           </div>
           <Button ref={filterTriggerRef} type="button" variant="outline" onClick={() => setFilterSheetOpen(true)} className="fleet-filters mobile-filter-control"
-            aria-label={trUi("ui.ouvrir_les_filtres_avances")} aria-haspopup="dialog">
-            <SlidersHorizontal /> <span className="hidden sm:inline">{trUi("ui.filtres")}</span>
-            {activeFilterCount > 0 && <span className="rounded-md bg-brand-soft px-1.5 text-xs tabular-nums text-brand-text">{activeFilterCount}</span>}
+            aria-label={trUi("ui.ouvrir_les_filtres_avances")} aria-description={activeFilterCount ? `${trUi("ui.filtres")} : ${formatNumber(activeFilterCount)}` : undefined} aria-haspopup="dialog">
+            <SlidersHorizontal /> <span className="fleet-filter-label">{trUi("ui.filtres")}</span>
+            {activeFilterCount > 0 && <span className="fleet-filter-count rounded-md bg-brand-soft px-1.5 text-xs tabular-nums text-brand-text">{formatNumber(activeFilterCount)}</span>}
           </Button>
           <div role="group" aria-label={trUi("ui.affichage_de_la_flotte_au_bureau")} className="fleet-views hidden rounded-lg bg-surface-hover p-1 lg:flex"
             onKeyDown={event => {
@@ -530,21 +514,38 @@ export function FleetManagementView({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p role="status" className="text-sm text-ck-muted">
-            {openingVehicleId ? trUi("fleet.loading_detail") : loading ? trUi("fleet.loading_fleet") :
-              <>{vehicleCount(filteredVehicles.length, lang)}{filteredVehicles.length !== vehicles.length ? ` ${trUi("fleet.of_total").replace("{count}", formatNumber(vehicles.length))}` : ""}</>}
-          </p>
-          <div className="ms-auto flex flex-wrap items-center gap-2">
+        <div role="group" className="fleet-quick-filters lg:hidden" aria-label={trUi("ui.filtrer_les_vehicules_par_statut")}>
+          {statCards.map(stat => {
+            const active = statusFilter === stat.key;
+            return (
+              <button key={stat.key} type="button" aria-pressed={active}
+                onClick={() => setStatusFilter(active ? "all" : stat.key)}
+                className="fleet-quick-filter">
+                <span className="fleet-quick-label">
+                  <span aria-hidden="true" className={cn("size-1.5 shrink-0 rounded-full", statusChipDotClass(stat.key))} />
+                  <span>{stat.key === "maintenance" ? trUi("nav.maintenance") : stat.label}</span>
+                </span>
+                <span className="fleet-quick-count tabular-nums">{loading && !vehicles.length ? "—" : formatNumber(stat.count)}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="fleet-result-bar flex flex-wrap items-center justify-between gap-2">
+          <div className="fleet-result-meta">
+            <p role="status" className="text-sm text-ck-muted">
+              {openingVehicleId ? trUi("fleet.loading_detail") : loading ? trUi("fleet.loading_fleet") :
+                <>{vehicleCount(filteredVehicles.length, lang)}{filteredVehicles.length !== vehicles.length ? ` ${trUi("fleet.of_total").replace("{count}", formatNumber(vehicles.length))}` : ""}</>}
+            </p>
             {hasActiveFilterOrSearch && (
-              <Button type="button" variant="ghost" size="sm" onClick={clearFilters}><RotateCcw /> {trUi("ui.reinitialiser")}</Button>
+              <Button type="button" variant="ghost" size="sm" className="fleet-clear-filters" onClick={clearFilters}><RotateCcw /> {trUi("ui.reinitialiser")}</Button>
             )}
-            <div role="group" aria-label={trUi("ui.affichage_de_la_flotte")} className="flex gap-1 rounded-lg bg-surface-hover p-1 lg:hidden">
-              <Button type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "list"} onClick={() => setMobileViewMode("list")}
-                className={cn(mobileViewMode === "list" && "bg-surface-card text-ck-ink")}><List /> {trUi("ui.liste")}</Button>
-              <Button type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "cards"} onClick={() => setMobileViewMode("cards")}
-                className={cn(mobileViewMode === "cards" && "bg-surface-card text-ck-ink")}><LayoutGrid /> {trUi("ui.cartes")}</Button>
-            </div>
+          </div>
+          <div role="group" aria-label={trUi("ui.affichage_de_la_flotte")} className="ms-auto flex gap-1 rounded-lg bg-surface-hover p-1 lg:hidden">
+            <Button type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "list"} onClick={() => setMobileViewMode("list")}
+              className={cn(mobileViewMode === "list" && "bg-surface-card text-ck-ink")}><List /> {trUi("ui.liste")}</Button>
+            <Button type="button" variant="ghost" size="sm" aria-pressed={mobileViewMode === "cards"} onClick={() => setMobileViewMode("cards")}
+              className={cn(mobileViewMode === "cards" && "bg-surface-card text-ck-ink")}><LayoutGrid /> {trUi("ui.cartes")}</Button>
           </div>
         </div>
       </section>
@@ -706,24 +707,25 @@ function DesktopFleetKpis({
 }) {
   const { t: trUi } = useI18n();
   return (
-    <RegisterOverview title={trUi("ui.indicateurs_de_la_flotte")}>
-      <div className="register-summary register-segments" role="group" aria-label={trUi("ui.indicateurs_de_la_flotte")} aria-busy={loading}>
+    <section className="fleet-summary" aria-label={trUi("ui.indicateurs_de_la_flotte")}>
+      <h2>{trUi("ui.indicateurs_de_la_flotte")}</h2>
+      <div className="fleet-summary-stats" role="group" aria-label={trUi("ui.indicateurs_de_la_flotte")} aria-busy={loading}>
         {stats.map(stat => (
-          <button key={stat.key} type="button" aria-pressed={selectedStatus === stat.key}
+          <button className="fleet-summary-stat" key={stat.key} type="button" aria-pressed={selectedStatus === stat.key}
             onClick={() => onSelect(selectedStatus === stat.key ? "all" : stat.key)}>
-            <span className="register-card-icon"><AppIcon name={stat.icon} size="lg" /></span>
+            <span className="fleet-summary-icon"><AppIcon name={stat.icon} size="lg" /></span>
             <span>{stat.label}</span>
             <strong>{loading ? "—" : formatNumber(stat.count)}</strong>
           </button>
         ))}
-        <div>
-          <span className="register-card-icon"><AppIcon name="mileage" size="lg" /></span>
+        <div className="fleet-summary-stat">
+          <span className="fleet-summary-icon"><AppIcon name="mileage" size="lg" /></span>
           <span>{trUi("ui.taux_d_occupation")}</span>
           <strong>{loading ? "—" : `${occupancy} %`}</strong>
           {!loading && <small>{trUi("fleet.occupied_count").replace("{rented}", formatNumber(rentedCount)).replace("{total}", formatNumber(total))}</small>}
         </div>
       </div>
-    </RegisterOverview>
+    </section>
   );
 }
 
@@ -822,7 +824,7 @@ function FleetVehicleCard({
   ];
 
   return (
-    <Card className="fleet-vehicle-card fleet-client-card group relative min-w-0 gap-0 overflow-hidden">
+    <Card className="fleet-vehicle-card group relative min-w-0 gap-0 overflow-hidden">
       <button type="button" onClick={onClick} aria-label={vehicleLabel("fleet.open_detail", name, vehicle.plate, lang)}
         className="flex h-full w-full min-w-0 flex-col rounded-card text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand">
         <div className="fleet-card-image relative w-full shrink-0 overflow-hidden bg-ck-hover">
@@ -894,7 +896,7 @@ function FleetVehicleRow({ vehicle, onClick }: { vehicle: Vehicle; onClick: () =
       type="button"
       onClick={onClick}
       aria-label={vehicleLabel("fleet.open_detail", `${vehicle.brand} ${vehicle.model}`, vehicle.plate, lang)}
-      className="module-record-card fleet-client-row group flex w-full min-w-0 items-stretch gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
+      className="fleet-vehicle-row group flex w-full min-w-0 items-stretch gap-3 rounded-card border border-line bg-ck-surface p-3 text-start transition-colors hover:bg-ck-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand"
     >
       <div className="relative aspect-[16/9] w-[38%] max-w-36 shrink-0 self-start overflow-hidden rounded-lg bg-ck-hover max-lg:dark:ring-1 max-lg:dark:ring-white/10">
         <VehicleImage vehicle={vehicle} alt="" className="h-full w-full object-cover" />
@@ -1106,12 +1108,15 @@ function VehicleDetailSheet({
           <DialogBody ref={bodyRef} className="flex-1 px-4 py-4 sm:px-5" data-fleet-detail-body="" tabIndex={0} role="region" aria-label={trUi("ui.contenu_de_la_fiche_vehicule")}>
             <TabsContent value="finance"><VehicleFinance vehicleId={vehicle.id} /></TabsContent>
             <TabsContent value="overview" className="grid gap-4 md:grid-cols-2">
-              <div className="md:col-span-2"><DetailOverview items={[
-                { label: lang === "ar" ? "رقم اللوحة" : "Immatriculation", value: <bdi>{vehicle.plate}</bdi> },
-                { label: trUi("fleet.year"), value: vehicle.year },
-                { label: trUi("ui.kilometrage"), value: `${formatNumber(vehicle.mileage)} ${trUi("ui.km")}` },
-                { label: trUi("ui.tarif_journalier"), value: formatMAD(rates.basePriceDay) },
-              ]} /></div>
+              <section className="fleet-detail-summary md:col-span-2" dir={lang === "ar" ? "rtl" : "ltr"} aria-label={lang === "ar" ? "ملخص الملف" : "Résumé du dossier"}>
+                <h3>{lang === "ar" ? "ملخص الملف" : "Résumé du dossier"}</h3>
+                <dl>{[
+                  { label: lang === "ar" ? "رقم اللوحة" : "Immatriculation", value: <bdi>{vehicle.plate}</bdi> },
+                  { label: trUi("fleet.year"), value: vehicle.year },
+                  { label: trUi("ui.kilometrage"), value: `${formatNumber(vehicle.mileage)} ${trUi("ui.km")}` },
+                  { label: trUi("ui.tarif_journalier"), value: formatMAD(rates.basePriceDay) },
+                ].map(item => <div key={item.label}><dt>{item.label}</dt><dd>{item.value ?? "—"}</dd></div>)}</dl>
+              </section>
               <figure className="relative overflow-hidden rounded-card bg-ck-hover">
                 <div className="h-[clamp(8rem,25vw,13rem)]">
                   {photoIndex === 0 || !gallery[photoIndex - 1] ? (

@@ -69,6 +69,18 @@ html:is(.midnight,.dark) :is(:root .ck.dispatch-shell[data-dashboard],.dispatch-
   --arc-tarmac:var(--garage-canvas,#101216); --arc-toolbar-text:#f3f5f9; --arc-toolbar-muted:#bec6d2;
   --arc-toolbar-wash:#242830; --ds-dashboard-paper:#20242a; --arc-mast-paper:#191c21; --dispatch-line:#363b44;
 }
+/* La vue Flotte et sa fiche portée en portail partagent les rôles sombres du cockpit. */
+html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab=vehicles], body:has(.dispatch-workspace[data-active-tab=vehicles]) :is([data-fleet-detail], .fleet-filter-sheet, [data-slot=select-content])) {
+  --arc-tarmac:#101216; --dispatch-canvas:#101216; --dispatch-paper:#20242a;
+  --ds-focus:#b9f227;
+  --dispatch-ink:#f4f6f8; --dispatch-muted:#bdc6d0; --dispatch-line:#3a4149; --dispatch-tint:#30363e;
+  --surface-card:#20242a; --surface-overlay:#20242a; --surface-hover:#30363e; --surface-selected:#303a25;
+  --surface-card-hover:#30363e; --text-title:#f4f6f8; --text-body:#e2e7ed; --text-subtitle:#bdc6d0; --text-meta:#bdc6d0;
+  --border:#3a4149; --line:#3a4149; --color-line:#3a4149; --foreground:#f4f6f8; --popover-foreground:#f4f6f8; --ink:#f4f6f8;
+  --ck-ink:#f4f6f8; --ck-text:#e2e7ed; --ck-muted:#bdc6d0; --ck-subtle:#bdc6d0; --ck-surface:#20242a; --ck-sunken:#2a3038;
+  --color-ck-ink:#f4f6f8; --color-ck-text:#e2e7ed; --color-ck-muted:#bdc6d0; --color-ck-surface:#20242a; --color-ck-sunken:#2a3038;
+  --color-surface-card:#20242a; --color-surface-hover:#30363e; --color-surface-selected:#303a25;
+}
 /* The directory keeps the same graphite materials across modules and themes. */
 :root :is(.dispatch-rail,.dispatch-drawer).arc-directory {
   --arc-rail:#151719; --arc-rail-raised:#24272b; --arc-rail-ink:#f4f6f8;
@@ -668,7 +680,7 @@ html:not(.dark) .ck.dispatch-shell {
 :root:not(.dark) .dispatch-module {
   --section-card-accent: #BCE29F;
 }
-:root:not(.dark) .dispatch-module :is(
+:root:not(.dark) .dispatch-module:where(:not([data-module="vehicles"])) :is(
   [data-slot=card]:not(.dispatch-metrics > [data-slot=card]),
   .module-record-card,
   [data-sinistre-card],
@@ -677,21 +689,21 @@ html:not(.dark) .ck.dispatch-shell {
   border-block-start: 6px solid var(--section-card-accent);
   background-image: linear-gradient(140deg, color-mix(in srgb, var(--section-card-accent) 8%, transparent), transparent 55%);
 }
-:root:not(.dark) .dispatch-module :is(
+:root:not(.dark) .dispatch-module:where(:not([data-module="vehicles"])) :is(
   [data-slot=card]:not(.dispatch-metrics > [data-slot=card]),
   .module-record-card,
   [data-sinistre-card],
   .dispatch-register-controls,
   :has(> [data-slot=card])
 ):nth-child(4n + 2) { --section-card-accent: #9FC0E3; }
-:root:not(.dark) .dispatch-module :is(
+:root:not(.dark) .dispatch-module:where(:not([data-module="vehicles"])) :is(
   [data-slot=card]:not(.dispatch-metrics > [data-slot=card]),
   .module-record-card,
   [data-sinistre-card],
   .dispatch-register-controls,
   :has(> [data-slot=card])
 ):nth-child(4n + 3) { --section-card-accent: #8EB69B; }
-:root:not(.dark) .dispatch-module :is(
+:root:not(.dark) .dispatch-module:where(:not([data-module="vehicles"])) :is(
   [data-slot=card]:not(.dispatch-metrics > [data-slot=card]),
   .module-record-card,
   [data-sinistre-card],
@@ -699,10 +711,10 @@ html:not(.dark) .ck.dispatch-shell {
   :has(> [data-slot=card])
 ):nth-child(4n) { --section-card-accent: #F2A9B7; }
 /* Les listes animées enveloppent chaque carte dans un élément séparé. */
-:root:not(.dark) .dispatch-shell .dispatch-module :nth-child(4n + 1):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #BCE29F; }
-:root:not(.dark) .dispatch-shell .dispatch-module :nth-child(4n + 2):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #9FC0E3; }
-:root:not(.dark) .dispatch-shell .dispatch-module :nth-child(4n + 3):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #8EB69B; }
-:root:not(.dark) .dispatch-shell .dispatch-module :nth-child(4n):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #F2A9B7; }
+:root:not(.dark) .dispatch-shell .dispatch-module:where(:not([data-module="vehicles"])) :nth-child(4n + 1):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #BCE29F; }
+:root:not(.dark) .dispatch-shell .dispatch-module:where(:not([data-module="vehicles"])) :nth-child(4n + 2):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #9FC0E3; }
+:root:not(.dark) .dispatch-shell .dispatch-module:where(:not([data-module="vehicles"])) :nth-child(4n + 3):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #8EB69B; }
+:root:not(.dark) .dispatch-shell .dispatch-module:where(:not([data-module="vehicles"])) :nth-child(4n):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #F2A9B7; }
 
 /* Papier opaque pour les cartes de réservation et leurs actions de balayage. */
 :root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module [data-slot=card].reservation-record-card {
