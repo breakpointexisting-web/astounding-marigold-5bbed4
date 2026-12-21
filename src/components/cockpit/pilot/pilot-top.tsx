@@ -5,7 +5,7 @@ import * as React from "react";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, Minus, ReceiptText, FileClock, CircleCheck, CarFront, CalendarDays, ChevronDown, Phone, RefreshCw, Plus, Info } from "lucide-react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import type { ActionItemData, DashboardSnapshot, KpiData, Locale, MovementRow, PlanningRow } from "@/lib/cockpit/dashboard-types";
-import { formatCount, formatMAD, formatPct, formatSigned, greetingFirst, localized, todayLabel } from "@/lib/cockpit/dashboard-cockpit";
+import { formatCount, formatMAD, formatPct, formatSigned, greetingFirst, localized, todayLabel, arabicUnbilledCount } from "@/lib/cockpit/dashboard-cockpit";
 import { FLEET_STATUS_LABEL, orderedFleet } from "@/lib/cockpit/fleet-rules";
 import { cumulativeRevenue } from "@/lib/cockpit/finance-series";
 import { useChartMotion } from "../chart-motion";
@@ -253,6 +253,8 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
   const instrumentContext = JSON.stringify([snapshot.source, snapshot.user.agency, snapshot.user.fullName,
     snapshot.user.role.fr, snapshot.period.key]);
 
+  if (!showFleet && !showReservations && !showInvoices) return null;
+
   return (
     <section className="pilot-kpis" aria-label={fr ? "Indicateurs clés" : "المؤشرات الرئيسية"}>
       {showFleet && <article className="pilot-kpi" data-kpi="available" aria-labelledby="pilot-kpi-available">
@@ -384,9 +386,9 @@ export function PilotKpis({ snapshot, lang, onFleetStatus, onBill, onInvoices, o
         {showUnbilled && <section className="pilot-billing-side" aria-labelledby="pilot-kpi-unbilled">
           <h3 id="pilot-kpi-unbilled"><FileClock size={17} aria-hidden="true" />{fr ? "À facturer" : "للفوترة"}</h3>
           <p className="pilot-kpi-value">{unbilled ? <Money value={unbilled.amount} /> : "—"}</p>
-          <div className="pilot-billing-status pilot-billing-count">{unbilledIncomplete ? (fr ? "Données incomplètes" : "بيانات غير مكتملة") : unbilled && <>{unbilled.count === 0 && unbilled.amount === 0 && <CircleCheck size={14} aria-hidden="true" />}{fr ? (unbilled.count === 0 && unbilled.amount === 0 ? "Aucun dossier à facturer" : `${formatCount(unbilled.count)} ${unbilled.count === 1 ? "dossier" : "dossiers"} à facturer`) : `${formatCount(unbilled.count)} ملفات للفوترة`}</>}</div>
+          <div className="pilot-billing-status pilot-billing-count">{unbilledIncomplete ? (fr ? "Données incomplètes" : "بيانات غير مكتملة") : unbilled && <>{unbilled.count === 0 && unbilled.amount === 0 && <CircleCheck size={14} aria-hidden="true" />}{fr ? (unbilled.count === 0 && unbilled.amount === 0 ? "Aucun dossier à facturer" : `${formatCount(unbilled.count)} ${unbilled.count === 1 ? "dossier" : "dossiers"} à facturer`) : unbilled.count === 0 && unbilled.amount === 0 ? "لا توجد ملفات للفوترة" : arabicUnbilledCount(unbilled.count)}</>}</div>
           {unbilled && unbilled.count > 0 && onBill && <button type="button" className="pilot-billing-action" onClick={onBill}
-            aria-label={fr ? (unbilled.count === 1 ? "Voir le dossier à facturer" : `Voir les ${formatCount(unbilled.count)} dossiers à facturer`) : `عرض ${formatCount(unbilled.count)} ملفات للفوترة`}>
+            aria-label={fr ? (unbilled.count === 1 ? "Voir le dossier à facturer" : `Voir les ${formatCount(unbilled.count)} dossiers à facturer`) : `عرض ${arabicUnbilledCount(unbilled.count)}`}>
             <span>{fr ? (unbilled.count === 1 ? "Voir le dossier" : "Voir les dossiers") : "عرض الملفات"}</span>
             <ArrowRight size={14} className="pilot-dir" aria-hidden="true" />
           </button>}

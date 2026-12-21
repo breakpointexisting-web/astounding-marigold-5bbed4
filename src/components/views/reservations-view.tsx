@@ -1961,6 +1961,7 @@ function ReservationFormDialog({
 }) {
   const { t: trUi, lang } = useI18n();
   const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
   const [vehicleId, setVehicleId] = useState(reservation?.vehicleId || initialVehicleId || "");
   // Sans dates sélectionnées, les deux champs partent du MÊME relevé de l'horloge de Casablanca, effectué
   // une seule fois à l'ouverture du dialog (`useState` paresseux). Ce
@@ -1995,11 +1996,12 @@ function ReservationFormDialog({
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (savingRef.current) return;
+    savingRef.current = true;
     setSaving(true);
-    const formData = new FormData(e.currentTarget);
-    const data = Object.fromEntries(formData.entries());
-
     try {
+      const formData = new FormData(e.currentTarget);
+      const data = Object.fromEntries(formData.entries());
       const url = isEdit ? `/api/reservations/${reservation!.id}` : "/api/reservations";
       const method = isEdit ? "PUT" : "POST";
       const res = await fetch(url, {
@@ -2014,14 +2016,21 @@ function ReservationFormDialog({
         const err = await res.json();
         toast.error(localizeApiError(err.error, lang) || trUi("reservations.save_error"));
       }
+    } catch {
+      toast.error(lang === "fr"
+        ? "Impossible de confirmer l’enregistrement. Vérifiez le dossier avant de réessayer."
+        : "تعذر تأكيد الحفظ. تحقق من الملف قبل إعادة المحاولة.");
     } finally {
+      savingRef.current = false;
       setSaving(false);
     }
   };
 
   return (
-    <Dialog open onOpenChange={(o) => !o && onClose()}>
-      <DialogContent layout="sections" className="max-w-2xl"
+    <Dialog open onOpenChange={(o) => { if (!o && !savingRef.current) onClose(); }}>
+      <DialogContent layout="sections" className="max-w-2xl" data-reservation-form="" showCloseButton={!saving}
+        onEscapeKeyDown={event => { if (savingRef.current) event.preventDefault(); }}
+        onPointerDownOutside={event => { if (savingRef.current) event.preventDefault(); }}
         onCloseAutoFocus={event => {
           if (!isEdit && restoreFocus.current) {
             event.preventDefault();
@@ -2189,7 +2198,7 @@ function ReservationFormDialog({
 
           </DialogBody>
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={onClose}>{trUi("common.cancel")}</Button>
+            <Button type="button" variant="outline" disabled={saving} onClick={onClose}>{trUi("common.cancel")}</Button>
             <Button type="submit" disabled={saving} aria-busy={saving}>
               {saving ? trUi("common.saving") : isEdit ? trUi("common.save") : trUi("reservations.create")}
             </Button>

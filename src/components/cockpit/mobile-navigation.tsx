@@ -6,7 +6,8 @@ import { ChevronRight, MoreHorizontal, Plus, X } from "lucide-react";
 import { AppIcon } from "@/components/shared/app-icon";
 import type { Locale } from "@/lib/cockpit/dashboard-types";
 import type { NavGroup, NavItem } from "./ck-shell";
-import { MOBILE_SHELL_QUERY, restoreNavigationAfterResize } from "@/lib/mobile-shell";
+import { MobileSheetHandle } from "./mobile-sheet-handle";
+import { MOBILE_SHELL_QUERY, isKeyboardViewportOccluded, restoreNavigationAfterResize } from "@/lib/mobile-shell";
 
 export function mobileDockItems(groups: NavGroup[]): NavItem[] {
   const items = groups.flatMap(group => group.items);
@@ -56,14 +57,22 @@ export function MobileNavigation({ groups, active, lang, onSelect, onCreateReser
     const viewport = window.visualViewport;
     if (!viewport) return;
     let initialHeight = viewport.height;
+    let editingSession = false;
     let frame = 0;
     const editing = () => {
       const target = document.activeElement;
       return target instanceof HTMLElement && (target.matches("input:not([type=checkbox]):not([type=radio]), textarea, [contenteditable=true]") || target.isContentEditable);
     };
-    const onFocus = () => { if (editing()) initialHeight = viewport.height; };
-    const onResize = () => setKeyboardOpen(editing() && initialHeight - viewport.height > 120);
-    const onBlur = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => { if (!editing()) setKeyboardOpen(false); }); };
+    const onFocus = () => {
+      if (editing() && !editingSession) { initialHeight = viewport.height; editingSession = true; }
+    };
+    const onResize = () => setKeyboardOpen(editing() && isKeyboardViewportOccluded(initialHeight, viewport.height, viewport.scale));
+    const onBlur = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!editing()) { editingSession = false; setKeyboardOpen(false); }
+      });
+    };
     document.addEventListener("focusin", onFocus);
     document.addEventListener("focusout", onBlur);
     viewport.addEventListener("resize", onResize);
@@ -88,6 +97,7 @@ export function MobileNavigation({ groups, active, lang, onSelect, onCreateReser
         <span><Plus size={23} aria-hidden="true" /></span><small>{fr ? "Créer" : "إنشاء"}</small>
       </button></Dialog.Trigger>
       <Dialog.Portal><Dialog.Overlay className="mobile-sheet-overlay" /><Dialog.Content dir={fr ? "ltr" : "rtl"} aria-modal="true" className="mobile-sheet" onCloseAutoFocus={event => restoreNavigationAfterResize(event, createTrigger.current)}>
+        <MobileSheetHandle onDismiss={() => setSheet(null)} />
         <div className="mobile-sheet-heading"><Dialog.Title>{fr ? "Créer" : "إنشاء"}</Dialog.Title><Dialog.Close className="mobile-sheet-close" aria-label={fr ? "Fermer" : "إغلاق"}><X size={20} /></Dialog.Close></div>
         <Dialog.Description className="sr-only">{fr ? "Choisissez une action." : "اختر إجراءً."}</Dialog.Description>
         <div className="mobile-sheet-body"><div className="mobile-sheet-list mobile-create-list">
@@ -102,6 +112,7 @@ export function MobileNavigation({ groups, active, lang, onSelect, onCreateReser
         <MoreHorizontal size={21} aria-hidden="true" /><span>{fr ? "Plus" : "المزيد"}</span>
       </button></Dialog.Trigger>
       <Dialog.Portal><Dialog.Overlay className="mobile-sheet-overlay" /><Dialog.Content dir={fr ? "ltr" : "rtl"} aria-modal="true" className="mobile-sheet" onCloseAutoFocus={event => restoreNavigationAfterResize(event, moreTrigger.current)}>
+        <MobileSheetHandle onDismiss={() => setSheet(null)} />
         <div className="mobile-sheet-heading"><Dialog.Title>{fr ? "Tous les modules" : "جميع الأقسام"}</Dialog.Title><Dialog.Close className="mobile-sheet-close" aria-label={fr ? "Fermer" : "إغلاق"}><X size={20} /></Dialog.Close></div>
         <Dialog.Description className="sr-only">{fr ? "Choisissez une section de votre espace de travail." : "اختر قسمًا من مساحة عملك."}</Dialog.Description>
         <div className="mobile-sheet-body">

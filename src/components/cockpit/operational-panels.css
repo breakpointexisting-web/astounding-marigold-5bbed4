@@ -798,7 +798,7 @@
     .dispatch-ticket-header h2 { min-width:0; font-size:17px }
     .dispatch-ticket-pager { flex:none; gap:2px }
     .dispatch-ticket-pager output { font-size:12px }
-    .dispatch-ticket-pager button { min-width:40px; min-height:44px }
+    .dispatch-ticket-pager button { min-width:44px; min-height:44px }
     .dispatch-ticket-record,.dispatch-ticket-main { gap:10px }
     .dispatch-ticket-schedule { --ticket-muted:var(--ds-muted); grid-template-columns:100px minmax(0,1fr); gap:4px 12px; padding:0; background:none; color:var(--ticket-text) }
     .dispatch-ticket-schedule > time { grid-column:1; grid-row:1 / span 2; display:grid; place-items:center; min-height:66px; padding:8px; border-radius:10px; background:var(--garage-inverse-panel); color:var(--garage-inverse-text); font-size:29px }
@@ -1069,7 +1069,7 @@
   .finance-mini-mobile .finance-definition { display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"label info" "date info"; align-items:center; gap:0 8px; margin-block-start:13px; }
   .finance-mini-mobile .finance-definition > span:first-child { grid-area:label; font-size:13px; }
   .finance-mini-mobile .finance-definition .finance-date { grid-area:date; font-size:12px; margin-block-start:2px; }
-  .finance-mini-mobile .finance-info-trigger { grid-area:info; display:grid; place-items:center; width:40px; height:40px; border-radius:8px; color:var(--ds-muted); }
+  .finance-mini-mobile .finance-info-trigger { grid-area:info; display:grid; place-items:center; width:44px; height:44px; border-radius:8px; color:var(--ds-muted); }
   .finance-mini-mobile .finance-headline { gap:5px 10px; margin-block:6px; }
   .finance-mini-mobile .finance-headline strong { font-size:clamp(30px,8vw,39px); }
   .finance-mini-mobile .finance-baseline { gap:2px 7px; font-size:12px; }

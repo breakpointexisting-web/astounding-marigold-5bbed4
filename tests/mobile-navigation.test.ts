@@ -2,6 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { MobileNavigation, mobileDockItems, mobileQuickItems, mobileRemainingGroups } from "@/components/cockpit/mobile-navigation";
+import { isKeyboardViewportOccluded } from "@/lib/mobile-shell";
 import { PERMISSIONS } from "@/lib/permissions";
 import type { NavGroup, NavItem } from "@/components/cockpit/ck-shell";
 
@@ -51,5 +52,14 @@ describe("navigation mobile autorisée", () => {
       }
       expect(quick.every(item => PERMISSIONS[role].canView.includes(item.id))).toBe(true);
     }
+  });
+});
+
+describe("réduction du viewport pendant la saisie", () => {
+  it("ignore une petite variation et le zoom, mais détecte une forte réduction", () => {
+    expect(isKeyboardViewportOccluded(800, 750, 1)).toBe(false);
+    expect(isKeyboardViewportOccluded(800, 500, 1)).toBe(true);
+    expect(isKeyboardViewportOccluded(800, 500, 1.5)).toBe(false);
+    expect(isKeyboardViewportOccluded(0, 0, 1)).toBe(false);
   });
 });

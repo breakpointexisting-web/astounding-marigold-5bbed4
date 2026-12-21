@@ -35,6 +35,17 @@ export function formatCount(n: number | null | undefined): string {
   return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NBSP);
 }
 
+/** Libellé arabe des dossiers à facturer, sans modifier leur valeur. */
+export function arabicUnbilledCount(count: number): string {
+  const value = Math.round(count);
+  const category = new Intl.PluralRules("ar").select(value);
+  if (category === "one") return "ملف واحد للفوترة";
+  if (category === "two") return "ملفان للفوترة";
+  if (category === "few") return `${formatCount(value)} ملفات للفوترة`;
+  if (category === "many") return `${formatCount(value)} ملفًا للفوترة`;
+  return `${formatCount(value)} ملف للفوترة`;
+}
+
 /** « 9 dossiers » — pluriel français correct, jamais « 1 dossier(s) ». */
 export function plural(count: number, singular: string, pluralForm?: string): string {
   return `${count}\u00A0${count > 1 ? (pluralForm ?? `${singular}s`) : singular}`;

@@ -15,6 +15,8 @@
    ============================================================ */
 
 import * as React from "react";
+import * as Dialog from "@radix-ui/react-dialog";
+import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AppIcon, type AppIconName } from "@/components/shared/app-icon";
 import { PlateBadge } from "./ck-primitives";
@@ -63,7 +65,6 @@ export function CommandPalette({
   const [remote, setRemote] = React.useState<{ key: string; results: SearchIndexEntry[]; failed?: boolean }>();
   const [prevOpen, setPrevOpen] = React.useState(open);
   const inputRef = React.useRef<HTMLInputElement>(null);
-  const dialogRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
   const keyboardNavigation = React.useRef(false);
   // Déclencheur à restituer à la fermeture (phase 5 étape 3) : la palette
@@ -127,28 +128,10 @@ export function CommandPalette({
     listRef.current?.querySelector(`#ck-search-row-${activeIndex}`)?.scrollIntoView({ block: "nearest" });
   }, [activeIndex]);
 
-  React.useLayoutEffect(() => {
-    if (open) {
-      // Mémorise le déclencheur AVANT de déplacer le focus vers l'input.
-      triggerRef.current ??= document.activeElement as HTMLElement | null;
-      inputRef.current?.focus();
-      return;
-    }
-    // Fermeture : restitution du focus au déclencheur s'il existe encore
-    // dans le document (sinon le focus reste où le navigateur le met).
-    if (triggerRef.current && document.contains(triggerRef.current)) {
-      triggerRef.current.focus();
-    }
-    triggerRef.current = null;
-  }, [open]);
-
   React.useEffect(() => {
     if (!open) return;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.preventDefault();
-        onClose();
-      }
+      if (event.target !== inputRef.current || event.isComposing) return;
       if (event.key === "ArrowDown") {
         event.preventDefault();
         keyboardNavigation.current = true;
@@ -162,53 +145,50 @@ export function CommandPalette({
       if (event.key === "Enter") {
         event.preventDefault();
         if (!rows && (remoteLoading || remoteResult?.failed || parsed.kind === "invalid-date" || parsed.kind === "incomplete-date")) return;
-        if (showQuick) quickActions![activeIndex]?.onSelect();
-        else if (results[activeIndex]) onSelect(results[activeIndex]);
-        onClose();
-      }
-      if (event.key === "Tab" && dialogRef.current) {
-        const focusables = dialogRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, [tabindex]:not([tabindex="-1"])',
-        );
-        if (focusables.length === 0) return;
-        const first = focusables[0];
-        const last = focusables[focusables.length - 1];
-        if (!event.shiftKey && document.activeElement === last) {
-          event.preventDefault();
-          first.focus();
-        }
-        if (event.shiftKey && document.activeElement === first) {
-          event.preventDefault();
-          last.focus();
+        if (showQuick && quickActions?.[activeIndex]) {
+          quickActions[activeIndex].onSelect();
+          onClose();
+        } else if (results[activeIndex]) {
+          onSelect(results[activeIndex]);
+          onClose();
         }
       }
+
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open, onClose, rows, activeIndex, results, showQuick, quickActions, onSelect, remoteLoading, remoteResult, parsed.kind]);
 
-  if (!open) return null;
-
   return (
-    <div
-      className="fixed inset-0 z-[70] flex items-start justify-center bg-[var(--ck-scrim)] px-4 pt-[12vh]"
-      onMouseDown={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-      role="presentation"
-    >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={placeholder}
-        className="dispatch-command w-full max-w-140"
-      >
+    <Dialog.Root open={open} onOpenChange={value => { if (!value) onClose(); }}>
+      <Dialog.Portal container={typeof document === "undefined" ? undefined : document.querySelector<HTMLElement>(".dispatch-shell")}>
+        <Dialog.Overlay className="dispatch-command-overlay" />
+        <Dialog.Content
+          aria-label={placeholder}
+          aria-describedby={undefined}
+          className="dispatch-command"
+          onOpenAutoFocus={event => {
+            triggerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            event.preventDefault();
+            inputRef.current?.focus();
+          }}
+          onCloseAutoFocus={event => {
+            const trigger = triggerRef.current;
+            triggerRef.current = null;
+            if (trigger?.isConnected && !trigger.closest("[inert], [aria-hidden=true]")) {
+              event.preventDefault();
+              trigger.focus({ preventScroll: true });
+            }
+          }}
+        >
+        <Dialog.Title className="sr-only">{placeholder}</Dialog.Title>
         <div className="dispatch-command-search flex items-center gap-2.5 px-3.5">
           <AppIcon name="search" size="sm" className="shrink-0 text-ck-subtle" />
           <input
             ref={inputRef}
             type="search"
+            inputMode="search"
+            enterKeyHint="search"
             autoComplete="off"
             value={query}
             onChange={(event) => {
@@ -227,6 +207,10 @@ export function CommandPalette({
             aria-activedescendant={rows > 0 ? `ck-search-row-${activeIndex}` : undefined}
             className="dispatch-command-input text-ck-body text-ck-ink placeholder:text-ck-subtle [&::-webkit-search-cancel-button]:hidden"
           />
+          {query && <button type="button" className="dispatch-command-clear" aria-label={lang === "fr" ? "Effacer la recherche" : "مسح البحث"} onClick={() => {
+            setQuery(""); setActive(0); setRemote(undefined); inputRef.current?.focus();
+          }}><X size={18} aria-hidden="true" /></button>}
+          <Dialog.Close className="dispatch-command-close" aria-label={lang === "fr" ? "Fermer la recherche" : "إغلاق البحث"}>{lang === "fr" ? "Annuler" : "إلغاء"}</Dialog.Close>
           <kbd className="shrink-0 rounded-ck-xs border border-ck-line px-1.5 py-0.5 text-ck-meta font-medium text-ck-subtle">
             ESC
           </kbd>
@@ -314,7 +298,7 @@ export function CommandPalette({
                 : (lang === "fr" ? "Saisissez une date complète : JJ/MM/AAAA." : "أدخل التاريخ كاملاً: يوم/شهر/سنة.")}
         </p>}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/50 px-3.5 py-2 text-ck-sm text-ck-subtle">
+        <div className="dispatch-command-hints flex flex-wrap items-center justify-between gap-2 border-t border-ck-line bg-ck-sunken/50 px-3.5 py-2 text-ck-sm text-ck-subtle">
           <span className="flex items-center gap-3">
             <span className="flex items-center gap-1">
               <kbd className="rounded border border-ck-line bg-ck-surface px-1">↑</kbd>
@@ -328,7 +312,8 @@ export function CommandPalette({
           </span>
           <span>{lang === "fr" ? "Recherche globale" : "بحث شامل"}</span>
         </div>
-      </div>
-    </div>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

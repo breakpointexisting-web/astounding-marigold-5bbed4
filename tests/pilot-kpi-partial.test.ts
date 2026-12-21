@@ -195,3 +195,16 @@ it("ne confirme pas un état vide lorsque les sources de facturation sont incomp
   expect(card).not.toContain("Aucune facture impayée");
   expect(card).not.toContain("Aucun dossier à facturer");
 });
+
+
+it("ne monte aucun panneau KPI si aucune source n’est autorisée", () => {
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr", access: { fleet: false, reservations: false, invoices: false } }));
+  expect(html).toBe("");
+});
+
+it.each([[0, "لا توجد ملفات للفوترة"], [1, "ملف واحد للفوترة"], [2, "ملفان للفوترة"], [3, "3 ملفات للفوترة"], [11, "11 ملفًا للفوترة"], [25, "25 ملفًا للفوترة"], [100, "100 ملف للفوترة"]])("accorde correctement %s dossiers à facturer en arabe", (count, expected) => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.unbilledReservations = { amount: Number(count) * 100, count: Number(count) };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "ar", onBill: () => {} }));
+  expect(html).toContain(expected);
+});
