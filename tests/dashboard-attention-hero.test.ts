@@ -70,3 +70,23 @@ describe("liste compacte des actions prioritaires", () => {
     expect(html).not.toContain('aria-controls="ck-queue-items"');
   });
 });
+
+describe("identité de l’alerte mobile", () => {
+  it("préserve la référence et présente le véhicule et la plaque d’un départ en retard", () => {
+    const action = { ...snapshot.actions[0], id: "dep-test", kind: "late_departure" as const, severity: "high" as const,
+      title: "RES-TEST · Peugeot 208 · 00123-ط-1" };
+    const header = hero(render({ ...snapshot, actions: [action] }));
+    expect(header).toContain("attention-mobile-subject");
+    expect(header).toContain("Peugeot 208");
+    expect(header).toContain("RES-TEST");
+    expect(header).toContain("00123");
+    expect(header).toContain("ط");
+  });
+
+  it("conserve le titre original lorsqu’aucun véhicule n’est disponible", () => {
+    const action = { ...snapshot.actions[0], id: "dep-test", kind: "late_departure" as const, severity: "high" as const, title: "RES-TEST" };
+    const header = hero(render({ ...snapshot, actions: [action] }));
+    expect(header).toContain("RES-TEST");
+    expect(header).not.toContain("attention-mobile-subject");
+  });
+});

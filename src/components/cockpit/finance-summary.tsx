@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type RefObject, type ReactNode, type PointerEvent, type Dispatch, type SetStateAction } from "react";
-import { ArrowUpRight, Eye, EyeOff } from "lucide-react";
+import { ArrowUpRight, ChartNoAxesCombined, Eye, EyeOff, Info, Table2, X } from "lucide-react";
+import * as Dialog from "@radix-ui/react-dialog";
 import type { DashboardSnapshot, Locale } from "@/lib/cockpit/dashboard-types";
 import { comparableDelta, formatMAD, formatSigned } from "@/lib/cockpit/dashboard-cockpit";
 import { comparableRevenue, cumulativeRevenue, dailyFromCumulative, dayShare, periodHighlights } from "@/lib/cockpit/finance-series";
@@ -21,8 +22,9 @@ const trend = (value: number) => value < 0 ? "down" : value > 0 ? "up" : "flat";
 
 type FinanceSelection = { key: string; index: number; open: boolean };
 
-function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily, lang, comparisonLoading, compare, toggle, scope, period, presentation, selection, setSelection }: {
+function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily, lang, comparisonLoading, compare, toggle, scope, period, presentation, selection, setSelection, mobile }: {
   scope: string; period: string; presentation: RefObject<ChartPresentation>;
+  mobile: boolean;
   selection?: FinanceSelection; setSelection: Dispatch<SetStateAction<FinanceSelection | undefined>>;
   daily: boolean; compare: boolean; toggle: () => void; previousDate: (index: number) => Date;
   current: number[]; previous: number[]; dateAt: (index: number) => Date; lang: Locale; comparisonLoading: boolean;
@@ -59,6 +61,8 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
   const renderedReference = canFadeComparison ? reference : previous;
   const [motionRef, settleMotion] = useChartMotion({ mode: daily ? "daily" : "cumulative", scope, period,
     series: JSON.stringify([current, renderedReference, lang]), compare: canFadeComparison || compare, presentation });
+  const touch = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null);
+  const chartRef = useRef<SVGSVGElement>(null);
   const max = topTick * step;
   const min = bottomTick * step;
   const ticks = Array.from({ length: topTick - bottomTick + 1 }, (_, i) => (topTick - i) * step);
@@ -116,9 +120,9 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
 
   return <figure data-daily={daily} className="finance-figure">
     <figcaption className="finance-legend">
-      <span><i aria-hidden="true" />{currentLabel}</span>
+      <span><i aria-hidden="true" />{mobile ? (fr ? "Actuelle" : "الحالية") : currentLabel}</span>
       {available ? <button type="button" aria-pressed={compare} onClick={toggle}>
-        <i data-series="previous" aria-hidden="true" />{previousLabel}<VisibilityIcon size={15} aria-hidden="true" />
+        <i data-series="previous" aria-hidden="true" />{mobile ? (fr ? "Précédente" : "السابقة") : previousLabel}<VisibilityIcon size={15} aria-hidden="true" />
       </button>
         : <span className="finance-series-note">{comparisonLoading
           ? fr ? "Chargement de la comparaison…" : "جار تحميل المقارنة…"
@@ -126,11 +130,12 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
     </figcaption>
     <div className="finance-plot" ref={motionRef}>
       <div className="finance-y-axis" aria-hidden="true">
-        {ticks.map(value => <span key={value} dir="ltr" style={{ top: `${y(value) / HEIGHT * 100}%` }}>{compact.format(value)} MAD</span>)}
+        {mobile && <span className="finance-axis-unit">MAD</span>}
+        {ticks.map(value => <span key={value} dir="ltr" style={{ top: `${y(value) / HEIGHT * 100}%` }}>{compact.format(value)}{!mobile && " MAD"}</span>)}
       </div>
       <div className="finance-plot-area">
         <p className="sr-only" id={helpId}>{fr ? "Utilisez les flèches pour parcourir les jours, Échap pour fermer le détail." : "استخدم الأسهم لاستعراض الأيام ومفتاح الهروب لإغلاق التفاصيل."}</p>
-        <svg className="finance-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" tabIndex={0} role="slider"
+        <svg ref={chartRef} className="finance-chart" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="none" tabIndex={0} role="slider"
           aria-valuemin={1} aria-valuemax={current.length} aria-valuenow={index + 1} aria-valuetext={pointText} aria-describedby={helpId}
           aria-label={daily ? (fr ? "Montants journaliers" : "المبالغ اليومية") : fr ? "Évolution cumulée par jour" : "التطور التراكمي حسب اليوم"}
           onKeyDown={event => {
@@ -139,8 +144,25 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
             event.preventDefault();
             setCursor(event.key === "Home" ? 0 : event.key === "End" ? terminal : Math.max(0, Math.min(terminal, index + (event.key === "ArrowRight" ? 1 : -1) * (fr ? 1 : -1))));
           }}
-          onPointerDown={event => { event.currentTarget.focus({ preventScroll: true }); selectPoint(event); }} onPointerMove={selectPoint} onPointerCancel={() => setCursor(undefined)}
-          onFocus={() => { settleMotion(); setCursor(index); }} onBlur={() => setCursor(undefined)}
+          onPointerDown={event => {
+            if (!mobile) event.currentTarget.focus({ preventScroll: true });
+            if (mobile && event.pointerType !== "mouse") touch.current = { id: event.pointerId, x: event.clientX, y: event.clientY, horizontal: false };
+            selectPoint(event);
+          }}
+          onPointerMove={event => {
+            if (!mobile || event.pointerType === "mouse") { selectPoint(event); return; }
+            const gesture = touch.current;
+            if (!gesture || gesture.id !== event.pointerId) return;
+            const dx = Math.abs(event.clientX - gesture.x), dy = Math.abs(event.clientY - gesture.y);
+            if (!gesture.horizontal && dx > 6 && dx > dy) gesture.horizontal = true;
+            if (gesture.horizontal) selectPoint(event);
+          }}
+          onPointerUp={() => { touch.current = null; }} onPointerCancel={() => { touch.current = null; setCursor(undefined); }}
+          onLostPointerCapture={() => { touch.current = null; }}
+          onFocus={() => { settleMotion(); setCursor(index); }} onBlur={event => {
+            if (event.relatedTarget instanceof HTMLElement && event.relatedTarget.closest(".finance-tooltip")) return;
+            setCursor(undefined);
+          }}
           onPointerLeave={event => { if (event.pointerType !== "touch" && document.activeElement !== event.currentTarget) setCursor(undefined); }}>
           <defs><linearGradient id={areaId} x1="0%" x2="0%" y1="0%" y2="100%">
             <stop offset="0%" stopColor="currentColor" stopOpacity=".15" />
@@ -167,20 +189,21 @@ function RevenuePlot({ current, previous: reference, dateAt, previousDate, daily
             transform: x(i) < 45 ? "none" : x(i) > WIDTH - 45 ? "translateX(-100%)" : "translateX(-50%)",
           }}>{shortDate.format(dateAt(i))}</span>)}</div>
       </div>
-      {selected && <div className="finance-tooltip" data-open={selected.open} aria-hidden="true" data-side={x(index) > WIDTH / 2 ? "left" : "right"} dir={fr ? "ltr" : "rtl"}>
-        <strong>{fullDate.format(dateAt(index))}</strong>
+      {selected && <div className="finance-tooltip" data-open={selected.open} aria-hidden={!mobile || !selected.open ? true : undefined} data-side={x(index) > WIDTH / 2 ? "left" : "right"} dir={fr ? "ltr" : "rtl"}>
+        <div aria-hidden={mobile || undefined}><strong>{fullDate.format(dateAt(index))}</strong>
         <dl>
           <div><dt>{currentLabel}</dt><dd><bdi>{money(currentValue)}</bdi></dd></div>
           {compare && <div><dt>{previousValue != null ? fullDate.format(previousDate(index)) : previousLabel}</dt><dd><bdi>{previousValue != null ? money(previousValue) : notAvailable}</bdi></dd></div>}
           {difference != null && <div data-trend={trend(difference)}><dt>{differenceLabel}</dt><dd><bdi>{signedMAD(difference)}</bdi></dd></div>}
           {variation != null && <div data-trend={trend(variation)}><dt>{changeLabel}</dt><dd><bdi>{formatSigned(variation)}</bdi></dd></div>}
-        </dl>
+        </dl></div>
+        {mobile && selected.open && <button type="button" className="finance-tooltip-close" aria-label={fr ? "Fermer le détail du graphique" : "إغلاق تفاصيل الرسم البياني"} onClick={event => { if (event.detail === 0) chartRef.current?.focus({ preventScroll: true }); setCursor(undefined); }}><X size={15} aria-hidden="true" /></button>}
       </div>}
     </div>
   </figure>;
 }
 
-export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presentation }: { presentation?: RefObject<ChartPresentation>; periodControl?: ReactNode; snapshot: DashboardSnapshot; lang: Locale; onOpen?: () => void }) {
+export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presentation, mobile = false }: { presentation?: RefObject<ChartPresentation>; periodControl?: ReactNode; snapshot: DashboardSnapshot; lang: Locale; onOpen?: () => void; mobile?: boolean }) {
   const fr = lang === "fr";
   const locale = fr ? "fr-MA" : "ar-MA";
   const revenue = snapshot.kpis.find(kpi => kpi.id === "revenue");
@@ -221,6 +244,8 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
   const from = new Date(period.from);
   const last = new Date(Math.max(+from, +new Date(period.to) - 1));
   const elapsedDays = period.key === "week" ? 7 : +new Date(period.to) > +from ? daysDiff(from, last) + 1 : 0;
+  const calendarDays = +new Date(period.to) > +from ? daysDiff(from, last) + 1 : 0;
+  const completeDays = days.length > 0 && days.length === calendarDays && days.every(Number.isFinite);
   const rolling = period.key === "week";
   const rangeFormat = new Intl.DateTimeFormat(locale, {
     ...(rolling && { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }),
@@ -229,7 +254,8 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
   const first = jourCivilMaroc(from);
   const dateAt = (index: number) => new Date(`${cleJour(ajouterJours(first, index))}T12:00:00Z`);
   const { peak, peakIndex, positiveDays } = periodHighlights(days);
-  const peakDay = peakIndex >= 0 ? shortDate.format(dateAt(peakIndex)) : undefined;
+  const negativeDays = days.filter(value => value < 0).length;
+  const peakDay = peakIndex >= 0 && (!mobile || completeDays) ? shortDate.format(dateAt(peakIndex)) : undefined;
   const { reference: comparisonWindow } = dashboardPeriod(new Date(now), period.key);
   const referenceRange = previousTotal != null && comparisonWindow.lt > comparisonWindow.gte
     ? rangeFormat.formatRange(comparisonWindow.gte, rolling ? comparisonWindow.lt : new Date(+comparisonWindow.lt - 1)) : undefined;
@@ -240,7 +266,7 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
   const previousDate = (index: number) => new Date(`${cleJour(ajouterJours(referenceFirst, index))}T12:00:00Z`);
   const percent = new Intl.NumberFormat(locale, { style: "percent", maximumFractionDigits: 2, numberingSystem: "latn" });
 
-  return <section className="finance-mini" aria-labelledby="finance-mini-title" dir={fr ? "ltr" : "rtl"}>
+  return <section className={mobile ? "finance-mini finance-mini-mobile" : "finance-mini"} aria-labelledby="finance-mini-title" dir={fr ? "ltr" : "rtl"}>
     <article className="finance-performance">
       <header className="finance-performance-head">
         <h2 id="finance-mini-title">{fr ? "Performance financière" : "الأداء المالي"}</h2>
@@ -249,6 +275,17 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
       <div className="finance-definition">
         <span>{fr ? "Montant des réservations TTC" : "مبلغ الحجوزات شامل الضريبة"}</span>
         <span className="finance-date">{rangeFormat.formatRange(from, rolling ? new Date(period.to) : last)}</span>
+        {mobile && <Dialog.Root>
+          <Dialog.Trigger className="finance-info-trigger" aria-label={fr ? "Informations sur le montant des réservations" : "معلومات عن مبلغ الحجوزات"}><Info size={17} aria-hidden="true" /></Dialog.Trigger>
+          <Dialog.Portal><Dialog.Overlay className="mobile-sheet-overlay" /><Dialog.Content className="mobile-sheet finance-info-sheet" dir={fr ? "ltr" : "rtl"} aria-describedby={undefined}>
+            <div className="mobile-sheet-heading"><Dialog.Title>{fr ? "Montant des réservations TTC" : "مبلغ الحجوزات شامل الضريبة"}</Dialog.Title><Dialog.Close className="mobile-sheet-close" aria-label={fr ? "Fermer" : "إغلاق"}>×</Dialog.Close></div>
+            <div className="mobile-sheet-body"><p>{fr ? "Par date de départ, hors encaissements." : "حسب تاريخ المغادرة، باستثناء التحصيل."}</p>
+              <dl><div><dt>{fr ? "Période actuelle" : "الفترة الحالية"}</dt><dd><bdi>{amount}</bdi><small>{rangeFormat.formatRange(from, rolling ? new Date(period.to) : last)}</small></dd></div>
+                <div><dt>{fr ? "Période précédente" : "الفترة السابقة"}</dt><dd><bdi>{money(previousTotal)}</bdi>{referenceRange && <small>{referenceRange}</small>}</dd></div>
+                {variation != null && <div><dt>{fr ? "Variation" : "التغير"}</dt><dd><bdi>{formatSigned(variation, revenue.deltaUnit)}</bdi></dd></div>}
+              </dl></div>
+          </Dialog.Content></Dialog.Portal>
+        </Dialog.Root>}
       </div>
       <div className="finance-headline">
         <strong dir="ltr">{amount.replace(/\u00a0MAD$/, "")}<small> MAD</small></strong>
@@ -267,16 +304,31 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
             <button type="button" aria-pressed={!daily} onClick={() => setDaily(false)}>{fr ? "Cumulé" : "تراكمي"}</button>
             <button type="button" aria-pressed={daily} onClick={() => setDaily(true)}>{fr ? "Journalier" : "يومي"}</button>
           </div>}
-          <div role="group" aria-label={fr ? "Affichage" : "العرض"}>
+          {mobile ? <button type="button" className="finance-table-toggle" aria-pressed={table} aria-label={table ? (fr ? "Afficher le graphique" : "عرض الرسم البياني") : (fr ? "Afficher le tableau" : "عرض الجدول")}
+            onClick={() => { setSelection(last => last?.open ? { ...last, open: false } : last); setTable(value => !value); }}>
+            {table ? <ChartNoAxesCombined size={17} aria-hidden="true" /> : <Table2 size={17} aria-hidden="true" />}<span>{table ? (fr ? "Graphique" : "الرسم") : (fr ? "Tableau" : "جدول")}</span>
+          </button> : <div role="group" aria-label={fr ? "Affichage" : "العرض"}>
             <button type="button" aria-pressed={!table} onClick={() => setTable(false)}>{fr ? "Graphique" : "رسم بياني"}</button>
             <button type="button" aria-pressed={table} onClick={() => {
               setSelection(last => last?.open ? { ...last, open: false } : last);
               setTable(true);
             }}>{fr ? "Tableau" : "جدول"}</button>
-          </div>
+          </div>}
         </div>
         {table ? <div className="finance-ledger" tabIndex={0} role="region" aria-label={fr ? "Détail journalier TTC" : "التفاصيل اليومية شاملة الضريبة"}>
-          <table>
+          {mobile ? <table className="finance-ledger-mobile">
+            <thead><tr><th scope="col">{fr ? "Date" : "التاريخ"}</th><th scope="col">{fr ? "Détail TTC" : "التفاصيل شامل الضريبة"}</th></tr></thead>
+            <tbody>{days.map((value, i) => {
+              const share = dayShare(value, revenue.value);
+              return <tr key={i}><th scope="row">{shortDate.format(dateAt(i))}</th><td><div><span>{fr ? "Jour" : "اليوم"}</span><bdi>{money(value)}</bdi></div>
+                <div><span>{fr ? "Cumul" : "التراكمي"}</span><bdi>{money(current[i])}</bdi></div>
+                <div><span>{fr ? "Part du total" : "من الإجمالي"}</span><bdi>{share == null ? "—" : percent.format(share)}</bdi></div></td></tr>;
+            })}</tbody><tfoot><tr><th scope="row">{fr ? "Total" : "المجموع"}</th><td>
+              <div><span>{fr ? "Montant TTC" : "المبلغ شامل الضريبة"}</span><bdi>{amount}</bdi></div>
+              <div><span>{fr ? "Cumul TTC" : "التراكمي"}</span><bdi>{money(current[current.length - 1])}</bdi></div>
+              <div><span>{fr ? "Part du total" : "من الإجمالي"}</span><bdi>{revenue.value > 0 ? percent.format(1) : "—"}</bdi></div>
+            </td></tr></tfoot>
+          </table> : <table>
             <thead><tr>
               <th scope="col">{fr ? "Date" : "التاريخ"}</th>
               <th scope="col">{fr ? "Montant TTC" : "المبلغ اليومي"}</th>
@@ -296,11 +348,12 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
               <td><bdi>{amount}</bdi></td><td><bdi>{money(current[current.length - 1])}</bdi></td>
               <td>{revenue.value > 0 ? percent.format(1) : "—"}</td>
             </tr></tfoot>
-          </table>
+          </table>}
         </div> : <RevenuePlot scope={scope} period={`${period.key}:${period.from}`} selection={selection} setSelection={setSelection} presentation={presentation ?? localPresentation} daily={daily} current={daily ? days : current}
           previous={daily ? dailyFromCumulative(previous) : previous} previousDate={previousDate}
-          compare={compare} toggle={() => setCompare(value => !value)} dateAt={dateAt} lang={lang}
+          compare={compare} toggle={() => setCompare(value => !value)} dateAt={dateAt} lang={lang} mobile={mobile}
           comparisonLoading={loadComparison && (reference?.scope !== scope || reference.now !== now)} />}
+        {mobile && !completeDays && <p className="finance-incomplete-note">{fr ? "Série journalière incomplète pour cette période." : "البيانات اليومية لهذه الفترة غير مكتملة."}</p>}
       </>
         : <p className="finance-empty">{fr ? "Aucune série journalière disponible pour cette période." : "لا تتوفر بيانات يومية لهذه الفترة."}</p>}
     </article>
@@ -324,9 +377,14 @@ export function FinanceSummary({ snapshot, lang, onOpen, periodControl, presenta
           <dt>{fr ? "Meilleure journée" : "أفضل يوم"}{peakDay && <small>{peakDay}</small>}</dt>
           <dd><bdi>{peakDay ? money(peak) : "—"}</bdi></dd>
         </div>
-        {days.length > 0 && <div>
+        {days.length > 0 && <div className="finance-positive-days">
           <dt>{fr ? "Jours à montant positif" : "أيام بمبلغ موجب"}</dt>
-          <dd><bdi>{positiveDays} / {days.length}</bdi></dd>
+          <dd><bdi>{mobile && !completeDays ? "—" : `${positiveDays} / ${days.length}`}</bdi></dd>
+          {mobile && completeDays && <dd className="finance-activity-detail"><div className="finance-activity" role="img" aria-label={fr ? `${positiveDays} jours positifs, ${negativeDays} négatifs et ${days.length - positiveDays - negativeDays} à zéro sur ${days.length} jours` : `${positiveDays} أيام موجبة، ${negativeDays} سالبة و${days.length - positiveDays - negativeDays} بصفر من أصل ${days.length} يومًا`} style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
+            {days.map((value, index) => <span key={index} data-value={value > 0 ? "positive" : value < 0 ? "negative" : "zero"} />)}
+          </div></dd>}
+          {mobile && completeDays && negativeDays > 0 && <dd className="finance-activity-note">{fr ? `${negativeDays} jour${negativeDays > 1 ? "s" : ""} à montant négatif` : `${negativeDays} أيام بمبلغ سالب`}</dd>}
+          {mobile && !completeDays && <dd className="finance-incomplete">{fr ? "Série journalière incomplète" : "البيانات اليومية غير مكتملة"}</dd>}
         </div>}
       </dl>
       {onOpen && <button className="finance-open" type="button" onClick={onOpen}>

@@ -67,7 +67,7 @@ it("ne crée pas de montant impayé ou d'action de facturation sans données ou 
   expect(card).not.toContain("Voir les");
 });
 
-it.each([0, 1, 50, 99, 100])("affiche le taux métier de %s %% avec une progression bornée", value => {
+it.each([0, 1, 15, 23, 50, 75, 99, 100])("affiche le taux métier de %s %% avec une progression bornée", value => {
   const snapshot = buildDemoSnapshot();
   snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "occupancy" ? { ...kpi, value, usableVehicles: value === 0 ? 0 : 100 } : kpi);
   const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
@@ -140,4 +140,58 @@ it("ne trace pas d’occupation lorsque le dénominateur est indisponible", () =
   expect(dial).toContain("—");
   expect(dial).not.toContain('role="meter"');
   expect(dial).not.toContain('class="dial-progress"');
+});
+
+it("signale un montant important pour un réagencement mobile sans modifier sa valeur", () => {
+  const snapshot = buildDemoSnapshot();
+  snapshot.kpis = snapshot.kpis.map(kpi => kpi.id === "revenue" ? { ...kpi, value: 12_345_678 } : kpi);
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  expect(html).toContain('data-wide-amount="true"');
+  expect(html).toContain('12 345 678');
+  expect(html).toContain('data-kpi="collect" aria-label="Facturation"');
+});
+
+it("ne monte que les indicateurs permis et garde séparées les sources indisponibles", () => {
+  const snapshot = buildDemoSnapshot();
+  const restricted = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr", access: { fleet: false, reservations: false, invoices: true } }));
+  expect(restricted).not.toContain('data-kpi="available"');
+  expect(restricted).not.toContain('data-kpi="occupancy"');
+  expect(restricted).not.toContain('data-kpi="revenue"');
+  expect(restricted).not.toContain('pilot-kpi-unbilled');
+  expect(restricted).toContain('pilot-kpi-unpaid');
+  const partial = { ...snapshot, unbilledReservations: undefined, warnings: ["kpis.unbilledReservations"] };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: partial, lang: "fr", access: { fleet: false, reservations: true, invoices: true } }));
+  expect(html).toContain('pilot-kpi-unbilled');
+  expect(html).toContain('>—</p>');
+});
+
+it("préserve des informations accessibles sur l’occupation et les réservations", () => {
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr" }));
+  expect(html).toContain("Comprendre le taux d’occupation");
+  expect(html).toContain("Comprendre les réservations TTC");
+  expect(html).toContain("Taux d’occupation");
+  expect(html).toContain("Réservations du mois (TTC)");
+});
+
+it("ne crée pas d’action de navigation de facturation sans permission", () => {
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr" }));
+  expect(html).not.toContain('aria-label="Voir les factures impayées"');
+  expect(html).not.toContain('aria-label="Voir les 25 dossiers à facturer"');
+});
+
+it("propose les deux destinations autorisées sans imbriquer les boutons", () => {
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot: buildDemoSnapshot(), lang: "fr", onCollections: () => {}, onBill: () => {} }));
+  expect(html).toContain('aria-label="Voir les factures impayées"');
+  expect(html).toContain('aria-label="Voir les 25 dossiers à facturer"');
+  expect(html).not.toMatch(/<button[^>]*>[^<]*<button/);
+});
+
+it("ne confirme pas un état vide lorsque les sources de facturation sont incomplètes", () => {
+  const demo = buildDemoSnapshot({ empty: true });
+  const snapshot = { ...demo, warnings: ["kpis.unpaid", "kpis.unbilledReservations"] };
+  const html = renderToStaticMarkup(createElement(PilotKpis, { snapshot, lang: "fr" }));
+  const card = html.split('data-kpi="collect"')[1].split("</article>")[0];
+  expect(card).toContain("Données incomplètes");
+  expect(card).not.toContain("Aucune facture impayée");
+  expect(card).not.toContain("Aucun dossier à facturer");
 });

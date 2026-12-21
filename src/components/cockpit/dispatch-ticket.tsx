@@ -79,7 +79,7 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
         data-page-motion={row && pageMotion?.key === keyOf(row) ? pageMotion.direction : undefined}>
         <div className="dispatch-ticket-main" aria-live="polite">
           {row && current ? <>
-            <div className="dispatch-ticket-schedule" data-direction={row.kind}>
+            <div className="dispatch-ticket-schedule" data-direction={row.kind} data-state={current.state}>
               <div>
                 <strong><Direction size={17} aria-hidden="true" />{departure ? tx("Départ", "مغادرة") : tx("Retour", "إرجاع")}</strong>
                 <span>{fmt({ weekday:"short", day:"numeric", month:"short" }).format(current.time)}</span>
@@ -108,17 +108,17 @@ export function DispatchTicket({ rows, now, lang, counts, partial, onOpen, agend
                 <circle cx="42" cy="43" r="3" className="dispatch-empty-accent" />
               </svg>
               <strong>{emptyTitle}</strong>
-              <span>{emptyHint}</span>
+              <span data-redundant={!incomplete && delays === 0 || undefined}>{emptyHint}</span>
               {agenda}
             </div>
           )}
         </div>
         {row && <div className="dispatch-ticket-actions">
+          {phone && <a href={`tel:${phone.replace(/[\s()-]/g, "")}`} aria-label={`${tx("Appeler", "اتصال")} ${row.client}`}><Phone size={16} /></a>}
+          {message && <a href={message} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp · ${row.client}`}><MessageCircle size={17} /></a>}
           <button type="button" className="dispatch-reservation-action" onClick={() => onOpen(row)}>
             {tx("Ouvrir la réservation", "فتح الحجز")} <ChevronRight size={16} className="pilot-dir" />
           </button>
-          {phone && <a href={`tel:${phone.replace(/[\s()-]/g, "")}`} aria-label={`${tx("Appeler", "اتصال")} ${row.client}`}><Phone size={16} /></a>}
-          {message && <a href={message} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp · ${row.client}`}><MessageCircle size={17} /></a>}
         </div>}
       </div>
       <footer className="dispatch-ticket-footer">

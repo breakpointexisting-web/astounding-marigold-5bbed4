@@ -519,7 +519,7 @@ function actionVerb(item: ActionItemData, lang: Locale) {
 // Arabic letter inside a registration cannot be reordered across boundaries.
 // Live and demo titles carry different fields by category. Only split
 // the supported forms; keep an unrecognized subject intact.
-function inboxIdentity(kind: ActionItemData["kind"], subject: string) {
+export function inboxIdentity(kind: ActionItemData["kind"], subject: string) {
   const [first, second, third, ...rest] = subject.split(" · ");
   if (rest.length) return { name: subject };
   switch (kind) {
@@ -563,7 +563,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
   vehicle?: { name: string; plate: string; photo?: DashboardVehiclePhoto };
   movement?: Pick<MovementRow, "at" | "client" | "reference">;
   lang: Locale;
-  onAction: (item: ActionItemData) => void;
+  onAction?: (item: ActionItemData) => void;
 }) {
   const [expanded, setExpanded] = React.useState(false);
   const disclosureId = React.useId();
@@ -586,38 +586,46 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
     infraction: fr ? "Solde de l’infraction" : "رصيد المخالفة",
   } as const;
   const amountLabel = item.kind in amountLabels ? amountLabels[item.kind as keyof typeof amountLabels] : undefined;
+  const compactAmountLabels = {
+    late_return: fr ? "Solde restant" : "الرصيد المتبقي",
+    unpaid: fr ? "Solde facture" : "رصيد الفاتورة",
+    claim: fr ? "Estimation" : "تقدير",
+    infraction: fr ? "Solde infraction" : "رصيد المخالفة",
+  } as const;
+  const compactAmountLabel = item.kind in compactAmountLabels ? compactAmountLabels[item.kind as keyof typeof compactAmountLabels] : undefined;
+  const hasDetails = !!(vehicle?.photo || reference || movement || (amountLabel && item.amount != null && item.amount > 0) || detail);
   const dueAt = movement && new Intl.DateTimeFormat(fr ? "fr-MA" : "ar-MA",
     { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Africa/Casablanca" }).format(new Date(movement.at));
 
   return (
     <li className="inbox-row" data-kind={item.kind} data-severity={item.severity} data-action-id={item.id} data-extra-action={reveal || undefined}>
       <div className="inbox-entry">
-        <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
-          onClick={() => setExpanded(value => !value)}>
-          <span className="inbox-subject">
-            <span className="inbox-identity">
-              <strong><bdi>{name || title}</bdi></strong>
-              {plate && <PlateBadge plate={plate} compact />}
-            </span>
-            <span className="inbox-context">
-              <span className="inbox-problem">{title}</span>
-              {context && <> · <bdi>{context}</bdi></>}
-              {reference && reference !== name && <> · <bdi className="inbox-reference">{reference}</bdi></>}
-            </span>
-            {timing && <span className="inbox-deadline">{timing}</span>}
-          </span>
-          <ChevronDown size={14} aria-hidden="true" />
-        </button>
+        <div className="inbox-main">
+          <div className="inbox-identity">
+            <strong><bdi>{name || title}</bdi></strong>
+            {plate && <PlateBadge plate={plate} compact />}
+          </div>
+          <div className="inbox-context">
+            <span className="inbox-problem">{title}</span>
+            {context && <> · <bdi>{context}</bdi></>}
+            {reference && reference !== name && <span className="inbox-reference-inline"> · <bdi className="inbox-reference">{reference}</bdi></span>}
+          </div>
+          {timing && <span className="inbox-deadline">{timing}</span>}
+        </div>
         <div className="inbox-facts">
-          {item.amount != null && item.amount > 0 && <bdi className="inbox-amount" dir="ltr">{formatMAD(item.amount)}</bdi>}
+          {item.amount != null && item.amount > 0 && <div className="inbox-financial"><bdi className="inbox-amount" dir="ltr">{formatMAD(item.amount)}</bdi>{compactAmountLabel && <span className="inbox-amount-label">{compactAmountLabel}</span>}</div>}
           <span className="inbox-priority">{severity}</span>
         </div>
-        <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
+        {hasDetails && <button type="button" className="inbox-summary" aria-expanded={expanded} aria-controls={disclosureId}
+          aria-label={`${fr ? "Détails" : "التفاصيل"} : ${subject}`} onClick={() => setExpanded(value => !value)}>
+          <span className="inbox-details-label">{fr ? "Détails" : "التفاصيل"}</span><ChevronDown size={14} aria-hidden="true" />
+        </button>}
+        {onAction && <button className="queue-open inbox-open" type="button" onClick={() => onAction(item)}
           title={action} aria-label={`${action} : ${subject}`}>
-          <ArrowRight size={17} className="pilot-dir" aria-hidden="true" />
-        </button>
+          <span className="inbox-open-label">{fr ? "Voir le dossier" : "عرض الملف"}</span><ArrowRight size={17} className="pilot-dir" aria-hidden="true" />
+        </button>}
       </div>
-      <div id={disclosureId} className="inbox-details" data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}>
+      {hasDetails && <div id={disclosureId} className="inbox-details" data-expanded={expanded} inert={!expanded} aria-hidden={!expanded}>
         <div className="inbox-details-clip">
           <dl className="inbox-disclosure">
             {vehicle?.photo && <div><dt>{fr ? "Photo du véhicule" : "صورة المركبة"}</dt><dd><span className="dashboard-vehicle-photo"><VehicleImage vehicle={vehicle.photo} alt="" fallback={<span />} /></span></dd></div>}
@@ -627,7 +635,7 @@ export function ActionItem({ item, lang, onAction, vehicle, movement, reveal }: 
             {detail && <div className="inbox-description"><dt>{fr ? "À traiter" : "للمعالجة"}</dt><dd><bdi>{detail}</bdi></dd></div>}
           </dl>
         </div>
-      </div>
+      </div>}
     </li>
   );
 }
