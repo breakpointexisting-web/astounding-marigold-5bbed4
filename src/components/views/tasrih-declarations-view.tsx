@@ -141,7 +141,7 @@ function StatusCountChip({
 }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={active} className="register-status-card">
-      <span className="register-card-icon"><AppIcon name="document-signed" size="lg" /></span>
+      <span className="workspace-stat-icon"><AppIcon name="document-signed" size="lg" /></span>
       <span>{label}</span><strong>{count}</strong>
     </button>
   );
@@ -494,7 +494,7 @@ export function TasrihDeclarationsView({ onPortalUrl, canViewReservations }: { o
           entièrement visible sur ordinateur. */}
       <RegisterOverview title={ar ? "ملخص الحالات" : "Synthèse des statuts"}>
       <div
-        className="register-segments"
+        className="workspace-stats workspace-stats-filters"
         role="group"
         aria-label={ar ? "تصفية حسب الحالة" : "Filtrer par statut"}
       >

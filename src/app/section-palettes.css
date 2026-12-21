@@ -1,156 +1,66 @@
-/* Palettes décoratives par section. Les badges et couleurs de statut gardent leur sens. */
 body:has(.dispatch-module[data-module="vehicles"]) {
-  --section-header-start: #d9e8f5; --section-header-end: #f2f7fc; --section-glow: #f7fbff; --section-accent: #537da5; --section-line: #b9cfe3; --section-surface: #eff5fb;
+  --section-header-start: var(--surface-card); --section-header-end: var(--surface-card); --section-glow: transparent; --section-accent: var(--border); --section-line: var(--border); --section-surface: var(--surface-card);
   --tile-1: #1a1d2e; --tile-2: #d9edcf; --tile-3: #fed7b8; --tile-4: #7de2df; --tile-5: #dfeaf2;
   --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #443a32; --section-dark-end: #292827; --section-dark-glow: #5d4b3c; --section-dark-line: #77604d; --section-dark-surface: #342e29;
-}
-body:has(.dispatch-module[data-module="reservations"]) {
-  --section-header-start: #cfe5dd; --section-header-end: #eaf4ee; --section-glow: #f3f8ee; --section-accent: #4e8976; --section-line: #b7d4c8; --section-surface: #edf7f1;
-  --tile-1: #12483f; --tile-2: #7de2df; --tile-3: #f9fafb; --tile-4: #35acbe; --tile-5: #cbff2e;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #24483c; --section-dark-end: #1d3431; --section-dark-glow: #356853; --section-dark-line: #527d6a; --section-dark-surface: #223b34;
-}
-body:has(.dispatch-module[data-module="clients"]) {
-  --section-header-start: #eedbe3; --section-header-end: #f9eff2; --section-glow: #fdf6ef; --section-accent: #a96c83; --section-line: #dfc4ce; --section-surface: #fbf1f4;
-  --tile-1: #59171b; --tile-2: #fed7b8; --tile-3: #f9e8e5; --tile-4: #e6d4e0; --tile-5: #cfe9e4;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #4a303e; --section-dark-end: #302630; --section-dark-glow: #694656; --section-dark-line: #80576b; --section-dark-surface: #3e2c36;
-}
-body:has(.dispatch-module[data-module="invoices"]) {
-  --section-header-start: #f0e1c8; --section-header-end: #faf3e5; --section-glow: #fff9eb; --section-accent: #a67b43; --section-line: #dec9a9; --section-surface: #fcf6ea;
-  --tile-1: #593526; --tile-2: #fed7b8; --tile-3: #f9fafb; --tile-4: #f1e1ba; --tile-5: #c9e5d8;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #493a2a; --section-dark-end: #302b25; --section-dark-glow: #675039; --section-dark-line: #80684a; --section-dark-surface: #3c332a;
-}
-body:has(.dispatch-module[data-module="maintenance"]) {
-  --section-header-start: #dfe8d5; --section-header-end: #f1f5e9; --section-glow: #f7f8ee; --section-accent: #73895e; --section-line: #cbd8be; --section-surface: #f2f7ed;
-  --tile-1: #244942; --tile-2: #c6e5d3; --tile-3: #f9fafb; --tile-4: #7de2df; --tile-5: #e3edc4;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #364531; --section-dark-end: #29332b; --section-dark-glow: #4d6442; --section-dark-line: #627a55; --section-dark-surface: #303e30;
-}
-body:has(.dispatch-module[data-module="sinistres"]) {
-  --section-header-start: #d9e4f2; --section-header-end: #edf3fa; --section-glow: #f7fbff; --section-accent: #6686ab; --section-line: #c4d3e5; --section-surface: #fbf1f0;
-  --tile-1: #59171b; --tile-2: #fed7b8; --tile-3: #f7e6df; --tile-4: #bce7e4; --tile-5: #e0e8f0;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #303f57; --section-dark-end: #222e40; --section-dark-glow: #455d79; --section-dark-line: #607b9a; --section-dark-surface: #402e33;
-}
-body:has(.dispatch-module[data-module="tasrih"]) {
-  --section-header-start: #d7e9e3; --section-header-end: #edf6f1; --section-glow: #f4f8ec; --section-accent: #578c7c; --section-line: #bfd8ce; --section-surface: #eff8f4;
-  --tile-1: #124e4a; --tile-2: #7de2df; --tile-3: #f9fafb; --tile-4: #35acbe; --tile-5: #d9edcf;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #28473e; --section-dark-end: #203631; --section-dark-glow: #3c6559; --section-dark-line: #567f72; --section-dark-surface: #293e36;
-}
-body:has(.dispatch-module[data-module="calendar"]) {
-  --section-header-start: #e0e2f1; --section-header-end: #f0f1f9; --section-glow: #f7f2fa; --section-accent: #7c79a9; --section-line: #cfcee2; --section-surface: #f4f3fa;
-  --tile-1: #1a1d2e; --tile-2: #7de2df; --tile-3: #f9fafb; --tile-4: #35acbe; --tile-5: #d8efec;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #37374f; --section-dark-end: #292a3b; --section-dark-glow: #514c6e; --section-dark-line: #656480; --section-dark-surface: #313044;
+  --section-dark-start: var(--surface-card); --section-dark-end: var(--surface-card); --section-dark-glow: transparent; --section-dark-line: var(--border); --section-dark-surface: var(--surface-card);
 }
 
-body:has(.dispatch-module[data-module="blacklist"]) {
-  --section-header-start: #ead9d4; --section-header-end: #f7efeb; --section-glow: #fbf7ed; --section-accent: #a47565; --section-line: #d9c2b9; --section-surface: #f9f1ed;
-  --tile-1: #59171b; --tile-2: #fed7b8; --tile-3: #f9eee6; --tile-4: #d5e9e8; --tile-5: #e8dfe9;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #493731; --section-dark-end: #312a29; --section-dark-glow: #654b42; --section-dark-line: #806258; --section-dark-surface: #3e302c;
-}
-body:has(.dispatch-module[data-module="settings"]) {
-  --section-header-start: #dce7e9; --section-header-end: #f0f5f5; --section-glow: #f4f9f5; --section-accent: #698b91; --section-line: #c3d5d8; --section-surface: #f0f7f7;
-  --tile-1: #1a1d2e; --tile-2: #7de2df; --tile-3: #f9fafb; --tile-4: #35acbe; --tile-5: #d8efdf;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #30464b; --section-dark-end: #263438; --section-dark-glow: #456168; --section-dark-line: #5e7a7f; --section-dark-surface: #2c4042;
-}
-body:has(.dispatch-module[data-module="audit"]) {
-  --section-header-start: #e9e3d4; --section-header-end: #f7f4e9; --section-glow: #fbf9ed; --section-accent: #97845f; --section-line: #d7cdb8; --section-surface: #f8f5eb;
-  --tile-1: #364845; --tile-2: #f1dfbf; --tile-3: #f9fafb; --tile-4: #c2e6df; --tile-5: #e0e6ef;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #444033; --section-dark-end: #302f29; --section-dark-glow: #625940; --section-dark-line: #7b7055; --section-dark-surface: #3a382e;
+/* Les sections utilisent les mêmes surfaces neutres ; les statuts conservent leurs couleurs sémantiques. */
+body:has(.dispatch-module[data-module]:not([data-module="vehicles"])) {
+  --section-header-start:var(--surface-card); --section-header-end:var(--surface-card); --section-glow:transparent; --section-accent:var(--border); --section-line:var(--border); --section-surface:var(--surface-card);
+  --section-dark-start:#20242a; --section-dark-end:#20242a; --section-dark-glow:transparent; --section-dark-line:#3a4149; --section-dark-surface:#20242a;
+  --tile-1:#f1f3f7; --tile-2:#f1f3f7; --tile-3:#f1f3f7; --tile-4:#f1f3f7; --tile-5:#f1f3f7;
+  --tile-ink-1:#101114; --tile-ink-2:#101114; --tile-ink-3:#101114; --tile-ink-4:#101114; --tile-ink-5:#101114;
 }
 
-body:has(.dispatch-module[data-module="infractions"]) {
-  --section-header-start: #dcebee; --section-header-end: #f2f7f6; --section-glow: #f9fafb; --section-accent: #529aa0; --section-line: #bcdad9; --section-surface: #eff8f7;
-  --tile-1: #1a1d2e; --tile-2: #7de2df; --tile-3: #fed7b8; --tile-4: #e7e8f5; --tile-5: #c8e7dc;
-  --tile-ink-1: #ffffff; --tile-ink-2: #142932; --tile-ink-3: #142932; --tile-ink-4: #142932; --tile-ink-5: #142932;
-  --section-dark-start: #30464b; --section-dark-end: #263438; --section-dark-glow: #456168; --section-dark-line: #5e7a7f; --section-dark-surface: #2c4042;
-}
+/* Palettes décoratives par section. Les badges et couleurs de statut gardent leur sens. */
 
 /* Les changements s'appliquent aux surfaces de contenu et restent séparés des statuts. */
 :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   border-color: var(--section-line, #c3c9e2);
   border-inline-start-color: var(--section-accent, #7884b4);
-  background: radial-gradient(ellipse at 85% 12%, var(--section-glow, #f2f1fb) 0%, transparent 38%), linear-gradient(112deg, var(--section-header-start, #d9def1), var(--section-header-end, #ebedf8) 75%);
+  background: var(--dispatch-paper);
 }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview {
-  border-color: #d6deea;
-  background: linear-gradient(120deg, #f4f7fb, #fff 72%);
-}
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n + 1),
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview .calendar-summary-item:nth-child(1) { --card-foreground: var(--tile-ink-1, #fff); background: linear-gradient(135deg, var(--tile-1, #1639aa), color-mix(in srgb, var(--tile-1, #1639aa) 88%, #ffffff)); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n + 2),
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview .calendar-summary-item:nth-child(2) { --card-foreground: var(--tile-ink-2, #fff); background: linear-gradient(135deg, var(--tile-2, #006455), color-mix(in srgb, var(--tile-2, #006455) 88%, #ffffff)); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n + 3),
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview .calendar-summary-item:nth-child(3) { --card-foreground: var(--tile-ink-3, #fff); background: linear-gradient(135deg, var(--tile-3, #815022), color-mix(in srgb, var(--tile-3, #815022) 88%, #ffffff)); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n + 4),
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview .calendar-summary-item:nth-child(4) { --card-foreground: var(--tile-ink-4, #fff); background: linear-gradient(135deg, var(--tile-4, #5126af), color-mix(in srgb, var(--tile-4, #5126af) 88%, #ffffff)); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n) { --card-foreground: var(--tile-ink-5, #fff); background: linear-gradient(135deg, var(--tile-5, #066a98), color-mix(in srgb, var(--tile-5, #066a98) 88%, #ffffff)); }
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .register-maintenance-result, .module-record-card, .fleet-client-card[data-slot="card"], .fleet-client-row, .calendar-mobile-vehicle[data-slot="card"]) {
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .register-maintenance-result, .module-record-card, .fleet-client-card[data-slot="card"], .fleet-client-row, .calendar-mobile-vehicle[data-slot="card"]) {
   border-color: var(--section-line, #d9dfeb);
   background: linear-gradient(110deg, var(--section-surface, #f0f3fc), #fff 75%);
 }
 :root .dispatch-module[data-module="calendar"] .calendar-mobile-dates,
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-queue {
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-queue {
   border-color: var(--section-line, #d9dded);
   background: linear-gradient(120deg, var(--section-surface, #f0f2fb), #fafafa 72%);
 }
-.dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   border-color: var(--section-dark-line, #525c7e);
   border-inline-start-color: var(--section-dark-line, #aeb8df);
-  background: radial-gradient(ellipse at 85% 12%, var(--section-dark-glow, #414766) 0%, transparent 42%), linear-gradient(112deg, var(--section-dark-start, #303954), var(--section-dark-end, #252c40) 75%);
+  background: var(--dispatch-paper);
 }
-.dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.calendar-mobile-dates, .tasrih-queue) {
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.calendar-mobile-dates, .tasrih-queue) {
   border-color: var(--section-dark-line, #414c66);
-  background: linear-gradient(120deg, var(--section-dark-surface, #292e45), #1b2430 72%);
+  background: var(--dispatch-paper);
 }
-.dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview {
-  border-color: #526175;
-  background: linear-gradient(120deg, #263343, #1b2530 72%);
-}
-.dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .register-maintenance-result, .module-record-card, .fleet-client-card[data-slot="card"], .fleet-client-row, .calendar-mobile-vehicle[data-slot="card"]) {
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .register-maintenance-result, .module-record-card, .fleet-client-card[data-slot="card"], .fleet-client-row, .calendar-mobile-vehicle[data-slot="card"]) {
   border-color: var(--section-dark-line, #414c66);
-  background: linear-gradient(110deg, var(--section-dark-surface, #282f43), #1b2530 75%);
+  background: var(--dispatch-paper);
 }
 /* Les fenêtres utilisent la palette du module actif, même rendues dans un portail. */
-:root body:has(.dispatch-module[data-module]) [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+:root body:has(.dispatch-module[data-module]) [data-slot="dialog-content"]:where(:not([data-fleet-detail])) > [data-slot="dialog-header"] {
   border-color: var(--section-line, #d4daeb);
   border-inline-start-color: var(--section-accent, #7884b4);
-  background: radial-gradient(ellipse at 85% 12%, var(--section-glow, #f2f1fb) 0%, transparent 38%), linear-gradient(112deg, var(--section-header-start, #d9def1), var(--section-header-end, #ebedf8) 75%);
+  background: var(--dispatch-paper);
 }
 :root body:has(.dispatch-module[data-module]) .detail-overview { border-color: var(--section-line, #d9dded); background: linear-gradient(120deg, var(--section-surface, #f0f2fb), #fafafa 72%); }
 :root body:has(.dispatch-module[data-module]) .detail-overview-item:nth-child(1) { --card-foreground: var(--tile-ink-1, #fff); background: linear-gradient(135deg, var(--tile-1, #1639aa), color-mix(in srgb, var(--tile-1, #1639aa) 88%, #ffffff)); }
 :root body:has(.dispatch-module[data-module]) .detail-overview-item:nth-child(2) { --card-foreground: var(--tile-ink-2, #fff); background: linear-gradient(135deg, var(--tile-2, #006455), color-mix(in srgb, var(--tile-2, #006455) 88%, #ffffff)); }
 :root body:has(.dispatch-module[data-module]) .detail-overview-item:nth-child(3) { --card-foreground: var(--tile-ink-3, #fff); background: linear-gradient(135deg, var(--tile-3, #815022), color-mix(in srgb, var(--tile-3, #815022) 88%, #ffffff)); }
 :root body:has(.dispatch-module[data-module]) .detail-overview-item:nth-child(4) { --card-foreground: var(--tile-ink-4, #fff); background: linear-gradient(135deg, var(--tile-4, #5126af), color-mix(in srgb, var(--tile-4, #5126af) 88%, #ffffff)); }
-.dark body:has(.dispatch-module[data-module]) [data-slot="dialog-content"] > [data-slot="dialog-header"] {
+:is(.dark,.midnight) body:has(.dispatch-module[data-module]) [data-slot="dialog-content"]:where(:not([data-fleet-detail])) > [data-slot="dialog-header"] {
   border-color: var(--section-dark-line, #525c7e);
   background: linear-gradient(112deg, var(--section-dark-start, #303954), var(--section-dark-end, #252c40) 75%);
 }
-.dark body:has(.dispatch-module[data-module]) .detail-overview { border-color: var(--section-dark-line, #414c66); background: linear-gradient(120deg, var(--section-dark-surface, #292e45), #1b2430 72%); }
+:is(.dark,.midnight) body:has(.dispatch-module[data-module]) .detail-overview { border-color: var(--section-dark-line, #414c66); background: var(--dispatch-paper); }
 
 /* Texte et pictogrammes prennent la couleur adaptée au fond de chaque carte. */
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments, .calendar-summary) > * {
-  color: var(--card-foreground, #fff);
-  border-color: color-mix(in srgb, var(--card-foreground, #fff) 15%, transparent);
-}
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview.register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments, .calendar-summary) > * :is(span, strong, b, dt, dd, small, p, svg) {
-  color: var(--card-foreground, #fff);
-}
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview :is(.register-card-icon, .app-icon-pill) {
-  color: var(--card-foreground, #fff);
-  background: color-mix(in srgb, var(--card-foreground, #fff) 13%, transparent);
-}
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] .register-overview :is(.register-card-icon, .app-icon-pill) .app-icon {
-  color: var(--card-foreground, #fff);
-}
 :root body:has(.dispatch-module[data-module]) .detail-overview-item :is(dt, dd) { color: var(--card-foreground, #fff); }
 :root body:has(.dispatch-module[data-module]) .detail-overview-item { border: 1px solid color-mix(in srgb, var(--card-foreground, #fff) 14%, transparent); }
 /* Dans Infractions, les liens de filtrage et leur état clavier restent accessibles. */
@@ -164,73 +74,63 @@ body:has(.dispatch-module[data-module="infractions"]) {
 :root .dispatch-module[data-module="infractions"] .infraction-summary .infraction-summary-icon { background: color-mix(in srgb, var(--card-foreground) 13%, transparent); box-shadow: none; }
 :root .dispatch-module[data-module="infractions"] .infraction-summary .studio-status-link { text-decoration-color: currentColor; }
 :root .dispatch-module[data-module="infractions"] .infraction-summary .studio-status-link:focus-visible { outline-color: var(--card-foreground); }
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="invoices"] .register-overview .dispatch-metrics [data-tone] .h-amount-lg { color: var(--card-foreground); }
 
 /* Les synthèses de Flotte et Sinistres partagent les mêmes cinq couleurs. */
-:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary.register-summary > * { --card-foreground: #fff; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(1) { background: linear-gradient(135deg, #1639aa, #09256d); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(2) { background: linear-gradient(135deg, #006455, #03413f); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(3) { background: linear-gradient(135deg, #815022, #59372a); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(4) { background: linear-gradient(135deg, #5126af, #241675); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="vehicles"]) .register-overview .register-summary > :nth-child(5) { background: linear-gradient(135deg, #066a98, #073d6a); }
 
 /* Les indicateurs de réservations reprennent les trois premières couleurs. */
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .register-overview .reservation-summary.reservation-summary > * { --card-foreground: #fff; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .register-overview .reservation-summary > :nth-child(1) { background: linear-gradient(135deg, #1639aa, #09256d); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .register-overview .reservation-summary > :nth-child(2) { background: linear-gradient(135deg, #006455, #03413f); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .register-overview .reservation-summary > :nth-child(3) { background: linear-gradient(135deg, #815022, #59372a); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .register-overview .reservation-summary dt { padding-inline-end: 40px; overflow-wrap: anywhere; }
 
 /* Retrouver les cartes claires et leurs accents variés, sans changer les statuts. */
-:root .dispatch-module:is([data-module="vehicles"], [data-module="clients"], [data-module="reservations"])
-  :is(.fleet-card-grid, .fleet-mobile-list, .dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 1) { --record-accent: #bce29f; }
-:root .dispatch-module:is([data-module="vehicles"], [data-module="clients"], [data-module="reservations"])
-  :is(.fleet-card-grid, .fleet-mobile-list, .dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 2) { --record-accent: #9fc0e3; }
-:root .dispatch-module:is([data-module="vehicles"], [data-module="clients"], [data-module="reservations"])
-  :is(.fleet-card-grid, .fleet-mobile-list, .dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 3) { --record-accent: #8eb69b; }
-:root .dispatch-module:is([data-module="vehicles"], [data-module="clients"], [data-module="reservations"])
-  :is(.fleet-card-grid, .fleet-mobile-list, .dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 4) { --record-accent: #f2a9b7; }
-:root .dispatch-module:is([data-module="vehicles"], [data-module="clients"], [data-module="reservations"])
-  :is(.fleet-card-grid, .fleet-mobile-list, .dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n) { --record-accent: #e6bd8f; }
+:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
+  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 1) { --record-accent: #bce29f; }
+:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
+  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 2) { --record-accent: #9fc0e3; }
+:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
+  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 3) { --record-accent: #8eb69b; }
+:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
+  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n + 4) { --record-accent: #f2a9b7; }
+:root .dispatch-module:is([data-module="clients"], [data-module="reservations"])
+  :is(.dispatch-people-grid, .client-mobile-list, .reservation-card-list, .reservation-table tbody) > :nth-child(5n) { --record-accent: #e6bd8f; }
 
-/* La Flotte conserve ses cinq accents, avec un bleu à la place du sable. */
-:root .dispatch-shell .dispatch-module[data-module="vehicles"] :is(.fleet-card-grid, .fleet-mobile-list) > :nth-child(5n) { --record-accent: #416b9b; }
-
-/* Bleu soutenu pour le bandeau principal ; les fenêtres gardent un bleu clair. */
+/* Le registre de flotte utilise les mêmes surfaces et textes que le cockpit. */
 :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
-  border-color: #426a93;
-  border-inline-start-color: #9ac3e8;
-  background: radial-gradient(ellipse at 85% 12%, #476e96 0%, transparent 38%), linear-gradient(112deg, #203e63, #355f89 75%);
+  border-color: var(--border);
+  background: var(--surface-card);
 }
 :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module="vehicles"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) :is(h1, .dispatch-module-label, .text-text-subtitle) {
-  color: #f8fbff;
+  color: var(--text-title);
+}
+@media (max-width: 1023px) {
+  :root .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+    border: 0;
+    background: transparent;
+  }
 }
 
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="vehicles"], [data-module="clients"], [data-module="reservations"])
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="clients"], [data-module="reservations"])
   :is(.fleet-client-card[data-slot="card"], .fleet-client-row, .register-result[data-slot="card"], .reservation-record-card[data-slot="card"]) {
   border-color: #d9dfe8;
   border-block-start: 5px solid var(--record-accent, #bce29f);
   background: linear-gradient(110deg, color-mix(in srgb, var(--record-accent, #bce29f) 10%, white), white 75%);
 }
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .reservation-record-card[data-slot="card"][data-pending="true"] {
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .reservation-record-card[data-slot="card"][data-pending="true"] {
   border-inline-start: 4px solid var(--ck-warning);
 }
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="clients"] .module-record-card:has(.client-mobile-list) {
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="clients"] .module-record-card:has(.client-mobile-list) {
   border-color: #d9dfe8;
   background: #fff;
 }
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
   border-inline-start: 4px solid var(--record-accent, #bce29f);
 }
-.dark .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="vehicles"], [data-module="clients"], [data-module="reservations"])
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="clients"], [data-module="reservations"])
   :is(.fleet-client-card[data-slot="card"], .fleet-client-row, .register-result[data-slot="card"], .reservation-record-card[data-slot="card"]) {
   border-block-start: 5px solid var(--record-accent, #bce29f);
 }
-.dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .reservation-record-card[data-slot="card"][data-pending="true"] {
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module[data-module="reservations"] .reservation-record-card[data-slot="card"][data-pending="true"] {
   border-inline-start: 4px solid var(--ck-warning);
 }
-.dark .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
-.dark .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace [data-module="clients"] .client-mobile-list > button:not(.border-s-danger-solid),
+:is(.dark,.midnight) .dispatch-shell .dispatch-workspace [data-module="reservations"] .reservation-table tbody > tr > td:first-child {
   border-inline-start: 4px solid var(--record-accent, #bce29f);
 }

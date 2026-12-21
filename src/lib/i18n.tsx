@@ -176,6 +176,7 @@ export const translations: Record<string, { fr: string; ar: string; en?: string 
   "reservations.save_error": { fr: "Erreur lors de l'enregistrement", ar: "تعذر حفظ الحجز" },
   "fleet.filter_result_one": { fr: "Afficher {count} résultat", ar: "عرض النتائج: {count}" },
   "fleet.filter_results": { fr: "Afficher {count} résultats", ar: "عرض النتائج: {count}" },
+  "fleet.search_placeholder": { fr: "Modèle / plaque", ar: "الطراز / اللوحة" },
   "fleet.minimum": { fr: "{label} minimum", ar: "الحد الأدنى: {label}" },
   "fleet.maximum": { fr: "{label} maximum", ar: "الحد الأعلى: {label}" },
   "invoice.status.issued": { fr: "Émise", ar: "صادرة" },

@@ -222,38 +222,6 @@ export function InvoicesView({ initialSearch, initialInvoiceId, initialCollectio
       </>}
     >
 
-      <RegisterOverview title={trUi("search.group.invoices")} >
-      <div className="dispatch-metrics grid grid-cols-2 gap-2 sm:gap-3 md:grid-cols-4">
-        <StatCard label={trUi("ui.total_ht")} value={formatMAD(stats.totalHT)} icon="wallet" tone="neutral" />
-        <StatCard label={trUi("ui.tva_collectee")} value={formatMAD(stats.totalTVA)} icon="tax" tone="warning" />
-        <StatCard label={trUi("ui.total_ttc")} value={formatMAD(stats.totalTTC)} icon="cash" tone="success" />
-        <StatCard label={trUi("ui.impayees")} value={String(stats.unpaid)} icon="clock" tone="danger" />
-      </div>
-
-      </RegisterOverview>
-
-      {!loading && !loadError && stats.total > 0 && <section className="studio-ledger">
-        <h2>{trUi("ui.repartition_des_paiements")}</h2>
-        <p>{trUi("invoice.payment_distribution").replace("{count}", String(stats.total))}</p>
-        <div className="studio-ledger-bar" aria-hidden="true">
-          {Object.keys(PAYMENT_STATUS).map(key => <i key={key} data-payment={key}
-            style={{ flexGrow: invoices.filter(invoice => invoice.paymentStatus === key).length }} />)}
-        </div>
-        <div className="studio-ledger-legend">{Object.keys(PAYMENT_STATUS).map((key) =>
-          <button key={key} type="button" aria-pressed={paymentFilter === key}
-            onClick={() => setPaymentFilter(paymentFilter === key ? "all" : key)}>
-            <i data-payment={key} />{trUi(`payment.${key}`)} <b>{invoices.filter(invoice => invoice.paymentStatus === key).length}</b>
-          </button>)}</div>
-      </section>}
-      {/* Filtres */}
-      {collection && <div className="mb-3 flex flex-wrap items-center gap-3" role="status">
-        <strong>{collection === "overdue"
-          ? lang === "ar" ? "الفواتير المتأخرة" : "Factures en retard"
-          : lang === "ar" ? "فواتير للتحصيل" : "Factures à encaisser"}</strong>
-        <button type="button" className="underline underline-offset-2" onClick={clearFilters}>
-          {lang === "ar" ? "عرض كل الفواتير" : "Voir toutes les factures"}
-        </button>
-      </div>}
       <FilterBar>
           <div className="relative flex-1">
             <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
@@ -288,6 +256,40 @@ export function InvoicesView({ initialSearch, initialInvoiceId, initialCollectio
             </SelectContent>
           </Select>
       </FilterBar>
+
+      <RegisterOverview title={trUi("search.group.invoices")} >
+      <div className="workspace-stats">
+        <StatCard label={trUi("ui.total_ht")} value={formatMAD(stats.totalHT)} icon="wallet" tone="neutral" />
+        <StatCard label={trUi("ui.tva_collectee")} value={formatMAD(stats.totalTVA)} icon="tax" tone="warning" />
+        <StatCard label={trUi("ui.total_ttc")} value={formatMAD(stats.totalTTC)} icon="cash" tone="success" />
+        <StatCard label={trUi("ui.impayees")} value={String(stats.unpaid)} icon="clock" tone="danger" />
+      </div>
+
+      </RegisterOverview>
+
+      {!loading && !loadError && stats.total > 0 && <section className="studio-ledger">
+        <h2>{trUi("ui.repartition_des_paiements")}</h2>
+        <p>{trUi("invoice.payment_distribution").replace("{count}", String(stats.total))}</p>
+        <div className="studio-ledger-bar" aria-hidden="true">
+          {Object.keys(PAYMENT_STATUS).map(key => <i key={key} data-payment={key}
+            style={{ flexGrow: invoices.filter(invoice => invoice.paymentStatus === key).length }} />)}
+        </div>
+        <div className="studio-ledger-legend">{Object.keys(PAYMENT_STATUS).map((key) =>
+          <button key={key} type="button" aria-pressed={paymentFilter === key}
+            onClick={() => setPaymentFilter(paymentFilter === key ? "all" : key)}>
+            <i data-payment={key} />{trUi(`payment.${key}`)} <b>{invoices.filter(invoice => invoice.paymentStatus === key).length}</b>
+          </button>)}</div>
+      </section>}
+      {/* Filtres */}
+      {collection && <div className="mb-3 flex flex-wrap items-center gap-3" role="status">
+        <strong>{collection === "overdue"
+          ? lang === "ar" ? "الفواتير المتأخرة" : "Factures en retard"
+          : lang === "ar" ? "فواتير للتحصيل" : "Factures à encaisser"}</strong>
+        <button type="button" className="underline underline-offset-2" onClick={clearFilters}>
+          {lang === "ar" ? "عرض كل الفواتير" : "Voir toutes les factures"}
+        </button>
+      </div>}
+
 
       {!loading && !loadError && <SectionResults label={trUi(invoices.length === 1 ? "invoice.displayed_one" : "invoice.displayed").replace("{count}", String(invoices.length))}
         onReset={hasFilters ? clearFilters : undefined} />}
@@ -359,7 +361,7 @@ function StatCard({ label, value, icon, tone }: { label: string; value: string; 
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
-          <p className="h-amount-lg mt-1.5 truncate" title={value}>{value}</p>
+          <p className="h-amount-lg mt-1.5 break-words" title={value}>{value}</p>
         </div>
         <IconTile name={icon} tone={tone} className="hidden shrink-0 xl:inline-flex" />
       </div>

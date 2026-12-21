@@ -179,14 +179,14 @@ export function SinistresView({initialId}:{initialId?:string}={}) {
   >
 
     <RegisterOverview title={tx("Synthèse des sinistres", "ملخص الحوادث")} description={tx("Dossiers affichés selon les filtres sélectionnés.", "الملفات المعروضة حسب عوامل التصفية المختارة.")}>
-      <div className="register-summary">
+      <div className="workspace-stats">
         {[
           { label: tx("Dossiers affichés", "الملفات المعروضة"), value: items.length, icon: "claims" as const },
           { label: tx("Brouillons", "مسودات"), value: items.filter(s => s.statut === "brouillon").length, icon: "document" as const },
           { label: tx("Expertise ou réparation", "خبرة أو إصلاح"), value: items.filter(s => ["expertise", "reparation"].includes(s.statut)).length, icon: "maintenance" as const },
           { label: tx("Indemnisés", "تم التعويض"), value: items.filter(s => s.statut === "indemnise").length, icon: "payment" as const },
           { label: tx("Clôturés", "مغلقة"), value: items.filter(s => s.statut === "cloture").length, icon: "checklist-done" as const },
-        ].map(stat => <div key={stat.label}><span className="register-card-icon"><AppIcon name={stat.icon} size="lg" /></span><span>{stat.label}</span><strong>{loading || loadError ? "—" : stat.value}</strong></div>)}
+        ].map(stat => <div key={stat.label}><span className="workspace-stat-icon"><AppIcon name={stat.icon} size="lg" /></span><span>{stat.label}</span><strong>{loading || loadError ? "—" : stat.value}</strong></div>)}
       </div>
     </RegisterOverview>
 
