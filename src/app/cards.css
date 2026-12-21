@@ -882,8 +882,8 @@ background-color var(--cx-dur-fast) var(--cx-ease);
 }
 
 /* Edition hooks: signature and vivid keep their identity while sharing card craft */
-:root.signature:not(.dark) [data-slot="card"],
-:root.vivid:not(.dark) [data-slot="card"] {
+:root.signature:not(.dark) [data-slot="card"]:not(.workspace-stats > [data-slot="card"]),
+:root.vivid:not(.dark) [data-slot="card"]:not(.workspace-stats > [data-slot="card"]) {
   border-radius: var(--cx-r);
   box-shadow: var(--cx-sheet-bevel), var(--cx-sheet-shadow);
 }

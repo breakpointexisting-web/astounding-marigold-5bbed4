@@ -273,7 +273,7 @@ body:has(.dispatch-shell) [data-slot=dialog-overlay] { background: var(--overlay
 }
 
 .dispatch-module-label, .dispatch-module-label > [lang=ar] { display: none; }
-.dispatch-module .dispatch-module-label { display: block; }
+.dispatch-module .dispatch-module-label { display: none; }
 [dir=rtl] .dispatch-module-label > [lang=fr] { display: none; }
 [dir=rtl] .dispatch-module-label > [lang=ar] { display: inline; }
 
@@ -1061,10 +1061,13 @@ button.fleet-planning-segment {
   background: var(--dispatch-paper);
 }
 @media (max-width: 1023px) {
-  .dispatch-module[data-module=vehicles] :is(.dispatch-module-header[data-variant=page], .dispatch-module-banner) { padding: 2px 0 0; }
+  .dispatch-module[data-module] :is(.dispatch-module-header[data-variant=page], .dispatch-module-banner) { padding: 2px 0 0; }
+  .dispatch-module :is(.dispatch-module-header, .dispatch-module-banner) :is(.dispatch-module-signature, .dispatch-module-label) { display: none; }
+  .dispatch-module:not([data-module=vehicles]) .workspace-page-actions { align-items: stretch; }
+  .dispatch-module:not([data-module=vehicles]) .workspace-page-actions > button { width: auto; min-width: 0; min-height: 44px; flex: 1 1 125px; white-space: normal; }
 }
 .dispatch-module:not([data-module=sinistres]) .dispatch-module-signature {
-  display: block;
+  display: none;
   position: absolute;
   inset-inline-end: 2%;
   inset-block-start: 50%;
@@ -1083,7 +1086,7 @@ button.fleet-planning-segment {
 }
 .dispatch-module-signature > svg text { display: none; }
 .dispatch-module:not([data-module=sinistres]) .dispatch-module-label {
-  display: flex;
+  display: none;
   align-items: center;
   gap: 8px;
   margin-block-end: 4px;
@@ -1111,7 +1114,7 @@ button.fleet-planning-segment {
   .dispatch-module .dispatch-register-controls { padding: 10px; }
   .dispatch-module .dispatch-register-controls :is(.fleet-filters, .reservation-filter) { min-block-size: 44px; }
   .reservation-controls [role=tab] { min-inline-size: 0; min-block-size: 44px; white-space: normal; }
-  .reservation-statuses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px 4px; }
+  .reservation-statuses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
   .reservation-statuses .dispatch-status-choice { justify-content: center; gap: 4px; padding-inline: 2px; line-height: 1.25; }
 
   .dispatch-module:not([data-module=sinistres]):where(:not([data-module=vehicles])) :is(.dispatch-module-header[data-variant=page], .dispatch-module-banner) h1 {

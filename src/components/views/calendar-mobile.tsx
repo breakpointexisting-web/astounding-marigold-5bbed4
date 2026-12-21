@@ -170,13 +170,13 @@ export function CalendarMobile({
   return (
     <div className="calendar-mobile flex min-w-0 flex-col gap-3 lg:hidden">
       {/* a. Cartes de stats — version compacte */}
-      <RegisterOverview title={tx("Synthèse du mois", "ملخص الشهر")}><div className="calendar-summary" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
+      <RegisterOverview title={tx("Synthèse du mois", "ملخص الشهر")}><div className="workspace-stats" aria-label={tx("Synthèse du mois", "ملخص الشهر")}>
         {[
           { icon: "reservation" as const, label: tx("Réservations", "الحجوزات"), value: stats.total },
           { icon: "calendar" as const, label: tx("En cours", "جارية"), value: stats.active },
           { icon: "payment" as const, label: tx("Revenus du mois", "مداخيل الشهر"), value: formatMAD(stats.revenue) },
           { icon: "maintenance" as const, label: tx("Immobilisés", "متوقفة"), value: stats.blocked },
-        ].map(item => <div className="calendar-summary-item" key={item.label}><span className="register-card-icon"><AppIcon name={item.icon} size="md" /></span><span>{item.label}</span><strong>{item.value}</strong></div>)}
+        ].map(item => <div className="workspace-stat" key={item.label}><span className="workspace-stat-icon"><AppIcon name={item.icon} size="md" /></span><span>{item.label}</span><strong>{item.value}</strong></div>)}
       </div></RegisterOverview>
 
       {/* b. Contrôle de vue — Agenda / Véhicules */}
@@ -261,7 +261,7 @@ export function CalendarMobile({
                 aria-current={selected ? "date" : undefined}
                 className={cn(
                   "flex min-h-14 min-w-11 flex-col items-center justify-center gap-1 rounded-card py-1.5 transition-colors",
-                  selected ? "bg-ink text-ck-on-ink" : "text-ink hover:bg-surface-hover",
+                  selected ? "calendar-selected-date bg-ink text-ck-on-ink" : "text-ink hover:bg-surface-hover",
                   !selected && todayDot && "ring-2 ring-ink"
                 )}
               >
@@ -570,7 +570,7 @@ function MonthGrid({
               aria-current={selected ? "date" : undefined}
               className={cn(
                 "flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl text-sm font-medium transition-colors",
-                selected ? "bg-ink text-ck-on-ink" : "text-ink hover:bg-surface-hover",
+                selected ? "calendar-selected-date bg-ink text-ck-on-ink" : "text-ink hover:bg-surface-hover",
                 !selected && todayDot && "ring-2 ring-ink"
               )}
             >

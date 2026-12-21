@@ -1,151 +1,125 @@
-/* The six registers share the surfaces and palette of Infractions. */
+/* Shared register summary: a compact reading surface and, where present, filters. */
+.workspace-overview {
+  min-inline-size: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--dispatch-line);
+  border-radius: var(--dispatch-radius);
+  background: var(--dispatch-paper);
+  color: var(--dispatch-ink);
+}
+.workspace-overview-heading h2 { font-size: 16px; font-weight: 650; line-height: 1.3; }
+.workspace-overview-heading p { margin-block-start: 4px; color: var(--dispatch-muted); font-size: 13px; line-height: 1.4; }
+.workspace-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1px;
+  margin-block-start: 12px;
+  overflow: hidden;
+  background: var(--dispatch-line);
+}
+.workspace-stats > * {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: 72px;
+  flex: 1 1 125px;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--dispatch-paper);
+  color: var(--dispatch-ink);
+  text-align: start;
+  box-shadow: none;
+}
+.workspace-stats > [data-slot="card"] { padding: 10px 12px; border: 0; border-radius: 0; background: var(--dispatch-paper); box-shadow: none; }
+.workspace-stats > :is([data-workspace-stat], [data-slot="card"]) > div { inline-size: 100%; }
+.workspace-stats :is(dt, small, .h-eyebrow, .workspace-stat > span:not(.workspace-stat-icon), .workspace-stats-filters > button > span:not(.workspace-stat-icon)) { color: var(--dispatch-muted); font-size: 12px; line-height: 1.35; }
+.workspace-stats :is(strong, b, .h-amount-lg, .h-amount-xl, dd:not(.reservation-summary-note)) {
+  max-inline-size: 100%; font-family: Manrope, system-ui, sans-serif;
+  font-size: 22px; font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere;
+}
+.workspace-stats .reservation-summary-note { margin: 0; }
+.workspace-stats .studio-status-link { padding-inline: 0; color: var(--dispatch-ink); text-align: start; text-decoration: underline; text-underline-offset: 2px; }
+.workspace-overview-heading .infraction-eyebrow { color: var(--dispatch-muted); }
+.workspace-stat-icon { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; color: var(--dispatch-muted); }
+.workspace-stats-filters > button > span:not(.workspace-stat-icon) { color: var(--dispatch-muted); font-size: 12px; line-height: 1.35; }
+.workspace-stats-filters > button { min-block-size: 52px; cursor: pointer; }
+.workspace-stats-filters > button[aria-pressed="true"] { background: var(--surface-selected); }
+.workspace-stats-filters > button:hover { background: var(--surface-hover); }
+.workspace-stats-filters > button[aria-pressed="true"]:hover { background: var(--surface-selected); }
+.workspace-stats-filters > button:focus-visible { outline: 2px solid var(--ds-focus); outline-offset: -2px; }
+@media (max-width: 767px) {
+  .workspace-overview { padding: 14px; }
+  .workspace-stats > * { flex-basis: calc(50% - 1px); }
+  .workspace-stats-filters > button > span:not(.workspace-stat-icon) { color: var(--dispatch-muted); font-size: 12px; line-height: 1.35; }
+.workspace-stats-filters > button { min-block-size: 48px; flex-direction: row; align-items: center; justify-content: space-between; gap: 8px; }
+  .workspace-stat-icon { display: none; }
+}
+
+/* Headers and filters remain owned by their respective registers. */
 :root .dispatch-module:is([data-module="sinistres"], [data-module="maintenance"], [data-module="invoices"], [data-module="clients"], [data-module="tasrih"], [data-module="reservations"]) :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   border-color: #c3c9e2;
-  border-inline-start: 4px solid #7884b4;
-  background: radial-gradient(ellipse at 85% 12%, #f2f1fb 0%, transparent 38%), linear-gradient(112deg, #d9def1, #ebedf8 75%);
+  border-inline-start: 1px solid var(--dispatch-line);
+  background: var(--dispatch-paper);
 }
 .dark .dispatch-module:is([data-module="sinistres"], [data-module="maintenance"], [data-module="invoices"], [data-module="clients"], [data-module="tasrih"], [data-module="reservations"]) :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   border-color: #525c7e;
   border-inline-start-color: #aeb8df;
   background: radial-gradient(ellipse at 85% 12%, #414766 0%, transparent 42%), linear-gradient(112deg, #303954, #252c40 75%);
 }
-.register-overview {
-  min-width: 0;
-  padding: 20px;
-  border: 1px solid #d9dded;
-  border-radius: 16px;
-  background: linear-gradient(120deg, #f0f2fb, #fafafa 72%);
-}
-.register-overview-heading h2 { color: var(--ds-ink); font-family: var(--type-font-heading); font-size: 21px; font-weight: 700; letter-spacing: -.025em; }
-.register-overview-heading p { margin-top: 5px; color: var(--ds-muted); font-size: 13px; line-height: 1.5; }
-.dark .register-overview { background: linear-gradient(120deg, #292e45, #1b2430 72%); border-color: #414c66; }
-.dark .register-overview-heading h2 { color: var(--ds-neutral-50); }
-.dark .register-overview-heading p { color: var(--ds-neutral-300); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 8px;
-  margin-top: 18px;
-  padding: 0;
-  overflow: visible;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > * {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  min-height: 145px;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: flex-start;
-  gap: 5px;
-  padding: 16px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 10px;
-  color: #fff;
-  text-align: start;
-  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 4px 12px rgb(9 22 47 / 12%);
-}
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n + 1) { background: linear-gradient(135deg, #1639aa, #09256d); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n + 2) { background: linear-gradient(135deg, #006455, #03413f); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n + 3) { background: linear-gradient(135deg, #815022, #59372a); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n + 4) { background: linear-gradient(135deg, #5126af, #241675); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > :nth-child(5n) { background: linear-gradient(135deg, #066a98, #073d6a); }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) > *::before { display: none; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(dt, dd, small, .h-eyebrow, .h-amount-lg, .h-amount-xl, strong, b, .register-segments button > span:not(.register-card-icon)) { color: #fff; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(dt, .h-eyebrow, .register-summary > div > span:not(.register-card-icon), .register-segments button > span:not(.register-card-icon)) { font-size: 12px; font-weight: 600; line-height: 1.35; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(strong, b, .h-amount-lg, .h-amount-xl, dd:not(.reservation-summary-note)) { font-size: 24px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; white-space: normal; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview .dispatch-metrics > * > div { width: 100%; align-items: flex-start; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview .dispatch-metrics :is([data-slot="card"] > div > span, [data-slot="card"] > div > div + span) { color: #fff; }
 .register-card-icon { position: absolute; inset-block-start: 15px; inset-inline-end: 12px; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: rgb(255 255 255 / 17%); color: #fff; }
 .register-summary > div > span:not(.register-card-icon), .register-segments button > span:not(.register-card-icon) { min-height: 32px; padding-inline-end: 42px; }
 .register-segments button { cursor: pointer; }
 .register-segments button[aria-pressed="true"] { outline: 3px solid #9aaee2; outline-offset: 2px; }
 .register-segments button:focus-visible { outline: 3px solid var(--ds-focus); outline-offset: 2px; }
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="maintenance"], [data-module="invoices"], [data-module="clients"], [data-module="tasrih"], [data-module="reservations"]) :is(.register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .register-maintenance-result, .module-record-card) { border-color: #d9dfeb; background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="maintenance"], [data-module="invoices"], [data-module="clients"], [data-module="tasrih"], [data-module="reservations"]) :is(.register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .register-maintenance-result, .module-record-card) { border-color: #d9dfeb; background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
 .dark .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="maintenance"], [data-module="invoices"], [data-module="clients"], [data-module="tasrih"], [data-module="reservations"]) :is(.register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .register-maintenance-result, .module-record-card) { border-color: #414c66; background: linear-gradient(110deg, #282f43, #1b2530 70%); }
 @media (max-width: 767px) {
-  .register-overview { padding: 16px; }
-  :root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary, .register-summary, .register-segments) { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
-  :root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview .reservation-summary > :last-child { display: flex; }
-  :root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview .reservation-summary > :nth-child(2) .reservation-summary-note { display: block; }
 }
-
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary) > *::after { display: none; }
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .register-overview :is(.dispatch-metrics, .reservation-summary) :is(.h-eyebrow, .h-amount-lg, .h-amount-xl, dt, dd, small) { color: #fff; }
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="invoices"] .register-overview .dispatch-metrics [data-tone] .h-amount-lg { color: #fff; }
-:root .dispatch-shell .dispatch-workspace .dispatch-module .register-overview .app-icon-pill { display: inline-flex; color: #fff; background: rgb(255 255 255 / 17%); }
 
 :root .dispatch-module[data-module="sinistres"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   isolation: isolate;
   padding: clamp(12px, 1.35vw, 20px) var(--workspace-inset);
   border: 1px solid #c3c9e2;
-  border-inline-start: 4px solid #7884b4;
+  border-inline-start: 1px solid var(--dispatch-line);
   border-radius: var(--dispatch-radius);
 }
 .dark .dispatch-module[data-module="sinistres"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) { border-color: #525c7e; border-inline-start-color: #aeb8df; }
 /* Filter and result surfaces use the same restrained borders as the reference. */
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="maintenance"], [data-module="invoices"], [data-module="clients"], [data-module="tasrih"], [data-module="reservations"]) :is(.dispatch-filter, .dispatch-register-filters, .dispatch-register-controls, .register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .module-record-card) {
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module:is([data-module="sinistres"], [data-module="maintenance"], [data-module="invoices"], [data-module="clients"], [data-module="tasrih"], [data-module="reservations"]) :is(.dispatch-filter, .dispatch-register-filters, .dispatch-register-controls, .register-result[data-slot="card"], .reservation-record-card[data-slot="card"], .tasrih-vehicle-card[data-slot="card"], [data-sinistre-card], .module-record-card) {
   border-block-start: 1px solid #d9dfeb;
 }
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-queue { background: linear-gradient(120deg, #f0f2fb, #fafafa 72%); border-color: #d9dded; }
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-queue h3 { color: var(--ds-ink); }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-queue { background: linear-gradient(120deg, #f0f2fb, #fafafa 72%); border-color: #d9dded; }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="tasrih"] .tasrih-queue h3 { color: var(--ds-ink); }
 
 /* Calendrier : mêmes repères que les dossiers de sinistres, sans toucher aux couleurs des événements. */
 :root .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   isolation: isolate;
   padding: clamp(12px, 1.35vw, 20px) var(--workspace-inset);
   border: 1px solid #c3c9e2;
-  border-inline-start: 4px solid #7884b4;
+  border-inline-start: 1px solid var(--dispatch-line);
   border-radius: var(--dispatch-radius);
-  background: radial-gradient(ellipse at 85% 12%, #f2f1fb 0%, transparent 38%), linear-gradient(112deg, #d9def1, #ebedf8 75%);
+  background: var(--dispatch-paper);
 }
 .dark .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   border-color: #525c7e;
   border-inline-start-color: #aeb8df;
   background: radial-gradient(ellipse at 85% 12%, #414766 0%, transparent 42%), linear-gradient(112deg, #303954, #252c40 75%);
 }
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 18px;
-  overflow: visible;
-  border: 0;
-  background: transparent;
-}
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item {
-  position: relative;
-  min-width: 0;
-  min-height: 145px;
-  gap: 5px;
-  padding: 16px;
-  border: 1px solid rgb(255 255 255 / 18%);
-  border-radius: 10px;
-  color: #fff;
-  box-shadow: inset 0 1px rgb(255 255 255 / 12%), 0 4px 12px rgb(9 22 47 / 12%);
-}
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item:nth-child(1) { background: linear-gradient(135deg, #1639aa, #09256d); }
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item:nth-child(2) { background: linear-gradient(135deg, #006455, #03413f); }
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item:nth-child(3) { background: linear-gradient(135deg, #815022, #59372a); }
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item:nth-child(4) { background: linear-gradient(135deg, #5126af, #241675); }
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item :is(span, strong) { color: #fff; }
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item > span:not(.register-card-icon) { min-height: 32px; padding-inline-end: 42px; }
-:root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item strong { font-size: 24px; }
 :root .dispatch-module[data-module="calendar"] .calendar-board-header,
-:root .dispatch-module[data-module="calendar"] .calendar-mobile-dates { border-color: #d9dded; background: linear-gradient(120deg, #f0f2fb, #fafafa 72%); }
-.dark .dispatch-module[data-module="calendar"] :is(.calendar-board-header, .calendar-mobile-dates) { border-color: #414c66; background: linear-gradient(120deg, #292e45, #1b2430 72%); }
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="calendar"] .calendar-mobile-vehicle[data-slot="card"] { border-color: #d9dfeb; background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
+:root .dispatch-module[data-module="calendar"] .calendar-mobile-dates { border-color: var(--dispatch-line); background: var(--dispatch-paper); }
+:is(.dark,.midnight) .dispatch-module[data-module="calendar"] :is(.calendar-board-header, .calendar-mobile-dates) { border-color: var(--dispatch-line); background: var(--dispatch-paper); }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="calendar"] .calendar-mobile-vehicle[data-slot="card"] { border-color: #d9dfeb; background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
 /* Vignettes de flotte : même lecture que les fiches clients. */
-:root:not(.dark) .dispatch-shell .dispatch-workspace [data-module="vehicles"] :is(.fleet-client-card[data-slot="card"], .fleet-client-row) { border-color: #d9dfeb; background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace [data-module="vehicles"] :is(.fleet-client-card[data-slot="card"], .fleet-client-row) { border-color: #d9dfeb; background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
 .dark .dispatch-shell .dispatch-workspace [data-module="vehicles"] :is(.fleet-client-card[data-slot="card"], .fleet-client-row) { border-color: #414c66; background: linear-gradient(110deg, #282f43, #1b2530 70%); }
 .fleet-client-avatar { background: #e5eaf6; color: #515b86; }
 .dark .fleet-client-avatar { background: #303a50; color: #c4d0e9; }
 @media (max-width: 767px) {
-  :root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 767px) {
-  :root .dispatch-shell .dispatch-workspace [data-module="calendar"] .register-overview .calendar-summary-item strong { font-size: clamp(16px, 4.5vw, 20px); }
 }

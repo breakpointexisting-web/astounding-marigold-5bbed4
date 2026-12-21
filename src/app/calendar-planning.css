@@ -123,15 +123,16 @@
 .calendar-event:focus-visible { outline: 2px solid var(--ds-focus); z-index: 20; }
 .calendar-legend { background: var(--ds-tint); }
 .calendar-legend > span { white-space: nowrap; }
-.dark .calendar-board, .dark .calendar-summary {
+:is(.dark,.midnight) .calendar-board, :is(.dark,.midnight) .calendar-summary {
   --ds-ink: var(--ds-neutral-50);
   --ds-text: var(--ds-neutral-200);
   --ds-muted: var(--ds-neutral-300);
   --ds-selected: color-mix(in srgb, var(--ds-brand-solid) 18%, var(--ds-surface));
 }
-.dark .calendar-day-heading > span:first-child,
-.dark .calendar-board-controls [aria-pressed="false"],
-.dark .calendar-legend .text-ck-muted { color: var(--ds-muted); }
+:is(.dark,.midnight) .calendar-day-heading > span:first-child,
+:is(.dark,.midnight) .calendar-board-controls [aria-pressed="false"],
+:is(.dark,.midnight) .calendar-legend .text-ck-muted { color: var(--ds-muted); }
+.calendar-selected-date[aria-current="date"] { --ck-on-ink: #101114; --color-ck-on-ink: #101114; color: #101114; background: var(--brand-solid, #b9f227); }
 .calendar-mobile-tabs { border: 1px solid var(--ds-line); border-radius: 12px; }
 .calendar-mobile-tabs button { border-radius: 10px; }
 .calendar-mobile-dates {
@@ -179,20 +180,20 @@
 .calendar-summary-item:last-child { border-inline-end: 1px solid #e2daeb; }
 .calendar-mobile-dates { background: linear-gradient(145deg, #eaf5f5, #f9fbfc); border-color: #c9dce3; }
 .calendar-mobile-vehicle[data-slot="card"] { border-inline-start: 3px solid #6a98a1; background: linear-gradient(110deg, #eff8f7, #fff 80%); }
-.dark .calendar-board-header { border-color: #35535c; background: linear-gradient(120deg, #203b40, #1a2934 75%); }
-.dark .calendar-board-kicker { color: #abd1d4; }
-.dark .calendar-board-header .calendar-board-controls { border-color: #35535c; }
-.dark .calendar-board-count { border-color: #43626a; background: #213b41; }
-.dark .calendar-legend { background: #202e37; }
-.dark .calendar-summary-item { background: linear-gradient(135deg, #203a3c, #1b2530); border-color: #35535c; }
-.dark .calendar-summary-item:nth-child(2) { background: linear-gradient(135deg, #2a3048, #1b2530); border-color: #414c66; }
-.dark .calendar-summary-item:nth-child(3) { background: linear-gradient(135deg, #42382d, #1b2530); border-color: #5a4a39; }
-.dark .calendar-summary-item:nth-child(4) { background: linear-gradient(135deg, #362c40, #1b2530); border-color: #50405c; }
-.dark .calendar-mobile-dates { background: linear-gradient(145deg, #203a3c, #1b2530); border-color: #35535c; }
-.dark .calendar-mobile-vehicle[data-slot="card"] { background: linear-gradient(110deg, #203a3c, #1b2530 80%); }
+:is(.dark,.midnight) .calendar-board-header { border-color: var(--dispatch-line); background: var(--dispatch-paper); }
+:is(.dark,.midnight) .calendar-board-kicker { color: #abd1d4; }
+:is(.dark,.midnight) .calendar-board-header .calendar-board-controls { border-color: #35535c; }
+:is(.dark,.midnight) .calendar-board-count { border-color: var(--dispatch-line); background: var(--ds-sunken); }
+:is(.dark,.midnight) .calendar-legend { background: var(--ds-sunken); }
+:is(.dark,.midnight) .calendar-summary-item { background: linear-gradient(135deg, #203a3c, #1b2530); border-color: #35535c; }
+:is(.dark,.midnight) .calendar-summary-item:nth-child(2) { background: linear-gradient(135deg, #2a3048, #1b2530); border-color: #414c66; }
+:is(.dark,.midnight) .calendar-summary-item:nth-child(3) { background: linear-gradient(135deg, #42382d, #1b2530); border-color: #5a4a39; }
+:is(.dark,.midnight) .calendar-summary-item:nth-child(4) { background: linear-gradient(135deg, #362c40, #1b2530); border-color: #50405c; }
+:is(.dark,.midnight) .calendar-mobile-dates { background: linear-gradient(145deg, #203a3c, #1b2530); border-color: #35535c; }
+:is(.dark,.midnight) .calendar-mobile-vehicle[data-slot="card"] { background: linear-gradient(110deg, #203a3c, #1b2530 80%); }
 .calendar-legend > .h-eyebrow { color: #465b65; }
-.dark .calendar-legend > .h-eyebrow { color: #c5d5d9; }
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .calendar-mobile-vehicle[data-slot="card"] { background: linear-gradient(110deg, #eaf6f3, #fff 80%); }
+:is(.dark,.midnight) .calendar-legend > .h-eyebrow { color: #c5d5d9; }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module .calendar-mobile-vehicle[data-slot="card"] { background: linear-gradient(110deg, #eaf6f3, #fff 80%); }
 
 /* En-tête du calendrier : une surface turquoise distincte du canevas. */
 :root .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
@@ -200,11 +201,11 @@
   border-inline-start: 4px solid #4d8890;
   background: radial-gradient(ellipse at 85% 12%, #e8f6f4 0%, transparent 38%), linear-gradient(112deg, #cbe5e5, #e0f0ef 75%);
 }
-.dark .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+:is(.dark,.midnight) .dispatch-module[data-module="calendar"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   border-color: #416970;
   border-inline-start-color: #80b8b9;
   background: radial-gradient(ellipse at 85% 12%, #2a5152 0%, transparent 42%), linear-gradient(112deg, #1d3e40, #1a3038 75%);
 }
 :root .dispatch-module[data-module="calendar"] :is(.dispatch-module-header, .dispatch-module-banner) .dispatch-module-label { color: #385966; }
-.dark .dispatch-module[data-module="calendar"] :is(.dispatch-module-header, .dispatch-module-banner) :is(.dispatch-module-label, .text-text-subtitle) { color: #d0e5e3; }
-:root:not(.dark) .dispatch-module[data-module="calendar"] :is(.dispatch-module-header, .dispatch-module-banner) .text-text-subtitle { color: #3c4e61; }
+:is(.dark,.midnight) .dispatch-module[data-module="calendar"] :is(.dispatch-module-header, .dispatch-module-banner) :is(.dispatch-module-label, .text-text-subtitle) { color: #d0e5e3; }
+:root:not(:is(.dark,.midnight)) .dispatch-module[data-module="calendar"] :is(.dispatch-module-header, .dispatch-module-banner) .text-text-subtitle { color: #3c4e61; }

@@ -127,12 +127,7 @@ function StatCard({
   pulse?: boolean;
 }) {
   return (
-    <Card
-      className={cn(
-        "p-4",
-        pulse && value > 0 && "border-danger/30"
-      )}
-    >
+    <div data-workspace-stat>
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
           <p className="h-eyebrow">{label}</p>
@@ -155,7 +150,7 @@ function StatCard({
           )}
         </span>
       </div>
-    </Card>
+    </div>
   );
 }
 
@@ -1105,7 +1100,7 @@ export function MaintenanceView({ createForVehicle }: { createForVehicle?: strin
 
       {/* Desktop: 4 KPI cards */}
       <RegisterOverview title={trUi("nav.maintenance")}>
-      <div className="dispatch-metrics grid grid-cols-2 gap-3 md:grid-cols-4">
+      <div className="workspace-stats">
         <StatCard
           label={trUi("ui.planifiees")}
           value={stats.scheduled}

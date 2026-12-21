@@ -81,6 +81,31 @@ html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab=vehicles], body
   --color-ck-ink:#f4f6f8; --color-ck-text:#e2e7ed; --color-ck-muted:#bdc6d0; --color-ck-surface:#20242a; --color-ck-sunken:#2a3038;
   --color-surface-card:#20242a; --color-surface-hover:#30363e; --color-surface-selected:#303a25;
 }
+/* Les autres espaces opérationnels partagent les rôles sombres du cockpit. */
+html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles]), body:has(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles])) :is([data-slot=dialog-content], [data-slot=sheet-content], [data-slot=select-content], [data-slot=dropdown-menu-content])) {
+  --arc-tarmac:#101216; --dispatch-canvas:#101216; --dispatch-paper:#20242a;
+  --ds-focus:#b9f227;
+  --dispatch-ink:#f4f6f8; --dispatch-muted:#bdc6d0; --dispatch-selected:#303a25; --ds-field-placeholder:#bdc6d0; --ds-field-border:#59636f; --dispatch-line:#3a4149; --dispatch-tint:#30363e;
+  --surface-card:#20242a; --surface-overlay:#20242a; --surface-hover:#30363e; --surface-selected:#303a25;
+  --surface-secondary:#292f37; --surface-raised:#292f37; --surface-subtle:#292f37; --surface-field:#292f37;
+  --surface-card-hover:#30363e; --text-title:#f4f6f8; --text-body:#e2e7ed; --text-subtitle:#bdc6d0; --text-meta:#bdc6d0;
+  --border:#3a4149; --line:#3a4149; --color-line:#3a4149; --card-foreground:#f4f6f8; --color-card-foreground:#f4f6f8; --foreground:#f4f6f8; --popover-foreground:#f4f6f8; --ink:#f4f6f8;
+  --ck-ink:#f4f6f8; --ck-text:#e2e7ed; --ck-muted:#bdc6d0; --ck-subtle:#bdc6d0; --ck-surface:#20242a; --ck-sunken:#2a3038;
+  --color-ck-ink:#f4f6f8; --color-ck-text:#e2e7ed; --color-ck-muted:#bdc6d0; --color-ck-surface:#20242a; --color-ck-sunken:#2a3038;
+  --color-surface-card:#20242a; --color-surface-hover:#30363e; --color-surface-selected:#303a25;
+  --vj-ink:#f4f6f8; --vj-muted:#bdc6d0; --vj-faint:#bdc6d0; --vj-line:#3a4149; --vj-line-strong:#59636f; --vj-panel-3:#252b32;
+  --ds-dashboard-paper:#20242a; --ds-tint:#252b32; --ds-sunken:#252b32; --ds-selected:#303a25; --ds-line:#3a4149; --ds-line-strong:#59636f; --ds-text:#e2e7ed; --studio-muted:#bdc6d0; --studio-edge:#3a4149; --ds-surface:#20242a; --ds-ink:#f4f6f8; --ds-muted:#bdc6d0; --color-ds-ink:#f4f6f8; --color-ds-subtle:#bdc6d0;
+  --cx-sheet-bg:#20242a; --cx-dock-bg:#20242a; --cx-sheet-solid:#20242a; --cx-sheet-band:#20242a; --cx-sheet-border:#3a4149;
+  --section-header-start:#20242a; --section-header-end:#20242a; --section-glow:transparent; --section-accent:#3a4149; --section-line:#3a4149; --section-surface:#20242a;
+  --section-dark-start:#20242a; --section-dark-end:#20242a; --section-dark-glow:transparent; --section-dark-line:#3a4149; --section-dark-surface:#20242a;
+  --tile-1:#20242a; --tile-2:#20242a; --tile-3:#20242a; --tile-4:#20242a; --tile-5:#20242a;
+  --tile-ink-1:#f4f6f8; --tile-ink-2:#f4f6f8; --tile-ink-3:#f4f6f8; --tile-ink-4:#f4f6f8; --tile-ink-5:#f4f6f8;
+  color:var(--dispatch-ink);
+}
+/* Les actions lime gardent une encre sombre, y compris dans les portails. */
+html:is(.midnight,.dark) :is(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles]), body:has(.dispatch-workspace[data-active-tab]:not([data-active-tab=dashboard]):not([data-active-tab=vehicles])) :is([data-slot=dialog-content], [data-slot=sheet-content])) button.bg-brand-solid {
+  color:var(--garage-ink, #101114);
+}
 /* The directory keeps the same graphite materials across modules and themes. */
 :root :is(.dispatch-rail,.dispatch-drawer).arc-directory {
   --arc-rail:#151719; --arc-rail-raised:#24272b; --arc-rail-ink:#f4f6f8;
@@ -675,52 +700,11 @@ html:not(.dark) .ck.dispatch-shell {
   color: #1d2024;
 }
 
-/* Les cartes de dossiers gardent leurs contenus et leurs signaux d'état,
-   avec un rappel discret des quatre couleurs des indicateurs. */
-:root:not(.dark) .dispatch-module {
-  --section-card-accent: #BCE29F;
-}
-:root:not(.dark) .dispatch-module:where(:not([data-module="vehicles"])) :is(
-  [data-slot=card]:not(.dispatch-metrics > [data-slot=card]),
-  .module-record-card,
-  [data-sinistre-card],
-  .dispatch-register-controls
-) {
-  border-block-start: 6px solid var(--section-card-accent);
-  background-image: linear-gradient(140deg, color-mix(in srgb, var(--section-card-accent) 8%, transparent), transparent 55%);
-}
-:root:not(.dark) .dispatch-module:where(:not([data-module="vehicles"])) :is(
-  [data-slot=card]:not(.dispatch-metrics > [data-slot=card]),
-  .module-record-card,
-  [data-sinistre-card],
-  .dispatch-register-controls,
-  :has(> [data-slot=card])
-):nth-child(4n + 2) { --section-card-accent: #9FC0E3; }
-:root:not(.dark) .dispatch-module:where(:not([data-module="vehicles"])) :is(
-  [data-slot=card]:not(.dispatch-metrics > [data-slot=card]),
-  .module-record-card,
-  [data-sinistre-card],
-  .dispatch-register-controls,
-  :has(> [data-slot=card])
-):nth-child(4n + 3) { --section-card-accent: #8EB69B; }
-:root:not(.dark) .dispatch-module:where(:not([data-module="vehicles"])) :is(
-  [data-slot=card]:not(.dispatch-metrics > [data-slot=card]),
-  .module-record-card,
-  [data-sinistre-card],
-  .dispatch-register-controls,
-  :has(> [data-slot=card])
-):nth-child(4n) { --section-card-accent: #F2A9B7; }
-/* Les listes animées enveloppent chaque carte dans un élément séparé. */
-:root:not(.dark) .dispatch-shell .dispatch-module:where(:not([data-module="vehicles"])) :nth-child(4n + 1):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #BCE29F; }
-:root:not(.dark) .dispatch-shell .dispatch-module:where(:not([data-module="vehicles"])) :nth-child(4n + 2):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #9FC0E3; }
-:root:not(.dark) .dispatch-shell .dispatch-module:where(:not([data-module="vehicles"])) :nth-child(4n + 3):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #8EB69B; }
-:root:not(.dark) .dispatch-shell .dispatch-module:where(:not([data-module="vehicles"])) :nth-child(4n):has(> [data-slot=card]):not(:has(> [data-slot=card] ~ [data-slot=card])) > [data-slot=card] { --section-card-accent: #F2A9B7; }
-
 /* Papier opaque pour les cartes de réservation et leurs actions de balayage. */
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module [data-slot=card].reservation-record-card {
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module [data-slot=card].reservation-record-card {
   background: #F9FAFB;
 }
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module [data-slot=card].reservation-record-card[data-pending=true] {
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module [data-slot=card].reservation-record-card[data-pending=true] {
   border-inline-start: 4px solid var(--ck-warning);
 }
 

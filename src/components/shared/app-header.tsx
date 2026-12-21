@@ -353,7 +353,7 @@ export function AppHeader({
           )}
 
           {mobileActions ? (
-            <div className="mt-3 flex flex-wrap items-center gap-2">{mobileActions}</div>
+            <div className="workspace-page-actions mt-3 flex flex-wrap items-center gap-2">{mobileActions}</div>
           ) : null}
 
         </div>
@@ -530,7 +530,7 @@ export function PageHeaderBanner({
             {actions ? (
               <div
                 className={cn(
-                  "flex w-full flex-wrap items-center gap-2 md:w-auto md:justify-end",
+                  "workspace-page-actions flex w-full flex-wrap items-center gap-2 md:w-auto md:justify-end",
                   actionsClassName,
                 )}
               >

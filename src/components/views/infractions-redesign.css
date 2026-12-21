@@ -102,8 +102,8 @@
 .dark .infraction-result-aside { background: #2a3848; border-color: #414c66; }
 .dark .infraction-result[data-slot="card"]:hover { border-color: #899dbb; background: linear-gradient(110deg, #323d55, #212d3a 70%); }
 /* La règle commune des cartes a une spécificité plus forte que le composant. */
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"] { background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
-:root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"]:hover { background: linear-gradient(110deg, #e6ecf9, #fafbfd 70%); }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"] { background: linear-gradient(110deg, #f0f3fc, #fff 70%); }
+:root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module .infraction-result[data-slot="card"]:hover { background: linear-gradient(110deg, #e6ecf9, #fafbfd 70%); }
 
 /* Le bandeau garde sa lisibilité tout en reprenant la tonalité du registre. */
 :root .dispatch-module[data-module="infractions"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
@@ -111,14 +111,14 @@
   border-inline-start: 4px solid #7884b4;
   background: radial-gradient(ellipse at 85% 12%, #f2f1fb 0%, transparent 38%), linear-gradient(112deg, #d9def1, #ebedf8 75%);
 }
-.dark .dispatch-module[data-module="infractions"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
+:is(.dark,.midnight) .dispatch-module[data-module="infractions"] :is(.dispatch-module-header[data-variant="page"], .dispatch-module-banner) {
   border-color: #525c7e;
   border-inline-start-color: #aeb8df;
   background: radial-gradient(ellipse at 85% 12%, #414766 0%, transparent 42%), linear-gradient(112deg, #303954, #252c40 75%);
 }
 :root .dispatch-module[data-module="infractions"] :is(.dispatch-module-header, .dispatch-module-banner) .dispatch-module-label { color: #4b5976; }
-.dark .dispatch-module[data-module="infractions"] :is(.dispatch-module-header, .dispatch-module-banner) :is(.dispatch-module-label, .text-text-subtitle) { color: #e0e4f2; }
-:root:not(.dark) .dispatch-module[data-module="infractions"] :is(.dispatch-module-header, .dispatch-module-banner) .text-text-subtitle { color: #3c4e61; }
+:is(.dark,.midnight) .dispatch-module[data-module="infractions"] :is(.dispatch-module-header, .dispatch-module-banner) :is(.dispatch-module-label, .text-text-subtitle) { color: #e0e4f2; }
+:root:not(:is(.dark,.midnight)) .dispatch-module[data-module="infractions"] :is(.dispatch-module-header, .dispatch-module-banner) .text-text-subtitle { color: #3c4e61; }
 
 /* Cinq teintes inspirées de la référence, sans modifier les statuts. */
 .infraction-overview .infraction-summary > div {

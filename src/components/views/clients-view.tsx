@@ -251,13 +251,6 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
       </>}
     >
 
-      <RegisterOverview title={trUi("ui.dossiers_clients")}>
-      <div className="register-segments" role="group" aria-label={trUi("ui.dossiers_clients")}>
-        {segments.map(item => <button key={item.key} type="button" aria-pressed={item.key === segment}
-          onClick={() => setSegment(item.key)}><span className="register-card-icon"><AppIcon name="clients" size="lg" /></span><span>{item.label}</span><b>{loading || loadError ? "—" : clients.filter(item.matches).length}</b></button>)}
-      </div>
-      </RegisterOverview>
-
       <FilterBar contentClassName="block">
         <div className="relative">
           <AppIcon name="search" tone="neutral" size="sm" className="absolute start-3 top-1/2 -translate-y-1/2" />
@@ -270,6 +263,13 @@ export function ClientsView({ focusClientId, initialSearch }: { focusClientId?: 
           />
         </div>
       </FilterBar>
+
+      <RegisterOverview title={trUi("ui.dossiers_clients")}>
+      <div className="workspace-stats workspace-stats-filters" role="group" aria-label={trUi("ui.dossiers_clients")}>
+        {segments.map(item => <button key={item.key} type="button" aria-pressed={item.key === segment}
+          onClick={() => setSegment(item.key)}><span className="workspace-stat-icon"><AppIcon name="clients" size="lg" /></span><span>{item.label}</span><b>{loading || loadError ? "—" : clients.filter(item.matches).length}</b></button>)}
+      </div>
+      </RegisterOverview>
 
       {!loading && !loadError && clients.length > 1 && <label className="studio-order">{trUi("ui.ordre_du_repertoire")}
         <select value={directoryOrder} onChange={e => setDirectoryOrder(e.target.value)}>

@@ -1086,12 +1086,12 @@ export function ReservationsView({
       actions={headerActions}
     >
       <RegisterOverview title={trUi("ui.indicateurs_des_reservations")}>
-      <dl className="reservation-summary" aria-label={trUi("ui.indicateurs_des_reservations")} aria-busy={loading}>
-        <div><span className="register-card-icon"><AppIcon name="calendar" size="lg" /></span><dt>{trUi("search.group.reservations")}</dt><dd>{showTotals ? formatNumber(allReservations.length) : "—"}</dd>
+      <dl className="workspace-stats" aria-label={trUi("ui.indicateurs_des_reservations")} aria-busy={loading}>
+        <div><span className="workspace-stat-icon"><AppIcon name="calendar" size="lg" /></span><dt>{trUi("search.group.reservations")}</dt><dd>{showTotals ? formatNumber(allReservations.length) : "—"}</dd>
           <dd className="reservation-summary-note"><small>{showTotals ? trUi(newCount === 1 ? "reservations.new_count_one" : "reservations.new_count").replace("{count}", String(newCount)) : trUi("reservations.all_periods")}</small></dd></div>
-        <div><span className="register-card-icon"><AppIcon name="attention" size="lg" /></span><dt>{trUi("ui.demandes_a_traiter")}</dt><dd data-attention={showTotals && statusCounts.pending > 0}>{showTotals ? formatNumber(statusCounts.pending) : "—"}</dd>
+        <div><span className="workspace-stat-icon"><AppIcon name="attention" size="lg" /></span><dt>{trUi("ui.demandes_a_traiter")}</dt><dd data-attention={showTotals && statusCounts.pending > 0}>{showTotals ? formatNumber(statusCounts.pending) : "—"}</dd>
           <dd className="reservation-summary-note"><small>{trUi("ui.en_attente_de_confirmation")}</small></dd></div>
-        <div><span className="register-card-icon"><AppIcon name="payment" size="lg" /></span><dt>{trUi("ui.montant_des_reservations")}</dt><dd>{showTotals ? formatMAD(totalRevenue) : "—"}</dd>
+        <div><span className="workspace-stat-icon"><AppIcon name="payment" size="lg" /></span><dt>{trUi("ui.montant_des_reservations")}</dt><dd>{showTotals ? formatMAD(totalRevenue) : "—"}</dd>
           <dd className="reservation-summary-note"><small>{trUi("ui.ttc_hors_annulations")}</small></dd></div>
       </dl>
       </RegisterOverview>
@@ -1099,14 +1099,6 @@ export function ReservationsView({
       <Sheet open={filtersOpen} onOpenChange={setFiltersOpen}>
         <Tabs dir={lang === "ar" ? "rtl" : "ltr"} value={viewMode} onValueChange={(value) => setViewMode(value as ViewMode)} className="grid gap-(--workspace-group)">
           <section className="reservation-toolbar dispatch-register-controls" aria-label={trUi("ui.commandes_du_registre")}>
-            <div className="reservation-statuses" role="group" aria-label={trUi("ui.filtrer_les_reservations")}>
-              {SEGMENTS.map(({ key }) => (
-                <button key={key} type="button" aria-pressed={statusFilter === key}
-                  onClick={() => setStatusFilter(key)} className="dispatch-status-choice">
-                  {trUi(`reservations.segment.${key}`)}<span>{showTotals ? (key === "all" ? allReservations.length : statusCounts[key]) : "—"}</span>
-                </button>
-              ))}
-            </div>
             <div className="reservation-controls">
               <div className="dispatch-reservation-search relative min-w-0">
                 <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-ck-muted" />
@@ -1126,6 +1118,14 @@ export function ReservationsView({
                   <TabsTrigger value="planning" className="h-8 px-3 text-xs"><CalendarRange className="size-3.5" />{trUi("ui.planning")}</TabsTrigger>
                 </TabsList>
               </div>
+            </div>
+            <div className="reservation-statuses" role="group" aria-label={trUi("ui.filtrer_les_reservations")}>
+              {SEGMENTS.map(({ key }) => (
+                <button key={key} type="button" aria-pressed={statusFilter === key}
+                  onClick={() => setStatusFilter(key)} className="dispatch-status-choice">
+                  {trUi(`reservations.segment.${key}`)}<span>{showTotals ? (key === "all" ? allReservations.length : statusCounts[key]) : "—"}</span>
+                </button>
+              ))}
             </div>
             <div className="dispatch-results-summary reservation-results">
               <p role="status">{loading ? trUi("reservations.loading") : loadError ? (allReservations.length ? trUi("reservations.last_result") : trUi("reservations.unavailable")) :

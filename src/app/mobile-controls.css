@@ -1,11 +1,11 @@
 /* Sur mobile, une surface douce distingue le panneau de ses champs. */
 @media (max-width: 1023.98px) {
-  :root:not(.dark) .dispatch-shell .dispatch-workspace .dispatch-module[data-module]:where(:not([data-module="vehicles"])) :is(.dispatch-filter, .dispatch-register-controls) {
+  :root:not(:is(.dark,.midnight)) .dispatch-shell .dispatch-workspace .dispatch-module[data-module]:where(:not([data-module="vehicles"])) :is(.dispatch-filter, .dispatch-register-controls) {
     background: color-mix(in srgb, var(--section-surface, #edf2f4) 65%, white);
     box-shadow: 0 3px 12px rgb(25 41 54 / 7%);
   }
 
-  .dark .dispatch-shell .dispatch-workspace .dispatch-module[data-module] :is(.dispatch-filter, .dispatch-register-controls) {
+  :is(.dark,.midnight) .dispatch-shell .dispatch-workspace .dispatch-module[data-module]:where(:not([data-module="vehicles"])) :is(.dispatch-filter, .dispatch-register-controls) {
     background: color-mix(in srgb, var(--section-dark-surface, #27313b) 60%, #171e28);
     box-shadow: 0 3px 12px rgb(0 0 0 / 20%);
   }
@@ -45,9 +45,9 @@
     background-color: #f5f8fa;
   }
 
-  .dark body:has(.dispatch-shell) :is(.dispatch-module, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="filter-sheet-content"])
+  :is(.dark,.midnight) body:has(.dispatch-shell) :is(.dispatch-module, [data-slot="sheet-content"], [data-slot="dialog-content"], [data-slot="filter-sheet-content"])
     :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"], select:not([aria-hidden="true"]), .mobile-filter-control):not(:disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):not(:focus-visible) {
-    background-color: #283443;
+    background-color: #283039;
     box-shadow: 0 2px 7px rgb(0 0 0 / 24%);
   }
   :root.midnight body:has(.dispatch-shell) :is(.dispatch-module[data-module="vehicles"], .fleet-filter-sheet)
